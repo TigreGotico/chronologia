@@ -1,0 +1,59 @@
+"""Marwari (mwr) corpus: weekdays, with आगलै / पछलै and हफ्तै.
+
+Anchor 2017-06-27 is a Tuesday.  Each gold date is counted by hand on the
+calendar, never read from the parser.  Every surface is cited in the ``.voc``
+file that ships it.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan
+
+ANCHOR = datetime(2017, 6, 27, 13, 4)
+
+
+def day(text):
+    r = extract_timespan(text, "mwr", ANCHOR)
+    assert r is not None, text
+    s = r.span.start
+    return datetime(s.year, s.month, s.day)
+
+
+def test_anchor_is_a_tuesday():
+    assert ANCHOR.isoweekday() == 2
+
+
+@pytest.mark.parametrize("text, gold", [
+    ("म्हैं सोमवार नै जोधपुर जासूं", datetime(2017, 7, 3)),
+    ("मंगळवार", datetime(2017, 6, 27)),
+    ("बुधवार नै मेळो है", datetime(2017, 6, 28)),
+    ("गुरुवार नै आवजो", datetime(2017, 6, 29)),
+    ("बिसपत नै", datetime(2017, 6, 29)),
+    ("सुकरवार नै बजार चालांला", datetime(2017, 6, 30)),
+    ("सनीसरवार नै", datetime(2017, 7, 1)),
+    ("अदीतवार नै छुट्टी है", datetime(2017, 7, 2)),
+    ("रविवार नै", datetime(2017, 7, 2)),
+])
+def test_bare_weekday_is_its_next_occurrence(text, gold):
+    assert day(text) == gold
+
+
+@pytest.mark.parametrize("text, gold", [
+    ("म्हारी परीक्षा आगले सोमवार नैं होसी", datetime(2017, 7, 3)),
+    ("आगलै मंगळवार नै आवजो", datetime(2017, 7, 4)),
+    ("पछलै सुकरवार नै म्हैं गांव गयो", datetime(2017, 6, 23)),
+    ("पछलै सोमवार", datetime(2017, 6, 26)),
+    ("भाभी आगलै हफ्तै रै गुरुवार नै पीहर जासी", datetime(2017, 7, 6)),
+    ("म्हे इण सुकरवार नै किलो देखण जावांला", datetime(2017, 6, 30)),
+])
+def test_marked_weekday(text, gold):
+    assert day(text) == gold
+
+
+@pytest.mark.parametrize("text", [
+    "बापड़ै माथै तो सनीचर चढ्योड़ो है",
+    "मां सोमवारी व्रत राखै",
+])
+def test_no_date(text):
+    assert extract_timespan(text, "mwr", ANCHOR) is None
