@@ -111,3 +111,24 @@ class TestStrandedFactor:
         toks[2] = Token(text="et", raw="et", index=2, break_before=True)
         m = Match("daypart_ref", (0, 2), {})
         assert stranded_factor(m, toks, self.spec) == 1.0
+
+
+@pytest.mark.parametrize("lang,words", [
+    ("fr", ("à", "19", "heures")),
+    ("pt-PT", ("às", "7", "horas")),
+])
+def test_clock_hour_word_is_not_stranded(lang, words):
+    # the hour word belongs to the clock that the span ends on
+    spec = _timespan_engine(lang).spec
+    toks = _tokens(*words)
+    toks[1] = Token(text=words[1], raw=words[1], index=1, is_number=True,
+                    value=int(words[1]))
+    m = Match("clock_time", (0, 2), {})
+    assert stranded_factor(m, toks, spec) == 1.0
+
+
+def test_fr_clock_runner_up_keeps_its_score():
+    # "à 19" scores like "19 heures": the same claim on the same region
+    cands = extract_candidates("à 19 heures", "fr", ANCHOR)
+    by_span = {c.char_span: c.confidence for c in cands}
+    assert by_span[(0, 4)] == by_span[(2, 11)], by_span
