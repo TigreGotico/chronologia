@@ -39,6 +39,7 @@ def test_reads_sitambar(text, gold):
 @pytest.mark.parametrize("text", [
     "आज दोपारां दोय वज्या पैंतालीस मिनट माथै मीटिंग है",
     "आज दिनूगै सात वज्या दस मिनट माथै आवजो",
+    "दोय वज्या पैंतालीस मिनट",
 ])
 def test_refuses_clock_with_unread_minutes(text):
     # No source gives minutes after बज्या, so reading only the hour is a

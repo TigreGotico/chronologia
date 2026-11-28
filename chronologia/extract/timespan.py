@@ -3336,19 +3336,30 @@ def _clock_half_read(tokens, consumed, spec):
 
 
 def _clock_minutes_stranded(tokens, consumed, span, spec):
-    """Whether a clock reading is followed at once by an unread minute count
-    ("दोय वज्या पैंतालीस मिनट": two o'clock, forty-five minutes).
+    """Whether a clock reading ends on an hour word that takes no minutes and
+    an unread minute count follows it ("दोय वज्या पैंतालीस मिनट": two
+    o'clock, forty-five minutes).
 
-    A locale with no order for minutes after the hour reads only the hour,
-    which is a time the speaker did not give, so the phrase is refused.
+    Only a locale whose hour words are listed in
+    ``marker_hour_no_minutes.voc`` refuses.  A meridiem or day word between
+    the hour and the count closes the clock, and a length word after the
+    unit (``marker_minutes_length.voc``) makes the count a length.
     """
+    hour_words = spec.connectors.get("hour_no_minutes")
+    if not hour_words:
+        return False
     start, end = span.start_datetime, span.end_datetime
     if start is None or end is None or end - start != timedelta(minutes=1):
         return False
-    for here, count, unit in zip(tokens, tokens[1:], tokens[2:]):
-        if (here.index in consumed and count.index not in consumed
-                and count.is_number and unit.index not in consumed
-                and spec.units.get(unit.text) == "minute"):
+    lengths = spec.connectors.get("minutes_length", frozenset())
+    for i, (here, count, unit) in enumerate(
+            zip(tokens, tokens[1:], tokens[2:])):
+        if (here.index in consumed and here.text in hour_words
+                and count.index not in consumed and count.is_number
+                and unit.index not in consumed
+                and spec.units.get(unit.text) == "minute"
+                and not (i + 3 < len(tokens)
+                         and tokens[i + 3].text in lengths)):
             return True
     return False
 
