@@ -11,6 +11,11 @@ collect into one filler token per unmatched span.  A filler binds no slot:
 its ``text`` starts with a private-use character that no vocabulary holds,
 and its ``raw`` keeps the source characters for the remainder.
 
+Han numeral characters form a third class.  Where no blocklist word and no
+dictionary surface starts, a maximal run of the locale's numeral characters
+becomes one word token, so the number fold sees ``二十五`` as one token.  The
+run stops where a dictionary surface starts.
+
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
 dictionary surface inside it never reads.
@@ -24,10 +29,10 @@ from __future__ import annotations
 import functools
 import glob
 import os
-from typing import FrozenSet, List, Tuple
+from typing import Callable, FrozenSet, List, Optional, Tuple
 
 from chronologia.extract.model import Token
-from chronologia.extract.numfold_engine import reindex
+from chronologia.extract.numfold_engine import numeric, reindex
 
 _LOCALE_ROOT = os.path.join(os.path.dirname(__file__), os.pardir, "locale")
 
@@ -43,6 +48,13 @@ _RANGES = ((0x3040, 0x30FF),    # hiragana, katakana, the prolonged sound mark
            (0x4E00, 0x9FFF),    # CJK unified ideographs
            (0xF900, 0xFAFF),    # CJK compatibility ideographs
            (0x20000, 0x2FA1F))  # CJK extensions B and later
+
+
+#: the characters of a numeral run, per locale.  两 is Chinese only.
+NUMERALS = {
+    "zh": frozenset("〇零一二三四五六七八九十百千万两"),
+    "ja": frozenset("〇零一二三四五六七八九十百千万"),
+}
 
 
 def is_cjk(text: str) -> bool:
@@ -86,10 +98,12 @@ def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
 
 
 def scan(run: str, words: FrozenSet[str],
-         blocked: FrozenSet[str] = frozenset()) -> List[Tuple[int, int, bool]]:
+         blocked: FrozenSet[str] = frozenset(),
+         numerals: FrozenSet[str] = frozenset()) -> List[Tuple[int, int, bool]]:
     """Cut ``run`` into ``(start, end, is_word)`` spans that cover it.
 
     ``is_word`` is ``False`` for a filler span.  Adjacent filler merges.
+    A run of ``numerals`` is one word span.
     """
     if len(run) > MAX_RUN:
         return [(0, len(run), False)]
@@ -103,6 +117,13 @@ def scan(run: str, words: FrozenSet[str],
         if not size:
             size = _longest(run, i, words, max_word)
             is_word = bool(size)
+            if not size and run[i] in numerals:
+                j = i + 1
+                while (j < n and run[j] in numerals
+                       and not _longest(run, j, blocked, max_block)
+                       and not _longest(run, j, words, max_word)):
+                    j += 1
+                size, is_word = j - i, True
             size = size or 1
         if not is_word and spans and not spans[-1][2]:
             spans[-1] = (spans[-1][0], i + size, False)
@@ -123,7 +144,8 @@ def _piece(tok: Token, run: str, start: int, end: int, is_word: bool) -> Token:
 
 
 def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
-                   blocked: FrozenSet[str] = frozenset()) -> Tuple[Token, ...]:
+                   blocked: FrozenSet[str] = frozenset(),
+                   numerals: FrozenSet[str] = frozenset()) -> Tuple[Token, ...]:
     """Replace each Han or kana token by its scanned words and fillers."""
     out: List[Token] = []
     changed = False
@@ -131,7 +153,7 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
         if tok.is_number or not is_cjk(tok.text):
             out.append(tok)
             continue
-        spans = scan(tok.text, words, blocked)
+        spans = scan(tok.text, words, blocked, numerals)
         if len(spans) == 1 and spans[0][2]:
             out.append(tok)
             continue
@@ -141,8 +163,40 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
 
 
 def segment_zh(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    return segment_tokens(tokens, dictionary("zh"), blocklist("zh"))
+    return segment_tokens(tokens, dictionary("zh"), blocklist("zh"),
+                          NUMERALS["zh"])
 
 
 def segment_ja(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    return segment_tokens(tokens, dictionary("ja"), blocklist("ja"))
+    return segment_tokens(tokens, dictionary("ja"), blocklist("ja"),
+                          NUMERALS["ja"])
+
+
+@functools.cache
+def binders(lang: str) -> FrozenSet[str]:
+    """The surfaces after which a numeral folds: the units and clock words."""
+    words = set()
+    for pattern in ("unit_*.voc", "unit1_*.voc", "marker_oclock.voc",
+                    "marker_minute_word.voc"):
+        for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, pattern)):
+            words |= _read_words(path)
+    return frozenset(words)
+
+
+def fold_numerals(tokens: Tuple[Token, ...], read: Callable[[str], Optional[int]],
+                  bind: FrozenSet[str]) -> Tuple[Token, ...]:
+    """Fold each numeral token that ``read`` accepts into a digit token.
+
+    A numeral folds only when the next token is one of ``bind``.  Everywhere
+    else it stays a word, so 一共 or 一起 never yields a number.
+    """
+    out = list(tokens)
+    changed = False
+    for i, tok in enumerate(tokens[:-1]):
+        if tokens[i + 1].text not in bind:
+            continue
+        value = read(tok.text)
+        if value is not None:
+            out[i] = numeric(tok, value)
+            changed = True
+    return tuple(out) if changed else tokens
