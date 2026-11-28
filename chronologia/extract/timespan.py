@@ -3374,7 +3374,8 @@ def _day_and_clock_apart(tokens, consumed, rep, engine, text):
     A day offset with a clock left over ("in three days ... at seven", the
     two not joined) would carry the anchor clock, and a clock with a
     "<count> <day unit>" left over would land on the anchor day.  Both are
-    wrong readings of the whole phrase, so the parse is refused.
+    wrong readings of the whole phrase, so the parse is refused.  Only a
+    locale with the ``day_and_clock_apart`` guard runs this check.
     """
     free = [t.index not in consumed for t in tokens]
     read = [t for t in tokens if not free[t.index]
@@ -4557,7 +4558,8 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
         return None
     if _clock_minutes_stranded(tokens, consumed, span, engine.spec):
         return None
-    if _day_and_clock_apart(tokens, consumed, rep, engine, text):
+    if (engine.spec.guards.get("day_and_clock_apart")
+            and _day_and_clock_apart(tokens, consumed, rep, engine, text)):
         return None
     consumed = _fold_day_label(tokens, consumed, engine.spec)
     span, consumed = _fold_day_early(tokens, span, consumed, engine.spec)

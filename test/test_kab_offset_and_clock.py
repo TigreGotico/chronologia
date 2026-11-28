@@ -98,3 +98,12 @@ def test_story_opener_guard_stays_in_kabyle():
                              "da", ANCHOR)
     assert found is not None
     assert found.span.start.datetime() == datetime(2017, 6, 28, 13, 4)
+
+
+def test_day_and_clock_guard_stays_in_kabyle():
+    # Catalan sets no "day_and_clock_apart" guard, so the offset stands.
+    found = extract_timespan(
+        "La meva àvia diu que d'aquí a cinc dies podrem collir les primeres tomaques de l'hort.",
+        "ca", ANCHOR)
+    assert found is not None
+    assert found.span.start.datetime() == datetime(2017, 7, 2, 13, 4)
