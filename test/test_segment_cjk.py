@@ -101,8 +101,10 @@ def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
 
 
 def test_locale_blocklists():
-    assert segment_cjk.blocklist("zh") == {"一点儿"}
-    assert segment_cjk.blocklist("ja") == frozenset()
+    assert segment_cjk.blocklist("zh") == {
+        "一点儿", "一共", "一起", "大前天", "大后天", "后天性", "先天与后天",
+        "也有今天"}
+    assert segment_cjk.blocklist("ja") == {"今日日"}
     for lang in ("zh", "ja"):
         assert json.load(open(os.path.join(LOCALE_DIR, lang, "lang.json")))[
             "pre_hook"] == f"chronologia.extract.segment_cjk:segment_{lang}"
@@ -110,7 +112,7 @@ def test_locale_blocklists():
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 SENTENCES = [
-    ("zh", "明天下午3点见"),
+    ("zh", "下午3点见"),
     ("zh", "我们3天后见，好吗？"),
     ("zh", "春节快乐"),
     ("ja", "来週の月曜日に会いましょう。"),

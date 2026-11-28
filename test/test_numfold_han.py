@@ -113,11 +113,11 @@ def test_shipped_hook_binds_nothing_yet():
 
 
 @pytest.mark.parametrize("lang", ["zh", "ja"])
-def test_base_grammar_is_wholly_disabled(lang):
+def test_base_grammar_allow_list(lang):
     with open(os.path.join(LOCALE_DIR, lang, "lang.json"),
               encoding="utf-8") as fh:
         disabled = json.load(fh)["base_grammar"]["disable"]
-    assert set(disabled) == set(BASE_GRAMMAR)
+    assert set(BASE_GRAMMAR) - set(disabled) == {"named_day"}
 
 
 def test_scan_numeral_run_is_one_word_and_stops_at_a_surface():
