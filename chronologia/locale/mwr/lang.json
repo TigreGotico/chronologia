@@ -43,6 +43,10 @@
  "guards": {
   "bare_year_min_digits": 4
  },
+ "positions": {
+  "from": "post",
+  "until": "post"
+ },
  "number_fold": {},
  "base_grammar": {
   "marker_position": "post",

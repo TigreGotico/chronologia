@@ -957,6 +957,41 @@ class ConstructionMatcher:
                             in self.spec.connectors.get(
                                 "daypart_refused_next", frozenset())):
                         continue
+                    # A weekday that a word before it leaves undated
+                    # (Marwari "ईस्टर रै अदीतवार", "काल सोमवार"), or that
+                    # opens a range or an offset after it ("सोमवार सूं",
+                    # "मंगळवार रै पछै"), gives no reading of its own.  The
+                    # lists are locale facts (``marker_weekday_refused_prev
+                    # .voc``, ``marker_weekday_refused_next.voc``).
+                    if name in ("weekday_ref", "weekday_of_week") and (
+                            (start > 0 and tokens[start - 1].text
+                             in self.spec.connectors.get(
+                                 "weekday_refused_prev", frozenset()))
+                            or any(t.text in self.spec.connectors.get(
+                                "weekday_refused_next", frozenset())
+                                for t in tokens[end:end + 2])):
+                        continue
+                    # In such a locale a week word right before a weekday
+                    # ("आगलै हफ्तै सोमवार सूं", "इण हफ्तै रै सनीचर") is
+                    # part of the weekday phrase: it reads only with it.
+                    if (name == "rel_period"
+                            and self.spec.connectors.get(
+                                "weekday_refused_next")
+                            and any(t.text in self.spec.weekdays
+                                    for t in tokens[end:end + 2])):
+                        continue
+                    # A period next to a genitive names a day of something
+                    # else: "आगलै हफ्तै रै सनीचर" (a day of next week),
+                    # "मंगळवार रै आगलै दिन" (the day after Tuesday).  The
+                    # list is a locale fact (``marker_period_refused_genitive
+                    # .voc``).
+                    if name == "rel_period":
+                        _gen = self.spec.connectors.get(
+                            "period_refused_genitive", frozenset())
+                        if ((end < len(tokens) and tokens[end].text in _gen)
+                                or (start > 0
+                                    and tokens[start - 1].text in _gen)):
+                            continue
                     # A count right after a genitive counts from the noun
                     # before it, not from now: Marwari "क्रिसमस रै दो दिन
                     # पछै" is two days after Christmas.  Where that noun is

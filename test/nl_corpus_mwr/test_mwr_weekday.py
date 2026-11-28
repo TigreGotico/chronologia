@@ -57,3 +57,24 @@ def test_marked_weekday(text, gold):
 ])
 def test_no_date(text):
     assert extract_timespan(text, "mwr", ANCHOR) is None
+
+
+def test_weekday_range_with_tai():
+    r = extract_timespan("मेळो सोमवार सूं गुरुवार ताई चालसी", "mwr", ANCHOR)
+    assert (r.span.start, r.span.end) == (datetime(2017, 7, 3),
+                                          datetime(2017, 7, 7))
+
+
+# Each phrase names a day that this locale cannot compute, so a bare weekday
+# reading would be a wrong date.
+@pytest.mark.parametrize("text", [
+    "मेळो आगलै हफ्तै सोमवार सूं गुरुवार तांई चालसी",
+    "म्हे ईस्टर रै अदीतवार नै गिरजाघर जासां",
+    "भुआजी काल सोमवार नै आया",
+    "परसूं अदीतवार नै म्हे मेळै में गया",
+    "आगलै हफ्तै मंगळवार रै पछै आळै दिन आसी",
+    "पछलै हफ्तै मंगळवार रै आगलै दिन म्हैं जीम्यो",
+    "बैन आगलै हफ्तै रै सनीचर नै आवैला",
+])
+def test_undated_weekday_phrase_refused(text):
+    assert extract_timespan(text, "mwr", ANCHOR) is None
