@@ -5477,18 +5477,18 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
     if not indef or not consumed:
         return False
 
-    def surface(t):
-        return t.char_start is not None and text[t.char_start:t.char_end].lower()
-
-    # The marker before a lone singular day is "one day" in a story, not an
-    # offset: Kabyle "deg yiwen wass" (Hanoteau 1906, "iioun ouass", "Un
-    # jour").
-    for i in consumed:
-        if (i >= 2 and tokens[i].text in spec.singular_units
-                and spec.units.get(tokens[i].text) == "day"
-                and surface(tokens[i - 1]) in indef
-                and tokens[i - 2].text in spec.directions):
-            return True
+    # "One day" opening a story names no date: Kabyle "deg yiwen wass"
+    # (Hanoteau 1906, "iioun ouass", "Un jour").  The shapes are a locale
+    # fact (``marker_story_opener.voc``).
+    opener = spec.connectors.get("story_opener")
+    if opener:
+        for i in consumed:
+            if i >= 2 and all(tokens[k].char_start is not None
+                              for k in (i - 2, i)):
+                said = " ".join(text[tokens[k].char_start:tokens[k].char_end]
+                                .lower() for k in range(i - 2, i + 1))
+                if said in opener:
+                    return True
 
     def part(t):
         return t.text in spec.dayparts or t.text in spec.meridiems

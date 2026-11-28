@@ -85,3 +85,16 @@ def test_counted_days_with_relative_clause_are_no_offset():
         "kab", ANCHOR)
     assert found is not None
     assert found.span.start.datetime() == datetime(2018, 1, 1)
+
+
+def test_story_opener_one_day_is_no_date():
+    assert extract_timespan("Deg yiwen wass, yekcem s axxam.", "kab",
+                            ANCHOR) is None
+
+
+def test_story_opener_guard_stays_in_kabyle():
+    # Danish "om en dag" is "in one day"; kab "deg yiwen wass" is no date.
+    found = extract_timespan("Om en dag lander min søster i København.",
+                             "da", ANCHOR)
+    assert found is not None
+    assert found.span.start.datetime() == datetime(2017, 6, 28, 13, 4)
