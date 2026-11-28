@@ -8,7 +8,7 @@ verify: .venv/bin/python -m doctest docs/languages/zh.md
 see: docs/languages/index.md, docs/extraction.md
 -->
 
-The Chinese (`zh`) locale ships no date vocabulary. Each phrase returns nothing. Each word that the locale adds needs a source.
+The Chinese (`zh`) locale ships only the wide weekday names, `星期一` to `星期日`, from Unicode CLDR 47 (`dates/calendars/gregorian/days/format/wide`). It ships no constructions and disables every base construction, so each phrase returns nothing. Each word that the locale adds needs a source.
 
 ## Word segmentation
 

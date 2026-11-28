@@ -123,3 +123,18 @@ SENTENCES = [
 def test_extract_reads_nothing_yet(lang, text):
     assert extract_timespan(text, lang, anchor=ANCHOR) is None
     assert extract_timespans(text, lang, anchor=ANCHOR) == []
+
+
+WEEKDAY_SENTENCES = [
+    ("zh", "我们星期三见面吧", "星期三"),
+    ("ja", "水曜日に会いましょう", "水曜日"),
+]
+
+
+@pytest.mark.parametrize("lang,text,weekday", WEEKDAY_SENTENCES)
+def test_weekday_is_one_token_and_binds_nothing(lang, text, weekday):
+    spec = load_lang_spec(lang)
+    words = [t.text for t in spec.pre_hook(tokens(text))]
+    assert words.count(weekday) == 1
+    assert all(w == weekday or w.startswith(FILLER_MARK) for w in words)
+    assert extract_timespans(text, lang, anchor=ANCHOR) == []
