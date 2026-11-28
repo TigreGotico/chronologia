@@ -470,4 +470,3 @@ def _holiday_genitive(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 
 fold_hi = _compose(_devanagari_digits, _ordinal_rewrite, _cardinal_rewrite,
                    _kal_direction, _holiday_genitive)
-fold_mwr = _devanagari_digits

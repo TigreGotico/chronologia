@@ -1568,6 +1568,41 @@
    0
   ]
  },
+ "mwr": {
+  "clock": [
+   16,
+   16
+  ],
+  "dates": [
+   5,
+   5
+  ],
+  "durations": [
+   0,
+   0
+  ],
+  "holidays": [
+   0,
+   0
+  ],
+  "ranges": [
+   0,
+   0
+  ],
+  "ready": {},
+  "recurrence": [
+   0,
+   0
+  ],
+  "relative days": [
+   10,
+   10
+  ],
+  "spoken": [
+   0,
+   0
+  ]
+ },
  "nb": {
   "clock": [
    55,

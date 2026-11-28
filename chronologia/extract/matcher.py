@@ -948,6 +948,17 @@ class ConstructionMatcher:
                                 "daypart_refused", frozenset())
                             for k in range(max(0, start - 2), start))):
                         continue
+                    # A count right after a genitive counts from the noun
+                    # before it, not from now: Marwari "क्रिसमस रै दो दिन
+                    # पछै" is two days after Christmas.  Where that noun is
+                    # no date this locale reads, the offset gives no
+                    # reading.  The list is a locale fact
+                    # (``marker_offset_refused.voc``).
+                    if (name == "relative_offset" and start > 0
+                            and tokens[start - 1].text
+                            in self.spec.connectors.get(
+                                "offset_refused", frozenset())):
+                        continue
                     # A weekday joined to a market noun by a link word
                     # ("ssuq l letnayen", the Monday market) names the market,
                     # not a date.  Without the link the market is a place
