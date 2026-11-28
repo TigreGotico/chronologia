@@ -30,8 +30,7 @@ def span_rows(issue, rows):
 
 # (lang, text, anchor, seconds, remainder or None)
 DURATIONS = (
-    duration_rows(1206, [("nl", "vijf minuten na het uur", A_2017, 300, "na het uur")])
-    + duration_rows(1207, [
+    duration_rows(1207, [
         ("he", "ספירה לאחור של שלוש שעות ועשר דקות", A_2017, 11400, None),
         ("he", "שלוש שעות ועשר דקות", A_2017, 11400, None),
     ])
@@ -44,8 +43,6 @@ DURATIONS = (
     ])
     + duration_rows(1210, [
         ("da", "ni og fyrre sekunder", A_2017, 49, None),
-        ("kab", "mraw d yiwen n tesdidin", A_2017, 660, None),
-        ("kab", "mraw d sin n tesdidin", A_2017, 720, None),
         ("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None),
     ])
     + duration_rows(1211, [
@@ -123,9 +120,6 @@ SPANS = (
         ("gl", "desde o día 10 ata as 8 da noite", A_2026, datetime(2026, 2, 10), None, None),
         ("it", "tra il giorno 10 e le 8 di sera", A_2026, datetime(2026, 2, 10), None, None),
         ("ca", "entre el dia 10 i les 8 del vespre", A_2026, datetime(2026, 2, 10), None, None),
-    ])
-    + span_rows(1234, [
-        ("it", "stasera dieci meno un quarto", datetime(2026, 10, 17, 12, 0), datetime(2026, 10, 17, 21, 45), None, None),
     ])
     + span_rows(1254, [
         ("en", "9:30 utc", A_2017, datetime(2017, 6, 27, 21, 30, tzinfo=UTC), None, None),

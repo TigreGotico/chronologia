@@ -45,6 +45,7 @@ from typing import Dict, FrozenSet, List, Tuple
 
 from chronologia.extract.base_grammar import (BASE_GRAMMAR,
                                               MARKER_POSTFIX_ORDERS,
+                                              MONTH_PART_POSTFIX_ORDERS,
                                               SEASON_YEAR_FIRST_ORDERS)
 from chronologia.extract.compiler import PRECEDENCE, UNIMPLEMENTED
 from chronologia.extract.numlayer import NUMBER_FOLD_KEYS, NUMBER_FOLD_ROWS
@@ -113,6 +114,7 @@ SLOT_VOCAB_ATTR: Dict[str, str] = {
     "MARKER": "directions",
     "DIRECTION_MARKER": "directions",
     "DAY_WORD": "named_days",
+    "WEEK_IDIOM": "week_idioms",
     "REL_MARKER": "rel_markers",
     "WEEKEND": "weekend_words",
     "WEEKDAY": "weekdays",
@@ -152,7 +154,8 @@ _NON_VOC_SLOTS: FrozenSet[str] = frozenset({"HOLIDAY"})
 #: order; any other optional connector without vocabulary is a typo.
 _SHARED_CONNECTORS: FrozenSet[str] = frozenset(
     tok.rstrip("?")
-    for orders in (BASE_GRAMMAR, MARKER_POSTFIX_ORDERS, SEASON_YEAR_FIRST_ORDERS)
+    for orders in (BASE_GRAMMAR, MARKER_POSTFIX_ORDERS,
+                   MONTH_PART_POSTFIX_ORDERS, SEASON_YEAR_FIRST_ORDERS)
     for raws in orders.values() for raw in raws for tok in raw.split()
     if not tok.rstrip("?").isupper())
 
@@ -191,7 +194,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "week_start", "dmy", "hemisphere", "prefer_future", "bare_half_to",
     "bare_quarter_to", "toward_hour_12h", "bare_half_past",
     "bare_quarter_past", "weekend_start",
-    "daypart_proper_noun_guard", "since_directional", "bare_at_markers",
+    "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
+    "bare_at_markers",
     "duration_count_follows_unit",
     "clock_of_recurrence"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits"})

@@ -273,6 +273,10 @@ class Conventions:
     # capital does not distinguish a proper noun.  A fact, not logic -- the
     # matcher reads it, mirroring the es/gl/pt bare-daypart drop for "mañana".
     daypart_proper_noun_guard: bool = False
+    # A bare day part reads only at the start of a sentence or next to a
+    # date or clock word: "রাতে ... আসর বসবে" is tonight, while "বর্ষার ভেজা
+    # সকালে" (on a wet monsoon morning) names no day.
+    bare_daypart_initial: bool = False
     # "since A until B" is a DIRECTIONAL range: "since" past-anchors the start
     # (its most recent past occurrence) while "until" places the end at-or-after
     # that start, so "since monday until friday" reads [last monday, next
@@ -452,6 +456,21 @@ class LangSpec:
     # per-calendar day-subdivision name (a lang.json fact); its unit->fraction
     # table lives in cycles.DAY_SUBDIVISIONS (French decimal time: 10h/100m/100s)
     day_subdivision: Optional[str] = None
+    # "<day> en huit" (fr): the numeral of a day-counted week idiom ->
+    # the number of weeks it adds, from ``week_idiom_<weeks>.voc``.  The
+    # named day is day one, so "huit" (eight) is one week on.
+    week_idioms: Mapping[str, int] = field(default_factory=dict)
+    # Word sets of the week idiom and of the "huit jours" reading, kept out of
+    # ``connectors`` because they are function words ("à", "ou", "pour") that
+    # must not become link words of other readings: what may follow the idiom
+    # (``marker_week_idiom_follow.voc``), what joins a second idiom to it
+    # (``marker_week_idiom_join.voc``), and what keeps a count of days
+    # literal before the count or after the day noun
+    # (``marker_day_count_literal_before/after.voc``).
+    week_idiom_follow: FrozenSet[str] = frozenset()
+    week_idiom_join: FrozenSet[str] = frozenset()
+    day_count_literal_before: FrozenSet[str] = frozenset()
+    day_count_literal_after: FrozenSet[str] = frozenset()
     # regnal era surface -> (sequence key, segment name), from the
     # regnal_<seqkey>_<segname>.voc filename convention (Japanese nengō)
     regnal_names: Mapping[str, Tuple[str, str]] = field(default_factory=dict)

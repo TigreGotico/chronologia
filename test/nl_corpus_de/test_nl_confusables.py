@@ -58,14 +58,12 @@ def test_confusable_returns_none(text):
 
 _RESOLVED = [
     'ein verlorenes jahrzehnt',
+    'august als vorname',
 ]
 
 _LIMITATIONS = [
     pytest.param(
         'juni als name',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
-    pytest.param(
-        'august als vorname',
         marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
     pytest.param(
         'der frühling der völker',
@@ -85,9 +83,7 @@ _LIMITATIONS = [
     pytest.param(
         'mai ich helfen',
         marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
-    pytest.param(
-        'weihnachten kam früh',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='temporal token inside a fixed idiom binds literally; downstream concern', strict=True)),
+    'weihnachten kam früh',
 ]
 
 

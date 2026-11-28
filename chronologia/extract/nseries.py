@@ -34,6 +34,7 @@ from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import NUMTAG_LANGS
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
+from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
@@ -44,6 +45,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _exclusion_vetoes, _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
+                                          _is_whole_duration, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
@@ -125,7 +127,7 @@ def extract_duration(
     The calendar units (month, year, decade) have no fixed length, so they
     are counted on the calendar from ``anchor``: "3 months" from 31 January
     is the time to 30 April.  A ``date`` anchor is its midnight.  With no
-    anchor a calendar unit has no length, and a text naming one returns
+    anchor a calendar unit has no length, and a text that counts one returns
     ``None``.  The months are added first and a day the new month lacks is
     pinned to its last day, then the fixed-width units are added (W3C XML
     Schema 1.1 Part 2, E.3.3 "Adding durations to dateTimes": "The ·months·
@@ -180,7 +182,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     cached engine object is reused, and no lang-string plumbing has to be
     threaded through the single-span resolver just for this.
 
-    With no ``anchor`` a calendar unit has no length, and a text naming one
+    With no ``anchor`` a calendar unit has no length, and a text counting one
     returns ``None``.  With ``calendar_needs_marker`` the text must name a
     calendar unit right after a duration marker ("for 3 months"), or the
     result is ``None``.
@@ -275,6 +277,11 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         return None, k
 
     calendar_months = _DUR_CALENDAR_MONTHS if anchor is not None else {}
+    # "l'ora", "the hour": a definite article counts one only when the text
+    # names no other length ("dura dodici giorni ... non vedo l'ora").
+    definite = articles - indef - {
+        s for s, v in spec.quantifiers.items() if v == 1.0}
+    definite_reads = []
     total = 0.0
     months = 0.0
     found = False
@@ -372,6 +379,10 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                            if m.construction == "clock_time"]
         return any(start < count_at and unit_at < end
                    for start, end in clock_spans)
+
+    # each length read in the loop below, as (unit, count, start, end), so a
+    # range of two lengths can keep only its upper bound
+    parts = []
 
     def _add(kind, count):
         nonlocal total, months
@@ -572,13 +583,22 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                     count_tok.index, j):
                 i += 1
                 continue
-            _add(unit, count)
-            found = True
-            consumed.update(range(i, end))
+            if article_one in definite:
+                definite_reads.append((unit, count, range(i, end)))
+            else:
+                _add(unit, count)
+                parts.append((unit, count, i, end))
+                found = True
+                consumed.update(range(i, end))
             i = end
             continue
         i += 1
 
+    if not found:
+        for unit, count, span in definite_reads:
+            _add(unit, count)
+            found = True
+            consumed.update(span)
     if not found:
         return None
     # A connective "and" bridging two consumed components ("two hours *and*
@@ -588,6 +608,27 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         if (k not in consumed and tokens[k].text in and_words
                 and k - 1 in consumed and k + 1 in consumed):
             consumed.add(k)
+    # A range whose two ends each carry a unit ("8 days to 15 days", "huit
+    # jours à quinze jours") is read as its upper bound too, as "3 to 5 days"
+    # is below: the two lengths are not added.  The ends must be both fixed or
+    # both calendar lengths, joined by one range-``to`` word and nothing else.
+    to_words = {words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
+                if len(words) == 1}
+    for (u1, c1, s1, e1), (u2, c2, s2, e2) in zip(parts, parts[1:]):
+        # the word may also open the second length, read as its article
+        # (pt "de 6 horas a 8 horas")
+        joined = (s2 == e1 + 1 or s2 == e1 and e2 - s2 > 2) \
+            and tokens[e1].text in to_words
+        if not (joined and (u1 in calendar_months) == (u2 in calendar_months)):
+            continue
+        if u1 in calendar_months:
+            low = (u1, c1) if (c1 * calendar_months[u1]
+                               <= c2 * calendar_months[u2]) else (u2, c2)
+        else:
+            low = (u1, c1) if (c1 * _DUR_UNIT_SECONDS[u1]
+                               <= c2 * _DUR_UNIT_SECONDS[u2]) else (u2, c2)
+        _add(low[0], -low[1])
+        consumed.add(e1)
     # A duration RANGE ("3 to 5 days", "2-4 hours") is read as its UPPER bound
     # -- the widest length the phrase can mean -- since the public return type
     # is a single ``timedelta``, not an interval.  The lower bound plus its
@@ -638,12 +679,18 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     # answer, not a partial one.  Any unconsumed calendar-unit surface means
     # the phrase named a length this function cannot express in whole; honour
     # the "3 months" convention across the whole compound and refuse.
+    # A unit after a count or an article ("3 days into the month") blocks
+    # the reading; "dieses Jahr" / "este ano" beside "acht Tage" does not.
+    count_words = articles | fracs.keys() | {
+        s for s, v in spec.quantifiers.items() if v == 1.0}
     for tok in tokens:
         if tok.index in consumed:
             continue
         kind = spec.units.get(tok.text)
         if kind is not None and kind not in _DUR_UNIT_SECONDS:
-            return None
+            prev = tokens[tok.index - 1] if tok.index else None
+            if prev is None or prev.is_number or prev.text in count_words:
+                return None
     from chronologia.extract.pipeline import render_remainder
     remainder = render_remainder(text, [t for t in tokens
                                         if t.index not in consumed])
@@ -1846,10 +1893,22 @@ def _ground_until(rec, text, ctx, lang, anchor):
         if k and low[:k] == words:
             stripped = " ".join(text.split()[k:])
             break
-    got = extract_timespan(stripped, lang, anchor=anchor)
-    if got is None:
+    # the until word is the cue that keeps a homograph date word ("bis August")
+    readings = reading.read(stripped, lang, anchor, first=True, endpoint=True)
+    if not readings:
         return None
-    return _replace(rec, until=got[0].start)
+    got = readings[0]
+    if got.kind == "span":
+        span, rem = got.span, got.remainder
+    else:
+        res = _point_result(stripped, got.tokens, got.span, got.claimed,
+                            got.match, _timespan_engine(lang), anchor)
+        if res is None:
+            return None
+        span, rem = res
+    if rem and _is_whole_duration(stripped, lang):
+        return None
+    return _replace(rec, until=span.start)
 
 
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):

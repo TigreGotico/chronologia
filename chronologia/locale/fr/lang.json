@@ -20,6 +20,12 @@
         "indef? NUM of? indef? UNIT MARKER"
       ]
     },
+    "day_week_idiom": {
+      "orders": [
+        "of? WEEKDAY week_idiom_in WEEK_IDIOM",
+        "of? DAY_WORD week_idiom_in WEEK_IDIOM"
+      ]
+    },
     "weekend_ref": {
       "orders": [
         "REL_MARKER WEEKEND",
@@ -94,6 +100,9 @@
     "clock_this_daypart": {
       "orders": [
         "at? CLOCK oclock? thisdeixis MERIDIEM ZONE?",
+        "at? HOUR oclock CLOCKDIR article? FRACTION thisdeixis MERIDIEM ZONE?",
+        "at? HOUR oclock CLOCKDIR article? MINUTE thisdeixis MERIDIEM ZONE?",
+        "at? HOUR oclock MINUTE thisdeixis MERIDIEM ZONE?",
         "at? HOUR oclock? thisdeixis MERIDIEM ZONE?"
       ]
     },

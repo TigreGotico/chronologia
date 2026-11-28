@@ -15,6 +15,7 @@ filename                meaning
 ``unit_<kind>.voc``     offset unit ``kind`` (day/week/month/year/...)
 ``jurisdiction_<code>.voc``  country/region-name surface -> jurisdiction code ``code``
 ``named_day_<off>.voc`` named day at day-offset ``off`` (signed)
+``week_idiom_<n>.voc``  numeral of a week idiom ("jeudi en huit") adding ``n`` weeks
 ``daypart_<name>.voc`` surfaces naming the time-of-day band ``name``
 ``marker_past.voc``     direction marker, sign -1
 ``marker_future.voc``   direction marker, sign +1
@@ -93,6 +94,10 @@ _EXACT = {
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_upcoming": (("upcoming", _SET),),
     "marker_alarm_joiner": (("alarm_joiners", _SET),),
+    "marker_week_idiom_follow": (("week_idiom_follow", _SET),),
+    "marker_week_idiom_join": (("week_idiom_join", _SET),),
+    "marker_day_count_literal_before": (("day_count_literal_before", _SET),),
+    "marker_day_count_literal_after": (("day_count_literal_after", _SET),),
 }
 
 # ``<prefix><rest>.voc``: every surface maps to ``convert(rest)`` in each
@@ -103,6 +108,7 @@ _PREFIXED: List[Tuple[str, Tuple[str, ...], Callable[[str], Any]]] = [
     ("unit_dual_", ("dual_units",), str),
     ("unit_", ("units",), str),
     ("named_day_", ("named_days",), int),
+    ("week_idiom_", ("week_idioms",), int),
     ("clock_fraction_prev_", ("clock_fractions_prev", "clock_fractions"), int),
     ("clock_fraction_", ("clock_fractions",), int),
     ("clock_dir_minute_", ("clock_dir_minutes",), int),
@@ -239,7 +245,16 @@ def _add_cycle(tables: dict, lang: str, base: str, surfaces: List[str]) -> None:
         dict.fromkeys(surfaces, int(num)))
 
 
+def _add_cued_day(tables: dict, lang: str, base: str, surfaces: List[str]) -> None:
+    # A day adjective whose frequent sense is "present-day": a named day that
+    # reads only with a cue beside it (see timespan._cued_day_veto).
+    tables["named_days"].update(dict.fromkeys(surfaces, int(base[len("named_day_cued_"):])))
+    cued = tables["connectors"].get("cued_day", frozenset())
+    tables["connectors"]["cued_day"] = cued | frozenset(surfaces)
+
+
 _SPECIAL = (
+    ("named_day_cued_", _add_cued_day),
     ("month_", _add_month),
     ("weekday_", _add_weekday),
     ("regnal_", _add_regnal),
@@ -337,6 +352,7 @@ def _conventions(conv: dict) -> Conventions:
             "duration_count_follows_unit", False),
         daypart_proper_noun_guard=conv.get(
             "daypart_proper_noun_guard", False),
+        bare_daypart_initial=conv.get("bare_daypart_initial", False),
         bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
         weekend_start=conv.get("weekend_start", 5))
