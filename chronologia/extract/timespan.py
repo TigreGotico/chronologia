@@ -4112,6 +4112,81 @@ def _homograph_veto(tokens, match, spec) -> bool:
     return True
 
 
+def _indefinite_frame_veto(tokens, match, spec) -> bool:
+    """True for a reading inside a frame that an indefinite article opens.
+
+    "Numa manhã de inverno", "una mattina d'inverno" and "op een koude
+    ochtend in de herfst" set a scene and name no date.  The frame is an
+    article from ``marker_frame_indef.voc`` (or the spelled numeral 1 that
+    the tokenizer folds it into), at most one adjective, and a word from
+    ``marker_frame_noun.voc``.  The veto drops the
+    daypart itself, the article read as a clock hour ("uma manhã" as 1 am),
+    the article read as an ordinal ("um dia útil" as day 1), and a bare
+    season or month glued to the frame by "of" or "in".  A number or a
+    relative marker in the reading keeps it.  A language with no such file is
+    untouched.
+    """
+    articles = spec.connectors.get("frame_indef")
+    if not articles:
+        return False
+    heads = spec.connectors.get("frame_noun", frozenset())
+    glue = spec.connectors.get("of", frozenset()) | spec.connectors.get("in", frozenset())
+    b, e = match.span
+    c = match.construction
+
+    def article(t):
+        spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+        return t.raw.lower() in articles or (t.value == 1 and spelled)
+
+    def frame_head(i):
+        if not (0 <= i < len(tokens)) or tokens[i].text not in heads:
+            return False
+        for j in (i - 1, i - 2):
+            if j < 0:
+                return False
+            if article(tokens[j]):
+                return True
+            if tokens[j].is_number or tokens[j].text in glue:
+                return False
+        return False
+
+    if c == "daypart_ref" and e - b == 1:
+        return frame_head(b)
+    if c in ("clock_time", "scoped_ordinal") and e - b == 2:
+        return article(tokens[b]) and frame_head(b + 1)
+    if c in ("season_ref", "calendar_date"):
+        if c == "calendar_date" and set(match.slots) != {"MONTH"}:
+            return False
+        if any(t.is_number or t.text in spec.rel_markers for t in tokens[b:e]):
+            return False
+        # back over the glue and its article ("in de", "de", "d"), then over
+        # at most one adjective after the head ("manhã fria de inverno")
+        skip = glue | spec.connectors.get("article", frozenset())
+        i, glued = b, False
+        while i < e and tokens[i].text in skip:
+            glued, i = glued or tokens[i].text in glue, i + 1
+        i = b - 1
+        while i >= 0 and b - i <= 2 and tokens[i].text in skip:
+            glued, i = glued or tokens[i].text in glue, i - 1
+        return glued and (frame_head(i) or frame_head(i - 1))
+    return False
+
+
+def _noun_homograph_veto(tokens, match, spec) -> bool:
+    """True for a one-word reading of a word in ``marker_noun_homograph.voc``
+    right after a word in ``marker_noun_determiner.voc``.
+
+    Portuguese "mar" is the abbreviation of "março" and the noun "sea".  A
+    month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
+    Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
+    """
+    words = spec.connectors.get("noun_homograph")
+    b, e = match.span
+    if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
+        return False
+    return tokens[b - 1].text in spec.connectors.get("noun_determiner", frozenset())
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -4139,7 +4214,9 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stranded_year_veto(tokens, match, spec)
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
-            or _bare_holiday_modifier_veto(tokens, match, spec))
+            or _bare_holiday_modifier_veto(tokens, match, spec)
+            or _indefinite_frame_veto(tokens, match, spec)
+            or _noun_homograph_veto(tokens, match, spec))
 
 
 #: connectors that mark the holiday next to them as a time ("on/at/during
