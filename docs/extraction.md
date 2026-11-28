@@ -756,7 +756,7 @@ Digit runs become numeric tokens. Everything else is language-neutral. Three per
 
 **3. The number fold** (the `number_fold` object of `lang.json`). The tokenizer only sees *digit* numbers, but people write "the twenty fifth" and "the third week". This pass folds each spelled number into one digit token, so a `DAY`/`YEAR`/`ORD` slot binds the same whether the writer typed `5` or `five`.
 
-numtag reads the numbers of 40 of the 61 locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
+numtag reads the numbers of 42 of the 65 locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
 
 The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (da, de, fy, id, kab, ms, nb, nl, nn and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
 
@@ -1257,9 +1257,9 @@ The locale linter in `test/test_locale_schema.py` enforces two further **data-qu
 
 ### Performance: lazy, cached per-locale loading
 
-`import chronologia` reads **no** locale data: not one of the 61 `locale/<code>/` directories is touched at import. The library reads, expands and compiles the vocabulary of a language into an engine the **first** time you call an `extract_*` function for it. It then caches that engine for the lifetime of the process. A second call for the same language never reads a file again.
+`import chronologia` reads **no** locale data: not one of the 65 `locale/<code>/` directories is touched at import. The library reads, expands and compiles the vocabulary of a language into an engine the **first** time you call an `extract_*` function for it. It then caches that engine for the lifetime of the process. A second call for the same language never reads a file again.
 
-So an embedded voice target that speaks one language pays for one locale, not all 61, and pays for it once. A lock guards the cache. So concurrent first calls from different threads are safe: each language is compiled once, and every later call returns the identical engine.
+So an embedded voice target that speaks one language pays for one locale, not all 65, and pays for it once. A lock guards the cache. So concurrent first calls from different threads are safe: each language is compiled once, and every later call returns the identical engine.
 
 The first call for a language expands its `.voc` files and loads its number reader. The first call in a process also loads the numtag lexicons. Depending on the language and the machine, that first call takes from a fraction of a second to a few seconds. Later calls for the same language take milliseconds.
 

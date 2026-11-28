@@ -8,7 +8,7 @@ verify: .venv/bin/python -c 'exec("import os,re,glob\nfrom chronologia import CA
 see: README.md, CONTRIBUTING.md, docs/index.md
 -->
 
-chronologia reads dates that people write in 61 languages and computes across 18 calendars, timelines, holidays, the sun and the moon. Its answers are spans with a width and a basis, and the library returns nothing where it cannot be right.
+chronologia reads dates that people write in 65 languages and computes across 18 calendars, timelines, holidays, the sun and the moon. Its answers are spans with a width and a basis, and the library returns nothing where it cannot be right.
 
 ## Map
 
@@ -44,7 +44,7 @@ Write the test first and check that it fails before the fix. Derive every expect
 
 Every holiday rule needs a frozen gold value in `test/holiday_golds/`. A tier floor stops the provenance counts from shrinking ([docs/transparency.md](docs/transparency.md)).
 
-Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 21 locales use their own `numfold_*` module. The table is in [docs/languages/index.md](docs/languages/index.md).
+Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 23 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
 
 Ambiguous phrases follow [docs/rulings.md](docs/rulings.md). A change to a ruling changes that page. `test/ruling17_pins.txt`, `test/ruling23_pins.txt` and `test/ruling1_pins.txt` list the tests whose expected value a ruling changed. `test/test_ruling1_pins.py` checks that every test in `test/ruling1_pins.txt` still exists.
 
