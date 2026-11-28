@@ -100,10 +100,10 @@ def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
         == list(spec.named_days)
 
 
-def test_locales_ship_empty_blocklists():
+def test_locale_blocklists():
+    assert segment_cjk.blocklist("zh") == {"一点儿"}
+    assert segment_cjk.blocklist("ja") == frozenset()
     for lang in ("zh", "ja"):
-        path = os.path.join(LOCALE_DIR, lang, "segment_blocklist.txt")
-        assert open(path, encoding="utf-8").read() == ""
         assert json.load(open(os.path.join(LOCALE_DIR, lang, "lang.json")))[
             "pre_hook"] == f"chronologia.extract.segment_cjk:segment_{lang}"
 

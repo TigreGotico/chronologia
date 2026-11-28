@@ -37,5 +37,6 @@
       "weekend_of_month"
     ]
   },
-  "pre_hook": "chronologia.extract.segment_cjk:segment_zh"
+  "pre_hook": "chronologia.extract.segment_cjk:segment_zh",
+  "hook": "chronologia.extract.numfold_zh:fold_zh"
 }
