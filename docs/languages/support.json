@@ -1243,6 +1243,43 @@
    0
   ]
  },
+ "ja": {
+  "clock": [
+   0,
+   0
+  ],
+  "dates": [
+   0,
+   0
+  ],
+  "durations": [
+   0,
+   0
+  ],
+  "holidays": [
+   0,
+   0
+  ],
+  "ranges": [
+   0,
+   0
+  ],
+  "ready": {
+   "ja": false
+  },
+  "recurrence": [
+   0,
+   0
+  ],
+  "relative days": [
+   0,
+   0
+  ],
+  "spoken": [
+   0,
+   0
+  ]
+ },
  "ka": {
   "clock": [
    38,
@@ -2293,6 +2330,43 @@
   "relative days": [
    51,
    51
+  ],
+  "spoken": [
+   0,
+   0
+  ]
+ },
+ "zh": {
+  "clock": [
+   0,
+   0
+  ],
+  "dates": [
+   0,
+   0
+  ],
+  "durations": [
+   0,
+   0
+  ],
+  "holidays": [
+   0,
+   0
+  ],
+  "ranges": [
+   0,
+   0
+  ],
+  "ready": {
+   "zh": false
+  },
+  "recurrence": [
+   0,
+   0
+  ],
+  "relative days": [
+   0,
+   0
   ],
   "spoken": [
    0,

@@ -1,0 +1,148 @@
+# -*- coding: utf-8 -*-
+"""Dictionary scan of unspaced Han and kana text, for Chinese and Japanese.
+
+Chinese and Japanese write no spaces between words, so the shared tokenizer
+hands a whole clause over as ONE token.  This module cuts each Han or kana
+token into the words the engine reads.
+
+The scan goes left to right.  At each position it takes the longest
+dictionary surface that starts there.  Characters where no surface starts
+collect into one filler token per unmatched span.  A filler binds no slot:
+its ``text`` starts with a private-use character that no vocabulary holds,
+and its ``raw`` keeps the source characters for the remainder.
+
+A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
+matched before the dictionary.  A blocklist word becomes filler, so a
+dictionary surface inside it never reads.
+
+The dictionary is the locale's own ``.voc`` surfaces, so a surface cannot be
+segmentable but unmatchable.  A token longer than :data:`MAX_RUN` is prose,
+and it becomes one filler without a scan.
+"""
+from __future__ import annotations
+
+import functools
+import glob
+import os
+from typing import FrozenSet, List, Tuple
+
+from chronologia.extract.model import Token
+from chronologia.extract.numfold_engine import reindex
+
+_LOCALE_ROOT = os.path.join(os.path.dirname(__file__), os.pardir, "locale")
+
+#: the first character of every filler ``text``; Unicode private use, so no
+#: locale surface can equal a filler.
+FILLER_MARK = ""
+
+#: a token longer than this is prose and is not scanned.
+MAX_RUN = 256
+
+_RANGES = ((0x3040, 0x30FF),    # hiragana, katakana, the prolonged sound mark
+           (0x3400, 0x4DBF),    # CJK extension A
+           (0x4E00, 0x9FFF),    # CJK unified ideographs
+           (0xF900, 0xFAFF),    # CJK compatibility ideographs
+           (0x20000, 0x2FA1F))  # CJK extensions B and later
+
+
+def is_cjk(text: str) -> bool:
+    """Whether every character of ``text`` is Han or kana."""
+    return bool(text) and all(
+        any(lo <= ord(ch) <= hi for lo, hi in _RANGES) for ch in text)
+
+
+def _read_words(path: str) -> FrozenSet[str]:
+    words = set()
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip().lower()
+            if line and not line.startswith("#") and is_cjk(line):
+                words.add(line)
+    return frozenset(words)
+
+
+@functools.cache
+def dictionary(lang: str) -> FrozenSet[str]:
+    """Every Han or kana surface in the ``.voc`` files of ``lang``."""
+    words = set()
+    for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, "*.voc")):
+        words |= _read_words(path)
+    return frozenset(words)
+
+
+@functools.cache
+def blocklist(lang: str) -> FrozenSet[str]:
+    """The words of ``lang`` that always become filler."""
+    path = os.path.join(_LOCALE_ROOT, lang, "segment_blocklist.txt")
+    return _read_words(path) if os.path.exists(path) else frozenset()
+
+
+def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
+    """The length of the longest word of ``words`` at ``run[i:]``, or 0."""
+    for j in range(min(len(run), i + longest), i, -1):
+        if run[i:j] in words:
+            return j - i
+    return 0
+
+
+def scan(run: str, words: FrozenSet[str],
+         blocked: FrozenSet[str] = frozenset()) -> List[Tuple[int, int, bool]]:
+    """Cut ``run`` into ``(start, end, is_word)`` spans that cover it.
+
+    ``is_word`` is ``False`` for a filler span.  Adjacent filler merges.
+    """
+    if len(run) > MAX_RUN:
+        return [(0, len(run), False)]
+    max_word = max(map(len, words), default=0)
+    max_block = max(map(len, blocked), default=0)
+    spans: List[Tuple[int, int, bool]] = []
+    i, n = 0, len(run)
+    while i < n:
+        size = _longest(run, i, blocked, max_block)
+        is_word = False
+        if not size:
+            size = _longest(run, i, words, max_word)
+            is_word = bool(size)
+            size = size or 1
+        if not is_word and spans and not spans[-1][2]:
+            spans[-1] = (spans[-1][0], i + size, False)
+        else:
+            spans.append((i, i + size, is_word))
+        i += size
+    return spans
+
+
+def _piece(tok: Token, run: str, start: int, end: int, is_word: bool) -> Token:
+    text = run[start:end]
+    base = tok.char_start
+    return Token(text=text if is_word else FILLER_MARK + text,
+                 raw=tok.raw[start:end] if len(tok.raw) == len(run) else text,
+                 index=tok.index,
+                 char_start=None if base is None else base + start,
+                 char_end=None if base is None else base + end)
+
+
+def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
+                   blocked: FrozenSet[str] = frozenset()) -> Tuple[Token, ...]:
+    """Replace each Han or kana token by its scanned words and fillers."""
+    out: List[Token] = []
+    changed = False
+    for tok in tokens:
+        if tok.is_number or not is_cjk(tok.text):
+            out.append(tok)
+            continue
+        spans = scan(tok.text, words, blocked)
+        if len(spans) == 1 and spans[0][2]:
+            out.append(tok)
+            continue
+        changed = True
+        out.extend(_piece(tok, tok.text, *span) for span in spans)
+    return reindex(out) if changed else tokens
+
+
+def segment_zh(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    return segment_tokens(tokens, dictionary("zh"), blocklist("zh"))
+
+
+def segment_ja(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    return segment_tokens(tokens, dictionary("ja"), blocklist("ja"))

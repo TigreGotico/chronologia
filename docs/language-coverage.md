@@ -1,25 +1,26 @@
 # Language coverage
 
 <!-- agent-hint
-covers: the three depth bands of the 61 locales and the constructions that early locales omit
+covers: the three depth bands of the 65 locales and the constructions that early locales omit
 source: chronologia/locale/
 generated: no
-verify: test $(find chronologia/locale -mindepth 1 -maxdepth 1 -type d | wc -l) -eq 62
+verify: test $(find chronologia/locale -mindepth 1 -maxdepth 1 -type d | wc -l) -eq 65
 see: docs/languages/index.md, docs/adding-a-language.md, CONTRIBUTING.md
 -->
 
 
-Sixty-one languages load. They are not all tested to the same depth, and three bands say how deep.
+Sixty-five languages load. They are not all tested to the same depth, and three bands say how deep.
 
 **Reviewed in depth:** English, Spanish, Portuguese, French, German, Dutch, Russian, Arabic and Hebrew. Each has a large phrase corpus that covers everyday speech, not only textbook forms: "quarter to four", "tonight at 8", "om de twee weken", "без пяти девять". Expect these languages to handle what a person types.
 
 **Broadly covered:** Italian, Polish, Czech, Slovak, Slovenian, Croatian, Bulgarian, Ukrainian, Swedish, Danish, Norwegian (Bokmål and Nynorsk), Finnish,
 Estonian, Hungarian, Greek, Turkish, Azerbaijani, Persian, Indonesian, Malay, Catalan, Galician, Romanian, Basque and Frisian. Each has its own test corpus. The tests run again whenever a shared mechanism changes, so the common constructions work. The idiomatic long tail is thinner, and bug reports help most there.
 
-**Early:** Albanian, Aragonese, Armenian, Asturian, Belarusian, Bengali, Esperanto, Filipino, Georgian, Hausa, Hindi, Icelandic, Irish, Kabyle,
+**Early:** Albanian, Aragonese, Armenian, Asturian, Belarusian, Bengali, Chinese, Esperanto, Filipino, Georgian, Hausa, Hindi, Icelandic, Irish, Japanese, Kabyle,
 Korean, Latvian, Lithuanian, Macedonian, Maltese, Mirandese, Occitan, Serbian, Swahili, Tamil, Thai, Vietnamese and Welsh. The vocabulary is in place and the engine is shared, so a lot already works. No native speaker has read these languages end to end. Several omit constructions that their source grammars do not use in the same way:
 
 - Welsh has no seasons and no millennium unit.
+- Chinese and Japanese ship no date vocabulary, so each phrase returns nothing.
 - Irish and Esperanto have no day parts.
 - Georgian has no century unit and no "every" quantifier. Armenian omits several markers.
 - Macedonian has no minutes-to-the-hour clock, because its own style guides count only forward from the hour.

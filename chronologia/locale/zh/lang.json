@@ -1,0 +1,13 @@
+{
+  "tokenizer": {
+    "split_contractions": false,
+    "ordinal_dot": false,
+    "decimal_comma": false
+  },
+  "constructions": {},
+  "conventions": {
+    "hemisphere": null,
+    "prefer_future": true
+  },
+  "pre_hook": "chronologia.extract.segment_cjk:segment_zh"
+}
