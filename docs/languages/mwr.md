@@ -22,11 +22,11 @@ Marwari sources are few. The locale ships only the surfaces that a source attest
 
 ## What ships
 
-**Months** are the Gregorian names of CLDR 47, locale `raj` (Rajasthani), as babel 2.18.0 ships them. CLDR has no `mwr` locale.
+**Months** are the Gregorian names of CLDR 47, locale `raj` (Rajasthani), as babel 2.18.0 ships them. CLDR has no `mwr` locale. The spelling सितंबर is also read: Narottamdas, spelling rule 42, p. 187, gives it as the form for this foreign word.
 
 **The day word** आज (today) is the first word of the time-adverb list in Swami Narottamdas, *Rājasthānī Vyākaraṇ*, §270, p. 69.
 
-**Units** are दिन / दिनां (day) and बरस / बरसां (year), from Narottamdas §270 and from example sentences in Bahal 1964.
+**Units** are दिन / दिनां (day) and बरस / बरसां (year), from Narottamdas §270 and from example sentences in Bahal 1964. घंटौ / घंटा (hour) and मिनट (minute) are Lalas headwords (Khand 1, p. 789, and pt. 3-3, p. 3747). The plural घंटा follows the rule for ओ-final masculine nouns in Narottamdas §120.
 
 **Relative offsets** postpose their marker: `3 दिनां में`, `दो दिन पछै`. में is in Bahal 1964 ("थोडा दिनां में", in a few days). पछै is in Narottamdas §270, in the Shekhawati specimen of Grierson 1908, LSI vol. IX part 2, and in Lalas pt. 3-1, p. 2307. An offset can count from आज with सूं (from, Bahal 1964, p. 137): `आज सूं पांच दिनां पछै` gives 2017-07-02 for the anchor of this page.
 
@@ -39,6 +39,8 @@ Marwari sources are few. The locale ships only the surfaces that a source attest
 `काल` and `परसूं` are refused: each names a day in either direction (issue #1484), and only the verb shows which. A day part after one of them is refused too, because its day is unknown: `काल सांझ` returns nothing.
 
 An offset after the genitive रै or after सूं counts from the noun before it, not from now. When that noun is not a date that the locale reads, the offset is refused: `क्रिसमस रै तीन दिन पछै` returns nothing. A day part after रै is refused for the same reason.
+
+No source gives minutes after बज्या, so a clock that a minute count follows, such as दोय वज्या पैंतालीस मिनट, gives no reading.
 
 The clock words बजे and बज्यां wait on a native answer, so a time such as 4 बजे returns no reading. The weekday names are left out: the bench sentences put unsourced words such as पछलै and आगलै before them, and a bare weekday then reads the wrong week. The feminine genitive री has no saved source, so a day part after it still reads today: "इकतीस री रात" gives tonight, not the night of the 31st.
 

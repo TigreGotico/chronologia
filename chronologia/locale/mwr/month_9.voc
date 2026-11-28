@@ -2,3 +2,6 @@
 # gregorian format wide month name. CLDR has no mwr locale; raj is the
 # macrolanguage that includes Marwari (ISO 639-3).
 सितम्बर
+# सितंबर: Swami Narottamdas, Rajasthani Vyakaran, spelling rule 42, book
+# p. 187 (PDF p. 200): foreign words take the tadbhava form, "अगस्त, सितंबर".
+सितंबर
