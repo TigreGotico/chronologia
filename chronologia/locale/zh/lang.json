@@ -18,7 +18,6 @@
       "iso_date",
       "iso_week_date",
       "month_fuzzy",
-      "named_day",
       "named_day_after",
       "named_day_before",
       "named_period",

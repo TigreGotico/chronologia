@@ -8,11 +8,20 @@ verify: .venv/bin/python -m doctest docs/languages/ja.md
 see: docs/languages/index.md, docs/extraction.md
 -->
 
-The Japanese (`ja`) locale ships only the wide weekday names, `月曜日` to `日曜日`, from Unicode CLDR 47 (`dates/calendars/gregorian/days/format/wide`). It ships no constructions and disables every base construction, so each phrase returns nothing. Each word that the locale adds needs a source.
+The Japanese (`ja`) locale ships two word sets from Unicode CLDR 47:
+
+- The wide weekday names, `月曜日` to `日曜日` (`dates/calendars/gregorian/days/format/wide`). No construction reads them.
+- The relative day words `一昨日`, `昨日`, `今日`, `明日` and `明後日`, for the offsets -2 to +2 (`dates/fields/field[@type="day"]/relative`).
+
+The locale turns on one base construction, `named_day`, which reads a relative day word. It disables every other base construction. Each word that the locale adds needs a source.
 
 ## Word segmentation
 
 Japanese writes no spaces between words. The `segment_cjk` module in `chronologia/extract/` cuts each Han or kana run into the words of the locale's `.voc` files. At each position it takes the longest word. Each span with no word becomes one filler token, and a filler binds no slot. The words in `segment_blocklist.txt` always become filler. A run longer than 256 characters becomes one filler.
+
+The blocklist holds `今日日` (きょうび, "these days"), from デジタル大辞泉.
+
+デジタル大辞泉 gives `今日` the second reading こんにち, "the present time", as in `今日の世界情勢`. The locale reads `今日の` + noun as the day, because `今日の会議` ("today's meeting") is also common and the segmenter cannot separate the senses.
 
 ## Try it
 
@@ -20,3 +29,5 @@ Japanese writes no spaces between words. The `segment_cjk` module in `chronologi
     >>> from chronologia import extract_timespan
     >>> extract_timespan('2017年6月27日', "ja", datetime(2017, 6, 27, 13, 4)) is None
     True
+    >>> extract_timespan('明日、駅前の新しいパン屋がいよいよ開店するらしいよ。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
+    datetime.date(2017, 6, 28)

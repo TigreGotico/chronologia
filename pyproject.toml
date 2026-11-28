@@ -55,6 +55,8 @@ chronologia = "chronologia.__main__:main"
 # longer bundle it would otherwise lack;
 # pytest-xdist spreads the suite over every core, which is what keeps a
 # six-figure test count inside a CI job's wall-clock budget;
+# huggingface_hub and pyarrow load the pinned chronologia-benchmark
+# dataset for test/benchmark;
 # the rest of the suite runs on pytest alone.
 test = [
     "pytest",
@@ -64,6 +66,8 @@ test = [
     "python-dateutil>=2.8",
     "build>=1.0",
     "setuptools>=61",
+    "huggingface_hub>=0.20",
+    "pyarrow>=14",
 ]
 
 [dependency-groups]

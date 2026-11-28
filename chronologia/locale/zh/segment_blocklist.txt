@@ -1,2 +1,14 @@
 # CC-CEDICT 一点儿 «erhua variant of 一点», 一点 «a bit; a little bit»
 一点儿
+# CC-CEDICT 一共 «in total; altogether», 一起 «together; in company (with)»
+一共
+一起
+# CC-CEDICT 大前天 «three days ago», 大后天 «three days from now»
+大前天
+大后天
+# CC-CEDICT 后天 «acquired (not innate or congenital)»: 后天性 «acquired
+# (characteristic etc)», 先天与后天 «nature versus nurture»
+后天性
+先天与后天
+# CC-CEDICT 也有今天 «to get one's just deserts»
+也有今天
