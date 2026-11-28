@@ -77,3 +77,11 @@ def test_offset_alone():
     found = extract_timespan("deg 3 wussan", "kab", ANCHOR)
     assert found is not None, "no reading for 'deg 3 wussan'"
     assert found.span.start.datetime() == datetime(2017, 6, 30, 13, 4)
+
+
+def test_counted_days_with_relative_clause_are_no_offset():
+    found = extract_timespan(
+        "Gma d nekk ad nesseɣ axxam n jeddi deg sebɛa wussan i d-yeqqimen i yennayer.",
+        "kab", ANCHOR)
+    assert found is not None
+    assert found.span.start.datetime() == datetime(2018, 1, 1)
