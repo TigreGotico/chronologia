@@ -3,6 +3,9 @@
 # does not read, so the weekday alone is no date.  "आगलै हफ्तै रै गुरुवार"
 # reads as one longer match.
 रै
+# ईस्टर (Easter) is a date this locale does not read, so "आगलै ईस्टर रविवार"
+# (Easter Sunday) is no weekday of its own.
+ईस्टर
 # काल: Lalas, Khaṇḍ 1, p. 480 gives "tomorrow"; the variant कल has both
 # yesterday and tomorrow (Khaṇḍ 1, p. 433).  "काल सोमवार" names the Monday
 # before or after by the verb tense, and the locale has no tense rule.
