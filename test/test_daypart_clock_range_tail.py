@@ -78,3 +78,19 @@ def test_words_that_date_the_range_stop_the_frame():
     clock hours of this afternoon."""
     r = extract_timespan("esta tarde de 3 a 5 de mayo", "es", ANCHOR)
     assert (r.span.start, r.span.end) != _pm(3, 5)
+
+
+# A whole-day date after the range is the day of the range: 27 June + 2 days
+# is 29 June, and nothing is left over.
+DATED = [
+    ("en", "this afternoon from 3 to 5 in 2 days"),
+    ("es", "esta tarde de 3 a 5 dentro de 2 días"),
+    ("fr", "cet après-midi de 3 à 5 heures dans 2 jours"),
+]
+
+
+@pytest.mark.parametrize("lang,text", DATED)
+def test_relative_day_after_the_range_dates_it(lang, text):
+    r = extract_timespan(text, lang, ANCHOR)
+    assert (r.span.start, r.span.end, r.remainder) == (
+        datetime(2017, 6, 29, 15, 0), datetime(2017, 6, 29, 17, 1), "")
