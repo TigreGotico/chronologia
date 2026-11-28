@@ -19,7 +19,7 @@ The locale turns on one base construction, `named_day`, which reads a relative d
 
 Chinese writes no spaces between words. The `segment_cjk` module in `chronologia/extract/` cuts each Han or kana run into the words of the locale's `.voc` files. At each position it takes the longest word. Each span with no word becomes one filler token, and a filler binds no slot. The words in `segment_blocklist.txt` always become filler. A run longer than 256 characters becomes one filler.
 
-The blocklist holds the CC-CEDICT words that contain a day word but have another sense: `大前天` ("three days ago"), `大后天` ("three days from now"), `后天性` ("acquired"), `先天与后天` ("nature versus nurture") and `也有今天` ("to get one's just deserts"). It also holds `一共` and `一起`, so that `一` in these words never reads as a number.
+The blocklist holds the CC-CEDICT words that contain a day word but have another sense: `大前天` ("three days ago"), `大后天` ("in three days"), `后天性` ("acquired"), `先天与后天` ("nature versus nurture") and `也有今天` ("to get one's just deserts"). It also holds `一共` and `一起`, so that `一` in these words never reads as a number.
 
 CC-CEDICT gives `今天` a second sense, "the present time", as in `今天的中国` ("present-day China"). It also gives `后天` the sense "acquired". The locale reads both words as days. The segmenter cannot separate the senses.
 
