@@ -30,7 +30,7 @@ Three terms recur in every guide. A **span** is a stretch of time with a start a
 | Guide | What it gives you |
 |---|---|
 | [extraction.md](extraction.md) | `extract_timespan` turns a phrase into the span it means. Also durations, recurrences, ranked candidates with character offsets, impossible dates, and how the per-language vocabulary works. Shows what a locale declines to read. |
-| [language-coverage.md](language-coverage.md) | The three depth bands of the 61 locales, and the constructions that the early locales omit. |
+| [language-coverage.md](language-coverage.md) | The three depth bands of the 65 locales, and the constructions that the early locales omit. |
 | [adding-a-language.md](adding-a-language.md) | A step-by-step guide to teaching chronologia another language, written so a bilingual non-programmer can follow it. |
 | [events.md](events.md) | Pulling a titled event (summary + time) out of a sentence and exporting it as an `.ics` calendar file. |
 | [recurrence.md](recurrence.md) | Repeating rules ("every third Tuesday") in the RFC 5545 RRULE grammar, expanded to concrete dates. Shows which rules the library refuses. |
@@ -77,7 +77,7 @@ Three terms recur in every guide. A **span** is a stretch of time with a start a
 ### Language provenance pages
 | Guide | What it gives you |
 |---|---|
-| [languages/index.md](languages/index.md) | How each language page is organised, and which reader handles the numbers of each of the 61 locales. |
+| [languages/index.md](languages/index.md) | How each language page is organised, and which reader handles the numbers of each of the 65 locales. |
 | [languages/sq.md](languages/sq.md) | The sources, the weaker evidence and the refusals of the Albanian (`sq`) locale. |
 | [languages/ar.md](languages/ar.md) | The sources, the weaker evidence and the refusals of the Arabic (`ar`) locale. |
 | [languages/an.md](languages/an.md) | The sources, the weaker evidence and the refusals of the Aragonese (`an`) locale. |

@@ -90,6 +90,7 @@ Cells: status, own test rows passed / own test rows.
 | [Belarusian](be.md) | be | be | numfold_be | yes 113/113 | yes 104/104 | partial 0/0 | yes 80/80 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Bulgarian](bg.md) | bg | bg | numtag | yes 170/170 | yes 20/20 | yes 13/13 | yes 46/46 | yes 238/238 | yes 19/19 | yes 168/168 | no | no |
 | [Catalan](ca.md) | ca | ca | numtag | yes 2727/2728 | yes 178/178 | yes 14/14 | yes 96/96 | yes 370/370 | yes 20/20 | yes 226/239 | no | no |
+| [Chinese](zh.md) | zh | zh | none | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no | no |
 | [Croatian](hr.md) | hr | hr | numtag | yes 70/70 | yes 34/34 | yes 16/16 | yes 41/41 | yes 328/328 | yes 19/19 | yes 282/282 | no | no |
 | [Czech](cs.md) | cs | cs | numtag | yes 61/61 | yes 73/73 | yes 13/13 | yes 76/76 | yes 191/191 | yes 20/20 | yes 329/329 | no | no |
 | [English](en.md) | en | en | numtag | yes 393/393 | yes 300/300 | yes 92/92 | yes 164/164 | yes 722/727 | yes 242/242 | yes 1081/1082 | no | no |
@@ -106,6 +107,7 @@ Cells: status, own test rows passed / own test rows.
 | [Icelandic](is.md) | is | is | numfold_icelandic | yes 42/42 | yes 50/50 | partial 0/0 | yes 66/66 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Indonesian](id.md) | id | id | numtag | yes 769/769 | yes 40/40 | yes 18/18 | yes 33/33 | yes 213/213 | yes 38/38 | yes 106/106 | no | no |
 | [Irish](ga.md) | ga | ga | numfold_irish | yes 60/60 | yes 70/70 | partial 0/0 | yes 74/74 | yes 2/2 | partial 0/0 | no 0/0 | no | not measured |
+| [Japanese](ja.md) | ja | ja | none | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no 0/0 | no | no |
 | [Korean](ko.md) | ko | ko | numfold_korean | yes 34/34 | yes 42/42 | yes 11/11 | yes 38/38 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Latvian](lv.md) | lv | lv | numfold_latvian | yes 57/57 | yes 37/37 | partial 0/0 | yes 56/56 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Lithuanian](lt.md) | lt | lt | numfold_baltic | yes 34/34 | yes 28/28 | partial 0/0 | yes 68/68 | yes 23/23 | partial 0/0 | no 0/0 | no | no |

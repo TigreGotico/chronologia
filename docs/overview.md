@@ -88,7 +88,7 @@ Every algorithm and every number in the data files comes from a cited published 
 
 ## How correctness is checked
 
-AI wrote and orchestrated chronologia, and a human maintainer directs and reviews it. No single maintainer speaks all 61 languages, so the method has to carry the correctness. Every algorithm comes from a named source. Every gold test value comes from hand arithmetic or an independent source, never from the code under test.
+AI wrote and orchestrated chronologia, and a human maintainer directs and reviews it. No single maintainer speaks all 65 languages, so the method has to carry the correctness. Every algorithm comes from a named source. Every gold test value comes from hand arithmetic or an independent source, never from the code under test.
 
 Where no citable source exists, the library refuses and documents the gap. Each language has a corpus of real phrases with hand-derived spans. A parity test checks every language against English span for span. [docs/transparency.md](transparency.md) lists the checks.
 
