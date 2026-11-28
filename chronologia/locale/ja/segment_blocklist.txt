@@ -1,3 +1,14 @@
 # デジタル大辞泉 (Kotobank) こん‐にち【今日】, 類語: 今日日 (きょうび), "these
 # days"; not the day 今日 followed by 日
 今日日
+# デジタル大辞泉 (Kotobank) あすか【明日香】, a journal; 日本大百科全書 明日香村,
+# a village in Nara; a name, not 明日 followed by 香
+明日香
+# デジタル大辞泉 / 日本国語大辞典 (Kotobank) あした‐ば【明日葉】, a plant
+明日葉
+# デジタル大辞泉 (Kotobank) 一昨日来い, "go away and never come back"; the
+# entry is the imperative only, so 一昨日来た still reads
+一昨日来い
+# デジタル大辞泉 / 日本国語大辞典 (Kotobank) きのう‐きょう【昨日今日】, sense 2
+# "only recently"; sense 1, the two days, also loses its reading
+昨日今日

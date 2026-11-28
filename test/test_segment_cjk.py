@@ -104,7 +104,8 @@ def test_locale_blocklists():
     assert segment_cjk.blocklist("zh") == {
         "一点儿", "一共", "一起", "大前天", "大后天", "后天性", "先天与后天",
         "也有今天"}
-    assert segment_cjk.blocklist("ja") == {"今日日"}
+    assert segment_cjk.blocklist("ja") == {
+        "今日日", "明日香", "明日葉", "一昨日来い", "昨日今日"}
     for lang in ("zh", "ja"):
         assert json.load(open(os.path.join(LOCALE_DIR, lang, "lang.json")))[
             "pre_hook"] == f"chronologia.extract.segment_cjk:segment_{lang}"
