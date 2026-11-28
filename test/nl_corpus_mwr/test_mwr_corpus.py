@@ -44,15 +44,24 @@ def test_digit_hour_with_baje_waits_on_a_source():
     assert start("4 बजे") == ANCHOR.replace(hour=16, minute=0)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="री (feminine genitive) has no saved source, so a "
-                          "day part after it still reads today")
+# री is the feminine genitive (Lalas, Rājasthānī Sabad Kos 4-1, p. 4182,
+# s.v. री, विभ.—की). A day part or a count after "<day> री" belongs to that
+# day, so it gives the same outcome as after रै.
 @pytest.mark.parametrize("text", [
+    "पछलै सुकरवार री सांझ",
+    "पछलै सुकरवार रै सांझ",
+    "इकतीस री रात",
+    "इकतीस रै रात",
     "इण बार इकतीस री रात आपणै गांव जासां",
     "पछलै सनीचर री सांझ म्हे गोठ करी",
+    "म्हारो भाई क्रिसमस री तीन दिन पछै गांव पूगसी",
 ])
-def test_day_part_after_ri_waits_on_a_source(text):
+def test_day_part_after_ri_attaches_to_its_day(text):
     assert extract_timespan(text, "mwr", ANCHOR) is None
+
+
+def test_date_before_ri_still_reads():
+    assert start("इकतीस दिसंबर री रात") == datetime(2017, 12, 31)
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
