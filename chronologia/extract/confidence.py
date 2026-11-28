@@ -27,6 +27,15 @@ otherwise be thrown away the moment the matcher picks a winner:
 * **doubt** -- a bare-hour clock followed by a counted noun ("at 5
   people") may be a count rather than a time of day; it keeps a candidate
   but scores half, below the date-only reading of the same text;
+* **anchoring** -- a lone month, season or clock-landmark word with no
+  temporal marker next to it is the shape of a false date: a period noun
+  used in prose ("o verão estava quente", "la surface de Mars", da "middag"
+  the meal).  The marker is a connector the locale already lists for times
+  (``at``, ``on``, ``in`` ...); see :func:`anchoring_factor`;
+* **stranded unit** -- a time unit word right after the span that the
+  reading leaves unread (fr "cet après-midi de une heure à cinq heures")
+  shows that the reading explains only part of its phrase; see
+  :func:`stranded_factor`;
 * **basis** -- the resolved :class:`~chronologia.astrodate.DateSpan`'s own
   provenance lattice: ``exact`` > ``tabulated`` > ``reconstructed`` >
   ``predicted``.
@@ -46,7 +55,10 @@ clear "1.0 == no objection" reading.  The result lies in ``(0, 1]``,
 monotone in every signal, and is fully deterministic -- there is **no** machine
 learning here and the number is emphatically **not** a probability (see
 ``docs/extraction.md``).  A doubtful bare hour (see ``Match.doubt``) then
-multiplies the product by ``_DOUBT_FACTOR``.
+multiplies the product by ``_DOUBT_FACTOR``, an unanchored lone period word
+by ``_UNANCHORED_FACTOR`` and a stranded unit by ``_STRANDED_FACTOR``.  These
+are facts about the shape of the reading, kept outside the geometric mean, so
+the exponents and their ordering stay as declared.
 
 The exponents ``a=0.40`` (spec), ``b=0.30`` (homograph), ``c=0.15`` (fold),
 ``d=0.15`` (basis) are a **declared ordering prior**, not a fitted model. They
@@ -73,7 +85,8 @@ confusable scores) is a separate contract owned by ``test/test_confidence.py``.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Iterable, Iterator, Mapping, Optional
+from typing import (Callable, Iterable, Iterator, Mapping, Optional,
+                    Sequence)
 
 from chronologia.astrodate import (BASIS_EXACT, BASIS_PREDICTED,
                                     BASIS_RECONSTRUCTED, BASIS_TABULATED)
@@ -110,6 +123,24 @@ _HOMOGRAPH_PENALTY = 0.6
 # stays a candidate.
 _DOUBT_FACTOR = 0.5
 
+# --- anchoring: a lone period word with no temporal marker next to it ------
+# A prior, not a fit: such a reading keeps three quarters of its score, so a
+# lone season or month word (at most 0.96 * 0.75 = 0.72) falls under the
+# 0.75 gold floor that a marked or multiword reading of the same kind clears.
+_UNANCHORED_FACTOR = 0.75
+# connectors that govern a time; "of" is left out because it also links
+# nouns ("la surface de Mars")
+_ANCHOR_CONNECTORS = ("at", "on", "in", "during", "from", "since", "until",
+                      "before", "after", "between", "to", "every",
+                      "holiday_cue", "month_marker", "rel_preposed",
+                      "thisdeixis", "alarm_at")
+# --- stranded unit: a time unit just after the span that the reading leaves -
+# fr "cet après-midi de une heure à cinq heures": the
+# reading explains part of the phrase and leaves a unit word of the same
+# phrase unread.  The window stops at a clause break or a content word.
+_STRANDED_FACTOR = 0.6
+_STRANDED_WINDOW = 5
+
 # --- quality weights (must sum to 1.0) --------------------------------------
 _W_SPEC = 0.40
 _W_HOMOGRAPH = 0.30
@@ -131,6 +162,63 @@ def homograph_surfaces(spec: LangSpec) -> frozenset:
     construction that leans on one is flagged homograph-risky with no
     hand-listed lexicon (the ambiguity data already lives in the locale)."""
     return frozenset(spec.weekdays) - frozenset(spec.weekday_full)
+
+
+def anchoring_factor(match: Match, tokens: Sequence[Token],
+                     spec: LangSpec) -> float:
+    """``_UNANCHORED_FACTOR`` for a lone month, season or clock-landmark word
+    with no temporal marker next to it, else 1.0.
+
+    These words name a period or a meal as often as a date, and alone they
+    are common nouns ("o verão estava quente", "la surface de Mars", da "en
+    lækker middag").  A weekday, a holiday, a day word or a daypart is used
+    as an adverb with no preposition ("lundi je pars") and is not judged
+    here.  The word count leaves out articles ("o verão" is one word).  A
+    marker in the span, just before it or just after it (a postposition, hi
+    "जुलाई में") anchors the reading; a word that is also an "of" word ("de",
+    hi "की") links nouns and anchors nothing.  ``tokens`` is the stream the
+    match indexes.  A word that is the whole input keeps the date sense, and
+    an empty stream gives 1.0."""
+    if not tokens:
+        return 1.0
+    start, end = match.span
+    if end - start == len(tokens):
+        return 1.0
+    articles = (spec.connectors.get("article", frozenset())
+                | spec.connectors.get("article_singular", frozenset()))
+    words = [t.text for t in tokens[start:end] if t.text not in articles]
+    if len(words) != 1:
+        return 1.0
+    word = words[0]
+    if not (word in spec.months or word in spec.seasons
+            or word in spec.clock_landmarks):
+        return 1.0
+    markers = {w for k in _ANCHOR_CONNECTORS
+               for w in spec.connectors.get(k, ())}
+    markers -= spec.connectors.get("of", frozenset())
+    if any(t.text in markers for t in tokens[max(start - 1, 0):end + 1]):
+        return 1.0
+    return _UNANCHORED_FACTOR
+
+
+def stranded_factor(match: Match, tokens: Sequence[Token],
+                    spec: LangSpec) -> float:
+    """``_STRANDED_FACTOR`` when a time unit word (``spec.units``) follows
+    the span in the same phrase, else 1.0.
+
+    The phrase runs on over numbers, connectors, articles and relative
+    markers ("de une heure") for at most ``_STRANDED_WINDOW`` tokens,
+    and stops at a clause break or at any other word ("christmas at home
+    that year" stops at "home")."""
+    for tok in tokens[match.span[1]:match.span[1] + _STRANDED_WINDOW]:
+        if tok.break_before:
+            break
+        if tok.text in spec.units:
+            return _STRANDED_FACTOR
+        if not (tok.is_number or tok.text in spec.rel_markers
+                or any(tok.text in v for v in spec.connectors.values())):
+            break
+    return 1.0
 
 
 def _homograph_factor(slots: Mapping[str, Token], risky: frozenset) -> float:
@@ -184,7 +272,7 @@ def temporal_extent(matches: Iterable[Match]) -> Mapping[int, int]:
 
 
 def confidence(match: Match, resolution: Resolution, extent: int,
-               spec: LangSpec) -> float:
+               spec: LangSpec, tokens: Sequence[Token] = ()) -> float:
     """Confidence in ``(0, 1]`` that ``match`` is the intended reading.
 
     This scores *how sure we are of the reading*, not how much of the utterance
@@ -196,7 +284,10 @@ def confidence(match: Match, resolution: Resolution, extent: int,
     same stretch of text claiming more of it (``extent``, the width of the
     date-bearing region from :func:`temporal_extent`), a construction whose own
     vocabulary is generic, a bound surface that collides with a common word, a
-    fact stated indirectly, or a span dated by a coarser method.
+    fact stated indirectly, a span dated by a coarser method, a lone period
+    word with no marker, or a unit word of the phrase left unread
+    (``tokens``, the stream the match indexes; see :func:`anchoring_factor`
+    and :func:`stranded_factor`).
 
     All signals are already-computed by-products of the parse; see the module
     docstring for the formula and its justification.  Deterministic, no ML, and
@@ -212,7 +303,9 @@ def confidence(match: Match, resolution: Resolution, extent: int,
     quality = (spec_f ** _W_SPEC * homo_f ** _W_HOMOGRAPH
                * fold_f ** _W_FOLD * basis_f ** _W_BASIS)
     doubt = _DOUBT_FACTOR if match.doubt else 1.0
-    return round(coverage * quality * doubt, 4)
+    shape = (anchoring_factor(match, tokens, spec)
+             * stranded_factor(match, tokens, spec))
+    return round(coverage * quality * doubt * shape, 4)
 
 
 @dataclass(frozen=True)
@@ -247,15 +340,16 @@ class ScoredCandidate:
 
 def score_candidates(matches: Iterable[Match],
                      resolve: Callable[[Match], Optional[Resolution]],
-                     spec: LangSpec) -> Iterator[ScoredCandidate]:
+                     spec: LangSpec,
+                     tokens: Sequence[Token] = ()) -> Iterator[ScoredCandidate]:
     """Resolve and score each reading -- the one place :func:`confidence` runs.
 
     ``matches`` are enumerated readings (either the whole candidate set from
     ``ConstructionMatcher._candidates`` for the ranked-candidate API, or the
     already-selected winners from ``ConstructionMatcher.match`` for per-mention
     scoring).  ``resolve`` maps a match to its resolution or ``None`` (the
-    anchor is already bound by the caller).  Readings the resolver rejects are
-    dropped; every survivor is yielded as a :class:`ScoredCandidate` carrying
+    anchor is already bound by the caller).  ``tokens`` is the stream the
+    matches index.  Readings the resolver rejects are dropped; every survivor is yielded as a :class:`ScoredCandidate` carrying
     its single :func:`confidence` score.
 
     The readings are materialised before scoring because each one is scored
@@ -269,4 +363,5 @@ def score_candidates(matches: Iterable[Match],
         if res is None:
             continue
         yield ScoredCandidate(match, res,
-                              confidence(match, res, extents[i], spec))
+                              confidence(match, res, extents[i], spec,
+                                         tokens))

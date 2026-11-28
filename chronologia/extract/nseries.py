@@ -774,7 +774,8 @@ def extract_timespans(
 
     scored = list(score_candidates(
         engine.matcher.match(tokens),
-        lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec))
+        lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec,
+        tokens))
     scored.sort(key=lambda sc: sc.match.span[0])
     resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
