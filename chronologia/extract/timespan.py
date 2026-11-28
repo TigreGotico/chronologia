@@ -3335,6 +3335,24 @@ def _clock_half_read(tokens, consumed, spec):
     return False
 
 
+def _clock_minutes_stranded(tokens, consumed, span, spec):
+    """Whether a clock reading is followed at once by an unread minute count
+    ("दोय वज्या पैंतालीस मिनट": two o'clock, forty-five minutes).
+
+    A locale with no order for minutes after the hour reads only the hour,
+    which is a time the speaker did not give, so the phrase is refused.
+    """
+    start, end = span.start_datetime, span.end_datetime
+    if start is None or end is None or end - start != timedelta(minutes=1):
+        return False
+    for here, count, unit in zip(tokens, tokens[1:], tokens[2:]):
+        if (here.index in consumed and count.index not in consumed
+                and count.is_number and unit.index not in consumed
+                and spec.units.get(unit.text) == "minute"):
+            return True
+    return False
+
+
 def _minute_count(count, rest, spec):
     """Whether ``count`` ends the phrase or is followed by a minute unit,
     either as a word or as a letter written on the number."""
@@ -4466,6 +4484,8 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     if _impossible_date_veto(tokens, consumed, text, engine, anchor):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
+        return None
+    if _clock_minutes_stranded(tokens, consumed, span, engine.spec):
         return None
     consumed = _fold_day_label(tokens, consumed, engine.spec)
     span, consumed = _fold_day_early(tokens, span, consumed, engine.spec)
