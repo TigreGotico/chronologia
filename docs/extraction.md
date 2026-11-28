@@ -575,10 +575,11 @@ Here the answer runs to 16:00 and covers "um 15:15 für 45 Minuten". The first c
 
 ### What the score is made of
 
-It is a **weighted product** of five factors, each a multiplier in `(0, 1]` where `1.0` means "no objection":
+It is a **weighted product** of factors, each a multiplier in `(0, 1]` where `1.0` means "no objection":
 
 ```
 confidence = coverage · (specificity^0.40 · homograph^0.30 · fold^0.15 · basis^0.15)
+                      · doubt · anchoring · stranded
 ```
 
 * **coverage**: the share of the *date-bearing region* the reading claimed. The region is the contiguous run of tokens some reading wanted. It stops at the first word nothing temporal was found in, so the prose around a date is never counted against it. Coverage enters *linearly*, because it is the strongest signal. Take two readings of "tomorrow at 3pm". The reading that explains three of the four tokens gets about twice the trust of the reading that explains two.
@@ -587,11 +588,17 @@ confidence = coverage · (specificity^0.40 · homograph^0.30 · fold^0.15 · bas
 * **fold**: a plain digit ("5") is trusted over a spelled-out number the engine folded ("five") over a multiword surface it glued back together ("bronze age"). Each rung down is a small penalty.
 * **basis**: the resolved span's own provenance: `exact` > `tabulated` > `reconstructed` > `predicted` (see the deep-time section above).
 
-The four quality factors combine as a weighted geometric mean. So a single weak signal drags the whole score down the way a weak link should, and every input has a clear unit-interval reading.
+* **doubt**: a bare hour followed by a counted noun ("at 5 people") scores `0.5`.
+* **anchoring**: a month, season or clock-landmark word that stands alone, with no temporal marker in the span or next to it, scores `0.75`. Alone, these words are common nouns as often as dates: "o verão estava quente", "la surface de Mars", da "en lækker middag". The markers are the locale's own connectors for times (`at`, `on`, `in`, `during`, `from`, `until` and the like). A word that is also an "of" word (`de`, hi `की`) links nouns, so it is not a marker. Articles do not count as words ("o verão" is one word). A weekday, a holiday, a day word or a daypart is not judged, because speakers use it as an adverb with no preposition ("lundi je pars"). A word that is the whole input keeps the date sense.
+* **stranded**: a time unit word that follows the span in the same phrase, and that the reading does not read, scores `0.6`. An hour word right after a clock reading that ends on a number is the unit of that clock, so it is not stranded (fr "à 19 heures" read as "à 19"). The phrase continues over numbers, connectors, articles and relative markers for at most five words, and stops at a clause break or at any other word. In fr "cet après-midi de une heure à cinq heures", the daypart reading leaves "heure" unread.
+
+The four quality factors combine as a weighted geometric mean. So a single weak signal drags the whole score down the way a weak link should, and every input has a clear unit-interval reading. The last three factors are facts about the shape of the reading. They multiply the product outside the mean, so the exponents and their order stay the same. Each value is a declared prior, not a value fitted to a benchmark: a lone period word keeps three quarters of its score, which puts it under the `0.75` floor that a marked reading clears; a stranded unit costs more, because the reading misses part of its own phrase. The factors do not change the top reading. They can change the order of the other candidates, because the engine sorts the candidates that are not primary by confidence. On 200 random pt-PT, fr and hi rows, the order of the other candidates changed on 6 rows and the top candidate on none. A consumer that takes the first candidate that meets its own test can get a different candidate.
 
 ### What confidence is **not**
 
 It is **not a probability**. It does not estimate "the chance this parse is correct" and the numbers do not sum to one across candidates. It is a *relative trust score* built to **rank** readings. Nothing more. Do not threshold it as if 0.7 meant "70 % likely right".
+
+chronologia defines no score thresholds for consumers.
 
 A consumer picks a reading by rank: the first candidate, or the first one that meets the consumer's own test. The cases where a reading should not be acted on are the documented decline cases, not a fixed score. There are three such cases. The first is a bare number with no clock marker (ruling 34 rules it a candidate, not a reading, so the engine returns neither).
 
