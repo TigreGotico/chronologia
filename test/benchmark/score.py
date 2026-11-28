@@ -21,8 +21,8 @@ from pathlib import Path
 from chronologia import extract_duration, extract_recurrence, extract_timespan
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
-FILENAME = "chronologia_benchmark.parquet"
-REVISION = "fdd652d9000cf2744df79b4ec04f8ea0ed873352"
+REVISION = "3988792a4d813b1fb2d683ec08885aed8ba545aa"
+COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]
 
 HERE = Path(__file__).parent
 FLOORS = HERE / "floors.json"
@@ -35,15 +35,19 @@ DEFAULT_BANDS = {"morning": [5, 12], "afternoon": [12, 18], "evening": [18, 22]}
 
 
 def load_rows():
-    """All dataset rows at REVISION, with gold decoded from JSON."""
-    import pyarrow.parquet as pq
-    from huggingface_hub import hf_hub_download
+    """All dataset rows at REVISION, with gold decoded from JSON.
 
-    path = hf_hub_download(REPO_ID, FILENAME, repo_type="dataset", revision=REVISION)
-    rows = pq.read_table(path, columns=["bench", "side", "lang", "text", "anchor", "gold"]).to_pylist()
+    The dataset has one parquet file per language in data/.
+    """
+    import pyarrow.parquet as pq
+    from huggingface_hub import snapshot_download
+
+    root = Path(snapshot_download(REPO_ID, repo_type="dataset", revision=REVISION,
+                                  allow_patterns="data/*.parquet"))
+    rows = [r for f in sorted(root.glob("data/*.parquet")) for r in pq.read_table(f, columns=COLUMNS).to_pylist()]
     for r in rows:
         r["gold"] = r["gold"] and json.loads(r["gold"])
-    return rows
+    return sorted(rows, key=lambda r: r["id"])
 
 
 def seconds(d):
@@ -71,21 +75,10 @@ def remainder_outcome(gold, rest):
     return "leftover" if len(got) > len(want) else "eaten"
 
 
-def kind(r):
-    if r["bench"] == "date_durations":
-        return "duration"
-    gold = r["gold"] or {}
-    if "span" in gold or r["bench"] == "date_ranges":
-        return "span"
-    if "rrule" in gold or r["bench"] == "date_recurrence":
-        return "rrule"
-    return "date"
-
-
 def read(r):
     """The reading as a comparable value, or None for no reading."""
     a = datetime.fromisoformat(r["anchor"])
-    k = kind(r)
+    k = r["kind"]
     if k == "duration":
         got = extract_duration(r["text"], r["lang"])
         return got and seconds(got.duration)

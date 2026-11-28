@@ -33,12 +33,15 @@ def main():
     for bench in sorted(args.bench or by_bench):
         rows_in += len(by_bench[bench])
         counts = score.score(by_bench[bench])
+        missing = {r["lang"] for r in by_bench[bench] if r["locale_missing"]}
         old = floors.get(bench, {})
         new = {}
         for lang in sorted(counts):
             c = counts[lang]
             rows_out += sum(c.values())
             new[lang] = {"correct": c["correct"], "wrong": c["wrong"], "error": c["error"]}
+            if lang in missing:
+                new[lang]["locale_missing"] = True
             o = old.get(lang, {"correct": 0, "wrong": 0})
             dc, dw = c["correct"] - o["correct"], c["wrong"] - o["wrong"]
             if dc or dw:

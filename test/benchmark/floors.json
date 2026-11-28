@@ -2758,18 +2758,21 @@
  },
  "date_missing_langs": {
   "ja": {
-   "correct": 0,
-   "error": 372,
+   "correct": 96,
+   "error": 0,
+   "locale_missing": true,
    "wrong": 0
   },
   "nb": {
    "correct": 257,
    "error": 0,
+   "locale_missing": true,
    "wrong": 17
   },
   "zh": {
-   "correct": 0,
-   "error": 358,
+   "correct": 107,
+   "error": 0,
+   "locale_missing": true,
    "wrong": 0
   }
  },

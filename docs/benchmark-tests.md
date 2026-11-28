@@ -12,7 +12,7 @@ The test suite scores the [chronologia-benchmark](https://huggingface.co/dataset
 
 ## What the dataset is
 
-The dataset has about 96,000 rows in 19 benches and 55 languages. Each row has a phrase, an anchor time and a gold reading. The gold is a date, a date and time, a day part, a month, a span, a duration, a recurrence rule or a UTC instant. Some golds also give the text that must stay after the date is removed.
+The dataset has 96,457 rows in 19 benches and 55 languages, with one parquet file for each language in `data/`. Each row has an `id` and a `kind` (`date`, `span`, `duration` or `rrule`). Each row has a phrase, an anchor time and a gold reading. The gold is a date, a date and time, a day part, a month, a span, a duration, a recurrence rule or a UTC instant. Some golds also give the text that must stay after the date is removed.
 
 A language model wrote the phrases. Thus the dataset is a regression set. It shows when the behaviour of the library changes. Do not use its counts as a held-out accuracy claim.
 
@@ -23,19 +23,25 @@ The file `test/benchmark/floors.json` holds three counts for each bench and lang
 - The correct count drops below its floor.
 - The wrong count rises above its ceiling.
 
-The `error` count is for information only. A row is an error when the reader raises, for example for a language that has no locale. Error rows do not make the test fail.
+The `error` count is for information only. A row is an error when the reader raises. Error rows do not make the test fail.
+
+Some rows have `locale_missing` set to true. These rows are in a language that has no chronologia locale. The test prints their counts and never compares them with a floor. In `floors.json`, their entries have `"locale_missing": true`.
 
 The test also prints each count that is different from the floor.
 
 ## Which benches run
 
-The default suite runs three small benches (`corpus_tests`, `date_missing_langs` and `date_month_part`) as a smoke check. The other benches have the `benchmark` marker, and a separate CI job runs them:
+The default suite runs three small benches (`corpus_tests`, `date_missing_langs` and `date_month_part`) as a smoke check. The other 16 benches have the `benchmark` marker. The test suite deselects them unless the `-m` expression names `benchmark`, so `pytest -m "not slow"` also skips them. A separate CI job runs the 16 benches:
 
 ```
 pytest test/benchmark -m benchmark -n 2
 ```
 
 Each bench is one test, so `pytest-xdist` can split the work.
+
+## Without the network
+
+The test downloads the dataset from the Hugging Face Hub, or reads it from the local cache. When the dataset is not available, for example with `HF_HUB_OFFLINE=1` and an empty cache, the tests skip and give the reason. Set `CHRONOLOGIA_BENCH_STRICT=1` to make them fail instead. The CI benchmark job sets this variable.
 
 ## The pin
 

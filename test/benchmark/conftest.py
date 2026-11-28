@@ -6,8 +6,8 @@ def pytest_configure(config):
 
 
 def pytest_collection_modifyitems(config, items):
-    """Without -m, the default suite keeps only the smoke benches."""
-    if config.getoption("markexpr"):
+    """Keep the benchmark-marked tests only when the -m expression names "benchmark"."""
+    if "benchmark" in config.getoption("markexpr"):
         return
     keep = [i for i in items if not i.get_closest_marker("benchmark")]
     if len(keep) < len(items):
