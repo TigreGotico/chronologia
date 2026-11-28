@@ -127,6 +127,29 @@ def test_clock_hour_word_is_not_stranded(lang, words):
     assert stranded_factor(m, toks, spec) == 1.0
 
 
+@pytest.mark.parametrize("words,construction", [
+    (("no", "dia", "3", "horas", "depois"), "month_day_ref"),
+    (("em", "2020", "horas"), "year_ref"),
+])
+def test_hour_word_after_non_clock_number_is_stranded(words, construction):
+    # a day or a year that ends on a number does not own the hour word
+    spec = _timespan_engine("pt-PT").spec
+    toks = _tokens(*words)
+    n = words.index("horas") - 1
+    toks[n] = Token(text=words[n], raw=words[n], index=n, is_number=True,
+                    value=int(words[n]))
+    m = Match(construction, (0, n + 1), {})
+    assert stranded_factor(m, toks, spec) == _STRANDED_FACTOR
+
+
+def test_pt_day_before_hour_word_scores_stranded():
+    cands = extract_candidates("Cheguei no dia 3 horas depois do previsto",
+                               "pt-PT", ANCHOR)
+    day = [c for c in cands if c.construction == "month_day_ref"
+           and c.remainder.startswith("Cheguei horas")]
+    assert day and day[0].confidence < 0.7, cands
+
+
 def test_fr_clock_runner_up_keeps_its_score():
     # "à 19" scores like "19 heures": the same claim on the same region
     cands = extract_candidates("à 19 heures", "fr", ANCHOR)

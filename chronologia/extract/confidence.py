@@ -209,11 +209,12 @@ def stranded_factor(match: Match, tokens: Sequence[Token],
     The phrase runs on over numbers, connectors, articles and relative
     markers ("de une heure") for at most ``_STRANDED_WINDOW`` tokens,
     and stops at a clause break or at any other word ("christmas at home
-    that year" stops at "home").  An hour word right after a span that ends
-    on a number ("à 19 heures" read as "à 19") is the clock's own unit, not
-    a stranded one."""
+    that year" stops at "home").  An hour word right after a clock reading
+    that ends on a number ("à 19 heures" read as "à 19") is the clock's own
+    unit, not a stranded one."""
     end = match.span[1]
-    if 0 < end < len(tokens) and tokens[end - 1].is_number:
+    if (match.construction.startswith("clock_") and 0 < end < len(tokens)
+            and tokens[end - 1].is_number):
         clock_units = (spec.connectors.get("oclock", frozenset())
                        | spec.connectors.get("hours", frozenset()))
         if tokens[end].text in clock_units:
