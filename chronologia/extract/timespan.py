@@ -681,20 +681,34 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             if band is None:
                 continue
             after = lo > i
-            inner = tokens[i:lo] if after else tokens[i:]
-            got = _extract_plain_range(text, inner, engine, anchor,
-                                       scale_mode)
-            if got is None or not all(
-                    b is not None
-                    and b.span.end - b.span.start < timedelta(days=1)
-                    for b in got[3:5]):
-                continue
-            span = _fit_band(got[0], band)
-            if span is None:
+            # a daypart before the lead: the range ends at the last word
+            # that still reads as one, and the words after it are remainder.
+            # Words after it that read as a date of their own ("de mayo")
+            # may belong to the range, so no range is read.
+            got = None
+            for stop in (lo,) if after else range(n, i + 2, -1):
+                cut = None if after or stop == n else tokens[stop].char_start
+                if not after and stop < n and (
+                        cut is None
+                        or extract_timespan(text[cut:], spec.lang,
+                                            anchor) is not None):
+                    break
+                read = _extract_plain_range(text, tokens[i:stop], engine,
+                                            anchor, scale_mode)
+                if read is None or not all(
+                        b is not None
+                        and b.span.end - b.span.start < timedelta(days=1)
+                        for b in read[3:5]):
+                    continue
+                span = _fit_band(read[0], band)
+                if span is not None:
+                    got = read
+                    break
+            if got is None:
                 continue
             head = render_remainder(text, list(tokens[:i] if after
                                                else tokens[:lo]))
-            tail = render_remainder(text, list(tokens[hi:])) if after else ""
+            tail = render_remainder(text, list(tokens[hi if after else stop:]))
             rem = " ".join(p for p in (head, got[1], tail) if p)
             return (span, rem,
                     join_extents(got[2], consumed_extent(tokens[lo:hi])),
