@@ -652,6 +652,7 @@ def _fit_band(span, band):
 
 
 _MAX_RANGE_WORDS = 12
+_TAIL_DATE_WORDS = 4
 
 
 def _read_framed(text, tokens, engine, anchor, scale_mode, band):
@@ -718,16 +719,20 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             span, rest = got[0], got[1][1]
             tail = render_remainder(text, list(tokens[stop:]))
             if not after and stop < n:
-                # words after the range that read as a date: a whole day
+                # a date in the first words after the range: a whole day
                 # dates the range ("in 2 days"); anything else may hold the
                 # bounds ("de mayo"), so no range is read.
-                day = extract_timespan(text[tokens[stop].char_start:],
-                                       spec.lang, anchor)
+                edge = min(n, stop + _TAIL_DATE_WORDS)
+                day = extract_timespan(
+                    text[tokens[stop].char_start:tokens[edge - 1].char_end],
+                    spec.lang, anchor)
                 if day is not None:
                     if day.span.end - day.span.start != timedelta(days=1):
                         continue
                     span = _rebase(span, day.span.start)
-                    tail = day.remainder
+                    tail = " ".join(p for p in (
+                        day.remainder,
+                        render_remainder(text, list(tokens[edge:]))) if p)
             head = render_remainder(text, list(tokens[:i] if after
                                                else tokens[:lo]))
             rem = " ".join(p for p in (head, rest, tail) if p)

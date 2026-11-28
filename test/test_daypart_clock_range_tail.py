@@ -64,6 +64,12 @@ KEPT = [
      2, 4),
     ("es", "El taller va esta tarde de dos a cuatro en la sala, así que trae "
            "tu cuaderno.", 2, 4),
+    # "pro" (prosinec) and "mai" far in the tail are no date of the range.
+    ("cs", "Dnes odpoledne od čtyř do šesti bude v knihovně probíhat tichá "
+           "čítárna pro všechny zájemce.", 4, 6),
+    ("ro", "Atelierul de olărit se desfășoară în această după-amiază de la "
+           "ora unu la ora două, așa că abia a început și mai poți prinde o "
+           "roată liberă.", 1, 2),
 ]
 
 
@@ -94,3 +100,11 @@ def test_relative_day_after_the_range_dates_it(lang, text):
     r = extract_timespan(text, lang, ANCHOR)
     assert (r.span.start, r.span.end, r.remainder) == (
         datetime(2017, 6, 29, 15, 0), datetime(2017, 6, 29, 17, 1), "")
+
+
+def test_words_after_the_day_are_remainder():
+    r = extract_timespan("this afternoon from 3 to 5 in 2 days at the park",
+                         "en", ANCHOR)
+    assert (r.span.start, r.span.end, r.remainder) == (
+        datetime(2017, 6, 29, 15, 0), datetime(2017, 6, 29, 17, 1),
+        "at the park")
