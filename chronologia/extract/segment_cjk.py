@@ -16,6 +16,14 @@ dictionary surface starts, a maximal run of the locale's numeral characters
 becomes one word token, so the number fold sees ``二十五`` as one token.  The
 run stops where a dictionary surface starts.
 
+A unit word reads only directly after a numeral run or at the start of the
+token, where a digit token can precede it.  Elsewhere it is filler, so the 天
+of 天气 does not add a day to an offset before it.
+
+A marker word directly after a unit word wins over a longer surface that
+starts at the same place: in 三天后天气 the marker 后 binds to 三天, and 后天
+("the day after tomorrow") does not read.
+
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
 dictionary surface inside it never reads.
@@ -99,24 +107,36 @@ def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
 
 def scan(run: str, words: FrozenSet[str],
          blocked: FrozenSet[str] = frozenset(),
-         numerals: FrozenSet[str] = frozenset()) -> List[Tuple[int, int, bool]]:
+         numerals: FrozenSet[str] = frozenset(),
+         units: FrozenSet[str] = frozenset(),
+         markers: FrozenSet[str] = frozenset()) -> List[Tuple[int, int, bool]]:
     """Cut ``run`` into ``(start, end, is_word)`` spans that cover it.
 
     ``is_word`` is ``False`` for a filler span.  Adjacent filler merges.
-    A run of ``numerals`` is one word span.
+    A run of ``numerals`` is one word span.  A word of ``units`` is filler
+    unless it opens the run or follows a numeral run.  Directly after a word of
+    ``units``, a word of ``markers`` wins over the longest surface.
     """
     if len(run) > MAX_RUN:
         return [(0, len(run), False)]
     max_word = max(map(len, words), default=0)
     max_block = max(map(len, blocked), default=0)
+    max_marker = max(map(len, markers), default=0)
     spans: List[Tuple[int, int, bool]] = []
     i, n = 0, len(run)
     while i < n:
         size = _longest(run, i, blocked, max_block)
         is_word = False
+        if not size and spans and spans[-1][2] and \
+                run[spans[-1][0]:spans[-1][1]] in units:
+            size = _longest(run, i, markers, max_marker)
+            is_word = bool(size)
         if not size:
             size = _longest(run, i, words, max_word)
             is_word = bool(size)
+            if is_word and i and run[i:i + size] in units and not (
+                    spans[-1][2] and run[spans[-1][1] - 1] in numerals):
+                is_word = False
             if not size and run[i] in numerals:
                 j = i + 1
                 while (j < n and run[j] in numerals
@@ -145,7 +165,9 @@ def _piece(tok: Token, run: str, start: int, end: int, is_word: bool) -> Token:
 
 def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
                    blocked: FrozenSet[str] = frozenset(),
-                   numerals: FrozenSet[str] = frozenset()) -> Tuple[Token, ...]:
+                   numerals: FrozenSet[str] = frozenset(),
+                   units: FrozenSet[str] = frozenset(),
+                   markers: FrozenSet[str] = frozenset()) -> Tuple[Token, ...]:
     """Replace each Han or kana token by its scanned words and fillers."""
     out: List[Token] = []
     changed = False
@@ -153,7 +175,7 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
         if tok.is_number or not is_cjk(tok.text):
             out.append(tok)
             continue
-        spans = scan(tok.text, words, blocked, numerals)
+        spans = scan(tok.text, words, blocked, numerals, units, markers)
         if len(spans) == 1 and spans[0][2]:
             out.append(tok)
             continue
@@ -164,23 +186,39 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
 
 def segment_zh(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return segment_tokens(tokens, dictionary("zh"), blocklist("zh"),
-                          NUMERALS["zh"])
+                          NUMERALS["zh"], units("zh"), markers("zh"))
 
 
 def segment_ja(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return segment_tokens(tokens, dictionary("ja"), blocklist("ja"),
-                          NUMERALS["ja"])
+                          NUMERALS["ja"], units("ja"), markers("ja"))
+
+
+def _words_of(lang: str, *patterns: str) -> FrozenSet[str]:
+    words = set()
+    for pattern in patterns:
+        for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, pattern)):
+            words |= _read_words(path)
+    return frozenset(words)
+
+
+@functools.cache
+def units(lang: str) -> FrozenSet[str]:
+    """The unit words of ``lang``."""
+    return _words_of(lang, "unit_*.voc", "unit1_*.voc")
+
+
+@functools.cache
+def markers(lang: str) -> FrozenSet[str]:
+    """The postposed offset markers of ``lang``: future and past."""
+    return _words_of(lang, "marker_future.voc", "marker_past.voc")
 
 
 @functools.cache
 def binders(lang: str) -> FrozenSet[str]:
     """The surfaces after which a numeral folds: the units and clock words."""
-    words = set()
-    for pattern in ("unit_*.voc", "unit1_*.voc", "marker_oclock.voc",
-                    "marker_minute_word.voc"):
-        for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, pattern)):
-            words |= _read_words(path)
-    return frozenset(words)
+    return units(lang) | _words_of(lang, "marker_oclock.voc",
+                                   "marker_minute_word.voc")
 
 
 def fold_numerals(tokens: Tuple[Token, ...], read: Callable[[str], Optional[int]],

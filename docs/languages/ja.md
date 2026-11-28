@@ -8,16 +8,19 @@ verify: .venv/bin/python -m doctest docs/languages/ja.md
 see: docs/languages/index.md, docs/extraction.md
 -->
 
-The Japanese (`ja`) locale ships two word sets from Unicode CLDR 47:
+The Japanese (`ja`) locale ships three word sets from Unicode CLDR 47:
 
 - The wide weekday names, `月曜日` to `日曜日` (`dates/calendars/gregorian/days/format/wide`). No construction reads them.
 - The relative day words `一昨日`, `昨日`, `今日`, `明日` and `明後日`, for the offsets -2 to +2 (`dates/fields/field[@type="day"]/relative`).
+- The units and markers of the counted offsets: `日` (day), `時間` (hour), `後` (later) and `前` (earlier), from the patterns `{0} 日後`, `{0} 日前`, `{0} 時間後` and `{0} 時間前` (`dates/fields/field[@type="day"]/relativeTime` and the same path for `hour`). CLDR writes a space after the count. The locale reads the form with the space and the form without it.
 
-The locale turns on one base construction, `named_day`, which reads a relative day word. It disables every other base construction. Each word that the locale adds needs a source.
+The locale turns on one base construction, `named_day`, which reads a relative day word. It also turns on the locale construction `relative_offset` with the order `NUM UNIT MARKER`. It disables every other base construction. Each word that the locale adds needs a source.
 
 ## Word segmentation
 
-Japanese writes no spaces between words. The `segment_cjk` module in `chronologia/extract/` cuts each Han or kana run into the words of the locale's `.voc` files. At each position it takes the longest word. Each span with no word becomes one filler token, and a filler binds no slot. The words in `segment_blocklist.txt` always become filler. A run longer than 256 characters becomes one filler.
+Japanese writes no spaces between words. The `segment_cjk` module in `chronologia/extract/` cuts each Han or kana run into the words of the locale's `.voc` files. At each position it takes the longest word. Each span with no word becomes one filler token, and a filler binds no slot. The words in `segment_blocklist.txt` always become filler. A run longer than 256 characters becomes one filler. A unit word reads only directly after a numeral, or at the start of a run, where a digit can come before it. Elsewhere it is filler, as `日` in `日本` ("Japan"). Directly after a unit word, a marker wins over a longer word.
+
+A count and a unit with no marker after them read nothing: `二十五日` ("the 25th") gives no offset, and `一日` ("the 1st" or "one day") reads only as `一日後` or `一日前`.
 
 The blocklist holds `今日日` (きょうび, "these days"), from デジタル大辞泉.
 
@@ -31,3 +34,5 @@ The blocklist holds `今日日` (きょうび, "these days"), from デジタル�
     True
     >>> extract_timespan('明日、駅前の新しいパン屋がいよいよ開店するらしいよ。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
     datetime.date(2017, 6, 28)
+    >>> extract_timespan('三日後に新しい図書館が開館するそうです。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
+    datetime.date(2017, 6, 30)
