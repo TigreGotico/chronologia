@@ -48,8 +48,6 @@ def test_digit_hour_with_baje_waits_on_a_source():
 # s.v. री, विभ.—की). A day part or a count after "<day> री" belongs to that
 # day, so it gives the same outcome as after रै.
 @pytest.mark.parametrize("text", [
-    "पछलै सुकरवार री सांझ",
-    "पछलै सुकरवार रै सांझ",
     "इकतीस री रात",
     "इकतीस रै रात",
     "इण बार इकतीस री रात आपणै गांव जासां",
@@ -58,6 +56,16 @@ def test_digit_hour_with_baje_waits_on_a_source():
 ])
 def test_day_part_after_ri_attaches_to_its_day(text):
     assert extract_timespan(text, "mwr", ANCHOR) is None
+
+
+@pytest.mark.parametrize("text", ["पछलै सुकरवार री सांझ", "पछलै सुकरवार रै सांझ"])
+def test_weekday_before_ri_reads_its_day(text):
+    # Friday before the Tuesday anchor; सांझ is 18:00-21:00, as with नै.
+    r = extract_timespan(text, "mwr", ANCHOR)
+    assert r is not None, text
+    s, e = r.span.start, r.span.end
+    assert (s.year, s.month, s.day, s.hour, s.minute) == (2017, 6, 23, 18, 0)
+    assert (e.year, e.month, e.day, e.hour, e.minute) == (2017, 6, 23, 21, 0)
 
 
 def test_date_before_ri_still_reads():

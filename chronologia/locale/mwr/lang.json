@@ -43,8 +43,22 @@
  "guards": {
   "bare_year_min_digits": 4
  },
+ "positions": {
+  "from": "post",
+  "until": "post"
+ },
  "number_fold": {},
  "base_grammar": {
-  "marker_position": "post"
+  "marker_position": "post",
+  "extend": {
+   "weekday_ref": [
+    "REL_MARKER WEEKDAY on",
+    "WEEKDAYFULL on"
+   ],
+   "weekday_of_week": [
+    "REL_MARKER UNIT of WEEKDAYFULL on?",
+    "REL_MARKER UNIT WEEKDAYFULL on"
+   ]
+  }
  }
 }
