@@ -22,7 +22,7 @@ Five passes compose into :data:`fold_hi`, in this order:
 * the **cardinal** pass, which joins a well-formed composed numeral into one
   token ("दो हज़ार चौबीस" == 2024);
 * the **कल** pass, which reads the direction of कल (yesterday or tomorrow)
-  from the tense of a verb after it ("कल की दावत कैसी थी" is yesterday,
+  from the tense of a verb after it in the same clause ("कल की दावत कैसी थी" is yesterday,
   "कल की दावत में आना ज़रूर" is tomorrow).  Source: native answer,
   chronologia#1484 (comment 7209012484).  The verb lists are the locale files
   ``marker_tense_past.voc`` and ``marker_tense_future.voc``;
@@ -393,6 +393,7 @@ def _surfaces(name: str) -> frozenset:
 _PAST_VERBS = _surfaces("marker_tense_past.voc")
 _FUTURE_VERBS = _surfaces("marker_tense_future.voc")
 _FUTURE_SUFFIXES = tuple(_surfaces("marker_tense_future_suffix.voc"))
+_CLAUSE_CONJUNCTIONS = _surfaces("marker_clause_conjunction.voc")
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -412,8 +413,20 @@ def _is_ease_noun(tokens: Tuple[Token, ...], i: int) -> bool:
     return j < len(tokens) and tokens[j].text in _EASE_VERBS
 
 
+def _clause_after(tokens: Tuple[Token, ...], i: int) -> set:
+    """The words after ``tokens[i]`` up to clause punctuation or a clause
+    conjunction."""
+    words = set()
+    for tok in tokens[i + 1:]:
+        if tok.break_before or tok.text in _CLAUSE_CONJUNCTIONS:
+            break
+        words.add(tok.text)
+    return words
+
+
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
+    """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it
+    in its own clause.
 
     Only one tense may follow: no verb, or a verb of each tense, keeps the
     bare कल, which the locale refuses.  A hyphen after कल makes it the noun
@@ -424,7 +437,7 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     for i, t in enumerate(tokens):
         if t.text != "कल" or t.trailing_hyphen or _is_ease_noun(tokens, i):
             continue
-        after = {tok.text for tok in tokens[i + 1:]}
+        after = _clause_after(tokens, i)
         past = bool(after & _PAST_VERBS)
         future = bool(after & _FUTURE_VERBS) or any(
             w.endswith(s) and len(w) > len(s)
