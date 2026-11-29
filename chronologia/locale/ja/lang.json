@@ -51,5 +51,5 @@
     ]
   },
   "pre_hook": "chronologia.extract.segment_cjk:segment_ja",
-  "hook": "chronologia.extract.numfold_ja:fold_ja"
+  "hook": "chronologia.extract.segment_cjk:fold_ja"
 }
