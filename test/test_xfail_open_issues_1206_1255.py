@@ -93,11 +93,11 @@ SPANS = (
         ("he", "קבע פגישה ליום חמישי בשעה שתיים אחר הצהריים", A_2017, datetime(2017, 6, 29, 14, 0), None, None),
         ("he", "קבע פגישה ליום חמישי בשעה שתיים אחר הצהריים", A_2018, datetime(2018, 6, 7, 14, 0), None, None),
     ])
-    + span_rows(1220, [
+    + [
         ("fy", "om alve oere jûns", A_2026, datetime(2026, 1, 30, 23, 0), None, ""),
         ("fy", "om trije oere middeis", A_2026, datetime(2026, 1, 30, 15, 0), None, ""),
         ("fy", "om 8 oere jûns", A_2026, datetime(2026, 1, 30, 20, 0), None, ""),
-    ])
+    ]
     + span_rows(1225, [
         ("ca", text, A_2026, datetime(2026, 3, 3), datetime(2026, 3, 6), "")
         for text in (

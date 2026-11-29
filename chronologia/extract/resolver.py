@@ -918,6 +918,8 @@ class Resolver:
             return Resolution(band, self._consumed(match))
         rel_tok = match.slots.get("REL_MARKER")
         off = self.spec.rel_markers[rel_tok.text] if rel_tok is not None else 0
+        if match.slots["DAYPART"].text in self.spec.daypart_yesterday_words:
+            off = -1
         day = AstroDate.from_datetime(_midnight(anchor) + timedelta(days=off))
         band = _daypart_band(day, name, after_evening=True)
         if rel_tok is not None and rel_tok.text in self.spec.upcoming:
@@ -3310,7 +3312,9 @@ class Resolver:
         meridiem = match.slots.get("MERIDIEM")
         today_word = (meridiem is not None
                       and meridiem.text in self.spec.daypart_today_words)
-        if prefer_future and dt < anchor and not today_word:
+        if meridiem is not None and meridiem.text in self.spec.daypart_yesterday_words:
+            dt -= timedelta(days=1)
+        elif prefer_future and dt < anchor and not today_word:
             dt = dt + timedelta(days=1)
         # "a las 2 esta noche" or "at 2 tonight" said by day: tonight's small
         # hours fall on the next calendar day.  Said at 01:00, the night is
