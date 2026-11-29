@@ -516,6 +516,47 @@ def _lead_at(tokens, surfaces, spec):
     return _find_conn(tokens, _unambiguous_lead(spec, surfaces))
 
 
+def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
+    """``(pos, 1)`` of a mid-utterance particle lead that opens a weekday
+    range, or ``None``.
+
+    A lead surface that doubles as a date particle (see
+    :func:`_unambiguous_lead`) is a lead when a weekday follows it and a
+    "to" connector joins that weekday to a second weekday, with an optional
+    article before the second: "abre de segunda a quinta", "del lunes al
+    jueves".  A weekday takes no genitive day or month, so the particle
+    reading cannot apply.  A number, daypart or meridiem after the range
+    refuses the lead.  Only a connector in ``lead_required`` qualifies:
+    any other connector reads the range unled, with the words before the
+    lead kept in the left endpoint ("volgende week van donderdag tot ...").
+    """
+    weekdays = spec.weekdays
+    articles = spec.connectors.get("article", ())
+    n = len(tokens)
+    for i in range(1, n - 3):
+        if tokens[i + 1].text not in weekdays \
+                or _match_conn_at(tokens, i, surfaces) != 1:
+            continue
+        j = i + 2
+        if f"{tokens[i + 1].text} {tokens[j].text}" in weekdays:
+            j += 1
+        k = _match_conn_at(tokens, j, to_surf)
+        if not k or " ".join(t.text for t in tokens[j:j + k]).lower() \
+                not in lead_required:
+            continue
+        r = j + k
+        if r < n - 1 and tokens[r].text in articles:
+            r += 1
+        if r < n and tokens[r].text in weekdays:
+            # a time of day after the range ("de lunes a viernes por la mañana
+            # sobre las 7") is the reading the speaker wants: no lead
+            clock = spec.dayparts.keys() | spec.meridiems.keys()
+            if any(t.is_number or t.text in clock for t in tokens[r + 1:]):
+                return None
+            return i, 1
+    return None
+
+
 def _unambiguous_lead(spec, surfaces):
     """``surfaces`` minus those that double as a date particle.
 
@@ -1077,6 +1118,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     # sitting in ``left_tok``, unowned by the date engine and so stranded in
     # the composed remainder; taking it as the lead here strips it exactly as
     # an explicit "from" lead is stripped.
+    if at_from is None and at_between is None:
+        at_from = _weekday_lead(tokens, from_surf, to_surf, lead_required, spec)
+        # words before the lead that read as a date of their own ("la semaine
+        # dernière", "le soir.") scope or end the phrase: no range here
+        if at_from is not None and endpoint(tokens[:at_from[0]]) is not None:
+            at_from = None
     if at_from is not None:
         lead_at, lead = at_from
     elif at_between is not None:
