@@ -394,6 +394,7 @@ _PAST_VERBS = _surfaces("marker_tense_past.voc")
 _FUTURE_VERBS = _surfaces("marker_tense_future.voc")
 _FUTURE_SUFFIXES = tuple(_surfaces("marker_tense_future_suffix.voc"))
 _CLAUSE_CONJUNCTIONS = _surfaces("marker_clause_conjunction.voc")
+_VERB_SUFFIXES = tuple(_surfaces("marker_verb_suffix.voc"))
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -423,10 +424,11 @@ def _tenses(words: set) -> Tuple[bool, bool]:
 
 def _clause_after(tokens: Tuple[Token, ...], i: int) -> set:
     """The words after ``tokens[i]`` up to clause punctuation or a clause
-    conjunction."""
+    conjunction.  A comma right after कल sets off the adverb and does not end
+    its clause ("कल, वह यहाँ था")."""
     words = set()
     for tok in tokens[i + 1:]:
-        if tok.break_before or tok.text in _CLAUSE_CONJUNCTIONS:
+        if (tok.break_before and words) or tok.text in _CLAUSE_CONJUNCTIONS:
             break
         words.add(tok.text)
     return words
@@ -435,10 +437,12 @@ def _clause_after(tokens: Tuple[Token, ...], i: int) -> set:
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
-    A listed verb in the clause of कल decides.  When that clause has none
-    (its verb is a form the lists lack, as "लगाने वाली हैं"), the verbs of the
-    rest of the utterance decide.  Only one tense may follow: no verb, or a
-    verb of each tense, keeps the bare कल, which the locale refuses.  A
+    A listed verb in the clause of कल decides.  When that clause has none,
+    and no verb ending either (its verb is a form the lists lack, as "लगाने
+    वाली हैं"), the verbs of the rest of the utterance decide.  A clause with
+    an unlisted verb ending ("कल आओ, उसने कहा") keeps the bare कल.  Only one
+    tense may follow: no verb, or a verb of each tense, keeps the bare कल,
+    which the locale refuses.  A
     hyphen after कल makes it the noun "machine, part" of a compound
     (कल-पुर्ज़े; en.wiktionary.org, entry "कल", etymology 3), never a day.
     """
@@ -446,8 +450,11 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     for i, t in enumerate(tokens):
         if t.text != "कल" or t.trailing_hyphen or _is_ease_noun(tokens, i):
             continue
-        past, future = _tenses(_clause_after(tokens, i))
-        if not (past or future):
+        clause = _clause_after(tokens, i)
+        past, future = _tenses(clause)
+        if not (past or future) and not any(
+                w.endswith(s) and len(w) > len(s)
+                for w in clause for s in _VERB_SUFFIXES):
             past, future = _tenses({tok.text for tok in tokens[i + 1:]})
         if past != future:
             out[i] = replace(t, text=_YESTERDAY if past else _TOMORROW)
