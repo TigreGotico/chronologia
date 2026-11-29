@@ -118,7 +118,8 @@ def test_base_grammar_allow_list(lang):
               encoding="utf-8") as fh:
         spec = json.load(fh)
     disabled = spec["base_grammar"]["disable"]
-    assert set(BASE_GRAMMAR) - set(disabled) == {"named_day"}
+    assert set(BASE_GRAMMAR) - set(disabled) == {
+        "named_day", "weekday_ref", "weekday_of_week"}
     assert set(spec["constructions"]) == {"relative_offset"}
 
 
