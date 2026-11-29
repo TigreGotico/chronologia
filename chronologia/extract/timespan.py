@@ -668,6 +668,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     if not marks:
         return None
     n = len(tokens)
+    bands = {}      # a frame's band does not depend on the lead
     for i in range(n):
         if not _match_conn_at(tokens, i, leads):
             continue
@@ -677,7 +678,10 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         for lo, hi in frames:
             if not any(lo <= m < hi for m in marks):
                 continue
-            band = _frame_band(text, tokens[lo:hi], engine, anchor)
+            if (lo, hi) not in bands:
+                bands[lo, hi] = _frame_band(text, tokens[lo:hi], engine,
+                                            anchor)
+            band = bands[lo, hi]
             if band is None:
                 continue
             after = lo > i
@@ -728,6 +732,23 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     read as a range)."""
     spec = engine.spec
     n = len(tokens)
+    # the from-lead scan below and the lead branches fold and compose the
+    # same slices more than once
+    folded_memo, clock_memo = {}, {}
+
+    def folded(sub):
+        sub = tuple(sub)
+        if sub not in folded_memo:
+            folded_memo[sub] = _cardinals_folded(sub, spec, text)
+        return folded_memo[sub]
+
+    def clock_range(left_tok, right_tok):
+        key = (tuple(left_tok), tuple(right_tok))
+        if key not in clock_memo:
+            clock_memo[key] = _compose_clock_range(text, left_tok, right_tok,
+                                                   engine, anchor)
+        return clock_memo[key]
+
     if n < 2:
         return None
     # a language's ``until`` word *is* its closed-range terminator: English
@@ -931,8 +952,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                 suffix = render_remainder(text, list(tokens[q + mk:]))
                 # the pair of markers frames the range as a lead does, so a
                 # spoken cardinal is an hour ("चार बजे से पाँच बजे तक")
-                lclock = _cardinals_folded(left_tok, spec, text)
-                rclock = _cardinals_folded(right_tok, spec, text)
+                lclock = folded(left_tok)
+                rclock = folded(right_tok)
                 got = None
                 # a right clock with no daypart of its own stays in the left
                 # one's daypart: "दोपहर चार बजे से पाँच बजे तक" ends at 17:00
@@ -941,13 +962,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                         t.text in spec.dayparts or t.text in spec.meridiems
                         for t in rclock):
                     word = lent[0].text
-                    got = _compose_clock_range(
-                        text, lclock,
-                        (Token(text=word, raw=word, index=-1),) + rclock,
-                        engine, anchor)
+                    got = clock_range(
+                        lclock, (Token(text=word, raw=word, index=-1),) + rclock)
                 if got is None:
-                    got = _compose_clock_range(text, lclock, rclock,
-                                               engine, anchor)
+                    got = clock_range(lclock, rclock)
                 if got is None:
                     got = _compose_range(left_tok, right_tok, endpoint,
                                          borrowed, spec, bare_of, monthly,
@@ -979,14 +997,24 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         if split is None:
             continue
         p, sk = split
-        left = _cardinals_folded(tokens[i + k:p], spec, text)
-        right = _cardinals_folded(tokens[p + sk:], spec, text)
-        # mid-utterance, a bound is the hour and its article or meridiem
-        # only, so "de choclo ... a mi mamá" never pairs two stray numbers
-        if i and not all(t.is_number or t.text in clock_words
-                         for t in left + right):
+        left_tok, right_tok = tokens[i + k:p], tokens[p + sk:]
+        if i:
+            # mid-utterance, a bound is the hour and its article or meridiem
+            # only, so "de choclo ... a mi mamá" never pairs two stray numbers
+            if len(left_tok) > _CLOCK_BOUND_MAX \
+                    or len(right_tok) > _CLOCK_BOUND_MAX:
+                continue
+            head = next((t for t in left_tok if t.text not in clock_words),
+                        None)
+            if head is None or not folded((head,))[0].is_number:
+                continue
+        left = folded(left_tok)
+        if i and not all(t.is_number or t.text in clock_words for t in left):
             continue
-        got = _compose_clock_range(text, left, right, engine, anchor)
+        right = folded(right_tok)
+        if i and not all(t.is_number or t.text in clock_words for t in right):
+            continue
+        got = clock_range(left, right)
         if got is None:
             continue
         dated = on_day(i, got)
@@ -1055,13 +1083,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
             # Under a lead a spoken cardinal is an hour too ("from two to
             # six"); unled, "ten to eight pm" stays the subtractive clock.
             if led:
-                got = _compose_clock_range(
-                    text, _cardinals_folded(left_tok, spec, text),
-                    _cardinals_folded(right_tok, spec, text), engine, anchor)
+                got = clock_range(folded(left_tok), folded(right_tok))
             elif _trailing_meridiem(right_tok, spec) is not None \
                     or _trailing_meridiem(left_tok, spec) is not None:
-                got = _compose_clock_range(text, left_tok, right_tok,
-                                           engine, anchor)
+                got = clock_range(left_tok, right_tok)
             if got is None:
                 # "since january ... until friday": the month after "since"
                 # has begun, whatever the marker's place in the range
@@ -1122,8 +1147,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
             p, k = split
             left_tok, right_tok = tokens[lead_at + lead:p], tokens[p + k:]
             prefix = render_remainder(text, list(tokens[:lead_at]))
-            got = _compose_clock_range(text, left_tok, right_tok,
-                                       engine, anchor)
+            got = clock_range(left_tok, right_tok)
             if got is None:
                 got = _compose_range(left_tok, right_tok, endpoint,
                                      borrowed, spec, bare_of, monthly,
@@ -1157,8 +1181,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                 q = p + k + m_off
                 left_tok, right_tok = tokens[:p], tokens[p + k:q]
                 suffix = render_remainder(text, list(tokens[q + mk:]))
-                got = _compose_clock_range(text, left_tok, right_tok,
-                                           engine, anchor)
+                got = clock_range(left_tok, right_tok)
                 if got is None:
                     got = _compose_range(left_tok, right_tok, endpoint,
                                          borrowed, spec, bare_of,
@@ -1312,6 +1335,8 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     return None
 
 
+#: pre-fold tokens in a mid-text clock bound: "as vinte e três da tarde"
+_CLOCK_BOUND_MAX = 6
 #: the hours a bare numeral may name on a 12-hour clock
 _BARE_HOUR = (1, 12)
 #: the hours a bare numeral names only on a 24-hour clock
