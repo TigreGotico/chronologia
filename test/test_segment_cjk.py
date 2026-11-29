@@ -109,7 +109,8 @@ def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
 def test_locale_blocklists():
     assert segment_cjk.blocklist("zh") == {
         "一点儿", "一共", "一起", "大前天", "大后天", "后天性", "先天与后天",
-        "也有今天", "后来", "这周", "这星期", "马上", "早上", "晚上", "加上"}
+        "也有今天", "后来", "这周", "这星期", "马上", "早上", "晚上", "加上",
+            "这个周", "上周星期", "下周星期", "本周星期"}
     assert segment_cjk.blocklist("ja") == {
         "今日日", "明日香", "明日葉", "一昨日来い", "一昨日来やがれ", "一昨日きやがれ", "昨日今日"}
     for lang in ("zh", "ja"):

@@ -34,6 +34,13 @@ reads only directly after a relative marker.  Elsewhere both are filler, so
 marker starts with a week word (下周一), the scan cuts the week word off and
 the weekday token keeps the whole weekday surface as its ``text``.
 
+A connector (の) is a word only directly after a week word or a marker;
+elsewhere it is filler.  In a locale with a connector, a weekday directly
+after a week word is filler: 来週の月曜日 reads, 来週月曜日 does not.  When
+a run ends with a past ending (``past_endings.txt``), a marker with a
+connector and a weekday after it (今度の日曜日に行った) is filler: there
+the marker means "recently", not "next".
+
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
 dictionary surface inside it never reads.
@@ -119,6 +126,7 @@ class WeekWords:
     weeks: FrozenSet[str] = frozenset()
     connectors: FrozenSet[str] = frozenset()
     weekdays: FrozenSet[str] = frozenset()
+    past_endings: Tuple[str, ...] = ()
 
 
 NO_WEEK_WORDS = WeekWords()
@@ -173,10 +181,10 @@ def scan(run: str, words: FrozenSet[str],
             size = _longest(run, i, words, max_word)
             is_word = bool(size)
             word = run[i:i + size]
+            prev = run[spans[-1][0]:spans[-1][1]] \
+                if spans and spans[-1][2] else ""
             if is_word and (word in week.weekdays or word in week.weeks):
-                after_marker = spans[-1][2] and \
-                    run[spans[-1][0]:spans[-1][1]] in week.markers \
-                    if spans else False
+                after_marker = prev in week.markers
                 cut = after_marker and word in week.weekdays and \
                     _longest(run, i, week.weeks, size - 1)
                 if cut:
@@ -186,8 +194,18 @@ def scan(run: str, words: FrozenSet[str],
                     word = ""
                 elif word in week.weeks and not after_marker:
                     is_word = False
+                elif week.connectors and prev in week.weeks:
+                    is_word = False
+            elif is_word and word in week.connectors:
+                is_word = prev in week.weeks or prev in week.markers
             elif is_word and word in week.markers:
                 is_word = _opens_week(run, i + size, week, words, max_word)
+                if is_word and run.endswith(week.past_endings) and \
+                        not _longest(run, i + size, week.weeks, max_word):
+                    link = _longest(run, i + size, week.connectors, max_word)
+                    size += link + _longest(run, i + size + link, words,
+                                            max_word)
+                    is_word = False
             if is_word and i and word in units and not (
                     spans[-1][2] and run[spans[-1][1] - 1] in numerals):
                 is_word = False
@@ -279,12 +297,14 @@ def units(lang: str) -> FrozenSet[str]:
 
 @functools.cache
 def week_words(lang: str) -> WeekWords:
+    past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
     return WeekWords(
         _words_of(lang, "marker_this.voc", "marker_next.voc",
                   "marker_last.voc"),
         _words_of(lang, "unit_week.voc"),
         _words_of(lang, "marker_of.voc"),
-        _words_of(lang, "weekday_[0-6].voc"))
+        _words_of(lang, "weekday_[0-6].voc"),
+        tuple(_read_words(past)) if os.path.exists(past) else ())
 
 
 @functools.cache

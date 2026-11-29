@@ -19,7 +19,7 @@
   "base_grammar": {
     "override": {
       "weekday_of_week": [
-        "REL_MARKER UNIT of? WEEKDAYFULL"
+        "REL_MARKER UNIT of WEEKDAYFULL"
       ],
       "weekday_ref": [
         "WEEKDAYFULL",

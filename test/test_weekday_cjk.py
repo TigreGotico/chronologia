@@ -39,6 +39,10 @@ READS = [
     ("zh", "上周一他来了", date(2017, 6, 19)),
     ("zh", "这个星期三我们部门要搬到新办公楼去。", date(2017, 6, 28)),
     ("zh", "这个星期天晚上我们去看电影。", date(2017, 7, 2)),
+    # CC-CEDICT 上星期 «last week», 下星期 «next week», 本星期 «this week»
+    ("zh", "下星期三开会", date(2017, 7, 5)),
+    ("zh", "上星期三他来了", date(2017, 6, 21)),
+    ("zh", "本星期三开会", date(2017, 6, 28)),
     # the JP week runs Sunday to Saturday
     ("ja", "今週の木曜日に、駅前の新しいパン屋がようやく開店するらしいよ。",
      date(2017, 6, 29)),
@@ -55,6 +59,8 @@ READS = [
     ("ja", "駅前の古本屋が今度の水曜日に閉店セールを始めるらしい。",
      date(2017, 6, 28)),
     ("ja", "今度の火曜日に会いましょう", date(2017, 7, 4)),
+    # たら is a condition, not a past ending
+    ("ja", "今度の日曜日に行ったら楽しいよ", date(2017, 7, 2)),
 ]
 
 
@@ -69,7 +75,9 @@ def test_weekday(lang, text, gold):
 # 周 is a surname, and 先 of 先生 is no marker (CC-CEDICT 周 «surname Zhou»).
 # 这周X and 这星期X have no source (Leipzig 0 hits), so they do not read.
 # 马上 «at once» and 晚上 «evening» (CC-CEDICT) hold no marker 上.  今度 +
-# a past verb is 今度 sense ３ «最近。このごろ。» (デジタル大辞泉): no future date.
+# a past verb is 今度 sense ３ «最近。このごろ。» (デジタル大辞泉), as in
+# «今度九州に転勤しました»: no future date.  这个周X, 上周星期X, 下周星期X,
+# 本周星期X and ja 来週X曜日 without の have no source.
 TRAPS = [
     ("zh", "周先生来了"),
     ("zh", "周总理"),
@@ -81,6 +89,17 @@ TRAPS = [
     ("ja", "今度の旅行は楽しかった"),
     ("ja", "来週"),
     ("ja", "週に一回"),
+    ("zh", "这个周三开会"),
+    ("zh", "上周星期一他来了"),
+    ("zh", "下周星期三开会"),
+    ("zh", "本周星期五开会"),
+    ("ja", "来週水曜日に会いましょう"),
+    ("ja", "今週木曜日に会いましょう"),
+    ("ja", "先週金曜日に会った"),
+    ("ja", "今度の日曜日に行った"),
+    ("ja", "今度の日曜日に行きました"),
+    ("ja", "今度の日曜日は雨でした"),
+    ("ja", "今度の日曜日に本を読んだよ"),
 ]
 
 
@@ -103,3 +122,18 @@ def test_scan_lends_the_week_word_to_the_weekday():
     toks = segment_zh(Tokenizer(TokenizerModes()).tokenize("下周一见"))
     assert [(t.text, t.raw) for t in toks][:3] == [
         ("下", "下"), ("周", "周"), ("周一", "一")]
+
+
+# の is a word only after a week word or a marker: elsewhere it is filler.
+@pytest.mark.parametrize("text,words", [
+    ("友達の新しいパン屋", []),
+    ("来週の月曜日", ["来", "週", "の", "月曜日"]),
+    ("今度の土曜日", ["今度", "の", "土曜日"]),
+])
+def test_scan_no_is_a_word_only_after_a_week_word(text, words):
+    from chronologia.extract.segment_cjk import FILLER_MARK, segment_ja
+    from chronologia.extract.model import TokenizerModes
+    from chronologia.extract.tokenizer import Tokenizer
+    toks = segment_ja(Tokenizer(TokenizerModes()).tokenize(text))
+    assert [t.text for t in toks if not t.text.startswith(FILLER_MARK)] \
+        == words

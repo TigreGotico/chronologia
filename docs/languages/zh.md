@@ -11,7 +11,7 @@ see: docs/languages/index.md, docs/extraction.md
 The Chinese (`zh`) locale ships these word sets from Unicode CLDR 47:
 
 - The wide weekday names, `星期一` to `星期日` (`dates/calendars/gregorian/days/format/wide`), and the abbreviated names `周一` to `周日` (`.../format/abbreviated`). `星期天` is also Sunday (教育部重編國語辭典 «也稱為「星期日」», CC-CEDICT).
-- The week markers `本`, `下` and `上` and the week word `周`, from `本周`, `下周` and `上周` (`dates/fields/field[@type="week"]/relative`) and `本周一`, `下周一` and `上周一` (`field[@type="mon"]/relative`). The Leipzig zho corpus (900K sentences) has 233 hits of `本周` + weekday and 189 of `下周` + weekday. `这个星期` + weekday has 4 news hits, so `这个` and `星期` are also a marker and a week word.
+- The week markers `本`, `下` and `上` and the week word `周`, from `本周`, `下周` and `上周` (`dates/fields/field[@type="week"]/relative`) and `本周一`, `下周一` and `上周一` (`field[@type="mon"]/relative`). The Leipzig zho corpus (900K sentences) has 233 hits of `本周` + weekday and 189 of `下周` + weekday. `这个星期` + weekday has 4 news hits, so `这个` and `星期` are also a marker and a week word. CC-CEDICT has the entries `上星期` «last week», `下星期` «next week» and `本星期` «this week».
 - The relative day words `前天`, `昨天`, `今天`, `明天` and `后天`, for the offsets -2 to +2 (`dates/fields/field[@type="day"]/relative`).
 - The units and markers of the counted offsets: `天` (day), `小时` (hour), `后` (later) and `前` (earlier), from the patterns `{0}天后`, `{0}天前`, `{0}小时后` and `{0}小时前` (`dates/fields/field[@type="day"]/relativeTime` and the same path for `hour`).
 
@@ -23,7 +23,7 @@ Chinese writes no spaces between words. The `segment_cjk` module in `chronologia
 
 A week marker reads only directly before a week word, and a week word reads only directly after a week marker. Elsewhere both are filler, so `周` the surname in `周先生` binds nothing. In `下周一` the weekday `周一` starts with the week word `周`: the segmenter cuts `周` off, and the weekday token keeps the text `周一`.
 
-`这周` + weekday and `这星期` + weekday have 0 hits in the Leipzig corpus, so both are blocklist words and the weekday after them does not read.
+`这周` + weekday and `这星期` + weekday have 0 hits in the Leipzig corpus, so both are blocklist words and the weekday after them does not read. CC-CEDICT has no entry for `这个周`, and no source gives a second week word after `上周`, `下周` or `本周`. Thus `这个周`, `上周星期`, `下周星期` and `本周星期` are also blocklist words: `这个周三` and `下周星期三` read nothing.
 
 A count and a unit with no marker after them read nothing: `一天` ("one day") and `二十五日` give no offset. No source gives `N天以后`, so `五天以后` reads nothing.
 

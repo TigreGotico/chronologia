@@ -847,14 +847,22 @@ class ConstructionMatcher:
         a whole surface, or the first word of a multiword one.  A walk of the
         order can only succeed when, for each, some token's text (or the first
         word of a token glued from several words) is in that set; and when the
-        order requires a ``MONTH``, when some token is a month."""
+        order requires a ``MONTH``, when some token is a month.  A required
+        weekday or relative-marker slot binds only a token whose text is in
+        its word set, so that set is a head too."""
         heads = []
         needs_month = False
+        spec = self.spec
+        slot_words = {"WEEKDAY": spec.weekdays,
+                      "WEEKDAYFULL": spec.weekday_full,
+                      "REL_MARKER": spec.rel_markers}
         for el in order.elements:
             if el.optional:
                 continue
             if el.is_slot:
                 needs_month = needs_month or el.name == "MONTH"
+                if el.name in slot_words:
+                    heads.append(frozenset(slot_words[el.name]))
                 continue
             surfaces = self.spec.connectors.get(el.name)
             if not surfaces:

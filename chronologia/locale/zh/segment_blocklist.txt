@@ -24,3 +24,9 @@
 早上
 晚上
 加上
+# CC-CEDICT (export 2026-11-28) has no entry for 这个周; 上周, 下周 and 本周
+# are week words, so a second week word 星期 after them has no source
+这个周
+上周星期
+下周星期
+本周星期
