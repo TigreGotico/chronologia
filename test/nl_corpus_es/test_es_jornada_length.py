@@ -56,7 +56,7 @@ def test_cue_noun_then_clock_joins_the_day(lang, text, hour):
 
 @pytest.mark.parametrize("lang,text", [
     ("es", "mañana jornada de 8 horas"),
-    ("es", "mañana turno de 8h"),
+    ("pt", "amanhã turno de 8h"),
     ("pt", "amanhã jornada de 8h"),
     ("gl", "mañá xornada de 8 horas"),
 ])

@@ -1,7 +1,5 @@
 # Nouns that name a stretch of work time: "xornada de 8 horas" is an
-# eight-hour working day, not 08:00. Source: RAG, Dicionario, "xornada"
-# (tempo diario de traballo) and "quenda".
+# eight-hour working day, not 08:00. Source: RAG, Dicionario, "xornada",
+# sense 2: «Duración do traballo diario.»
 xornada
 xornadas
-quenda
-quendas
