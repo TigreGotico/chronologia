@@ -514,6 +514,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # bare daypart surfaces lexically fused with YESTERDAY (da "aftes"): the
+    # band and a clock in it fall on the day before the anchor.  Facts from the
+    # ``marker_daypartyesterday.voc`` filename.
+    daypart_yesterday_words: FrozenSet[str] = field(default_factory=frozenset)
     # quantifier surface -> count ("a" -> 1, "couple" -> 2, "half" -> 0.5)
     quantifiers: Mapping[str, float] = field(default_factory=dict)
     # weekend surface forms ("weekend", "fim de semana", "Wochenende", ...)

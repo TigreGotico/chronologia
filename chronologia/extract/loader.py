@@ -74,6 +74,7 @@ _EXACT = {
     "marker_last": (("rel_markers", -1),),
     "marker_this": (("rel_markers", 0),),
     "marker_dayparttoday": (("daypart_today_words", _SET),),
+    "marker_daypartyesterday": (("daypart_yesterday_words", _SET),),
     "marker_daypart_past": (("daypart_deictics", "past"),),
     "marker_daypart_future": (("daypart_deictics", "future"),),
     "clock_meridiem_am": (("meridiems", 0),),

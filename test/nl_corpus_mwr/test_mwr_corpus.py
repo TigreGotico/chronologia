@@ -72,6 +72,30 @@ def test_date_before_ri_still_reads():
     assert start("इकतीस दिसंबर री रात") == datetime(2017, 12, 31)
 
 
+# पछै "after" (Swami Narottamdas §270): a month before it opens an offset,
+# so the month alone is not the date.
+@pytest.mark.parametrize("text", [
+    "नवंबर पछै",
+    "नवंबर पछै आवण वाळी इकतीस री रात",
+    "इण सियाळै नवंबर पछै आवण वाळी इकतीस री रात नै छत माथै गीत गावांला",
+])
+def test_month_before_pachhai_refuses(text):
+    assert extract_timespan(text, "mwr", ANCHOR) is None
+
+
+# The next November after a June anchor starts on 2017-11-01.
+@pytest.mark.parametrize("text", ["नवंबर", "नवंबर में", "नवंबर री इकतीस"])
+def test_month_without_pachhai_still_reads(text):
+    assert start(text) == datetime(2017, 11, 1)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="'the 31st that comes after November' has no reader "
+                          "and no saved source for आवण वाळी, #1592")
+def test_day_after_month_reads():
+    assert start("नवंबर पछै आवण वाळी इकतीस री रात") == datetime(2017, 12, 31)
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="a clock in a named city's time (रै टैम सूं) "
                           "reads in the anchor zone")
