@@ -989,6 +989,14 @@ class ConstructionMatcher:
                                 "weekday_refused_next", frozenset())
                                 for t in tokens[end:end + 2])):
                         continue
+                    # A bare month that opens an offset after it ("नवंबर पछै",
+                    # after November) is not that month.  The list is a
+                    # locale fact (``marker_month_refused_next.voc``).
+                    if (slots and not set(slots) - {"MONTH", "CAL_MONTH"}
+                            and end < len(tokens)
+                            and tokens[end].text in self.spec.connectors.get(
+                                "month_refused_next", frozenset())):
+                        continue
                     # In such a locale a week word right before a weekday
                     # ("आगलै हफ्तै सोमवार सूं", "इण हफ्तै रै सनीचर") is
                     # part of the weekday phrase: it reads only with it.
