@@ -634,6 +634,8 @@ class DateWords:
     fractions: FrozenSet[str]
     #: The words that tell a count from a year.
     counts: CountWords
+    #: The clock landmarks that are numbers: Bengali "আড়াই" (2:30).
+    landmarks: FrozenSet[str] = frozenset()
 
 
 def count_words(lang: str) -> CountWords:
@@ -693,12 +695,25 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         after = tokens[end].text if end < n else None
         after2 = tokens[end + 1].text if end + 1 < n else None
         word = tok.text
+        starts_fraction = (tok.char_start == tok.mention.char_span[0]
+                           and tok.mention.kind is Kind.FRACTION
+                           and after not in words.counts.units)
         if word in words.fractions:
             # the half or quarter of a clock hour: "halb acht" is 7:30,
             # "viertel nach drei" is 3:15.  In a count the fraction is part
             # of the number and the mention is a cardinal
             if ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
                 claimed.add(i)
+            # a fraction word before the hour: Marwari "सवा नव" is 9:15, and
+            # numtag reads it as the count 9.25.  Before a unit it stays
+            # that count: "सवा दोय घंटा" is 2.25 hours
+            elif starts_fraction:
+                claimed.add(i)
+        elif word in words.landmarks and starts_fraction:
+            # Bengali "আড়াইটেয়" is the clock 2:30, and numtag reads the word
+            # with its hour classifier as the count 2.5; "আড়াই ঘণ্টা" is
+            # 2.5 hours
+            claimed.add(i)
         elif word in roman and nxt in of:
             # the Roman Nones before the month; the ninth everywhere else
             claimed.add(i)
@@ -1143,6 +1158,7 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
     """
     words = DateWords(lang=lang,
                       fractions=locale_words(lang, "clock_fraction_"),
+                      landmarks=locale_words(lang, "clock_landmark_"),
                       counts=count_words(lang))
     table = {word: (value, row["ordinal"])
              for row in cfg.get("word_numbers", ())

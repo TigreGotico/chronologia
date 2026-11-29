@@ -276,7 +276,7 @@ def read(text: str, lang: str, anchor: datetime,
         return _lone_spoken_hour(res, match, anchor, spec, tokens, matches,
                                  text)
 
-    for scored in score_candidates(matches, resolve, spec):
+    for scored in score_candidates(matches, resolve, spec, tokens):
         if scored.match is wide:
             readings.append(point(scored.resolution, rep, won, primary=True,
                                   selected=True,

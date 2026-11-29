@@ -71,6 +71,7 @@ Three terms recur in every guide. A **span** is a stretch of time with a start a
 | [command-line.md](command-line.md) | The `chronologia` command, its subcommands, and the in-process entry point for scripts and tests. |
 | [design.md](design.md) | The developer's tour: the JDN hub, the type system, and, importantly, what the library refuses to do and why. |
 | [benchmarks.md](benchmarks.md) | The differential benchmark against `dateparser` and `dateutil` on the natural-language corpora of the repository. Also the cross-view harness that compares two trees. |
+| [benchmark-tests.md](benchmark-tests.md) | The CI test that scores the chronologia-benchmark dataset against stored floors, the dataset pin, and how to raise the floors. |
 | [transparency.md](transparency.md) | The checks that decide whether the library's answers are right, and the provenance tiers of the holiday gold values. |
 
 ### Language provenance pages

@@ -1,0 +1,7 @@
+# Postposed morning adverb that keeps a bare 12-hour clock reading in the AM
+# half (meridiem offset 0): "acht oere moarns" == 08:00; only the noon edge is
+# rewritten (12 -> 0).  Band: daypart_moarns_fy.voc [06:00, 12:00).
+# "nachts" is in clock_meridiem_night.voc: the night band crosses midnight.
+# Wurdboek fan de Fryske taal (WFT, Fryske Akademy, gtb.ivdnt.org/iWDB),
+# bw. "moarns" id 64173: "in, op de morgen".
+moarns

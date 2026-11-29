@@ -4,12 +4,27 @@
     "ordinal_dot": false,
     "decimal_comma": false
   },
-  "constructions": {},
+  "constructions": {
+    "relative_offset": {
+      "orders": [
+        "NUM UNIT MARKER"
+      ]
+    }
+  },
   "conventions": {
     "hemisphere": null,
+    "week_start": "monday",
     "prefer_future": true
   },
   "base_grammar": {
+    "override": {
+      "weekday_of_week": [
+        "REL_MARKER UNIT WEEKDAYFULL"
+      ],
+      "weekday_ref": [
+        "WEEKDAYFULL"
+      ]
+    },
     "disable": [
       "calendar_date",
       "daypart_ref",
@@ -18,7 +33,6 @@
       "iso_date",
       "iso_week_date",
       "month_fuzzy",
-      "named_day",
       "named_day_after",
       "named_day_before",
       "named_period",
@@ -31,11 +45,10 @@
       "scoped_ordinal",
       "season_fuzzy",
       "season_ref",
-      "weekday_of_week",
       "weekday_offset",
-      "weekday_ref",
       "weekend_of_month"
     ]
   },
-  "pre_hook": "chronologia.extract.segment_cjk:segment_zh"
+  "pre_hook": "chronologia.extract.segment_cjk:segment_zh",
+  "hook": "chronologia.extract.numfold_zh:fold_zh"
 }
