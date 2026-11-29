@@ -969,6 +969,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     # unless both bounds read as clock hours, which no genitive date ("5 de
     # junho a 12 de junho") does.
     clock_to = _conn_surfaces(spec, "to_clock", ()) + to_surf
+    clock_words = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
+                   | set(spec.connectors.get("article", ())))
     for i in range(n - 2):
         k = _match_conn_at(tokens, i, from_surf)
         if not k:
@@ -977,9 +979,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         if split is None:
             continue
         p, sk = split
-        got = _compose_clock_range(
-            text, _cardinals_folded(tokens[i + k:p], spec, text),
-            _cardinals_folded(tokens[p + sk:], spec, text), engine, anchor)
+        left = _cardinals_folded(tokens[i + k:p], spec, text)
+        right = _cardinals_folded(tokens[p + sk:], spec, text)
+        # mid-utterance, a bound is the hour and its article or meridiem
+        # only, so "de choclo ... a mi mamá" never pairs two stray numbers
+        if i and not all(t.is_number or t.text in clock_words
+                         for t in left + right):
+            continue
+        got = _compose_clock_range(text, left, right, engine, anchor)
         if got is None:
             continue
         dated = on_day(i, got)
@@ -1552,9 +1559,16 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     if any(t.text in units for t in left_tok) \
             or any(t.text in units for t in right_tok):
         return None
-    if all(_bare_hour_pos(side, spec, hours) is None
-           for side in (left_tok, right_tok)
-           for hours in (_BARE_HOUR, _BARE_HOUR_24)):
+    # a 24-hour bare hour counts only when both bounds are hours alone
+    # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
+    glue = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
+            | set(spec.connectors.get("article", ())))
+    hours_only = all(t.is_number or t.text in glue
+                     for t in (*left_tok, *right_tok))
+    if all(_bare_hour_pos(side, spec) is None for side in (left_tok, right_tok)) \
+            and not (hours_only and any(
+                _bare_hour_pos(side, spec, _BARE_HOUR_24) is not None
+                for side in (left_tok, right_tok))):
         return None
     borrow = _borrowable_meridiem(right_tok, spec)
     lefts = _clock_candidates(text, left_tok, engine, anchor,

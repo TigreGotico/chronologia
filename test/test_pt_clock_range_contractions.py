@@ -30,7 +30,7 @@ ROWS = [
     ("pt-PT", "A reunião do clube de leitura decorre hoje à tarde, das cinco "
               "às seis, na biblioteca municipal.", 17, 18),
     ("pt-PT", "A reunião decorre das 14 às 16.", 14, 16),
-    ("pt-PT", "A consulta é entre as 14 e as 16 no centro de saúde.", 14, 16),
+    ("pt-PT", "A consulta no centro de saúde é entre as 14 e as 16.", 14, 16),
     ("pt-BR", "A reunião com os fornecedores vai durar das duas às três da "
               "tarde, então reserve esse horário na sua agenda.", 14, 15),
     ("pt-BR", "A reunião do clube de leitura acontece hoje à tarde, das "
