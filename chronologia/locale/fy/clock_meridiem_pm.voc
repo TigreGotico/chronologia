@@ -1,0 +1,10 @@
+# Postposed daypart adverbs that put a bare 12-hour clock reading into the
+# afternoon/evening half (meridiem offset +12), as the nl "'s middags" and
+# "'s avonds" do: "fjouwer oere middeis" == 16:00, "acht oere jûns" == 20:00.
+# Bands: daypart_middeis_fy.voc [12:00, 18:00), daypart_joun_fy.voc
+# [18:00, 24:00).
+# Wurdboek fan de Fryske taal (WFT, Fryske Akademy, gtb.ivdnt.org/iWDB),
+# bw.: "middeis" id 62533 "'s middags; op de namiddag"; "jûns" id 46582
+# "'s avonds, elke avond".
+middeis
+jûns
