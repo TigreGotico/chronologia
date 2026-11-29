@@ -961,6 +961,37 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                     return span, rem, join_extents(
                         ext, consumed_extent(tokens[q:q + mk])), left, right
 
+    # -- from A to B, both bounds clock hours -------------------------------
+    # A lead may sit mid-utterance even when it doubles as the genitive ("a
+    # reunião decorre de 9 a 5"), and a locale may name terminators that only
+    # join two hours (``marker_to_clock``: Portuguese "das duas às cinco",
+    # where "às" also says "at" in "de 20/12 às 9h").  Neither frames a range
+    # unless both bounds read as clock hours, which no genitive date ("5 de
+    # junho a 12 de junho") does.
+    clock_to = _conn_surfaces(spec, "to_clock", ()) + to_surf
+    for i in range(n - 2):
+        k = _match_conn_at(tokens, i, from_surf)
+        if not k:
+            continue
+        split = _first_to_split(tokens, i + k, clock_to, text, spec)
+        if split is None:
+            continue
+        p, sk = split
+        got = _compose_clock_range(
+            text, _cardinals_folded(tokens[i + k:p], spec, text),
+            _cardinals_folded(tokens[p + sk:], spec, text), engine, anchor)
+        if got is None:
+            continue
+        dated = on_day(i, got)
+        if dated is not None:
+            return dated
+        # words before the lead that read as a date the range cannot sit
+        # on ("na segunda terça de 9 às 17") leave the range to the readers
+        # below rather than lose that date
+        if i == 0 or endpoint(tokens[:i]) is None:
+            return _with_lead(got, render_remainder(text, list(tokens[:i])),
+                              tokens[i:i + k])
+
     # -- from A to B -------------------------------------------------------
     at_from = _lead_at(tokens, from_surf, spec)
     at_between = _lead_at(tokens, between_surf, spec)
@@ -1276,6 +1307,8 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
 
 #: the hours a bare numeral may name on a 12-hour clock
 _BARE_HOUR = (1, 12)
+#: the hours a bare numeral names only on a 24-hour clock
+_BARE_HOUR_24 = (13, 23)
 
 
 def _align_awareness(left_span, right_span):
@@ -1348,7 +1381,7 @@ def _dateless_clock(sub, spec):
                 and t.text not in spec.meridiems]
 
 
-def _bare_hour_pos(sub, spec):
+def _bare_hour_pos(sub, spec, hours=_BARE_HOUR):
     """Index in ``sub`` of a lone hour written *without* a meridiem, else None.
 
     The slice must carry exactly one integer 1..12 and no am/pm word of its
@@ -1360,7 +1393,7 @@ def _bare_hour_pos(sub, spec):
     if len(nums) != 1 or any(t.text in spec.meridiems for t in sub):
         return None
     v = sub[nums[0]].value
-    if v != int(v) or not _BARE_HOUR[0] <= int(v) <= _BARE_HOUR[1]:
+    if v != int(v) or not hours[0] <= int(v) <= hours[1]:
         return None
     return nums[0]
 
@@ -1454,6 +1487,16 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None):
                                   engine, anchor)
             if v is not None:
                 out.append(v)
+    pos = _bare_hour_pos(sub, spec, _BARE_HOUR_24)
+    if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
+        # "das 14 às 16": the hour reads as the clock literal "14:00"
+        hour = f"{int(sub[pos].value)}:00"
+        clock = replace(sub[pos], text=hour, raw=hour, is_number=False,
+                        value=None)
+        v = _variant_endpoint(text, tuple(sub[:pos]) + (clock,)
+                              + tuple(sub[pos + 1:]), engine, anchor)
+        if v is not None:
+            out.append(v)
     return [c for c in out if c[0].end - c[0].start < timedelta(days=1)]
 
 
@@ -1509,8 +1552,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     if any(t.text in units for t in left_tok) \
             or any(t.text in units for t in right_tok):
         return None
-    if _bare_hour_pos(left_tok, spec) is None \
-            and _bare_hour_pos(right_tok, spec) is None:
+    if all(_bare_hour_pos(side, spec, hours) is None
+           for side in (left_tok, right_tok)
+           for hours in (_BARE_HOUR, _BARE_HOUR_24)):
         return None
     borrow = _borrowable_meridiem(right_tok, spec)
     lefts = _clock_candidates(text, left_tok, engine, anchor,
