@@ -10,7 +10,8 @@
   "constructions": {
     "relative_offset": {
       "orders": [
-        "MARKER NUM of UNIT"
+        "MARKER NUM of UNIT",
+        "MARKER NUM UNIT"
       ]
     },
     "calendar_date": {
@@ -85,7 +86,8 @@
     "weekend_start": 4
   },
   "guards": {
-    "bare_year_min_digits": 4
+    "bare_year_min_digits": 4,
+    "day_and_clock_apart": true
   },
   "number_fold": {
     "word_numbers": [

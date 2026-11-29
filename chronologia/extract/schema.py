@@ -198,7 +198,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "bare_at_markers",
     "duration_count_follows_unit",
     "clock_of_recurrence"})
-GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits"})
+GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
+                                        "day_and_clock_apart"})
 
 
 def _configured_orders(cfg: dict, ctx: str):

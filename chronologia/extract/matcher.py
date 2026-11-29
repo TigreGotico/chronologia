@@ -504,11 +504,14 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
 
-    True for "<article> <noun> <of_bare> <word>" where the word is also a
-    named-day word, "la fiesta de mañana" (tomorrow's party), and for a
-    bare owner that opens the text, "reunión de mañana", unless that owner
-    is a degree word ("muy").  Otherwise the word keeps the band: es "de
-    mañana" after a verb, after "muy" or at the start is the adverb
+    True for "<determiner> <noun> <of_bare> <word>" where the word is also
+    a named-day word and the determiner is an article or a possessive
+    (``marker_possessive.voc``): "la fiesta de mañana", "mis citas de
+    mañana" (tomorrow's).  A locale with no possessive list also reads a
+    bare owner that opens the text, "reunión de mañá", as the day, unless
+    that owner is a degree word.  Otherwise the word keeps the band: es "de
+    mañana" after a verb ("Salimos de mañana"), after "muy" or at the
+    start is the adverb
     (Diccionario Vox, «mañana» sense 5: "de mañana loc. adv. Al amanecer,
     en las primeras horas del día"; sense 7: "muy de mañana loc. adv. Muy
     temprano, de madrugada").  A clock, day, weekday or day-part owner also
@@ -518,10 +521,12 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
             or tokens[index - 1].text not in spec.connectors.get("of_bare", ())):
         return False
     owner = tokens[index - 2]
+    possessive = spec.connectors.get("possessive", ())
     if index == 2:
-        if owner.text in spec.connectors.get("degree", ()):
+        if possessive or owner.text in spec.connectors.get("degree", ()):
             return False
-    elif tokens[index - 3].text not in spec.connectors.get("article", ()):
+    elif (tokens[index - 3].text not in spec.connectors.get("article", ())
+          and tokens[index - 3].text not in possessive):
         return False
     return not (owner.is_number or owner.text in spec.named_days
                 or owner.text in spec.weekdays or owner.text in spec.dayparts
@@ -1261,6 +1266,17 @@ class ConstructionMatcher:
                                      and tokens[end + 1].text
                                      in self.spec.connectors.get(
                                          "weather_noun", frozenset())))):
+                        continue
+                    # A relative clause after the unit makes the count a
+                    # noun phrase: Kabyle "deg sebɛa wussan i d-yeqqimen"
+                    # is "in the seven days that remain", no offset.  The
+                    # relative words are a locale fact
+                    # (``marker_count_relative.voc``).
+                    if (name == "relative_offset" and "UNIT" in slots
+                            and end < len(tokens)
+                            and slots["UNIT"].index == end - 1
+                            and _connector_span("count_relative", tokens,
+                                                end, self.spec)):
                         continue
                     # A direction word after the unit counts only if it can
                     # follow its count: "dois anos atrás" does, while "em"

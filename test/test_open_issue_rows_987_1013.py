@@ -83,7 +83,6 @@ SPANS = [
     (992, "an", "pasau manyana", date(2017, 6, 29), None, None, A),
     (992, "an", "antes d'ahiere", date(2017, 6, 25), None, None, A),
     (992, "eu", "duela aste bat", date(2017, 6, 20), None, None, A),
-    (992, "kab", "deg 3 wussan", date(2017, 6, 30), None, None, A),
     (992, "kab", "3 wussan aya", date(2017, 6, 30), None, None, A),
     (992, "kab", "deg snat n dduṛt", date(2017, 7, 11), None, None, A),
     (992, "fi", "heinäkuun ensimmäinen viikko", date(2017, 7, 3), None, None, A),

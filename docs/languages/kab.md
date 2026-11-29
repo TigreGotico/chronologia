@@ -91,7 +91,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A half past the hour loses the half. [#1021](https://github.com/TigreGotico/chronologia/issues/1021)
 
-- A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `deg 3 wussan` gives no reading. [#992](https://github.com/TigreGotico/chronologia/issues/992)
+- A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `3 wussan aya` gives no reading. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 
 - A word for next or last beside a season, month or week stays in the remainder. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `tafsut i d-iteddun` gives 2017-03-01 00:00 to 2017-06-01 00:00 and `i d-iteddun` left over. [#993](https://github.com/TigreGotico/chronologia/issues/993)
 
