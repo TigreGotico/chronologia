@@ -169,6 +169,12 @@ def _is_military_time(token) -> bool:
             and len(raw) == 4 and raw[0] == "0" and int(raw[2:]) <= 59)
 
 
+# Words whose "de" opens an offset or a bound, not a noun's length:
+# "después de dos horas", "antes de dos horas".
+_LENGTH_OWNER_BLOCK = ("before", "after", "in", "ago", "since", "from", "to",
+                       "until", "between", "during", "exclusion_bound")
+
+
 def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                    calendar_needs_marker: bool = False
                    ) -> Optional[DurationResult]:
@@ -675,6 +681,15 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 consumed.update(range(start - wlen, start))
                 marked = True
                 break
+        # es "reunión de dos horas": the "de" between a noun and its length
+        # belongs to the length; left behind it makes "reunión de mañana".
+        of_bare = spec.connectors.get("of_bare", ())
+        if not marked and start >= 2 and tokens[start - 1].text in of_bare:
+            owner = tokens[start - 2]
+            if not owner.is_number and owner.text not in spec.directions \
+                    and not any(owner.text in spec.connectors.get(name, ())
+                                for name in _LENGTH_OWNER_BLOCK):
+                consumed.add(start - 1)
     if calendar_needs_marker and not (months and marked):
         return None
     # A stranded CALENDAR-grain unit (month/year/decade/...) is not a
