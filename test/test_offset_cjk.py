@@ -24,6 +24,7 @@ READS = [
     ("zh", "3天后见", date(2017, 6, 30)),
     ("zh", "我们3天后见，好吗？", date(2017, 6, 30)),
     ("zh", "三天后天气很好", date(2017, 6, 30)),
+    ("zh", "两天后天就晴了", date(2017, 6, 29)),
     ("ja", "三日後に新しい図書館がついに開館するそうです。", date(2017, 6, 30)),
     ("ja", "借りた本の返却期限は四日後だから、急いで読み終えなきゃ。", date(2017, 7, 1)),
     ("ja", "六日後に、弟がようやく留学先から帰ってくるんだ。", date(2017, 7, 3)),
@@ -54,7 +55,8 @@ def test_counted_hour_offset(lang, text, hours):
 # A count and a unit with no 后/後/前 after them is no offset: 一天 "one day",
 # 二十五日 "the 25th".  ja 一日 is both "the 1st" and "one day".  天 in 天气 and
 # 日 in 日本 / 星期日 hold no count.  十分 is "very" (CC-CEDICT).  No source
-# gives N天以后, so it does not read.
+# gives N天以后, so it does not read.  后来 is "afterwards" and 第 makes an
+# ordinal (CC-CEDICT), so 这三天后来 and 第三天后 hold no offset.
 TRAPS = [
     ("zh", "他一天到晚都在工作"),
     ("zh", "我等了三天"),
@@ -63,6 +65,11 @@ TRAPS = [
     ("zh", "十分好"),
     ("zh", "五天以后出发"),
     ("zh", "后来他走了"),
+    ("zh", "这三天后来他一直在家"),
+    ("zh", "第三天后"),
+    ("zh", "第三天后他走了"),
+    ("zh", "第3天后"),
+    ("ja", "第三日後"),
     ("ja", "二十五日に会いましょう"),
     ("ja", "一日に会いましょう"),
     ("ja", "一日中雨でした"),
