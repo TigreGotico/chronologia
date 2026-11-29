@@ -291,8 +291,28 @@ def _fold_around_counted_seconds(tokens: Tuple[Token, ...], hook,
     return reindex(tuple(out))
 
 
+# One text is read several times (span, candidates, retries), each pass folding
+# the same slices again.  The fold is pure, so its result is cached per
+# (spec, text, tokens).  The value keeps the spec alive, so its id stays unique.
+_FOLD_CACHE: dict = {}
+_FOLD_CACHE_MAX = 4096
+
+
 def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
                 text: str) -> Tuple[Token, ...]:
+    key = (id(spec), text, tokens)
+    hit = _FOLD_CACHE.get(key)
+    if hit is not None:
+        return hit[1]
+    folded = _fold_tokens(tokens, spec, text)
+    if len(_FOLD_CACHE) >= _FOLD_CACHE_MAX:
+        _FOLD_CACHE.clear()
+    _FOLD_CACHE[key] = (spec, folded)
+    return folded
+
+
+def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
+                 text: str) -> Tuple[Token, ...]:
     """The folding tail of the pipeline applied to a (sub-)stream of pretokens.
 
     Number fold (the per-language ``hook``, then its ``post_hook``), the
