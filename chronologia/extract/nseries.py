@@ -612,13 +612,20 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     # jours à quinze jours") is read as its upper bound too, as "3 to 5 days"
     # is below: the two lengths are not added.  The ends must be both fixed or
     # both calendar lengths, joined by one range-``to`` word and nothing else.
+    # Behind a one-word "between" the join is an "and" word ("entre huit
+    # jours et quinze jours").
     to_words = {words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
                 if len(words) == 1}
+    between = {words[0] for words in
+               _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+               if len(words) == 1}
     for (u1, c1, s1, e1), (u2, c2, s2, e2) in zip(parts, parts[1:]):
+        joins = to_words | and_words if s1 > 0 and \
+            tokens[s1 - 1].text in between else to_words
         # the word may also open the second length, read as its article
         # (pt "de 6 horas a 8 horas")
         joined = (s2 == e1 + 1 or s2 == e1 and e2 - s2 > 2) \
-            and tokens[e1].text in to_words
+            and tokens[e1].text in joins
         if not (joined and (u1 in calendar_months) == (u2 in calendar_months)):
             continue
         if u1 in calendar_months:
