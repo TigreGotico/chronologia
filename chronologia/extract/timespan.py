@@ -4953,7 +4953,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         dp_is_this = (dp_rel_tok is not None
                       and engine.spec.rel_markers.get(dp_rel_tok.text) == 0)
         dp_is_today_word = (dp_match.slots["DAYPART"].text
-                            in engine.spec.daypart_today_words)
+                            in engine.spec.daypart_today_words
+                            | engine.spec.daypart_yesterday_words)
         force_today = dp_is_this or dp_is_today_word
         merged_clock = compose_daypart_clock(clk_res, dp_res, dp_name,
                                              has_meridiem, force_today,
