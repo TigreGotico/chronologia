@@ -474,8 +474,14 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
     Scanning left to right and returning the first hit mirrors the old
     non-greedy ``(.+?)`` that split on the *first* connector."""
     n = len(tokens)
+    own = spec.connectors.get("to", frozenset()) | spec.connectors.get("until", frozenset())
     for p in range(left_start + 1, n):
         k = _match_conn_at(tokens, p, to_surf)
+        # an English default that the language spells as a number is the
+        # number: Danish "klokken to" is two o'clock
+        if k == 1 and tokens[p].text not in own \
+                and fold_tokens((tokens[p],), spec, text)[0].is_number:
+            k = 0
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
                 return p, k
