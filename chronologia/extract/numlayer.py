@@ -699,6 +699,13 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             # of the number and the mention is a cardinal
             if ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
                 claimed.add(i)
+            # a fraction word before the hour: Marwari "सवा नव" is 9:15, and
+            # numtag reads it as the count 9.25.  Before a unit it stays
+            # that count: "सवा दोय घंटा" is 2.25 hours
+            elif (tok.char_start == tok.mention.char_span[0]
+                  and tok.mention.kind is Kind.FRACTION
+                  and after not in words.counts.units):
+                claimed.add(i)
         elif word in roman and nxt in of:
             # the Roman Nones before the month; the ninth everywhere else
             claimed.add(i)
