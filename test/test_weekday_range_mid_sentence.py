@@ -83,3 +83,16 @@ def test_no_weekday_range_across_a_sentence_break():
     s, e = got.span.start, got.span.end
     assert (s.day, s.hour, e.day, e.hour) == (26, 18, 27, 0)
     assert got.remainder == "De samedi à dimanche"
+
+
+@pytest.mark.parametrize("lang,text,rest", [
+    ("es", "avíseme de lunes a viernes por la mañana sobre las 7", "avíseme de lunes a viernes"),
+    ("gl", "avísame de luns a venres pola mañá sobre as 7", "avísame de luns a venres"),
+    ("pt-PT", "avise-me de segunda a sexta de manhã às 7", "avise-me de segunda a sexta"),
+])
+def test_a_clock_after_the_range_keeps_the_clock(lang, text, rest):
+    # the next morning at 7 after the anchor (Tuesday 13:04)
+    got = extract_timespan(text, lang, ANCHOR)
+    s = got.span.start
+    assert (s.year, s.month, s.day, s.hour, s.minute) == (2017, 6, 28, 7, 0)
+    assert got.remainder == rest

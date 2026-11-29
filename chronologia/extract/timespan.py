@@ -525,7 +525,8 @@ def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
     "to" connector joins that weekday to a second weekday, with an optional
     article before the second: "abre de segunda a quinta", "del lunes al
     jueves".  A weekday takes no genitive day or month, so the particle
-    reading cannot apply.  Only a connector in ``lead_required`` qualifies:
+    reading cannot apply.  A number, daypart or meridiem after the range
+    refuses the lead.  Only a connector in ``lead_required`` qualifies:
     any other connector reads the range unled, with the words before the
     lead kept in the left endpoint ("volgende week van donderdag tot ...").
     """
@@ -547,6 +548,11 @@ def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
         if r < n - 1 and tokens[r].text in articles:
             r += 1
         if r < n and tokens[r].text in weekdays:
+            # a time of day after the range ("de lunes a viernes por la mañana
+            # sobre las 7") is the reading the speaker wants: no lead
+            clock = spec.dayparts.keys() | spec.meridiems.keys()
+            if any(t.is_number or t.text in clock for t in tokens[r + 1:]):
+                return None
             return i, 1
     return None
 
