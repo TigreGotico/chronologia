@@ -57,6 +57,8 @@ import glob
 import os
 from typing import Callable, FrozenSet, List, Optional, Tuple
 
+from numtag import Form, tag_numbers
+
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex
 
@@ -318,6 +320,34 @@ def binders(lang: str) -> FrozenSet[str]:
     """The surfaces after which a numeral folds: the units and clock words."""
     return units(lang) | _words_of(lang, "marker_oclock.voc",
                                    "marker_minute_word.voc")
+
+
+@functools.lru_cache(maxsize=4096)
+def read_numeral(text: str, lang: str) -> Optional[int]:
+    """The value numtag reads for the whole of ``text``, or ``None``.
+
+    numtag holds the numeral grammar of ``lang``: its digits, place words and
+    accepted spellings.  A text that numtag reads as more than one number, or
+    only in part, is no numeral.
+    """
+    found = tag_numbers(text, lang)
+    if (len(found) != 1 or found[0].form is not Form.WORDS
+            or found[0].char_span != (0, len(text))
+            or not found[0].value.isdigit()):
+        return None
+    return int(found[0].value)
+
+
+def numeral_fold(lang: str) -> Callable[[Tuple[Token, ...]], Tuple[Token, ...]]:
+    """The hook that folds the numerals of ``lang`` that numtag reads."""
+    def fold(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+        return fold_numerals(tokens, functools.partial(read_numeral, lang=lang),
+                             binders(lang))
+    return fold
+
+
+fold_zh = numeral_fold("zh")
+fold_ja = numeral_fold("ja")
 
 
 def fold_numerals(tokens: Tuple[Token, ...], read: Callable[[str], Optional[int]],

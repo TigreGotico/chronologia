@@ -3487,6 +3487,56 @@ def _clock_minutes_stranded(tokens, consumed, span, spec):
     return False
 
 
+DAY_UNITS = frozenset({"day", "week", "fortnight", "month", "year"})
+
+
+def _day_and_clock_apart(tokens, consumed, rep, engine, text):
+    """Whether the winner reads only the day or only the clock of a phrase
+    that names both, and the other part stays unread in the same sentence.
+
+    A day offset with a clock left over ("in three days ... at seven", the
+    two not joined) would carry the anchor clock, and a clock with a
+    "<count> <day unit>" left over would land on the anchor day.  Both are
+    wrong readings of the whole phrase, so the parse is refused.  Only a
+    locale with the ``day_and_clock_apart`` guard runs this check.
+    """
+    free = [t.index not in consumed for t in tokens]
+    read = [t for t in tokens if not free[t.index]
+            and t.char_start is not None]
+    if not read:
+        return False
+    lo, hi = read[0].char_start, read[-1].char_end
+
+    def same_sentence(a, b):
+        if a.char_start is None or b.char_end is None:
+            return False
+        gap = text[hi:a.char_start] if a.char_start >= hi else text[b.char_end:lo]
+        return not any(c in _SENTENCE_ENDS for c in gap)
+
+    if rep.construction == "relative_offset":
+        # a sub-day offset keeps its own minute ("in 2 hours at 3 pm")
+        if not any(engine.spec.units.get(t.text) in DAY_UNITS for t in read):
+            return False
+        veto = lambda m: _candidate_veto(tokens, m, engine.spec)  # noqa: E731
+        return any(m.construction == "clock_time"
+                   and all(free[m.span[0]:m.span[1]])
+                   and same_sentence(tokens[m.span[0]], tokens[m.span[1] - 1])
+                   for m in engine.matcher.match(tokens, veto))
+    if rep.construction == "clock_time":
+        # the count is a number, or a word after a future marker that the
+        # number fold does not know ("deg telt wussan")
+        for i in range(1, len(tokens)):
+            if not (free[i] and free[i - 1]
+                    and engine.spec.units.get(tokens[i].text) in DAY_UNITS
+                    and same_sentence(tokens[i - 1], tokens[i])):
+                continue
+            if tokens[i - 1].is_number or (
+                    i >= 2 and free[i - 2]
+                    and engine.spec.directions.get(tokens[i - 2].text) == 1):
+                return True
+    return False
+
+
 def _minute_count(count, rest, spec):
     """Whether ``count`` ends the phrase or is followed by a minute unit,
     either as a word or as a letter written on the number."""
@@ -3498,7 +3548,8 @@ def _minute_count(count, rest, spec):
     return glued or spec.units.get(nxt.text) == "minute"
 
 
-def _impossible_date_veto(tokens, consumed, text, engine, anchor):
+def _impossible_date_veto(tokens, consumed, text, engine, anchor,
+                          counted=False):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -3527,7 +3578,8 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor):
         return False
     token = _veto_active.set(True)
     try:
-        return _impossible_date_veto_inner(tokens, consumed, text, engine, anchor)
+        return _impossible_date_veto_inner(tokens, consumed, text, engine,
+                                           anchor, counted)
     finally:
         _veto_active.reset(token)
 
@@ -3551,7 +3603,8 @@ def _ordish_scope_word(text, spec):
             or text in spec.weekdays)
 
 
-def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor):
+def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
+                                counted):
     of_surfaces = set(engine.spec.connectors.get("of", ()))
     # Match-start positions of every construction the matcher recognises
     # anywhere in the stream (not just the tokens the WINNING reading
@@ -3602,11 +3655,17 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor):
             continue
         cs = tokens[i].char_start
         ce = None
+        dated = not counted
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
             ce = t.char_end
-        if cs is not None and ce is not None:
+            if t.index > tokens[j].index:
+                dated = dated or t.is_number or t.text in engine.spec.months
+        # A counted offset takes no day of a month, so beside it only a
+        # fragment that names a month or a number is a lost day: "dentro de
+        # dos días ... el cuarto de huéspedes" keeps the offset.
+        if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
                 return True                          # impossible stranded date
@@ -4615,11 +4674,15 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     #     date ("the 29th of February" in a non-leap year).
     # A stranded but VALID date (a second mention, "... al 5 de junio de 2020")
     # resolves on its own and is left in the remainder untouched.
-    if _impossible_date_veto(tokens, consumed, text, engine, anchor):
+    if _impossible_date_veto(tokens, consumed, text, engine, anchor,
+                             rep.construction == "relative_offset"):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
         return None
     if _clock_minutes_stranded(tokens, consumed, span, engine.spec):
+        return None
+    if (engine.spec.guards.get("day_and_clock_apart")
+            and _day_and_clock_apart(tokens, consumed, rep, engine, text)):
         return None
     consumed = _fold_day_label(tokens, consumed, engine.spec)
     span, consumed = _fold_day_early(tokens, span, consumed, engine.spec)
@@ -4829,12 +4892,26 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # is also "to") stays glue via its non-separator sense, while "and"/"y" --
     # which appear ONLY under a separator key -- correctly break adjacency.
     _glue = {s for _k, _vals in spec.connectors.items()
-             if _k not in _SEPARATOR_KEYS for s in _vals}
+             if _k not in _SEPARATOR_KEYS and _k != "length_noun"
+             for s in _vals}
     _covered = set(apposed)
     for m, _r in resolved:
         _covered.update(range(*m.span))
+    _length_nouns = spec.connectors.get("length_noun", frozenset())
+    _of = spec.connectors.get("of", frozenset())
+
+    def _is_length(m):
+        # "jornada de 8h" (an eight-hour day): a length noun + "of" + a
+        # bare count with no article is a length, not a clock.
+        i = m.span[0]
+        return (m.construction == "clock_time" and i >= 2
+                and tokens[i].text[:1].isdigit()
+                and tokens[i - 1].text in _of
+                and tokens[i - 2].text in _length_nouns)
 
     def _adjacent(a, b):
+        if _is_length(a) or _is_length(b):
+            return False
         (lo, hi) = sorted((a.span, b.span))
         gap = [i for i in range(lo[1], hi[0])
                if i not in _covered and tokens[i].text not in _glue]
@@ -5539,6 +5616,20 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
     indef = spec.connectors.get("indef_daypart")
     if not indef or not consumed:
         return False
+
+    # "One day" opening a story names no date: Kabyle "deg yiwen wass"
+    # (Hanoteau 1906, "iioun ouass", "Un jour").  The shapes are a locale
+    # fact (``marker_story_opener.voc``).
+    opener = spec.connectors.get("story_opener")
+    if opener:
+        for i in consumed:
+            if i >= 2 and all(tokens[k].char_start is not None
+                              for k in (i - 2, i)):
+                said = " ".join(text[tokens[k].char_start:tokens[k].char_end]
+                                .lower() for k in range(i - 2, i + 1))
+                if said in opener:
+                    return True
+
     def part(t):
         return t.text in spec.dayparts or t.text in spec.meridiems
     if not any(tokens[i].text in spec.seasons or part(tokens[i])
@@ -5710,7 +5801,8 @@ def extract_candidates(
         # ("the ides of march 44 BC" -> roman_date + a stranded "44 BC") is a
         # fabricated reading extract_timespan refuses, so it must not be surfaced
         # here either -- otherwise the two public APIs disagree on the top answer.
-        if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor):
+        if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor,
+                                 got.construction == "relative_offset"):
             continue
         # rank: the composed PRIMARY (extract_timespan's own selected reading)
         # is first so the two APIs agree on the top answer; then confidence, a

@@ -28,7 +28,7 @@ classifiers = [
 # .voc vocabulary bundles under chronologia/locale/. The calendrical core
 # (dates, spans, calendars, eras) runs on the standard library alone.
 dependencies = [
-    "numtag>=0.51.11a1",
+    "numtag>=0.53.0a1",
     "ovos-spec-tools>=1.5.0a1",
 ]
 
@@ -66,7 +66,7 @@ test = [
     "python-dateutil>=2.8",
     "build>=1.0",
     "setuptools>=61",
-    "huggingface_hub>=0.20",
+    "huggingface_hub>=0.25",
     "pyarrow>=14",
 ]
 
