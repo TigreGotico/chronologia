@@ -21,7 +21,6 @@ TOMORROW = datetime(2026, 1, 6)
 @pytest.mark.parametrize("text,day", [
     ("mañana jornada de 8h, gracias", TOMORROW),
     ("mañana jornada de 6h", TOMORROW),
-    ("mañana reunión de 2h", TOMORROW),
     ("el lunes jornada de 8h", datetime(2026, 1, 5)),
 ])
 def test_jornada_length_keeps_whole_day(text, day, lang):
@@ -40,3 +39,29 @@ def test_jornada_length_keeps_whole_day(text, day, lang):
 def test_trap_clock_after_day_stays_clock(text, hour, lang):
     r = extract_timespan(text, lang, ANCHOR)
     assert r.span.start == AstroDate.from_datetime(TOMORROW.replace(hour=hour))
+
+
+@pytest.mark.parametrize("lang,text,hour", [
+    ("es", "mañana reunión a las 8h", 8),
+    ("es", "mañana reunión de las 8", 8),
+    ("es", "mañana sesión de 10h", 10),
+    ("es", "mañana reunión de 8h", 8),
+    ("es", "mañana jornada a las 8h", 8),
+    ("pt", "amanhã reunião das 8h", 8),
+])
+def test_cue_noun_then_clock_joins_the_day(lang, text, hour):
+    r = extract_timespan(text, lang, ANCHOR)
+    assert r.span.start == AstroDate.from_datetime(TOMORROW.replace(hour=hour))
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "mañana jornada de 8 horas"),
+    ("es", "mañana turno de 8h"),
+    ("pt", "amanhã jornada de 8h"),
+    ("gl", "mañá xornada de 8 horas"),
+])
+def test_length_noun_keeps_whole_day(lang, text):
+    r = extract_timespan(text, lang, ANCHOR)
+    assert (r.span.start, r.span.end) == (
+        AstroDate.from_datetime(TOMORROW),
+        AstroDate.from_datetime(TOMORROW + timedelta(days=1)))
