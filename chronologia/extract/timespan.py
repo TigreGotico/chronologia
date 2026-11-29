@@ -516,7 +516,7 @@ def _lead_at(tokens, surfaces, spec):
     return _find_conn(tokens, _unambiguous_lead(spec, surfaces))
 
 
-def _weekday_lead(tokens, surfaces, to_surf, spec):
+def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
     """``(pos, 1)`` of a mid-utterance particle lead that opens a weekday
     range, or ``None``.
 
@@ -525,7 +525,9 @@ def _weekday_lead(tokens, surfaces, to_surf, spec):
     "to" connector joins that weekday to a second weekday, with an optional
     article before the second: "abre de segunda a quinta", "del lunes al
     jueves".  A weekday takes no genitive day or month, so the particle
-    reading cannot apply.
+    reading cannot apply.  Only a connector in ``lead_required`` qualifies:
+    any other connector reads the range unled, with the words before the
+    lead kept in the left endpoint ("volgende week van donderdag tot ...").
     """
     weekdays = spec.weekdays
     articles = spec.connectors.get("article", ())
@@ -538,7 +540,8 @@ def _weekday_lead(tokens, surfaces, to_surf, spec):
         if f"{tokens[i + 1].text} {tokens[j].text}" in weekdays:
             j += 1
         k = _match_conn_at(tokens, j, to_surf)
-        if not k:
+        if not k or " ".join(t.text for t in tokens[j:j + k]).lower() \
+                not in lead_required:
             continue
         r = j + k
         if r < n - 1 and tokens[r].text in articles:
@@ -1110,7 +1113,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     # the composed remainder; taking it as the lead here strips it exactly as
     # an explicit "from" lead is stripped.
     if at_from is None and at_between is None:
-        at_from = _weekday_lead(tokens, from_surf, to_surf, spec)
+        at_from = _weekday_lead(tokens, from_surf, to_surf, lead_required, spec)
     if at_from is not None:
         lead_at, lead = at_from
     elif at_between is not None:

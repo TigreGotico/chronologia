@@ -58,3 +58,14 @@ def test_weekday_then_clock_preposition_is_not_a_range():
     # "a" before a non-weekday is the clock preposition: Monday only
     assert read("a reunião de segunda a meio da tarde", "pt-PT")[:2] == (
         date(2017, 7, 3), date(2017, 7, 4))
+
+
+@pytest.mark.parametrize("lang,text,rest", [
+    ("nl", "het loopt volgende week van donderdag tot vrijdag", "het loopt volgende"),
+    ("de", "es läuft nächste Woche von Donnerstag bis Freitag", "es läuft nächste"),
+])
+def test_week_phrase_before_an_unled_connector_stays_in_the_range(lang, text, rest):
+    # "tot"/"bis" need no lead: the week phrase before "van"/"von" scopes the range
+    s, e, rem = read(text, lang)
+    assert (s, e) == days(THU, FRI)
+    assert rem == rest
