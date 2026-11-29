@@ -4534,6 +4534,13 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]
     i = match.slots["HOLIDAY"].index - 1
+    # "chanson de noël à la radio": a name after a genitive particle that
+    # follows a content noun modifies that noun, so a cue after the name
+    # belongs to the noun phrase
+    if (i > 0 and tokens[i].text in spec.connectors.get("genitive", ())
+            and tokens[i - 1].text
+            in spec.connectors.get("holiday_noun_veto", ())):
+        return True
     if end == len(tokens):
         if (len(tokens) <= _HOLIDAY_QUERY_TOKENS
                 and (i < 0 or tokens[i].text not in of)):

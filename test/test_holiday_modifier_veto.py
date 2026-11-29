@@ -107,3 +107,62 @@ def test_hindi_christmas_after_a_postposition_is_a_date():
 def test_easter_sunday_without_data_is_a_sunday():
     assert day("Pal Domingu de Pascua tengo pensao xuntar la familia.",
                "ast") in (EASTER, None)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "Chaque fois que j'entends une chanson de Noël à la radio, je souris."),
+    ("fr", "Chez ma grand-mère, la bûche de Noël au chocolat a le goût de l'enfance."),
+    ("fr", "Les œufs de Pâques en chocolat avaient un goût de noisette grillée."),
+    ("pt-PT", "A minha avó jura que as rabanadas ficam melhores com o espírito do Natal no coração."),
+    ("pt-PT", "Sempre que oiço canções de Natal no rádio, lembro-me da minha avó."),
+    ("pt-BR", "O cheiro de rabanada traz o espírito do Natal para dentro de casa."),
+    ("it", "Mia nonna canta le canzoni di Natale alla radio con mio fratello."),
+    ("nl", "De geur van de kerstboom in de kamer doet me aan oma denken."),
+])
+def test_holiday_after_of_names_no_date_despite_a_later_cue(lang, text):
+    assert day(text, lang) is None
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("fr", "À Noël nous irons chez ma grand-mère à la montagne.", CHRISTMAS),
+    ("fr", "Le jour de Noël nous mangeons chez mamie.", CHRISTMAS),
+    ("fr", "Le matin de Noël les enfants ouvrent les cadeaux.", CHRISTMAS),
+    ("pt-PT", "No Natal vamos todos a casa da avó.", CHRISTMAS),
+    ("pt-PT", "Antes do Natal vamos a casa da avó.", CHRISTMAS),
+    ("pt-PT", "Três dias depois do Natal volto ao trabalho.", date(2017, 12, 28)),
+    ("pt-BR", "No Natal a família toda se reúne na casa da vovó.", CHRISTMAS),
+    ("it", "A Natale andiamo tutti dalla nonna.", CHRISTMAS),
+    ("it", "Il giorno di Natale andiamo dalla nonna.", CHRISTMAS),
+    ("nl", "Met Kerst gaan we naar oma.", CHRISTMAS),
+])
+def test_holiday_with_a_cue_still_reads(lang, text, want):
+    assert day(text, lang) == want
+
+
+NEW_YEAR = date(2018, 1, 1)
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("fr", "Nous irons à la messe de Noël à minuit avec mamie.", CHRISTMAS),
+    ("fr", "Le dîner de Noël à 20 heures chez mamie.", CHRISTMAS),
+    ("fr", "Le souper de Noël à la maison sera simple.", CHRISTMAS),
+    ("fr", "Le déjeuner de Noël au restaurant est réservé.", CHRISTMAS),
+    ("fr", "Le concert de Noël à l'église commence tôt.", CHRISTMAS),
+    ("fr", "Le feu d'artifice du Nouvel An à minuit sur la plage.", NEW_YEAR),
+    ("fr", "Le plongeon du Nouvel An à Ostende attire du monde.", NEW_YEAR),
+    ("pt-PT", "Vamos todos à missa do Natal na igreja da aldeia.", CHRISTMAS),
+    ("pt-PT", "O jantar de Natal na casa da avó é sagrado.", CHRISTMAS),
+    ("pt-PT", "O almoço de Natal no restaurante já está marcado.", CHRISTMAS),
+    ("pt-PT", "A ceia de Natal às 21h na casa da avó.", CHRISTMAS),
+    ("pt-PT", "O fogo de artifício do Ano Novo na praia é lindo.", NEW_YEAR),
+    ("es", "La cena de Nochebuena a las 9 en casa de la abuela.",
+     date(2017, 12, 24)),
+    ("it", "Il pranzo di Natale alle 13 dalla nonna.", CHRISTMAS),
+    ("bg", "Ще ходим при баба на Коледа.", CHRISTMAS),
+    # Orthodox Easter 2018 is 8 April (Julian computus)
+    ("bg", "На Великден боядисваме яйца с децата.", date(2018, 4, 8)),
+    ("ru", "Мы поедем к бабушке в Новый год.", NEW_YEAR),
+    ("sv", "Vi åker till mormor på julafton.", date(2017, 12, 24)),
+])
+def test_event_or_date_preposition_keeps_the_holiday(lang, text, want):
+    assert day(text, lang) == want
