@@ -1262,6 +1262,17 @@ class ConstructionMatcher:
                                      in self.spec.connectors.get(
                                          "weather_noun", frozenset())))):
                         continue
+                    # A relative clause after the unit makes the count a
+                    # noun phrase: Kabyle "deg sebɛa wussan i d-yeqqimen"
+                    # is "in the seven days that remain", no offset.  The
+                    # relative words are a locale fact
+                    # (``marker_count_relative.voc``).
+                    if (name == "relative_offset" and "UNIT" in slots
+                            and end < len(tokens)
+                            and slots["UNIT"].index == end - 1
+                            and _connector_span("count_relative", tokens,
+                                                end, self.spec)):
+                        continue
                     # A direction word after the unit counts only if it can
                     # follow its count: "dois anos atrás" does, while "em"
                     # is a preposition and "dois anos em maio" is not "in
