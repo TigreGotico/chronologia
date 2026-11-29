@@ -4528,6 +4528,11 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]
     i = match.slots["HOLIDAY"].index - 1
+    # a name after "of" modifies the noun before it ("chanson de noël à la
+    # radio"), so a cue after the name belongs to that noun
+    if (i > 0 and tokens[i].text in of and tokens[i - 1].text not in offsets
+            and tokens[i - 1].text not in spec.dayparts):
+        return True
     if end == len(tokens):
         if (len(tokens) <= _HOLIDAY_QUERY_TOKENS
                 and (i < 0 or tokens[i].text not in of)):
