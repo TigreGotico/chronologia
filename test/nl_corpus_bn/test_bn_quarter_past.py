@@ -60,7 +60,8 @@ def test_quarter_past_gold_is_clock_arithmetic():
 @pytest.mark.xfail(strict=True, reason=(
     "extract_duration has no additive pre-count fraction: সওয়া N ঘণ্টা is "
     "N + 1/4 hours, and the engine reads only proper fractions and a "
-    "trailing 'and a half'; ঘন্টা (Samsad spelling) is also not a unit word"))
+    "trailing 'and a half'; ঘন্টা (Samsad spelling) is also not a unit word; numtag#466 reads সোয়া দুই as the count 2.25 "
+    "and so turns the second row into a pass"))
 @pytest.mark.parametrize("text,minutes", [
     ("সওয়া ঘন্টা", 75),
     ("সোয়া দুই ঘণ্টা", 135),

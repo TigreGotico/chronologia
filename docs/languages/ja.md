@@ -8,17 +8,23 @@ verify: .venv/bin/python -m doctest docs/languages/ja.md
 see: docs/languages/index.md, docs/extraction.md
 -->
 
-The Japanese (`ja`) locale ships three word sets from Unicode CLDR 47:
+The Japanese (`ja`) locale ships these word sets from Unicode CLDR 47:
 
-- The wide weekday names, `月曜日` to `日曜日` (`dates/calendars/gregorian/days/format/wide`). No construction reads them.
+- The wide weekday names, `月曜日` to `日曜日` (`dates/calendars/gregorian/days/format/wide`).
+- The week markers `今`, `来` and `先`, the week word `週` and the connector `の`, from `今週`, `来週` and `先週` (`dates/fields/field[@type="week"]/relative`) and `今週の月曜日`, `来週の月曜日` and `先週の月曜日` (`field[@type="mon"]/relative`).
+- The marker `今度`, from デジタル大辞泉 sense ２ «最も近い将来。この次。次回。». `今度の` + weekday is the nearest coming weekday after the anchor day.
 - The relative day words `一昨日`, `昨日`, `今日`, `明日` and `明後日`, for the offsets -2 to +2 (`dates/fields/field[@type="day"]/relative`).
 - The units and markers of the counted offsets: `日` (day), `時間` (hour), `後` (later) and `前` (earlier), from the patterns `{0} 日後`, `{0} 日前`, `{0} 時間後` and `{0} 時間前` (`dates/fields/field[@type="day"]/relativeTime` and the same path for `hour`). CLDR writes a space after the count. The locale reads the form with the space and the form without it.
 
-The locale turns on one base construction, `named_day`, which reads a relative day word. It also turns on the locale construction `relative_offset` with the order `NUM UNIT MARKER`. It disables every other base construction. Each word that the locale adds needs a source.
+The locale turns on three base constructions. `named_day` reads a relative day word. `weekday_ref` reads a bare weekday as its next occurrence, or as the anchor day when the anchor is that weekday, and reads `今度の` + weekday. `weekday_of_week` reads `今週の`, `来週の` and `先週の` + weekday (CLDR gives no form without `の`, so `来週水曜日` reads nothing), in a week that starts on Sunday (CLDR `supplementalData.xml` weekData, `firstDay day="sun"` for JP). From a Tuesday, `今週の日曜日` is the Sunday two days before. It also turns on the locale construction `relative_offset` with the order `NUM UNIT MARKER`. It disables every other base construction. Each word that the locale adds needs a source.
 
 ## Word segmentation
 
 Japanese writes no spaces between words. The `segment_cjk` module in `chronologia/extract/` cuts each Han or kana run into the words of the locale's `.voc` files. At each position it takes the longest word. Each span with no word becomes one filler token, and a filler binds no slot. The words in `segment_blocklist.txt` always become filler. A run longer than 256 characters becomes one filler. A unit word reads only directly after a numeral, or at the start of a run, where a digit can come before it. Elsewhere it is filler, as `日` in `日本` ("Japan"). Directly after a unit word, a marker wins over a longer word.
+
+A week marker reads only directly before a week word, or before `の` and a weekday. A week word reads only directly after a week marker. Elsewhere both are filler, so `先` of `先生` binds nothing. The connector `の` is a word only directly after a week word or a marker. Elsewhere it is filler. A weekday directly after a week word is filler.
+
+In デジタル大辞泉 sense ３, `今度` is «最近。このごろ。», a time before the anchor. `今度` with no weekday after it reads nothing, as in `今度引っ越してきた田中です`. The sense ３ example is «今度九州に転勤しました», with a past verb. When a run ends with a past ending from `past_endings.txt` (`た`, or `だ` after `ん` or `い`, with a sentence-final particle), `今度の` + weekday is filler: `今度の日曜日に行った` reads nothing. `たら` is no past ending, so `今度の日曜日に行ったら楽しいよ` reads the coming Sunday.
 
 A count and a unit with no marker after them read nothing: `二十五日` ("the 25th") gives no offset, and `一日` ("the 1st" or "one day") reads only as `一日後` or `一日前`.
 
@@ -36,3 +42,5 @@ The blocklist holds `今日日` (きょうび, "these days"), from デジタル�
     datetime.date(2017, 6, 28)
     >>> extract_timespan('三日後に新しい図書館が開館するそうです。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
     datetime.date(2017, 6, 30)
+    >>> extract_timespan('今度の土曜日、夏祭りが開かれるらしいよ。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
+    datetime.date(2017, 7, 1)
