@@ -4745,8 +4745,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # doubles as a separator surface (French "du" is also "from", Catalan "al"
     # is also "to") stays glue via its non-separator sense, while "and"/"y" --
     # which appear ONLY under a separator key -- correctly break adjacency.
+    # The cued-day cue nouns ("jornada", "reunión") only license a day
+    # adjective; they join no date to a clock ("mañana jornada de 8h").
     _glue = {s for _k, _vals in spec.connectors.items()
-             if _k not in _SEPARATOR_KEYS for s in _vals}
+             if _k not in _SEPARATOR_KEYS and not _k.startswith("cued_day")
+             for s in _vals}
     _covered = set(apposed)
     for m, _r in resolved:
         _covered.update(range(*m.span))
