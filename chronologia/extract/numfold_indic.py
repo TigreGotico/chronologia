@@ -22,10 +22,10 @@ Five passes compose into :data:`fold_hi`, in this order:
 * the **cardinal** pass, which joins a well-formed composed numeral into one
   token ("दो हज़ार चौबीस" == 2024);
 * the **कल** pass, which reads the direction of कल (yesterday or tomorrow)
-  from the tense of a verb after it in the same clause ("कल की दावत कैसी थी" is yesterday,
-  "कल की दावत में आना ज़रूर" is tomorrow).  Source: native answer,
-  chronologia#1484 (comment 7209012484).  The verb lists are the locale files
-  ``marker_tense_past.voc`` and ``marker_tense_future.voc``;
+  from the tense of a verb after it, in its own clause first ("कल की दावत
+  कैसी थी" is yesterday, "कल की दावत में आना ज़रूर" is tomorrow).  Source:
+  native answer, chronologia#1484 (comment 7209012484).  The verb lists are
+  the locale files ``marker_tense_past.voc`` and ``marker_tense_future.voc``;
 * the **holiday genitive** pass, which hides a holiday name that का, की or
   के follows.  The genitive makes the name an attribute of the next noun
   ("क्रिसमस के गीत", Christmas songs) or of a written eve form that the
@@ -413,6 +413,14 @@ def _is_ease_noun(tokens: Tuple[Token, ...], i: int) -> bool:
     return j < len(tokens) and tokens[j].text in _EASE_VERBS
 
 
+def _tenses(words: set) -> Tuple[bool, bool]:
+    past = bool(words & _PAST_VERBS)
+    future = bool(words & _FUTURE_VERBS) or any(
+        w.endswith(s) and len(w) > len(s)
+        for w in words for s in _FUTURE_SUFFIXES)
+    return past, future
+
+
 def _clause_after(tokens: Tuple[Token, ...], i: int) -> set:
     """The words after ``tokens[i]`` up to clause punctuation or a clause
     conjunction."""
@@ -425,23 +433,22 @@ def _clause_after(tokens: Tuple[Token, ...], i: int) -> set:
 
 
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it
-    in its own clause.
+    """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
-    Only one tense may follow: no verb, or a verb of each tense, keeps the
-    bare कल, which the locale refuses.  A hyphen after कल makes it the noun
-    "machine, part" of a compound (कल-पुर्ज़े; en.wiktionary.org, entry
-    "कल", etymology 3), never a day.
+    A listed verb in the clause of कल decides.  When that clause has none
+    (its verb is a form the lists lack, as "लगाने वाली हैं"), the verbs of the
+    rest of the utterance decide.  Only one tense may follow: no verb, or a
+    verb of each tense, keeps the bare कल, which the locale refuses.  A
+    hyphen after कल makes it the noun "machine, part" of a compound
+    (कल-पुर्ज़े; en.wiktionary.org, entry "कल", etymology 3), never a day.
     """
     out, changed = list(tokens), False
     for i, t in enumerate(tokens):
         if t.text != "कल" or t.trailing_hyphen or _is_ease_noun(tokens, i):
             continue
-        after = _clause_after(tokens, i)
-        past = bool(after & _PAST_VERBS)
-        future = bool(after & _FUTURE_VERBS) or any(
-            w.endswith(s) and len(w) > len(s)
-            for w in after for s in _FUTURE_SUFFIXES)
+        past, future = _tenses(_clause_after(tokens, i))
+        if not (past or future):
+            past, future = _tenses({tok.text for tok in tokens[i + 1:]})
         if past != future:
             out[i] = replace(t, text=_YESTERDAY if past else _TOMORROW)
             changed = True
