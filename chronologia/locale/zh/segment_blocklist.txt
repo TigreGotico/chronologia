@@ -14,3 +14,19 @@
 也有今天
 # CC-CEDICT 后来 «afterwards; later»
 后来
+# Leipzig zho 900K sentences: 这周X 0 hits, 这星期X 0 hits; with no source
+# for the week reading, the weekday after them does not read either
+这周
+这星期
+# CC-CEDICT 马上 «at once; right away», 早上 «early morning», 晚上
+# «evening», 加上 «to add; plus»: not the marker 上 before a week word
+马上
+早上
+晚上
+加上
+# CC-CEDICT (export 2026-11-28) has no entry for 这个周; 上周, 下周 and 本周
+# are week words, so a second week word 星期 after them has no source
+这个周
+上周星期
+下周星期
+本周星期
