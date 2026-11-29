@@ -24,7 +24,7 @@ Japanese writes no spaces between words. The `segment_cjk` module in `chronologi
 
 A week marker reads only directly before a week word, or before `の` and a weekday. A week word reads only directly after a week marker. Elsewhere both are filler, so `先` of `先生` binds nothing.
 
-デジタル大辞泉 sense ３ of `今度` is «最近。このごろ。» ("recently"). `今度` with no weekday after it reads nothing, as in `今度引っ越してきた田中です`.
+In デジタル大辞泉 sense ３, `今度` is «最近。このごろ。», a time before the anchor. `今度` with no weekday after it reads nothing, as in `今度引っ越してきた田中です`.
 
 A count and a unit with no marker after them read nothing: `二十五日` ("the 25th") gives no offset, and `一日` ("the 1st" or "one day") reads only as `一日後` or `一日前`.
 
