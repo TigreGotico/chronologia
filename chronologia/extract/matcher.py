@@ -1575,17 +1575,30 @@ class ConstructionMatcher:
         (``marker_alarm_at.voc``), and directly before one of the nouns is
         doubtful, unless a comma or a sentence period ends the hour.  Any
         other word after the hour, a verb included, leaves the
-        clock as it is.  A doubtful clock stays a candidate, marked ``doubt``;
+        clock as it is.  A marker that is also an auxiliary
+        (``marker_participle_aux.voc``, fr "il a huit chats") makes a bare
+        hour doubtful in every context.  A clock that ends on an hour unit
+        right behind a length marker (``marker_in.voc``,
+        ``marker_during.voc``: fr "en huit heures") counts hours, and is
+        doubtful too.  A doubtful clock stays a candidate, marked ``doubt``;
         :meth:`match` leaves it out of the parse winners.
         """
         prepositions, nouns = self.spec.at_counts, self.spec.counted_noun
-        if not (prepositions and nouns):
-            return cands
+        aux = self.spec.connectors.get("participle_aux", frozenset())
+        lengths = (self.spec.connectors.get("in", frozenset())
+                   | self.spec.connectors.get("during", frozenset()))
         flagged: List[MatchCandidate] = []
         for cand in cands:
             match = cand.match
             start, end = match.span
-            if (_is_bare_hour(match) and end < len(tokens)
+            if ((_is_bare_hour(match) and tokens[start].text in aux)
+                    or (match.construction == "clock_time" and start > 0
+                        and tokens[start - 1].text in lengths
+                        and self.spec.units.get(tokens[end - 1].text)
+                        == "hour")):
+                cand = MatchCandidate(replace(match, doubt=True),
+                                      cand.precedence)
+            elif (_is_bare_hour(match) and end < len(tokens)
                     and not tokens[end].break_before
                     and not tokens[end - 1].raw.endswith(".")
                     and tokens[end].text in nouns
