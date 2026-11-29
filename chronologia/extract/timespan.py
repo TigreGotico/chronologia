@@ -4829,12 +4829,26 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # is also "to") stays glue via its non-separator sense, while "and"/"y" --
     # which appear ONLY under a separator key -- correctly break adjacency.
     _glue = {s for _k, _vals in spec.connectors.items()
-             if _k not in _SEPARATOR_KEYS for s in _vals}
+             if _k not in _SEPARATOR_KEYS and _k != "length_noun"
+             for s in _vals}
     _covered = set(apposed)
     for m, _r in resolved:
         _covered.update(range(*m.span))
+    _length_nouns = spec.connectors.get("length_noun", frozenset())
+    _of = spec.connectors.get("of", frozenset())
+
+    def _is_length(m):
+        # "jornada de 8h" (an eight-hour day): a length noun + "of" + a
+        # bare count with no article is a length, not a clock.
+        i = m.span[0]
+        return (m.construction == "clock_time" and i >= 2
+                and tokens[i].text[:1].isdigit()
+                and tokens[i - 1].text in _of
+                and tokens[i - 2].text in _length_nouns)
 
     def _adjacent(a, b):
+        if _is_length(a) or _is_length(b):
+            return False
         (lo, hi) = sorted((a.span, b.span))
         gap = [i for i in range(lo[1], hi[0])
                if i not in _covered and tokens[i].text not in _glue]
