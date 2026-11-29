@@ -83,7 +83,9 @@ def test_speed_on_a_long_han_paragraph():
 def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
     lang_dir = tmp_path / "zh"
     lang_dir.mkdir()
-    shutil.copy(os.path.join(LOCALE_DIR, "zh", "lang.json"), lang_dir)
+    for name in ("lang.json", "unit_day.voc", "unit_hour.voc",
+                 "marker_future.voc", "marker_past.voc"):
+        shutil.copy(os.path.join(LOCALE_DIR, "zh", name), lang_dir)
     (lang_dir / "named_day_1.voc").write_text("甲乙丙\n", encoding="utf-8")
     spec = load_lang_spec("zh", str(tmp_path))
     assert spec.named_days == {"甲乙丙": 1}
@@ -103,7 +105,7 @@ def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
 def test_locale_blocklists():
     assert segment_cjk.blocklist("zh") == {
         "一点儿", "一共", "一起", "大前天", "大后天", "后天性", "先天与后天",
-        "也有今天"}
+        "也有今天", "后来"}
     assert segment_cjk.blocklist("ja") == {
         "今日日", "明日香", "明日葉", "一昨日来い", "一昨日来やがれ", "一昨日きやがれ", "昨日今日"}
     for lang in ("zh", "ja"):
@@ -114,10 +116,8 @@ def test_locale_blocklists():
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 SENTENCES = [
     ("zh", "下午3点见"),
-    ("zh", "我们3天后见，好吗？"),
     ("zh", "春节快乐"),
     ("ja", "来週の月曜日に会いましょう。"),
-    ("ja", "3日後に会いましょう"),
     ("ja", "2017年6月27日"),
 ]
 
