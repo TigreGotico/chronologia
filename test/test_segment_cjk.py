@@ -69,15 +69,25 @@ def test_run_cap():
     assert len(scan("丁" * MAX_RUN, WORDS)) == MAX_RUN
 
 
-def test_speed_on_a_long_han_paragraph():
+def test_scan_time_grows_linearly_with_input():
+    # A ratio of CPU times, so runner load does not fail the test.
+    # Linear growth gives a ratio near 4, quadratic growth near 16.
     paragraph = ("戊己庚甲乙辛壬丁癸子丑甲乙丙寅卯" * 16)[:MAX_RUN]
     words = WORDS | {"子丑寅" + chr(0x4E00 + i) for i in range(2000)}
-    toks = tokens("，".join([paragraph] * 200))
-    t0 = time.perf_counter()
-    out = segment_tokens(toks, words)
-    elapsed = time.perf_counter() - t0
-    assert sum(t.text == "甲乙丙" for t in out) == 200 * 16
-    assert elapsed < 2.0, elapsed
+
+    def best_time(count):
+        toks = tokens("，".join([paragraph] * count))
+        best = float("inf")
+        for _ in range(3):
+            t0 = time.process_time()
+            out = segment_tokens(toks, words)
+            best = min(best, time.process_time() - t0)
+        assert sum(t.text == "甲乙丙" for t in out) == count * 16
+        return best
+
+    small = best_time(50)
+    large = best_time(200)
+    assert large / small < 8, (small, large)
 
 
 def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
