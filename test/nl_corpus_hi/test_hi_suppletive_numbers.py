@@ -44,8 +44,7 @@ def test_spelled_numeral_reads_its_own_value(word, value):
 @pytest.mark.parametrize("word,value", [
     ("पाँच", 5), ("पांच", 5),          # with and without the candrabindu
     ("छह", 6), ("छः", 6),
-    pytest.param("छै", 6, marks=pytest.mark.xfail(
-        strict=True, reason="numtag does not read छै")),
+    ("छै", 6),
     ("सत्रह", 17), ("सत्तरह", 17),
     ("पंद्रह", 15), ("पन्द्रह", 15),
     ("निन्यानवे", 99), ("निनानवे", 99),
