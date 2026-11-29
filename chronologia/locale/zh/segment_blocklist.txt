@@ -12,3 +12,5 @@
 先天与后天
 # CC-CEDICT 也有今天 «to get one's just deserts»
 也有今天
+# CC-CEDICT 后来 «afterwards; later»
+后来

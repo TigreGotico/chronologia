@@ -651,6 +651,21 @@ def _fit_band(span, band):
     return None
 
 
+_MAX_RANGE_WORDS = 12
+_TAIL_DATE_WORDS = 4
+
+
+def _read_framed(text, tokens, engine, anchor, scale_mode, band):
+    """``(span, read)``: the clock range of ``tokens`` moved into ``band``."""
+    read = _extract_plain_range(text, tokens, engine, anchor, scale_mode)
+    if read is None or not all(
+            b is not None and b.span.end - b.span.start < timedelta(days=1)
+            for b in read[3:5]):
+        return None
+    span = _fit_band(read[0], band)
+    return None if span is None else (span, read)
+
+
 def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     """A "from A to B" range framed by a daypart before or after it.
 
@@ -681,24 +696,49 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             if band is None:
                 continue
             after = lo > i
-            inner = tokens[i:lo] if after else tokens[i:]
-            got = _extract_plain_range(text, inner, engine, anchor,
-                                       scale_mode)
-            if got is None or not all(
-                    b is not None
-                    and b.span.end - b.span.start < timedelta(days=1)
-                    for b in got[3:5]):
+            got = stop = None
+            if after:
+                got = _read_framed(text, tokens[i:lo], engine, anchor,
+                                   scale_mode, band)
+                stop = hi
+            else:
+                # a daypart before the lead: the range is the shortest slice
+                # that reads, grown while it reads the same and leaves
+                # no word.
+                for end in range(i + 3, min(n, i + _MAX_RANGE_WORDS) + 1):
+                    read = _read_framed(text, tokens[i:end], engine, anchor,
+                                        scale_mode, band)
+                    if got is not None and (
+                            read is None or read[0] != got[0]
+                            or read[1][1] != got[1][1]):
+                        break
+                    if read is not None:
+                        got, stop = read, end
+            if got is None:
                 continue
-            span = _fit_band(got[0], band)
-            if span is None:
-                continue
+            span, rest = got[0], got[1][1]
+            tail = render_remainder(text, list(tokens[stop:]))
+            if not after and stop < n:
+                # a date in the first words after the range: a whole day
+                # dates the range ("in 2 days"); anything else may hold the
+                # bounds ("de mayo"), so no range is read.
+                edge = min(n, stop + _TAIL_DATE_WORDS)
+                day = extract_timespan(
+                    text[tokens[stop].char_start:tokens[edge - 1].char_end],
+                    spec.lang, anchor)
+                if day is not None:
+                    if day.span.end - day.span.start != timedelta(days=1):
+                        continue
+                    span = _rebase(span, day.span.start)
+                    tail = " ".join(p for p in (
+                        day.remainder,
+                        render_remainder(text, list(tokens[edge:]))) if p)
             head = render_remainder(text, list(tokens[:i] if after
                                                else tokens[:lo]))
-            tail = render_remainder(text, list(tokens[hi:])) if after else ""
-            rem = " ".join(p for p in (head, got[1], tail) if p)
+            rem = " ".join(p for p in (head, rest, tail) if p)
             return (span, rem,
-                    join_extents(got[2], consumed_extent(tokens[lo:hi])),
-                    got[3], got[4])
+                    join_extents(got[1][2], consumed_extent(tokens[lo:hi])),
+                    got[1][3], got[1][4])
     return None
 
 

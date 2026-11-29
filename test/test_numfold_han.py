@@ -107,17 +107,19 @@ def test_ja_words_never_fold(text):
     assert not any(t.is_number for t in fold(text, "ja", numfold_ja))
 
 
-def test_shipped_hook_binds_nothing_yet():
-    toks = tokens("一百零五天", "zh")
-    assert numfold_zh.fold_zh(toks) is toks
+def test_shipped_hook_folds_before_the_day_unit():
+    out = numfold_zh.fold_zh(tokens("一百零五天", "zh"))
+    assert [(t.text, t.is_number) for t in out] == [("105", True), ("天", False)]
 
 
 @pytest.mark.parametrize("lang", ["zh", "ja"])
 def test_base_grammar_allow_list(lang):
     with open(os.path.join(LOCALE_DIR, lang, "lang.json"),
               encoding="utf-8") as fh:
-        disabled = json.load(fh)["base_grammar"]["disable"]
+        spec = json.load(fh)
+    disabled = spec["base_grammar"]["disable"]
     assert set(BASE_GRAMMAR) - set(disabled) == {"named_day"}
+    assert set(spec["constructions"]) == {"relative_offset"}
 
 
 def test_scan_numeral_run_is_one_word_and_stops_at_a_surface():

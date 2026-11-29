@@ -47,10 +47,10 @@ def test_lone_period_word_scores_below_marked_date(lang, false_text,
 
 
 def test_stranded_unit_scores_below_whole_reading():
-    # the daypart reading leaves "de une heure à cinq heures" unread
+    # the daypart reading leaves "pendant deux heures" unread
     stranded = extract_candidates(
-        "La réunion du comité se tiendra cet après-midi de une heure à cinq "
-        "heures dans la grande salle.", "fr", ANCHOR)
+        "La réunion du comité se tiendra cet après-midi pendant deux heures "
+        "dans la grande salle.", "fr", ANCHOR)
     whole = extract_candidates(
         "La réunion du comité se tiendra cet après-midi dans la grande "
         "salle.", "fr", ANCHOR)

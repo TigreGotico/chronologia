@@ -4,7 +4,13 @@
     "ordinal_dot": false,
     "decimal_comma": false
   },
-  "constructions": {},
+  "constructions": {
+    "relative_offset": {
+      "orders": [
+        "NUM UNIT MARKER"
+      ]
+    }
+  },
   "conventions": {
     "hemisphere": null,
     "prefer_future": true
