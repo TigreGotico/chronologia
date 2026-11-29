@@ -137,3 +137,24 @@ def test_holiday_after_of_names_no_date_despite_a_later_cue(lang, text):
 ])
 def test_holiday_with_a_cue_still_reads(lang, text, want):
     assert day(text, lang) == want
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("fr", "Nous irons à la messe de Noël à minuit avec mamie.", CHRISTMAS),
+    # "réveillon du Nouvel An" names the night of 31 December
+    ("fr", "Nous fêterons le réveillon du Nouvel An à la maison.",
+     date(2017, 12, 31)),
+    ("pt-PT", "Vamos todos à missa do Natal na igreja da aldeia.", CHRISTMAS),
+])
+def test_event_held_on_the_holiday_keeps_a_later_cue(lang, text, want):
+    assert day(text, lang) == want
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="no saved source ties plongeon or ceia to a holiday")
+@pytest.mark.parametrize("lang,text,want", [
+    ("fr", "le plongeon du Nouvel An à Ostende", date(2018, 1, 1)),
+    ("pt-PT", "a ceia de Natal às 21h", CHRISTMAS),
+])
+def test_event_noun_without_a_source(lang, text, want):
+    assert day(text, lang) == want
