@@ -1114,6 +1114,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     # an explicit "from" lead is stripped.
     if at_from is None and at_between is None:
         at_from = _weekday_lead(tokens, from_surf, to_surf, lead_required, spec)
+        # words before the lead that read as a date of their own ("la semaine
+        # dernière", "le soir.") scope or end the phrase: no range here
+        if at_from is not None and endpoint(tokens[:at_from[0]]) is not None:
+            at_from = None
     if at_from is not None:
         lead_at, lead = at_from
     elif at_between is not None:
