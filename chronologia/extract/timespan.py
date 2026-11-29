@@ -516,6 +516,38 @@ def _lead_at(tokens, surfaces, spec):
     return _find_conn(tokens, _unambiguous_lead(spec, surfaces))
 
 
+def _weekday_lead(tokens, surfaces, to_surf, spec):
+    """``(pos, 1)`` of a mid-utterance particle lead that opens a weekday
+    range, or ``None``.
+
+    A lead surface that doubles as a date particle (see
+    :func:`_unambiguous_lead`) is a lead when a weekday follows it and a
+    "to" connector joins that weekday to a second weekday, with an optional
+    article before the second: "abre de segunda a quinta", "del lunes al
+    jueves".  A weekday takes no genitive day or month, so the particle
+    reading cannot apply.
+    """
+    weekdays = spec.weekdays
+    articles = spec.connectors.get("article", ())
+    n = len(tokens)
+    for i in range(1, n - 3):
+        if tokens[i + 1].text not in weekdays \
+                or _match_conn_at(tokens, i, surfaces) != 1:
+            continue
+        j = i + 2
+        if f"{tokens[i + 1].text} {tokens[j].text}" in weekdays:
+            j += 1
+        k = _match_conn_at(tokens, j, to_surf)
+        if not k:
+            continue
+        r = j + k
+        if r < n - 1 and tokens[r].text in articles:
+            r += 1
+        if r < n and tokens[r].text in weekdays:
+            return i, 1
+    return None
+
+
 def _unambiguous_lead(spec, surfaces):
     """``surfaces`` minus those that double as a date particle.
 
@@ -1077,6 +1109,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     # sitting in ``left_tok``, unowned by the date engine and so stranded in
     # the composed remainder; taking it as the lead here strips it exactly as
     # an explicit "from" lead is stripped.
+    if at_from is None and at_between is None:
+        at_from = _weekday_lead(tokens, from_surf, to_surf, spec)
     if at_from is not None:
         lead_at, lead = at_from
     elif at_between is not None:

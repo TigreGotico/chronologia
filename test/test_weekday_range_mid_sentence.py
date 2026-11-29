@@ -1,0 +1,60 @@
+# -*- coding: utf-8 -*-
+"""A weekday range led by a Romance particle lead ("de", "del") in the middle
+of a sentence reads as the whole range, as it does at the start of the
+utterance.
+
+Gold is calendar arithmetic from the anchor (a Tuesday): the next week starts
+on the Monday after the anchor, and a span ends at midnight after its last day.
+"""
+from datetime import date, datetime, timedelta
+
+import pytest
+
+from chronologia import extract_timespan
+
+ANCHOR = datetime(2017, 6, 27, 13, 4)
+NEXT_MONDAY = ANCHOR.date() + timedelta(days=7 - ANCHOR.weekday())
+MON, TUE, WED, THU, FRI, SAT, SUN = range(7)
+
+
+def days(first, last):
+    """[start, end) of NEXT_MONDAY's week from weekday ``first`` to ``last``."""
+    return NEXT_MONDAY + timedelta(days=first), NEXT_MONDAY + timedelta(days=last + 1)
+
+
+def read(text, lang):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert got is not None, text
+    s, e = got.span.start, got.span.end
+    return date(s.year, s.month, s.day), date(e.year, e.month, e.day), got.remainder
+
+
+@pytest.mark.parametrize("lang,text,first,last,rest", [
+    ("pt-PT", "a feira abre de segunda a quinta-feira da próxima semana", MON, THU, "a feira abre"),
+    ("pt-PT", "o curso decorre de terça a sexta da próxima semana", TUE, FRI, "o curso decorre"),
+    ("pt-BR", "a feira vai acontecer de segunda a quarta da semana que vem", MON, WED, "a feira vai acontecer"),
+    ("pt-BR", "a exposição fica aberta de quinta a domingo da semana que vem", THU, SUN, "a exposição fica aberta"),
+    ("es", "el taller se celebrará del jueves al viernes de la semana que viene", THU, FRI, "el taller se celebrará"),
+    ("es", "la feria abre de lunes a jueves de la próxima semana", MON, THU, "la feria abre"),
+    ("gl", "a feira abre de luns a xoves da próxima semana", MON, THU, "a feira abre"),
+])
+def test_mid_sentence_weekday_range(lang, text, first, last, rest):
+    s, e, rem = read(text, lang)
+    assert (s, e) == days(first, last)
+    assert rem == rest
+
+
+def test_habit_range_keeps_the_upcoming_week():
+    # no week scope: the coming Monday to Friday, as at utterance start
+    assert read("eu trabalho de segunda a sexta", "pt-PT") == (
+        date(2017, 7, 3), date(2017, 7, 8), "eu trabalho")
+
+
+def test_ordinal_segunda_does_not_read():
+    assert extract_timespan("a segunda maior cidade de Portugal fica a norte", "pt-PT", ANCHOR) is None
+
+
+def test_weekday_then_clock_preposition_is_not_a_range():
+    # "a" before a non-weekday is the clock preposition: Monday only
+    assert read("a reunião de segunda a meio da tarde", "pt-PT")[:2] == (
+        date(2017, 7, 3), date(2017, 7, 4))
