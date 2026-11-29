@@ -52,7 +52,7 @@ print(span.start_datetime.date(), "→", span.end_datetime.date())  # 2027-06-01
 print(span.width)                                                  # 30 days, 0:00:00
 ```
 
-**Read a date in another language**. Pass the language code. The vocabulary does the rest. chronologia speaks 65 languages, though not all to the same depth. The README's coverage bands say which languages have a full per-language review and which still wait for a native reader.
+**Read a date in another language**. Pass the language code. The vocabulary does the rest. chronologia speaks 65 languages, though not all to the same depth. The [language coverage](language-coverage.md) page says which languages have a full per-language review and which still wait for a native reader.
 
 A language also declines constructions its sources do not attest. That refusal is a deliberate answer, not a gap. The page [when a language declines a phrase](extraction.md#when-a-language-declines-a-phrase) explains how to tell a refusal from a bug.
 

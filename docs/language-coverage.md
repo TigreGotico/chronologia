@@ -20,7 +20,7 @@ Estonian, Hungarian, Greek, Turkish, Azerbaijani, Persian, Indonesian, Malay, Ca
 Korean, Latvian, Lithuanian, Macedonian, Maltese, Mirandese, Occitan, Serbian, Swahili, Tamil, Thai, Vietnamese and Welsh. The vocabulary is in place and the engine is shared, so a lot already works. No native speaker has read these languages end to end. Several omit constructions that their source grammars do not use in the same way:
 
 - Welsh has no seasons and no millennium unit.
-- Chinese and Japanese ship only the CLDR wide weekday names and disable every construction, so each phrase returns nothing.
+- Chinese and Japanese read only relative day words, weekdays, a weekday in a relative week and relative offsets (`named_day`, `weekday_ref`, `weekday_of_week` and `relative_offset`). They disable every other construction, so calendar dates, month names, seasons and day parts read nothing. See [Chinese](languages/zh.md) and [Japanese](languages/ja.md).
 - Irish and Esperanto have no day parts.
 - Georgian has no century unit and no "every" quantifier. Armenian omits several markers.
 - Macedonian has no minutes-to-the-hour clock, because its own style guides count only forward from the hour.

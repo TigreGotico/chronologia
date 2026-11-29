@@ -66,7 +66,7 @@ test = [
     "python-dateutil>=2.8",
     "build>=1.0",
     "setuptools>=61",
-    "huggingface_hub>=0.20",
+    "huggingface_hub>=0.25",
     "pyarrow>=14",
 ]
 
