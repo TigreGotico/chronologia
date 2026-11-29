@@ -1,9 +1,0 @@
-# Nouns of an event held on a holiday ("a missa do Natal à meia-noite").  A
-# time cue after "<noun> de <holiday>" still makes the holiday a date.
-# Sources (Priberam): https://dicionario.priberam.org/consoada «Banquete ou
-# refeição festiva na noite de Natal»; https://dicionario.priberam.org/missa
-# «missa do galo [...] Missa celebrada na noite de Natal»;
-# https://dicionario.priberam.org/festa «Dia de comemoração».
-consoada
-missa
-festa

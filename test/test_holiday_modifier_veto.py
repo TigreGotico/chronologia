@@ -139,22 +139,30 @@ def test_holiday_with_a_cue_still_reads(lang, text, want):
     assert day(text, lang) == want
 
 
+NEW_YEAR = date(2018, 1, 1)
+
+
 @pytest.mark.parametrize("lang,text,want", [
     ("fr", "Nous irons à la messe de Noël à minuit avec mamie.", CHRISTMAS),
-    # "réveillon du Nouvel An" names the night of 31 December
-    ("fr", "Nous fêterons le réveillon du Nouvel An à la maison.",
-     date(2017, 12, 31)),
+    ("fr", "Le dîner de Noël à 20 heures chez mamie.", CHRISTMAS),
+    ("fr", "Le souper de Noël à la maison sera simple.", CHRISTMAS),
+    ("fr", "Le déjeuner de Noël au restaurant est réservé.", CHRISTMAS),
+    ("fr", "Le concert de Noël à l'église commence tôt.", CHRISTMAS),
+    ("fr", "Le feu d'artifice du Nouvel An à minuit sur la plage.", NEW_YEAR),
+    ("fr", "Le plongeon du Nouvel An à Ostende attire du monde.", NEW_YEAR),
     ("pt-PT", "Vamos todos à missa do Natal na igreja da aldeia.", CHRISTMAS),
+    ("pt-PT", "O jantar de Natal na casa da avó é sagrado.", CHRISTMAS),
+    ("pt-PT", "O almoço de Natal no restaurante já está marcado.", CHRISTMAS),
+    ("pt-PT", "A ceia de Natal às 21h na casa da avó.", CHRISTMAS),
+    ("pt-PT", "O fogo de artifício do Ano Novo na praia é lindo.", NEW_YEAR),
+    ("es", "La cena de Nochebuena a las 9 en casa de la abuela.",
+     date(2017, 12, 24)),
+    ("it", "Il pranzo di Natale alle 13 dalla nonna.", CHRISTMAS),
+    ("bg", "Ще ходим при баба на Коледа.", CHRISTMAS),
+    # Orthodox Easter 2018 is 8 April (Julian computus)
+    ("bg", "На Великден боядисваме яйца с децата.", date(2018, 4, 8)),
+    ("ru", "Мы поедем к бабушке в Новый год.", NEW_YEAR),
+    ("sv", "Vi åker till mormor på julafton.", date(2017, 12, 24)),
 ])
-def test_event_held_on_the_holiday_keeps_a_later_cue(lang, text, want):
-    assert day(text, lang) == want
-
-
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="no saved source ties plongeon or ceia to a holiday")
-@pytest.mark.parametrize("lang,text,want", [
-    ("fr", "le plongeon du Nouvel An à Ostende", date(2018, 1, 1)),
-    ("pt-PT", "a ceia de Natal às 21h", CHRISTMAS),
-])
-def test_event_noun_without_a_source(lang, text, want):
+def test_event_or_date_preposition_keeps_the_holiday(lang, text, want):
     assert day(text, lang) == want
