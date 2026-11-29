@@ -13,9 +13,19 @@
   },
   "conventions": {
     "hemisphere": null,
+    "week_start": "sunday",
     "prefer_future": true
   },
   "base_grammar": {
+    "override": {
+      "weekday_of_week": [
+        "REL_MARKER UNIT of? WEEKDAYFULL"
+      ],
+      "weekday_ref": [
+        "WEEKDAYFULL",
+        "REL_MARKER of WEEKDAYFULL"
+      ]
+    },
     "disable": [
       "calendar_date",
       "daypart_ref",
@@ -36,9 +46,7 @@
       "scoped_ordinal",
       "season_fuzzy",
       "season_ref",
-      "weekday_of_week",
       "weekday_offset",
-      "weekday_ref",
       "weekend_of_month"
     ]
   },

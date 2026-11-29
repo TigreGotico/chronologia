@@ -27,6 +27,13 @@ starts at the same place: in 三天后天气 the marker 后 binds to 三天, and
 A numeral after 第 is an ordinal, not a count: the numeral run, or the digit
 token after it, is filler.
 
+A relative marker word (本, 下, 来, 今度) reads only directly before a week
+word, or before a connector and a weekday word (今度の土曜日).  A week word
+reads only directly after a relative marker.  Elsewhere both are filler, so
+周 the surname and 先 of 先生 bind nothing.  When a weekday word after a
+marker starts with a week word (下周一), the scan cuts the week word off and
+the weekday token keeps the whole weekday surface as its ``text``.
+
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
 dictionary surface inside it never reads.
@@ -105,6 +112,18 @@ def blocklist(lang: str) -> FrozenSet[str]:
     return _read_words(path) if os.path.exists(path) else frozenset()
 
 
+@dataclasses.dataclass(frozen=True)
+class WeekWords:
+    """The relative markers, week words, connectors and weekdays of a locale."""
+    markers: FrozenSet[str] = frozenset()
+    weeks: FrozenSet[str] = frozenset()
+    connectors: FrozenSet[str] = frozenset()
+    weekdays: FrozenSet[str] = frozenset()
+
+
+NO_WEEK_WORDS = WeekWords()
+
+
 def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
     """The length of the longest word of ``words`` at ``run[i:]``, or 0."""
     for j in range(min(len(run), i + longest), i, -1):
@@ -113,11 +132,22 @@ def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
     return 0
 
 
+def _opens_week(run: str, j: int, week: WeekWords, words: FrozenSet[str],
+                longest: int) -> bool:
+    """Whether a week word, or a connector and a weekday word, starts at j."""
+    if _longest(run, j, week.weeks, longest):
+        return True
+    link = _longest(run, j, week.connectors, longest)
+    size = link and _longest(run, j + link, words, longest)
+    return bool(size) and run[j + link:j + link + size] in week.weekdays
+
+
 def scan(run: str, words: FrozenSet[str],
          blocked: FrozenSet[str] = frozenset(),
          numerals: FrozenSet[str] = frozenset(),
          units: FrozenSet[str] = frozenset(),
-         markers: FrozenSet[str] = frozenset()) -> List[Tuple[int, int, bool]]:
+         markers: FrozenSet[str] = frozenset(),
+         week: WeekWords = NO_WEEK_WORDS) -> List[Tuple[int, int, bool]]:
     """Cut ``run`` into ``(start, end, is_word)`` spans that cover it.
 
     ``is_word`` is ``False`` for a filler span.  Adjacent filler merges.
@@ -142,7 +172,23 @@ def scan(run: str, words: FrozenSet[str],
         if not size:
             size = _longest(run, i, words, max_word)
             is_word = bool(size)
-            if is_word and i and run[i:i + size] in units and not (
+            word = run[i:i + size]
+            if is_word and (word in week.weekdays or word in week.weeks):
+                after_marker = spans[-1][2] and \
+                    run[spans[-1][0]:spans[-1][1]] in week.markers \
+                    if spans else False
+                cut = after_marker and word in week.weekdays and \
+                    _longest(run, i, week.weeks, size - 1)
+                if cut:
+                    spans.append((i, i + cut, True))
+                    i += cut
+                    size -= cut
+                    word = ""
+                elif word in week.weeks and not after_marker:
+                    is_word = False
+            elif is_word and word in week.markers:
+                is_word = _opens_week(run, i + size, week, words, max_word)
+            if is_word and i and word in units and not (
                     spans[-1][2] and run[spans[-1][1] - 1] in numerals):
                 is_word = False
             if not size and run[i] in numerals:
@@ -176,7 +222,8 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
                    blocked: FrozenSet[str] = frozenset(),
                    numerals: FrozenSet[str] = frozenset(),
                    units: FrozenSet[str] = frozenset(),
-                   markers: FrozenSet[str] = frozenset()) -> Tuple[Token, ...]:
+                   markers: FrozenSet[str] = frozenset(),
+                   week: WeekWords = NO_WEEK_WORDS) -> Tuple[Token, ...]:
     """Replace each Han or kana token by its scanned words and fillers."""
     out: List[Token] = []
     changed = False
@@ -189,23 +236,30 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
         if tok.is_number or not is_cjk(tok.text):
             out.append(tok)
             continue
-        spans = scan(tok.text, words, blocked, numerals, units, markers)
+        spans = scan(tok.text, words, blocked, numerals, units, markers, week)
         if len(spans) == 1 and spans[0][2]:
             out.append(tok)
             continue
         changed = True
-        out.extend(_piece(tok, tok.text, *span) for span in spans)
+        for span in spans:
+            piece = _piece(tok, tok.text, *span)
+            lent = out[-1].text + piece.text if out else ""
+            if span[2] and lent in week.weekdays and out[-1].text in week.weeks:
+                piece = dataclasses.replace(piece, text=lent)
+            out.append(piece)
     return reindex(out) if changed else tokens
 
 
 def segment_zh(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return segment_tokens(tokens, dictionary("zh"), blocklist("zh"),
-                          NUMERALS["zh"], units("zh"), markers("zh"))
+                          NUMERALS["zh"], units("zh"), markers("zh"),
+                          week_words("zh"))
 
 
 def segment_ja(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return segment_tokens(tokens, dictionary("ja"), blocklist("ja"),
-                          NUMERALS["ja"], units("ja"), markers("ja"))
+                          NUMERALS["ja"], units("ja"), markers("ja"),
+                          week_words("ja"))
 
 
 def _words_of(lang: str, *patterns: str) -> FrozenSet[str]:
@@ -218,8 +272,19 @@ def _words_of(lang: str, *patterns: str) -> FrozenSet[str]:
 
 @functools.cache
 def units(lang: str) -> FrozenSet[str]:
-    """The unit words of ``lang``."""
-    return _words_of(lang, "unit_*.voc", "unit1_*.voc")
+    """The counted unit words of ``lang``; a week word is not one."""
+    return _words_of(lang, "unit_*.voc", "unit1_*.voc") - \
+        _words_of(lang, "unit_week.voc")
+
+
+@functools.cache
+def week_words(lang: str) -> WeekWords:
+    return WeekWords(
+        _words_of(lang, "marker_this.voc", "marker_next.voc",
+                  "marker_last.voc"),
+        _words_of(lang, "unit_week.voc"),
+        _words_of(lang, "marker_of.voc"),
+        _words_of(lang, "weekday_[0-6].voc"))
 
 
 @functools.cache
