@@ -21,7 +21,7 @@ from pathlib import Path
 from chronologia import extract_duration, extract_recurrence, extract_timespan
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
-REVISION = "bf5043188051e1d72e40f0120e51c5582a5a3276"
+REVISION = "7972aefcf97cd5ffe6075a817fd65846e867df05"
 COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]
 
 HERE = Path(__file__).parent
