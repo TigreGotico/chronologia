@@ -3637,6 +3637,16 @@ class Resolver:
                 elif 6 <= hour <= 11:
                     hour += 12
                 # hours 1..5 keep their AM value unchanged
+            elif meridiem.text in self.spec.noon_meridiems:
+                # A noon word ("zwölf Uhr mittags", "elf Uhr mittags", "ein Uhr
+                # mittags") puts a spoken hour on the side of noon it is
+                # nearer: 1..5 are afternoon hours, 6..12 stay as spoken.  A
+                # 24-hour hour stands only inside the noon hours.
+                if not (bare_12h and 1 <= spoken_hour <= 12):
+                    if not 11 <= hour <= 14:
+                        return None
+                elif spoken_hour <= 5:
+                    hour += 12
             else:
                 # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN
                 # hour, 1..12.  A bare spoken hour of 0 or >=13 combined with a

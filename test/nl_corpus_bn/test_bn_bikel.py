@@ -18,3 +18,15 @@ from ._corpus import span
 def test_bikel_is_the_afternoon(text, day):
     s = span(text)
     assert (s.start.day, s.start.hour, s.end.day, s.end.hour) == (day, 16, day, 18)
+
+
+@pytest.mark.parametrize("text, hour", [
+    ("বিকেল তিনটের সময় ছাদে চা খাব।", 15),
+    ("বিকেল ছ'টায় মাঠে খেলা হবে।", 18),
+    ("তিনটের সময় দোকান খুলবে।", 15),
+])
+def test_a_clock_after_bikel_keeps_its_hour(text, hour):
+    # -টের is the genitive of -টে (Thompson 2012, "mejhe floor mejhe-r");
+    # ছ' is ছয় with the lost vowel marked (Chatterji 1926 §189).
+    s = span(text)
+    assert (s.start.day, s.start.hour, s.start.minute) == (27, hour, 0)
