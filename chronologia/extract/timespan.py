@@ -4436,6 +4436,18 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _capitalized_date_name_veto(tokens, match, spec) -> bool:
+    """True for a one-word weekday or month reading written with a capital
+    inside a sentence, in a language that writes these names in lower case.
+    """
+    b, e = match.span
+    if not spec.conventions.lowercase_date_names or e - b != 1 or b == 0:
+        return False
+    t = tokens[b]
+    return (t.cap and not t.sentence_break_before
+            and (t.text in spec.weekdays or t.text in spec.months))
+
+
 def _noun_homograph_veto(tokens, match, spec) -> bool:
     """True for a one-word reading of a word in ``marker_noun_homograph.voc``
     right after a word in ``marker_noun_determiner.voc``.
@@ -4443,12 +4455,21 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     Portuguese "mar" is the abbreviation of "março" and the noun "sea".  A
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
     Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
+    An indefinite article listed as a determiner counts in its folded form
+    too: German "einen Morgen Wiese".
     """
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
     if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
         return False
-    return tokens[b - 1].text in spec.connectors.get("noun_determiner", frozenset())
+    determiners = spec.connectors.get("noun_determiner", frozenset())
+    prev = tokens[b - 1]
+    if prev.text in determiners:
+        return True
+    # an indefinite article the tokenizer folded into the numeral 1
+    spelled = prev.char_start is not None and prev.char_end - prev.char_start != len(prev.raw)
+    return (prev.value == 1 and spelled
+            and not determiners.isdisjoint(spec.connectors.get("indef", ())))
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
@@ -4480,7 +4501,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec))
+            or _noun_homograph_veto(tokens, match, spec)
+            or _capitalized_date_name_veto(tokens, match, spec))
 
 
 #: connectors that mark the holiday next to them as a time ("on/at/during
