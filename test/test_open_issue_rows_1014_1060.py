@@ -59,6 +59,7 @@ FIXED_SPANS = {
     "amósame as alarmas de mañá",
     "stelle bitte einen wecker für morgen früh um sechs",
     "weck mich morgen früh um halb sieben",
+    "gogorarazi astegun guztietako arratsaldean amari deitzeko 6etan",
     "morgen früh um 6 uhr",
 }
 FIXED_LENGTHS = {

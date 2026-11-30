@@ -37,8 +37,6 @@ def test_porshu_with_future_verb_is_two_days_on():
     assert start("পরশু আমরা কলকাতা যাব।") == day(2)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#1484 bn Q4: বিকেল has no Bengali-script source")
 def test_bikel_is_the_afternoon():
     assert start("আজ বিকেল পাঁচটায় চা খাব।") == day(0, 17)
 

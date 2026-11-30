@@ -1,7 +1,13 @@
 # বিকাল: Unicode CLDR 47, common/main/bn.xml, dayPeriods afternoon2.
 # বিকালবেলা: Samsad Bengali-English Dictionary (DSAL) p. 751, "the afternoon".  The locative -এ by H.-R. Thompson, Bengali (LOALL 18, John Benjamins 2012), §4.
-# বিকেল is left out: no Bengali-script source has it yet.
+# বিকেল: Bangla Academy, Adhunik Bangla Abhidhan (Dhaka 2016), p. 62, অপরাহ্ণ
+# "মধ্যাহ্ন থেকে সূর্যাস্ত পর্যন্ত সময়, বিকেল"; p. 960, বিকেলবেলা "দিবার শেষ প্রহর,
+# বিকাল; অপরাহ্ণ".  The locative -এ by Thompson §4, as for বিকাল.
 বিকাল
 বিকালে
 বিকালবেলা
 বিকালবেলায়
+বিকেল
+বিকেলে
+বিকেলবেলা
+বিকেলবেলায়
