@@ -462,7 +462,7 @@
   "de": {
    "correct": 89,
    "error": 0,
-   "wrong": 2
+   "wrong": 0
   },
   "el": {
    "correct": 92,
@@ -510,9 +510,9 @@
    "wrong": 8
   },
   "fr": {
-   "correct": 81,
+   "correct": 82,
    "error": 0,
-   "wrong": 3
+   "wrong": 0
   },
   "fr-BE": {
    "correct": 81,
@@ -717,9 +717,9 @@
    "wrong": 21
   },
   "da": {
-   "correct": 64,
+   "correct": 74,
    "error": 0,
-   "wrong": 10
+   "wrong": 0
   },
   "de": {
    "correct": 70,
@@ -1119,9 +1119,9 @@
    "wrong": 15
   },
   "nb": {
-   "correct": 13,
+   "correct": 14,
    "error": 0,
-   "wrong": 95
+   "wrong": 94
   },
   "nl": {
    "correct": 96,
@@ -1129,9 +1129,9 @@
    "wrong": 8
   },
   "nn": {
-   "correct": 12,
+   "correct": 13,
    "error": 0,
-   "wrong": 96
+   "wrong": 95
   },
   "oc": {
    "correct": 101,
@@ -2334,14 +2334,14 @@
    "wrong": 3
   },
   "fr": {
-   "correct": 138,
+   "correct": 155,
    "error": 0,
-   "wrong": 24
+   "wrong": 7
   },
   "fr-BE": {
-   "correct": 191,
+   "correct": 197,
    "error": 0,
-   "wrong": 10
+   "wrong": 4
   },
   "fr-CH": {
    "correct": 174,
@@ -2444,14 +2444,14 @@
    "wrong": 8
   },
   "pt-BR": {
-   "correct": 149,
+   "correct": 152,
    "error": 0,
-   "wrong": 9
+   "wrong": 6
   },
   "pt-PT": {
-   "correct": 187,
+   "correct": 194,
    "error": 0,
-   "wrong": 14
+   "wrong": 7
   },
   "ro": {
    "correct": 58,
@@ -2880,9 +2880,9 @@
    "wrong": 15
   },
   "da": {
-   "correct": 94,
+   "correct": 105,
    "error": 0,
-   "wrong": 11
+   "wrong": 0
   },
   "de": {
    "correct": 87,
@@ -3020,9 +3020,9 @@
    "wrong": 54
   },
   "nb": {
-   "correct": 53,
+   "correct": 102,
    "error": 0,
-   "wrong": 40
+   "wrong": 1
   },
   "nl": {
    "correct": 44,
@@ -3030,9 +3030,9 @@
    "wrong": 51
   },
   "nn": {
-   "correct": 75,
+   "correct": 101,
    "error": 0,
-   "wrong": 25
+   "wrong": 3
   },
   "oc": {
    "correct": 49,
@@ -3666,9 +3666,9 @@
    "wrong": 16
   },
   "da": {
-   "correct": 93,
+   "correct": 100,
    "error": 0,
-   "wrong": 8
+   "wrong": 1
   },
   "de": {
    "correct": 173,
@@ -3813,7 +3813,7 @@
   "nn": {
    "correct": 129,
    "error": 0,
-   "wrong": 7
+   "wrong": 5
   },
   "oc": {
    "correct": 145,
@@ -4175,9 +4175,9 @@
    "wrong": 4
   },
   "da": {
-   "correct": 97,
+   "correct": 107,
    "error": 0,
-   "wrong": 10
+   "wrong": 0
   },
   "de": {
    "correct": 109,
@@ -4315,9 +4315,9 @@
    "wrong": 4
   },
   "nb": {
-   "correct": 82,
+   "correct": 83,
    "error": 0,
-   "wrong": 27
+   "wrong": 26
   },
   "nl": {
    "correct": 108,
@@ -4325,9 +4325,9 @@
    "wrong": 0
   },
   "nn": {
-   "correct": 76,
+   "correct": 83,
    "error": 0,
-   "wrong": 33
+   "wrong": 26
   },
   "oc": {
    "correct": 78,
