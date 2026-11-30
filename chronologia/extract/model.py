@@ -277,10 +277,6 @@ class Conventions:
     # date or clock word: "রাতে ... আসর বসবে" is tonight, while "বর্ষার ভেজা
     # সকালে" (on a wet monsoon morning) names no day.
     bare_daypart_initial: bool = False
-    # The language writes weekday and month names in lower case, so a
-    # capitalised one inside a sentence is a proper name: "don Domingo",
-    # "mi primo Julio".
-    lowercase_date_names: bool = False
     # "since A until B" is a DIRECTIONAL range: "since" past-anchors the start
     # (its most recent past occurrence) while "until" places the end at-or-after
     # that start, so "since monday until friday" reads [last monday, next
