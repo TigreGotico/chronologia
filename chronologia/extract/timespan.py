@@ -4248,6 +4248,34 @@ def _participle_season_veto(tokens, match, spec) -> bool:
                                                          frozenset())
 
 
+#: the most tokens between a concessive word and the season it governs
+#: ("même si on est en plein été", "ook al is het nog volop zomer")
+_CONCESSIVE_SEASON_WINDOW = 6
+
+
+def _bare_season_context_veto(tokens, match, spec) -> bool:
+    """True for a bare season after a word in ``marker_every.voc`` or a few
+    words after a word in ``marker_concessive.voc``.
+
+    "ogni inverno" is a recurrence, not this winter.  "même en plein été",
+    "zelfs midden in de zomer" set the season against the rest of the
+    sentence and name no time.  A season with a year or a relative marker
+    keeps its reading.
+    """
+    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+        return False
+    b, e = match.span
+    if any(t.text in spec.rel_markers for t in tokens[b:e]):
+        return False
+    every = spec.connectors.get("every", frozenset())
+    if b > 0 and tokens[b - 1].text in every:
+        return True
+    concessive = spec.connectors.get("concessive", frozenset())
+    words = [t.text for t in tokens[max(0, b - _CONCESSIVE_SEASON_WINDOW):b]]
+    return any(w in concessive for w in words) or any(
+        f"{x} {y}" in concessive for x, y in zip(words, words[1:]))
+
+
 def _num_preamble_named_day_idiom_veto(tokens, match, spec) -> bool:
     """True for a ``named_day_after``/``named_day_before`` match immediately
     preceded by a NUMBER token ("two days after tomorrow", "3 days before
@@ -4471,6 +4499,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _month_holiday_collision_veto(tokens, match, spec)
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
+            or _bare_season_context_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
