@@ -5680,9 +5680,12 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
     # "One day" opening a story names no date: Kabyle "deg yiwen wass"
     # (Hanoteau 1906, "iioun ouass", "Un jour").  The shapes are a locale
     # fact (``marker_story_opener.voc``).
+    # The opener either ends on the reading ("deg yiwen wass") or stands
+    # right before it ("yiwen wass deg ccetwa", one day in winter).
     opener = spec.connectors.get("story_opener")
     if opener:
-        for i in consumed:
+        ends = set(consumed) | {min(consumed) - 1}
+        for i in ends:
             if i >= 2 and all(tokens[k].char_start is not None
                               for k in (i - 2, i)):
                 said = " ".join(text[tokens[k].char_start:tokens[k].char_end]
@@ -5690,10 +5693,17 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
                 if said in opener:
                     return True
 
+    # ``marker_indef_daypart_noun.voc`` holds daypart nouns that are not
+    # daypart readings, such as German "Morgen", which also means tomorrow.
+    # They count only when written with a capital: "morgen" is tomorrow.
+    nouns = spec.connectors.get("indef_daypart_noun", frozenset())
+
     def part(t):
-        return t.text in spec.dayparts or t.text in spec.meridiems
-    if not any(tokens[i].text in spec.seasons or part(tokens[i])
-               for i in consumed):
+        return (t.text in spec.dayparts or t.text in spec.meridiems
+                or (t.text in nouns and t.char_start is not None
+                    and text[t.char_start].isupper()))
+    if not any(tokens[i].text in spec.seasons or tokens[i].text in spec.months
+               or part(tokens[i]) for i in consumed):
         return False
     at = spec.connectors.get("at", frozenset())
     n = len(tokens)
