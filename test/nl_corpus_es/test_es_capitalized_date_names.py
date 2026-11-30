@@ -95,3 +95,22 @@ def test_punctuated_or_uncued_weekday_reads(text, when):
 def test_vocative_title_regional():
     r = extract_timespan("Señor, Viernes a las 3", "es-CO", ANCHOR)
     assert r.span.start == ad(datetime(2017, 6, 30, 3))
+
+
+# Only one ASCII space joins a cue to a name.  A newline, a tab, a dash or an
+# ellipsis between them keeps the date.
+@pytest.mark.parametrize("text,when", [
+    ("Doctor\nMartes a las 10", datetime(2017, 7, 4, 10)),
+    ("Gracias, doctor\nMartes a las 10", datetime(2017, 7, 4, 10)),
+    ("Gracias señor\nViernes a las 3", datetime(2017, 6, 30, 3)),
+    ("Gracias señor\tViernes a las 3", datetime(2017, 6, 30, 3)),
+    ("Hola señor-Viernes a las 3", datetime(2017, 6, 30, 3)),
+    ("Señor…Viernes a las 3", datetime(2017, 6, 30, 3)),
+    ("Mi jefe\nLunes a las 9", datetime(2017, 7, 3, 9)),
+    ("mi jefe…Lunes a las 9", datetime(2017, 7, 3, 9)),
+    ("mi jefe…Lunes", M),
+    ("Tía\nViernes nos vemos", F),
+    ("Madre\nLunes sin falta", M),
+])
+def test_cue_not_one_space_before_weekday_reads(text, when):
+    assert start(text) == ad(when)

@@ -8,7 +8,7 @@ from datetime import datetime
 
 import pytest
 
-from ._corpus import ad, nomatch, start
+from ._corpus import ad, nomatch, start, start_end
 
 
 @pytest.mark.parametrize("text", [
@@ -37,3 +37,24 @@ def test_morgen_land_unit_is_no_date(text):
 
 def test_bare_morgen_is_tomorrow():
     assert start("Wir sehen uns morgen.") == ad(datetime(2017, 6, 28))
+
+
+# "eins" is the numeral, not the article: "um eins morgen" is 01:00 on Wed
+# 2017-06-28, the day after the anchor.
+@pytest.mark.parametrize("text", [
+    "Wir sehen uns um eins morgen",
+    "Wir treffen uns um eins morgen",
+])
+def test_numeral_eins_before_morgen_reads_clock(text):
+    assert start(text) == ad(datetime(2017, 6, 28, 1, 0))
+
+
+@pytest.mark.parametrize("text", ["eins morgen", "Treffpunkt eins morgen"])
+def test_numeral_eins_before_morgen_reads_tomorrow(text):
+    assert start(text) == ad(datetime(2017, 6, 28))
+
+
+def test_until_eins_morgen_ends_after_tomorrow():
+    # from the anchor to the end of Wed 2017-06-28
+    assert start_end("Bis eins morgen") == (ad(datetime(2017, 6, 27, 13, 4)),
+                                            ad(datetime(2017, 6, 29)))

@@ -4451,18 +4451,13 @@ def _name_cue_veto(tokens, match, spec) -> bool:
     if (not t.cap or (t.text not in spec.weekdays and t.text not in spec.months)
             or all(w.cap for w in tokens if w.raw.isalpha())):
         return False
-    def spaced(i):
-        # one space only: the tokenizer drops the comma, colon or full stop of
-        # a vocative or a sentence end ("Tía, Viernes", "mi tío. Viernes")
-        return tokens[i].char_end == tokens[i + 1].char_start - 1
-
-    prev = tokens[b - 1].text
-    if not spaced(b - 1):
+    if not tokens[b].one_space_before:
         return False
+    prev = tokens[b - 1].text
     return prev in titles or (
         b >= 2 and prev in spec.connectors.get("name_relation", ())
         and tokens[b - 2].text in spec.connectors.get("name_possessive", ())
-        and spaced(b - 2))
+        and tokens[b - 1].one_space_before)
 
 
 def _noun_homograph_veto(tokens, match, spec) -> bool:
@@ -4473,7 +4468,7 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
     Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
     An indefinite article listed as a determiner counts in its folded form
-    too: German "einen Morgen Wiese".
+    too: German "einen Morgen Wiese", but not the numeral "um eins morgen".
     """
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
@@ -4481,12 +4476,8 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
         return False
     determiners = spec.connectors.get("noun_determiner", frozenset())
     prev = tokens[b - 1]
-    if prev.text in determiners:
-        return True
-    # an indefinite article the tokenizer folded into the numeral 1
-    spelled = prev.char_start is not None and prev.char_end - prev.char_start != len(prev.raw)
-    return (prev.value == 1 and spelled
-            and not determiners.isdisjoint(spec.connectors.get("indef", ())))
+    # an article folded into the numeral 1 keeps its word in ``spelled``
+    return prev.text in determiners or prev.spelled in determiners
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
