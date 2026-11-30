@@ -4441,7 +4441,7 @@ def _name_cue_veto(tokens, match, spec) -> bool:
     right after a proper-noun cue: a title from ``marker_name_title.voc``
     ("don Domingo") or a possessive from ``marker_name_possessive.voc`` and a
     noun from ``marker_name_relation.voc`` ("mi primo Julio").  A text in
-    capitals has no such cue.
+    capitals has no such cue.  The cue and the name are one space apart.
     """
     titles = spec.connectors.get("name_title")
     b, e = match.span
@@ -4451,10 +4451,18 @@ def _name_cue_veto(tokens, match, spec) -> bool:
     if (not t.cap or (t.text not in spec.weekdays and t.text not in spec.months)
             or all(w.cap for w in tokens if w.raw.isalpha())):
         return False
+    def spaced(i):
+        # one space only: the tokenizer drops the comma, colon or full stop of
+        # a vocative or a sentence end ("Tía, Viernes", "mi tío. Viernes")
+        return tokens[i].char_end == tokens[i + 1].char_start - 1
+
     prev = tokens[b - 1].text
+    if not spaced(b - 1):
+        return False
     return prev in titles or (
         b >= 2 and prev in spec.connectors.get("name_relation", ())
-        and tokens[b - 2].text in spec.connectors.get("name_possessive", ()))
+        and tokens[b - 2].text in spec.connectors.get("name_possessive", ())
+        and spaced(b - 2))
 
 
 def _noun_homograph_veto(tokens, match, spec) -> bool:

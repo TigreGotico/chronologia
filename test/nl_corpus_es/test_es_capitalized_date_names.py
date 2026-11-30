@@ -18,6 +18,14 @@ from ._corpus import ANCHOR, ad, nomatch, start
     "Fui a la tienda de don Domingo a comprar pan.",
     "Mi primo Julio arregla bicicletas cerca de la plaza.",
     "Mi vecino Domingo toca la guitarra muy bien.",
+    "mi primo Julio llega",
+    "don Domingo vino",
+    "mi amigo Abril vino",
+    "Sr Lunes llegó",
+    "Señor Lunes llegó",
+    "mi papá Domingo vino",
+    "mamá Domingo",
+    "papá Domingo vino",
 ])
 def test_name_after_cue_is_no_date(text):
     nomatch(text)
@@ -49,3 +57,41 @@ def test_capitalised_weekday_regional(lang):
 
 def test_sentence_initial_month_still_reads():
     assert start("Julio de 2018 fue muy caluroso.") == ad(datetime(2018, 7, 1))
+
+
+# A comma, a colon or a full stop between the cue and the name ends the
+# name phrase: a vocative or a new sentence.  Fri 2017-06-30, Mon 2017-07-03,
+# Tue 2017-07-04; "Abril" alone is 2018-04-01, "5 de Abril" 2018-04-05.
+F, M, T = datetime(2017, 6, 30), datetime(2017, 7, 3), datetime(2017, 7, 4)
+
+
+@pytest.mark.parametrize("text,when", [
+    ("Tía, Viernes nos vemos", F),
+    ("Madre, Lunes sin falta", M),
+    ("mi novia, Viernes cena", F),
+    ("mi jefe, Lunes no", M),
+    ("Pregunta a mi tío. Viernes vamos", F),
+    ("Le pregunté a la señora. Lunes vale", M),
+    ("le dije a mi tía: Viernes", F),
+    ("le dije a mi jefe: Lunes", M),
+    ("Doctor, Martes a las 10", datetime(2017, 7, 4, 10)),
+    ("Padre: Viernes a las 9", datetime(2017, 6, 30, 9)),
+    ("el Viernes", F),
+    ("ven el Viernes", F),
+    ("Agenda del Lunes", M),
+    ("Dijo: Lunes a las 3", datetime(2017, 7, 3, 3)),
+    ("CITA EL LUNES 3 DE JULIO", M),
+    ("Sábado 5 de Abril", datetime(2018, 4, 5)),
+    ("Madre, el Lunes vamos", M),
+    ("Señor, el Viernes no puedo", F),
+    ("mi amigo, en Abril vamos a Roma", datetime(2018, 4, 1)),
+    ("dile a tu jefe el Lunes", M),
+    ("PADRE LUNES", M),
+])
+def test_punctuated_or_uncued_weekday_reads(text, when):
+    assert start(text) == ad(when)
+
+
+def test_vocative_title_regional():
+    r = extract_timespan("Señor, Viernes a las 3", "es-CO", ANCHOR)
+    assert r.span.start == ad(datetime(2017, 6, 30, 3))
