@@ -38,7 +38,10 @@ otherwise be thrown away the moment the matcher picks a winner:
   :func:`stranded_factor`;
 * **basis** -- the resolved :class:`~chronologia.astrodate.DateSpan`'s own
   provenance lattice: ``exact`` > ``tabulated`` > ``reconstructed`` >
-  ``predicted``.
+  ``predicted``;
+* **branch prior** -- the measured accuracy of the construction on a fit
+  split of the date benches, read from ``chronologia/data/branch_priors.json``
+  (see :func:`branch_prior`).
 
 Combination -- a *weighted product*, not a sum or a learned model
 ------------------------------------------------------------------
@@ -56,7 +59,8 @@ monotone in every signal, and is fully deterministic -- there is **no** machine
 learning here and the number is emphatically **not** a probability (see
 ``docs/extraction.md``).  A doubtful bare hour (see ``Match.doubt``) then
 multiplies the product by ``_DOUBT_FACTOR``, an unanchored lone period word
-by ``_UNANCHORED_FACTOR`` and a stranded unit by ``_STRANDED_FACTOR``.  These
+by ``_UNANCHORED_FACTOR``, a stranded unit by ``_STRANDED_FACTOR`` and
+every reading by its :func:`branch_prior`.  These
 are facts about the shape of the reading, kept outside the geometric mean, so
 the exponents and their ordering stay as declared.
 
@@ -84,6 +88,8 @@ confusable scores) is a separate contract owned by ``test/test_confidence.py``.
 """
 from __future__ import annotations
 
+import json
+import os
 from dataclasses import dataclass
 from typing import (Callable, Iterable, Iterator, Mapping, Optional,
                     Sequence)
@@ -141,6 +147,16 @@ _ANCHOR_CONNECTORS = ("at", "on", "in", "during", "from", "since", "until",
 _STRANDED_FACTOR = 0.6
 _STRANDED_WINDOW = 5
 
+# --- branch prior: measured accuracy of each construction -----------------
+with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "data",
+                       "branch_priors.json"), encoding="utf-8") as _fh:
+    _PRIORS = json.load(_fh)
+_BRANCH_PRIOR = {c: row["factor"]
+                 for c, row in _PRIORS["constructions"].items()}
+# Confidence cut-offs for the low, medium and high settings, fitted on the
+# same split as the priors.
+SETTINGS = {k: _PRIORS["settings"][k] for k in ("low", "medium", "high")}
+
 # --- quality weights (must sum to 1.0) --------------------------------------
 _W_SPEC = 0.40
 _W_HOMOGRAPH = 0.30
@@ -152,6 +168,12 @@ def specificity_factor(construction: str) -> float:
     """Map a construction's compiler precedence to ``[_SPEC_FLOOR, 1.0]``."""
     rank = min(PRECEDENCE.get(construction, 99), _RANK_CEIL)
     return 1.0 - (1.0 - _SPEC_FLOOR) * (rank / _RANK_CEIL)
+
+
+def branch_prior(construction: str) -> float:
+    """The measured accuracy of ``construction``, scaled so the most accurate
+    construction gives 1.0.  A construction with no fit rows gives 1.0."""
+    return _BRANCH_PRIOR.get(construction, 1.0)
 
 
 def homograph_surfaces(spec: LangSpec) -> frozenset:
@@ -314,7 +336,8 @@ def confidence(match: Match, resolution: Resolution, extent: int,
     doubt = _DOUBT_FACTOR if match.doubt else 1.0
     shape = (anchoring_factor(match, tokens, spec)
              * stranded_factor(match, tokens, spec))
-    return round(coverage * quality * doubt * shape, 4)
+    return round(coverage * quality * doubt * shape
+                 * branch_prior(match.construction), 4)
 
 
 @dataclass(frozen=True)
