@@ -4255,7 +4255,7 @@ _CONCESSIVE_SEASON_WINDOW = 6
 
 def _bare_season_context_veto(tokens, match, spec) -> bool:
     """True for a bare season after a word in ``marker_every.voc`` or a few
-    words after a word in ``marker_concessive.voc``.
+    words after a word in ``marker_concessive.voc`` in the same clause.
 
     "ogni inverno" is a recurrence, not this winter.  "même en plein été",
     "zelfs midden in de zomer" set the season against the rest of the
@@ -4271,7 +4271,12 @@ def _bare_season_context_veto(tokens, match, spec) -> bool:
     if b > 0 and tokens[b - 1].text in every:
         return True
     concessive = spec.connectors.get("concessive", frozenset())
-    words = [t.text for t in tokens[max(0, b - _CONCESSIVE_SEASON_WINDOW):b]]
+    start = b
+    while (start > 0 and b - start < _CONCESSIVE_SEASON_WINDOW
+           and not tokens[start].break_before
+           and not tokens[start].sentence_break_before):
+        start -= 1
+    words = [t.text for t in tokens[start:b]]
     return any(w in concessive for w in words) or any(
         f"{x} {y}" in concessive for x, y in zip(words, words[1:]))
 
