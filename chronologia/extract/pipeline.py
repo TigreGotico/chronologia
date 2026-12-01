@@ -330,7 +330,19 @@ def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     # it runs here rather than in the per-language hook.
     tokens = fold_roman_numerals(tokens, spec, text)
     tokens = merge_multiword(tokens, multiword_surfaces(spec), spec)
-    return _open_clock_before_fraction(tokens, spec)
+    return _mark_spelled(_open_clock_before_fraction(tokens, spec), text)
+
+
+def _mark_spelled(tokens: Tuple[Token, ...], text: str) -> Tuple[Token, ...]:
+    """Record the source word of each number folded from one spelled word."""
+    out = []
+    for t in tokens:
+        if t.is_number and t.char_start is not None:
+            word = text[t.char_start:t.char_end].lower()
+            if word.isalpha():
+                t = replace(t, spelled=word)
+        out.append(t)
+    return tuple(out)
 
 
 _WHOLE_HOUR = re.compile(r"(\d{1,2}):00")
