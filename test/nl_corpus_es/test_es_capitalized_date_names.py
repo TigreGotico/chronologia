@@ -26,6 +26,11 @@ from ._corpus import ANCHOR, ad, nomatch, start
     "mi papá Domingo vino",
     "mamá Domingo",
     "papá Domingo vino",
+    # RAE spelling writes weekdays in lower case, so a bare capitalised
+    # weekday after a kinship noun with no article is a name.
+    "A mi tía Lunes la veo",
+    "mi primo Julio a la tienda",
+    "don Domingo de la tienda",
 ])
 def test_name_after_cue_is_no_date(text):
     nomatch(text)
@@ -113,4 +118,18 @@ def test_vocative_title_regional():
     ("Madre\nLunes sin falta", M),
 ])
 def test_cue_not_one_space_before_weekday_reads(text, when):
+    assert start(text) == ad(when)
+
+
+# A clock or a date after the name keeps the date reading.
+@pytest.mark.parametrize("text,when", [
+    ("el tío Lunes a las 9", datetime(2017, 7, 3, 9)),
+    ("Gracias, señor Viernes a las 3", datetime(2017, 6, 30, 3)),
+    ("mi tío Viernes a las 3", datetime(2017, 6, 30, 3)),
+    ("Doctor Martes a las 10", datetime(2017, 7, 4, 10)),
+    ("don Domingo a las nueve", datetime(2017, 7, 2, 9)),
+    ("don Domingo 3 de marzo", datetime(2018, 3, 3)),
+    ("el tío Lunes. A las 9 vamos", datetime(2017, 7, 3, 9)),
+])
+def test_cue_name_with_clock_or_date_reads(text, when):
     assert start(text) == ad(when)
