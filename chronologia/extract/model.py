@@ -114,6 +114,9 @@ class Token:
     # ``_fold_article_magnitude`` and read by the deep-time resolver, which is
     # the only place that tells the two readings apart once the count is a digit.
     article: bool = False
+    # The lower-case source word of a number token folded from one spelled
+    # word ("einen" for the 1 of "einen Morgen"); empty on other tokens.
+    spelled: str = ""
     # Whether clause punctuation (, . ; : ? !) stood between the previous
     # token and this one in the original utterance.  The tokenizer drops
     # punctuation, so this flag is the only record that two adjacent tokens
