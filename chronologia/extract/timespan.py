@@ -2817,6 +2817,19 @@ def _extract_directional_range(text, tokens, engine, anchor, scale_mode="short")
             RangeBound(right_ep[0], right_ep[1], right_ep[3]))
 
 
+def _clause_follows(tokens, end):
+    """Whether three or more words follow offset ``end`` before a comma or a
+    sentence break: a clause ("har vi tenkt ..."), not words that only narrow
+    the endpoint ("til mandag morgen", "til jul i år")."""
+    rest = [t for t in tokens if t.char_start is not None and t.char_start >= end]
+    run = 0
+    for t in rest:
+        if t.break_before or t.sentence_break_before:
+            break
+        run += 1
+    return run >= 3
+
+
 def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
     """An open-ended range: "until friday" (open start) / "since 2019" (open
     end).  Only fires on an ``until``/``since`` marker whose remaining tokens
@@ -2877,6 +2890,28 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
                  RangeBound(ep[0], since[1], since[3]), None)
                 if since[0] < here else None)
 
+    glue = (spec.connectors.get("article", frozenset())
+            | spec.connectors.get("date_article", frozenset())
+            | spec.connectors.get("date_lead", frozenset()))
+
+    def touches(ep, sub, side):
+        # the endpoint must sit next to its marker, an article or a number
+        # aside ("seit dem 6. juli", "bis eins morgen"): a reading further off ("Do kalendáře jsem si zapsal
+        # dnešní ...") belongs to its own clause
+        pieces = ep[3] if ep is not None else ()
+        if not pieces:
+            return ep
+        folded = fold_tokens(tuple(sub), spec, text)
+        if side == "lead":
+            lo = min(p[0] for p in pieces)
+            gap = [t for t in folded
+                   if t.char_end is not None and t.char_end <= lo]
+        else:
+            hi = max(p[1] for p in pieces)
+            gap = [t for t in folded
+                   if t.char_start is not None and t.char_start >= hi]
+        return ep if all(t.text in glue or t.is_number for t in gap) else None
+
     def marked(got, marker):
         # widen the endpoint's extent over the marker word that bounds it
         if got is None:
@@ -2894,7 +2929,16 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
                 in spec.connectors.get("until_amount", ())):
             # "hasta cuántos grados": the limit is an amount, not a time
             return None
-        ep = (since_endpoint if build is since_span else endpoint)(tokens[k:])
+        ep = touches((since_endpoint if build is since_span
+                      else endpoint)(tokens[k:]), tokens[k:], "lead")
+        if (ep is not None and ep[3] and build is until_span
+                and " ".join(t.text for t in tokens[:k])
+                in spec.connectors.get("until_point", ())
+                and _clause_follows(tokens, max(p[1] for p in ep[3]))):
+            # Danish "Til juleaften har vi tænkt os ...": a marker that also
+            # names the point itself reads as that point when a clause
+            # follows its endpoint
+            return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
 
@@ -2906,8 +2950,9 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         for words in surf:
             m = len(words)
             if m and m < n and [t.text for t in tokens[n - m:]] == words:
-                ep = (since_endpoint if build is since_span
-                      else endpoint)(tokens[:n - m])
+                ep = touches((since_endpoint if build is since_span
+                              else endpoint)(tokens[:n - m]),
+                             tokens[:n - m], "trail")
                 got = marked(build(ep, tokens[:n - m]), tokens[n - m:]) \
                     if ep is not None else None
                 if got is not None:
@@ -2937,8 +2982,8 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
                     char_end=(last.char_end - len(a)
                               if last.char_end is not None else None))
                 sub_a = tuple(tokens[:-1]) + (stripped,)
-                ep = (since_endpoint if build is since_span
-                      else endpoint)(sub_a)
+                ep = touches((since_endpoint if build is since_span
+                              else endpoint)(sub_a), sub_a, "trail")
                 got = marked(build(ep, sub_a), (last,)) \
                     if ep is not None else None
                 if got is not None:

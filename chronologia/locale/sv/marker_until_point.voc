@@ -1,0 +1,3 @@
+# "till" also names the point itself ("till jul" = at Christmas), so a
+# leading "till" opens a span only when its endpoint ends the utterance.
+till
