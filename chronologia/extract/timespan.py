@@ -4436,6 +4436,30 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _name_cue_veto(tokens, match, spec) -> bool:
+    """True for a one-word weekday or month reading written with a capital
+    right after a proper-noun cue: a title from ``marker_name_title.voc``
+    ("don Domingo") or a possessive from ``marker_name_possessive.voc`` and a
+    noun from ``marker_name_relation.voc`` ("mi primo Julio").  A text in
+    capitals has no such cue.  The cue and the name are one space apart.
+    """
+    titles = spec.connectors.get("name_title")
+    b, e = match.span
+    if not titles or e - b != 1 or b == 0:
+        return False
+    t = tokens[b]
+    if (not t.cap or (t.text not in spec.weekdays and t.text not in spec.months)
+            or all(w.cap for w in tokens if w.raw.isalpha())):
+        return False
+    if not tokens[b].one_space_before:
+        return False
+    prev = tokens[b - 1].text
+    return prev in titles or (
+        b >= 2 and prev in spec.connectors.get("name_relation", ())
+        and tokens[b - 2].text in spec.connectors.get("name_possessive", ())
+        and tokens[b - 1].one_space_before)
+
+
 def _noun_homograph_veto(tokens, match, spec) -> bool:
     """True for a one-word reading of a word in ``marker_noun_homograph.voc``
     right after a word in ``marker_noun_determiner.voc``.
@@ -4490,7 +4514,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec))
+            or _noun_homograph_veto(tokens, match, spec)
+            or _name_cue_veto(tokens, match, spec))
 
 
 #: connectors that mark the holiday next to them as a time ("on/at/during

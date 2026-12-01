@@ -128,6 +128,10 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # Whether exactly one ASCII space, and nothing else, stood between the
+    # previous token and this one.  A newline, a tab or a dropped dash,
+    # ellipsis or punctuation mark clears it.
+    one_space_before: bool = False
     # Whether this number token was folded from an ORDINAL ("second", "2nd",
     # Danish "2.", "terceira").  The value alone cannot tell "the second
     # week" (which week) from "two weeks" (how long), so the duration reader
@@ -320,6 +324,10 @@ class Conventions:
     # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
     # the words before the clock unless the recurrence ends the text.
     clock_of_recurrence: bool = False
+    # A word from a noun or adjective connector file (``*_noun.voc``,
+    # ``*_adjective.voc``) right before an indefinite business-day count does
+    # not make it a count: "com tanto sol, um dia útil custa mais".
+    business_article_skips_word_classes: bool = False
 
 
 @dataclass(frozen=True)
