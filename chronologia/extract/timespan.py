@@ -32,6 +32,7 @@ from chronologia.extract.anchored import (apply_anchored_offset,
                                               apply_ordinal_count,
                                               marker_names_a_reference)
 from chronologia.extract.business import apply_business_days
+from chronologia.extract.confidence import branch_prior
 from chronologia.extract.compiler import ConstructionCompiler
 from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
@@ -5963,7 +5964,8 @@ def extract_candidates(
         # the range does not even consume must not launder its score in).
         within = [c for _, c in scored
                   if _within(c.span, rspan)]
-        rconf = max([c.confidence for c in within], default=0.9)
+        rconf = round(max([c.confidence for c in within], default=0.9)
+                      * branch_prior(range_reading.construction), 4)
         # endpoints strictly inside the range stay as runner-ups
         scored = [(rk, c) for rk, c in scored
                   if not _same_span(c.span, rspan)]

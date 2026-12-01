@@ -196,6 +196,25 @@ class TestSignals:
 # ===========================================================================
 # 2. Surface: TimeMention / Event carry confidence without breaking equality.
 # ===========================================================================
+class TestBranchPrior:
+    # On the fit split of the date benches, season_ref readings are rarely
+    # right and calendar_date readings mostly are.  The same phrase shape
+    # ("in <period> 2027", full cover, same marker) must rank them that way.
+    def test_season_reading_scores_below_calendar_reading(self):
+        season = extract_candidates("in summer 2027", "en", ANCHOR)[0]
+        month = extract_candidates("in june 2027", "en", ANCHOR)[0]
+        assert (season.construction, season.remainder) == ("season_ref", "")
+        assert (month.construction, month.remainder) == ("calendar_date", "")
+        assert season.confidence < month.confidence
+
+    def test_open_range_scores_below_weekday_reading(self):
+        # "until friday": the open_range reading against the plain weekday.
+        cands = extract_candidates("until friday", "en", ANCHOR)
+        by = {c.construction: c.confidence for c in cands}
+        assert by["open_range"] < extract_candidates(
+            "on friday", "en", ANCHOR)[0].confidence
+
+
 class TestSurfaceFields:
     def test_timemention_confidence_populated(self):
         ms = extract_timespans("meet friday at 3 or monday at noon", "en",

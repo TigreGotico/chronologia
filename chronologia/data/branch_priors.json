@@ -1,0 +1,115 @@
+{
+ "source": "Fit on chronologia 0.55.6a1 (origin/dev b16b0e8b) with tools/bench/score_rows.py over the 95,408 date bench rows, chronologia-benchmark pin 7972aefcf97cd5ffe6075a817fd65846e867df05. Fit split: the 19,144 rows with int(id, 16) % 5 == 0 (id from score_rows.py), 13,392 of them with a scored reading, 9,740 correct. accuracy = (correct + 20 * 0.7273) / (rows + 20), shrunk toward the pooled fit accuracy; factor = accuracy / the highest accuracy.",
+ "constructions": {
+  "business_days": {
+   "rows": 209,
+   "correct": 202,
+   "factor": 0.9774
+  },
+  "calendar_date": {
+   "rows": 652,
+   "correct": 472,
+   "factor": 0.7484
+  },
+  "clock_this_daypart": {
+   "rows": 86,
+   "correct": 86,
+   "factor": 0.9805
+  },
+  "clock_time": {
+   "rows": 2033,
+   "correct": 1050,
+   "factor": 0.536
+  },
+  "date_range": {
+   "rows": 712,
+   "correct": 539,
+   "factor": 0.7817
+  },
+  "daypart_ref": {
+   "rows": 575,
+   "correct": 312,
+   "factor": 0.5673
+  },
+  "fuzzy_period": {
+   "rows": 1,
+   "correct": 0,
+   "factor": 0.716
+  },
+  "holiday_ref": {
+   "rows": 569,
+   "correct": 525,
+   "factor": 0.9469
+  },
+  "month_fuzzy": {
+   "rows": 14,
+   "correct": 12,
+   "factor": 0.807
+  },
+  "named_day": {
+   "rows": 3459,
+   "correct": 2588,
+   "factor": 0.7733
+  },
+  "named_day_after": {
+   "rows": 4,
+   "correct": 4,
+   "factor": 0.7988
+  },
+  "nongregorian_date": {
+   "rows": 5,
+   "correct": 0,
+   "factor": 0.6014
+  },
+  "nth_weekday_after": {
+   "rows": 2,
+   "correct": 0,
+   "factor": 0.6834
+  },
+  "open_range": {
+   "rows": 24,
+   "correct": 0,
+   "factor": 0.3417
+  },
+  "rel_period": {
+   "rows": 115,
+   "correct": 15,
+   "factor": 0.2262
+  },
+  "relative_offset": {
+   "rows": 2173,
+   "correct": 1884,
+   "factor": 0.8949
+  },
+  "scoped_ordinal": {
+   "rows": 9,
+   "correct": 9,
+   "factor": 0.8393
+  },
+  "season_fuzzy": {
+   "rows": 3,
+   "correct": 0,
+   "factor": 0.6537
+  },
+  "season_ref": {
+   "rows": 280,
+   "correct": 0,
+   "factor": 0.0501
+  },
+  "weekday_of_week": {
+   "rows": 301,
+   "correct": 296,
+   "factor": 1.0
+  },
+  "weekday_ref": {
+   "rows": 2162,
+   "correct": 1746,
+   "factor": 0.834
+  },
+  "weekend_ref": {
+   "rows": 4,
+   "correct": 0,
+   "factor": 0.6265
+  }
+ }
+}
