@@ -4248,6 +4248,20 @@ def _participle_season_veto(tokens, match, spec) -> bool:
                                                          frozenset())
 
 
+def _every_season_veto(tokens, match, spec) -> bool:
+    """True for a bare season directly after a word in ``marker_every.voc``.
+
+    "ogni inverno" and "cada estiu" repeat each year and name no single
+    season.  A season with a year or a relative marker keeps its reading.
+    """
+    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+        return False
+    b = match.span[0]
+    return (b > 0 and tokens[b].text in spec.seasons
+            and not tokens[b].break_before
+            and tokens[b - 1].text in spec.connectors.get("every", ()))
+
+
 def _num_preamble_named_day_idiom_veto(tokens, match, spec) -> bool:
     """True for a ``named_day_after``/``named_day_before`` match immediately
     preceded by a NUMBER token ("two days after tomorrow", "3 days before
@@ -4471,6 +4485,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _month_holiday_collision_veto(tokens, match, spec)
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
+            or _every_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
