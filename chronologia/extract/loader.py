@@ -356,6 +356,8 @@ def _conventions(conv: dict) -> Conventions:
         bare_daypart_initial=conv.get("bare_daypart_initial", False),
         bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
+        business_article_skips_word_classes=conv.get(
+            "business_article_skips_word_classes", False),
         weekend_start=conv.get("weekend_start", 5))
 
 

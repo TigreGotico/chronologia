@@ -4436,6 +4436,48 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _clock_or_date_follows(tokens, i, spec) -> bool:
+    """True when a number, or an "at"/"of" connector run that ends in a
+    number or a month, starts at ``tokens[i]``: "Lunes a las 9", "Viernes
+    3", "Lunes de marzo".  A clause break does not stop it, so "el tío
+    Lunes. A las 9 vamos" keeps the date too."""
+    links = spec.connectors.get("at", frozenset()) | spec.connectors.get("of", frozenset())
+    j = i
+    while j < len(tokens):
+        t = tokens[j]
+        if t.is_number or (j > i and t.text in spec.months):
+            return True
+        if t.text not in links or j - i >= 2:
+            return False
+        j += 1
+    return False
+
+
+def _name_cue_veto(tokens, match, spec) -> bool:
+    """True for a one-word weekday or month reading written with a capital
+    right after a proper-noun cue: a title from ``marker_name_title.voc``
+    ("don Domingo") or a possessive from ``marker_name_possessive.voc`` and a
+    noun from ``marker_name_relation.voc`` ("mi primo Julio").  A text in
+    capitals has no such cue.  The cue and the name are one space apart.
+    A clock or a date after the name keeps the date: "el tío Lunes a las 9".
+    """
+    titles = spec.connectors.get("name_title")
+    b, e = match.span
+    if not titles or e - b != 1 or b == 0:
+        return False
+    t = tokens[b]
+    if (not t.cap or (t.text not in spec.weekdays and t.text not in spec.months)
+            or all(w.cap for w in tokens if w.raw.isalpha())):
+        return False
+    if not tokens[b].one_space_before or _clock_or_date_follows(tokens, e, spec):
+        return False
+    prev = tokens[b - 1].text
+    return prev in titles or (
+        b >= 2 and prev in spec.connectors.get("name_relation", ())
+        and tokens[b - 2].text in spec.connectors.get("name_possessive", ())
+        and tokens[b - 1].one_space_before)
+
+
 def _noun_homograph_veto(tokens, match, spec) -> bool:
     """True for a one-word reading of a word in ``marker_noun_homograph.voc``
     right after a word in ``marker_noun_determiner.voc``.
@@ -4480,7 +4522,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec))
+            or _noun_homograph_veto(tokens, match, spec)
+            or _name_cue_veto(tokens, match, spec))
 
 
 #: connectors that mark the holiday next to them as a time ("on/at/during
