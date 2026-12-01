@@ -4986,20 +4986,32 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
 
     _clock_words = (spec.connectors.get("oclock", frozenset())
                     | spec.connectors.get("hours", frozenset()))
+    _clock_at = (spec.connectors.get("at", frozenset())
+                 | spec.connectors.get("at_with_unit", frozenset()))
+
+    def _clock_time_marked(clk):
+        # "à 21 heures", "um 9 Uhr", "huit heures et quart": a bare "8 heures"
+        # is also a length ("je dors 8 heures").
+        words = {t.text for t in tokens[clk.span[0]:clk.span[1]]}
+        return (bool(words & _clock_words)
+                and (bool(words & _clock_at)
+                     or any(k in clk.slots
+                            for k in ("MINUTE", "FRACTION", "CLOCK"))))
 
     def _fronted(day, clk):
         # "ce soir, on se retrouve à 21 heures": a day or day part that opens
         # the clause times the one clock later in it, when the two are the
-        # only readings, the clock carries its clock word, and no conjunction
-        # or range word stands between them.
+        # only readings, the clock is marked as a time of day, and no
+        # conjunction, range word or clause opener stands between them.
+        between = range(day.span[1], clk.span[0])
         return (len(resolved) == 2 and day.span[1] <= clk.span[0]
-                and any(t.text in _clock_words
-                        for t in tokens[clk.span[0]:clk.span[1]])
+                and _clock_time_marked(clk)
                 and clk.span[0] - day.span[1] <= _FRONTED_GAP
                 and _same_sentence(day, clk)
                 and not _is_length(clk)
                 and not any(tokens[i].text in _separators
-                            for i in range(day.span[1], clk.span[0])))
+                            or tokens[i].text in spec.clause_openers
+                            for i in between))
 
     _articles = frozenset(spec.connectors.get("article", ()))
 
@@ -5386,6 +5398,20 @@ def reads_spoken_hours(fn):
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
 
+def _decides_half(meridiem, match, spec):
+    """Whether a meridiem slot names the half of the day for its clock.
+
+    A noon word ("mittags") names it only for twelve: "zwölf Uhr mittags" is
+    noon, and beside any other hour the clock reads as if it stood alone.
+    """
+    if meridiem is None:
+        return False
+    if meridiem.text not in spec.noon_meridiems:
+        return True
+    hour = match.slots.get("HOUR")
+    return hour is not None and hour.is_number and hour.value == 12
+
+
 def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     """A lone spoken hour takes the next of its two twelve-hour readings.
 
@@ -5412,7 +5438,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     """
     if (_spoken_hours.get()
             or anchor is None or rep is None
-            or any(m.construction == "daypart_ref" or "MERIDIEM" in m.slots
+            or any(m.construction == "daypart_ref"
+                   or _decides_half(m.slots.get("MERIDIEM"), m, spec)
                    for m in matches)
             or not spec.construction_flags.get(
                 "clock_time", {}).get("prefer_future", False)):
@@ -5460,7 +5487,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
         while 0 <= i < n and tokens[i].text in glue:
             i += step
         if (not 0 <= i < n or tokens[i].index in covered
-                or tokens[i].text not in spec.meridiems):
+                or tokens[i].text not in spec.meridiems
+                or tokens[i].text in spec.noon_meridiems):
             continue
         if (step < 0 and i > 0 and not tokens[i].break_before
                 and tokens[i].text in spec.late_meridiems):

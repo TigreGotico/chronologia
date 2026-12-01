@@ -26,7 +26,7 @@ def test_bikel_is_the_afternoon(text, day):
     ("তিনটের সময় দোকান খুলবে।", 15),
 ])
 def test_a_clock_after_bikel_keeps_its_hour(text, hour):
-    # -টের is the genitive of -টে (Thompson 2012, "mejhe floor mejhe-r");
+    # -টের is the genitive of -টে (Thompson 2012 §5.2.11.2, p. 63, "mejhe floor mejhe-r");
     # ছ' is ছয় with the lost vowel marked (Chatterji 1926 §189).
     s = span(text)
     assert (s.start.day, s.start.hour, s.start.minute) == (27, hour, 0)
