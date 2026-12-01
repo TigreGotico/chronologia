@@ -125,6 +125,10 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # Whether exactly one ASCII space, and nothing else, stood between the
+    # previous token and this one.  A newline, a tab or a dropped dash,
+    # ellipsis or punctuation mark clears it.
+    one_space_before: bool = False
     # Whether this number token was folded from an ORDINAL ("second", "2nd",
     # Danish "2.", "terceira").  The value alone cannot tell "the second
     # week" (which week) from "two weeks" (how long), so the duration reader

@@ -208,6 +208,10 @@ def _date_ref(tokens, hi: int, resolved: List[Pair], spec: LangSpec,
     return None
 
 
+#: connector files that list nouns or adjectives, not linking words
+_WORD_CLASS_SUFFIXES = ("_noun", "_adjective")
+
+
 def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
     """Whether the count is an indefinite article (``marker_frame_indef.voc``,
     or a spelled numeral 1 that the tokenizer folds it into) with no connector
@@ -224,7 +228,8 @@ def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
     if not articles or not (t.raw.lower() in articles or (t.value == 1 and spelled)):
         return False
     return start == 0 or not any(tokens[start - 1].text in v
-                                 for v in spec.connectors.values())
+                                 for k, v in spec.connectors.items()
+                                 if not k.endswith(_WORD_CLASS_SUFFIXES))
 
 
 def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
