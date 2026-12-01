@@ -150,8 +150,12 @@ _STRANDED_WINDOW = 5
 # --- branch prior: measured accuracy of each construction -----------------
 with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "data",
                        "branch_priors.json"), encoding="utf-8") as _fh:
-    _BRANCH_PRIOR = {c: row["factor"]
-                     for c, row in json.load(_fh)["constructions"].items()}
+    _PRIORS = json.load(_fh)
+_BRANCH_PRIOR = {c: row["factor"]
+                 for c, row in _PRIORS["constructions"].items()}
+# Confidence cut-offs for the low, medium and high settings, fitted on the
+# same split as the priors.
+SETTINGS = {k: _PRIORS["settings"][k] for k in ("low", "medium", "high")}
 
 # --- quality weights (must sum to 1.0) --------------------------------------
 _W_SPEC = 0.40

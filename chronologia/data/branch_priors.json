@@ -111,5 +111,11 @@
    "correct": 0,
    "factor": 0.6265
   }
+ },
+ "settings": {
+  "source": "Fit on the same 19,144 fit-split rows, scored with the factors above (chronologia-benchmark pin 7972aefcf97cd5ffe6075a817fd65846e867df05, rows with int(id, 16) % 5 == 0). Each cut-off is the lowest confidence at which the kept fit rows reach the stated precision (precision as in tools/bench/conf_compare.py): medium 0.80 (fit precision 0.810, kept 0.550), high 0.90 (fit precision 0.912, kept 0.167). low keeps every scored reading.",
+  "low": 0.0,
+  "medium": 0.4846,
+  "high": 0.7572
  }
 }
