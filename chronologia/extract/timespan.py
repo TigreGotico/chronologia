@@ -4468,8 +4468,9 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
     Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
     A word in ``marker_noun_homograph_capital.voc`` is the noun only with a
-    capital: German "einen Morgen Wiese", but the adverb "ich brauche einen
-    morgen".  A folded article counts by its word: "einen Morgen" is a
+    capital and one ASCII space after the determiner: German "einen Morgen
+    Wiese", but the adverb "ich brauche einen morgen" and the sentence start
+    "ich hole meinen. Morgen um 10".  A folded article counts by its word: "einen Morgen" is a
     determiner, the numeral "um eins morgen" is not.
     """
     words = spec.connectors.get("noun_homograph")
@@ -4477,7 +4478,7 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
         return False
     if tokens[b].text in spec.connectors.get("noun_homograph_capital", ()) and (
-            not tokens[b].cap
+            not tokens[b].cap or not tokens[b].one_space_before
             or all(w.cap for w in tokens if w.raw.isalpha())):
         return False
     determiners = spec.connectors.get("noun_determiner", frozenset())
