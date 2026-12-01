@@ -407,6 +407,10 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
+    # word decides nothing, and the hour reads as if it stood alone.  A
+    # surface here is also present in ``meridiems`` with 12.
+    noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
