@@ -28,7 +28,7 @@ def _parse(text):
     # p. 938: "ḥebbṛ i wass-a, ḥebbṛ i uzekka" (annexed today, tomorrow)
     ("ḥebbṛ i uzekka", MIDNIGHT + timedelta(days=1), "ḥebbṛ i"),
     ("ḥebbṛ i wass-a", MIDNIGHT, "ḥebbṛ i"),
-    # p. 162: "ddurt i ă-iteddun, la semaine prochaine (qui vient)";
+    # p. 162: "dduṛt i d̆-iteddun, la semaine prochaine (qui vient)";
     # the clause without the relative "i" after a weekday
     ("ssebt n ddurt d-iteddun", NEXT_MONDAY + timedelta(days=5), ""),
     ("lḥedd d-iteddun", MIDNIGHT + timedelta(days=5), ""),
