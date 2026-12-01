@@ -256,7 +256,7 @@ def _gold_scores(gc):
 
 # "since X" gold whose day endpoint resolves to a date outside the open range,
 # so the range takes the default score, under the endpoint reading.  Known
-# defect, also on dev; see #1663 and the "since X" endpoint year check.
+# defect, also on dev; see #1664 and the "since X" endpoint year check.
 _SINCE_ENDPOINT_YEAR = [
     ("en", "since the 27th of the month"),
     ("en", "since the 30th of the month"),
@@ -297,7 +297,7 @@ def test_gold_outranks_its_partial_readings():
     assert not losers, losers
 
 
-@pytest.mark.xfail(strict=True, reason="#1663: 'since X' endpoint resolves "
+@pytest.mark.xfail(strict=True, reason="#1664: 'since X' endpoint resolves "
                    "outside the open range, so the range scores under it")
 @pytest.mark.parametrize("lang,text", _SINCE_ENDPOINT_YEAR)
 def test_since_gold_outranks_its_partial_readings(lang, text):
