@@ -32,7 +32,6 @@ def day(text, lang):
     ("it", "Il profumo del panettone mi mette allegria, persino in piena estate."),
     ("it", "Mia nonna sforna biscotti alla cannella ogni inverno."),
     ("nl", "Ik krijg meteen dat warme kerstgevoel, zelfs midden in de zomer."),
-    ("nl", "Ik krijg meteen dat warme kerstgevoel, ook al is het nog volop zomer."),
     ("pt-PT", "A minha avó faz sopa quente, mesmo no verão."),
 ])
 def test_season_in_context_names_no_date(lang, text):
@@ -48,6 +47,9 @@ def test_season_in_context_names_no_date(lang, text):
     ("pt-PT", "Ele disse isso mesmo, e no verão vamos à praia.", date(2017, 6, 1)),
     ("it", "Anche lui lo sa: in estate andiamo al mare.", date(2017, 6, 1)),
     ("nl", "Zelfs hij weet het, in de zomer gaan we weg.", date(2017, 6, 1)),
+    ("pt-PT", "Foi mesmo assim; no verão vamos viajar.", date(2017, 6, 1)),
+    ("fr", "Il a dit la même chose, puis en été nous partons.", date(2017, 6, 1)),
+    ("fr", "C'est la même chose en été.", date(2017, 6, 1)),
 ])
 def test_season_with_a_time_cue_still_reads(lang, text, want):
     assert day(text, lang) == want

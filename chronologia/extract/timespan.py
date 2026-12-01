@@ -4248,38 +4248,35 @@ def _participle_season_veto(tokens, match, spec) -> bool:
                                                          frozenset())
 
 
-#: the most tokens between a concessive word and the season it governs
-#: ("même si on est en plein été", "ook al is het nog volop zomer")
-_CONCESSIVE_SEASON_WINDOW = 6
+#: connectors that may stand between a concessive adverb and its season
+_SEASON_GLUE = ("in", "on", "during", "article", "season_intensifier")
 
 
 def _bare_season_context_veto(tokens, match, spec) -> bool:
-    """True for a bare season after a word in ``marker_every.voc`` or a few
-    words after a word in ``marker_concessive.voc`` in the same clause.
+    """True for a bare season directly after a word in ``marker_every.voc``,
+    or after a word in ``marker_concessive.voc`` with only prepositions,
+    articles and words from ``marker_season_intensifier.voc`` between them.
 
     "ogni inverno" is a recurrence, not this winter.  "même en plein été",
     "zelfs midden in de zomer" set the season against the rest of the
-    sentence and name no time.  A season with a year or a relative marker
-    keeps its reading.
+    sentence and name no time.  "la même chose, puis en été" keeps the
+    season: a comma or any other word ends the scan.  A season with a year
+    or a relative marker keeps its reading.
     """
     if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
         return False
     b, e = match.span
     if any(t.text in spec.rel_markers for t in tokens[b:e]):
         return False
-    every = spec.connectors.get("every", frozenset())
-    if b > 0 and tokens[b - 1].text in every:
+    if b > 0 and tokens[b - 1].text in spec.connectors.get("every", ()):
         return True
-    concessive = spec.connectors.get("concessive", frozenset())
-    start = b
-    while (start > 0 and b - start < _CONCESSIVE_SEASON_WINDOW
-           and not tokens[start].break_before
-           and not tokens[start].sentence_break_before):
-        start -= 1
-    words = [t.text for t in tokens[start:b]]
-    return any(w in concessive for w in words) or any(
-        f"{x} {y}" in concessive for x, y in zip(words, words[1:]))
-
+    glue = frozenset().union(*(spec.connectors.get(n, frozenset())
+                               for n in _SEASON_GLUE))
+    i = b
+    while i > 0 and not tokens[i].break_before and tokens[i - 1].text in glue:
+        i -= 1
+    return (i > 0 and not tokens[i].break_before
+            and tokens[i - 1].text in spec.connectors.get("concessive", ()))
 
 def _num_preamble_named_day_idiom_veto(tokens, match, spec) -> bool:
     """True for a ``named_day_after``/``named_day_before`` match immediately
