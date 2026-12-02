@@ -489,38 +489,25 @@ def resolve_bp(value: Union[int, float, str, Decimal], unit: str = "a"
                ) -> DateSpan:
     """Resolve a scaled Before-Present expression into a :class:`DateSpan`.
 
-    ``unit`` is one of ``a``/``ka``/``Ma``/``Ga`` (10^0/10^3/10^6/10^9 years).
-    The returned span's **width is the precision of the expression**, read off
-    the last significant digit: the span is one unit of that digit's place
-    wide.  Pass ``value`` as a **string** (or ``Decimal``) when precision
-    matters — ``"66"`` and ``"66.0"`` denote different precisions but the
-    floats ``66``/``66.0`` are indistinguishable once parsed, so the string
-    form is authoritative.
+    ``unit`` is ``a``/``ka``/``Ma``/``Ga`` (10^0/10^3/10^6/10^9 years).  The span's
+    **width is the precision of the expression**: one unit of the last written
+    digit's place.  Pass ``value`` as a string or ``Decimal`` when precision
+    matters: ``"66"`` and ``"66.0"`` differ, but the floats ``66`` and ``66.0`` do
+    not.
 
-    Sig-fig rule (precise): let ``e`` be the decimal exponent of ``value`` as
-    written (``Decimal(str(value)).as_tuple().exponent`` — ``0`` for ``"66"``,
-    ``-3`` for ``"66.043"``, ``-1`` for ``"66.0"``).  The precision is
-    ``10**e`` of the unit, so:
+    With ``e = Decimal(str(value)).as_tuple().exponent`` the precision is ``10**e``
+    of the unit: ``"66 Ma"`` (e=0) is 1 Ma wide, ``"66.043 Ma"`` (e=-3) is 1 ka
+    wide, ``"66.0 Ma"`` (e=-1) is 100 ka wide.  Trailing zeros before the decimal
+    point are significant (``"660"`` has place value one), because ``Decimal``
+    reports exponent 0 for them.
 
-    * ``"66 Ma"``    (e=0)  -> 1 Ma wide;
-    * ``"66.043 Ma"``(e=-3) -> 10^-3 Ma = 1 ka wide;
-    * ``"66.0 Ma"``  (e=-1) -> 10^-1 Ma = 100 ka wide.
+    The stated value is the span's **start** (the older, more negative astronomical
+    year); the span is half-open ``[value, value + precision)`` on the
+    years-before-present axis, so neighbouring bins tile exactly.  ``basis`` is
+    ``"reconstructed"``.
 
-    Trailing zeros *before* the decimal point are treated as significant
-    (``"660"`` -> place value = ones), the standard ambiguous case, resolved
-    this way because ``Decimal`` reports their exponent as ``0``.
-
-    Orientation: the stated value is the span's **start** (the older, more
-    negative astronomical year) and the span runs one precision unit *toward
-    the present* — half-open ``[value, value + precision)`` on the
-    years-before-present axis — so consecutive precision bins tile exactly
-    ("66 Ma" abuts "67 Ma" at their shared 66-Ma-ago edge).  ``basis`` is
-    ``"reconstructed"``: a deep-time date is a modelled (e.g. radiometric)
-    reconstruction, never an observed civil instant.
-
-    Example: ``resolve_bp("66", "Ma")`` -> a 1-Ma span whose ``start`` is
-    astronomical year ``1950 - 66_000_000 = -65_998_050`` (the K–Pg boundary
-    epoch to Ma precision).
+    ``resolve_bp("66", "Ma")`` is a 1-Ma span starting at astronomical year
+    ``1950 - 66_000_000 = -65_998_050`` (the K-Pg boundary to Ma precision).
     """
     if unit not in _BP_UNITS:
         raise ValueError(f"unknown BP unit {unit!r}; expected one of "
