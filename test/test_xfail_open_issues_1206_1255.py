@@ -43,8 +43,8 @@ DURATIONS = (
     ])
     + duration_rows(1210, [
         ("da", "ni og fyrre sekunder", A_2017, 49, None),
-        ("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None),
     ])
+    + [("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None)]
     + duration_rows(1211, [
         ("kab", "tlatin tasint", A_2017, 30, None),
         ("sv", "starta en 9 minuters timer", A_2017, 540, "starta en timer"),
