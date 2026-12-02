@@ -94,8 +94,8 @@ def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
     lang_dir = tmp_path / "zh"
     lang_dir.mkdir()
     for name in ("lang.json", "unit_day.voc", "unit_hour.voc", "unit_week.voc",
-                 "marker_future.voc", "marker_past.voc", "marker_this.voc",
-                 "marker_next.voc", "marker_last.voc",
+                 "segment_blocklist.txt", "marker_future.voc", "marker_past.voc",
+                 "marker_this.voc", "marker_next.voc", "marker_last.voc",
                  *(f"weekday_{k}.voc" for k in range(7))):
         shutil.copy(os.path.join(LOCALE_DIR, "zh", name), lang_dir)
     (lang_dir / "named_day_1.voc").write_text("甲乙丙\n", encoding="utf-8")
