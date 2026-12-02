@@ -85,7 +85,7 @@ Ruling C decides both: a reading is never before the anchor, and an instant equa
 
 **10b. Ruling 10 holds in every locale**. The cut at midnight follows from what "tonight" names (the night of the anchor's own day), not from the en clock. CLDR gives other locales a night that crosses midnight (hr night1 21:00 to 04:00, cs and sk 22:00 to 04:00). A night named with no day of its own is the night of the anchor's day there too. So hr "noću" said at 13:04 answers 22:30 (21:00 plus half of the three hours to midnight). For cs or sk it answers 23:00.
 
-**11. "The new year" is 1 January of the next year**. Wiktionary "New Year": "In particular, January 1 in the Julian and Gregorian calendar (New Year's Day) and the days following." So "how many days until the new year" counts to the next 1 January. The library does not refuse it. *Engine limit. The engine returns `None` for "how many days until the new year".*
+**11. "The new year" is 1 January of the next year**. Wiktionary "New Year": "In particular, January 1 in the Julian and Gregorian calendar (New Year's Day) and the days following." So "how many days until the new year" counts to the next 1 January. *Engine limit. The engine returns `None` for "how many days until the new year".*
 
 **12. "This <weekday>" is the next occurrence**. "esta segunda" said on a Saturday is the coming Monday, as ruling C reads. Said on a Monday it is that Monday (ruling 6). A week-start reading of "this <weekday>" states a design choice and cites no linguistic source, so it is not used.
 
