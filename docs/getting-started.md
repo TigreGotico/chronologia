@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/use-cases.md, docs/design.md
 -->
 
+This page answers: how do I install chronologia and make my first extraction, conversion and span?
+
 This page teaches you the three ideas the whole library is built from. You do not need to know anything about calendars, and you barely need to know Python. If you can run one line of code and read a printed answer, you can follow along.
 
 ## Install
@@ -52,9 +54,9 @@ print(span.start_datetime.date(), "→", span.end_datetime.date())  # 2027-06-01
 print(span.width)                                                  # 30 days, 0:00:00
 ```
 
-**Read a date in another language**. Pass the language code. The vocabulary does the rest. chronologia speaks 65 languages, though not all to the same depth. The [language coverage](language-coverage.md) page says which languages have a full per-language review and which still wait for a native reader.
+**Read a date in another language**. Pass the language code. The vocabulary does the rest. chronologia reads many languages, though not all to the same depth. The [language coverage](language-coverage.md) page says which languages have a full per-language review and which still wait for a native reader.
 
-A language also declines constructions its sources do not attest. That refusal is a deliberate answer, not a gap. The page [when a language declines a phrase](extraction.md#when-a-language-declines-a-phrase) explains how to tell a refusal from a bug.
+A language also declines constructions its sources do not attest. That refusal is a deliberate answer, not a gap. The page [when a language declines a phrase](extraction-refusals.md#when-a-language-declines-a-phrase) explains how to tell a refusal from a bug.
 
 ```python
 from chronologia import extract_timespan
@@ -291,4 +293,4 @@ from chronologia import DateTimeResolution
 ```
 
 ---
-[← Who is this for?](use-cases.md) · [Home](index.md) · [Reading dates written by humans →](extraction.md)
+[← Overview](overview.md) · [Home](index.md) · [Reading dates written by humans →](extraction.md)
