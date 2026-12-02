@@ -5107,6 +5107,48 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             return True
         return not gap
 
+    _separators = {s for _k in _SEPARATOR_KEYS
+                   for s in spec.connectors.get(_k, ())} - _glue
+    _clock_at = (spec.connectors.get("at", frozenset())
+                 | spec.connectors.get("at_with_unit", frozenset()))
+
+    def _clock_time_marked(clk):
+        # "à 21 heures", "um 9 Uhr", "at 10 am", "huit heures et quart": a
+        # bare "8 heures" is also a length ("je dors 8 heures"), and a clock
+        # whose "at" word stays unread is no sure time.
+        return (bool({t.text for t in tokens[clk.span[0]:clk.span[1]]}
+                     & _clock_at)
+                or any(k in clk.slots
+                       for k in ("MINUTE", "FRACTION", "CLOCK")))
+
+    def _fronted(day, clk):
+        # "ce soir, on se retrouve à 21 heures": a day or day part times the
+        # one clock later in its clause.  The clock must close that clause
+        # (a break or the end follows it, or a word of ``clock_tails``), or a
+        # report opens at it ("Monday he said at 3 o'clock he left").  Only
+        # the word after the day may carry a break, and none may precede
+        # the clock.
+        start, end = clk.span
+        if not (day.span[1] < start and _clock_time_marked(clk)
+                and start - day.span[1] <= _FRONTED_GAP
+                and _same_sentence(day, clk) and not _is_length(clk)
+                and not tokens[start].break_before):
+            return False
+        if end < len(tokens) and not (
+                tokens[end].break_before
+                or tokens[end].text in spec.clock_tails):
+            return False
+        # another date between them owns the clock ("dinner in six days at 10 pm")
+        if any(day.span[1] <= d.span[0] and d.span[1] <= start
+               for d, _ in eff_dates):
+            return False
+        return not any(
+            tokens[i].text in _separators
+            or tokens[i].text in spec.contrast_words
+            or tokens[i].text in spec.subordinators
+            or (i > day.span[1] and tokens[i].break_before)
+            for i in range(day.span[1], start))
+
     _articles = frozenset(spec.connectors.get("article", ()))
 
     def _composition_glue(a, b):
@@ -5128,6 +5170,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         (lo, hi) = sorted((a.span, b.span))
         glue = {i for i in range(lo[1], hi[0])
                 if i not in _covered and tokens[i].text in _glue}
+        if not _adjacent(a, b):
+            # a fronted pair leaves the words of its clause in the remainder
+            glue = set()
         lead = lo[0] - 1
         if (lead >= 0 and lead not in _covered
                 and tokens[lead].text in _articles):
@@ -5193,7 +5238,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
-                     and _adjacent(dayparts[0][0], clocks[0][0])))):
+                     and (_adjacent(dayparts[0][0], clocks[0][0])
+                          or _fronted(dayparts[0][0], clocks[0][0]))))):
         # A day-part word PRECEDING an explicit clock ("evening at 9") is a
         # meridiem HINT on it, not a competing reading: the two must
         # COMPOSE, with the clock as the pinpoint, rather than one silently
@@ -5242,7 +5288,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             res = merged_clock
             rep = clk_match
     elif (not _week and len(clocks) == 1 and len(eff_dates) == 1
-            and _adjacent(eff_dates[0][0], clocks[0][0])):
+            and (_adjacent(eff_dates[0][0], clocks[0][0])
+                 or _fronted(eff_dates[0][0], clocks[0][0]))):
         clk_match, clk_res = clocks[0]
         # "at 2 tonight tomorrow": the small hours of the named day's night
         # fall on the day after it.
@@ -5333,6 +5380,9 @@ def _fold_apposed_weekday(resolved, spec, tokens, text):
 
 #: The endings of a possessive noun.
 _POSSESSIVE = ("'s", "\u2019s")
+
+#: Most words between a day and the clock that closes its clause.
+_FRONTED_GAP = 8
 
 #: Connector keys that join two distinct references.
 _SEPARATOR_KEYS = frozenset({"and", "or", "to", "from", "between", "until",
