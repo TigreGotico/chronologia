@@ -700,6 +700,7 @@ def _fit_band(span, band):
 
 
 _MAX_RANGE_WORDS = 12
+_WEEK_PHRASE_WORDS = 4
 _TAIL_DATE_WORDS = 4
 
 
@@ -861,6 +862,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         spec, "to",
         _RANGE_TO + tuple(spec.connectors.get("until", ())) + lead_only_to)
     from_surf = _conn_surfaces(spec, "from", _RANGE_FROM)
+    from_surf_words = {w for c in from_surf for w in c}
     between_surf = _conn_surfaces(spec, "between", _RANGE_BETWEEN)
     and_surf = _conn_surfaces(spec, "and", _RANGE_AND)
     # lone clock-fraction words that a bare "A to B" must never treat as a
@@ -1114,6 +1116,60 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         if i == 0 or endpoint(tokens[:i]) is None:
             return _with_lead(got, render_remainder(text, list(tokens[:i])),
                               tokens[i:i + k])
+
+    # -- <week> from A to B, both weekdays ----------------------------------
+    # A phrase that reads as one whole week and sits right before or after a
+    # weekday range scopes it: the range is read again from the first day of
+    # that week and kept only when it lies inside the week.
+    articles = set(spec.connectors.get("article", ()))
+    range_words = {w for ws in (from_surf, to_surf) for c in ws for w in c} \
+        | articles | set(spec.weekdays)
+
+    def scoped(week, rest):
+        again = _extract_plain_range(text, rest, engine,
+                                     week[0].start_datetime.replace(tzinfo=None),
+                                     scale_mode)
+        if again is None:
+            return None
+        span, rem, ext, left, right = again
+        if week[0].start <= span.start and span.end <= week[0].end:
+            return span, rem, join_extents(ext, week[4]), left, right
+        return None
+
+    def week_of(sub):
+        week = endpoint(sub)
+        if week is None or not set(week[1].lower().split()) <= articles \
+                or week[0].end - week[0].start != timedelta(days=7):
+            return None
+        return week
+
+    def unbroken(lo, hi):
+        return not any(text[a.char_end:b.char_start].strip()
+                       for a, b in zip(tokens[lo:hi], tokens[lo + 1:hi + 1]))
+
+    for m in range(1, min(n - 2, _WEEK_PHRASE_WORDS + 1)):
+        rest = tokens[m:]
+        if sum(t.text in spec.weekdays for t in rest) != 2 \
+                or not all(t.text in range_words for t in rest) \
+                or tokens[m - 1].text in range_words or not unbroken(0, m):
+            continue
+        week = week_of(tokens[:m])
+        got = week and scoped(week, rest)
+        if got is not None:
+            return got
+    for m in range(max(2, n - _WEEK_PHRASE_WORDS - 1), n - 1):
+        head = tokens[:m]
+        if sum(t.text in spec.weekdays for t in head) != 2 \
+                or not all(t.text in range_words for t in head) \
+                or head[-1].text not in spec.weekdays \
+                or not unbroken(m - 1, n - 1):
+            continue
+        week = week_of(tokens[m:])
+        if week is None and tokens[m].text in from_surf_words:
+            week = week_of(tokens[m + 1:])
+        got = week and scoped(week, head)
+        if got is not None:
+            return got
 
     # -- from A to B -------------------------------------------------------
     at_from = _lead_at(tokens, from_surf, spec)
