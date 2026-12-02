@@ -168,7 +168,8 @@
     "hemisphere": "north",
     "prefer_future": true,
     "bare_half_to": true,
-    "bare_quarter_to": true
+    "bare_quarter_to": true,
+    "lone_twelve_noon": true
   },
   "quantifiers": {
     "1": [

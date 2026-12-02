@@ -5804,7 +5804,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     if set(res.consumed) != read:
         return res
     start = res.value.start
-    if start.hour > 12:
+    if start.hour > 12 or (start.hour == 12
+                           and spec.conventions.lone_twelve_noon):
         return res
     midnight = anchor.replace(hour=0, minute=0, second=0, microsecond=0)
     tod = timedelta(hours=start.hour % 12, minutes=start.minute,

@@ -117,6 +117,8 @@ The weekday is that same Friday (ruling 6). The count moves from it even when th
 
 **17. A lone spoken hour takes the next twelve-hour reading**. An hour 1 to 12 said with no am/pm word and no part of the day takes whichever of its two readings comes next after the anchor. "at 8" said at 15:00 is 20:00. And pt "às 10 e meia" said at 13:04 is 22:30. A named day or part of the day keeps the spoken hour ("tomorrow at 8" is 08:00, "às 10 da manhã" is 10:00).
 
+A locale can set `lone_twelve_noon`. A lone twelve is then noon, as written: de "um 12 Uhr" said at 13:04 is 12:00 on the next day, because DWDS, "Mittag", 1a, gives "Mitte des Tages, (etwa) 12 Uhr". A night word still gives midnight ("um zwölf Uhr nachts").
+
 A digit clock follows ruling 23, and 24-hour hours (13 to 23) are as written. A letter-h clock ("8h", "20h", "6h30") reads as written, because the letter h marks the written 24-hour form. So fr "à 8h" said at 15:00 is 08:00 the next day. Ruling 2 still decides when a bare hour is a clock at all.
 
 **18. pt "quinze dias" is fifteen days**. Priberam s.v. "quinzena", 1: "Período de quinze dias seguidos." No dictionary sense gives "quinze dias" the reading of two weeks, so "daqui a quinze dias" counts fifteen days.
