@@ -9,16 +9,22 @@ is exactly when the behaviour should be revisited.
 """
 import pytest
 
-from ._corpus import nomatch, parse, remainder
+from ._corpus import nomatch, parse, remainder, span
 
 
 @pytest.mark.parametrize("text", ["प्रथम", "द्वितीय", "तृतीय", "दशम",
-                                  "द्वितीय दिन", "प्रथम सदी"])
+                                  "द्वितीय दिन"])
 def test_the_sanskritic_ordinals_are_not_shipped(text):
     """प्रथम / द्वितीय / तृतीय / दशम are a separate learned register from the
     vernacular पहला / दूसरा / तीसरा / दसवाँ series that ships.  Mixing the two
     would need the register's own paradigm, so it is left out."""
     nomatch(text)
+
+
+def test_pratham_sadi_reads_the_first_century():
+    """numtag reads प्रथम as the ordinal 1, so प्रथम सदी is the 1st century."""
+    s = span("प्रथम सदी")
+    assert (s.start.year, s.end.year) == (1, 101)
 
 
 @pytest.mark.parametrize("text", ["बृहस्पतिवार", "बृहस्पतिवार को"])

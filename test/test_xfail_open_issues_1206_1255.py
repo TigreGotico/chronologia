@@ -93,11 +93,11 @@ SPANS = (
         ("he", "קבע פגישה ליום חמישי בשעה שתיים אחר הצהריים", A_2017, datetime(2017, 6, 29, 14, 0), None, None),
         ("he", "קבע פגישה ליום חמישי בשעה שתיים אחר הצהריים", A_2018, datetime(2018, 6, 7, 14, 0), None, None),
     ])
-    + span_rows(1220, [
+    + [
         ("fy", "om alve oere jûns", A_2026, datetime(2026, 1, 30, 23, 0), None, ""),
         ("fy", "om trije oere middeis", A_2026, datetime(2026, 1, 30, 15, 0), None, ""),
         ("fy", "om 8 oere jûns", A_2026, datetime(2026, 1, 30, 20, 0), None, ""),
-    ])
+    ]
     + span_rows(1225, [
         ("ca", text, A_2026, datetime(2026, 3, 3), datetime(2026, 3, 6), "")
         for text in (
@@ -120,9 +120,6 @@ SPANS = (
         ("gl", "desde o día 10 ata as 8 da noite", A_2026, datetime(2026, 2, 10), None, None),
         ("it", "tra il giorno 10 e le 8 di sera", A_2026, datetime(2026, 2, 10), None, None),
         ("ca", "entre el dia 10 i les 8 del vespre", A_2026, datetime(2026, 2, 10), None, None),
-    ])
-    + span_rows(1234, [
-        ("it", "stasera dieci meno un quarto", datetime(2026, 10, 17, 12, 0), datetime(2026, 10, 17, 21, 45), None, None),
     ])
     + span_rows(1254, [
         ("en", "9:30 utc", A_2017, datetime(2017, 6, 27, 21, 30, tzinfo=UTC), None, None),

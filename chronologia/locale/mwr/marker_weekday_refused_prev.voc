@@ -1,0 +1,16 @@
+# रै: the oblique genitive "के" (Lalas, pt. 4-1, book p. 4235, entry रै,
+# "अव्य०—के").  "ईस्टर रै अदीतवार" is the Sunday of a noun that this locale
+# does not read, so the weekday alone is no date.  "आगलै हफ्तै रै गुरुवार"
+# reads as one longer match.
+रै
+# ईस्टर (Easter) is a date this locale does not read, so "आगलै ईस्टर रविवार"
+# (Easter Sunday) is no weekday of its own.
+ईस्टर
+# काल: Lalas, Khaṇḍ 1, p. 480 gives "tomorrow"; the variant कल has both
+# yesterday and tomorrow (Khaṇḍ 1, p. 433).  "काल सोमवार" names the Monday
+# before or after by the verb tense, and the locale has no tense rule.
+काल
+# परसूं: Lalas, pt. 3-1, book p. 2382, «१ गत दिन से पहले का दिन । २ आगामी दिन
+# से आगे का दिन».  "परसूं अदीतवार" has either direction, and the locale has no
+# tense rule.
+परसूं

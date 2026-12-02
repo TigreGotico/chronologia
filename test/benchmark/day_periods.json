@@ -1,0 +1,1222 @@
+{
+"source": "CLDR 951424004be6 common/supplemental/dayPeriods.xml (format rules). Each band joins morning1 and morning2 (and so on): [from hour, before hour].",
+"bands": {
+"root": {},
+"en": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"km": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"af": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"nl": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"gsw": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"de": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"da": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"sv": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"nb": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"nn": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"no": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"is": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"it": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"lt": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"hy": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"am": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"pt": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+24
+]
+},
+"kgp": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+24
+]
+},
+"yrl": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+24
+]
+},
+"gl": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+13
+],
+"evening": [
+13,
+21
+]
+},
+"es": {
+"morning": [
+0,
+12
+],
+"evening": [
+12,
+20
+]
+},
+"es_CO": {
+"morning": [
+0,
+12
+],
+"evening": [
+12,
+20
+]
+},
+"ca": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+21
+]
+},
+"lij": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"ro": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"fr": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"scn": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"uk": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"ru": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"bg": {
+"morning": [
+4,
+14
+],
+"afternoon": [
+14,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"mk": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"sr": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"kk": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"ky": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"mn": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"hr": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"bs": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"vi": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"sl": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"cs": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"sk": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"pl": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"lv": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+23
+]
+},
+"ur": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+20
+]
+},
+"bn": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+20
+]
+},
+"ccp": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+20
+]
+},
+"gu": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+20
+]
+},
+"hi": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+20
+]
+},
+"kok": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+20
+]
+},
+"kok_Latn": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+20
+]
+},
+"hi_Latn": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+20
+]
+},
+"mr": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+21
+]
+},
+"ne": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+22
+]
+},
+"pa": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+21
+]
+},
+"si": {
+"morning": [
+1,
+12
+],
+"afternoon": [
+12,
+14
+],
+"evening": [
+14,
+18
+]
+},
+"el": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+17
+],
+"evening": [
+17,
+20
+]
+},
+"sq": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"fa": {
+"morning": [
+1,
+12
+],
+"afternoon": [
+12,
+19
+]
+},
+"ta": {
+"morning": [
+3,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+21
+]
+},
+"kn": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"te": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"ml": {
+"morning": [
+3,
+12
+],
+"afternoon": [
+12,
+15
+],
+"evening": [
+15,
+19
+]
+},
+"fi": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+23
+]
+},
+"et": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+23
+]
+},
+"hu": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"zh": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+24
+]
+},
+"yue": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+24
+]
+},
+"ja": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+19
+]
+},
+"ko": {
+"morning": [
+3,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"my": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+19
+]
+},
+"th": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+21
+]
+},
+"lo": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+20
+]
+},
+"id": {
+"morning": [
+0,
+10
+],
+"afternoon": [
+10,
+15
+],
+"evening": [
+15,
+18
+]
+},
+"ms": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+14
+],
+"evening": [
+14,
+19
+]
+},
+"fil": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+18
+]
+},
+"tr": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+21
+]
+},
+"az": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+17
+],
+"evening": [
+17,
+19
+]
+},
+"uz": {
+"morning": [
+6,
+11
+],
+"afternoon": [
+11,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"ar": {
+"morning": [
+3,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"he": {
+"morning": [
+6,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+22
+]
+},
+"sw": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+16
+],
+"evening": [
+16,
+19
+]
+},
+"zu": {
+"morning": [
+0,
+10
+],
+"afternoon": [
+10,
+13
+],
+"evening": [
+13,
+19
+]
+},
+"ka": {
+"morning": [
+5,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"eu": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+19
+],
+"evening": [
+19,
+21
+]
+},
+"chr": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+24
+]
+},
+"ee": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+21
+]
+},
+"cy": {
+"morning": [
+0,
+12
+],
+"afternoon": [
+12,
+18
+],
+"evening": [
+18,
+24
+]
+},
+"blo": {
+"morning": [
+4,
+12
+],
+"afternoon": [
+12,
+20
+],
+"evening": [
+20,
+24
+]
+}
+}
+}
