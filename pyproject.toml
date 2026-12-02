@@ -85,6 +85,7 @@ dev = [
     "pyarrow>=14",
     "holidays>=0.109",
     "ovos-date-parser>=0.41.6a3",
+    "mypy",
 ]
 
 # Discovered, never hand-listed: a hand-written package list silently drops a
