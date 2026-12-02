@@ -1,0 +1,5 @@
+# Words before a business-day count that make it count from now ("d'ici un jour ouvré"); the
+# tokenizer splits "d'ici" into "d" and "ici".
+dans
+en
+d ici
