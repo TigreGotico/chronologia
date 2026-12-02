@@ -127,3 +127,11 @@ def test_holiday_before_a_verb_and_a_weekday_is_a_date(lang, text, expected):
     result = extract_timespan(text, lang=lang, anchor=ANCHOR)
     assert result.span.start.datetime() == datetime.combine(
         expected, datetime.min.time())
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#1682: a noun "
+                   "after the holiday name looks like a verb without a verb list")
+def test_holiday_modifier_with_a_bare_copula_keeps_the_weekday():
+    result = extract_timespan("christmas party is a friday", lang="en",
+                              anchor=datetime(2017, 6, 27, 13, 4))
+    assert result.span.start.datetime() == datetime(2017, 6, 30)
