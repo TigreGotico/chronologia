@@ -118,7 +118,7 @@ def dictionary(lang: str) -> FrozenSet[str]:
 def blocklist(lang: str) -> FrozenSet[str]:
     """The words of ``lang`` that always become filler."""
     path = os.path.join(_LOCALE_ROOT, lang, "segment_blocklist.txt")
-    return _read_words(path) if os.path.exists(path) else frozenset()
+    return _read_words(path)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -299,14 +299,16 @@ def units(lang: str) -> FrozenSet[str]:
 
 @functools.cache
 def week_words(lang: str) -> WeekWords:
+    connectors = _words_of(lang, "marker_of.voc")
     past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
     return WeekWords(
         _words_of(lang, "marker_this.voc", "marker_next.voc",
                   "marker_last.voc"),
         _words_of(lang, "unit_week.voc"),
-        _words_of(lang, "marker_of.voc"),
+        connectors,
         _words_of(lang, "weekday_[0-6].voc"),
-        tuple(_read_words(past)) if os.path.exists(past) else ())
+        # Past endings only matter after a connector; zh has neither.
+        tuple(_read_words(past)) if connectors else ())
 
 
 @functools.cache
