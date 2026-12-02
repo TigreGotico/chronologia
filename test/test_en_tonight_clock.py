@@ -82,6 +82,10 @@ CASES = [
     ("es", "a las 12 esta noche", TUE, datetime(2017, 6, 28, 0, 0), ""),
     ("en", "at 12 tonight in 2 days", FRI_1500,
      datetime(2026, 10, 26, 0, 0), ""),
+    ("fy", "om 9 oere moarns", TUE, datetime(2017, 6, 28, 9, 0), ""),
+    ("de", "wie ist das wetter am mittwoch um 11 uhr mittags",
+     datetime(2017, 6, 27), datetime(2017, 6, 28, 11, 0),
+     "wie ist das wetter"),
 ]
 
 # rows of the issue that still read wrong
@@ -92,14 +96,10 @@ OPEN = [
     ("de", "wie ist das wetter am mittwoch um 7 uhr 30 am abend",
      datetime(2017, 6, 27), datetime(2017, 6, 28, 19, 30),
      "wie ist das wetter"),
-    ("de", "wie ist das wetter am mittwoch um 11 uhr mittags",
-     datetime(2017, 6, 27), datetime(2017, 6, 28, 11, 0),
-     "wie ist das wetter"),
     ("es", "tarde a las 4:30", datetime(2026, 10, 17, 12, 0),
      datetime(2026, 10, 17, 16, 30), ""),
     ("it", "stasera 10", datetime(2026, 10, 17, 12, 0),
      datetime(2026, 10, 17, 22, 0), ""),
-    ("fy", "om 9 oere moarns", TUE, datetime(2017, 6, 28, 9, 0), ""),
     ("nl", "vanavond om 12", TUE, datetime(2017, 6, 28, 0, 0), ""),
     ("nl", "om halfacht vanavond", datetime(2026, 10, 17, 12, 0),
      datetime(2026, 10, 17, 19, 30), ""),

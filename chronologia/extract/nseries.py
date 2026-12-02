@@ -34,6 +34,7 @@ from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import NUMTAG_LANGS
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
+from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
@@ -44,6 +45,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _exclusion_vetoes, _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
+                                          _is_whole_duration, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
@@ -165,6 +167,12 @@ def _is_military_time(token) -> bool:
     raw = token.raw.rstrip(".")
     return (token.is_number and not token.count and raw.isdigit()
             and len(raw) == 4 and raw[0] == "0" and int(raw[2:]) <= 59)
+
+
+# Words whose "de" opens an offset or a bound, not a noun's length:
+# "después de dos horas", "antes de dos horas".
+_LENGTH_OWNER_BLOCK = ("before", "after", "in", "ago", "since", "from", "to",
+                       "until", "between", "during", "exclusion_bound")
 
 
 def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
@@ -378,6 +386,10 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         return any(start < count_at and unit_at < end
                    for start, end in clock_spans)
 
+    # each length read in the loop below, as (unit, count, start, end), so a
+    # range of two lengths can keep only its upper bound
+    parts = []
+
     def _add(kind, count):
         nonlocal total, months
         if kind in calendar_months:
@@ -581,6 +593,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 definite_reads.append((unit, count, range(i, end)))
             else:
                 _add(unit, count)
+                parts.append((unit, count, i, end))
                 found = True
                 consumed.update(range(i, end))
             i = end
@@ -601,6 +614,34 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         if (k not in consumed and tokens[k].text in and_words
                 and k - 1 in consumed and k + 1 in consumed):
             consumed.add(k)
+    # A range whose two ends each carry a unit ("8 days to 15 days", "huit
+    # jours à quinze jours") is read as its upper bound too, as "3 to 5 days"
+    # is below: the two lengths are not added.  The ends must be both fixed or
+    # both calendar lengths, joined by one range-``to`` word and nothing else.
+    # Behind a one-word "between" the join is an "and" word ("entre huit
+    # jours et quinze jours").
+    to_words = {words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
+                if len(words) == 1}
+    between = {words[0] for words in
+               _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+               if len(words) == 1}
+    for (u1, c1, s1, e1), (u2, c2, s2, e2) in zip(parts, parts[1:]):
+        joins = to_words | and_words if s1 > 0 and \
+            tokens[s1 - 1].text in between else to_words
+        # the word may also open the second length, read as its article
+        # (pt "de 6 horas a 8 horas")
+        joined = (s2 == e1 + 1 or s2 == e1 and e2 - s2 > 2) \
+            and tokens[e1].text in joins
+        if not (joined and (u1 in calendar_months) == (u2 in calendar_months)):
+            continue
+        if u1 in calendar_months:
+            low = (u1, c1) if (c1 * calendar_months[u1]
+                               <= c2 * calendar_months[u2]) else (u2, c2)
+        else:
+            low = (u1, c1) if (c1 * _DUR_UNIT_SECONDS[u1]
+                               <= c2 * _DUR_UNIT_SECONDS[u2]) else (u2, c2)
+        _add(low[0], -low[1])
+        consumed.add(e1)
     # A duration RANGE ("3 to 5 days", "2-4 hours") is read as its UPPER bound
     # -- the widest length the phrase can mean -- since the public return type
     # is a single ``timedelta``, not an interval.  The lower bound plus its
@@ -640,6 +681,15 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 consumed.update(range(start - wlen, start))
                 marked = True
                 break
+        # es "reunión de dos horas": the "de" between a noun and its length
+        # belongs to the length; left behind it makes "reunión de mañana".
+        of_bare = spec.connectors.get("of_bare", ())
+        if not marked and start >= 2 and tokens[start - 1].text in of_bare:
+            owner = tokens[start - 2]
+            if not owner.is_number and owner.text not in spec.directions \
+                    and not any(owner.text in spec.connectors.get(name, ())
+                                for name in _LENGTH_OWNER_BLOCK):
+                consumed.add(start - 1)
     if calendar_needs_marker and not (months and marked):
         return None
     # A stranded CALENDAR-grain unit (month/year/decade/...) is not a
@@ -746,7 +796,8 @@ def extract_timespans(
 
     scored = list(score_candidates(
         engine.matcher.match(tokens),
-        lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec))
+        lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec,
+        tokens))
     scored.sort(key=lambda sc: sc.match.span[0])
     resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
@@ -1865,10 +1916,22 @@ def _ground_until(rec, text, ctx, lang, anchor):
         if k and low[:k] == words:
             stripped = " ".join(text.split()[k:])
             break
-    got = extract_timespan(stripped, lang, anchor=anchor)
-    if got is None:
+    # the until word is the cue that keeps a homograph date word ("bis August")
+    readings = reading.read(stripped, lang, anchor, first=True, endpoint=True)
+    if not readings:
         return None
-    return _replace(rec, until=got[0].start)
+    got = readings[0]
+    if got.kind == "span":
+        span, rem = got.span, got.remainder
+    else:
+        res = _point_result(stripped, got.tokens, got.span, got.claimed,
+                            got.match, _timespan_engine(lang), anchor)
+        if res is None:
+            return None
+        span, rem = res
+    if rem and _is_whole_duration(stripped, lang):
+        return None
+    return _replace(rec, until=span.start)
 
 
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):

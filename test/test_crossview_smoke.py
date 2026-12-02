@@ -26,8 +26,8 @@ def test_exact_normalised_values(rows):
     assert got[("en", "the 30th of february", "event", "raise", WHEN)] == \
         "raise February has no 30th | en | the 30th of february"
     assert got[("en", "next friday", "candidates", "none", WHEN)] == \
-        ("2026-11-27T00:00:00/2026-11-28T00:00:00 exact |  | weekday_ref | 0.8833 ; "
-         "2026-11-27T00:00:00/2026-11-28T00:00:00 exact | next | weekday_ref | 0.4417")
+        ("2026-11-27T00:00:00/2026-11-28T00:00:00 exact |  | weekday_ref | 0.7367 ; "
+         "2026-11-27T00:00:00/2026-11-28T00:00:00 exact | next | weekday_ref | 0.3683")
     assert got[("en", "lunch every friday at noon for 2 hours", "event", "none", WHEN)] == \
         ("lunch | 2026-11-27T12:00:00/2026-11-27T14:00:00 exact | 2:00:00 | "
          "FREQ=WEEKLY;BYDAY=FR;BYHOUR=12 | 1.0000")

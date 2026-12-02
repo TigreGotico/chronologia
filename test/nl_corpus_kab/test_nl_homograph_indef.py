@@ -25,6 +25,8 @@ NO_DATE = [
     "Yiwet tsebḥit n ccetwa, yeffeɣ jeddi ɣer tebḥirt.",
     "Deg yiwet n tṣebḥit n tegrest, yemma tessewwa-d aɣrum.",
     "Yiwet n tṣebḥit n tefsut, yemma tekker-d zik.",
+    "Yiwen wass deg ccetwa, yeɣli-d wedfel s tugett ɣef yixxamen n taddart.",
+    "Ttmektiɣ yiwen wass deg ccetwa, mi d-yewwi jeddi tazart seg lexla.",
 ]
 
 

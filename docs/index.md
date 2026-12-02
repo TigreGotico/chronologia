@@ -23,12 +23,14 @@ Three terms recur in every guide. A **span** is a stretch of time with a start a
 | Guide | What it gives you |
 |---|---|
 | [use-cases.md](use-cases.md) | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers, and voice assistants. The best first read. |
+| [overview.md](overview.md) | Spans and their basis, what the library refuses to compute, the topic of each guide, how correctness is checked, and related projects. |
 | [getting-started.md](getting-started.md) | The three primitives, the JDN number line, the `AstroDate` point, and the `DateSpan` interval, taught from zero. |
 
 ### Reading dates written by humans
 | Guide | What it gives you |
 |---|---|
 | [extraction.md](extraction.md) | `extract_timespan` turns a phrase into the span it means. Also durations, recurrences, ranked candidates with character offsets, impossible dates, and how the per-language vocabulary works. Shows what a locale declines to read. |
+| [language-coverage.md](language-coverage.md) | The three depth bands of the 65 locales, and the constructions that the early locales omit. |
 | [adding-a-language.md](adding-a-language.md) | A step-by-step guide to teaching chronologia another language, written so a bilingual non-programmer can follow it. |
 | [events.md](events.md) | Pulling a titled event (summary + time) out of a sentence and exporting it as an `.ics` calendar file. |
 | [recurrence.md](recurrence.md) | Repeating rules ("every third Tuesday") in the RFC 5545 RRULE grammar, expanded to concrete dates. Shows which rules the library refuses. |
@@ -66,14 +68,16 @@ Three terms recur in every guide. A **span** is a stretch of time with a start a
 ### Reference & meta
 | Guide | What it gives you |
 |---|---|
+| [command-line.md](command-line.md) | The `chronologia` command, its subcommands, and the in-process entry point for scripts and tests. |
 | [design.md](design.md) | The developer's tour: the JDN hub, the type system, and, importantly, what the library refuses to do and why. |
 | [benchmarks.md](benchmarks.md) | The differential benchmark against `dateparser` and `dateutil` on the natural-language corpora of the repository. Also the cross-view harness that compares two trees. |
+| [benchmark-tests.md](benchmark-tests.md) | The CI test that scores the chronologia-benchmark dataset against stored floors, the dataset pin, and how to raise the floors. |
 | [transparency.md](transparency.md) | The checks that decide whether the library's answers are right, and the provenance tiers of the holiday gold values. |
 
 ### Language provenance pages
 | Guide | What it gives you |
 |---|---|
-| [languages/index.md](languages/index.md) | How each language page is organised, and which reader handles the numbers of each of the 61 locales. |
+| [languages/index.md](languages/index.md) | How each language page is organised, and which reader handles the numbers of each of the 65 locales. |
 | [languages/sq.md](languages/sq.md) | The sources, the weaker evidence and the refusals of the Albanian (`sq`) locale. |
 | [languages/ar.md](languages/ar.md) | The sources, the weaker evidence and the refusals of the Arabic (`ar`) locale. |
 | [languages/an.md](languages/an.md) | The sources, the weaker evidence and the refusals of the Aragonese (`an`) locale. |
@@ -115,6 +119,7 @@ Three terms recur in every guide. A **span** is a stretch of time with a start a
 | [languages/ms.md](languages/ms.md) | The sources, the weaker evidence and the refusals of the Malay (`ms`) locale. |
 | [languages/mt.md](languages/mt.md) | The sources, the weaker evidence and the refusals of the Maltese (`mt`) locale. |
 | [languages/mwl.md](languages/mwl.md) | The sources, the weaker evidence and the refusals of the Mirandese (`mwl`) locale. |
+| [languages/mwr.md](languages/mwr.md) | The sources, the weaker evidence and the refusals of the Marwari (`mwr`) locale. |
 | [languages/nb.md](languages/nb.md) | The sources, the weaker evidence and the refusals of the Norwegian Bokmål (`nb`) locale. |
 | [languages/nn.md](languages/nn.md) | The sources, the weaker evidence and the refusals of the Norwegian Nynorsk (`nn`) locale. |
 | [languages/oc.md](languages/oc.md) | The sources, the weaker evidence and the refusals of the Occitan (`oc`) locale. |

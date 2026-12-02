@@ -39,6 +39,8 @@ ROWS = [
     ("ro", "Atelierul se desfășoară în această după-amiază, de la ora patru "
            "până la ora opt.", 4, 8),
     ("sv", "Loppisen pågår i eftermiddag från klockan två till sex.", 2, 6),
+    ("fr", "La réunion se tiendra cet après-midi de une heure à cinq heures "
+           "dans la grande salle.", 1, 5),
 ]
 
 
@@ -56,8 +58,6 @@ def test_frame_leaves_the_rest_in_remainder():
 
 
 OPEN = [
-    ("fr", "La réunion se tiendra cet après-midi de une heure à cinq heures "
-           "dans la grande salle.", 1, 5),
     ("ms", "Mesyuarat itu akan berlangsung petang ini dari pukul tiga hingga "
            "pukul empat.", 3, 4),
     ("hu", "Ma délután öttől nyolcig tart a bemutató.", 5, 8),

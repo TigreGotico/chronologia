@@ -8,7 +8,7 @@ verify: .venv/bin/python -m doctest docs/languages/hi.md && .venv/bin/python -c 
 see: docs/languages/index.md, docs/extraction.md
 -->
 
-This page records where each construction of the Hindi (`hi`) locale comes from, which ones rest on weaker evidence and which ones it refuses. Numbers are read by its own `numfold_indic` module in `chronologia/extract/`.
+This page records where each construction of the Hindi (`hi`) locale comes from, which ones rest on weaker evidence and which ones it refuses. numtag reads its spelled numbers.
 
 The single most important thing about this locale is what it will not answer. कल means both yesterday and tomorrow. परसों means both the day before yesterday and the day after tomorrow. Which one a speaker means is carried entirely by the tense of the verb, and chronologia does not read verb tense. So both words are refused outright: a bare `कल` returns nothing rather than a fifty-fifty guess at a direction. आज (today) is unambiguous and does resolve. There is no other named day in this locale, and its absence is the design.
 
@@ -48,7 +48,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Day parts** take their bands from the CLDR 47 supplemental day-period rule set for `hi`, transcribed in `chronologia/dayparts.py`, and their surfaces from the CLDR period names, each confirmed against a Wiktionary gloss: सुबह, दोपहर, शाम, रात.
 
-**Numerals** are a curated native lexicon in `chronologia/extract/numfold_indic.py`. This is not an optimisation but a necessity: Hindi's numerals from one to ninety-nine are suppletive and not compositional (ब्यालीस is forty-two and cannot be derived from the words for four and two) so a compositional folder cannot read them at all.
+**Numerals** are read by numtag. The `numfold_indic` module in `chronologia/extract/` keeps only the passes that are not about number words: Devanagari digits, the direction of कल and the holiday genitive. It also keeps two numtag mentions as words: पहले, which is also the marker "before, ago", and डेढ़ and ढाई when no unit follows them, because they name the clock times 01:30 and 02:30.
 
 **Ordinals** ship in the vernacular series पहला / दूसरा / तीसरा and then the -वाँ pattern, gender-inflecting throughout.
 
@@ -94,7 +94,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 ## Regional variants
 
-The tag `hi-IN` gets the same results as `hi`. chronologia implements no regional difference for Hindi in India: `hi-IN` loads the `hi` locale data, the same number reader (`numfold_indic`) and the same scale. `hi-IN` uses the Monday week start of `hi`; `_REGION_WEEK_START` has no entry for IN.
+The tag `hi-IN` gets the same results as `hi`. chronologia implements no regional difference for Hindi in India: `hi-IN` loads the `hi` locale data, the same number reader (numtag) and the same scale. `hi-IN` uses the Monday week start of `hi`; `_REGION_WEEK_START` has no entry for IN.
 
     >>> from datetime import datetime
     >>> from chronologia import extract_timespan

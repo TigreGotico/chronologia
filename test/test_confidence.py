@@ -12,12 +12,12 @@ Three contracts are exercised here:
    that never participates in equality (so the equality-based corpora keep
    passing).
 
-3. **Calibration = a gold floor that prose cannot erode** (the real contract).
+3. **Calibration = gold outranks its rivals, and prose cannot move it**.
    Walking a sample of every language's gold corpus (via the benchmark
-   adapter's collection trick), a fully-claimed gold phrase scores at or above
-   a floor -- and scores there whether it is said alone or buried in a
-   conversational sentence, which is what makes the number safe to threshold.
-   The achieved minimum is printed for the record.
+   adapter's collection trick), a fully-claimed gold phrase scores above every
+   partial reading of the same text, and scores the same whether it is said
+   alone or buried in a conversational sentence.  The absolute level comes
+   from the measured branch priors, so no fixed floor is asserted.
 
    There is deliberately no matching *ceiling* over the confusables corpus.  A
    confusable that still parses -- "fall for the trick", "christmas came early"
@@ -29,6 +29,8 @@ Three contracts are exercised here:
 """
 import os
 
+import pytest
+
 from datetime import datetime
 
 from benchmark.adapter import collect_gold_cases, all_langs
@@ -38,11 +40,6 @@ from chronologia.extract import Candidate, extract_candidates, extract_timespans
 from chronologia.extract.confidence import (confidence, homograph_surfaces,
                                             specificity_factor)
 from chronologia.events import extract_event
-
-# --- the gold floor ---------------------------------------------------------
-# A fully-claimed gold phrase must clear GOLD_FLOOR.  Observed on the corpora at
-# authoring time: gold min ~0.85, with comfortable headroom over the floor.
-GOLD_FLOOR = 0.75
 
 # How far apart two scorings of the same date expression may drift when the
 # prose around it grows.  They are expected to be identical; the tolerance is
@@ -125,9 +122,10 @@ class TestProseInvariance:
             cands = extract_candidates(text, "en", ANCHOR)
             assert cands, text
             best = max(cands, key=lambda c: c.confidence)
-            assert best.confidence >= GOLD_FLOOR, (text, best.confidence)
             confs.append(best.confidence)
-        assert max(confs) - min(confs) <= PROSE_TOLERANCE, confs
+        # every carrier scores the bare form's score, within the tolerance
+        assert confs[0] > 0.0
+        assert all(abs(c - confs[0]) <= PROSE_TOLERANCE for c in confs), confs
 
     def test_every_language_gold_phrase_survives_a_carrier_sentence(self):
         # The carrier is deliberately meaningless filler in each language's
@@ -170,7 +168,9 @@ class TestProseInvariance:
         assert [c.construction for c in cands] == [
             "named_day", "clock_time", "clock_time", "named_day"]
         assert [round(c.confidence, 3) for c in cands] == [
-            0.85, 0.674, 0.45, 0.213]
+            0.657, 0.361, 0.241, 0.164]
+        assert all(a.confidence > b.confidence
+                   for a, b in zip(cands, cands[1:]))
         # the composed primary is the highest-confidence reading, not just first
         assert cands[0].confidence == max(c.confidence for c in cands)
 
@@ -196,6 +196,18 @@ class TestSignals:
 # ===========================================================================
 # 2. Surface: TimeMention / Event carry confidence without breaking equality.
 # ===========================================================================
+class TestBranchPrior:
+    # On the fit split of the date benches, season_ref readings are rarely
+    # right and calendar_date readings mostly are.  The same phrase shape
+    # ("in <period> 2027", full cover, same marker) must rank them that way.
+    def test_season_reading_scores_below_calendar_reading(self):
+        season = extract_candidates("in summer 2027", "en", ANCHOR)[0]
+        month = extract_candidates("in june 2027", "en", ANCHOR)[0]
+        assert (season.construction, season.remainder) == ("season_ref", "")
+        assert (month.construction, month.remainder) == ("calendar_date", "")
+        assert season.confidence < month.confidence
+
+
 class TestSurfaceFields:
     def test_timemention_confidence_populated(self):
         ms = extract_timespans("meet friday at 3 or monday at noon", "en",
@@ -226,39 +238,72 @@ class TestSurfaceFields:
 
 
 # ===========================================================================
-# 3. Calibration: the gold floor.
+# 3. Calibration: gold outranks the partial readings of its own text.
 # ===========================================================================
-def _gold_full_cover_conf(gc):
-    """The best confidence among the candidates that fully claim the gold text
-    (empty remainder), or ``None`` when the parse is a composed construction
-    (business-days, ranges, anchored arithmetic) that no single matcher
-    candidate covers -- those are out of the single-construction scorer's scope
-    by design and are not part of this contract."""
+def _gold_scores(gc):
+    """The best full-cover confidence (empty remainder), the best partial
+    confidence (``None`` when there is no partial reading) and the first
+    candidate, or ``None`` when no candidate claims the whole gold text --
+    a composed construction (business-days, ranges, anchored arithmetic)
+    that no single matcher candidate covers is out of scope."""
     cands = extract_candidates(gc.text, gc.lang, gc.anchor, limit=8)
     full = [c.confidence for c in cands if c.remainder == ""]
-    return max(full) if full else None
+    if not full:
+        return None
+    partial = [c.confidence for c in cands if c.remainder]
+    return max(full), max(partial) if partial else None, cands[0]
 
 
-def test_gold_clears_the_floor(capsys):
-    gold_min = {}
-    gold_worst = {}
+# "since X" gold whose day endpoint resolves to a date outside the open range,
+# so the range takes the default score, under the endpoint reading.  Known
+# defect, also on dev; see #1664 and the "since X" endpoint year check.
+_SINCE_ENDPOINT_YEAR = [
+    ("en", "since the 27th of the month"),
+    ("en", "since the 30th of the month"),
+    ("en", "since the 31st of the month"),
+    ("en", "since the 3rd of the month"),
+    ("en", "since the 3rd of the month at 10am"),
+    ("pt", "desde dia 20"),
+    ("pt", "desde o dia 1"),
+    ("pt", "desde o dia 15 às 10h"),
+    ("pt", "desde o dia 27"),
+    ("pt", "desde o dia 27 às 15h"),
+    ("pt", "desde o dia 29"),
+    ("pt", "desde o dia 3"),
+    ("pt", "desde o dia 30"),
+    ("pt", "desde o dia 31"),
+    ("pt", "desde o dia 5 do mês"),
+]
+
+
+def _gold_order_holds(gold, rival, first):
+    assert gold > 0.0
+    return first.remainder == "" if rival is None else gold > rival
+
+
+def test_gold_outranks_its_partial_readings():
+    checked = 0
+    losers = []
     for gc in collect_gold_cases(all_langs()):
-        conf = _gold_full_cover_conf(gc)
-        if conf is None:
+        if (gc.lang, gc.text) in _SINCE_ENDPOINT_YEAR:
             continue
-        if gc.lang not in gold_min or conf < gold_min[gc.lang]:
-            gold_min[gc.lang] = conf
-            gold_worst[gc.lang] = gc.text
-    assert gold_min, "no full-cover gold cases collected"
-    floor_hits = {l: c for l, c in gold_min.items() if c < GOLD_FLOOR}
-    assert not floor_hits, (
-        f"gold parses below floor {GOLD_FLOOR}: "
-        f"{[(l, round(gold_min[l], 3), gold_worst[l]) for l in floor_hits]}")
-    with capsys.disabled():
-        g_min = min(gold_min.values())
-        print(f"\n[confidence floor] gold-min={g_min:.3f} over "
-              f"{len(gold_min)} langs; floor={GOLD_FLOOR} "
-              f"(headroom {g_min - GOLD_FLOOR:.3f})")
+        got = _gold_scores(gc)
+        if got is None:
+            continue
+        checked += 1
+        if not _gold_order_holds(*got):
+            losers.append((gc.lang, gc.text, got[0], got[1]))
+    assert checked, "no full-cover gold cases collected"
+    assert not losers, losers
+
+
+@pytest.mark.xfail(strict=True, reason="#1664: 'since X' endpoint resolves "
+                   "outside the open range, so the range scores under it")
+@pytest.mark.parametrize("lang,text", _SINCE_ENDPOINT_YEAR)
+def test_since_gold_outranks_its_partial_readings(lang, text):
+    gc = next(g for g in collect_gold_cases([lang]) if g.text == text)
+    gold, rival, first = _gold_scores(gc)
+    assert _gold_order_holds(gold, rival, first), (gold, rival)
 
 
 def test_confusables_that_parse_are_not_punished_for_their_sentence():

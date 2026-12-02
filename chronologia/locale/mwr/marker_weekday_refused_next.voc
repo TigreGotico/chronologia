@@ -1,0 +1,19 @@
+# सूं "से" (from): Bahal 1964, book p. 137, "सूं 'से, के द्वारा'".  "सोमवार सूं
+# गुरुवार तांई" is a range, and the locale reads no range, so neither weekday
+# is a date of its own.  With ताई (``marker_until.voc``) the range construction
+# reads the whole phrase.  तांई has no saved source, so it is not a range end
+# and only refuses the weekday before it.
+सूं
+तांई
+ताई
+# पछै "after": Swami Narottamdas §270 (scan PDF p. 109).  "मंगळवार रै पछै आळै
+# दिन" is the day after Tuesday, not Tuesday.
+पछै
+# आगलै "next" after a weekday: Lalas, Khaṇḍ 1, book p. 184, «आगले, आगलै-वि०—
+# अगले».  "मंगळवार रै आगलै दिन" is the day after Tuesday.
+आगलै
+आगले
+# समेत "with, including": Lalas, pt. 4-3, book p. 5343, «समेत ... वि.—१
+# संयुक्त । २ साथ, सहित ।».  "गुरुवार तांई चालसी, गुरुवार समेत" closes a
+# range that this locale does not read.
+समेत

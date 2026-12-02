@@ -18,7 +18,6 @@ def xfail(issue):
     return pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + str(issue))
 
 
-@xfail(1455)
 @pytest.mark.parametrize("text", [
     "um dia útil passado a resolver papéis",
     "Para muitos enfermeiros, um dia útil parece nunca ter fim quando as urgências estão cheias.",
@@ -29,8 +28,8 @@ def test_pt_article_before_business_day_is_no_count(text):
 
 @pytest.mark.parametrize("text,lang", [
     ("Pentru o asistentă medicală, ziua de lucru pare uneori să nu se mai termine.", "ro"),
-] + [pytest.param(*row, marks=xfail(1456)) for row in [
     ("ficou em casa quando o mar não deixou", "pt-PT"),
+] + [pytest.param(*row, marks=xfail(1456)) for row in [
     ("Pentru mulți părinți, ziua de lucru pare să nu se termine niciodată, mai ales când copiii au nevoie de ajutor la teme seara.", "ro"),
     ("O zi lucrătoare petrecută în fața calculatorului te poate lăsa mai obosit decât ai crede.", "ro"),
     ("Pentru o asistentă medicală, ziua de lucru pare uneori fără sfârșit, mai ales când secția e plină.", "ro"),

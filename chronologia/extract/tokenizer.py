@@ -686,6 +686,10 @@ class Tokenizer:
                                    low[tokens[i - 1].char_end:t.char_start])
                                     or (tokens[i - 1].is_number
                                         and tokens[i - 1].raw.endswith(".")))),
+                           one_space_before=(
+                               i > 0 and tokens[i - 1].char_end is not None
+                               and t.char_start is not None
+                               and text[tokens[i - 1].char_end:t.char_start] == " "),
                            trailing_dot=(t.char_end is not None
                                          and low[t.char_end:t.char_end + 1] == "."),
                            trailing_hyphen=(t.char_end is not None
