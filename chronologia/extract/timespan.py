@@ -2877,9 +2877,12 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
                  RangeBound(ep[0], since[1], since[3]), None)
                 if since[0] < here else None)
 
+    # a weekday beside the reading is checked against it ("desde terça
+    # dia 20")
     glue = (spec.connectors.get("article", frozenset())
             | spec.connectors.get("date_article", frozenset())
-            | spec.connectors.get("date_lead", frozenset()))
+            | spec.connectors.get("date_lead", frozenset())
+            | spec.weekdays.keys())
 
     gap_words = spec.connectors.get("until_gap", frozenset())
     gap_len = max((w.count(" ") + 1 for w in gap_words), default=0)

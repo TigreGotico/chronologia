@@ -84,18 +84,10 @@ def test_no_holiday_vocabulary_ships(text):
     nomatch(text)
 
 
-@pytest.mark.xfail(raises=AssertionError,
-    reason="zuwa closes a range and the range split reads the raw token "
-           "stream before multiword surfaces are merged, so the coming-"
-           "weekday form is claimed by the open range 'up to Monday'",
-    strict=True)
 def test_the_coming_weekday_form_is_shadowed_by_the_range_terminator():
     """CLDR's relative-type-1 for a weekday is "Litinin mai zuwa".
 
-    The unit forms of the same marker work -- "wata mai zuwa" is next month
-    and "sati mai zuwa" is next week -- but a weekday leaves the phrase open
-    to the range reading, and the range pass runs first.  This test states
-    what the phrase means; it will start passing when the two can be told
-    apart.
+    "zuwa" also closes a range, but "mai" stands between it and the weekday,
+    so no open range "up to Monday" claims the phrase.
     """
     assert start_end("Litinin mai zuwa") == day(2027, 5, 17)
