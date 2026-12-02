@@ -1,0 +1,10 @@
+# Abbreviations whose closing dot does not end a sentence, so the dot after
+# one of them does not split an open range.  Source: Wikipedia "Lijst van afkortingen in het Nederlands" (ca., o.a., d.w.z., enz., bijv., dr., mr., prof.).
+ca.
+o.a.
+d.w.z.
+enz.
+bijv.
+dr.
+mr.
+prof.

@@ -1,0 +1,12 @@
+# Abbreviations whose closing dot does not end a sentence, so the dot after
+# one of them does not split an open range.  Sources: Wikipedia "List of Latin
+# abbreviations" (ca., e.g., i.e., etc.), "English honorifics" (Mr., Dr.,
+# Prof.) and Wiktionary "approx.".
+ca.
+e.g.
+i.e.
+etc.
+mr.
+dr.
+prof.
+approx.

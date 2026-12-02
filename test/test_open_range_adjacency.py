@@ -32,6 +32,10 @@ def _span(text, lang):
     ("en", "until about. Friday we rest", FRI),
     ("en", "until late. Friday is a holiday", FRI),
     ("de", "bis etwa.\nAm Freitag ruhen wir", FRI),
+    ("de", "bis Ende. Am Freitag ruhen wir", FRI),
+    ("en", "Until later! Friday works for me", FRI),
+    ("en", "Until you call me, I will wait. See you friday.", FRI),
+    ("nl", "Tot laat! Vrijdag zie ik je", FRI),
     # "vente litt til" = wait a bit more: "til" is no marker
     ("nb", "Pakken kommer om en dag, så vi må vente litt til.",
      ((2017, 6, 28, 13, 4), (2017, 6, 29, 13, 4))),
@@ -158,6 +162,19 @@ UNCHANGED = [
     ('tr', 'mart ayının sonuna kadar',
      '2017-06-27 13:04..2018-04-01 00:00'),
 ]
+
+
+# an abbreviation dot is no sentence end
+@pytest.mark.parametrize("lang,text,gold", [
+    ("de", "bis einschl. Freitag", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
+    ("de", "bis inkl. Freitag", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
+    ("en", "until approx. Friday", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
+    ("nl", "tot ca. vrijdag", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
+    ("de", "von Montag bis einschl. Freitag",
+     ((2017, 7, 3, 0, 0), (2017, 7, 8, 0, 0))),
+])
+def test_abbreviation_dot_keeps_open_range(lang, text, gold):
+    assert _span(text, lang) == gold
 
 
 @pytest.mark.parametrize("lang,text,gold", UNCHANGED)
