@@ -47,6 +47,7 @@ def _matches(expected, value):
 
 # Span rows that read right on dev: plain tests that keep the fix.
 FIXED_SPANS = {
+    "دمای هوا صبح دوشنبه چند درجه می شود",
     "lembra-me todas as manhãs de tomar o medicamento às 8",
     "recuérdame cada mañana tomar mi medicina a las 8",
     "avisa'm de dilluns a divendres al matí cap a les 7",
