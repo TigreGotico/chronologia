@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/getting-started.md, docs/extraction.md
 -->
 
+This page answers: which problem in my field does chronologia solve, and what does a working program look like?
+
 `chronologia` is a date-reckoning engine. It converts between calendars and holds years no `datetime` can. Most important, it returns **spans** whose width and **basis** tell you how well anything is known. That honesty turns out to be useful to very different people for very different reasons.
 
 This page walks through seven audiences. Each one gets a story about a real person with a real problem. It also gets a **runnable program** that solves an instance of it, and a few pointers into the deeper guides. The programs are the showcase: copy any one of them and it runs.
@@ -336,7 +338,7 @@ print("'june 2027' is", june.width // precise.width, "times vaguer than '9am on 
 
 The span is the whole contribution: "June 2027" stays a month wide. The assistant can test containment with no guess. The difference between a vague utterance and a precise one survives as the span's width instead of being flattened to a timestamp. The library reads the date *and* keeps it honest.
 
-**What else you'll want**. The span type and its `basis` labels are in [getting-started.md](getting-started.md). The language data and how to add a language are in [extraction.md](extraction.md). To *speak* a date back out loud, voice-facing formatting and session glue, [ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser) builds on top of this library.
+**What else you'll want**. The span type and its `basis` labels are in [getting-started.md](getting-started.md). The language data and how to add a language are in [locale-data.md](locale-data.md). To *speak* a date back as words, see [spoken.md](spoken.md). For voice-facing formatting and session glue, [ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser) builds on top of this library.
 
 ---
 
@@ -351,4 +353,4 @@ The archivist reaches for that honesty to keep uncertain provenance uncertain. T
 The engineer to branch on a fold instead of shipping a wrong instant. The voice assistant to answer a vague question vaguely. Different reasons, same engine, one that would rather tell you what is knowable than guess.
 
 ---
-[Home](index.md) · [Getting started →](getting-started.md)
+[Home](index.md) · [Overview →](overview.md)
