@@ -89,6 +89,7 @@ _PRESENT_AUX = _surfaces("marker_tense_present_aux.voc")
 _NECESSITY = _surfaces("marker_tense_necessity.voc")
 _INFINITIVE_SUFFIX = tuple(_surfaces("marker_tense_infinitive_suffix.voc"))
 _DATIVE = _surfaces("marker_tense_dative.voc")
+_AGENT = _surfaces("marker_tense_agent.voc")
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -128,22 +129,38 @@ def _is_prospective(words) -> bool:
     return False
 
 
-def _is_necessity(texts, start) -> bool:
+def _clause(tokens: Tuple[Token, ...], i: int):
+    """Start index and words of the clause around tokens[i]: punctuation and
+    कि end it."""
+    lo = i
+    while lo and not tokens[lo].break_before and tokens[lo - 1].text != "कि":
+        lo -= 1
+    hi = i + 1
+    while (hi < len(tokens) and not tokens[hi].break_before
+           and tokens[hi].text != "कि"):
+        hi += 1
+    return lo, tuple(t.text for t in tokens[lo:hi])
+
+
+def _is_necessity(tokens: Tuple[Token, ...], i: int) -> bool:
     """चाहिए without a past auxiliary, or a dative with an infinitive and है.
 
-    The infinitive is the noun ("खाना है", "कल का खाना है") unless the
-    sentence has a dative, and a genitive before it also marks the noun.
-    The caller ignores this cue next to a past auxiliary: "कल उसने कहा था कि
-    हमें जाना चाहिए" is yesterday.
+    Both must stand in the clause of कल, and an agent in ने there means a
+    perfective past verb.  The infinitive is the noun ("खाना है", "कल का खाना
+    है") unless the clause has a dative, and a genitive before it also marks
+    the noun.
     """
-    dative = any(w in _DATIVE for w in texts)
-    for j in range(start, len(texts)):
-        nxt = texts[j + 1] if j + 1 < len(texts) else ""
-        w = texts[j]
+    lo, words = _clause(tokens, i)
+    if _AGENT.intersection(words):
+        return False
+    dative = any(w in _DATIVE for w in words)
+    for j in range(i - lo + 1, len(words)):
+        nxt = words[j + 1] if j + 1 < len(words) else ""
+        w = words[j]
         if w in _NECESSITY and nxt not in _PAST_VERBS:
             return True
         if (dative and nxt in _PRESENT_AUX and w.endswith(_INFINITIVE_SUFFIX)
-                and w not in _INFINITIVE_SUFFIX and texts[j - 1] not in _GENITIVE):
+                and w not in _INFINITIVE_SUFFIX and words[j - 1] not in _GENITIVE):
             return True
     return False
 
@@ -164,7 +181,7 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         past = bool(after & _PAST_VERBS)
         future = bool(after & _FUTURE_VERBS) or _is_prospective(
             [tok.text for tok in tokens[i + 1:]]) or (
-            not past and _is_necessity([tok.text for tok in tokens], i + 1)
+            not past and _is_necessity(tokens, i)
         ) or any(
             w.endswith(s) and len(w) > len(s)
             for w in after for s in _FUTURE_SUFFIXES)

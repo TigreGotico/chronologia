@@ -66,3 +66,37 @@ def test_kal_before_chahiye_tha_is_yesterday(text, expected):
 ])
 def test_kal_without_a_necessity_cue_is_unchanged(text, expected):
     assert span(text) == expected
+
+
+NIGHT = (datetime(2017, 6, 27, 20), datetime(2017, 6, 28, 4))
+MORNING = (datetime(2017, 6, 27, 4), datetime(2017, 6, 27, 12))
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("कल उसने बताया कि मुझे जाना है।", None),
+    ("कल मैंने कहा कि हमें नहीं जाना चाहिए।", None),
+    ("कल माँ ने कहा कि मुझे पढ़ना चाहिए।", None),
+    ("कल उसने मुझे बताया कि उसे दिल्ली जाना है।", None),
+    ("कल रात मुझे नींद नहीं आई, मुझे आराम करना चाहिए।", NIGHT),
+    ("कल पिताजी ने कहा कि हमें सुबह जल्दी उठना है।", MORNING),
+    ("कल शिक्षक ने बताया कि बच्चों को पाठ याद करने हैं।", None),
+    ("कल उन्होंने कहा कि हमें समय पर पहुँचना चाहिए।", None),
+    ("कल तुमने कहा था कि मुझे जाना है।", YESTERDAY),
+    ("कल मुझे बुखार था, मुझे दवा लेनी चाहिए।", YESTERDAY),
+    ("कल वह नहीं आया, हमें उसे फ़ोन करना है।", None),
+    ("कल मैंने फ़ोन किया, अब हमें जाना है।", None),
+    ("कल डॉक्टर ने कहा, मुझे आराम करना चाहिए।", None),
+    ("कल उसने मुझे फ़ोन किया। मुझे उसे जवाब देना है।", None),
+    ("कल सुबह माँ ने मुझसे कहा कि बाज़ार जाना चाहिए।", MORNING),
+])
+def test_kal_necessity_stays_in_its_clause(text, expected):
+    assert span(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "माँ ने कहा कि कल हमें बाज़ार जाना है।",
+    "उसने बताया कि कल मुझे दिल्ली जाना है।",
+    "मैंने कहा कि कल हमें जाना चाहिए।",
+])
+def test_kal_after_the_reporting_clause_is_tomorrow(text):
+    assert span(text) == TOMORROW
