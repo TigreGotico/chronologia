@@ -5746,9 +5746,9 @@ def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
     return resolved, (res, set(res.consumed) | label_consumed, rep)
 
 
-def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
-    """True for a season, daypart or clock reading next to an indefinite
-    daypart.
+def _indefinite_daypart_phrase(tokens, consumed, text, spec):
+    """The token indices of the indefinite daypart phrase that a season,
+    daypart or clock reading sits next to, or ``None`` when there is none.
 
     Hindi "सर्दियों की एक सुबह" and Kabyle "yiwet n tṣebḥit n tegrest" are
     "one winter morning": the marker makes the morning indefinite, so the
@@ -5761,7 +5761,7 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
     """
     indef = spec.connectors.get("indef_daypart")
     if not indef or not consumed:
-        return False
+        return None
 
     # "One day" opening a story names no date: Kabyle "deg yiwen wass"
     # (Hanoteau 1906, "iioun ouass", "Un jour").  The shapes are a locale
@@ -5777,7 +5777,7 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
                 said = " ".join(text[tokens[k].char_start:tokens[k].char_end]
                                 .lower() for k in range(i - 2, i + 1))
                 if said in opener:
-                    return True
+                    return frozenset(range(i - 2, i + 1))
 
     # ``marker_indef_daypart_noun.voc`` holds daypart nouns that are not
     # daypart readings, such as German "Morgen", which also means tomorrow.
@@ -5790,17 +5790,24 @@ def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
                     and text[t.char_start].isupper()))
     if not any(tokens[i].text in spec.seasons or tokens[i].text in spec.months
                or part(tokens[i]) for i in consumed):
-        return False
+        return None
     at = spec.connectors.get("at", frozenset())
     n = len(tokens)
     for k in range(max(0, min(consumed) - 3), min(n, max(consumed) + 4)):
         t = tokens[k]
         if (t.char_start is not None
                 and text[t.char_start:t.char_end].lower() in indef
-                and not (k > 0 and tokens[k - 1].text in at)
-                and any(part(tokens[j]) for j in range(k + 1, min(n, k + 3)))):
-            return True
-    return False
+                and not (k > 0 and tokens[k - 1].text in at)):
+            for j in range(k + 1, min(n, k + 3)):
+                if part(tokens[j]):
+                    return frozenset(range(k, j + 1))
+    return None
+
+
+def _indefinite_daypart_veto(tokens, consumed, text, spec) -> bool:
+    """True for a reading next to an indefinite daypart phrase (see
+    :func:`_indefinite_daypart_phrase`)."""
+    return _indefinite_daypart_phrase(tokens, consumed, text, spec) is not None
 
 
 def _core_veto(tokens, consumed, rep, engine, anchor, text):

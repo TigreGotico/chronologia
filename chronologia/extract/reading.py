@@ -10,6 +10,7 @@ The winner is not always the first point, so a caller selects it by
 """
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import FrozenSet, List, Optional, Tuple
@@ -22,6 +23,7 @@ from chronologia.extract.pipeline import (consumed_extent, fold_tokens,
                                           join_extents, pretokens,
                                           render_remainder)
 from chronologia.extract.timespan import (WHOLE_REFUSAL, _candidate_veto,
+                                          _indefinite_daypart_phrase,
                                           _compose_core,
                                           _extract_directional_range,
                                           _extract_open_range, _extract_range,
@@ -233,6 +235,10 @@ def read(text: str, lang: str, anchor: datetime,
                                      whole=not readings, endpoint=endpoint)
     if resolved is WHOLE_REFUSAL:
         return readings
+    if winner is not None:
+        tokens, resolved, winner = _without_indefinite_daypart(
+            tokens, resolved, winner, engine, anchor, enable, jurisdiction,
+            text, scale_mode, not readings, endpoint)
     rep = None
     if winner is not None:
         res, won, rep = winner
@@ -288,6 +294,44 @@ def read(text: str, lang: str, anchor: datetime,
                 selected=id(scored.match) in chosen,
                 confidence=scored.confidence))
     return readings
+
+
+def _without_indefinite_daypart(tokens, resolved, winner, engine, anchor,
+                                enable, jurisdiction, text, scale_mode, whole,
+                                endpoint):
+    """``(tokens, resolved, winner)`` with an indefinite daypart phrase
+    ("eines Morgens") taken out of the stream, when the rest of the text
+    holds a date of its own.
+
+    The phrase names no date, and the veto drops a reading that touches it.
+    A date that stands elsewhere in the text keeps its reading: the phrase
+    tokens go blank and the stream is read again.  A season or month with
+    no number ("im Januar") is part of the indefinite phrase and stays vetoed.
+    """
+    spec = engine.spec
+    phrase = _indefinite_daypart_phrase(tokens, winner[1], text, spec)
+    if phrase is None:
+        return tokens, resolved, winner
+    # a break inside the phrase ("einen. Morgen um 10") means the words
+    # belong to two sentences, and blanking them would strand the clock
+    inside = text[tokens[min(phrase)].char_start:tokens[max(phrase)].char_end]
+    if any(c == "\n" or unicodedata.category(c)[0] in "PS" for c in inside):
+        return tokens, resolved, winner
+    blank = tuple(replace(t, text="", is_number=False, value=None)
+                  if t.index in phrase else t for t in tokens)
+    again, won = _compose_core(blank, engine, anchor, enable, jurisdiction,
+                               text, scale_mode, whole=whole,
+                               endpoint=endpoint)
+    if won is None or again is WHOLE_REFUSAL:
+        return tokens, resolved, winner
+    part_words = (set(spec.seasons) | set(spec.months) | set(spec.dayparts)
+                  | set(spec.meridiems))
+    kept = [blank[i] for i in won[1] if i not in phrase]
+    if (any(t.text in part_words for t in kept)
+            and not any(t.is_number or any(c.isdigit() for c in t.raw)
+                        for t in kept)):
+        return tokens, resolved, winner
+    return blank, again, won
 
 
 def _bound(bound, raw, construction):
