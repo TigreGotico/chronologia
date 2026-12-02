@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/events.md, docs/civil-holidays.md
 -->
 
+This page answers: how do I write, read and expand a rule that repeats?
+
 "Every third Tuesday." "The last Monday of May." "Friday the 13th." These are *recurrence rules*, a compact grammar for an unbounded set of dates. The calendar world already standardised that grammar in [RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10) (the iCalendar `RRULE`). So chronologia speaks it directly, and evaluates it as pure Julian-Day-Number arithmetic over `AstroDate` / `DateSpan`.
 
 Expansion is integer math on the JDN hub. A yearly rule runs the same in the year 2025, the year −500 and the year 50000. There is no `datetime` window and nothing overflows.
@@ -88,7 +90,7 @@ except ValueError as exc:
 print(message)  # BYMONTH=(2,) with BYMONTHDAY=(30,) can never occur (e.g. 30 February); the rule matches no date
 ```
 
-A spoken phrase takes the same road. `extract_recurrence("every 30th of february", "en")` returns `None`. With `impossible="raise"` it raises `ImpossibleDateError`, a `ValueError`, whose `reason` is "February has no 30th". [Impossible dates and out-of-range ordinals](extraction.md#impossible-dates-and-out-of-range-ordinals) lists every refusal.
+A spoken phrase takes the same road. `extract_recurrence("every 30th of february", "en")` returns `None`. With `impossible="raise"` it raises `ImpossibleDateError`, a `ValueError`, whose `reason` is "February has no 30th". [Impossible dates and out-of-range ordinals](extraction-refusals.md#impossible-dates-and-out-of-range-ordinals) lists every refusal.
 
 ```python
 from chronologia import ImpossibleDateError, extract_recurrence
@@ -177,7 +179,7 @@ print([d.start.year for d in later])   # [2026, 2027, 2028, 2029]
 print(bounded.to_json()["until"])   # 2029-01-01T00:00:00
 ```
 
-`extract_recurrence("every easter until 2030", "en")` reads into this object with `until` set to 1 January 2030. A length or a count after a movable holiday ("every easter for 3 years") is not read. Without an anchor the length stays in the remainder. With an anchor `extract_recurrence` raises `AttributeError` ([#1373](https://github.com/TigreGotico/chronologia/issues/1373)).
+With an anchor, `extract_recurrence("every easter until 2030", "en", anchor)` reads into this object with `until` set to 1 January 2030, and "every easter for 3 years" sets `until` to the anchor plus three years. A count after a movable holiday ("every easter 3 times") is not read, and the count stays in the remainder. Without an anchor, a length stays in the remainder, and "every easter until 2030" raises `AttributeError`.
 
 ## Jurisdiction holiday sets: `JurisdictionHolidays`
 
@@ -202,4 +204,4 @@ except ValueError as exc:
 `extract_recurrence` reads the "every [public] holiday in <jurisdiction>" frame (and its per-locale equivalents, e.g. Portuguese "todos os feriados em Portugal" / "cada feriado de Portugal") straight into this object. An unrecognised jurisdiction name simply does not match, never a guess.
 
 ---
-[← Events and iCalendar](events.md) · [Home](index.md) · [EDTF →](edtf.md)
+[← Events and iCalendar: one sentence in, a calendar entry out](events.md) · [Home](index.md) · [EDTF: how archives write dates they're not sure about →](edtf.md)

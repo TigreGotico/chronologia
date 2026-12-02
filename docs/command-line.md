@@ -8,6 +8,7 @@ verify: .venv/bin/python -m chronologia easter 2024 | grep -qx 'Easter 2024 (gre
 see: README.md, docs/index.md
 -->
 
+This page answers: how do I use chronologia from a shell or from a test?
 
 The package installs a `chronologia` command. You can also run `python -m chronologia`. Each subcommand prints one line:
 
@@ -32,4 +33,4 @@ main(["when", "1984-06?"])
 Years before the common era need argparse's `--` separator, so the leading `-` is not read as a flag: `chronologia convert --from julian --to gregorian -- -0043-03-15`.
 
 ---
-[Home](index.md) · [Design →](design.md)
+[← Civil holidays](civil-holidays.md) · [Home](index.md) · [Design: the developer's tour →](design.md)

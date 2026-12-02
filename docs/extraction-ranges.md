@@ -1,0 +1,69 @@
+# Ranges and open-ended ranges
+
+<!-- agent-hint
+covers: how extract_timespan reads from-to ranges, until and since phrases, and the position of each marker
+source: chronologia/extract/ranges.py, chronologia/extract/timespan.py
+generated: no
+verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/extraction-ranges.md
+see: docs/extraction.md, docs/extraction-dates.md, docs/rulings.md
+-->
+
+This page answers: how does a phrase with two ends, or one end and the present, become one span?
+
+```python
+from datetime import datetime, timedelta
+from chronologia import extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon; the examples below reuse it
+```
+
+A range framed with "from A to B" or "between A and B" has two endpoints. It runs from the start of the left endpoint to the end of the right endpoint:
+
+```python
+from chronologia import extract_timespan
+from datetime import datetime
+
+span, _ = extract_timespan("from june 5th to june 12th", "en",
+                           datetime(2017, 6, 27))
+print(span.start_datetime.date(), "->", span.end_datetime.date())  # 2018-06-05 -> 2018-06-13
+```
+
+(June 5-12 is already past the June-27 anchor, so it rolls to the next year: the engine prefers the future for bare calendar dates.)
+
+Both endpoints resolve in the **same** frame: the future preference is applied to the range as a whole, never to one endpoint alone. So a range that *straddles* the anchor keeps both edges in the current cycle. The left endpoint does not leap a year ahead of the right. Spoken on July 22, "from july 20 to july 25" is this year's July 20-25, not next year's.
+
+A cross-year span like "from december 28 to january 3" simply rolls the *end* into the following year so it never inverts. Any endpoint that resolves to a date works. Bare dates, dates with years and holidays ("from christmas to new year's day") all compose, in dash form too ("july 20 - july 25").
+
+**The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
+
+The partner's slice is rebuilt with its numeral replaced. So the language's own glue ("de", "di") and word order come along without a per-locale spelling. Two bare numbers lend each other nothing. This is why "from 9 to 5" is still a working day and "quarter to five" is still a clock.
+
+**The "until" word of a language closes a range and also opens one**. English "until" is the open marker ("until friday"). It is also a `to` connector ("from june 5 until june 12"). Every language's `marker_until` surface does the same job. So Persian "از ۵ ژوئن تا ۱۲ ژوئن", Indonesian "5 Juni sampai 12 Juni" and Malay "12 Jun hingga 20 Jun" are closed ranges.
+
+They are not open ranges that run to the anchor. The named limit is included. This matches the open-range convention below. Three sources state it for those languages. They are Ожегов s.v. «по» II.1 ("Отпуск по воскресенье"), KBBI s.v. *sampai* sense 6 ("perjanjian itu berlaku sampai tahun depan") and Kamus Dewan s.v. *hingga*.
+
+**Open-ended ranges** name a single endpoint and pin the other edge to the anchor. The named endpoint keeps the closed-range convention. The *until* endpoint contributes its end, and the span includes it in full, like the right endpoint of "from A to B". The *since* endpoint contributes its start:
+
+```python
+extract_timespan("until friday", "en", datetime(2017, 6, 27, 13, 4))[0]
+# [2017-06-27 13:04, 2017-07-01)  -- now through the whole of Friday
+extract_timespan("since 2010", "en", datetime(2017, 6, 27, 13, 4))[0]
+# [2010-01-01, 2017-06-27 13:04)  -- start of 2010 up to now
+```
+
+The `until`/`through` (open start) and `since` (open end) surfaces are per-language range markers. "bis freitag" / "seit 2010" (de), "jusqu'à vendredi" / "depuis 2010" (fr), "até sexta-feira" / "desde 2010" (pt) and "hasta viernes" / "desde 2010" (es) behave the same way.
+
+### Marker positionality
+
+*Where* a marker sits relative to its date is a per-language fact. `lang.json` declares it as `positions`. This is a role → position map over the open-range and recurrence-bound markers `until`, `since` and `for`. Three positions are recognised. The default, when a role is undeclared, is `pre`:
+
+- **`pre`**: the marker **leads** its date ("until friday", German "bis freitag", French "jusqu'à vendredi"). The English/Romance default.
+- **`post`**: the marker is a **postposed bound word trailing** its date, the native order for many agglutinative languages: Finnish "perjantai asti" / "2020 saakka", Turkish "cumaya kadar", Basque "ostirala arte", Azerbaijani "2020 qədər", Hungarian "2010 óta" (since). The engine scans for the marker after the resolved endpoint.
+- **`affix`**: the marker is a **bound suffix fused onto the date's final surface token**, with no space or separator. Hungarian's until case suffix `-ig` is the canonical case: "péntekig" = "péntek" (Friday) + "ig", "hétfőig", "2026-ig". The engine splits a known affix off the last token and re-resolves the stripped host. It accepts the split **only when the host without the affix parses as a date**. So a common word ending in the same letters ("nadrágig" = "trousers-until") never misfires. A bare affix with no host is never a range.
+
+The `positions` fact drives which readings the engine attempts. A language declares `until: affix` or `since: post` alongside the ordinary `marker_until` / `marker_since` vocabulary that lists the surface. The postposed open-range markers (Finnish `asti`/`saakka`, Turkish `kadar`, Basque `arte`, Azerbaijani `qədər`) and the Hungarian `-ig` affix and `óta` postposition resolve natively.
+
+Basque `arte` is genuinely ambiguous: it means both "until" and "art". So it only reads as the range marker when the head parses as a date endpoint. A bare "arte" is never a range. Turkish/Azerbaijani add a dative suffix to the date noun in careful speech, which is a downstream morphology concern. The engine reads the bare head.
+
+---
+[← Clocks, parts of the day and time zones](extraction-clocks.md) · [Home](index.md) · [Durations, several mentions and character offsets →](extraction-durations.md)

@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/timelines.md, docs/sun-moon-and-seasons.md
 -->
 
+This page answers: how do wall-clock arithmetic, daylight-saving gaps and zone history work?
+
 Read this page when you ask, *"fine, but how does it handle timezones?"*. Anyone who has been burned by dates asks this question first. The short answer: `chronologia` treats a timezone as a **political fact**. It keeps the timezone away from everything that computes. It lets the timezone in only at a few clearly marked doors. This page explains why, where those doors are, how to connect the library to real zone data, and how it compares to other tools.
 
 Its companion, [Sun, moon, and seasons](sun-moon-and-seasons.md), tells the natural-time story, sunrise, twilights, moon phases, sundials, local mean time, and leap seconds. This one drills into the political zones themselves.
@@ -469,4 +471,4 @@ Read these values as a *faithful surfacing of `tzdb`*, cited to it, not an indep
 </content>
 
 ---
-[← Sun, moon, and seasons](sun-moon-and-seasons.md) · [Home](index.md) · [Timelines →](timelines.md)
+[← Sun, moon and seasons](sun-moon-and-seasons.md) · [Home](index.md) · [Timelines →](timelines.md)

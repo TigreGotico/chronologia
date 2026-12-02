@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/timezones.md, docs/calendars.md
 -->
 
+This page answers: how do I compute sunrise, prayer times, moon phases and seasons?
+
 The calendars in this library answer "which day?". This page is about *natural* time, the sky the calendar was built to track. Where does the sun actually rise, and when do its twilights begin and end? What did an "hour" mean before mechanical clocks, when it stretched and shrank with the seasons?
 
 When is the real solstice, the true full moon, the local noon a sundial reads? And why do atomic clocks and the turning Earth drift apart, so that every few years a leap second must reconcile them? None of these are bugs. They are honest facts about time, and the library reports them honestly.
