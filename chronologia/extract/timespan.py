@@ -3658,7 +3658,13 @@ def _minute_count(count, rest, spec):
     return glued or spec.units.get(nxt.text) == "minute"
 
 
-def _impossible_date_veto(tokens, consumed, text, engine, anchor):
+#: Winners that name a whole day by themselves, so a stranded "<number> of"
+#: beside them is a lost day only when a month or number follows it.
+_DAY_TAKES_NO_MONTH_DAY = ("relative_offset", "named_day", "weekday_ref")
+
+
+def _impossible_date_veto(tokens, consumed, text, engine, anchor,
+                          counted=False):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -3688,7 +3694,7 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor):
     token = _veto_active.set(True)
     try:
         return _impossible_date_veto_inner(tokens, consumed, text, engine,
-                                           anchor)
+                                           anchor, counted)
     finally:
         _veto_active.reset(token)
 
@@ -3712,7 +3718,8 @@ def _ordish_scope_word(text, spec):
             or text in spec.weekdays)
 
 
-def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor):
+def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
+                                counted):
     of_surfaces = set(engine.spec.connectors.get("of", ()))
     # Match-start positions of every construction the matcher recognises
     # anywhere in the stream (not just the tokens the WINNING reading
@@ -3763,20 +3770,17 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor):
             continue
         cs = tokens[i].char_start
         ce = None
-        dated = False
+        dated = not counted
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
-                # a month or number that the winner holds next to the
-                # fragment is the date this day belonged to: "3 ta' mar 2027"
-                dated = dated or (t.index in consumed and ce is not None
-                                  and (t.is_number
-                                       or t.text in engine.spec.months))
                 break
             ce = t.char_end
             if t.index > tokens[j].index:
                 dated = dated or t.is_number or t.text in engine.spec.months
-        # Only a fragment beside a month or a number is a lost day: "o primeiro
-        # da fila" and "dentro de dos días ... el cuarto de huéspedes" are not.
+        # A counted offset, a named day or a weekday takes no day of a month,
+        # so beside it only a fragment that names a month or a number is a lost
+        # day: "dentro de dos días ... el cuarto de huéspedes", "amanhã ... o
+        # primeiro da fila" keep the date.
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
@@ -4862,7 +4866,8 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     #     date ("the 29th of February" in a non-leap year).
     # A stranded but VALID date (a second mention, "... al 5 de junio de 2020")
     # resolves on its own and is left in the remainder untouched.
-    if _impossible_date_veto(tokens, consumed, text, engine, anchor):
+    if _impossible_date_veto(tokens, consumed, text, engine, anchor,
+                             rep.construction in _DAY_TAKES_NO_MONTH_DAY):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
         return None
@@ -5161,11 +5166,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             label_consumed.add(lead)
     else:
         eff_dates = dates
-        # a second date elsewhere in the sentence does not take the band off
-        # the date it touches: "mañana por la mañana ... el domingo"
+        # a later date does not take the band off the first date when it
+        # touches it, and the first date stays the reading: "mañana por la mañana ... el domingo"
         if len(dayparts) == 1 and not clocks and len(dates) > 1:
             touching = [d for d in dates if _adjacent(d[0], dayparts[0][0])]
-            if len(touching) == 1:
+            if len(touching) == 1 and touching[0] is dates[0]:
                 eff_dates = touching
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
@@ -6020,7 +6025,8 @@ def extract_candidates(
         # ("the ides of march 44 BC" -> roman_date + a stranded "44 BC") is a
         # fabricated reading extract_timespan refuses, so it must not be surfaced
         # here either -- otherwise the two public APIs disagree on the top answer.
-        if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor):
+        if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor,
+                                 got.construction in _DAY_TAKES_NO_MONTH_DAY):
             continue
         # rank: the composed PRIMARY (extract_timespan's own selected reading)
         # is first so the two APIs agree on the top answer; then confidence, a
