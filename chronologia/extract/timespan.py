@@ -5428,6 +5428,20 @@ def reads_spoken_hours(fn):
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
 
+def _decides_half(meridiem, match, spec):
+    """Whether a meridiem slot names the half of the day for its clock.
+
+    A noon word ("mittags") names it only for twelve: "zwölf Uhr mittags" is
+    noon, and beside any other hour the clock reads as if it stood alone.
+    """
+    if meridiem is None:
+        return False
+    if meridiem.text not in spec.noon_meridiems:
+        return True
+    hour = match.slots.get("HOUR")
+    return hour is not None and hour.is_number and hour.value == 12
+
+
 def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     """A lone spoken hour takes the next of its two twelve-hour readings.
 
@@ -5454,7 +5468,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     """
     if (_spoken_hours.get()
             or anchor is None or rep is None
-            or any(m.construction == "daypart_ref" or "MERIDIEM" in m.slots
+            or any(m.construction == "daypart_ref"
+                   or _decides_half(m.slots.get("MERIDIEM"), m, spec)
                    for m in matches)
             or not spec.construction_flags.get(
                 "clock_time", {}).get("prefer_future", False)):
@@ -5502,7 +5517,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
         while 0 <= i < n and tokens[i].text in glue:
             i += step
         if (not 0 <= i < n or tokens[i].index in covered
-                or tokens[i].text not in spec.meridiems):
+                or tokens[i].text not in spec.meridiems
+                or tokens[i].text in spec.noon_meridiems):
             continue
         if (step < 0 and i > 0 and not tokens[i].break_before
                 and tokens[i].text in spec.late_meridiems):
