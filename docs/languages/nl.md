@@ -40,7 +40,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The clock** counts forward with `over` and back with `voor` (`kwart over acht`, `kwart voor negen`) and the bare half names the coming hour. `middernacht` is midnight and `middag` is noon. `uur` is the o'clock word.
 
-**The dotted clock** is read only beside `uur`. `om 11.00 uur CET` is eleven o'clock at UTC plus one hour. `11.00 euro` and `versie 11.00` stay plain numbers.
+**The dotted clock** is read only beside `uur`, after `om` or before a zone. `om 11.00 uur CET` is eleven o'clock at UTC plus one hour. `11.00 euro` and `versie 11.00` stay plain numbers.
 
 **Day parts** take their boundaries from the Unicode CLDR 47 day-period chart for `nl`, transcribed in `chronologia/dayparts.py`: `nacht` `[00:00, 06:00)`, `ochtend` `[06:00, 12:00)`, `middag` `[12:00, 18:00)`, `avond` `[18:00, 24:00)`. The surfaces are cited to the Algemeen Nederlands Woordenboek at the Instituut voor de Nederlandse Taal. The `avond` runs to midnight and the `nacht` takes over after it.
 

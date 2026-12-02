@@ -26,7 +26,7 @@ def test_dotted_clock_uur_with_zone(text, expected):
     assert utc(text) == expected
 
 
-def test_dotted_clock_uur_without_zone():
+def test_dotted_clock_uur_after_om_without_zone():
     assert span("om 9.30 uur").start.datetime() == datetime(2017, 6, 28, 9, 30)
 
 
@@ -36,6 +36,9 @@ def test_dotted_clock_uur_without_zone():
     "Versie 11.00 is uit.",
     "Er kwamen 11.000 mensen naar het concert.",
     "Zij liep 11.00 km.",
+    "Ik werk 8.00 uur per dag.",
+    "De klus duurde 11.00 uur.",
+    "Het kost 11.00 uur.",
 ])
 def test_digits_of_a_clock_stay_unread_without_uur(text):
     assert parse(text) is None
