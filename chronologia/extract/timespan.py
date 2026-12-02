@@ -3765,7 +3765,7 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             continue
         cs = tokens[i].char_start
         ce = None
-        dated = not counted
+        dated = False
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
@@ -5160,6 +5160,12 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             label_consumed.add(lead)
     else:
         eff_dates = dates
+        # a second date elsewhere in the sentence does not take the band off
+        # the date it touches: "mañana por la mañana ... el domingo"
+        if len(dayparts) == 1 and not clocks and len(dates) > 1:
+            touching = [d for d in dates if _adjacent(d[0], dayparts[0][0])]
+            if len(touching) == 1:
+                eff_dates = touching
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
     # week back to one minute (or one band) on its Monday and swallow the clock
