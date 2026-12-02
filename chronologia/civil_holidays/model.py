@@ -100,7 +100,7 @@ class HolidayRule:
             # horizon would fabricate a date the table itself contradicts.
             wk = WELL_KNOWN_BY_KEY[self.predict]
             horizon = getattr(self.kind, "horizon", None)
-            bounds = horizon() if callable(horizon) else None
+            bounds = horizon() if horizon is not None else None
             if bounds is not None:
                 for y in range(bounds[0], bounds[1] + 1):
                     tabulated = {d for d, _ in self.kind.observances(y)}

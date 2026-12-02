@@ -87,26 +87,18 @@ def _td_us(td: timedelta) -> int:
 class AstroDate:
     """A frozen, tz-naive point in time with an unbounded (astronomical) year.
 
-    Fields mirror ``datetime``: ``year`` (any int), ``month``/``day``
-    (default 1), ``hour``/``minute``/``second``/``microsecond`` (default 0),
-    and an optional ``tzinfo`` (default ``None`` => naive).  Fully duck-typed
-    to ``datetime``'s public API; see the module docstring.
+    Fields mirror ``datetime``: ``year`` (any int), ``month``/``day`` (default 1),
+    ``hour``/``minute``/``second``/``microsecond`` (default 0) and an optional
+    ``tzinfo``.  Duck-typed to ``datetime``'s public API; see the module docstring.
 
-    **Aware/naive semantics mirror ``datetime`` exactly.**  A naive AstroDate
-    (``tzinfo is None``) compares by wall-clock fields; an aware one compares
-    by the instant it names (wall minus ``utcoffset()``).  Mixing the two
-    never compares equal and raises ``TypeError`` on ordering, precisely as
-    ``datetime`` does.  ``utcoffset()``/``tzname()``/``dst()`` delegate to the
-    attached ``tzinfo``.  Because the year may fall outside ``datetime``'s
-    1..9999 window (where a ``zoneinfo`` zone has no tabulated data), those
-    lookups use a **proxy year** ``2000 + (year % 400)`` — the proleptic
-    Gregorian calendar (and therefore every recurring DST rule keyed to a
-    month/weekday) repeats with a 400-year period, so the proxy shares the
-    real year's leap status and weekday pattern.  This *extrapolates the
-    zone's current recurring rule* across all of time; it does not and cannot
-    reconstruct historical offset changes (a zone's pre-1970 data is used
-    as-is by ``zoneinfo`` where the real year is in range, with the usual
-    caveats about its reliability, and is simply unavailable out of range).
+    Aware/naive semantics mirror ``datetime``: a naive instance compares by
+    wall-clock fields, an aware one by the instant it names; mixing the two never
+    compares equal and raises ``TypeError`` on ordering.  ``utcoffset()``,
+    ``tzname()`` and ``dst()`` delegate to ``tzinfo`` using a **proxy year**
+    ``2000 + (year % 400)`` for years outside ``datetime``'s 1..9999 window.  The
+    Gregorian calendar repeats every 400 years, so the proxy has the real year's
+    leap status and weekdays.  This extrapolates the zone's current recurring rule;
+    it cannot reconstruct historical offset changes.
     """
     year: int
     month: int = 1
@@ -683,25 +675,19 @@ def resolve_wall_clock(y: int, m: int, d: int, h: int, mi: int, zone: tzinfo
 
 def civil_add(point_or_span, *, years: int = 0, months: int = 0, days: int = 0,
               zone: Optional[tzinfo] = None, timeline=None):
-    """Calendar-aware **civil** arithmetic — the counterpart to ``+ timedelta``.
-
-    Absolute arithmetic (``point + timedelta``) always advances a real
-    duration.  ``civil_add`` instead walks the *civil* calendar:
+    """Calendar-aware **civil** arithmetic, the counterpart to ``+ timedelta``.
 
     * ``years`` / ``months`` shift the calendar fields and **clamp** the day of
-      month (31 Jan + 1 month -> 28/29 Feb — the last valid day, never spilling
-      into March), like ``dateutil.relativedelta`` and most calendar UIs.
-    * ``days`` add whole calendar days preserving the wall-clock time.  With a
-      DST ``zone`` the real elapsed time across a transition is 23 or 25 hours,
-      not 24 (the result is aware in ``zone``; subtract two aware points to see
-      the true duration).  Without a zone it is a plain field shift.
+      month (31 Jan + 1 month is 28/29 Feb), like ``dateutil.relativedelta``.
+    * ``days`` add whole calendar days and keep the wall-clock time.  With a DST
+      ``zone`` the elapsed time across a transition is 23 or 25 hours, and the
+      result is aware in ``zone``.  Without a zone it is a plain field shift.
     * ``timeline`` routes the day step through civil labels: the point's
-      ``(year, month, day)`` is read as a civil label, converted to JDN, the
-      days added there, and converted back — so adding one day to Julian
-      ``1582-10-04`` under ``rome_1582`` lands on Gregorian ``1582-10-15``,
-      crossing the reform seam.
+      ``(year, month, day)`` is read as a civil label, converted to JDN, advanced
+      and converted back.  One day after Julian ``1582-10-04`` under ``rome_1582``
+      is Gregorian ``1582-10-15``.
 
-    ``point_or_span`` may be an :class:`AstroDate` (returns an AstroDate) or a
+    ``point_or_span`` is an :class:`AstroDate` (returns an AstroDate) or a
     :class:`DateSpan` (shifts both endpoints, returns a DateSpan).
     """
     if isinstance(point_or_span, DateSpan):
@@ -784,22 +770,15 @@ _MEAN_YEAR_US = 365_2425 * 86_400 * 1_000_000 // 10_000  # 365.2425 days in us
 class WideDuration:
     """A signed duration too large for :class:`datetime.timedelta`.
 
-    ``timedelta`` caps at ``±999_999_999`` days (~2.74 million years), so the
-    width of a geological span (a Jurassic interval is tens of millions of
-    years) cannot be represented as one.  :attr:`DateSpan.width` returns a
-    plain ``timedelta`` whenever the span fits — byte-identical to
-    ``end - start`` — and a ``WideDuration`` only when it would otherwise
-    ``OverflowError``.
+    ``timedelta`` caps at ``+-999_999_999`` days (~2.74 million years), too small
+    for a geological span.  :attr:`DateSpan.width` returns a ``timedelta`` whenever
+    the span fits and a ``WideDuration`` only when it would raise ``OverflowError``.
 
-    The value is stored as a whole number of **mean Gregorian years**
-    (365.2425 days) plus a ``remainder`` ``timedelta`` strictly smaller than
-    one such year, so ``remainder`` always fits.  The split is a *reporting*
-    convenience — the authoritative magnitude is the total microsecond count
-    the two encode, exposed by :meth:`total_seconds` and used for all
-    comparisons.  ``WideDuration`` is orderable and equality-comparable
-    against both other ``WideDuration`` values and ``timedelta`` (a
-    ``timedelta`` is simply a magnitude that happens to be small enough to fit
-    one), so a geological width and an ordinary width compare cleanly.
+    The value is a whole number of **mean Gregorian years** (365.2425 days) plus a
+    ``remainder`` ``timedelta`` shorter than one such year.  The split is for
+    reporting: the magnitude is the total microsecond count, exposed by
+    :meth:`total_seconds` and used for every comparison.  A ``WideDuration`` orders
+    and compares equal against other ``WideDuration`` values and ``timedelta``.
     """
     years: int
     remainder: timedelta
@@ -883,18 +862,13 @@ def combine_basis(*bases: str) -> str:
     """Worst-of over the basis lattice ``exact < tabulated < {reconstructed,
     predicted}``.
 
-    Combining the bases of several inputs yields the *least certain* — a span
-    built from an exact endpoint and a tabulated one is only as trustworthy as
-    the tabulated one.  The lattice is a total order except for the top pair:
-    ``reconstructed`` and ``predicted`` are peers (equal rank).  When a
-    combination mixes exactly those two differing peers, the result is
-    ``reconstructed`` — an arbitrary but stable tie-break (documented, not
-    meaningful: neither peer is more certain, so the lattice needs a canonical
-    representative and the past-facing label is chosen).
+    The result is the *least certain* basis of the inputs.  ``reconstructed`` and
+    ``predicted`` are peers; mixing exactly those two gives ``reconstructed``, an
+    arbitrary but stable tie-break.
 
-    Properties (exercised by the tests): idempotent, commutative, associative,
-    monotone worst-of; ``exact`` is the identity, so ``combine_basis()`` and
-    ``combine_basis("exact", x)`` both reduce cleanly.
+    The operation is idempotent, commutative, associative and monotone.  ``exact``
+    is the identity, so ``combine_basis()`` and ``combine_basis("exact", x)``
+    reduce cleanly.
     """
     worst = BASIS_EXACT
     for b in bases:
