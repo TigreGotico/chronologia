@@ -86,6 +86,9 @@ _FUTURE_SUFFIXES = tuple(_surfaces("marker_tense_future_suffix.voc"))
 _PROSPECTIVE = _surfaces("marker_tense_prospective.voc")
 _PROSPECTIVE_STEM = tuple(_surfaces("marker_tense_prospective_stem.voc"))
 _PRESENT_AUX = _surfaces("marker_tense_present_aux.voc")
+_NECESSITY = _surfaces("marker_tense_necessity.voc")
+_INFINITIVE_SUFFIX = tuple(_surfaces("marker_tense_infinitive_suffix.voc"))
+_DATIVE = _surfaces("marker_tense_dative.voc")
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -105,6 +108,7 @@ def _is_ease_noun(tokens: Tuple[Token, ...], i: int) -> bool:
     return j < len(tokens) and tokens[j].text in _EASE_VERBS
 
 
+_GENITIVE = frozenset(("का", "की", "के"))
 _JOINED = tuple(stem + p for stem in _PROSPECTIVE_STEM for p in _PROSPECTIVE)
 
 
@@ -124,6 +128,26 @@ def _is_prospective(words) -> bool:
     return False
 
 
+def _is_necessity(texts, start) -> bool:
+    """चाहिए without a past auxiliary, or a dative with an infinitive and है.
+
+    The infinitive is the noun ("खाना है", "कल का खाना है") unless the
+    sentence has a dative, and a genitive before it also marks the noun.
+    The caller ignores this cue next to a past auxiliary: "कल उसने कहा था कि
+    हमें जाना चाहिए" is yesterday.
+    """
+    dative = any(w in _DATIVE for w in texts)
+    for j in range(start, len(texts)):
+        nxt = texts[j + 1] if j + 1 < len(texts) else ""
+        w = texts[j]
+        if w in _NECESSITY and nxt not in _PAST_VERBS:
+            return True
+        if (dative and nxt in _PRESENT_AUX and w.endswith(_INFINITIVE_SUFFIX)
+                and w not in _INFINITIVE_SUFFIX and texts[j - 1] not in _GENITIVE):
+            return True
+    return False
+
+
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
@@ -139,7 +163,9 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         after = {tok.text for tok in tokens[i + 1:]}
         past = bool(after & _PAST_VERBS)
         future = bool(after & _FUTURE_VERBS) or _is_prospective(
-            [tok.text for tok in tokens[i + 1:]]) or any(
+            [tok.text for tok in tokens[i + 1:]]) or (
+            not past and _is_necessity([tok.text for tok in tokens], i + 1)
+        ) or any(
             w.endswith(s) and len(w) > len(s)
             for w in after for s in _FUTURE_SUFFIXES)
         if past != future:
@@ -159,7 +185,6 @@ def _hindi_holiday_names() -> Tuple[Tuple[str, ...], ...]:
 
 
 _HOLIDAY_NAMES = _hindi_holiday_names()
-_GENITIVE = frozenset(("का", "की", "के"))
 
 
 def _holiday_genitive(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
