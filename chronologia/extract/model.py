@@ -94,9 +94,6 @@ class Token:
     # this flag is the only record that the next token is a suffix written
     # onto this one, not a separate word ("15 a" with the article "a").
     trailing_hyphen: bool = False
-    # Whether a question mark followed this token immediately in the original
-    # utterance.  The tokenizer drops the mark; this flag is the only record.
-    trailing_question: bool = False
     # Whether a currency symbol (Unicode category Sc) followed this token in
     # the original utterance, with only spaces between ("three thousand $").
     # The tokenizer drops the symbol, so this flag is the only record that a

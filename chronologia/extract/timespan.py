@@ -4585,13 +4585,12 @@ _HOLIDAY_QUESTION_GAP = 3
 
 def _holiday_weekday_question(tokens, match, spec) -> bool:
     """Whether the holiday name is the subject of a question about its day:
-    "is christmas on a saturday", "Capodanno cadrà di giovedì?", "onko
-    uudenvuodenaatto torstaina", "san valentín cae en jueves este año".
+    "is christmas on a saturday", "onko uudenvuodenaatto torstaina",
+    "Weihnachten ist an einem Freitag".
 
     A weekday or a relative date word ("este año") follows the name in its
-    clause, and the name opens a clause that is a written question (after an
-    article at most), or the weekday stands just after the name, or an
-    indefinite article stands before the weekday.  A name inside an object ("play christmas music on
+    clause, and the weekday stands just after the name, or an indefinite
+    article stands before it.  A name inside an object ("play christmas music on
     friday") or after the weekday ("remind me on friday about christmas")
     stays a noun modifier.
     """
@@ -4606,33 +4605,14 @@ def _holiday_weekday_question(tokens, match, spec) -> bool:
                     and tokens[k + 1].text in spec.units)):
             continue
         prev = tokens[k - 1]
-        # the number fold reads Swedish "en torsdag" as "1 torsdag"
-        opens = start == 0 or (start == 1 and tokens[0].text
-                               in spec.connectors.get("article", frozenset()))
-        # a weekday after a verb ("christmas party on friday") reads as a
-        # question only when it is written as one; "this year" needs no mark
-        written_question = (any(t.trailing_question for t in tokens)
-                            or _relative_date_follows(tokens, k, spec))
         # "repas de noël vendredi": a name after "of" modifies a noun
         of = spec.connectors.get("of", frozenset())
         after_of = tokens[start].text in of or (
             start > 0 and tokens[start - 1].text in of)
-        return ((opens and written_question)
-                or (k == end and not after_of)
+        # the number fold reads Swedish "en torsdag" as "1 torsdag"
+        return ((k == end and not after_of)
                 or prev.text in spec.connectors.get("indef", frozenset())
                 or (prev.is_number and prev.value == 1))
-    return False
-
-
-def _relative_date_follows(tokens, k, spec) -> bool:
-    """Whether a relative date word ("este año") stands after tokens[k] in
-    its clause."""
-    for j in range(k, len(tokens) - 1):
-        if tokens[j].break_before and j > k:
-            return False
-        if (tokens[j].text in spec.rel_markers
-                and tokens[j + 1].text in spec.units):
-            return True
     return False
 
 

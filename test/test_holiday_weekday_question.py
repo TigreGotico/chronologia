@@ -24,10 +24,6 @@ ROWS = [
     ("en", "does new year's eve fall on a thursday", date(2026, 12, 31)),
     ("en", "is valentine's day on a thursday", date(2027, 2, 14)),
     ("en", "is christmas on a saturday", date(2026, 12, 25)),
-    ("es-ES", "san valentín cae en jueves este año", date(2027, 2, 14)),
-    ("es-CO", "san valentín cae en jueves este año", date(2027, 2, 14)),
-    ("it", "Capodanno cadrà di giovedì?", date(2027, 1, 1)),
-    ("ru", "Новый год выпадет на четверг?", date(2027, 1, 1)),
     ("sv", "blir nyårsafton en torsdag", date(2026, 12, 31)),
     ("fi", "onko uudenvuodenaatto torstaina", date(2026, 12, 31)),
     ("fa", "سال نو پنجشنبه میفته؟", date(2027, 3, 21)),
@@ -59,6 +55,7 @@ def test_holiday_in_a_weekday_question_is_a_date(lang, text, expected):
     ("christmas party on friday", date(2017, 6, 30)),
     ("christmas dinner on saturday", date(2017, 7, 1)),
     ("christmas songs on friday", date(2017, 6, 30)),
+    ("christmas party on friday?", date(2017, 6, 30)),
     ("the christmas party is on friday", date(2017, 6, 30)),
 ])
 def test_holiday_modifier_before_a_weekday_keeps_the_weekday(text, expected):
@@ -103,3 +100,16 @@ def test_holiday_modifier_without_a_weekday_is_no_date(text):
 ])
 def test_weekday_phrase_without_a_question_word_is_no_date(lang, text):
     assert extract_timespan(text, lang=lang, anchor=ANCHOR) is None
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#1682: a holiday "
+                   "name before a verb and a weekday is read as a noun modifier")
+@pytest.mark.parametrize("lang,text,expected", [
+    ("es-ES", "san valentín cae en jueves este año", date(2027, 2, 14)),
+    ("it", "Capodanno cadrà di giovedì?", date(2027, 1, 1)),
+    ("ru", "Новый год выпадет на четверг?", date(2027, 1, 1)),
+])
+def test_holiday_before_a_verb_and_a_weekday_is_a_date(lang, text, expected):
+    result = extract_timespan(text, lang=lang, anchor=ANCHOR)
+    assert result.span.start.datetime() == datetime.combine(
+        expected, datetime.min.time())
