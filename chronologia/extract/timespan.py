@@ -3658,8 +3658,7 @@ def _minute_count(count, rest, spec):
     return glued or spec.units.get(nxt.text) == "minute"
 
 
-def _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                          counted=False):
+def _impossible_date_veto(tokens, consumed, text, engine, anchor):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -3689,7 +3688,7 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
     token = _veto_active.set(True)
     try:
         return _impossible_date_veto_inner(tokens, consumed, text, engine,
-                                           anchor, counted)
+                                           anchor)
     finally:
         _veto_active.reset(token)
 
@@ -3713,8 +3712,7 @@ def _ordish_scope_word(text, spec):
             or text in spec.weekdays)
 
 
-def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
-                                counted):
+def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor):
     of_surfaces = set(engine.spec.connectors.get("of", ()))
     # Match-start positions of every construction the matcher recognises
     # anywhere in the stream (not just the tokens the WINNING reading
@@ -3768,13 +3766,17 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         dated = False
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
+                # a month or number that the winner holds next to the
+                # fragment is the date this day belonged to: "3 ta' mar 2027"
+                dated = dated or (t.index in consumed and ce is not None
+                                  and (t.is_number
+                                       or t.text in engine.spec.months))
                 break
             ce = t.char_end
             if t.index > tokens[j].index:
                 dated = dated or t.is_number or t.text in engine.spec.months
-        # A counted offset takes no day of a month, so beside it only a
-        # fragment that names a month or a number is a lost day: "dentro de
-        # dos días ... el cuarto de huéspedes" keeps the offset.
+        # Only a fragment beside a month or a number is a lost day: "o primeiro
+        # da fila" and "dentro de dos días ... el cuarto de huéspedes" are not.
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
@@ -4860,8 +4862,7 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     #     date ("the 29th of February" in a non-leap year).
     # A stranded but VALID date (a second mention, "... al 5 de junio de 2020")
     # resolves on its own and is left in the remainder untouched.
-    if _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                             rep.construction == "relative_offset"):
+    if _impossible_date_veto(tokens, consumed, text, engine, anchor):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
         return None
@@ -6019,8 +6020,7 @@ def extract_candidates(
         # ("the ides of march 44 BC" -> roman_date + a stranded "44 BC") is a
         # fabricated reading extract_timespan refuses, so it must not be surfaced
         # here either -- otherwise the two public APIs disagree on the top answer.
-        if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor,
-                                 got.construction == "relative_offset"):
+        if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor):
             continue
         # rank: the composed PRIMARY (extract_timespan's own selected reading)
         # is first so the two APIs agree on the top answer; then confidence, a
