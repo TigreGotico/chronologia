@@ -2817,19 +2817,6 @@ def _extract_directional_range(text, tokens, engine, anchor, scale_mode="short")
             RangeBound(right_ep[0], right_ep[1], right_ep[3]))
 
 
-def _clause_follows(tokens, end):
-    """Whether three or more words follow offset ``end`` before a comma or a
-    sentence break: a clause ("har vi tenkt ..."), not words that only narrow
-    the endpoint ("til mandag morgen", "til jul i år")."""
-    rest = [t for t in tokens if t.char_start is not None and t.char_start >= end]
-    run = 0
-    for t in rest:
-        if t.break_before or t.sentence_break_before:
-            break
-        run += 1
-    return run >= 3
-
-
 def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
     """An open-ended range: "until friday" (open start) / "since 2019" (open
     end).  Only fires on an ``until``/``since`` marker whose remaining tokens
@@ -2894,10 +2881,30 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             | spec.connectors.get("date_article", frozenset())
             | spec.connectors.get("date_lead", frozenset()))
 
+    gap_words = spec.connectors.get("until_gap", frozenset())
+    gap_len = max((w.count(" ") + 1 for w in gap_words), default=0)
+
+    def absorbed(words):
+        # every gap word is glue, a number, or part of an ``until_gap``
+        # phrase that the endpoint reading absorbs ("until about 3pm",
+        # "bis spätestens Freitag", "jusqu'à au moins vendredi")
+        i = 0
+        while i < len(words):
+            for m in range(min(gap_len, len(words) - i), 0, -1):
+                if None not in words[i:i + m] \
+                        and " ".join(words[i:i + m]) in gap_words:
+                    i += m
+                    break
+            else:
+                if words[i] is not None and words[i] not in glue:
+                    return False
+                i += 1
+        return True
+
     def touches(ep, sub, side):
-        # the endpoint must sit next to its marker, an article or a number
-        # aside ("seit dem 6. juli", "bis eins morgen"): a reading further off ("Do kalendáře jsem si zapsal
-        # dnešní ...") belongs to its own clause
+        # the endpoint must sit next to its marker: a reading further off
+        # ("Until then, the shop stays closed on friday") belongs to its own
+        # clause
         pieces = ep[3] if ep is not None else ()
         if not pieces:
             return ep
@@ -2910,7 +2917,16 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             hi = max(p[1] for p in pieces)
             gap = [t for t in folded
                    if t.char_start is not None and t.char_start >= hi]
-        return ep if all(t.text in glue or t.is_number for t in gap) else None
+        # a sentence break inside the gap ends the marker's clause
+        if side == "lead":
+            seam = [t for t in folded if t.char_start is not None
+                    and gap and gap[0].char_start < t.char_start <= lo]
+        else:
+            seam = gap
+        if any(t.sentence_break_before for t in seam):
+            return None
+        return ep if absorbed([None if t.is_number else t.text
+                               for t in gap]) else None
 
     def marked(got, marker):
         # widen the endpoint's extent over the marker word that bounds it
@@ -2931,14 +2947,6 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         ep = touches((since_endpoint if build is since_span
                       else endpoint)(tokens[k:]), tokens[k:], "lead")
-        if (ep is not None and ep[3] and build is until_span
-                and " ".join(t.text for t in tokens[:k])
-                in spec.connectors.get("until_point", ())
-                and _clause_follows(tokens, max(p[1] for p in ep[3]))):
-            # Danish "Til juleaften har vi tænkt os ...": a marker that also
-            # names the point itself reads as that point when a clause
-            # follows its endpoint
-            return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
 
