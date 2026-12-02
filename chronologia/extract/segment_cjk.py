@@ -1,0 +1,369 @@
+# -*- coding: utf-8 -*-
+"""Dictionary scan of unspaced Han and kana text, for Chinese and Japanese.
+
+Chinese and Japanese write no spaces between words, so the shared tokenizer
+hands a whole clause over as ONE token.  This module cuts each Han or kana
+token into the words the engine reads.
+
+The scan goes left to right.  At each position it takes the longest
+dictionary surface that starts there.  Characters where no surface starts
+collect into one filler token per unmatched span.  A filler binds no slot:
+its ``text`` starts with a private-use character that no vocabulary holds,
+and its ``raw`` keeps the source characters for the remainder.
+
+Han numeral characters form a third class.  Where no blocklist word and no
+dictionary surface starts, a maximal run of the locale's numeral characters
+becomes one word token, so the number fold sees ``二十五`` as one token.  The
+run stops where a dictionary surface starts.
+
+A unit word reads only directly after a numeral run or at the start of the
+token, where a digit token can precede it.  Elsewhere it is filler, so the 天
+of 天气 does not add a day to an offset before it.
+
+A marker word directly after a unit word wins over a longer surface that
+starts at the same place: in 三天后天气 the marker 后 binds to 三天, and 后天
+("the day after tomorrow") does not read.
+
+A numeral after 第 is an ordinal, not a count: the numeral run, or the digit
+token after it, is filler.
+
+A relative marker word (本, 下, 来, 今度) reads only directly before a week
+word, or before a connector and a weekday word (今度の土曜日).  A week word
+reads only directly after a relative marker.  Elsewhere both are filler, so
+周 the surname and 先 of 先生 bind nothing.  When a weekday word after a
+marker starts with a week word (下周一), the scan cuts the week word off and
+the weekday token keeps the whole weekday surface as its ``text``.
+
+A connector (の) is a word only directly after a week word or a marker;
+elsewhere it is filler.  In a locale with a connector, a weekday directly
+after a week word is filler: 来週の月曜日 reads, 来週月曜日 does not.  When
+a run ends with a past ending (``past_endings.txt``), a marker with a
+connector and a weekday after it (今度の日曜日に行った) is filler: there
+the marker means "recently", not "next".
+
+A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
+matched before the dictionary.  A blocklist word becomes filler, so a
+dictionary surface inside it never reads.
+
+The dictionary is the locale's own ``.voc`` surfaces, so a surface cannot be
+segmentable but unmatchable.  A token longer than :data:`MAX_RUN` is prose,
+and it becomes one filler without a scan.
+"""
+from __future__ import annotations
+
+import dataclasses
+import functools
+import glob
+import os
+from typing import Callable, FrozenSet, List, Optional, Tuple
+
+from numtag import Form, tag_numbers
+
+from chronologia.extract.model import Token
+from chronologia.extract.numfold_engine import numeric, reindex
+
+_LOCALE_ROOT = os.path.join(os.path.dirname(__file__), os.pardir, "locale")
+
+#: the first character of every filler ``text``; Unicode private use, so no
+#: locale surface can equal a filler.
+FILLER_MARK = ""
+
+#: a token longer than this is prose and is not scanned.
+MAX_RUN = 256
+
+_RANGES = ((0x3040, 0x30FF),    # hiragana, katakana, the prolonged sound mark
+           (0x3400, 0x4DBF),    # CJK extension A
+           (0x4E00, 0x9FFF),    # CJK unified ideographs
+           (0xF900, 0xFAFF),    # CJK compatibility ideographs
+           (0x20000, 0x2FA1F))  # CJK extensions B and later
+
+
+#: the characters of a numeral run, per locale.  两 is Chinese only.
+NUMERALS = {
+    "zh": frozenset("〇零一二三四五六七八九十百千万两"),
+    "ja": frozenset("〇零一二三四五六七八九十百千万"),
+}
+
+# CC-CEDICT 第 «prefix indicating ordinal number»: 第三天 is "the third day",
+# not a count of three days.
+ORDINAL_PREFIX = "第"
+
+
+def is_cjk(text: str) -> bool:
+    """Whether every character of ``text`` is Han or kana."""
+    return bool(text) and all(
+        any(lo <= ord(ch) <= hi for lo, hi in _RANGES) for ch in text)
+
+
+def _read_words(path: str) -> FrozenSet[str]:
+    words = set()
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip().lower()
+            if line and not line.startswith("#") and is_cjk(line):
+                words.add(line)
+    return frozenset(words)
+
+
+@functools.cache
+def dictionary(lang: str) -> FrozenSet[str]:
+    """Every Han or kana surface in the ``.voc`` files of ``lang``."""
+    words = set()
+    for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, "*.voc")):
+        words |= _read_words(path)
+    return frozenset(words)
+
+
+@functools.cache
+def blocklist(lang: str) -> FrozenSet[str]:
+    """The words of ``lang`` that always become filler."""
+    path = os.path.join(_LOCALE_ROOT, lang, "segment_blocklist.txt")
+    return _read_words(path) if os.path.exists(path) else frozenset()
+
+
+@dataclasses.dataclass(frozen=True)
+class WeekWords:
+    """The relative markers, week words, connectors and weekdays of a locale."""
+    markers: FrozenSet[str] = frozenset()
+    weeks: FrozenSet[str] = frozenset()
+    connectors: FrozenSet[str] = frozenset()
+    weekdays: FrozenSet[str] = frozenset()
+    past_endings: Tuple[str, ...] = ()
+
+
+NO_WEEK_WORDS = WeekWords()
+
+
+def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
+    """The length of the longest word of ``words`` at ``run[i:]``, or 0."""
+    for j in range(min(len(run), i + longest), i, -1):
+        if run[i:j] in words:
+            return j - i
+    return 0
+
+
+def _opens_week(run: str, j: int, week: WeekWords, words: FrozenSet[str],
+                longest: int) -> bool:
+    """Whether a week word, or a connector and a weekday word, starts at j."""
+    if _longest(run, j, week.weeks, longest):
+        return True
+    link = _longest(run, j, week.connectors, longest)
+    size = link and _longest(run, j + link, words, longest)
+    return bool(size) and run[j + link:j + link + size] in week.weekdays
+
+
+def scan(run: str, words: FrozenSet[str],
+         blocked: FrozenSet[str] = frozenset(),
+         numerals: FrozenSet[str] = frozenset(),
+         units: FrozenSet[str] = frozenset(),
+         markers: FrozenSet[str] = frozenset(),
+         week: WeekWords = NO_WEEK_WORDS) -> List[Tuple[int, int, bool]]:
+    """Cut ``run`` into ``(start, end, is_word)`` spans that cover it.
+
+    ``is_word`` is ``False`` for a filler span.  Adjacent filler merges.
+    A run of ``numerals`` is one word span.  A word of ``units`` is filler
+    unless it opens the run or follows a numeral run.  Directly after a word of
+    ``units``, a word of ``markers`` wins over the longest surface.
+    """
+    if len(run) > MAX_RUN:
+        return [(0, len(run), False)]
+    max_word = max(map(len, words), default=0)
+    max_block = max(map(len, blocked), default=0)
+    max_marker = max(map(len, markers), default=0)
+    spans: List[Tuple[int, int, bool]] = []
+    i, n = 0, len(run)
+    while i < n:
+        size = _longest(run, i, blocked, max_block)
+        is_word = False
+        if not size and spans and spans[-1][2] and \
+                run[spans[-1][0]:spans[-1][1]] in units:
+            size = _longest(run, i, markers, max_marker)
+            is_word = bool(size)
+        if not size:
+            size = _longest(run, i, words, max_word)
+            is_word = bool(size)
+            word = run[i:i + size]
+            prev = run[spans[-1][0]:spans[-1][1]] \
+                if spans and spans[-1][2] else ""
+            if is_word and (word in week.weekdays or word in week.weeks):
+                after_marker = prev in week.markers
+                cut = after_marker and word in week.weekdays and \
+                    _longest(run, i, week.weeks, size - 1)
+                if cut:
+                    spans.append((i, i + cut, True))
+                    i += cut
+                    size -= cut
+                    word = ""
+                elif word in week.weeks and not after_marker:
+                    is_word = False
+                elif week.connectors and prev in week.weeks:
+                    is_word = False
+            elif is_word and word in week.connectors:
+                is_word = prev in week.weeks or prev in week.markers
+            elif is_word and word in week.markers:
+                is_word = _opens_week(run, i + size, week, words, max_word)
+                if is_word and run.endswith(week.past_endings) and \
+                        not _longest(run, i + size, week.weeks, max_word):
+                    link = _longest(run, i + size, week.connectors, max_word)
+                    size += link + _longest(run, i + size + link, words,
+                                            max_word)
+                    is_word = False
+            if is_word and i and word in units and not (
+                    spans[-1][2] and run[spans[-1][1] - 1] in numerals):
+                is_word = False
+            if not size and run[i] in numerals:
+                j = i + 1
+                while (j < n and run[j] in numerals
+                       and not _longest(run, j, blocked, max_block)
+                       and not _longest(run, j, words, max_word)):
+                    j += 1
+                size = j - i
+                is_word = not (i and run[i - 1] == ORDINAL_PREFIX)
+            size = size or 1
+        if not is_word and spans and not spans[-1][2]:
+            spans[-1] = (spans[-1][0], i + size, False)
+        else:
+            spans.append((i, i + size, is_word))
+        i += size
+    return spans
+
+
+def _piece(tok: Token, run: str, start: int, end: int, is_word: bool) -> Token:
+    text = run[start:end]
+    base = tok.char_start
+    return Token(text=text if is_word else FILLER_MARK + text,
+                 raw=tok.raw[start:end] if len(tok.raw) == len(run) else text,
+                 index=tok.index,
+                 char_start=None if base is None else base + start,
+                 char_end=None if base is None else base + end)
+
+
+def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
+                   blocked: FrozenSet[str] = frozenset(),
+                   numerals: FrozenSet[str] = frozenset(),
+                   units: FrozenSet[str] = frozenset(),
+                   markers: FrozenSet[str] = frozenset(),
+                   week: WeekWords = NO_WEEK_WORDS) -> Tuple[Token, ...]:
+    """Replace each Han or kana token by its scanned words and fillers."""
+    out: List[Token] = []
+    changed = False
+    for tok in tokens:
+        if tok.is_number and out and out[-1].text.endswith(ORDINAL_PREFIX):
+            changed = True
+            out.append(dataclasses.replace(tok, text=FILLER_MARK + tok.text,
+                                           is_number=False, value=None))
+            continue
+        if tok.is_number or not is_cjk(tok.text):
+            out.append(tok)
+            continue
+        spans = scan(tok.text, words, blocked, numerals, units, markers, week)
+        if len(spans) == 1 and spans[0][2]:
+            out.append(tok)
+            continue
+        changed = True
+        for span in spans:
+            piece = _piece(tok, tok.text, *span)
+            lent = out[-1].text + piece.text if out else ""
+            if span[2] and lent in week.weekdays and out[-1].text in week.weeks:
+                piece = dataclasses.replace(piece, text=lent)
+            out.append(piece)
+    return reindex(out) if changed else tokens
+
+
+def segment_zh(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    return segment_tokens(tokens, dictionary("zh"), blocklist("zh"),
+                          NUMERALS["zh"], units("zh"), markers("zh"),
+                          week_words("zh"))
+
+
+def segment_ja(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    return segment_tokens(tokens, dictionary("ja"), blocklist("ja"),
+                          NUMERALS["ja"], units("ja"), markers("ja"),
+                          week_words("ja"))
+
+
+def _words_of(lang: str, *patterns: str) -> FrozenSet[str]:
+    words = set()
+    for pattern in patterns:
+        for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, pattern)):
+            words |= _read_words(path)
+    return frozenset(words)
+
+
+@functools.cache
+def units(lang: str) -> FrozenSet[str]:
+    """The counted unit words of ``lang``; a week word is not one."""
+    return _words_of(lang, "unit_*.voc", "unit1_*.voc") - \
+        _words_of(lang, "unit_week.voc")
+
+
+@functools.cache
+def week_words(lang: str) -> WeekWords:
+    past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
+    return WeekWords(
+        _words_of(lang, "marker_this.voc", "marker_next.voc",
+                  "marker_last.voc"),
+        _words_of(lang, "unit_week.voc"),
+        _words_of(lang, "marker_of.voc"),
+        _words_of(lang, "weekday_[0-6].voc"),
+        tuple(_read_words(past)) if os.path.exists(past) else ())
+
+
+@functools.cache
+def markers(lang: str) -> FrozenSet[str]:
+    """The postposed offset markers of ``lang``: future and past."""
+    return _words_of(lang, "marker_future.voc", "marker_past.voc")
+
+
+@functools.cache
+def binders(lang: str) -> FrozenSet[str]:
+    """The surfaces after which a numeral folds: the units and clock words."""
+    return units(lang) | _words_of(lang, "marker_oclock.voc",
+                                   "marker_minute_word.voc")
+
+
+@functools.lru_cache(maxsize=4096)
+def read_numeral(text: str, lang: str) -> Optional[int]:
+    """The value numtag reads for the whole of ``text``, or ``None``.
+
+    numtag holds the numeral grammar of ``lang``: its digits, place words and
+    accepted spellings.  A text that numtag reads as more than one number, or
+    only in part, is no numeral.
+    """
+    found = tag_numbers(text, lang)
+    if (len(found) != 1 or found[0].form is not Form.WORDS
+            or found[0].char_span != (0, len(text))
+            or not found[0].value.isdigit()):
+        return None
+    return int(found[0].value)
+
+
+def numeral_fold(lang: str) -> Callable[[Tuple[Token, ...]], Tuple[Token, ...]]:
+    """The hook that folds the numerals of ``lang`` that numtag reads."""
+    def fold(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+        return fold_numerals(tokens, functools.partial(read_numeral, lang=lang),
+                             binders(lang))
+    return fold
+
+
+fold_zh = numeral_fold("zh")
+fold_ja = numeral_fold("ja")
+
+
+def fold_numerals(tokens: Tuple[Token, ...], read: Callable[[str], Optional[int]],
+                  bind: FrozenSet[str]) -> Tuple[Token, ...]:
+    """Fold each numeral token that ``read`` accepts into a digit token.
+
+    A numeral folds only when the next token is one of ``bind``.  Everywhere
+    else it stays a word, so 一共 or 一起 never yields a number.
+    """
+    out = list(tokens)
+    changed = False
+    for i, tok in enumerate(tokens[:-1]):
+        if tokens[i + 1].text not in bind:
+            continue
+        value = read(tok.text)
+        if value is not None:
+            out[i] = numeric(tok, value)
+            changed = True
+    return tuple(out) if changed else tokens

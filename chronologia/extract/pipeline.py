@@ -291,8 +291,28 @@ def _fold_around_counted_seconds(tokens: Tuple[Token, ...], hook,
     return reindex(tuple(out))
 
 
+# One text is read several times (span, candidates, retries), each pass folding
+# the same slices again.  The fold is pure, so its result is cached per
+# (spec, text, tokens).  The value keeps the spec alive, so its id stays unique.
+_FOLD_CACHE: dict = {}
+_FOLD_CACHE_MAX = 4096
+
+
 def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
                 text: str) -> Tuple[Token, ...]:
+    key = (id(spec), text, tokens)
+    hit = _FOLD_CACHE.get(key)
+    if hit is not None:
+        return hit[1]
+    folded = _fold_tokens(tokens, spec, text)
+    if len(_FOLD_CACHE) >= _FOLD_CACHE_MAX:
+        _FOLD_CACHE.clear()
+    _FOLD_CACHE[key] = (spec, folded)
+    return folded
+
+
+def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
+                 text: str) -> Tuple[Token, ...]:
     """The folding tail of the pipeline applied to a (sub-)stream of pretokens.
 
     Number fold (the per-language ``hook``, then its ``post_hook``), the
@@ -310,7 +330,19 @@ def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     # it runs here rather than in the per-language hook.
     tokens = fold_roman_numerals(tokens, spec, text)
     tokens = merge_multiword(tokens, multiword_surfaces(spec), spec)
-    return _open_clock_before_fraction(tokens, spec)
+    return _mark_spelled(_open_clock_before_fraction(tokens, spec), text)
+
+
+def _mark_spelled(tokens: Tuple[Token, ...], text: str) -> Tuple[Token, ...]:
+    """Record the source word of each number folded from one spelled word."""
+    out = []
+    for t in tokens:
+        if t.is_number and t.char_start is not None:
+            word = text[t.char_start:t.char_end].lower()
+            if word.isalpha():
+                t = replace(t, spelled=word)
+        out.append(t)
+    return tuple(out)
 
 
 _WHOLE_HOUR = re.compile(r"(\d{1,2}):00")

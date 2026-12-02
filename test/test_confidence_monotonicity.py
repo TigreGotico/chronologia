@@ -201,3 +201,34 @@ class TestOrderingPriorTeeth:
         assert c_homograph_defect < c_basis_defect, (
             "homograph(.30) must discount confidence more than basis(.15) "
             "at their own respective real penalty values")
+
+
+# ===========================================================================
+# Shape factors: each is a multiplier in (0, 1] outside the geometric mean,
+# so clearing it raises the score by exactly its own ratio.
+# ===========================================================================
+class TestShapeFactors:
+    def test_clearing_the_anchoring_objection_raises_the_score(self):
+        from chronologia.extract.confidence import _UNANCHORED_FACTOR
+        month = sorted(SPEC.months)[0]
+        lone = [Token(text="i", raw="i", index=0),
+                Token(text=month, raw=month, index=1),
+                Token(text="blue", raw="blue", index=2)]
+        marked = [Token(text="in", raw="in", index=0)] + lone[1:]
+        m = Match("calendar_date", (1, 2), {})
+        c_lone = confidence(m, _resolution(), 1, SPEC, lone)
+        c_marked = confidence(m, _resolution(), 1, SPEC, marked)
+        assert 0.0 < c_lone < c_marked <= 1.0
+        assert abs(c_lone - c_marked * _UNANCHORED_FACTOR) <= 1e-4
+
+    def test_clearing_the_stranded_objection_raises_the_score(self):
+        from chronologia.extract.confidence import _STRANDED_FACTOR
+        unit = sorted(SPEC.units)[0]
+        tail = [Token(text="5", raw="5", index=1, is_number=True, value=5),
+                Token(text=unit, raw=unit, index=2)]
+        head = [Token(text="tomorrow", raw="tomorrow", index=0)]
+        m = Match("named_day", (0, 1), {})
+        c_stranded = confidence(m, _resolution(), 1, SPEC, head + tail)
+        c_whole = confidence(m, _resolution(), 1, SPEC, head)
+        assert 0.0 < c_stranded < c_whole <= 1.0
+        assert abs(c_stranded - c_whole * _STRANDED_FACTOR) <= 1e-4

@@ -109,6 +109,7 @@ FIXED = {
     "play christmas music on friday at 9am",
     "remind me on friday at 9am about christmas",
     "remind me at 9am on friday about christmas",
+    "musique de noël à 21 heures",
 }
 
 

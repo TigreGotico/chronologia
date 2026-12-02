@@ -378,6 +378,9 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
             # exactly to the date's end; otherwise (nothing between) the
             # leading shape ("N UNIT <date> <marker>"), read backward from the
             # date's own start instead.
+            # Only a unit count takes a postposed marker.  A weekday after
+            # the date is an apposition ("i morgen onsdag, for ..."), where
+            # the marker word is a conjunction.
             pre = _parse_preamble(tokens, k, spec, gap)
             if pre is not None and pre["start"] == e:
                 lo = match.span[0]
@@ -386,14 +389,13 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
                 if pre is None:
                     continue
                 lo = pre["start"]
-            base = _offset_base(res.value, sign, pre.get("unit"))
-            if pre["kind"] == "unit":
-                value = _shift(base, pre["unit"], sign * pre["qty"])
-                # the offset governs the SHIFT, not the width: the single
-                # shifted civil day, for every unit (see _try_offset).
-                span = _astro_day_span(value)
-            else:
-                span = _astro_day_span(_roll_weekday(base, pre["weekday"], sign))
+            if pre["kind"] != "unit":
+                continue
+            base = _offset_base(res.value, sign, pre["unit"])
+            value = _shift(base, pre["unit"], sign * pre["qty"])
+            # the offset governs the SHIFT, not the width: the single
+            # shifted civil day, for every unit (see _try_offset).
+            span = _astro_day_span(value)
             consumed = tuple(sorted(set(res.consumed) | set(range(lo, end))))
             new_match = Match(match.construction, (lo, end),
                               match.slots, match.calendar)

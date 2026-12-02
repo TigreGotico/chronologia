@@ -114,6 +114,9 @@ class Token:
     # ``_fold_article_magnitude`` and read by the deep-time resolver, which is
     # the only place that tells the two readings apart once the count is a digit.
     article: bool = False
+    # The lower-case source word of a number token folded from one spelled
+    # word ("einen" for the 1 of "einen Morgen"); empty on other tokens.
+    spelled: str = ""
     # Whether clause punctuation (, . ; : ? !) stood between the previous
     # token and this one in the original utterance.  The tokenizer drops
     # punctuation, so this flag is the only record that two adjacent tokens
@@ -125,6 +128,10 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # Whether exactly one ASCII space, and nothing else, stood between the
+    # previous token and this one.  A newline, a tab or a dropped dash,
+    # ellipsis or punctuation mark clears it.
+    one_space_before: bool = False
     # Whether this number token was folded from an ORDINAL ("second", "2nd",
     # Danish "2.", "terceira").  The value alone cannot tell "the second
     # week" (which week) from "two weeks" (how long), so the duration reader
@@ -317,6 +324,10 @@ class Conventions:
     # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
     # the words before the clock unless the recurrence ends the text.
     clock_of_recurrence: bool = False
+    # A word from a noun or adjective connector file (``*_noun.voc``,
+    # ``*_adjective.voc``) right before an indefinite business-day count does
+    # not make it a count: "com tanto sol, um dia útil custa mais".
+    business_article_skips_word_classes: bool = False
 
 
 @dataclass(frozen=True)
@@ -407,6 +418,10 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
+    # word decides nothing, and the hour reads as if it stood alone.  A
+    # surface here is also present in ``meridiems`` with 12.
+    noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
@@ -460,6 +475,17 @@ class LangSpec:
     # the number of weeks it adds, from ``week_idiom_<weeks>.voc``.  The
     # named day is day one, so "huit" (eight) is one week on.
     week_idioms: Mapping[str, int] = field(default_factory=dict)
+    # Word sets of the week idiom and of the "huit jours" reading, kept out of
+    # ``connectors`` because they are function words ("à", "ou", "pour") that
+    # must not become link words of other readings: what may follow the idiom
+    # (``marker_week_idiom_follow.voc``), what joins a second idiom to it
+    # (``marker_week_idiom_join.voc``), and what keeps a count of days
+    # literal before the count or after the day noun
+    # (``marker_day_count_literal_before/after.voc``).
+    week_idiom_follow: FrozenSet[str] = frozenset()
+    week_idiom_join: FrozenSet[str] = frozenset()
+    day_count_literal_before: FrozenSet[str] = frozenset()
+    day_count_literal_after: FrozenSet[str] = frozenset()
     # regnal era surface -> (sequence key, segment name), from the
     # regnal_<seqkey>_<segname>.voc filename convention (Japanese nengō)
     regnal_names: Mapping[str, Tuple[str, str]] = field(default_factory=dict)
@@ -503,6 +529,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # bare daypart surfaces lexically fused with YESTERDAY (da "aftes"): the
+    # band and a clock in it fall on the day before the anchor.  Facts from the
+    # ``marker_daypartyesterday.voc`` filename.
+    daypart_yesterday_words: FrozenSet[str] = field(default_factory=frozenset)
     # quantifier surface -> count ("a" -> 1, "couple" -> 2, "half" -> 0.5)
     quantifiers: Mapping[str, float] = field(default_factory=dict)
     # weekend surface forms ("weekend", "fim de semana", "Wochenende", ...)
