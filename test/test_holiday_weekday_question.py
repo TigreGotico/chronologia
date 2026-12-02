@@ -64,6 +64,20 @@ def test_holiday_modifier_before_a_weekday_keeps_the_weekday(text, expected):
         expected, datetime.min.time())
 
 
+@pytest.mark.parametrize("lang,text", [
+    ("en", "the christmas party is on a friday"),
+    ("es", "la cena de navidad es un viernes"),
+    ("fr", "la fête de noël est un vendredi"),
+    ("de", "die Weihnachtsfeier ist an einem Freitag"),
+    ("pt", "a festa de natal é numa sexta"),
+    ("it", "la cena di natale è di venerdì"),
+])
+def test_holiday_modifier_with_a_copula_keeps_the_weekday(lang, text):
+    result = extract_timespan(text, lang=lang,
+                              anchor=datetime(2017, 6, 27, 13, 4))
+    assert result.span.start.datetime() == datetime(2017, 6, 30)
+
+
 @pytest.mark.parametrize("text", [
     "what day of the week is the christmas party",
     "what day of the week do you like christmas songs",

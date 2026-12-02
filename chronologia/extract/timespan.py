@@ -4583,6 +4583,11 @@ def _holiday_cues(spec):
 _HOLIDAY_QUESTION_GAP = 3
 
 
+#: the most tokens between a holiday name and the article before a weekday
+#: ("christmas is on a friday")
+_HOLIDAY_SUBJECT_GAP = 2
+
+
 def _holiday_weekday_question(tokens, match, spec) -> bool:
     """Whether the holiday name is the subject of a question about its day:
     "is christmas on a saturday", "onko uudenvuodenaatto torstaina",
@@ -4610,9 +4615,13 @@ def _holiday_weekday_question(tokens, match, spec) -> bool:
         after_of = tokens[start].text in of or (
             start > 0 and tokens[start - 1].text in of)
         # the number fold reads Swedish "en torsdag" as "1 torsdag"
-        return ((k == end and not after_of)
-                or prev.text in spec.connectors.get("indef", frozenset())
-                or (prev.is_number and prev.value == 1))
+        # at most a verb and a preposition stand between the name and the
+        # article: "the christmas party is on a friday" is about the party
+        subject = k - 1 - end <= _HOLIDAY_SUBJECT_GAP
+        return not after_of and (
+            k == end
+            or (subject and (prev.text in spec.connectors.get("indef", frozenset())
+                             or (prev.is_number and prev.value == 1))))
     return False
 
 
