@@ -5082,6 +5082,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 tokens[end].break_before
                 or tokens[end].text in spec.clock_tails):
             return False
+        # another date between them owns the clock ("dinner in six days at 10 pm")
+        if any(day.span[1] <= d.span[0] and d.span[1] <= start
+               for d, _ in eff_dates):
+            return False
         return not any(
             tokens[i].text in _separators
             or tokens[i].text in spec.contrast_words

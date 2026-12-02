@@ -102,3 +102,30 @@ def test_a_clock_in_a_subordinate_clause_keeps_the_day_alone(lang, text, expecte
 def test_a_report_with_no_subordinator_keeps_the_day_alone():
     got = extract_timespan("Monday he said he leaves at 3 pm.", "en", ANCHOR)
     assert got.span.start.datetime() == D(2017, 7, 3)
+
+
+@pytest.mark.parametrize("lang, text, expected", [
+    ("ro", "Bunica ne-a promis că face plăcinta cu vișine după-amiază, așa că nu mâncați prea mult la prânz.",
+     D(2017, 6, 27, 12, 0)),
+    ("ro", "Luni a spus că la 3 pleacă.", D(2017, 7, 3)),
+    ("ro", "Mâine întreb dacă magazinul se deschide la 9.", D(2017, 6, 28)),
+])
+def test_romanian_subordinator_keeps_the_clock_out(lang, text, expected):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert got.span.start.datetime() == expected
+
+
+def test_another_date_between_day_part_and_clock_owns_the_clock():
+    text = ("Kita akan merayakan ulang tahun Nenek dengan makan malam "
+            "sederhana enam hari lagi pukul sepuluh malam.")
+    got = extract_timespan(text, "id", ANCHOR)
+    assert got.span.start.datetime() == D(2017, 7, 3, 22, 0)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1681")
+def test_a_la_primera_is_not_the_clock_at_one():
+    text = "La meva germana petita ha aprovat avui l'examen de conduir a la primera."
+    got = extract_timespan(text, "ca", ANCHOR)
+    assert got.span.start.datetime() == D(2017, 6, 27, 0, 0)
+    assert got.remainder.endswith("a la primera")
