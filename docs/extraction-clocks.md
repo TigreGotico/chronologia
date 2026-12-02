@@ -1,0 +1,100 @@
+# Clocks, parts of the day and time zones
+
+<!-- agent-hint
+covers: how extract_timespan reads a lone hour, a clock with a part of the day, a part of the day alone and a clock with a zone
+source: chronologia/extract/resolver.py, chronologia/extract/timespan.py, chronologia/dayparts.py
+generated: no
+verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/extraction-clocks.md
+see: docs/extraction.md, docs/rulings.md, docs/timezones.md
+-->
+
+This page answers: how does a phrase with an hour in it become a span, and which half of the day does a bare hour mean?
+
+```python
+from datetime import datetime, timedelta
+from chronologia import extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon; the examples below reuse it
+```
+
+## A lone spoken hour
+
+An hour from 1 to 12 takes the next of its two twelve-hour readings at or after the anchor. This holds when the hour has no am/pm word and no part of the day. "at 8" said at 13:04 is 20:00 the same day, not 08:00 tomorrow. A digit clock `h:mm` with an hour from 1 to 11 and no leading zero reads the same way. Speech recognition writes a spoken "eight thirty" as "8:30": "at 8:30" is 20:30.
+
+"Today" names no part of the day, so "at 3:30 today" said at 15:00 is 15:30. An hour keeps its written value when a day word or a part of the day goes with it. It also keeps its value with a meridiem or a leading zero ("08:30"). The hour 12, the letter "h" and an hour from 13 to 23 keep it too. A morning or evening word that the language lists for a half of the day decides the half when it stands beside the clock. This holds also when the reader does not join the word to the clock:
+
+Dutch "om 8:00 's ochtends" is 08:00 and "om 8:00 's avonds" is 20:00. Only a clock word ("uur"), the word that opens the clock ("om") or an article may stand between them. So Spanish "a las 6:30 que no quiero llegar tarde" ("late") said at 23:00 is 06:30. Spanish, Portuguese and Galician "tarde" is also the adverb "late", so before the clock and after another word of its clause it decides nothing: "llego tarde a las 6:30" is 06:30, while "tarde a las 4:30" is 16:30.
+
+A part of the day after a digit clock joins the clock as it joins a spoken hour: Spanish "a las 6:30 de la tarde" said at 13:04 is 18:30. "a las 6:30 de la mañana" is 06:30 the next day. This holds for `extract_timespan`, `extract_timespans` and the top `extract_candidates` reading, in every language whose vocabulary has meridiem words (`clock_meridiem_*.voc`). The locales `bn`, `eo`, `ja`, `ka`, `lv`, `mwl`, `sw`, `ta`, `th` and `zh` ship none. A recurrence pin names an hour of the day, so `extract_recurrence("daily at 7")` stays `BYHOUR=7`.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon
+
+assert extract_timespan("at 8", "en", anchor).span.start.datetime() == datetime(2017, 6, 27, 20, 0)
+assert extract_timespan("tomorrow at 8", "en", anchor).span.start.datetime() == datetime(2017, 6, 28, 8, 0)
+assert extract_timespan("at 8 am", "en", anchor).span.start.datetime() == datetime(2017, 6, 28, 8, 0)
+assert extract_timespan("at 8:30", "en", anchor).span.start.datetime() == datetime(2017, 6, 27, 20, 30)
+assert extract_timespan("at 08:30", "en", anchor).span.start.datetime() == datetime(2017, 6, 28, 8, 30)
+```
+
+### Time-of-day dayparts ("this morning", "yesterday morning", "tonight")
+
+A **daypart** names a conventional band *within* a day, morning, afternoon, evening, night, and `daypart_ref` resolves one against the anchor. The bands are the Unicode CLDR 47 day-period rules (locale `en`), the same source [`chronologia.dayparts`](../chronologia/dayparts.py) cites:
+
+| daypart | band |
+|---------|------|
+| morning | `[06:00, 12:00)` |
+| afternoon | `[12:00, 18:00)` |
+| evening | `[18:00, 21:00)` |
+| night | `[21:00, 06:00)`, crosses midnight into the next day |
+
+A daypart is a cultural boundary, not a clock reading the speaker gave, so its span is tagged `reconstructed` (never `exact` the way "at 6am" is). It does not claim a precision nobody stated.
+
+Two ways a daypart resolves:
+
+- **Deictic on its own**. "this morning" is today's morning band. "Tonight" is today's night band (running into tomorrow's small hours). "Last night" is the night that just ended, yesterday's night band, `[yesterday 21:00, today 06:00)`. A bare "morning" defaults to today.
+- **Bound to a named day**. "yesterday morning" is the morning band of *yesterday*. "Tomorrow night" is tomorrow's night band. The composition pass folds a lone daypart onto a lone date construction as it folds a lone clock. It narrows the whole day that the date names down to the band. It does not leave the daypart word stranded in the remainder.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2024, 3, 6, 12, 0)                 # Wednesday noon
+span, _ = extract_timespan("yesterday morning", "en", anchor)
+print(span.start_datetime, "->", span.end_datetime)  # 2024-03-05 06:00:00 -> 2024-03-05 12:00:00
+print(span.basis)                                    # reconstructed
+```
+
+`noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
+
+## Timezone-qualified clock times
+
+A clock time trailed by `UTC` or `GMT` (optionally with a fixed signed offset) resolves to an **aware** span. Its `tzinfo` carries the offset. So the same wall time in two zones is two different instants. A city with a time cue ("New York time", "hora de Londres", "Londoner Zeit") resolves to the IANA zone of the city. The offset is the one on the target date, so DST applies. Each language lists its cities and cue patterns in `chronologia/locale/<lang>/zone_cities.json`. A city word with no time cue ("3pm Berlin", "I flew to New York at 3 pm") does not change the zone: the word stays in the remainder and the time stays naive.
+
+The day roll compares wall times on the anchor clock, because `extract_timespan` drops the tzinfo of the anchor.
+
+```python
+anchor = datetime(2017, 6, 27, 13, 4)
+
+span, _ = extract_timespan("3pm UTC", "en", anchor)
+assert span.start.utcoffset() == timedelta(0)
+
+span, _ = extract_timespan("3pm UTC+2", "en", anchor)
+assert span.start.utcoffset() == timedelta(hours=2)
+
+span, _ = extract_timespan("noon UTC-5", "en", anchor)
+assert span.start.utcoffset() == timedelta(hours=-5)
+
+# a city time takes the DST offset of its zone on that date
+span, _ = extract_timespan("3pm New York time", "en", anchor)
+assert span.start.utcoffset() == timedelta(hours=-4)    # June: EDT
+
+# a bare clock with no zone stays naive
+assert extract_timespan("3pm", "en", anchor)[0].start.tzinfo is None
+```
+
+---
+[← Holidays by name](extraction-holidays.md) · [Home](index.md) · [Ranges and open-ended ranges →](extraction-ranges.md)

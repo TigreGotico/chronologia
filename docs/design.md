@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/getting-started.md, docs/extraction.md
 -->
 
+This page answers: how is chronologia built, and what does it refuse to do?
+
 This is the one page written for someone who wants to build *on* the library rather than just use it. It explains how the pieces fit, why the boundaries are drawn where they are, and, most importantly, what the library will never do and why. Even here, the rule is plain words first, precision second.
 
 ## The one architectural idea: everything meets at the JDN
@@ -152,7 +154,7 @@ This is the most important design decision in the library, and it is a decision 
 
 The same discipline governs the reading side, where it is felt most often. A locale ships a construction only where a source attests the surface form. Where sources conflict or none names a form, the phrase returns `None` rather than the reading that looks most European. Georgian ships no week duration unit because one word carries both "week" and "Sunday" and no source separates them.
 
-Macedonian has no minutes-to-the-hour clock because its style guides count only forward. A wrong span is worse than no span. A wrong span that leaves a stranded fragment behind is still a wrong answer, see [when a language declines a phrase](extraction.md#when-a-language-declines-a-phrase).
+Macedonian has no minutes-to-the-hour clock because its style guides count only forward. A wrong span is worse than no span. A wrong span that leaves a stranded fragment behind is still a wrong answer, see [when a language declines a phrase](extraction-refusals.md#when-a-language-declines-a-phrase).
 
 One sentence covers all of it. The whole library upholds this invariant: **a span's width and basis always tell the truth about what is knowable.**
 
@@ -172,4 +174,4 @@ The JDN hub, the type system and the scope boundaries exist to keep that promise
 Named periods live in a seventh registry, `PERIODS` (see [deep-time.md](deep-time.md)). Every entry in every registry converts through the same JDN hub, and every shipped number traces to a cited source.
 
 ---
-[← Civil holidays](civil-holidays.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)
+[← Command line](command-line.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)

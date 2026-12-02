@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/extraction.md, docs/languages/index.md
 -->
 
+This page answers: how do I teach chronologia a new language without writing Python?
+
 **Who this is for:** you speak a language chronologia does not yet read well, and you would like it to. You do **not** need to be a programmer. Adding a language is mostly *editing small lists of words in plain text files*. Each file holds one idea, such as "the words my language uses for January" or "the words that mean *next*". If you can use a text editor and you know your language, you can do this.
 
 **What you will produce:** a folder, `chronologia/locale/<your-language-code>/`, holding those little word lists and one small settings file. When you are done, chronologia will understand phrases like *"next Friday"*, *"3 days ago"*, or *"5 June 2027"* written in your language.
@@ -17,7 +19,7 @@ see: docs/extraction.md, docs/languages/index.md
 **The one rule that matters most:** every word you add must come from a *real source*. A source is a dictionary, a grammar book or your own knowledge as a native speaker. Note the source in the file. This is how the project stays trustworthy. We come back to it near the end, but keep it in mind from the start.
 
 > Already a developer and just want the terse reference? The
-> ["How a language works"](extraction.md) section of the extraction guide is the
+> ["How a language works"](locale-data.md) section of the locale data page is the
 > compact version. This page is the friendly, step-by-step one.
 
 ---
@@ -436,7 +438,7 @@ A passing corpus means the engine returns the value the example says it should. 
 
 Most locales are **unverified but internally consistent**: their expected values are derived by arithmetic independent of the parser. That arithmetic has been re-derived against implementations sharing no code with it, but the *phrases* have had no native reader. An unidiomatic sentence with a correct date attached passes every check the project can run alone.
 
-A locale becomes verified when a speaker of it signs the corpus off. The reviewer is named where that has happened, with something a reader can go and check. Danish has one: @andlo, whose native review of the open questions in `docs/languages/da.md` is issues #887 and #888. Every other locale waits for a reader. Until a reader checks it, its corpus shows that the engine is self-consistent. It does not show that the engine understands the language.
+A locale becomes verified when a speaker of it signs the corpus off. The reviewer is named where that has happened, with something a reader can go and check. Danish has one: @andlo, whose native review of the open questions in `docs/languages/da.md` is recorded there. Every other locale waits for a reader. Until a reader checks it, its corpus shows that the engine is self-consistent. It does not show that the engine understands the language.
 
 Being a reviewer for a locale elsewhere in the organisation is not a record here. The name goes on this page when the person has read these files and said so where it can be cited.
 
@@ -613,7 +615,7 @@ Swap `"en"` for your language code and `"next friday"` for the equivalent phrase
 
 ---
 
-*Ready for the technical reference? The ["How a language works, and how to add one"](extraction.md) section of the extraction guide is the compact, developer-facing companion to this page.*
+*Ready for the technical reference? The ["How a language works, and how to add one"](locale-data.md) section of the locale data page is the compact, developer-facing companion to this page.*
 
 ---
-[← Reading dates written by humans](extraction.md) · [Home](index.md) · [Events and iCalendar →](events.md)
+[← Language coverage](language-coverage.md) · [Home](index.md) · [Events and iCalendar: one sentence in, a calendar entry out →](events.md)

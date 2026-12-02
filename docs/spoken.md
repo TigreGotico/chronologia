@@ -1,0 +1,89 @@
+# Speaking dates, times and years
+
+<!-- agent-hint
+covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json
+generated: no
+verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
+see: docs/extraction.md, docs/languages/pt.md
+-->
+
+This page answers: how do I turn a date, a time or a year into the words a person says aloud?
+
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese is the only language that has writer data. Every other language raises `UnsupportedForm`.
+
+```python
+from chronologia.spoken import spoken_date, spoken_time, spoken_year
+
+print(spoken_date("pt-PT", day=5, month=6, year=2027))   # cinco de junho de dois mil e vinte e sete
+print(spoken_time("pt-PT", 13, 30))                      # treze e trinta
+print(spoken_year("pt-PT", 1999))                        # mil novecentos e noventa e nove
+```
+
+The number words come from `numtag.spell`. The month names, the joiner between day, month and year, and the day periods come from `chronologia/locale/<lang>/spoken.json`. A tag that carries a private-use part (`pt-PT-x-lisbon`) falls back to its base tag.
+
+## A date
+
+`spoken_date` takes `day`, `month`, `year` and `weekday` as keyword arguments. Give any subset. `weekday` is 0 for Monday, as in `datetime.weekday()`.
+
+```python
+print(spoken_date("pt", day=5, month=6, year=2027, weekday=5))   # sábado cinco de junho de dois mil e vinte e sete
+print(spoken_date("pt", day=1))                                  # primeiro
+print(spoken_date("pt", month=3))                                # março
+print(spoken_date("pt", weekday=0))                              # segunda-feira
+```
+
+A date that does not exist raises `ValueError`:
+
+```python
+try:
+    spoken_date("pt", day=31, month=2, year=2000)
+except ValueError as err:
+    print(err)   # day 31 does not exist in month 2
+```
+
+## A clock time
+
+`spoken_time` takes the hour, the minute and options. The `style` option picks `digits` (the default), `units` or `phrase`. The `clock` option picks `24h` (the default) or `12h`. The `period` option adds the part of the day on the 12-hour clock. The `phrase` style needs the 12-hour clock.
+
+```python
+print(spoken_time("pt", 13, 30, style="units"))                          # treze horas e trinta minutos
+print(spoken_time("pt", 13, 30, clock="12h", style="phrase"))            # uma e meia
+print(spoken_time("pt", 13, 30, clock="12h", style="phrase", period=True))   # uma e meia da tarde
+print(spoken_time("pt", 0, 0, clock="12h", period=True))                 # meia-noite
+```
+
+An hour or a minute out of range raises `ValueError`.
+
+## A year
+
+`spoken_year` reads the years 1 to 9999:
+
+```python
+print(spoken_year("pt", 2000))   # dois mil
+```
+
+## Which languages write
+
+`writes(tag)` answers `True` when the tag has a date, a time and a year writer. `UnsupportedForm` is a subclass of `ValueError`. Its message names the tag and the form that has no reading.
+
+```python
+from chronologia.spoken import writes, UnsupportedForm
+
+print(writes("pt"), writes("pt-BR"), writes("en"))   # True True False
+
+try:
+    spoken_time("fr", 13)
+except UnsupportedForm as err:
+    print(err)   # fr: no time reading for this language
+
+try:
+    spoken_year("pt", 2000, ordinal=True)
+except UnsupportedForm as err:
+    print(err)   # pt: no year reading for an ordinal year
+```
+
+`revision()` returns the version string of the writer data.
+
+---
+[← Troubleshooting: why did I get None or a wrong date](troubleshooting.md) · [Home](index.md) · [How the extraction pipeline works →](architecture.md)
