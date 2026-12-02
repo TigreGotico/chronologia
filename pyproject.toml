@@ -19,6 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 # Natural-language date extraction (chronologia.extract / extract_timespan)
@@ -28,7 +29,7 @@ classifiers = [
 # .voc vocabulary bundles under chronologia/locale/. The calendrical core
 # (dates, spans, calendars, eras) runs on the standard library alone.
 dependencies = [
-    "numtag>=0.53.3a2",
+    "numtag>=0.58.0a6",
     "ovos-spec-tools>=1.5.0a1",
 ]
 

@@ -8,6 +8,8 @@ verify: grep -q 'REVISION = "[0-9a-f]\{40\}"' test/benchmark/score.py && python 
 see: docs/benchmarks.md, docs/transparency.md
 -->
 
+This page answers: how does CI score the benchmark dataset, and how do I raise a floor?
+
 The test suite scores the [chronologia-benchmark](https://huggingface.co/datasets/TigreGotico/chronologia-benchmark) dataset and compares the counts with stored floors. A drop in a count makes the test fail.
 
 ## What the dataset is
@@ -65,4 +67,4 @@ python tools/bench_floors.py --write
 The command scores all benches, prints the change for each bench and language, and writes `test/benchmark/floors.json`. Use `--bench <name>` to score only one bench. Without `--write`, the command only prints the changes.
 
 ---
-[← Benchmarks](benchmarks.md) · [Home](index.md) · [Transparency: how correctness is checked →](transparency.md)
+[← Benchmarking chronologia against other date parsers](benchmarks.md) · [Home](index.md) · [Transparency: how correctness is checked →](transparency.md)

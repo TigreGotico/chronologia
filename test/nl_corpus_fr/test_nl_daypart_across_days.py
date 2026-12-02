@@ -135,9 +135,6 @@ def test_the_refusal_does_not_reach_across_a_comma():
         pretokens("le soir de samedi à lundi", spec), spec)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "two weekdays in the text: the day part does not compose with the "
-    "first one and reads this evening, as on dev"))
 def test_evening_of_saturday_before_a_comma():
     # the evening of Saturday 28 November, from 18:00 to midnight
     r = parse("le soir de samedi, la réunion est reportée à lundi", THU)

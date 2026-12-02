@@ -234,6 +234,28 @@ def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
                                  if not (skip and k.endswith(skip)))
 
 
+def _article_count_lead(tokens, lo: int, hi: int, spec: LangSpec) -> Optional[int]:
+    """Index of the article in "<lead> un jour ouvré", where an indefinite
+    article just before the business unit counts one day.  Only a lead from
+    ``marker_business_lead.voc`` qualifies (a multi-word entry matches
+    consecutive tokens, "d ici"), so "un jour ouvrable comme un autre" names
+    no offset.  The unit must end its clause: "dans un jour ouvré normal"
+    names a kind of day, not a point in time."""
+    if hi < len(tokens) and not tokens[hi].break_before:
+        return None
+    leads = spec.connectors.get("business_lead", ())
+    art = lo - 1
+    if art < 1 or tokens[art].text not in spec.connectors.get("indef", ()):
+        return None
+    for lead in leads:
+        words = lead.split()
+        first = art - len(words)
+        if (first >= 0 and [t.text for t in tokens[first:art]] == words
+                and not any(t.break_before for t in tokens[first + 1:lo + 1])):
+            return art
+    return None
+
+
 def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
                         anchor: datetime,
                         jurisdiction: Optional[str],
@@ -274,6 +296,8 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
             count, start = int(tokens[j].value), j
         elif j >= 0 and tokens[j].text in nextw:
             count, start = 1, j
+        elif (lead := _article_count_lead(tokens, lo, hi, spec)) is not None:
+            count, start = 1, lead
         else:
             continue
         # an n-th business day of a month is a scoped_ordinal reading; this

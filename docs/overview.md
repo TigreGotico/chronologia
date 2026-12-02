@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: README.md, docs/index.md, docs/getting-started.md, docs/transparency.md
 -->
 
+This page answers: what are the main ideas of chronologia, and which guide covers each topic?
+
 This page gives the main ideas of chronologia on one page. [getting-started.md](getting-started.md) teaches them step by step.
 
 The public names are in `chronologia.__all__`. The library is in alpha. Signatures can change before a 1.0 release, so pin a version if you need stability.
@@ -70,13 +72,15 @@ Some dates cannot be computed by anyone. The library does not pretend otherwise.
 |---|---|---|
 | Who is this for? | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers and voice assistants. Start here. | [use-cases](use-cases.md) |
 | Reading human dates | `extract_timespan` turns a phrase into a span. Also durations, recurrences, candidates with character offsets, and how the vocabulary of a language works. | [extraction](extraction.md) |
+| Speaking dates | `chronologia.spoken` writes a date, a clock time and a year as words. Portuguese has writer data. | [spoken](spoken.md) |
+| Troubleshooting | Why a phrase gave `None` or an unexpected date, with a check for each cause. | [troubleshooting](troubleshooting.md) |
 | Calendars | Eighteen calendars beside the Gregorian: Julian, Revised Julian, Hebrew, Islamic, Solar Hijri, Chinese (1901 to 2099), Coptic, Ethiopian, Armenian, Berber, ancient Egyptian, Maya Long Count, French Republican, Bahá'í and ISO week. The Islamic calendar has an arithmetic form and the Saudi Umm al-Qura table. | [calendars](calendars.md) |
 | Calendar reforms | Thirteen timelines: Rome, Britain, Sweden, Russia, Greece, Japan, and the days that Samoa, the Philippines and Alaska deleted or lived twice. Ask for a deleted day and you get a typed `NeverExisted`. | [timelines](timelines.md) |
 | Deep time | The geological chart (170 entries) and ten regional archaeological ages. A British Late Bronze Age is not a Mesopotamian one. Radiocarbon ages calibrate through the published curve. | [deep-time](deep-time.md) |
 | Eras and rulers | BC/CE, Anno Mundi, Byzantine and Hijri years, Holocene, Unix time, Julian Day and Before Present. Regnal years: nengō, Roman consuls and three Egyptian chronologies. Roman Kalends, Nones and Ides in twelve locales. | [eras-and-rulers](eras-and-rulers.md) |
 | Recurrence | RFC 5545 RRULE: "every third Tuesday", Labor Day, Friday the 13th. A rule that names a date no year has raises an error. | [recurrence](recurrence.md) |
 | Events | A spoken sentence into a calendar entry, and iCalendar files in both directions. | [events](events.md) |
-| Civil holidays | Holidays for 260 jurisdictions as computed rules with observed-shift policies. 32 of them carry subdivisions, and Portugal goes down to municipal depth (about 300 concelhos). | [civil-holidays](civil-holidays.md) |
+| Civil holidays | Holidays for more than 250 jurisdictions as computed rules with observed-shift policies. Some of them carry subdivisions, and Portugal goes down to municipal depth (about 300 concelhos). | [civil-holidays](civil-holidays.md) |
 | Sun, moon and seasons | Sunrise, sunset, twilights, unequal hours and prayer times. Moon phases, solstices and equinoxes. Local mean time, leap seconds and the French Revolution's 10-hour clock. | [sun-moon-and-seasons](sun-moon-and-seasons.md) |
 | Timezones | Any `zoneinfo` zone as a timeline, with fall-back and spring-forward handled as typed answers. | [timezones](timezones.md) |
 | Beyond Earth | Mars Sol Date, Coordinated Mars Time and the Darian calendar. Cosmology: a Big Bang epoch as a span, the Hubble tension and Sagan's Cosmic Calendar. | [mars-and-beyond](mars-and-beyond.md) |
@@ -88,14 +92,14 @@ Every algorithm and every number in the data files comes from a cited published 
 
 ## How correctness is checked
 
-AI wrote and orchestrated chronologia, and a human maintainer directs and reviews it. No single maintainer speaks all 65 languages, so the method has to carry the correctness. Every algorithm comes from a named source. Every gold test value comes from hand arithmetic or an independent source, never from the code under test.
+AI wrote and orchestrated chronologia, and a human maintainer directs and reviews it. No single maintainer speaks all the languages, so the method has to carry the correctness. Every algorithm comes from a named source. Every gold test value comes from hand arithmetic or an independent source, never from the code under test.
 
 Where no citable source exists, the library refuses and documents the gap. Each language has a corpus of real phrases with hand-derived spans. A parity test checks every language against English span for span. [docs/transparency.md](transparency.md) lists the checks.
 
 ## Related projects
 
 - **[ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser)** is the voice-facing layer. It builds on chronologia and adds what an assistant needs: saying a date aloud and session handling.
-- **[numtag](https://github.com/TigreGotico/numtag)** finds every number in a text. It returns typed mentions with their spans and exact values. chronologia reads the numbers of 40 languages through it.
+- **[numtag](https://github.com/TigreGotico/numtag)** finds every number in a text. It returns typed mentions with their spans and exact values. chronologia reads the numbers of most languages through it.
 - **[ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools)** implements the OVOS formal specifications (template expander, locale loader, dialog renderer, language matcher, linter). chronologia loads its vocabulary files through it.
 
 ## License
@@ -103,4 +107,4 @@ Where no citable source exists, the library refuses and documents the gap. Each 
 Apache-2.0 © TigreGotico
 
 ---
-[Home](index.md) · [Getting started →](getting-started.md)
+[← Who is this for?](use-cases.md) · [Home](index.md) · [Getting started →](getting-started.md)

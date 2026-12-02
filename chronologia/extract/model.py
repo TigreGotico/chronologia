@@ -211,6 +211,11 @@ class TokenizerModes:
     # the decimal point (English), the dotted clock stays cue-licensed
     # through the ``DOTCLOCK``/``PADCLOCK`` slots instead.
     dotted_clock: bool = False
+    # the dotted clock binds as one token that keeps its dot spelling, so only
+    # a ``DOTCLOCK`` slot reads it and a bare "11.00" (a price, a version)
+    # never meets the colon ``CLOCK`` slot.  For a comma-decimal locale whose
+    # dotted clock needs a clock word beside it ("11.00 uur").
+    dotted_clock_cued: bool = False
 
 
 @dataclass(frozen=True)
@@ -422,6 +427,16 @@ class LangSpec:
     # word decides nothing, and the hour reads as if it stood alone.  A
     # surface here is also present in ``meridiems`` with 12.
     noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that start a contrasting clause ("but").  A day before one and a
+    # clock after it belong to different clauses.
+    contrast_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Subordinators and relative words ("that", "que", "dat").  A clock after
+    # one belongs to the subordinate clause, not to a day before it.
+    subordinators: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that may follow a clock and still belong to the clause the clock
+    # closes ("à 21 heures pour voir le film"); any other word after a clock
+    # opens a new clause ("Monday he said at 3 o'clock he left").
+    clock_tails: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
