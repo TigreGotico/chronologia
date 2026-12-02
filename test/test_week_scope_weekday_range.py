@@ -42,8 +42,6 @@ def test_week_scope_reaches_both_ends(text, lang, first, last, anchor):
         _day(anchor, *first), _day(anchor, *last) + timedelta(days=1))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/1452")
 def test_leading_week_scope_reaches_both_ends():
     anchor = _ANCHORS[0]
     got = extract_timespan("next week from wednesday to thursday", "en", anchor)

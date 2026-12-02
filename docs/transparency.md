@@ -8,6 +8,8 @@ verify: diff <(sed -n 's/^- \*\*\([a-z-]*\)\*\*:.*/\1/p' docs/transparency.md) <
 see: docs/civil-holidays.md, docs/benchmarks.md
 -->
 
+This page answers: which checks decide that the answers are right?
+
 The library is written by AI and directed and reviewed by a human maintainer. This page lists the checks that decide whether its answers are right, so a reader can judge the work without trusting either party.
 
 ## The method
@@ -36,4 +38,4 @@ The suite prints the counts per jurisdiction and tier. `test/holiday_golds/_tier
 The calendars were compared with an independent open-source implementation, and extraction was compared with `dateparser` and `dateutil` in the [benchmark](benchmarks.md). Easter dates are checked against published tables, prayer times against published timetables, and Mars dates against worked examples from NASA.
 
 ---
-[← Benchmarking chronologia against other date parsers](benchmarks.md) · [Home](index.md) · [Language provenance pages →](languages/index.md)
+[← Benchmark floor tests](benchmark-tests.md) · [Home](index.md) · [Language provenance pages →](languages/index.md)

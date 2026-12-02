@@ -1,12 +1,14 @@
 # Civil holidays
 
 <!-- agent-hint
-covers: holiday rules for 260 jurisdictions, subdivisions and the horizon of each table
+covers: holiday rules for more than 250 jurisdictions, subdivisions and the horizon of each table
 source: chronologia/civil_holidays/, chronologia/holiday_data/
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/civil-holidays.md
 see: docs/recurrence.md, docs/transparency.md
 -->
+
+This page answers: how do I find the holidays of a jurisdiction and see how far to trust them?
 
 This module lists the holidays of a year, but its main question is whether Monday is a holiday where *you* live. In most of the world the answer depends on your *municipality*, not your country.
 
@@ -27,7 +29,7 @@ assert "Corpo de Deus" in names          # Corpus Christi, Easter + 60
 
 ## How much is covered
 
-Rules ship for 260 jurisdictions, keyed by ISO 3166-1 alpha-2 code, one `chronologia/holiday_data/<code>.tab` file each, every one carrying the official source it was transcribed from. Thirty-two of them go below the national tier into states, cantons, provinces or municipalities. Asking for a code with no file is a `KeyError` naming the jurisdiction. So an unsupported country is loud rather than an empty list you might mistake for "no holidays this year".
+Rules ship for more than 250 jurisdictions, keyed by ISO 3166-1 alpha-2 code, one `chronologia/holiday_data/<code>.tab` file each, every one carrying the official source it was transcribed from. Some of them go below the national tier into states, cantons, provinces or municipalities. Asking for a code with no file is a `KeyError` naming the jurisdiction. So an unsupported country is loud rather than an empty list you might mistake for "no holidays this year".
 
 Depth varies more than breadth does. A jurisdiction file may carry only the national public days. It may carry the regional and religious tiers too. The call `coverage(jurisdiction, year)` reports whether the year you asked about resolves fully or leans on a prediction past a decree table's horizon. See [the horizon detector](#knowing-when-you-are-past-the-horizon) below.
 
@@ -242,4 +244,4 @@ Display translations live separately in `holiday_data/i18n/translations.tab` (`j
 New jurisdictions are data, not code: add a `.tab` file with its citations and the engine loads it.
 
 ---
-[← Mars and beyond](mars-and-beyond.md) · [Home](index.md) · [Design →](design.md)
+[← Mars and beyond](mars-and-beyond.md) · [Home](index.md) · [Command line →](command-line.md)

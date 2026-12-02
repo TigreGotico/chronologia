@@ -11,18 +11,12 @@ observational/astronomical calendars (sighting-based Hijri, Chinese) and no
 holiday resolution.  Tabular Hijri can differ by +-1 day from an
 observation-based sighting; that caveat is documented on ``islamic_civil``.
 
-Deliberately excluded (considered, not shipped): the **Burmese** (Makaranta /
-Thandeikta) and **Javanese** lunisolar calendars.  Neither reduces to a
-verifiable pure-arithmetic rule.  The Burmese watat (intercalary-month)
-determination depends on an apparent-solar-longitude excess and carries
-era-specific royal-decree exception years, so a faithful implementation needs
-embedded exception tables rather than a formula.  The Javanese 8-year windu
-cycle is nominally arithmetic (three 355-day "wuntu" years per windu), but its
-leap-year positions are reported inconsistently across sources and the system
-applies a 120-year "kurup" correction (the Aboge -> Asapon epoch shift) that
-moves the leap pattern; no single downloaded canonical source pins both the
-rule and datable gold values, so an implementation could not be verified.
-Rather than invent unverified leap rules, both are left out.
+Deliberately excluded: the **Burmese** and **Javanese** lunisolar calendars.
+The Burmese watat (intercalary month) rests on an apparent-solar-longitude
+excess with era-specific royal-decree exceptions; the Javanese windu leap
+positions and the 120-year kurup correction are reported inconsistently across
+sources.  No downloaded canonical source pins a verifiable rule with datable
+gold values for either.
 
 Every algorithm is transcribed from a downloaded canonical source, never
 from a conversion library:
@@ -924,9 +918,8 @@ def solar_hijri_from_jdn(jdn: int) -> Tuple[int, int, int]:
 #   positions (355-day Jemawal/Dal/Jimakir) and the 120-year kurup -1-day
 #   correction that distinguishes the two conventions are reported
 #   inconsistently across sources, and no single canonical source pins each
-#   variant's leap table together with datable civil gold conversions.  (This
-#   reaffirms the exclusion already documented in the module header, now with
-#   the tabulated mechanism available: the blocker is the data, not the code.)
+#   variant's leap table together with datable civil gold conversions.  The
+#   blocker is the data, not the code.
 # * **Observed Saudi Hijri** (``islamic_observed_sa``).  ``umm_al_qura`` already
 #   carries the official Saudi civil table; a *sighting-announced* table that
 #   differs from it would need a citable archive of the dates actually announced
@@ -1058,16 +1051,6 @@ def _validate_fields(cal, year: int, month: int, day: int) -> None:
 # have to thread raw integers through it.  ``CalendarDate`` is the object a
 # calendar hands back, and every ``Calendar``/``TabulatedCalendar`` grows a
 # ``date(...)`` / ``from_astro(...)`` pair so a round trip stays in objects.
-
-
-def _gregorian_jdn_of(moment) -> int:
-    """Proleptic-Gregorian JDN of any ``.year/.month/.day``-bearing instant.
-
-    Accepts an :class:`~chronologia.astrodate.AstroDate`, a ``datetime.date``
-    or a ``datetime.datetime`` interchangeably (time-of-day is ignored) — the
-    single coercion point behind every ``from_astro`` facade below.
-    """
-    return gregorian_to_jdn(moment.year, moment.month, moment.day)
 
 
 @dataclass(frozen=True)
@@ -1244,7 +1227,8 @@ class TabulatedCalendar:
         ``moment`` is any ``AstroDate``/``date``/``datetime``; raises
         :class:`CalendarRangeError` when the instant is outside the table.
         """
-        y, m, d = self.from_jdn(_gregorian_jdn_of(moment))
+        y, m, d = self.from_jdn(
+            gregorian_to_jdn(moment.year, moment.month, moment.day))
         return CalendarDate(self.key, y, m, d)
 
 
@@ -1376,7 +1360,8 @@ class Calendar:
         ``moment`` is any ``AstroDate``/``date``/``datetime`` (the Gregorian
         instant); returns the matching civil date in this calendar's numbering.
         """
-        y, m, d = self.from_jdn(_gregorian_jdn_of(moment))
+        y, m, d = self.from_jdn(
+            gregorian_to_jdn(moment.year, moment.month, moment.day))
         return CalendarDate(self.key, y, m, d)
 
 

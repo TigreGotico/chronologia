@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/timezones.md, docs/calendars.md
 -->
 
+This page answers: how does the library handle a calendar reform or a jump of the date line?
+
 The other guides describe calendars as tidy machines. You feed one a date and get back a day on the number line, for ever, in both directions. But real history is not tidy. Popes, parliaments, tsars and emperors have each decreed that *tomorrow shall be called something the calendar would never have produced on its own.*
 
 A **timeline** is how this library remembers those decrees for one country or jurisdiction.

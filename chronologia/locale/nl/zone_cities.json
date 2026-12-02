@@ -63,10 +63,12 @@
    "Singapore"
   ],
   "Asia/Tokyo": [
-   "Tokio"
+   "Tokio",
+   "Tokiose"
   ],
   "Australia/Sydney": [
-   "Sydney"
+   "Sydney",
+   "Sydneyse"
   ]
  }
 }

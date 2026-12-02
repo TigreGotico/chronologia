@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/calendars.md, docs/timelines.md
 -->
 
+This page answers: how do I read a year in an era, a regnal year or a Roman date?
+
 The same year has been numbered many different ways. "2024" to you is "5784" in a Jewish calendar and "1445" in an Islamic one. It is "Reiwa 6" in Japan. An ancient Roman says "the consulship of so-and-so".
 
 None of these are wrong. They are different ways of *counting* the same procession of years. This page is about three counting systems. The fixed ones are called **eras**. The ones tied to who was on the throne are **regnal years**. The third is the way the Romans named the days of a month.
@@ -264,4 +266,4 @@ Roman anchors accepted by `roman_to_julian`: `"kalends"`, `"nones"`, `"ides"`. T
 Movable feasts in `MOVABLE_FEAST_OFFSETS` (day offset from Easter): `ash_wednesday` (−46), `palm_sunday` (−7), `good_friday` (−2), `ascension` (+39), `pentecost` (+49), `trinity_sunday` (+56), `corpus_christi` (+60). Fixed feasts in `FIXED_FEASTS`: `christmas`, `epiphany`, `assumption`, `all_saints`.
 
 ---
-[← Calendars](calendars.md) · [Home](index.md) · [Sun, moon, and seasons →](sun-moon-and-seasons.md)
+[← Calendars](calendars.md) · [Home](index.md) · [Sun, moon and seasons →](sun-moon-and-seasons.md)

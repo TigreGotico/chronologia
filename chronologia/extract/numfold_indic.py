@@ -83,6 +83,9 @@ def _surfaces(name: str) -> frozenset:
 _PAST_VERBS = _surfaces("marker_tense_past.voc")
 _FUTURE_VERBS = _surfaces("marker_tense_future.voc")
 _FUTURE_SUFFIXES = tuple(_surfaces("marker_tense_future_suffix.voc"))
+_PROSPECTIVE = _surfaces("marker_tense_prospective.voc")
+_PROSPECTIVE_STEM = tuple(_surfaces("marker_tense_prospective_stem.voc"))
+_PRESENT_AUX = _surfaces("marker_tense_present_aux.voc")
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -102,6 +105,25 @@ def _is_ease_noun(tokens: Tuple[Token, ...], i: int) -> bool:
     return j < len(tokens) and tokens[j].text in _EASE_VERBS
 
 
+_JOINED = tuple(stem + p for stem in _PROSPECTIVE_STEM for p in _PROSPECTIVE)
+
+
+def _is_prospective(words) -> bool:
+    """A verb stem in -ने, वाला and a present auxiliary: "about to".
+
+    The suffix is written apart ("जाने वाला हूँ") or joined ("जानेवाला हूँ").
+    """
+    for i in range(len(words) - 1):
+        if words[i + 1] not in _PRESENT_AUX:
+            continue
+        w = words[i]
+        if w.endswith(_JOINED) and w not in _JOINED:
+            return True
+        if w in _PROSPECTIVE and i and words[i - 1].endswith(_PROSPECTIVE_STEM):
+            return True
+    return False
+
+
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
@@ -116,7 +138,8 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
             continue
         after = {tok.text for tok in tokens[i + 1:]}
         past = bool(after & _PAST_VERBS)
-        future = bool(after & _FUTURE_VERBS) or any(
+        future = bool(after & _FUTURE_VERBS) or _is_prospective(
+            [tok.text for tok in tokens[i + 1:]]) or any(
             w.endswith(s) and len(w) > len(s)
             for w in after for s in _FUTURE_SUFFIXES)
         if past != future:
