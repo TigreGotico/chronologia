@@ -25,6 +25,10 @@ def _parse(text):
 @pytest.mark.parametrize("text,expected,remainder", [
     # p. 939: "seld azekka, après-demain."
     ("seld azekka", MIDNIGHT + timedelta(days=2), ""),
+    # annexed form after "seld" (by analogy, see named_day_2.voc)
+    ("seld uzekka", MIDNIGHT + timedelta(days=2), ""),
+    ("Ad nruḥ ɣer Bgayet seld uzekka akken ad nwali tamɣart.", MIDNIGHT + timedelta(days=2),
+     "Ad nruḥ ɣer Bgayet akken ad nwali tamɣart"),
     # p. 938: "ḥebbṛ i wass-a, ḥebbṛ i uzekka" (annexed today, tomorrow)
     ("ḥebbṛ i uzekka", MIDNIGHT + timedelta(days=1), "ḥebbṛ i"),
     ("ḥebbṛ i wass-a", MIDNIGHT, "ḥebbṛ i"),
