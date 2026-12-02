@@ -23,29 +23,29 @@ from chronologia import extract_timespan
 from datetime import datetime
 
 # a fixed anchor so the examples are reproducible: a Tuesday in June 2017
-now = datetime(2017, 6, 27)
+today = datetime(2017, 6, 27)
 
 # a bare name -> the next occurrence on or after today.  Christmas is still
 # ahead this year, so it is this year's 25 December (a whole-day span).
-span, _ = extract_timespan("christmas", "en", now)
+span, _ = extract_timespan("christmas", "en", today)
 print(span.start, span.width)  # 2017-12-25T00:00:00 1 day, 0:00:00
 
 # Easter has already passed in 2017 (16 April), so a bare "easter" rolls to
 # next year's, resolved through the computus engine, not a table.
-span, _ = extract_timespan("when is easter", "en", now)
+span, _ = extract_timespan("when is easter", "en", today)
 print(span.start.year, span.start.month, span.start.day)   # 2018 4 1
 
 # "next" is strictly future; "last" is the most recent past occurrence.
-print(extract_timespan("next christmas", "en", now)[0].start)  # 2017-12-25T00:00:00
-print(extract_timespan("last easter", "en", now)[0].start)  # 2017-04-16T00:00:00
+print(extract_timespan("next christmas", "en", today)[0].start)  # 2017-12-25T00:00:00
+print(extract_timespan("last easter", "en", today)[0].start)  # 2017-04-16T00:00:00
 
 # an explicit year pins that year's occurrence, no roll.
-print(extract_timespan("easter 2020", "en", now)[0].start)  # 2020-04-12T00:00:00
+print(extract_timespan("easter 2020", "en", today)[0].start)  # 2020-04-12T00:00:00
 
 # the same meaning in other languages, each in its own spoken form.
-print(extract_timespan("natal", "pt", now)[0].start)  # 2017-12-25T00:00:00
-print(extract_timespan("quand est pâques", "fr", now)[0].start)  # 2018-04-01T00:00:00
-print(extract_timespan("weihnachten", "de", now)[0].start)  # 2017-12-25T00:00:00
+print(extract_timespan("natal", "pt", today)[0].start)  # 2017-12-25T00:00:00
+print(extract_timespan("quand est pâques", "fr", today)[0].start)  # 2018-04-01T00:00:00
+print(extract_timespan("weihnachten", "de", today)[0].start)  # 2017-12-25T00:00:00
 ```
 
 `explain` traces the binding: it shows which well-known holiday key the surface resolved to and the jurisdiction and official name the surface was harvested from. So you can always see *why* a word bound a holiday.
@@ -88,14 +88,14 @@ The annotations are correct by construction. A row gets a key only where the com
 
 ```python
 # each holiday in a language that actually names it.
-print(extract_timespan("when is eid", "en", now)[0].start)  # 2018-06-15T00:00:00
-print(extract_timespan("chinese new year", "en", now)[0].start)  # 2018-02-16T00:00:00
-print(extract_timespan("diwali 2026", "en", now)[0].start)  # 2026-11-08T00:00:00
-print(extract_timespan("hanukkah", "en", now)[0].start)  # 2017-12-13T00:00:00
+print(extract_timespan("when is eid", "en", today)[0].start)  # 2018-06-15T00:00:00
+print(extract_timespan("chinese new year", "en", today)[0].start)  # 2018-02-16T00:00:00
+print(extract_timespan("diwali 2026", "en", today)[0].start)  # 2026-11-08T00:00:00
+print(extract_timespan("hanukkah", "en", today)[0].start)  # 2017-12-13T00:00:00
 
 # native scripts resolve the same way (Arabic / Hebrew locales).
-print(extract_timespan("عيد الفطر", "ar", now)[0].start)  # 2018-06-15T00:00:00
-print(extract_timespan("חנוכה", "he", now)[0].start)  # 2017-12-13T00:00:00
+print(extract_timespan("عيد الفطر", "ar", today)[0].start)  # 2018-06-15T00:00:00
+print(extract_timespan("חנוכה", "he", today)[0].start)  # 2017-12-13T00:00:00
 ```
 
 ### Jurisdiction-bound names, one word, many countries
@@ -106,11 +106,11 @@ Father's Day is the 3rd Sunday of June in the US and France. It is 19 March (St 
 
 ```python
 # US: 2nd Sun May
-print(extract_timespan("mother's day", "en", now)[0].start)  # 2018-05-13T00:00:00
+print(extract_timespan("mother's day", "en", today)[0].start)  # 2018-05-13T00:00:00
 # PT: 1st Sun May
-print(extract_timespan("dia da mãe", "pt", now)[0].start)  # 2018-05-06T00:00:00
+print(extract_timespan("dia da mãe", "pt", today)[0].start)  # 2018-05-06T00:00:00
 # FR: last Sun May
-print(extract_timespan("fête des mères", "fr", now)[0].start)  # 2018-05-27T00:00:00
+print(extract_timespan("fête des mères", "fr", today)[0].start)  # 2018-05-27T00:00:00
 ```
 
 Names with no single implied country are deliberately **left unresolved**: "independence day" in English could mean any of dozens of nations. So the library binds it to none of them. A jurisdiction word is needed to disambiguate it, and guessing would give a wrong answer. Thanksgiving binds the **US** rule (4th Thursday of November) for English. Canada's Thanksgiving (2nd Monday of October) is a genuinely different rule and is not silently resolved to the US date.

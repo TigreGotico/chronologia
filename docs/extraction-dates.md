@@ -340,15 +340,15 @@ assert (span.start.year, span.start.month, span.start.day) == (1992, 1, 1)
 
 A bare marker with no offset in front of it is **not** anchored arithmetic: "after easter" is still just Easter, unchanged. The pass only fires when a resolvable reference carries an offset pre-amble.
 
-## Ordinal counting from now
+## Ordinal counting from the anchor
 
-A weekday can also be *counted* from the anchor. The English "3 fridays from now" is the third Friday strictly after the anchor, and "2 mondays ago" is the second Monday strictly before it. "The weekend after next" skips the next weekend and takes the one following. These do not lean on a reference date. They count occurrences from the anchor, so they resolve straight from the words.
+A weekday can also be *counted* from the anchor. The Portuguese "3 sextas a partir de agora" is the third Friday strictly after the anchor, and the English "2 mondays ago" is the second Monday strictly before it. "The weekend after next" skips the next weekend and takes the one following. These do not lean on a reference date. They count occurrences from the anchor, so they resolve straight from the words.
 
 ```python
 anchor = datetime(2017, 6, 27)          # Tuesday
 
 # Fridays after the anchor: 30 Jun, 7 Jul, 14 Jul, the third is 14 Jul.
-span, _ = extract_timespan("3 fridays from now", "en", anchor)
+span, _ = extract_timespan("3 sextas a partir de agora", "pt", anchor)
 assert (span.start.year, span.start.month, span.start.day) == (2017, 7, 14)
 
 span, _ = extract_timespan("2 mondays ago", "en", anchor)
@@ -362,7 +362,7 @@ span, _ = extract_timespan("el fin de semana después del próximo", "es", ancho
 assert (span.start.year, span.start.month, span.start.day) == (2017, 7, 15)
 ```
 
-"N weekdays from now" is idiomatic in English, Portuguese, Spanish and French, each in its own words: "3 sextas a partir de agora", "3 viernes a partir de ahora", "3 vendredis à partir de maintenant". German has no clean trailing "from now" form for it, so German carries only "the weekend after next" here.
+Counting a weekday forward from the anchor is idiomatic in Portuguese, Spanish and French, each in its own words: "3 sextas a partir de agora", "3 viernes a partir de ahora", "3 vendredis à partir de maintenant". English and German have no such trailing form, so they carry only "the weekend after next" here.
 
 ## Quarters and ISO weeks
 

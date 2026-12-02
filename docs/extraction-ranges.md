@@ -46,9 +46,9 @@ They are not open ranges that run to the anchor. The named limit is included. Th
 
 ```python
 extract_timespan("until friday", "en", datetime(2017, 6, 27, 13, 4))[0]
-# [2017-06-27 13:04, 2017-07-01)  -- now through the whole of Friday
+# [2017-06-27 13:04, 2017-07-01)  -- the anchor through the whole of Friday
 extract_timespan("since 2010", "en", datetime(2017, 6, 27, 13, 4))[0]
-# [2010-01-01, 2017-06-27 13:04)  -- start of 2010 up to now
+# [2010-01-01, 2017-06-27 13:04)  -- start of 2010 up to the anchor
 ```
 
 The `until`/`through` (open start) and `since` (open end) surfaces are per-language range markers. "bis freitag" / "seit 2010" (de), "jusqu'à vendredi" / "depuis 2010" (fr), "até sexta-feira" / "desde 2010" (pt) and "hasta viernes" / "desde 2010" (es) behave the same way.
