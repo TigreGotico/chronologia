@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/recurrence.md, docs/extraction.md
 -->
 
+This page answers: how do I turn a sentence into a titled event and write it as an `.ics` file?
+
 This guide is for someone who has never used `chronologia` before. It teaches every term as it appears. Every code block below runs. The test suite executes them, so you can copy any of them as written.
 
 By the end you can turn a sentence a person might *say* into a structured calendar entry. An example is "my weekly meeting every wednesday at 9 for 30 minutes". You can then write the entry as a standards-compliant `.ics` file. Google Calendar, Apple Calendar and Outlook import that file.
@@ -129,4 +131,4 @@ except ValueError:
 - [Getting started](getting-started.md), what a `DateSpan` is and how its two edges carry the referential width of a phrase.
 
 ---
-[← Adding a language](adding-a-language.md) · [Home](index.md) · [Recurrence rules →](recurrence.md)
+[← Adding a language](adding-a-language.md) · [Home](index.md) · [Recurrence rules (RFC 5545 RRULE) →](recurrence.md)

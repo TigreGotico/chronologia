@@ -1,0 +1,120 @@
+# Locale data files
+
+<!-- agent-hint
+covers: how the .voc, lang.json, tab and json files of a locale drive extraction, with one worked example of adding a word
+source: chronologia/locale/, chronologia/extract/loader.py, chronologia/extract/schema.py, test/test_locale_schema.py
+generated: no
+verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/locale-data.md
+see: docs/adding-a-language.md, docs/architecture.md, docs/language-coverage.md
+-->
+
+This page answers: which file do I edit to change what a language reads?
+
+## The data files
+
+Each file has one job. A change to a file changes only what that file drives.
+
+| File | Folder under `chronologia/` | What it drives |
+|---|---|---|
+| `<slot>.voc` | `locale/<code>/` | The surface words of one slot, one word per line. A `#` header says where the words come from. |
+| `lang.json` | `locale/<code>/` | Tokenizer options, the constructions that the language enables and their orders, calendar conventions and the number fold. |
+| `zone_cities.json` | `locale/<code>/` | The cities and the time cues that make a clock time zone-qualified. |
+| `spoken.json` | `locale/pt/` | The writer data of [`chronologia.spoken`](spoken.md). |
+| `<code>.tab` | `holiday_data/` | The holiday rules of one jurisdiction, with their source. See [civil holidays](civil-holidays.md). |
+| `*.tab` | `calendar_data/` | Calendar tables, such as the Umm al-Qura months and the Attic archons. |
+| `branch_priors.json` | `data/` | The priors and the cut-offs of the [confidence score](extraction-confidence.md). |
+
+## How a language works, and how to add one
+
+Every language is **data only**. There is no per-language code: the engine core (tokenizer, normaliser, compiler, matcher, resolver) is shared, and a language is a directory under `chronologia/locale/<code>/`:
+
+- **`*.voc` vocabulary files**: one *slot* per file, one surface form per line. The filename is the slot. `month_6.voc` lists the words for the sixth Gregorian month (`june`, `jun`). `weekday_0.voc` the words for Monday. `unit_day.voc` the words meaning "day". `marker_next.voc` the words meaning "next". Non-Gregorian months use `month_<calendar>_<n>.voc` (e.g. `month_islamic_civil_9.voc` is Ramadan), where `<calendar>` must be a calendar the core knows. In Hebrew, a Hebrew-calendar year in traditional *gematria* letter-numerals reads like the digit form. `15 אדר תשפ״ה` resolves the same as `15 אדר 5785`. The *small count* drops the implied 5000, and the full count `ה׳תשפ״ה` reads too. So a Hebrew month followed by a gematria year lands on the same Gregorian span as its numeric equivalent.
+- **`lang.json`** holds one stanza per language: tokenizer options, the constructions that the language enables, and calendar conventions. The conventions are day and month order, hemisphere, week start and `weekend_start`. The setting `weekend_start` is the first day of the two-day weekend, as a weekday index with Monday=0. The default is Saturday. Israel and much of the Arab world set `4` for a Friday-Saturday weekend), and an optional `hook`. The tokenizer is script-agnostic, so right-to-left locales (Arabic, Hebrew) and mixed-direction strings, Western or Arabic-Indic digits embedded in RTL text, need no special handling.
+
+The vocabulary files are loaded through **ovos-spec-tools**, the shared `/locale` convention. Spelled-out numbers ("twenty fifth", "three") are folded to digits before matching. So a slot binds the same whether the writer typed `5` or `five`. **numtag** reads the numbers of most languages ([the table](languages/index.md) lists them).
+
+To add a language, create `chronologia/locale/<code>/`, translate the `.voc` surface forms, and write a `lang.json` that sets the conventions and lists the constructions the language supports. Start by copying the closest existing language and replacing the surfaces, no Python required.
+
+### The locale data contract, validated on load
+
+A locale is not free-form data: it must satisfy a **schema** the engine derives from itself and checks the moment a language is loaded (see `chronologia/extract/schema.py`). The loader checks this eagerly. A broken locale fails **loudly** with the language code and the exact field at fault. It does not silently produce a construction that can never match. The contract is:
+
+- **Order strings use the fixed slot alphabet**. Every `orders` entry is a space-separated sequence of *slots* (uppercase, `MONTH`, `NUM`, `SEASON`, …) and *connector literals* (lowercase, `of`, `year_word`, `ago`). The slot alphabet is exactly the set the matcher's `_bind` recognises. A mistyped slot (`MOMTH`) is rejected. A trailing `?` marks a single optional element (`YEAR?`). A `?` anywhere else is malformed.
+- **Every required slot must have vocabulary**. An order is *reachable* only if each non-optional slot and connector has a non-empty backing `.voc` in this locale. `of` needs `marker_of.voc`. `SEASON` needs the `season_*.voc` files. `CAL_MONTH` needs `month_<calendar>_<n>.voc`. An order whose vocabulary was never translated is dead data and is reported. Drop the order, or supply the missing surfaces. Numeric/regex slots (`NUM`, `YEAR`, `ORD`, `ISO`, …) need no vocabulary and are always reachable.
+- **Only known keys**. The loader rejects unknown top-level keys, unknown `conventions`, `tokenizer` and `guards` keys, and unknown per-construction flags (only `prefer_future`, `group`, `calendar` and `calendar_year_range` exist). It rejects construction names that the engine does not rank, and `group` values other than `classical`.
+- **Quantifier keys are numeric strings**. Each key under `quantifiers` is the numeric value its surface forms mean (`"2": ["couple", "pair"]`), so a non-numeric key is rejected.
+
+The locale linter in `test/test_locale_schema.py` enforces two further **data-quality** rules. A defect fails the case of that language. A `.voc` must contain no **duplicate** surface and no surface that **normalises to empty**. A non-English `period_part_*.voc` (the early/mid/late words) must not be left byte-identical to English, the tell-tale of an untranslated placeholder. Run `pytest test/test_locale_schema.py` after editing a locale.
+
+### Worked example: add a word
+
+The English phrase "the forthcoming friday" reads only "friday". The word "forthcoming" binds to no slot, so it stays outside the match. The slot that holds "next" is `marker_next`, and its file is `chronologia/locale/en/marker_next.voc`. Adding a line to that file adds a word to the slot.
+
+The example works on a copy of the English locale, so that the installed package stays unchanged. `load_lang_spec` takes the folder of the locales as its second argument:
+
+```python
+import os
+import shutil
+import tempfile
+
+import chronologia
+from chronologia.extract import DateTimeEngine, load_lang_spec
+
+locale_dir = os.path.join(os.path.dirname(chronologia.__file__), "locale")
+work = tempfile.mkdtemp()
+shutil.copytree(os.path.join(locale_dir, "en"), os.path.join(work, "en"))
+
+def read(text):
+    engine = DateTimeEngine(load_lang_spec("en", work))
+    return [(m.construction, m.span) for m in engine.matcher.match(engine.tokenize(text))]
+
+print(read("the forthcoming friday"))   # [('weekday_ref', (2, 3))]
+
+with open(os.path.join(work, "en", "marker_next.voc"), "a", encoding="utf-8") as voc:
+    voc.write("forthcoming\n")
+
+print(read("the forthcoming friday"))   # [('weekday_ref', (1, 3))]
+shutil.rmtree(work)
+```
+
+The match grew from the token range `(2, 3)`, "friday" alone, to `(1, 3)`, "forthcoming friday". To make the same change for real, take these steps:
+
+1. Add the word to the `.voc` file of the language in `chronologia/locale/<code>/`.
+2. Put the source of the word in the `#` header of the file: a dictionary, a grammar, a style guide, or the name of the native speaker who confirmed it. A word with no source does not ship.
+3. Add a corpus case with a hand-derived expected span in `test/nl_corpus_<code>/`. See [the corpus convention](#the-corpus-convention-and-the-cross-language-parity-contract).
+4. Run `pytest test/test_locale_schema.py` and the corpus of the language.
+
+[Adding a language](adding-a-language.md) shows the same steps for a whole locale.
+
+### Performance: lazy, cached per-locale loading
+
+`import chronologia` reads **no** locale data: not one of the `locale/<code>/` directories is touched at import. The library reads, expands and compiles the vocabulary of a language into an engine the **first** time you call an `extract_*` function for it. It then caches that engine for the lifetime of the process. A second call for the same language never reads a file again.
+
+So an embedded voice target that speaks one language pays for one locale, not all of them, and pays for it once. A lock guards the cache. So concurrent first calls from different threads are safe: each language is compiled once, and every later call returns the identical engine.
+
+The first call for a language expands its `.voc` files and loads its number reader. The first call in a process also loads the numtag lexicons. Depending on the language and the machine, that first call takes from a fraction of a second to a few seconds. Later calls for the same language take milliseconds.
+
+Loading is **linear** in the number of vocabulary files. Reading a locale builds its name→templates map once and expands each file against it. The loader does not scan the whole locale tree again for each file.
+
+The civil-holiday engine loads the same way: a jurisdiction's `.tab` rule file is parsed and cached on first lookup (`holidays_for("PT", 2027)`), never at import, under its own lock.
+
+## The testing doctrine: a corpus first
+
+The contract this module is held to is not "the internals do X". It is "a sentence that a human would say resolves to the right span." So the tests are a **corpus** of hundreds of natural phrases. Each asserts the exact span. Hand work or independent date arithmetic derives the expected value, and it never touches the engine.
+
+A test never pins the engine's own output as the expected answer (that would only prove the code equals itself). When you add a language or a construction, add corpus cases in the same spirit. Write real sentences, and write cases that *break* the parse, not only the happy path.
+
+## The corpus convention (and the cross-language parity contract)
+
+A language opts into span-native extraction by shipping a **corpus package** at `test/nl_corpus_<code>/`. It is a directory of parametrised `test_nl_*.py` modules. Each case is a real sentence that asserts the exact span, with the expected value derived by hand. `test/test_language_parity.py` is the structural guard over that convention.
+
+It is **discovery-based**: it finds corpus packages by directory name, with no hardcoded language list. So a language lands its package and is validated automatically. Parallel branches never collide on that file. It enforces three things per discovered corpus:
+
+- the corpus backs a real `locale/<code>/lang.json`.
+- the corpus collects **at least 100 cases**.
+- every non-reference corpus ships a **semantic-parity block**. It is `nl_corpus_<code>/parity.py`, a `PARITY` list of `(<code> phrase, English phrase)` pairs. Every pair resolves to the **same span** in that language as in the English reference corpus.
+
+The reference language `en` is exempt from the parity-block requirement. It *is* the reference the others are measured against. Languages whose locale predates the convention have no package. Adding one opts them in.
+
+---
+[← How the extraction pipeline works](architecture.md) · [Home](index.md) · [Language coverage →](language-coverage.md)

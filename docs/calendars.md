@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/eras-and-rulers.md, docs/timelines.md
 -->
 
+This page answers: which calendars are built in, and how do I convert a date between them?
+
 A calendar is just an agreement about how to name days. Humanity has invented dozens of these agreements, and this library speaks eighteen of them. This page introduces each calendar in plain language and shows how to translate dates in and out of it. It also says how far you can trust each one.
 
 ## How a conversion works

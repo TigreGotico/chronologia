@@ -1,0 +1,123 @@
+[
+ {
+  "locale": "pt",
+  "dates": 175,
+  "clock": 321,
+  "durations": 18,
+  "relative days": 127,
+  "ranges": 112,
+  "recurrence": 139,
+  "holidays": 360,
+  "spoken": 1143
+ },
+ {
+  "locale": "es",
+  "dates": 63,
+  "clock": 166,
+  "durations": 31,
+  "relative days": 102,
+  "ranges": 172,
+  "recurrence": 42,
+  "holidays": 621,
+  "spoken": 0
+ },
+ {
+  "locale": "fr",
+  "dates": 230,
+  "clock": 199,
+  "durations": 19,
+  "relative days": 100,
+  "ranges": 340,
+  "recurrence": 39,
+  "holidays": 451,
+  "spoken": 0
+ },
+ {
+  "locale": "it",
+  "dates": 47,
+  "clock": 194,
+  "durations": 8,
+  "relative days": 86,
+  "ranges": 140,
+  "recurrence": 18,
+  "holidays": 341,
+  "spoken": 0
+ },
+ {
+  "locale": "de",
+  "dates": 69,
+  "clock": 102,
+  "durations": 28,
+  "relative days": 44,
+  "ranges": 413,
+  "recurrence": 40,
+  "holidays": 768,
+  "spoken": 0
+ },
+ {
+  "locale": "nl",
+  "dates": 659,
+  "clock": 156,
+  "durations": 19,
+  "relative days": 31,
+  "ranges": 313,
+  "recurrence": 11,
+  "holidays": 696,
+  "spoken": 0
+ },
+ {
+  "locale": "da",
+  "dates": 33,
+  "clock": 116,
+  "durations": 16,
+  "relative days": 30,
+  "ranges": 345,
+  "recurrence": 19,
+  "holidays": 391,
+  "spoken": 0
+ },
+ {
+  "locale": "kab",
+  "dates": 98,
+  "clock": 85,
+  "durations": 13,
+  "relative days": 27,
+  "ranges": 6,
+  "recurrence": 8,
+  "holidays": 7,
+  "spoken": 0
+ },
+ {
+  "locale": "hi",
+  "dates": 52,
+  "clock": 47,
+  "durations": 0,
+  "relative days": 71,
+  "ranges": 20,
+  "recurrence": 27,
+  "holidays": 0,
+  "spoken": 0
+ },
+ {
+  "locale": "bn",
+  "dates": 0,
+  "clock": 18,
+  "durations": 0,
+  "relative days": 6,
+  "ranges": 0,
+  "recurrence": 0,
+  "holidays": 0,
+  "spoken": 0
+ },
+ {
+  "locale": "mwr",
+  "dates": 5,
+  "clock": 16,
+  "durations": 0,
+  "relative days": 10,
+  "ranges": 0,
+  "recurrence": 0,
+  "holidays": 0,
+  "spoken": 0
+ }
+]
