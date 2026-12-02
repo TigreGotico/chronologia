@@ -28,6 +28,7 @@ ISSUE = "https://github.com/TigreGotico/chronologia/issues/1656"
      datetime(2017, 6, 27, 21, 0)),
     ("nl", "Morgen kom ik om 9 uur.", datetime(2017, 6, 28, 9, 0)),
     ("en", "Tomorrow, the big museum opens at 10 am.", datetime(2017, 6, 28, 10, 0)),
+    ("da", "I morgen åbner museet klokken 10.", datetime(2017, 6, 28, 10, 0)),
 ])
 def test_a_clause_opening_day_times_its_clock(lang, text, expected):
     got = extract_timespan(text, lang, ANCHOR)
@@ -56,3 +57,48 @@ def test_a_clause_opening_day_times_its_clock(lang, text, expected):
 def test_two_clauses_keep_the_day_alone(lang, text, expected):
     got = extract_timespan(text, lang, ANCHOR)
     assert got.span.start.datetime() == expected
+
+
+D = datetime
+SUBORDINATE = [
+    ("en", "On Friday we discussed the train that left at 7:15.", D(2017, 6, 30)),
+    ("pt", "Ontem ele disse que saía às 3.", D(2017, 6, 26)),
+    ("es", "El lunes dijo que salía a las 3.", D(2017, 7, 3)),
+    ("fr", "Lundi il a dit qu'il partait à 15 heures.", D(2017, 7, 3)),
+    ("en", "On Monday I met the man who arrives at 5 pm.", D(2017, 7, 3)),
+    ("en", "Tomorrow I will ask whether the shop opens at 9 am.", D(2017, 6, 28)),
+    ("en", "On Friday she asked if the bus leaves at 8 am.", D(2017, 6, 30)),
+    ("en", "Saturday we stay home because the bank closes at 4 pm.", D(2017, 7, 1)),
+    ("en", "Yesterday I saw the film which starts at 9 pm.", D(2017, 6, 26)),
+    ("pt", "Amanhã vou perguntar quando abre a loja às 9 horas.", D(2017, 6, 28)),
+    ("pt", "No sábado conheci o homem que chega às 5 horas.", D(2017, 7, 1)),
+    ("pt", "Segunda-feira ele perguntou se o autocarro sai às 8.", D(2017, 7, 3)),
+    ("es", "Mañana pregunto cuando abre la tienda a las 9.", D(2017, 6, 28)),
+    ("es", "El viernes vi el tren que sale a las 7.", D(2017, 6, 30)),
+    ("es", "El sábado me quedo porque el banco cierra a las 4.", D(2017, 7, 1)),
+    ("fr", "Demain je demande si le magasin ouvre à 9 heures.", D(2017, 6, 28)),
+    ("fr", "Vendredi j'ai vu le train qui part à 7 heures.", D(2017, 6, 30)),
+    ("fr", "Samedi nous restons parce que la banque ferme à 16 heures.", D(2017, 7, 1)),
+    ("it", "Domani chiedo quando apre il negozio alle 9.", D(2017, 6, 28)),
+    ("it", "Venerdì ho visto il treno che parte alle 7.", D(2017, 6, 30)),
+    ("it", "Sabato restiamo perché la banca chiude alle 4.", D(2017, 7, 1)),
+    ("nl", "Morgen vraag ik of de winkel om 9 uur opent.", D(2017, 6, 28)),
+    ("nl", "Vrijdag zag ik de trein die om 7 uur vertrok.", D(2017, 6, 30)),
+    ("nl", "Zaterdag blijven we thuis omdat de bank om 4 uur sluit.", D(2017, 7, 1)),
+    ("da", "Mandag sagde han at toget kører klokken 15.", D(2017, 7, 3)),
+    ("da", "Fredag så jeg toget som kører klokken 7.", D(2017, 6, 30)),
+    ("da", "I morgen spørger jeg om butikken åbner klokken 9.", D(2017, 6, 28)),
+]
+
+
+@pytest.mark.parametrize("lang, text, expected", SUBORDINATE)
+def test_a_clock_in_a_subordinate_clause_keeps_the_day_alone(lang, text, expected):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert got.span.start.datetime() == expected
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="a report with no subordinator word needs a verb list")
+def test_a_report_with_no_subordinator_keeps_the_day_alone():
+    got = extract_timespan("Monday he said he leaves at 3 pm.", "en", ANCHOR)
+    assert got.span.start.datetime() == D(2017, 7, 3)

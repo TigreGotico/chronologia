@@ -5085,6 +5085,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         return not any(
             tokens[i].text in _separators
             or tokens[i].text in spec.contrast_words
+            or tokens[i].text in spec.subordinators
             or (i > day.span[1] and tokens[i].break_before)
             for i in range(day.span[1], start))
 
