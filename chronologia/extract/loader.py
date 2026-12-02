@@ -84,6 +84,7 @@ _EXACT = {
     "clock_meridiem_late": (("late_meridiems", _SET),),
     "clause_contrast": (("contrast_words", _SET),),
     "clause_subordinator": (("subordinators", _SET),),
+    "clause_singular_at": (("singular_at", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
     "clock_meridiem_night": (("meridiems", 12), ("night_meridiems", _SET)),

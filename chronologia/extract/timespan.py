@@ -5202,10 +5202,24 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         # "à 21 heures", "um 9 Uhr", "at 10 am", "huit heures et quart": a
         # bare "8 heures" is also a length ("je dors 8 heures"), and a clock
         # whose "at" word stays unread is no sure time.
-        return (bool({t.text for t in tokens[clk.span[0]:clk.span[1]]}
-                     & _clock_at)
+        has_at = bool({t.text for t in tokens[clk.span[0]:clk.span[1]]}
+                      & _clock_at)
+        if "CLOCK" in clk.slots and not has_at:
+            # "8h" without an "at" word is a count of hours, not "8:00"
+            tok = clk.slots["CLOCK"]
+            if ":" not in text[tok.char_start:tok.char_end]:
+                return False
+        return (has_at
                 or any(k in clk.slots
                        for k in ("MINUTE", "FRACTION", "CLOCK")))
+
+    def _singular_at_hour(clk):
+        # "mañana cambia a la 2, gracias": the singular article ("a la") only
+        # times the hour one, so "a la 2" is a count or a name, not 02:00
+        hour = clk.slots.get("HOUR")
+        return (hour is not None and set(clk.slots) == {"HOUR"}
+                and hour.index == clk.span[1] - 1 and hour.value != 1
+                and tokens[hour.index - 1].text in spec.singular_at)
 
     def _fronted(day, clk):
         # "ce soir, on se retrouve à 21 heures": a day or day part times the
@@ -5218,7 +5232,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         if not (day.span[1] < start and _clock_time_marked(clk)
                 and start - day.span[1] <= _FRONTED_GAP
                 and _same_sentence(day, clk) and not _is_length(clk)
-                and not tokens[start].break_before):
+                and not tokens[start].break_before
+                and not _singular_at_hour(clk)):
             return False
         if end < len(tokens) and not (
                 tokens[end].break_before
