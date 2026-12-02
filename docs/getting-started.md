@@ -13,7 +13,7 @@ This page teaches you the three ideas the whole library is built from. You do no
 ## Install
 
 ```bash
-pip install chronologia
+uv pip install --prerelease=allow chronologia
 ```
 
 That is everything. You need Python 3.11 or newer. The reckoning core is pure standard library. The natural-language layer needs two small pure-Python helpers.
