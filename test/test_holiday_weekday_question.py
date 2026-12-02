@@ -55,10 +55,37 @@ def test_holiday_in_a_weekday_question_is_a_date(lang, text, expected):
         expected, datetime.min.time())
 
 
-def test_holiday_modifier_before_a_weekday_keeps_its_date():
-    result = extract_timespan("christmas party on friday", lang="en",
-                              anchor=ANCHOR)
-    assert result.span.start.datetime() == datetime(2026, 12, 25)
+@pytest.mark.parametrize("text,expected", [
+    ("christmas party on friday", date(2017, 6, 30)),
+    ("christmas dinner on saturday", date(2017, 7, 1)),
+    ("christmas songs on friday", date(2017, 6, 30)),
+    ("the christmas party is on friday", date(2017, 6, 30)),
+])
+def test_holiday_modifier_before_a_weekday_keeps_the_weekday(text, expected):
+    result = extract_timespan(text, lang="en", anchor=datetime(2017, 6, 27, 13, 4))
+    assert result.span.start.datetime() == datetime.combine(
+        expected, datetime.min.time())
+
+
+@pytest.mark.parametrize("text", [
+    "what day of the week is the christmas party",
+    "what day of the week do you like christmas songs",
+])
+def test_holiday_modifier_in_a_weekday_question_is_no_date(text):
+    assert extract_timespan(text, lang="en", anchor=ANCHOR) is None
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "christmas is on a friday", date(2017, 12, 25)),
+    ("de", "Weihnachten ist an einem Freitag", date(2017, 12, 25)),
+    ("fr", "Noël tombe un lundi", date(2017, 12, 25)),
+])
+def test_holiday_subject_with_an_indefinite_weekday_is_a_date(lang, text,
+                                                              expected):
+    result = extract_timespan(text, lang=lang,
+                              anchor=datetime(2017, 6, 27, 13, 4))
+    assert result.span.start.datetime() == datetime.combine(
+        expected, datetime.min.time())
 
 
 @pytest.mark.parametrize("text", ["christmas tree", "Christmas songs",

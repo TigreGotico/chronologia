@@ -4578,15 +4578,20 @@ def _holiday_cues(spec):
     return cues, of, union(("before", "after"))
 
 
+#: the most tokens between a holiday name and a weekday-question phrase
+#: after it ("christmas falls on which day of the week")
+_HOLIDAY_QUESTION_GAP = 3
+
+
 def _holiday_weekday_question(tokens, match, spec) -> bool:
     """Whether the holiday name is the subject of a question about its day:
     "is christmas on a saturday", "Capodanno cadrà di giovedì?", "onko
     uudenvuodenaatto torstaina", "san valentín cae en jueves este año".
 
     A weekday or a relative date word ("este año") follows the name in its
-    clause, and the name opens the clause (after an article at most), or the
-    weekday stands just after the name, or an indefinite article stands
-    before the weekday.  A name inside an object ("play christmas music on
+    clause, and the name opens a clause that is a written question (after an
+    article at most), or the weekday stands just after the name, or an
+    indefinite article stands before the weekday.  A name inside an object ("play christmas music on
     friday") or after the weekday ("remind me on friday about christmas")
     stays a noun modifier.
     """
@@ -4602,11 +4607,32 @@ def _holiday_weekday_question(tokens, match, spec) -> bool:
             continue
         prev = tokens[k - 1]
         # the number fold reads Swedish "en torsdag" as "1 torsdag"
-        return (start == 0 or k == end
-                or (start == 1 and tokens[0].text
-                    in spec.connectors.get("article", frozenset()))
+        opens = start == 0 or (start == 1 and tokens[0].text
+                               in spec.connectors.get("article", frozenset()))
+        # a weekday after a verb ("christmas party on friday") reads as a
+        # question only when it is written as one; "this year" needs no mark
+        written_question = (any(t.trailing_question for t in tokens)
+                            or _relative_date_follows(tokens, k, spec))
+        # "repas de noël vendredi": a name after "of" modifies a noun
+        of = spec.connectors.get("of", frozenset())
+        after_of = tokens[start].text in of or (
+            start > 0 and tokens[start - 1].text in of)
+        return ((opens and written_question)
+                or (k == end and not after_of)
                 or prev.text in spec.connectors.get("indef", frozenset())
                 or (prev.is_number and prev.value == 1))
+    return False
+
+
+def _relative_date_follows(tokens, k, spec) -> bool:
+    """Whether a relative date word ("este año") stands after tokens[k] in
+    its clause."""
+    for j in range(k, len(tokens) - 1):
+        if tokens[j].break_before and j > k:
+            return False
+        if (tokens[j].text in spec.rel_markers
+                and tokens[j + 1].text in spec.units):
+            return True
     return False
 
 
@@ -4621,6 +4647,15 @@ def _has_weekday_question_phrase(tokens, start, end, spec) -> bool:
         n = len(words)
         for i in range(len(texts) - n + 1):
             if texts[i:i + n] != words:
+                continue
+            # "what day of the week is christmas": a name before the phrase
+            # ends its clause; after it, only a verb, a preposition and a question
+            # word stand between ("christmas falls on which day"), never a noun
+            # ("what day of the week is the christmas party").
+            if i < start:
+                if end < len(tokens) and not tokens[end].break_before:
+                    continue
+            elif i - end > _HOLIDAY_QUESTION_GAP:
                 continue
             lo, hi = (i + n, start) if i < start else (end, i)
             if any(tokens[k].break_before for k in range(lo + 1, hi + 1)

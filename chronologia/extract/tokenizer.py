@@ -695,6 +695,9 @@ class Tokenizer:
                            trailing_hyphen=(t.char_end is not None
                                             and low[t.char_end:t.char_end + 1]
                                             == "-"),
+                           trailing_question=(
+                               t.char_end is not None
+                               and low[t.char_end:t.char_end + 1] == "?"),
                            trailing_currency=(
                                t.char_end is not None
                                and _currency_follows(low, t.char_end)),
