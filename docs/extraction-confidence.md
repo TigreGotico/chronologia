@@ -46,18 +46,19 @@ from datetime import datetime
 
 for c in extract_candidates("june 2027", "en", datetime(2017, 6, 27)):
     print(c.construction, round(c.confidence, 3), repr(c.remainder))
-# calendar_date 0.915 ''      -> the whole phrase read as a month+year
-# year_ref      0.457 'june'  -> a weaker reading: just "2027", "june" stranded
+# calendar_date ''      -> the whole phrase read as a month+year, ranked first
+# year_ref      'june'  -> a weaker reading: just "2027", "june" stranded, ranked lower
 ```
 
 The score answers "how sure are we of this reading", not "how much of the sentence did it explain". A phrase read the same way scores the same however much ordinary conversation surrounds it:
 
 ```python
-for text in ("tomorrow", "meet me tomorrow if that works for you at all"):
-    print(round(extract_candidates(text, "en")[0].confidence, 3))
-# 0.85
-# 0.85
+scores = [extract_candidates(text, "en")[0].confidence
+          for text in ("tomorrow", "meet me tomorrow if that works for you at all")]
+assert scores[0] == scores[1]
 ```
+
+The two phrases score the same.
 
 `extract_timespans` (multi-mention) and `extract_event` also surface the score: each `TimeMention` and each `Event` carries a `.confidence`. Each mention is scored on its own reading rather than on its share of the carrier sentence.
 
@@ -67,9 +68,7 @@ A phrase can name a time in more than one way. `extract_candidates` lists the re
 
 Rulings 31 and 34 give readings that the engine does not return.
 
-Ruling 31 ranks the readings of pt "às 9 uma hora antes do natal". The phrase has a stated clock (9), an offset (one hour before Christmas) and a twelve-hour choice for the 9. The ruled order has three readings. First comes the stated clock on the day that the offset lands on (24 December 21:00). Then comes the offset instant itself (24 December 23:00).
-
-Last comes the other twelve-hour reading of the clock. The engine gives another answer. Said at 2026-11-18 10:00, `extract_timespan` returns 24 December 09:00. The next candidates are 21:00 on the anchor day (18 November) and the holiday itself (25 December). The 21:00 and 23:00 readings of 24 December are not in the list.
+Ruling 31 ranks the readings of pt "às 9 uma hora antes do natal". The phrase has a stated clock (9), an offset (one hour before Christmas) and a twelve-hour choice for the 9. Ruling 31 orders three readings: the stated clock on the day the offset lands on (24 December 21:00), the offset instant (24 December 23:00), and the other twelve-hour reading of the clock. The engine does not return that order. Said at 2026-11-18 10:00, `extract_candidates` lists 24 December 09:00 first, then 25 December (the holiday), then 21:00 on 18 November (the anchor day). The 21:00 and 23:00 readings of 24 December are not in the list.
 
 Ruling 34 rules that a lone numeral (da "20", nl "2", en "20") is a candidate, not a reading. The function `extract_candidates` lists the hour, the day of the month and the year that it could be, ranked low. The engine returns nothing for these numerals. `extract_timespan` returns `None` and `extract_candidates` returns an empty list.
 
@@ -125,7 +124,7 @@ confidence = coverage · (specificity^0.40 · homograph^0.30 · fold^0.15 · bas
 * **anchoring**: a month, season or clock-landmark word that stands alone, with no temporal marker in the span or next to it, scores `0.75`. Alone, these words are common nouns as often as dates: "o verão estava quente", "la surface de Mars", da "en lækker middag". The markers are the locale's own connectors for times (`at`, `on`, `in`, `during`, `from`, `until` and the like). A word that is also an "of" word (`de`, hi `की`) links nouns, so it is not a marker. Articles do not count as words ("o verão" is one word). A weekday, a holiday, a day word or a daypart is not judged, because speakers use it as an adverb with no preposition ("lundi je pars"). A word that is the whole input keeps the date sense.
 * **stranded**: a time unit word that follows the span in the same phrase, and that the reading does not read, scores `0.6`. An hour word right after a clock reading that ends on a number is the unit of that clock, so it is not stranded (fr "à 19 heures" read as "à 19"). The phrase continues over numbers, connectors, articles and relative markers for at most five words, and stops at a clause break or at any other word. In fr "cet après-midi de une heure à cinq heures", the daypart reading leaves "heure" unread.
 
-The four quality factors combine as a weighted geometric mean. So a single weak signal drags the whole score down the way a weak link should, and every input has a clear unit-interval reading. The last three factors are facts about the shape of the reading. They multiply the product outside the mean, so the exponents and their order stay the same. Each value is a declared prior, not a value fitted to a benchmark: a lone period word keeps three quarters of its score, which puts it under a marked reading of the same kind; a stranded unit costs more, because the reading misses part of its own phrase. The factors do not change the top reading. They can change the order of the other candidates, because the engine sorts the candidates that are not primary by confidence. On 200 random pt-PT, fr and hi rows, the order of the other candidates changed on 6 rows and the top candidate on none. A consumer that takes the first candidate that meets its own test can get a different candidate.
+The four quality factors combine as a weighted geometric mean. So a single weak signal drags the whole score down the way a weak link should, and every input has a clear unit-interval reading. The last three factors are facts about the shape of the reading. They multiply the product outside the mean, so the exponents and their order stay the same. Each value is a declared prior, not a value fitted to a benchmark: a lone period word keeps three quarters of its score, which puts it under a marked reading of the same kind; a stranded unit costs more, because the reading misses part of its own phrase. The factors do not change the top reading. They can change the order of the other candidates, because the engine sorts the candidates that are not primary by confidence. A consumer that takes the first candidate that meets its own test can get a different candidate.
 
 ### What confidence is **not**
 
