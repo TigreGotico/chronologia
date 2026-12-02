@@ -42,7 +42,7 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "fi": "fi", "hu": "hu", "eu": "eu", "tr": "tr", "az": "az", "an": "an", "ast": "ast",
                 "mwl": "mwl", "oc": "oc", "ro": "ro", "bg": "bg", "cs": "cs", "hr": "hr",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
-                "bn": "bn"}
+                "bn": "bn", "mwr": "mwr", "hi": "hi"}
 
 _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 
@@ -297,7 +297,9 @@ def reread(run: Tuple[Token, ...], lang: str) -> Tuple[Token, ...]:
         while m is not None and j < n and ends[j] <= m.char_span[1]:
             j += 1
         if m is None or j == i or ends[j - 1] != m.char_span[1]:
-            out.append(run[i])
+            # the word is in no mention of the new text, so a table of words
+            # numtag does not read may still read it ("দু" of "দুটো")
+            out.append(replace(run[i], mention=None))
             i += 1
             continue
         out.append(number_token(m, run[i], run[j - 1]))
@@ -632,6 +634,8 @@ class DateWords:
     fractions: FrozenSet[str]
     #: The words that tell a count from a year.
     counts: CountWords
+    #: The clock landmarks that are numbers: Bengali "আড়াই" (2:30).
+    landmarks: FrozenSet[str] = frozenset()
 
 
 def count_words(lang: str) -> CountWords:
@@ -691,12 +695,25 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         after = tokens[end].text if end < n else None
         after2 = tokens[end + 1].text if end + 1 < n else None
         word = tok.text
+        starts_fraction = (tok.char_start == tok.mention.char_span[0]
+                           and tok.mention.kind is Kind.FRACTION
+                           and after not in words.counts.units)
         if word in words.fractions:
             # the half or quarter of a clock hour: "halb acht" is 7:30,
             # "viertel nach drei" is 3:15.  In a count the fraction is part
             # of the number and the mention is a cardinal
             if ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
                 claimed.add(i)
+            # a fraction word before the hour: Marwari "सवा नव" is 9:15, and
+            # numtag reads it as the count 9.25.  Before a unit it stays
+            # that count: "सवा दोय घंटा" is 2.25 hours
+            elif starts_fraction:
+                claimed.add(i)
+        elif word in words.landmarks and starts_fraction:
+            # Bengali "আড়াইটেয়" is the clock 2:30, and numtag reads the word
+            # with its hour classifier as the count 2.5; "আড়াই ঘণ্টা" is
+            # 2.5 hours
+            claimed.add(i)
         elif word in roman and nxt in of:
             # the Roman Nones before the month; the ninth everywhere else
             claimed.add(i)
@@ -1141,6 +1158,7 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
     """
     words = DateWords(lang=lang,
                       fractions=locale_words(lang, "clock_fraction_"),
+                      landmarks=locale_words(lang, "clock_landmark_"),
                       counts=count_words(lang))
     table = {word: (value, row["ordinal"])
              for row in cfg.get("word_numbers", ())
@@ -1155,12 +1173,20 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
          for row in cfg.get("compounds", ())
          for head, reading in row["heads"].items()),
         key=lambda h: len(h[0]), reverse=True))
+    tails = frozenset(t for _, _, ts in heads for t in ts)
+
+    def split_tails(tokens: Tuple[Token, ...]) -> Claims:
+        # numtag reads the whole word "তিনটে" as one number, so the tail split
+        # from it is inside the mention and stays a word only when claimed
+        return ({i for i, t in enumerate(tokens)
+                 if t.mention is not None and t.text in tails
+                 and t.char_start != t.mention.char_span[0]}, set(), {})
 
     def run(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         if markers:
             tokens = collapse_marked_h_clock(tokens, markers)
-        folded = fold(tokens, words, table=table,
-                      ordinal_suffixes=suffixes, phrases=phrases)
+        folded = fold(tokens, words, extra=split_tails if tails else None,
+                      table=table, ordinal_suffixes=suffixes, phrases=phrases)
         return fraction_counts(folded, fractions) if fractions else folded
 
     if not heads:

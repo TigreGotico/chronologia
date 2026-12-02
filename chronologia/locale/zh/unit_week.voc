@@ -1,0 +1,7 @@
+# Unicode CLDR 47 (release-47, 2ef784e3a416), common/main/zh.xml,
+# dates/fields/field[@type="week"]/displayName, «周»; Leipzig zho news:
+# 这个星期X, 4 hits.
+周
+# CC-CEDICT (MDBG export 2026-11-28): 上星期 «/last week/previous week/»,
+# 下星期 «/next week/», 本星期 «/this week/».
+星期

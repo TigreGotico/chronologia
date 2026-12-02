@@ -208,6 +208,32 @@ def _date_ref(tokens, hi: int, resolved: List[Pair], spec: LangSpec,
     return None
 
 
+#: connector files that list nouns or adjectives, not linking words
+_WORD_CLASS_SUFFIXES = ("_noun", "_adjective")
+
+
+def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
+    """Whether the count is an indefinite article (``marker_frame_indef.voc``,
+    or a spelled numeral 1 that the tokenizer folds it into) with no connector
+    before it, in a language with that file.
+
+    "Para muitos enfermeiros, um dia útil parece longo" talks about any
+    business day.  "Dentro de um dia útil" and "em um dia útil" count from
+    now: a connector, or a word from ``marker_business_lead.voc`` ("binnen
+    één werkdag"), stands before the article.
+    """
+    articles = spec.connectors.get("frame_indef")
+    t = tokens[start]
+    spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+    if not articles or not (t.raw.lower() in articles or (t.value == 1 and spelled)):
+        return False
+    skip = (_WORD_CLASS_SUFFIXES
+            if spec.conventions.business_article_skips_word_classes else ())
+    return start == 0 or not any(tokens[start - 1].text in v
+                                 for k, v in spec.connectors.items()
+                                 if not (skip and k.endswith(skip)))
+
+
 def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
                         anchor: datetime,
                         jurisdiction: Optional[str],
@@ -272,6 +298,8 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
             # anchor -- that drops the marker, inverts a "before", and fabricates
             # an unrelated date.  The plain (non-business) offset path already
             # returns None for the same input; match it.
+            continue
+        elif _bare_article_count(tokens, start, spec):
             continue
         else:
             base, sign, end = anchor, 1, hi

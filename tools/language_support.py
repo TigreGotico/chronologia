@@ -68,7 +68,7 @@ NAMES = {
     "ro": "Romanian", "ru": "Russian", "sr": "Serbian", "sk": "Slovak",
     "sl": "Slovenian", "es": "Spanish", "sw": "Swahili", "sv": "Swedish",
     "ta": "Tamil", "th": "Thai", "tr": "Turkish", "uk": "Ukrainian",
-    "vi": "Vietnamese", "cy": "Welsh", "fy": "West Frisian",
+    "vi": "Vietnamese", "cy": "Welsh", "fy": "West Frisian", "zh": "Chinese", "ja": "Japanese",
 }
 
 
@@ -120,7 +120,9 @@ def number_reader(code, tag):
     from chronologia.extract.timespan import _REGION_NUMBER_LANG
     if code not in NUMTAG_LANGS:
         hook = json.load(open(os.path.join(LOCALE, code, "lang.json"))).get("hook", "")
-        return hook.split(":")[0].rsplit(".", 1)[-1]
+        module = hook.split(":")[0].rsplit(".", 1)[-1] or "none"
+        # the CJK hook folds the numerals that numtag reads
+        return "numtag" if module == "segment_cjk" else module
     lexicon = _REGION_NUMBER_LANG.get(tag.lower())
     return f"numtag ({lexicon} lexicon)" if lexicon else "numtag"
 

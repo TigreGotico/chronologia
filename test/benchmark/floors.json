@@ -1,0 +1,4398 @@
+{
+ "corpus_tests": {
+  "an": {
+   "correct": 7,
+   "error": 0,
+   "wrong": 0
+  },
+  "ar": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 0
+  },
+  "ast": {
+   "correct": 59,
+   "error": 0,
+   "wrong": 0
+  },
+  "bg": {
+   "correct": 10,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 0
+  },
+  "cs": {
+   "correct": 13,
+   "error": 0,
+   "wrong": 0
+  },
+  "da": {
+   "correct": 5,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 14,
+   "error": 0,
+   "wrong": 0
+  },
+  "en": {
+   "correct": 113,
+   "error": 0,
+   "wrong": 2
+  },
+  "es": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 0
+  },
+  "fa": {
+   "correct": 7,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 0
+  },
+  "fy": {
+   "correct": 5,
+   "error": 0,
+   "wrong": 0
+  },
+  "gl": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 0
+  },
+  "he": {
+   "correct": 40,
+   "error": 0,
+   "wrong": 0
+  },
+  "hr": {
+   "correct": 10,
+   "error": 0,
+   "wrong": 0
+  },
+  "it": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 0
+  },
+  "mwl": {
+   "correct": 7,
+   "error": 0,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 5,
+   "error": 0,
+   "wrong": 0
+  },
+  "nl": {
+   "correct": 5,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 5,
+   "error": 0,
+   "wrong": 0
+  },
+  "oc": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 0
+  },
+  "pl": {
+   "correct": 10,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 0
+  },
+  "ru": {
+   "correct": 11,
+   "error": 0,
+   "wrong": 0
+  },
+  "sk": {
+   "correct": 11,
+   "error": 0,
+   "wrong": 0
+  },
+  "sl": {
+   "correct": 10,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 5,
+   "error": 0,
+   "wrong": 0
+  },
+  "uk": {
+   "correct": 10,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_article_one": {
+  "an": {
+   "correct": 21,
+   "error": 0,
+   "wrong": 43
+  },
+  "ar": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 47
+  },
+  "ast": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 54
+  },
+  "az": {
+   "correct": 14,
+   "error": 0,
+   "wrong": 27
+  },
+  "bg": {
+   "correct": 28,
+   "error": 0,
+   "wrong": 37
+  },
+  "bn": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 1
+  },
+  "ca": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 41
+  },
+  "cs": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 10
+  },
+  "da": {
+   "correct": 66,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 44,
+   "error": 0,
+   "wrong": 36
+  },
+  "el": {
+   "correct": 47,
+   "error": 0,
+   "wrong": 38
+  },
+  "en": {
+   "correct": 40,
+   "error": 0,
+   "wrong": 49
+  },
+  "eo": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 0
+  },
+  "es": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 36
+  },
+  "es-CO": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 45
+  },
+  "et": {
+   "correct": 103,
+   "error": 0,
+   "wrong": 2
+  },
+  "eu": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 0
+  },
+  "fa": {
+   "correct": 29,
+   "error": 0,
+   "wrong": 52
+  },
+  "fi": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 4
+  },
+  "fr": {
+   "correct": 34,
+   "error": 0,
+   "wrong": 39
+  },
+  "fr-BE": {
+   "correct": 53,
+   "error": 0,
+   "wrong": 53
+  },
+  "fr-CH": {
+   "correct": 50,
+   "error": 0,
+   "wrong": 52
+  },
+  "fy": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 36
+  },
+  "gl": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 53
+  },
+  "he": {
+   "correct": 62,
+   "error": 0,
+   "wrong": 37
+  },
+  "hi": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 0
+  },
+  "hr": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 19
+  },
+  "hu": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 9,
+   "error": 0,
+   "wrong": 30
+  },
+  "it": {
+   "correct": 55,
+   "error": 0,
+   "wrong": 0
+  },
+  "kab": {
+   "correct": 47,
+   "error": 0,
+   "wrong": 7
+  },
+  "lt": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 56
+  },
+  "ms": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 33
+  },
+  "mt": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 15
+  },
+  "mwl": {
+   "correct": 6,
+   "error": 0,
+   "wrong": 50
+  },
+  "mwr": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 4
+  },
+  "nb": {
+   "correct": 43,
+   "error": 0,
+   "wrong": 47
+  },
+  "nl": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 45
+  },
+  "oc": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 49
+  },
+  "pl": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 35
+  },
+  "pt-BR": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 1
+  },
+  "pt-PT": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 1
+  },
+  "ro": {
+   "correct": 33,
+   "error": 0,
+   "wrong": 44
+  },
+  "ru": {
+   "correct": 33,
+   "error": 0,
+   "wrong": 45
+  },
+  "sk": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 4
+  },
+  "sl": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 4
+  },
+  "sq": {
+   "correct": 44,
+   "error": 0,
+   "wrong": 41
+  },
+  "sr": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 2
+  },
+  "sv": {
+   "correct": 21,
+   "error": 0,
+   "wrong": 32
+  },
+  "tr": {
+   "correct": 17,
+   "error": 0,
+   "wrong": 43
+  },
+  "uk": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 1
+  }
+ },
+ "date_bare_number": {
+  "an": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 7
+  },
+  "ar": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 29
+  },
+  "ast": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 2
+  },
+  "az": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 24
+  },
+  "bg": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 23
+  },
+  "bn": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 23
+  },
+  "ca": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 22
+  },
+  "cs": {
+   "correct": 61,
+   "error": 0,
+   "wrong": 4
+  },
+  "da": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 18
+  },
+  "de": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 0
+  },
+  "el": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 2
+  },
+  "en": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 1
+  },
+  "eo": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 0
+  },
+  "es": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 4
+  },
+  "es-CO": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 8
+  },
+  "et": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 23
+  },
+  "eu": {
+   "correct": 44,
+   "error": 0,
+   "wrong": 28
+  },
+  "fa": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 2
+  },
+  "fi": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 8
+  },
+  "fr": {
+   "correct": 82,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-BE": {
+   "correct": 81,
+   "error": 0,
+   "wrong": 5
+  },
+  "fr-CH": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 3
+  },
+  "fy": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 28
+  },
+  "gl": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 3
+  },
+  "he": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 1
+  },
+  "hi": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 7
+  },
+  "hr": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 7
+  },
+  "hu": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 5
+  },
+  "id": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 5
+  },
+  "it": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 5
+  },
+  "kab": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 20
+  },
+  "lt": {
+   "correct": 42,
+   "error": 0,
+   "wrong": 32
+  },
+  "ms": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 1
+  },
+  "mt": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 24
+  },
+  "mwl": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 1
+  },
+  "mwr": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 13
+  },
+  "nl": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 18
+  },
+  "oc": {
+   "correct": 82,
+   "error": 0,
+   "wrong": 12
+  },
+  "pl": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 28
+  },
+  "pt-BR": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 61,
+   "error": 0,
+   "wrong": 35
+  },
+  "ru": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 2
+  },
+  "sk": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 18
+  },
+  "sl": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 5
+  },
+  "sq": {
+   "correct": 31,
+   "error": 0,
+   "wrong": 60
+  },
+  "sr": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 13
+  },
+  "sv": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 6
+  },
+  "tr": {
+   "correct": 87,
+   "error": 0,
+   "wrong": 14
+  },
+  "uk": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 6
+  }
+ },
+ "date_business_days": {
+  "an": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 5
+  },
+  "ar": {
+   "correct": 37,
+   "error": 0,
+   "wrong": 0
+  },
+  "ast": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 14
+  },
+  "az": {
+   "correct": 29,
+   "error": 0,
+   "wrong": 0
+  },
+  "bg": {
+   "correct": 67,
+   "error": 0,
+   "wrong": 3
+  },
+  "bn": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 32
+  },
+  "cs": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 21
+  },
+  "da": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 3
+  },
+  "el": {
+   "correct": 77,
+   "error": 0,
+   "wrong": 0
+  },
+  "en": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 1
+  },
+  "eo": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 0
+  },
+  "es": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 0
+  },
+  "es-CO": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 0
+  },
+  "et": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 3
+  },
+  "eu": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 1
+  },
+  "fa": {
+   "correct": 30,
+   "error": 0,
+   "wrong": 1
+  },
+  "fi": {
+   "correct": 26,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 5
+  },
+  "fr-BE": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 3
+  },
+  "fr-CH": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 1
+  },
+  "fy": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 2
+  },
+  "gl": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 26
+  },
+  "he": {
+   "correct": 43,
+   "error": 0,
+   "wrong": 0
+  },
+  "hi": {
+   "correct": 40,
+   "error": 0,
+   "wrong": 3
+  },
+  "hr": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 0
+  },
+  "hu": {
+   "correct": 62,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 81,
+   "error": 0,
+   "wrong": 1
+  },
+  "it": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 4
+  },
+  "kab": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 0
+  },
+  "lt": {
+   "correct": 43,
+   "error": 0,
+   "wrong": 1
+  },
+  "ms": {
+   "correct": 25,
+   "error": 0,
+   "wrong": 0
+  },
+  "mt": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 0
+  },
+  "mwl": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 19
+  },
+  "mwr": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 2
+  },
+  "nb": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 2
+  },
+  "nl": {
+   "correct": 62,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 11
+  },
+  "oc": {
+   "correct": 65,
+   "error": 0,
+   "wrong": 42
+  },
+  "pl": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-BR": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 13
+  },
+  "ro": {
+   "correct": 50,
+   "error": 0,
+   "wrong": 31
+  },
+  "ru": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 2
+  },
+  "sk": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 5
+  },
+  "sl": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 1
+  },
+  "sq": {
+   "correct": 24,
+   "error": 0,
+   "wrong": 10
+  },
+  "sr": {
+   "correct": 36,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 7
+  },
+  "tr": {
+   "correct": 20,
+   "error": 0,
+   "wrong": 0
+  },
+  "uk": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_clock_forms": {
+  "an": {
+   "correct": 1,
+   "error": 0,
+   "wrong": 66
+  },
+  "ar": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 11
+  },
+  "ast": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 24
+  },
+  "az": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 107
+  },
+  "bg": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 63
+  },
+  "bn": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 14
+  },
+  "ca": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 21
+  },
+  "cs": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 50
+  },
+  "da": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 26
+  },
+  "de": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 53
+  },
+  "el": {
+   "correct": 64,
+   "error": 0,
+   "wrong": 43
+  },
+  "en": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 47
+  },
+  "eo": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 56
+  },
+  "es": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 13
+  },
+  "es-CO": {
+   "correct": 31,
+   "error": 0,
+   "wrong": 19
+  },
+  "et": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 30
+  },
+  "eu": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 108
+  },
+  "fa": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 51
+  },
+  "fi": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 29
+  },
+  "fr": {
+   "correct": 105,
+   "error": 0,
+   "wrong": 5
+  },
+  "fr-BE": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 7
+  },
+  "fr-CH": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 14
+  },
+  "fy": {
+   "correct": 43,
+   "error": 0,
+   "wrong": 66
+  },
+  "gl": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 7
+  },
+  "he": {
+   "correct": 28,
+   "error": 0,
+   "wrong": 72
+  },
+  "hi": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 13
+  },
+  "hr": {
+   "correct": 28,
+   "error": 0,
+   "wrong": 79
+  },
+  "hu": {
+   "correct": 65,
+   "error": 0,
+   "wrong": 46
+  },
+  "id": {
+   "correct": 22,
+   "error": 0,
+   "wrong": 85
+  },
+  "it": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 36
+  },
+  "kab": {
+   "correct": 14,
+   "error": 0,
+   "wrong": 28
+  },
+  "lt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 108
+  },
+  "ms": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 107
+  },
+  "mt": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 33
+  },
+  "mwl": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 94
+  },
+  "mwr": {
+   "correct": 30,
+   "error": 0,
+   "wrong": 15
+  },
+  "nb": {
+   "correct": 14,
+   "error": 0,
+   "wrong": 94
+  },
+  "nl": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 8
+  },
+  "nn": {
+   "correct": 13,
+   "error": 0,
+   "wrong": 95
+  },
+  "oc": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 8
+  },
+  "pl": {
+   "correct": 38,
+   "error": 0,
+   "wrong": 54
+  },
+  "pt-BR": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 7
+  },
+  "pt-PT": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 5
+  },
+  "ro": {
+   "correct": 64,
+   "error": 0,
+   "wrong": 41
+  },
+  "ru": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 34
+  },
+  "sk": {
+   "correct": 59,
+   "error": 0,
+   "wrong": 50
+  },
+  "sl": {
+   "correct": 21,
+   "error": 0,
+   "wrong": 84
+  },
+  "sq": {
+   "correct": 38,
+   "error": 0,
+   "wrong": 71
+  },
+  "sr": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 50
+  },
+  "sv": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 20
+  },
+  "tr": {
+   "correct": 30,
+   "error": 0,
+   "wrong": 73
+  },
+  "uk": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 38
+  }
+ },
+ "date_common_word": {
+  "an": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 32
+  },
+  "ar": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 4
+  },
+  "ast": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 54
+  },
+  "az": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 81
+  },
+  "bg": {
+   "correct": 18,
+   "error": 0,
+   "wrong": 79
+  },
+  "bn": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 42,
+   "error": 0,
+   "wrong": 69
+  },
+  "cs": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 52
+  },
+  "da": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 24
+  },
+  "de": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 14
+  },
+  "el": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 41
+  },
+  "en": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 19
+  },
+  "eo": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 62
+  },
+  "es": {
+   "correct": 23,
+   "error": 0,
+   "wrong": 78
+  },
+  "es-CO": {
+   "correct": 4,
+   "error": 0,
+   "wrong": 51
+  },
+  "et": {
+   "correct": 77,
+   "error": 0,
+   "wrong": 32
+  },
+  "eu": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 61
+  },
+  "fa": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 13
+  },
+  "fi": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 18
+  },
+  "fr-BE": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 14
+  },
+  "fr-CH": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 10
+  },
+  "fy": {
+   "correct": 11,
+   "error": 0,
+   "wrong": 96
+  },
+  "gl": {
+   "correct": 21,
+   "error": 0,
+   "wrong": 90
+  },
+  "he": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 0
+  },
+  "hi": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "hr": {
+   "correct": 3,
+   "error": 0,
+   "wrong": 90
+  },
+  "hu": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 35
+  },
+  "id": {
+   "correct": 82,
+   "error": 0,
+   "wrong": 10
+  },
+  "it": {
+   "correct": 111,
+   "error": 0,
+   "wrong": 1
+  },
+  "kab": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 4
+  },
+  "lt": {
+   "correct": 2,
+   "error": 0,
+   "wrong": 106
+  },
+  "ms": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 0
+  },
+  "mt": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 21
+  },
+  "mwl": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 14
+  },
+  "mwr": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 8
+  },
+  "nl": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 9
+  },
+  "nn": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 4
+  },
+  "oc": {
+   "correct": 6,
+   "error": 0,
+   "wrong": 104
+  },
+  "pl": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 12
+  },
+  "pt-BR": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 6
+  },
+  "pt-PT": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 1
+  },
+  "ro": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 14
+  },
+  "ru": {
+   "correct": 20,
+   "error": 0,
+   "wrong": 88
+  },
+  "sk": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 54
+  },
+  "sl": {
+   "correct": 38,
+   "error": 0,
+   "wrong": 73
+  },
+  "sq": {
+   "correct": 87,
+   "error": 0,
+   "wrong": 7
+  },
+  "sr": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 5
+  },
+  "sv": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 6
+  },
+  "tr": {
+   "correct": 50,
+   "error": 0,
+   "wrong": 51
+  },
+  "uk": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 9
+  }
+ },
+ "date_day_part": {
+  "an": {
+   "correct": 18,
+   "error": 0,
+   "wrong": 5
+  },
+  "ar": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 0
+  },
+  "ast": {
+   "correct": 20,
+   "error": 0,
+   "wrong": 36
+  },
+  "az": {
+   "correct": 6,
+   "error": 0,
+   "wrong": 36
+  },
+  "bg": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 0
+  },
+  "bn": {
+   "correct": 22,
+   "error": 0,
+   "wrong": 4
+  },
+  "ca": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 0
+  },
+  "cs": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 6
+  },
+  "da": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 1
+  },
+  "de": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 0
+  },
+  "el": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 1
+  },
+  "en": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 2
+  },
+  "eo": {
+   "correct": 27,
+   "error": 0,
+   "wrong": 35
+  },
+  "es": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 0
+  },
+  "es-CO": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 3
+  },
+  "et": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 0
+  },
+  "eu": {
+   "correct": 62,
+   "error": 0,
+   "wrong": 9
+  },
+  "fa": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 0
+  },
+  "fi": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 2
+  },
+  "fr-BE": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-CH": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 4
+  },
+  "fy": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 2
+  },
+  "gl": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 5
+  },
+  "he": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 12
+  },
+  "hi": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 12
+  },
+  "hr": {
+   "correct": 81,
+   "error": 0,
+   "wrong": 21
+  },
+  "hu": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 63,
+   "error": 0,
+   "wrong": 14
+  },
+  "it": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 1
+  },
+  "kab": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 1
+  },
+  "lt": {
+   "correct": 63,
+   "error": 0,
+   "wrong": 13
+  },
+  "ms": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 21
+  },
+  "mt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 44
+  },
+  "mwl": {
+   "correct": 1,
+   "error": 0,
+   "wrong": 55
+  },
+  "mwr": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 21
+  },
+  "nl": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 16
+  },
+  "oc": {
+   "correct": 43,
+   "error": 0,
+   "wrong": 55
+  },
+  "pl": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 1
+  },
+  "pt-BR": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 2
+  },
+  "ru": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 9
+  },
+  "sk": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 8
+  },
+  "sl": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 0
+  },
+  "sq": {
+   "correct": 40,
+   "error": 0,
+   "wrong": 32
+  },
+  "sr": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 3
+  },
+  "sv": {
+   "correct": 77,
+   "error": 0,
+   "wrong": 1
+  },
+  "tr": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 21
+  },
+  "uk": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 16
+  }
+ },
+ "date_day_words": {
+  "an": {
+   "correct": 18,
+   "error": 0,
+   "wrong": 3
+  },
+  "ar": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 0
+  },
+  "ast": {
+   "correct": 64,
+   "error": 0,
+   "wrong": 0
+  },
+  "az": {
+   "correct": 13,
+   "error": 0,
+   "wrong": 0
+  },
+  "bg": {
+   "correct": 67,
+   "error": 0,
+   "wrong": 0
+  },
+  "bn": {
+   "correct": 42,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 87,
+   "error": 0,
+   "wrong": 0
+  },
+  "cs": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 0
+  },
+  "da": {
+   "correct": 53,
+   "error": 0,
+   "wrong": 3
+  },
+  "de": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 1
+  },
+  "el": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 0
+  },
+  "en": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 0
+  },
+  "eo": {
+   "correct": 14,
+   "error": 0,
+   "wrong": 0
+  },
+  "es": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 0
+  },
+  "es-CO": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 2
+  },
+  "et": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 0
+  },
+  "eu": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 17
+  },
+  "fa": {
+   "correct": 64,
+   "error": 0,
+   "wrong": 0
+  },
+  "fi": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-BE": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-CH": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 0
+  },
+  "fy": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 16
+  },
+  "gl": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 0
+  },
+  "he": {
+   "correct": 66,
+   "error": 0,
+   "wrong": 0
+  },
+  "hi": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 2
+  },
+  "hr": {
+   "correct": 56,
+   "error": 0,
+   "wrong": 1
+  },
+  "hu": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 61,
+   "error": 0,
+   "wrong": 6
+  },
+  "it": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 0
+  },
+  "kab": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 0
+  },
+  "lt": {
+   "correct": 49,
+   "error": 0,
+   "wrong": 3
+  },
+  "ms": {
+   "correct": 59,
+   "error": 0,
+   "wrong": 12
+  },
+  "mt": {
+   "correct": 9,
+   "error": 0,
+   "wrong": 5
+  },
+  "mwl": {
+   "correct": 55,
+   "error": 0,
+   "wrong": 13
+  },
+  "mwr": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 1
+  },
+  "nb": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 1
+  },
+  "nl": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 1
+  },
+  "oc": {
+   "correct": 53,
+   "error": 0,
+   "wrong": 1
+  },
+  "pl": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-BR": {
+   "correct": 66,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 73,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 67,
+   "error": 0,
+   "wrong": 5
+  },
+  "ru": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 0
+  },
+  "sk": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 3
+  },
+  "sl": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 2
+  },
+  "sq": {
+   "correct": 18,
+   "error": 0,
+   "wrong": 7
+  },
+  "sr": {
+   "correct": 61,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 42,
+   "error": 0,
+   "wrong": 4
+  },
+  "tr": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 1
+  },
+  "uk": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_durations": {
+  "an": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 0
+  },
+  "ar": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "ast": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 0
+  },
+  "az": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 1
+  },
+  "bg": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 0
+  },
+  "bn": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 103,
+   "error": 0,
+   "wrong": 1
+  },
+  "cs": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 0
+  },
+  "da": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 0
+  },
+  "el": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 0
+  },
+  "en": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 1
+  },
+  "eo": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 0
+  },
+  "es": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 0
+  },
+  "es-CO": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 0
+  },
+  "et": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 0
+  },
+  "eu": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 0
+  },
+  "fa": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 0
+  },
+  "fi": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-BE": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 1
+  },
+  "fr-CH": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 0
+  },
+  "fy": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 0
+  },
+  "gl": {
+   "correct": 73,
+   "error": 0,
+   "wrong": 0
+  },
+  "he": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 3
+  },
+  "hi": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 0
+  },
+  "hr": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 0
+  },
+  "hu": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 0
+  },
+  "it": {
+   "correct": 94,
+   "error": 0,
+   "wrong": 0
+  },
+  "kab": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 0
+  },
+  "lt": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 0
+  },
+  "ms": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 0
+  },
+  "mt": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 0
+  },
+  "mwl": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "mwr": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 0
+  },
+  "nl": {
+   "correct": 82,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "oc": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 0
+  },
+  "pl": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-BR": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 0
+  },
+  "ru": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 0
+  },
+  "sk": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 0
+  },
+  "sl": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 0
+  },
+  "sq": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 0
+  },
+  "sr": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 0
+  },
+  "tr": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 1
+  },
+  "uk": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_holidays": {
+  "an": {
+   "correct": 61,
+   "error": 0,
+   "wrong": 6
+  },
+  "ar": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 53
+  },
+  "ast": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 76
+  },
+  "az": {
+   "correct": 37,
+   "error": 0,
+   "wrong": 72
+  },
+  "bg": {
+   "correct": 152,
+   "error": 0,
+   "wrong": 36
+  },
+  "ca": {
+   "correct": 133,
+   "error": 0,
+   "wrong": 39
+  },
+  "cs": {
+   "correct": 127,
+   "error": 0,
+   "wrong": 39
+  },
+  "da": {
+   "correct": 129,
+   "error": 0,
+   "wrong": 36
+  },
+  "de": {
+   "correct": 119,
+   "error": 0,
+   "wrong": 2
+  },
+  "el": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 24
+  },
+  "en": {
+   "correct": 182,
+   "error": 0,
+   "wrong": 9
+  },
+  "eo": {
+   "correct": 24,
+   "error": 0,
+   "wrong": 15
+  },
+  "es": {
+   "correct": 124,
+   "error": 0,
+   "wrong": 10
+  },
+  "et": {
+   "correct": 41,
+   "error": 0,
+   "wrong": 48
+  },
+  "eu": {
+   "correct": 115,
+   "error": 0,
+   "wrong": 43
+  },
+  "fa": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 42
+  },
+  "fi": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 3
+  },
+  "fr": {
+   "correct": 155,
+   "error": 0,
+   "wrong": 7
+  },
+  "fr-BE": {
+   "correct": 197,
+   "error": 0,
+   "wrong": 4
+  },
+  "fr-CH": {
+   "correct": 174,
+   "error": 0,
+   "wrong": 11
+  },
+  "fy": {
+   "correct": 82,
+   "error": 0,
+   "wrong": 0
+  },
+  "gl": {
+   "correct": 147,
+   "error": 0,
+   "wrong": 24
+  },
+  "he": {
+   "correct": 32,
+   "error": 0,
+   "wrong": 49
+  },
+  "hi": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 80
+  },
+  "hr": {
+   "correct": 142,
+   "error": 0,
+   "wrong": 9
+  },
+  "hu": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 22
+  },
+  "id": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 42
+  },
+  "it": {
+   "correct": 161,
+   "error": 0,
+   "wrong": 5
+  },
+  "kab": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 25
+  },
+  "lt": {
+   "correct": 47,
+   "error": 0,
+   "wrong": 20
+  },
+  "ms": {
+   "correct": 73,
+   "error": 0,
+   "wrong": 74
+  },
+  "mt": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 31
+  },
+  "mwl": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 44
+  },
+  "mwr": {
+   "correct": 44,
+   "error": 0,
+   "wrong": 9
+  },
+  "nb": {
+   "correct": 151,
+   "error": 0,
+   "wrong": 21
+  },
+  "nl": {
+   "correct": 166,
+   "error": 0,
+   "wrong": 4
+  },
+  "nn": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 46
+  },
+  "oc": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 23
+  },
+  "pl": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 8
+  },
+  "pt-BR": {
+   "correct": 152,
+   "error": 0,
+   "wrong": 6
+  },
+  "pt-PT": {
+   "correct": 194,
+   "error": 0,
+   "wrong": 7
+  },
+  "ro": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 27
+  },
+  "ru": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 23
+  },
+  "sk": {
+   "correct": 122,
+   "error": 0,
+   "wrong": 21
+  },
+  "sl": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 27
+  },
+  "sq": {
+   "correct": 41,
+   "error": 0,
+   "wrong": 89
+  },
+  "sr": {
+   "correct": 28,
+   "error": 0,
+   "wrong": 23
+  },
+  "sv": {
+   "correct": 114,
+   "error": 0,
+   "wrong": 13
+  },
+  "tr": {
+   "correct": 77,
+   "error": 0,
+   "wrong": 86
+  },
+  "uk": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_inflection": {
+  "an": {
+   "correct": 81,
+   "error": 0,
+   "wrong": 2
+  },
+  "ar": {
+   "correct": 153,
+   "error": 0,
+   "wrong": 2
+  },
+  "ast": {
+   "correct": 157,
+   "error": 0,
+   "wrong": 2
+  },
+  "az": {
+   "correct": 65,
+   "error": 0,
+   "wrong": 2
+  },
+  "bg": {
+   "correct": 156,
+   "error": 0,
+   "wrong": 2
+  },
+  "bn": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 163,
+   "error": 0,
+   "wrong": 3
+  },
+  "cs": {
+   "correct": 154,
+   "error": 0,
+   "wrong": 1
+  },
+  "da": {
+   "correct": 113,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 152,
+   "error": 0,
+   "wrong": 0
+  },
+  "el": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 2
+  },
+  "en": {
+   "correct": 150,
+   "error": 0,
+   "wrong": 7
+  },
+  "eo": {
+   "correct": 113,
+   "error": 0,
+   "wrong": 0
+  },
+  "es": {
+   "correct": 150,
+   "error": 0,
+   "wrong": 0
+  },
+  "et": {
+   "correct": 134,
+   "error": 0,
+   "wrong": 0
+  },
+  "eu": {
+   "correct": 143,
+   "error": 0,
+   "wrong": 0
+  },
+  "fa": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 8
+  },
+  "fi": {
+   "correct": 124,
+   "error": 0,
+   "wrong": 25
+  },
+  "fr": {
+   "correct": 162,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-BE": {
+   "correct": 162,
+   "error": 0,
+   "wrong": 1
+  },
+  "fr-CH": {
+   "correct": 163,
+   "error": 0,
+   "wrong": 2
+  },
+  "fy": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 36
+  },
+  "gl": {
+   "correct": 145,
+   "error": 0,
+   "wrong": 5
+  },
+  "he": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 3
+  },
+  "hi": {
+   "correct": 135,
+   "error": 0,
+   "wrong": 1
+  },
+  "hr": {
+   "correct": 129,
+   "error": 0,
+   "wrong": 3
+  },
+  "hu": {
+   "correct": 145,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 2
+  },
+  "it": {
+   "correct": 132,
+   "error": 0,
+   "wrong": 2
+  },
+  "kab": {
+   "correct": 125,
+   "error": 0,
+   "wrong": 2
+  },
+  "lt": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 6
+  },
+  "ms": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 4
+  },
+  "mt": {
+   "correct": 116,
+   "error": 0,
+   "wrong": 12
+  },
+  "mwl": {
+   "correct": 122,
+   "error": 0,
+   "wrong": 20
+  },
+  "mwr": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 2
+  },
+  "nb": {
+   "correct": 134,
+   "error": 0,
+   "wrong": 7
+  },
+  "nl": {
+   "correct": 127,
+   "error": 0,
+   "wrong": 1
+  },
+  "nn": {
+   "correct": 141,
+   "error": 0,
+   "wrong": 3
+  },
+  "oc": {
+   "correct": 157,
+   "error": 0,
+   "wrong": 0
+  },
+  "pl": {
+   "correct": 149,
+   "error": 0,
+   "wrong": 3
+  },
+  "pt-BR": {
+   "correct": 156,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 155,
+   "error": 0,
+   "wrong": 1
+  },
+  "ro": {
+   "correct": 122,
+   "error": 0,
+   "wrong": 1
+  },
+  "ru": {
+   "correct": 160,
+   "error": 0,
+   "wrong": 0
+  },
+  "sk": {
+   "correct": 127,
+   "error": 0,
+   "wrong": 3
+  },
+  "sl": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 2
+  },
+  "sq": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 5
+  },
+  "sr": {
+   "correct": 143,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 122,
+   "error": 0,
+   "wrong": 2
+  },
+  "tr": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 0
+  },
+  "uk": {
+   "correct": 146,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_missing_langs": {
+  "ja": {
+   "correct": 372,
+   "error": 0,
+   "locale_missing": true,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 257,
+   "error": 0,
+   "locale_missing": true,
+   "wrong": 17
+  },
+  "zh": {
+   "correct": 316,
+   "error": 0,
+   "locale_missing": true,
+   "wrong": 0
+  }
+ },
+ "date_month_part": {
+  "bn": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 0
+  },
+  "da": {
+   "correct": 15,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 8,
+   "error": 0,
+   "wrong": 0
+  },
+  "es-CO": {
+   "correct": 16,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 15,
+   "error": 0,
+   "wrong": 0
+  },
+  "hi": {
+   "correct": 16,
+   "error": 0,
+   "wrong": 0
+  },
+  "it": {
+   "correct": 16,
+   "error": 0,
+   "wrong": 0
+  },
+  "kab": {
+   "correct": 15,
+   "error": 0,
+   "wrong": 0
+  },
+  "mwr": {
+   "correct": 10,
+   "error": 0,
+   "wrong": 1
+  },
+  "nl": {
+   "correct": 16,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-BR": {
+   "correct": 15,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 14,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_ranges": {
+  "an": {
+   "correct": 12,
+   "error": 0,
+   "wrong": 91
+  },
+  "ar": {
+   "correct": 55,
+   "error": 0,
+   "wrong": 50
+  },
+  "ast": {
+   "correct": 7,
+   "error": 0,
+   "wrong": 93
+  },
+  "az": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 94
+  },
+  "bg": {
+   "correct": 87,
+   "error": 0,
+   "wrong": 16
+  },
+  "bn": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 55
+  },
+  "ca": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 4
+  },
+  "cs": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 15
+  },
+  "da": {
+   "correct": 105,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 87,
+   "error": 0,
+   "wrong": 4
+  },
+  "el": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 34
+  },
+  "en": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 0
+  },
+  "eo": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 106
+  },
+  "es": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 0
+  },
+  "es-CO": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 25
+  },
+  "et": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 53
+  },
+  "eu": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 57
+  },
+  "fa": {
+   "correct": 41,
+   "error": 0,
+   "wrong": 22
+  },
+  "fi": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 101
+  },
+  "fr": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 3
+  },
+  "fr-BE": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 25
+  },
+  "fr-CH": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 22
+  },
+  "fy": {
+   "correct": 15,
+   "error": 0,
+   "wrong": 83
+  },
+  "gl": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 53
+  },
+  "he": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 76
+  },
+  "hi": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 2
+  },
+  "hr": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 45
+  },
+  "hu": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 96
+  },
+  "id": {
+   "correct": 82,
+   "error": 0,
+   "wrong": 22
+  },
+  "it": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 8
+  },
+  "kab": {
+   "correct": 1,
+   "error": 0,
+   "wrong": 100
+  },
+  "lt": {
+   "correct": 22,
+   "error": 0,
+   "wrong": 84
+  },
+  "ms": {
+   "correct": 53,
+   "error": 0,
+   "wrong": 54
+  },
+  "mt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 98
+  },
+  "mwl": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 96
+  },
+  "mwr": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 54
+  },
+  "nb": {
+   "correct": 102,
+   "error": 0,
+   "wrong": 1
+  },
+  "nl": {
+   "correct": 44,
+   "error": 0,
+   "wrong": 51
+  },
+  "nn": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 3
+  },
+  "oc": {
+   "correct": 49,
+   "error": 0,
+   "wrong": 38
+  },
+  "pl": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 55
+  },
+  "pt-BR": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 19
+  },
+  "pt-PT": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 10
+  },
+  "ro": {
+   "correct": 47,
+   "error": 0,
+   "wrong": 56
+  },
+  "ru": {
+   "correct": 23,
+   "error": 0,
+   "wrong": 73
+  },
+  "sk": {
+   "correct": 55,
+   "error": 0,
+   "wrong": 50
+  },
+  "sl": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 30
+  },
+  "sq": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 101
+  },
+  "sr": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 66
+  },
+  "sv": {
+   "correct": 93,
+   "error": 0,
+   "wrong": 2
+  },
+  "tr": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 99
+  },
+  "uk": {
+   "correct": 50,
+   "error": 0,
+   "wrong": 54
+  }
+ },
+ "date_recurrence": {
+  "an": {
+   "correct": 34,
+   "error": 0,
+   "wrong": 12
+  },
+  "ar": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 0
+  },
+  "ast": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 7
+  },
+  "az": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 15
+  },
+  "bg": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 16
+  },
+  "bn": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 0
+  },
+  "ca": {
+   "correct": 11,
+   "error": 0,
+   "wrong": 92
+  },
+  "cs": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 7
+  },
+  "da": {
+   "correct": 25,
+   "error": 0,
+   "wrong": 75
+  },
+  "de": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 0
+  },
+  "el": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 40
+  },
+  "en": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 6
+  },
+  "eo": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 18
+  },
+  "es": {
+   "correct": 7,
+   "error": 0,
+   "wrong": 88
+  },
+  "es-CO": {
+   "correct": 19,
+   "error": 0,
+   "wrong": 35
+  },
+  "et": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 16
+  },
+  "eu": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 0
+  },
+  "fa": {
+   "correct": 74,
+   "error": 0,
+   "wrong": 0
+  },
+  "fi": {
+   "correct": 90,
+   "error": 0,
+   "wrong": 2
+  },
+  "fr": {
+   "correct": 23,
+   "error": 0,
+   "wrong": 72
+  },
+  "fr-BE": {
+   "correct": 73,
+   "error": 0,
+   "wrong": 35
+  },
+  "fr-CH": {
+   "correct": 30,
+   "error": 0,
+   "wrong": 80
+  },
+  "fy": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 8
+  },
+  "gl": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 8
+  },
+  "he": {
+   "correct": 1,
+   "error": 0,
+   "wrong": 1
+  },
+  "hi": {
+   "correct": 81,
+   "error": 0,
+   "wrong": 0
+  },
+  "hr": {
+   "correct": 36,
+   "error": 0,
+   "wrong": 1
+  },
+  "hu": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 1
+  },
+  "id": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 3
+  },
+  "it": {
+   "correct": 105,
+   "error": 0,
+   "wrong": 1
+  },
+  "kab": {
+   "correct": 34,
+   "error": 0,
+   "wrong": 0
+  },
+  "lt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 3
+  },
+  "ms": {
+   "correct": 95,
+   "error": 0,
+   "wrong": 0
+  },
+  "mt": {
+   "correct": 12,
+   "error": 0,
+   "wrong": 2
+  },
+  "mwl": {
+   "correct": 17,
+   "error": 0,
+   "wrong": 2
+  },
+  "mwr": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 0
+  },
+  "nb": {
+   "correct": 34,
+   "error": 0,
+   "wrong": 74
+  },
+  "nl": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 22
+  },
+  "nn": {
+   "correct": 36,
+   "error": 0,
+   "wrong": 63
+  },
+  "oc": {
+   "correct": 25,
+   "error": 0,
+   "wrong": 80
+  },
+  "pl": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 5
+  },
+  "pt-BR": {
+   "correct": 79,
+   "error": 0,
+   "wrong": 22
+  },
+  "pt-PT": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 4
+  },
+  "ro": {
+   "correct": 49,
+   "error": 0,
+   "wrong": 51
+  },
+  "ru": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 1
+  },
+  "sk": {
+   "correct": 81,
+   "error": 0,
+   "wrong": 18
+  },
+  "sl": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 4
+  },
+  "sq": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 106
+  },
+  "sr": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 30,
+   "error": 0,
+   "wrong": 66
+  },
+  "tr": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 0
+  },
+  "uk": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 0
+  }
+ },
+ "date_relative_weekday": {
+  "an": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 16
+  },
+  "ar": {
+   "correct": 130,
+   "error": 0,
+   "wrong": 6
+  },
+  "ast": {
+   "correct": 149,
+   "error": 0,
+   "wrong": 1
+  },
+  "az": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 20
+  },
+  "bg": {
+   "correct": 139,
+   "error": 0,
+   "wrong": 15
+  },
+  "bn": {
+   "correct": 144,
+   "error": 0,
+   "wrong": 3
+  },
+  "ca": {
+   "correct": 152,
+   "error": 0,
+   "wrong": 0
+  },
+  "cs": {
+   "correct": 133,
+   "error": 0,
+   "wrong": 16
+  },
+  "da": {
+   "correct": 141,
+   "error": 0,
+   "wrong": 8
+  },
+  "de": {
+   "correct": 147,
+   "error": 0,
+   "wrong": 2
+  },
+  "el": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 46
+  },
+  "en": {
+   "correct": 156,
+   "error": 0,
+   "wrong": 0
+  },
+  "eo": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 92
+  },
+  "es": {
+   "correct": 153,
+   "error": 0,
+   "wrong": 1
+  },
+  "es-CO": {
+   "correct": 115,
+   "error": 0,
+   "wrong": 39
+  },
+  "et": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 27
+  },
+  "eu": {
+   "correct": 118,
+   "error": 0,
+   "wrong": 14
+  },
+  "fa": {
+   "correct": 21,
+   "error": 0,
+   "wrong": 8
+  },
+  "fi": {
+   "correct": 154,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 130,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-BE": {
+   "correct": 161,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-CH": {
+   "correct": 160,
+   "error": 0,
+   "wrong": 0
+  },
+  "fy": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 66
+  },
+  "gl": {
+   "correct": 142,
+   "error": 0,
+   "wrong": 7
+  },
+  "he": {
+   "correct": 128,
+   "error": 0,
+   "wrong": 10
+  },
+  "hi": {
+   "correct": 140,
+   "error": 0,
+   "wrong": 6
+  },
+  "hr": {
+   "correct": 136,
+   "error": 0,
+   "wrong": 11
+  },
+  "hu": {
+   "correct": 130,
+   "error": 0,
+   "wrong": 24
+  },
+  "id": {
+   "correct": 148,
+   "error": 0,
+   "wrong": 8
+  },
+  "it": {
+   "correct": 148,
+   "error": 0,
+   "wrong": 0
+  },
+  "kab": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 62
+  },
+  "lt": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 41
+  },
+  "ms": {
+   "correct": 130,
+   "error": 0,
+   "wrong": 4
+  },
+  "mt": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 51
+  },
+  "mwl": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 19
+  },
+  "mwr": {
+   "correct": 49,
+   "error": 0,
+   "wrong": 17
+  },
+  "nb": {
+   "correct": 147,
+   "error": 0,
+   "wrong": 9
+  },
+  "nl": {
+   "correct": 139,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 137,
+   "error": 0,
+   "wrong": 19
+  },
+  "oc": {
+   "correct": 162,
+   "error": 0,
+   "wrong": 1
+  },
+  "pl": {
+   "correct": 145,
+   "error": 0,
+   "wrong": 6
+  },
+  "pt-BR": {
+   "correct": 146,
+   "error": 0,
+   "wrong": 9
+  },
+  "pt-PT": {
+   "correct": 156,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 46
+  },
+  "ru": {
+   "correct": 112,
+   "error": 0,
+   "wrong": 33
+  },
+  "sk": {
+   "correct": 124,
+   "error": 0,
+   "wrong": 31
+  },
+  "sl": {
+   "correct": 138,
+   "error": 0,
+   "wrong": 19
+  },
+  "sq": {
+   "correct": 97,
+   "error": 0,
+   "wrong": 48
+  },
+  "sr": {
+   "correct": 91,
+   "error": 0,
+   "wrong": 37
+  },
+  "sv": {
+   "correct": 127,
+   "error": 0,
+   "wrong": 12
+  },
+  "tr": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 40
+  },
+  "uk": {
+   "correct": 136,
+   "error": 0,
+   "wrong": 12
+  }
+ },
+ "date_remainder": {
+  "an": {
+   "correct": 71,
+   "error": 0,
+   "wrong": 9
+  },
+  "ar": {
+   "correct": 201,
+   "error": 0,
+   "wrong": 1
+  },
+  "ast": {
+   "correct": 129,
+   "error": 0,
+   "wrong": 3
+  },
+  "az": {
+   "correct": 89,
+   "error": 0,
+   "wrong": 2
+  },
+  "bg": {
+   "correct": 160,
+   "error": 0,
+   "wrong": 0
+  },
+  "bn": {
+   "correct": 132,
+   "error": 0,
+   "wrong": 14
+  },
+  "ca": {
+   "correct": 162,
+   "error": 0,
+   "wrong": 3
+  },
+  "cs": {
+   "correct": 158,
+   "error": 0,
+   "wrong": 16
+  },
+  "da": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 1
+  },
+  "de": {
+   "correct": 173,
+   "error": 0,
+   "wrong": 2
+  },
+  "el": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "en": {
+   "correct": 132,
+   "error": 0,
+   "wrong": 3
+  },
+  "eo": {
+   "correct": 87,
+   "error": 0,
+   "wrong": 1
+  },
+  "es": {
+   "correct": 180,
+   "error": 0,
+   "wrong": 0
+  },
+  "et": {
+   "correct": 134,
+   "error": 0,
+   "wrong": 31
+  },
+  "eu": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 17
+  },
+  "fa": {
+   "correct": 183,
+   "error": 0,
+   "wrong": 0
+  },
+  "fi": {
+   "correct": 157,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 174,
+   "error": 0,
+   "wrong": 1
+  },
+  "fr-BE": {
+   "correct": 176,
+   "error": 0,
+   "wrong": 1
+  },
+  "fr-CH": {
+   "correct": 177,
+   "error": 0,
+   "wrong": 3
+  },
+  "fy": {
+   "correct": 145,
+   "error": 0,
+   "wrong": 4
+  },
+  "gl": {
+   "correct": 155,
+   "error": 0,
+   "wrong": 7
+  },
+  "he": {
+   "correct": 161,
+   "error": 0,
+   "wrong": 0
+  },
+  "hi": {
+   "correct": 114,
+   "error": 0,
+   "wrong": 5
+  },
+  "hr": {
+   "correct": 161,
+   "error": 0,
+   "wrong": 2
+  },
+  "hu": {
+   "correct": 162,
+   "error": 0,
+   "wrong": 0
+  },
+  "id": {
+   "correct": 101,
+   "error": 0,
+   "wrong": 11
+  },
+  "it": {
+   "correct": 168,
+   "error": 0,
+   "wrong": 5
+  },
+  "kab": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 19
+  },
+  "lt": {
+   "correct": 125,
+   "error": 0,
+   "wrong": 52
+  },
+  "ms": {
+   "correct": 80,
+   "error": 0,
+   "wrong": 10
+  },
+  "mt": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 9
+  },
+  "mwl": {
+   "correct": 63,
+   "error": 0,
+   "wrong": 9
+  },
+  "mwr": {
+   "correct": 103,
+   "error": 0,
+   "wrong": 1
+  },
+  "nb": {
+   "correct": 116,
+   "error": 0,
+   "wrong": 21
+  },
+  "nl": {
+   "correct": 157,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 129,
+   "error": 0,
+   "wrong": 5
+  },
+  "oc": {
+   "correct": 145,
+   "error": 0,
+   "wrong": 9
+  },
+  "pl": {
+   "correct": 155,
+   "error": 0,
+   "wrong": 2
+  },
+  "pt-BR": {
+   "correct": 193,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 161,
+   "error": 0,
+   "wrong": 1
+  },
+  "ro": {
+   "correct": 159,
+   "error": 0,
+   "wrong": 26
+  },
+  "ru": {
+   "correct": 149,
+   "error": 0,
+   "wrong": 0
+  },
+  "sk": {
+   "correct": 190,
+   "error": 0,
+   "wrong": 0
+  },
+  "sl": {
+   "correct": 178,
+   "error": 0,
+   "wrong": 0
+  },
+  "sq": {
+   "correct": 116,
+   "error": 0,
+   "wrong": 46
+  },
+  "sr": {
+   "correct": 168,
+   "error": 0,
+   "wrong": 0
+  },
+  "sv": {
+   "correct": 147,
+   "error": 0,
+   "wrong": 0
+  },
+  "tr": {
+   "correct": 156,
+   "error": 0,
+   "wrong": 1
+  },
+  "uk": {
+   "correct": 146,
+   "error": 0,
+   "wrong": 1
+  }
+ },
+ "date_time_zones": {
+  "an": {
+   "correct": 62,
+   "error": 0,
+   "wrong": 94
+  },
+  "ar": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 90
+  },
+  "ast": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 75
+  },
+  "az": {
+   "correct": 69,
+   "error": 0,
+   "wrong": 78
+  },
+  "bg": {
+   "correct": 58,
+   "error": 0,
+   "wrong": 83
+  },
+  "ca": {
+   "correct": 72,
+   "error": 0,
+   "wrong": 75
+  },
+  "cs": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 70
+  },
+  "da": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 59
+  },
+  "de": {
+   "correct": 86,
+   "error": 0,
+   "wrong": 65
+  },
+  "el": {
+   "correct": 88,
+   "error": 0,
+   "wrong": 60
+  },
+  "en": {
+   "correct": 126,
+   "error": 0,
+   "wrong": 23
+  },
+  "eo": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 99
+  },
+  "es": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 51
+  },
+  "et": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 90
+  },
+  "eu": {
+   "correct": 45,
+   "error": 0,
+   "wrong": 88
+  },
+  "fa": {
+   "correct": 60,
+   "error": 0,
+   "wrong": 91
+  },
+  "fi": {
+   "correct": 67,
+   "error": 0,
+   "wrong": 81
+  },
+  "fr": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 46
+  },
+  "fr-BE": {
+   "correct": 85,
+   "error": 0,
+   "wrong": 51
+  },
+  "fr-CH": {
+   "correct": 84,
+   "error": 0,
+   "wrong": 52
+  },
+  "fy": {
+   "correct": 56,
+   "error": 1,
+   "wrong": 89
+  },
+  "gl": {
+   "correct": 65,
+   "error": 0,
+   "wrong": 80
+  },
+  "he": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 64
+  },
+  "hi": {
+   "correct": 67,
+   "error": 0,
+   "wrong": 84
+  },
+  "hr": {
+   "correct": 54,
+   "error": 0,
+   "wrong": 87
+  },
+  "hu": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 86
+  },
+  "id": {
+   "correct": 39,
+   "error": 0,
+   "wrong": 63
+  },
+  "it": {
+   "correct": 76,
+   "error": 0,
+   "wrong": 52
+  },
+  "kab": {
+   "correct": 64,
+   "error": 0,
+   "wrong": 69
+  },
+  "lt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 6
+  },
+  "ms": {
+   "correct": 66,
+   "error": 0,
+   "wrong": 63
+  },
+  "mt": {
+   "correct": 61,
+   "error": 0,
+   "wrong": 88
+  },
+  "mwl": {
+   "correct": 40,
+   "error": 0,
+   "wrong": 72
+  },
+  "mwr": {
+   "correct": 65,
+   "error": 0,
+   "wrong": 92
+  },
+  "nb": {
+   "correct": 37,
+   "error": 0,
+   "wrong": 78
+  },
+  "nl": {
+   "correct": 66,
+   "error": 0,
+   "wrong": 61
+  },
+  "nn": {
+   "correct": 48,
+   "error": 0,
+   "wrong": 86
+  },
+  "oc": {
+   "correct": 70,
+   "error": 0,
+   "wrong": 72
+  },
+  "pl": {
+   "correct": 75,
+   "error": 0,
+   "wrong": 66
+  },
+  "pt-BR": {
+   "correct": 99,
+   "error": 0,
+   "wrong": 49
+  },
+  "pt-PT": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 45
+  },
+  "ro": {
+   "correct": 65,
+   "error": 0,
+   "wrong": 81
+  },
+  "ru": {
+   "correct": 68,
+   "error": 0,
+   "wrong": 59
+  },
+  "sk": {
+   "correct": 64,
+   "error": 0,
+   "wrong": 82
+  },
+  "sl": {
+   "correct": 57,
+   "error": 0,
+   "wrong": 62
+  },
+  "sq": {
+   "correct": 9,
+   "error": 0,
+   "wrong": 17
+  },
+  "sr": {
+   "correct": 46,
+   "error": 0,
+   "wrong": 95
+  },
+  "sv": {
+   "correct": 52,
+   "error": 0,
+   "wrong": 75
+  },
+  "tr": {
+   "correct": 44,
+   "error": 0,
+   "wrong": 52
+  },
+  "uk": {
+   "correct": 63,
+   "error": 0,
+   "wrong": 75
+  }
+ },
+ "date_two_parts": {
+  "an": {
+   "correct": 67,
+   "error": 0,
+   "wrong": 43
+  },
+  "ar": {
+   "correct": 105,
+   "error": 0,
+   "wrong": 5
+  },
+  "ast": {
+   "correct": 29,
+   "error": 0,
+   "wrong": 81
+  },
+  "az": {
+   "correct": 19,
+   "error": 0,
+   "wrong": 86
+  },
+  "bg": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 10
+  },
+  "bn": {
+   "correct": 36,
+   "error": 0,
+   "wrong": 17
+  },
+  "ca": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "cs": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 4
+  },
+  "da": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 0
+  },
+  "de": {
+   "correct": 109,
+   "error": 0,
+   "wrong": 0
+  },
+  "el": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 0
+  },
+  "en": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 2
+  },
+  "eo": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 104
+  },
+  "es": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 1
+  },
+  "es-CO": {
+   "correct": 54,
+   "error": 0,
+   "wrong": 1
+  },
+  "et": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 53
+  },
+  "eu": {
+   "correct": 16,
+   "error": 0,
+   "wrong": 95
+  },
+  "fa": {
+   "correct": 111,
+   "error": 0,
+   "wrong": 0
+  },
+  "fi": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr": {
+   "correct": 111,
+   "error": 0,
+   "wrong": 0
+  },
+  "fr-BE": {
+   "correct": 107,
+   "error": 0,
+   "wrong": 1
+  },
+  "fr-CH": {
+   "correct": 111,
+   "error": 0,
+   "wrong": 1
+  },
+  "fy": {
+   "correct": 96,
+   "error": 0,
+   "wrong": 10
+  },
+  "gl": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 1
+  },
+  "he": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 2
+  },
+  "hi": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 2
+  },
+  "hr": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 32
+  },
+  "hu": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 1
+  },
+  "id": {
+   "correct": 92,
+   "error": 0,
+   "wrong": 18
+  },
+  "it": {
+   "correct": 100,
+   "error": 0,
+   "wrong": 7
+  },
+  "kab": {
+   "correct": 31,
+   "error": 0,
+   "wrong": 0
+  },
+  "lt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 107
+  },
+  "ms": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 24
+  },
+  "mt": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 110
+  },
+  "mwl": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 104
+  },
+  "mwr": {
+   "correct": 51,
+   "error": 0,
+   "wrong": 4
+  },
+  "nb": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 26
+  },
+  "nl": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "nn": {
+   "correct": 83,
+   "error": 0,
+   "wrong": 26
+  },
+  "oc": {
+   "correct": 78,
+   "error": 0,
+   "wrong": 34
+  },
+  "pl": {
+   "correct": 63,
+   "error": 0,
+   "wrong": 48
+  },
+  "pt-BR": {
+   "correct": 110,
+   "error": 0,
+   "wrong": 0
+  },
+  "pt-PT": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 0
+  },
+  "ro": {
+   "correct": 50,
+   "error": 0,
+   "wrong": 60
+  },
+  "ru": {
+   "correct": 104,
+   "error": 0,
+   "wrong": 1
+  },
+  "sk": {
+   "correct": 105,
+   "error": 0,
+   "wrong": 0
+  },
+  "sl": {
+   "correct": 106,
+   "error": 0,
+   "wrong": 3
+  },
+  "sq": {
+   "correct": 0,
+   "error": 0,
+   "wrong": 103
+  },
+  "sr": {
+   "correct": 103,
+   "error": 0,
+   "wrong": 3
+  },
+  "sv": {
+   "correct": 103,
+   "error": 0,
+   "wrong": 3
+  },
+  "tr": {
+   "correct": 98,
+   "error": 0,
+   "wrong": 5
+  },
+  "uk": {
+   "correct": 108,
+   "error": 0,
+   "wrong": 2
+  }
+ }
+}

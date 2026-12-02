@@ -126,10 +126,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "DAY_WORD":
         return token.text in spec.named_days
     if name == "WEEK_IDIOM":
-        # the numeral of "jeudi en huit": the fold turns "huit" into "8", so
-        # the spelled surface is matched on the raw word too
-        return (token.text in spec.week_idioms
-                or (token.raw or "").lower() in spec.week_idioms)
+        # the spelled numeral of "jeudi en huit"
+        return week_idiom_weeks(token, spec) is not None
     if name == "REL_MARKER":
         return token.text in spec.rel_markers
     if name == "WEEKEND":
@@ -506,11 +504,14 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
 
-    True for "<article> <noun> <of_bare> <word>" where the word is also a
-    named-day word, "la fiesta de mañana" (tomorrow's party), and for a
-    bare owner that opens the text, "reunión de mañana", unless that owner
-    is a degree word ("muy").  Otherwise the word keeps the band: es "de
-    mañana" after a verb, after "muy" or at the start is the adverb
+    True for "<determiner> <noun> <of_bare> <word>" where the word is also
+    a named-day word and the determiner is an article or a possessive
+    (``marker_possessive.voc``): "la fiesta de mañana", "mis citas de
+    mañana" (tomorrow's).  A locale with no possessive list also reads a
+    bare owner that opens the text, "reunión de mañá", as the day, unless
+    that owner is a degree word.  Otherwise the word keeps the band: es "de
+    mañana" after a verb ("Salimos de mañana"), after "muy" or at the
+    start is the adverb
     (Diccionario Vox, «mañana» sense 5: "de mañana loc. adv. Al amanecer,
     en las primeras horas del día"; sense 7: "muy de mañana loc. adv. Muy
     temprano, de madrugada").  A clock, day, weekday or day-part owner also
@@ -520,10 +521,12 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
             or tokens[index - 1].text not in spec.connectors.get("of_bare", ())):
         return False
     owner = tokens[index - 2]
+    possessive = spec.connectors.get("possessive", ())
     if index == 2:
-        if owner.text in spec.connectors.get("degree", ()):
+        if possessive or owner.text in spec.connectors.get("degree", ()):
             return False
-    elif tokens[index - 3].text not in spec.connectors.get("article", ()):
+    elif (tokens[index - 3].text not in spec.connectors.get("article", ())
+          and tokens[index - 3].text not in possessive):
         return False
     return not (owner.is_number or owner.text in spec.named_days
                 or owner.text in spec.weekdays or owner.text in spec.dayparts
@@ -551,24 +554,47 @@ def _counted_plural_daypart(tokens: Tuple[Token, ...], index: int,
                            spec) > 0
 
 
+def week_idiom_weeks(token: Token, spec: LangSpec) -> Optional[int]:
+    """The weeks a spelled week-idiom numeral adds ("huit" -> 1), or ``None``.
+
+    The number fold writes "huit" as "8", so the spoken surface is read from
+    the number mention.  Digits are no idiom: the locution is attested with
+    the spelled numeral only."""
+    said = (token.mention.text if token.mention is not None
+            else token.text).lower()
+    return spec.week_idioms.get(said) if said.isalpha() else None
+
+
+def _digit_week_numeral(token: Token, spec: LangSpec) -> bool:
+    """A digit count that spells an idiom numeral ("8" for "huit"): the
+    numerals count the day named as day one, so they are 7 x weeks + 1."""
+    return (token.is_number and token.mention is None
+            and token.value is not None and float(token.value).is_integer()
+            and int(token.value) in {7 * w + 1
+                                     for w in spec.week_idioms.values()})
+
+
 def week_idiom_state(tokens: Tuple[Token, ...], i: int,
                      spec: LangSpec) -> Optional[str]:
     """What the week idiom ("jeudi en huit") that may open at ``i`` is.
 
     ``None`` when no idiom opens there: no preposition and numeral of the
-    idiom, or no weekday or day word before them (one relative word may stand
-    between, as in "jeudi prochain en huit").  ``"unit"`` when a unit word
-    follows ("en huit heures" counts hours).  ``"ok"`` when the idiom ends the
-    utterance or a word the locale lists in ``marker_week_idiom_follow.voc``,
-    a day part, a meridiem or a clock follows.  ``"open"`` otherwise: the next
-    word may be the noun the numeral counts ("en huit manches")."""
+    idiom, no weekday or day word before them (one relative word may stand
+    between, as in "jeudi prochain en huit"), or a break inside that run.
+    ``"unit"`` when a unit word follows ("en huit heures" counts hours).
+    ``"ok"`` when the idiom ends the utterance or a break, a word the locale
+    lists in ``marker_week_idiom_follow.voc``, a day part, a meridiem or a
+    clock follows.  ``"open"`` otherwise: the next word may be the noun the
+    numeral counts ("en huit manches"), another idiom is joined to it
+    ("vendredi en huit, ou en quinze"), or the numeral is in digits ("jeudi
+    en 8"), which no source attests."""
     if not spec.week_idioms or i < 1 or i + 1 >= len(tokens):
         return None
     if tokens[i].text not in spec.connectors.get("week_idiom_in", frozenset()):
         return None
     num = tokens[i + 1]
-    if not (num.text in spec.week_idioms
-            or (num.raw or "").lower() in spec.week_idioms):
+    digit = _digit_week_numeral(num, spec)
+    if week_idiom_weeks(num, spec) is None and not digit:
         return None
     j = i - 1
     if j >= 1 and tokens[j].text in spec.rel_markers:
@@ -576,16 +602,33 @@ def week_idiom_state(tokens: Tuple[Token, ...], i: int,
     if not (tokens[j].text in spec.weekdays
             or tokens[j].text in spec.named_days):
         return None
+    if any(t.break_before for t in tokens[j + 1:i + 2]):
+        return None
+    if i + 2 < len(tokens) and tokens[i + 2].text in spec.units:
+        return "unit"
+    if digit:
+        return "open"
     if i + 2 >= len(tokens):
         return "ok"
     nxt = tokens[i + 2]
-    if nxt.text in spec.units:
-        return "unit"
-    if (nxt.break_before or ":" in nxt.text
-            or nxt.text in spec.connectors.get("week_idiom_follow", frozenset())
+    if not (nxt.break_before or ":" in nxt.text
+            or nxt.text in spec.week_idiom_follow
             or nxt.text in spec.dayparts or nxt.text in spec.meridiems):
-        return "ok"
-    return "open"
+        return "open"
+    joins = spec.week_idiom_join
+    ins = spec.connectors.get("week_idiom_in", frozenset())
+    for k in range(i + 2, len(tokens) - 2):
+        if tokens[k].sentence_break_before:
+            break
+        # "et en quinze minutes" counts minutes: a numeral before a unit word
+        # is no second idiom
+        if (tokens[k].text in joins and tokens[k + 1].text in ins
+                and (week_idiom_weeks(tokens[k + 2], spec) is not None
+                     or _digit_week_numeral(tokens[k + 2], spec))
+                and not (k + 3 < len(tokens)
+                         and tokens[k + 3].text in spec.units)):
+            return "open"
+    return "ok"
 
 
 def _connector_span(name: str, tokens: Tuple[Token, ...], ti: int,
@@ -796,6 +839,43 @@ class ConstructionMatcher:
             for word in connectors.get(key, ())
             if word.endswith("s") and word[:-1] in connectors.get(key, ()))
 
+        # what each order needs somewhere in the utterance before a walk can
+        # bind it: its required literal connectors and a required month
+        self._needs = [self._order_needs(order)
+                       for _p, _n, order in compiled.table]
+
+    def _order_needs(self, order):
+        """``(connector heads, needs month)`` for one order.
+
+        Each required (not optional) literal connector gives the set of
+        surfaces it can start with, as :func:`_connector_span` compares them:
+        a whole surface, or the first word of a multiword one.  A walk of the
+        order can only succeed when, for each, some token's text (or the first
+        word of a token glued from several words) is in that set; and when the
+        order requires a ``MONTH``, when some token is a month.  A required
+        weekday or relative-marker slot binds only a token whose text is in
+        its word set, so that set is a head too."""
+        heads = []
+        needs_month = False
+        spec = self.spec
+        slot_words = {"WEEKDAY": spec.weekdays,
+                      "WEEKDAYFULL": spec.weekday_full,
+                      "REL_MARKER": spec.rel_markers}
+        for el in order.elements:
+            if el.optional:
+                continue
+            if el.is_slot:
+                needs_month = needs_month or el.name == "MONTH"
+                if el.name in slot_words:
+                    heads.append(frozenset(slot_words[el.name]))
+                continue
+            surfaces = self.spec.connectors.get(el.name)
+            if not surfaces:
+                continue
+            targets, _ = _connector_targets(surfaces)
+            heads.append(targets | {t.split(" ", 1)[0] for t in targets})
+        return tuple(heads), needs_month
+
     def _licenses_daypart(self, tokens, start, end):
         """Whether a date word before a bare day part, or a number after
         it, ties the day part to a day."""
@@ -812,7 +892,15 @@ class ConstructionMatcher:
 
     def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
         out: List[MatchCandidate] = []
-        for precedence, name, order in self.compiled.table:
+        texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
+                                            for t in tokens}
+        has_month = any(t.text in self.spec.months for t in tokens)
+        for (precedence, name, order), (heads, needs_month) in zip(
+                self.compiled.table, self._needs):
+            # an order whose required words are absent cannot match anywhere
+            if (needs_month and not has_month) or any(
+                    texts.isdisjoint(h) for h in heads):
+                continue
             for start in range(len(tokens)):
                 best = _walk(order.elements, tokens, 0, start, self.spec, {})
                 if best is None:
@@ -866,12 +954,92 @@ class ConstructionMatcher:
                     # ("শীতের এক কুয়াশাভরা সকালে", "one foggy winter morning")
                     # or a day word with two directions (Bengali কাল).  The
                     # list is a locale fact (``marker_daypart_refused.voc``).
-                    if (name == "daypart_ref" and any(
-                            (tokens[k].mention.text if tokens[k].mention
-                             else tokens[k].raw).lower()
+                    # A genitive right after a weekday ("सुकरवार रै सांझ")
+                    # names that weekday's day part, so it does not refuse,
+                    # unless the weekday is itself refused ("काल सोमवार").
+                    # The next-word list is a locale fact
+                    # (``marker_daypart_refused_next.voc``): "सुकरवार री
+                    # सांझ" reads, "टोळी री बैठक दिनूगै" reads, "इकतीस री
+                    # रात" refuses.
+                    if name == "daypart_ref":
+                        _con = self.spec.connectors
+                        _prev_no = _con.get("weekday_refused_prev",
+                                            frozenset())
+                        _wd = {k for k in range(max(1, start - 2), start)
+                               if tokens[k - 1].text in self.spec.weekdays
+                               and not (k > 1 and tokens[k - 2].text
+                                        in _prev_no)}
+                        if any((tokens[k].mention.text if tokens[k].mention
+                                else tokens[k].raw).lower()
+                               in _con.get("daypart_refused", frozenset())
+                               and k not in _wd
+                               for k in range(max(0, start - 2), start)):
+                            continue
+                        if (start > 0 and start - 1 not in _wd
+                                and tokens[start - 1].text in _con.get(
+                                    "daypart_refused_next", frozenset())):
+                            continue
+                    # A weekday that a word before it leaves undated
+                    # (Marwari "ईस्टर रै अदीतवार", "काल सोमवार"), or that
+                    # opens a range or an offset after it ("सोमवार सूं",
+                    # "मंगळवार रै पछै"), gives no reading of its own.  The
+                    # lists are locale facts (``marker_weekday_refused_prev
+                    # .voc``, ``marker_weekday_refused_next.voc``).
+                    if name in ("weekday_ref", "weekday_of_week",
+                                "weekday_offset") and (
+                            (start > 0 and tokens[start - 1].text
+                             in self.spec.connectors.get(
+                                 "weekday_refused_prev", frozenset()))
+                            or any(t.text in self.spec.connectors.get(
+                                "weekday_refused_next", frozenset())
+                                for t in tokens[end:end + 2])):
+                        continue
+                    # A bare month that opens an offset after it ("नवंबर पछै",
+                    # after November) is not that month.  The list is a
+                    # locale fact (``marker_month_refused_next.voc``).
+                    if (slots and not set(slots) - {"MONTH", "CAL_MONTH"}
+                            and end < len(tokens)
+                            and tokens[end].text in self.spec.connectors.get(
+                                "month_refused_next", frozenset())):
+                        continue
+                    # In such a locale a week word right before a weekday
+                    # ("आगलै हफ्तै सोमवार सूं", "इण हफ्तै रै सनीचर") is
+                    # part of the weekday phrase: it reads only with it.
+                    if (name == "rel_period"
+                            and self.spec.connectors.get(
+                                "weekday_refused_next")
+                            and any(t.text in self.spec.weekdays
+                                    for t in tokens[end:end + 2])):
+                        continue
+                    # A period next to a genitive names a day of something
+                    # else: "आगलै हफ्तै रै सनीचर" (a day of next week),
+                    # "मंगळवार रै आगलै दिन" (the day after Tuesday).  The
+                    # list is a locale fact (``marker_period_refused_genitive
+                    # .voc``).
+                    # A plural unit names no single period: Marwari "इण
+                    # दिनां" is "these days".  The list is a locale fact
+                    # (``marker_period_refused_unit.voc``).
+                    if (name == "rel_period" and "UNIT" in slots
+                            and slots["UNIT"].text in self.spec.connectors.get(
+                                "period_refused_unit", frozenset())):
+                        continue
+                    if name == "rel_period":
+                        _gen = self.spec.connectors.get(
+                            "period_refused_genitive", frozenset())
+                        if ((end < len(tokens) and tokens[end].text in _gen)
+                                or (start > 0
+                                    and tokens[start - 1].text in _gen)):
+                            continue
+                    # A count right after a genitive counts from the noun
+                    # before it, not from now: Marwari "क्रिसमस रै दो दिन
+                    # पछै" is two days after Christmas.  Where that noun is
+                    # no date this locale reads, the offset gives no
+                    # reading.  The list is a locale fact
+                    # (``marker_offset_refused.voc``).
+                    if (name == "relative_offset" and start > 0
+                            and tokens[start - 1].text
                             in self.spec.connectors.get(
-                                "daypart_refused", frozenset())
-                            for k in range(max(0, start - 2), start))):
+                                "offset_refused", frozenset())):
                         continue
                     # A weekday joined to a market noun by a link word
                     # ("ssuq l letnayen", the Monday market) names the market,
@@ -1099,6 +1267,17 @@ class ConstructionMatcher:
                                      in self.spec.connectors.get(
                                          "weather_noun", frozenset())))):
                         continue
+                    # A relative clause after the unit makes the count a
+                    # noun phrase: Kabyle "deg sebɛa wussan i d-yeqqimen"
+                    # is "in the seven days that remain", no offset.  The
+                    # relative words are a locale fact
+                    # (``marker_count_relative.voc``).
+                    if (name == "relative_offset" and "UNIT" in slots
+                            and end < len(tokens)
+                            and slots["UNIT"].index == end - 1
+                            and _connector_span("count_relative", tokens,
+                                                end, self.spec)):
+                        continue
                     # A direction word after the unit counts only if it can
                     # follow its count: "dois anos atrás" does, while "em"
                     # is a preposition and "dois anos em maio" is not "in
@@ -1215,6 +1394,12 @@ class ConstructionMatcher:
                             and start > 0
                             and not tokens[start].sentence_break_before
                             and not self._licenses_daypart(tokens, start, end)):
+                        continue
+                    if (name == "daypart_ref" and "DAYPART" in slots
+                            and slots["DAYPART"].text in self.spec.connectors.get(
+                                "daypart_after_day", frozenset())
+                            and (start == 0 or tokens[start - 1].text
+                                 not in self.spec.named_days)):
                         continue
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and "REL_MARKER" not in slots
@@ -1406,17 +1591,30 @@ class ConstructionMatcher:
         (``marker_alarm_at.voc``), and directly before one of the nouns is
         doubtful, unless a comma or a sentence period ends the hour.  Any
         other word after the hour, a verb included, leaves the
-        clock as it is.  A doubtful clock stays a candidate, marked ``doubt``;
+        clock as it is.  A marker that is also an auxiliary
+        (``marker_participle_aux.voc``, fr "il a huit chats") makes a bare
+        hour doubtful in every context.  A clock that ends on an hour unit
+        right behind a length marker (``marker_in.voc``,
+        ``marker_during.voc``: fr "en huit heures") counts hours, and is
+        doubtful too.  A doubtful clock stays a candidate, marked ``doubt``;
         :meth:`match` leaves it out of the parse winners.
         """
         prepositions, nouns = self.spec.at_counts, self.spec.counted_noun
-        if not (prepositions and nouns):
-            return cands
+        aux = self.spec.connectors.get("participle_aux", frozenset())
+        lengths = (self.spec.connectors.get("in", frozenset())
+                   | self.spec.connectors.get("during", frozenset()))
         flagged: List[MatchCandidate] = []
         for cand in cands:
             match = cand.match
             start, end = match.span
-            if (_is_bare_hour(match) and end < len(tokens)
+            if ((_is_bare_hour(match) and tokens[start].text in aux)
+                    or (match.construction == "clock_time" and start > 0
+                        and tokens[start - 1].text in lengths
+                        and self.spec.units.get(tokens[end - 1].text)
+                        == "hour")):
+                cand = MatchCandidate(replace(match, doubt=True),
+                                      cand.precedence)
+            elif (_is_bare_hour(match) and end < len(tokens)
                     and not tokens[end].break_before
                     and not tokens[end - 1].raw.endswith(".")
                     and tokens[end].text in nouns

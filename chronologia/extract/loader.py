@@ -74,11 +74,13 @@ _EXACT = {
     "marker_last": (("rel_markers", -1),),
     "marker_this": (("rel_markers", 0),),
     "marker_dayparttoday": (("daypart_today_words", _SET),),
+    "marker_daypartyesterday": (("daypart_yesterday_words", _SET),),
     "marker_daypart_past": (("daypart_deictics", "past"),),
     "marker_daypart_future": (("daypart_deictics", "future"),),
     "clock_meridiem_am": (("meridiems", 0),),
     "clock_meridiem_pm": (("meridiems", 12),),
     "clock_meridiem_pm_band": (("meridiems", 12), ("band_meridiems", _SET)),
+    "clock_meridiem_noon": (("meridiems", 12), ("noon_meridiems", _SET)),
     "clock_meridiem_late": (("late_meridiems", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
     "clock_meridiem_night": (("meridiems", 12), ("night_meridiems", _SET)),
@@ -94,6 +96,10 @@ _EXACT = {
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_upcoming": (("upcoming", _SET),),
     "marker_alarm_joiner": (("alarm_joiners", _SET),),
+    "marker_week_idiom_follow": (("week_idiom_follow", _SET),),
+    "marker_week_idiom_join": (("week_idiom_join", _SET),),
+    "marker_day_count_literal_before": (("day_count_literal_before", _SET),),
+    "marker_day_count_literal_after": (("day_count_literal_after", _SET),),
 }
 
 # ``<prefix><rest>.voc``: every surface maps to ``convert(rest)`` in each
@@ -351,6 +357,8 @@ def _conventions(conv: dict) -> Conventions:
         bare_daypart_initial=conv.get("bare_daypart_initial", False),
         bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
+        business_article_skips_word_classes=conv.get(
+            "business_article_skips_word_classes", False),
         weekend_start=conv.get("weekend_start", 5))
 
 

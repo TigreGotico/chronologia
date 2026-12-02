@@ -1,0 +1,6 @@
+# Unicode CLDR 47 (release-47, 2ef784e3a416), common/main/zh.xml,
+# dates/fields/field[@type="week"]/relative, type="0", «本周»; field
+# type="mon", type="0", «本周一».  Leipzig zho 900K sentences: 本周X 233.
+本
+# Leipzig zho news: 这个星期X, 4 hits («这个星期天晚上»).
+这个

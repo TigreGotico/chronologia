@@ -575,10 +575,11 @@ Here the answer runs to 16:00 and covers "um 15:15 für 45 Minuten". The first c
 
 ### What the score is made of
 
-It is a **weighted product** of five factors, each a multiplier in `(0, 1]` where `1.0` means "no objection":
+It is a **weighted product** of factors, each a multiplier in `(0, 1]` where `1.0` means "no objection":
 
 ```
 confidence = coverage · (specificity^0.40 · homograph^0.30 · fold^0.15 · basis^0.15)
+                      · doubt · anchoring · stranded
 ```
 
 * **coverage**: the share of the *date-bearing region* the reading claimed. The region is the contiguous run of tokens some reading wanted. It stops at the first word nothing temporal was found in, so the prose around a date is never counted against it. Coverage enters *linearly*, because it is the strongest signal. Take two readings of "tomorrow at 3pm". The reading that explains three of the four tokens gets about twice the trust of the reading that explains two.
@@ -586,12 +587,19 @@ confidence = coverage · (specificity^0.40 · homograph^0.30 · fold^0.15 · bas
 * **homograph**: a penalty when the reading leans on a language's short weekday-abbreviation surface (the forms like "mar", "so", "zo" that also read as ordinary words). That set is the locale's own data, the abbreviations the loader keeps out of the full weekday names, not a hand-listed lexicon.
 * **fold**: a plain digit ("5") is trusted over a spelled-out number the engine folded ("five") over a multiword surface it glued back together ("bronze age"). Each rung down is a small penalty.
 * **basis**: the resolved span's own provenance: `exact` > `tabulated` > `reconstructed` > `predicted` (see the deep-time section above).
+* **branch prior**: the measured accuracy of the construction on the fit split of the date benches (rows with `int(id, 16) % 5 == 0`), scaled so that the most accurate construction gives `1.0`. open_range is held at `1.0` until its false triggers are fixed (#1663). The table and its source are in `chronologia/data/branch_priors.json`. A construction with no fit rows gives `1.0`. A range candidate takes the prior of its range construction.
 
-The four quality factors combine as a weighted geometric mean. So a single weak signal drags the whole score down the way a weak link should, and every input has a clear unit-interval reading.
+* **doubt**: a bare hour followed by a counted noun ("at 5 people") scores `0.5`.
+* **anchoring**: a month, season or clock-landmark word that stands alone, with no temporal marker in the span or next to it, scores `0.75`. Alone, these words are common nouns as often as dates: "o verão estava quente", "la surface de Mars", da "en lækker middag". The markers are the locale's own connectors for times (`at`, `on`, `in`, `during`, `from`, `until` and the like). A word that is also an "of" word (`de`, hi `की`) links nouns, so it is not a marker. Articles do not count as words ("o verão" is one word). A weekday, a holiday, a day word or a daypart is not judged, because speakers use it as an adverb with no preposition ("lundi je pars"). A word that is the whole input keeps the date sense.
+* **stranded**: a time unit word that follows the span in the same phrase, and that the reading does not read, scores `0.6`. An hour word right after a clock reading that ends on a number is the unit of that clock, so it is not stranded (fr "à 19 heures" read as "à 19"). The phrase continues over numbers, connectors, articles and relative markers for at most five words, and stops at a clause break or at any other word. In fr "cet après-midi de une heure à cinq heures", the daypart reading leaves "heure" unread.
+
+The four quality factors combine as a weighted geometric mean. So a single weak signal drags the whole score down the way a weak link should, and every input has a clear unit-interval reading. The last three factors are facts about the shape of the reading. They multiply the product outside the mean, so the exponents and their order stay the same. Each value is a declared prior, not a value fitted to a benchmark: a lone period word keeps three quarters of its score, which puts it under a marked reading of the same kind; a stranded unit costs more, because the reading misses part of its own phrase. The factors do not change the top reading. They can change the order of the other candidates, because the engine sorts the candidates that are not primary by confidence. On 200 random pt-PT, fr and hi rows, the order of the other candidates changed on 6 rows and the top candidate on none. A consumer that takes the first candidate that meets its own test can get a different candidate.
 
 ### What confidence is **not**
 
 It is **not a probability**. It does not estimate "the chance this parse is correct" and the numbers do not sum to one across candidates. It is a *relative trust score* built to **rank** readings. Nothing more. Do not threshold it as if 0.7 meant "70 % likely right".
+
+`chronologia.extract.confidence.SETTINGS` gives three cut-offs, fitted on the same split as the branch priors: `low` keeps every reading, `medium` is the lowest score at which the kept fit rows reach a precision of 0.80, and `high` the lowest at which they reach 0.90. The values and their source are in `chronologia/data/branch_priors.json`.
 
 A consumer picks a reading by rank: the first candidate, or the first one that meets the consumer's own test. The cases where a reading should not be acted on are the documented decline cases, not a fixed score. There are three such cases. The first is a bare number with no clock marker (ruling 34 rules it a candidate, not a reading, so the engine returns neither).
 
@@ -599,7 +607,7 @@ The second is a counted noun after a clock preposition (ruling 22). The third is
 
 It is also **not a judgement about the sentence**. The parser cannot tell a look-alike from a real date, for example "christmas came early" or "fall for the trick". It reads the look-alike as confidently as the real thing, because the reading is the same. Telling the two apart needs the sentence's meaning, which belongs to the consumer (see "Known limitations").
 
-The engine holds itself to one tested floor. Take a sample of the gold corpus of every language. A fully claimed gold phrase scores at or above `0.75`, however long the sentence that carries it is (`test/test_confidence.py`).
+The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the gold corpus of every language. A fully claimed gold phrase scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
 
 ## Holidays by name
 
@@ -756,7 +764,7 @@ Digit runs become numeric tokens. Everything else is language-neutral. Three per
 
 **3. The number fold** (the `number_fold` object of `lang.json`). The tokenizer only sees *digit* numbers, but people write "the twenty fifth" and "the third week". This pass folds each spelled number into one digit token, so a `DAY`/`YEAR`/`ORD` slot binds the same whether the writer typed `5` or `five`.
 
-numtag reads the numbers of 40 of the 61 locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
+numtag reads the numbers of most locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
 
 The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (da, de, fy, id, kab, ms, nb, nl, nn and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
 
@@ -1257,9 +1265,9 @@ The locale linter in `test/test_locale_schema.py` enforces two further **data-qu
 
 ### Performance: lazy, cached per-locale loading
 
-`import chronologia` reads **no** locale data: not one of the 61 `locale/<code>/` directories is touched at import. The library reads, expands and compiles the vocabulary of a language into an engine the **first** time you call an `extract_*` function for it. It then caches that engine for the lifetime of the process. A second call for the same language never reads a file again.
+`import chronologia` reads **no** locale data: not one of the 65 `locale/<code>/` directories is touched at import. The library reads, expands and compiles the vocabulary of a language into an engine the **first** time you call an `extract_*` function for it. It then caches that engine for the lifetime of the process. A second call for the same language never reads a file again.
 
-So an embedded voice target that speaks one language pays for one locale, not all 61, and pays for it once. A lock guards the cache. So concurrent first calls from different threads are safe: each language is compiled once, and every later call returns the identical engine.
+So an embedded voice target that speaks one language pays for one locale, not all 65, and pays for it once. A lock guards the cache. So concurrent first calls from different threads are safe: each language is compiled once, and every later call returns the identical engine.
 
 The first call for a language expands its `.voc` files and loads its number reader. The first call in a process also loads the numtag lexicons. Depending on the language and the machine, that first call takes from a fraction of a second to a few seconds. Later calls for the same language take milliseconds.
 
@@ -1385,7 +1393,7 @@ span, _ = extract_timespan("mid-july", "en", anchor)
 assert span.start.day == 11 and span.end.day == 21     # middle third of July
 ```
 
-The parent is the calendar container that the phrase names. It is the current week, month or year of the anchor. It can also be the one that a relative marker shifts to ("early next week"). `early bird` is not a date. It does not fire.
+The parent is the calendar container that the phrase names. It is the current week, month or year of the anchor. It can also be the one that a relative marker shifts to ("early next week"). A part of a named month is read as [ruling 1](rulings.md) reads it: a part that holds the anchor or is still ahead is this year's, and a part that has ended is next year's. So "early january" said in November is the coming January, "late november" said on 26 November is this one, and "early november" said that day is next November's. `early bird` is not a date. It does not fire.
 
 ## Timezone-qualified clock times
 

@@ -1,0 +1,32 @@
+# CC-CEDICT 一点儿 «erhua variant of 一点», 一点 «a bit; a little bit»
+一点儿
+# CC-CEDICT 一共 «in total; altogether», 一起 «together; in company (with)»
+一共
+一起
+# CC-CEDICT 大前天 «three days ago», 大后天 «three days from now»
+大前天
+大后天
+# CC-CEDICT 后天 «acquired (not innate or congenital)»: 后天性 «acquired
+# (characteristic etc)», 先天与后天 «nature versus nurture»
+后天性
+先天与后天
+# CC-CEDICT 也有今天 «to get one's just deserts»
+也有今天
+# CC-CEDICT 后来 «afterwards; later»
+后来
+# Leipzig zho 900K sentences: 这周X 0 hits, 这星期X 0 hits; with no source
+# for the week reading, the weekday after them does not read either
+这周
+这星期
+# CC-CEDICT 马上 «at once; right away», 早上 «early morning», 晚上
+# «evening», 加上 «to add; plus»: not the marker 上 before a week word
+马上
+早上
+晚上
+加上
+# CC-CEDICT (export 2026-11-28) has no entry for 这个周; 上周, 下周 and 本周
+# are week words, so a second week word 星期 after them has no source
+这个周
+上周星期
+下周星期
+本周星期

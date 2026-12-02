@@ -1,0 +1,8 @@
+# Portuguese clock-range terminators: close a range only when both bounds read
+# as clock hours ("de 20/12 às 9h" keeps "às 9h" as the clock of the date).
+# "à", "às": contracao da preposicao "a" com o artigo "a", "as" (Acordo
+#   Ortografico de 1990, Base XII 1a: "à (de a+a), às (de a+as)"; Priberam
+#   s.v. "às").  "às" antes das horas: "Chegaremos às seis horas" (Cunha e
+#   Cintra, Nova Gramatica do Portugues Contemporaneo, 7.a ed., p. 388).
+à
+às
