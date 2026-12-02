@@ -25,7 +25,7 @@ def _day(text, anchor):
     "Votre colis sera livré d'ici un jour ouvrable, alors gardez un œil sur votre boîte aux lettres.",
     "Le colis arrivera d'ici un jour ouvré.",
     "Votre colis sera livré dans un jour ouvré.",
-    "Le colis arrive en un jour ouvrable.",
+    "Votre colis sera livré dans un jour ouvré, comme prévu.",
 ])
 def test_lead_and_article_count_one_business_day(text):
     assert _day(text, TUESDAY) == date(2017, 6, 28)
@@ -37,6 +37,9 @@ def test_lead_and_article_count_one_business_day(text):
     "Pour un employé, un jour ouvré commence tôt.",
     "Les jours ouvrés sont longs.",
     "Il est ici un jour ouvré sur deux.",
+    "J'ai fini le dossier en un jour ouvré.",
+    "Il a tout réglé en un jour ouvrable, comme promis.",
+    "En un jour ouvré on traite cent dossiers.",
     "Nous sommes d'ici, un jour ouvré suffit pas.",
     "Un jour ouvrable ne ressemble pas à un dimanche.",
 ])

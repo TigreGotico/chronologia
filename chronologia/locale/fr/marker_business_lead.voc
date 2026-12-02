@@ -1,5 +1,4 @@
 # Words before a business-day count that make it count from now ("d'ici un jour ouvré"); the
-# tokenizer splits "d'ici" into "d" and "ici".
+# tokenizer splits "d'ici" into "d" and "ici".  "en un jour ouvré" is the time a task takes, so it is not a lead.
 dans
-en
 d ici
