@@ -28,7 +28,7 @@ classifiers = [
 # .voc vocabulary bundles under chronologia/locale/. The calendrical core
 # (dates, spans, calendars, eras) runs on the standard library alone.
 dependencies = [
-    "numtag>=0.53.3a2",
+    "numtag>=0.54.4a1",
     "ovos-spec-tools>=1.5.0a1",
 ]
 
@@ -68,6 +68,8 @@ test = [
     "setuptools>=61",
     "huggingface_hub>=0.25",
     "pyarrow>=14",
+    "holidays>=0.109",
+    "ovos-date-parser>=0.41.6a3",
 ]
 
 [dependency-groups]
@@ -79,7 +81,10 @@ dev = [
     "python-dateutil>=2.8",
     "build>=1.0",
     "setuptools>=61",
-    "mypy",
+    "huggingface_hub>=0.25",
+    "pyarrow>=14",
+    "holidays>=0.109",
+    "ovos-date-parser>=0.41.6a3",
 ]
 
 # Discovered, never hand-listed: a hand-written package list silently drops a
