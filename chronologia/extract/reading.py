@@ -296,6 +296,10 @@ def read(text: str, lang: str, anchor: datetime,
     return readings
 
 
+#: the constructions that name no day
+_DAYLESS = frozenset({"clock_time", "daypart_ref"})
+
+
 def _without_indefinite_daypart(tokens, resolved, winner, engine, anchor,
                                 enable, jurisdiction, text, scale_mode, whole,
                                 endpoint):
@@ -305,8 +309,9 @@ def _without_indefinite_daypart(tokens, resolved, winner, engine, anchor,
 
     The phrase names no date, and the veto drops a reading that touches it.
     A date that stands elsewhere in the text keeps its reading: the phrase
-    tokens go blank and the stream is read again.  A season or month with
-    no number ("im Januar") is part of the indefinite phrase and stays vetoed.
+    tokens go blank and the stream is read again.  The second reading stands
+    only when it names a day of its own.  A bare clock or day part, and a
+    season or month with no year ("im Januar"), stay vetoed.
     """
     spec = engine.spec
     phrase = _indefinite_daypart_phrase(tokens, winner[1], text, spec)
@@ -324,12 +329,13 @@ def _without_indefinite_daypart(tokens, resolved, winner, engine, anchor,
                                endpoint=endpoint)
     if won is None or again is WHOLE_REFUSAL:
         return tokens, resolved, winner
-    part_words = (set(spec.seasons) | set(spec.months) | set(spec.dayparts)
-                  | set(spec.meridiems))
-    kept = [blank[i] for i in won[1] if i not in phrase]
-    if (any(t.text in part_words for t in kept)
-            and not any(t.is_number or any(c.isdigit() for c in t.raw)
-                        for t in kept)):
+    # a clock or day part with no day of its own belongs to the indefinite
+    # phrase ("eines Morgens um sieben"), and so does a month or season
+    # with no day or year ("im Januar")
+    slots = won[2].slots
+    if won[2].construction in _DAYLESS or (
+            ("MONTH" in slots or "SEASON" in slots)
+            and "DAY" not in slots and "YEAR" not in slots):
         return tokens, resolved, winner
     return blank, again, won
 

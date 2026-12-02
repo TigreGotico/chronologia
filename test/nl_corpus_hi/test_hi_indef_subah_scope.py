@@ -20,5 +20,6 @@ def test_date_beside_indefinite_morning_is_kept(text, gold):
     assert start(text) == gold
 
 
-def test_indefinite_morning_alone_names_no_date():
-    nomatch("एक सुबह वह आया।")
+@pytest.mark.parametrize("text", ["एक सुबह वह आया।", "एक शाम आठ बजे फोन बजा।"])
+def test_indefinite_morning_alone_names_no_date(text):
+    nomatch(text)

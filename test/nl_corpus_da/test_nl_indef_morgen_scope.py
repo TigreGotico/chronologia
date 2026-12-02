@@ -20,6 +20,7 @@ def test_date_beside_indefinite_morning_is_kept(text, gold):
     assert start(text) == gold
 
 
-@pytest.mark.parametrize("text", ["En morgen kom han.", "Han kom en morgen i januar."])
+@pytest.mark.parametrize("text", ["En morgen kom han.", "Han kom en morgen i januar.",
+                                  "En aften klokken otte ringede telefonen."])
 def test_indefinite_morning_alone_names_no_date(text):
     nomatch(text)
