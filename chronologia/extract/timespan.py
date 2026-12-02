@@ -2933,6 +2933,44 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
                  RangeBound(ep[0], since[1], since[3]), None)
                 if since[0] < here else None)
 
+    glue = (spec.connectors.get("article", frozenset())
+            | spec.connectors.get("date_article", frozenset())
+            | spec.connectors.get("date_lead", frozenset())
+            | spec.weekdays.keys())
+
+    listed = spec.connectors.get("abbreviation")
+    abbreviations = None if listed is None else frozenset(
+        a.rstrip(".") for a in listed) | spec.weekdays.keys()
+
+    def clause_break(ep, sub):
+        # a sentence end between a leading marker and its endpoint closes the
+        # marker's clause ("until about. Friday we rest").  The tokenizer
+        # does not flag a break after a newline, so read the raw text.  A
+        # locale with an abbreviation list skips a dot after a listed word
+        # ("bis einschl. Freitag"); one without treats a dot after a short
+        # word as an abbreviation ("bis ca. 15 Uhr").
+        pieces = ep[3] if ep is not None else ()
+        if not pieces or sub[0].char_start is None:
+            return False
+        between = text[sub[0].char_start:min(p[0] for p in pieces)]
+        if abbreviations is None:
+            return re.search(r"(?:\w{4,}\.|[!?])\s", between) is not None
+        return any(
+            m.group(1) is None
+            or m.group(1).lower() not in abbreviations
+            for m in re.finditer(r"(\S*\w)\.(?=\s)|[!?](?=\s)", between))
+
+    def drifts(ep, sub):
+        # a trailing marker bounds the endpoint near it: a run of other
+        # words between them is a clause of its own ("vente litt til")
+        pieces = ep[3] if ep is not None else ()
+        if not pieces:
+            return False
+        hi = max(p[1] for p in pieces)
+        return sum(1 for t in fold_tokens(tuple(sub), spec, text)
+                   if t.char_start is not None and t.char_start >= hi
+                   and not t.is_number and t.text not in glue) >= 3
+
     def marked(got, marker):
         # widen the endpoint's extent over the marker word that bounds it
         if got is None:
@@ -2951,6 +2989,8 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             # "hasta cuántos grados": the limit is an amount, not a time
             return None
         ep = (since_endpoint if build is since_span else endpoint)(tokens[k:])
+        if clause_break(ep, tokens[k:]):
+            return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
 
@@ -2964,6 +3004,8 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             if m and m < n and [t.text for t in tokens[n - m:]] == words:
                 ep = (since_endpoint if build is since_span
                       else endpoint)(tokens[:n - m])
+                if drifts(ep, tokens[:n - m]):
+                    continue
                 got = marked(build(ep, tokens[:n - m]), tokens[n - m:]) \
                     if ep is not None else None
                 if got is not None:

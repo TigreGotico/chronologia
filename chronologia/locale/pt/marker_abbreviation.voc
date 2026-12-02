@@ -1,0 +1,8 @@
+# Abbreviations whose closing dot does not end a sentence, so the dot after
+# one of them does not split an open range.  Source: Wikipedia "Lista de abreviaturas" (c. circa, aprox., Sr., Dr., Prof., etc.).
+c.
+aprox.
+sr.
+dr.
+prof.
+etc.
