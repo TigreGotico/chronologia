@@ -8,6 +8,8 @@ verify: for f in $(grep '^python benchmark/run.py' docs/benchmarks.md | grep -o 
 see: docs/extraction.md, docs/transparency.md
 -->
 
+This page answers: how does chronologia compare with other date parsers, and what do the numbers not show?
+
 This page is for anyone who has never touched this benchmark before. It explains, in plain language: what gets measured, why, how to run it yourself, and what the numbers do *not* tell you.
 
 ## What the benchmark measures
@@ -17,15 +19,15 @@ chronologia is one of several Python libraries that turn a sentence like `"in th
 - [`dateparser`](https://dateparser.readthedocs.io/), a general-purpose, many-language date-string parser.
 - [`python-dateutil`](https://dateutil.readthedocs.io/)'s `parser.parse`, a flexible parser mostly aimed at English-shaped date *strings* (`"2027-06-05"`, `"June 5, 2027"`), with only limited fuzzy/free-text support.
 
-The benchmark in `benchmark/` runs all three engines over the **same** set of natural-language sentences and checks whether each engine's answer matches a human-derived "gold" answer. It reports one thing only: **how often each engine gets the exact date right**, broken down by language.
+The benchmark in `benchmark/` runs all three engines over the **same** set of natural-language sentences and checks whether each engine's answer matches a "gold" answer that calendar arithmetic computed. It reports one thing only: **how often each engine gets the exact date right**, broken down by language.
 
 This is a *differential* benchmark, not a certification: nothing here blocks a merge or fails CI. The project's house rule is "benchmark, don't assert". We measure and report all results, including cases where a competitor wins. We write no test that insists chronologia must win.
 
 ## Where the gold answers come from
 
-The gold set is **not** invented for this benchmark. Each run pulls the corpus live from chronologia's own natural-language test corpora under `test/nl_corpus_<lang>/`. These are the hand-written `(sentence, expected_date)` pairs that the project's own test suite asserts. A human derived those expectations by independent date arithmetic (see each corpus's `_corpus.py` module docstring). No engine produced them. That independence is what makes the comparison meaningful: nobody is grading an engine against its own answer key.
+The gold set is **not** invented for this benchmark. Each run pulls the corpus live from chronologia's own natural-language test corpora under `test/nl_corpus_<lang>/`. These are the `(sentence, expected_date)` pairs that the project's own test suite asserts. A language model wrote the sentences. The expected date of each pair comes from independent date arithmetic on the anchor (see each corpus's `_corpus.py` module docstring), never from the output of an engine. So no engine grades itself against its own answer key.
 
-The corpus is still chronologia's own. The sentences exercise the phrasings chronologia set out to read, and nobody sampled them independently of it. So the comparison is self-selected in chronologia's favour. The score should be read as "how chronologia does on the phrasings it was built for," not a neutral, third-party benchmark.
+The corpus is a regression set, not a held-out set. It is still chronologia's own. The sentences exercise the phrasings chronologia set out to read, and nobody sampled them independently of it. So the comparison is self-selected in chronologia's favour. The score should be read as "how chronologia does on the phrasings it was built for," not a neutral, third-party benchmark.
 
 `benchmark/adapter.py` does the pulling. It uses pytest's own collection machinery to walk every `test/nl_corpus_*/` package. It gathers every parametrized test case shaped `(text, expected)` where `expected` is a real `date` or `datetime` object. The type check filters out other shapes, such as the `(text, expected_timedelta)` cases of `extract_duration`. No language is special-cased by name. Add an `nl_corpus_xx/` package to the test suite and the benchmark picks its cases up on the next run.
 
@@ -124,4 +126,4 @@ The command `diff` exits with 1 when a row changed, is missing or appears twice.
 See the [chronologia README](../README.md) for the project's own description and links to sibling repos in the org.
 
 ---
-[← Design](design.md) · [Home](index.md) · [Transparency: how correctness is checked →](transparency.md)
+[← Design: the developer's tour](design.md) · [Home](index.md) · [Benchmark floor tests →](benchmark-tests.md)

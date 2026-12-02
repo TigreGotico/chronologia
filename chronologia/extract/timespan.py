@@ -4634,6 +4634,90 @@ def _holiday_cues(spec):
     return cues, of, union(("before", "after"))
 
 
+#: the most tokens between a holiday name and a weekday-question phrase
+#: after it ("christmas falls on which day of the week")
+_HOLIDAY_QUESTION_GAP = 3
+
+
+#: the most tokens between a holiday name and the article before a weekday
+#: ("christmas is on a friday")
+_HOLIDAY_SUBJECT_GAP = 2
+
+
+def _holiday_weekday_question(tokens, match, spec) -> bool:
+    """Whether the holiday name is the subject of a question about its day:
+    "is christmas on a saturday", "onko uudenvuodenaatto torstaina",
+    "Weihnachten ist an einem Freitag".
+
+    A weekday or a relative date word ("este año") follows the name in its
+    clause, and the weekday stands just after the name, or an indefinite
+    article stands before it.  A name inside an object ("play christmas music on
+    friday") or after the weekday ("remind me on friday about christmas")
+    stays a noun modifier.
+    """
+    start, end = match.span
+    if _has_weekday_question_phrase(tokens, start, end, spec):
+        return True
+    for k in range(end, len(tokens)):
+        if k > end and tokens[k].break_before:
+            return False
+        if not (tokens[k].text in spec.weekdays
+                or (tokens[k].text in spec.rel_markers and k + 1 < len(tokens)
+                    and tokens[k + 1].text in spec.units)):
+            continue
+        prev = tokens[k - 1]
+        # "repas de noël vendredi": a name after "of" modifies a noun
+        of = spec.connectors.get("of", frozenset())
+        after_of = tokens[start].text in of or (
+            start > 0 and tokens[start - 1].text in of)
+        # the number fold reads Swedish "en torsdag" as "1 torsdag"
+        # at most a verb and a preposition stand between the name and the
+        # article: "the christmas party is on a friday" is about the party
+        subject = k - 1 - end <= _HOLIDAY_SUBJECT_GAP
+        return not after_of and (
+            k == end
+            or (subject and (prev.text in spec.connectors.get("indef", frozenset())
+                             or (prev.is_number and prev.value == 1))))
+    return False
+
+
+def _has_weekday_question_phrase(tokens, start, end, spec) -> bool:
+    """Whether a phrase that asks for a weekday ("what day of the week",
+    "چه روزی از هفته") stands in the clause of the holiday name at
+    tokens[start:end]."""
+    texts = [t.text for t in tokens]
+    question_words = spec.connectors.get("question_word", frozenset())
+    for phrase in spec.connectors.get("weekday_question", ()):
+        words = phrase.split()
+        n = len(words)
+        for i in range(len(texts) - n + 1):
+            if texts[i:i + n] != words:
+                continue
+            # "what day of the week is christmas": a name before the phrase
+            # ends its clause; after it, only a verb, a preposition and a question
+            # word stand between ("christmas falls on which day"), never a noun
+            # ("what day of the week is the christmas party").
+            if i < start:
+                if end < len(tokens) and not tokens[end].break_before:
+                    continue
+            elif i - end > _HOLIDAY_QUESTION_GAP:
+                continue
+            lo, hi = (i + n, start) if i < start else (end, i)
+            if any(tokens[k].break_before for k in range(lo + 1, hi + 1)
+                   if k < len(tokens)):
+                continue
+            # "any day of the week" states no question; a question word
+            # must stand in the clause of the phrase.
+            first, last = min(i, start), max(i + n, end)
+            while first > 0 and not tokens[first].break_before:
+                first -= 1
+            while last < len(tokens) and not tokens[last].break_before:
+                last += 1
+            if any(texts[k] in question_words for k in range(first, last)):
+                return True
+    return False
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -4656,6 +4740,8 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     if any(w in spec.weekdays or spec.units.get(w) == "day"
            for w in match.slots["HOLIDAY"].text.split()):
+        return False
+    if _holiday_weekday_question(tokens, match, spec):
         return False
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]

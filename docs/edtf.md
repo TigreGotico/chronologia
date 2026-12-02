@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/extraction.md, docs/deep-time.md
 -->
 
+This page answers: how do I read and write approximate and uncertain dates in EDTF?
+
 When a museum catalogues a photograph as "probably the 1890s", or a manuscript as "June 1637, approximately", it cannot write a plain calendar date. It does not *have* one. It has a **stretch of time**, and some notion of how confident it is. The Library of Congress standardised exactly this: the **Extended Date/Time Format** (EDTF), the "uncertain and imprecise dates" profile of ISO 8601-2. It is the lingua franca of archives, libraries and digital collections for dates nobody is fully sure of.
 
 That is precisely what a `DateSpan` already is in this library, a half-open stretch of time whose *width is the uncertainty*. So EDTF maps onto the engine almost one-to-one. `parse_edtf` turns an EDTF string into a span. `format_edtf` turns a span back into the tightest EDTF string.
@@ -172,4 +174,4 @@ A few *valid* EDTF strings denote a non-contiguous set of instants that no singl
 ```
 
 ---
-[← Recurrence rules](recurrence.md) · [Home](index.md) · [Rulings →](rulings.md)
+[← Recurrence rules (RFC 5545 RRULE)](recurrence.md) · [Home](index.md) · [Rulings →](rulings.md)

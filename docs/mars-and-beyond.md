@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/deep-time.md, docs/sun-moon-and-seasons.md
 -->
 
+This page answers: how do I compute dates on Mars and on cosmic scales?
+
 This page covers time beyond Earth: Mars Sol Date and the Darian calendar, the lunar cycles, and the cosmology epochs from the Big Bang to the Cosmic Calendar.
 
 ## What time is it on Mars?
