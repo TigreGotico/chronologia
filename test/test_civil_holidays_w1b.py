@@ -169,9 +169,20 @@ def test_il_independence_wednesday_unshifted():
 holidays_pkg = pytest.importorskip("holidays")
 
 
+def _pkg_native(cc, year, subdiv=None):
+    """Package holidays in the country's own language.
+
+    Without an explicit language the package reads LANGUAGE/LC_ALL/LANG and
+    returns translated names, which breaks every comparison by name.
+    """
+    language = holidays_pkg.country_holidays(cc).default_language
+    return holidays_pkg.country_holidays(cc, subdiv=subdiv, years=year,
+                                         language=language)
+
+
 def _pkg_dates(cc, year, subdiv=None):
     """{(month, day): name} from the holidays package for one year."""
-    h = holidays_pkg.country_holidays(cc, subdiv=subdiv, years=year)
+    h = _pkg_native(cc, year, subdiv)
     return {(d.month, d.day): h[d] for d in h}
 
 
@@ -323,7 +334,7 @@ def test_cn_differential_statutory_core_matches_package():
     theirs = set(_pkg_dates("CN", 2024))
     assert ours <= theirs, f"statutory day missing from package: {ours - theirs}"
     # Everything the package has beyond ours is a make-up/rest day (调休/补假).
-    pkg = holidays_pkg.country_holidays("CN", years=2024)
+    pkg = _pkg_native("CN", 2024)
     for d in pkg:
         if (d.month, d.day) not in ours:
             assert ("调休" in pkg[d] or "补假" in pkg[d] or "休息" in pkg[d]), (

@@ -36,7 +36,7 @@ The full suite is large, so run the tests for the code you touched. CI runs all 
 
 ## Rules the repository enforces
 
-A wrong span is worse than no span. Where sources conflict or say nothing, a locale ships nothing. The phrase then returns `None`, or a narrower span with the unreadable words in the remainder. To tell a refusal from a bug, read [when a language declines a phrase](docs/extraction.md#when-a-language-declines-a-phrase).
+A wrong span is worse than no span. Where sources conflict or say nothing, a locale ships nothing. The phrase then returns `None`, or a narrower span with the unreadable words in the remainder. To tell a refusal from a bug, read [when a language declines a phrase](docs/extraction-refusals.md#when-a-language-declines-a-phrase).
 
 Cite every linguistic and calendrical fact. A word list entry says where the surface came from: a dictionary, a grammar, a standards body, or your own native knowledge stated as such. Where no source exists, the library refuses rather than guesses ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
@@ -44,13 +44,13 @@ Write the test first and check that it fails before the fix. Derive every expect
 
 Every holiday rule needs a frozen gold value in `test/holiday_golds/`. A tier floor stops the provenance counts from shrinking ([docs/transparency.md](docs/transparency.md)).
 
-Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 23 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
+Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 22 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
 
 Ambiguous phrases follow [docs/rulings.md](docs/rulings.md). A change to a ruling changes that page. `test/ruling17_pins.txt`, `test/ruling23_pins.txt` and `test/ruling1_pins.txt` list the tests whose expected value a ruling changed. `test/test_ruling1_pins.py` checks that every test in `test/ruling1_pins.txt` still exists.
 
 Every python block in `README.md` and `docs/*.md` must run. `test/test_docs_examples.py` runs them ([CONTRIBUTING.md](CONTRIBUTING.md)). Mark an illustrative block with `# doctest: skip`.
 
-A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction.md](docs/extraction.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
+A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction.md](docs/extraction-refusals.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
 
 Pull request titles follow [conventional commits](CONTRIBUTING.md). `.github/workflows/conventional-label.yaml` labels the pull request from its title. The release workflow picks the version bump from the labels. `feat:` is for user-visible features.
 

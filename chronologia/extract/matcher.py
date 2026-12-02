@@ -505,7 +505,8 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
     """Is the day-part word at ``index`` a named day that a noun owns?
 
     True for "<determiner> <noun> <of_bare> <word>" where the word is also
-    a named-day word and the determiner is an article or a possessive
+    a named-day word and the determiner is an article, a contracted
+    article (``marker_article_contracted.voc``) or a possessive
     (``marker_possessive.voc``): "la fiesta de mañana", "mis citas de
     mañana" (tomorrow's).  A locale with no possessive list also reads a
     bare owner that opens the text, "reunión de mañá", as the day, unless
@@ -525,9 +526,17 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
     if index == 2:
         if possessive or owner.text in spec.connectors.get("degree", ()):
             return False
-    elif (tokens[index - 3].text not in spec.connectors.get("article", ())
-          and tokens[index - 3].text not in possessive):
-        return False
+    else:
+        # step back over "<noun> of_bare" pairs: "el partido de fútbol de mañana"
+        head = index - 3
+        while head >= 2 and tokens[head].text in spec.connectors.get(
+                "of_bare", ()):
+            head -= 2
+        if (tokens[head].text not in spec.connectors.get("article", ())
+                and tokens[head].text not in possessive
+                and tokens[head].text not in spec.connectors.get(
+                    "article_contracted", ())):
+            return False
     return not (owner.is_number or owner.text in spec.named_days
                 or owner.text in spec.weekdays or owner.text in spec.dayparts
                 or owner.text in spec.clock_landmarks
@@ -1266,6 +1275,20 @@ class ConstructionMatcher:
                                      and tokens[end + 1].text
                                      in self.spec.connectors.get(
                                          "weather_noun", frozenset())))):
+                        continue
+                    # A numeral that is also the indefinite article, with
+                    # the bare unit and a genitive after it, is "one day of
+                    # winter", not "in one day" (``marker_indef_one.voc``).
+                    if (name == "relative_offset" and "NUM" in slots
+                            and tokens[slots["NUM"].index].mention
+                            and tokens[slots["NUM"].index].mention.text.lower()
+                            in self.spec.connectors.get(
+                                "indef_one", frozenset())
+                            and "UNIT" in slots
+                            and slots["UNIT"].index == slots["NUM"].index + 1
+                            and end < len(tokens)
+                            and tokens[end].text
+                            in self.spec.connectors.get("of", frozenset())):
                         continue
                     # A relative clause after the unit makes the count a
                     # noun phrase: Kabyle "deg sebɛa wussan i d-yeqqimen"

@@ -3658,8 +3658,15 @@ def _minute_count(count, rest, spec):
     return glued or spec.units.get(nxt.text) == "minute"
 
 
+#: Winners that name a whole day by themselves.  A locale that lists an
+#: ordinal in ``marker_ordinal_thing.voc`` reads "<ordinal> of <noun>" beside
+#: one as a thing, so the ordinal is a lost day only when a month or number
+#: follows it.
+_DAY_WINNERS = ("named_day", "weekday_ref")
+
+
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                          counted=False):
+                          counted=False, day_winner=False):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -3689,7 +3696,7 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
     token = _veto_active.set(True)
     try:
         return _impossible_date_veto_inner(tokens, consumed, text, engine,
-                                           anchor, counted)
+                                           anchor, counted, day_winner)
     finally:
         _veto_active.reset(token)
 
@@ -3714,7 +3721,8 @@ def _ordish_scope_word(text, spec):
 
 
 def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
-                                counted):
+                                counted, day_winner):
+    ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
     # Match-start positions of every construction the matcher recognises
     # anywhere in the stream (not just the tokens the WINNING reading
@@ -3765,16 +3773,18 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             continue
         cs = tokens[i].char_start
         ce = None
-        dated = not counted
+        surface = text[tokens[i].char_start:tokens[i].char_end].lower()
+        dated = not (counted or (day_winner and surface in ordinal_things))
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
             ce = t.char_end
             if t.index > tokens[j].index:
                 dated = dated or t.is_number or t.text in engine.spec.months
-        # A counted offset takes no day of a month, so beside it only a
-        # fragment that names a month or a number is a lost day: "dentro de
-        # dos días ... el cuarto de huéspedes" keeps the offset.
+        # A counted offset takes no day of a month, and neither does a named
+        # day or a weekday beside a listed ordinal, so only a fragment that
+        # names a month or a number is a lost day: "dentro de dos días ... el
+        # cuarto de huéspedes", "amanhã ... o primeiro da fila" keep the date.
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
@@ -4634,6 +4644,90 @@ def _holiday_cues(spec):
     return cues, of, union(("before", "after"))
 
 
+#: the most tokens between a holiday name and a weekday-question phrase
+#: after it ("christmas falls on which day of the week")
+_HOLIDAY_QUESTION_GAP = 3
+
+
+#: the most tokens between a holiday name and the article before a weekday
+#: ("christmas is on a friday")
+_HOLIDAY_SUBJECT_GAP = 2
+
+
+def _holiday_weekday_question(tokens, match, spec) -> bool:
+    """Whether the holiday name is the subject of a question about its day:
+    "is christmas on a saturday", "onko uudenvuodenaatto torstaina",
+    "Weihnachten ist an einem Freitag".
+
+    A weekday or a relative date word ("este año") follows the name in its
+    clause, and the weekday stands just after the name, or an indefinite
+    article stands before it.  A name inside an object ("play christmas music on
+    friday") or after the weekday ("remind me on friday about christmas")
+    stays a noun modifier.
+    """
+    start, end = match.span
+    if _has_weekday_question_phrase(tokens, start, end, spec):
+        return True
+    for k in range(end, len(tokens)):
+        if k > end and tokens[k].break_before:
+            return False
+        if not (tokens[k].text in spec.weekdays
+                or (tokens[k].text in spec.rel_markers and k + 1 < len(tokens)
+                    and tokens[k + 1].text in spec.units)):
+            continue
+        prev = tokens[k - 1]
+        # "repas de noël vendredi": a name after "of" modifies a noun
+        of = spec.connectors.get("of", frozenset())
+        after_of = tokens[start].text in of or (
+            start > 0 and tokens[start - 1].text in of)
+        # the number fold reads Swedish "en torsdag" as "1 torsdag"
+        # at most a verb and a preposition stand between the name and the
+        # article: "the christmas party is on a friday" is about the party
+        subject = k - 1 - end <= _HOLIDAY_SUBJECT_GAP
+        return not after_of and (
+            k == end
+            or (subject and (prev.text in spec.connectors.get("indef", frozenset())
+                             or (prev.is_number and prev.value == 1))))
+    return False
+
+
+def _has_weekday_question_phrase(tokens, start, end, spec) -> bool:
+    """Whether a phrase that asks for a weekday ("what day of the week",
+    "چه روزی از هفته") stands in the clause of the holiday name at
+    tokens[start:end]."""
+    texts = [t.text for t in tokens]
+    question_words = spec.connectors.get("question_word", frozenset())
+    for phrase in spec.connectors.get("weekday_question", ()):
+        words = phrase.split()
+        n = len(words)
+        for i in range(len(texts) - n + 1):
+            if texts[i:i + n] != words:
+                continue
+            # "what day of the week is christmas": a name before the phrase
+            # ends its clause; after it, only a verb, a preposition and a question
+            # word stand between ("christmas falls on which day"), never a noun
+            # ("what day of the week is the christmas party").
+            if i < start:
+                if end < len(tokens) and not tokens[end].break_before:
+                    continue
+            elif i - end > _HOLIDAY_QUESTION_GAP:
+                continue
+            lo, hi = (i + n, start) if i < start else (end, i)
+            if any(tokens[k].break_before for k in range(lo + 1, hi + 1)
+                   if k < len(tokens)):
+                continue
+            # "any day of the week" states no question; a question word
+            # must stand in the clause of the phrase.
+            first, last = min(i, start), max(i + n, end)
+            while first > 0 and not tokens[first].break_before:
+                first -= 1
+            while last < len(tokens) and not tokens[last].break_before:
+                last += 1
+            if any(texts[k] in question_words for k in range(first, last)):
+                return True
+    return False
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -4656,6 +4750,8 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     if any(w in spec.weekdays or spec.units.get(w) == "day"
            for w in match.slots["HOLIDAY"].text.split()):
+        return False
+    if _holiday_weekday_question(tokens, match, spec):
         return False
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]
@@ -4861,7 +4957,8 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     # A stranded but VALID date (a second mention, "... al 5 de junio de 2020")
     # resolves on its own and is left in the remainder untouched.
     if _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                             rep.construction == "relative_offset"):
+                             rep.construction == "relative_offset",
+                             rep.construction in _DAY_WINNERS):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
         return None
@@ -5205,6 +5302,12 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             label_consumed.add(lead)
     else:
         eff_dates = dates
+        # a later date does not take the band off the first date when it
+        # touches it, and the first date stays the reading: "mañana por la mañana ... el domingo"
+        if len(dayparts) == 1 and not clocks and len(dates) > 1:
+            touching = [d for d in dates if _adjacent(d[0], dayparts[0][0])]
+            if len(touching) == 1 and touching[0] is dates[0]:
+                eff_dates = touching
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
     # week back to one minute (or one band) on its Monday and swallow the clock
@@ -6071,7 +6174,8 @@ def extract_candidates(
         # fabricated reading extract_timespan refuses, so it must not be surfaced
         # here either -- otherwise the two public APIs disagree on the top answer.
         if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor,
-                                 got.construction == "relative_offset"):
+                                 got.construction == "relative_offset",
+                                 got.construction in _DAY_WINNERS):
             continue
         # rank: the composed PRIMARY (extract_timespan's own selected reading)
         # is first so the two APIs agree on the top answer; then confidence, a

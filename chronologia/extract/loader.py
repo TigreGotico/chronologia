@@ -372,7 +372,8 @@ def _tokenizer_modes(tok: dict) -> TokenizerModes:
         ordinal_dot_max_digits=tok.get("ordinal_dot_max_digits"),
         dotted_date=tok.get("dotted_date", False),
         decimal_comma=tok.get("decimal_comma", False),
-        dotted_clock=tok.get("dotted_clock", False))
+        dotted_clock=tok.get("dotted_clock", False),
+        dotted_clock_cued=tok.get("dotted_clock_cued", False))
 
 
 def _load_holidays(spec: LangSpec) -> Tuple[Dict[str, str], Dict[str, str]]:

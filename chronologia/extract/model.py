@@ -211,6 +211,11 @@ class TokenizerModes:
     # the decimal point (English), the dotted clock stays cue-licensed
     # through the ``DOTCLOCK``/``PADCLOCK`` slots instead.
     dotted_clock: bool = False
+    # the dotted clock binds as one token that keeps its dot spelling, so only
+    # a ``DOTCLOCK`` slot reads it and a bare "11.00" (a price, a version)
+    # never meets the colon ``CLOCK`` slot.  For a comma-decimal locale whose
+    # dotted clock needs a clock word beside it ("11.00 uur").
+    dotted_clock_cued: bool = False
 
 
 @dataclass(frozen=True)

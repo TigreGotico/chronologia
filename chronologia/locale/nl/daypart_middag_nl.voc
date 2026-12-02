@@ -7,3 +7,6 @@
 # lopende dag".  The bare "middag" stays the noon landmark of
 # clock_landmark_720.voc, so only the fused word is listed here.
 vanmiddag
+# "hedenmiddag": nl.wiktionary, "hedenmiddag": "de middag van de huidige dag"
+# (synonym: vanmiddag; Woordenboek der Nederlandsche Taal M024773.re.7).
+hedenmiddag
