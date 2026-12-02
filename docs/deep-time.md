@@ -8,6 +8,8 @@ verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.a
 see: docs/mars-and-beyond.md, docs/edtf.md
 -->
 
+This page answers: how do I name a geological period, a Before Present age or a radiocarbon date?
+
 Most of this library is about human dates. This page is about the other 99.9% of time: the age of the dinosaurs, the ice ages and the Bronze Age. Here we stop counting individual days and name vast stretches. The tools here answer "when was the Jurassic?" and "how old is this campfire charcoal?". They state their uncertainty, as the rest of the library does.
 
 ## Named periods: the geological chart
