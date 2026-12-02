@@ -3658,13 +3658,15 @@ def _minute_count(count, rest, spec):
     return glued or spec.units.get(nxt.text) == "minute"
 
 
-#: Winners that name a whole day by themselves, so a stranded "<number> of"
-#: beside them is a lost day only when a month or number follows it.
-_DAY_TAKES_NO_MONTH_DAY = ("relative_offset", "named_day", "weekday_ref")
+#: Winners that name a whole day by themselves.  A locale that lists an
+#: ordinal in ``marker_ordinal_thing.voc`` reads "<ordinal> of <noun>" beside
+#: one as a thing, so the ordinal is a lost day only when a month or number
+#: follows it.
+_DAY_WINNERS = ("named_day", "weekday_ref")
 
 
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                          counted=False):
+                          counted=False, day_winner=False):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -3694,7 +3696,7 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
     token = _veto_active.set(True)
     try:
         return _impossible_date_veto_inner(tokens, consumed, text, engine,
-                                           anchor, counted)
+                                           anchor, counted, day_winner)
     finally:
         _veto_active.reset(token)
 
@@ -3719,7 +3721,8 @@ def _ordish_scope_word(text, spec):
 
 
 def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
-                                counted):
+                                counted, day_winner):
+    ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
     # Match-start positions of every construction the matcher recognises
     # anywhere in the stream (not just the tokens the WINNING reading
@@ -3770,17 +3773,18 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             continue
         cs = tokens[i].char_start
         ce = None
-        dated = not counted
+        surface = text[tokens[i].char_start:tokens[i].char_end].lower()
+        dated = not (counted or (day_winner and surface in ordinal_things))
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
             ce = t.char_end
             if t.index > tokens[j].index:
                 dated = dated or t.is_number or t.text in engine.spec.months
-        # A counted offset, a named day or a weekday takes no day of a month,
-        # so beside it only a fragment that names a month or a number is a lost
-        # day: "dentro de dos días ... el cuarto de huéspedes", "amanhã ... o
-        # primeiro da fila" keep the date.
+        # A counted offset takes no day of a month, and neither does a named
+        # day or a weekday beside a listed ordinal, so only a fragment that
+        # names a month or a number is a lost day: "dentro de dos días ... el
+        # cuarto de huéspedes", "amanhã ... o primeiro da fila" keep the date.
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
@@ -4953,7 +4957,8 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     # A stranded but VALID date (a second mention, "... al 5 de junio de 2020")
     # resolves on its own and is left in the remainder untouched.
     if _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                             rep.construction in _DAY_TAKES_NO_MONTH_DAY):
+                             rep.construction == "relative_offset",
+                             rep.construction in _DAY_WINNERS):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
         return None
@@ -6169,7 +6174,8 @@ def extract_candidates(
         # fabricated reading extract_timespan refuses, so it must not be surfaced
         # here either -- otherwise the two public APIs disagree on the top answer.
         if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor,
-                                 got.construction in _DAY_TAKES_NO_MONTH_DAY):
+                                 got.construction == "relative_offset",
+                                 got.construction in _DAY_WINNERS):
             continue
         # rank: the composed PRIMARY (extract_timespan's own selected reading)
         # is first so the two APIs agree on the top answer; then confidence, a
