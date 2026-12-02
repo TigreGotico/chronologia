@@ -349,17 +349,14 @@ def astronomical_season_span(year: int, season: str,
     """The astronomical (equinox-to-solstice) span of ``season`` in ``year``.
 
     ``season`` is ``"spring"``, ``"summer"``, ``"autumn"`` (or ``"fall"``) or
-    ``"winter"``; ``hemisphere`` is ``"north"`` or ``"south"``.  The span runs
-    from the opening solar event to the next one -- e.g. northern spring is the
-    March equinox to the June solstice; northern winter runs from the December
-    solstice of ``year`` to the March equinox of ``year + 1``.  In the southern
-    hemisphere the same solar events open the opposite seasons (the March
-    equinox opens *autumn* in the south).  ``basis="reconstructed"``.
+    ``"winter"``; ``hemisphere`` is ``"north"`` or ``"south"``.  The span runs from
+    the opening solar event to the next: northern spring is the March equinox to
+    the June solstice, northern winter the December solstice of ``year`` to the
+    March equinox of ``year + 1``.  The southern hemisphere takes the opposite
+    season from the same event.  ``basis="reconstructed"``.
 
-    This is the **astronomical** season convention, the alternative to the
-    **meteorological** seasons (fixed three-month blocks from the first of
-    March/June/September/December) used for climate statistics -- both are in
-    common use; see ``docs/sun-moon-and-seasons.md``.
+    The meteorological seasons (fixed three-month blocks) are the other common
+    convention; see ``docs/sun-moon-and-seasons.md``.
 
     >>> from chronologia.equinoxes import astronomical_season_span
     >>> sp = astronomical_season_span(2024, "spring")
@@ -422,26 +419,24 @@ def _solar_term_instant(year: int, index: int) -> AstroDate:
 def solar_term(year: int, index_or_name: Union[int, str]) -> DateSpan:
     """The instant of one of the 24 solar terms (jieqi) in ``year``.
 
-    ``index_or_name`` is either an integer ``0..23`` or a pinyin name from
-    :data:`SOLAR_TERM_NAMES` (index 0 == ``"lichun"``, longitude 315 deg,
-    early February; index 3 == ``"chunfen"``, the March equinox at longitude
-    0 deg).  Returns a :class:`~chronologia.astrodate.DateSpan` of width
-    ``2 * SOLAR_TERM_ACCURACY`` centred on the mean-longitude instant, in
-    civil UTC (TT before 1972), ``basis="reconstructed"``.
+    ``index_or_name`` is an integer ``0..23`` or a pinyin name from
+    :data:`SOLAR_TERM_NAMES` (index 0 is ``"lichun"``, longitude 315 deg; index 3
+    is ``"chunfen"``, the March equinox at longitude 0 deg).  Returns a
+    :class:`~chronologia.astrodate.DateSpan` of width ``2 * SOLAR_TERM_ACCURACY``
+    centred on the mean-longitude instant, in civil UTC (TT before 1972),
+    ``basis="reconstructed"``.
 
-    Found by inverting Meeus's low-accuracy Sun longitude, so this is the
-    class-B improvement path for the Chinese-calendar family -- accurate to
-    :data:`SOLAR_TERM_ACCURACY`, deliberately wider than the cardinal
-    equinoxes.  It **does not** upgrade :mod:`chronologia.calendars`'s Chinese
-    calendar, whose tabulated structure stays authoritative (module docstring).
+    Found by inverting Meeus's low-accuracy Sun longitude, so the accuracy is
+    :data:`SOLAR_TERM_ACCURACY`, wider than the cardinal equinoxes.  It does not
+    change the tabulated Chinese calendar in :mod:`chronologia.calendars`.
 
     >>> from chronologia.equinoxes import solar_term
     >>> lichun = solar_term(2024, "lichun")
     >>> lichun.start.month
     2
 
-    :raises ValueError: ``index_or_name`` names no term, or the integer index
-        is outside ``0..23``, or ``year`` is outside :data:`VALID_YEAR_RANGE`.
+    :raises ValueError: ``index_or_name`` names no term, the integer index is
+        outside ``0..23``, or ``year`` is outside :data:`VALID_YEAR_RANGE`.
     :raises TypeError: ``index_or_name`` is neither an int nor a str.
     """
     if isinstance(index_or_name, bool) or not isinstance(
