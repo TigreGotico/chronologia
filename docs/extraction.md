@@ -764,7 +764,7 @@ Digit runs become numeric tokens. Everything else is language-neutral. Three per
 
 **3. The number fold** (the `number_fold` object of `lang.json`). The tokenizer only sees *digit* numbers, but people write "the twenty fifth" and "the third week". This pass folds each spelled number into one digit token, so a `DAY`/`YEAR`/`ORD` slot binds the same whether the writer typed `5` or `five`.
 
-numtag reads the numbers of 42 of the 65 locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
+numtag reads the numbers of most locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
 
 The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (da, de, fy, id, kab, ms, nb, nl, nn and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
 

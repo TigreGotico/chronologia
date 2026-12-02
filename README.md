@@ -18,7 +18,7 @@ Try it: [chronologia demo Space](https://huggingface.co/spaces/TigreGotico/chron
 pip install chronologia
 ```
 
-You need Python 3.11 or newer. The calendar code uses only the standard library. The reading of phrases needs two small helpers that `pip` installs with the package. **numtag** reads the numbers of 42 of the 65 languages. The table in [docs/languages/index.md](docs/languages/index.md) lists them and names the reader of each other language. **ovos-spec-tools** loads the vocabulary of each language. The `test` extra adds the test and benchmark tools.
+You need Python 3.11 or newer. The calendar code uses only the standard library. The reading of phrases needs two small helpers that `pip` installs with the package. **numtag** reads the numbers of most languages. The table in [docs/languages/index.md](docs/languages/index.md) lists them and names the reader of each other language. **ovos-spec-tools** loads the vocabulary of each language. The `test` extra adds the test and benchmark tools.
 
 ## Quick start
 
