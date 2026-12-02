@@ -2882,20 +2882,23 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             | spec.connectors.get("date_lead", frozenset())
             | spec.weekdays.keys())
 
-    abbreviations = frozenset(
-        a.rstrip(".") for a in spec.connectors.get("abbreviation", ())
-    ) | spec.weekdays.keys()
+    listed = spec.connectors.get("abbreviation")
+    abbreviations = None if listed is None else frozenset(
+        a.rstrip(".") for a in listed) | spec.weekdays.keys()
 
     def clause_break(ep, sub):
         # a sentence end between a leading marker and its endpoint closes the
         # marker's clause ("until about. Friday we rest").  The tokenizer
-        # does not flag a break after a newline, so read the raw text; a dot
-        # after a word of the locale's abbreviation list does not end it
-        # ("bis einschl. Freitag").
+        # does not flag a break after a newline, so read the raw text.  A
+        # locale with an abbreviation list skips a dot after a listed word
+        # ("bis einschl. Freitag"); one without treats a dot after a short
+        # word as an abbreviation ("bis ca. 15 Uhr").
         pieces = ep[3] if ep is not None else ()
         if not pieces or sub[0].char_start is None:
             return False
         between = text[sub[0].char_start:min(p[0] for p in pieces)]
+        if abbreviations is None:
+            return re.search(r"(?:\w{4,}\.|[!?])\s", between) is not None
         return any(
             m.group(1) is None
             or m.group(1).lower() not in abbreviations
