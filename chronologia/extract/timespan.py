@@ -4680,14 +4680,6 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]
-    if end < len(tokens) and tokens[end].text in cues:
-        return False
-    after = end + 1 if end < len(tokens) and tokens[end].ordinal else end
-    if not counted and after < len(tokens) and (
-            tokens[after].text in days or tokens[after].text in cues):
-        return False
-    if _holiday_year_scope(tokens, match, spec):
-        return False
     i = match.slots["HOLIDAY"].index - 1
     # "chanson de noël à la radio": a name after a genitive particle that
     # follows a content noun modifies that noun, so a cue after the name
@@ -4696,6 +4688,14 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
             and tokens[i - 1].text
             in spec.connectors.get("holiday_noun_veto", ())):
         return True
+    if end < len(tokens) and tokens[end].text in cues:
+        return False
+    after = end + 1 if end < len(tokens) and tokens[end].ordinal else end
+    if not counted and after < len(tokens) and (
+            tokens[after].text in days or tokens[after].text in cues):
+        return False
+    if _holiday_year_scope(tokens, match, spec):
+        return False
     if end == len(tokens):
         if (len(tokens) <= _HOLIDAY_QUERY_TOKENS
                 and (i < 0 or tokens[i].text not in of)):
