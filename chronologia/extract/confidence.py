@@ -97,7 +97,8 @@ from typing import (Callable, Iterable, Iterator, Mapping, Optional,
 from chronologia.astrodate import (BASIS_EXACT, BASIS_PREDICTED,
                                     BASIS_RECONSTRUCTED, BASIS_TABULATED)
 from chronologia.extract.compiler import PRECEDENCE
-from chronologia.extract.model import LangSpec, Match, Resolution, Token
+from chronologia.extract.model import (LangSpec, Match, Reason, Resolution,
+                                       Token)
 
 # --- specificity: a principled ordering read off the compiler precedence -----
 # ``PRECEDENCE`` ranks constructions 0 (most specific: era/deep-time) upward;
@@ -128,6 +129,11 @@ _HOMOGRAPH_PENALTY = 0.6
 # same text (at most 0.9 * 0.5 against a date reading near 0.85) while it
 # stays a candidate.
 _DOUBT_FACTOR = 0.5
+
+# --- reasons: the words of the reading have a second meaning ----------------
+# One factor per reason; a reading with several keeps the lowest.  Like every
+# factor here it multiplies the score.
+REASON_CONFIDENCE = {Reason.LOCATION_NAME: 0.3, Reason.HOLIDAY_NAME: 0.4}
 
 # --- anchoring: a lone period word with no temporal marker next to it ------
 # A prior, not a fit: such a reading keeps three quarters of its score, so a
@@ -334,6 +340,7 @@ def confidence(match: Match, resolution: Resolution, extent: int,
     quality = (spec_f ** _W_SPEC * homo_f ** _W_HOMOGRAPH
                * fold_f ** _W_FOLD * basis_f ** _W_BASIS)
     doubt = _DOUBT_FACTOR if match.doubt else 1.0
+    doubt *= min((REASON_CONFIDENCE[r] for r in match.reasons), default=1.0)
     shape = (anchoring_factor(match, tokens, spec)
              * stranded_factor(match, tokens, spec))
     return round(coverage * quality * doubt * shape

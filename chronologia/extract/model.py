@@ -626,6 +626,12 @@ class LangSpec:
     positions: Mapping[str, str] = field(default_factory=dict)
 
 
+class Reason(str, Enum):
+    """Why a reading has a low confidence."""
+    LOCATION_NAME = "location_name"  # also a place name: "avenida 25 de abril"
+    HOLIDAY_NAME = "holiday_name"    # also the name of a holiday
+
+
 @dataclass(frozen=True)
 class Match:
     """One construction claiming a span of tokens."""
@@ -638,6 +644,8 @@ class Match:
     # after it ("a las 5 personas", "look at 5 houses"); see
     # ``ConstructionMatcher._flag_counted_hours``
     doubt: bool = False
+    # why the reading is weak; never part of equality
+    reasons: FrozenSet[Reason] = field(default=frozenset(), compare=False)
 
     @property
     def length(self) -> int:

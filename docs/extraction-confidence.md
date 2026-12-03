@@ -140,5 +140,34 @@ It is also **not a judgement about the sentence**. The parser cannot tell a look
 
 The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the gold corpus of every language. A fully claimed gold phrase scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
 
+## Reasons and confidence
+
+Some dates are also something else. "Avenida 25 de abril" is a street, and "25 de abril" is a date. The library reads the date and says why the reading is weak. A date right after a place noun has `Reason.LOCATION_NAME`. A reading that is sure has no reasons.
+
+`Reason` is a string enumeration with two members. `LOCATION_NAME` ("location_name") is in use for a day and a month that follow a place noun. `HOLIDAY_NAME` ("holiday_name") is for a reading that is also the name of a holiday.
+
+The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. Each reason has one factor, `LOCATION_NAME` 0.3 and `HOLIDAY_NAME` 0.4. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do.
+
+```python
+from datetime import datetime
+from chronologia import Reason, extract_candidates, extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)
+street = extract_timespan("Moro na avenida 25 de abril.", "pt", anchor)
+print(street.span.start_datetime, sorted(r.value for r in street.reasons))  # 2018-04-25 00:00:00 ['location_name']
+plain = extract_timespan("O hospital abre a 25 de abril.", "pt", anchor)
+print(plain.span.start_datetime, sorted(plain.reasons))  # 2018-04-25 00:00:00 []
+top = extract_candidates("Moro na avenida 25 de abril.", "pt", anchor)[0]
+print(top.confidence, sorted(r.value for r in top.reasons))  # 0.2536 ['location_name']
+```
+
+The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing.
+
+```python
+print(extract_timespan("Moro na avenida 25 de abril.", "pt", anchor, refuse={Reason.LOCATION_NAME}))  # None
+```
+
+The place nouns are in `marker_place_noun.voc` of each locale. A word of `marker_place_link.voc` may stand between the noun and the date (French "rue du 4 septembre"). A comma, a colon or any other word between the noun and the date leaves the date plain: "la rue, le 4 septembre" and "o hospital abre a 25 de abril" have no reasons.
+
 ---
 [← When the library returns nothing](extraction-refusals.md) · [Home](index.md) · [Troubleshooting: why did I get None or a wrong date →](troubleshooting.md)

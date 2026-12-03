@@ -51,8 +51,10 @@ class ExplainTrace:
             if w.match.calendar:
                 binding["calendar"] = w.match.calendar
             val = w.resolution.value if w.resolution else "unresolved"
+            why = "".join(f" reason={r.value}"
+                          for r in sorted(w.match.reasons))
             lines.append(f"  MATCH {w.match.construction} "
-                         f"span={w.match.span} slots={binding} -> {val}")
+                         f"span={w.match.span} slots={binding}{why} -> {val}")
         for lost in self.losers:
             lines.append(f"  lost  {lost.match.construction} "
                          f"span={lost.match.span}: {lost.reason}")

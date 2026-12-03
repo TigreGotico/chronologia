@@ -23,7 +23,7 @@ import threading
 import unicodedata
 from contextvars import ContextVar
 from datetime import MAXYEAR, MINYEAR, datetime, timedelta
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, WideDuration
@@ -38,10 +38,11 @@ from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
-                                         alarm_marker_span,
+                                         alarm_marker_span, follows_place_noun,
+                                         is_date_part,
                                          is_alarm_bare_range,
                                          week_idiom_state)
-from chronologia.extract.model import (LangSpec, Resolution, Token)
+from chronologia.extract.model import (LangSpec, Reason, Resolution, Token)
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           fold_tokens, join_extents,
@@ -59,16 +60,37 @@ from chronologia.extract.tokenizer import (Tokenizer, _ISO, _NUMDATE_ANY,
                                            _SLASHFRAC)
 
 
-class DateSpanResult(NamedTuple):
+class _SpanAndRemainder(NamedTuple):
+    span: DateSpan
+    remainder: str
+
+
+class DateSpanResult(_SpanAndRemainder):
     """Return of :func:`extract_timespan`: a span and the leftover text.
 
     A plain 2-tuple ``(span, remainder)`` for unpacking, plus the named fields
     ``.span`` (a :class:`~chronologia.astrodate.DateSpan`) and ``.remainder``.
+    ``.reasons`` is a frozenset of :class:`~chronologia.Reason` that says why
+    the reading has a low confidence; it is empty for a sure reading and is
+    no part of the tuple or of equality.
     Named ``DateSpanResult`` because it wraps a :class:`DateSpan`; sibling of
     :class:`DurationResult` / :class:`RecurrenceResult`.
     """
-    span: DateSpan
-    remainder: str
+    reasons: frozenset = frozenset()
+
+    def __new__(cls, span, remainder, reasons=frozenset()):
+        self = super().__new__(cls, span, remainder)
+        self.reasons = frozenset(reasons)
+        return self
+
+    def __getnewargs__(self):
+        return (*self, self.reasons)
+
+    def __repr__(self):
+        text = super().__repr__()
+        if not self.reasons:
+            return text
+        return f"{text[:-1]}, reasons={set(self.reasons)!r})"
 
 
 #: Deprecated former name of :class:`DateSpanResult`, kept as an alias through
@@ -3285,6 +3307,8 @@ def extract_timespan(
         jurisdiction: Optional[str] = None,
         enable: Tuple[str, ...] = (),
         scale: Optional[str] = None,
+        *,
+        refuse: frozenset = frozenset(),
 ) -> Optional[DateSpanResult]:
     """Extract a :class:`~chronologia.DateSpan` from natural-language ``text``.
 
@@ -3334,6 +3358,11 @@ def extract_timespan(
     that is no date still gives ``None``, and a call that finds a reading
     returns it.
 
+    ``refuse`` is a set of :class:`~chronologia.Reason`.  A reading with one
+    of these reasons is dropped, and so is any part of the words that gave
+    it the reason.  The default refuses nothing: a weak reading is returned
+    with its ``reasons``.
+
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that names nothing temporal, the empty string included, returns
     ``None``.
@@ -3343,8 +3372,14 @@ def extract_timespan(
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    readings = read(text, lang, anchor, jurisdiction, enable, scale, first=True)
+    token = _refused.set(frozenset(refuse))
+    try:
+        readings = read(text, lang, anchor, jurisdiction, enable, scale,
+                        first=True)
+    finally:
+        _refused.reset(token)
     res = None
+    reasons = frozenset()
     if readings:
         got = readings[0]
         if got.kind == "span":
@@ -3352,12 +3387,13 @@ def extract_timespan(
         else:
             res = _point_result(text, got.tokens, got.span, got.claimed,
                                 got.match, _timespan_engine(lang), anchor)
+            reasons = got.match.reasons
     if res is None:
         if raising():
             from .nseries import _recur_ctx, _recur_scoped_ordinal
             _recur_scoped_ordinal(_recur_ctx(text, lang, anchor))
         return None
-    out = DateSpanResult(*res)
+    out = DateSpanResult(*res, reasons)
     if out.remainder and _is_whole_duration(text, lang):
         # The noun that opens a clock time is the same one that counts hours,
         # so "2 hodiny 30 minut" -- two and a half hours -- reads as two
@@ -4679,6 +4715,37 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     return prev.text in determiners or prev.spelled in determiners
 
 
+#: the reasons the caller of ``extract_timespan`` refuses
+_refused: ContextVar[frozenset] = ContextVar("refused_reasons",
+                                             default=frozenset())
+
+
+def _refused_reason_veto(tokens, match, spec) -> bool:
+    """True for a reading with a refused reason, and for any reading that
+    takes part of the day, month or year run of a refused place name
+    ("avenida 25 de abril de 1974"), so that no part of the name is read."""
+    refused = _refused.get()
+    if not refused:
+        return False
+    if match.reasons & refused:
+        return True
+    if Reason.LOCATION_NAME not in refused:
+        return False
+    of = spec.connectors.get("of", ())
+    first = match.span[0]
+    if not is_date_part(tokens[first], spec):
+        return False
+    while first > 0 and not tokens[first].break_before:
+        if is_date_part(tokens[first - 1], spec):
+            first -= 1
+        elif (first > 1 and tokens[first - 1].text in of
+                and is_date_part(tokens[first - 2], spec)):
+            first -= 2
+        else:
+            break
+    return follows_place_noun(tokens, first, spec)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -4691,7 +4758,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     so the shorter correct reading (a year_ref, a named_day, or nothing)
     survives.
     """
-    return (_new_year_definite_article_veto(tokens, match, spec)
+    return (_refused_reason_veto(tokens, match, spec)
+            or _new_year_definite_article_veto(tokens, match, spec)
             or _bare_be_trailing_veto(tokens, match, spec)
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
@@ -6266,7 +6334,9 @@ class Candidate:
       passed in, before any normalisation, from the first to the last character
       this reading consumed, so ``text[start:end]`` is the phrase it read.  Words
       the reading left over between those two ends stay in ``remainder`` and
-      inside the span.  ``None`` only when no consumed token has a position.
+      inside the span.  ``None`` only when no consumed token has a position;
+    * ``reasons`` -- the :class:`~chronologia.Reason` values that say why the
+      confidence is low; empty for a sure reading, and no part of equality.
     """
 
     span: DateSpan
@@ -6274,6 +6344,7 @@ class Candidate:
     confidence: float
     construction: str
     char_span: Optional[Tuple[int, int]] = None
+    reasons: frozenset = field(default=frozenset(), compare=False)
 
 
 @reports_impossible
@@ -6358,7 +6429,8 @@ def extract_candidates(
         rank = (0 if got.primary else 1, -got.confidence,
                 0 if got.selected else 1, at[0], at[0] - at[1])
         scored.append((rank, Candidate(got.span, got.remainder, got.confidence,
-                                       got.construction, got.chars)))
+                                       got.construction, got.chars,
+                                       got.match.reasons)))
     # A range or open range ("june 5 to june 12", "since 2019") is
     # extract_timespan's own answer, which the matcher never enumerates: it is
     # the PRIMARY candidate, and a single candidate with the same span is
