@@ -1003,6 +1003,15 @@ class ConstructionMatcher:
                                 "weekday_refused_next", frozenset())
                                 for t in tokens[end:end + 2])):
                         continue
+                    # A day word that a focus particle follows is an idiom,
+                    # not the day: Marwari "आज भी" is "even today, still".
+                    # The particles are a locale fact
+                    # (``marker_named_day_refused_next.voc``).
+                    if (name == "named_day" and end < len(tokens)
+                            and not tokens[end].break_before
+                            and tokens[end].text in self.spec.connectors.get(
+                                "named_day_refused_next", frozenset())):
+                        continue
                     # A bare month that opens an offset after it ("नवंबर पछै",
                     # after November) is not that month.  The list is a
                     # locale fact (``marker_month_refused_next.voc``).
