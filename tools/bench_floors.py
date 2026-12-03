@@ -38,8 +38,8 @@ def main():
         new = {}
         for lang in sorted(counts):
             c = counts[lang]
-            rows_out += sum(c.values())
-            new[lang] = {"correct": c["correct"], "wrong": c["wrong"], "error": c["error"]}
+            rows_out += sum(c[o] for o in score.OUTCOMES)
+            new[lang] = score.floor_row(c)
             if lang in missing:
                 new[lang]["locale_missing"] = True
             o = old.get(lang, {"correct": 0, "wrong": 0})
@@ -48,6 +48,13 @@ def main():
                 print(f"{bench}\t{lang}\tcorrect {o['correct']}->{c['correct']} ({dc:+d})"
                       f"\twrong {o['wrong']}->{c['wrong']} ({dw:+d})")
         floors[bench] = new
+    if not args.bench:
+        no_date = defaultdict(int)
+        for bench, by_lang in floors.items():
+            if bench != score.NO_DATE:
+                for lang, f in by_lang.items():
+                    no_date[lang] += f[score.FALSE_DATE] if not f.get("locale_missing") else 0
+        floors[score.NO_DATE] = dict(sorted(no_date.items()))
     print(f"rows in {rows_in}, scored {rows_out}", file=sys.stderr)
     if args.write:
         score.FLOORS.write_text(json.dumps(floors, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
