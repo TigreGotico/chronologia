@@ -74,7 +74,7 @@ Cells: status, own test rows passed / own test rows.
 | [French (France)](fr.md) | fr-FR | fr | numtag | yes 230/230 | yes 199/199 | yes 19/19 | yes 100/100 | yes 340/343 | yes 39/39 | yes 451/452 | no | no |
 | [Italian (Italy)](it.md) | it-IT | it | numtag | yes 47/47 | yes 194/194 | yes 8/8 | yes 86/86 | yes 140/140 | yes 18/18 | yes 341/342 | yes 72/72 | no |
 | [German (Germany)](de.md) | de-DE | de | numtag | yes 69/69 | yes 102/102 | yes 28/28 | yes 44/44 | yes 413/413 | yes 40/40 | yes 768/769 | no | no |
-| [Dutch (Netherlands)](nl.md) | nl-NL | nl | numtag | yes 659/659 | yes 156/156 | yes 19/19 | yes 31/31 | yes 313/313 | yes 11/11 | yes 696/696 | no | no |
+| [Dutch (Netherlands)](nl.md) | nl-NL | nl | numtag | yes 659/659 | yes 156/156 | yes 19/19 | yes 31/31 | yes 313/313 | yes 11/11 | yes 696/696 | yes 81/81 | no |
 | [Danish (Denmark)](da.md) | da-DK | da | numtag | yes 33/33 | yes 116/116 | yes 16/16 | yes 30/30 | yes 345/345 | yes 19/19 | yes 391/391 | no | no |
 | [Kabyle](kab.md) | kab | kab | numtag | yes 98/98 | yes 85/85 | yes 13/13 | yes 27/27 | yes 6/6 | yes 8/8 | yes 7/7 | no | no |
 | [Hindi (India)](hi.md) | hi-IN | hi | numtag | yes 52/52 | yes 47/47 | partial 0/0 | yes 71/71 | yes 20/20 | yes 27/27 | no 0/0 | no | no |

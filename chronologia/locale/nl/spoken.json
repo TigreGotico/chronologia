@@ -1,0 +1,46 @@
+{
+ "source": [
+  "Month and weekday names in lowercase: Taaladvies.net, 'Datumnotatie' (Papers: Languages/Germanic/Dutch/taaladvies-datumnotatie.html), 'de naam van de maand wordt met kleine letters voluit geschreven'. The weekday names (maandag ... zondag) are those of ovos-date-parser res/nl/date_time.json; no fetched page lists them.",
+  "Date order day, month, year, with no word between the fields: Onze Taal, 'Datumnotatie' (Papers: onzetaal-datumnotatie.html), the date '1 mei 2025' with the month in full 'sluit aan bij de manier waarop je de datum meestal uitspreekt'; Taaladvies.net 'Datumnotatie', '14 april 2011 heeft de voorkeur'. The weekday comes first, as in nice_date of ovos-date-parser.",
+  "The day is a cardinal, 'vijfentwintig december': Algemeen Nederlands Woordenboek, 'mei' (Papers: anw-mei.html), the collocations 'vier mei', 'vijf mei', 'tien mei'. The same entry lists 'de eerste mei' with an article, so day 1 has the ordinal only after an article. No source gives the cardinal day 1 without an article; the writer gives 'één', as the table of ovos-date-parser res/nl/date_time.json does.",
+  "The year is read as hundreds from 1100 to 1999 and as a cardinal otherwise: Taaladvies.net, 'Uitspraak 2020: twintig twintig / tweeduizend twintig' (Papers: taaladvies-uitspraak-2020-twintig-twintig-of-tweeduizend-twintig.html), 'Jaartallen uit de twaalfde tot en met de twintigste eeuw worden vrijwel altijd uitgesproken als een honderdtal: 1250 als twaalfhonderdvijftig, 1694 als zestienhonderdvierennegentig, 1914 als negentienhonderdveertien'; 'Jaartallen in de eenentwintigste eeuw worden door de meeste mensen met tweeduizend uitgesproken'. The hundreds and the rest are one word: Taaladvies.net, 'Jaartallen voluit' (Papers: taaladvies-jaartallen-voluit.html), 'Correct is dus vijftienhonderd(en)zes, negentienhonderddrieënnegentig en tweeduizend (en) vier'; 'Na het woord duizend komt er een spatie'. The 'een' of 'negentienhonderdeen' has no accent, as 'honderd(en)zes' above shows no accent on a final 'een'; after 'duizend' numtag writes 'één', as Onze Taal does: 'Hoe spreek je 2026 uit?' (Papers: onzetaal-hoe-spreek-je-jaartal-uit.html), 'tweeduizend één'. The short form 'negentien-veertig' is not written.",
+  "The 24-hour clock reads 'hour uur minute': Taaladvies.net, 'Kloktijden' (Papers: taaladvies-kloktijden.html), '8.17 uur wordt dan gelezen als acht uur zeventien en 16.50 uur als zestien uur vijftig'. A whole hour keeps the word 'uur' ('negen uur', 'veertien uur'): Taaladvies.net, '8h30 / 8u.30 / 8.30 u. / 8.30 uur' (Papers: taaladvies-8u30-830-uur.html), '8.30 uur' as the notation of the hour. The minutes 1 to 9 read as one number ('nul uur vijf'); no fetched source writes a zero word before them. The 12-hour digits reading ('twee uur dertig') and the day period after it follow ovos-date-parser spoken_time_nl, which quotes no source for them.",
+  "The conversational reading divides the hour in four: Taaladvies.net 'Kloktijden', 'alles tussen 8 uur en 8.15 uur met over acht, alles tussen 8.15 uur en 8.30 uur met voor halfnegen, alles tussen 8.30 uur en 8.45 uur met over halfnegen en alles tussen 8.45 uur en 9 uur met voor negen'; the examples '8.07 uur: zeven over acht', '8.17 uur: dertien voor halfnegen', '8.38 uur: acht over halfnegen', '8.49 uur: elf voor negen'. 'Kwart over' and 'tien over drie': Taaladvies.net, 'Na / over (tien - drie)' (Papers: taaladvies-tien-na-of-over-drie.html), 'tien over drie, kwart over vier, twee minuten over halfzes'. 'Kwart voor' for the minute 45 follows the division above ('voor negen') and nice_time_nl of ovos-date-parser; no fetched page writes the phrase.",
+  "'Halfnegen' is one word: Taaladvies.net, 'Half zes / halfzes' (Papers: taaladvies-half-zes-of-halfzes.html), 'Beide spellingen zijn correct'. The writer gives the one-word form. Before 'een' the compound drops the accent ('halfeen'); no fetched source writes 'halfeen'.",
+  "A whole hour in the phrase style is 'twee uur', with the day period after it when asked; the phrase style has no 'in punto' word.",
+  "Day periods: Unicode CLDR dayPeriods rules for nl, read with Babel 2.18.0: night1 00:00-06:00, morning1 06:00-12:00, afternoon1 12:00-18:00, evening1 18:00-24:00; nl.xml names '’s nachts', '’s ochtends', '’s middags', '’s avonds' (CLDR writes the apostrophe as U+2019; the writer gives the ASCII apostrophe, as nice_part_of_day_nl does) and the midnight name 'middernacht', which stands alone at 0:00 on the 12-hour clock. Noon has no name in nl.xml, so 12:00 reads 'twaalf uur 's middags'.",
+  "nl-BE: Taaladvies.net 'Na / over (tien - drie)', 'Tien over drie is standaardtaal in het hele taalgebied', so the Belgian reading is the Dutch one. The page leaves 'na' open for Belgium and the writer does not give it."
+ ],
+ "tags": ["nl", "nl-NL", "nl-BE"],
+ "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
+ "weekdays": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
+ "day_ordinal": [],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_gender": null,
+ "year_hundreds": {"from": 1100, "to": 1999, "word": "honderd", "one": "een"},
+ "digits": {
+  "hour_word": "uur",
+  "hour_word_clocks": ["24h", "12h"],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": ""
+ },
+ "exact_periods": {"0": "middernacht"},
+ "day_periods": [[0, "'s nachts"], [6, "'s ochtends"], [12, "'s middags"], [18, "'s avonds"]],
+ "phrase": {
+  "on_the_hour": "",
+  "half": {"prefix": "half", "fuse": {"één": "een"}},
+  "table": [
+   {"at": [0], "text": "{hour} uur"},
+   {"at": [15], "text": "kwart over {hour}"},
+   {"at": [30], "text": "{half}"},
+   {"at": [45], "text": "kwart voor {next}"},
+   {"from": 1, "to": 14, "n": [1, 0], "text": "{n} over {hour}"},
+   {"from": 16, "to": 29, "n": [-1, 30], "text": "{n} voor {half}"},
+   {"from": 31, "to": 44, "n": [1, -30], "text": "{n} over {half}"},
+   {"from": 46, "to": 59, "n": [-1, 60], "text": "{n} voor {next}"}
+  ]
+ }
+}

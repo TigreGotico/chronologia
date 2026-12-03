@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese and Italian have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian and Dutch have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -73,6 +73,21 @@ print(spoken_time("it", 14, 45, clock="12h", style="phrase"))     # tre meno un 
 print(spoken_time("it", 14, 30, clock="12h", style="phrase", period=True))   # due e mezza del pomeriggio
 ```
 
+## Dutch
+
+Dutch dates have no joiner between the day, the month and the year, and day 1 is `één`. Years from 1100 to 1999 read as hundreds (`negentienhonderdveertien`), and other years as one cardinal. The digits style names the hour with `uur`, also on a whole hour. The phrase style divides the hour in four, as in `dertien voor halfnegen`, and `halfnegen` names the next hour. The `units` style has no Dutch reading and raises `UnsupportedForm`. `nl-BE` reads as `nl-NL`.
+
+```python
+print(spoken_date("nl", day=25, month=12, year=2023, weekday=0))   # maandag vijfentwintig december tweeduizend drieëntwintig
+print(spoken_year("nl", 1914))                                     # negentienhonderdveertien
+print(spoken_time("nl", 16, 50))                                   # zestien uur vijftig
+print(spoken_time("nl", 9))                                        # negen uur
+print(spoken_time("nl", 8, 17, clock="12h", style="phrase"))       # dertien voor halfnegen
+print(spoken_time("nl", 8, 45, clock="12h", style="phrase"))       # kwart voor negen
+print(spoken_time("nl", 14, 45, clock="12h", style="phrase", period=True))   # kwart voor drie 's middags
+print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -88,7 +103,7 @@ print(spoken_year("pt", 2000))   # dois mil
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("en"))   # True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("en"))   # True True True True False
 
 try:
     spoken_time("fr", 13)
