@@ -235,21 +235,30 @@ def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
 
 
 def _article_lacks_lead(tokens, start: int, hi: int, spec: LangSpec) -> bool:
-    """Whether the indefinite article at ``start`` has neither a lead word
-    before it nor a trail word after the business unit."""
+    """Whether the indefinite article at ``start`` names a kind of day: no lead
+    word before it, or a modifier from ``marker_business_modifier.voc`` right
+    after the unit ("um dia útil tão cansativo", "einem Arbeitstag voller
+    Termine").  A trail word after the unit ("einen Werktag später") counts
+    as a lead."""
     if not spec.conventions.business_article_needs_lead:
         return False
     t = tokens[start]
     spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
     if t.value != 1 or not spelled:
         return False
-    if hi < len(tokens) and tokens[hi].text in spec.connectors.get(
-            "business_trail", ()):
+    after = tokens[hi].text if hi < len(tokens) else None
+    if after in spec.connectors.get("business_modifier", ()):
+        return True
+    if after in spec.connectors.get("business_trail", ()):
         return False
     leads = (spec.connectors.get("in", frozenset())
-             | {w for w, sign in spec.directions.items() if sign > 0}
-             | spec.connectors.get("business_lead", frozenset()))
-    return not any(w.text in leads for w in tokens[max(0, start - 2):start])
+             | spec.connectors.get("after", frozenset())
+             | {w for w, sign in spec.directions.items() if sign > 0})
+    if any(w.text in leads for w in tokens[max(0, start - 2):start]):
+        return False
+    phrases = [lead.split() for lead in spec.connectors.get("business_lead", ())]
+    return not any([w.text for w in tokens[start - len(p):start]] == p
+                   for p in phrases)
 
 
 def _article_count_lead(tokens, lo: int, hi: int, spec: LangSpec) -> Optional[int]:

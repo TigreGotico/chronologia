@@ -1,5 +1,5 @@
 """An indefinite article before a business-day word names a kind of day, not
-a date, unless a lead word stands before it or a trail word follows
+a date, unless an in/after lead stands before it or a trail word follows; a modifier right after the unit makes it no count
 ("dentro de um dia útil", "einen Werktag später").  Anchor Tue 2017-06-27.
 """
 from datetime import datetime
@@ -31,6 +31,12 @@ KEEP = [
     ("pt-PT", "Dentro de um dia útil estará pronto.", (2017, 6, 28)),
     ("pt-PT", "Entrega em um dia útil", (2017, 6, 28)),
     ("pt-PT", "A entrega faz-se em 2 dias úteis.", (2017, 6, 29)),
+    ("pt-PT", "Após um dia útil recebe a resposta.", (2017, 6, 28)),
+    ("pt-PT", "O reembolso é feito ao fim de um dia útil.", (2017, 6, 28)),
+    ("pt-PT", "Em um dia útil o pagamento cai.", (2017, 6, 28)),
+    ("pt-PT", "Daqui a um dia útil está pronto.", (2017, 6, 28)),
+    ("de", "Nach einem Werktag erhalten Sie die Antwort.", (2017, 6, 28)),
+    ("de", "Die Lieferung erfolgt in einem Arbeitstag.", (2017, 6, 28)),
     ("de", "Wir liefern einen Arbeitstag später", (2017, 6, 28)),
     ("de", "Die Lieferung erfolgt innerhalb von 3 Arbeitstagen.", (2017, 6, 30)),
 ]
