@@ -206,7 +206,8 @@
     "prefer_future": true,
     "bare_at_markers": ["a", "as"],
     "clock_of_recurrence": true,
-    "business_article_skips_word_classes": true
+    "business_article_skips_word_classes": true,
+    "business_article_needs_lead": true
   },
   "quantifiers": {
     "1": [
