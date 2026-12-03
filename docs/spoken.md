@@ -108,7 +108,7 @@ print(spoken_time("es", 12, 0, clock="12h", period=True))            # doce del 
 
 ## French
 
-French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for every minute after the 30th, and `et demi` after `midi` and `minuit`. `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. The `units` style has no French reading and raises `UnsupportedForm`.
+French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for the minutes 35, 40, 45, 50 and 55, `et demi` after `midi` and `minuit`, and reads the hour and the minutes for every other minute (`huit heures sept`, `huit heures trente et une`). `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. The `units` style has no French reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("fr", day=1, month=5, year=2026))                    # premier mai deux mille vingt-six
@@ -126,11 +126,12 @@ print(spoken_time("fr", 14, 30, clock="12h", period=True))             # deux he
 
 ## German
 
-German dates have no joiner between the day, the month and the year, and the day is an ordinal. Its ending depends on the case, so `spoken_date` takes `case` for German: `nominative` (the default, `der fünfte Mai`), `accusative` (`den fünften Mai`), `dative` (`am fünften Mai`) or `genitive`. The article and the preposition belong to the text around the date. The month and the weekday start with a capital letter, and `de-AT` says `Jänner`. Years from 1100 to 1999 read as hundreds. The hour 1 is `ein` before `Uhr` and `eins` in the phrase style. The phrase style names the next hour after `halb`, `Viertel vor` and `Viertel nach`, and gives the full division of the hour (`fünf vor halb neun`). The regional forms `viertel neun` and `dreiviertel neun` are not written. The `units` style has no German reading and raises `UnsupportedForm`. A case for a time or a year raises `UnsupportedForm`.
+German dates have no joiner between the day, the month and the year, and the day is an ordinal. Its ending depends on the case, so `spoken_date` takes `case` for German: `nominative` (the default, `der fünfte Mai`), `accusative` (`den fünften Mai`), `dative` (`am fünften Mai`) or `genitive`. The ending is the weak one that follows an article (`der fünfte Mai`). `declension="strong"` gives the ending with no article (`erster Mai`, `von zwölftem März`). The article and the preposition belong to the text around the date. The month and the weekday start with a capital letter, and `de-AT` says `Jänner`. Years from 1100 to 1999 read as hundreds. The hour 1 is `ein` before `Uhr` and `eins` in the phrase style. The phrase style names the next hour after `halb`, `Viertel vor` and `Viertel nach`, and says `fünf nach`, `zehn nach`, `Viertel nach`, `zehn vor halb`, `fünf vor halb`, `halb`, `fünf nach halb`, `zwanzig vor`, `Viertel vor`, `zehn vor` and `fünf vor` for the minutes 5 to 55 in steps of five. Every other minute reads the hour, `Uhr` and the minutes (`acht Uhr vier`). The regional forms `viertel neun` and `dreiviertel neun` are not written. The `units` style has no German reading and raises `UnsupportedForm`. A case for a time or a year raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("de", day=5, month=5, year=2026))                          # fünfte Mai zweitausendsechsundzwanzig
 print(spoken_date("de", day=5, month=5, year=2026, case="dative"))           # fünften Mai zweitausendsechsundzwanzig
+print(spoken_date("de", day=12, month=3, declension="strong"))               # zwölfter März
 print(spoken_date("de-AT", day=3, month=1, year=2024, case="dative"))        # dritten Jänner zweitausendvierundzwanzig
 print(spoken_year("de", 1989))                                               # neunzehnhundertneunundachtzig
 print(spoken_time("de", 14, 30))                                             # vierzehn Uhr dreißig
@@ -139,6 +140,7 @@ print(spoken_time("de", 21, 5))                                              # e
 print(spoken_time("de", 8, 30, clock="12h", style="phrase"))                 # halb neun
 print(spoken_time("de", 8, 45, clock="12h", style="phrase"))                 # Viertel vor neun
 print(spoken_time("de", 8, 25, clock="12h", style="phrase"))                 # fünf vor halb neun
+print(spoken_time("de", 8, 4, clock="12h", style="phrase"))                  # acht Uhr vier
 print(spoken_time("de", 19, 30, clock="12h", style="phrase", period=True))   # halb acht abends
 print(spoken_time("de", 0, 0, clock="12h", period=True))                     # Mitternacht
 ```
@@ -159,7 +161,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | :--- | :--- |
 | `date_joiner` | The word between the date fields. Empty means one space. |
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. |
-| `day_case` | `gender` and `default`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. Without this key, a case raises `UnsupportedForm`. |
+| `day_case` | `gender`, `default` (the case), `default_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
 | `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
 | `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_zero` goes before the minutes 1 to 9. |

@@ -87,8 +87,11 @@ def revision() -> str:
 
 def _number(value: int, tag: str, gender: str,
             form: SpokenForm = SpokenForm.CARDINAL,
-            case: Optional[str] = None) -> str:
-    return spell(str(value), tag, form=form, gender=gender, case=case)[0].text
+            case: Optional[str] = None, reason: Optional[str] = None) -> str:
+    """The best spelling, or the first one with the given reason."""
+    spellings = spell(str(value), tag, form=form, gender=gender, case=case)
+    return next((s.text for s in spellings if s.reason.value == reason),
+                spellings[0].text)
 
 
 def _count(value: int, unit: str, gender: str, tag: str, rules: dict) -> str:
@@ -176,10 +179,11 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
-    _refuse(tag, "date", declension=declension)
     day_case = rules.get("day_case")
     if day_case is None:
-        _refuse(tag, "date", case=case)
+        _refuse(tag, "date", case=case, declension=declension)
+    elif declension is not None and declension not in day_case["declensions"]:
+        raise UnsupportedForm(tag, "date", f"declension {declension!r}")
     words = []
     if day is not None:
         form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
@@ -188,8 +192,10 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             words.append(_number(day, base, rules["year_gender"], form))
         else:
             try:
+                reason = day_case["declensions"][
+                    declension or day_case["default_declension"]]
                 words.append(_number(day, base, day_case["gender"], form,
-                                     case or day_case["default"]))
+                                     case or day_case["default"], reason))
             except ValueError:
                 raise UnsupportedForm(tag, "date", f"case {case!r}") from None
     if month is not None:
