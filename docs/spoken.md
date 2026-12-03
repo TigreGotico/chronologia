@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -440,6 +440,24 @@ print(spoken_time("pl", 8, 45, clock="12h", style="phrase"))                # za
 print(spoken_time("pl", 11, 55, clock="12h", style="phrase"))               # za pięć dwunasta
 print(spoken_time("pl", 8, 15, clock="12h", style="phrase", period=True))   # ósma piętnaście rano
 print(spoken_time("pl", 0, 0, clock="12h", period=True))                    # dwunasta w nocy
+```
+
+## Czech
+
+numtag spells no case for Czech, and a Czech date with a day reads the genitive ordinal of the day (`prvního května`). The writer raises `UnsupportedForm` for a date with a day until numtag spells the genitive ordinal, so `writes("cs")` is false. A date with no day, the year and the weekday work. The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). The next hour 1 needs `jednu` or `jedné`, which numtag cannot spell, and the phrase style raises `UnsupportedForm` at the minutes 15, 30 and 45 of the hour 12. The other minutes read as the digits style.
+
+```python
+print(spoken_year("cs", 2026))                                               # dva tisíce dvacet šest
+print(spoken_date("cs", month=9, year=2026))                                 # září dva tisíce dvacet šest
+print(spoken_time("cs", 20, 15))                                             # dvacet patnáct
+print(spoken_time("cs", 18, 42))                                             # osmnáct čtyřicet dva
+print(spoken_time("cs", 5, 0))                                               # pět
+print(spoken_time("cs", 7, 15, clock="12h", style="phrase"))                 # čtvrt na osm
+print(spoken_time("cs", 7, 30, clock="12h", style="phrase"))                 # půl osmé
+print(spoken_time("cs", 7, 45, clock="12h", style="phrase"))                 # tři čtvrtě na osm
+print(spoken_time("cs", 15, 45, clock="12h", style="phrase", period=True))   # tři čtvrtě na čtyři odpoledne
+print(spoken_time("cs", 23, 30, clock="12h", style="phrase", period=True))   # půl dvanácté v noci
+print(spoken_time("cs", 12, 0, clock="12h", period=True))                    # poledne
 ```
 
 ## A year
