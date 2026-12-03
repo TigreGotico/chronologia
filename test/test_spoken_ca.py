@@ -37,7 +37,7 @@ def test_writes(tag):
     assert writes(tag)
 
 
-@pytest.mark.parametrize("tag", ["ca-IT", "pl"])
+@pytest.mark.parametrize("tag", ["ca-IT", "tr"])
 def test_no_data_for_tag(tag):
     assert not writes(tag)
 

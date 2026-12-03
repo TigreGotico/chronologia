@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -423,6 +423,23 @@ print(spoken_time("ru", 8, 45, clock="12h", style="phrase", period=True))    # �
 print(spoken_time("ru", 8, 5, clock="12h", style="phrase", period=True))     # пять минут девятого утра
 print(spoken_time("ru", 20, 55, clock="12h", style="phrase", period=True))   # без пяти минут девять вечера
 print(spoken_time("ru", 0, 0, clock="12h", period=True))                     # полночь
+```
+
+## Polish
+
+numtag spells no case for Polish, and a Polish date with a day reads the genitive ordinal of the day and of the year (`pierwszego maja`). The writer raises `UnsupportedForm` for a date with a day, and for a year inside a date, until numtag spells the genitive ordinal, so `writes("pl")` is false. The year alone is the nominative ordinal. The digits style reads the feminine ordinal hour and the cardinal minutes (`trzynasta szesnaście`), and a whole hour is the bare ordinal. The phrase style writes the forms that need the nominative of the next hour (`za kwadrans dziewiąta` at 45, `za pięć dziewiąta` at 55). The forms `wpół do dziewiątej` and `kwadrans po ósmej` need the genitive and the locative, and the other minutes read as the digits style.
+
+```python
+print(spoken_year("pl", 2026))                                              # dwa tysiące dwudziesty szósty
+print(spoken_year("pl", 1999))                                              # tysiąc dziewięćset dziewięćdziesiąty dziewiąty
+print(spoken_date("pl", month=5))                                           # maj
+print(spoken_time("pl", 14, 30))                                            # czternasta trzydzieści
+print(spoken_time("pl", 13, 16))                                            # trzynasta szesnaście
+print(spoken_time("pl", 13, 0))                                             # trzynasta
+print(spoken_time("pl", 8, 45, clock="12h", style="phrase"))                # za kwadrans dziewiąta
+print(spoken_time("pl", 11, 55, clock="12h", style="phrase"))               # za pięć dwunasta
+print(spoken_time("pl", 8, 15, clock="12h", style="phrase", period=True))   # ósma piętnaście rano
+print(spoken_time("pl", 0, 0, clock="12h", period=True))                    # dwunasta w nocy
 ```
 
 ## A year
