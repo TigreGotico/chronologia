@@ -1,0 +1,194 @@
+{
+ "source": [
+  "Clock phrases: Institut d'Estudis Catalans, Criteris lingüístics 5.1.2 'Les notacions horàries en els textos de l'IEC' (versió 1, 2015; Papers: Languages/Iberian/Catalan/iec_criteria_5_1_2_notacions_horaries.txt), taula 2 and section 4. The writer gives the 'sistema de quarts o sistema de campanar' ('els quarts es refereixen a l'hora següent', 'són dos quarts de nou del vespre') because the document says of it 'té un gran abast al Principat de Catalunya' and 'sempre s'ha ensenyat aquesta notació i és la que hem de continuar recomanant'. The standard of the document for the other territories (the 'notació general formal', 'són les vuit i cinc minuts') is left out except for the minutes before the first quarter. The quarter forms are those of the table for 20.15, 20.20, 20.30, 20.40, 20.45, 20.50 and 20.55: 'és un quart de nou del vespre', 'és un quart de nou del vespre i cinc minuts', 'són dos quarts de nou del vespre', 'són dos quarts de nou del vespre i deu minuts', 'són tres quarts de nou del vespre', 'són tres quarts de nou del vespre i cinc minuts', 'són tres quarts de nou del vespre i deu minuts'. The minutes 20, 40, 50 and 55 keep the minutes after the quarters, and the other minutes after 14 read as the digits style ('vuit hores i setze'). The minutes 1 to 14 name the hour: table 1, 'les 5.14 h són les cinc i catorze de la matinada', 'les 5.07 h i les 5.08 són, respectivament, les cinc i set i les cinc i vuit', and table 2, 'són les vuit i cinc minuts / són les vuit i cinc', 'són les vuit i deu'. The writer omits the word 'minuts' there, as the gold row ca-122 and the table 1 text do.",
+  "The article before a time ('són les', 'és la', 'a les') is not the writer's. The text of the document, section 5.3, adds 'a' or 'quan' to the time, and its footnote 5 says that 'l'article definit femení singular no s'apostrofa davant el mot una quan designa l'hora'. The preposition 'de' of a quarter is part of the phrase and takes the elided form before 'una' and 'onze': 'un quart d'una de la matinada', 'tres quarts d'onze de la nit' (table 1).",
+  "Day periods: table 1 of the same document gives matinada from 00.15 to 05.14, matí from 05.15 to 11.14, migdia from 11.15 to 14.14, tarda from 14.15 to 18.14, vespre from 18.15 to 22.14 and nit from 22.15 to 00.14, with 'de la matinada', 'del matí', 'del migdia', 'de la tarda', 'del vespre' and 'de la nit'. The period is that of the time said and not that of the hour named: 05.15 is 'un quart de sis del matí'. The words 'vesprada', 'horabaixa' and 'capvespre' for the afternoon are left out. The document does not say 'mitjanit' with an hour. The standard of the other territories (Valencian 'les vuit i mitja', 'menys quart'), 'mig quart', 'un quart i mig' and the gradations of the old API's variant 'quarts_full' are left out: the document names them as other varieties and does not give a rule for every minute.",
+  "The 24-hour units style is the 'notació internacional' of the document: 'són les vint hores i cinc minuts', 'són les vint hores i quaranta-cinc minuts'. The digits style is the same without the word 'minuts'. The hour 12 on the 12-hour clock is 'dotze': 'les dotze de la nit', 'les dotze del migdia'.",
+  "Date: day, month, year, joined by 'de', with 'd'' before a name that starts with a vowel (d'abril, d'agost, d'octubre). The day is a cardinal ('un', 'dos' ... 'trenta-un'; gender: Gramàtica de la llengua catalana, 17.2, quadre 17.1, 'un una', 'vint-i-un vint-i-una'); numtag gives the masculine. The article before the date is the caller's. The month and weekday names (gener ... desembre; dilluns ... diumenge, lowercase) are those of Unicode CLDR ca.xml, read with Babel 2.19.0, without the 'de' and 'd'' that CLDR puts in front of the month. No saved source gives the reading of the first day of the month: 'primer de maig' (the name of the holiday) and 'u de maig' are left out and day 1 reads 'un'. The year is one cardinal ('dos mil vint-i-sis', 'mil nou-cents catorze').",
+  "Regions: the writer has one block for ca, ca-ES and ca-AD. The document says the quarter system is not used in the whole language area, so a Valencian or Balearic tag that reaches this block gets the central reading."
+ ],
+ "tags": [
+  "ca",
+  "ca-ES",
+  "ca-AD"
+ ],
+ "months": [
+  "gener",
+  "febrer",
+  "març",
+  "abril",
+  "maig",
+  "juny",
+  "juliol",
+  "agost",
+  "setembre",
+  "octubre",
+  "novembre",
+  "desembre"
+ ],
+ "weekdays": [
+  "dilluns",
+  "dimarts",
+  "dimecres",
+  "dijous",
+  "divendres",
+  "dissabte",
+  "diumenge"
+ ],
+ "day_ordinal": [],
+ "date_joiner": "de",
+ "joiner_elision": {
+  "before": "aeiouàèéíòóú",
+  "form": " d'"
+ },
+ "and": "i",
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": null,
+ "zero_is_plural": true,
+ "units": {
+  "hour": [
+   "hora",
+   "hores"
+  ],
+  "minute": [
+   "minut",
+   "minuts"
+  ],
+  "second": [
+   "segon",
+   "segons"
+  ]
+ },
+ "digits": {
+  "hour_word": [
+   "hora",
+   "hores"
+  ],
+  "hour_word_clocks": [
+   "24h",
+   "12h"
+  ],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "",
+  "minute_and": "i"
+ },
+ "day_periods": [
+  [
+   0,
+   "de la nit"
+  ],
+  [
+   0,
+   "de la matinada",
+   15
+  ],
+  [
+   5,
+   "del matí",
+   15
+  ],
+  [
+   11,
+   "del migdia",
+   15
+  ],
+  [
+   14,
+   "de la tarda",
+   15
+  ],
+  [
+   18,
+   "del vespre",
+   15
+  ],
+  [
+   22,
+   "de la nit",
+   15
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "articles": {
+   "1": "d'",
+   "11": "d'",
+   "default": "de "
+  },
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "from": 1,
+    "to": 14,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} i {n}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "un quart {article_next}{next}"
+   },
+   {
+    "at": [
+     20
+    ],
+    "n": [
+     1,
+     -15
+    ],
+    "text": "un quart {article_next}{next} i {n} minuts"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "dos quarts {article_next}{next}"
+   },
+   {
+    "at": [
+     40
+    ],
+    "n": [
+     1,
+     -30
+    ],
+    "text": "dos quarts {article_next}{next} i {n} minuts"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "tres quarts {article_next}{next}"
+   },
+   {
+    "at": [
+     50,
+     55
+    ],
+    "n": [
+     1,
+     -45
+    ],
+    "text": "tres quarts {article_next}{next} i {n} minuts"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hours} i {n}"
+   }
+  ]
+ }
+}
