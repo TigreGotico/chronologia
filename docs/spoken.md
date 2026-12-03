@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese and Asturian have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian and Occitan have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -321,6 +321,29 @@ print(spoken_time("ast", 19, 0, clock="12h", style="phrase", period=True))    # 
 print(spoken_time("ast", 23, 45, clock="12h", style="phrase", period=True))   # doce menos cuartu de la nueche
 ```
 
+## Occitan
+
+Occitan dates join the day, the month and the year with `de`, and `d'` stands before a month or a year that starts with a vowel: `un d'abril`. The day is a masculine cardinal, and day 1 is `un`. The articles and the words `es` and `son` before a time belong to the text around it. The writer has no units style. The phrase style follows the Languedocian system for every minute: `e` and the minutes up to 29, `e un quart`, `e mièja`, and from 31 `manca` with the minutes to the next hour, as `manca un quart`. A whole hour is the hour with its noun, `cinc oras` and `una ora`. Noon and midnight are `miègjorn` and `mièjanuèch`, and they take no day period. The day period follows the hour: `del matin`, `de l'après-miègjorn`, `del ser` and `de la nuèch`. The 24-hour clock reads the hour, its noun and the minutes, with `zèro` before 1 to 9. The clock forms rest on wiki-tier sources, listed in `chronologia/locale/oc/spoken.json`.
+
+```python
+print(spoken_date("oc", day=1, month=4, year=2026))                         # un d'abril de dos mila vint e sièis
+print(spoken_date("oc", day=2, month=1, year=2026, weekday=4))              # divendres dos de genièr de dos mila vint e sièis
+print(spoken_year("oc", 2026))                                              # dos mila vint e sièis
+print(spoken_year("oc", 1914))                                              # mila nòu cents catòrze
+print(spoken_time("oc", 14, 30))                                            # catòrze oras trenta
+print(spoken_time("oc", 14, 5))                                             # catòrze oras zèro cinc
+print(spoken_time("oc", 0, 0))                                              # mièjanuèch
+print(spoken_time("oc", 5, 0, clock="12h", style="phrase"))                 # cinc oras
+print(spoken_time("oc", 5, 15, clock="12h", style="phrase"))                # cinc oras e un quart
+print(spoken_time("oc", 17, 20, clock="12h", style="phrase"))               # cinc oras e vint
+print(spoken_time("oc", 5, 30, clock="12h", style="phrase"))                # cinc oras e mièja
+print(spoken_time("oc", 5, 45, clock="12h", style="phrase"))                # sièis oras manca un quart
+print(spoken_time("oc", 10, 50, clock="12h", style="phrase"))               # onze oras manca dètz
+print(spoken_time("oc", 12, 30, clock="12h", style="phrase"))               # miègjorn e mièg
+print(spoken_time("oc", 17, 0, clock="12h", style="phrase", period=True))   # cinc oras de l'après-miègjorn
+print(spoken_time("oc", 4, 30, clock="12h", style="phrase", period=True))   # quatre oras e mièja del matin
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -358,7 +381,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"))   # True True True True True True True True True True True True True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"))   # True True True True True True True True True True True True True True True True True False
 
 try:
     spoken_time("ru", 13)
