@@ -1,0 +1,50 @@
+# Date and time rows of TigreGotico/text2spoken tests/data/ar.tsv (origin/dev, commit b3acb17c6588c3d5e2f245a5d1d38d7363ee0cb5), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce. The word before a date or a time (a preposition, 'يوم', 'موعدك') and the era word after a year are the caller's. Every time row asks for the 12-hour clock in the phrase style. The expected text has no tashkeel.
+# Rows that no writer call can reproduce are left out (Hijri dates, ranges, two values in one row, a ratio, an impossible date, the dialect codes of ar-080 to ar-156, and rows that fix a day period by words); the test file lists the count.
+id	kind	tag	fields	expected
+ar-047	date	ar	{"day":12,"month":3,"year":2024}	الثاني عشر من مارس ألفين وأربعة وعشرين
+ar-048	date	ar	{"day":12,"month":3,"year":2024}	الثاني عشر من مارس ألفين وأربعة وعشرين
+ar-049	date	ar	{"day":3,"month":6}	الثالث من يونيو
+ar-051	date	ar-MA	{"day":12,"month":8,"year":2024}	الثاني عشر من غشت ألفين وأربعة وعشرين
+ar-052	date	ar-DZ	{"day":5,"month":7,"year":2024}	الخامس من جويلية ألفين وأربعة وعشرين
+ar-053	date	ar-TN	{"day":1,"month":8,"year":2024}	الأول من أوت ألفين وأربعة وعشرين
+ar-054	date	ar-IQ	{"day":14,"month":7,"year":1958}	الرابع عشر من تموز ألف وتسعمئة وثمانية وخمسين
+ar-055	date	ar-JO	{"day":25,"month":5,"year":1946}	الخامس والعشرون من أيار ألف وتسعمئة وستة وأربعين
+ar-056	date	ar-PS	{"day":15,"month":11,"year":1988}	الخامس عشر من تشرين الثاني ألف وتسعمئة وثمانية وثمانين
+ar-057	date	ar-SY	{"day":17,"month":4,"year":1946}	السابع عشر من نيسان ألف وتسعمئة وستة وأربعين
+ar-058	date	ar-LB	{"day":22,"month":11,"year":1943}	الثاني والعشرون من تشرين الثاني ألف وتسعمئة وثلاثة وأربعين
+ar-059	date	ar-LY	{"day":24,"month":12,"year":1951}	الرابع والعشرون من ديسمبر ألف وتسعمئة وواحد وخمسين
+ar-060	date	ar-MR	{"day":28,"month":11,"year":1960}	الثامن والعشرون من نوفمبر ألف وتسعمئة وستين
+ar-252	date	ar-AE	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-253	date	ar-BH	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-254	date	ar-DJ	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-255	date	ar-EG	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-256	date	ar-EH	{"day":15,"month":1,"year":2024}	الخامس عشر من يناير ألفين وأربعة وعشرين
+ar-257	date	ar-ER	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-258	date	ar-IL	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-259	date	ar-KM	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-260	date	ar-KW	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-261	date	ar-OM	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-262	date	ar-QA	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-263	date	ar-SA	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-264	date	ar-SD	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-265	date	ar-SO	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-266	date	ar-SS	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-267	date	ar-TD	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-268	date	ar-YE	{"day":15,"month":3,"year":2024}	الخامس عشر من مارس ألفين وأربعة وعشرين
+ar-167	date	ar	{"day":5,"month":3,"year":2026}	الخامس من مارس ألفين وستة وعشرين
+ar-061	time	ar	{"hour":9,"minute":30,"clock":"12h","style":"phrase"}	الساعة التاسعة والنصف
+ar-062	time	ar	{"hour":19,"minute":15,"clock":"12h","style":"phrase","period":true}	الساعة السابعة والربع مساء
+ar-063	time	ar	{"hour":6,"minute":45,"clock":"12h","style":"phrase"}	الساعة السابعة إلا ربعا
+ar-064	time	ar	{"hour":5,"minute":20,"clock":"12h","style":"phrase"}	الساعة الخامسة والثلث
+ar-065	time	ar	{"hour":4,"minute":40,"clock":"12h","style":"phrase"}	الساعة الخامسة إلا ثلثا
+ar-066	time	ar	{"hour":4,"minute":5,"clock":"12h","style":"phrase"}	الساعة الرابعة والدقيقة الخامسة
+ar-067	time	ar	{"hour":14,"minute":30,"clock":"12h","style":"phrase","period":true}	الساعة الثانية والنصف بعد الظهر
+ar-068	time	ar	{"hour":11,"minute":0,"clock":"12h","style":"phrase","period":true}	الساعة الحادية عشرة صباحا
+ar-240	time	ar	{"hour":3,"minute":0,"clock":"12h","style":"phrase"}	الساعة الثالثة
+ar-241	time	ar	{"hour":8,"minute":0,"clock":"12h","style":"phrase"}	الساعة الثامنة
+ar-242	time	ar	{"hour":10,"minute":30,"clock":"12h","style":"phrase","period":true}	الساعة العاشرة والنصف صباحا
+ar-243	time	ar	{"hour":16,"minute":15,"clock":"12h","style":"phrase","period":true}	الساعة الرابعة والربع بعد الظهر
+ar-244	time	ar	{"hour":19,"minute":0,"clock":"12h","style":"phrase","period":true}	الساعة السابعة مساء
+ar-269	time	ar	{"hour":19,"minute":0,"clock":"12h","style":"phrase","period":true}	الساعة السابعة مساء
+ar-270	time	ar	{"hour":19,"minute":0,"clock":"12h","style":"phrase","period":true}	الساعة السابعة مساء
