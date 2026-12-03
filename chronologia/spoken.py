@@ -100,12 +100,13 @@ def _count(value: int, unit: str, gender: str, tag: str, rules: dict) -> str:
     return f"{_number(value, tag, gender)} {singular if one else plural}"
 
 
-def _year(year: int, tag: str, rules: dict) -> str:
+def _year(year: int, tag: str, rules: dict,
+          case: Optional[str] = None) -> str:
     """The year as one cardinal, or as hundreds where the language says so."""
     spec = rules.get("year_hundreds")
     if spec is None or not spec["from"] <= year <= spec["to"] \
             or any(a <= year <= b for a, b in spec.get("skip", [])):
-        words = _number(year, tag, rules["year_gender"])
+        words = _number(year, tag, rules["year_gender"], case=case)
     else:
         high, low = divmod(year, 100)
         words = _number(high, tag, rules["year_gender"]) + spec["word"]
@@ -122,6 +123,18 @@ def _year(year: int, tag: str, rules: dict) -> str:
         head, _, last = words.rpartition(" ")
         words = f"{head} {final.get(last, last)}".strip()
     return words
+
+
+def _hour_number(value: int, tag: str, gender: Optional[str],
+                 rules: dict) -> str:
+    """The hour as its own word, an ordinal ("hour_form") or a cardinal. An
+    ordinal has no zero, so the hour 0 stays a cardinal."""
+    word = rules.get("hour_words", {}).get(str(value))
+    if word:
+        return word
+    form = SpokenForm.ORDINAL if rules.get("hour_form") == "ordinal" \
+        and value else SpokenForm.CARDINAL
+    return _number(value, tag, gender, form)
 
 
 def _named_hour(hour: int, rules: dict) -> Optional[str]:
@@ -208,7 +221,7 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     if month is not None:
         fields["month"] = rules["months"][month - 1]
     if year is not None:
-        fields["year"] = _year(year, base, rules)
+        fields["year"] = _year(year, base, rules, rules.get("date_year_case"))
     order = rules.get("date_order", ("day", "month", "year"))
     date = _join_date([(f, fields[f]) for f in order if f in fields], rules)
     if weekday is not None:
@@ -247,9 +260,10 @@ class _Words(dict):
     """The words a phrase template can name, spelled when first used."""
 
     def __init__(self, hour: int, minute: int, entry: dict, tag: str,
-                 rules: dict):
+                 rules: dict, shown: Optional[int] = None):
         super().__init__()
         self.hour, self.minute, self.entry = hour, minute, entry
+        self.shown = hour % 12 or 12 if shown is None else shown
         self.tag, self.rules = tag, rules
         self.named = False
 
@@ -257,7 +271,7 @@ class _Words(dict):
         phrase = self.rules["phrase"]
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
-        return _number(value, self.tag, gender)
+        return _hour_number(value, self.tag, gender, self.rules)
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""
@@ -269,7 +283,7 @@ class _Words(dict):
         return f"{_number(shown, self.tag, self.rules['hour_gender'])} {noun}"
 
     def __missing__(self, key: str) -> str:
-        shown = self.hour % 12 or 12
+        shown = self.shown
         following = shown % 12 + 1
         if key == "hour":
             words = self._hour(shown)
@@ -290,7 +304,8 @@ class _Words(dict):
         else:
             scale, offset = self.entry["n"]
             words = _number(scale * self.minute + offset, self.tag,
-                            self.rules["count_gender"])
+                            self.rules["count_gender"],
+                            case=self.rules.get("count_case"))
         self[key] = words
         return words
 
@@ -372,9 +387,13 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
     """The clock as numbers when the language names the hour: "veertien uur
     dertig", "diecinueve horas", "catorce cero cuatro", "midi cinq"."""
     digits = rules["digits"]
+    if "table" in digits:
+        entry = _table_entry(minute, digits["table"])
+        return entry["text"].format_map(
+            _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
     if speak is None:
-        speak = _number(shown, tag, rules["hour_gender"])
+        speak = _hour_number(shown, tag, rules["hour_gender"], rules)
         if clock == "24h" and shown < 10 and "hour_zero_24h" in digits:
             speak = digits["hour_zero_24h"] + " " + speak
         if clock in digits["hour_word_clocks"] \
