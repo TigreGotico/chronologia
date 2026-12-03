@@ -90,6 +90,17 @@ _NECESSITY = _surfaces("marker_tense_necessity.voc")
 _INFINITIVE_SUFFIX = tuple(_surfaces("marker_tense_infinitive_suffix.voc"))
 _DATIVE = _surfaces("marker_tense_dative.voc")
 _AGENT = _surfaces("marker_tense_agent.voc")
+_PROGRESSIVE = _surfaces("marker_tense_progressive.voc")
+_PREPARATION = _surfaces("marker_tense_preparation.voc")
+_PERFECTIVE = _surfaces("marker_tense_perfective.voc")
+_NOUN_LINK = _surfaces("marker_relative.voc") | _surfaces("marker_noun_link.voc")
+_READY = _surfaces("marker_tense_ready.voc")
+_MAKE_READY = _surfaces("marker_tense_make_ready.voc")
+_DAYPARTS = frozenset(
+    w for part in ("morning", "afternoon", "evening", "night")
+    for w in _surfaces(f"daypart_{part}_hi.voc"))
+_ON = _surfaces("marker_on.voc")
+_SPAN_MARKERS = _surfaces("marker_since.voc") | _surfaces("marker_until.voc")
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -165,6 +176,40 @@ def _is_necessity(tokens: Tuple[Token, ...], i: int) -> bool:
     return False
 
 
+def _is_progressive(tokens: Tuple[Token, ...], i: int) -> bool:
+    """A present progressive ("जा रही है") with कल as its adverb.
+
+    कल is an adverb when a day part (and को) or the verb's clause follows it
+    directly.  A genitive or a relative pronoun after it makes कल part of a
+    noun phrase ("कल का अख़बार", "कल जो हुआ"), and से or तक after कल or its
+    day part opens or closes a span ("कल रात से").  A past participle or an
+    agent in ने in the clause marks a past event.
+    """
+    j = i + 1
+    if j < len(tokens) and tokens[j].text in _DAYPARTS:
+        j += 1
+        if j < len(tokens) and tokens[j].text in _ON:
+            j += 1
+    if j < len(tokens) and tokens[j].text in _GENITIVE | _NOUN_LINK | _SPAN_MARKERS:
+        return False
+    lo, words = _clause(tokens, i)
+    if _PERFECTIVE.intersection(words) or _AGENT.intersection(words):
+        return False
+    return any(w in _PROGRESSIVE and words[k + 1] in _PRESENT_AUX
+               for k, w in enumerate(words[:-1]) if k > i - lo)
+
+
+def _is_prepared_for(tokens: Tuple[Token, ...], i: int) -> bool:
+    """A genitive कल, "के लिए", a present auxiliary and a word of getting
+    ready in one clause: "कल की बैठक के लिए ... तैयार कर ली हैं"."""
+    if i + 1 >= len(tokens) or tokens[i + 1].text not in _GENITIVE:
+        return False
+    _, words = _clause(tokens, i)
+    ready = any(w in _PREPARATION or (w in _READY and nxt in _MAKE_READY)
+                for w, nxt in zip(words, words[1:] + ("",)))
+    return "लिए" in words and ready and bool(_PRESENT_AUX.intersection(words))
+
+
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
@@ -182,6 +227,9 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         future = bool(after & _FUTURE_VERBS) or _is_prospective(
             [tok.text for tok in tokens[i + 1:]]) or (
             not past and _is_necessity(tokens, i)
+        ) or (
+            not past and (_is_progressive(tokens, i)
+                          or _is_prepared_for(tokens, i))
         ) or any(
             w.endswith(s) and len(w) > len(s)
             for w in after for s in _FUTURE_SUFFIXES)
