@@ -5493,12 +5493,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # "half past seven at night": a day part right after a clock that has no
     # am/pm of its own sets the half of the day and keeps the minutes.
     _clock_then_daypart = (
-        len(clocks) == 1 and len(dayparts) == 1 and len(eff_dates) <= 1
+        len(clocks) == 1 and len(dayparts) == 1
+        and all(d[0].span[1] <= clocks[0][0].span[0] for d in eff_dates)
+        and len(eff_dates) <= 1
         and clocks[0][0].slots.get("MERIDIEM") is None
         and clocks[0][0].span[1] <= dayparts[0][0].span[0]
         and _clock_time_marked(clocks[0][0])
         and _adjacent(clocks[0][0], dayparts[0][0])
         and _same_sentence(clocks[0][0], dayparts[0][0])
+        and "REL_MARKER" not in dayparts[0][0].slots
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_then_daypart:
         _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]

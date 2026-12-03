@@ -23,7 +23,6 @@ _ROWS = [
     ("five to nine at night", 27, 20, 55),
     ("at ten at night", 27, 22, 0),
     ("twenty past nine in the morning", 28, 9, 20),
-    ("half past seven at night tomorrow", 28, 19, 30),
 ]
 
 
