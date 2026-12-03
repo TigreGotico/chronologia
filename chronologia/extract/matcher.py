@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Dict, FrozenSet, List, Optional, Tuple
 
-from numtag import Reason
+from numtag import Reason as NumberReason
 
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
@@ -1713,7 +1713,7 @@ class ConstructionMatcher:
             return True
         mention = tokens[match.slots["HOUR"].index].mention
         word = tokens[end]
-        return (mention is not None and Reason.ARTICLE in mention.reasons
+        return (mention is not None and NumberReason.ARTICLE in mention.reasons
                 and end + 1 < len(tokens) and not tokens[end + 1].break_before
                 and word.text.endswith(tuple(self.spec.connectors.get(
                     "attributive_ending", ())))
