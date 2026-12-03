@@ -1,0 +1,65 @@
+# Date, time and year rows of TigreGotico/text2spoken tests/data/ru.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce. The case is the one that makes the writer's words appear in the row's expected sentence (the words before the date ask for it: 'До' the genitive, 'К' the dative, 'в ... году' the locative).
+# Rows that no writer call can reproduce (two values in one row, an impossible date, a ratio, a verse reference) are left out; the test file lists the count. The rows with tag ru (no region) repeat the rows with ru-RU and are left out.
+id	kind	tag	fields	expected
+ru-042	date	ru-RU	{"day":12,"month":3,"year":2024,"case":"genitive"}	двенадцатого марта две тысячи двадцать четвёртого года
+ru-043	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-044	date	ru-RU	{"day":12,"month":3,"case":"dative"}	двенадцатому марта
+ru-045	date	ru-RU	{"day":8,"month":3,"case":"nominative"}	восьмое марта
+ru-046	date	ru-RU	{"day":9,"month":5,"year":1945,"case":"nominative"}	девятое мая тысяча девятьсот сорок пятого года
+ru-047	date	ru-RU	{"day":1,"month":5,"year":2024,"case":"genitive"}	первого мая две тысячи двадцать четвёртого года
+ru-049	time	ru-RU	{"hour":12,"minute":0,"case":"nominative"}	двенадцать ноль-ноль
+ru-050	time	ru-RU	{"hour":14,"minute":30,"case":"nominative"}	четырнадцать тридцать
+ru-051	time	ru-RU	{"hour":18,"minute":30,"case":"genitive"}	восемнадцати тридцати
+ru-052	time	ru-RU	{"hour":9,"minute":5,"case":"nominative"}	девять ноль пять
+ru-056	year	ru-RU	{"year":1234,"case":"locative"}	тысяча двести тридцать четвёртом году
+ru-057	year	ru-RU	{"year":1965,"case":"locative"}	тысяча девятьсот шестьдесят пятом году
+ru-058	year	ru-RU	{"year":2030,"case":"dative"}	две тысячи тридцатому году
+ru-059	year	ru-RU	{"year":1990,"case":"genitive"}	тысяча девятьсот девяностого года
+ru-079	date	ru-RU	{"day":23,"month":2,"case":"dative"}	двадцать третьему февраля
+ru-080	year	ru-RU	{"year":2003,"case":"dative"}	две тысячи третьему году
+ru-081	year	ru-RU	{"year":1940,"case":"locative"}	тысяча девятьсот сороковом году
+ru-085	year	ru-RU	{"year":1900,"case":"locative"}	тысяча девятисотом году
+ru-093	date	ru-RU	{"day":12,"month":3,"year":1990,"case":"genitive"}	двенадцатого марта тысяча девятьсот девяностого года
+ru-094	date	ru-RU	{"day":1,"month":9,"case":"genitive"}	первого сентября
+ru-095	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-106	date	ru-RU	{"day":12,"month":3,"year":1990,"case":"nominative"}	двенадцатое марта тысяча девятьсот девяностого года
+ru-107	date	ru-RU	{"day":12,"month":3,"year":1990,"case":"nominative"}	двенадцатое марта тысяча девятьсот девяностого года
+ru-108	date	ru-RU	{"day":9,"month":5,"year":1945,"case":"nominative"}	девятое мая тысяча девятьсот сорок пятого года
+ru-109	date	ru-RU	{"day":3,"month":6,"case":"genitive"}	третьего июня
+ru-110	date	ru-RU	{"day":15,"month":5,"case":"genitive"}	пятнадцатого мая
+ru-111	date	ru-RU	{"day":1,"month":7,"case":"genitive"}	первого июля
+ru-112	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-130	date	ru-RU	{"day":9,"month":5,"case":"genitive"}	девятого мая
+ru-131	date	ru-RU	{"day":1,"month":9,"case":"genitive"}	первого сентября
+ru-132	date	ru-RU	{"day":12,"month":3,"year":2024,"case":"genitive"}	двенадцатого марта две тысячи двадцать четвёртого года
+ru-133	date	ru-RU	{"day":9,"month":5,"year":2024,"case":"genitive"}	девятого мая две тысячи двадцать четвёртого года
+ru-134	date	ru-RU	{"day":1,"month":6,"case":"genitive"}	первого июня
+ru-139	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-142	date	ru-RU	{"day":1,"month":9,"case":"nominative"}	первое сентября
+ru-143	date	ru-RU	{"day":1,"month":9,"case":"nominative"}	первое сентября
+ru-144	date	ru-RU	{"day":1,"month":3,"case":"nominative"}	первое марта
+ru-145	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-146	date	ru-RU	{"day":1,"month":9,"case":"nominative"}	первое сентября
+ru-147	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-148	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-149	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-150	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-157	date	ru-RU	{"day":12,"month":3,"year":2024,"case":"nominative"}	двенадцатое марта две тысячи двадцать четвёртого года
+ru-159	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-160	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-162	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-163	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-164	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-165	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-168	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-169	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-170	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-171	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-173	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-174	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-175	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-176	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая
+ru-177	date	ru-RU	{"day":1,"month":5,"case":"genitive"}	первого мая
+ru-178	date	ru-RU	{"day":1,"month":6,"case":"genitive"}	первого июня
+ru-179	date	ru-RU	{"day":1,"month":5,"case":"nominative"}	первое мая

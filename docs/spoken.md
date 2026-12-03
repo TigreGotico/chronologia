@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian and Malay have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay and Russian have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -399,6 +399,32 @@ print(spoken_time("ms", 23, 15, clock="12h", style="phrase", period=True))   # p
 print(spoken_time("ms", 16, 45, clock="12h", style="phrase", period=True))   # pukul lima kurang suku petang
 ```
 
+## Russian
+
+Russian declines the day, the year and the numbers of a clock time, and the caller gives the case: the word before the date asks for it. `spoken_date`, `spoken_year` and the digits style of `spoken_time` take `case`, and numtag spells the form. The day is the ordinal of the neuter noun `число`, in the nominative by default (`первое мая`) and in the genitive after `до` or `с` (`первого мая`). The month is the genitive when a day is given. The year in a date is the genitive ordinal followed by `года`. `spoken_year` alone is the nominative (`две тысячи двадцать шестой год`) and takes the case of the phrase (`в … году`). The words before a date or a time belong to the text around it.
+
+The digits style reads the hour, `ноль` before the minutes 1 to 9, and `ноль-ноль` on a whole hour. The phrase style on the 12-hour clock reads `половина` and the genitive ordinal of the next hour at 30, `четверть` at 15, `без четверти` at 45, the minutes and the noun `минута`, `минуты` or `минут` with the genitive ordinal of the next hour for the minutes 1 to 29, and `без` with the genitive minutes and the next hour from 31. A whole hour needs a day period. The forms with `час` (`без четверти час`, `час ночи`) need a word that numtag cannot spell, and the phrase style raises `UnsupportedForm` for them. The writer has no units style.
+
+```python
+print(spoken_date("ru", day=1, month=5))                                     # первое мая
+print(spoken_date("ru", day=1, month=5, case="genitive"))                    # первого мая
+print(spoken_date("ru", day=25, month=12, year=2026, case="genitive"))       # двадцать пятого декабря две тысячи двадцать шестого года
+print(spoken_date("ru", day=12, month=3, case="dative"))                     # двенадцатому марта
+print(spoken_date("ru", day=9, month=5, year=1945, weekday=2))               # среда девятое мая тысяча девятьсот сорок пятого года
+print(spoken_year("ru", 2026))                                               # две тысячи двадцать шестой год
+print(spoken_year("ru", 1965, case="locative"))                              # тысяча девятьсот шестьдесят пятом году
+print(spoken_year("ru", 2030, case="dative"))                                # две тысячи тридцатому году
+print(spoken_time("ru", 14, 30))                                             # четырнадцать тридцать
+print(spoken_time("ru", 18, 30, case="genitive"))                            # восемнадцати тридцати
+print(spoken_time("ru", 9, 5))                                               # девять ноль пять
+print(spoken_time("ru", 8, 15, clock="12h", style="phrase", period=True))    # четверть девятого утра
+print(spoken_time("ru", 8, 30, clock="12h", style="phrase", period=True))    # половина девятого утра
+print(spoken_time("ru", 8, 45, clock="12h", style="phrase", period=True))    # без четверти девять утра
+print(spoken_time("ru", 8, 5, clock="12h", style="phrase", period=True))     # пять минут девятого утра
+print(spoken_time("ru", 20, 55, clock="12h", style="phrase", period=True))   # без пяти минут девять вечера
+print(spoken_time("ru", 0, 0, clock="12h", period=True))                     # полночь
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -418,13 +444,18 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `one` is optional. |
 | `day_case` | `gender`, `default` (the case), `default_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
+| `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
+| `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date) and `nouns` (the noun after the year, by case): the year is an ordinal, and a case that numtag does not spell raises `UnsupportedForm`. |
+| `time_case` | When true, the digits style takes `case` and declines the hour and the minutes. |
+| `hour_form` | `ordinal` makes the hour an ordinal in the digits and phrase styles. The default is the cardinal. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
 | `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
 | `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. `hour_word_24h` replaces `hour_word` on the 24-hour clock (English `hundred`). `hour_zero_24h` goes before the hours 0 to 9 on the 24-hour clock (English `zero`). `hour_prefix` goes before the hour (Indonesian `pukul`). `whole_hour` follows the hour on a whole hour (Romanian `fix`). |
 | `day_periods` | A list of `[hour, word]` entries, or `[hour, word, minute]` where the period starts in the middle of an hour. The period of a time is the last entry that starts at or before it. |
 | `joiner_elision` | `before` (the letters) and `form`: the joiner and the space before a word that starts with one of the letters become `form`, as the Catalan `d'abril`. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
-| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`. |
+| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. |
+| `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
@@ -437,12 +468,12 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"))   # True True True True True True True True True True True True True True False True True True True True True
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"))   # True True True True True True True True True True True True True True False True True True True True True True
 
 try:
-    spoken_time("ru", 13)
+    spoken_time("tr", 13)
 except UnsupportedForm as err:
-    print(err)   # ru: no time reading for this language
+    print(err)   # tr: no time reading for this language
 
 try:
     spoken_year("pt", 2000, ordinal=True)
