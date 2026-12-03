@@ -1,0 +1,13 @@
+# The evening and night words are a band that crosses midnight, so the hour
+# after them is not a flat twelve-hour shift: 晚上八点 is 20:00, 晚上十二点 is
+# midnight.  CLDR 47 zh dayPeriods evening1 «晚上»; CC-CEDICT (MDBG export
+# 2026-12-03) 晚上 «evening/night», 晚间 «evening/night», 夜晚 «night», 夜里
+# «during the night/at night», 深夜 «very late at night», 半夜 «midnight/in the
+# middle of the night», 午夜 «midnight».
+晚上
+晚间
+夜晚
+夜里
+深夜
+半夜
+午夜

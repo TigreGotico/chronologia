@@ -1,0 +1,12 @@
+# Unicode CLDR 47 (Babel 2.18.0 zh locale data), dayPeriods format wide
+# morning2 «上午», read back by format_time(time(9), "a h:mm") = «上午 9:00»;
+# CC-CEDICT (MDBG export 2026-12-03) 上午 «morning».
+上午
+# CLDR 47 zh dayPeriods morning1 «清晨»; CC-CEDICT 清晨 «early morning», 早上
+# «early morning», 早晨 «early morning».
+清晨
+早上
+早晨
+# CLDR 47 zh dayPeriods night1 «凌晨» (00:00 to 06:00); CC-CEDICT 凌晨 «very
+# early in the morning/in the wee hours»: 凌晨三点 is 3:00.
+凌晨

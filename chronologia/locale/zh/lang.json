@@ -9,12 +9,22 @@
       "orders": [
         "NUM UNIT MARKER"
       ]
+    },
+    "clock_time": {
+      "orders": [
+        "MERIDIEM? CLOCK",
+        "MERIDIEM? HOUR oclock MINUTE minute_word",
+        "MERIDIEM? HOUR oclock FRACTION",
+        "MERIDIEM? HOUR oclock"
+      ],
+      "prefer_future": true
     }
   },
   "conventions": {
     "hemisphere": null,
     "week_start": "monday",
-    "prefer_future": true
+    "prefer_future": true,
+    "bare_half_past": true
   },
   "base_grammar": {
     "override": {

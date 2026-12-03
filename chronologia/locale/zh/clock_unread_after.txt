@@ -1,0 +1,5 @@
+# A day-period word that fixes no twelve-hour half for the hour after it.  CC-CEDICT
+# (MDBG export 2026-12-03) 中午 «noon/midday», 晌午 «noon»: 中午十一点 is 11:00 and
+# 中午一点 is 13:00, so the hour after them is not read.
+中午
+晌午

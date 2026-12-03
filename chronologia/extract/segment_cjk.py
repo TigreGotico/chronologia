@@ -34,9 +34,10 @@ reads only directly after a relative marker.  Elsewhere both are filler, so
 marker starts with a week word (下周一), the scan cuts the week word off and
 the weekday token keeps the whole weekday surface as its ``text``.
 
-A connector (の) is a word only directly after a week word or a marker;
-elsewhere it is filler.  In a locale with a connector, a weekday directly
-after a week word is filler: 来週の月曜日 reads, 来週月曜日 does not.  When
+A connector (の) is a word only directly after a week word or a marker, or
+directly after a named day, a weekday or a meridiem word when a meridiem word
+or a numeral follows it, or the token ends (明日の午後3時, 朝の7時); elsewhere
+it is filler.  When
 a run ends with a past ending (``past_endings.txt``), a marker with a
 connector and a weekday after it (今度の日曜日に行った) is filler: there
 the marker means "recently", not "next".
@@ -71,7 +72,8 @@ FILLER_MARK = ""
 #: a token longer than this is prose and is not scanned.
 MAX_RUN = 256
 
-_RANGES = ((0x3040, 0x30FF),    # hiragana, katakana, the prolonged sound mark
+_RANGES = ((0x3005, 0x3005),    # the iteration mark 々
+           (0x3040, 0x30FF),    # hiragana, katakana, the prolonged sound mark
            (0x3400, 0x4DBF),    # CJK extension A
            (0x4E00, 0x9FFF),    # CJK unified ideographs
            (0xF900, 0xFAFF),    # CJK compatibility ideographs
@@ -107,9 +109,13 @@ def _read_words(path: str) -> FrozenSet[str]:
 
 @functools.cache
 def dictionary(lang: str) -> FrozenSet[str]:
-    """Every Han or kana surface in the ``.voc`` files of ``lang``."""
+    """Every Han or kana surface in the ``.voc`` files of ``lang`` and in its
+    ``clock_unread_after.txt``."""
     words = set()
     for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, "*.voc")):
+        words |= _read_words(path)
+    path = os.path.join(_LOCALE_ROOT, lang, "clock_unread_after.txt")
+    if os.path.exists(path):
         words |= _read_words(path)
     return frozenset(words)
 
@@ -129,6 +135,10 @@ class WeekWords:
     connectors: FrozenSet[str] = frozenset()
     weekdays: FrozenSet[str] = frozenset()
     past_endings: Tuple[str, ...] = ()
+    #: the named days and weekdays a clock can follow, and the words that
+    #: open a clock reading.
+    day_words: FrozenSet[str] = frozenset()
+    clock_openers: FrozenSet[str] = frozenset()
 
 
 NO_WEEK_WORDS = WeekWords()
@@ -196,10 +206,12 @@ def scan(run: str, words: FrozenSet[str],
                     word = ""
                 elif word in week.weeks and not after_marker:
                     is_word = False
-                elif week.connectors and prev in week.weeks:
-                    is_word = False
             elif is_word and word in week.connectors:
-                is_word = prev in week.weeks or prev in week.markers
+                is_word = prev in week.weeks or prev in week.markers or (
+                    (prev in week.day_words or prev in week.clock_openers)
+                    and (i + size == n or run[i + size] in numerals
+                         or _longest(run, i + size, week.clock_openers,
+                                     max_word)))
             elif is_word and word in week.markers:
                 is_word = _opens_week(run, i + size, week, words, max_word)
                 if is_word and run.endswith(week.past_endings) and \
@@ -303,12 +315,15 @@ def week_words(lang: str) -> WeekWords:
     past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
     return WeekWords(
         _words_of(lang, "marker_this.voc", "marker_next.voc",
-                  "marker_last.voc"),
+                  "marker_last.voc", "marker_after_next.voc",
+                  "marker_before_last.voc"),
         _words_of(lang, "unit_week.voc"),
         connectors,
         _words_of(lang, "weekday_[0-6].voc"),
         # Past endings only matter after a connector; zh has neither.
-        tuple(_read_words(past)) if connectors else ())
+        tuple(_read_words(past)) if connectors else (),
+        _words_of(lang, "named_day_*.voc", "weekday_[0-6].voc"),
+        _words_of(lang, "clock_meridiem_*.voc"))
 
 
 @functools.cache
@@ -340,11 +355,21 @@ def read_numeral(text: str, lang: str) -> Optional[int]:
     return int(found[0].value)
 
 
+@functools.cache
+def hour_guard(lang: str) -> Tuple[FrozenSet[str], ...]:
+    """The numeral-and-clock-word pairs that are also a quantity, the words
+    that make one of them a clock reading, and the day-period words after
+    which no hour reads."""
+    return (_words_of(lang, "clock_ambiguous.txt"),
+            _words_of(lang, "clock_meridiem_*.voc", "clock_fraction_*.voc"),
+            _words_of(lang, "clock_unread_after.txt"))
+
+
 def numeral_fold(lang: str) -> Callable[[Tuple[Token, ...]], Tuple[Token, ...]]:
     """The hook that folds the numerals of ``lang`` that numtag reads."""
     def fold(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         return fold_numerals(tokens, functools.partial(read_numeral, lang=lang),
-                             binders(lang))
+                             binders(lang), *hour_guard(lang))
     return fold
 
 
@@ -353,16 +378,31 @@ fold_ja = numeral_fold("ja")
 
 
 def fold_numerals(tokens: Tuple[Token, ...], read: Callable[[str], Optional[int]],
-                  bind: FrozenSet[str]) -> Tuple[Token, ...]:
+                  bind: FrozenSet[str], ambiguous: FrozenSet[str] = frozenset(),
+                  clock_words: FrozenSet[str] = frozenset(),
+                  unread_after: FrozenSet[str] = frozenset()
+                  ) -> Tuple[Token, ...]:
     """Fold each numeral token that ``read`` accepts into a digit token.
 
     A numeral folds only when the next token is one of ``bind``.  Everywhere
-    else it stays a word, so 一共 or 一起 never yields a number.
+    else it stays a word, so 一共 or 一起 never yields a number.  A pair in
+    ``ambiguous`` (一点 «a bit» or «1 o'clock») folds only behind a word of
+    ``clock_words`` or before one.  No numeral folds behind a word of
+    ``unread_after``.
     """
     out = list(tokens)
     changed = False
     for i, tok in enumerate(tokens[:-1]):
         if tokens[i + 1].text not in bind:
+            continue
+        if i and tokens[i - 1].text in unread_after:
+            out[i] = dataclasses.replace(tok, text=FILLER_MARK + tok.text,
+                                         is_number=False, value=None)
+            changed = True
+            continue
+        if tok.text + tokens[i + 1].text in ambiguous and not (
+                i and tokens[i - 1].text in clock_words
+                or i + 2 < len(tokens) and tokens[i + 2].text in clock_words):
             continue
         value = read(tok.text)
         if value is not None:

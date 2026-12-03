@@ -1,0 +1,7 @@
+# Unicode CLDR 47 (release-47, 2ef784e3a416), common/main/ja.xml,
+# dates/fields/field[type="minute"]/relativeTime, «{0} 分後», «{0} 分前»;
+# Wiktionary 分 (counter) «minutes (duration)».
+分
+# 分間 is the length of time in minutes: 五分間 «five minutes long»
+# (native-speaker usage; Wiktionary 分 and 間).
+分間

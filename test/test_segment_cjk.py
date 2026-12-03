@@ -93,11 +93,9 @@ def test_scan_time_grows_linearly_with_input():
 def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
     lang_dir = tmp_path / "zh"
     lang_dir.mkdir()
-    for name in ("lang.json", "unit_day.voc", "unit_hour.voc", "unit_week.voc",
-                 "segment_blocklist.txt", "marker_future.voc", "marker_past.voc",
-                 "marker_this.voc", "marker_next.voc", "marker_last.voc",
-                 *(f"weekday_{k}.voc" for k in range(7))):
-        shutil.copy(os.path.join(LOCALE_DIR, "zh", name), lang_dir)
+    for name in os.listdir(os.path.join(LOCALE_DIR, "zh")):
+        if not name.startswith("named_day_"):
+            shutil.copy(os.path.join(LOCALE_DIR, "zh", name), lang_dir)
     (lang_dir / "named_day_1.voc").write_text("甲乙丙\n", encoding="utf-8")
     spec = load_lang_spec("zh", str(tmp_path))
     assert spec.named_days == {"甲乙丙": 1}
@@ -119,10 +117,11 @@ def test_voc_surface_comes_out_as_the_loader_key(tmp_path, monkeypatch):
 def test_locale_blocklists():
     assert segment_cjk.blocklist("zh") == {
         "一点儿", "一共", "一起", "大前天", "大后天", "后天性", "先天与后天",
-        "也有今天", "后来", "这周", "这星期", "马上", "早上", "晚上", "加上",
+        "也有今天", "后来", "这周", "这星期", "马上", "加上",
             "这个周", "上周星期", "下周星期", "本周星期"}
     assert segment_cjk.blocklist("ja") == {
-        "今日日", "明日香", "明日葉", "一昨日来い", "一昨日来やがれ", "一昨日きやがれ", "昨日今日"}
+        "今日日", "明日香", "明日葉", "一昨日来い", "一昨日来やがれ", "一昨日きやがれ", "昨日今日",
+        "十分", "分の"}
     for lang in ("zh", "ja"):
         assert json.load(open(os.path.join(LOCALE_DIR, lang, "lang.json")))[
             "pre_hook"] == f"chronologia.extract.segment_cjk:segment_{lang}"
@@ -130,7 +129,6 @@ def test_locale_blocklists():
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 SENTENCES = [
-    ("zh", "下午3点见"),
     ("zh", "春节快乐"),
     ("ja", "2017年6月27日"),
 ]
