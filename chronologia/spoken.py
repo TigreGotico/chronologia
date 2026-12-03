@@ -86,8 +86,9 @@ def revision() -> str:
 
 
 def _number(value: int, tag: str, gender: str,
-            form: SpokenForm = SpokenForm.CARDINAL) -> str:
-    return spell(str(value), tag, form=form, gender=gender)[0].text
+            form: SpokenForm = SpokenForm.CARDINAL,
+            case: Optional[str] = None) -> str:
+    return spell(str(value), tag, form=form, gender=gender, case=case)[0].text
 
 
 def _count(value: int, unit: str, gender: str, tag: str, rules: dict) -> str:
@@ -175,12 +176,22 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
-    _refuse(tag, "date", case=case, declension=declension)
+    _refuse(tag, "date", declension=declension)
+    day_case = rules.get("day_case")
+    if day_case is None:
+        _refuse(tag, "date", case=case)
     words = []
     if day is not None:
         form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
             else SpokenForm.CARDINAL
-        words.append(_number(day, base, rules["year_gender"], form))
+        if day_case is None:
+            words.append(_number(day, base, rules["year_gender"], form))
+        else:
+            try:
+                words.append(_number(day, base, day_case["gender"], form,
+                                     case or day_case["default"]))
+            except ValueError:
+                raise UnsupportedForm(tag, "date", f"case {case!r}") from None
     if month is not None:
         words.append(rules["months"][month - 1])
     if year is not None:
@@ -207,7 +218,10 @@ class _Words(dict):
         self.named = False
 
     def _hour(self, value: int) -> str:
-        return _number(value, self.tag, self.rules["hour_gender"])
+        phrase = self.rules["phrase"]
+        gender = phrase["hour_gender"] if "hour_gender" in phrase \
+            else self.rules["hour_gender"]
+        return _number(value, self.tag, gender)
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""

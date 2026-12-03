@@ -1,0 +1,56 @@
+{
+ "source": [
+  "The article and the preposition before a date are not the writer's: 'am Montag', 'Montag, den 5. April', 'der siebzehnte Oktober'. The writer gives the fields only, as the Italian, Spanish and French writers do.",
+  "Date order day, month, year, with no word between the fields: Duden, Rechtschreibregeln, 'Datum' (D 32) (Papers: Languages/Germanic/German/duden_rechtschreibregeln_datum.html), 'Anna kommt am Montag, dem 5. April, vorbei', 'Montag, 5. April'; Duden 'Datum' writes the weekday first. The months and the weekdays are capitalised nouns: Unicode CLDR de.xml, read with Babel 2.18.0 (Januar ... Dezember; Montag ... Sonntag).",
+  "The day is an ordinal, spelled out in lowercase: Amtliches Regelwerk der deutschen Rechtschreibung 2018 (Papers: rechtschreibrat_amtliches_regelwerk_2018.pdf) § 36 (1.6), 'allgemein um Ordinalzahlen ... der siebzehnte Oktober'. The ending of the ordinal depends on the case of the day: Duden 'Datum' (D 32), 'Bei Datumsangaben mit am kann der Kalendertag im Dativ oder im Akkusativ stehen', 'am Montag, dem 5. April', 'am Montag, den 5. April'. numtag.spell declines the ordinal for a case and a gender (the noun 'Tag' is masculine). spoken_date takes the case 'nominative' (the default, 'der fünfte Mai'), 'accusative' ('den fünften Mai'), 'dative' ('am fünften Mai') or 'genitive' ('des fünften Mai'), with the weak ending after the article, as numtag spells it. The strong forms without an article ('erster Mai', 'Montag, 5. Mai') are left out.",
+  "The year is read as hundreds from 1100 to 1999 and as one cardinal otherwise: PONS Rechtschreibung 'Jahreszahl' (Papers: pons_rechtschreibung_Jahreszahl.html), 'Während Jahreszahlen von 1100 bis 1999 in Hunderten zusammengefasst werden (sprich: „neunzehnhundertneunundneunzig“ und nicht: „eintausendneunhundertneunundneunzig“), fasst man die Jahreszahlen ab 2000 in Tausendern zusammen: „zweitausend(und)drei“'; Regelwerk § 36 (1.6), 'neunzehnhundertneunundachtzig'. The hundreds and the rest are one word. The form with 'und' after zweitausend, 'zweitausendunddrei', is left out; numtag spells 'zweitausenddrei'. The years 1 to 1099 read as one cardinal (numtag spells 1050 'eintausendfünfzig'); no page of the library says how the years 1000 to 1099 are said.",
+  "The 24-hour clock reads the hour, 'Uhr' and the minutes, and a whole hour keeps 'Uhr': Duden 'Uhr' (Papers: duden_Uhr_rechtschreibung.html), 'es ist 6:30 [Uhr], 6.30 [Uhr], 6 30 [Uhr] ( gesprochen sechs Uhr dreißig)', 'ich komme um 20 Uhr'; Gottschewski, Uhrzeiten (Papers: gottschewski_utokyo_Uhrzeiten.pdf), 'sechzehn Uhr', '22:01 [Uhr] (読みは zweiundzwanzig Uhr eins)', '0:27 (null Uhr siebenundzwanzig)', 'null Uhr'. The hour 1 before 'Uhr' is 'ein': Duden 'Uhr', 'es ist ein Uhr, aber es ist eins'; so the hour takes the masculine before 'Uhr' and the bare numeral 'eins' stands in the phrase style ('Viertel nach eins'). The minutes 1 to 9 read as one number, 'elf Uhr sieben': Duden 'Uhr', 'der Zug fährt [um] elf Uhr sieben'. The text2spoken rows de-041 and de-105 read 'ein Uhr fünfzehn'. The 12-hour clock reads the same words with the day period after them: Duden 'Uhr', 'es ist zwei Uhr nachts', 'ich wartete bis zwei Uhr nachmittags'.",
+  "The phrase style: Duden 'Uhr', 'der Zug fährt um halb acht [Uhr] abends'; DWDS 'Viertel' (Papers: dwds_Viertel.html), 'es ist (ein) Viertel (= eine Viertelstunde) nach, vor zehn (Uhr)'; DWDS 'halb' (Papers: dwds_halb.html), 'es ist halb zwölf Uhr (= elf Uhr dreißig)', 'es sind fünf Minuten bis, nach halb', 'es ist zehn (Minuten) vor halb'; Gottschewski, '(um) zwanzig [Minuten] vor zwölf [Uhr]: 11 時 40 分', '(um) zehn [Minuten] nach drei [Uhr]', 'fünf [Minuten] vor halb vier: 15 時 25 分', 'vor, nach, Viertel, viertel, halb, dreiviertel を含む表現は決して 24 時間方式を使いません'. 'Halb' names the next hour. A whole hour keeps 'Uhr': 'acht Uhr'.",
+  "The division of the hour: the sources give the forms 'n nach', 'Viertel nach', 'n vor halb', 'halb', 'n nach halb', 'n vor' and 'Viertel vor' and say nothing about the minutes that are not a multiple of five. The writer reads the minutes 1 to 20 'n nach', 21 to 29 'n vor halb', 31 to 39 'n nach halb' and 40 to 59 'n vor', so the minute 20 is 'zwanzig nach' and the minute 40 is 'zwanzig vor', the two forms of Gottschewski. The forms 'zehn vor halb' for the minute 20 (DWDS 'halb') and 'zehn nach halb' for the minute 40 are left out. The limits at 20 and 40 and the reading of the minutes that are not a multiple of five have no source. The minute 1 reads 'eine Minute': no page gives it; it is the numeral before the noun.",
+  "Regional forms the writer leaves out, all attested: DWDS 'dreiviertel' (Papers: dwds_dreiviertel.html), openthesaurus: 'viertel auf (eins) · viertel vor (eins) ● dreiviertel (eins) österr., süddt.', '(zwölf) Uhr fünfzehn ● viertel (eins) fränk., ostdeutsch, schwäbisch, ostösterreichisch, kärntnerisch · viertel ab (zwölf) schweiz. · viertel nach (zwölf) westdeutsch, österr. · viertel über (zwölf) österr.'; Gottschewski, 'viertel zehn: 9:15 Viertel vor zehn: 9:45 Viertel nach zehn: 10:15 dreiviertel zehn: 9:45'. So 'viertel neun', 'dreiviertel neun' and the Swiss 'viertel ab' are not written, and 'Viertel nach' and 'Viertel vor' are the same in de-DE, de-AT and de-CH.",
+  "Day periods: Unicode CLDR dayPeriods rules for de, read with Babel 2.18.0: night1 00:00-05:00, morning1 05:00-10:00, morning2 10:00-12:00, afternoon1 12:00-13:00, afternoon2 13:00-18:00, evening1 18:00-24:00; de.xml wide names 'nachts', 'morgens', 'vormittags', 'mittags', 'nachmittags', 'abends', and the midnight name 'Mitternacht', which stands alone at 0:00 on the 12-hour clock. Noon has no name in de.xml, so 12:00 reads 'zwölf Uhr mittags'. The legacy nice_time_de of ovos-date-parser puts the bounds at 03:00, 12:00, 18:00 and 22:00.",
+  "de-AT: the month 1 is 'Jänner': Unicode CLDR de-AT gregorian months, read with Babel 2.18.0 ('Jänner'); the other months and the weekdays are those of de. The Regelwerk 2018 gives no regional month names. de-CH: CLDR de-CH has the month and weekday names of de.",
+  "de-CH writes 'ss' for 'ß': Regelwerk § 25 E2, 'In der Schweiz kann man immer ss schreiben'. numtag.spell gives 'dreißig' for de-CH, so the writer reads 'vierzehn Uhr dreißig' for de-CH, and text2spoken de-044 expects 'dreissig'. The writer does not respell numtag's words.",
+  "The writer has no 'units' style: no source reads a clock time as a count of units."
+ ],
+ "tags": ["de", "de-DE", "de-AT", "de-CH"],
+ "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+ "weekdays": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+ "day_ordinal": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+ "day_case": {"gender": "masculine", "default": "nominative"},
+ "date_joiner": "",
+ "hour_gender": "masculine",
+ "count_gender": null,
+ "year_gender": null,
+ "year_hundreds": {"from": 1100, "to": 1999, "word": "hundert", "one": "eins"},
+ "digits": {
+  "hour_word": "Uhr",
+  "hour_word_clocks": ["24h", "12h"],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": ""
+ },
+ "exact_periods": {"0": "Mitternacht"},
+ "day_periods": [[0, "nachts"], [5, "morgens"], [10, "vormittags"], [12, "mittags"], [13, "nachmittags"], [18, "abends"]],
+ "phrase": {
+  "hour_gender": null,
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [15], "text": "Viertel nach {hour}"},
+   {"at": [30], "text": "halb {next}"},
+   {"at": [45], "text": "Viertel vor {next}"},
+   {"at": [1], "text": "eine Minute nach {hour}"},
+   {"at": [29], "text": "eine Minute vor halb {next}"},
+   {"at": [31], "text": "eine Minute nach halb {next}"},
+   {"at": [59], "text": "eine Minute vor {next}"},
+   {"from": 2, "to": 20, "n": [1, 0], "text": "{n} nach {hour}"},
+   {"from": 21, "to": 28, "n": [-1, 30], "text": "{n} vor halb {next}"},
+   {"from": 32, "to": 39, "n": [1, -30], "text": "{n} nach halb {next}"},
+   {"from": 40, "to": 58, "n": [-1, 60], "text": "{n} vor {next}"}
+  ]
+ },
+ "regions": {
+  "de-AT": {"months": ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]}
+ }
+}
