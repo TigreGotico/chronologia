@@ -1,0 +1,21 @@
+# Date and time rows of TigreGotico/text2spoken tests/data/it.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the date or time produces.
+# Rows it-253, it-297, it-298 (1 gennaio part) and it-299 read the day 1 as 'uno' after an elided article; the writer has no article and is tested separately.
+# Rows it-226 and it-227 keep the number as written and are not writer rows.
+id	kind	fields	expected
+it-074	date	{"day":12,"month":3,"year":2024}	dodici marzo duemilaventiquattro
+it-074	time	{"hour":14,"minute":30}	quattordici e trenta
+it-078	time	{"hour":8,"minute":0}	otto
+it-112	date	{"day":1,"month":1}	primo gennaio
+it-147	date	{"day":1,"month":2,"year":2003}	primo febbraio duemilatré
+it-148	date	{"day":1,"month":5,"year":2024}	primo maggio duemilaventiquattro
+it-149	time	{"hour":12,"minute":0,"clock":"12h","period":true}	mezzogiorno
+it-150	time	{"hour":0,"minute":0,"clock":"12h","period":true}	mezzanotte
+it-151	time	{"hour":1,"minute":30}	una e trenta
+it-152	time	{"hour":12,"minute":0}	dodici
+it-208	date	{"day":13,"month":11}	tredici novembre
+it-209	date	{"day":31,"month":3}	trentuno marzo
+it-298	date	{"day":26,"month":12}	ventisei dicembre
+it-316	time	{"hour":1,"minute":30}	una e trenta
+it-317	time	{"hour":1,"minute":30}	una e trenta
+it-318	time	{"hour":1,"minute":15}	una e quindici

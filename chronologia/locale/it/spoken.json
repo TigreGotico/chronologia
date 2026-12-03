@@ -1,0 +1,36 @@
+{
+ "source": [
+  "No 'di' between the fields of a date: Accademia della Crusca, consulenza 86 'L'articolo con le date e le cifre' (Papers: Languages/Romance/Italian/crusca_articolo_date_cifre_86.html), quoting Serianni: Manzoni wrote 'ai 22 di settembre dell'anno 1612' and chose in 1840 the type 'il 22 settembre'. The article and the preposition belong to the text around the date, so the writer gives the fields only.",
+  "Day 1 is the ordinal 'primo', every other day a cardinal: Crusca 86, 'il 1/2/2003 (cioè il primo febbraio duemilatré)'; Crusca consulenza 1077 (Papers: crusca_numeri_in_lettere_1077.md), 'il primo ottobre (o il 1° ottobre)'. A text that writes the day 1 after an elided article (l'1 ottobre) may read it 'uno'; the writer does not see the article and gives 'primo'.",
+  "The cardinals are the full forms (no apocope), 'trentuno marzo', 'ventuno': Treccani Vocabolario, 'ventuno' (Papers: treccani_vocabolario_ventuno.html), 'i ventuno (o i ventun) giorni'. numtag gives these with an unmarked gender.",
+  "Hour 1 is 'una': Crusca consulenza 236 'Alle una o all'una?' (Papers: crusca_alle_una_all_una_236.html), 'l'uso di le una è ammissibile, per quanto l'una rimanga da preferirsi'. The hours take the feminine, so 'ventuno' stays and 'zero' is the hour 0.",
+  "The 24-hour clock reads the hour and the minutes joined by 'e', with no noun after a whole hour: Treccani Vocabolario, 'ora' (the clock counts the hours from 1 to 24 from midnight, 'le otto antimeridiane o di mattina', 'alle nove di sera'); Crusca 86 quotes Della Valle and Patota, 'L'orologio segnava le cinque'. These two Treccani and Crusca passages are quoted by ovos-date-parser ovos_date_parser/dates_it.py and are not in the Papers library.",
+  "No unit-word style: Treccani 'ora' separates the clock ('le otto') from the span ('ho dormito solo sei ore'). A reading such as 'tredici ore e trenta minuti' is the span, so the style 'units' is refused for the clock.",
+  "The half hour is 'e mezza' (hour is feminine, 'ora' understood): Crusca consulenza 48 'Mezzo / mezza', quoting Della Valle and Patota, 'le tre e mezzo [...] oppure le tre e mezza, sottintendendo ora' (not in the Papers library). De Mauro, 'mezzo' (Papers: demauro_mezzo.html), 'è l'una e mezza'.",
+  "The quarter after the hour is 'e un quarto' and the quarter before is 'meno un quarto': Treccani Vocabolario, 'quarto' (Papers: treccani_vocabolario_quarto.html), 'manca un q. alle dieci o sono le dieci meno un q.'. The minutes before the hour at 45 name the next hour. No source attests the other minutes before the hour, so only 45 uses 'meno'.",
+  "Midnight and noon: Treccani Vocabolario, 'mezzanotte' and 'mezzogiorno' ('è m. in punto; è m. e un quarto'), 'm. e mezzo' (not in the Papers library); Crusca consulenza 2968, 'mezzanotte e mezza (0.30)'. The names also come from Unicode CLDR it.xml day periods 'midnight' and 'noon', read with Babel 2.18.0. The hours after them keep the word: 'mezzogiorno e un quarto'.",
+  "Day periods: Unicode CLDR dayPeriods rules for it, read with Babel 2.18.0: night1 00:00-06:00, morning1 06:00-12:00, afternoon1 12:00-18:00, evening1 18:00-24:00; it.xml wide names 'di notte', 'di mattina', 'del pomeriggio', 'di sera'.",
+  "Month and weekday names, lowercase with the grave accent on the weekdays: Unicode CLDR it.xml via Babel 2.18.0 (gennaio ... dicembre; lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica). The phrase style has no 'in punto' after a whole hour: no source attests it for a bare hour, and Treccani 'ora' reads 'le otto'.",
+  "The year is one cardinal word, 'duemilaventi', 'duemilatré': Crusca consulenza 20176 'In che anno siamo? Nel venti ventidue o nel duemilaventidue?', 'non si direbbe diciannove novantanove per millenovecentonovantanove' (quoted by ovos-date-parser ovos_date_parser/dates_it.py, not in the Papers library); Crusca 86 writes 'duemilatré' and 'millenovecentoottantanove'; numtag reads 'millenovecentottantanove', with the elision that Treccani writes in 'centottanta' (the elided form is the one in text2spoken rows such as it-097, 'centottantesimo')."
+ ],
+ "tags": ["it", "it-IT", "it-CH"],
+ "months": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+ "weekdays": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
+ "day_ordinal": [1],
+ "date_joiner": "",
+ "and": "e",
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": null,
+ "zero_is_plural": true,
+ "hour_noun": false,
+ "midnight": "mezzanotte",
+ "noon": "mezzogiorno",
+ "day_periods": [[0, "di notte"], [6, "di mattina"], [12, "del pomeriggio"], [18, "di sera"]],
+ "phrase": {
+  "before": "meno",
+  "before_minutes": [45],
+  "fractions": {"15": "e un quarto", "30": "e mezza", "-15": "meno un quarto"},
+  "on_the_hour": ""
+ }
+}

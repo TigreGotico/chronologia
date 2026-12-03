@@ -22,6 +22,7 @@
  "count_gender": "masculine",
  "year_gender": "masculine",
  "zero_is_plural": true,
+ "hour_noun": true,
  "units": {
   "hour": ["hora", "horas"],
   "minute": ["minuto", "minutos"],
