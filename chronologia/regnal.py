@@ -72,21 +72,17 @@ class RegnalSequence:
         return span_start, span_end
 
 
-def _jdn(y, m, d):
-    return gregorian_to_jdn(y, m, d)
-
-
 #: Registered regnal sequences, keyed by the ``regnal_<key>_<segment>.voc``
 #: filename convention that binds vocabulary to a segment.
 REGNAL_SEQUENCES = {
     # Modern Japanese nengō, Meiji -> Reiwa (accession dates from
     # Wikipedia, "Japanese era name"); Reiwa is open-ended.
     "nengo": RegnalSequence("nengo", (
-        ("meiji", _jdn(1868, 10, 23)),
-        ("taisho", _jdn(1912, 7, 30)),
-        ("showa", _jdn(1926, 12, 25)),
-        ("heisei", _jdn(1989, 1, 8)),
-        ("reiwa", _jdn(2019, 5, 1)),
+        ("meiji", gregorian_to_jdn(1868, 10, 23)),
+        ("taisho", gregorian_to_jdn(1912, 7, 30)),
+        ("showa", gregorian_to_jdn(1926, 12, 25)),
+        ("heisei", gregorian_to_jdn(1989, 1, 8)),
+        ("reiwa", gregorian_to_jdn(2019, 5, 1)),
     )),
     # Roman consular fasti: eponymous years named by their annual consul pair,
     # each entering office on 1 January (proleptic Gregorian year label).  A
@@ -94,18 +90,18 @@ REGNAL_SEQUENCES = {
     # astronomical: 59 BC == -58); the full fasti are later data work.  Source:
     # Wikipedia, "List of Roman consuls".
     "consuls": RegnalSequence("consuls", (
-        ("cicero_hybrida", _jdn(-62, 1, 1)),        # 63 BC
-        ("caesar_bibulus", _jdn(-58, 1, 1)),        # 59 BC
-        ("pompeius_crassus", _jdn(-54, 1, 1)),      # 55 BC
-        ("sulpicius_marcellus", _jdn(-50, 1, 1)),   # 51 BC
-        ("caesar_antonius", _jdn(-43, 1, 1)),       # 44 BC
-        ("hirtius_pansa", _jdn(-42, 1, 1)),         # 43 BC
-        ("augustus_agrippa", _jdn(-26, 1, 1)),      # 27 BC
-        ("caesar_paullus", _jdn(1, 1, 1)),          # AD 1
-        ("pompeius_appuleius", _jdn(14, 1, 1)),     # AD 14
-        ("vespasian_titus", _jdn(70, 1, 1)),        # AD 70
-        ("trajan_frontinus", _jdn(100, 1, 1)),      # AD 100
-        ("severus_quintianus", _jdn(235, 1, 1)),    # AD 235
+        ("cicero_hybrida", gregorian_to_jdn(-62, 1, 1)),        # 63 BC
+        ("caesar_bibulus", gregorian_to_jdn(-58, 1, 1)),        # 59 BC
+        ("pompeius_crassus", gregorian_to_jdn(-54, 1, 1)),      # 55 BC
+        ("sulpicius_marcellus", gregorian_to_jdn(-50, 1, 1)),   # 51 BC
+        ("caesar_antonius", gregorian_to_jdn(-43, 1, 1)),       # 44 BC
+        ("hirtius_pansa", gregorian_to_jdn(-42, 1, 1)),         # 43 BC
+        ("augustus_agrippa", gregorian_to_jdn(-26, 1, 1)),      # 27 BC
+        ("caesar_paullus", gregorian_to_jdn(1, 1, 1)),          # AD 1
+        ("pompeius_appuleius", gregorian_to_jdn(14, 1, 1)),     # AD 14
+        ("vespasian_titus", gregorian_to_jdn(70, 1, 1)),        # AD 70
+        ("trajan_frontinus", gregorian_to_jdn(100, 1, 1)),      # AD 100
+        ("severus_quintianus", gregorian_to_jdn(235, 1, 1)),    # AD 235
     )),
     # New Kingdom Egypt (Dynasty 18-19), Ahmose I through Ramesses II: a
     # small demonstrative, ATTESTED-ONLY set of rulers, in THREE parallel
@@ -181,32 +177,32 @@ REGNAL_SEQUENCES = {
     # ``egyptian_high``/``egyptian_middle``/``egyptian_low`` the same way
     # ``nengo``/``consuls`` are distinguished by key).
     "egyptian_high": RegnalSequence("egyptian_high", (
-        ("ahmose_i", _jdn(-1569, 1, 1)),        # 1570 BC
-        ("amenhotep_i", _jdn(-1544, 1, 1)),     # 1545 BC
-        ("thutmose_i", _jdn(-1525, 1, 1)),      # 1526 BC
-        ("thutmose_iii", _jdn(-1503, 1, 1)),    # 1504 BC
-        ("amenhotep_ii", _jdn(-1451, 1, 1)),    # 1452 BC
+        ("ahmose_i", gregorian_to_jdn(-1569, 1, 1)),        # 1570 BC
+        ("amenhotep_i", gregorian_to_jdn(-1544, 1, 1)),     # 1545 BC
+        ("thutmose_i", gregorian_to_jdn(-1525, 1, 1)),      # 1526 BC
+        ("thutmose_iii", gregorian_to_jdn(-1503, 1, 1)),    # 1504 BC
+        ("amenhotep_ii", gregorian_to_jdn(-1451, 1, 1)),    # 1452 BC
         # gap: Amenhotep III, Akhenaten, Tutankhamun, Ay, Horemheb have no
         # attested High figure in the sources checked.
-        ("ramesses_ii", _jdn(-1303, 1, 1)),     # 1304 BC
+        ("ramesses_ii", gregorian_to_jdn(-1303, 1, 1)),     # 1304 BC
     )),
     "egyptian_middle": RegnalSequence("egyptian_middle", (
         # gap: no ruler before Ramesses II has an attested Middle figure in
         # the sources checked; "Middle" as a named variant is specific to
         # the Ramesses II/Nineteenth-Dynasty debate in the sources found.
-        ("ramesses_ii", _jdn(-1289, 1, 1)),     # 1290 BC
+        ("ramesses_ii", gregorian_to_jdn(-1289, 1, 1)),     # 1290 BC
     )),
     "egyptian_low": RegnalSequence("egyptian_low", (
-        ("amenhotep_i", _jdn(-1524, 1, 1)),     # 1525 BC
-        ("thutmose_i", _jdn(-1505, 1, 1)),      # 1506 BC
-        ("thutmose_iii", _jdn(-1478, 1, 1)),    # 1479 BC
-        ("amenhotep_ii", _jdn(-1426, 1, 1)),    # 1427 BC
-        ("amenhotep_iii", _jdn(-1390, 1, 1)),   # 1391 BC
+        ("amenhotep_i", gregorian_to_jdn(-1524, 1, 1)),     # 1525 BC
+        ("thutmose_i", gregorian_to_jdn(-1505, 1, 1)),      # 1506 BC
+        ("thutmose_iii", gregorian_to_jdn(-1478, 1, 1)),    # 1479 BC
+        ("amenhotep_ii", gregorian_to_jdn(-1426, 1, 1)),    # 1427 BC
+        ("amenhotep_iii", gregorian_to_jdn(-1390, 1, 1)),   # 1391 BC
         # gap: Ahmose I has no attested Low figure; Akhenaten and
         # Tutankhamun have no chronology-labeled figure at all (dropped
         # dataset-wide, see above).
-        ("ay", _jdn(-1322, 1, 1)),              # 1323 BC
-        ("horemheb", _jdn(-1318, 1, 1)),        # 1319 BC
-        ("ramesses_ii", _jdn(-1278, 1, 1)),     # 1279 BC
+        ("ay", gregorian_to_jdn(-1322, 1, 1)),              # 1323 BC
+        ("horemheb", gregorian_to_jdn(-1318, 1, 1)),        # 1319 BC
+        ("ramesses_ii", gregorian_to_jdn(-1278, 1, 1)),     # 1279 BC
     )),
 }
