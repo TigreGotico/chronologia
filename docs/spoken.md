@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch and Spanish have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish and French have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -106,6 +106,24 @@ print(spoken_time("es", 0, 0, clock="12h", period=True))             # doce de l
 print(spoken_time("es", 12, 0, clock="12h", period=True))            # doce del mediodía
 ```
 
+## French
+
+French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for every minute after the 30th, and `et demi` after `midi` and `minuit`. `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. The `units` style has no French reading and raises `UnsupportedForm`.
+
+```python
+print(spoken_date("fr", day=1, month=5, year=2026))                    # premier mai deux mille vingt-six
+print(spoken_date("fr", day=9, month=9, year=2023, weekday=5))         # samedi neuf septembre deux mille vingt-trois
+print(spoken_year("fr", 1980))                                         # mille neuf cent quatre-vingt
+print(spoken_year("fr-CH", 1980))                                      # mille neuf cent huitante
+print(spoken_time("fr", 21, 31))                                       # vingt et une heures trente et une
+print(spoken_time("fr", 12, 5))                                        # midi cinq
+print(spoken_time("fr", 8, 30, clock="12h", style="phrase"))           # huit heures et demie
+print(spoken_time("fr", 12, 30, clock="12h", style="phrase"))          # midi et demi
+print(spoken_time("fr", 8, 35, clock="12h", style="phrase"))           # neuf heures moins vingt-cinq
+print(spoken_time("fr", 14, 45, clock="12h", style="phrase", period=True))   # trois heures moins le quart de l'après-midi
+print(spoken_time("fr", 14, 30, clock="12h", period=True))             # deux heures trente de l'après-midi
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -122,9 +140,11 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | :--- | :--- |
 | `date_joiner` | The word between the date fields. Empty means one space. |
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. |
-| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. The hours in `bare_hours` take no word. `minute_zero` goes before the minutes 1 to 9. |
+| `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
+| `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
+| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_zero` goes before the minutes 1 to 9. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
-| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{half}`, `{article_next}` and `{n}`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`. |
+| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{hours}`, `{next_hours}`, `{half}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
 | `phrase.articles` | The article of the next hour, by number, with a `default`. |
 | `regions` | A block of keys for one tag, over the language keys. |
@@ -136,12 +156,12 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("en"))   # True True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("en"))   # True True True True True True False
 
 try:
-    spoken_time("fr", 13)
+    spoken_time("ru", 13)
 except UnsupportedForm as err:
-    print(err)   # fr: no time reading for this language
+    print(err)   # ru: no time reading for this language
 
 try:
     spoken_year("pt", 2000, ordinal=True)

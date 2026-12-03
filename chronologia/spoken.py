@@ -100,14 +100,31 @@ def _year(year: int, tag: str, rules: dict) -> str:
     """The year as one cardinal, or as hundreds where the language says so."""
     spec = rules.get("year_hundreds")
     if spec is None or not spec["from"] <= year <= spec["to"]:
-        return _number(year, tag, rules["year_gender"])
-    high, low = divmod(year, 100)
-    words = _number(high, tag, rules["year_gender"]) + spec["word"]
-    if low:
-        one = _number(1, tag, rules["year_gender"])
-        tail = _number(low, tag, rules["year_gender"])
-        words += spec["one"] if tail == one else tail
+        words = _number(year, tag, rules["year_gender"])
+    else:
+        high, low = divmod(year, 100)
+        words = _number(high, tag, rules["year_gender"]) + spec["word"]
+        if low:
+            one = _number(1, tag, rules["year_gender"])
+            tail = _number(low, tag, rules["year_gender"])
+            words += spec["one"] if tail == one else tail
+    final = rules.get("year_final")
+    if final:
+        head, _, last = words.rpartition(" ")
+        words = f"{head} {final.get(last, last)}".strip()
     return words
+
+
+def _named_hour(hour: int, rules: dict) -> Optional[str]:
+    """The word that replaces the hour and its noun: "midi", "minuit"."""
+    return rules.get("hour_names", {}).get(str(hour))
+
+
+def _hour_noun(value: int, noun) -> str:
+    """The noun after an hour: a string, or [singular, plural]."""
+    if isinstance(noun, list):
+        return noun[0] if value == 1 else noun[1]
+    return noun
 
 
 def _check_year(year: int):
@@ -187,9 +204,19 @@ class _Words(dict):
         super().__init__()
         self.hour, self.minute, self.entry = hour, minute, entry
         self.tag, self.rules = tag, rules
+        self.named = False
 
     def _hour(self, value: int) -> str:
         return _number(value, self.tag, self.rules["hour_gender"])
+
+    def _hours(self, hour: int, shown: int) -> str:
+        """The named hour, or the number and the noun."""
+        named = _named_hour(hour, self.rules)
+        if named:
+            self.named = True
+            return named
+        noun = _hour_noun(shown, self.rules["digits"]["hour_word"])
+        return f"{_number(shown, self.tag, self.rules['hour_gender'])} {noun}"
 
     def __missing__(self, key: str) -> str:
         shown = self.hour % 12 or 12
@@ -198,6 +225,10 @@ class _Words(dict):
             words = self._hour(shown)
         elif key == "next":
             words = self._hour(following)
+        elif key == "hours":
+            words = self._hours(self.hour, shown)
+        elif key == "next_hours":
+            words = self._hours((self.hour + 1) % 24, following)
         elif key == "half":
             half = self.rules["phrase"]["half"]
             next_hour = self._hour(following)
@@ -240,10 +271,13 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
     """A phrase from the first table entry that holds the minute."""
     phrase = rules["phrase"]
     entry = _table_entry(minute, phrase["table"])
-    speak = entry["text"].format_map(_Words(hour, minute, entry, tag, rules))
+    template = entry["named"] if "named" in entry \
+        and _named_hour(hour, rules) else entry["text"]
+    words = _Words(hour, minute, entry, tag, rules)
+    speak = template.format_map(words)
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
-    if period:
+    if period and not words.named:
         speak += " " + _day_period(hour, rules)
     return speak
 
@@ -281,15 +315,18 @@ def _phrase(hour: int, minute: int, period: bool, tag: str,
     return speak
 
 
-def _digits(hour: int, minute: int, clock: str, tag: str,
+def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
             rules: dict) -> str:
     """The clock as numbers when the language names the hour: "veertien uur
-    dertig", "diecinueve horas", "catorce cero cuatro"."""
+    dertig", "diecinueve horas", "catorce cero cuatro", "midi cinq"."""
     digits = rules["digits"]
-    speak = _number(hour, tag, rules["hour_gender"])
-    if clock in digits["hour_word_clocks"] and hour not in digits["bare_hours"] \
-            and (minute == 0 or digits["hour_word_minutes"]):
-        speak += " " + digits["hour_word"]
+    speak = _named_hour(hour, rules)
+    if speak is None:
+        speak = _number(shown, tag, rules["hour_gender"])
+        if clock in digits["hour_word_clocks"] \
+                and shown not in digits["bare_hours"] \
+                and (minute == 0 or digits["hour_word_minutes"]):
+            speak += " " + _hour_noun(shown, digits["hour_word"])
     if minute:
         if minute < 10 and digits["minute_zero"]:
             speak += " " + digits["minute_zero"]
@@ -350,7 +387,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
                                   f"the digits style on the {clock} clock"
                                   " with seconds")
         if "digits" in rules:
-            speak = _digits(shown, minute, clock, base, rules)
+            speak = _digits(hour, shown, minute, clock, base, rules)
         elif minute:
             speak = _number(shown, base, rules["hour_gender"]) \
                 + f" {rules['and']} " \
@@ -363,7 +400,8 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
         if "midnight" in rules and minute == 0 and second is None \
                 and hour in (0, 12):
             return rules["midnight"] if hour == 0 else rules["noon"]
-        speak += " " + _day_period(hour, rules)
+        if not _named_hour(hour, rules):
+            speak += " " + _day_period(hour, rules)
     return speak
 
 
