@@ -337,6 +337,12 @@ class Conventions:
     # ``*_adjective.voc``) right before an indefinite business-day count does
     # not make it a count: "com tanto sol, um dia útil custa mais".
     business_article_skips_word_classes: bool = False
+    # An indefinite article before a business-day unit counts one day only
+    # after a lead word (``in``, ``after``, a future direction word, ``marker_business_lead.voc``)
+    # within two tokens, or before a word from ``marker_business_trail.voc``
+    # ("einen Werktag später"): "depois de um dia útil tão cansativo" names a
+    # kind of day.
+    business_article_needs_lead: bool = False
 
 
 @dataclass(frozen=True)
