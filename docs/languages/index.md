@@ -126,7 +126,7 @@ Cells: status, own test rows passed / own test rows.
 | [Slovak](sk.md) | sk | sk | numtag | yes 37/37 | yes 59/59 | yes 13/13 | yes 55/55 | yes 144/144 | yes 19/19 | yes 256/256 | no | no |
 | [Slovenian](sl.md) | sl | sl | numtag | yes 69/69 | yes 25/25 | yes 13/13 | yes 42/42 | yes 295/295 | yes 19/19 | yes 256/256 | no | no |
 | [Swahili](sw.md) | sw | sw | numfold_bantu | yes 41/41 | yes 81/81 | yes 34/34 | yes 50/50 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
-| [Swedish](sv.md) | sv | sv | numtag | yes 275/275 | yes 64/64 | yes 13/13 | yes 27/27 | yes 811/811 | yes 19/19 | yes 410/410 | no | no |
+| [Swedish](sv.md) | sv | sv | numtag | yes 275/275 | yes 64/64 | yes 13/13 | yes 27/27 | yes 811/811 | yes 19/19 | yes 410/410 | yes 57/57 | no |
 | [Tamil](ta.md) | ta | ta | numfold_dravidian | yes 28/28 | yes 21/21 | partial 0/0 | yes 53/53 | no 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Thai](th.md) | th | th | numfold_thai | yes 30/30 | yes 33/33 | partial 0/0 | yes 63/63 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Turkish](tr.md) | tr | tr | numtag | yes 1293/1293 | yes 278/278 | yes 13/13 | yes 36/36 | yes 135/135 | yes 19/19 | yes 201/201 | no | no |
