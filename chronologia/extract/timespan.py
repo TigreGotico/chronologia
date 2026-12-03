@@ -5288,6 +5288,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 and not tokens[start].break_before
                 and not _singular_at_hour(clk)):
             return False
+        if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
+            end += 1
         if end < len(tokens) and not (
                 tokens[end].break_before
                 or tokens[end].text in spec.clock_tails):
@@ -5449,7 +5451,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             rep = clk_match
     elif (not _week and len(clocks) == 1 and len(eff_dates) == 1
             and (_adjacent(eff_dates[0][0], clocks[0][0])
-                 or _fronted(eff_dates[0][0], clocks[0][0]))):
+                 or (eff_dates[0][0].construction != "season_ref"
+                     and _fronted(eff_dates[0][0], clocks[0][0])))):
         clk_match, clk_res = clocks[0]
         # "at 2 tonight tomorrow": the small hours of the named day's night
         # fall on the day after it.
@@ -5470,6 +5473,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             after_evening=eff_dates[0][0].construction in _NIGHT_AFTER_DAYS)
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
+    elif (len(clocks) == 1 and len(eff_dates) == 1
+            and eff_dates[0][0].construction == "season_ref"
+            and _clock_time_marked(clocks[0][0])
+            and _day_in_span(clocks[0][1].value, eff_dates[0][1].value)):
+        # a season is a frame, not a day: the marked clock inside it is the
+        # finer reading ("the summer concert starts at 18:00")
+        rep, res = clocks[0]
     elif label_consumed and not clocks and not dayparts:
         rep, res = eff_dates[0]
     elif (len(named_days) == 1 and len(subday_offsets) == 1
@@ -5542,11 +5552,24 @@ def _fold_apposed_weekday(resolved, spec, tokens, text):
 _POSSESSIVE = ("'s", "\u2019s")
 
 #: Most words between a day and the clock that closes its clause.
-_FRONTED_GAP = 8
+_FRONTED_GAP = 16
 
 #: Connector keys that join two distinct references.
 _SEPARATOR_KEYS = frozenset({"and", "or", "to", "from", "between", "until",
                              "since"})
+
+
+def _is_zone_abbreviation(token):
+    """Three to five letters written in capitals inside a mixed-case text
+    ("CET", "GMT"), as a zone follows a clock."""
+    return token.upper and 3 <= len(token.raw) <= 5 and token.raw.isalpha()
+
+
+def _day_in_span(day, span):
+    """True when the calendar day of ``day`` lies in ``span``."""
+    d = (day.start.year, day.start.month, day.start.day)
+    return ((span.start.year, span.start.month, span.start.day) <= d
+            < (span.end.year, span.end.month, span.end.day))
 
 
 #: Offset units whose count reaches a calendar week.
