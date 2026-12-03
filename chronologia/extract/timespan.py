@@ -5572,7 +5572,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             rep = clk_match
     elif (not _week and len(clocks) == 1 and len(eff_dates) == 1
             and (_adjacent(eff_dates[0][0], clocks[0][0])
-                 or (not dayparts
+                 or (not (len(dayparts) == 1 and len(clocks) == 1
+                          and dayparts[0][0].span[1] <= clocks[0][0].span[0]
+                          and _fronted_small_hour(dayparts[0], clocks[0]))
                      and eff_dates[0][1].value.end - eff_dates[0][1].value.start
                      <= _ONE_DAY_FRAME
                      and _fronted(eff_dates[0][0], clocks[0][0])))):

@@ -67,3 +67,23 @@ def test_a_season_modifier_or_a_day_keeps_the_clock(lang, text, start):
 ])
 def test_a_fronted_small_hour_does_not_join_a_night(text, start, end):
     assert _span("en", text) == (start, end)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("ms", "Kami akan mengadakan majlis makan malam sempena persaraan Encik Rahman "
+           "dalam masa lima hari lagi, tepat pada pukul tujuh petang.",
+     datetime(2017, 7, 2, 19, 0)),
+    ("ms", "Jangan lupa bawa payung, kerana kita akan bertolak ke pasar malam "
+           "dalam empat hari lagi pada pukul dua petang.",
+     datetime(2017, 7, 1, 14, 0)),
+    ("ms", "Jangan lupa bawa payung, kerana kita akan bertolak ke pasar malam "
+           "dalam tiga hari lagi pada pukul tiga petang.",
+     datetime(2017, 6, 30, 15, 0)),
+    ("en", "in three days at three in the afternoon", datetime(2017, 6, 30, 15, 0)),
+    ("en", "in five days, at seven in the evening", datetime(2017, 7, 2, 19, 0)),
+    ("pt", "daqui a três dias às três da tarde", datetime(2017, 6, 30, 15, 0)),
+    ("id", "dalam tiga hari pada pukul tiga sore", datetime(2017, 6, 30, 15, 0)),
+    ("de", "in drei Tagen um drei Uhr nachmittags", datetime(2017, 6, 30, 15, 0)),
+])
+def test_an_offset_day_takes_its_clock_and_part_of_day(lang, text, start):
+    assert _span(lang, text)[0] == start
