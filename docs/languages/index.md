@@ -98,7 +98,7 @@ Cells: status, own test rows passed / own test rows.
 | [Estonian](et.md) | et | et | numtag | yes 547/547 | yes 41/41 | yes 13/13 | yes 64/64 | yes 4/4 | yes 19/19 | yes 34/34 | no | no |
 | [Filipino](fil.md) | fil | fil | numfold_filipino | yes 60/60 | yes 71/71 | partial 0/0 | yes 54/54 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Finnish](fi.md) | fi | fi | numtag | yes 471/471 | yes 95/96 | yes 13/13 | yes 29/29 | yes 16/16 | yes 10/10 | yes 188/188 | no | no |
-| [Galician](gl.md) | gl | gl | numtag | yes 1328/1328 | yes 118/118 | yes 14/14 | yes 95/95 | yes 144/144 | yes 20/20 | yes 225/226 | no | no |
+| [Galician](gl.md) | gl | gl | numtag | yes 1328/1328 | yes 118/118 | yes 14/14 | yes 95/95 | yes 144/144 | yes 20/20 | yes 225/226 | yes 49/49 | no |
 | [Georgian](ka.md) | ka | ka | numfold_georgian | yes 42/42 | yes 38/38 | partial 0/0 | yes 42/42 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Greek](el.md) | el | el | numtag | yes 578/578 | yes 223/223 | yes 16/16 | yes 54/54 | yes 103/103 | yes 21/21 | yes 193/193 | no | no |
 | [Hausa](ha.md) | ha | ha | numfold_chadic | yes 64/64 | yes 35/35 | yes 2/2 | yes 44/44 | yes 17/17 | partial 0/0 | no 0/0 | no | not measured |

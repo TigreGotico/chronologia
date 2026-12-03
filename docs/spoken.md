@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish and Catalan have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan and Galician have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -181,6 +181,21 @@ print(spoken_time("ca", 5, 14, clock="12h", style="phrase", period=True))    # c
 print(spoken_time("ca", 0, 15, clock="12h", style="phrase", period=True))    # un quart d'una de la matinada
 ```
 
+## Galician
+
+Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has two forms that a source shows, the bare hour (`dez`) and `e cuarto` for the minute 15. Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `e media`, `menos cuarto`, `menos vinte e cinco` and `en punto` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
+
+```python
+print(spoken_date("gl", day=1, month=5, year=2026))                          # un de maio de dous mil vinte e seis
+print(spoken_date("gl", day=2, month=1, year=2026, weekday=4))               # venres dous de xaneiro de dous mil vinte e seis
+print(spoken_year("gl", 1914))                                               # mil novecentos catorce
+print(spoken_time("gl", 18, 0))                                              # dezaoito horas
+print(spoken_time("gl", 8, 5))                                               # oito cero cinco
+print(spoken_time("gl", 10, 15, clock="12h", style="phrase"))                # dez e cuarto
+print(spoken_time("gl", 10, 0, clock="12h", style="phrase", period=True))    # dez da mañá
+print(spoken_time("gl", 8, 25, clock="12h", style="phrase"))                 # oito vinte e cinco
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -217,7 +232,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("en"))   # True True True True True True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("en"))   # True True True True True True True True True True False
 
 try:
     spoken_time("ru", 13)
