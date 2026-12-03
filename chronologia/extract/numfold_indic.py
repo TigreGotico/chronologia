@@ -90,6 +90,10 @@ _NECESSITY = _surfaces("marker_tense_necessity.voc")
 _INFINITIVE_SUFFIX = tuple(_surfaces("marker_tense_infinitive_suffix.voc"))
 _DATIVE = _surfaces("marker_tense_dative.voc")
 _AGENT = _surfaces("marker_tense_agent.voc")
+_PROGRESSIVE = _surfaces("marker_tense_progressive.voc")
+_PREPARATION = _surfaces("marker_tense_preparation.voc") | _surfaces(
+    "marker_tense_now.voc")
+_SPAN_MARKERS = _surfaces("marker_since.voc") | _surfaces("marker_until.voc")
 #: the named_day surfaces the pass writes for कल; one line in each file.
 _YESTERDAY = next(iter(_surfaces("named_day_-1.voc")))
 _TOMORROW = next(iter(_surfaces("named_day_1.voc")))
@@ -165,6 +169,30 @@ def _is_necessity(tokens: Tuple[Token, ...], i: int) -> bool:
     return False
 
 
+def _is_progressive(tokens: Tuple[Token, ...], i: int) -> bool:
+    """A present progressive ("जा रही है") in the clause of कल.
+
+    कल से and कल तक open or close a span, so the progressive there is not a
+    plan.
+    """
+    if i + 1 < len(tokens) and tokens[i + 1].text in _SPAN_MARKERS:
+        return False
+    lo, words = _clause(tokens, i)
+    return any(w in _PROGRESSIVE and words[j + 1] in _PRESENT_AUX
+               for j, w in enumerate(words[:-1]) if j > i - lo)
+
+
+def _is_prepared_for(tokens: Tuple[Token, ...], i: int) -> bool:
+    """A genitive कल, "के लिए", a present auxiliary and a word of getting
+    ready or of the present moment in one clause: "कल की बैठक के लिए ...
+    तैयार कर ली हैं"."""
+    if i + 1 >= len(tokens) or tokens[i + 1].text not in _GENITIVE:
+        return False
+    _, words = _clause(tokens, i)
+    return ("लिए" in words and _PRESENT_AUX.intersection(words)
+            and _PREPARATION.intersection(words))
+
+
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
@@ -182,6 +210,9 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         future = bool(after & _FUTURE_VERBS) or _is_prospective(
             [tok.text for tok in tokens[i + 1:]]) or (
             not past and _is_necessity(tokens, i)
+        ) or (
+            not past and (_is_progressive(tokens, i)
+                          or _is_prepared_for(tokens, i))
         ) or any(
             w.endswith(s) and len(w) > len(s)
             for w in after for s in _FUTURE_SUFFIXES)
