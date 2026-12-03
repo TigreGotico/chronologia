@@ -4709,6 +4709,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
+            or _habitual_holiday_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
             or _noun_homograph_veto(tokens, match, spec)
             or _name_cue_veto(tokens, match, spec))
@@ -4747,6 +4748,45 @@ _HOLIDAY_QUESTION_GAP = 3
 #: the most tokens between a holiday name and the article before a weekday
 #: ("christmas is on a friday")
 _HOLIDAY_SUBJECT_GAP = 2
+
+
+def _habitual_holiday_veto(tokens, match, spec) -> bool:
+    """True for a bare holiday name after a plain time preposition in a clause
+    with a word of ``marker_habitual_adverb.voc``.
+
+    "o bacalhau nunca falta na consoada" states a custom, not the date of the
+    next Christmas Eve.  A name with a year, a demonstrative or an offset has
+    more slots than HOLIDAY, or a word of "of" or a relative marker after it,
+    and keeps its reading, as does a name after "para", an adverb followed by a word of
+    ``marker_habitual_adverb_follow.voc`` ("nunca mais"), a clause with the
+    adverb in another clause and an utterance with a number.
+    """
+    adverbs = spec.connectors.get("habitual_adverb")
+    if not adverbs or match.construction != "holiday_ref" or set(match.slots) != {"HOLIDAY"}:
+        return False
+    cues = spec.connectors.get("on", frozenset()) | spec.connectors.get("in", frozenset())
+    i = match.slots["HOLIDAY"].index - 1
+    # "na consoada" is one cue word; "em a consoada" has an article after it
+    if i >= 0 and tokens[i].text not in cues and tokens[i].text in spec.connectors.get("article", ()):
+        i -= 1
+    if i < 0 or tokens[i].text not in cues:
+        return False
+    # a number may be a clock time or a date that the clause then dates
+    if any(c.isdigit() for t in tokens for c in t.text):
+        return False
+    first, last = match.span
+    # "natal de 2018", "consoada deste ano": the year or relative word that
+    # follows is composed onto the holiday
+    if last < len(tokens) and (tokens[last].text in spec.connectors.get("of", ())
+                               or tokens[last].text in spec.rel_markers):
+        return False
+    while first > 0 and not tokens[first].break_before:
+        first -= 1
+    while last < len(tokens) and not tokens[last].break_before:
+        last += 1
+    after = spec.connectors.get("habitual_adverb_follow", frozenset())
+    return any(t.text in adverbs and not (k + 1 < len(tokens) and tokens[k + 1].text in after)
+               for k, t in enumerate(tokens[first:last], first))
 
 
 def _holiday_weekday_question(tokens, match, spec) -> bool:
