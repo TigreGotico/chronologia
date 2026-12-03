@@ -21,12 +21,19 @@ from pathlib import Path
 from chronologia import extract_duration, extract_recurrence, extract_timespan
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
-REVISION = "7972aefcf97cd5ffe6075a817fd65846e867df05"
+REVISION = "bc3ff06f1fb52b897122e3d71e64928dfc4addd4"
 COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]
 
 HERE = Path(__file__).parent
 FLOORS = HERE / "floors.json"
 OUTCOMES = ("correct", "wrong", "none", "eaten", "leftover", "edge", "error")
+# A no-date row (gold none) where the reader gave a date. Counted next to the
+# outcomes; it is a subset of wrong.
+FALSE_DATE = "false_date"
+# Every outcome but correct has a ceiling in floors.json.
+CEILINGS = tuple(o for o in OUTCOMES if o != "correct") + (FALSE_DATE,)
+# Per-language sum of the per-bench false_date ceilings.
+NO_DATE = "no_date_false_dates"
 
 # Per-locale bands from CLDR dayPeriods, one hour wider on both sides. A locale
 # with no CLDR rules uses DEFAULT_BANDS.
@@ -152,5 +159,13 @@ def score(rows):
     """{lang: Counter of outcomes} for rows."""
     counts = defaultdict(Counter)
     for r in rows:
-        counts[r["lang"]][outcome(r)] += 1
+        o = outcome(r)
+        counts[r["lang"]][o] += 1
+        if o == "wrong" and r["gold"] is None:
+            counts[r["lang"]][FALSE_DATE] += 1
     return counts
+
+
+def floor_row(c):
+    """The floors.json entry for one Counter of outcomes."""
+    return {o: c[o] for o in OUTCOMES + (FALSE_DATE,)}
