@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician and Swedish have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish and Norwegian Bokmål have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -213,6 +213,23 @@ print(spoken_time("sv", 17, 45, clock="12h", style="phrase", period=True))   # k
 print(spoken_time("sv", 0, 0, clock="12h", period=True))                     # midnatt
 ```
 
+## Norwegian Bokmål
+
+Norwegian Bokmål dates have no joiner, and the day is an ordinal for every day: `første mai`, `tjueførste mai`. The article `den` belongs to the text around the date. The year 1100 to 1999 reads as hundreds with `og` before the rest (`nitten hundre og fjorten`), and every other year is one cardinal (`to tusen og tjueseks`). The phrase style has three forms: `halv` names the next hour (`halv ni` is 8:30), `kvart over` is the minute 15 and `kvart på` is the minute 45. Every other minute reads the hour and the minutes (`åtte ti`, `åtte null fem`). The hour 1 is `ett`. The word `klokka` belongs to the text around the time. The day periods are `på natten`, `på morgenen` (from 6:00), `på formiddagen` (from 10:00), `på ettermiddagen` and `på kvelden` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Norwegian reading and raises `UnsupportedForm`.
+
+```python
+print(spoken_date("nb", day=1, month=5, year=2026))                          # første mai to tusen og tjueseks
+print(spoken_date("nb", day=21, month=3, year=2026, weekday=5))              # lørdag tjueførste mars to tusen og tjueseks
+print(spoken_year("nb", 1914))                                               # nitten hundre og fjorten
+print(spoken_time("nb", 14, 30))                                             # fjorten tretti
+print(spoken_time("nb", 13, 30, clock="12h", style="phrase"))                # halv to
+print(spoken_time("nb", 9, 15, clock="12h", style="phrase"))                 # kvart over ni
+print(spoken_time("nb", 9, 45, clock="12h", style="phrase"))                 # kvart på ti
+print(spoken_time("nb", 8, 12, clock="12h", style="phrase"))                 # åtte tolv
+print(spoken_time("nb", 17, 45, clock="12h", style="phrase", period=True))   # kvart på seks på ettermiddagen
+print(spoken_time("nb", 0, 0, clock="12h", period=True))                     # midnatt
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -249,7 +266,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("en"))   # True True True True True True True True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("en"))   # True True True True True True True True True True True True False
 
 try:
     spoken_time("ru", 13)
