@@ -313,6 +313,17 @@ A locale that stops at Tier 3 can read a single date. But it does not read a *re
 | `marker_every.voc` | "every" / "each" (as in "every Friday", "every 2 weeks") |
 | `marker_recur_other.voc` | "other" / "alternate" (as in "every **other** week") |
 
+### The concessive markers
+
+A season word under a concessive focus particle ("même en plein été") names no date.
+
+| File | Put in it |
+|---|---|
+| `marker_concessive.voc` | focus particle "even" that directly precedes the season phrase; a multi-word entry is allowed |
+| `marker_concessive_lead.voc` | intensifier between the particle and the season ("plein", "midden") |
+| `marker_concessive_not_after.voc` | words after which the particle is another word ("quand même") |
+| `marker_concessive_clause.voc` | clause opener "even if" ("ook al", "चाहे"): every season word in its clause names no date |
+
 ### The frequency adverbs
 
 Some recurrences are said as a single adverb rather than "every + unit":

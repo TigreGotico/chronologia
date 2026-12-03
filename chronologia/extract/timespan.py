@@ -4371,6 +4371,58 @@ def _every_season_veto(tokens, match, spec) -> bool:
             and tokens[b - 1].text in spec.connectors.get("every", ()))
 
 
+def _concessive_season_veto(tokens, match, spec) -> bool:
+    """True for a bare season governed by a concessive focus particle.
+
+    "même en plein été" and "even in midsummer" say the season is the
+    unlikely case, not a point in time.  The particle (``marker_concessive.voc``)
+    must precede the season directly, with only prepositions, articles and the
+    intensifiers of ``marker_concessive_lead.voc`` between, and must not follow
+    a word of ``marker_concessive_not_after.voc`` ("quand même" is "anyway").
+    A clause opener (``marker_concessive_clause.voc``: "ook al", "चाहे") governs
+    every season word up to the next punctuation or line break.  A season with
+    a year or a relative marker ("even this summer") keeps its reading.
+    """
+    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+        return False
+    b = match.span[0]
+    if not any(t.text in spec.seasons for t in tokens[b:match.span[1]]):
+        return False
+    c = spec.connectors
+    particles = c.get("concessive", ())
+    openers = c.get("concessive_clause", ())
+    lead = (c.get("concessive_lead", frozenset()) | c.get("in", frozenset())
+            | c.get("during", frozenset()) | c.get("article", frozenset())
+            | c.get("of", frozenset()))
+    k = b
+    while k > 0 and not tokens[k].break_before:
+        n = _phrase_len_before(tokens, k, particles)
+        if n:
+            return not _phrase_len_before(tokens, k - n,
+                                          c.get("concessive_not_after", ()))
+        if tokens[k - 1].text not in lead:
+            break
+        k -= 1
+    k = b
+    while k > 0 and not tokens[k].break_before:
+        if _phrase_len_before(tokens, k, openers):
+            return True
+        if not tokens[k].one_space_before:
+            break
+        k -= 1
+    return False
+
+
+def _phrase_len_before(tokens, k, phrases) -> int:
+    """Word count of the phrase in ``phrases`` that ends just before token
+    ``k``, or 0."""
+    for phrase in phrases:
+        words = phrase.split()
+        if k >= len(words) and [t.text for t in tokens[k - len(words):k]] == words:
+            return len(words)
+    return 0
+
+
 def _num_preamble_named_day_idiom_veto(tokens, match, spec) -> bool:
     """True for a ``named_day_after``/``named_day_before`` match immediately
     preceded by a NUMBER token ("two days after tomorrow", "3 days before
@@ -4648,6 +4700,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
+            or _concessive_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
