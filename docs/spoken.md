@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian and Dutch have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch and Spanish have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -88,6 +88,24 @@ print(spoken_time("nl", 14, 45, clock="12h", style="phrase", period=True))   # k
 print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
 ```
 
+## Spanish
+
+Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. A tag with no data, such as `es-US`, has no writer.
+
+```python
+print(spoken_date("es", day=3, month=5, year=2020))                  # tres de mayo de dos mil veinte
+print(spoken_date("es-ES", day=1, month=5, year=2024))               # uno de mayo de dos mil veinticuatro
+print(spoken_date("es-MX", day=1, month=5, year=2024))               # primero de mayo de dos mil veinticuatro
+print(spoken_time("es", 14, 30))                                     # catorce treinta
+print(spoken_time("es", 19))                                         # diecinueve horas
+print(spoken_time("es", 1))                                          # una
+print(spoken_time("es", 14, 40, clock="12h", style="phrase"))        # tres menos veinte
+print(spoken_time("es-CO", 14, 40, clock="12h", style="phrase"))     # veinte para las tres
+print(spoken_time("es", 16, 30, clock="12h", style="phrase", period=True))   # cuatro y media de la tarde
+print(spoken_time("es", 0, 0, clock="12h", period=True))             # doce de la noche
+print(spoken_time("es", 12, 0, clock="12h", period=True))            # doce del mediodía
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -96,6 +114,21 @@ print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
 print(spoken_year("pt", 2000))   # dois mil
 ```
 
+## The writer data
+
+Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day periods and the sources of one language. These optional keys change how the writer reads a form. A key that is absent leaves the default reading.
+
+| Key | Effect |
+| :--- | :--- |
+| `date_joiner` | The word between the date fields. Empty means one space. |
+| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. |
+| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. The hours in `bare_hours` take no word. `minute_zero` goes before the minutes 1 to 9. |
+| `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
+| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{half}`, `{article_next}` and `{n}`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`. |
+| `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
+| `phrase.articles` | The article of the next hour, by number, with a `default`. |
+| `regions` | A block of keys for one tag, over the language keys. |
+
 ## Which languages write
 
 `writes(tag)` answers `True` when the tag has a date, a time and a year writer. `UnsupportedForm` is a subclass of `ValueError`. Its message names the tag and the form that has no reading.
@@ -103,7 +136,7 @@ print(spoken_year("pt", 2000))   # dois mil
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("en"))   # True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("en"))   # True True True True True False
 
 try:
     spoken_time("fr", 13)

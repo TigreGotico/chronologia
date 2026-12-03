@@ -202,6 +202,9 @@ class _Words(dict):
             half = self.rules["phrase"]["half"]
             next_hour = self._hour(following)
             words = half["prefix"] + half["fuse"].get(next_hour, next_hour)
+        elif key == "article_next":
+            articles = self.rules["phrase"]["articles"]
+            words = articles.get(str(following), articles["default"])
         else:
             scale, offset = self.entry["n"]
             words = _number(scale * self.minute + offset, self.tag,
