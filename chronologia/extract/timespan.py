@@ -51,6 +51,8 @@ from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               _daypart_band,
                                               _daypart_pm_side,
+                                              _daypart_wraps_midnight,
+                                              _small_night_hour,
                                               _hour_in_daypart,
                                               compose_date_clock,
                                               compose_date_daypart,
@@ -5648,14 +5650,12 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
         _clock_then_daypart = compose_daypart_clock(
             clocks[0][1], dayparts[0][1], _name, False, False,
-            anchor, True) is not None
+            anchor) is not None
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
                      and (_adjacent(dayparts[0][0], clocks[0][0])
-                          or (_fronted(dayparts[0][0], clocks[0][0])
-                              and not _fronted_small_hour(dayparts[0],
-                                                          clocks[0])))))):
+                          or _fronted(dayparts[0][0], clocks[0][0]))))):
         # A day-part word PRECEDING an explicit clock ("evening at 9") is a
         # meridiem HINT on it, not a competing reading: the two must
         # COMPOSE, with the clock as the pinpoint, rather than one silently
@@ -5683,7 +5683,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         force_today = dp_is_this or dp_is_today_word
         merged_clock = compose_daypart_clock(clk_res, dp_res, dp_name,
                                              has_meridiem, force_today,
-                                             anchor, _clock_then_daypart)
+                                             anchor)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
@@ -5696,7 +5696,18 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 # the night after the named day's evening
                 day_res = compose_date_daypart(day_res, dp_res, dp_name,
                                                after_evening=True)
+            small_night_hour = (
+                not _clock_date_daypart
+                and eff_dates[0][0].construction in _NIGHT_AFTER_DAYS
+                and not daypart_follows_evening(dp_name)
+                and _small_night_hour(dp_name, merged_clock.value.start.hour))
             res = compose_date_clock(day_res, merged_clock)
+            if small_night_hour and not (
+                    not _daypart_wraps_midnight(dp_name)
+                    and day_res.value.start.datetime().date() == anchor.date()
+                    and res.value.start.datetime() >= anchor.replace(tzinfo=None)):
+                # the small hours after the evening that the day names
+                res = compose_date_clock(day_res, merged_clock, True)
             rep = eff_dates[0][0]
             glue_consumed |= _composition_glue(eff_dates[0][0], dp_match)
             glue_consumed |= _composition_glue(eff_dates[0][0], clk_match)

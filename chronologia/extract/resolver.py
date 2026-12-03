@@ -491,6 +491,13 @@ def _hour_in_daypart(name: str, hour: int) -> bool:
     return lo <= hour < hi
 
 
+def _small_night_hour(name: str, hour: int) -> bool:
+    """Whether ``hour`` is a small hour that the band ``name`` holds only on
+    the AM side (03:00 in a night band, never 15:00)."""
+    return (_hour_in_daypart(name, hour) and hour < 12
+            and not _hour_in_daypart(name, hour + 12))
+
+
 def _daypart_wraps_midnight(name: str) -> bool:
     """Whether the day-part ``name``'s band crosses midnight into the next
     civil day (a "night"-shaped band) -- the only kind that legitimately
@@ -503,8 +510,7 @@ def _daypart_wraps_midnight(name: str) -> bool:
 def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
                           name: str, has_explicit_meridiem: bool,
                           force_today: bool = False,
-                          anchor: Optional[datetime] = None,
-                          keep_band_hour: bool = False
+                          anchor: Optional[datetime] = None
                           ) -> Optional[Resolution]:
     """Apply a day-part word next to a clock as a meridiem hint: "evening at 9" is 21:00.
 
@@ -518,9 +524,11 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     the unshifted hour. A bare day-part ("evening at 3") keeps the clock's
     roll only when the shifted hour has passed at ``anchor`` too (R117).
 
-    ``keep_band_hour`` marks a day part that follows its clock ("3 at night"):
-    an hour already inside the band keeps its value, and the shift applies
-    only outside it ("9 at night" is 21:00).
+    A bare hour already inside the band keeps its value, and the shift
+    applies only outside it ("3 at night" is 03:00, "9 at night" is 21:00),
+    whatever the order of the two words (ruling 40). With ``force_today``, a
+    small hour of a night band falls after the evening that the word names:
+    "tonight at 2" said in the afternoon is 02:00 of the next day.
     """
     c = clock_res.value.start
     hour = c.hour
@@ -536,7 +544,7 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     else:
         # bare 1..12 hour, no meridiem of its own: let the day-part supply
         # the AM/PM side.
-        in_band = keep_band_hour and _hour_in_daypart(name, hour)
+        in_band = _hour_in_daypart(name, hour)
         new_hour = ((hour % 12) + 12
                     if is_pm_daypart and hour != 12 and not in_band else hour)
         # a night band never holds noon: "tonight at 12" is midnight
@@ -546,8 +554,11 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     if force_today:
         d = daypart_res.value.start
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
-        if new_hour == 0 and _hour_in_daypart(name, 0):
-            new_start = new_start + timedelta(days=1)
+        if _small_night_hour(name, new_hour):
+            if _daypart_wraps_midnight(name) or anchor is None:
+                new_start = new_start + timedelta(days=1)
+            elif new_start.datetime() < anchor.replace(tzinfo=None):
+                new_start = new_start + timedelta(days=1)
     elif (anchor is not None
           and new_start.date() == anchor.date() + timedelta(days=1)):
         today = new_start.replace(year=anchor.year, month=anchor.month,
