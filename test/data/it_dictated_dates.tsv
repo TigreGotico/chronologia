@@ -1,0 +1,23 @@
+# Synthetic rows shaped on dictated Italian radiology reports.
+# text: the dictated line; date: expected dd/mm/yyyy (or mm/yyyy, yyyy); phrase: the number words that make the date, worked out by hand
+text	date	phrase
+esame del quindici dieci duemiladiciannove	15/10/2019	quindici dieci duemiladiciannove
+confronto con il precedente del cinque tre duemilaventisei	05/03/2026	cinque tre duemilaventisei
+tc torace del venticinque nove duemilatredici	25/09/2013	venticinque nove duemilatredici
+controllo del primo due duemilaventi	01/02/2020	primo due duemilaventi
+rx del trentuno dodici duemilaventidue	31/12/2022	trentuno dodici duemilaventidue
+rispetto al due sette duemilaventidue	02/07/2022	due sette duemilaventidue
+esame eseguito in data otto tre duemiladiciannove	08/03/2019	otto tre duemiladiciannove
+ventotto due duemilaventuno	28/02/2021	ventotto due duemilaventuno
+precedente rm del ventuno uno duemilaventiquattro	21/01/2024	ventuno uno duemilaventiquattro
+ecografia del dodici dodici duemiladiciotto	12/12/2018	dodici dodici duemiladiciotto
+del sei sei duemilaventuno	06/06/2021	sei sei duemilaventuno
+invariato rispetto al diciassette undici duemilaventitre	17/11/2023	diciassette undici duemilaventitre
+del zero sei zero sette duemilaventisei	06/07/2026	zero sei zero sette duemilaventisei
+in data zero uno dieci duemilaventicinque	01/10/2025	zero uno dieci duemilaventicinque
+del tredici marzo duemiladiciannove	13/03/2019	tredici marzo duemiladiciannove
+ventiquattro luglio duemiladiciannove	24/07/2019	ventiquattro luglio duemiladiciannove
+controllo di settembre duemiladiciannove	09/2019	settembre duemiladiciannove
+esame del duemiladiciotto	2018	duemiladiciotto
+del trenta quattro duemilaventi	30/04/2020	trenta quattro duemilaventi
+del nove dieci duemilaventicinque	09/10/2025	nove dieci duemilaventicinque

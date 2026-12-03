@@ -48,6 +48,26 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Non-Gregorian calendars.** Italian carries month names for the Hebrew and Islamic civil calendars and for the French Republican calendar. It also carries the Japanese nengō era names. `15 ramadan 1440` resolves to its Gregorian day.
 
+## Dates dictated as numbers
+
+Dictation says a date as three plain numbers: day, month and year, in that order, with no word between them. `del cinque tre duemilaventisei` is 5 March 2026. The day can be `primo` or `uno`, and a `zero` can come before a one-digit day or month. The three numbers can also be digits. All three are required, and the year has four digits from 1000 to 2999.
+
+    >>> from datetime import datetime
+    >>> from chronologia import extract_timespan
+    >>> anchor = datetime(2026, 4, 21, 10, 0)
+    >>> span, rest = extract_timespan("esame del cinque tre duemilaventisei", "it", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2026-03-05T00:00:00', 'esame del')
+
+To get the characters that hold the date, call `extract_timespans`. Each mention has a `char_span`, and the three numbers fill it.
+
+    >>> from chronologia import extract_timespans
+    >>> text = "confronto tra il cinque tre duemilaventisei e il dieci nove duemilaventicinque"
+    >>> [(m.span.start_datetime.date().isoformat(), text[slice(*m.char_span)]) for m in extract_timespans(text, "it", anchor)]
+    [('2026-03-05', 'cinque tre duemilaventisei'), ('2025-09-10', 'dieci nove duemilaventicinque')]
+
+The numbers read as a date only when they stand alone. A number or an identifier word such as `numero` before the day makes a longer run, and a counted noun after the year makes a count: `cinque tre duemila euro` has no date. Only a break in the text, the end or a function word can follow the year (`marker_spoken_date_follow.voc`). A day that the month does not have, such as `trentuno due duemilaventi`, gives no reading. numtag reads a tens word and a unit word as one number, so `venti tre` is 23 and a run that holds one has fewer than three numbers.
+
 ## Weaker provenance
 
 The Roman anchors and the Hebrew, Islamic and French Republican month vocabularies rest on weaker or unrecorded sources. The Treccani citations behind the day parts are stronger. The Roman anchors cite a Wikipedia article. The non-Gregorian month names record no source at all, and ship one spelling per month with no transliteration convention named.

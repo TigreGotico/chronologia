@@ -226,6 +226,19 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return ((token.value or 0) >= 32
                 or n_digits >= 4
                 or (token.apostrophe and n_digits == 2))
+    if name in ("SPDAY", "SPMONTH"):
+        # a spoken day or month: a cardinal, or the ordinal "first" for a day
+        high = 31 if name == "SPDAY" else 12
+        return (token.is_number and not token.count
+                and 1 <= (token.value or 0) <= high
+                and (not token.ordinal
+                     or (name == "SPDAY" and token.value == 1)))
+    if name == "SPYEAR":
+        return (token.is_number and not token.count and not token.ordinal
+                and 1000 <= (token.value or 0) <= 2999)
+    if name == "ZEROPAD":
+        # the spoken zero before a one-digit day or month
+        return token.is_number and token.value == 0 and not token.ordinal
     if name == "YEARANY":
         # like YEAR, but WITHOUT the >=32 lower bound: used only by
         # constructions whose leading word already disambiguates a trailing
@@ -860,6 +873,27 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
     return best
 
 
+def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
+                  spec: LangSpec) -> bool:
+    """Whether the numbers ``tokens[start:end]`` form one clause of their
+    own: one space between them, no number or identifier word before them, and
+    only a break, a follow word or the end after them."""
+    # a folded number loses its break flag, so the gap in characters must be
+    # the one space of a plain run
+    if any(t.char_start - p.char_end != 1
+           for p, t in zip(tokens[start:end], tokens[start + 1:end])):
+        return False
+    if start > 0 and not tokens[start].break_before:
+        prev = tokens[start - 1]
+        if prev.is_number or prev.text in spec.connectors.get(
+                "spoken_date_refused_after", frozenset()):
+            return False
+    if end == len(tokens) or tokens[end].break_before:
+        return True
+    return tokens[end].text in spec.connectors.get("spoken_date_follow",
+                                                   frozenset())
+
+
 class ConstructionMatcher:
     """Runs a compiled table over a token stream."""
 
@@ -893,6 +927,7 @@ class ConstructionMatcher:
         heads = []
         needs_month = False
         needs_clock = False
+        needs_numbers = 0
         spec = self.spec
         slot_words = {"WEEKDAY": spec.weekdays,
                       "WEEKDAYFULL": spec.weekday_full,
@@ -903,6 +938,7 @@ class ConstructionMatcher:
             if el.is_slot:
                 needs_month = needs_month or el.name == "MONTH"
                 needs_clock = needs_clock or el.name == "CLOCK"
+                needs_numbers += el.name in ("SPDAY", "SPMONTH", "SPYEAR")
                 if el.name in slot_words:
                     heads.append(frozenset(slot_words[el.name]))
                 continue
@@ -911,7 +947,7 @@ class ConstructionMatcher:
                 continue
             targets, _ = _connector_targets(surfaces)
             heads.append(targets | {t.split(" ", 1)[0] for t in targets})
-        return tuple(heads), needs_month, needs_clock
+        return tuple(heads), needs_month, needs_clock, needs_numbers
 
     def _licenses_daypart(self, tokens, start, end):
         """Whether a date word before a bare day part, or a number after
@@ -933,11 +969,14 @@ class ConstructionMatcher:
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
         has_clock = any(_CLOCK.fullmatch(t.text) for t in tokens)
-        for (precedence, name, order), (heads, needs_month, needs_clock) in zip(
+        n_numbers = sum(t.is_number for t in tokens)
+        for (precedence, name, order), (heads, needs_month, needs_clock,
+                         needs_numbers) in zip(
                 self.compiled.table, self._needs):
             # an order whose required words are absent cannot match anywhere
             if (needs_month and not has_month) or (
-                    needs_clock and not has_clock) or any(
+                    needs_clock and not has_clock) or (
+                    n_numbers < needs_numbers) or any(
                     texts.isdisjoint(h) for h in heads):
                 continue
             for start in range(len(tokens)):
@@ -946,6 +985,15 @@ class ConstructionMatcher:
                     continue
                 end, slots = best
                 if end > start:
+                    # Three spoken numbers are a date only when they stand
+                    # alone: a number just before the day makes a longer run
+                    # (a phone or code), and what follows the year must be a
+                    # break, a function word or the end, never a counted noun
+                    # ("cinque tre duemila euro").  The words are a locale
+                    # fact (``marker_spoken_date_follow.voc``).
+                    if name == "spoken_numeric_date" and not (
+                            _stands_alone(tokens, start, end, self.spec)):
+                        continue
                     # The week idiom reads only where nothing after it may
                     # be the noun it counts: "jeudi en huit heures" counts
                     # hours, "en huit manches" may count rounds.

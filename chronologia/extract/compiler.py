@@ -126,6 +126,8 @@ PRECEDENCE: Dict[str, int] = {
     # tier as the ISO literal it sits beside
     "numeric_date": 4,
     "numeric_day_month": 4,
+    # three spoken numbers read as day, month and year: a full literal date
+    "spoken_numeric_date": 4,
     # reckoned_date (and its legacy alias nongregorian_date) -- the unified
     # calendar/era family; more specific vocabulary wins over calendar_date
     "hebrew_new_year": 1,
