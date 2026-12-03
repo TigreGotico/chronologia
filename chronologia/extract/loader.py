@@ -351,6 +351,7 @@ def _conventions(conv: dict) -> Conventions:
         bare_half_to=conv.get("bare_half_to", False),
         bare_quarter_to=conv.get("bare_quarter_to", False),
         toward_hour_12h=conv.get("toward_hour_12h", False),
+        lone_twelve_noon=conv.get("lone_twelve_noon", False),
         bare_half_past=conv.get("bare_half_past", False),
         bare_quarter_past=conv.get("bare_quarter_past", False),
         since_directional=conv.get("since_directional", False),

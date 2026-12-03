@@ -4371,6 +4371,58 @@ def _every_season_veto(tokens, match, spec) -> bool:
             and tokens[b - 1].text in spec.connectors.get("every", ()))
 
 
+def _concessive_season_veto(tokens, match, spec) -> bool:
+    """True for a bare season governed by a concessive focus particle.
+
+    "même en plein été" and "even in midsummer" say the season is the
+    unlikely case, not a point in time.  The particle (``marker_concessive.voc``)
+    must precede the season directly, with only prepositions, articles and the
+    intensifiers of ``marker_concessive_lead.voc`` between, and must not follow
+    a word of ``marker_concessive_not_after.voc`` ("quand même" is "anyway").
+    A clause opener (``marker_concessive_clause.voc``: "ook al", "चाहे") governs
+    every season word up to the next punctuation or line break.  A season with
+    a year or a relative marker ("even this summer") keeps its reading.
+    """
+    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+        return False
+    b = match.span[0]
+    if not any(t.text in spec.seasons for t in tokens[b:match.span[1]]):
+        return False
+    c = spec.connectors
+    particles = c.get("concessive", ())
+    openers = c.get("concessive_clause", ())
+    lead = (c.get("concessive_lead", frozenset()) | c.get("in", frozenset())
+            | c.get("during", frozenset()) | c.get("article", frozenset())
+            | c.get("of", frozenset()))
+    k = b
+    while k > 0 and not tokens[k].break_before:
+        n = _phrase_len_before(tokens, k, particles)
+        if n:
+            return not _phrase_len_before(tokens, k - n,
+                                          c.get("concessive_not_after", ()))
+        if tokens[k - 1].text not in lead:
+            break
+        k -= 1
+    k = b
+    while k > 0 and not tokens[k].break_before:
+        if _phrase_len_before(tokens, k, openers):
+            return True
+        if not tokens[k].one_space_before:
+            break
+        k -= 1
+    return False
+
+
+def _phrase_len_before(tokens, k, phrases) -> int:
+    """Word count of the phrase in ``phrases`` that ends just before token
+    ``k``, or 0."""
+    for phrase in phrases:
+        words = phrase.split()
+        if k >= len(words) and [t.text for t in tokens[k - len(words):k]] == words:
+            return len(words)
+    return 0
+
+
 def _num_preamble_named_day_idiom_veto(tokens, match, spec) -> bool:
     """True for a ``named_day_after``/``named_day_before`` match immediately
     preceded by a NUMBER token ("two days after tomorrow", "3 days before
@@ -4648,6 +4700,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
+            or _concessive_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
@@ -4656,6 +4709,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
+            or _habitual_holiday_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
             or _noun_homograph_veto(tokens, match, spec)
             or _name_cue_veto(tokens, match, spec))
@@ -4694,6 +4748,45 @@ _HOLIDAY_QUESTION_GAP = 3
 #: the most tokens between a holiday name and the article before a weekday
 #: ("christmas is on a friday")
 _HOLIDAY_SUBJECT_GAP = 2
+
+
+def _habitual_holiday_veto(tokens, match, spec) -> bool:
+    """True for a bare holiday name after a plain time preposition in a clause
+    with a word of ``marker_habitual_adverb.voc``.
+
+    "o bacalhau nunca falta na consoada" states a custom, not the date of the
+    next Christmas Eve.  A name with a year, a demonstrative or an offset has
+    more slots than HOLIDAY, or a word of "of" or a relative marker after it,
+    and keeps its reading, as does a name after "para", an adverb followed by a word of
+    ``marker_habitual_adverb_follow.voc`` ("nunca mais"), a clause with the
+    adverb in another clause and an utterance with a number.
+    """
+    adverbs = spec.connectors.get("habitual_adverb")
+    if not adverbs or match.construction != "holiday_ref" or set(match.slots) != {"HOLIDAY"}:
+        return False
+    cues = spec.connectors.get("on", frozenset()) | spec.connectors.get("in", frozenset())
+    i = match.slots["HOLIDAY"].index - 1
+    # "na consoada" is one cue word; "em a consoada" has an article after it
+    if i >= 0 and tokens[i].text not in cues and tokens[i].text in spec.connectors.get("article", ()):
+        i -= 1
+    if i < 0 or tokens[i].text not in cues:
+        return False
+    # a number may be a clock time or a date that the clause then dates
+    if any(c.isdigit() for t in tokens for c in t.text):
+        return False
+    first, last = match.span
+    # "natal de 2018", "consoada deste ano": the year or relative word that
+    # follows is composed onto the holiday
+    if last < len(tokens) and (tokens[last].text in spec.connectors.get("of", ())
+                               or tokens[last].text in spec.rel_markers):
+        return False
+    while first > 0 and not tokens[first].break_before:
+        first -= 1
+    while last < len(tokens) and not tokens[last].break_before:
+        last += 1
+    after = spec.connectors.get("habitual_adverb_follow", frozenset())
+    return any(t.text in adverbs and not (k + 1 < len(tokens) and tokens[k + 1].text in after)
+               for k, t in enumerate(tokens[first:last], first))
 
 
 def _holiday_weekday_question(tokens, match, spec) -> bool:
@@ -5288,6 +5381,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 and not tokens[start].break_before
                 and not _singular_at_hour(clk)):
             return False
+        if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
+            end += 1
         if end < len(tokens) and not (
                 tokens[end].break_before
                 or tokens[end].text in spec.clock_tails):
@@ -5449,7 +5544,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             rep = clk_match
     elif (not _week and len(clocks) == 1 and len(eff_dates) == 1
             and (_adjacent(eff_dates[0][0], clocks[0][0])
-                 or _fronted(eff_dates[0][0], clocks[0][0]))):
+                 or (eff_dates[0][0].construction != "season_ref"
+                     and _fronted(eff_dates[0][0], clocks[0][0])))):
         clk_match, clk_res = clocks[0]
         # "at 2 tonight tomorrow": the small hours of the named day's night
         # fall on the day after it.
@@ -5470,6 +5566,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             after_evening=eff_dates[0][0].construction in _NIGHT_AFTER_DAYS)
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
+    elif (len(clocks) == 1 and len(eff_dates) == 1
+            and eff_dates[0][0].construction == "season_ref"
+            and _clock_time_marked(clocks[0][0])
+            and _day_in_span(clocks[0][1].value, eff_dates[0][1].value)):
+        # a season is a frame, not a day: the marked clock inside it is the
+        # finer reading ("the summer concert starts at 18:00")
+        rep, res = clocks[0]
     elif label_consumed and not clocks and not dayparts:
         rep, res = eff_dates[0]
     elif (len(named_days) == 1 and len(subday_offsets) == 1
@@ -5542,11 +5645,24 @@ def _fold_apposed_weekday(resolved, spec, tokens, text):
 _POSSESSIVE = ("'s", "\u2019s")
 
 #: Most words between a day and the clock that closes its clause.
-_FRONTED_GAP = 8
+_FRONTED_GAP = 16
 
 #: Connector keys that join two distinct references.
 _SEPARATOR_KEYS = frozenset({"and", "or", "to", "from", "between", "until",
                              "since"})
+
+
+def _is_zone_abbreviation(token):
+    """Three to five letters written in capitals inside a mixed-case text
+    ("CET", "GMT"), as a zone follows a clock."""
+    return token.upper and 3 <= len(token.raw) <= 5 and token.raw.isalpha()
+
+
+def _day_in_span(day, span):
+    """True when the calendar day of ``day`` lies in ``span``."""
+    d = (day.start.year, day.start.month, day.start.day)
+    return ((span.start.year, span.start.month, span.start.day) <= d
+            < (span.end.year, span.end.month, span.end.day))
 
 
 #: Offset units whose count reaches a calendar week.
@@ -5804,7 +5920,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     if set(res.consumed) != read:
         return res
     start = res.value.start
-    if start.hour > 12:
+    if start.hour > 12 or (start.hour == 12
+                           and spec.conventions.lone_twelve_noon):
         return res
     midnight = anchor.replace(hour=0, minute=0, second=0, microsecond=0)
     tod = timedelta(hours=start.hour % 12, minutes=start.minute,

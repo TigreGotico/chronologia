@@ -63,8 +63,6 @@ def test_season_without_every_keeps_its_date(lang, text, want):
     assert day(text, lang) == want
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="TigreGotico/chronologia#1657: concessive season")
 @pytest.mark.parametrize("lang,text", [
     ("fr", "L'odeur de la cannelle me rappelle mon enfance, même en plein été."),
     ("nl", "Ik krijg meteen dat warme kerstgevoel, zelfs midden in de zomer."),

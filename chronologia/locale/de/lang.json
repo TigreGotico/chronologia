@@ -169,7 +169,8 @@
     "prefer_future": true,
     "bare_half_to": true,
     "bare_quarter_to": true,
-    "business_article_needs_lead": true
+    "business_article_needs_lead": true,
+    "lone_twelve_noon": true
   },
   "quantifiers": {
     "1": [

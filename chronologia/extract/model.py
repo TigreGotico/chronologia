@@ -257,6 +257,10 @@ class Conventions:
     # et" == 00:30, Frisian "healwei ienen") leave it off.  A fact, not logic --
     # the resolver reads it only when the toward-hour subtraction hits zero.
     toward_hour_12h: bool = False
+    # A lone spoken twelve is noon, not the next of noon and midnight.  German
+    # "12 Uhr" with no day-part word names noon: DWDS, "Mittag", 1a: "Mitte des
+    # Tages, (etwa) 12 Uhr".  Midnight takes a night word ("zwölf Uhr nachts").
+    lone_twelve_noon: bool = False
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
