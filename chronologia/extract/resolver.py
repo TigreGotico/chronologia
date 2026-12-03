@@ -1,31 +1,19 @@
 """Match + anchor + Conventions -> Resolution.  All date math lives here.
 
-Every construction's semantics are computed once, engine-side, shared by
-every language.  Notably the *sign* of a ``relative_offset`` is read from
-the marker's declared direction (``spec.directions``); a language cannot
-get the ago/hence direction wrong because it never writes the sign.
+The sign of a ``relative_offset`` comes from the marker's declared direction
+(``spec.directions``), never from the language.
 
-Resolution conventions (chosen once, documented, asserted in tests):
+* Pure-calendar constructions (``named_day``, ``weekday_ref``,
+  ``calendar_date``, ``iso_date``) return midnight of the resolved date.
+* ``relative_offset`` shifts the full anchor datetime and keeps its time of day.
 
-* pure-calendar constructions (``named_day``, ``weekday_ref``,
-  ``calendar_date``, ``iso_date``) return midnight of the resolved date;
-* ``relative_offset`` shifts the full anchor datetime, preserving its
-  time-of-day.
+An impossible or unrepresentable date never raises: :meth:`Resolver.resolve`
+returns ``None``. With ``impossible="raise"`` each calendar refusal is
+reported through :func:`chronologia.extract.impossible.decline` and the
+extractor raises :class:`~chronologia.ImpossibleDateError`.
 
-An impossible or unrepresentable date never raises: :meth:`resolve`
-returns ``None`` (the matcher offered a span the calendar rejects, so the
-construction simply did not fire).  A caller opts in to being told by passing
-``impossible="raise"`` to a public extractor: each refusal that the calendar
-causes is then reported through :func:`chronologia.extract.impossible.decline`
-and the extractor raises :class:`~chronologia.ImpossibleDateError`.  The
-default stays silent.
-
-The adopted-extension constructions land their resolvers here:
-``clock_time`` (with date composition), ``subdivision_time`` (alternative
-day subdivisions), ``scoped_ordinal``, ``season_ref``, ``cycle_ref``
-(named day cycles), ``regnal_date`` and ``roman_date``.  ``era_date``
-remains declared-but-unimplemented (era phrasing resolves through
-``reckoned_date`` / the eras layer) and raises ``NotImplementedError``.
+``era_date`` is declared but unimplemented (era phrasing resolves through
+``reckoned_date`` and the eras layer) and raises ``NotImplementedError``.
 """
 from __future__ import annotations
 
@@ -227,20 +215,6 @@ def _nth_iso_week_of_year(year: int, n: int) -> Optional[date]:
     return date.fromisocalendar(year, w, 1)
 
 
-def _nth_weekend_of_month(year: int, month: int, weekend_start: int,
-                          n: int) -> Optional[date]:
-    """The Saturday (locale ``weekend_start``, Mon=0) that opens the ``n``-th
-    weekend of ``month``/``year``; ``n < 0`` counts from the end (``-1`` =
-    last). A weekend belongs to the month its OPENING day falls in -- a
-    weekend straddling a month boundary (e.g. Sat Jan 31 / Sun Feb 1) counts
-    for the month the Saturday is in, not the one the Sunday spills into, so
-    "the first weekend of february" skips it and starts at the next Saturday
-    actually inside February. Returns ``None`` when the month has no such
-    occurrence (an out-of-range ordinal), same refusal policy as
-    :func:`_nth_weekday_of_month`."""
-    return _nth_weekday_of_month(year, month, weekend_start, n)
-
-
 def _add_months(dt: datetime, months: int) -> datetime:
     total = dt.month - 1 + months
     year = dt.year + total // 12
@@ -300,40 +274,24 @@ def _midnight(dt: datetime) -> datetime:
     return dt.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def _point_span(dt: datetime, unit: str) -> DateSpan:
-    """Half-open span of one ``unit``'s width starting at ``dt``.
+_POINT_WIDTH = {
+    "second": timedelta(seconds=1), "minute": timedelta(minutes=1),
+    "quarter_hour": timedelta(minutes=15), "hour": timedelta(hours=1),
+    "day": timedelta(days=1), "week": timedelta(days=7),
+    "fortnight": timedelta(days=14)}
+_POINT_MONTHS = {"month": 1, "year": 12, "decade": 120, "century": 1200,
+                 "millennium": 12000}
 
-    Width is the offset unit's granularity: day/week are fixed timedeltas,
-    month/year advance the calendar so the span tiles cleanly.
-    """
-    start = AstroDate.from_datetime(dt)
-    if unit == "minute":
-        end = AstroDate.from_datetime(dt + timedelta(minutes=1))
-    elif unit == "quarter_hour":
-        end = AstroDate.from_datetime(dt + timedelta(minutes=15))
-    elif unit == "hour":
-        end = AstroDate.from_datetime(dt + timedelta(hours=1))
-    elif unit == "day":
-        end = AstroDate.from_datetime(dt + timedelta(days=1))
-    elif unit == "week":
-        end = AstroDate.from_datetime(dt + timedelta(days=7))
-    elif unit == "fortnight":
-        end = AstroDate.from_datetime(dt + timedelta(days=14))
-    elif unit == "second":
-        end = AstroDate.from_datetime(dt + timedelta(seconds=1))
-    elif unit == "month":
-        end = AstroDate.from_datetime(_add_months(dt, 1))
-    elif unit == "year":
-        end = AstroDate.from_datetime(_add_months(dt, 12))
-    elif unit == "decade":
-        end = AstroDate.from_datetime(_add_months(dt, 120))
-    elif unit == "century":
-        end = AstroDate.from_datetime(_add_months(dt, 1200))
-    elif unit == "millennium":
-        end = AstroDate.from_datetime(_add_months(dt, 12000))
+
+def _point_span(dt: datetime, unit: str) -> DateSpan:
+    """Half-open span of one ``unit`` starting at ``dt``; calendar units advance by months."""
+    if unit in _POINT_WIDTH:
+        end = dt + _POINT_WIDTH[unit]
+    elif unit in _POINT_MONTHS:
+        end = _add_months(dt, _POINT_MONTHS[unit])
     else:
         raise ResolverInvariant(f"unsupported offset unit {unit!r}")
-    return DateSpan(start, end)
+    return DateSpan(AstroDate.from_datetime(dt), AstroDate.from_datetime(end))
 
 
 def _naive_end(span) -> datetime:
@@ -547,37 +505,17 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
                           force_today: bool = False,
                           anchor: Optional[datetime] = None
                           ) -> Optional[Resolution]:
-    """Apply a day-part word adjacent to an explicit clock as a MERIDIEM
-    hint on it, rather than a competing reading -- "evening at 9" is 21:00,
-    not a dropped "evening" plus a wrong-by-luck 09:00.
+    """Apply a day-part word next to a clock as a meridiem hint: "evening at 9" is 21:00.
 
-    The clock stays the pinpoint minute; the day-part just supplies the
-    AM/PM side of a bare 12-hour reading (a PM-side day-part -- see
-    :func:`_daypart_pm_side` -- shifts a spoken 1..11 by +12; an AM-side one
-    like ``morning`` leaves it alone).  Over an already-PINNED hour -- an
-    explicit am/pm marker on the clock itself, a 24-hour hour ``>= 13``, or
-    the literal midnight ``0`` -- the day-part must instead *agree* with
-    which side of noon that hour falls on (midnight only agrees with a
-    midnight-crossing "night"-shaped band); a genuine clash ("morning at
-    9pm") declines rather than silently pick a winner, the same refusal
-    convention a contradictory bare-hour-plus-meridiem clock already uses
-    (R57).
+    A PM-side day-part shifts a bare 1..11 by +12; an AM-side one leaves it.
+    An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must
+    agree with the day-part's side of noon; a clash ("morning at 9pm")
+    returns ``None``, as a contradictory clock does (R57).
 
-    ``force_today`` is set for an EXPLICIT-today day-part ("this evening",
-    "tonight", "vanavond") -- one that names today's band regardless of the
-    wall clock.  The clock's own resolution already ran its "roll to
-    tomorrow if already past" rule on the UNSHIFTED hour ("8" < the 10:00
-    anchor), which fires wrongly for a day-part that has not been shifted
-    into its PM band yet ("tonight at 8" == 20:00, not tomorrow).  Pinning
-    the date back to the day-part's own resolved day undoes that premature
-    roll; a bare, non-explicit day-part ("evening at 3") keeps the clock's
-    roll untouched, per the documented R117 convention.  That roll is only
-    kept when the shifted hour has passed too: "evening at 8" said at 12:00
-    is 20:00 the same day, as "at 8 in the evening" is, and said at 21:00 it
-    is 20:00 the next day.  ``anchor`` carries the moment the roll is tested
-    against.
-
-    Returns ``None`` on contradiction.
+    ``force_today`` marks an explicit-today day-part ("tonight"): the date is
+    pinned to the day-part's own day, undoing the clock's roll to tomorrow on
+    the unshifted hour. A bare day-part ("evening at 3") keeps the clock's
+    roll only when the shifted hour has passed at ``anchor`` too (R117).
     """
     c = clock_res.value.start
     hour = c.hour
@@ -798,29 +736,12 @@ class Resolver:
     }
 
     def _calendar_grain_offset(self, anchor, unit, step):
-        """A (possibly fractional) offset of a calendar-grain unit
-        (month/year/decade/century/millennium) -> a concrete datetime, or
-        ``None`` when the fraction has no defensible calendar reading.
+        """A possibly fractional offset of a calendar-grain unit -> a datetime, or ``None`` with no defensible reading.
 
-        A whole count steps through :func:`_add_months` exactly as before --
-        a year is 12 calendar months, a decade 120, a century 1200, a
-        millennium 12000.  A FRACTIONAL count is accepted where it converts
-        to a WHOLE number of months: "half a decade" is exactly 5 years (60
-        months), "a quarter of a century" exactly 25 years (300 months), "a
-        quarter of a decade" exactly 2.5 years (30 months) -- all of those
-        compose through the same calendar-month arithmetic with no rounding,
-        because decade/century/millennium are themselves whole multiples of
-        12 months.
-
-        ``month`` has no finer CALENDAR unit to exchange a fraction for (a
-        "half month" isn't a whole number of months), so a fractional month
-        count is read in plain-meaning DAYS instead: half a month is 15 days
-        (the ordinary English reading, not an exact half of the variable
-        28-31 day month), a quarter month is 7 days (floored from 7.5, so it
-        composes: four quarters of a month total 28 days, one short of a
-        full month, rather than overshooting it).  Any other fractional
-        month (thirds, tenths, ...) has no defensible day count and is
-        refused (``None``) rather than silently truncated to the anchor.
+        A fraction is accepted where it is a whole number of months ("half a
+        decade" is 60 months). A fractional month is read in plain days: a
+        half is 15, a quarter is 7 (floored from 7.5, so four quarters stay
+        under one month). Any other fractional month is refused.
         """
         months_per_unit = self._CALENDAR_GRAIN_MONTHS[unit]
         if unit == "month":
@@ -1455,25 +1376,14 @@ class Resolver:
         return Resolution(span, self._consumed(match))
 
     def _resolve_iso_week_ref(self, match, anchor):
-        """An ISO-8601 week: "week 32", "week 32 of 2026".  ISO weeks are
-        **Monday-based by the standard**, independent of the locale's civil
-        ``week_start`` convention (which only governs "this/next week"); week 1
-        is the week containing the year's first Thursday.  The span is the
-        seven days ``[Monday, next Monday)``.  A number naming no ISO week in
-        the year (0, or past the year's 52nd/53rd) does not fire.
+        """An ISO-8601 week: "week 32", "week 32 of 2026", "the 10th week of 2024" -> ``[Monday, next Monday)``.
 
-        The week number arrives either as a cardinal (``NUM`` -- "week 10 of
-        2024") or as an ordinal in the prose form (``ORD`` -- "the 10th week of
-        2024"); the two surfaces name the same week and MUST resolve to the
-        identical span.
-
-        With ``ordlast`` and no number ("the last week of 2026") the week is
-        the year's last ISO week, the one that contains 28 December.
-
-        The prose form names a week only with an ordinal: "duas semanas de
-        2026" and "uma semana de 2026" count weeks, so an ``ORD`` that was
-        not folded from an ordinal refuses.  A plural week noun refuses in
-        the matcher, which sees the noun.
+        ISO weeks start on Monday whatever the locale's ``week_start``; week 1
+        holds the year's first Thursday. A number outside the year's weeks does
+        not fire. ``NUM`` and ``ORD`` forms resolve to the same span. With
+        ``ordlast`` and no number the week is the one holding 28 December. The
+        prose form needs an ordinal: an ``ORD`` not folded from an ordinal
+        refuses ("duas semanas de 2026" counts weeks).
         """
         ord_tok = match.slots.get("ORD")
         if ord_tok is not None and not ord_tok.ordinal:
@@ -1494,28 +1404,12 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_iso_week_date(self, match, anchor):
-        """The ISO-8601 **week designator** literal (ISO 8601 §4.4.4.2):
-        ``YYYY-Www`` (a whole week) and ``YYYY-Www-D`` (one day of it).
+        """The ISO 8601 §4.4.4.2 week literal ``YYYY-Www`` (a week) or ``YYYY-Www-D`` (day 1 = Monday .. 7 = Sunday).
 
-        Per the standard, weeks begin on **Monday** and week 01 is the week
-        containing the year's first Thursday -- equivalently, the week
-        containing 4 January.  The year in the literal is the *ISO week-numbering
-        year*, which is not the calendar year at the boundaries: a long year has
-        53 weeks, and ``2020-W53`` legitimately starts 2020-12-28 and runs into
-        January 2021.  All of that arithmetic is delegated to
-        :meth:`datetime.date.fromisocalendar`, the standard-conforming
-        implementation, so no ISO week rule is restated here.
-
-        Spans: ``YYYY-Www`` -> the seven days ``[Monday, next Monday)``;
-        ``YYYY-Www-D`` -> the single day for ISO weekday ``D`` (1 = Monday
-        .. 7 = Sunday).
-
-        **Refusal policy.** A literal that names no week or no weekday resolves
-        to ``None`` -- the construction simply does not fire -- rather than
-        degrading to some wider reading.  ``2024-W53`` (2024 has only 52 ISO
-        weeks), ``2024-W00``, ``2024-W99``, ``2024-W10-0`` and ``2024-W10-8``
-        are all ``None``.  Returning the enclosing year for these would be a
-        confidently wrong answer, which is worse than no answer at all.
+        The year is the ISO week-numbering year: ``2020-W53`` starts
+        2020-12-28. :meth:`datetime.date.fromisocalendar` does the arithmetic.
+        A literal naming no week or weekday ("2024-W53", "2024-W00",
+        "2024-W10-8") returns ``None`` rather than a wider reading.
         """
         raw = match.slots["ISOWEEK"].text
         # the week number is one or two digits (the standard pads it, real
@@ -1570,7 +1464,7 @@ class Resolver:
         Saturday/Sunday pair whose Saturday (the locale's ``weekend_start``
         day) falls in the named month, reusing the same weekend-opens-the-day
         machinery as :meth:`_resolve_weekend_ref` / :meth:`_resolve_rel_span_weekend`
-        (:func:`_nth_weekend_of_month`).
+        (:func:`_nth_weekday_of_month` with the weekend's opening day).
 
         The month's year follows the rule of a bare month (ruling 1,
         :meth:`_month_year`): an explicit YEAR wins; otherwise a month that
@@ -1611,13 +1505,13 @@ class Resolver:
         weekend_start = self.conventions.weekend_start
 
         def weekend_end(y):
-            day = _nth_weekend_of_month(y, month, weekend_start, n)
+            day = _nth_weekday_of_month(y, month, weekend_start, n)
             return (None if day is None
                     else datetime(day.year, day.month, day.day)
                     + timedelta(days=2))
 
         year = self._part_year(year, bare, month, anchor, weekend_end)
-        value = _nth_weekend_of_month(year, month, weekend_start, n)
+        value = _nth_weekday_of_month(year, month, weekend_start, n)
         if value is None:                            # no such Nth weekend
             # a year the speaker did not name is only the anchor's: some
             # other year may hold the weekend
@@ -2135,25 +2029,13 @@ class Resolver:
     _HALF_SCOPES = {"decade": 10, "century": 100, "millennium": 1000}
 
     def _resolve_half_period(self, match, anchor):
-        """"the first/second half of <period>": the calendar half of a year,
-        decade, century or millennium -- or, over a NAMED MONTH, the
-        arithmetic half of that month's span.  Year/decade/century/millennium
-        halves are calendar-clean -- the year splits at July 1 (not the
-        arithmetic mid-instant), a decade/century at its midpoint year -- so
-        consecutive halves tile with no gap.  A month is short enough that no
-        such rounding is needed (the same reasoning ``month_fuzzy``'s
-        early/mid/late thirds already use): the month order below slices via
-        :func:`chronologia.subdivide`'s exact elapsed-microsecond convention,
-        so "the first half of august" (31 days) is Aug 1 .. Aug 16 12:00, and
-        "the first half of february" is Feb 1 .. Feb 15 (28-day February) or
-        Feb 1 .. Feb 15 12:00 (leap February, 29 days).
+        """"the first/second half of <period>": the calendar half of a year, decade, century or millennium, or the half of a named month.
 
-        ``ordlast`` ("last half of august", "last half of 2027") is a literal
-        connector, not a slot -- it carries no token in ``match.slots`` the
-        way the spelled ``NUM`` ordinal does, so its order's absence of
-        ``NUM`` is itself the signal (mirrors ``_resolve_scoped_ordinal``'s
-        ``ORD``-absent-means-``ordlast`` read): "last" selects the FINAL
-        half, n=2, the same value "second" already spells out."""
+        A year splits at July 1, a decade or century at its midpoint year, so
+        halves tile. A month is sliced by :func:`chronologia.subdivide`'s exact
+        elapsed time ("first half of august" is Aug 1 .. Aug 16 12:00). With no
+        ``NUM`` slot the order is ``ordlast``: n = 2.
+        """
         num_tok = match.slots.get("NUM")
         n = int(num_tok.value) if num_tok is not None else 2
         if n not in (1, 2):
@@ -2679,25 +2561,12 @@ class Resolver:
         return Resolution(DateSpan(start, end), self._consumed(match))
 
     def _resolve_decade_bc(self, match, anchor):
-        """"the 300s bc" / "os anos 300 ac": a *base-number* decade on the BC
-        axis.
+        """"the 300s bc": the BC years 309..300 as a base-number decade.
 
-        Unlike the ordinal ``scoped_bc`` decade ("the 2nd decade bc", counting
-        1st/2nd/... decade back from AD 1), this names a decade by its base
-        year the way an AD decade does ("the 1990s"): the BC-labelled years
-        ``N .. N+9`` -- the "three-hundreds BC" are 309..300 BC.
-
-        Convention (documented, tiled with ``scoped_bc``): both edges are
-        derived through the same ``before_christ`` era registry ``scoped_bc``
-        uses for its century boundaries, so the two families agree on where a
-        BC year sits.  The older edge (span start) is the ``(N+9)``-th BC year;
-        the younger edge (span end, exclusive) is the ``(N-1)``-th BC year --
-        the first year already in the next, more-recent decade -- so
-        consecutive decades tile with no gap.  In astronomical numbering
-        (``X`` BC == year ``1 - X``): "the 300s bc" -> ``[-308, -298)``, "the
-        290s bc" -> ``[-298, -288)``.  ``N`` must be a positive whole ten;
-        anything else does not name a decade and the construction does not
-        fire.
+        Both edges come from the ``before_christ`` era registry, as in
+        ``scoped_bc``, so consecutive decades tile: "the 300s bc" is
+        ``[-308, -298)`` and "the 290s bc" is ``[-298, -288)`` in astronomical
+        numbering (X BC is year 1 - X). ``N`` must be a positive whole ten.
         """
         from chronologia import resolve_era
         n = int(match.slots["NUM"].value)
@@ -2868,34 +2737,15 @@ class Resolver:
     _MONTH_CARDINAL = {3: "march", 6: "june", 9: "september", 12: "december"}
 
     def _resolve_solar_event(self, match, anchor):
-        """"the summer solstice", "vernal equinox 2017", "march equinox 2000".
+        """"the summer solstice", "vernal equinox 2017", "march equinox 2000": the civil day of the event.
 
-        A season-qualified (or month-named) equinox/solstice resolves to the
-        astronomical event's civil DAY, computed by the Meeus ch.27 machinery
-        in :mod:`chronologia.equinoxes` -- a location-independent instant,
-        unlike sunrise/sunset (which need coordinates and are unsupported).
-        The whole-day span mirrors a single-day holiday; the minute-level
-        instant precision is documented in ``chronologia.equinoxes``.
-
-        The qualifier names which of the four cardinal events is meant.  A
-        season word ("summer") is read hemisphere-aware, exactly as
-        ``season_ref`` is: the event that OPENS that astronomical season (north
-        summer -> June solstice, south summer -> December solstice).  The formal
-        names "vernal"/"autumnal" (SOLARQUAL) map to spring/autumn; a month name
-        ("June solstice", "March equinox") names its cardinal event directly.
-        A pairing whose event word contradicts its qualifier ("summer equinox")
-        does not resolve.
-
-        Which year:
-
-        * an explicit ``YEAR`` slot -> that year;
-        * bare (no year) -> the next occurrence ON OR AFTER the anchor date,
-          exactly as a bare holiday: from an anchor past the June solstice,
-          "the summer solstice" is next year's.
-
-        A BARE "the solstice"/"the equinox" with no qualifier does not match
-        this construction at all (no order lacks the qualifier), so it stays
-        unresolved -- the event is ambiguous between the two solstices/equinoxes.
+        The instant comes from Meeus ch. 27 in :mod:`chronologia.equinoxes`.
+        A season word picks the event that opens that season, by hemisphere as
+        ``season_ref`` does; "vernal"/"autumnal" map to spring/autumn; a month
+        name names its event directly. A qualifier that contradicts its event
+        ("summer equinox") does not resolve. Without a ``YEAR`` slot the next
+        occurrence on or after the anchor date is used. A bare "the solstice"
+        has no matching order and stays unresolved.
         """
         from chronologia.equinoxes import (CARDINAL_KIND, equinox_instant,
                                            season_cardinal)

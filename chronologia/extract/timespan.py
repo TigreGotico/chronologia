@@ -23,7 +23,7 @@ import threading
 import unicodedata
 from contextvars import ContextVar
 from datetime import MAXYEAR, MINYEAR, datetime, timedelta
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, WideDuration
@@ -38,10 +38,11 @@ from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
-                                         alarm_marker_span,
+                                         alarm_marker_span, follows_place_noun,
+                                         is_date_part,
                                          is_alarm_bare_range,
                                          week_idiom_state)
-from chronologia.extract.model import (LangSpec, Resolution, Token)
+from chronologia.extract.model import (LangSpec, Reason, Resolution, Token)
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           fold_tokens, join_extents,
@@ -49,6 +50,7 @@ from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           require_text)
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               _daypart_band,
+                                              _daypart_pm_side,
                                               _hour_in_daypart,
                                               compose_date_clock,
                                               compose_date_daypart,
@@ -59,16 +61,37 @@ from chronologia.extract.tokenizer import (Tokenizer, _ISO, _NUMDATE_ANY,
                                            _SLASHFRAC)
 
 
-class DateSpanResult(NamedTuple):
+class _SpanAndRemainder(NamedTuple):
+    span: DateSpan
+    remainder: str
+
+
+class DateSpanResult(_SpanAndRemainder):
     """Return of :func:`extract_timespan`: a span and the leftover text.
 
     A plain 2-tuple ``(span, remainder)`` for unpacking, plus the named fields
     ``.span`` (a :class:`~chronologia.astrodate.DateSpan`) and ``.remainder``.
+    ``.reasons`` is a frozenset of :class:`~chronologia.Reason` that says why
+    the reading has a low confidence; it is empty for a sure reading and is
+    no part of the tuple or of equality.
     Named ``DateSpanResult`` because it wraps a :class:`DateSpan`; sibling of
     :class:`DurationResult` / :class:`RecurrenceResult`.
     """
-    span: DateSpan
-    remainder: str
+    reasons: frozenset = frozenset()
+
+    def __new__(cls, span, remainder, reasons=frozenset()):
+        self = super().__new__(cls, span, remainder)
+        self.reasons = frozenset(reasons)
+        return self
+
+    def __getnewargs__(self):
+        return (*self, self.reasons)
+
+    def __repr__(self):
+        text = super().__repr__()
+        if not self.reasons:
+            return text
+        return f"{text[:-1]}, reasons={set(self.reasons)!r})"
 
 
 #: Deprecated former name of :class:`DateSpanResult`, kept as an alias through
@@ -3285,6 +3308,8 @@ def extract_timespan(
         jurisdiction: Optional[str] = None,
         enable: Tuple[str, ...] = (),
         scale: Optional[str] = None,
+        *,
+        refuse: frozenset = frozenset(),
 ) -> Optional[DateSpanResult]:
     """Extract a :class:`~chronologia.DateSpan` from natural-language ``text``.
 
@@ -3334,6 +3359,11 @@ def extract_timespan(
     that is no date still gives ``None``, and a call that finds a reading
     returns it.
 
+    ``refuse`` is a set of :class:`~chronologia.Reason`.  A reading with one
+    of these reasons is dropped, and so is any part of the words that gave
+    it the reason.  The default refuses nothing: a weak reading is returned
+    with its ``reasons``.
+
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that names nothing temporal, the empty string included, returns
     ``None``.
@@ -3343,8 +3373,14 @@ def extract_timespan(
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    readings = read(text, lang, anchor, jurisdiction, enable, scale, first=True)
+    token = _refused.set(frozenset(refuse))
+    try:
+        readings = read(text, lang, anchor, jurisdiction, enable, scale,
+                        first=True)
+    finally:
+        _refused.reset(token)
     res = None
+    reasons = frozenset()
     if readings:
         got = readings[0]
         if got.kind == "span":
@@ -3352,12 +3388,13 @@ def extract_timespan(
         else:
             res = _point_result(text, got.tokens, got.span, got.claimed,
                                 got.match, _timespan_engine(lang), anchor)
+            reasons = got.match.reasons
     if res is None:
         if raising():
             from .nseries import _recur_ctx, _recur_scoped_ordinal
             _recur_scoped_ordinal(_recur_ctx(text, lang, anchor))
         return None
-    out = DateSpanResult(*res)
+    out = DateSpanResult(*res, reasons)
     if out.remainder and _is_whole_duration(text, lang):
         # The noun that opens a clock time is the same one that counts hours,
         # so "2 hodiny 30 minut" -- two and a half hours -- reads as two
@@ -4679,6 +4716,37 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     return prev.text in determiners or prev.spelled in determiners
 
 
+#: the reasons the caller of ``extract_timespan`` refuses
+_refused: ContextVar[frozenset] = ContextVar("refused_reasons",
+                                             default=frozenset())
+
+
+def _refused_reason_veto(tokens, match, spec) -> bool:
+    """True for a reading with a refused reason, and for any reading that
+    takes part of the day, month or year run of a refused place name
+    ("avenida 25 de abril de 1974"), so that no part of the name is read."""
+    refused = _refused.get()
+    if not refused:
+        return False
+    if match.reasons & refused:
+        return True
+    if Reason.LOCATION_NAME not in refused:
+        return False
+    of = spec.connectors.get("of", ())
+    first = match.span[0]
+    if not is_date_part(tokens[first], spec):
+        return False
+    while first > 0 and not tokens[first].break_before:
+        if is_date_part(tokens[first - 1], spec):
+            first -= 1
+        elif (first > 1 and tokens[first - 1].text in of
+                and is_date_part(tokens[first - 2], spec)):
+            first -= 2
+        else:
+            break
+    return follows_place_noun(tokens, first, spec)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -4691,7 +4759,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     so the shorter correct reading (a year_ref, a named_day, or nothing)
     survives.
     """
-    return (_new_year_definite_article_veto(tokens, match, spec)
+    return (_refused_reason_veto(tokens, match, spec)
+            or _new_year_definite_article_veto(tokens, match, spec)
             or _bare_be_trailing_veto(tokens, match, spec)
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
@@ -4863,6 +4932,20 @@ def _has_weekday_question_phrase(tokens, start, end, spec) -> bool:
     return False
 
 
+def _is_day_month_name(name, spec) -> bool:
+    """True for a holiday surface that is a day and a month ("25 de abril")."""
+    words = name.split()
+    return words[0].isdigit() and any(w in spec.months for w in words[1:])
+
+
+def _year_follows(tokens, end, spec) -> bool:
+    """True when a four-digit year stands at ``end``, or after one "of" word."""
+    if end < len(tokens) and tokens[end].text in spec.connectors.get("of", ()):
+        end += 1
+    return (end < len(tokens) and tokens[end].is_number
+            and len(tokens[end].text) == 4 and tokens[end].text.isdigit())
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -4877,7 +4960,9 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     morning") is kept.
     A name made with a weekday or the word for
     day ("easter sunday", "dia de natal") names a day as a weekday does and
-    needs no cue.
+    needs no cue; so does a name that is a day and a month ("25 de abril")
+    with a year after it, where it is a date; without a year it may be a
+    street or a bridge.
     """
     if match.construction != "holiday_ref":
         return False
@@ -4898,6 +4983,9 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
             and tokens[i - 1].text
             in spec.connectors.get("holiday_noun_veto", ())):
         return True
+    if (_is_day_month_name(match.slots["HOLIDAY"].text, spec)
+            and _year_follows(tokens, end, spec)):
+        return False
     if end == len(tokens):
         if (len(tokens) <= _HOLIDAY_QUERY_TOKENS
                 and (i < 0 or tokens[i].text not in of)):
@@ -5203,10 +5291,38 @@ def _is_whole_year(span) -> bool:
             == (s.year + 1, 1, 1, 0, 0))
 
 
+def _fold_dated_holiday_years(resolved, engine, tokens):
+    """Give each holiday named by a day and a month ("25 de abril") the year
+    that follows it, with or without "de": "25 de abril de 1974" is 1974-04-25,
+    whatever else the sentence holds."""
+    spec = engine.spec
+    of = spec.connectors.get("of", ())
+    out = list(resolved)
+    for hm, hr in resolved:
+        if (hm.construction != "holiday_ref" or "YEAR" in hm.slots
+                or not _is_day_month_name(hm.slots["HOLIDAY"].text, spec)):
+            continue
+        end = hm.span[1]
+        gap = [end] if end < len(tokens) and tokens[end].text in of else []
+        for ym, yr in out:
+            if (ym.span[0] == end + len(gap)
+                    and ym.construction != "holiday_ref"
+                    and _is_whole_year(yr.value)):
+                folded = engine.resolver.holiday_in_year(
+                    hm, yr.value.start.year,
+                    sorted(set(yr.consumed) | set(gap) | set(hr.consumed)))
+                if folded is not None:
+                    out = [(hm, folded) if m is hm else (m, r)
+                           for m, r in out if m is not ym]
+                break
+    return out
+
+
 def _fold_year_holiday(resolved, engine, tokens):
     """Fold a whole-year reading into the one holiday beside it: "this year
     at christmas", "quest'anno a natale" name that year's christmas, not the
     year.  The two stand in one sentence."""
+    resolved = _fold_dated_holiday_years(resolved, engine, tokens)
     years = [(m, r) for m, r in resolved if _is_whole_year(r.value)
              and m.construction != "holiday_ref"]
     holidays = [(m, r) for m, r in resolved if m.construction == "holiday_ref"
@@ -5224,6 +5340,10 @@ def _fold_year_holiday(resolved, engine, tokens):
         return resolved
     return [(hm, folded) if m is hm else (m, r)
             for m, r in resolved if m is not ym]
+
+
+#: Longest span a day-sized frame may have; a clock joins only a frame this short.
+_ONE_DAY_FRAME = timedelta(hours=36)
 
 
 def _compose(resolved, engine, tokens, anchor=None, text=None):
@@ -5398,7 +5518,28 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             or (i > day.span[1] and tokens[i].break_before)
             for i in range(day.span[1], start))
 
+    def _fronted_small_hour(dp, clk):
+        # "tonight I sleep at 3": a bare small hour that the night holds as
+        # 03:00 has no 15:00 in the night, so the clock stays apart from the
+        # part of the day.  A pinned hour (am/pm, 24-hour, zone) is not bare.
+        clk_match, clk_res = clk
+        end = clk_match.span[1]
+        hour = clk_res.value.start.hour
+        if (clk_match.slots.get("MERIDIEM") is not None
+                or (end < len(tokens) and _is_zone_abbreviation(tokens[end]))
+                or not 0 < hour < 12):
+            return False
+        name = spec.dayparts[dp[0].slots["DAYPART"].text]
+        return (_daypart_pm_side(name) and _hour_in_daypart(name, hour)
+                and not _hour_in_daypart(name, hour + 12))
+
     _articles = frozenset(spec.connectors.get("article", ()))
+    _in_words = spec.connectors.get("in", frozenset())
+
+    def _framed_by_in(m):
+        # "in summer ...", "no verão ...": the season is a frame.  "de verão"
+        # and "summer concert" use it as a modifier of a noun.
+        return tokens[m.span[0]].text in _in_words
 
     def _composition_glue(a, b):
         """Uncovered glue tokens strictly BETWEEN two composing matches
@@ -5490,11 +5631,31 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                                and _joined.value.start.hour != 0
                                and _hour_in_daypart(
                                    _name, _joined.value.start.hour))
+    # "half past seven at night": a day part right after a clock that has no
+    # am/pm of its own sets the half of the day and keeps the minutes.
+    _clock_then_daypart = (
+        len(clocks) == 1 and len(dayparts) == 1
+        and all(d[0].span[1] <= clocks[0][0].span[0] for d in eff_dates)
+        and len(eff_dates) <= 1
+        and clocks[0][0].slots.get("MERIDIEM") is None
+        and clocks[0][0].span[1] <= dayparts[0][0].span[0]
+        and _clock_time_marked(clocks[0][0])
+        and _adjacent(clocks[0][0], dayparts[0][0])
+        and _same_sentence(clocks[0][0], dayparts[0][0])
+        and "REL_MARKER" not in dayparts[0][0].slots
+        and not tokens[dayparts[0][0].span[0]].break_before)
+    if _clock_then_daypart:
+        _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
+        _clock_then_daypart = compose_daypart_clock(
+            clocks[0][1], dayparts[0][1], _name, False, False,
+            anchor) is not None
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
-            and (_clock_date_daypart
+            and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
                      and (_adjacent(dayparts[0][0], clocks[0][0])
-                          or _fronted(dayparts[0][0], clocks[0][0]))))):
+                          or (_fronted(dayparts[0][0], clocks[0][0])
+                              and not _fronted_small_hour(dayparts[0],
+                                                          clocks[0])))))):
         # A day-part word PRECEDING an explicit clock ("evening at 9") is a
         # meridiem HINT on it, not a competing reading: the two must
         # COMPOSE, with the clock as the pinpoint, rather than one silently
@@ -5544,7 +5705,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             rep = clk_match
     elif (not _week and len(clocks) == 1 and len(eff_dates) == 1
             and (_adjacent(eff_dates[0][0], clocks[0][0])
-                 or (eff_dates[0][0].construction != "season_ref"
+                 or (not (len(dayparts) == 1 and len(clocks) == 1
+                          and dayparts[0][0].span[1] <= clocks[0][0].span[0]
+                          and _fronted_small_hour(dayparts[0], clocks[0]))
+                     and eff_dates[0][1].value.end - eff_dates[0][1].value.start
+                     <= _ONE_DAY_FRAME
                      and _fronted(eff_dates[0][0], clocks[0][0])))):
         clk_match, clk_res = clocks[0]
         # "at 2 tonight tomorrow": the small hours of the named day's night
@@ -5568,6 +5733,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
     elif (len(clocks) == 1 and len(eff_dates) == 1
             and eff_dates[0][0].construction == "season_ref"
+            and not _framed_by_in(eff_dates[0][0])
             and _clock_time_marked(clocks[0][0])
             and _day_in_span(clocks[0][1].value, eff_dates[0][1].value)):
         # a season is a frame, not a day: the marked clock inside it is the
@@ -6266,7 +6432,9 @@ class Candidate:
       passed in, before any normalisation, from the first to the last character
       this reading consumed, so ``text[start:end]`` is the phrase it read.  Words
       the reading left over between those two ends stay in ``remainder`` and
-      inside the span.  ``None`` only when no consumed token has a position.
+      inside the span.  ``None`` only when no consumed token has a position;
+    * ``reasons`` -- the :class:`~chronologia.Reason` values that say why the
+      confidence is low; empty for a sure reading, and no part of equality.
     """
 
     span: DateSpan
@@ -6274,6 +6442,7 @@ class Candidate:
     confidence: float
     construction: str
     char_span: Optional[Tuple[int, int]] = None
+    reasons: frozenset = field(default=frozenset(), compare=False)
 
 
 @reports_impossible
@@ -6358,7 +6527,8 @@ def extract_candidates(
         rank = (0 if got.primary else 1, -got.confidence,
                 0 if got.selected else 1, at[0], at[0] - at[1])
         scored.append((rank, Candidate(got.span, got.remainder, got.confidence,
-                                       got.construction, got.chars)))
+                                       got.construction, got.chars,
+                                       got.match.reasons)))
     # A range or open range ("june 5 to june 12", "since 2019") is
     # extract_timespan's own answer, which the matcher never enumerates: it is
     # the PRIMARY candidate, and a single candidate with the same span is

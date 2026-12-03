@@ -86,16 +86,16 @@ CASES = [
     ("de", "wie ist das wetter am mittwoch um 11 uhr mittags",
      datetime(2017, 6, 27), datetime(2017, 6, 28, 11, 0),
      "wie ist das wetter"),
-]
-
-# rows of the issue that still read wrong
-OPEN = [
     ("de", "setze den frisörtermin auf halb neun am abend",
      datetime(2017, 6, 27), datetime(2017, 6, 27, 20, 30),
      "setze den frisörtermin auf"),
     ("de", "wie ist das wetter am mittwoch um 7 uhr 30 am abend",
      datetime(2017, 6, 27), datetime(2017, 6, 28, 19, 30),
      "wie ist das wetter"),
+]
+
+# rows of the issue that still read wrong
+OPEN = [
     ("es", "tarde a las 4:30", datetime(2026, 10, 17, 12, 0),
      datetime(2026, 10, 17, 16, 30), ""),
     ("it", "stasera 10", datetime(2026, 10, 17, 12, 0),

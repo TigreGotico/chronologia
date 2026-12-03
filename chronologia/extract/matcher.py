@@ -15,12 +15,14 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, FrozenSet, List, Optional, Tuple
+
+from numtag import Reason as NumberReason
 
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
 from chronologia.extract.compiler import CompiledSpec
-from chronologia.extract.model import (LangSpec, Match, SlotElement,
+from chronologia.extract.model import (LangSpec, Match, Reason, SlotElement,
                                            Token)
 
 # the literal shapes a slot may bind are exactly the shapes the tokenizer kept
@@ -33,6 +35,30 @@ _NUMDATE = re.compile(tokenizer._NUMDATE_ANY)
 _CLOCK = re.compile(tokenizer._CLOCK)
 _DAYMONTH = re.compile(tokenizer._SLASHFRAC)
 _PADDAYMONTH = re.compile(r"\d{2}/\d{2}")
+
+
+def is_date_part(token: Token, spec: LangSpec) -> bool:
+    """True for a day or year number, a month, or a holiday name written as a
+    day and a month ("25 de abril"); a name that starts with an article
+    ("le 14 juillet") starts with a word that is no part of the date."""
+    return (token.is_number or token.text in spec.months
+            or (token.text in spec.holidays
+                and token.text.split()[0].isdigit()))
+
+
+def follows_place_noun(tokens: Tuple[Token, ...], first: int,
+                       spec: LangSpec) -> bool:
+    """True when the date part ``tokens[first]`` directly follows a place noun,
+    with no break between and at most one place link word."""
+    nouns = spec.connectors.get("place_noun", frozenset())
+    if (not nouns or first == 0 or tokens[first].break_before
+            or not is_date_part(tokens[first], spec)):
+        return False
+    before = first - 1
+    if (tokens[before].text in spec.connectors.get("place_link", frozenset())
+            and before > 0 and not tokens[before].break_before):
+        before -= 1
+    return tokens[before].text in nouns
 
 
 def _calendar_for_surface(spec: LangSpec, surface: str):
@@ -1599,7 +1625,30 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
-        return self._flag_counted_hours(tokens, out)
+        return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
+
+    def _flag_place_names(self, tokens: Tuple[Token, ...],
+                          cands: List[MatchCandidate]) -> List[MatchCandidate]:
+        """Mark each date or holiday that directly follows a place noun.
+
+        A day and a month right after a word of ``marker_place_noun.voc``
+        ("avenida 25 de abril") is a street, a bridge or a square more often
+        than a date.  The reading stays and carries ``Reason.LOCATION_NAME``.
+        A comma, a colon or any other break, or any word between, leaves the
+        date plain.  Only a word of ``marker_place_link.voc`` ("rue du 4
+        septembre") may stand between the noun and the date.
+        """
+        flagged: List[MatchCandidate] = []
+        for cand in cands:
+            match = cand.match
+            if (("MONTH" in match.slots or "HOLIDAY" in match.slots)
+                    and follows_place_noun(tokens, match.span[0], self.spec)):
+                cand = MatchCandidate(
+                    replace(match,
+                            reasons=match.reasons | {Reason.LOCATION_NAME}),
+                    cand.precedence)
+            flagged.append(cand)
+        return flagged
 
     def _flag_counted_hours(self, tokens: Tuple[Token, ...],
                             cands: List[MatchCandidate]) -> List[MatchCandidate]:
@@ -1640,7 +1689,7 @@ class ConstructionMatcher:
             elif (_is_bare_hour(match) and end < len(tokens)
                     and not tokens[end].break_before
                     and not tokens[end - 1].raw.endswith(".")
-                    and tokens[end].text in nouns
+                    and self._counted_noun_follows(tokens, match, nouns)
                     and (_connector_span("alarm_at", tokens, start, self.spec)
                          or any(t.text in prepositions for t in
                                 tokens[max(0, start - 1):
@@ -1649,6 +1698,27 @@ class ConstructionMatcher:
                                       cand.precedence)
             flagged.append(cand)
         return flagged
+
+    def _counted_noun_follows(self, tokens: Tuple[Token, ...], match: Match,
+                              nouns: FrozenSet[str]) -> bool:
+        """Does a counted noun follow the hour of a bare-hour clock?
+
+        An hour that is the indefinite article ("um eine kleine Sekunde")
+        also reads past one attributive adjective, a word that ends in one
+        of ``marker_attributive_ending.voc`` and is no clock word.  A numeral
+        keeps the direct test: "um fünf kleine Kinder" is five o'clock.
+        """
+        end = match.span[1]
+        if tokens[end].text in nouns:
+            return True
+        mention = tokens[match.slots["HOUR"].index].mention
+        word = tokens[end]
+        return (mention is not None and NumberReason.ARTICLE in mention.reasons
+                and end + 1 < len(tokens) and not tokens[end + 1].break_before
+                and word.text.endswith(tuple(self.spec.connectors.get(
+                    "attributive_ending", ())))
+                and word.text not in self.spec.connectors.get("oclock", ())
+                and tokens[end + 1].text in nouns)
 
     def _subject_opens(self, tokens: Tuple[Token, ...], marker: int) -> bool:
         """Whether the words before ``tokens[marker]`` are its subject alone

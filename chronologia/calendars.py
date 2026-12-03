@@ -1,49 +1,33 @@
 """Pure arithmetic calendar conversions through a Julian Day Number hub.
 
-Every calendar converts to and from an integer **Julian Day Number** (JDN,
-the astronomical count with the noon epoch, so ``gregorian_to_jdn(2000, 1,
-1) == 2451545``).  JDN is the single interchange hub: to convert Hijri ->
-Hebrew you go Hijri -> JDN -> Hebrew.  Nothing here imports the engine and
-nothing here is language-aware; this module is math only.
+Every calendar converts to and from an integer Julian Day Number (JDN, noon
+epoch, ``gregorian_to_jdn(2000, 1, 1) == 2451545``); Hijri to Hebrew goes
+Hijri -> JDN -> Hebrew.  This module is math only: no engine imports, no
+language awareness, no holiday resolution.
 
-Scope: **arithmetic** calendars whose rules are deterministic tables.  No
-observational/astronomical calendars (sighting-based Hijri, Chinese) and no
-holiday resolution.  Tabular Hijri can differ by +-1 day from an
-observation-based sighting; that caveat is documented on ``islamic_civil``.
+Scope: arithmetic calendars with deterministic rules.  Observational calendars
+(sighting-based Hijri, Chinese) are out of scope; tabular Hijri can differ from
+a sighting by +-1 day (see ``islamic_civil``).  The Burmese and Javanese
+lunisolar calendars are excluded: their leap rules are era-specific or reported
+inconsistently, and no canonical source pins a verifiable rule.
 
-Deliberately excluded: the **Burmese** and **Javanese** lunisolar calendars.
-The Burmese watat (intercalary month) rests on an apparent-solar-longitude
-excess with era-specific royal-decree exceptions; the Javanese windu leap
-positions and the 120-year kurup correction are reported inconsistently across
-sources.  No downloaded canonical source pins a verifiable rule with datable
-gold values for either.
+Algorithm sources:
 
-Every algorithm is transcribed from a downloaded canonical source, never
-from a conversion library:
-
-* Gregorian/Julian JDN pair -- Fliegel & Van Flandern (1968), CACM 11(10):657,
-  the integer algorithm reproduced in the Explanatory Supplement to the
-  Astronomical Almanac (Richards).  Cross-checked against the USNO Julian
-  Date reference.
-* Islamic (tabular/civil) and Hebrew (molad + dechiyot) -- Dershowitz &
-  Reingold, "Calendrical Calculations", Software--Practice & Experience
-  20(9):899-928 (1990), transcribed from the Lisp in that paper;
-  the paper works in "absolute dates" (RD, fixed day count with RD 1 =
-  proleptic Gregorian 0001-01-01), converted to JDN here by the constant
+* Gregorian/Julian JDN pair: Fliegel & Van Flandern (1968), CACM 11(10):657,
+  as reproduced in the Explanatory Supplement to the Astronomical Almanac.
+  Cross-checked against the USNO Julian Date reference.
+* Islamic (tabular) and Hebrew (molad + dechiyot): Dershowitz & Reingold,
+  *Calendrical Calculations*, Software--Practice & Experience 20(9):899-928
+  (1990).  Their absolute date RD (RD 1 = 0001-01-01 Gregorian) converts by
   ``JDN = RD + 1721425``.
-* French Republican (Romme arithmetic variant) and Bahá'í (arithmetic
-  Badí', pre-2015 Gregorian-locked Naw-Rúz) -- the arithmetic rules and
-  epochs from the published reference tables, both built directly on the
-  Gregorian JDN conversion above.
+* French Republican (Romme arithmetic) and Baha'i (arithmetic Badi', Naw-Ruz
+  locked to the Gregorian calendar before 2015): published reference tables,
+  built on the Gregorian JDN conversion.
 
-Hebrew month numbering (documented decision): this module uses the
-**ecclesiastical / biblical** numbering of Dershowitz & Reingold, Nisan = 1
-... Tishri = 7 ... Adar (II) = 12/13.  The civil new year (Rosh HaShanah)
-therefore falls on 1 Tishri = month 7.  This numbering is used because the
-paper's epoch constant and every intermediate formula are derived under it;
-adopting the civil numbering (Tishri = 1) would silently break the cited
-arithmetic.  Vocabulary that names the months for a language must map
-"tishri" -> 7, "nisan" -> 1, etc.
+Hebrew months use the Dershowitz & Reingold numbering: Nisan = 1, Tishri = 7,
+Adar (II) = 12/13, so Rosh HaShanah is month 7.  Every constant and formula of
+the cited arithmetic depends on it, so vocabulary must map "tishri" -> 7 and
+"nisan" -> 1.
 """
 from __future__ import annotations
 
