@@ -1307,6 +1307,19 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                     and _subtractive_clock_complete(
                         text, tokens[lead_at + lead:], engine, anchor):
                 return None
+            # a from-lead found mid-utterance opens a range only when a date or
+            # clock starts right after it or after a second from-word:
+            # "campo da tennis per oggi" is no "from" range, "da casa dal 3
+            # al 5 maggio" is one
+            if (got is not None and lead_at > 0 and at_from is not None
+                    and at_between is None and got[3].pieces):
+                first = got[3].pieces[0][0]
+                head = next((i for i, t in enumerate(tokens)
+                             if t.char_start == first), None)
+                if (head is not None
+                        and first != tokens[lead_at + lead].char_start
+                        and tokens[head - 1].text not in from_surf_words):
+                    got = None
             if got is not None:
                 return (on_day(lead_at, got)
                         or _with_lead(got, prefix,

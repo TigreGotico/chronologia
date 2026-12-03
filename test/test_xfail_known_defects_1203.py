@@ -23,7 +23,6 @@ def test_en_last_night_with_small_hour_reads_the_night_that_ended_this_morning()
     assert span.start == datetime(2017, 6, 27, 3, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="#1560 it 'da' before 'tennis' opens a range to 18:00")
 def test_it_da_in_noun_phrase_is_not_a_range_start():
     span = _span("Ho prenotato il campo da tennis per oggi alle sei del pomeriggio", "it")
     assert span is not None

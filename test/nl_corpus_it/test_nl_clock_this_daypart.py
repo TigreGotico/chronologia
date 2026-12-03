@@ -42,7 +42,6 @@ def test_clock_after_stasera():
     assert got == ad(oct17.replace(hour=21, minute=45))
 
 
-@pytest.mark.xfail(strict=True, reason="chronologia#1560: 'da' in a noun phrase opens a range")
 def test_da_in_noun_phrase_is_no_range_start():
     got = span("il campo da tennis per stasera alle nove")
     assert (got.start, got.end) == (ad(ANCHOR.replace(hour=21, minute=0)),
