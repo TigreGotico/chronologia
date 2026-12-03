@@ -234,6 +234,33 @@ def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
                                  if not (skip and k.endswith(skip)))
 
 
+def _article_lacks_lead(tokens, start: int, hi: int, spec: LangSpec) -> bool:
+    """Whether the indefinite article at ``start`` names a kind of day: no lead
+    word before it, or a modifier from ``marker_business_modifier.voc`` right
+    after the unit ("um dia útil tão cansativo", "einem Arbeitstag voller
+    Termine").  A trail word after the unit ("einen Werktag später") counts
+    as a lead."""
+    if not spec.conventions.business_article_needs_lead:
+        return False
+    t = tokens[start]
+    spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+    if t.value != 1 or not spelled:
+        return False
+    after = tokens[hi].text if hi < len(tokens) else None
+    if after in spec.connectors.get("business_modifier", ()):
+        return True
+    if after in spec.connectors.get("business_trail", ()):
+        return False
+    leads = (spec.connectors.get("in", frozenset())
+             | spec.connectors.get("after", frozenset())
+             | {w for w, sign in spec.directions.items() if sign > 0})
+    if any(w.text in leads for w in tokens[max(0, start - 2):start]):
+        return False
+    phrases = [lead.split() for lead in spec.connectors.get("business_lead", ())]
+    return not any([w.text for w in tokens[start - len(p):start]] == p
+                   for p in phrases)
+
+
 def _article_count_lead(tokens, lo: int, hi: int, spec: LangSpec) -> Optional[int]:
     """Index of the article in "<lead> un jour ouvré", where an indefinite
     article just before the business unit counts one day.  Only a lead from
@@ -323,7 +350,8 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
             # an unrelated date.  The plain (non-business) offset path already
             # returns None for the same input; match it.
             continue
-        elif _bare_article_count(tokens, start, spec):
+        elif _bare_article_count(tokens, start, spec) \
+                or _article_lacks_lead(tokens, start, hi, spec):
             continue
         else:
             base, sign, end = anchor, 1, hi
