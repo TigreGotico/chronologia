@@ -1,3 +1,9 @@
-# A word that may follow a fronted clock inside its own clause (purpose "pour"):
-# "ce soir on se retrouve à 21 heures pour voir le film".
+# A word that may follow a fronted clock inside its own clause: purpose "pour"
+# ("ce soir on se retrouve à 21 heures pour voir le film") or a preposition that
+# opens the place ("à 21 heures devant le cinéma", "à 21 heures chez Julien").
 pour
+devant
+chez
+dans
+sur
+avec
