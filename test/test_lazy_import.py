@@ -35,7 +35,7 @@ DEV_ALL = frozenset({
     "NamedPeriod", "NearestWeekdayRule", "NeverExisted", "NoSunEvent",
     "NthWeekdayRule", "ObservedShift", "OneOffRule", "PERIODS",
     "PrayerConvention", "PrayerTimes", "REGNAL_SEQUENCES", "ROMAN_HOURS",
-    "Recurrence", "RecurrenceResult", "RegnalSequence",
+    "Reason", "Recurrence", "RecurrenceResult", "RegnalSequence",
     "SATURDAY_SUNDAY_TO_MONDAY", "SOLAR_ACCURACY", "SOLAR_TERM_ACCURACY",
     "SOLAR_TERM_NAMES", "SUNDAY_TO_MONDAY", "SolarEventRule", "SunEvents",
     "TABLE_VALID_UNTIL", "TAI_MINUS_GPS", "TIMELINES", "TT_MINUS_TAI",
