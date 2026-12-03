@@ -5490,8 +5490,23 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                                and _joined.value.start.hour != 0
                                and _hour_in_daypart(
                                    _name, _joined.value.start.hour))
+    # "half past seven at night": a day part right after a clock that has no
+    # am/pm of its own sets the half of the day and keeps the minutes.
+    _clock_then_daypart = (
+        len(clocks) == 1 and len(dayparts) == 1 and len(eff_dates) <= 1
+        and clocks[0][0].slots.get("MERIDIEM") is None
+        and clocks[0][0].span[1] <= dayparts[0][0].span[0]
+        and _clock_time_marked(clocks[0][0])
+        and _adjacent(clocks[0][0], dayparts[0][0])
+        and _same_sentence(clocks[0][0], dayparts[0][0])
+        and not tokens[dayparts[0][0].span[0]].break_before)
+    if _clock_then_daypart:
+        _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
+        _clock_then_daypart = compose_daypart_clock(
+            clocks[0][1], dayparts[0][1], _name, False, False,
+            anchor) is not None
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
-            and (_clock_date_daypart
+            and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
                      and (_adjacent(dayparts[0][0], clocks[0][0])
                           or _fronted(dayparts[0][0], clocks[0][0]))))):

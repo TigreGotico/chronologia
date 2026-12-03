@@ -91,10 +91,12 @@ def test_neighbouring_clock_forms_reads(text, y, mo, d, hh, mm):
     assert (s.year, s.month, s.day, s.hour, s.minute) == moved((y, mo, d, hh, mm), ANCHOR)
 
 
-def test_half_nine_at_night_unchanged():
-    # only "at night" strands; the half-past 09:30 survives, on tomorrow
-    s = span("half nine at night").start
-    assert (s.year, s.month, s.day, s.hour, s.minute) == moved((2017, 6, 28, 9, 30), ANCHOR)
+def test_half_nine_at_night_reads_evening():
+    # "at night" sets the half of the day: nine thirty at night is 21:30
+    r = parse("half nine at night")
+    s = r[0].start
+    assert (s.year, s.month, s.day, s.hour, s.minute) == (2017, 6, 27, 21, 30)
+    assert r[1] == ""
 
 
 # bare dayparts remain whole-band spans, not clock points
