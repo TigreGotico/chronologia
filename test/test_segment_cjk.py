@@ -130,7 +130,6 @@ def test_locale_blocklists():
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 SENTENCES = [
     ("zh", "春节快乐"),
-    ("ja", "2017年6月27日"),
 ]
 
 

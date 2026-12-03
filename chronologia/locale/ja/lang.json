@@ -10,6 +10,15 @@
         "NUM UNIT MARKER"
       ]
     },
+    "calendar_date": {
+      "orders": [
+        "YEAR year_word MONTH DAY day_word",
+        "YEAR year_word MONTH",
+        "MONTH DAY day_word",
+        "MONTH"
+      ],
+      "prefer_future": true
+    },
     "clock_time": {
       "orders": [
         "MERIDIEM? CLOCK",
@@ -29,6 +38,9 @@
     "prefer_future": true,
     "bare_half_past": true
   },
+  "guards": {
+    "bare_year_min_digits": 4
+  },
   "base_grammar": {
     "override": {
       "weekday_of_week": [
@@ -41,7 +53,6 @@
       ]
     },
     "disable": [
-      "calendar_date",
       "daypart_ref",
       "half_period",
       "holiday_ref",

@@ -18,7 +18,7 @@ The Japanese (`ja`) locale ships these word sets from Unicode CLDR 47:
 - The week markers `次` (Wiktionary «next, following»), `再来` (+2 weeks, Wiktionary 再来週) and `先々` (-2 weeks, Wiktionary 先々週), and the short weekday names `月曜` to `日曜` (Wiktionary 金曜 «a shortening of 金曜日»).
 - The clock words: `時` (o'clock, Wiktionary), `分` (minute), `半` (half), the day-period words `午前`, `午後`, `朝`, `夕方`, `夜` and their kin (CLDR, Wiktionary), and the clock form `13:00` with full-width digits. `午後3時半` is 15:30. `の` may stand between a day word and a clock (`明日の午後3時`) and between a day-period word and the hour (`朝の7時`). `昼`, `正午`, `今朝`, `今夜` and `今晩` fix no half of the day, so the hour after them does not read. `一時` is «one o'clock» and «for a time»: it reads as an hour only behind `午前` or `午後`, or before `半`.
 
-The locale turns on three base constructions and the clock construction `clock_time`, which reads a clock alone or after a day word. `named_day` reads a relative day word. `weekday_ref` reads a bare weekday as its next occurrence, or as the anchor day when the anchor is that weekday, and reads `今度の` and `次の` + weekday; `次の金曜日` said on a Friday is the Friday after. `weekday_of_week` reads `今週`, `来週`, `先週`, `再来週`, `先々週` and `次週` + weekday, with `の` or without it (ja.wikipedia has `来週月曜日`, `先週金曜日` and `今週木曜日`), in a week that starts on Sunday (CLDR `supplementalData.xml` weekData, `firstDay day="sun"` for JP). From a Tuesday, `今週の日曜日` is the Sunday two days before. It also turns on the locale construction `relative_offset` with the order `NUM UNIT MARKER`. It disables every other base construction. Each word that the locale adds needs a source.
+The locale turns on three base constructions, the clock construction `clock_time` and the date construction `calendar_date`. `calendar_date` reads `2017年7月3日`, `7月3日` and `2017年7月` from the CLDR long date pattern `y年M月d日`. A year before a month needs four digits: `令和5年7月3日` and `3年7ヶ月` read nothing, because an era year is no year of the calendar. A date without a year is the next occurrence. `clock_time` reads a clock alone or after a day word. `named_day` reads a relative day word. `weekday_ref` reads a bare weekday as its next occurrence, or as the anchor day when the anchor is that weekday, and reads `今度の` and `次の` + weekday; `次の金曜日` said on a Friday is the Friday after. `weekday_of_week` reads `今週`, `来週`, `先週`, `再来週`, `先々週` and `次週` + weekday, with `の` or without it (ja.wikipedia has `来週月曜日`, `先週金曜日` and `今週木曜日`), in a week that starts on Sunday (CLDR `supplementalData.xml` weekData, `firstDay day="sun"` for JP). From a Tuesday, `今週の日曜日` is the Sunday two days before. It also turns on the locale construction `relative_offset` with the order `NUM UNIT MARKER`. It disables every other base construction. Each word that the locale adds needs a source.
 
 ## Word segmentation
 
@@ -38,8 +38,8 @@ The blocklist holds `今日日` (きょうび, "these days"), from デジタル�
 
     >>> from datetime import datetime
     >>> from chronologia import extract_timespan
-    >>> extract_timespan('2017年6月27日', "ja", datetime(2017, 6, 27, 13, 4)) is None
-    True
+    >>> extract_timespan('2017年7月3日', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
+    datetime.date(2017, 7, 3)
     >>> extract_timespan('明日、駅前の新しいパン屋がいよいよ開店するらしいよ。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
     datetime.date(2017, 6, 28)
     >>> extract_timespan('三日後に新しい図書館が開館するそうです。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()

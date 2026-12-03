@@ -117,6 +117,8 @@ def dictionary(lang: str) -> FrozenSet[str]:
     path = os.path.join(_LOCALE_ROOT, lang, "clock_unread_after.txt")
     if os.path.exists(path):
         words |= _read_words(path)
+    # the month word of 7月 is a word, so that a digit can join it
+    words |= {m.lstrip("0123456789") for m in digit_months(lang)}
     return frozenset(words)
 
 
@@ -336,7 +338,8 @@ def markers(lang: str) -> FrozenSet[str]:
 def binders(lang: str) -> FrozenSet[str]:
     """The surfaces after which a numeral folds: the units and clock words."""
     return units(lang) | _words_of(lang, "marker_oclock.voc",
-                                   "marker_minute_word.voc")
+                                   "marker_minute_word.voc",
+                                   "marker_day_word.voc")
 
 
 @functools.lru_cache(maxsize=4096)
@@ -365,11 +368,44 @@ def hour_guard(lang: str) -> Tuple[FrozenSet[str], ...]:
             _words_of(lang, "clock_unread_after.txt"))
 
 
+@functools.cache
+def digit_months(lang: str) -> FrozenSet[str]:
+    """The month surfaces of ``lang`` that open with digits (``7月``)."""
+    words = set()
+    for path in glob.glob(os.path.join(_LOCALE_ROOT, lang, "month_*.voc")):
+        with open(path, encoding="utf-8") as fh:
+            words |= {line.strip() for line in fh
+                      if line[:1].isdigit()}
+    return frozenset(words)
+
+
+def unread_era_months(tokens: Tuple[Token, ...], suffixes: FrozenSet[str],
+                      year_words: FrozenSet[str]) -> Tuple[Token, ...]:
+    """Make the number of a month filler after a year of fewer than four digits.
+
+    An era year (令和5年) or a count (3年) names no year of the calendar, so
+    the 7月 behind it must not read as a month of the anchor's year.
+    """
+    out = list(tokens)
+    for i in range(2, len(tokens) - 1):
+        if (tokens[i].is_number and tokens[i - 1].text in year_words
+                and tokens[i - 2].is_number and len(tokens[i - 2].text) < 4
+                and tokens[i + 1].text in suffixes):
+            out[i] = dataclasses.replace(tokens[i],
+                                         text=FILLER_MARK + tokens[i].text,
+                                         is_number=False, value=None)
+    return tuple(out)
+
+
 def numeral_fold(lang: str) -> Callable[[Tuple[Token, ...]], Tuple[Token, ...]]:
     """The hook that folds the numerals of ``lang`` that numtag reads."""
     def fold(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-        return fold_numerals(tokens, functools.partial(read_numeral, lang=lang),
-                             binders(lang), *hour_guard(lang))
+        folded = fold_numerals(tokens,
+                               functools.partial(read_numeral, lang=lang),
+                               binders(lang), *hour_guard(lang))
+        return unread_era_months(
+            folded, frozenset(m.lstrip("0123456789") for m in digit_months(lang)),
+            _words_of(lang, "marker_year_word.voc"))
     return fold
 
 
