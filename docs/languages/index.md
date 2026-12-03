@@ -93,7 +93,7 @@ Cells: status, own test rows passed / own test rows.
 | [Chinese](zh.md) | zh | zh | numtag | no 0/0 | no 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no 0/0 | no 0/0 | no | no |
 | [Croatian](hr.md) | hr | hr | numtag | yes 70/70 | yes 34/34 | yes 16/16 | yes 41/41 | yes 328/328 | yes 19/19 | yes 282/282 | no | no |
 | [Czech](cs.md) | cs | cs | numtag | yes 61/61 | yes 73/73 | yes 13/13 | yes 76/76 | yes 191/191 | yes 20/20 | yes 329/329 | no | no |
-| [English](en.md) | en | en | numtag | yes 393/393 | yes 300/300 | yes 92/92 | yes 164/164 | yes 722/727 | yes 242/242 | yes 1081/1082 | no | no |
+| [English](en.md) | en | en | numtag | yes 393/393 | yes 300/300 | yes 92/92 | yes 164/164 | yes 722/727 | yes 242/242 | yes 1081/1082 | yes 151/151 | no |
 | [Esperanto](eo.md) | eo | eo | numfold_esperanto | yes 23/23 | yes 32/32 | partial 0/0 | partial 0/0 | no 0/0 | yes 25/25 | no 0/0 | no | no |
 | [Estonian](et.md) | et | et | numtag | yes 547/547 | yes 41/41 | yes 13/13 | yes 64/64 | yes 4/4 | yes 19/19 | yes 34/34 | no | no |
 | [Filipino](fil.md) | fil | fil | numfold_filipino | yes 60/60 | yes 71/71 | partial 0/0 | yes 54/54 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |

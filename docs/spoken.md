@@ -253,6 +253,32 @@ print(spoken_time("nn", 17, 45, clock="12h", style="phrase", period=True))   # k
 print(spoken_time("nn", 0, 0, clock="12h", period=True))                     # midnatt
 ```
 
+## English
+
+English dates run month, day, year in en-US, en-CA and `en`, and day, `of`, month, year in en-GB, en-AU and en-IN: `May first twenty twenty-six` and `first of May twenty twenty-six`. The article `the` before a date belongs to the text around it. The day is an ordinal. A year from 200 to 2099 reads as two numbers (`twenty twenty-six`, `nineteen ninety-nine`), a round hundred as `nineteen hundred`, and a low part from 1 to 9 as `oh-` and the digit (`nineteen oh-one`). The years 1000 to 1009 and 2000 to 2009 and the years below 200 or above 2099 are one cardinal: en-US `two thousand five` and en-GB `two thousand and five`. The 24-hour clock reads a whole hour with `hundred` and a leading zero (`zero eight hundred`, `fourteen hundred`) and the other minutes as two numbers (`fourteen thirty`, `fourteen oh four`). The 12-hour clock reads `eight o'clock`, `eight oh five` and `two thirty`. The phrase style reads `quarter past`, `half past` and `quarter to`, and every other minute as `past` the hour (minutes 1 to 29) or `to` the next hour (minutes 31 to 59): `twenty-five to nine`, `twenty-two minutes past eight`. Minutes that are not a multiple of 5 keep the word `minutes`. The North American `after` and `of` and the British `half eight` are not written. The day periods are `in the morning`, `in the afternoon` (from 12:00), `in the evening` (from 18:00) and `at night` (from 21:00). On the 12-hour clock with a period, the exact hours 0 and 12 read `midnight` and `noon`, and `midday` in en-AU. The marks `a.m.` and `p.m.` belong to the text around the time. The `units` style has no English reading and raises `UnsupportedForm`.
+
+```python
+print(spoken_date("en-GB", day=1, month=5, year=2026))                        # first of May twenty twenty-six
+print(spoken_date("en-US", day=1, month=5, year=2026))                        # May first twenty twenty-six
+print(spoken_date("en-GB", day=21, month=3, year=2026, weekday=5))            # Saturday twenty-first of March twenty twenty-six
+print(spoken_year("en-US", 2005))                                             # two thousand five
+print(spoken_year("en-GB", 2005))                                             # two thousand and five
+print(spoken_year("en", 1901))                                                # nineteen oh-one
+print(spoken_year("en", 2026))                                                # twenty twenty-six
+print(spoken_time("en", 14, 30))                                              # fourteen thirty
+print(spoken_time("en", 8, 0))                                                # zero eight hundred
+print(spoken_time("en", 14, 0, clock="12h"))                                  # two o'clock
+print(spoken_time("en", 14, 5, clock="12h"))                                  # two oh five
+print(spoken_time("en", 13, 30, clock="12h", style="phrase"))                 # half past one
+print(spoken_time("en", 9, 15, clock="12h", style="phrase"))                  # quarter past nine
+print(spoken_time("en", 9, 45, clock="12h", style="phrase"))                  # quarter to ten
+print(spoken_time("en", 8, 35, clock="12h", style="phrase"))                  # twenty-five to nine
+print(spoken_time("en", 8, 22, clock="12h", style="phrase"))                  # twenty-two minutes past eight
+print(spoken_time("en", 17, 45, clock="12h", style="phrase", period=True))    # quarter to six in the afternoon
+print(spoken_time("en", 12, 0, clock="12h", period=True))                     # noon
+print(spoken_time("en-AU", 12, 0, clock="12h", period=True))                  # midday
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -267,12 +293,13 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 
 | Key | Effect |
 | :--- | :--- |
-| `date_joiner` | The word between the date fields. Empty means one space. |
-| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. |
+| `date_order` | The order of the date fields, a list of `day`, `month` and `year`. The default is `day`, `month`, `year`. English en-US says `May first twenty twenty-six`. |
+| `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
+| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `one` is optional. |
 | `day_case` | `gender`, `default` (the case), `default_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
 | `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
-| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. |
+| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. `hour_word_24h` replaces `hour_word` on the 24-hour clock (English `hundred`). `hour_zero_24h` goes before the hours 0 to 9 on the 24-hour clock (English `zero`). |
 | `day_periods` | A list of `[hour, word]` entries, or `[hour, word, minute]` where the period starts in the middle of an hour. The period of a time is the last entry that starts at or before it. |
 | `joiner_elision` | `before` (the letters) and `form`: the joiner and the space before a word that starts with one of the letters become `form`, as the Catalan `d'abril`. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
@@ -289,7 +316,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"))   # True True True True True True True True True True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"))   # True True True True True True True True True True True True True True False
 
 try:
     spoken_time("ru", 13)

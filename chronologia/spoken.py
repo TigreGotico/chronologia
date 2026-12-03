@@ -103,7 +103,8 @@ def _count(value: int, unit: str, gender: str, tag: str, rules: dict) -> str:
 def _year(year: int, tag: str, rules: dict) -> str:
     """The year as one cardinal, or as hundreds where the language says so."""
     spec = rules.get("year_hundreds")
-    if spec is None or not spec["from"] <= year <= spec["to"]:
+    if spec is None or not spec["from"] <= year <= spec["to"] \
+            or any(a <= year <= b for a, b in spec.get("skip", [])):
         words = _number(year, tag, rules["year_gender"])
     else:
         high, low = divmod(year, 100)
@@ -111,8 +112,11 @@ def _year(year: int, tag: str, rules: dict) -> str:
         if low:
             one = _number(1, tag, rules["year_gender"])
             tail = _number(low, tag, rules["year_gender"])
-            words += spec.get("joiner", "") + (
-                spec["one"] if tail == one else tail)
+            prefix = spec.get("low_prefix", "") if low < 10 else ""
+            words += spec.get("joiner", "") + prefix + (
+                spec["one"] if tail == one and "one" in spec else tail)
+        else:
+            words += spec.get("round", "")
     final = rules.get("year_final")
     if final:
         head, _, last = words.rpartition(" ")
@@ -185,44 +189,48 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         _refuse(tag, "date", case=case, declension=declension)
     elif declension is not None and declension not in day_case["declensions"]:
         raise UnsupportedForm(tag, "date", f"declension {declension!r}")
-    words = []
+    fields = {}
     if day is not None:
         form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
             else SpokenForm.CARDINAL
         if day_case is None:
-            words.append(_number(day, base, rules["year_gender"], form))
+            fields["day"] = _number(day, base, rules["year_gender"], form)
         else:
             try:
                 reason = day_case["declensions"][
                     declension or day_case["default_declension"]]
-                words.append(_number(day, base, day_case["gender"], form,
-                                     case or day_case["default"], reason))
+                fields["day"] = _number(day, base, day_case["gender"], form,
+                                        case or day_case["default"], reason)
             except ValueError:
                 raise UnsupportedForm(tag, "date", f"case {case!r}") from None
     if month is not None:
-        words.append(rules["months"][month - 1])
+        fields["month"] = rules["months"][month - 1]
     if year is not None:
-        words.append(_year(year, base, rules))
-    date = _join_date(words, rules)
+        fields["year"] = _year(year, base, rules)
+    order = rules.get("date_order", ("day", "month", "year"))
+    date = _join_date([(f, fields[f]) for f in order if f in fields], rules)
     if weekday is not None:
         date = f"{rules['weekdays'][weekday]} {date}".rstrip()
     return date
 
 
-def _join_date(words: list, rules: dict) -> str:
-    """The date fields with the joiner, elided before a vowel when the language
-    says so ("d'abril")."""
+def _join_date(fields: list, rules: dict) -> str:
+    """The (name, words) fields with the joiner, elided before a vowel when the
+    language says so ("d'abril"). A joiner given as a map is keyed by the two
+    field names ("day month") and is empty for the other pairs."""
     joiner = rules["date_joiner"]
     elision = rules.get("joiner_elision")
-    glue = f" {joiner} " if joiner else " "
-    date = ""
-    for word in words:
-        if not date:
+    date, last = "", None
+    for name, word in fields:
+        if last is None:
             date = word
         elif elision and word[0] in elision["before"]:
             date += elision["form"] + word
         else:
-            date += glue + word
+            between = joiner if isinstance(joiner, str) \
+                else joiner.get(f"{last} {name}", "")
+            date += f" {between} {word}" if between else f" {word}"
+        last = name
     return date
 
 
@@ -364,10 +372,14 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
     speak = _named_hour(hour, rules)
     if speak is None:
         speak = _number(shown, tag, rules["hour_gender"])
+        if clock == "24h" and shown < 10 and "hour_zero_24h" in digits:
+            speak = digits["hour_zero_24h"] + " " + speak
         if clock in digits["hour_word_clocks"] \
                 and shown not in digits["bare_hours"] \
                 and (minute == 0 or digits["hour_word_minutes"]):
-            speak += " " + _hour_noun(shown, digits["hour_word"])
+            noun = digits["hour_word_24h"] if clock == "24h" \
+                and "hour_word_24h" in digits else digits["hour_word"]
+            speak += " " + _hour_noun(shown, noun)
     if minute:
         if "minute_and" in digits:
             speak += " " + digits["minute_and"]
