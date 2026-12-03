@@ -53,6 +53,14 @@ READS = [
     ("ja", "来週の日曜日に会いましょう", date(2017, 7, 2)),
     ("ja", "先週の金曜日に会った", date(2017, 6, 23)),
     ("ja", "先週の日曜日に会った", date(2017, 6, 18)),
+    # A week word with no の before the weekday.  ja.wikipedia: 土屋まり
+    # «来週月曜日から新人アナの土屋まりがイチオシ！に出演します», 小野美希
+    # «先週金曜日のNスタふくしまが最後の出演となりました», 横山玲奈
+    # «今週木曜日放送!», 赤岸K «来週水曜日です、観てね～～»; the Tuesday 2017-06-27
+    # sits in the week 06-25 to 07-01, which starts on Sunday.
+    ("ja", "来週水曜日に会いましょう", date(2017, 7, 5)),
+    ("ja", "今週木曜日に会いましょう", date(2017, 6, 29)),
+    ("ja", "先週金曜日に会った", date(2017, 6, 23)),
     # 今度の: the nearest coming weekday, after today
     ("ja", "今度の土曜日、駅前の広場で小さな夏祭りが開かれるらしいよ。",
      date(2017, 7, 1)),
@@ -76,8 +84,8 @@ def test_weekday(lang, text, gold):
 # 这周X and 这星期X have no source (Leipzig 0 hits), so they do not read.
 # 马上 «at once» and 晚上 «evening» (CC-CEDICT) hold no marker 上.  今度 +
 # a past verb is 今度 sense ３ «最近。このごろ。» (デジタル大辞泉), as in
-# «今度九州に転勤しました»: no future date.  这个周X, 上周星期X, 下周星期X,
-# 本周星期X and ja 来週X曜日 without の have no source.
+# «今度九州に転勤しました»: no future date.  这个周X, 上周星期X, 下周星期X and
+# 本周星期X have no source.
 TRAPS = [
     ("zh", "周先生来了"),
     ("zh", "周总理"),
@@ -93,9 +101,6 @@ TRAPS = [
     ("zh", "上周星期一他来了"),
     ("zh", "下周星期三开会"),
     ("zh", "本周星期五开会"),
-    ("ja", "来週水曜日に会いましょう"),
-    ("ja", "今週木曜日に会いましょう"),
-    ("ja", "先週金曜日に会った"),
     ("ja", "今度の日曜日に行った"),
     ("ja", "今度の日曜日に行きました"),
     ("ja", "今度の日曜日は雨でした"),
