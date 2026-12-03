@@ -16,8 +16,8 @@ from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
 
 NEEDS_CASE = pytest.mark.xfail(
     strict=True, raises=UnsupportedForm,
-    reason="numtag.spell has no case for cs (genitive ordinal, accusative "
-           "of jedna)")
+    reason="numtag#618: numtag.spell has no case for cs (genitive "
+           "ordinal, accusative of jedna)")
 
 
 def test_writes_is_false_until_numtag_has_the_genitive():

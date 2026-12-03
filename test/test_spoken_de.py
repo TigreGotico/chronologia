@@ -27,7 +27,7 @@ _NUMTAG_DE_CH = {"de-044"}
 
 @pytest.mark.parametrize("row_id,kind,tag,fields,expected", [
     pytest.param(*row, marks=pytest.mark.xfail(
-        strict=True, reason="numtag spells de-CH with ß")
+        strict=True, reason="numtag#612: numtag spells de-CH with ß")
         if row[0] in _NUMTAG_DE_CH else ())
     for row in ROWS])
 def test_text2spoken_rows(row_id, kind, tag, fields, expected):

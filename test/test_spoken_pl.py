@@ -15,8 +15,8 @@ from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
                                 spoken_year, writes)
 
 NEEDS_CASE = pytest.mark.xfail(
-    strict=True, reason="numtag.spell has no case for pl (genitive and "
-                        "locative ordinals)")
+    strict=True, reason="numtag#618: numtag.spell has no case for pl (genitive "
+                        "and locative ordinals)")
 
 
 def test_writes_is_false_until_numtag_has_the_genitive():

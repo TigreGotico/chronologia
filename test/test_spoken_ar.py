@@ -40,7 +40,7 @@ _ORDINAL_MINUTE = {"ar-066"}
 
 @pytest.mark.parametrize("row_id,kind,tag,fields,expected", [
     pytest.param(*row, marks=pytest.mark.xfail(
-        strict=True, reason="numtag spells the hundreds as two words")
+        strict=True, reason="numtag#619: numtag spells the hundreds as two words")
         if row[0] in _NUMTAG_HUNDREDS else
         pytest.mark.xfail(
             strict=True, reason="the row has the minute as an ordinal")
