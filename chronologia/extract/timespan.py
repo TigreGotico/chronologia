@@ -5346,6 +5346,13 @@ def _fold_year_holiday(resolved, engine, tokens):
 _ONE_DAY_FRAME = timedelta(hours=36)
 
 
+def _is_this_day(match, spec) -> bool:
+    """True for "this day" ("ce jour"): the anchor's own day, a date a clock may narrow."""
+    return (match.construction == "rel_period"
+            and spec.units.get(match.slots["UNIT"].text) == "day"
+            and spec.rel_markers[match.slots["REL_MARKER"].text] == 0)
+
+
 def _compose(resolved, engine, tokens, anchor=None, text=None):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
@@ -5393,7 +5400,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # period, so no clock lands on it
     dates = [(m, r) for m, r in resolved
              if (m.construction in _COMPOSABLE_DATES
-                 or m.construction == "relative_offset")
+                 or m.construction == "relative_offset"
+                 or (_is_this_day(m, spec)
+                     and any(m.span[1] == p.span[0] or p.span[1] == m.span[0]
+                             for p in pins)))
              and (m.construction != "relative_offset"
                   or (_offset_is_day_or_coarser(m, spec)
                       and any(_same_sentence(m, p) for p in pins)))
@@ -6024,11 +6034,14 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
         return res
     today = False
     clock_match = rep
-    if rep.construction == "named_day":
+    if rep.construction == "named_day" or _is_this_day(rep, spec):
         # "at 3:30 today": the day word is the representative of the pair
         clocks = [m for m in matches if m.construction == "clock_time"]
-        today = (len(clocks) == 1 and "DAY_WORD" in rep.slots
-                 and spec.named_days.get(rep.slots["DAY_WORD"].text) == 0)
+        today = (len(clocks) == 1
+                 and (_is_this_day(rep, spec)
+                      or ("DAY_WORD" in rep.slots
+                          and spec.named_days.get(
+                              rep.slots["DAY_WORD"].text) == 0)))
         if not today:
             return res
         clock_match = clocks[0]
