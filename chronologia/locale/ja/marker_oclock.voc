@@ -1,0 +1,5 @@
+# Wiktionary 時 (Japanese, counter じ) «hour, o'clock»: 時計を見ると、ちょうど
+# １２時３４分５６秒だった «it was just 12:34 and 56 seconds».  It reads as an
+# hour only behind a numeral; the segmenter folds a numeral only before this
+# word.  時間 is the longer surface and stays the unit word.
+時

@@ -1,3 +1,6 @@
 # Unicode CLDR 47 (release-47, 2ef784e3a416), common/main/ja.xml,
 # dates/calendars/gregorian/days/format/wide, type="tue".
 火曜日
+# Wiktionary 金曜 (Japanese) «The sense Friday is a shortening of 金曜日», so 火曜 is the
+# short form of 火曜日; Tatoeba 150294 «次の金曜に来てください».
+火曜

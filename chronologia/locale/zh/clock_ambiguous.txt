@@ -1,0 +1,7 @@
+# CC-CEDICT (MDBG export 2026-12-03) 一點 一点 «a bit; a little bit», «(after an
+# adjective, used to form the comparative) a bit more, -er», and «one o'clock
+# (abbr. for 一點鍾|一点钟)»; Wiktionary 點: 點鐘 is used for «1 o'clock» so that
+# 一點 is not taken as «a bit».  一点 is an hour only behind 上午 or 下午, or
+# before 半; 一点钟 is always an hour.
+一点
+一點

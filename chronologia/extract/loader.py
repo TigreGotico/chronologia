@@ -21,6 +21,8 @@ filename                meaning
 ``marker_future.voc``   direction marker, sign +1
 ``marker_next.voc``     relative marker, +1 week
 ``marker_last.voc``     relative marker, -1 week
+``marker_after_next.voc`` relative marker, +2 weeks
+``marker_before_last.voc`` relative marker, -2 weeks
 ``marker_this.voc``     relative marker, current week
 ``marker_<x>.voc``      connector vocab named ``x`` (e.g. ``of``)
 ======================  ===========================================
@@ -72,6 +74,8 @@ _EXACT = {
     "marker_future": (("directions", 1),),
     "marker_next": (("rel_markers", 1),),
     "marker_last": (("rel_markers", -1),),
+    "marker_after_next": (("rel_markers", 2),),
+    "marker_before_last": (("rel_markers", -2),),
     "marker_this": (("rel_markers", 0),),
     "marker_dayparttoday": (("daypart_today_words", _SET),),
     "marker_daypartyesterday": (("daypart_yesterday_words", _SET),),
