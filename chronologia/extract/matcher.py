@@ -500,6 +500,23 @@ def _counted_refused_unit_before(tokens: Tuple[Token, ...], start: int,
             and tokens[k - 1].text in ambiguous)
 
 
+def _clause_has_future(tokens: Tuple[Token, ...], index: int,
+                       spec: LangSpec) -> bool:
+    """Does the clause around ``index`` hold a word that ends in a future ending?
+
+    The endings are a locale fact (``marker_future_ending.voc``).
+    """
+    endings = tuple(spec.connectors.get("future_ending", ()))
+    first = index
+    while first > 0 and not tokens[first].break_before:
+        first -= 1
+    last = index + 1
+    while last < len(tokens) and not tokens[last].break_before:
+        last += 1
+    return any(t.text.endswith(endings) and t.text not in endings
+               for t in tokens[first:last])
+
+
 def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
@@ -1004,13 +1021,15 @@ class ConstructionMatcher:
                                 for t in tokens[end:end + 2])):
                         continue
                     # A day word that a focus particle follows is an idiom,
-                    # not the day: Marwari "आज भी" is "even today, still".
+                    # not the day: Marwari "आज भी" is "even today, still",
+                    # unless the clause has a future verb ("आज भी मिलेंगे").
                     # The particles are a locale fact
                     # (``marker_named_day_refused_next.voc``).
                     if (name == "named_day" and end < len(tokens)
-                            and not tokens[end].break_before
+                            and tokens[end].one_space_before
                             and tokens[end].text in self.spec.connectors.get(
-                                "named_day_refused_next", frozenset())):
+                                "named_day_refused_next", frozenset())
+                            and not _clause_has_future(tokens, end, self.spec)):
                         continue
                     # A bare month that opens an offset after it ("नवंबर पछै",
                     # after November) is not that month.  The list is a
