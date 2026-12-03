@@ -1,7 +1,7 @@
 # Locale data files
 
 <!-- agent-hint
-covers: how the .voc, lang.json, tab and json files of a locale drive extraction, with one worked example of adding a word
+covers: how the .voc, lang.json, tab and json files of a locale drive extraction, the conventions of lang.json, the every, concessive and habitual marker families and one worked example of adding a word
 source: chronologia/locale/, chronologia/extract/loader.py, chronologia/extract/schema.py, test/test_locale_schema.py
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/locale-data.md
@@ -97,6 +97,84 @@ The first call for a language expands its `.voc` files and loads its number read
 Loading is **linear** in the number of vocabulary files. Reading a locale builds its name→templates map once and expands each file against it. The loader does not scan the whole locale tree again for each file.
 
 The civil-holiday engine loads the same way: a jurisdiction's `.tab` rule file is parsed and cached on first lookup (`holidays_for("PT", 2027)`), never at import, under its own lock.
+
+## The conventions in lang.json
+
+The `conventions` object of `lang.json` holds the facts of a language that the shared code cannot guess. Each key is a fact about speech, not a piece of logic. Each flag defaults to false, except `dmy` and `prefer_future`, which default to true. `week_start` defaults to `monday`, `weekend_start` to 5 (Saturday) and `hemisphere` to none. The loader rejects a key that it does not know.
+
+| Key | Set it to `true` when |
+|---|---|
+| `dmy` (default true) | a numeric date is day, month, year |
+| `prefer_future` (default true) | a date with no year takes the next occurrence |
+| `week_start`, `weekend_start`, `hemisphere` | these hold a value, not a flag: the first day of the week (`monday`), the first day of the weekend as a weekday index with Monday as 0 (5), and `south` for the southern hemisphere that names the seasons |
+| `bare_half_to`, `bare_quarter_to`, `bare_half_past`, `bare_quarter_past` | a fraction with no direction word counts toward the hour ("halb neun" is 08:30) or past it ("half nine" is 09:30) |
+| `toward_hour_12h` | a fraction that counts toward the first hour names twelve, not zero: "pol enih" is 12:30 |
+| `since_directional` | "since A until B" starts at the most recent past A, as English "since monday until friday" does. Other languages read it as a forward range |
+| `daypart_proper_noun_guard` | a capitalised part of the day at the end of a capitalised phrase, as in "Guy Fawkes Night", is a name and not a part of the day |
+| `bare_daypart_initial` | a bare part of the day reads only at the start of a sentence or beside a date or a clock word |
+| `lone_twelve_noon` | a lone twelve with no am/pm word and no part of the day is noon. Otherwise it takes the next of noon and midnight |
+| `bare_at_markers` (default empty) | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
+| `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
+| `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
+| `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
+| `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
+
+[Adding a language](adding-a-language.md#the-clock-fraction-words-and-the-convention-flags) explains the clock flags with their sources. The loaded spec holds the conventions of a locale, so you can check what it sets:
+
+```python
+from chronologia.extract import load_lang_spec
+
+print(load_lang_spec("de").conventions.lone_twelve_noon)   # True
+print(load_lang_spec("en").conventions.lone_twelve_noon)   # False
+print(load_lang_spec("pt").conventions.business_article_skips_word_classes)   # True
+```
+
+The business-day convention changes one reading in Portuguese. "em um dia útil" counts one business day after the anchor. A bare "um dia útil" is the article of a general statement, so it reads no date:
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)
+print(extract_timespan("em um dia útil", "pt", anchor).span.start_datetime.date())   # 2017-06-28
+print(extract_timespan("um dia útil", "pt", anchor))                                 # None
+```
+
+## The marker families
+
+A `marker_<role>.voc` file holds the words of one grammatical role. The role name says what the engine does with the words. Most roles are a connector between two parts of a date ("of", "at", "in", "ago"). Three families change a reading in a way that is easy to miss.
+
+**The every family.** `marker_every.voc` holds "every" and "each". A season or a weekday that follows one of these words names a repeated event, so the span reader returns no single date. The recurrence reader takes the phrase instead.
+
+```python
+spec = load_lang_spec("en")
+print(sorted(spec.connectors["every"]))           # ['each', 'every']
+print(extract_timespan("every summer", "en", anchor))   # None
+```
+
+**The concessive family.** `marker_concessive.voc` holds a focus particle such as "even". A season right after the particle is the unlikely case, not a point in time, so it reads no date. The related files add words between the particle and the season (`marker_concessive_lead.voc`), words after which the particle has another sense (`marker_concessive_not_after.voc`) and a clause opener such as "even if" (`marker_concessive_clause.voc`). A year or a relative word keeps the reading.
+
+```python
+print(sorted(spec.connectors["concessive"]))             # ['even']
+print(extract_timespan("in summer", "en", anchor).span.start_datetime.date())        # 2017-06-01
+print(extract_timespan("even in summer", "en", anchor))                              # None
+print(extract_timespan("even this summer", "en", anchor).span.start_datetime.date()) # 2017-06-01
+```
+
+**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it names no date.
+
+```python
+from chronologia import extract_recurrence
+
+print(extract_recurrence("ao sábado", "pt", anchor).recurrence.freq)       # WEEKLY
+print(sorted(load_lang_spec("pt").connectors["habitual_adverb"]))          # ['nunca', 'sempre']
+print(extract_timespan("na consoada", "pt", anchor).span.start_datetime.date())   # 2017-12-24
+print(extract_timespan("nunca falta na consoada", "pt", anchor))           # None
+```
+
+### How a veto reads the data
+
+A veto is a short function of the matcher. It never holds a word of any language. It asks the loaded spec for a connector set and tests the tokens against it. The concessive veto asks for `spec.connectors["concessive"]`, looks at the words before the season and refuses the match when one of them is in the set. So a language gains or loses a veto by gaining or losing a word in a `.voc` file. To keep a veto from firing on a phrase, remove the word from the file. To add the veto for a language, create the file with a cited word.
 
 ## The testing doctrine: a corpus first
 

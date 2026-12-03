@@ -7,6 +7,7 @@ document order, exactly as a reader meets them (a later block may use a name an
 earlier block imported or defined).  A block whose text contains the marker
 ``# doctest: skip`` is illustrative-only and is not executed.
 """
+import ast
 import io
 import re
 from contextlib import redirect_stdout
@@ -59,3 +60,46 @@ def test_doc_examples_execute(path):
                 f"{type(exc).__name__}: {exc}\n---\n{code}")
         ran += 1
     assert ran > 0, f"{path.name} declared runnable blocks but ran none"
+
+
+_PRINT_COMMENT = re.compile(r"^\s*print\(.*\)\s+# (.+)$")
+_COMPARED_PAGES = ["troubleshooting.md", "locale-data.md"]
+
+
+def _printed_pairs(path):
+    """Yield ``(expected, printed)`` for each one-line ``print(...)  # value`` in ``path``."""
+    namespace = {}
+    for _, code in _blocks(path):
+        lines = code.split("\n")
+        for stmt in ast.parse(code).body:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                exec(compile(ast.Module([stmt], []), path.name, "exec"), namespace)
+            if isinstance(stmt, ast.Expr) and stmt.lineno == stmt.end_lineno:
+                match = _PRINT_COMMENT.match(lines[stmt.end_lineno - 1])
+                if match:
+                    yield match.group(1).strip(), out.getvalue().strip()
+
+
+@pytest.mark.parametrize("name", _COMPARED_PAGES)
+def test_printed_values_match_the_comments(name):
+    pairs = list(_printed_pairs(_REPO_ROOT / "docs" / name))
+    assert pairs, f"{name} has no print comparison"
+    for expected, printed in pairs:
+        assert printed == expected, f"{name}: printed {printed!r}, comment says {expected!r}"
+
+
+def test_outcome_figure_data_matches_the_floors():
+    import json
+    import sys
+
+    sys.path.insert(0, str(_REPO_ROOT / "docs" / "img"))
+    import plot_outcomes
+
+    stored = json.loads((_REPO_ROOT / "docs" / "img" / "outcomes.json").read_text(encoding="utf-8"))
+    assert stored == plot_outcomes.rows()
+    alt = re.search(r'alt="Share of benchmark rows[^"]*"',
+                    (_REPO_ROOT / "docs" / "benchmark-tests.md").read_text(encoding="utf-8")).group(0)
+    by_locale = {row["locale"]: row["correct_percent"] for row in stored}
+    for locale in ("pt-PT", "pt-BR", "it", "kab", "mwr"):
+        assert f"{by_locale[locale]}" in alt, locale

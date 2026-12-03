@@ -1,8 +1,8 @@
 # Benchmark floor tests
 
 <!-- agent-hint
-covers: the CI test that scores the chronologia-benchmark dataset from the Hugging Face Hub against per-bench floors, the dataset pin, and how to raise floors
-source: test/benchmark/score.py, test/benchmark/test_hf_benchmark.py, test/benchmark/floors.json, tools/bench_floors.py
+covers: the CI test that scores the chronologia-benchmark dataset from the Hugging Face Hub against per-bench floors, the dataset pin, how to raise floors and the share of rows read correctly by leader locale
+source: docs/img/plot_outcomes.py, test/benchmark/score.py, test/benchmark/test_hf_benchmark.py, test/benchmark/floors.json, tools/bench_floors.py
 generated: no
 verify: grep -q 'REVISION = "[0-9a-f]\{40\}"' test/benchmark/score.py && python tools/bench_floors.py --help | grep -q -- --write
 see: docs/benchmarks.md, docs/transparency.md
@@ -20,16 +20,27 @@ A language model wrote the phrases. Thus the dataset is a regression set. It sho
 
 ## What the test checks
 
-The file `test/benchmark/floors.json` holds three counts for each bench and language: `correct`, `wrong` and `error`. The test fails when one of these conditions occurs:
+The file `test/benchmark/floors.json` holds the outcome counts for each bench and language. The outcomes `correct`, `wrong`, `none`, `eaten`, `leftover`, `edge` and `error` split the rows of a bench between them. A row is `none` when the gold has a reading and the reader gives nothing. A row is `eaten`, `leftover` or `edge` when the date is right and the remainder text differs from the gold. A row is an error when the reader raises. The count `false_date` is the number of no-date rows where the reader gave a date. It is a part of `wrong`. The test fails when one of these conditions occurs:
 
 - The correct count drops below its floor.
-- The wrong count rises above its ceiling.
+- The wrong, error or false_date count rises above its ceiling.
 
-The `error` count is for information only. A row is an error when the reader raises. Error rows do not make the test fail.
+The other outcomes are for information only, because a fix can turn a wrong row into a `none` row. The file also holds a `no_date_false_dates` entry for each language. It is the sum of the `false_date` ceilings of the benches.
 
 Some rows have `locale_missing` set to true. These rows are in a language that has no chronologia locale. The test prints their counts and never compares them with a floor. In `floors.json`, their entries have `"locale_missing": true`.
 
 The test also prints each count that is different from the floor.
+
+## Reading outcomes by leader locale
+
+The figure adds the rows of the date benches for each leader locale. It leaves out the corpus tests and the benches that do not read one date for each row. Because a language model wrote the rows, the shares show how much of the regression set the library reads. They are not a held-out accuracy.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/outcomes-dark.svg">
+  <img alt="Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.1 percent, pt-BR 92.7, it 90.7. mwr is lowest at 54.9 percent, kab 73.7." src="img/outcomes.svg">
+</picture>
+
+`img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The rest of each bar is every other outcome: wrong, none, and the three remainder outcomes.
 
 ## Which benches run
 
