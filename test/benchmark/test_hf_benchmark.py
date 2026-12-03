@@ -5,8 +5,9 @@ accuracy claim: a floor failure shows that behaviour changed, and the counts
 say nothing about accuracy on real user text.
 
 A bench test fails when the correct count of a language drops below its
-floor, or any other outcome count (wrong, none, eaten, leftover, edge, error)
-rises above its ceiling. A none outcome only arises where the gold is a date.
+floor, or wrong, error or false_date rises above its ceiling. floors.json
+records every outcome count, and the test compares only these four. A new none
+on a date-gold row shows as a fall of correct or a rise of error.
 false_date counts the no-date rows (gold none) where the reader gave a date. The
 file also holds a per-language false_date ceiling, the sum over the benches,
 and a test checks that the two agree.

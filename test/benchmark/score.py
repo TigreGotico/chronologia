@@ -30,8 +30,9 @@ OUTCOMES = ("correct", "wrong", "none", "eaten", "leftover", "edge", "error")
 # A no-date row (gold none) where the reader gave a date. Counted next to the
 # outcomes; it is a subset of wrong.
 FALSE_DATE = "false_date"
-# Every outcome but correct has a ceiling in floors.json.
-CEILINGS = tuple(o for o in OUTCOMES if o != "correct") + (FALSE_DATE,)
+# Ceilings that the gate compares. The other outcomes partition the rows, so a
+# ceiling on them would block a fix that turns a wrong row into none.
+CEILINGS = ("wrong", "error", FALSE_DATE)
 # Per-language sum of the per-bench false_date ceilings.
 NO_DATE = "no_date_false_dates"
 
