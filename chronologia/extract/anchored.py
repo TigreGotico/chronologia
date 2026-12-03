@@ -1,28 +1,13 @@
-"""Anchored arithmetic: an offset applied to a *resolved reference*.
+"""Anchored arithmetic: an offset applied to an already-resolved reference.
 
-Two families of construction live here, both built by **composition** on
-top of the ordinary resolved matches -- no reference date is re-parsed, the
-already-resolved :class:`~chronologia.extract.model.Resolution` object is
-transformed (objects-in, objects-out):
+* offset-from-reference ("two weeks after easter", "the monday after
+  christmas"): a signed unit offset or a strict weekday roll applied to the
+  date-resolving match that follows a directional marker.
+* ordinal counting from the anchor ("3 fridays from now", "the weekend after
+  next"): synthesised from the token stream, so it fires with no reference
+  match.
 
-* **offset-from-reference** ("two weeks after easter", "3 days before
-  christmas", "the monday after christmas", "the friday before easter"):
-  a signed unit offset -- or a strict weekday roll -- applied to any
-  date-resolving submatch (holiday, calendar date, weekday ref, ...).  The
-  reference is *whatever the engine already resolved* immediately after the
-  directional marker; this pass finds that marker + a stranded offset
-  pre-amble and rewrites the reference's span.
-
-* **ordinal counting from the anchor** ("3 fridays from now", "2 mondays
-  ago", "the weekend after next"): the N-th occurrence of a weekday
-  strictly after/before *now*, or the weekend one past the next.  These do
-  not need a reference match -- they synthesise a resolution straight from
-  the token stream, so they fire even when the bare matcher found nothing.
-
-Every surface is read from the language's own vocabulary
-(``after``/``before``/``from``/``of`` connectors, ``present`` marker,
-``weekdays``, ``units``, ``weekend_words``, ``plural`` suffix): the logic is
-generic, the facts are data.
+Every surface comes from the language's vocabulary; the logic is generic.
 """
 from __future__ import annotations
 
@@ -32,6 +17,7 @@ from typing import List, Optional, Tuple
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, _WEEK_START,
+                                              _astro_is_leap,
                                               _day_span, _midnight, _week_span)
 
 Pair = Tuple[Match, Resolution]
@@ -51,10 +37,6 @@ def _gap_words(spec: LangSpec) -> frozenset:
             | frozenset(spec.connectors.get("of", ())))
 
 
-def _astro_is_leap(year: int) -> bool:
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
-
-
 def _astro_days_in_month(year: int, month: int) -> int:
     if month == 2 and _astro_is_leap(year):
         return 29
@@ -62,10 +44,7 @@ def _astro_days_in_month(year: int, month: int) -> int:
 
 
 def _astro_add_months(start: AstroDate, months: int) -> AstroDate:
-    """``start`` advanced by whole months, in AstroDate's own (proleptic,
-    unbounded-year) space -- never round-tripped through stdlib ``datetime``,
-    whose ``MINYEAR``/``MAXYEAR`` bounds a BC/deep-time composition would
-    overrun (see ``_try_offset``/``_try_offset_postfix``)."""
+    """``start`` plus whole months in AstroDate space (stdlib datetime overruns BC years)."""
     total = start.month - 1 + months
     year = start.year + total // 12
     month = total % 12 + 1
@@ -74,10 +53,7 @@ def _astro_add_months(start: AstroDate, months: int) -> AstroDate:
 
 
 def _shift(start: AstroDate, unit: str, step: float) -> AstroDate:
-    """``start`` advanced by ``step`` of ``unit`` (mirrors the offset resolver),
-    entirely in AstroDate space so the arithmetic stays valid for any
-    proleptic year (BC, deep time) instead of stdlib ``datetime``'s
-    ``MINYEAR``-bounded range."""
+    """``start`` plus ``step`` of ``unit``, in AstroDate space."""
     if unit == "second":
         return start + timedelta(seconds=step)
     if unit == "minute":
@@ -112,9 +88,7 @@ def _roll_weekday(base: AstroDate, target: int, sign: int) -> AstroDate:
 
 
 def _astro_day_span(d: AstroDate) -> DateSpan:
-    """Day-wide span ``[midnight(d), next midnight)`` for an AstroDate that
-    may fall outside stdlib ``datetime``'s representable range (mirrors
-    ``resolver._day_span``, which only accepts stdlib ``datetime``)."""
+    """Day-wide span ``[midnight(d), next midnight)`` for an AstroDate outside datetime's range."""
     start = d.replace(hour=0, minute=0, second=0, microsecond=0)
     return DateSpan(start, start + timedelta(days=1))
 
@@ -674,57 +648,16 @@ def _scan_leading_chunks(tokens, idx, spec):
 
 def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
                           anchor: datetime) -> List[Pair]:
-    """Compose a MIXED-grain offset compound ("in 3 months and 2 days",
-    "in a year and a day", "1 year, 2 months and 3 days") into ONE point,
-    instead of the bare :func:`~chronologia.extract.resolver._resolve_relative_offset`
-    reading only its own leading ``NUM UNIT`` and stranding every further
-    ``[and|,] NUM UNIT`` chunk in the remainder.
+    """Fold a mixed-grain compound ("in 3 months and 2 days", "2 days and 3 months ago") into one point.
 
-    Every chunk shares the leading offset's sign (direction marker):
-    "in 3 months and 2 days" both add, "3 months and 2 days ago" both
-    subtract -- a compound never mixes directions, so one marker covers the
-    whole phrase.
-
-    Composition happens in TWO passes over the summed chunks, not one
-    sequential walk, so the result never depends on the TEXTUAL order the
-    units were said in ("in 3 months and 2 days" and the reversed "in 2 days
-    and 3 months" land on the identical instant): every calendar-grain
-    chunk (month/year/decade/century/millennium) is summed to a single
-    month-count and applied first, in :class:`AstroDate`'s own proleptic
-    space (never stdlib ``datetime``, whose year bounds a BC/deep-time
-    composition would overrun); every fixed-width chunk (second .. fortnight)
-    is summed to a single ``timedelta`` and applied second. Calendar-then-
-    fixed is the natural reading order in any case ("3 months and 2 days"
-    means the 15th, 3 months on, plus 2 more days) and, applied AFTER the
-    month roll, never re-triggers month-end clamping.
-
-    The composed span is a POINT of the FINEST unit named anywhere in the
-    compound ("in 3 months and 2 days" -> a DAY-wide span, matching what a
-    bare "in 2 days" already returns) -- the same granularity convention the
-    single-unit reading already follows, just extended to the widest (finest)
-    grain present.
-
-    A postposed marker ("3 months and 2 days **ago**") closes the phrase
-    instead of opening it, so any LEADING ``NUM UNIT [and|,]`` chunk sits
-    BEFORE the matched span rather than after it -- folded here by scanning
-    :func:`_scan_leading_chunks` backward from the match whenever the marker
-    is the match's own last token.  Both scans run (a compound could, in
-    principle, carry chunks on both sides); the direction marker's sign
-    covers every folded chunk regardless of which side it came from, so
-    "3 months and 2 days ago" and "2 days and 3 months ago" land on the
-    identical instant, same as the forward-only compounds already do.
-
-    A second, sibling family folds into a rolling ``rel_span`` ("the next 2
-    weeks and 3 days", "the last 2 weeks and 3 days"): unlike
-    ``relative_offset``'s single point, ``rel_span`` already resolves to a
-    ``[today, far)`` / ``[far, today)`` span (:meth:`_resolve_rel_span`), so
-    a trailing chunk EXTENDS the rolling ``far`` end further in the same
-    direction as the ``next``/``last`` marker, rather than composing a new
-    point.
-
-    A lone, un-extended match (no chunk found on either side) is returned
-    untouched; only constructions actually carrying a composable chunk are
-    rewritten.
+    Every chunk takes the sign of the direction marker. Calendar-grain chunks
+    sum to one month count, applied first in AstroDate space (stdlib datetime
+    overruns BC years); fixed-width chunks sum to one timedelta, applied
+    second, so the result never depends on textual order and never re-clamps a
+    month end. The point is as wide as the finest unit named. A postposed
+    marker pulls leading chunks in through :func:`_scan_leading_chunks`.
+    A ``rel_span`` ("the next 2 weeks and 3 days") extends its far end instead.
+    A match with no chunk is returned unchanged.
     """
     out = []
     for m, r in resolved:
@@ -838,19 +771,11 @@ def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
 
 def apply_anchored_offset(tokens, resolved: List[Pair],
                           spec: LangSpec) -> List[Pair]:
-    """Rewrite every date reference carrying a stranded offset pre-amble,
-    iterating the composition to a **fixpoint**.
+    """Rewrite every date reference that carries a stranded offset pre-amble, repeating to a fixpoint.
 
-    A single pass composes exactly one outer offset pre-amble onto each date
-    reference ("the day after <ref>").  Nesting of arbitrary depth ("the day
-    after the day after the day after tomorrow") needs one pass per layer, so
-    the pass is repeated until a pass composes nothing new (the result equals
-    its input) -- each iteration strictly consuming more tokens, absorbing one
-    further outer layer.  Depth<=2 and non-nested phrases are unchanged: their
-    second pass finds nothing to compose and stops immediately.
-
-    A stray sub-match over a pre-amble (a bare weekday read as its own
-    ``weekday_ref``, say) is dropped so the composed reference wins.
+    One pass composes one outer layer ("the day after the day after
+    tomorrow" needs two). A stray sub-match over a pre-amble is dropped so
+    the composed reference wins.
     """
     after = spec.connectors.get("after", frozenset())
     before = spec.connectors.get("before", frozenset())
@@ -1143,21 +1068,10 @@ def _weekend_ago(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
 
 
 def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
-    """"the <ordinal> <weekday> after the <day-of-month>": the N-th ``weekday``
-    whose date is strictly greater than that day-of-month.
+    """"the <ordinal> <weekday> after the <day-of-month>": the N-th weekday dated after the day of the anchor's own month.
 
-    The day-of-month names the anchor's OWN calendar month (a within-month
-    reference -- "the 15th" here is *this* month's 15th, not a prefer-future
-    roll), and the ordinal selects which occurrence of the weekday past it:
-    "the first Friday after the 15th" is the 1st Friday whose date > the 15th,
-    "the second ..." the 2nd.  A missing ordinal means the first.
-
-    Without this the bare matcher reads the weekday as a stray ``weekday_ref``
-    (its own next occurrence) and strands the ordinal and the day-of-month in
-    the remainder -- a silent-wrong.  Composed here (rather than by the offset
-    pass) because the anchor day-of-month does not itself resolve to a bare
-    date, so there is no reference match to roll from; the weekday-stepping
-    reuses :func:`_nth_weekday`, the same helper the count constructions use.
+    The ordinal defaults to the first. No reference match exists to roll from,
+    so the weekday stepping reuses :func:`_nth_weekday`.
     """
     after = spec.connectors.get("after", frozenset())
     if not after:
