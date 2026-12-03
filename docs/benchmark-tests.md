@@ -1,8 +1,8 @@
 # Benchmark floor tests
 
 <!-- agent-hint
-covers: the CI test that scores the chronologia-benchmark dataset from the Hugging Face Hub against per-bench floors, the dataset pin, and how to raise floors
-source: test/benchmark/score.py, test/benchmark/test_hf_benchmark.py, test/benchmark/floors.json, tools/bench_floors.py
+covers: the CI test that scores the chronologia-benchmark dataset from the Hugging Face Hub against per-bench floors, the dataset pin, how to raise floors and the share of rows read correctly by leader locale
+source: docs/img/plot_outcomes.py, test/benchmark/score.py, test/benchmark/test_hf_benchmark.py, test/benchmark/floors.json, tools/bench_floors.py
 generated: no
 verify: grep -q 'REVISION = "[0-9a-f]\{40\}"' test/benchmark/score.py && python tools/bench_floors.py --help | grep -q -- --write
 see: docs/benchmarks.md, docs/transparency.md
@@ -30,6 +30,17 @@ The `error` count is for information only. A row is an error when the reader rai
 Some rows have `locale_missing` set to true. These rows are in a language that has no chronologia locale. The test prints their counts and never compares them with a floor. In `floors.json`, their entries have `"locale_missing": true`.
 
 The test also prints each count that is different from the floor.
+
+## Reading outcomes by leader locale
+
+The figure adds the rows of the date benches for each leader locale. It leaves out the corpus tests and the benches that do not read one date for each row. Because a language model wrote the rows, the shares show how much of the regression set the library reads. They are not a held-out accuracy.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/outcomes-dark.svg">
+  <img alt="Share of benchmark rows read correctly by leader locale. pt-PT is highest at 95.2 percent, pt-BR 93.5, it 92.8. kab is lowest at 74.8 percent, es-CO 77.9." src="img/outcomes.svg">
+</picture>
+
+`img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The `error` count is zero for every leader locale, so the wrong rows are the rest of each bar.
 
 ## Which benches run
 

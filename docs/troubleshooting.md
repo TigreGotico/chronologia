@@ -1,7 +1,7 @@
 # Troubleshooting: why did I get None or a wrong date
 
 <!-- agent-hint
-covers: how to find the reason that extract_timespan returned None, a leftover remainder or an unexpected date, using explain, extract_candidates and impossible=raise
+covers: how to find the reason that extract_timespan returned None, a leftover remainder or an unexpected date, using explain, extract_candidates and impossible=raise, and why a lone hour falls in the afternoon or a zone abbreviation gives no zone
 source: chronologia/extract/explain.py, chronologia/extract/impossible.py, chronologia/extract/confidence.py
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/troubleshooting.md
@@ -108,6 +108,51 @@ Look in `chronologia/locale/<code>/` for the word list that the phrase needs. Th
 ## 8. Check the language code
 
 An unknown code raises `NotImplementedError` that names the locale. A wrong text type raises `TypeError`. See [reading dates written by humans](extraction.md).
+
+## 9. Check why a time falls in the afternoon
+
+An hour from 1 to 12 with no am/pm word and no part of the day names two clock times, one in each half of the day. The engine takes the one that comes next after the anchor. This is the lone-hour rule. See ruling 17 in [rulings](rulings.md).
+
+```python
+print(extract_timespan("at 8", "en", datetime(2017, 6, 27, 15, 0)).span.start_datetime)   # 2017-06-27 20:00:00
+print(extract_timespan("at 8", "en", datetime(2017, 6, 27, 3, 0)).span.start_datetime)    # 2017-06-27 08:00:00
+```
+
+The same words give 20:00 at 15:00 and 08:00 at 03:00. A word that names the day or the part of the day keeps the spoken hour:
+
+```python
+print(extract_timespan("tomorrow at 8", "en", anchor).span.start_datetime)            # 2017-06-28 08:00:00
+print(extract_timespan("at 8 in the morning", "en", anchor).span.start_datetime)      # 2017-06-28 08:00:00
+```
+
+A lone twelve has two readings, noon and midnight. At 13:04 the next one is midnight, so "at 12" names the start of the next day. A locale can read a lone twelve as noon. German does: "um 12 Uhr" is noon, and a night word still gives midnight.
+
+```python
+print(extract_timespan("at 12", "en", anchor).span.start_datetime)                    # 2017-06-28 00:00:00
+print(extract_timespan("um 12 Uhr", "de", anchor).span.start_datetime)                # 2017-06-28 12:00:00
+print(extract_timespan("um zwölf Uhr nachts", "de", anchor).span.start_datetime)      # 2017-06-28 00:00:00
+```
+
+To name the hour without doubt, add the part of the day ("at 8 in the evening") or write the 24-hour clock ("at 20:00"). [Locale data files](locale-data.md#the-conventions-in-langjson) names the `lone_twelve_noon` setting.
+
+## 10. Check a zone abbreviation
+
+A clock time with a zone abbreviation that the locale lists reads as an aware time with a fixed offset. The abbreviation names one offset all year, so "EST" is UTC-5 in June too, although New York uses UTC-4 then. For a zone that follows daylight saving time, use a city and the word "time" ("3pm New York time"), or pass a zone to the resolver as [timezones](timezones.md) shows.
+
+```python
+est = extract_timespan("at 3pm EST", "en", anchor).span
+print(est.start_datetime.isoformat())   # 2017-06-27T15:00:00-05:00
+```
+
+An abbreviation that names more than one zone is not in the list. "IST" can mean India, Israel or Ireland, so the engine does not choose. The time stays naive, and the abbreviation stays in the remainder:
+
+```python
+ist = extract_timespan("at 3pm IST", "en", anchor)
+print(ist.span.start_datetime.tzinfo)   # None
+print(ist.remainder)                    # IST
+```
+
+The listed abbreviations are in the `clock_zone_<minutes>.voc` files of the locale, one file for each offset in minutes. For example, `clock_zone_-300.voc` holds `est` and `cdt`.
 
 ## When you think it is a bug
 
