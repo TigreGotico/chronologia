@@ -4863,6 +4863,12 @@ def _has_weekday_question_phrase(tokens, start, end, spec) -> bool:
     return False
 
 
+def _is_day_month_name(name, spec) -> bool:
+    """True for a holiday surface that is a day and a month ("25 de abril")."""
+    words = name.split()
+    return words[0].isdigit() and any(w in spec.months for w in words[1:])
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -4877,7 +4883,7 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     morning") is kept.
     A name made with a weekday or the word for
     day ("easter sunday", "dia de natal") names a day as a weekday does and
-    needs no cue.
+    needs no cue; so does a name that is a day and a month ("25 de abril").
     """
     if match.construction != "holiday_ref":
         return False
@@ -4898,6 +4904,8 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
             and tokens[i - 1].text
             in spec.connectors.get("holiday_noun_veto", ())):
         return True
+    if _is_day_month_name(match.slots["HOLIDAY"].text, spec):
+        return False
     if end == len(tokens):
         if (len(tokens) <= _HOLIDAY_QUERY_TOKENS
                 and (i < 0 or tokens[i].text not in of)):
@@ -5203,10 +5211,38 @@ def _is_whole_year(span) -> bool:
             == (s.year + 1, 1, 1, 0, 0))
 
 
+def _fold_dated_holiday_years(resolved, engine, tokens):
+    """Give each holiday named by a day and a month ("25 de abril") the year
+    that follows it, with or without "de": "25 de abril de 1974" is 1974-04-25,
+    whatever else the sentence holds."""
+    spec = engine.spec
+    of = spec.connectors.get("of", ())
+    out = list(resolved)
+    for hm, hr in resolved:
+        if (hm.construction != "holiday_ref" or "YEAR" in hm.slots
+                or not _is_day_month_name(hm.slots["HOLIDAY"].text, spec)):
+            continue
+        end = hm.span[1]
+        gap = [end] if end < len(tokens) and tokens[end].text in of else []
+        for ym, yr in out:
+            if (ym.span[0] == end + len(gap)
+                    and ym.construction != "holiday_ref"
+                    and _is_whole_year(yr.value)):
+                folded = engine.resolver.holiday_in_year(
+                    hm, yr.value.start.year,
+                    sorted(set(yr.consumed) | set(gap) | set(hr.consumed)))
+                if folded is not None:
+                    out = [(hm, folded) if m is hm else (m, r)
+                           for m, r in out if m is not ym]
+                break
+    return out
+
+
 def _fold_year_holiday(resolved, engine, tokens):
     """Fold a whole-year reading into the one holiday beside it: "this year
     at christmas", "quest'anno a natale" name that year's christmas, not the
     year.  The two stand in one sentence."""
+    resolved = _fold_dated_holiday_years(resolved, engine, tokens)
     years = [(m, r) for m, r in resolved if _is_whole_year(r.value)
              and m.construction != "holiday_ref"]
     holidays = [(m, r) for m, r in resolved if m.construction == "holiday_ref"
