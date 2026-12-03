@@ -111,7 +111,8 @@ def _year(year: int, tag: str, rules: dict) -> str:
         if low:
             one = _number(1, tag, rules["year_gender"])
             tail = _number(low, tag, rules["year_gender"])
-            words += spec["one"] if tail == one else tail
+            words += spec.get("joiner", "") + (
+                spec["one"] if tail == one else tail)
     final = rules.get("year_final")
     if final:
         head, _, last = words.rpartition(" ")
@@ -202,15 +203,34 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         words.append(rules["months"][month - 1])
     if year is not None:
         words.append(_year(year, base, rules))
-    joiner = rules["date_joiner"]
-    date = (f" {joiner} " if joiner else " ").join(words)
+    date = _join_date(words, rules)
     if weekday is not None:
         date = f"{rules['weekdays'][weekday]} {date}".rstrip()
     return date
 
 
-def _day_period(hour: int, rules: dict) -> str:
-    return [word for start, word in rules["day_periods"] if hour >= start][-1]
+def _join_date(words: list, rules: dict) -> str:
+    """The date fields with the joiner, elided before a vowel when the language
+    says so ("d'abril")."""
+    joiner = rules["date_joiner"]
+    elision = rules.get("joiner_elision")
+    glue = f" {joiner} " if joiner else " "
+    date = ""
+    for word in words:
+        if not date:
+            date = word
+        elif elision and word[0] in elision["before"]:
+            date += elision["form"] + word
+        else:
+            date += glue + word
+    return date
+
+
+def _day_period(hour: int, minute: int, rules: dict) -> str:
+    """The last period that starts at or before the time. An entry is
+    [hour, word] or [hour, word, minute]."""
+    return [word for start, word, *at in rules["day_periods"]
+            if (hour, minute) >= (start, *at)][-1]
 
 
 class _Words(dict):
@@ -298,7 +318,7 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and not words.named:
-        speak += " " + _day_period(hour, rules)
+        speak += " " + _day_period(hour, minute, rules)
     return speak
 
 
@@ -309,6 +329,7 @@ def _phrase(hour: int, minute: int, period: bool, tag: str,
     if "table" in phrase:
         return _phrase_table(hour, minute, period, tag, rules)
     spoken_hour = hour
+    clock_minute = minute
     if minute in phrase["before_minutes"]:
         minute -= 60
         spoken_hour = (hour + 1) % 24
@@ -331,7 +352,7 @@ def _phrase(hour: int, minute: int, period: bool, tag: str,
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and spoken_hour not in (0, 12):
-        speak += " " + _day_period(hour, rules)
+        speak += " " + _day_period(hour, clock_minute, rules)
     return speak
 
 
@@ -348,6 +369,8 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                 and (minute == 0 or digits["hour_word_minutes"]):
             speak += " " + _hour_noun(shown, digits["hour_word"])
     if minute:
+        if "minute_and" in digits:
+            speak += " " + digits["minute_and"]
         if minute < 10 and digits["minute_zero"]:
             speak += " " + digits["minute_zero"]
         speak += " " + _number(minute, tag, rules["count_gender"])
@@ -421,7 +444,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
                 and hour in (0, 12):
             return rules["midnight"] if hour == 0 else rules["noon"]
         if not _named_hour(hour, rules):
-            speak += " " + _day_period(hour, rules)
+            speak += " " + _day_period(hour, minute, rules)
     return speak
 
 

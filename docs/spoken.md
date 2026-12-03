@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French and German have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German and Danish have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -145,6 +145,24 @@ print(spoken_time("de", 19, 30, clock="12h", style="phrase", period=True))   # h
 print(spoken_time("de", 0, 0, clock="12h", period=True))                     # Mitternacht
 ```
 
+## Danish
+
+Danish dates have no joiner, and the day is an ordinal for every day: `første maj`, `enogtyvende maj`. The article `den` belongs to the text around the date. The year 1100 to 1999 reads as hundreds with `og` before the rest (`nitten hundrede og fjorten`), and every other year is one cardinal (`to tusind og seksogtyve`). The phrase style names the next hour after `halv`, `kvart i` and `fem i halv`. It says `fem over`, `kvart over`, `tyve over`, `fem i halv`, `halv`, `fem over halv`, `tyve i`, `kvart i` and `fem i` for the minutes 5, 15, 20, 25, 30, 35, 40, 45 and 55. Every other minute reads the hour and the minutes (`otte tolv`, `otte nul fire`). The hour 1 is `et`. The word `klokken` belongs to the text around the time. The day periods are `om natten`, `om morgenen`, `om formiddagen` (from 9:30), `om eftermiddagen` and `om aftenen` (from 18:00), and 12:00 with a period is `middag`. The `units` style has no Danish reading and raises `UnsupportedForm`.
+
+```python
+print(spoken_date("da", day=1, month=5, year=2026))                          # første maj to tusind og seksogtyve
+print(spoken_date("da", day=21, month=3, year=2026, weekday=5))              # lørdag enogtyvende marts to tusind og seksogtyve
+print(spoken_year("da", 1914))                                               # nitten hundrede og fjorten
+print(spoken_time("da", 14, 30))                                             # fjorten tredive
+print(spoken_time("da", 13, 30, clock="12h", style="phrase"))                # halv to
+print(spoken_time("da", 8, 25, clock="12h", style="phrase"))                 # fem i halv ni
+print(spoken_time("da", 8, 35, clock="12h", style="phrase"))                 # fem over halv ni
+print(spoken_time("da", 9, 45, clock="12h", style="phrase"))                 # kvart i ti
+print(spoken_time("da", 8, 12, clock="12h", style="phrase"))                 # otte tolv
+print(spoken_time("da", 17, 45, clock="12h", style="phrase", period=True))   # kvart i seks om eftermiddagen
+print(spoken_time("da", 12, 0, clock="12h", period=True))                    # middag
+```
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -160,11 +178,13 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | Key | Effect |
 | :--- | :--- |
 | `date_joiner` | The word between the date fields. Empty means one space. |
-| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. |
+| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. |
 | `day_case` | `gender`, `default` (the case), `default_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
 | `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
-| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_zero` goes before the minutes 1 to 9. |
+| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. |
+| `day_periods` | A list of `[hour, word]` entries, or `[hour, word, minute]` where the period starts in the middle of an hour. The period of a time is the last entry that starts at or before it. |
+| `joiner_elision` | `before` (the letters) and `form`: the joiner and the space before a word that starts with one of the letters become `form`, as the Catalan `d'abril`. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
 | `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{hours}`, `{next_hours}`, `{half}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
@@ -179,7 +199,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("en"))   # True True True True True True True False
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("en"))   # True True True True True True True True False
 
 try:
     spoken_time("ru", 13)

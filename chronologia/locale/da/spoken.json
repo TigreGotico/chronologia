@@ -1,0 +1,201 @@
+{
+ "source": [
+  "Clock phrases: Studieskolen, 'Hvad er klokken?' (Papers: Languages/Germanic/Danish/studieskolen_hvad_er_klokken.html): 'We say \"half 8\", meaning halfway between 7 and 8'; '8:05 is \"five minutes past eight\". And 8:20 is \"twenty minutes past eight\"'; '8:25 is \"five minutes to half nine\"'; '8:30 ... \"halv ni\"'; '8:31 is \"one minute past half nine\"'; '8:40, which is \"twenty minutes to nine\"'; 'we mostly say \"quarter\", as in \"a quarter past eight\" or \"a quarter to nine\"'. The quiz on the page writes 'Kvart over 12', '20 over 7', '5 over halv 12', '5 minutter i 12'. The writer gives 'fem over', 'tyve over', 'fem i halv', 'fem over halv', 'tyve i', 'fem i', 'kvart over', 'kvart i' and 'halv' for the minutes 5, 20, 25, 35, 40, 55, 15, 45 and 30. Every other minute reads as the digits style. The form with 'minutter' and the minutes 21 and 31 of the page ('nine minutes to half nine') are left out. Den Danske Ordbog, 'halv' sense 1.c (wayback_ddo_halv.html): '30 minutter før et givet helt klokkeslæt', 'klokken var halv fire'.",
+  "The word 'klokken' before a time is not the writer's (the caller adds it): Retskrivningsordbogen 'klokke' (dsn_ro_klokke.json), 'klokken forkortes kl.'; Den Danske Ordbog 'morgen' (wayback_ddo_morgen.html), 'Klokken var lidt over syv', 'i morgen tidlig klokken syv'.",
+  "Day periods: Studieskolen, same page: morning 'approximately from 5:00 AM to 9:30 AM', forenoon 'from 9:30 AM to 11:59 AM', noon 'is 12:00', afternoon 'approximately from 12:00 to 4:30 PM', night 'from 12:00 AM to 5:00 AM', with 'om morgenen', 'om formiddagen', 'om eftermiddagen', 'om aftenen', 'om natten' and 'middag'. Den Danske Ordbog 'aften' (wayback_ddo_aften.txt): 'den del af døgnet der varer fra kl. ca. 18 til kl. ca. 24'. The evening starts at 18 as the dictionary says, so 16:30 to 18:00 reads as the afternoon.",
+  "Date: day, month, year, in that order, with the day as an ordinal: Dansk Sprognævn svarbase SV00000046 (sproget_dk_dsn_svarbase_SV00000046_datoer.html), 'Rækkefølgen i traditionel dansk datoangivelse er dag, måned og år', '2. oktober 2003', 'den 2. oktober 2003'; Retskrivningsordbogen 'den' (dsn_ro_den.json), 'den første gang'. The article 'den' is the caller's. The ordinals (første, anden, tredje ... enogtredivte) come from numtag. The month and weekday names (januar ... december; mandag ... søndag) are lowercase, as in Retskrivningsordbogen 'maj' and 'august' (dsn_ro_maj.json, dsn_ro_august.json), and all are those of Unicode CLDR da.xml, read with Babel 2.19.0.",
+  "Year: Dansk Sprognævn, Nyt fra Sprognævnet 1999 no. 1 (dsn_nyt_fra_sprognaevnet_1999_1.pdf): 'Et årstal som 1972 kan enten udtales nitten hundrede (og) tooghalvfjerds eller nitten tooghalvfjerds'; Nyt fra Sprognævnet March 1986 (dsn_nyt_fra_sprognaevnet_1986_marts.pdf): '1900 kan udtales nitten hundrede eller et tusind ni hundrede'. The writer reads 1100 to 1999 as hundreds with 'og' before the rest (the optional 'og' of the 1999 note is written). The other years are one cardinal from numtag: 'to tusind og seksogtyve'. The 1986 note says 'tallet tyve hundrede eksisterer ikke i dansk'.",
+  "Not sourced in the library: the neuter 'et' for the hour 1 ('klokken er et', 'halv et') and for 21 is the usual Danish reading and is not in a saved source; Retskrivningsordbogen and the native answers in Papers/Languages/Germanic/Danish/andlo_2026_danish_number_answers.md give 'en' for a number with no noun after it. The digits style, 'fjorten nul fem', has no saved source either. 'midnat' is not written because no saved source gives it for 0:00. The reading 'kvart over', 'halv' and 'kvart i' is the only one the writer has for a quarter; the form 'trekvart' and the dialect 'halvanden' are left out."
+ ],
+ "tags": [
+  "da",
+  "da-DK"
+ ],
+ "months": [
+  "januar",
+  "februar",
+  "marts",
+  "april",
+  "maj",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "december"
+ ],
+ "weekdays": [
+  "mandag",
+  "tirsdag",
+  "onsdag",
+  "torsdag",
+  "fredag",
+  "lørdag",
+  "søndag"
+ ],
+ "day_ordinal": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "date_joiner": "",
+ "hour_gender": "neuter",
+ "count_gender": null,
+ "year_gender": null,
+ "year_hundreds": {
+  "from": 1100,
+  "to": 1999,
+  "word": " hundrede",
+  "one": "en",
+  "joiner": " og "
+ },
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": false,
+  "bare_hours": [],
+  "minute_zero": "nul"
+ },
+ "exact_periods": {
+  "12": "middag"
+ },
+ "day_periods": [
+  [
+   0,
+   "om natten"
+  ],
+  [
+   5,
+   "om morgenen"
+  ],
+  [
+   9,
+   "om formiddagen",
+   30
+  ],
+  [
+   12,
+   "om eftermiddagen"
+  ],
+  [
+   18,
+   "om aftenen"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "kvart over {hour}"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "halv {next}"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "kvart i {next}"
+   },
+   {
+    "at": [
+     5,
+     20
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} over {hour}"
+   },
+   {
+    "at": [
+     25
+    ],
+    "n": [
+     -1,
+     30
+    ],
+    "text": "{n} i halv {next}"
+   },
+   {
+    "at": [
+     35
+    ],
+    "n": [
+     1,
+     -30
+    ],
+    "text": "{n} over halv {next}"
+   },
+   {
+    "at": [
+     40,
+     55
+    ],
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{n} i {next}"
+   },
+   {
+    "from": 1,
+    "to": 9,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} nul {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} {n}"
+   }
+  ]
+ }
+}
