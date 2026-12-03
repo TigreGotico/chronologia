@@ -193,7 +193,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     if day is not None:
         form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
             else SpokenForm.CARDINAL
-        if day_case is None:
+        if str(day) in rules.get("day_words", {}):
+            fields["day"] = rules["day_words"][str(day)]
+        elif day_case is None:
             fields["day"] = _number(day, base, rules["year_gender"], form)
         else:
             try:
@@ -381,12 +383,15 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
             noun = digits["hour_word_24h"] if clock == "24h" \
                 and "hour_word_24h" in digits else digits["hour_word"]
             speak += " " + _hour_noun(shown, noun)
+        speak = digits.get("hour_prefix", "") + speak
     if minute:
         if "minute_and" in digits:
             speak += " " + digits["minute_and"]
         if minute < 10 and digits["minute_zero"]:
             speak += " " + digits["minute_zero"]
         speak += " " + _number(minute, tag, rules["count_gender"])
+    elif "whole_hour" in digits:
+        speak += " " + digits["whole_hour"]
     return speak
 
 

@@ -1,0 +1,119 @@
+{
+ "source": [
+  "Clock phrases: DEX '09 and DLRLC as shown on dexonline.ro. Entry 'sfert' (Papers: Languages/Romance/Romanian/dexonline_sfert.html), DLRLC: '(Subînțelegîndu-se «de oră») Trenul sosește la unu și un sfert.' Entry 'jumătate' (dexonline_jumatate.html), DLRLC: 'E ora 12 jumătate.' and the note that «și» before 'jumătate' is recommended. Entry 'fără' (dexonline_fara.html), DEX '09: '(În legătură cu cuvinte care arată cantitatea sau măsura, indicând cât lipsește până la o măsură deplină) Este ora zece fără cinci minute.' and DLRLC: 'Este ora cinci fără zece minute.' Entry 'fix' (dexonline_fix.html), DEX '09 sense 2: '(Despre ore) Precis, exact.'",
+  "Phrase forms by minute: the learner page 'Telling Dates and Time' on elon.io (Papers: Languages/Romance/Romanian/elon_romanian_dates_time.html) is learner tier and the only source with the full table: 'Minutes past: și' (3:10 'trei și zece', 3:15 'trei și un sfert', 3:20 'trei și douăzeci', 3:30 'trei și jumătate', 3:25 'trei și douăzeci și cinci'), 'Minutes to: fără' (3:55 'patru fără cinci', 3:45 'patru fără un sfert', 3:40 'patru fără douăzeci', 5:50 'șase fără zece', 3:35 'patru fără douăzeci și cinci'), 'Trenul ajunge la ora șapte fix.' The page says that past the half hour most speakers flip to 'fără' and the next hour. The writer reads 'și' and the minutes from 1 to 29 ('și un sfert' at 15, 'și jumătate' at 30) and 'fără' from 31 to 59 ('fără un sfert' at 45). The old writer has 'fără' only at 35, 40, 45, 50 and 55 and 'și' for the minutes 31 to 34, 36 to 39 and so on; those forms have no saved source. The word 'minute' after 'fără N' in the DEX examples is optional and the writer leaves it out, as the page does. A whole hour in the phrase style and in the digits style takes 'fix', except with a day period.",
+  "Hour and minute numerals: DOOM 3 (Papers dexonline_unu.html, dexonline_doi.html) lists 'unu' and 'doi' as masculine and 'una' and 'două' as feminine. No saved source says which form an hour or a minute takes after 'ora' or 'și'. The hour takes the neuter form of numtag ('unu', 'două', 'douăsprezece', 'douăzeci și unu'), which gives the old writer's words ('ora unu', 'ora două'); the minute takes the feminine form, as the old writer. These two choices are unsourced. The words 'ora' and 'la ora' before a time are the caller's.",
+  "Date: day, month, year; the day is a cardinal and day 1 is 'întâi' (elon.io page above, 'The 1st of the month is întâi, not unu'; DEX 'întâi' num. ord., Papers dexonline_intai.html; the old writer has 'întâi'). The months and weekdays of Unicode CLDR ro.xml, read with Babel 2.18.0, lowercase as the old writer: ianuarie, februarie, martie, aprilie, mai, iunie, iulie, august, septembrie, octombrie, noiembrie, decembrie; luni, marți, miercuri, joi, vineri, sâmbătă, duminică. The year is one cardinal from numtag ('două mii douăzeci și șase', 'o mie nouă sute paisprezece'), as the old writer.",
+  "Day periods: 'noaptea', 'dimineața', 'după-amiaza' and 'seara' are the words of the old writer. The boundaries (0, 6, 12, 18, 22) have no saved source; the old writer takes the period of the hour that it names after 'fără' (11:45 reads as the afternoon), and this writer takes the period of the clock time. The digits style on the 24-hour clock reads the hour, 'zero' before the minutes 1 to 9 and the minutes, as the old writer. The units style has no source and raises UnsupportedForm. Midnight and noon have no word."
+ ],
+ "tags": [
+  "ro",
+  "ro-RO"
+ ],
+ "months": [
+  "ianuarie",
+  "februarie",
+  "martie",
+  "aprilie",
+  "mai",
+  "iunie",
+  "iulie",
+  "august",
+  "septembrie",
+  "octombrie",
+  "noiembrie",
+  "decembrie"
+ ],
+ "weekdays": [
+  "luni",
+  "marți",
+  "miercuri",
+  "joi",
+  "vineri",
+  "sâmbătă",
+  "duminică"
+ ],
+ "day_ordinal": [],
+ "day_words": {
+  "1": "întâi"
+ },
+ "date_joiner": "",
+ "hour_gender": "neuter",
+ "count_gender": "feminine",
+ "year_gender": null,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "zero",
+  "whole_hour": "fix"
+ },
+ "day_periods": [
+  [
+   0,
+   "noaptea"
+  ],
+  [
+   6,
+   "dimineața"
+  ],
+  [
+   12,
+   "după-amiaza"
+  ],
+  [
+   18,
+   "seara"
+  ],
+  [
+   22,
+   "noaptea"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "fix",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "{hour} și un sfert"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "{hour} și jumătate"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "{next} fără un sfert"
+   },
+   {
+    "from": 31,
+    "to": 59,
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{next} fără {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} și {n}"
+   }
+  ]
+ }
+}
