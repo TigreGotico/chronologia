@@ -100,17 +100,21 @@ The civil-holiday engine loads the same way: a jurisdiction's `.tab` rule file i
 
 ## The conventions in lang.json
 
-The `conventions` object of `lang.json` holds the facts of a language that the shared code cannot guess. Each key is a fact about speech, not a piece of logic. A key that is not set is false, and the shared code then reads the language like English. The loader rejects a key that it does not know.
+The `conventions` object of `lang.json` holds the facts of a language that the shared code cannot guess. Each key is a fact about speech, not a piece of logic. Each flag defaults to false, except `dmy` and `prefer_future`, which default to true. `week_start` defaults to `monday`, `weekend_start` to 5 (Saturday) and `hemisphere` to none. The loader rejects a key that it does not know.
 
 | Key | Set it to `true` when |
 |---|---|
-| `dmy` | a numeric date is day, month, year |
-| `prefer_future` | a date with no year takes the next occurrence |
-| `week_start`, `weekend_start`, `hemisphere` | these hold a value, not a flag: the first day of the week, the first day of the weekend and the hemisphere that names the seasons |
+| `dmy` (default true) | a numeric date is day, month, year |
+| `prefer_future` (default true) | a date with no year takes the next occurrence |
+| `week_start`, `weekend_start`, `hemisphere` | these hold a value, not a flag: the first day of the week (`monday`), the first day of the weekend as a weekday index with Monday as 0 (5), and `south` for the southern hemisphere that names the seasons |
 | `bare_half_to`, `bare_quarter_to`, `bare_half_past`, `bare_quarter_past` | a fraction with no direction word counts toward the hour ("halb neun" is 08:30) or past it ("half nine" is 09:30) |
+| `toward_hour_12h` | a fraction that counts toward the first hour names twelve, not zero: "pol enih" is 12:30 |
+| `since_directional` | "since A until B" starts at the most recent past A, as English "since monday until friday" does. Other languages read it as a forward range |
+| `daypart_proper_noun_guard` | a capitalised part of the day at the end of a capitalised phrase, as in "Guy Fawkes Night", is a name and not a part of the day |
+| `bare_daypart_initial` | a bare part of the day reads only at the start of a sentence or beside a date or a clock word |
 | `lone_twelve_noon` | a lone twelve with no am/pm word and no part of the day is noon. Otherwise it takes the next of noon and midnight |
 | `bare_at_markers` | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
-| `business_article_skips_word_classes` | a noun or adjective before "a business day" shows that the article is not a count |
+| `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
 
