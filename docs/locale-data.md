@@ -124,7 +124,7 @@ print(load_lang_spec("en").conventions.lone_twelve_noon)   # False
 print(load_lang_spec("pt").conventions.business_article_skips_word_classes)   # True
 ```
 
-The business-day convention changes one reading in Portuguese. "em um dia útil" counts one business day from now. A bare "um dia útil" is the article of a general statement, so it reads no date:
+The business-day convention changes one reading in Portuguese. "em um dia útil" counts one business day after the anchor. A bare "um dia útil" is the article of a general statement, so it reads no date:
 
 ```python
 from datetime import datetime
