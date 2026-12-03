@@ -244,10 +244,6 @@ class CalendarDateRule:
         if self.calendar_key not in CALENDARS:
             raise ValueError(f"unknown calendar {self.calendar_key!r}")
 
-    def _basis(self) -> str:
-        cal = CALENDARS[self.calendar_key]
-        return getattr(cal, "basis", BASIS_TABULATED)
-
     def observances(self, year: int) -> Tuple[Tuple[AstroDate, str], ...]:
         cal = CALENDARS[self.calendar_key]
         lo = gregorian_to_jdn(year, 1, 1)
@@ -269,7 +265,7 @@ class CalendarDateRule:
                 continue
         if not cyears:
             return ()
-        basis = self._basis()
+        basis = CALENDARS[self.calendar_key].basis
         out = []
         for cyear in range(min(cyears) - 1, max(cyears) + 2):
             try:
