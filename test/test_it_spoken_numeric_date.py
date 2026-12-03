@@ -13,15 +13,9 @@ from chronologia import (ImpossibleDateError, extract_candidates,
                         extract_timespan, extract_timespans)
 
 ANCHOR = datetime(2026, 4, 21, 10, 0)
-#: numtag reads a tens word and a unit word as one number ("trenta quattro"
-#: is 34, "venti tre" is 23), so the two never reach the date as two numbers.
-FUSED = pytest.mark.xfail(strict=True, reason="numtag joins a tens word and "
-                          "a unit word into one number")
-ROWS = [
-    pytest.param(*row, marks=FUSED) if " trenta quattro " in row[0] else row
-    for row in (line.split("\t") for line in
-                (Path(__file__).parent / "data" / "it_dictated_dates.tsv")
-                .read_text().splitlines() if not line.startswith("#"))][1:]
+ROWS = [line.split("\t") for line in
+        (Path(__file__).parent / "data" / "it_dictated_dates.tsv")
+        .read_text().splitlines() if not line.startswith("#")][1:]
 
 
 def _expected(date):
@@ -78,10 +72,43 @@ def test_zero_one_and_digit_forms(text, day):
     assert _read(text) == (day, day + timedelta(days=1))
 
 
-@FUSED
-def test_tens_word_then_unit_word_is_one_number():
-    assert _read("del venti tre duemilaventi") == (datetime(2020, 3, 20),
-                                                    datetime(2020, 3, 21))
+@pytest.mark.parametrize("text,day", [
+    ("del trenta quattro duemilaventi", datetime(2020, 4, 30)),
+    ("del venti tre duemilaventi", datetime(2020, 3, 20)),
+    ("del venti uno duemilaventi", datetime(2020, 1, 20)),
+    ("del trenta uno duemilaventi", datetime(2020, 1, 30)),
+    ("del trentuno uno duemilaventi", datetime(2020, 1, 31)),
+    ("rispetto al venti nove duemilaventi", datetime(2020, 9, 20)),
+])
+def test_tens_word_and_unit_word_joined_by_numtag(text, day):
+    assert _read(text) == (day, day + timedelta(days=1))
+
+
+def test_joined_pair_char_span():
+    text = "del venti tre duemilaventi"
+    found = extract_timespans(text, "it", ANCHOR)[0]
+    assert text[slice(*found.char_span)] == "venti tre duemilaventi"
+
+
+@pytest.mark.parametrize("text", ["del ventitré duemilaventi",
+                                  "del trentaquattro duemilaventi",
+                                  "del 23 2020"])
+def test_one_number_and_a_year_is_no_date(text):
+    assert "spoken_numeric_date" not in [
+        c.construction for c in extract_candidates(text, "it", ANCHOR)]
+
+
+@pytest.mark.parametrize("text,day", [
+    ("confronto con il precedente del cinque tre duemilaventisei "
+     "invariato il quadro polmonare", datetime(2026, 3, 5)),
+    ("esame del cinque tre duemilaventisei limitato da artefatti",
+     datetime(2026, 3, 5)),
+    ("in data otto tre duemilaventisei limitato", datetime(2026, 3, 8)),
+    ("esame del venti tre duemilaventi limitato da artefatti",
+     datetime(2020, 3, 20)),
+])
+def test_after_a_cue_any_word_may_follow_the_year(text, day):
+    assert _read(text)[0] == day
 
 
 def test_two_dates_in_one_line():
@@ -125,6 +152,11 @@ def test_unreadable_run_keeps_the_year_only_reading(text, year):
     "zero sei zero sette zero otto duemilaventisei",
     "zero sei zero sette duemilaventisei 4",
     "cinque tre duemilaventisei noduli",
+    "cinque tre duemilaventisei limitato",
+    "del cinque tre duemilaventisei noduli",
+    "del cinque tre duemilaventisei mm",
+    "del cinque tre duemilaventisei 4",
+    "del venti tre duemila euro",
     "cinque, tre, duemilaventisei",
     "pazienti numero quattro cinque duemilaventi",
 ])

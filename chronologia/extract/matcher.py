@@ -233,6 +233,14 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
                 and 1 <= (token.value or 0) <= high
                 and (not token.ordinal
                      or (name == "SPDAY" and token.value == 1)))
+    if name == "SPDAYMONTH":
+        # "venti tre": numtag joins a tens word and a unit word into one
+        # number, which holds a day (the tens) and a month (the unit)
+        value = token.value or 0
+        return (token.is_number and not token.count and not token.ordinal
+                and (21 <= value <= 29 or 31 <= value <= 39)
+                and token.mention is not None
+                and len(token.mention.text.split()) == 2)
     if name == "SPYEAR":
         return (token.is_number and not token.count and not token.ordinal
                 and 1000 <= (token.value or 0) <= 2999)
@@ -875,23 +883,34 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
 
 def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
                   spec: LangSpec) -> bool:
-    """Whether the numbers ``tokens[start:end]`` form one clause of their
-    own: one space between them, no number or identifier word before them, and
-    only a break, a follow word or the end after them."""
+    """Whether the numbers ``tokens[start:end]`` form a date of their own.
+
+    The parts are one space apart, and no number or identifier word stands
+    before them.  After a date cue ("del") any word may follow the year except
+    a number, a unit or a counted noun.  Without a cue only a break, a follow
+    word or the end may follow.
+    """
     # a folded number loses its break flag, so the gap in characters must be
     # the one space of a plain run
     if any(t.char_start - p.char_end != 1
            for p, t in zip(tokens[start:end], tokens[start + 1:end])):
         return False
+    connectors = spec.connectors
+    cue = False
     if start > 0 and not tokens[start].break_before:
         prev = tokens[start - 1]
-        if prev.is_number or prev.text in spec.connectors.get(
+        if prev.is_number or prev.text in connectors.get(
                 "spoken_date_refused_after", frozenset()):
             return False
+        cue = prev.text in connectors.get("spoken_date_cue", frozenset())
     if end == len(tokens) or tokens[end].break_before:
         return True
-    return tokens[end].text in spec.connectors.get("spoken_date_follow",
-                                                   frozenset())
+    nxt = tokens[end].text
+    if cue:
+        return not (tokens[end].is_number or nxt in spec.units
+                    or nxt in connectors.get("spoken_date_refused_next",
+                                             frozenset()))
+    return nxt in connectors.get("spoken_date_follow", frozenset())
 
 
 class ConstructionMatcher:
@@ -938,7 +957,8 @@ class ConstructionMatcher:
             if el.is_slot:
                 needs_month = needs_month or el.name == "MONTH"
                 needs_clock = needs_clock or el.name == "CLOCK"
-                needs_numbers += el.name in ("SPDAY", "SPMONTH", "SPYEAR")
+                needs_numbers += el.name in ("SPDAY", "SPMONTH", "SPYEAR",
+                                                  "SPDAYMONTH")
                 if el.name in slot_words:
                     heads.append(frozenset(slot_words[el.name]))
                 continue

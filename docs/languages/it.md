@@ -66,7 +66,9 @@ To get the characters that hold the date, call `extract_timespans`. Each mention
     >>> [(m.span.start_datetime.date().isoformat(), text[slice(*m.char_span)]) for m in extract_timespans(text, "it", anchor)]
     [('2026-03-05', 'cinque tre duemilaventisei'), ('2025-09-10', 'dieci nove duemilaventicinque')]
 
-The numbers read as a date only when they stand alone. A number or an identifier word such as `numero` before the day makes a longer run, and a counted noun after the year makes a count: `cinque tre duemila euro` has no date. Only a break in the text, the end or a function word can follow the year (`marker_spoken_date_follow.voc`). A day that the month does not have, such as `trentuno due duemilaventi`, gives no reading. numtag reads a tens word and a unit word as one number, so `venti tre` is 23 and a run that holds one has fewer than three numbers.
+The numbers read as a date only when they stand alone. A number or an identifier word such as `numero` before the day makes a longer run. After a date cue such as `del`, any word can follow the year except a number, a unit or a counted noun, so `cinque tre duemilaventisei limitato da artefatti` keeps its date but `cinque tre duemila euro` has none. Without a cue, only a break in the text, the end or a function word can follow the year (`marker_spoken_date_follow.voc`). The lists are `marker_spoken_date_cue.voc`, `marker_spoken_date_refused_next.voc` and `marker_spoken_date_refused_after.voc`. A day that the month does not have, such as `trentuno due duemilaventi`, gives no reading.
+
+numtag reads a tens word and a unit word as one number, so `venti tre` is 23. When such a number stands before a year, it reads as the tens for the day and the unit for the month: `del venti tre duemilaventi` is 20 March 2020. A number written in one word (`ventitré`) or in digits (`23`) is one number, and with a year it gives no date.
 
 ## Weaker provenance
 

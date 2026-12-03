@@ -1787,6 +1787,14 @@ corpus	una riunione sul bilancio	None	None	no
 corpus	una settimana fa	['2017-06-20', '2017-06-27', '']	['2017-06-20', '2017-06-27', '']	no
 corpus	una settimana prima del 5 aprile	['2018-03-29', '2018-03-30', '']	['2018-03-29', '2018-03-30', '']	no
 corpus	una settimana prima delle idi di marzo	['2017-03-08', '2017-03-09', '']	['2017-03-08', '2017-03-09', '']	no
+must_not	cinque tre duemilaventisei limitato	['2026-01-01', '2027-01-01', 'cinque tre limitato']	['2026-01-01', '2027-01-01', 'cinque tre limitato']	no
+must_not	del cinque tre duemilaventisei noduli	['2026-01-01', '2027-01-01', 'del cinque tre noduli']	['2026-01-01', '2027-01-01', 'del cinque tre noduli']	no
+must_not	del ventitré duemilaventi	['2020-01-01', '2021-01-01', 'del ventitré']	['2020-01-01', '2021-01-01', 'del ventitré']	no
+must_not	del 23 2020	['2020-01-01', '2021-01-01', 'del 23']	['2020-01-01', '2021-01-01', 'del 23']	no
+must_not	la lesione di venti tre millimetri	None	None	no
+must_not	paziente di venti tre anni	None	None	no
+must_not	venti tre duemilaventi unità	['2020-01-01', '2021-01-01', 'venti tre unità']	['2020-01-01', '2021-01-01', 'venti tre unità']	no
+must_not	del trenta quattro duemila euro	None	None	no
 must_not	la lesione misura cinque tre millimetri	None	None	no
 must_not	si osservano tre quattro noduli	None	None	no
 must_not	cinque tre duemila euro	['2000-01-01', '2001-01-01', 'cinque tre euro']	['2000-01-01', '2001-01-01', 'cinque tre euro']	no
@@ -1812,6 +1820,13 @@ must_not	peso 70 5 kg	None	None	no
 must_not	cinque, tre, duemilaventisei	['2026-01-01', '2027-01-01', 'cinque, tre']	['2026-01-01', '2027-01-01', 'cinque, tre']	no
 must_not	il cinque. Tre duemilaventisei casi	['2026-01-01', '2027-01-01', 'il cinque. Tre casi']	['2026-01-01', '2027-01-01', 'il cinque. Tre casi']	no
 must_not	5 3 2026 pazienti	['2026-01-01', '2027-01-01', '5 3 pazienti']	['2026-01-01', '2027-01-01', '5 3 pazienti']	no
+must_change	confronto con il precedente del cinque tre duemilaventisei invariato il quadro polmonare	['2026-01-01', '2027-01-01', 'confronto con il precedente del cinque tre invariato il quadro polmonare']	['2026-03-05', '2026-03-06', 'confronto con il precedente del invariato il quadro polmonare']	yes
+must_change	esame del cinque tre duemilaventisei limitato da artefatti	['2026-01-01', '2027-01-01', 'esame del cinque tre limitato da artefatti']	['2026-03-05', '2026-03-06', 'esame del limitato da artefatti']	yes
+must_change	del venti tre duemilaventi	['2020-01-01', '2021-01-01', 'del venti tre']	['2020-03-20', '2020-03-21', 'del']	yes
+must_change	del trenta quattro duemilaventi	None	['2020-04-30', '2020-05-01', 'del']	yes
+must_change	del venti uno duemilaventi	['2020-01-01', '2021-01-01', 'del venti uno']	['2020-01-20', '2020-01-21', 'del']	yes
+must_change	del trenta uno duemilaventi	['2020-01-01', '2021-01-01', 'del trenta uno']	['2020-01-30', '2020-01-31', 'del']	yes
+must_change	del trentuno uno duemilaventi	['2020-01-01', '2021-01-01', 'del trentuno uno']	['2020-01-31', '2020-02-01', 'del']	yes
 must_change	esame del cinque tre duemilaventisei	['2026-01-01', '2027-01-01', 'esame del cinque tre']	['2026-03-05', '2026-03-06', 'esame del']	yes
 must_change	zero sei zero sette duemilaventisei	['2026-01-01', '2027-01-01', 'zero sei zero sette']	['2026-07-06', '2026-07-07', '']	yes
 must_change	in data dodici dieci duemilaventicinque	['2025-01-01', '2026-01-01', 'in data dodici dieci']	['2025-10-12', '2025-10-13', 'in data']	yes

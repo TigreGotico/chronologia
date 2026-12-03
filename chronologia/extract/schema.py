@@ -92,7 +92,7 @@ NUMERIC_SLOTS: FrozenSet[str] = frozenset({
     "SUBH", "SUBM", "SUBS",
     "HOUR", "MINUTE", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
     "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH",
-    "SPDAY", "SPMONTH", "SPYEAR", "ZEROPAD"})
+    "SPDAY", "SPMONTH", "SPYEAR", "SPDAYMONTH", "ZEROPAD"})
 
 #: uppercase slots that actually bind a *connector* surface set, not a value map.
 CONNECTOR_SLOTS: Dict[str, str] = {

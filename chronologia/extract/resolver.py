@@ -1761,8 +1761,14 @@ class Resolver:
         duemilaventisei"), in that order, day-wide.  A day the month never
         holds ("31 2 2020") is no date."""
         slots = match.slots
-        day, month, year = (int(slots[name].value)
-                            for name in ("SPDAY", "SPMONTH", "SPYEAR"))
+        year = int(slots["SPYEAR"].value)
+        if "SPDAYMONTH" in slots:
+            # a joined tens and unit: 23 is day 20, month 3
+            day, month = divmod(int(slots["SPDAYMONTH"].value), 10)
+            day *= 10
+        else:
+            day, month = (int(slots[name].value)
+                          for name in ("SPDAY", "SPMONTH"))
         if reason := bad_day(year, month, day):
             return decline(reason)
         start = AstroDate(year, month, day)
