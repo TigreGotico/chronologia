@@ -139,13 +139,14 @@ def _ordinal_year(year: int, tag: str, case: Optional[str],
 
 def _hour_number(value: int, tag: str, gender: Optional[str], rules: dict,
                  case: Optional[str] = None) -> str:
-    """The hour as its own word, an ordinal ("hour_form") or a cardinal. An
-    ordinal has no zero, so the hour 0 stays a cardinal."""
+    """The hour as its own word, an ordinal ("hour_form") or a cardinal. The
+    form "ordinal_from_one" has no zero, so the hour 0 stays a cardinal."""
     word = rules.get("hour_words", {}).get(str(value))
     if word:
         return word
-    form = SpokenForm.ORDINAL if rules.get("hour_form") == "ordinal" \
-        and value else SpokenForm.CARDINAL
+    kind = rules.get("hour_form")
+    form = SpokenForm.ORDINAL if kind == "ordinal" \
+        or kind == "ordinal_from_one" and value else SpokenForm.CARDINAL
     return _number(value, tag, gender, form, case)
 
 

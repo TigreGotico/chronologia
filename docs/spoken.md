@@ -524,7 +524,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
 | `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date) and `nouns` (the noun after the year, by case): the year is an ordinal, and a case that numtag does not spell raises `UnsupportedForm`. |
 | `time_case` | When true, the digits style takes `case` and declines the hour and the minutes. |
-| `hour_form` | `ordinal` makes the hour an ordinal in the digits and phrase styles (Polish `trzynasta`, Arabic `الثالثة`). The hour 0 stays a cardinal. The default is the cardinal. |
+| `hour_form` | `ordinal` makes the hour an ordinal in the digits and phrase styles (Polish `trzynasta`). `ordinal_from_one` is the same except that the hour 0 stays a cardinal (Arabic `الثالثة`). The default is the cardinal. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
 | `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
 | `hour_words` | A map from the hour number to its word, before the numeral: Arabic `1` is `الواحدة` and Kabyle `1` is `lweḥda`. |

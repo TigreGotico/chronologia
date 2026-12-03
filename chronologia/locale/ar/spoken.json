@@ -19,7 +19,7 @@
  "date_joiner": {"day month": "من"},
  "date_year_case": "genitive",
  "hour_gender": "feminine",
- "hour_form": "ordinal",
+ "hour_form": "ordinal_from_one",
  "hour_words": {"1": "الواحدة"},
  "count_gender": "feminine",
  "count_case": "genitive",
