@@ -55,11 +55,13 @@ def test_digits(clock, expected):
 
 
 @pytest.mark.parametrize("clock,expected", [
-    ((10, 0), "dez"), ((22, 0), "dez"), ((1, 0), "unha"),
+    ((10, 0), "dez en punto"), ((22, 0), "dez en punto"),
+    ((1, 0), "unha en punto"), ((8, 0), "oito en punto"),
     ((10, 15), "dez e cuarto"), ((13, 15), "unha e cuarto"),
-    ((8, 5), "oito cero cinco"), ((8, 30), "oito trinta"),
+    ((8, 5), "oito cero cinco"), ((8, 30), "oito e media"),
+    ((13, 30), "unha e media"), ((14, 30), "dúas e media"),
     ((8, 45), "oito corenta e cinco"), ((8, 25), "oito vinte e cinco"),
-    ((0, 0), "doce"),
+    ((0, 0), "doce en punto"), ((0, 30), "doce e media"),
 ])
 def test_phrase(clock, expected):
     assert spoken_time("gl", *clock, clock="12h", style="phrase") == expected
@@ -70,6 +72,8 @@ def test_phrase(clock, expected):
     ((3, 15), "tres e cuarto da madrugada"),
     ((16, 15), "catro e cuarto da tarde"),
     ((9, 7), "nove cero sete da mañá"),
+    ((8, 30), "oito e media da mañá"), ((14, 30), "dúas e media da tarde"),
+    ((1, 30), "unha e media da madrugada"),
 ])
 def test_phrase_with_period(clock, expected):
     assert spoken_time("gl", *clock, clock="12h", style="phrase",

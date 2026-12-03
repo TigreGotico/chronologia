@@ -183,7 +183,7 @@ print(spoken_time("ca", 0, 15, clock="12h", style="phrase", period=True))    # u
 
 ## Galician
 
-Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has two forms that a source shows, the bare hour (`dez`) and `e cuarto` for the minute 15. Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `e media`, `menos cuarto`, `menos vinte e cinco` and `en punto` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
+Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has three forms that a source shows: `en punto` after a whole hour (`dez en punto`), `e cuarto` for the minute 15 and `e media` for the minute 30. `E media` has a learner-tier source only. With a day period the whole hour has no `en punto` (`dez da mañá`). Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `menos cuarto` and `menos vinte e cinco` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("gl", day=1, month=5, year=2026))                          # un de maio de dous mil vinte e seis
@@ -191,7 +191,9 @@ print(spoken_date("gl", day=2, month=1, year=2026, weekday=4))               # v
 print(spoken_year("gl", 1914))                                               # mil novecentos catorce
 print(spoken_time("gl", 18, 0))                                              # dezaoito horas
 print(spoken_time("gl", 8, 5))                                               # oito cero cinco
+print(spoken_time("gl", 10, 0, clock="12h", style="phrase"))                 # dez en punto
 print(spoken_time("gl", 10, 15, clock="12h", style="phrase"))                # dez e cuarto
+print(spoken_time("gl", 14, 30, clock="12h", style="phrase", period=True))   # dúas e media da tarde
 print(spoken_time("gl", 10, 0, clock="12h", style="phrase", period=True))    # dez da mañá
 print(spoken_time("gl", 8, 25, clock="12h", style="phrase"))                 # oito vinte e cinco
 ```
