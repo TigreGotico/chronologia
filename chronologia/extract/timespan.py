@@ -4704,7 +4704,8 @@ def _habitual_holiday_veto(tokens, match, spec) -> bool:
     "o bacalhau nunca falta na consoada" states a custom, not the date of the
     next Christmas Eve.  A name with a year, a demonstrative or an offset has
     more slots than HOLIDAY, or a word of "of" or a relative marker after it,
-    and keeps its reading, as does a name after "para", a clause with the
+    and keeps its reading, as does a name after "para", an adverb followed by a word of
+    ``marker_habitual_adverb_follow.voc`` ("nunca mais"), a clause with the
     adverb in another clause and an utterance with a number.
     """
     adverbs = spec.connectors.get("habitual_adverb")
@@ -4730,7 +4731,9 @@ def _habitual_holiday_veto(tokens, match, spec) -> bool:
         first -= 1
     while last < len(tokens) and not tokens[last].break_before:
         last += 1
-    return any(t.text in adverbs for t in tokens[first:last])
+    after = spec.connectors.get("habitual_adverb_follow", frozenset())
+    return any(t.text in adverbs and not (k + 1 < len(tokens) and tokens[k + 1].text in after)
+               for k, t in enumerate(tokens[first:last], first))
 
 
 def _holiday_weekday_question(tokens, match, spec) -> bool:

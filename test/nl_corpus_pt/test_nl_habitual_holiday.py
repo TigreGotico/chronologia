@@ -21,6 +21,7 @@ HABITUAL = [
     "Em casa da avó, o bolo-rei sempre foi servido no Natal, mesmo nos anos de pouco dinheiro.",
     "Os miúdos nunca dormem na noite de Natal, por mais que a mãe insista.",
     "Sempre comemos peru no Natal.",
+    "Nunca passo no Natal sozinho.",
 ]
 
 
@@ -37,6 +38,9 @@ KEPT = [
     ("O bacalhau nunca falta na consoada deste ano.", datetime(2017, 12, 24)),
     ("Sempre que chega o Natal, a casa enche-se de gente.", datetime(2017, 12, 25)),
     ("Para o Natal quero sempre meias novas.", datetime(2017, 12, 25)),
+    ("Prometo que no Natal nunca mais me atraso.", datetime(2017, 12, 25)),
+    ("No Natal nunca mais como bacalhau.", datetime(2017, 12, 25)),
+    ("Na consoada nunca mais falto.", datetime(2017, 12, 24)),
     ("Sempre na véspera de Natal, às 20h, jantamos.", datetime(2017, 12, 24, 20)),
 ]
 
