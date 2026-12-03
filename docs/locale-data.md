@@ -113,8 +113,9 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `daypart_proper_noun_guard` | a capitalised part of the day at the end of a capitalised phrase, as in "Guy Fawkes Night", is a name and not a part of the day |
 | `bare_daypart_initial` | a bare part of the day reads only at the start of a sentence or beside a date or a clock word |
 | `lone_twelve_noon` | a lone twelve with no am/pm word and no part of the day is noon. Otherwise it takes the next of noon and midnight |
-| `bare_at_markers` | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
+| `bare_at_markers` (default empty) | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
 | `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
+| `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
 

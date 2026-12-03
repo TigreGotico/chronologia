@@ -17,7 +17,9 @@ from plot_style import save  # noqa: E402
 #: leader locales in leader order, as the language coverage page lists them
 LEADERS = ["pt-PT", "pt-BR", "es-CO", "fr", "it", "de", "nl", "da", "kab", "hi", "bn", "mwr"]
 #: benches whose rows are not a per-locale date reading
-SKIPPED = {"corpus_tests", "date_missing_langs", "date_month_part"}
+SKIPPED = {"corpus_tests", "date_missing_langs", "date_month_part", "no_date_false_dates"}
+#: outcome counts that partition the rows of a bench; false_date is a subset of wrong
+OUTCOMES = ("correct", "wrong", "none", "eaten", "leftover", "edge", "error")
 
 
 def rows():
@@ -27,7 +29,7 @@ def rows():
     for code in LEADERS:
         counts = [bench[code] for name, bench in floors.items() if name not in SKIPPED and code in bench]
         correct = sum(c["correct"] for c in counts)
-        total = correct + sum(c["wrong"] + c["error"] for c in counts)
+        total = sum(c[o] for c in counts for o in OUTCOMES)
         out.append({"locale": code, "benches": len(counts), "rows": total,
                     "correct_percent": round(100 * correct / total, 1)})
     return out

@@ -101,5 +101,5 @@ def test_outcome_figure_data_matches_the_floors():
     alt = re.search(r'alt="Share of benchmark rows[^"]*"',
                     (_REPO_ROOT / "docs" / "benchmark-tests.md").read_text(encoding="utf-8")).group(0)
     by_locale = {row["locale"]: row["correct_percent"] for row in stored}
-    for locale in ("pt-PT", "pt-BR", "it", "kab", "es-CO"):
+    for locale in ("pt-PT", "pt-BR", "it", "kab", "mwr"):
         assert f"{by_locale[locale]}" in alt, locale
