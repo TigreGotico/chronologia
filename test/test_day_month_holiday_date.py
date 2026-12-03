@@ -34,13 +34,11 @@ DATES = [
     ("de", "am 3. Oktober 1990", (1990, 10, 3)),
 ]
 
-
 @pytest.mark.parametrize("lang,text,ymd", DATES)
 def test_day_and_month_is_that_day(lang, text, ymd):
     res = extract_timespan(text, lang=lang, anchor=ANCHOR)
     start = res.span.start
     assert (start.year, start.month, start.day) == ymd
-
 
 @pytest.mark.parametrize("lang,text,remainder", [
     ("pt", "25 de abril de 1974", ""),
@@ -49,7 +47,6 @@ def test_day_and_month_is_that_day(lang, text, ymd):
 ])
 def test_the_year_joiner_is_not_left_over(lang, text, remainder):
     assert extract_timespan(text, lang=lang, anchor=ANCHOR).remainder == remainder
-
 
 @pytest.mark.parametrize("lang,text,ymd", [
     ("pt", "14 de abril de 1974", (1974, 4, 14)),
@@ -66,7 +63,6 @@ def test_other_readings_keep_their_day(lang, text, ymd):
     start = extract_timespan(text, lang=lang, anchor=ANCHOR).span.start
     assert (start.year, start.month, start.day) == ymd
 
-
 @pytest.mark.parametrize("lang,text,years", [
     ("pt", "em 1974", (1974, 1975)),
     ("es", "en 1974", (1974, 1975)),
@@ -76,9 +72,32 @@ def test_a_year_alone_stays_the_year(lang, text, years):
     assert (span.start.year, span.end.year) == years
     assert (span.start.month, span.start.day) == (1, 1)
 
-
 def test_a_range_of_two_holiday_dates_is_a_range():
     span = extract_timespan("de 25 de abril a 1 de maio", lang="pt",
                             anchor=ANCHOR).span
     assert (span.start.year, span.start.month, span.start.day) == (2018, 4, 25)
     assert (span.end.year, span.end.month, span.end.day) == (2018, 5, 2)
+
+PLACE_NAMES = [
+    ("pt", "Atravessei a ponte 25 de abril de carro."),
+    ("pt", "A rua 1 de maio está cortada."),
+    ("pt", "O estádio 1º de maio fica em Braga."),
+    ("es", "Vivo en la avenida 1 de mayo."),
+    ("pt", "A praça 25 de abril está cheia."),
+    ("pt", "O largo 1 de maio tem uma fonte."),
+    ("pt", "A escola 25 de abril fica perto."),
+    ("pt", "O hospital 1 de maio tem urgência."),
+    ("es", "La calle 1 de mayo es larga."),
+    ("es", "Quedamos en la plaza 1 de mayo."),
+    ("pt", "A estação 25 de abril fecha cedo."),
+    ("es", "La estación 1 de mayo está cerrada."),
+]
+
+@pytest.mark.parametrize("lang,text", PLACE_NAMES)
+def test_a_place_name_is_not_a_date(lang, text):
+    assert extract_timespan(text, lang=lang, anchor=ANCHOR) is None
+
+def test_a_noun_before_a_dated_holiday_with_year():
+    start = extract_timespan("A revolução de 25 de abril de 1974 mudou o país.",
+                             lang="pt", anchor=ANCHOR).span.start
+    assert (start.year, start.month, start.day) == (1974, 4, 25)

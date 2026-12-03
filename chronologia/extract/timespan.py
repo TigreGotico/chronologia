@@ -4869,6 +4869,14 @@ def _is_day_month_name(name, spec) -> bool:
     return words[0].isdigit() and any(w in spec.months for w in words[1:])
 
 
+def _year_follows(tokens, end, spec) -> bool:
+    """True when a four-digit year stands at ``end``, or after one "of" word."""
+    if end < len(tokens) and tokens[end].text in spec.connectors.get("of", ()):
+        end += 1
+    return (end < len(tokens) and tokens[end].is_number
+            and len(tokens[end].text) == 4 and tokens[end].text.isdigit())
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -4883,7 +4891,9 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     morning") is kept.
     A name made with a weekday or the word for
     day ("easter sunday", "dia de natal") names a day as a weekday does and
-    needs no cue; so does a name that is a day and a month ("25 de abril").
+    needs no cue; so does a name that is a day and a month ("25 de abril")
+    with a year after it, where it is a date; without a year it may be a
+    street or a bridge.
     """
     if match.construction != "holiday_ref":
         return False
@@ -4904,7 +4914,8 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
             and tokens[i - 1].text
             in spec.connectors.get("holiday_noun_veto", ())):
         return True
-    if _is_day_month_name(match.slots["HOLIDAY"].text, spec):
+    if (_is_day_month_name(match.slots["HOLIDAY"].text, spec)
+            and _year_follows(tokens, end, spec)):
         return False
     if end == len(tokens):
         if (len(tokens) <= _HOLIDAY_QUERY_TOKENS
