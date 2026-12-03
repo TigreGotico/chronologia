@@ -154,7 +154,8 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         words.append(rules["months"][month - 1])
     if year is not None:
         words.append(_number(year, base, rules["year_gender"]))
-    date = f" {rules['date_joiner']} ".join(words)
+    joiner = rules["date_joiner"]
+    date = (f" {joiner} " if joiner else " ").join(words)
     if weekday is not None:
         date = f"{rules['weekdays'][weekday]} {date}".rstrip()
     return date
@@ -192,7 +193,8 @@ def _phrase(hour: int, minute: int, period: bool, tag: str,
         if "on_the_hour" not in phrase:
             raise UnsupportedForm(tag, "time", "the whole hour in the phrase"
                                   " style without a day period")
-        speak += " " + phrase["on_the_hour"]
+        if phrase["on_the_hour"]:
+            speak += " " + phrase["on_the_hour"]
     if period and spoken_hour not in (0, 12):
         speak += " " + _day_period(hour, rules)
     return speak
@@ -204,7 +206,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
                 case: Optional[str] = None) -> str:
     """The spoken form of a clock time.
 
-    ``style`` is "digits" (the clock as numbers), "units" (with the words
+    ``style`` is "digits" (the clock as numbers), "units" (where the language has it, with the words
     for hour, minute and second) or "phrase" (the 12-hour conversational
     reading). ``period`` says the part of the day on the 12h clock.
     """
@@ -228,8 +230,10 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
                                   else detail + " with seconds")
         return _phrase(hour, minute, period, base, rules)
     shown = hour if clock == "24h" else hour % 12 or 12
-    hours = _count(shown, "hour", rules["hour_gender"], base, rules)
     if style == "units":
+        if "units" not in rules:
+            raise UnsupportedForm(tag, "time", "the units style")
+        hours = _count(shown, "hour", rules["hour_gender"], base, rules)
         parts = [hours]
         if minute:
             parts.append(_count(minute, "minute", rules["count_gender"],
@@ -249,8 +253,10 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
             speak = _number(shown, base, rules["hour_gender"]) \
                 + f" {rules['and']} " \
                 + _number(minute, base, rules["count_gender"])
+        elif rules["hour_noun"]:
+            speak = _count(shown, "hour", rules["hour_gender"], base, rules)
         else:
-            speak = hours
+            speak = _number(shown, base, rules["hour_gender"])
     if clock == "12h" and period:
         if minute == 0 and second is None and hour in (0, 12):
             return rules["midnight"] if hour == 0 else rules["noon"]
