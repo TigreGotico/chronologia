@@ -15,7 +15,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, FrozenSet, List, Optional, Tuple
+
+from numtag import Reason
 
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
@@ -1640,7 +1642,7 @@ class ConstructionMatcher:
             elif (_is_bare_hour(match) and end < len(tokens)
                     and not tokens[end].break_before
                     and not tokens[end - 1].raw.endswith(".")
-                    and tokens[end].text in nouns
+                    and self._counted_noun_follows(tokens, match, nouns)
                     and (_connector_span("alarm_at", tokens, start, self.spec)
                          or any(t.text in prepositions for t in
                                 tokens[max(0, start - 1):
@@ -1649,6 +1651,27 @@ class ConstructionMatcher:
                                       cand.precedence)
             flagged.append(cand)
         return flagged
+
+    def _counted_noun_follows(self, tokens: Tuple[Token, ...], match: Match,
+                              nouns: FrozenSet[str]) -> bool:
+        """Does a counted noun follow the hour of a bare-hour clock?
+
+        An hour that is the indefinite article ("um eine kleine Sekunde")
+        also reads past one attributive adjective, a word that ends in one
+        of ``marker_attributive_ending.voc`` and is no clock word.  A numeral
+        keeps the direct test: "um fünf kleine Kinder" is five o'clock.
+        """
+        end = match.span[1]
+        if tokens[end].text in nouns:
+            return True
+        mention = tokens[match.slots["HOUR"].index].mention
+        word = tokens[end]
+        return (mention is not None and Reason.ARTICLE in mention.reasons
+                and end + 1 < len(tokens) and not tokens[end + 1].break_before
+                and word.text.endswith(tuple(self.spec.connectors.get(
+                    "attributive_ending", ())))
+                and word.text not in self.spec.connectors.get("oclock", ())
+                and tokens[end + 1].text in nouns)
 
     def _subject_opens(self, tokens: Tuple[Token, ...], marker: int) -> bool:
         """Whether the words before ``tokens[marker]`` are its subject alone
