@@ -115,8 +115,8 @@ Cells: status, own test rows passed / own test rows.
 | [Malay](ms.md) | ms | ms | numtag | yes 38/38 | yes 36/36 | yes 14/14 | yes 29/29 | yes 15/15 | yes 36/36 | yes 22/22 | no | no |
 | [Maltese](mt.md) | mt | mt | numfold_maltese | yes 34/34 | yes 33/33 | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no | no |
 | [Mirandese](mwl.md) | mwl | mwl | numtag | yes 43/43 | yes 18/18 | yes 14/14 | yes 18/18 | yes 19/19 | yes 19/19 | no 0/0 | no | no |
-| [Norwegian Bokmål](nb.md) | nb | nb | numtag | yes 311/311 | yes 55/55 | yes 13/13 | yes 30/30 | yes 269/269 | yes 19/19 | yes 441/441 | yes 57/57 | no |
-| [Norwegian Nynorsk](nn.md) | nn | nn | numtag | yes 770/770 | yes 53/53 | yes 13/13 | yes 27/27 | yes 29/29 | yes 19/19 | yes 71/71 | yes 57/57 | no |
+| [Norwegian Bokmål](nb.md) | nb | nb | numtag | yes 311/311 | yes 55/55 | yes 13/13 | yes 30/30 | yes 269/269 | yes 19/19 | yes 441/441 | yes 59/59 | no |
+| [Norwegian Nynorsk](nn.md) | nn | nn | numtag | yes 770/770 | yes 53/53 | yes 13/13 | yes 27/27 | yes 29/29 | yes 19/19 | yes 71/71 | yes 61/61 | no |
 | [Occitan](oc.md) | oc | oc | numtag | yes 29/29 | yes 67/67 | yes 14/14 | yes 54/54 | yes 16/16 | yes 20/20 | no 0/0 | no | no |
 | [Persian](fa.md) | fa | fa | numtag | yes 30/30 | yes 54/57 | yes 13/13 | yes 59/59 | yes 147/147 | yes 18/18 | yes 25/25 | no | no |
 | [Polish](pl.md) | pl | pl | numtag | yes 50/50 | yes 20/20 | yes 18/18 | yes 53/53 | yes 319/319 | yes 20/20 | yes 261/261 | no | no |
@@ -126,7 +126,7 @@ Cells: status, own test rows passed / own test rows.
 | [Slovak](sk.md) | sk | sk | numtag | yes 37/37 | yes 59/59 | yes 13/13 | yes 55/55 | yes 144/144 | yes 19/19 | yes 256/256 | no | no |
 | [Slovenian](sl.md) | sl | sl | numtag | yes 69/69 | yes 25/25 | yes 13/13 | yes 42/42 | yes 295/295 | yes 19/19 | yes 256/256 | no | no |
 | [Swahili](sw.md) | sw | sw | numfold_bantu | yes 41/41 | yes 81/81 | yes 34/34 | yes 50/50 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
-| [Swedish](sv.md) | sv | sv | numtag | yes 275/275 | yes 64/64 | yes 13/13 | yes 27/27 | yes 811/811 | yes 19/19 | yes 410/410 | yes 57/57 | no |
+| [Swedish](sv.md) | sv | sv | numtag | yes 275/275 | yes 64/64 | yes 13/13 | yes 27/27 | yes 811/811 | yes 19/19 | yes 410/410 | yes 68/68 | no |
 | [Tamil](ta.md) | ta | ta | numfold_dravidian | yes 28/28 | yes 21/21 | partial 0/0 | yes 53/53 | no 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Thai](th.md) | th | th | numfold_thai | yes 30/30 | yes 33/33 | partial 0/0 | yes 63/63 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Turkish](tr.md) | tr | tr | numtag | yes 1293/1293 | yes 278/278 | yes 13/13 | yes 36/36 | yes 135/135 | yes 19/19 | yes 201/201 | no | no |

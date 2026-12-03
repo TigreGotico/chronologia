@@ -1,10 +1,12 @@
 {
  "source": [
-  "Quarter and half hour (wiki tier, no primary source readable): Wiktionary sv 'halv' rev 3725217 (Papers: Languages/Germanic/Swedish/wiktionary_sv_halv_3725217.html), adjective sense 2: '30 minuter före kommande hela timme', 'Klockan 18:30 är halv sju på kvällen.' So 'halv' names the next hour. English Wikipedia 'Date and time notation in Sweden' rev 1342753065 (wikipedia_en_date_time_notation_sweden_1342753065.html): 'Quarter past nine (kvart över nio) [9:15 am or pm]', 'Quarter to eleven (kvart i elva) [10:45 am or pm]'. The writer gives 'kvart över', 'halv' and 'kvart i' for the minutes 15, 30 and 45 and the plain hour for minute 0. Every other minute reads as the digits style. The same article lists 'five to half three', 'five past half four', 'twenty past seven' and 'ten to eight' only in English, so no Swedish string for those minutes is saved and they are left out. The SAOL and SO entries 'halv' and 'kvart' could not be read.",
+  "Quarter and half hour (wiki tier, no primary source readable): Wiktionary sv 'halv' rev 3725217 (Papers: Languages/Germanic/Swedish/wiktionary_sv_halv_3725217.html), adjective sense 2: '30 minuter före kommande hela timme', 'Klockan 18:30 är halv sju på kvällen.' So 'halv' names the next hour. English Wikipedia 'Date and time notation in Sweden' rev 1342753065 (wikipedia_en_date_time_notation_sweden_1342753065.html): 'Quarter past nine (kvart över nio) [9:15 am or pm]', 'Quarter to eleven (kvart i elva) [10:45 am or pm]'. The writer gives 'kvart över', 'halv' and 'kvart i' for the minutes 15, 30 and 45 and the plain hour for minute 0. Wiktionary sv 'kvart över' rev 3870185 (wiktionary_sv_kvart_over_3870185.html) is the same wiki tier. The SAOL and SO entries 'halv' and 'kvart' could not be read.",
+  "Minutes 25, 35 and 40: Språkrådet staff answer in Språktidningen, 12 September 2023 (Papers: Languages/Germanic/Swedish/spraktidningen_halv_tio_i_stallet_for_halv_over_nio_2023-09-12.html): 'fem över halv(slaget) tio och sedan tjugo i tio'; 'Detta med fem i halv och fem över halv i stället för 25 över respektive 25 i har med halv som referenspunkt att göra i standardsvenska.' The writer gives 'fem i halv <next hour>' for 25, 'fem över halv <next hour>' for 35 and 'tjugo i <next hour>' for 40. The source is a partial one: it names these three forms and says the break after 20 is 'lite flytande'. 'fem över', 'tio över', 'tjugo över', 'tio i' and 'fem i' have wiki tier support only, so every other minute reads as the digits style.",
   "The word 'klockan' before a time is not the writer's (the caller adds it). The 24-hour clock is written with a point between hour and minute: Språkrådet, Myndigheternas skrivregler, 8th ed., section 12.2.1 (Papers: Languages/Germanic/Swedish/myndigheternas-skrivregler-8-uppl.pdf, printed p. 104): 'När man vill ange klockslag använder man siffrorna 0.00–24.00. Punkt sätts mellan tim- och minutsiffrorna (även kolon kan användas): kl. 9.45, kl. 20.30'.",
   "Day periods: Unicode CLDR 49.0.0 sv data, commit a4b67247b446fd51b475991017a2481911210c60 (Papers: Languages/Germanic/Swedish/cldr49_sv_ca-gregorian.json and cldr49_dayPeriods_supplemental.json): 'på natten' from 00:00, 'på morgonen' from 05:00, 'på förmiddagen' from 10:00, 'på eftermiddagen' from 12:00, 'på kvällen' from 18:00, and the midnight period 'midnatt' at 00:00. No saved source gives a word for 12:00, so 'middag' is not written.",
   "Date: day, month, year, in that order, with the day as an ordinal; the ordinals (första, andra, tredje ... trettioförsta) come from numtag, in the form that has no masculine ending. The month and weekday names are those of Unicode CLDR 49.0.0 sv (cldr49_sv_ca-gregorian.json), lowercase. No saved Swedish source states the date order or the ordinal day; the order follows CLDR 'd MMMM y' (text2spoken data/cldr/sv.dates.json). The article ('den') is the caller's.",
-  "Year: not sourced in the library. The writer reads 1100 to 1999 as hundreds in one word ('nittonhundrafemtio') as the CLDR sv RBNF rule '%spellout-numbering-year' does, a rule that is not saved here. The other years are one cardinal from numtag: 'tvåtusentjugosex'.",
+  "Year: Språkrådet Frågelådan (Papers: Languages/Germanic/Swedish/isof_frageladan_29877_utlasning_artal_2020_2023.html): 'rekommenderar vi att årtal överlag utläses på samma sätt och i första hand enligt modellen nittonhundratjugo, tjugohundratjugotre och så vidare'; and isof_frageladan_21213_tidsperioderna_efter_ar_2000.html: 'För århundradet 2000–2099 rekommenderar vi tjugohundratalet'. The writer reads 1100 to 2099 as hundreds in one word ('nittonhundrafjorton', 'tjugohundratjugotre'); 2000 reads 'tjugohundra'. The other years (1 to 1099 and 2100 to 9999) are one cardinal from numtag: 'ettusensextiosex', 'tjugoettusen'.",
+  "Date: 'första maj' without an article: Språkrådet, Snabba skrivregler (Papers: Languages/Germanic/Swedish/sprakradet-snabba-skrivregler.pdf), section 1.12: '1/5 (första maj eller en femtedel)'. The form 'den första maj' has no saved source; the article is the caller's.",
   "Not sourced in the library: 'noll' before a one-digit minute in the digits style ('fjorton noll fem'); the digits style 'fjorton trettio' without 'och' (English Wikipedia gives 'fjorton och tjugosju' with 'och', not written); the neuter 'ett' for the hour 1, the hour 21 and the minutes 1, 21, 31, 41 and 51; the day periods are CLDR only."
  ],
  "tags": [
@@ -73,7 +75,7 @@
  "year_gender": "neuter",
  "year_hundreds": {
   "from": 1100,
-  "to": 1999,
+  "to": 2099,
   "word": "hundra",
   "one": "ett"
  },
@@ -135,6 +137,36 @@
      45
     ],
     "text": "kvart i {next}"
+   },
+   {
+    "at": [
+     25
+    ],
+    "n": [
+     -1,
+     30
+    ],
+    "text": "{n} i halv {next}"
+   },
+   {
+    "at": [
+     35
+    ],
+    "n": [
+     1,
+     -30
+    ],
+    "text": "{n} över halv {next}"
+   },
+   {
+    "at": [
+     40
+    ],
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{n} i {next}"
    },
    {
     "from": 1,

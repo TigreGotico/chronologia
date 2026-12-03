@@ -200,16 +200,20 @@ print(spoken_time("gl", 8, 25, clock="12h", style="phrase"))                 # o
 
 ## Swedish
 
-Swedish dates have no joiner, and the day is an ordinal for every day: `första maj`, `tjugoförsta maj`. The article `den` belongs to the text around the date. The year 1100 to 1999 reads as hundreds in one word (`nittonhundrafjorton`), and every other year is one cardinal (`tvåtusentjugosex`). The phrase style has three forms: `halv` names the next hour (`halv nio` is 8:30), `kvart över` is the minute 15 and `kvart i` is the minute 45. These forms and the plain hour come from wiki-tier pages, because no dictionary entry could be read. Every other minute reads the hour and the minutes (`åtta tio`, `åtta noll fem`). The hour 1 is `ett`. The word `klockan` belongs to the text around the time. The day periods are `på natten`, `på morgonen` (from 5:00), `på förmiddagen` (from 10:00), `på eftermiddagen` and `på kvällen` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Swedish reading and raises `UnsupportedForm`.
+Swedish dates have no joiner, and the day is an ordinal for every day: `första maj`, `tjugoförsta maj`. The article `den` belongs to the text around the date. The year 1100 to 2099 reads as hundreds in one word (`nittonhundrafjorton`, `tjugohundratjugosex`; 2000 is `tjugohundra`), and every other year is one cardinal (`ettusentvå`, `tvåtusenetthundra`). The phrase style has six forms: `halv` names the next hour (`halv nio` is 8:30), `kvart över` is the minute 15, `kvart i` is the minute 45, `fem i halv` is the minute 25, `fem över halv` is the minute 35 and `tjugo i` is the minute 40. The last three come from a Språkrådet answer; the others come from wiki-tier pages. Every other minute reads the hour and the minutes (`åtta tio`, `åtta noll fem`). The hour 1 is `ett`. The word `klockan` belongs to the text around the time. The day periods are `på natten`, `på morgonen` (from 5:00), `på förmiddagen` (from 10:00), `på eftermiddagen` and `på kvällen` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Swedish reading and raises `UnsupportedForm`.
 
 ```python
-print(spoken_date("sv", day=1, month=5, year=2026))                          # första maj tvåtusentjugosex
-print(spoken_date("sv", day=21, month=3, year=2026, weekday=5))              # lördag tjugoförsta mars tvåtusentjugosex
+print(spoken_date("sv", day=1, month=5, year=2026))                          # första maj tjugohundratjugosex
+print(spoken_date("sv", day=21, month=3, year=2026, weekday=5))              # lördag tjugoförsta mars tjugohundratjugosex
 print(spoken_year("sv", 1914))                                               # nittonhundrafjorton
 print(spoken_time("sv", 14, 30))                                             # fjorton trettio
 print(spoken_time("sv", 13, 30, clock="12h", style="phrase"))                # halv två
 print(spoken_time("sv", 9, 15, clock="12h", style="phrase"))                 # kvart över nio
 print(spoken_time("sv", 9, 45, clock="12h", style="phrase"))                 # kvart i tio
+print(spoken_time("sv", 8, 25, clock="12h", style="phrase"))                 # fem i halv nio
+print(spoken_time("sv", 8, 35, clock="12h", style="phrase"))                 # fem över halv nio
+print(spoken_time("sv", 8, 40, clock="12h", style="phrase"))                 # tjugo i nio
+print(spoken_year("sv", 2026))                                               # tjugohundratjugosex
 print(spoken_time("sv", 8, 12, clock="12h", style="phrase"))                 # åtta tolv
 print(spoken_time("sv", 17, 45, clock="12h", style="phrase", period=True))   # kvart i sex på eftermiddagen
 print(spoken_time("sv", 0, 0, clock="12h", period=True))                     # midnatt

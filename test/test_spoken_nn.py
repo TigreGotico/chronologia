@@ -111,3 +111,13 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("nn", **fields)
+
+
+@pytest.mark.parametrize("clock,expected", [
+    ((21, 0), 'tjueein'),
+    ((21, 21), 'tjueein tjueein'),
+    ((8, 21), 'åtte tjueein'),
+    ((8, 41), 'åtte førtiein'),
+])
+def test_21_is_tjueein(clock, expected):
+    assert spoken_time("nn", *clock) == expected

@@ -111,3 +111,20 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("nb", **fields)
+
+
+@pytest.mark.xfail(strict=True, reason="numtag#613: nb/nn compound numerals do not take neuter agreement")
+@pytest.mark.parametrize("clock,expected", [
+    ((21, 0), 'tjueen'),
+    ((21, 21), 'tjueen tjueen'),
+])
+def test_hour_21_is_tjueen(clock, expected):
+    assert spoken_time("nb", *clock) == expected
+
+
+@pytest.mark.parametrize("clock,expected", [
+    ((8, 21), 'åtte tjueen'),
+    ((8, 41), 'åtte førtien'),
+])
+def test_minute_21_is_tjueen(clock, expected):
+    assert spoken_time("nb", *clock) == expected

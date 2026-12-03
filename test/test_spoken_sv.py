@@ -20,14 +20,14 @@ def test_no_data_for_tag(tag):
 
 
 @pytest.mark.parametrize("fields,expected", [
-    (dict(day=1, month=5, year=2026), 'första maj tvåtusentjugosex'),
+    (dict(day=1, month=5, year=2026), 'första maj tjugohundratjugosex'),
     (dict(day=2, month=5), 'andra maj'),
     (dict(day=21, month=5), 'tjugoförsta maj'),
     (dict(day=31, month=12, year=1999), 'trettioförsta december nittonhundranittionio'),
-    (dict(day=9, month=9, year=2023, weekday=5), 'lördag nionde september tvåtusentjugotre'),
+    (dict(day=9, month=9, year=2023, weekday=5), 'lördag nionde september tjugohundratjugotre'),
     (dict(day=3), 'tredje'),
     (dict(month=3), 'mars'),
-    (dict(month=2, year=2024), 'februari tvåtusentjugofyra'),
+    (dict(month=2, year=2024), 'februari tjugohundratjugofyra'),
     (dict(weekday=6), 'söndag'),
 ])
 def test_dates(fields, expected):
@@ -35,8 +35,14 @@ def test_dates(fields, expected):
 
 
 @pytest.mark.parametrize("year,expected", [
-    (2026, 'tvåtusentjugosex'),
-    (2000, 'tvåtusen'),
+    (2026, 'tjugohundratjugosex'),
+    (2023, 'tjugohundratjugotre'),
+    (2099, 'tjugohundranittionio'),
+    (2001, 'tjugohundraett'),
+    (2000, 'tjugohundra'),
+    (2100, 'tvåtusenetthundra'),
+    (1099, 'ettusennittionio'),
+    (1002, 'ettusentvå'),
     (1999, 'nittonhundranittionio'),
     (1914, 'nittonhundrafjorton'),
     (1900, 'nittonhundra'),
@@ -71,6 +77,11 @@ def test_digits(clock, expected):
     ((8, 45), 'kvart i nio'),
     ((12, 30), 'halv ett'),
     ((11, 45), 'kvart i tolv'),
+    ((8, 25), 'fem i halv nio'),
+    ((8, 35), 'fem över halv nio'),
+    ((8, 40), 'tjugo i nio'),
+    ((11, 40), 'tjugo i tolv'),
+    ((12, 35), 'fem över halv ett'),
     ((8, 5), 'åtta noll fem'),
     ((8, 12), 'åtta tolv'),
     ((8, 50), 'åtta femtio'),
