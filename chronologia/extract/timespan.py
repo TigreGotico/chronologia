@@ -49,6 +49,7 @@ from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           require_text)
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               _daypart_band,
+                                              _daypart_pm_side,
                                               _hour_in_daypart,
                                               compose_date_clock,
                                               compose_date_daypart,
@@ -5226,6 +5227,10 @@ def _fold_year_holiday(resolved, engine, tokens):
             for m, r in resolved if m is not ym]
 
 
+#: Longest span a day-sized frame may have; a clock joins only a frame this short.
+_ONE_DAY_FRAME = timedelta(hours=36)
+
+
 def _compose(resolved, engine, tokens, anchor=None, text=None):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
@@ -5398,7 +5403,28 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             or (i > day.span[1] and tokens[i].break_before)
             for i in range(day.span[1], start))
 
+    def _fronted_small_hour(dp, clk):
+        # "tonight I sleep at 3": a bare small hour that the night holds as
+        # 03:00 has no 15:00 in the night, so the clock stays apart from the
+        # part of the day.  A pinned hour (am/pm, 24-hour, zone) is not bare.
+        clk_match, clk_res = clk
+        end = clk_match.span[1]
+        hour = clk_res.value.start.hour
+        if (clk_match.slots.get("MERIDIEM") is not None
+                or (end < len(tokens) and _is_zone_abbreviation(tokens[end]))
+                or not 0 < hour < 12):
+            return False
+        name = spec.dayparts[dp[0].slots["DAYPART"].text]
+        return (_daypart_pm_side(name) and _hour_in_daypart(name, hour)
+                and not _hour_in_daypart(name, hour + 12))
+
     _articles = frozenset(spec.connectors.get("article", ()))
+    _in_words = spec.connectors.get("in", frozenset())
+
+    def _framed_by_in(m):
+        # "in summer ...", "no verão ...": the season is a frame.  "de verão"
+        # and "summer concert" use it as a modifier of a noun.
+        return tokens[m.span[0]].text in _in_words
 
     def _composition_glue(a, b):
         """Uncovered glue tokens strictly BETWEEN two composing matches
@@ -5494,7 +5520,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             and (_clock_date_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
                      and (_adjacent(dayparts[0][0], clocks[0][0])
-                          or _fronted(dayparts[0][0], clocks[0][0]))))):
+                          or (_fronted(dayparts[0][0], clocks[0][0])
+                              and not _fronted_small_hour(dayparts[0],
+                                                          clocks[0])))))):
         # A day-part word PRECEDING an explicit clock ("evening at 9") is a
         # meridiem HINT on it, not a competing reading: the two must
         # COMPOSE, with the clock as the pinpoint, rather than one silently
@@ -5544,7 +5572,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             rep = clk_match
     elif (not _week and len(clocks) == 1 and len(eff_dates) == 1
             and (_adjacent(eff_dates[0][0], clocks[0][0])
-                 or (eff_dates[0][0].construction != "season_ref"
+                 or (not dayparts
+                     and eff_dates[0][1].value.end - eff_dates[0][1].value.start
+                     <= _ONE_DAY_FRAME
                      and _fronted(eff_dates[0][0], clocks[0][0])))):
         clk_match, clk_res = clocks[0]
         # "at 2 tonight tomorrow": the small hours of the named day's night
@@ -5568,6 +5598,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
     elif (len(clocks) == 1 and len(eff_dates) == 1
             and eff_dates[0][0].construction == "season_ref"
+            and not _framed_by_in(eff_dates[0][0])
             and _clock_time_marked(clocks[0][0])
             and _day_in_span(clocks[0][1].value, eff_dates[0][1].value)):
         # a season is a frame, not a day: the marked clock inside it is the
