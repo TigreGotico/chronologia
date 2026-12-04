@@ -122,7 +122,10 @@ def _year(year: int, tag: str, rules: dict,
     else:
         high, low = divmod(year, 100)
         words = _number(high, tag, rules["year_gender"]) + spec["word"]
-        if low:
+        if low >= spec.get("pair_low", 100):
+            words = _number(high, tag, rules["year_gender"]) + " " + \
+                _number(low, tag, rules["year_gender"])
+        elif low:
             one = _number(1, tag, rules["year_gender"])
             tail = _number(low, tag, rules["year_gender"])
             prefix = spec.get("low_prefix", "") if low < 10 else ""
