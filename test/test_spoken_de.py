@@ -45,15 +45,26 @@ def test_gold_row_count():
     assert len(ROWS) == 20
 
 
-@pytest.mark.parametrize("tag", ["de", "de-DE", "de-AT", "de-CH",
-                                 "de-AT-x-vienna"])
+@pytest.mark.parametrize("tag", ["de", "de-DE", "de-AT", "de-CH", "de-LI",
+                                 "de-LU", "de-AT-x-vienna"])
 def test_writes(tag):
     assert writes(tag)
 
 
-@pytest.mark.parametrize("tag", ["de-LI", "de-LU"])
+@pytest.mark.parametrize("tag", ["de-BE", "de-IT"])
 def test_no_data_for_tag(tag):
     assert not writes(tag)
+
+
+@pytest.mark.parametrize("tag,parent", [("de-LI", "de-CH"),
+                                        ("de-LU", "de-DE")])
+def test_regional_tag_reads_as_parent(tag, parent):
+    assert spoken_date(tag, day=5, month=3, year=1999, weekday=4) \
+        == spoken_date(parent, day=5, month=3, year=1999, weekday=4) \
+        == "Freitag fünfte März neunzehnhundertneunundneunzig"
+    assert spoken_time(tag, 14, 30) == "vierzehn Uhr dreißig"
+    assert spoken_time(tag, 14, 45, clock="12h", style="phrase") \
+        == "Viertel vor drei"
 
 
 @pytest.mark.parametrize("fields,expected", [

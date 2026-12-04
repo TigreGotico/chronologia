@@ -61,7 +61,7 @@ An hour or a minute out of range raises `ValueError`.
 
 ## Italian
 
-Italian dates have no joiner between the day, the month and the year, and day 1 is `primo`. The article and the preposition belong to the text around the date. A whole hour has no noun, and the hour 1 is `una`. The `units` style has no Italian reading and raises `UnsupportedForm`.
+Italian dates have no joiner between the day, the month and the year, and day 1 is `primo`. The article and the preposition belong to the text around the date. A whole hour has no noun, and the hour 1 is `una`. `it-SM` and `it-VA` read as `it-IT`. The `units` style has no Italian reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("it", day=12, month=3, year=2024, weekday=1))   # martedì dodici marzo duemilaventiquattro
@@ -90,7 +90,7 @@ print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
 
 ## Spanish
 
-Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. A tag with no data, such as `es-US`, has no writer.
+Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. `es-US` reads as `es-MX`. A tag with no data, such as `es-PH`, has no writer.
 
 ```python
 print(spoken_date("es", day=3, month=5, year=2020))                  # tres de mayo de dos mil veinte
@@ -108,7 +108,7 @@ print(spoken_time("es", 12, 0, clock="12h", period=True))            # doce del 
 
 ## French
 
-French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for the minutes 35, 40, 45, 50 and 55, `et demi` after `midi` and `minuit`, and reads the hour and the minutes for every other minute (`huit heures sept`, `huit heures trente et une`). `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. The `units` style has no French reading and raises `UnsupportedForm`.
+French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for the minutes 35, 40, 45, 50 and 55, `et demi` after `midi` and `minuit`, and reads the hour and the minutes for every other minute (`huit heures sept`, `huit heures trente et une`). `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. `fr-LU` reads as `fr-FR`, with `soixante-dix`. `fr-TN` and `fr-DZ` have no writer. The `units` style has no French reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("fr", day=1, month=5, year=2026))                    # premier mai deux mille vingt-six
@@ -126,7 +126,7 @@ print(spoken_time("fr", 14, 30, clock="12h", period=True))             # deux he
 
 ## German
 
-German dates have no joiner between the day, the month and the year, and the day is an ordinal. Its ending depends on the case, so `spoken_date` takes `case` for German: `nominative` (the default, `der fünfte Mai`), `accusative` (`den fünften Mai`), `dative` (`am fünften Mai`) or `genitive`. The ending is the weak one that follows an article (`der fünfte Mai`). `declension="strong"` gives the ending with no article (`erster Mai`, `von zwölftem März`). The article and the preposition belong to the text around the date. The month and the weekday start with a capital letter, and `de-AT` says `Jänner`. Years from 1100 to 1999 read as hundreds. The hour 1 is `ein` before `Uhr` and `eins` in the phrase style. The phrase style names the next hour after `halb`, `Viertel vor` and `Viertel nach`, and says `fünf nach`, `zehn nach`, `Viertel nach`, `zehn vor halb`, `fünf vor halb`, `halb`, `fünf nach halb`, `zwanzig vor`, `Viertel vor`, `zehn vor` and `fünf vor` for the minutes 5 to 55 in steps of five. Every other minute reads the hour, `Uhr` and the minutes (`acht Uhr vier`). The regional forms `viertel neun` and `dreiviertel neun` are not written. The `units` style has no German reading and raises `UnsupportedForm`. A case for a time or a year raises `UnsupportedForm`.
+German dates have no joiner between the day, the month and the year, and the day is an ordinal. Its ending depends on the case, so `spoken_date` takes `case` for German: `nominative` (the default, `der fünfte Mai`), `accusative` (`den fünften Mai`), `dative` (`am fünften Mai`) or `genitive`. The ending is the weak one that follows an article (`der fünfte Mai`). `declension="strong"` gives the ending with no article (`erster Mai`, `von zwölftem März`). The article and the preposition belong to the text around the date. The month and the weekday start with a capital letter, and `de-AT` says `Jänner`. `de-LI` reads as `de-CH` and `de-LU` as `de-DE`. Years from 1100 to 1999 read as hundreds. The hour 1 is `ein` before `Uhr` and `eins` in the phrase style. The phrase style names the next hour after `halb`, `Viertel vor` and `Viertel nach`, and says `fünf nach`, `zehn nach`, `Viertel nach`, `zehn vor halb`, `fünf vor halb`, `halb`, `fünf nach halb`, `zwanzig vor`, `Viertel vor`, `zehn vor` and `fünf vor` for the minutes 5 to 55 in steps of five. Every other minute reads the hour, `Uhr` and the minutes (`acht Uhr vier`). The regional forms `viertel neun` and `dreiviertel neun` are not written. The `units` style has no German reading and raises `UnsupportedForm`. A case for a time or a year raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("de", day=5, month=5, year=2026))                          # fünfte Mai zweitausendsechsundzwanzig
@@ -221,7 +221,7 @@ print(spoken_time("sv", 0, 0, clock="12h", period=True))                     # m
 
 ## Norwegian Bokmål
 
-Norwegian Bokmål dates have no joiner, and the day is an ordinal for every day: `første mai`, `tjueførste mai`. The article `den` belongs to the text around the date. The year 1100 to 1999 reads as hundreds with `og` before the rest (`nitten hundre og fjorten`), and every other year is one cardinal (`to tusen og tjueseks`). The phrase style has three forms: `halv` names the next hour (`halv ni` is 8:30), `kvart over` is the minute 15 and `kvart på` is the minute 45. Every other minute reads the hour and the minutes (`åtte ti`, `åtte null fem`). The hour 1 is `ett`. The word `klokka` belongs to the text around the time. The day periods are `på natten`, `på morgenen` (from 6:00), `på formiddagen` (from 10:00), `på ettermiddagen` and `på kvelden` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Norwegian reading and raises `UnsupportedForm`.
+Norwegian Bokmål dates have no joiner, and the day is an ordinal for every day: `første mai`, `tjueførste mai`. The article `den` belongs to the text around the date. The year 1100 to 1999 reads as hundreds with `og` before the rest (`nitten hundre og fjorten`), and every other year is one cardinal (`to tusen og tjueseks`). The phrase style has `halv`, which names the next hour (`halv ni` is 8:30), `kvart over` for the minute 15 and `kvart på` for the minute 45. The minutes 5 and 10 read `fem over åtte` and `ti over åtte`, the minutes 20 and 25 read `ti på halv ni` and `fem på halv ni`, the minutes 35 and 40 read `fem over halv ni` and `ti over halv ni`, and the minutes 50 and 55 read `ti på ni` and `fem på ni`. These eight forms are from a learner course (NTNU LearnNow), not from a dictionary. Every other minute reads the hour and the minutes (`åtte tolv`, `åtte null sju`). Norwegian Nynorsk has no source for the minute forms and keeps the digits for them. The hour 1 is `ett`. The word `klokka` belongs to the text around the time. The day periods are `på natten`, `på morgenen` (from 6:00), `på formiddagen` (from 10:00), `på ettermiddagen` and `på kvelden` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Norwegian reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("nb", day=1, month=5, year=2026))                          # første mai to tusen og tjueseks
@@ -231,6 +231,10 @@ print(spoken_time("nb", 14, 30))                                             # f
 print(spoken_time("nb", 13, 30, clock="12h", style="phrase"))                # halv to
 print(spoken_time("nb", 9, 15, clock="12h", style="phrase"))                 # kvart over ni
 print(spoken_time("nb", 9, 45, clock="12h", style="phrase"))                 # kvart på ti
+print(spoken_time("nb", 8, 5, clock="12h", style="phrase"))                  # fem over åtte
+print(spoken_time("nb", 8, 25, clock="12h", style="phrase"))                 # fem på halv ni
+print(spoken_time("nb", 8, 40, clock="12h", style="phrase"))                 # ti over halv ni
+print(spoken_time("nb", 8, 50, clock="12h", style="phrase"))                 # ti på ni
 print(spoken_time("nb", 8, 12, clock="12h", style="phrase"))                 # åtte tolv
 print(spoken_time("nb", 17, 45, clock="12h", style="phrase", period=True))   # kvart på seks på ettermiddagen
 print(spoken_time("nb", 0, 0, clock="12h", period=True))                     # midnatt
@@ -540,7 +544,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
-| `regions` | A block of keys for one tag, over the language keys. |
+| `regions` | A block of keys for one tag, over the language keys. A string instead of a block names another tag whose block applies: `"es-US": "es-MX"`. A tag in `tags` with no entry reads as the language keys alone. |
 
 ## Which languages write
 
@@ -549,7 +553,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("fr-CH"), writes("de-AT"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"))   # True True True True True True True True True True True True True True False True True True True True True True False False True True
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"))   # True True True True True True True True False True True True True True True True True True True False True True True True True True True True True True True
 
 try:
     spoken_time("tr", 13)

@@ -11,9 +11,10 @@
   "Day periods: Unicode CLDR dayPeriods rules for de, read with Babel 2.18.0: night1 00:00-05:00, morning1 05:00-10:00, morning2 10:00-12:00, afternoon1 12:00-13:00, afternoon2 13:00-18:00, evening1 18:00-24:00; de.xml wide names 'nachts', 'morgens', 'vormittags', 'mittags', 'nachmittags', 'abends', and the midnight name 'Mitternacht', which stands alone at 0:00 on the 12-hour clock. Noon has no name in de.xml, so 12:00 reads 'zwölf Uhr mittags'. The legacy nice_time_de of ovos-date-parser puts the bounds at 03:00, 12:00, 18:00 and 22:00.",
   "de-AT: the month 1 is 'Jänner': Unicode CLDR de-AT gregorian months, read with Babel 2.18.0 ('Jänner'); the other months and the weekdays are those of de. The Regelwerk 2018 gives no regional month names. de-CH: CLDR de-CH has the month and weekday names of de.",
   "de-CH writes 'ss' for 'ß': Regelwerk § 25 E2, 'In der Schweiz kann man immer ss schreiben'. numtag.spell gives 'dreißig' for de-CH, so the writer reads 'vierzehn Uhr dreißig' for de-CH, and text2spoken de-044 expects 'dreissig'. The writer does not respell numtag's words.",
-  "The writer has no 'units' style: no source reads a clock time as a count of units."
+  "The writer has no 'units' style: no source reads a clock time as a count of units.",
+  "de-LI reads as de-CH and de-LU as de-DE: the writer data and the numtag spelling are the same for the tags of one pair, and no page of the library names a difference in the dates, the clock or the years. de-LI keeps the 'ß' of numtag, as de-CH does."
  ],
- "tags": ["de", "de-DE", "de-AT", "de-CH"],
+ "tags": ["de", "de-DE", "de-AT", "de-CH", "de-LI", "de-LU"],
  "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
  "weekdays": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
  "day_ordinal": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
