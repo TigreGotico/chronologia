@@ -306,7 +306,7 @@ class _Words(dict):
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
         return _number(value, self.tag, spec["gender"], SpokenForm.ORDINAL,
-                       spec["case"])
+                       self.entry.get("ord_case", spec["case"]))
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""
