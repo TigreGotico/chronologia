@@ -5,23 +5,23 @@ worked out by hand from the CZECH ONLINE page 'Telling the time' ('Je čtvrt na
 osm', 'Je půl osmé', 'dvacet patnáct') and the elon.io page. Sources are in
 chronologia/locale/cs/spoken.json.
 
-numtag.spell has no case for Czech. The tests marked xfail give the forms that
-need the genitive or the accusative; each fails with UnsupportedForm until
-numtag spells that case.
+The test marked xfail gives the forms that need the accusative or the genitive
+of the hour 1, which the data does not write; each fails with UnsupportedForm.
 """
 import pytest
 
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
                                 spoken_year, writes)
 
-NEEDS_CASE = pytest.mark.xfail(
+NEEDS_HOUR_ONE = pytest.mark.xfail(
     strict=True, raises=UnsupportedForm,
-    reason="numtag#618: numtag.spell has no case for cs (genitive "
-           "ordinal, accusative of jedna)")
+    reason="the phrase data refuses the next hour 1, which needs 'jednu' "
+           "or 'jedné'; numtag 1.4.1a1 spells 'jednu' (accusative)")
 
 
-def test_writes_is_false_until_numtag_has_the_genitive():
-    assert not writes("cs")
+@pytest.mark.parametrize("tag", ["cs", "cs-CZ"])
+def test_writes(tag):
+    assert writes(tag)
 
 
 @pytest.mark.parametrize("year,expected", [
@@ -44,14 +44,6 @@ def test_date_without_a_day(fields, expected):
     assert spoken_date("cs", **fields) == expected
 
 
-@pytest.mark.parametrize("fields", [
-    dict(day=1, month=5), dict(day=1, month=5, year=2026)])
-def test_date_needs_the_genitive(fields):
-    with pytest.raises(UnsupportedForm):
-        spoken_date("cs", **fields)
-
-
-@NEEDS_CASE
 @pytest.mark.parametrize("fields,expected", [
     (dict(day=1, month=5), "prvního května"),
     (dict(day=25, month=12), "dvacátého pátého prosince"),
@@ -112,7 +104,7 @@ def test_midnight_and_noon(hour, minute, period, expected):
                        period=period) == expected
 
 
-@NEEDS_CASE
+@NEEDS_HOUR_ONE
 @pytest.mark.parametrize("hour,minute,expected", [
     (12, 15, "čtvrt na jednu"),
     (12, 30, "půl jedné"),

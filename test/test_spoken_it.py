@@ -32,9 +32,18 @@ def test_gold_row_count():
     assert len(ROWS) == 16
 
 
-@pytest.mark.parametrize("tag", ["it", "it-IT", "it-CH", "it-IT-x-roma"])
+@pytest.mark.parametrize("tag", ["it", "it-IT", "it-CH", "it-SM", "it-VA",
+                                 "it-IT-x-roma"])
 def test_writes(tag):
     assert writes(tag)
+
+
+@pytest.mark.parametrize("tag", ["it-SM", "it-VA"])
+def test_regional_tag_reads_as_it_it(tag):
+    assert spoken_date(tag, day=21, month=6, year=2024, weekday=4) \
+        == "venerdì ventuno giugno duemilaventiquattro"
+    assert spoken_time(tag, 14, 45, clock="12h", style="phrase") \
+        == "tre meno un quarto"
 
 
 @pytest.mark.parametrize("fields,expected", [

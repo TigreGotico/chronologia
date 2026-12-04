@@ -29,7 +29,6 @@ def test_it_da_in_noun_phrase_is_not_a_range_start():
     assert span.start == datetime(2017, 6, 27, 18, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="#1713 fr 'quatre heures et quart de l'après-midi' reads the whole day")
 def test_fr_quarter_past_four_in_the_afternoon():
     span = _span("ce jour à quatre heures et quart de l'après-midi", "fr")
     assert span is not None
