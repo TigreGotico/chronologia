@@ -75,11 +75,12 @@ print(spoken_time("it", 14, 30, clock="12h", style="phrase", period=True))   # d
 
 ## Dutch
 
-Dutch dates have no joiner between the day, the month and the year, and day 1 is `één`. Years from 1100 to 1999 read as hundreds (`negentienhonderdveertien`), and other years as one cardinal. The digits style names the hour with `uur`, also on a whole hour. The phrase style divides the hour in four, as in `dertien voor halfnegen`, and `halfnegen` names the next hour. The `units` style has no Dutch reading and raises `UnsupportedForm`. `nl-BE` reads as `nl-NL`.
+Dutch dates have no joiner between the day, the month and the year, and day 1 is `één`. Years from 1100 to 1999 read as two numbers without `honderd` (`negentien veertien`). A round hundred and a rest from 1 to 9 keep `honderd` (`negentienhonderd`, `negentienhonderddrie`). Other years read as one cardinal. The digits style names the hour with `uur`, also on a whole hour. The phrase style divides the hour in four, as in `dertien voor halfnegen`, and `halfnegen` names the next hour. The `units` style has no Dutch reading and raises `UnsupportedForm`. `nl-BE` reads as `nl-NL`.
 
 ```python
 print(spoken_date("nl", day=25, month=12, year=2023, weekday=0))   # maandag vijfentwintig december tweeduizend drieëntwintig
-print(spoken_year("nl", 1914))                                     # negentienhonderdveertien
+print(spoken_year("nl", 1914))                                     # negentien veertien
+print(spoken_year("nl", 1903))                                     # negentienhonderddrie
 print(spoken_time("nl", 16, 50))                                   # zestien uur vijftig
 print(spoken_time("nl", 9))                                        # negen uur
 print(spoken_time("nl", 8, 17, clock="12h", style="phrase"))       # dertien voor halfnegen
@@ -532,7 +533,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `date_order` | The order of the date fields, a list of `day`, `month` and `year`. The default is `day`, `month`, `year`. English en-US says `May first twenty twenty-six`. |
 | `day_words` | A map from a day number to the word that the writer says for that day: Romanian says `întâi` for day 1. |
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
-| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `one` is optional. |
+| `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `pair_low` drops the hundreds word when the rest is that number or more, and writes the hundreds and the rest as two words (`negentien vierentachtig`). `one` is optional. |
 | `day_case` | `gender`, `default` (the case), `default_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
 | `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date) and `nouns` (the noun after the year, by case): the year is an ordinal, and a case that numtag does not spell raises `UnsupportedForm`. |
