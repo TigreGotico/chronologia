@@ -86,10 +86,14 @@ def _works(writer, *args, **kwargs):
     return True
 
 
+# numtag has no genitive ordinal for these: a date with a day is unsupported
+_NO_DATE = ("cs", "cs-CZ", "pl", "pl-PL")
+
+
 @pytest.mark.parametrize("tag", sorted(_shipped_tags()) + ["pt-AO", "xx"])
 def test_writes_matches_the_writers(tag):
     real = (_works(spoken_date, tag, day=1, month=3, year=2026)
             and _works(spoken_time, tag, 13, 30)
             and _works(spoken_year, tag, 2026))
     assert writes(tag) is real
-    assert writes(tag) is (tag not in ("pt-AO", "xx"))
+    assert writes(tag) is (tag not in ("pt-AO", "xx") + _NO_DATE)

@@ -1,0 +1,144 @@
+{
+ "source": [
+  "Clock phrases: Gobierno de Aragón, 'El aragonés en el aula 1', lizión 6, 'VOCABULARIO: ¿Qué ora ye?', printed page 67 (Papers: Languages/Iberian/Aragonese/lenguasdearagon_el_aragones_en_el_aula_1.pdf, page image lenguasdearagon_el_aragones_en_el_aula_1_p67_clocks.png). The page is a school textbook, so every phrase form below is learner tier; no grammar or dictionary of the library shows one. The captions and the times read from the clock hands: 'As tres oradas' 3:00, '(A) meya ta las nueu' 8:30, 'O cuarto ta las zinco' 4:45, 'O cuarto d'as seis' 6:15, 'Diez d'as cuatro' 4:10, 'Vente ta as seis' 5:40, 'As ueito coladas' (a minute hand just past 12, not an exact minute). The writer gives a phrase form only for these minutes: 0 ('tres oradas'), 10 ('diez d'as cuatro'), 15 ('o cuarto d'as seis'), 30 ('meya ta as nueu'), 40 ('vente ta as seis') and 45 ('o cuarto ta as zinco'). Every other minute reads the hour and the minutes, with 'zero' before 1 to 9. The page writes both 'ta las zinco' and 'ta as seis': the writer uses 'as' and, for the hour 1, 'a', which no source shows ('d'a una', 'ta a una'; the hour 1 in running text is 'a la una' and 'ta la una d'a maitinada', Papers: anwiki_clock_attestations.md). The form 'meya' for the half hour is 'd'as doce y meya' in running prose (an.wikipedia.org, 'Cuello de Swan', oldid 2349879); the writer follows the textbook ('meya ta') and leaves 'y meya' out. The singular 'orada' for the hour 1 has no source: it is the regular singular of 'oradas'.",
+  "The article before a time ('as', 'las', 'a la') is not the writer's, except the 'd'as' and 'ta as' inside a phrase form, which belong to the form as the Catalan 'de' does. The writer gives the number and the day period.",
+  "Day periods: 'd'o maitín' ('a las diez d'o maitín', an.wikipedia.org 'Los Calderons' oldid 2336771; 'as siet d'o maitín', 'Cuello de Swan'), 'd'a tarde' ('a las dos d'a tarde', 'Monesterio de Santa María de Ripoll' oldid 2477082; 'a las ueito d'a tarde', 'Puertas de Zaragoza' oldid 2427390), 'd'a nueit' ('a las doce d'a nueit', 'Cenisosa' oldid 2424386; 'as once d'a nueit', 'Ramón Acín Aquilué' oldid 2339289) and 'd'a maitinada' ('ta la una d'a maitinada', 'Carmen Broto Buil' oldid 2446885). All are wiki tier. The four boundaries (0, 6, 12 and 21) have no saved source.",
+  "Date: day, month, year, joined by 'de', the day as a cardinal: Academia Aragonesa de la Lengua, Ortografía de l'aragonés (Papers: Languages/Iberian/Aragonese/ortografia_aragones.pdf), 'l'1 de chinero (l'uno de chinero), de 8 (de ueito), l'11 d'agosto (l'once d'agosto)' and 'En Uesca, a 30 de chinero de 2021'. 'd'' stands before a month that starts with a vowel ('d'agosto', the same page); the writer elides before a, e, i and o only, because the same page writes 'de ueito'. The article before the date is the caller's. The month names are those of Unicode CLDR an.xml, read with Babel 2.18.0, without the 'de' and 'd'' that CLDR puts in front of the month: chinero, febrero, marzo, abril, mayo, chunyo, chuliol, agosto, setiembre, octubre, noviembre, aviento. Biquipedia 'Mes' (Papers: anwiki_mes.html, oldid 2426626) gives the same names with 'chunio' and 'chulio' for June and July; the old writer says 'deciembre' for December, which Biquipedia and CLDR do not show. The weekdays are the written forms of Biquipedia 'Nombre d'os días d'a semana' (anwiki_nombre_dias_semana.html, oldid 2331488): luns, martes, miercres, chueves, viernes, sabado, dominche; CLDR 'martz' is a spoken form of the Benasqués and is left out. Both lists are lowercase. Day 1 is 'uno' ('l'uno de chinero', the same page; numtag gives 'vintiuno' for 21); 'primero' has no source. The year is one cardinal from numtag ('dos mil vintiséis', 'mil noucientos catorce'); the Academia Aragonesa lists the numbers 'tres, once, decinueu, vintitrés' (Ortografía, 7.4).",
+  "The digits style is the old writer's reading with 'zero' before the minutes 1 to 9 and no hour word on the 24-hour clock; 'zero' is a numeral of the Ortografía, 7.4 ('entre lo zero y lo trenta'). The 12-hour clock names the whole hour with 'oradas' as in the textbook. The old writer's 'en punto' and 'Ye la meya pa las ...' have no saved source and are left out. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": [
+  "an",
+  "an-ES"
+ ],
+ "months": [
+  "chinero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "chunyo",
+  "chuliol",
+  "agosto",
+  "setiembre",
+  "octubre",
+  "noviembre",
+  "aviento"
+ ],
+ "weekdays": [
+  "luns",
+  "martes",
+  "miercres",
+  "chueves",
+  "viernes",
+  "sabado",
+  "dominche"
+ ],
+ "day_ordinal": [],
+ "date_joiner": "de",
+ "joiner_elision": {
+  "before": "aeioáéíóú",
+  "form": " d'"
+ },
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": null,
+ "digits": {
+  "hour_word": [
+   "orada",
+   "oradas"
+  ],
+  "hour_word_clocks": [
+   "12h"
+  ],
+  "hour_word_minutes": false,
+  "bare_hours": [],
+  "minute_zero": "zero"
+ },
+ "day_periods": [
+  [
+   0,
+   "d'a maitinada"
+  ],
+  [
+   6,
+   "d'o maitín"
+  ],
+  [
+   12,
+   "d'a tarde"
+  ],
+  [
+   21,
+   "d'a nueit"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "articles": {
+   "1": "a",
+   "default": "as"
+  },
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hours}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "o cuarto d'{article} {hour}"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "meya ta {article_next} {next}"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "o cuarto ta {article_next} {next}"
+   },
+   {
+    "at": [
+     10
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} d'{article} {hour}"
+   },
+   {
+    "at": [
+     40
+    ],
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{n} ta {article_next} {next}"
+   },
+   {
+    "from": 1,
+    "to": 9,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} zero {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} {n}"
+   }
+  ]
+ }
+}

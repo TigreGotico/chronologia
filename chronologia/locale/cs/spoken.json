@@ -1,0 +1,190 @@
+{
+ "source": [
+  "The preposition before a date or a time ('v', 've', 'o') is the caller's: CZECH ONLINE, 'Telling the time' (Papers: Languages/Slavic/Czech/czechonline_g11_hodiny_en.pdf), 'we use the preposition v/ve and the numeral in the accusative case', 'Přijdu v půl desáté. = Přijdu o půl desáté.'. The ÚJČ Internetová jazyková příručka pages 'Časové údaje' (id=820) and 'Kalendářní datum a místo původu' (id=810) are listed in the menu of the site, but the server did not return their text (it answered every request with its 'server is overloaded' page), so no ÚJČ page is quoted for the date or the time.",
+  "Date: a Czech date with a day reads the genitive ordinal of the day and the genitive of the month ('pátého května'), and numtag.spell has no case for Czech ('cs: no case 'genitive'; it has []'). The day is therefore data for the genitive: spoken_date raises UnsupportedForm for any date with a day until numtag spells the genitive ordinal masculine, and `writes('cs')` is false. A date with no day works: the month alone is the nominative ('květen'), and the months with a day are the genitive ('května'), Unicode CLDR cs.xml read with Babel 2.19.0 (format wide months ledna ... prosince; stand-alone leden ... prosinec; weekdays pondělí, úterý, středa, čtvrtek, pátek, sobota, neděle). The year is one cardinal, as the old writer reads it ('dva tisíce dvacet šest'); numtag and the old writer give the same words for every year from 1 to 2999. The word 'roku' before a year is the caller's. The old writer has no date writer for Czech.",
+  "The digits style, the 24-hour clock: CZECH ONLINE, 'Teď je 20.15. (read: dvacet patnáct)', 'Budík zvonil v 1.30. (read: v jednu třicet)', 'We do not add the word hodina/hodiny/hodin after the digital form', and 'To indicate the whole hour, we use the basic numeral in the feminine form': 'Je jedna (hodina).', 'Jsou dvě (hodiny).', 'Je pět (hodin).'. The hour is the feminine cardinal and has no leading zero; a whole hour is the bare hour ('Je pět'). The accusative after 'v' ('v jednu třicet', 've dvacet jednu') needs the accusative of 'jedna', and numtag has no case for Czech, so the writer gives the nominative ('jedna třicet'). The minutes 1 to 9 read 'nula' and the minute, as the old writer ('osm nula pět'); no saved source shows it. The minutes take the numtag default gender, as the old writer ('dvacet dva'); no saved source states it. The old writer reads a whole hour of the 24-hour clock as 'sto' ('čtrnáct sto'); no saved source shows it and it is left out. The elon.io page (Papers: elon_czech_telling_time.html, learner tier) shows 'čtrnáct třicet' and 'osmnáct čtyřicet dva'.",
+  "The phrase style on the 12-hour clock: CZECH ONLINE, 'Je čtvrt na osm. (čtvrt na jednu, na dvě, na tři, …)', 'Je půl osmé. (půl jedné, druhé, třetí, čtvrté, …)', 'Je tři čtvrtě na osm. (tři čtvrtě na jednu, na dvě, na tři, …)', 'After the expressions čtvrt na, půl and tři čtvrtě na, the numeral used indicates the next hour! 7.15 = čtvrt na osm.', 'The accusative of the base numeral in the feminine is used after the expressions čtvrt na and tři čtvrtě na (e.g. na jednu, na dvě). After the phrase půl…, the ordinal genitive of the feminine form is used (půl druhé, půl třetí, půl desáté, except for the phrase půl jedné).'; elon.io (learner tier) 'půl třetí' = 2:30, 'čtvrt na tři', 'tři čtvrtě na tři'. numtag spells the cardinal feminine ('osm', 'dvě') but has no case. For 'půl' the writer takes the neuter nominative ordinal of numtag ('deváté', 'desáté', 'třetí'), because the feminine genitive of a Czech ordinal ends as the neuter nominative does ('deváté'); the page gives the genitive and numtag cannot spell it, so this is a stand-in that gives the page's words for the hours 2 to 12 and is the one form that stands in for a missing case. The next hour 1 needs the accusative 'jednu' ('čtvrt na jednu', 'tři čtvrtě na jednu') or the genitive 'jedné' ('půl jedné'), which numtag cannot spell, so the phrase style raises UnsupportedForm at those minutes of the hour 12 on the 12-hour clock. The other minutes read the hour and the minutes as the digits style does; the sources show no phrase form for them.",
+  "Day periods: CZECH ONLINE, the table of the parts of the day: 'ráno' 5.00-9.00, 'dopoledne' 9.00-12.00, 'poledne' 12.00, 'odpoledne' 12.00-17.00, 'večer' 17.00-23.00, 'noc' 23.00-5.00 (when: 'v noci'); the writer says 'v noci' for the night, as the page. Midnight and noon with a day period read 'půlnoc' and 'poledne', as the old writer; the page has 'poledne'. The units style has no source and raises UnsupportedForm. The ÚJČ table is not available (see above)."
+ ],
+ "tags": [
+  "cs",
+  "cs-CZ"
+ ],
+ "months": [
+  "leden",
+  "únor",
+  "březen",
+  "duben",
+  "květen",
+  "červen",
+  "červenec",
+  "srpen",
+  "září",
+  "říjen",
+  "listopad",
+  "prosinec"
+ ],
+ "months_day": [
+  "ledna",
+  "února",
+  "března",
+  "dubna",
+  "května",
+  "června",
+  "července",
+  "srpna",
+  "září",
+  "října",
+  "listopadu",
+  "prosince"
+ ],
+ "weekdays": [
+  "pondělí",
+  "úterý",
+  "středa",
+  "čtvrtek",
+  "pátek",
+  "sobota",
+  "neděle"
+ ],
+ "day_ordinal": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "day_case": {
+  "gender": "masculine",
+  "default": "genitive",
+  "default_declension": "standard",
+  "declensions": {
+   "standard": "standard"
+  }
+ },
+ "date_joiner": "",
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": null,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "nula"
+ },
+ "exact_periods": {
+  "0": "půlnoc",
+  "12": "poledne"
+ },
+ "day_periods": [
+  [
+   0,
+   "v noci"
+  ],
+  [
+   5,
+   "ráno"
+  ],
+  [
+   9,
+   "dopoledne"
+  ],
+  [
+   12,
+   "odpoledne"
+  ],
+  [
+   17,
+   "večer"
+  ],
+  [
+   23,
+   "v noci"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "ordinal": {
+   "gender": "neuter",
+   "case": null
+  },
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "čtvrt na {next}",
+    "refuse_next": [
+     1
+    ]
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "půl {next_ord}",
+    "refuse_next": [
+     1
+    ]
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "tři čtvrtě na {next}",
+    "refuse_next": [
+     1
+    ]
+   },
+   {
+    "from": 1,
+    "to": 9,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} nula {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} {n}"
+   }
+  ]
+ }
+}
