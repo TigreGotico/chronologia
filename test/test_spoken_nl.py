@@ -42,7 +42,7 @@ def test_writes(tag):
     (dict(day=25, month=12, year=2023, weekday=0),
      "maandag vijfentwintig december tweeduizend drieëntwintig"),
     (dict(day=9, month=11, year=1989),
-     "negen november negentienhonderdnegenentachtig"),
+     "negen november negentien negenentachtig"),
     (dict(day=1, month=5), "één mei"),
     (dict(day=22, month=2), "tweeëntwintig februari"),
     (dict(day=31), "eenendertig"),
@@ -56,9 +56,14 @@ def test_dates(fields, expected):
 
 
 @pytest.mark.parametrize("year,expected", [
-    (1914, "negentienhonderdveertien"), (1250, "twaalfhonderdvijftig"),
-    (1694, "zestienhonderdvierennegentig"), (1900, "negentienhonderd"),
+    (1914, "negentien veertien"), (1250, "twaalf vijftig"),
+    (1694, "zestien vierennegentig"), (1940, "negentien veertig"),
+    (1998, "negentien achtennegentig"), (1984, "negentien vierentachtig"),
+    (1110, "elf tien"), (1999, "negentien negenennegentig"),
+    (1910, "negentien tien"), (1909, "negentienhonderdnegen"),
+    (1903, "negentienhonderddrie"), (1900, "negentienhonderd"),
     (1100, "elfhonderd"), (1901, "negentienhonderdeen"),
+    (1050, "duizend vijftig"),
     (1099, "duizend negenennegentig"), (1000, "duizend"),
     (2000, "tweeduizend"), (2001, "tweeduizend één"),
     (2020, "tweeduizend twintig"), (2026, "tweeduizend zesentwintig"),
