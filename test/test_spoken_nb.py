@@ -113,7 +113,6 @@ def test_impossible_dates(fields):
         spoken_date("nb", **fields)
 
 
-@pytest.mark.xfail(strict=True, reason="numtag#613: nb/nn compound numerals do not take neuter agreement")
 @pytest.mark.parametrize("clock,expected", [
     ((21, 0), 'tjueen'),
     ((21, 21), 'tjueen tjueen'),
