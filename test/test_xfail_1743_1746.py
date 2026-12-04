@@ -22,10 +22,15 @@ def test_en_at_12_noon_remainder():
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason='#1744 it "stanotte" gives no reading')
-def test_it_stanotte_reads_the_night_of_the_anchor_day():
+def test_it_stanotte_reads_a_night():
+    # the issue leaves the direction open: the band of "questa notte"
+    # (00:00 of the anchor day) or the night that comes
     r = extract_timespan("ci vediamo stanotte", "it", ANCHOR)
     assert r is not None
-    assert datetime(2026, 12, 4, 18, 0) <= r.span.start < datetime(2026, 12, 5, 6, 0)
+    assert r.remainder == "ci vediamo"
+    start = r.span.start
+    assert (start == datetime(2026, 12, 4, 0, 0)
+            or datetime(2026, 12, 4, 18, 0) <= start < datetime(2026, 12, 5, 6, 0))
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
