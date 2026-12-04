@@ -1787,6 +1787,10 @@ corpus	una riunione sul bilancio	None	None	no
 corpus	una settimana fa	['2017-06-20', '2017-06-27', '']	['2017-06-20', '2017-06-27', '']	no
 corpus	una settimana prima del 5 aprile	['2018-03-29', '2018-03-30', '']	['2018-03-29', '2018-03-30', '']	no
 corpus	una settimana prima delle idi di marzo	['2017-03-08', '2017-03-09', '']	['2017-03-08', '2017-03-09', '']	no
+must_not	punto cinque tre	None	None	no
+must_not	tre quattro duemila punti	['2000-01-01', '2001-01-01', 'tre quattro punti']	['2000-01-01', '2001-01-01', 'tre quattro punti']	no
+must_not	il valore è tre quattro punti	None	None	no
+must_not	chiusaparentesi cinque tre	None	None	no
 must_not	cinque tre duemilaventisei limitato	['2026-01-01', '2027-01-01', 'cinque tre limitato']	['2026-01-01', '2027-01-01', 'cinque tre limitato']	no
 must_not	del cinque tre duemilaventisei noduli	['2026-01-01', '2027-01-01', 'del cinque tre noduli']	['2026-01-01', '2027-01-01', 'del cinque tre noduli']	no
 must_not	del ventitré duemilaventi	['2020-01-01', '2021-01-01', 'del ventitré']	['2020-01-01', '2021-01-01', 'del ventitré']	no
@@ -1820,6 +1824,13 @@ must_not	peso 70 5 kg	None	None	no
 must_not	cinque, tre, duemilaventisei	['2026-01-01', '2027-01-01', 'cinque, tre']	['2026-01-01', '2027-01-01', 'cinque, tre']	no
 must_not	il cinque. Tre duemilaventisei casi	['2026-01-01', '2027-01-01', 'il cinque. Tre casi']	['2026-01-01', '2027-01-01', 'il cinque. Tre casi']	no
 must_not	5 3 2026 pazienti	['2026-01-01', '2027-01-01', '5 3 pazienti']	['2026-01-01', '2027-01-01', '5 3 pazienti']	no
+must_change	sette quattro duemilaventisei punto	['2026-01-01', '2027-01-01', 'sette quattro punto']	['2026-04-07', '2026-04-08', 'punto']	yes
+must_change	ventiotto due duemilaventi chiusaparentesi	['2020-01-01', '2021-01-01', 'ventiotto due chiusaparentesi']	['2020-02-28', '2020-02-29', 'chiusaparentesi']	yes
+must_change	sette quattro duemilaventisei due punti	['2026-01-01', '2027-01-01', 'sette quattro due punti']	['2026-04-07', '2026-04-08', 'due punti']	yes
+must_change	tre cinque duemilaventi a capo	['2020-01-01', '2021-01-01', 'tre cinque a capo']	['2020-05-03', '2020-05-04', 'a capo']	yes
+must_change	chiusaparentesi sette quattro duemilaventisei punto	['2026-01-01', '2027-01-01', 'chiusaparentesi sette quattro punto']	['2026-04-07', '2026-04-08', 'chiusaparentesi punto']	yes
+must_change	del ventitre zero sei duemilaventisei	['2026-01-01', '2027-01-01', 'del ventitre zero sei']	['2026-06-23', '2026-06-24', 'del']	yes
+must_change	sette quattro duemilaventisei ore dieci	None	['2026-04-07', '2026-04-07', '']	yes
 must_change	confronto con il precedente del cinque tre duemilaventisei invariato il quadro polmonare	['2026-01-01', '2027-01-01', 'confronto con il precedente del cinque tre invariato il quadro polmonare']	['2026-03-05', '2026-03-06', 'confronto con il precedente del invariato il quadro polmonare']	yes
 must_change	esame del cinque tre duemilaventisei limitato da artefatti	['2026-01-01', '2027-01-01', 'esame del cinque tre limitato da artefatti']	['2026-03-05', '2026-03-06', 'esame del limitato da artefatti']	yes
 must_change	del venti tre duemilaventi	['2020-01-01', '2021-01-01', 'del venti tre']	['2020-03-20', '2020-03-21', 'del']	yes

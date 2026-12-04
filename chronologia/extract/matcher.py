@@ -887,8 +887,8 @@ def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
 
     The parts are one space apart, and no number or identifier word stands
     before them.  After a date cue ("del") any word may follow the year except
-    a number, a unit or a counted noun.  Without a cue only a break, a follow
-    word or the end may follow.
+    a number, a unit or a counted noun.  A spoken punctuation word, a break or
+    the end may always follow; without a cue so may a follow word.
     """
     # a folded number loses its break flag, so the gap in characters must be
     # the one space of a plain run
@@ -905,9 +905,15 @@ def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
         cue = prev.text in connectors.get("spoken_date_cue", frozenset())
     if end == len(tokens) or tokens[end].break_before:
         return True
+    # dictation speaks its punctuation ("punto", "due punti"), a break
+    if _connector_span("spoken_punctuation", tokens, end, spec):
+        return True
     nxt = tokens[end].text
     if cue:
-        return not (tokens[end].is_number or nxt in spec.units
+        # a unit before a number is a clock ("ore dieci"), not a count
+        unit_count = nxt in spec.units and not (
+            end + 1 < len(tokens) and tokens[end + 1].is_number)
+        return not (tokens[end].is_number or unit_count
                     or nxt in connectors.get("spoken_date_refused_next",
                                              frozenset()))
     return nxt in connectors.get("spoken_date_follow", frozenset())

@@ -2,7 +2,7 @@
 
 Expected values are worked out by hand from the calendar, never read back from
 the parser.  The rows in ``data/it_dictated_dates.tsv`` are synthetic and shaped
-on dictated radiology reports.
+on dictated text.
 """
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -182,3 +182,39 @@ def test_impossible_day_raises_on_request():
     with pytest.raises(ImpossibleDateError):
         extract_timespan("del trentuno due duemilaventi", "it", ANCHOR,
                          impossible="raise")
+
+
+@pytest.mark.parametrize("text,day", [
+    ("sette quattro duemilaventisei punto", datetime(2026, 4, 7)),
+    ("ventiotto due duemilaventi chiusaparentesi", datetime(2020, 2, 28)),
+    ("sette quattro duemilaventisei duepunti esiti", datetime(2026, 4, 7)),
+    ("sette quattro duemilaventisei due punti", datetime(2026, 4, 7)),
+    ("tre cinque duemilaventi a capo", datetime(2020, 5, 3)),
+    ("sette quattro duemilaventisei punto e virgola", datetime(2026, 4, 7)),
+    ("sette quattro duemilaventisei aperta parentesi", datetime(2026, 4, 7)),
+    ("chiusaparentesi sette quattro duemilaventisei punto",
+     datetime(2026, 4, 7)),
+    ("apertaparentesi sette quattro duemilaventisei chiusaparentesi",
+     datetime(2026, 4, 7)),
+    ("del ventitre zero sei duemilaventisei", datetime(2026, 6, 23)),
+    ("del ventiuno dieci duemiladiciannove", datetime(2019, 10, 21)),
+    ("ventiotto due duemilaventi punto", datetime(2020, 2, 28)),
+    ("sette quattro duemilaventisei ore", datetime(2026, 4, 7)),
+])
+def test_spoken_punctuation_and_nonstandard_spellings(text, day):
+    assert _read(text)[0] == day
+
+
+@pytest.mark.parametrize("text", ["sette quattro duemilaventisei ore dieci",
+                                  "del sette quattro duemilaventisei ore dieci"])
+def test_date_before_a_clock_composes_with_it(text):
+    assert _read(text) == (datetime(2026, 4, 7, 10, 0),
+                           datetime(2026, 4, 7, 10, 1))
+
+
+@pytest.mark.parametrize("text", ["punto cinque tre",
+                                  "tre quattro duemila punti",
+                                  "del tre quattro duemila punti"])
+def test_punctuation_word_and_count_noun_guards(text):
+    assert "spoken_numeric_date" not in [
+        c.construction for c in extract_candidates(text, "it", ANCHOR)]

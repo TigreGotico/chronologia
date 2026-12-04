@@ -1,4 +1,4 @@
-# Synthetic rows shaped on dictated Italian radiology reports.
+# Synthetic rows shaped on dictated text.
 # text: the dictated line; date: expected dd/mm/yyyy (or mm/yyyy, yyyy); phrase: the number words that make the date, worked out by hand
 text	date	phrase
 esame del quindici dieci duemiladiciannove	15/10/2019	quindici dieci duemiladiciannove
