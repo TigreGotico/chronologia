@@ -55,6 +55,9 @@ class DateWords:
     #: The prepositions after which the article-like word is the hour 1:
     #: it "alle una di notte".
     clock_prepositions: FrozenSet[str] = frozenset()
+    #: The clock words before which a definite article keeps the fraction:
+    #: "sièis oras mens lo quart".
+    clock_to: FrozenSet[str] = frozenset()
 
 
 def count_words(lang: str, since: Collection[str] = ()) -> CountWords:
@@ -155,7 +158,8 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             # ordinal is the ordinal too: "o décimo cuarto mes" is the 14th
             compound = (tok.mention.kind is Kind.ORDINAL and prev is not None
                         and prev.mention is tok.mention and not _minus(prev))
-            if ((prev is None or prev.text not in words.definite)
+            if ((prev is None or prev.text not in words.definite
+                 or (i > 1 and tokens[i - 2].text in words.clock_to))
                     and nxt not in quarter_nouns and not compound
                     and ends_mention(tok)
                     and tok.mention.kind is not Kind.CARDINAL):
