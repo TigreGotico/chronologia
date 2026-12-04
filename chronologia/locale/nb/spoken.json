@@ -1,0 +1,202 @@
+{
+ "source": [
+  "Quarter and half hour: Bokmålsordboka 'kvart' (Papers: Languages/Germanic/Norwegian Bokmål/ordbokene_bm_kvart_adj_article33029.json): 'om klokkeslett: 15 minutter før eller etter en hel time', with the examples 'klokka kvart over ett' and 'vi må gå kvart på fire'. Bokmålsordboka 'halv' (ordbokene_bm_halv_adj_article22016.json): 'om klokkeslett: 30 minutter før en hel time', 'klokka er halv ti, altså 09.30'. 'halv' names the next hour. The 'halv' entry has the example 'klokka er halv ti, altså 09.30 / 21.30' (the headword stands for '$' in the saved JSON). The 'kvart' entry has 'klokka $ over ett' ('kvart over ett') and 'vi må gå kvart på fire', so 'kvart over' is 15 after and 'kvart på' is 15 before the hour, and the hour 1 reads 'ett'. The writer gives 'kvart over', 'halv' and 'kvart på' for the minutes 15, 30 and 45 and the plain hour for minute 0. The minutes 5, 10, 20, 25, 35, 40, 50 and 55 read as phrases of learner tier: NTNU LearnNow, 'Klokka' (Papers: Languages/Germanic/Norwegian Bokmål/ntnu_learnnow_ua_4_3_klokka_minutter.html), table 'Klokka er:', '12.05 = fem over tolv', '12.10 = ti over tolv', '12.20 = ti på halv ett', '12.25 = fem på halv ett', '12.35 = fem over halv ett', '12.40 = ti over halv ett', '12.50 = ti på ett', '12.55 = fem på ett'. No dictionary entry shows these forms. Every other minute reads as the digits style. The Nynorsk pages of the library show no minute forms, so nn keeps the digits style for these minutes.",
+  "The word 'klokka' before a time is not the writer's (the caller adds it): Bokmålsordboka 'klokke' (ordbokene_bm_klokke_article30187.json), sense 'klokkeslett': 'klokka er ti', 'vi møtes klokka åtte'.",
+  "Day periods: Unicode CLDR 49.0.0 sv/nb/nn data, commit a4b67247b446fd51b475991017a2481911210c60 (Papers: Languages/Germanic/Norwegian Bokmål/cldr49_nb_ca-gregorian.json and cldr49_dayPeriods_supplemental.json): 'på natten' from 00:00, 'på morgenen' from 06:00, 'på formiddagen' from 10:00, 'på ettermiddagen' from 12:00, 'på kvelden' from 18:00, and the midnight period 'midnatt' at 00:00. No saved source gives a word for 12:00, so 'middag' is not written.",
+  "Date: day, month, year, in that order, with the day as an ordinal: Språkrådet, 'Tall, tid og dato' (Papers: Languages/Germanic/Norwegian Bokmål/sprakradet_tall-tid-dato.html), 'datoer skal skrives med rekkefølgen dag-måned-år: den 5. juni 2026'; 'Det skal være punktum ved ordenstall. 8. mai'. The article 'den' is the caller's. The ordinals (første, andre, tredje ... trettiførste) come from numtag. The month and weekday names are those of Unicode CLDR 49.0.0 nb (cldr49_nb_ca-gregorian.json), lowercase.",
+  "Year: Språkrådet, same page: 'Når man skriver årstall fullt ut med bokstaver, skal de skrives i ett: nittenhundreogåttifire nittenåttifire' and 'Årstall på 2000-tallet, som 2014, kan skrives på to måter: totusenogfjorten eller tjuefjorten'. The writer reads 1100 to 1999 as hundreds with 'og' before the rest ('nitten hundre og åttifire'). The other years are one cardinal from numtag: 'to tusen og fjorten'. The short forms ('nittenåttifire', 'tjuefjorten') are left out.",
+  "Not sourced in the library: 'null' before a one-digit minute in the digits style ('fjorten null fem'); the neuter 'ett' for the hour 1, (Bokmålsordboka 'en/én' gives neuter 'ett' and Språkrådet 'Et eller ett?' gives 'ett' for the numeral 1). 'tjueett' is a dictionary entry for a card game only (ordbokene_bm_tjueett_article61229.json: 'kortspill', 'spille tjueett på kasino'); the numeral is 'tjueen', and numtag#613 rules that 21, 31, ... are 'tjueen' for every gender. The minutes read 'tjueen', 'trettien' and so on; the hour 21 reads 'tjueen' too. 'en' for the minutes 1, 21, 31, 41 and 51. 'midnatt' on the whole hour 0:00 comes from CLDR only."
+ ],
+ "tags": [
+  "nb",
+  "nb-NO"
+ ],
+ "months": [
+  "januar",
+  "februar",
+  "mars",
+  "april",
+  "mai",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "desember"
+ ],
+ "weekdays": [
+  "mandag",
+  "tirsdag",
+  "onsdag",
+  "torsdag",
+  "fredag",
+  "lørdag",
+  "søndag"
+ ],
+ "day_ordinal": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "date_joiner": "",
+ "hour_gender": "neuter",
+ "count_gender": null,
+ "year_gender": "neuter",
+ "year_hundreds": {
+  "from": 1100,
+  "to": 1999,
+  "word": " hundre",
+  "one": "ett",
+  "joiner": " og "
+ },
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": false,
+  "bare_hours": [],
+  "minute_zero": "null"
+ },
+ "exact_periods": {
+  "0": "midnatt"
+ },
+ "day_periods": [
+  [
+   0,
+   "på natten"
+  ],
+  [
+   6,
+   "på morgenen"
+  ],
+  [
+   10,
+   "på formiddagen"
+  ],
+  [
+   12,
+   "på ettermiddagen"
+  ],
+  [
+   18,
+   "på kvelden"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "kvart over {hour}"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "halv {next}"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "kvart på {next}"
+   },
+   {
+    "at": [
+     5,
+     10
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} over {hour}"
+   },
+   {
+    "at": [
+     20,
+     25
+    ],
+    "n": [
+     -1,
+     30
+    ],
+    "text": "{n} på halv {next}"
+   },
+   {
+    "at": [
+     35,
+     40
+    ],
+    "n": [
+     1,
+     -30
+    ],
+    "text": "{n} over halv {next}"
+   },
+   {
+    "at": [
+     50,
+     55
+    ],
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{n} på {next}"
+   },
+   {
+    "from": 1,
+    "to": 9,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} null {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} {n}"
+   }
+  ]
+ }
+}

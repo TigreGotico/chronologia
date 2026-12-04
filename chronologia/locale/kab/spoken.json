@@ -1,0 +1,80 @@
+{
+ "source": [
+  "The copula 'd' ('it is': 'd lɛecṛa') and the preposition 'ɣef' ('at': 'ɣef lxemsa') before a time, and the preposition before a date, are not the writer's; the writer gives the hour and what follows it. The writer gives no 'swaswa' or 'gedged' after a whole hour: the native speaker says 'd lweḥda' alone is the standard expression and the two words are optional ('d lweḥda swaswa', 'd lweḥda gedged').",
+  "Hour names: Kabyle tells the hour with Arabic-borrowed nouns that carry the article, not with the bare cardinals. The table is the one of the reader (chronologia/locale/kab/lang.json, number_fold, source text there): Dallet 1982 and kab.wikipedia ('ɣef lweḥda n tṣ̣ebḥit', 'ɣef ṛṛebɛa d wezgen n tmeddit', 'ɣef lxemsa n tmeddit', 'ɣef tmanya n tmeddit', 'ɣef ttesɛa n tṣ̣ebḥit', 'Lɛecṛa n tṣ̣ebḥit', 'ɣef leḥdac d wezgen n tṣ̣ebḥit', 'ɣef ttnac n yiḍ'), and the native speaker athmanemokraoui on TigreGotico/chronologia PR 846 (Papers: Languages/Berber/Kabyle/athmanemokraoui_2026_kabyle_clock_answers.md): 'For the clock hour, you write \"ssaɛtin\" (d ssaɛtin = it's two o'clock)', 'd lweḥda' is the standard expression for one o'clock, 'Six is ssetta, but seven is ssebɛa (always with the final -a)'. So the hours are lweḥda, ssaɛtin, tlata, ṛṛebɛa, lxemsa, ssetta, ssebɛa, ttmanya, ttesɛa, lɛecṛa, leḥdac, ttnac. The hour 3 is the bare 'tlata' that numtag spells; kab.wikipedia writes 'ɣef tlata n tmeddit'. The legacy nice_time_kab has 'ttlata', 'ṛabɛa' and 'tesɛa', which no saved source shows.",
+  "The fractions: the quarter after the hour 'u ṛbeɛ' ('d lɛecṛa u ṛbeɛ': athmanemokraoui, answer 8; the quarter takes 'ṛbeɛ' after a vowel and 'ṛṛbeɛ' after the assimilated article, answer 9); the half 'd wezgen' ('d lweḥda d wezgen': answer 11, the annexed state wezgen after the conjunction 'd'; kab.wikipedia 'ɣef ṛṛebɛa d wezgen n tmeddit'). The quarter before the hour names the next hour, 'ɣir ṛṛbeɛ': Tatoeba 'Ha-tt-an d ttmanya ɣiṛ ṛṛbeɛ.' ('It's a quarter to eight.'), answer 9, and answer 10 for the spelling 'ɣir' with no underdot (standard INALCO orthography). The legacy writer has the current hour before 'ɣiṛ ṛbeɛ' (7:45 as 'd ssebɛa ɣiṛ ṛbeɛ'), which contradicts the Tatoeba sentence; the writer follows the sentence.",
+  "The minutes before the hour: 'ɣir' and the minutes left, with no noun, after the next hour. Minute 55: athmanemokraoui, answer 7, 'd lɛecṛa ɣiṛ xemsa' (five to ten, 'Yes'). Minute 50: Tatoeba 'Ha-tt-an d tmenya ɣir ɛecra.' ('It's ten to eight.'). Minute 40: Dallet 1982 p. 634 (Papers: Languages/Berber/Kabyle/dallet_1982_kf_p634-635_yir_moins_heures.png) 'γiṛ ... moins (dans le compte des heures). d elɛecṛa γiṛ ɛecrin, il est 10 heures moins 20'. Answer 12 says 'ɣir' needs the amount that it takes away. The minutes of the number come from numtag ('xemsa', 'ɛecra', 'ɛecrin').",
+  "Other minutes read the hour, 'u' and the minutes as a bare count: 'lweḥda u xemsa'. kab.wikipedia writes 'ɣef lxemsa u xemsin' for 5:50 (a line the reader's clock_dir_past.voc quotes), and answer 1 says 'd lɛecṛa u wac' is widely used colloquial Kabyle; no saved source prints another minute after 'u', so the form is a generalisation of that one line and is unsourced for the other minutes. The legacy writer adds 'n ddqayeq' after the minutes ('d lweḥda u xemsa n ddqayeq'); no saved source shows that noun after a clock minute, so the writer leaves it out. The minute is feminine as the understood noun 'ddqiqa' is (Dallet 1982 p. 150, Papers: Languages/Berber/Kabyle/dallet_1982_kf_p150-151_ddqiqa_minute.png, 'ddqiqa ; fém. ar. ddqayeq || Minute', 'arǧu-yi xemsa ddqayeq, attends-moi cinq minutes'), so the minutes 1 and 2 read 'yiwet' and 'snat', as the legacy writer has; no source prints those two minutes in a clock reading. The 24-hour clock reads the hours 13 to 23 and 0 as numtag cardinals ('tleṭṭac u tlatin', 'ilem'), and no source says that a Kabyle speaker reads them so. Spoken Kabyle uses the 12-hour clock.",
+  "The forms that wait for a native answer (knowledge wiki, repos/chronologia.md, 'Kabyle forms that need a native answer') are not written: 'qell ṛebɛa' as the quarter to, 'ɣer' as the clock 'at', 'seld N wussan', 'ar', 'deffir' and 'seg' with N wussan, 'yiɛeddan' and 'yeɛeddan', the spellings 'sseṭṭa', 'sseḍt' and 'sseţ' for six, the plural 'ssaɛat', the holiday names, and the time zones.",
+  "Day periods: Unicode CLDR kab dayPeriods, read with Babel 2.18.0: am from 00:00 and pm from 12:00, 'n tufat' and 'n tmeddit'. athmanemokraoui, answer 13, says that 'n tufat' is a modern standard not used in everyday speech and writes 'd lɛecṛa n tṣebḥit' for ten in the morning, so the morning is 'n tṣebḥit'; the afternoon is 'n tmeddit' (CLDR, kab.wikipedia 'ɣef lxemsa n tmeddit'). Exactly 12:00 and 00:00 with a period read 'ttnac n uzal' (answer 3, 'd ttnac n uzal' is the standard form) and 'ttnac n yiḍ' (kab.wikipedia 'ɣef ttnac n yiḍ'). The words 'n yiḍ' for the other night hours and 'n uzal' for the hours after noon have no saved bounds, so the writer does not use them there. The legacy writer has bounds at 04:00, 08:00, 12:00, 15:00 and 20:00 that no saved source shows.",
+  "Date: day, month, year, with no word between the fields, as the CLDR kab date pattern d MMMM y (Papers: Languages/Berber/Kabyle/cldr_kab_fdc73fdd.xml) and the form of kab.wikipedia 'wass n 8 yennayer' show; Dallet 1982 has no day-of-month construction. The day is a cardinal from numtag, so the day 1 reads 'yiwen yennayer'; no saved source says whether a speaker says 'yiwen' or the ordinal 'amezwaru'. The months are the CLDR kab names in lowercase: yennayer, fuṛar, meɣres, yebrir, mayyu, yunyu, yulyu, ɣuct, ctembeṛ, tubeṛ, nunembeṛ, duǧembeṛ (the reader's month_N.voc files list them with Dallet and CLDR citations; the voc 'wambeṛ' for November has no citation). The weekdays are the everyday Arabic-derived names of Dallet 1982, as the legacy writer has: letnayen (p. 826), ttlata (p. 824), laṛebɛa (p. 703), lexmis (p. 902), lǧemɛa (p. 371), ssebt (p. 756), lḥedd (p. 305). CLDR has other weekday names ('Sanass', 'Kraḍass', 'Kuẓass') that the reader does not list; the writer leaves them out. The year is one cardinal from numtag ('alfin u setta u ɛecrin').",
+  "The writer has no 'units' style: answer 5 says a duration is 'snat n sswayeɛ', not a time of day."
+ ],
+ "tags": ["kab", "kab-DZ"],
+ "months": ["yennayer", "fuṛar", "meɣres", "yebrir", "mayyu", "yunyu", "yulyu", "ɣuct", "ctembeṛ", "tubeṛ", "nunembeṛ", "duǧembeṛ"],
+ "weekdays": ["letnayen", "ttlata", "laṛebɛa", "lexmis", "lǧemɛa", "ssebt", "lḥedd"],
+ "day_ordinal": [],
+ "date_joiner": "",
+ "hour_gender": null,
+ "hour_words": {"1": "lweḥda", "2": "ssaɛtin", "4": "ṛṛebɛa", "5": "lxemsa", "6": "ssetta", "7": "ssebɛa", "8": "ttmanya", "9": "ttesɛa", "10": "lɛecṛa", "11": "leḥdac", "12": "ttnac"},
+ "count_gender": "feminine",
+ "year_gender": null,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "",
+  "minute_and": "u"
+ },
+ "exact_periods": {"0": "ttnac n yiḍ", "12": "ttnac n uzal"},
+ "day_periods": [[0, "n tṣebḥit"], [12, "n tmeddit"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "{hour} u ṛbeɛ"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "{hour} d wezgen"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "{next} ɣir ṛṛbeɛ"
+   },
+   {
+    "at": [
+     40,
+     50,
+     55
+    ],
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{next} ɣir {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} u {n}"
+   }
+  ]
+ }
+}

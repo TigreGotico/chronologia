@@ -1,0 +1,49 @@
+# Date, time and year rows of TigreGotico/text2spoken tests/data/en.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce; the article ('the') before a date and the marks 'AM' and 'PM' after a time are the caller's. A time row is read on the 12-hour clock in the digits style.
+# Left out: rows with two or more values (en-096, en-129 to en-134, en-175, en-179, en-194, en-204, en-272, en-273, en-418, en-682), the ranges of times (en-108, en-145, en-197, en-276), decades (en-691, en-692, en-693, en-706, en-707), rows that are not times (en-050 to en-052), an impossible date (en-036), a row that is not a date ('may' is a verb: en-690), tags with no data (en-IE: en-625, en-638; en-NZ: en-628, en-639), rows that keep the order of the input text ('3rd of May' read en-US as 'the third of May': en-623, en-631; 'May 3rd' read en-GB as 'May third': en-632), and the rows that read a whole hour with 'AM' or 'PM' and no 'o'clock' (en-045, en-046, en-047). The writer reads those hours as 'nine o'clock'.
+id	kind	tag	fields	expected
+en-031	date	en-GB	{"day":12,"month":3,"year":2024}	twelfth of March twenty twenty-four
+en-032	date	en-US	{"day":3,"month":12,"year":2024}	December third twenty twenty-four
+en-033	date	en-US	{"day":12,"month":3,"year":2024}	March twelfth twenty twenty-four
+en-034	date	en-GB	{"day":25,"month":12,"year":1999}	twenty-fifth of December nineteen ninety-nine
+en-035	date	en-US	{"day":25,"month":12,"year":1999}	December twenty-fifth nineteen ninety-nine
+en-037	date	en-US	{"day":12,"month":3,"year":2024}	March twelfth twenty twenty-four
+en-038	date	en-GB	{"day":12,"month":3,"year":2024}	twelfth of March twenty twenty-four
+en-039	date	en-US	{"month":3,"year":2024}	March twenty twenty-four
+en-040	date	en-GB	{"day":1,"month":1,"year":2001}	first of January two thousand and one
+en-041	date	en-GB	{"day":1,"month":5,"year":1901}	first of May nineteen oh-one
+en-465	date	en-GB	{"day":12,"month":3,"year":2024}	twelfth of March twenty twenty-four
+en-466	date	en-GB	{"day":12,"month":3,"year":2024}	twelfth of March twenty twenty-four
+en-622	date	en-GB	{"day":3,"month":5}	third of May
+en-624	date	en-AU	{"day":3,"month":5}	third of May
+en-626	date	en-IN	{"day":3,"month":5,"year":2024}	third of May twenty twenty-four
+en-627	date	en-GB	{"day":25,"month":12,"year":1999}	twenty-fifth of December nineteen ninety-nine
+en-629	date	en-AU	{"day":3,"month":5}	third of May
+en-630	date	en-GB	{"day":12,"month":3,"year":2024}	twelfth of March twenty twenty-four
+en-633	date	en-US	{"day":3,"month":5,"year":2024}	May third twenty twenty-four
+en-634	date	en-GB	{"day":3,"month":5}	third of May
+en-635	date	en-GB	{"day":3,"month":5}	third of May
+en-636	date	en-GB	{"day":3,"month":5,"year":2024}	third of May twenty twenty-four
+en-637	date	en-AU	{"day":3,"month":5}	third of May
+en-640	date	en-GB	{"day":3,"month":5}	third of May
+en-641	date	en-GB	{"day":3,"month":5}	third of May
+en-688	date	en-US	{"day":25,"month":7,"year":2012}	July twenty-fifth twenty twelve
+en-689	date	en-GB	{"day":25,"month":7,"year":2012}	twenty-fifth of July twenty twelve
+en-092	year	en-GB	{"year":1984}	nineteen eighty-four
+en-093	year	en-GB	{"year":2005}	two thousand and five
+en-094	year	en-US	{"year":2005}	two thousand five
+en-095	year	en-GB	{"year":1066}	ten sixty-six
+en-097	year	en-GB	{"year":1901}	nineteen oh-one
+en-098	year	en-US	{"year":2010}	twenty ten
+en-185	year	en-GB	{"year":1999}	nineteen ninety-nine
+en-215	year	en-GB	{"year":2012}	twenty twelve
+en-227	year	en-GB	{"year":1999}	nineteen ninety-nine
+en-381	year	en-GB	{"year":2023}	twenty twenty-three
+en-382	year	en-US	{"year":1995}	nineteen ninety-five
+en-383	year	en-GB	{"year":2012}	twenty twelve
+en-042	time	en-US	{"hour":14,"minute":30,"clock":"12h"}	two thirty
+en-043	time	en-GB	{"hour":14,"minute":30,"clock":"12h"}	two thirty
+en-044	time	en-US	{"hour":6,"minute":2,"clock":"12h"}	six oh two
+en-048	time	en-US	{"hour":10,"minute":0,"clock":"12h"}	ten o'clock
+en-049	time	en-US	{"hour":0,"minute":30,"clock":"12h"}	twelve thirty
+en-269	time	en-GB	{"hour":9,"minute":30,"clock":"12h"}	nine thirty

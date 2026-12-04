@@ -503,7 +503,8 @@ def _daypart_wraps_midnight(name: str) -> bool:
 def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
                           name: str, has_explicit_meridiem: bool,
                           force_today: bool = False,
-                          anchor: Optional[datetime] = None
+                          anchor: Optional[datetime] = None,
+                          keep_band_hour: bool = False
                           ) -> Optional[Resolution]:
     """Apply a day-part word next to a clock as a meridiem hint: "evening at 9" is 21:00.
 
@@ -516,6 +517,10 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     pinned to the day-part's own day, undoing the clock's roll to tomorrow on
     the unshifted hour. A bare day-part ("evening at 3") keeps the clock's
     roll only when the shifted hour has passed at ``anchor`` too (R117).
+
+    ``keep_band_hour`` marks a day part that follows its clock ("3 at night"):
+    an hour already inside the band keeps its value, and the shift applies
+    only outside it ("9 at night" is 21:00).
     """
     c = clock_res.value.start
     hour = c.hour
@@ -531,7 +536,9 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     else:
         # bare 1..12 hour, no meridiem of its own: let the day-part supply
         # the AM/PM side.
-        new_hour = (hour % 12) + 12 if is_pm_daypart and hour != 12 else hour
+        in_band = keep_band_hour and _hour_in_daypart(name, hour)
+        new_hour = ((hour % 12) + 12
+                    if is_pm_daypart and hour != 12 and not in_band else hour)
         # a night band never holds noon: "tonight at 12" is midnight
         if hour == 12 and _hour_in_daypart(name, 0):
             new_hour = 0
