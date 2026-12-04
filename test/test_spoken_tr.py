@@ -1,0 +1,86 @@
+"""The spoken form of a Turkish date, clock time and year.
+
+text2spoken has no tr.tsv, so there is no gold file. The expected values are
+worked out by hand from the TDK pages and the CLDR patterns that
+chronologia/locale/tr/spoken.json cites.
+
+The test marked xfail gives the 'geçe' and 'kala' forms of TDK, which need the
+hour in the accusative or the dative.
+"""
+import pytest
+
+from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
+                                spoken_year, writes)
+
+
+@pytest.mark.parametrize("tag", ["tr", "tr-TR"])
+def test_writes(tag):
+    assert writes(tag)
+
+
+@pytest.mark.parametrize("year,expected", [
+    (2026, "iki bin yirmi altı"),
+    (1999, "bin dokuz yüz doksan dokuz"),
+    (1251, "bin iki yüz elli bir"),
+    (2000, "iki bin"),
+])
+def test_year(year, expected):
+    assert spoken_year("tr-TR", year) == expected
+
+
+@pytest.mark.parametrize("fields,expected", [
+    (dict(month=5), "Mayıs"),
+    (dict(weekday=0), "Pazartesi"),
+    (dict(day=1, month=5), "bir Mayıs"),
+    (dict(day=29, month=10, year=1923), "yirmi dokuz Ekim bin dokuz yüz yirmi üç"),
+    (dict(month=8, year=2026), "Ağustos iki bin yirmi altı"),
+    (dict(day=4, month=12, year=2026, weekday=4),
+     "dört Aralık iki bin yirmi altı Cuma"),
+])
+def test_date(fields, expected):
+    assert spoken_date("tr", **fields) == expected
+
+
+@pytest.mark.parametrize("hour,minute,clock,expected", [
+    (12, 30, "24h", "on iki otuz"),
+    (17, 30, "24h", "on yedi otuz"),
+    (11, 0, "24h", "on bir"),
+    (9, 45, "24h", "dokuz kırk beş"),
+    (23, 59, "24h", "yirmi üç elli dokuz"),
+    (17, 30, "12h", "beş otuz"),
+])
+def test_digits(hour, minute, clock, expected):
+    assert spoken_time("tr", hour, minute, clock=clock) == expected
+
+
+@pytest.mark.xfail(strict=True, reason="the phrase style needs the hour in "
+                   "the accusative ('dokuzu') or the dative ('yediye'); numtag "
+                   "1.8.0a2 has no case for tr")
+@pytest.mark.parametrize("hour,minute,expected", [
+    (9, 5, "dokuzu beş geçe"),
+    (6, 45, "yediye çeyrek kala"),
+    (8, 15, "sekizi çeyrek geçe"),
+    (1, 40, "ikiye yirmi kala"),
+])
+def test_phrase_from_tdk(hour, minute, expected):
+    assert spoken_time("tr", hour, minute, clock="12h",
+                       style="phrase") == expected
+
+
+@pytest.mark.parametrize("call", [
+    lambda: spoken_time("tr", 8, 30, clock="12h", style="phrase"),
+    lambda: spoken_time("tr", 8, 30, clock="12h", period=True),
+    lambda: spoken_time("tr", 8, 30, style="units"),
+    lambda: spoken_time("tr", 8, 30, 15),
+    lambda: spoken_time("tr", 8, 30, case="dative"),
+    lambda: spoken_date("tr", day=1, month=5, case="genitive"),
+    lambda: spoken_year("tr", 2026, ordinal=True),
+])
+def test_refused(call):
+    with pytest.raises(UnsupportedForm):
+        call()
+
+
+def test_day_period_on_the_24_hour_clock():
+    with pytest.raises(ValueError):
+        spoken_time("tr", 8, 30, period=True)
