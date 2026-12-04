@@ -211,7 +211,9 @@ A plain until bound has no left bound, so its UNTIL stays at the start of its da
 
 A named month with no year, and "the month" with no marker, name the next month whose n-th business day is not before the anchor. This is the roll of the weekday ordinal ("the first tuesday of the month"). Said on 22 November 2026, "the third business day of the month" is 3 December 2026, and "the 3rd business day of march" is 3 March 2027. A year or a marker fixes the month: "of next month", "of march 2027". When that month has no n-th business day, no date is read.
 
-**40. A night word with an hour from 1 to 5 names the small hours**. The word order does not change the reading: "tonight at 2", "at 2 tonight" and "at 2 at night" all give 02:00 of the night that the word names. For "tonight" this is the 02:00 after the coming evening, so it falls on the next calendar day when the anchor is before midnight. A day word keeps the same rule: "tomorrow night we leave at 2" is 02:00 on the day after tomorrow.
+**40. A night word with an hour from 1 to 5 names the small hours**. The word order does not change the reading: "tonight at 2", "at 2 tonight" and "at 2 at night" all give 02:00 of the night that the word names. For "tonight" this is the 02:00 after the coming evening, so it falls on the next calendar day when the anchor is before midnight. When the night is already running, the 02:00 of the anchor day counts if it is still ahead: said at 00:30, "tonight at 2" is 02:00 of the same day, and said at 03:30 it is 02:00 of the next day.
+
+A night word names the night that begins on the evening of the named day, so a day word keeps the same rule in every word order. "at 2 tomorrow night", "tomorrow night at 2" and "tomorrow night we leave at 2" are 02:00 on the day after tomorrow, and "at 12 tomorrow night" is 00:00 on that day. "at 2 friday night" and "friday night at 2" are 02:00 on Saturday.
 
 An hour from 6 to 11 with a night word is the evening hour: "tonight at 9" is 21:00. The hour 12 with a night word is midnight, 00:00 at the end of that evening: de "heute Nacht um 12 Uhr" is 00:00 of the next day.
 

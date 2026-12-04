@@ -493,9 +493,9 @@ def _hour_in_daypart(name: str, hour: int) -> bool:
 
 def _small_night_hour(name: str, hour: int) -> bool:
     """Whether ``hour`` is a small hour that the band ``name`` holds only on
-    the AM side (03:00 in a night band, never 15:00)."""
-    return (_hour_in_daypart(name, hour) and hour < 12
-            and not _hour_in_daypart(name, hour + 12))
+    the AM side, when the band holds midnight (03:00 in a night band, never 15:00)."""
+    return (_hour_in_daypart(name, 0) and _hour_in_daypart(name, hour)
+            and hour < 12 and not _hour_in_daypart(name, hour + 12))
 
 
 def _daypart_wraps_midnight(name: str) -> bool:
@@ -527,8 +527,9 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     A bare hour already inside the band keeps its value, and the shift
     applies only outside it ("3 at night" is 03:00, "9 at night" is 21:00),
     whatever the order of the two words (ruling 40). With ``force_today``, a
-    small hour of a night band falls after the evening that the word names:
-    "tonight at 2" said in the afternoon is 02:00 of the next day.
+    small hour of a night band is the one of the anchor day while it is still
+    ahead, else the one after the next evening: "tonight at 2" said in the
+    afternoon is 02:00 of the next day.
     """
     c = clock_res.value.start
     hour = c.hour
@@ -555,9 +556,8 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
         d = daypart_res.value.start
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
         if _small_night_hour(name, new_hour):
-            if _daypart_wraps_midnight(name) or anchor is None:
-                new_start = new_start + timedelta(days=1)
-            elif new_start.datetime() < anchor.replace(tzinfo=None):
+            if (anchor is None
+                    or new_start.datetime() < anchor.replace(tzinfo=None)):
                 new_start = new_start + timedelta(days=1)
     elif (anchor is not None
           and new_start.date() == anchor.date() + timedelta(days=1)):

@@ -1,4 +1,4 @@
-"""A fronted clock joins only a one-day frame, and a small hour of the night stays apart from its part of day.
+"""A fronted clock joins only a one-day frame, and a small hour joins the night that its night word names (ruling 40).
 
 Gold is calendar arithmetic on the anchor, Tuesday 2017-06-27 13:04.
 """
@@ -47,9 +47,9 @@ def test_a_season_modifier_or_a_day_keeps_the_clock(lang, text, start):
 
 @pytest.mark.parametrize("text, start, end", [
     ("tonight I sleep at 3",
-     datetime(2017, 6, 27, 21, 0), datetime(2017, 6, 28, 6, 0)),
+     datetime(2017, 6, 28, 3, 0), datetime(2017, 6, 28, 3, 1)),
     ("tomorrow night we leave at 2",
-     datetime(2017, 6, 28, 0, 0), datetime(2017, 6, 29, 0, 0)),
+     datetime(2017, 6, 29, 2, 0), datetime(2017, 6, 29, 2, 1)),
     ("this evening we eat at 5",
      datetime(2017, 6, 27, 17, 0), datetime(2017, 6, 27, 17, 1)),
     ("tomorrow morning I wake at 7",
@@ -65,7 +65,7 @@ def test_a_season_modifier_or_a_day_keeps_the_clock(lang, text, start):
     ("tomorrow evening we eat at 8",
      datetime(2017, 6, 28, 20, 0), datetime(2017, 6, 28, 20, 1)),
 ])
-def test_a_fronted_small_hour_does_not_join_a_night(text, start, end):
+def test_a_fronted_clock_joins_its_part_of_day_by_ruling_40(text, start, end):
     assert _span("en", text) == (start, end)
 
 

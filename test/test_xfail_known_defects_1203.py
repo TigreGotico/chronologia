@@ -67,7 +67,6 @@ def test_hi_kal_with_infinitive_and_hai_is_tomorrow_morning():
     assert span.start.hour < 12
 
 
-@pytest.mark.xfail(strict=True, reason="#1717 de 'heute Nacht um 12 Uhr' reads midnight that has passed")
 def test_de_tonight_at_noon_clock_is_next_midnight():
     span = _span("heute Nacht um 12 Uhr", "de")
     assert span is not None
