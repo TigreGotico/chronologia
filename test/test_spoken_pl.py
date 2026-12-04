@@ -4,19 +4,11 @@ text2spoken has no pl.tsv, so there is no gold file. The expected values are
 worked out by hand from the forms on the elon.io page 'Telling exact time' and
 en.wikipedia 'Date and time notation in Poland'. Sources are in
 chronologia/locale/pl/spoken.json.
-
-The test marked xfail gives the forms 'wpół do', 'po' that the data does not
-write; each reads as the digits style.
 """
 import pytest
 
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
                                 spoken_year, writes)
-
-NEEDS_CASE = pytest.mark.xfail(
-    strict=True, reason="the phrase data has no 'wpół do' (genitive) or 'po' "
-                        "(locative) entries; numtag 1.4.1a1 spells both")
-
 
 @pytest.mark.parametrize("tag", ["pl", "pl-PL"])
 def test_writes(tag):
@@ -77,8 +69,8 @@ def test_digits(hour, minute, expected):
     (12, 0, False, "dwunasta"),
     (0, 0, True, "dwunasta w nocy"),
     (14, 0, True, "druga po południu"),
-    (8, 15, False, "ósma piętnaście"),
-    (8, 30, False, "ósma trzydzieści"),
+    (8, 15, False, "kwadrans po ósmej"),
+    (8, 30, False, "wpół do dziewiątej"),
     (8, 50, False, "ósma pięćdziesiąt"),
 ])
 def test_phrase(hour, minute, period, expected):
@@ -86,7 +78,6 @@ def test_phrase(hour, minute, period, expected):
                        period=period) == expected
 
 
-@NEEDS_CASE
 @pytest.mark.parametrize("hour,minute,expected", [
     (7, 30, "wpół do ósmej"),
     (8, 15, "kwadrans po ósmej"),

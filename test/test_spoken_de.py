@@ -21,11 +21,6 @@ with open(_GOLD, encoding="utf8") as fh:
                 (line for line in fh if not line.startswith("#")),
                 delimiter="\t")]
 
-# numtag#612: older numtag spells de-CH "dreißig"; the ruled Swiss form is
-# "dreissig". The row accepts both until the numtag floor has the fix.
-_NUMTAG_DE_CH = {"de-044": ("vierzehn Uhr dreissig", "vierzehn Uhr dreißig")}
-
-
 @pytest.mark.parametrize("row_id,kind,tag,fields,expected", ROWS)
 def test_text2spoken_rows(row_id, kind, tag, fields, expected):
     write = {"date": spoken_date, "year": spoken_year}.get(kind, spoken_time)
@@ -35,11 +30,7 @@ def test_text2spoken_rows(row_id, kind, tag, fields, expected):
         args = (fields.pop("year"),)
     else:
         args = ()
-    got = write(tag, *args, **fields)
-    if row_id in _NUMTAG_DE_CH:
-        assert got in _NUMTAG_DE_CH[row_id]
-    else:
-        assert got == expected
+    assert write(tag, *args, **fields) == expected
 
 
 def test_gold_row_count():
@@ -57,20 +48,14 @@ def test_no_data_for_tag(tag):
     assert not writes(tag)
 
 
-def _ss(text):
-    return text.replace("ß", "ss")
-
-
-@pytest.mark.parametrize("tag,parent", [("de-LI", "de-CH"),
-                                        ("de-LU", "de-DE")])
-def test_regional_tag_reads_as_parent(tag, parent):
+@pytest.mark.parametrize("tag,parent,thirty", [
+    ("de-LI", "de-CH", "dreissig"), ("de-LU", "de-DE", "dreißig")])
+def test_regional_tag_reads_as_parent(tag, parent, thirty):
     assert spoken_date(tag, day=5, month=3, year=1999, weekday=4) \
         == spoken_date(parent, day=5, month=3, year=1999, weekday=4) \
         == "Freitag fünfte März neunzehnhundertneunundneunzig"
-    # Liechtenstein follows Swiss spelling; numtag resolves de-LI like de-CH
-    # from a later release, so "ß" and "ss" are compared as one.
-    assert _ss(spoken_time(tag, 14, 30)) == _ss(spoken_time(parent, 14, 30)) \
-        == "vierzehn Uhr dreissig"
+    assert spoken_time(tag, 14, 30) == spoken_time(parent, 14, 30) \
+        == f"vierzehn Uhr {thirty}"
     assert spoken_time(tag, 14, 45, clock="12h", style="phrase") \
         == "Viertel vor drei"
 

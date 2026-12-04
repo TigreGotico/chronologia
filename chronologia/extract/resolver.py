@@ -36,7 +36,7 @@ from chronologia.cycles import (DAY_CYCLES, DAY_SUBDIVISIONS, US_PER_DAY,
 from chronologia.regnal import REGNAL_SEQUENCES
 from chronologia.roman import roman_to_julian
 from chronologia.extract.compiler import UNIMPLEMENTED
-from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN,
+from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN, spoken_value,
                                          week_idiom_weeks)
 from chronologia.extract.model import (Conventions, LangSpec, Match,
                                            Resolution)
@@ -364,7 +364,7 @@ def _week_span(start_astro: AstroDate, week_start_name: str) -> DateSpan:
 #: clock_time in the same text composes onto the day these select.
 DATE_CONSTRUCTIONS = frozenset({
     "calendar_date", "reckoned_date", "nongregorian_date", "iso_date",
-    "numeric_date", "numeric_day_month",
+    "numeric_date", "numeric_day_month", "spoken_numeric_date",
     "weekday_ref", "weekday_of_week", "named_day", "season_ref", "solar_event",
     "scoped_ordinal",
     # the named-day offset idioms ("the day after tomorrow", "the day before
@@ -1768,6 +1768,25 @@ class Resolver:
             day, month = month, day
         if not 1 <= month <= 12:
             return None
+        if reason := bad_day(year, month, day):
+            return decline(reason)
+        start = AstroDate(year, month, day)
+        return Resolution(DateSpan(start, start + timedelta(days=1)),
+                          self._consumed(match))
+
+    def _resolve_spoken_numeric_date(self, match, anchor):
+        """Day, month and year said as three numbers ("cinque tre
+        duemilaventisei"), in that order, day-wide.  A day the month never
+        holds ("31 2 2020") is no date."""
+        slots = match.slots
+        year = int(slots["SPYEAR"].value)
+        if "SPDAYMONTH" in slots:
+            # a joined tens and unit: 23 is day 20, month 3
+            day, month = divmod(int(slots["SPDAYMONTH"].value), 10)
+            day *= 10
+        else:
+            day, month = (int(spoken_value(slots[name]))
+                          for name in ("SPDAY", "SPMONTH"))
         if reason := bad_day(year, month, day):
             return decline(reason)
         start = AstroDate(year, month, day)
@@ -3599,6 +3618,7 @@ class Resolver:
         "iso_date": _resolve_iso_date,
         "numeric_date": _resolve_numeric_date,
         "numeric_day_month": _resolve_numeric_day_month,
+        "spoken_numeric_date": _resolve_spoken_numeric_date,
         "hebrew_new_year": _resolve_hebrew_new_year,
         "year_ref": _resolve_year_ref,
         "decade_ref": _resolve_decade_ref,

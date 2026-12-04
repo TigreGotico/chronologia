@@ -364,7 +364,8 @@ _COMPOSABLE_DATES = DATE_CONSTRUCTIONS | {
 #: than the computed date lands on.
 _WEEKDAY_LABELABLE_DATES = frozenset({
     "calendar_date", "month_day_ref", "iso_date", "numeric_date",
-    "numeric_day_month", "reckoned_date", "nongregorian_date"})
+    "numeric_day_month", "spoken_numeric_date", "reckoned_date",
+    "nongregorian_date"})
 
 
 def _conn_surfaces(spec, name, defaults):
@@ -618,6 +619,11 @@ class RangeBound(NamedTuple):
     span: DateSpan
     remainder: str
     pieces: Tuple[Tuple[int, int], ...]
+
+
+def _is_sub_day(span) -> bool:
+    width = span.end - span.start
+    return isinstance(width, timedelta) and width < timedelta(days=1)
 
 
 def _with_lead(got, prefix, lead_tok):
@@ -1309,6 +1315,22 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                     and _subtractive_clock_complete(
                         text, tokens[lead_at + lead:], engine, anchor):
                 return None
+            # a from-lead found mid-utterance after unrelated words does not
+            # end at a clock of its own: "campo da tennis per oggi alle sei"
+            # is a clock on today, not "from today to 6"
+            if (got is not None and lead_at > 0 and at_from is not None
+                    and at_between is None and got[3].pieces):
+                head = next((i for i, t in enumerate(tokens)
+                             if t.char_start == got[3].pieces[0][0]), None)
+                function_words = (spec.connectors.get("article", frozenset())
+                                  | spec.connectors.get("date_article", frozenset()))
+                gap = tokens[lead_at + lead:head]
+                if (head is not None
+                        and not any(t.text in from_surf_words for t in gap)
+                        and any(t.text not in function_words
+                                and t.text not in spec.units for t in gap)
+                        and _is_sub_day(got[4].span)):
+                    got = None
             if got is not None:
                 return (on_day(lead_at, got)
                         or _with_lead(got, prefix,
