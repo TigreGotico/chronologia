@@ -56,7 +56,11 @@ def _tag_rules(language: str, key: str) -> Optional[dict]:
     rules = _rules_for(language)
     if rules is None or key not in rules["tags"]:
         return None
-    return {**rules, **rules.get("regions", {}).get(key, {})}
+    regions = rules.get("regions", {})
+    block = regions.get(key, {})
+    if isinstance(block, str):
+        block = regions[block]
+    return {**rules, **block}
 
 
 def _rules(tag: str, form: str) -> tuple:

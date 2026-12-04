@@ -5,9 +5,8 @@ worked out by hand from the forms on the elon.io page 'Telling exact time' and
 en.wikipedia 'Date and time notation in Poland'. Sources are in
 chronologia/locale/pl/spoken.json.
 
-numtag.spell has no case for Polish. The tests marked xfail give the forms
-that need the genitive or the locative ordinal; each fails with
-UnsupportedForm or with the digits reading until numtag spells that case.
+The test marked xfail gives the forms 'wpół do', 'po' that the data does not
+write; each reads as the digits style.
 """
 import pytest
 
@@ -15,12 +14,13 @@ from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
                                 spoken_year, writes)
 
 NEEDS_CASE = pytest.mark.xfail(
-    strict=True, reason="numtag#618: numtag.spell has no case for pl (genitive "
-                        "and locative ordinals)")
+    strict=True, reason="the phrase data has no 'wpół do' (genitive) or 'po' "
+                        "(locative) entries; numtag 1.4.1a1 spells both")
 
 
-def test_writes_is_false_until_numtag_has_the_genitive():
-    assert not writes("pl")
+@pytest.mark.parametrize("tag", ["pl", "pl-PL"])
+def test_writes(tag):
+    assert writes(tag)
 
 
 @pytest.mark.parametrize("year,expected", [
@@ -41,15 +41,6 @@ def test_date_without_a_day_or_a_year(fields, expected):
     assert spoken_date("pl", **fields) == expected
 
 
-@pytest.mark.parametrize("fields", [
-    dict(day=1, month=5), dict(day=1, month=5, year=2026),
-    dict(month=5, year=2026), dict(year=2026)])
-def test_date_needs_the_genitive(fields):
-    with pytest.raises(UnsupportedForm):
-        spoken_date("pl", **fields)
-
-
-@NEEDS_CASE
 @pytest.mark.parametrize("fields,expected", [
     (dict(day=1, month=5), "pierwszego maja"),
     (dict(day=15, month=1), "piętnastego stycznia"),
@@ -108,7 +99,7 @@ def test_phrase_with_a_case(hour, minute, expected):
 
 
 def test_case_and_units_refused():
-    for call in (lambda: spoken_year("pl", 2026, case="genitive"),
+    for call in (lambda: spoken_year("pl", 2026, ordinal=True),
                  lambda: spoken_time("pl", 9, 5, case="genitive"),
                  lambda: spoken_time("pl", 9, 5, style="units")):
         with pytest.raises(UnsupportedForm):
