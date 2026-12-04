@@ -59,6 +59,7 @@ def numbers(request, monkeypatch):
 
 @pytest.mark.parametrize("text, start, remainder", [
     ("dans une demi-heure", datetime(2026, 12, 4, 10, 30), ""),
+    ("dans une demi heure", datetime(2026, 12, 4, 10, 30), ""),
     ("il y a une demi-heure", datetime(2026, 12, 4, 9, 30), ""),
     ("DANS UNE DEMI-HEURE", datetime(2026, 12, 4, 10, 30), ""),
     ("rendez-vous dans une demi-heure à la gare",
@@ -87,6 +88,9 @@ def test_no_date(numbers, text):
 @pytest.mark.parametrize("text, seconds", [
     ("pendant une demi-heure", 1800),
     ("dans une demi-minute", 30),
+    # a count with a half stays one number
+    ("dans deux et demi jours", 216000),
+    ("dans deux et demie heures", 9000),
 ])
 def test_half_unit_duration(numbers, text, seconds):
     assert extract_duration(text, "fr").duration == timedelta(seconds=seconds)
@@ -97,3 +101,13 @@ def test_fake_gives_the_fraction(numbers):
     if numbers == "half_fraction":
         assert [(m.text, m.value, m.kind) for m in found] == [
             ("une demi", "0.5", Kind.FRACTION)]
+
+
+@pytest.mark.parametrize("text, lang, seconds", [
+    ("hace tres y media horas", "es", 12600),
+    ("tra due e mezza ore", "it", 9000),
+    ("dins doas e mièja oras", "oc", 9000),
+    ("dentro de tres cuartos horas", "es", 2700),
+])
+def test_count_with_a_fraction_stays_a_number(text, lang, seconds):
+    assert extract_duration(text, lang).duration.total_seconds() == seconds
