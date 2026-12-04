@@ -91,9 +91,16 @@ def revision() -> str:
 
 def _number(value: int, tag: str, gender: str,
             form: SpokenForm = SpokenForm.CARDINAL,
-            case: Optional[str] = None, reason: Optional[str] = None) -> str:
-    """The best spelling, or the first one with the given reason."""
+            case: Optional[str] = None, reason: Optional[str] = None,
+            names: Optional[list] = None) -> str:
+    """The spelling whose variant names equal ``names``, else the first one
+    with the given reason, else the best spelling."""
     spellings = spell(str(value), tag, form=form, gender=gender, case=case)
+    if names is not None:
+        wanted = frozenset(names)
+        named = next((s.text for s in spellings if s.names == wanted), None)
+        if named is not None:
+            return named
     return next((s.text for s in spellings if s.reason.value == reason),
                 spellings[0].text)
 
@@ -110,7 +117,8 @@ def _year(year: int, tag: str, rules: dict,
     spec = rules.get("year_hundreds")
     if spec is None or not spec["from"] <= year <= spec["to"] \
             or any(a <= year <= b for a, b in spec.get("skip", [])):
-        words = _number(year, tag, rules["year_gender"], case=case)
+        words = _number(year, tag, rules["year_gender"], case=case,
+                        names=rules.get("year_spelling"))
     else:
         high, low = divmod(year, 100)
         words = _number(high, tag, rules["year_gender"]) + spec["word"]
@@ -298,7 +306,7 @@ class _Words(dict):
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
         return _number(value, self.tag, spec["gender"], SpokenForm.ORDINAL,
-                       spec["case"])
+                       self.entry.get("ord_case", spec["case"]))
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""

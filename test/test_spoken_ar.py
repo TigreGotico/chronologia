@@ -31,19 +31,13 @@ def bare(text):
     return _TASHKEEL.sub("", text)
 
 
-# numtag spells the hundreds of a year as two words ("تسع مئة"), and the
-# rows write one word ("تسعمئة"); row 066 has the minute as an ordinal.
-_NUMTAG_HUNDREDS = {"ar-054", "ar-055", "ar-056", "ar-057", "ar-058",
-                    "ar-059", "ar-060"}
+# Row 066 has the minute as an ordinal.
 _ORDINAL_MINUTE = {"ar-066"}
 
 
 @pytest.mark.parametrize("row_id,kind,tag,fields,expected", [
     pytest.param(*row, marks=pytest.mark.xfail(
-        strict=True, reason="numtag#619: numtag spells the hundreds as two words")
-        if row[0] in _NUMTAG_HUNDREDS else
-        pytest.mark.xfail(
-            strict=True, reason="the row has the minute as an ordinal")
+        strict=True, reason="the row has the minute as an ordinal")
         if row[0] in _ORDINAL_MINUTE else ())
     for row in ROWS])
 def test_text2spoken_rows(row_id, kind, tag, fields, expected):
@@ -101,7 +95,7 @@ def test_weekdays(weekday, expected):
      "الثلاثاء الثاني عشر من مارس ألفين وأربعة وعشرين"),
     (dict(day=7), "السابع"),
     (dict(month=3, year=2000), "مارس ألفين"),
-    (dict(month=8, year=1914), "أغسطس ألف وتسع مئة وأربعة عشر"),
+    (dict(month=8, year=1914), "أغسطس ألف وتسعمئة وأربعة عشر"),
 ])
 def test_dates(fields, expected):
     assert spoken_date("ar", **fields) == expected
@@ -109,8 +103,8 @@ def test_dates(fields, expected):
 
 @pytest.mark.parametrize("year,expected", [
     (2026, "ألفان وستة وعشرون"), (2000, "ألفان"), (1, "واحد"),
-    (66, "ستة وستون"), (800, "ثماني مئة"),
-    (1914, "ألف وتسع مئة وأربعة عشر")])
+    (66, "ستة وستون"), (800, "ثمانمئة"),
+    (1914, "ألف وتسعمئة وأربعة عشر")])
 def test_years(year, expected):
     assert spoken_year("ar", year) == expected
 
