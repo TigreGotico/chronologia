@@ -24,7 +24,6 @@ def test_de_eleven_at_night_is_23_00(text):
     assert found.span.start.datetime() == datetime(2017, 6, 27, 23, 0)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
 def test_en_night_at_one_is_01_00():
     found = extract_timespan("night at 1", "en", datetime(2026, 11, 22, 12, 0))
     assert found.span.start.datetime() == datetime(2026, 11, 23, 1, 0)
