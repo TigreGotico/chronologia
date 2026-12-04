@@ -214,3 +214,23 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("de", **fields)
+
+
+def test_standalone_date():
+    assert spoken_date("de-DE", day=4, month=3, year=2026, weekday=2,
+                       standalone=True) \
+        == "Mittwoch, vierter März zweitausendsechsundzwanzig"
+    assert spoken_date("de-AT", day=4, month=3, standalone=True) \
+        == "vierter März"
+
+
+def test_standalone_explicit_form_wins():
+    assert spoken_date("de", day=4, month=3, weekday=2, standalone=True,
+                       declension="weak") == "Mittwoch, vierte März"
+    assert spoken_date("de", day=4, month=3, standalone=True,
+                       case="dative") == "vierten März"
+
+
+def test_default_date_is_weak():
+    assert spoken_date("de-DE", day=4, month=3, year=2026, weekday=2) \
+        == "Mittwoch vierte März zweitausendsechsundzwanzig"

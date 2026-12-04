@@ -143,3 +143,9 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("nl", **fields)
+
+
+def test_standalone_date_comma():
+    assert spoken_date("nl", day=28, month=3, year=2024, weekday=3,
+                       standalone=True) \
+        == "donderdag, achtentwintig maart tweeduizend vierentwintig"

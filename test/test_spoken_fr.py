@@ -193,3 +193,9 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("fr", **fields)
+
+
+def test_standalone_date_has_no_comma():
+    assert spoken_date("fr", day=7, month=3, year=2024, weekday=3,
+                       standalone=True) \
+        == "jeudi sept mars deux mille vingt-quatre"

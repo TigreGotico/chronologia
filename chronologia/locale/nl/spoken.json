@@ -1,5 +1,6 @@
 {
  "source": [
+  "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'donderdag, achtentwintig maart tweeduizend vierentwintig'.",
   "Month and weekday names in lowercase: Taaladvies.net, 'Datumnotatie' (Papers: Languages/Germanic/Dutch/taaladvies-datumnotatie.html), 'de naam van de maand wordt met kleine letters voluit geschreven'. The weekday names (maandag ... zondag) are those of ovos-date-parser res/nl/date_time.json; no fetched page lists them.",
   "Date order day, month, year, with no word between the fields: Onze Taal, 'Datumnotatie' (Papers: onzetaal-datumnotatie.html), the date '1 mei 2025' with the month in full 'sluit aan bij de manier waarop je de datum meestal uitspreekt'; Taaladvies.net 'Datumnotatie', '14 april 2011 heeft de voorkeur'. The weekday comes first, as in nice_date of ovos-date-parser.",
   "The day is a cardinal, 'vijfentwintig december': Algemeen Nederlands Woordenboek, 'mei' (Papers: anw-mei.html), the collocations 'vier mei', 'vijf mei', 'tien mei'. The same entry lists 'de eerste mei' with an article, so day 1 has the ordinal only after an article. The same entry lists the variant of the date 1 May, 'Vormvariant: de eerste mei; één mei', so 'één mei' is shown as a variant of 'de eerste mei' and the writer gives 'één'.",
@@ -12,6 +13,7 @@
   "nl-BE: Taaladvies.net 'Na / over (tien - drie)', 'Tien over drie is standaardtaal in het hele taalgebied', so the Belgian reading is the Dutch one. The page leaves 'na' open for Belgium and the writer does not give it."
  ],
  "tags": ["nl", "nl-NL", "nl-BE"],
+ "weekday_separator": ", ",
  "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
  "weekdays": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
  "day_ordinal": [],

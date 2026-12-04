@@ -1,5 +1,6 @@
 {
  "source": [
+  "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'quinta-feira, vinte e oito de março de dois mil e vinte e quatro'.",
   "Month and weekday names in lowercase: Acordo Ortográfico de 1990, Base XIX 1.º b), 'Nos nomes dos dias, meses, estações do ano: segunda-feira; outubro; primavera' (Papers: Languages/Portuguese/Orthography and Dictionaries/acordo-ortografico-1990-portal.md).",
   "Day 1 is the ordinal 'primeiro', every other day a cardinal: Ciberdúvidas answer 32700, citing Cunha & Cintra, Nova Gramática do Português Contemporâneo, p. 374, 'salvo na designação do primeiro dia, em que é de regra o uso do numeral ordinal'.",
   "A whole hour takes the noun: Cunha & Cintra via Ciberdúvidas 32700, 'às seis horas do dia primeiro de maio'.",
@@ -13,6 +14,7 @@
   "pt-BR half hour: Cunha & Cintra 2017, p. 385, 'Meio concorda em gênero com o designativo da quantidade de que é fração', which gives 'e meia' after an hour, and 'No Brasil, em lugar de meio-dia e meia (hora), diz-se normalmente meio-dia e meio'. The pt-BR phrase style has no source for the quarter hours, the minutes before the hour or 'em ponto', so these readings are not in the pt-BR block."
  ],
  "tags": ["pt", "pt-PT", "pt-BR"],
+ "weekday_separator": ", ",
  "months": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
  "weekdays": ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"],
  "day_ordinal": [1],

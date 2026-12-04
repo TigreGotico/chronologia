@@ -177,3 +177,34 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("es", **fields)
+
+
+@pytest.mark.parametrize("tag,hour,minute,expected", [
+    ("es", 7, 5, "las siete y cinco"),
+    ("es", 13, 0, "la una en punto"),
+    ("es", 0, 45, "la una menos cuarto"),
+    ("es-CO", 7, 5, "las siete y cinco"),
+    ("es-CO", 18, 40, "veinte para las siete"),
+    ("es-MX", 0, 45, "un cuarto para la una"),
+])
+def test_standalone_phrase(tag, hour, minute, expected):
+    assert spoken_time(tag, hour, minute, standalone=True,
+                       **PHRASE) == expected
+
+
+def test_standalone_digits_and_period():
+    assert spoken_time("es", 13, 2, standalone=True) == "las trece cero dos"
+    assert spoken_time("es", 21, 0, standalone=True) == "las veintiuna horas"
+    assert spoken_time("es", 1, 0, standalone=True) == "la una"
+    assert spoken_time("es", 12, 0, clock="12h", period=True,
+                       standalone=True) == "las doce del mediodía"
+
+
+def test_standalone_date_comma():
+    assert spoken_date("es", day=28, month=3, year=2024, weekday=3,
+                       standalone=True) \
+        == "jueves, veintiocho de marzo de dos mil veinticuatro"
+
+
+def test_default_has_no_article():
+    assert spoken_time("es", 7, 5, **PHRASE) == "siete y cinco"
