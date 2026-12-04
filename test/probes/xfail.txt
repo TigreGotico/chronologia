@@ -1,0 +1,88 @@
+da	Jeg glemte helt at købe ind, så dagens aftensmad bliver nok bare rugbrød med ost.	no issue: day_word
+da	Dagens frokost i kantinen var overraskende god, så jeg tror, jeg tager en portion mere med hjem.	no issue: day_word
+de	Ein Arbeitstag in der Pflege verlangt oft mehr Geduld, als man denkt.	#1654
+de	Für viele Pflegekräfte fühlt sich ein Arbeitstag oft endlos an.	#1654
+de	Für viele fühlt sich ein Arbeitstag oft länger an, als er aussieht.	#1654
+de	Nach einem Arbeitstag voller Termine bin ich müde.	#1654
+de	Unser Vereinstreffen beginnt heute pünktlich um 20 Uhr CET im kleinen Saal hinter der Bibliothek.	#1692
+de	Heute pünktlich um 20 Uhr im kleinen Saal beginnt das Treffen.	no issue: probes
+de	Ein Arbeitstag in der Pflege verlangt oft mehr Geduld, als man von außen vermuten würde.	#1654
+de	Für viele Pflegekräfte fühlt sich ein Arbeitstag oft endlos an, weil kaum Zeit für eine richtige Pause bleibt.	#1654
+de	Für viele Pflegekräfte fühlt sich ein Arbeitstag oft länger an, als er auf dem Papier aussieht.	#1654
+de	Die Melodie steigt nur um eine kleine Sekunde, was dem Lied etwas seltsam Unruhiges verleiht.	no issue: common_word
+de	Die Melodie steigt an dieser Stelle nur um eine kleine Sekunde, was selbst erfahrene Chorsänger oft überrascht.	no issue: common_word
+de	Wer die Podiumsdiskussion zur Zukunft der Stadtbibliothek verpassen möchte, sollte besser nicht um 18 Uhr CET einschalten, denn dann beginnt die Übertragung.	#1692
+de	Die Übertragung des Konzerts aus der Elbphilharmonie beginnt pünktlich um 9 Uhr CET, also stellt euch lieber schon mal den Wecker.	#1692
+en	Tonight the big show on the main stage will start at 8pm CET, so hurry up and find a seat.	#1692
+es-CO	¡Miércoles, se me regó el tinto encima del teclado del computador nuevo!	no issue: common_word
+fr	Ce soir, le débat sur la réforme des retraites sera diffusé en direct à 19 h CET, alors pensez à vous installer devant l'écran un peu avant.	#1692
+fr	Ce soir, on se retrouve à 21 heures devant le cinéma pour voir le film dont tout le monde parle.	no issue: probes
+fr	Ce soir, on se retrouve à 21 heures chez Julien pour regarder le match ensemble.	no issue: probes
+fr	Ce soir, le grand débat sur la réforme des retraites sera diffusé en direct à 21 h, alors pensez à vous installer.	no issue: probes
+fr	Rendez-vous chez le coiffeur ce jour à quatre heures et quart de l'après-midi, ne l'oublie pas !	no issue: clock_form
+fr	Ma voisine a toujours été passionnée par les orchidées sauvages qu'elle cultive sur son balcon.	no issue: common_word
+fr	Notre chorale donnera son concert d'été dans cinq jours, alors il faut absolument répéter le dernier morceau.	no issue: offset_only
+fr	Ce soir, on se retrouve devant le cinéma à 19 heures pour voir le nouveau film dont tout le monde parle.	no issue: zone_none
+fr	Ce soir, on se retrouve chez Julien à 21 heures pour regarder le match ensemble.	no issue: zone_none
+fr	Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le film dont tout le monde parle.	no issue: zone_none
+fr	Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le nouveau film dont tout le monde parle.	no issue: zone_none
+fr	Le plombier a enfin sonné à la porte à 11 heures, et depuis, plus une goutte ne s'échappe du robinet de la cuisine.	no issue: zone_none
+fr	Ce soir, le petit restaurant du coin ferme ses portes à 22 heures, alors dépêchons-nous si nous voulons goûter leur fameuse tarte aux pommes.	no issue: zone_none
+hi	बाज़ार से लौटते समय माँ ने छह पके हुए आम खरीदे ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	बाज़ार से लौटते हुए माँ ने दो किलो ताज़े आम खरीद लिए ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	बाज़ार से लौटते हुए माँ ने टोकरी में पाँच ताज़े आम रख दिए ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	बाज़ार से लौटते हुए माँ ने छह पके आम खरीदे ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	लंबे कार्यदिवस के बाद थकान महसूस होना स्वाभाविक है, इसलिए शाम को थोड़ा आराम ज़रूर करना चाहिए।	no issue: business_word_no_date
+hi	लंबे कार्यदिवस के बाद थकान होना स्वाभाविक है, इसलिए शाम को थोड़ा आराम ज़रूर कीजिए।	no issue: business_word_no_date
+hi	लगातार बैठकों और फ़ाइलों के बीच कार्यदिवस इतना लंबा लगा कि शाम तक सबकी आँखें थक गईं।	no issue: business_word_no_date
+hi	कल दोपहर को मेरी छोटी बहन अपनी पहली पेंटिंग प्रदर्शनी में भाग लेने जा रही है।	no issue: tomorrow_part
+hi	कल दोपहर को मेरी बहन अपने नए घर में हम सबको खाने पर बुला रही है।	no issue: tomorrow_part
+hi	मेरी दादी कल दोपहर को अपने बगीचे में नए गुलाब के पौधे लगाने की योजना बना रही हैं।	no issue: tomorrow_part
+hi	मेरी दादी कल के मेले के लिए अभी से ढेर सारी मिठाइयाँ बनाने में जुटी हैं।	no issue: day_word
+hi	क्रिसमस की खुशबू वाले केक और कैरोल गीतों के बिना मुझे सर्दियाँ अधूरी-सी लगती हैं।	no issue: holiday_word_no_date
+hi	कल की बैठक के लिए मैंने सारी फ़ाइलें तैयार कर ली हैं, बस प्रस्तुति की आख़िरी स्लाइड बाक़ी है।	no issue: day_word_inflected
+hi	बगीचे में लगे नए पौधों को कल की तेज़ धूप से बचाने के लिए माली ने उन पर हरी जाली डाल दी।	no issue: day_word_inflected
+hi	कल की बैठक के लिए मैंने सारी फ़ाइलें तैयार कर ली हैं, बस प्रिंट निकालना बाकी है।	no issue: day_word_inflected
+hi	माँ ने कल की दावत के लिए गाजर का हलवा बनाने की तैयारी अभी से शुरू कर दी है।	no issue: day_word_inflected
+hi	मुझे कल की बैठक के लिए अभी तक कोई तैयारी करने का समय नहीं मिला है।	no issue: day_word_inflected
+it	Stasera la trasmissione speciale sul jazz europeo andrà in onda alle 21, quindi non fate tardi.	no issue: probes
+it	Ho prenotato il campo da tennis per oggi alle sei del pomeriggio, quindi ricordati di portare le racchette.	no issue: clock
+it	Per chi fa il cameriere d'estate, la giornata lavorativa sembra non finire mai.	no issue: business_word_no_date
+it	Ho fissato l'appuntamento dal dentista per oggi alle quattro e mezza del pomeriggio, così dopo posso passare a prendere i bambini.	no issue: clock_form
+it	Ho prenotato un tavolo da Gino per stasera alle nove e mezza di sera, così ceniamo con calma dopo il lavoro.	no issue: clock_form
+it	Ho fissato l'appuntamento dal dentista per oggi alle tre e mezza del pomeriggio, così riesco a passare in ufficio prima.	no issue: clock_form
+kab	Ccetwa tessebzeg aqendur-iw akk mi d-ffɣeɣ ɣer webrid.	no issue: common_word
+kab	Tekkat ccetwa s ddehc ɣef uxxam-nneɣ, ihi nqell-d tiqbac akken ad nesseḥbes aman.	no issue: common_word
+mwr	सियाळै री एक सवेर म्हारी दादीसा गांव रै कुवै माथै बैठी लोकगीत गावती मिळी, अर बा मीठी आवाज आज भी म्हारै कानां में गूंजै।	no issue: article_day
+mwr	सीयाळै रै एक दिन म्हैं गांव री सूनी गळियां में भटकतौ-भटकतौ उण जूनी हवेली तांई पूग ग्यौ, जठै दादीसा री बातां आज भी गूंजती लागै।	no issue: article_day
+mwr	म्हनै आज ई याद है के सियाळै री एक धूंधळी सवेर दादीसा चूल्है माथै बाजरी री रोटियां सेकती थकी म्हांनै जूनी कहाणियां सुणावता हा।	no issue: article_day
+mwr	सियाळै री एक धूंधळी सवेर में म्हारा दादोसा ऊंट लेय'र धोरां कानी निकळग्या, अर गांव आळा आज ई वां री बातां करै।	no issue: article_day
+nl	Wie heeft er eigenlijk nog zin in de vandaagse vergadering, nu de airco op kantoor weer eens het loodje heeft gelegd?	no issue: day_word_inflected
+nl	Vergeet niet dat de uitzending over het nieuwe klimaatplan pas om 17.00 uur CET begint, dus je hebt nog ruim de tijd om koffie te zetten.	#1692
+nl	De livestream over stadsimkerij begint om 20.00 uur CET, dus zet je koffie maar alvast klaar.	#1692
+nl	Vergeet niet dat de uitzending over de nieuwe stadsplannen om 17.00 uur CET live te volgen is via de website van de gemeente.	#1692
+nl	De persconferentie van de minister wordt om 11.00 uur CET live uitgezonden op de nationale televisie.	#1692
+pt-BR	Quando abrirem a cortina do teatro, as crianças verão um dragão de papel enorme pendurado sobre o palco.	no issue: common_word
+pt-BR	Se subirem pela trilha da esquerda, os turistas verão uma cachoeira escondida entre as pedras cobertas de musgo.	no issue: common_word
+pt-BR	Quando abrirem as cortinas do teatro, os convidados verão um cenário inteiramente pintado à mão pelos alunos da escola.	no issue: common_word
+pt-BR	Os turistas que subirem a trilha da serra verão uma cachoeira escondida entre as pedras cobertas de musgo.	no issue: common_word
+pt-BR	Os visitantes do museu verão uma coleção rara de mapas antigos do litoral baiano.	no issue: common_word
+pt-BR	A primavera que minha avó plantou junto ao muro cobriu o portão inteiro com flores roxas.	no issue: common_word
+pt-PT	Depois de um dia útil tão cansativo, só me apetece descansar.	no issue: review-hand-probe:bizday_probe_results
+pt-PT	Depois de um dia útil passado entre reuniões, a Marta quis descansar.	no issue: review-hand-probe:bizday_probe_results
+pt-PT	Depois de um dia útil cheio de problemas, adormeci cedo.	no issue: review-hand-probe:bizday_probe_results
+pt-PT	Quando o trabalho nos dá prazer, até um dia útil cheio de reuniões parece curto.	no issue: review-hand-probe:bizday_probe_results
+pt-PT	Depois de um dia útil difícil, saí do escritório.	no issue: review-hand-probe:bizday_probe_results
+pt-PT	Depois de um dia útil inteiro ao telefone, estou rouco.	no issue: review-hand-probe:bizday_probe_results
+pt-PT	A transmissão em direto do concerto de verão começa às 18h00 CET, por isso convém ligar a televisão uns minutos antes.	#1692
+pt-PT	O concerto de verão começa às 18h, por isso liguem a televisão.	no issue: probes
+pt-PT	Hoje o concerto grande começa às 18h00 CET, por isso liguem a televisão.	#1692
+pt-PT	Depois de um dia útil passado entre reuniões e telefonemas, a Marta só queria chegar a casa e descansar.	no issue: business_word_no_date
+pt-PT	Depois de um dia útil passado entre reuniões e telefonemas, a Marta só queria chegar a casa e descalçar os sapatos.	no issue: business_word_no_date
+pt-PT	Depois de um dia útil tão cansativo, só me apetece chegar a casa e descansar no sofá.	no issue: business_word_no_date
+pt-PT	Depois de um dia útil passado a resolver problemas dos clientes, o que mais me apetece é um banho quente e silêncio.	no issue: business_word_no_date
+pt-PT	Quando o trabalho nos dá prazer, até um dia útil cheio de reuniões parece passar mais depressa.	no issue: business_word_no_date
+pt-PT	Na varanda da avó, a primavera que ela plantou no vaso de barro já está cheia de flores amarelas.	no issue: common_word
+pt-PT	Lá em casa, o bacalhau com todos é sagrado no Natal, e ninguém se atreve a sugerir outra coisa.	no issue: holiday_word_no_date
+pt-PT	Lá em casa, o bacalhau com todos é sagrado na consoada, e ninguém se atreve a mudar a receita da avó.	no issue: holiday_word_no_date
+pt-PT	Rega bem os tomateiros ao fim da tarde, que a canícula de amanhã promete ser impiedosa para a horta.	no issue: day_word_inflected

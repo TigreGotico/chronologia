@@ -1,0 +1,7 @@
+text	anchor	expected	kind	source
+She sings carols even in summer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Tonight the big show on the main stage will start at 8pm CET, so hurry up and find a seat.	2017-06-27T13:04:00+01:00	2017-06-27T19:00+00:00	must-read	gold:clkc/probes
+Even in summer 2019 it rained.	2017-06-27T13:04:00+01:00	2019-06-01T00:00	must-stay	dev-snapshot:probe_table
+See you next business day.	2017-06-27T13:04:00+01:00	2017-06-28T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+next week from friday to monday	2026-12-02T10:00:00	2026-12-04T00:00	must-stay	dev-snapshot:pw
+next week	2026-12-02T10:00:00	2026-12-07T00:00	must-stay	dev-snapshot:pw

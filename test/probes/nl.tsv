@@ -1,0 +1,17 @@
+text	anchor	expected	kind	source
+Zodra ik de geur van kaneel en sinaasappel ruik, krijg ik meteen dat warme kerstgevoel, zelfs midden in de zomer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Zodra ik de geur van oliebollen en warme chocolademelk ruik, krijg ik meteen dat gezellige kerstgevoel, zelfs midden in de zomer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Zodra ik de geur van speculaas en warme chocolademelk ruik, krijg ik meteen dat gezellige kerstgevoel, zelfs midden in de zomer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Zodra ik de geur van kaneel en sinaasappel ruik, krijg ik meteen dat warme kerstgevoel, ook al is het nog volop zomer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Hij draagt een jas, zelfs in de zomer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Ik drink warme chocolademelk, ook al is het zomer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Hedenmiddag komt het bestuur bijeen om de plannen voor de nieuwe speeltuin te bespreken.	2017-06-27T13:04:00+01:00	2017-06-27	must-read	gold:r10_still/day_word_inflected
+Wie heeft er eigenlijk nog zin in de vandaagse vergadering, nu de airco op kantoor weer eens het loodje heeft gelegd?	2017-06-27T13:04:00+01:00	2017-06-27	must-read	gold:r10_still/day_word_inflected
+Vergeet niet dat de uitzending over het nieuwe klimaatplan pas om 17.00 uur CET begint, dus je hebt nog ruim de tijd om koffie te zetten.	2017-06-27T13:04:00+01:00	2017-06-27T16:00:00+00:00	must-read	gold:r10_still/zone_abbrev
+De livestream over stadsimkerij begint om 20.00 uur CET, dus zet je koffie maar alvast klaar.	2017-06-27T13:04:00+01:00	2017-06-27T19:00:00+00:00	must-read	gold:r10_still/zone_abbrev
+Vergeet niet dat de uitzending over de nieuwe stadsplannen om 17.00 uur CET live te volgen is via de website van de gemeente.	2017-06-27T13:04:00+01:00	2017-06-27T16:00:00+00:00	must-read	gold:r10_still/zone_abbrev
+De persconferentie van de minister wordt om 11.00 uur CET live uitgezonden op de nationale televisie.	2017-06-27T13:04:00+01:00	2017-06-28T10:00:00+00:00	must-read	gold:r10_still/zone_abbrev
+Zelfs hij weet het, in de zomer gaan we weg.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
+Zelfs deze zomer gaan we weg.	2017-06-27T13:04:00+01:00	2017-06-01T00:00	must-stay	dev-snapshot:probe_table
+Zelfs in de zomer van 2018 regende het.	2017-06-27T13:04:00+01:00	2018-06-01T00:00	must-stay	dev-snapshot:probe_table
+Ook al is het koud\nin de zomer gaan we weg.	2017-06-27T13:04:00+01:00	2017-06-01T00:00	must-stay	dev-snapshot:probe_table
