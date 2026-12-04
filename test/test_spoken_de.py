@@ -21,15 +21,12 @@ with open(_GOLD, encoding="utf8") as fh:
                 (line for line in fh if not line.startswith("#")),
                 delimiter="\t")]
 
-# numtag.spell("30", "de-CH") gives "dreißig"; Swiss writing has "ss".
-_NUMTAG_DE_CH = {"de-044"}
+# numtag#612: older numtag spells de-CH "dreißig"; the ruled Swiss form is
+# "dreissig". The row accepts both until the numtag floor has the fix.
+_NUMTAG_DE_CH = {"de-044": ("vierzehn Uhr dreissig", "vierzehn Uhr dreißig")}
 
 
-@pytest.mark.parametrize("row_id,kind,tag,fields,expected", [
-    pytest.param(*row, marks=pytest.mark.xfail(
-        strict=True, reason="numtag#612: numtag spells de-CH with ß")
-        if row[0] in _NUMTAG_DE_CH else ())
-    for row in ROWS])
+@pytest.mark.parametrize("row_id,kind,tag,fields,expected", ROWS)
 def test_text2spoken_rows(row_id, kind, tag, fields, expected):
     write = {"date": spoken_date, "year": spoken_year}.get(kind, spoken_time)
     if kind == "time":
@@ -38,22 +35,44 @@ def test_text2spoken_rows(row_id, kind, tag, fields, expected):
         args = (fields.pop("year"),)
     else:
         args = ()
-    assert write(tag, *args, **fields) == expected
+    got = write(tag, *args, **fields)
+    if row_id in _NUMTAG_DE_CH:
+        assert got in _NUMTAG_DE_CH[row_id]
+    else:
+        assert got == expected
 
 
 def test_gold_row_count():
     assert len(ROWS) == 20
 
 
-@pytest.mark.parametrize("tag", ["de", "de-DE", "de-AT", "de-CH",
-                                 "de-AT-x-vienna"])
+@pytest.mark.parametrize("tag", ["de", "de-DE", "de-AT", "de-CH", "de-LI",
+                                 "de-LU", "de-AT-x-vienna"])
 def test_writes(tag):
     assert writes(tag)
 
 
-@pytest.mark.parametrize("tag", ["de-LI", "de-LU"])
+@pytest.mark.parametrize("tag", ["de-BE", "de-IT"])
 def test_no_data_for_tag(tag):
     assert not writes(tag)
+
+
+def _ss(text):
+    return text.replace("ß", "ss")
+
+
+@pytest.mark.parametrize("tag,parent", [("de-LI", "de-CH"),
+                                        ("de-LU", "de-DE")])
+def test_regional_tag_reads_as_parent(tag, parent):
+    assert spoken_date(tag, day=5, month=3, year=1999, weekday=4) \
+        == spoken_date(parent, day=5, month=3, year=1999, weekday=4) \
+        == "Freitag fünfte März neunzehnhundertneunundneunzig"
+    # Liechtenstein follows Swiss spelling; numtag resolves de-LI like de-CH
+    # from a later release, so "ß" and "ss" are compared as one.
+    assert _ss(spoken_time(tag, 14, 30)) == _ss(spoken_time(parent, 14, 30)) \
+        == "vierzehn Uhr dreissig"
+    assert spoken_time(tag, 14, 45, clock="12h", style="phrase") \
+        == "Viertel vor drei"
 
 
 @pytest.mark.parametrize("fields,expected", [

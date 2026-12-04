@@ -36,13 +36,21 @@ def test_gold_row_count():
 
 
 @pytest.mark.parametrize("tag", ["es", "es-ES", "es-CO", "es-MX", "es-AR",
-                                 "es-CO-x-bogota"])
+                                 "es-US", "es-CO-x-bogota"])
 def test_writes(tag):
     assert writes(tag)
 
 
 def test_a_region_without_data_has_no_writer():
-    assert not writes("es-US")
+    assert not writes("es-PH")
+
+
+def test_es_us_reads_as_es_mx():
+    assert spoken_date("es-US", day=1, month=5) == "primero de mayo"
+    assert spoken_time("es-US", 14, 40, clock="12h", style="phrase") \
+        == "veinte para las tres"
+    assert spoken_time("es-US", 14, 45, clock="12h", style="phrase") \
+        == "un cuarto para las tres"
 
 
 @pytest.mark.parametrize("tag,fields,expected", [

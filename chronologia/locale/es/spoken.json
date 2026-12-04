@@ -9,9 +9,10 @@
   "Exactly 0:00 and 12:00 with a day period: DPD 'hora' 2.2, 'los números del 0 (para las doce de la noche)'; 2.1, 'No es correcta la expresión doce de la tarde, usada en lugar de doce de la mañana, del día o del mediodía'. So 0:00 reads 'doce de la noche' and 12:00 reads 'doce del mediodía'. The hours 12:01 to 12:59 take 'de la tarde' from CLDR; the DPD says nothing about them. The minutes after midnight take 'de la madrugada' (CLDR), as in 'doce y media de la madrugada'.",
   "The phrase style: DPD 'hora' 2.1.1, 'Para indicar las principales fracciones horarias se utilizan las expresiones en punto, y cuarto, y media y menos cuarto'; 'hasta la media, se menciona la hora en punto pasada y a continuación los minutos, precedidos de la conjunción y (las dos y diez, las tres y veinticinco)'; 'A partir de la media, se indica la hora siguiente, seguida del adverbio menos y los minutos correspondientes (tres menos veinte, cuatro menos cinco)'. The DPD shows 'menos' from the half hour onward, so the minutes 35 to 55 are sourced; it gives no minute below which 'menos' stops; only the minutes 35, 40, 45, 50 and 55 use 'menos' here, as nice_time_es of ovos-date-parser does, and the other minutes after the half hour read 'y' ('dos y treinta y ocho'). No source tests that limit. 'En punto' follows a whole hour with no day period: DPD 'hora' 2.1.1 lists 'en punto'; with a day period the DPD writes 'a las nueve de la mañana', so no 'en punto'.",
   "es-MX and es-CO, and the 'para' reading: DPD 'hora' 2.1.1, 'en el español americano, se emplea la fórmula un cuarto para en lugar de menos cuarto: Era un cuarto para las diez'; 'como se hace en gran parte de América, se expresan primero los minutos, seguidos de la preposición para y la indicación de la hora siguiente (veinte para las tres, cinco para las cuatro)'; 'a diez para las seis' (Vargas Llosa, Perú). The DPD names 'gran parte de América' and not a country. es-AR keeps the general reading with 'menos': no source says Argentina uses 'para', and no source says it does not.",
-  "The writer has no 'units' style: no source reads a clock time as 'catorce horas y treinta minutos'."
+  "The writer has no 'units' style: no source reads a clock time as 'catorce horas y treinta minutos'.",
+  "es-US reads as es-MX: the block of es-MX applies to it by its name in 'regions'. No page of the library names a difference between the Spanish of the United States and that of Mexico in the dates or the clock."
  ],
- "tags": ["es", "es-ES", "es-MX", "es-AR", "es-CO"],
+ "tags": ["es", "es-ES", "es-MX", "es-AR", "es-CO", "es-US"],
  "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
  "weekdays": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
  "day_ordinal": [],
@@ -54,6 +55,7 @@
    ]
   }},
   "es-AR": {"day_ordinal": [1]},
+  "es-US": "es-MX",
   "es-CO": {"day_ordinal": [1], "phrase": {
    "on_the_hour": "en punto",
    "articles": {"1": "la", "default": "las"},

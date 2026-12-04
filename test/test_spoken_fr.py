@@ -39,7 +39,7 @@ def test_gold_row_count():
 
 
 @pytest.mark.parametrize("tag", ["fr", "fr-FR", "fr-BE", "fr-CH", "fr-CA",
-                                 "fr-FR-x-paris"])
+                                 "fr-LU", "fr-FR-x-paris"])
 def test_writes(tag):
     assert writes(tag)
 
@@ -47,6 +47,13 @@ def test_writes(tag):
 @pytest.mark.parametrize("tag", ["fr-TN", "fr-DZ"])
 def test_no_data_for_tag(tag):
     assert not writes(tag)
+
+
+def test_fr_lu_reads_as_fr_fr():
+    assert spoken_year("fr-LU", 1970) == "mille neuf cent soixante-dix"
+    assert spoken_date("fr-LU", day=1, month=5) == "premier mai"
+    assert spoken_time("fr-LU", 14, 30, clock="12h", style="phrase") \
+        == "deux heures et demie"
 
 
 @pytest.mark.parametrize("fields,expected", [
