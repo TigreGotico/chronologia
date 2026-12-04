@@ -2557,7 +2557,8 @@ def _monthly_endpoint(text, sub, engine):
     spec = engine.spec
     folded = fold_tokens(tuple(sub), spec, text)
     veto = lambda m: _candidate_veto(folded, m, spec, True)   # noqa: E731
-    for match in engine.matcher.match(folded, veto):
+    flag = _reason_flag(folded, spec)
+    for match in engine.matcher.match(folded, veto, flag):
         if "REL_MARKER" in match.slots or "MONTH" in match.slots:
             continue
         scope = match.slots.get("SCOPE_UNIT")
@@ -2728,10 +2729,11 @@ def _month_part_endpoint(text, sub, engine):
     spec = engine.spec
     folded = fold_tokens(tuple(sub), spec, text)
     veto = lambda m: _candidate_veto(folded, m, spec)   # noqa: E731
+    flag = _reason_flag(folded, spec)
     return any(m.construction in _MONTH_PART_CONSTRUCTIONS
                and "MONTH" in m.slots
                and not {"YEAR", "GYEAR", "REL_MARKER", "ERA"} & set(m.slots)
-               for m in engine.matcher.match(folded, veto))
+               for m in engine.matcher.match(folded, veto, flag))
 
 
 def _search_back(text, sub, engine, anchor, now, years, accept):
@@ -3731,10 +3733,11 @@ def _day_and_clock_apart(tokens, consumed, rep, engine, text):
         if not any(engine.spec.units.get(t.text) in DAY_UNITS for t in read):
             return False
         veto = lambda m: _candidate_veto(tokens, m, engine.spec)  # noqa: E731
+        flag = _reason_flag(tokens, engine.spec)
         return any(m.construction == "clock_time"
                    and all(free[m.span[0]:m.span[1]])
                    and same_sentence(tokens[m.span[0]], tokens[m.span[1] - 1])
-                   for m in engine.matcher.match(tokens, veto))
+                   for m in engine.matcher.match(tokens, veto, flag))
     if rep.construction == "clock_time":
         # the count is a number, or a word after a future marker that the
         # number fold does not know ("deg telt wussan")
@@ -3840,7 +3843,9 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
     # composition winner -- is the same honest-refusal shape as "abuts
     # winner" below, just one composition layer further out.
     veto_cb = lambda m: _candidate_veto(tokens, m, engine.spec)  # noqa: E731
-    match_starts = {m.span[0] for m in engine.matcher.match(tokens, veto_cb)}
+    flag = _reason_flag(tokens, engine.spec)
+    match_starts = {m.span[0] for m in engine.matcher.match(tokens, veto_cb,
+                                                            flag)}
     for i in range(len(tokens) - 1):
         if not (tokens[i].index not in consumed and tokens[i].is_number):
             continue
@@ -4795,6 +4800,33 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
         else:
             break
     return follows_place_noun(tokens, first, spec)
+
+
+#: the rules that give a reading a reason from its neighbour tokens, in order:
+#: ``(tokens, match, spec) -> Reason | None``
+_REASON_RULES: tuple = ()
+
+
+def _reasons(tokens, match, spec) -> frozenset:
+    """The reasons the neighbour tokens give ``match``."""
+    return frozenset(reason for rule in _REASON_RULES
+                     if (reason := rule(tokens, match, spec)) is not None)
+
+
+def _with_reasons(tokens, match, spec):
+    """``match`` with the reasons of :func:`_reasons` added."""
+    if not _REASON_RULES:
+        return match
+    extra = _reasons(tokens, match, spec)
+    return replace(match, reasons=match.reasons | extra) if extra else match
+
+
+def _reason_flag(tokens, spec):
+    """The ``flag`` of :meth:`ConstructionMatcher.match`; ``None`` when no
+    rule can give a reason, so the matcher skips the pass."""
+    if not _REASON_RULES:
+        return None
+    return lambda m: _with_reasons(tokens, m, spec)
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
@@ -6296,7 +6328,8 @@ def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
     resolved = []
     refused = []
     veto = lambda m: _candidate_veto(tokens, m, engine.spec, endpoint)   # noqa: E731
-    for match in engine.matcher.match(tokens, veto):
+    flag = _reason_flag(tokens, engine.spec)
+    for match in engine.matcher.match(tokens, veto, flag):
         # construction-group gate: a construction tagged ``"group": <g>`` in
         # lang.json is OFF unless ``g`` is in ``enable``.  The raw-Latin date
         # formulas live in the ``"classical"`` group -- unambiguous everyday
@@ -6526,6 +6559,8 @@ def extract_candidates(
         anchor: Optional[datetime] = None,
         limit: int = 5,
         scale: Optional[str] = None,
+        *,
+        refuse: frozenset = frozenset(),
 ) -> List[Candidate]:
     """Every plausible parse the matcher considered, ranked by confidence.
 
@@ -6544,6 +6579,9 @@ def extract_candidates(
     :class:`~chronologia.ImpossibleDateError` in place of an empty list; a call
     that finds a candidate returns its usual list.
 
+    ``refuse`` is a set of :class:`~chronologia.Reason`, as in
+    :func:`extract_timespan`: no candidate has one of these reasons.
+
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that names nothing temporal, the empty string included, returns an
     empty list.
@@ -6553,8 +6591,12 @@ def extract_candidates(
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    with capture() as found:
-        readings = read(text, lang, anchor, scale=scale)
+    token = _refused.set(frozenset(refuse))
+    try:
+        with capture() as found:
+            readings = read(text, lang, anchor, scale=scale)
+    finally:
+        _refused.reset(token)
     refused = [r.chars for r in found if r.chars is not None]
     engine = _timespan_engine(lang)
     scored = []
