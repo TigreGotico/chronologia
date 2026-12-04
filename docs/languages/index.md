@@ -92,7 +92,7 @@ Cells: status, own test rows passed / own test rows.
 | [Catalan](ca.md) | ca | ca | numtag | yes 2727/2728 | yes 178/178 | yes 14/14 | yes 96/96 | yes 370/370 | yes 20/20 | yes 226/239 | yes 85/85 | no |
 | [Chinese](zh.md) | zh | zh | numtag | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no 0/0 | no 0/0 | no | no |
 | [Croatian](hr.md) | hr | hr | numtag | yes 70/70 | yes 34/34 | yes 16/16 | yes 41/41 | yes 328/328 | yes 19/19 | yes 282/282 | no | no |
-| [Czech](cs.md) | cs | cs | numtag | yes 61/61 | yes 73/73 | yes 13/13 | yes 76/76 | yes 191/191 | yes 20/20 | yes 329/329 | yes 43/49 | no |
+| [Czech](cs.md) | cs | cs | numtag | yes 61/61 | yes 73/73 | yes 13/13 | yes 76/76 | yes 191/191 | yes 20/20 | yes 329/329 | yes 45/48 | no |
 | [English](en.md) | en | en | numtag | yes 393/393 | yes 300/300 | yes 92/92 | yes 164/164 | yes 722/727 | yes 242/242 | yes 1081/1082 | yes 151/151 | no |
 | [Esperanto](eo.md) | eo | eo | numfold_esperanto | yes 23/23 | yes 32/32 | partial 0/0 | partial 0/0 | no 0/0 | yes 25/25 | no 0/0 | no | no |
 | [Estonian](et.md) | et | et | numtag | yes 547/547 | yes 41/41 | yes 13/13 | yes 64/64 | yes 4/4 | yes 19/19 | yes 34/34 | no | no |
@@ -119,7 +119,7 @@ Cells: status, own test rows passed / own test rows.
 | [Norwegian Nynorsk](nn.md) | nn | nn | numtag | yes 770/770 | yes 53/53 | yes 13/13 | yes 27/27 | yes 29/29 | yes 19/19 | yes 71/71 | yes 61/61 | no |
 | [Occitan](oc.md) | oc | oc | numtag | yes 29/29 | yes 67/67 | yes 14/14 | yes 54/54 | yes 16/16 | yes 20/20 | no 0/0 | yes 81/81 | no |
 | [Persian](fa.md) | fa | fa | numtag | yes 30/30 | yes 54/57 | yes 13/13 | yes 59/59 | yes 147/147 | yes 18/18 | yes 25/25 | no | no |
-| [Polish](pl.md) | pl | pl | numtag | yes 50/50 | yes 20/20 | yes 18/18 | yes 53/53 | yes 319/319 | yes 20/20 | yes 261/261 | yes 33/41 | no |
+| [Polish](pl.md) | pl | pl | numtag | yes 50/50 | yes 20/20 | yes 18/18 | yes 53/53 | yes 319/319 | yes 20/20 | yes 261/261 | yes 34/38 | no |
 | [Romanian](ro.md) | ro | ro | numtag | yes 19/19 | yes 45/45 | yes 14/14 | yes 85/85 | yes 332/332 | yes 19/19 | yes 306/306 | yes 72/72 | no |
 | [Russian](ru.md) | ru | ru | numtag | yes 122/122 | yes 94/94 | yes 20/20 | yes 72/72 | yes 695/695 | yes 19/19 | yes 219/219 | yes 133/133 | yes |
 | [Serbian](sr.md) | sr | sr | numfold_slavic | yes 42/42 | yes 42/48 | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no | no |

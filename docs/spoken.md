@@ -431,12 +431,14 @@ print(spoken_time("ru", 0, 0, clock="12h", period=True))                     # �
 
 ## Polish
 
-numtag spells no case for Polish, and a Polish date with a day reads the genitive ordinal of the day and of the year (`pierwszego maja`). The writer raises `UnsupportedForm` for a date with a day, and for a year inside a date, until numtag spells the genitive ordinal, so `writes("pl")` is false. The year alone is the nominative ordinal. The digits style reads the feminine ordinal hour and the cardinal minutes (`trzynasta szesnaście`), and a whole hour is the bare ordinal. The phrase style writes the forms that need the nominative of the next hour (`za kwadrans dziewiąta` at 45, `za pięć dziewiąta` at 55). The forms `wpół do dziewiątej` and `kwadrans po ósmej` need the genitive and the locative, and the other minutes read as the digits style.
+A Polish date with a day reads the genitive ordinal of the day and of the year (`pierwszego maja`, `pierwszego maja dwa tysiące dwudziestego szóstego roku`). The year alone is the nominative ordinal. The digits style reads the feminine ordinal hour and the cardinal minutes (`trzynasta szesnaście`), and a whole hour is the bare ordinal. The phrase style writes the forms that need the nominative of the next hour (`za kwadrans dziewiąta` at 45, `za pięć dziewiąta` at 55). The forms `wpół do dziewiątej` and `kwadrans po ósmej` are not written, and the other minutes read as the digits style.
 
 ```python
 print(spoken_year("pl", 2026))                                              # dwa tysiące dwudziesty szósty
 print(spoken_year("pl", 1999))                                              # tysiąc dziewięćset dziewięćdziesiąty dziewiąty
 print(spoken_date("pl", month=5))                                           # maj
+print(spoken_date("pl", day=1, month=5))                                    # pierwszego maja
+print(spoken_date("pl", day=1, month=5, year=2026))                         # pierwszego maja dwa tysiące dwudziestego szóstego roku
 print(spoken_time("pl", 14, 30))                                            # czternasta trzydzieści
 print(spoken_time("pl", 13, 16))                                            # trzynasta szesnaście
 print(spoken_time("pl", 13, 0))                                             # trzynasta
@@ -448,11 +450,13 @@ print(spoken_time("pl", 0, 0, clock="12h", period=True))                    # dw
 
 ## Czech
 
-numtag spells no case for Czech, and a Czech date with a day reads the genitive ordinal of the day (`prvního května`). The writer raises `UnsupportedForm` for a date with a day until numtag spells the genitive ordinal, so `writes("cs")` is false. A date with no day, the year and the weekday work. The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). The next hour 1 needs `jednu` or `jedné`, which numtag cannot spell, and the phrase style raises `UnsupportedForm` at the minutes 15, 30 and 45 of the hour 12. The other minutes read as the digits style.
+A Czech date with a day reads the genitive ordinal of the day (`prvního května`, `dvacátého pátého prosince`). The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). The next hour 1 needs `jednu` or `jedné`, which the data does not write, and the phrase style raises `UnsupportedForm` at the minutes 15, 30 and 45 of the hour 12. The other minutes read as the digits style.
 
 ```python
 print(spoken_year("cs", 2026))                                               # dva tisíce dvacet šest
 print(spoken_date("cs", month=9, year=2026))                                 # září dva tisíce dvacet šest
+print(spoken_date("cs", day=25, month=12))                                   # dvacátého pátého prosince
+print(spoken_date("cs", day=5, month=5, year=2026, weekday=1))               # úterý pátého května dva tisíce dvacet šest
 print(spoken_time("cs", 20, 15))                                             # dvacet patnáct
 print(spoken_time("cs", 18, 42))                                             # osmnáct čtyřicet dva
 print(spoken_time("cs", 5, 0))                                               # pět
