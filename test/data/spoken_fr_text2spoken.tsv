@@ -1,0 +1,52 @@
+# Date, time and year rows of TigreGotico/text2spoken tests/data/fr.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce; the script checks that it is a substring of that sentence.
+# Rows that no writer call can reproduce (spans, two values in one row, seconds, tags without data) are left out; the test file lists the count.
+id	kind	tag	fields	expected
+fr-098	time	fr-FR	{"hour":14,"minute":30}	quatorze heures trente
+fr-099	time	fr-FR	{"hour":14,"minute":30}	quatorze heures trente
+fr-100	time	fr-FR	{"hour":14,"minute":30}	quatorze heures trente
+fr-101	time	fr-FR	{"hour":14,"minute":30}	quatorze heures trente
+fr-102	time	fr-CA	{"hour":14,"minute":30}	quatorze heures trente
+fr-117	time	fr-FR	{"hour":14,"minute":30}	quatorze heures trente
+fr-118	time	fr-BE	{"hour":14,"minute":30}	quatorze heures trente
+fr-272	time	fr-FR	{"hour":14,"minute":30}	quatorze heures trente
+fr-103	time	fr-FR	{"hour":21,"minute":0}	vingt et une heures
+fr-104	time	fr-FR	{"hour":21,"minute":0}	vingt et une heures
+fr-105	time	fr-FR	{"hour":7,"minute":15}	sept heures quinze
+fr-106	time	fr-FR	{"hour":7,"minute":5}	sept heures cinq
+fr-107	time	fr-FR	{"hour":1,"minute":0}	une heure
+fr-108	time	fr-FR	{"hour":1,"minute":1}	une heure une
+fr-109	time	fr-FR	{"hour":21,"minute":31}	vingt et une heures trente et une
+fr-110	time	fr-FR	{"hour":12,"minute":0}	midi
+fr-111	time	fr-FR	{"hour":12,"minute":0}	midi
+fr-112	time	fr-FR	{"hour":12,"minute":30}	midi trente
+fr-113	time	fr-FR	{"hour":0,"minute":0}	minuit
+fr-114	time	fr-FR	{"hour":0,"minute":0}	minuit
+fr-115	time	fr-FR	{"hour":0,"minute":5}	minuit cinq
+fr-116	time	fr-FR	{"hour":0,"minute":5}	minuit cinq
+fr-119	time	fr-CH	{"hour":7,"minute":5}	sept heures cinq
+fr-273	time	fr-FR	{"hour":7,"minute":30}	sept heures trente
+fr-131	date	fr-FR	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-138	date	fr-FR	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-141	date	fr-FR	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-142	date	fr-FR	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-143	date	fr-CA	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-144	date	fr-CA	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-145	date	fr-BE	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-146	date	fr-CH	{"day":10,"month":11,"year":2026}	dix novembre deux mille vingt-six
+fr-132	date	fr-FR	{"day":1,"month":11,"year":2026}	premier novembre deux mille vingt-six
+fr-133	date	fr-FR	{"day":1,"month":11}	premier novembre
+fr-134	date	fr-FR	{"day":15,"month":8}	quinze août
+fr-135	date	fr-FR	{"day":29,"month":2,"year":2024}	vingt-neuf février deux mille vingt-quatre
+fr-136	date	fr-FR	{"day":5,"month":3,"year":1900}	cinq mars mille neuf cent
+fr-137	date	fr-FR	{"month":5,"year":2026}	mai deux mille vingt-six
+fr-139	date	fr-FR	{"day":1,"month":12,"year":2026}	premier décembre deux mille vingt-six
+fr-140	date	fr-FR	{"day":31,"month":12,"year":2026}	trente et un décembre deux mille vingt-six
+fr-692	date	fr-FR	{"day":1,"month":5}	premier mai
+fr-308	year	fr-FR	{"year":1999}	mille neuf cent quatre-vingt-dix-neuf
+fr-309	year	fr-FR	{"year":1900}	mille neuf cent
+fr-310	year	fr-FR	{"year":1980}	mille neuf cent quatre-vingt
+fr-311	year	fr-FR	{"year":2000}	deux mille
+fr-316	year	fr-FR	{"year":1789}	mille sept cent quatre-vingt-neuf
+fr-317	year	fr-FR	{"year":2026}	deux mille vingt-six
+fr-319	year	fr-FR	{"year":1900}	mille neuf cent

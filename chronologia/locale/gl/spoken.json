@@ -1,0 +1,109 @@
+{
+ "source": [
+  "Clock phrases: Universidade de Vigo, 'Galego sen dúbidas' 2013 (Papers: Languages/Iberian/Galician/uvigo_anl_en_galego_sen_duvida_2013.pdf, p. 54), dialogue example: '—Son as dez e cuarto –respondeu ela–.' Second source for 'e cuarto': Xunta de Galicia, IES Salvador de Madariaga, 'Horas oficiais, teoría' (xunta_iessalvadormadariaga_horas_oficiais_teoria.pdf), 'As sete e media da tarde'; this page is a school teaching sheet, so 'e media' is learner tier and no dictionary or grammar of the library shows it. RAG, Dicionario, 'punto' (rag_dicionario_punto.html), 'Chegou ás sete en punto.' The phrase style writes 'en punto' after a whole hour with no day period, 'e cuarto' for the minute 15 and 'e media' for the minute 30. EGAP, 'Calidade da redacción administrativa na Administración local', section 10 (egap_calidade_redaccion_administrativa_admon_local.pdf): 'Deberá comparecer ás dez da mañá', 'a sesión abriuse ás dezaoito horas' (the hour in letters, with 'da mañá' after it, and 'horas' on the 24-hour clock); 'se a hora ten fraccións, expresarase en cifras'. Every other minute reads the hour and the minutes (the digits style, 'oito vinte e cinco'). 'Menos cuarto', 'menos vinte e cinco' and the other 'menos' forms are not shown for a clock time by any saved source, so the writer does not write them, and the duration 'sete horas e media' (EGAP, section 10 c) is a length of time and not a clock time.",
+  "The article and the preposition before a time are not the writer's: the old writer gives 'as oito', 'a unha' and joins 'a' with them into 'ás' and 'á' (RAG and ILG, Normas ortográficas e morfolóxicas do idioma galego, 23rd edition, 2.7.1, 'á (a + a art.)', 'ás'). The writer gives the number and the day period only.",
+  "Day periods: 'da mañá' and 'da tarde' follow a clock hour in EGAP, 'desde as 9 da mañá ata 8 da tarde'; 'da madrugada' follows a clock hour in RAG, Dicionario, 'madrugada' (rag_dicionario_madrugada.html), 'Chegou á unha da madrugada.' 'Da noite' with a clock hour has no saved source: the word is the usage of the old writer. The four boundaries (0, 6, 12 and 21) have no saved source. No source gives a word for 12:00 with a period.",
+  "Date: day, month, year, joined by 'de', the day as a cardinal: Decreto 45/2001 (Papers: Languages/Iberian/Galician/decreto_45_2001_camino_santiago_cultura_gal.pdf), 'xuntanza do dia un de febreiro de dous mil un'; Universidade de Vigo, 'Galego sen dúbidas', 'do 15 de xaneiro'. The article before a date is the caller's. The month and weekday names are lowercase: Universidade da Coruña, Criterios para o uso da lingua 2012, 1.3.12 a (udc_snl_criterios_para_o_uso_da_lingua_2012.pdf), 'A designación dos días da semana, dos meses e das estacións do ano escríbese sempre con minúscula: luns/segunda feira, martes/terza feira, mércores/cuarta feira, xoves/quinta feira, venres/sexta feira, sábado, domingo; xaneiro, febreiro, marzo, abril, maio, xuño, xullo, agosto, setembro, outubro, novembro, decembro'. The writer takes the first name of each weekday; the 'feira' names are left out. The year is one cardinal ('dous mil vinte e seis', 'mil novecentos catorce') from numtag. The ordinal 'primeiro' for day 1 is left out.",
+  "The digits style is the old writer's reading with 'cero' before the minutes 1 to 9 ('oito cero cinco'), which has no saved source, and 'horas' after the hour on the 24-hour clock where the minutes are zero ('dezaoito horas', EGAP). The hour 1 takes no 'horas': 'unha'. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": [
+  "gl",
+  "gl-ES"
+ ],
+ "months": [
+  "xaneiro",
+  "febreiro",
+  "marzo",
+  "abril",
+  "maio",
+  "xuño",
+  "xullo",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "decembro"
+ ],
+ "weekdays": [
+  "luns",
+  "martes",
+  "mércores",
+  "xoves",
+  "venres",
+  "sábado",
+  "domingo"
+ ],
+ "day_ordinal": [],
+ "date_joiner": "de",
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": null,
+ "digits": {
+  "hour_word": "horas",
+  "hour_word_clocks": [
+   "24h"
+  ],
+  "hour_word_minutes": false,
+  "bare_hours": [
+   1
+  ],
+  "minute_zero": "cero"
+ },
+ "day_periods": [
+  [
+   0,
+   "da madrugada"
+  ],
+  [
+   6,
+   "da mañá"
+  ],
+  [
+   12,
+   "da tarde"
+  ],
+  [
+   21,
+   "da noite"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "en punto",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "{hour} e cuarto"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "{hour} e media"
+   },
+   {
+    "from": 1,
+    "to": 9,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} cero {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} {n}"
+   }
+  ]
+ }
+}

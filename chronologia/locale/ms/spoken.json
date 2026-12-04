@@ -1,0 +1,116 @@
+{
+ "source": [
+  "Clock phrases: Kamus Dewan Edisi Keempat as shown on prpm.dbp.gov.my (Papers: Languages/Austronesian/prpm_pukul.html, prpm_setengah.html, prpm_suku.html, prpm_lewat.html, prpm_kurang.html). 'pukul' sense 3: 'bahagian drpd sesuatu hari spt yg ditunjukkan oleh jam, waktu tertentu dlm sesuatu hari: kami sampai di rumah ~ lima petang'; the Kamus Dewan entry 'pukul' has '~ berapa mereka sampai?'. 'suku' sense 7: 'satu drpd empat bahagian, seperempat'. 'lewat' sense 1: 'sesudah waktunya: Saya masuk bekerja ~ sepuluh minit pagi tadi.' 'setengah' sense 1: 'separuh, seperdua'. The learner page 'time dates' on elon.io (elon_malay_time_dates.html) is learner tier and gives every clock phrase: 'pukul lapan setengah' (8:30), 'pukul tujuh lewat dua puluh minit' (7:20), 'pukul lapan kurang sepuluh minit' (7:50), 'pukul tiga suku' (3:15), 'pukul empat kurang suku' (3:45), 'pukul empat setengah' (4:30), 'pukul sebelas suku malam' (11:15 p.m.), 'pukul sepuluh suku pagi', 'pukul lima kurang suku petang', 'pukul dua belas tengah malam', and it says 'Malay lewat counts forward from the stated hour; kurang counts backward from the hour that follows'.",
+  "The writer reads 'lewat' and the minutes with 'minit' from 1 to 29, 'suku' at 15, 'setengah' at 30, 'kurang suku' at 45 and 'kurang' with the next hour from 31 to 59. The old writer says 'lebih' for every minute, with no 'minit'; no saved source shows 'lebih' for a clock time, and the learner page and Kamus Dewan show 'lewat'. The old writer leaves 'setengah' out; the learner page shows it after the hour, as 'pukul lapan setengah'. The digits style on the 24-hour clock reads 'pukul', the hour, 'lewat' and the minutes without 'minit'.",
+  "Day periods: 'pagi', 'tengah hari', 'petang' and 'malam' are on the learner page, with 'tengah malam' for midnight; the page says that the boundaries vary, so the boundaries (0, 12, 14, 19) are those of the old writer and have no saved source. For midnight and noon with a day period the writer says 'tengah malam' and 'tengah hari' (the learner page has 'pukul dua belas tengah malam'; the writer gives the bare words, as the old writer).",
+  "Date: day, month, year; the day is a cardinal. The months and weekdays of Unicode CLDR ms.xml, read with Babel 2.18.0: Januari, Februari, Mac, April, Mei, Jun, Julai, Ogos, September, Oktober, November, Disember; Isnin, Selasa, Rabu, Khamis, Jumaat, Sabtu, Ahad. The year is one cardinal from numtag ('dua ribu dua puluh enam'). The words 'pada' and 'tahun' before a date field are the caller's. The units style has no source and raises UnsupportedForm. The old writer has no date or year writer for Malay."
+ ],
+ "tags": [
+  "ms",
+  "ms-MY"
+ ],
+ "months": [
+  "Januari",
+  "Februari",
+  "Mac",
+  "April",
+  "Mei",
+  "Jun",
+  "Julai",
+  "Ogos",
+  "September",
+  "Oktober",
+  "November",
+  "Disember"
+ ],
+ "weekdays": [
+  "Isnin",
+  "Selasa",
+  "Rabu",
+  "Khamis",
+  "Jumaat",
+  "Sabtu",
+  "Ahad"
+ ],
+ "day_ordinal": [],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_gender": null,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "",
+  "minute_and": "lewat",
+  "hour_prefix": "pukul "
+ },
+ "exact_periods": {
+  "0": "tengah malam",
+  "12": "tengah hari"
+ },
+ "day_periods": [
+  [
+   0,
+   "pagi"
+  ],
+  [
+   12,
+   "tengah hari"
+  ],
+  [
+   14,
+   "petang"
+  ],
+  [
+   19,
+   "malam"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "pukul {hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "pukul {hour} suku"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "pukul {hour} setengah"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "pukul {next} kurang suku"
+   },
+   {
+    "from": 31,
+    "to": 59,
+    "n": [
+     -1,
+     60
+    ],
+    "text": "pukul {next} kurang {n} minit"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "pukul {hour} lewat {n} minit"
+   }
+  ]
+ }
+}

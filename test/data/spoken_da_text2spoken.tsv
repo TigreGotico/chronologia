@@ -1,0 +1,17 @@
+# Date, time and year rows of TigreGotico/text2spoken tests/data/da.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce; the 'klokken' before a time is the caller's.
+# Row da-041 keeps the date as digits ("den 21. maj") and is not a writer row. The gold rows read a time with the 12-hour phrase style.
+id	kind	tag	fields	expected
+da-034	year	da-DK	{"year":1972}	nitten hundrede og tooghalvfjerds
+da-035	year	da-DK	{"year":1900}	nitten hundrede
+da-036	year	da-DK	{"year":1849}	atten hundrede og niogfyrre
+da-043	time	da-DK	{"hour":13,"minute":30,"clock":"12h","style":"phrase"}	halv to
+da-044	time	da-DK	{"hour":17,"minute":0,"clock":"12h","style":"phrase"}	fem
+da-045	time	da-DK	{"hour":7,"minute":30,"clock":"12h","style":"phrase"}	halv otte
+da-046	time	da-DK	{"hour":12,"minute":15,"clock":"12h","style":"phrase"}	kvart over tolv
+da-047	time	da-DK	{"hour":9,"minute":45,"clock":"12h","style":"phrase"}	kvart i ti
+da-052	time	da-DK	{"hour":7,"minute":30,"clock":"12h","style":"phrase"}	halv otte
+da-053	time	da-DK	{"hour":7,"minute":30,"clock":"12h","style":"phrase"}	halv otte
+da-054	time	da-DK	{"hour":9,"minute":45,"clock":"12h","style":"phrase"}	kvart i ti
+da-055	time	da-DK	{"hour":12,"minute":15,"clock":"12h","style":"phrase"}	kvart over tolv
+da-056	time	da-DK	{"hour":9,"minute":0,"clock":"12h","style":"phrase"}	ni

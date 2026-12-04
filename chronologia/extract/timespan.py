@@ -4410,6 +4410,32 @@ def _every_season_veto(tokens, match, spec) -> bool:
             and tokens[b - 1].text in spec.connectors.get("every", ()))
 
 
+def _season_modifier_veto(tokens, match, spec) -> bool:
+    """True for a bare season that modifies a noun: "concert d'été".
+
+    The season stands after a word of ``marker_of.voc`` that follows a noun
+    with a determiner ("son concert d'été", "il cameriere d'estate").  The
+    phrase names a kind of event, not a time, so the season gives no reading
+    and cannot outrank the offset or date beside it.  A year or a relative
+    marker after the season ("le festival d'été 2018") makes the match more
+    than a bare season, and a noun that is a unit of time ("le premier jour
+    d'été") stays a frame.
+    """
+    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+        return False
+    b = match.span[0]
+    if (b < 3 or tokens[b].text not in spec.seasons or tokens[b].break_before
+            or tokens[b - 1].text not in spec.connectors.get("of", ())):
+        return False
+    noun = tokens[b - 2]
+    determiners = (spec.connectors.get("article", frozenset())
+                   | spec.connectors.get("determiner", frozenset()))
+    return (not noun.break_before and tokens[b - 3].text in determiners
+            and noun.text not in spec.units
+            and noun.text not in spec.dayparts
+            and noun.text not in spec.weekdays)
+
+
 def _concessive_season_veto(tokens, match, spec) -> bool:
     """True for a bare season governed by a concessive focus particle.
 
@@ -4771,6 +4797,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
+            or _season_modifier_veto(tokens, match, spec)
             or _concessive_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))

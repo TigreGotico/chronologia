@@ -1,0 +1,127 @@
+{
+ "source": [
+  "Clock phrases: oc.wikipedia.org, 'Lengadocian' (oldid 2493718), section 'Expression de l'ora' (Papers: Languages/Romance/Occitan/ocwiki_lengadocian_oldid2493718.wikitext): 'Es una ora', 'Son cinc oras'; 'Xh15: es/son X ora(s) (passada(s) d'/e) un quart'; 'Xh30: es/son X (oras) e mièja'; 'entre Xh01 e Xh29: es/son X (ora(s)) (passada(s) de/d') + nombre de minutas'; 'entre Xh31 e Xh59: es/son X+1 oras mens/manca + nombre de minutas'; 'Xh45: es/son X+1 oras mens/manca un quart'. The page is a Wikipedia article that gives the Languedocian system without a citation, so every phrase form is wiki tier. Running prose agrees: 'sièis oras e quart' ('Marèa', oldid 2450212), 'dotze oras e mièja' (same), 'Son nau òras manca un quart' ('Gascon', oldid 2512981); see Papers: ocwiki_clock_attestations.md. The writer gives the system for every minute: 'e' and the minutes from 1 to 29, 'e un quart', 'e mièja', 'manca' and the minutes to the next hour from 31 to 59 and 'manca un quart'. It writes 'e' and 'manca' of the two forms of the page ('passadas de' and 'mens' are left out; the old writer has 'e' and 'manca'). The writer says 'e un quart' as the page and not the old writer's 'e quart'. The word 'e' before a quarter or a half and the singular 'ora' with 'una' are part of the form.",
+  "The words 'es' and 'son' before a time, and the article of a time, are not the writer's. The writer gives the hour with its noun ('cinc oras', 'una ora') and the minutes.",
+  "Noon and midnight: 'miègjorn' and 'mièjanuèch' name the hours 12 and 0 and take 'e mièg' for the half hour ('miègjorn e mièg'). The old writer's module cites occitan-foss.blogspot.com and wordsrus.info/oci for these words; the pages are not saved, so the forms are the usage of the old writer. 'Miègjorn' is also in running prose ('Es a miègjorn del solelh', oc.wikipedia.org 'Le Borg de Sant Bernat', oldid 2514369).",
+  "Day periods: 'del matin' ('a 4h30 del matin', 'Allemant (Aisne)', oldid 2260019; 'del matin, de l'après-miègjorn' in the 'Lengadocian' section). The page writes 'après-miègjorn'; the old writer writes 'aprèp-miègjorn'. The writer follows the page. 'Del ser' and 'de la nuèch' have no saved source: they are the usage of the old writer. The boundaries (0, 12, 19 and 22) have no saved source.",
+  "Date: day, month, year, joined by 'de', 'd'' before a month that starts with a vowel: the months of Unicode CLDR oc.xml, read with Babel 2.18.0, are written 'd'abril', 'd'agost', 'd'octòbre'. The writer elides before a vowel. The day is a masculine cardinal ('un', 'dos'). The article before the date is the caller's. The month and weekday names are those of CLDR without the 'de' and 'd'', and equal the old writer's lists: genièr, febrièr, març, abril, mai, junh, julhet, agost, setembre, octòbre, novembre, decembre; diluns, dimars, dimècres, dijòus, divendres, dissabte, dimenge. Both lists are lowercase. The year is one cardinal from numtag ('dos mila vint e sièis', 'mila nòu cents catòrze'); numtag gives 'mila' first and 'mil' second, and Lo Congrès (Papers: gencat2010_elements_basics_llengua_occitana.pdf, 11) writes 'mila (o mil)'.",
+  "The digits style reads the hour and its noun and then the minutes, with 'zèro' before the minutes 1 to 9 ('0 zèro', gencat2010_elements_basics_llengua_occitana.pdf, 11). The reading of the 24-hour clock ('quinze oras trenta') is the old writer's; the page gives only the 12-hour hour numbers with a day period. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": [
+  "oc",
+  "oc-FR"
+ ],
+ "months": [
+  "genièr",
+  "febrièr",
+  "març",
+  "abril",
+  "mai",
+  "junh",
+  "julhet",
+  "agost",
+  "setembre",
+  "octòbre",
+  "novembre",
+  "decembre"
+ ],
+ "weekdays": [
+  "diluns",
+  "dimars",
+  "dimècres",
+  "dijòus",
+  "divendres",
+  "dissabte",
+  "dimenge"
+ ],
+ "day_ordinal": [],
+ "date_joiner": "de",
+ "joiner_elision": {
+  "before": "aeiouàèéíòóú",
+  "form": " d'"
+ },
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": null,
+ "hour_names": {
+  "0": "mièjanuèch",
+  "12": "miègjorn"
+ },
+ "digits": {
+  "hour_word": [
+   "ora",
+   "oras"
+  ],
+  "hour_word_clocks": [
+   "24h",
+   "12h"
+  ],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "zèro"
+ },
+ "day_periods": [
+  [
+   0,
+   "del matin"
+  ],
+  [
+   12,
+   "de l'après-miègjorn"
+  ],
+  [
+   19,
+   "del ser"
+  ],
+  [
+   22,
+   "de la nuèch"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hours}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "{hours} e un quart"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "{hours} e mièja",
+    "named": "{hours} e mièg"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "{next_hours} manca un quart"
+   },
+   {
+    "from": 31,
+    "to": 59,
+    "n": [
+     -1,
+     60
+    ],
+    "text": "{next_hours} manca {n}"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hours} e {n}"
+   }
+  ]
+ }
+}

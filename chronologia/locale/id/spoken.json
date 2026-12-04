@@ -1,0 +1,116 @@
+{
+ "source": [
+  "Clock phrases: KBBI as shown on kbbi.web.id (Papers: Languages/Austronesian/kbbiweb_lewat.html, kbbiweb_kurang.html, kbbiweb_seperempat.html). Entry 'lewat' sense 3: 'adv lebih: pukul sembilan -- sepuluh menit' (pukul sembilan lewat sepuluh menit). Entry 'kurang' sense 2: 'pukul tujuh -- lima menit (pukul 06.55)'. English Wikipedia 'Indonesian language' (indonesian_enwiki.txt): 'Sekarang pukul 5.00', 'Pukul berapa sekarang?'. The learner page 'Time, Dates, and Appointments' on elon.io (elon_indonesian_time.html) is learner tier and gives the half hour and the quarters: 'Lewat counts minutes after the named hour. Kurang counts backward from the upcoming hour. Setengah is halfway toward the next hour': 'jam sembilan lewat seperempat' (9:15), 'jam sepuluh kurang seperempat' (9:45), 'jam setengah delapan' (7:30), 'jam tujuh lewat dua puluh' (7:20), 'jam delapan kurang lima' (7:55). The page writes 'jam' in conversation and 'pukul' in schedules; the writer says 'pukul' as the KBBI examples and the old writer do.",
+  "The writer reads 'lewat' and the minutes from 1 to 29, 'lewat seperempat' at 15, 'setengah' and the next hour at 30, 'kurang seperempat' at 45 and 'kurang' and the minutes to the next hour from 31 to 59, all with 'menit' after a minute count (KBBI). The old writer has 'lewat' for every minute and no 'menit', and leaves 'setengah' out; the page does not show 'lewat' after 30 and the KBBI entry for 'kurang' states the minutes to the next hour, so those minutes read as 'kurang'. The learner page shows no 'menit' after the minutes; the KBBI examples have it. The digits style on the 24-hour clock reads 'pukul', the hour, 'lewat' and the minutes without 'menit', as the old writer.",
+  "Day periods: 'pagi', 'siang', 'sore' and 'malam' are on the learner page ('pagi, siang, sore, or malam'). The page says the boundaries follow social activity, so the boundaries (0, 11, 15, 19) are those of the old writer and have no saved source. 'Tengah malam' and 'tengah hari' are the words of the old writer for midnight and noon with a day period; no saved source gives them for Indonesian.",
+  "Date: day, month, year; the day is a cardinal ('empat belas September'; the learner page: 'Indonesian dates follow day–month–year order'). The months and weekdays of Unicode CLDR id.xml, read with Babel 2.18.0: Januari, Februari, Maret, April, Mei, Juni, Juli, Agustus, September, Oktober, November, Desember; Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu. The year is one cardinal from numtag ('dua ribu dua puluh enam', 'seribu sembilan ratus empat belas'). The words 'tanggal' and 'tahun' before a date field are the caller's. The units style has no source and raises UnsupportedForm. The old writer has no date or year writer for Indonesian."
+ ],
+ "tags": [
+  "id",
+  "id-ID"
+ ],
+ "months": [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember"
+ ],
+ "weekdays": [
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+  "Minggu"
+ ],
+ "day_ordinal": [],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_gender": null,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "",
+  "minute_and": "lewat",
+  "hour_prefix": "pukul "
+ },
+ "exact_periods": {
+  "0": "tengah malam",
+  "12": "tengah hari"
+ },
+ "day_periods": [
+  [
+   0,
+   "pagi"
+  ],
+  [
+   11,
+   "siang"
+  ],
+  [
+   15,
+   "sore"
+  ],
+  [
+   19,
+   "malam"
+  ]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "pukul {hour}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "pukul {hour} lewat seperempat"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "pukul setengah {next}"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "pukul {next} kurang seperempat"
+   },
+   {
+    "from": 31,
+    "to": 59,
+    "n": [
+     -1,
+     60
+    ],
+    "text": "pukul {next} kurang {n} menit"
+   },
+   {
+    "n": [
+     1,
+     0
+    ],
+    "text": "pukul {hour} lewat {n} menit"
+   }
+  ]
+ }
+}
