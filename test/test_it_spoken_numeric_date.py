@@ -218,3 +218,46 @@ def test_date_before_a_clock_composes_with_it(text):
 def test_punctuation_word_and_count_noun_guards(text):
     assert "spoken_numeric_date" not in [
         c.construction for c in extract_candidates(text, "it", ANCHOR)]
+
+
+@pytest.mark.parametrize("text,day", [
+    ("del dieci zero due duemilaventisei", datetime(2026, 2, 10)),
+    ("del zero uno zero sei duemilaventisei", datetime(2026, 6, 1)),
+    ("dell'otto quattro duemilaventisei", datetime(2026, 4, 8)),
+    ("del sette zero sette duemilaventisei", datetime(2026, 7, 7)),
+])
+def test_leading_zero_rows(text, day):
+    assert _read(text) == (day, day + timedelta(days=1))
+
+
+@pytest.mark.parametrize("text,day,phrase", [
+    ("del ventitré punto zero sei punto duemilaventisei",
+     datetime(2026, 6, 23), "ventitré punto zero sei punto duemilaventisei"),
+    ("del dieci punto due punto duemilaventi punto",
+     datetime(2020, 2, 10), "dieci punto due punto duemilaventi"),
+    ("del 23 punto 06 punto 2026", datetime(2026, 6, 23),
+     "23 punto 06 punto 2026"),
+    ("venti punto tre punto duemilaventi", datetime(2020, 3, 20),
+     "venti punto tre punto duemilaventi"),
+])
+def test_spoken_separator_between_the_parts(text, day, phrase):
+    assert _read(text) == (day, day + timedelta(days=1))
+    found = extract_timespans(text, "it", ANCHOR)[0]
+    start = text.index(phrase)
+    assert found.char_span == (start, start + len(phrase))
+
+
+@pytest.mark.parametrize("text", [
+    "tre punto cinque centimetri",
+    "del ventitré punto zero sei duemilaventisei",
+    "versione due punto zero punto duemilaventi",
+])
+def test_one_separator_or_a_version_is_no_date(text):
+    assert "spoken_numeric_date" not in [
+        c.construction for c in extract_candidates(text, "it", ANCHOR)]
+
+
+def test_version_number_is_no_date():
+    assert "spoken_numeric_date" not in [
+        c.construction for c in extract_candidates(
+            "la versione tre punto due punto duemilaventi", "it", ANCHOR)]

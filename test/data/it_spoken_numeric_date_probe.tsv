@@ -1787,6 +1787,11 @@ corpus	una riunione sul bilancio	None	None	no
 corpus	una settimana fa	['2017-06-20', '2017-06-27', '']	['2017-06-20', '2017-06-27', '']	no
 corpus	una settimana prima del 5 aprile	['2018-03-29', '2018-03-30', '']	['2018-03-29', '2018-03-30', '']	no
 corpus	una settimana prima delle idi di marzo	['2017-03-08', '2017-03-09', '']	['2017-03-08', '2017-03-09', '']	no
+must_not	tre punto cinque centimetri	None	None	no
+must_not	versione due punto zero punto duemilaventi	['2020-01-01', '2021-01-01', 'versione due punto zero punto']	['2020-01-01', '2021-01-01', 'versione due punto zero punto']	no
+must_not	la versione tre punto due punto duemilaventi	['2020-01-01', '2021-01-01', 'la versione tre punto due punto']	['2020-01-01', '2021-01-01', 'la versione tre punto due punto']	no
+must_not	si trova a pagina tre punto cinque	None	None	no
+must_not	del ventitré punto zero sei duemilaventisei	['2026-01-01', '2027-01-01', 'del ventitré punto zero sei']	['2026-01-01', '2027-01-01', 'del ventitré punto zero sei']	no
 must_not	punto cinque tre	None	None	no
 must_not	tre quattro duemila punti	['2000-01-01', '2001-01-01', 'tre quattro punti']	['2000-01-01', '2001-01-01', 'tre quattro punti']	no
 must_not	il valore è tre quattro punti	None	None	no
@@ -1824,6 +1829,11 @@ must_not	peso 70 5 kg	None	None	no
 must_not	cinque, tre, duemilaventisei	['2026-01-01', '2027-01-01', 'cinque, tre']	['2026-01-01', '2027-01-01', 'cinque, tre']	no
 must_not	il cinque. Tre duemilaventisei casi	['2026-01-01', '2027-01-01', 'il cinque. Tre casi']	['2026-01-01', '2027-01-01', 'il cinque. Tre casi']	no
 must_not	5 3 2026 pazienti	['2026-01-01', '2027-01-01', '5 3 pazienti']	['2026-01-01', '2027-01-01', '5 3 pazienti']	no
+must_change	del ventitré punto zero sei punto duemilaventisei	['2026-01-01', '2027-01-01', 'del ventitré punto zero sei punto']	['2026-06-23', '2026-06-24', 'del']	yes
+must_change	del dieci punto due punto duemilaventi punto	['2020-01-01', '2021-01-01', 'del dieci punto due punto punto']	['2020-02-10', '2020-02-11', 'del punto']	yes
+must_change	del 23 punto 06 punto 2026	['2026-01-01', '2027-01-01', 'del 23 punto 06 punto']	['2026-06-23', '2026-06-24', 'del']	yes
+must_change	del dieci zero due duemilaventisei	['2026-01-01', '2027-01-01', 'del dieci zero due']	['2026-02-10', '2026-02-11', 'del']	yes
+must_change	dell'otto quattro duemilaventisei	['2026-01-01', '2027-01-01', "dell'otto quattro"]	['2026-04-08', '2026-04-09', 'dell']	yes
 must_change	sette quattro duemilaventisei punto	['2026-01-01', '2027-01-01', 'sette quattro punto']	['2026-04-07', '2026-04-08', 'punto']	yes
 must_change	ventiotto due duemilaventi chiusaparentesi	['2020-01-01', '2021-01-01', 'ventiotto due chiusaparentesi']	['2020-02-28', '2020-02-29', 'chiusaparentesi']	yes
 must_change	sette quattro duemilaventisei due punti	['2026-01-01', '2027-01-01', 'sette quattro due punti']	['2026-04-07', '2026-04-08', 'due punti']	yes

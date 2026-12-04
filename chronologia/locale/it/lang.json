@@ -39,6 +39,7 @@
     "spoken_numeric_date": {
       "orders": [
         "ZEROPAD? SPDAY ZEROPAD? SPMONTH SPYEAR",
+        "ZEROPAD? SPDAY spoken_date_separator ZEROPAD? SPMONTH spoken_date_separator SPYEAR",
         "SPDAYMONTH SPYEAR"
       ]
     },
