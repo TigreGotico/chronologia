@@ -36,7 +36,7 @@ from chronologia.cycles import (DAY_CYCLES, DAY_SUBDIVISIONS, US_PER_DAY,
 from chronologia.regnal import REGNAL_SEQUENCES
 from chronologia.roman import roman_to_julian
 from chronologia.extract.compiler import UNIMPLEMENTED
-from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN,
+from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN, spoken_value,
                                          week_idiom_weeks)
 from chronologia.extract.model import (Conventions, LangSpec, Match,
                                            Resolution)
@@ -1767,7 +1767,7 @@ class Resolver:
             day, month = divmod(int(slots["SPDAYMONTH"].value), 10)
             day *= 10
         else:
-            day, month = (int(slots[name].value)
+            day, month = (int(spoken_value(slots[name]))
                           for name in ("SPDAY", "SPMONTH"))
         if reason := bad_day(year, month, day):
             return decline(reason)

@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Dict, FrozenSet, List, Optional, Tuple
 
-from numtag import Reason as NumberReason
+from numtag import Kind, Reason as NumberReason
 
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
@@ -100,6 +100,19 @@ def _is_era_marker(token: Token, spec: LangSpec) -> bool:
     slot applies, shared with the ``YEAR`` slot's lookahead below."""
     return (token.text in spec.connectors.get("bc", frozenset())
             or token.text in spec.connectors.get("ad", frozenset()))
+
+
+def spoken_value(token: Token) -> Optional[float]:
+    """The value of a number token that is not a count.  A lone word "one"
+    that the number fold keeps as an article ("uno") has the value 1."""
+    if token.is_number:
+        return None if token.count else token.value
+    mention = token.mention
+    if (mention is not None and mention.kind is Kind.CARDINAL
+            and mention.value == "1"
+            and mention.char_span == (token.char_start, token.char_end)):
+        return 1
+    return None
 
 
 def _bind(element: SlotElement, token: Token, spec: LangSpec,
@@ -229,10 +242,10 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name in ("SPDAY", "SPMONTH"):
         # a spoken day or month: a cardinal, or the ordinal "first" for a day
         high = 31 if name == "SPDAY" else 12
-        return (token.is_number and not token.count
-                and 1 <= (token.value or 0) <= high
+        value = spoken_value(token)
+        return (value is not None and 1 <= value <= high
                 and (not token.ordinal
-                     or (name == "SPDAY" and token.value == 1)))
+                     or (name == "SPDAY" and value == 1)))
     if name == "SPDAYMONTH":
         # "venti tre": numtag joins a tens word and a unit word into one
         # number, which holds a day (the tens) and a month (the unit)
@@ -995,7 +1008,7 @@ class ConstructionMatcher:
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
         has_clock = any(_CLOCK.fullmatch(t.text) for t in tokens)
-        n_numbers = sum(t.is_number for t in tokens)
+        n_numbers = sum(spoken_value(t) is not None for t in tokens)
         for (precedence, name, order), (heads, needs_month, needs_clock,
                          needs_numbers) in zip(
                 self.compiled.table, self._needs):

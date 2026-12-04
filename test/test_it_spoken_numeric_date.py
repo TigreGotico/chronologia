@@ -7,6 +7,7 @@ on dictated text.
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import numtag
 import pytest
 
 from chronologia import (ImpossibleDateError, extract_candidates,
@@ -261,3 +262,49 @@ def test_version_number_is_no_date():
     assert "spoken_numeric_date" not in [
         c.construction for c in extract_candidates(
             "la versione tre punto due punto duemilaventi", "it", ANCHOR)]
+
+
+@pytest.mark.parametrize("text,day", [
+    ("del sette punto uno punto duemilaventisei", datetime(2026, 1, 7)),
+    ("del dieci punto uno punto duemilaventi", datetime(2020, 1, 10)),
+    ("del sette uno duemilaventisei", datetime(2026, 1, 7)),
+    ("del sette punto due punto duemilaventisei", datetime(2026, 2, 7)),
+    ("del uno punto uno punto duemilaventi", datetime(2020, 1, 1)),
+    ("dell'uno punto due punto duemilaventi", datetime(2020, 2, 1)),
+    ("del primo punto uno punto duemilaventi", datetime(2020, 1, 1)),
+    ("uno uno duemilaventi punto", datetime(2020, 1, 1)),
+    ("del trentuno punto uno punto duemilaventi", datetime(2020, 1, 31)),
+    ("del dieci punto zero uno punto duemilaventi", datetime(2020, 1, 10)),
+])
+def test_one_said_as_uno_in_day_and_month(text, day):
+    assert _read(text) == (day, day + timedelta(days=1))
+
+
+def _word(number):
+    return numtag.spell(str(number), "it")[0].text
+
+
+def _systematic_rows():
+    year = _word(2026)
+    for month in range(1, 13):
+        for day in (1, 9, 10, 21, 31):
+            try:
+                when = datetime(2026, month, day)
+            except ValueError:
+                continue
+            d, m = _word(day), _word(month)
+            zd = f"zero {d}" if day < 10 else d
+            zm = f"zero {m}" if month < 10 else m
+            texts = [f"del {d} {m} {year}", f"del {zd} {zm} {year}",
+                     f"del {d} punto {m} punto {year}",
+                     f"del {zd} punto {zm} punto {year}"]
+            if day == 1:
+                texts += [f"del primo {m} {year}",
+                          f"del primo punto {m} punto {year}"]
+            for text in texts:
+                yield text, when
+
+
+@pytest.mark.parametrize("text,when", list(_systematic_rows()))
+def test_every_month_and_day_in_every_form(text, when):
+    assert _read(text) == (when, when + timedelta(days=1))
