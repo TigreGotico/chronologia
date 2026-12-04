@@ -81,3 +81,13 @@ def test_running_night_keeps_a_small_hour_that_is_still_ahead(anchor, expected):
 ])
 def test_other_locales_follow_the_same_rule(lang, text, expected):
     assert _start(text, lang)[0] == expected
+
+
+@pytest.mark.parametrize("lang, text, expected", [
+    ("en", "tomorrow at 2 at night", datetime(2017, 6, 28, 2)),
+    ("de", "heute um Viertel nach zwei in der Nacht", datetime(2017, 6, 27, 2, 15)),
+    ("it", "oggi alle due e mezza di notte", datetime(2017, 6, 27, 2, 30)),
+])
+def test_a_clock_between_the_day_and_the_night_word_stays_on_the_day(
+        lang, text, expected):
+    assert _start(text, lang)[0] == expected

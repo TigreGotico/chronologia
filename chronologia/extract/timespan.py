@@ -5695,8 +5695,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 # the night after the named day's evening
                 day_res = compose_date_daypart(day_res, dp_res, dp_name,
                                                after_evening=True)
+            # "tomorrow at 2 at night" puts the clock on the day itself
             small_night_hour = (
-                eff_dates[0][0].construction in _NIGHT_AFTER_DAYS
+                not (eff_dates[0][0].span[1] <= clk_match.span[0]
+                     < dp_match.span[0])
+                and eff_dates[0][0].construction in _NIGHT_AFTER_DAYS
                 and not daypart_follows_evening(dp_name)
                 and _small_night_hour(dp_name, merged_clock.value.start.hour))
             res = compose_date_clock(day_res, merged_clock)
