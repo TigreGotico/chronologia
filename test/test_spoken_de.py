@@ -102,12 +102,42 @@ def test_austria_has_jaenner():
     (1914, "neunzehnhundertvierzehn"), (1100, "elfhundert"),
     (1250, "zwölfhundertfünfzig"), (1900, "neunzehnhundert"),
     (1901, "neunzehnhunderteins"), (1999, "neunzehnhundertneunundneunzig"),
-    (1099, "eintausendneunundneunzig"), (2000, "zweitausend"),
+    (1099, "tausendneunundneunzig"), (2000, "zweitausend"),
     (2001, "zweitausendeins"), (2026, "zweitausendsechsundzwanzig"),
     (866, "achthundertsechsundsechzig"), (66, "sechsundsechzig"),
     (1, "eins")])
 def test_years(year, expected):
     assert spoken_year("de", year) == expected
+
+
+# The year form has no "ein" before "hundert" or "tausend".
+@pytest.mark.parametrize("tag", ["de", "de-AT", "de-CH"])
+@pytest.mark.parametrize("year,expected", [
+    (100, "hundert"), (101, "hunderteins"), (150, "hundertfünfzig"),
+    (199, "hundertneunundneunzig"), (1000, "tausend"),
+    (1001, "tausendeins"), (1050, "tausendfünfzig"),
+    (1099, "tausendneunundneunzig"), (1100, "elfhundert"),
+    (1984, "neunzehnhundertvierundachtzig"), (2000, "zweitausend"),
+    (2026, "zweitausendsechsundzwanzig")])
+def test_year_form(tag, year, expected):
+    assert spoken_year(tag, year) == expected
+
+
+def test_year_form_in_date():
+    assert spoken_date("de", day=4, month=3, year=1050) \
+        == "vierte März tausendfünfzig"
+
+
+def test_year_form_is_a_numtag_form():
+    from numtag import capabilities
+    from chronologia.spoken import _rules_for
+    locale = os.path.join(os.path.dirname(__file__), "..", "chronologia",
+                          "locale")
+    for lang in os.listdir(locale):
+        rules = _rules_for(lang)
+        if rules and "year_form" in rules:
+            for tag in rules["tags"]:
+                assert rules["year_form"] in capabilities(tag)["forms"], tag
 
 
 @pytest.mark.parametrize("clock,options,expected", [

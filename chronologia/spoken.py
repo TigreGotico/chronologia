@@ -115,7 +115,10 @@ def _year(year: int, tag: str, rules: dict,
           case: Optional[str] = None) -> str:
     """The year as one cardinal, or as hundreds where the language says so."""
     spec = rules.get("year_hundreds")
-    if spec is None or not spec["from"] <= year <= spec["to"] \
+    if "year_form" in rules:
+        words = spell(str(year), tag, form=SpokenForm(rules["year_form"]),
+                      case=case)[0].text
+    elif spec is None or not spec["from"] <= year <= spec["to"] \
             or any(a <= year <= b for a, b in spec.get("skip", [])):
         words = _number(year, tag, rules["year_gender"], case=case,
                         names=rules.get("year_spelling"))
