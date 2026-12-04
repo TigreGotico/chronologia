@@ -296,6 +296,7 @@ class _Words(dict):
         self.shown = hour % 12 or 12 if shown is None else shown
         self.tag, self.rules = tag, rules
         self.named = False
+        self.names_next = False
 
     def _hour(self, value: int) -> str:
         phrase = self.rules["phrase"]
@@ -320,6 +321,8 @@ class _Words(dict):
     def __missing__(self, key: str) -> str:
         shown = self.shown
         following = shown % 12 + 1
+        if key in ("next", "next_ord", "next_hours", "half", "article_next"):
+            self.names_next = True
         if key == "hour":
             words = self._hour(shown)
         elif key == "next":
@@ -390,6 +393,8 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and not words.named:
+        if words.names_next and rules.get("period_of") == "named_hour":
+            hour, minute = (hour + 1) % 24, 0
         speak += " " + _day_period(hour, minute, rules)
     return speak
 

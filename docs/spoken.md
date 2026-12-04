@@ -90,7 +90,7 @@ print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
 
 ## Spanish
 
-Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. With a day period, the hour 12, from 12:00 to 12:59, takes `del mediodía`, and `de la tarde` starts at 13:00. `es-US` reads as `es-MX`. A tag with no data, such as `es-PH`, has no writer.
+Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. With a day period, the hour 12, from 12:00 to 12:59, takes `del mediodía`, and `de la tarde` starts at 13:00. A phrase that names the next hour takes the period of that hour: `una menos cuarto de la tarde` at 12:45, `seis menos cuarto de la mañana` at 5:45. `es-US` reads as `es-MX`. A tag with no data, such as `es-PH`, has no writer.
 
 ```python
 print(spoken_date("es", day=3, month=5, year=2020))                  # tres de mayo de dos mil veinte
@@ -106,6 +106,7 @@ print(spoken_time("es", 0, 0, clock="12h", period=True))             # doce de l
 print(spoken_time("es", 12, 0, clock="12h", period=True))            # doce del mediodía
 print(spoken_time("es", 12, 15, clock="12h", style="phrase", period=True))   # doce y cuarto del mediodía
 print(spoken_time("es", 13, 0, clock="12h", style="phrase", period=True))    # una de la tarde
+print(spoken_time("es", 12, 45, clock="12h", style="phrase", period=True))   # una menos cuarto de la tarde
 ```
 
 ## French
@@ -549,6 +550,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. `hour_word_24h` replaces `hour_word` on the 24-hour clock (English `hundred`). `hour_zero_24h` goes before the hours 0 to 9 on the 24-hour clock (English `zero`). `hour_prefix` goes before the hour (Indonesian `pukul`). `whole_hour` follows the hour on a whole hour (Romanian `fix`). |
 | `day_periods` | A list of `[hour, word]` entries, or `[hour, word, minute]` where the period starts in the middle of an hour. The period of a time is the last entry that starts at or before it. |
 | `joiner_elision` | `before` (the letters) and `form`: the joiner and the space before a word that starts with one of the letters become `form`, as the Catalan `d'abril`. |
+| `period_of` | `named_hour` gives a phrase that names the next hour (`{next}`, `{next_ord}`, `{next_hours}`, `{half}`, `{article_next}`) the day period of that hour at minute 0. With no key, the period is the one of the clock time. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
 | `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. Arabic uses it. |
 | `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. |
