@@ -30,6 +30,10 @@ def test_quarter_to(text, start):
     # the ordinal stays an ordinal after the article alone
     ("lo quart trimèstre de 2025", datetime(2025, 10, 1), datetime(2026, 1, 1)),
     ("lo quart diluns de mai de 2027", datetime(2027, 5, 24), datetime(2027, 5, 25)),
+    # "manca" with no hour before it is the verb "is missing"
+    ("i manca lo quart jorn de mai", datetime(2027, 5, 4), datetime(2027, 5, 5)),
+    ("manca lo quart diluns de mai", datetime(2027, 5, 24), datetime(2027, 5, 25)),
+    ("manca lo quart de mai de 2027", datetime(2027, 5, 4), datetime(2027, 5, 5)),
 ])
 def test_ordinal_after_article(text, start, end):
     r = extract_timespan(text, "oc", ANCHOR)
