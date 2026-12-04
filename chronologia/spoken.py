@@ -427,6 +427,10 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
     """The clock as numbers when the language names the hour: "veertien uur
     dertig", "diecinueve horas", "catorce cero cuatro", "midi cinq"."""
     digits = rules["digits"]
+    if shown in digits.get("refuse_hours", ()) \
+            or minute in digits.get("refuse_minutes", ()):
+        raise UnsupportedForm(tag, "time", f"the digits style at {shown}:"
+                              f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
         return entry["text"].format_map(

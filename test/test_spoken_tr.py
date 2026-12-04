@@ -81,6 +81,18 @@ def test_refused(call):
         call()
 
 
+@pytest.mark.parametrize("hour,minute", [(17, 5), (9, 1), (0, 30), (0, 0)])
+def test_unsourced_digits_refused(hour, minute):
+    """No saved source decides 'on yedi beş' or 'on yedi sıfır beş', or names
+    the hour 0 on the 24-hour clock."""
+    with pytest.raises(UnsupportedForm):
+        spoken_time("tr", hour, minute)
+
+
+def test_midnight_on_the_12_hour_clock():
+    assert spoken_time("tr", 0, 30, clock="12h") == "on iki otuz"
+
+
 def test_day_period_on_the_24_hour_clock():
     with pytest.raises(ValueError):
         spoken_time("tr", 8, 30, period=True)

@@ -32,6 +32,8 @@ def test_year(year, expected):
     (dict(month=3), "martxoa"),
     (dict(weekday=3), "osteguna"),
     (dict(day=20, month=1), "urtarrilaren hogeia"),
+    # open question: '1a' reads 'bata' or 'lehena'; no saved source decides
+    (dict(day=1, month=5), "maiatzaren bata"),
     (dict(day=7, month=3, year=1983),
      "mila bederatziehun eta laurogeita hiruko martxoaren zazpia"),
     (dict(month=5, year=2026), "bi mila eta hogeita seiko maiatza"),
