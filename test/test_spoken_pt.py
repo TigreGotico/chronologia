@@ -119,7 +119,7 @@ def test_year_range(year):
 
 @pytest.mark.parametrize("tag,expected", [
     ("pt-PT", True), ("pt", True), ("pt_PT", True), ("pt-PT-x-lisbon", True),
-    ("pt-BR", True), ("pt-AO", False), ("en-US", False), ("fr", False)])
+    ("pt-BR", True), ("pt-AO", False), ("ja", False), ("tr", False)])
 def test_writes(tag, expected):
     assert writes(tag) is expected
 
