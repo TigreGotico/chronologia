@@ -135,12 +135,37 @@ def test_phrase(clock, expected):
     ((0, 0), "doce de la noche"),
     ((0, 30), "doce y media de la madrugada"),
     ((12, 0), "doce del mediodía"),
-    ((12, 30), "doce y media de la tarde"),
+    ((12, 30), "doce y media del mediodía"),
     ((19, 45), "ocho menos cuarto de la tarde"),
     ((20, 0), "ocho de la noche"),
 ])
 def test_phrase_with_period(clock, expected):
     assert spoken_time("es", *clock, period=True, **PHRASE) == expected
+
+
+# DPD 'hora' 2.1: "No es correcta la expresión doce de la tarde, usada en
+# lugar de doce de la mañana, del día o del mediodía"; "a la una de la tarde".
+@pytest.mark.parametrize("tag", ["es", "es-ES", "es-MX", "es-AR", "es-CO",
+                                 "es-US"])
+@pytest.mark.parametrize("clock,expected", [
+    ((12, 0), "doce del mediodía"),
+    ((12, 15), "doce y cuarto del mediodía"),
+    ((12, 30), "doce y media del mediodía"),
+    ((12, 59), "doce y cincuenta y nueve del mediodía"),
+    ((13, 0), "una de la tarde"),
+])
+def test_hour_twelve_is_mediodia(tag, clock, expected):
+    assert spoken_time(tag, *clock, period=True, **PHRASE) == expected
+
+
+@pytest.mark.parametrize("tag", ["es", "es-ES", "es-MX", "es-AR", "es-CO",
+                                 "es-US"])
+@pytest.mark.parametrize("style", ["digits", "phrase"])
+def test_no_doce_de_la_tarde(tag, style):
+    for minute in range(60):
+        spoken = spoken_time(tag, 12, minute, clock="12h", style=style,
+                             period=True)
+        assert spoken.endswith("del mediodía"), (minute, spoken)
 
 
 @pytest.mark.parametrize("tag,clock,expected", [

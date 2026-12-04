@@ -90,7 +90,7 @@ print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
 
 ## Spanish
 
-Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. `es-US` reads as `es-MX`. A tag with no data, such as `es-PH`, has no writer.
+Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. With a day period, the hour 12, from 12:00 to 12:59, takes `del mediodía`, and `de la tarde` starts at 13:00. `es-US` reads as `es-MX`. A tag with no data, such as `es-PH`, has no writer.
 
 ```python
 print(spoken_date("es", day=3, month=5, year=2020))                  # tres de mayo de dos mil veinte
@@ -104,6 +104,8 @@ print(spoken_time("es-CO", 14, 40, clock="12h", style="phrase"))     # veinte pa
 print(spoken_time("es", 16, 30, clock="12h", style="phrase", period=True))   # cuatro y media de la tarde
 print(spoken_time("es", 0, 0, clock="12h", period=True))             # doce de la noche
 print(spoken_time("es", 12, 0, clock="12h", period=True))            # doce del mediodía
+print(spoken_time("es", 12, 15, clock="12h", style="phrase", period=True))   # doce y cuarto del mediodía
+print(spoken_time("es", 13, 0, clock="12h", style="phrase", period=True))    # una de la tarde
 ```
 
 ## French
