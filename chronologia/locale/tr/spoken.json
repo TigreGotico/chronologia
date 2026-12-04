@@ -1,0 +1,61 @@
+{
+ "source": [
+  "The preposition or the case ending after a date or a time is the caller's. Month and weekday names: Unicode CLDR 47 ca-gregorian tr.json (Papers: Reference/Calendars/cldr47_ca_gregorian/tr.json), format wide months 'Ocak' ... 'Aralık', weekdays 'Pazartesi' ... 'Pazar'. The date order is that of CLDR: long 'd MMMM y', 'MMMMd' 'd MMMM', 'yMMMM' 'MMMM y', and full 'd MMMM y EEEE' with the weekday last. The day reads as the cardinal: TDK Yazım Kuralları 'Sayıların Yazılışı' (Papers: Languages/Turkic/Turkish/tdk_sayilarin_yazilisi.html) rule 9 marks an ordinal written in digits with a dot or a suffix ('15., 56., XX.; 15’inci, 56’ncı'), and the CLDR date patterns put no mark after the day. The year reads as one cardinal, as rule 2 of the same page writes numbers ('bin iki yüz elli bir'). numtag spells every number.",
+  "The digits style: the hour and the minutes as cardinals. TDK Güncel Türkçe Sözlük 'yarım' (Papers: Languages/Turkic/Turkish/tdk_yarım.json), sense 4: 'Saatte on iki otuz'. A whole hour is the bare hour ('on bir'). The minutes 1 to 9 ('on yedi beş' or 'on yedi sıfır beş') and the hour 0 on the 24-hour clock have no saved source and raise UnsupportedForm (digits.refuse_minutes, digits.refuse_hours).",
+  "Not written, each raises UnsupportedForm: the phrase style, which needs the hour in a case that numtag does not spell for tr (TDK 'Sayıların Yazılışı' rule 1: 'saat dokuzu beş geçe, saat yediye çeyrek kala'; Güncel Türkçe Sözlük 'geçe': 'Sekizi çeyrek geçe', 'kala': 'ikiye yirmi kala'); 'buçuk' for the half hour, which has no saved source as a clock reading; the day periods; the units style."
+ ],
+ "tags": [
+  "tr",
+  "tr-TR"
+ ],
+ "months": [
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık"
+ ],
+ "weekdays": [
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar"
+ ],
+ "weekday_last": true,
+ "day_ordinal": [],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_gender": null,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "",
+  "refuse_hours": [
+   0
+  ],
+  "refuse_minutes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ]
+ }
+}

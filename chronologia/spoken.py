@@ -255,7 +255,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     order = rules.get("date_order", ("day", "month", "year"))
     date = _join_date([(f, fields[f]) for f in order if f in fields], rules)
     if weekday is not None:
-        date = f"{rules['weekdays'][weekday]} {date}".rstrip()
+        name = rules["weekdays"][weekday]
+        date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
+            else f"{name} {date}".rstrip()
     return date
 
 
@@ -433,13 +435,22 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
     """The clock as numbers when the language names the hour: "veertien uur
     dertig", "diecinueve horas", "catorce cero cuatro", "midi cinq"."""
     digits = rules["digits"]
+    if shown in digits.get("refuse_hours", ()) \
+            or minute in digits.get("refuse_minutes", ()):
+        raise UnsupportedForm(tag, "time", f"the digits style at {shown}:"
+                              f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
         return entry["text"].format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
     if speak is None:
-        speak = _hour_number(shown, tag, rules["hour_gender"], rules, case)
+        try:
+            speak = _hour_number(shown, tag, rules["hour_gender"], rules,
+                                 case or digits.get("hour_case"))
+        except ValueError:
+            raise UnsupportedForm(tag, "time", f"case {case!r}" if case
+                                  else f"the hour {shown}") from None
         if clock == "24h" and shown < 10 and "hour_zero_24h" in digits:
             speak = digits["hour_zero_24h"] + " " + speak
         if clock in digits["hour_word_clocks"] \
@@ -448,7 +459,10 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
             noun = digits["hour_word_24h"] if clock == "24h" \
                 and "hour_word_24h" in digits else digits["hour_word"]
             speak += " " + _hour_noun(shown, noun)
-        speak = digits.get("hour_prefix", "") + speak
+        prefix = digits.get("hour_prefix", "")
+        if isinstance(prefix, dict):
+            prefix = prefix.get(str(shown), "")
+        speak = prefix + speak
     if minute:
         if "minute_and" in digits:
             speak += " " + digits["minute_and"]
@@ -482,6 +496,8 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
         raise ValueError(f"unknown style {style!r}")
     if period and clock != "12h":
         raise ValueError("a day period needs the 12h clock")
+    if period and "day_periods" not in rules:
+        raise UnsupportedForm(tag, "time", "a day period")
     if "time_case" not in rules or style != "digits":
         _refuse(tag, "time", case=case)
     if clock == "12h" and period and minute == 0 and second is None \
@@ -492,6 +508,8 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
             detail = f"the phrase style on the {clock} clock"
             raise UnsupportedForm(tag, "time", detail if second is None
                                   else detail + " with seconds")
+        if "phrase" not in rules:
+            raise UnsupportedForm(tag, "time", "the phrase style")
         return _phrase(hour, minute, period, base, rules)
     shown = hour if clock == "24h" else hour % 12 or 12
     if style == "units":
