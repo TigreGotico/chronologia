@@ -3,7 +3,7 @@
   "The preposition before a date or a time ('o', 'do', 'od') is the caller's. A Polish date with a day reads the genitive ordinal of the day and of the year ('pierwszego maja', 'dwa tysiące dwudziestego szóstego roku'), and numtag spells the genitive ordinal; `writes('pl')` is true. The data holds the genitive for the day (the day is the masculine ordinal, as the old date parser lists 'pierwszego', 'piętnastego') and for the year, with 'roku' after it. The months with a day are the genitive ('maja'), the month alone is the nominative ('maj'): Unicode CLDR pl.xml read with Babel 2.19.0 (format wide months stycznia ... grudnia; stand-alone styczeń ... grudzień; weekdays poniedziałek, wtorek, środa, czwartek, piątek, sobota, niedziela). The old writer has no date writer for Polish.",
   "The year alone is the nominative ordinal masculine, as the old writer ('dwa tysiące dwudziesty szósty'); the old writer's source comment names CLDR RBNF pl %spellout-ordinal-masculine. numtag spells it.",
   "The digits style: the ordinal feminine hour and the cardinal minutes: en.wikipedia 'Date and time notation in Poland' (Papers: Languages/Slavic/Polish/enwiki_date_and_time_notation_in_poland.html, wiki tier), 'it's an error to say szesnaście po trzynastej (\"sixteen past thirteen\"); it may only be pronounced trzynasta szesnaście (\"thirteen-sixteen\")'; the old writer reads the hour as the feminine ordinal as well ('czternasta trzydzieści'). A whole hour is the bare ordinal ('dwunasta'): the same page, 'dwunasta w nocy'. The minutes 1 to 9 read as the one number ('trzynasta pięć'), as the old writer; no saved source shows it, and 'zero pięć' is the other reading. The old writer reads a whole hour as 'zero zero' and the hour 0 as 'po północy' with the minutes ('trzydzieści po północy'); no saved source shows either, and the writer reads the hour 0 as numtag spells it ('zerowa').",
-  "The phrase style on the 12-hour clock: elon.io 'Telling exact time (wpół do, za, po)' (Papers: Languages/Slavic/Polish/elon_polish_telling_exact_time.html, learner tier), 'wpół do ósmej' (the upcoming hour in the genitive), 'dziesięć po drugiej' and 'kwadrans po trzeciej' (the current hour in the locative), 'za kwadrans piąta' and 'za pięć dwunasta' (the upcoming hour in the nominative); en.wikipedia (wiki tier) 'za kwadrans pierwsza', 'kwadrans po szóstej', 'wpół do'. Only the forms with the nominative of the upcoming hour are written: the minute 45 'za kwadrans' and the minute 55 'za pięć', each with the ordinal feminine of the next hour ('za kwadrans dziewiąta'). The forms 'wpół do dziewiątej' (genitive), 'kwadrans po ósmej' and 'N po ósmej' (locative) are left out of the data, although numtag spells the genitive and the locative ordinal of an hour ('ósmej') and the minutes 1 to 44 and 46 to 54 read as the digits style ('ósma piętnaście'). The other minutes before the hour ('za dziesięć', 'za dwadzieścia') have no saved page that names them, and the page shows 'za dziesięć ósma' only once, in a sentence about a departure; they are left out and read as the digits style.",
+  "The phrase style on the 12-hour clock: elon.io 'Telling exact time (wpół do, za, po)' (Papers: Languages/Slavic/Polish/elon_polish_telling_exact_time.html, learner tier), 'wpół do ósmej' (the upcoming hour in the genitive), 'dziesięć po drugiej' and 'kwadrans po trzeciej' (the current hour in the locative), 'za kwadrans piąta' and 'za pięć dwunasta' (the upcoming hour in the nominative); en.wikipedia (wiki tier) 'za kwadrans pierwsza', 'kwadrans po szóstej', 'wpół do'. The written forms: the minute 10 'dziesięć po' and the minute 15 'kwadrans po' with the locative ordinal feminine of the current hour ('kwadrans po ósmej'), the minute 30 'wpół do' with the genitive ordinal feminine of the next hour ('wpół do dziewiątej'), the minute 45 'za kwadrans' and the minute 55 'za pięć' with the nominative ordinal feminine of the next hour ('za kwadrans dziewiąta'). numtag spells each case. The page names 'piętnaście po szóstej' too; the writer gives 'kwadrans', which the page calls 'very common'. The page gives the form '[minutes] po' only for the minute 10 in an example, so the other minutes 1 to 44 and 46 to 54 read as the digits style ('ósma dwadzieścia'). The other minutes before the hour ('za dziesięć', 'za dwadzieścia') have no saved page that names them, and the page shows 'za dziesięć ósma' only once, in a sentence about a departure; they are left out and read as the digits style.",
   "Day periods: 'w nocy' is on the en.wikipedia page ('dwunasta w nocy'), 'rano' is on the elon.io page ('przyjazd rano'). 'w południe', 'po południu' and 'wieczorem' have no saved page and the boundaries (0, 4, 12, 18) are those of no saved source; they are unsourced. The units style has no source and raises UnsupportedForm."
  ],
  "tags": [
@@ -133,12 +133,39 @@
  ],
  "phrase": {
   "on_the_hour": "",
+  "ordinal": {
+   "gender": "feminine",
+   "case": "locative"
+  },
   "table": [
    {
     "at": [
      0
     ],
     "text": "{hour}"
+   },
+   {
+    "at": [
+     10
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} po {ord}"
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "kwadrans po {ord}"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "wpół do {next_ord}",
+    "ord_case": "genitive"
    },
    {
     "at": [

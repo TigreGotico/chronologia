@@ -36,6 +36,13 @@
       ],
       "prefer_future": true
     },
+    "spoken_numeric_date": {
+      "orders": [
+        "ZEROPAD? SPDAY ZEROPAD? SPMONTH SPYEAR",
+        "ZEROPAD? SPDAY spoken_date_separator ZEROPAD? SPMONTH spoken_date_separator SPYEAR",
+        "SPDAYMONTH SPYEAR"
+      ]
+    },
     "nongregorian_date": {
       "orders": [
         "CAL_MONTH DAY? YEAR?",

@@ -126,7 +126,7 @@ print(spoken_time("fr", 14, 30, clock="12h", period=True))             # deux he
 
 ## German
 
-German dates have no joiner between the day, the month and the year, and the day is an ordinal. Its ending depends on the case, so `spoken_date` takes `case` for German: `nominative` (the default, `der fünfte Mai`), `accusative` (`den fünften Mai`), `dative` (`am fünften Mai`) or `genitive`. The ending is the weak one that follows an article (`der fünfte Mai`). `declension="strong"` gives the ending with no article (`erster Mai`, `von zwölftem März`). The article and the preposition belong to the text around the date. The month and the weekday start with a capital letter, and `de-AT` says `Jänner`. `de-LI` reads as `de-CH` and `de-LU` as `de-DE`. Years from 1100 to 1999 read as hundreds. The hour 1 is `ein` before `Uhr` and `eins` in the phrase style. The phrase style names the next hour after `halb`, `Viertel vor` and `Viertel nach`, and says `fünf nach`, `zehn nach`, `Viertel nach`, `zehn vor halb`, `fünf vor halb`, `halb`, `fünf nach halb`, `zwanzig vor`, `Viertel vor`, `zehn vor` and `fünf vor` for the minutes 5 to 55 in steps of five. Every other minute reads the hour, `Uhr` and the minutes (`acht Uhr vier`). The regional forms `viertel neun` and `dreiviertel neun` are not written. The `units` style has no German reading and raises `UnsupportedForm`. A case for a time or a year raises `UnsupportedForm`.
+German dates have no joiner between the day, the month and the year, and the day is an ordinal. Its ending depends on the case, so `spoken_date` takes `case` for German: `nominative` (the default, `der fünfte Mai`), `accusative` (`den fünften Mai`), `dative` (`am fünften Mai`) or `genitive`. The ending is the weak one that follows an article (`der fünfte Mai`). `declension="strong"` gives the ending with no article (`erster Mai`, `von zwölftem März`). The article and the preposition belong to the text around the date. The month and the weekday start with a capital letter, and `de-AT` says `Jänner`. `de-LI` reads as `de-CH` and `de-LU` as `de-DE`. `de-CH` and `de-LI` write `ss` for `ß` (`vierzehn Uhr dreissig`). Years from 1100 to 1999 read as hundreds. The hour 1 is `ein` before `Uhr` and `eins` in the phrase style. The phrase style names the next hour after `halb`, `Viertel vor` and `Viertel nach`, and says `fünf nach`, `zehn nach`, `Viertel nach`, `zehn vor halb`, `fünf vor halb`, `halb`, `fünf nach halb`, `zwanzig vor`, `Viertel vor`, `zehn vor` and `fünf vor` for the minutes 5 to 55 in steps of five. Every other minute reads the hour, `Uhr` and the minutes (`acht Uhr vier`). The regional forms `viertel neun` and `dreiviertel neun` are not written. The `units` style has no German reading and raises `UnsupportedForm`. A case for a time or a year raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("de", day=5, month=5, year=2026))                          # fünfte Mai zweitausendsechsundzwanzig
@@ -135,6 +135,7 @@ print(spoken_date("de", day=12, month=3, declension="strong"))               # z
 print(spoken_date("de-AT", day=3, month=1, year=2024, case="dative"))        # dritten Jänner zweitausendvierundzwanzig
 print(spoken_year("de", 1989))                                               # neunzehnhundertneunundachtzig
 print(spoken_time("de", 14, 30))                                             # vierzehn Uhr dreißig
+print(spoken_time("de-CH", 14, 30))                                          # vierzehn Uhr dreissig
 print(spoken_time("de", 1, 0))                                               # ein Uhr
 print(spoken_time("de", 21, 5))                                              # einundzwanzig Uhr fünf
 print(spoken_time("de", 8, 30, clock="12h", style="phrase"))                 # halb neun
@@ -431,7 +432,7 @@ print(spoken_time("ru", 0, 0, clock="12h", period=True))                     # �
 
 ## Polish
 
-A Polish date with a day reads the genitive ordinal of the day and of the year (`pierwszego maja`, `pierwszego maja dwa tysiące dwudziestego szóstego roku`). The year alone is the nominative ordinal. The digits style reads the feminine ordinal hour and the cardinal minutes (`trzynasta szesnaście`), and a whole hour is the bare ordinal. The phrase style writes the forms that need the nominative of the next hour (`za kwadrans dziewiąta` at 45, `za pięć dziewiąta` at 55). The forms `wpół do dziewiątej` and `kwadrans po ósmej` are not written, and the other minutes read as the digits style.
+A Polish date with a day reads the genitive ordinal of the day and of the year (`pierwszego maja`, `pierwszego maja dwa tysiące dwudziestego szóstego roku`). The year alone is the nominative ordinal. The digits style reads the feminine ordinal hour and the cardinal minutes (`trzynasta szesnaście`), and a whole hour is the bare ordinal. The phrase style reads `dziesięć po` at 10 and `kwadrans po` at 15 with the locative ordinal of the hour (`kwadrans po ósmej`), `wpół do` at 30 with the genitive ordinal of the next hour (`wpół do dziewiątej`), and `za kwadrans` at 45 and `za pięć` at 55 with the nominative ordinal of the next hour (`za kwadrans dziewiąta`). The other minutes read as the digits style (`ósma dwadzieścia`).
 
 ```python
 print(spoken_year("pl", 2026))                                              # dwa tysiące dwudziesty szósty
@@ -444,13 +445,16 @@ print(spoken_time("pl", 13, 16))                                            # tr
 print(spoken_time("pl", 13, 0))                                             # trzynasta
 print(spoken_time("pl", 8, 45, clock="12h", style="phrase"))                # za kwadrans dziewiąta
 print(spoken_time("pl", 11, 55, clock="12h", style="phrase"))               # za pięć dwunasta
-print(spoken_time("pl", 8, 15, clock="12h", style="phrase", period=True))   # ósma piętnaście rano
+print(spoken_time("pl", 2, 10, clock="12h", style="phrase"))                # dziesięć po drugiej
+print(spoken_time("pl", 7, 30, clock="12h", style="phrase"))                # wpół do ósmej
+print(spoken_time("pl", 8, 20, clock="12h", style="phrase"))                # ósma dwadzieścia
+print(spoken_time("pl", 8, 15, clock="12h", style="phrase", period=True))   # kwadrans po ósmej rano
 print(spoken_time("pl", 0, 0, clock="12h", period=True))                    # dwunasta w nocy
 ```
 
 ## Czech
 
-A Czech date with a day reads the genitive ordinal of the day (`prvního května`, `dvacátého pátého prosince`). The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). The next hour 1 needs `jednu` or `jedné`, which the data does not write, and the phrase style raises `UnsupportedForm` at the minutes 15, 30 and 45 of the hour 12. The other minutes read as the digits style.
+A Czech date with a day reads the genitive ordinal of the day (`prvního května`, `dvacátého pátého prosince`). The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). The next hour 1 needs `jednu` or `jedné`, which the data does not write (numtag spells the feminine genitive ordinal of 1 as `první`), and the phrase style raises `UnsupportedForm` at the minutes 15, 30 and 45 of the hour 12. The other minutes read as the digits style.
 
 ```python
 print(spoken_year("cs", 2026))                                               # dva tisíce dvacet šest
@@ -470,16 +474,17 @@ print(spoken_time("cs", 12, 0, clock="12h", period=True))                    # p
 
 ## Arabic
 
-Arabic dates read the day as a masculine ordinal, join it to the month with `من`, and put the year in the genitive: `الثاني عشر من مارس ألفين وأربعة وعشرين`. A year alone is nominative (`ألفان وستة وعشرون`). The month names follow CLDR for each tag: `ar` and the tags of Egypt and the Gulf say `يناير`, `ar-IQ`, `ar-JO`, `ar-LB`, `ar-PS` and `ar-SY` say `كانون الثاني`, `ar-DZ` and `ar-TN` say `جانفي`, `ar-MA` says `ماي`, `يوليوز` and `غشت`, and `ar-MR` has its own names. `case="genitive"` gives the day in the oblique case. The word before a date (`يوم`, `في`) belongs to the text around it. A time starts with `الساعة` and reads the hour as a feminine ordinal; the hour 1 is `الواحدة`. The phrase style says `والربع`, `والثلث` and `والنصف`, `إلا` with the next hour for the minutes 35, 40, 45, 50, 55, 56 and 57, and the minutes with their noun for the others (`وخمس دقائق`, `ودقيقتان`, `وخمس وعشرين دقيقة`). The digits style, the default, reads the hour and the minutes with no fraction. The day periods follow CLDR. The tashkeel stays in the words. The writer has no units style.
+Arabic dates read the day as a masculine ordinal, join it to the month with `من`, and put the year in the genitive: `الثاني عشر من مارس ألفين وأربعة وعشرين`. The hundreds of a year are one word (`ألف وتسعمئة`). A year alone is nominative (`ألفان وستة وعشرون`). The month names follow CLDR for each tag: `ar` and the tags of Egypt and the Gulf say `يناير`, `ar-IQ`, `ar-JO`, `ar-LB`, `ar-PS` and `ar-SY` say `كانون الثاني`, `ar-DZ` and `ar-TN` say `جانفي`, `ar-MA` says `ماي`, `يوليوز` and `غشت`, and `ar-MR` has its own names. `case="genitive"` gives the day in the oblique case. The word before a date (`يوم`, `في`) belongs to the text around it. A time starts with `الساعة` and reads the hour as a feminine ordinal; the hour 1 is `الواحدة`. The phrase style says `والربع`, `والثلث` and `والنصف`, `إلا` with the next hour for the minutes 35, 40, 45, 50, 55, 56 and 57, and the minutes with their noun for the others (`وخمس دقائق`, `ودقيقتان`, `وخمس وعشرين دقيقة`). The digits style, the default, reads the hour and the minutes with no fraction. The day periods follow CLDR. The tashkeel stays in the words. The writer has no units style.
 
 ```python
 print(spoken_date("ar", day=12, month=3, year=2024, weekday=1))               # الثلاثاء الثاني عشر من مارس ألفين وأربعة وعشرين
 print(spoken_date("ar", day=1, month=8))                                      # الأول من أغسطس
 print(spoken_date("ar-MA", day=12, month=8, year=2024))                       # الثاني عشر من غشت ألفين وأربعة وعشرين
-print(spoken_date("ar-IQ", day=14, month=7, year=1958))                       # الرابع عشر من تموز ألف وتسع مئة وثمانية وخمسين
+print(spoken_date("ar-IQ", day=14, month=7, year=1958))                       # الرابع عشر من تموز ألف وتسعمئة وثمانية وخمسين
 print(spoken_date("ar-DZ", day=5, month=7, year=2024))                        # الخامس من جويلية ألفين وأربعة وعشرين
 print(spoken_date("ar", day=21, month=6, case="genitive"))                    # الحادي والعشرين من يونيو
 print(spoken_year("ar", 2026))                                                # ألفان وستة وعشرون
+print(spoken_year("ar", 1914))                                                # ألف وتسعمئة وأربعة عشر
 print(spoken_time("ar", 15, 30))                                              # الساعة الخامسة عشرة وثلاثين دقيقة
 print(spoken_time("ar", 6, 5, clock="12h", style="phrase"))                   # الساعة السادسة وخمس دقائق
 print(spoken_time("ar", 6, 15, clock="12h", style="phrase"))                  # الساعة السادسة والربع
@@ -565,6 +570,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `time_case` | When true, the digits style takes `case` and declines the hour and the minutes. |
 | `hour_form` | `ordinal` makes the hour an ordinal in the digits and phrase styles (Polish `trzynasta`). `ordinal_from_one` is the same except that the hour 0 stays a cardinal (Arabic `الثالثة`). The default is the cardinal. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
+| `year_spelling` | The variant names of the numtag spelling that a year takes: Arabic `["joined"]` gives `تسعمئة`. When no spelling has these names, the year takes the first spelling. |
 | `hour_names` | A word for an hour, keyed by the 24-hour number: `midi` for 12 and `minuit` for 0. The word replaces the hour and its noun in the digits and phrase styles, and no day period follows it. |
 | `hour_words` | A map from the hour number to its word, before the numeral: Arabic `1` is `الواحدة` and Kabyle `1` is `lweḥda`. |
 | `count_case` | The case of the minute count (`{n}`) in a phrase entry: Arabic uses `genitive`. |
@@ -574,8 +580,8 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `joiner_elision` | `before` (the letters) and `form`: the joiner and the space before a word that starts with one of the letters become `form`, as the Catalan `d'abril`. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
 | `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. Arabic uses it. |
-| `phrase.table` | Without a `phrase` key, the phrase style raises `UnsupportedForm`. The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. |
-| `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. |
+| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. Without a `phrase` key, the phrase style raises `UnsupportedForm`. |
+| `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
