@@ -32,7 +32,7 @@ from chronologia.extract.anchored import (apply_anchored_offset,
                                               apply_ordinal_count,
                                               marker_names_a_reference)
 from chronologia.extract.business import apply_business_days
-from chronologia.extract.confidence import branch_prior
+from chronologia.extract.confidence import REASON_CONFIDENCE, branch_prior
 from chronologia.extract.compiler import ConstructionCompiler
 from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
@@ -809,10 +809,16 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 edge = min(n, stop + _TAIL_DATE_WORDS)
                 day = extract_timespan(
                     text[tokens[stop].char_start:tokens[edge - 1].char_end],
-                    spec.lang, anchor)
+                    spec.lang, anchor, refuse=_refused.get())
                 if day is not None:
                     if day.span.end - day.span.start != timedelta(days=1):
                         continue
+                    # the day dates the range, so the range keeps its
+                    # reasons: they go on the words of a range bound
+                    marks = _marks.get()
+                    bound = got[1][3] or got[1][4]
+                    if marks is not None and day.reasons and bound:
+                        marks.append((bound.pieces, day.reasons, False))
                     span = _rebase(span, day.span.start)
                     tail = " ".join(p for p in (
                         day.remainder,
@@ -4776,19 +4782,18 @@ _refused: ContextVar[frozenset] = ContextVar("refused_reasons",
                                              default=frozenset())
 
 
-#: ``(start, end, reasons)`` of each reading with reasons that the current
-#: :func:`~chronologia.extract.reading.read` met, refused ones included; a
-#: range takes the reasons of the readings of its words from it
+#: ``(pieces, reasons, refused)`` of each reading with reasons that the
+#: current :func:`~chronologia.extract.reading.read` met: the offsets of the
+#: words it claims, its reasons, and whether ``refuse`` dropped it.  A range
+#: takes the reasons of the readings its bounds keep from it.
 _marks: ContextVar[Optional[list]] = ContextVar("reason_marks", default=None)
 
 
-def _mark(tokens, consumed, reasons) -> None:
+def _mark(tokens, consumed, reasons, refused=False) -> None:
     marks = _marks.get()
-    if marks is None or not reasons:
-        return
-    ext = consumed_extent(tokens, consumed)
-    if ext is not None:
-        marks.append((*ext, reasons))
+    if marks is not None and reasons:
+        marks.append((consumed_pieces(tokens, consumed), frozenset(reasons),
+                      refused))
 
 
 def _composed_reasons(resolved, consumed) -> frozenset:
@@ -4806,7 +4811,7 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
         return False
     span = set(range(*match.span))
     if match.reasons & refused:
-        _mark(tokens, span, match.reasons & refused)
+        _mark(tokens, span, match.reasons & refused, True)
         return True
     if Reason.LOCATION_NAME not in refused:
         return False
@@ -4823,7 +4828,7 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
         else:
             break
     if follows_place_noun(tokens, first, spec):
-        _mark(tokens, span, {Reason.LOCATION_NAME})
+        _mark(tokens, span, {Reason.LOCATION_NAME}, True)
         return True
     return False
 
@@ -6686,7 +6691,9 @@ def extract_candidates(
         within = [c for _, c in scored
                   if _within(c.span, rspan)]
         rconf = round(max([c.confidence for c in within], default=0.9)
-                      * branch_prior(range_reading.construction), 4)
+                      * branch_prior(range_reading.construction)
+                      * min((REASON_CONFIDENCE[r]
+                             for r in range_reading.reasons), default=1.0), 4)
         # endpoints strictly inside the range stay as runner-ups
         scored = [(rk, c) for rk, c in scored
                   if not _same_span(c.span, rspan)]

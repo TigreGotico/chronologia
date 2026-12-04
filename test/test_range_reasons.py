@@ -132,3 +132,65 @@ def test_candidates_range_carries_the_reason():
                              "es", ANCHOR)[0]
     assert _days(top) == ((2027, 5, 2, 0), (2027, 6, 6, 0))
     assert top.reasons == PLACE
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "en la calle 2 de mayo hay reunión a las 10"),
+    ("fr", "rue du 8 mai, réunion à 10h"),
+    ("it", "in via 20 settembre c'è una riunione alle 10"),
+    ("pt-BR", "na rua 7 de setembro tem reunião às 14h"),
+])
+def test_gapped_composed_reading_keeps_the_reason(lang, text):
+    single = extract_timespan(text, lang, ANCHOR)
+    top = extract_candidates(text, lang, ANCHOR)[0]
+    assert single.reasons == PLACE
+    assert top.span == single.span
+    assert top.reasons == PLACE
+
+
+# a daypart clock range dated by a day after it: 15:00 to 17:00, the end
+# minute included; the refused place date leaves the range on the anchor day
+DAYPART = [
+    ("pt-PT", "esta tarde das três às cinco rua 1 de maio", (2027, 5, 1)),
+    ("it", "oggi pomeriggio dalle tre alle cinque via 20 settembre",
+     (2027, 9, 20)),
+    ("fr", "cet après-midi de 15h à 17h rue du 8 mai", (2027, 5, 8)),
+    ("pt-BR", "hoje à tarde das três às cinco rua 7 de setembro",
+     (2027, 9, 7)),
+    ("es", "esta tarde de 3 a 5 calle 2 de mayo", (2027, 5, 2)),
+]
+
+
+def _clock(got):
+    s, e = got.span.start, got.span.end
+    return ((s.year, s.month, s.day, s.hour, s.minute),
+            (e.year, e.month, e.day, e.hour, e.minute))
+
+
+@pytest.mark.parametrize("lang,text,day", DAYPART)
+def test_daypart_range_dated_by_a_place(lang, text, day):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert _clock(got) == ((*day, 15, 0), (*day, 17, 1))
+    assert got.reasons == PLACE
+    got = extract_timespan(text, lang, ANCHOR, refuse=ALL)
+    assert _clock(got) == ((2026, 12, 4, 15, 0), (2026, 12, 4, 17, 1))
+    assert got.reasons == frozenset()
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "de 10 a 12 de la mañana en la calle 2 de mayo"),
+    ("it", "dalle 10 alle 12 di mattina in via 20 settembre"),
+])
+@pytest.mark.parametrize("refuse", [frozenset(), ALL])
+def test_clock_range_beside_a_place_has_no_reason(lang, text, refuse):
+    got = extract_timespan(text, lang, ANCHOR, refuse=refuse)
+    assert _clock(got) == ((2026, 12, 4, 10, 0), (2026, 12, 4, 12, 1))
+    assert got.reasons == frozenset()
+
+
+def test_flagged_range_scores_below_a_plain_one():
+    flagged = extract_candidates("desde la avenida 25 de mayo", "es",
+                                 ANCHOR)[0]
+    plain = extract_candidates("desde el 25 de mayo", "es", ANCHOR)[0]
+    assert flagged.span == plain.span
+    assert flagged.confidence < plain.confidence

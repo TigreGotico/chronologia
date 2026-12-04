@@ -23,7 +23,7 @@ from chronologia.extract.pipeline import (consumed_extent, fold_tokens,
                                           join_extents, pretokens,
                                           render_remainder)
 from chronologia.extract.timespan import (WHOLE_REFUSAL, _candidate_veto,
-                                          _composed_reasons, _marks, _refused,
+                                          _composed_reasons, _marks,
                                           _with_reasons,
                                           _indefinite_daypart_phrase,
                                           _compose_core,
@@ -200,14 +200,25 @@ def read(text: str, lang: str, anchor: datetime,
         _marks.reset(token)
 
 
-def _span_reasons(got, marks) -> FrozenSet:
-    """The reasons of each reading in ``marks`` that shares a word with a
-    bound of the range ``got``."""
+def _span_reasons(got, marks) -> Tuple[FrozenSet, bool]:
+    """The reasons of each reading in ``marks`` whose words all lie in a
+    bound of the range ``got``, and whether a refused reading shares a word
+    with a bound."""
     pieces = [p for b in got[3:] if b is not None for p in b.pieces]
     if not pieces and got[2] is not None:
         pieces = [got[2]]
-    return frozenset().union(*(r for s, e, r in marks
-                               if any(lo < e and s < hi for lo, hi in pieces)))
+
+    def inside(s, e):
+        return any(lo <= s and e <= hi for lo, hi in pieces)
+
+    def touches(s, e):
+        return any(lo < e and s < hi for lo, hi in pieces)
+
+    reasons = frozenset().union(*(r for ps, r, refused in marks if not refused
+                                  and all(inside(*p) for p in ps)))
+    hit = any(refused and any(touches(*p) for p in ps)
+              for ps, r, refused in marks)
+    return reasons, hit
 
 
 def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
@@ -222,14 +233,13 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
     # the closed range split on "until" and lose the past anchoring
     # a range that reads a word of a refused reading is no range: the next
     # reader takes the words, as if the refused endpoint were not a date
-    refused = _refused.get()
     for construction, find in (("date_range", _extract_directional_range),
                                ("date_range", _extract_range),
                                ("open_range", _extract_open_range)):
         got = find(text, raw, engine, anchor, scale_mode)
         if got is not None:
-            reasons = _span_reasons(got, _marks.get())
-            if not reasons & refused:
+            reasons, hit = _span_reasons(got, _marks.get())
+            if not hit:
                 break
             got = None
     else:
@@ -297,6 +307,7 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
     # confidence covers the whole composed reading and not one part of it.
     wide = None
     if rep is not None:
+        composed = _composed_reasons(resolved, won)
         wide = replace(rep, span=(min(won), max(won) + 1))
         resolved = [(wide, res) if m is rep else (m, r) for m, r in resolved]
     chosen = {id(m): r for m, r in resolved}
@@ -323,7 +334,7 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
             readings.append(point(scored.resolution, rep, won, primary=True,
                                   selected=True,
                                   confidence=scored.confidence,
-                                  reasons=_composed_reasons(resolved, won)))
+                                  reasons=composed))
         else:
             readings.append(point(
                 scored.resolution, scored.match,
