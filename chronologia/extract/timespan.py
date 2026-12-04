@@ -4408,6 +4408,32 @@ def _every_season_veto(tokens, match, spec) -> bool:
             and tokens[b - 1].text in spec.connectors.get("every", ()))
 
 
+def _season_modifier_veto(tokens, match, spec) -> bool:
+    """True for a bare season that modifies a noun: "concert d'été".
+
+    The season stands after a word of ``marker_of.voc`` that follows a noun
+    with a determiner ("son concert d'été", "il cameriere d'estate").  The
+    phrase names a kind of event, not a time, so the season gives no reading
+    and cannot outrank the offset or date beside it.  A year or a relative
+    marker after the season ("le festival d'été 2018") makes the match more
+    than a bare season, and a noun that is a unit of time ("le premier jour
+    d'été") stays a frame.
+    """
+    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+        return False
+    b = match.span[0]
+    if (b < 3 or tokens[b].text not in spec.seasons or tokens[b].break_before
+            or tokens[b - 1].text not in spec.connectors.get("of", ())):
+        return False
+    noun = tokens[b - 2]
+    determiners = (spec.connectors.get("article", frozenset())
+                   | spec.connectors.get("determiner", frozenset()))
+    return (not noun.break_before and tokens[b - 3].text in determiners
+            and noun.text not in spec.units
+            and noun.text not in spec.dayparts
+            and noun.text not in spec.weekdays)
+
+
 def _concessive_season_veto(tokens, match, spec) -> bool:
     """True for a bare season governed by a concessive focus particle.
 
@@ -4769,6 +4795,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
+            or _season_modifier_veto(tokens, match, spec)
             or _concessive_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
@@ -5658,7 +5685,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
         _clock_then_daypart = compose_daypart_clock(
             clocks[0][1], dayparts[0][1], _name, False, False,
-            anchor) is not None
+            anchor, True) is not None
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
@@ -5693,7 +5720,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         force_today = dp_is_this or dp_is_today_word
         merged_clock = compose_daypart_clock(clk_res, dp_res, dp_name,
                                              has_meridiem, force_today,
-                                             anchor)
+                                             anchor, _clock_then_daypart)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
