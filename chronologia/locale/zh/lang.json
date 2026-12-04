@@ -9,12 +9,34 @@
       "orders": [
         "NUM UNIT MARKER"
       ]
+    },
+    "calendar_date": {
+      "orders": [
+        "YEAR year_word MONTH DAY day_word",
+        "YEAR year_word MONTH",
+        "MONTH DAY day_word",
+        "MONTH"
+      ],
+      "prefer_future": true
+    },
+    "clock_time": {
+      "orders": [
+        "MERIDIEM? CLOCK",
+        "MERIDIEM? HOUR oclock MINUTE minute_word",
+        "MERIDIEM? HOUR oclock FRACTION",
+        "MERIDIEM? HOUR oclock"
+      ],
+      "prefer_future": true
     }
   },
   "conventions": {
     "hemisphere": null,
     "week_start": "monday",
-    "prefer_future": true
+    "prefer_future": true,
+    "bare_half_past": true
+  },
+  "guards": {
+    "bare_year_min_digits": 4
   },
   "base_grammar": {
     "override": {
@@ -26,7 +48,6 @@
       ]
     },
     "disable": [
-      "calendar_date",
       "daypart_ref",
       "half_period",
       "holiday_ref",

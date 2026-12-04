@@ -18,11 +18,11 @@
 # for the week reading, the weekday after them does not read either
 这周
 这星期
-# CC-CEDICT 马上 «at once; right away», 早上 «early morning», 晚上
-# «evening», 加上 «to add; plus»: not the marker 上 before a week word
+# CC-CEDICT 马上 «at once; right away», 加上 «to add; plus»: not the marker 上
+# before a week word.  早上 «early morning» and 晚上 «evening» are day-period
+# words (clock_meridiem_am.voc, clock_meridiem_night.voc), so the scan takes
+# them whole.
 马上
-早上
-晚上
 加上
 # CC-CEDICT (export 2026-11-28) has no entry for 这个周; 上周, 下周 and 本周
 # are week words, so a second week word 星期 after them has no source

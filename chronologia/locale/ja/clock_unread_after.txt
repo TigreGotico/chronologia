@@ -1,0 +1,9 @@
+# A day-period word that fixes no twelve-hour half for the hour after it.
+# Wiktionary (Japanese) 昼 «noon, midday», 正午 «noon, midday», 今朝 «this
+# morning», 今夜 «this evening; tonight», 今晩: 昼1時 is 13:00 and 今朝7時 is
+# 7:00, so the hour after them is not read.
+昼
+正午
+今朝
+今夜
+今晩

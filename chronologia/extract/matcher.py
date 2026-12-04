@@ -880,7 +880,7 @@ class ConstructionMatcher:
                        for _p, _n, order in compiled.table]
 
     def _order_needs(self, order):
-        """``(connector heads, needs month)`` for one order.
+        """``(connector heads, needs month, needs clock)`` for one order.
 
         Each required (not optional) literal connector gives the set of
         surfaces it can start with, as :func:`_connector_span` compares them:
@@ -892,6 +892,7 @@ class ConstructionMatcher:
         its word set, so that set is a head too."""
         heads = []
         needs_month = False
+        needs_clock = False
         spec = self.spec
         slot_words = {"WEEKDAY": spec.weekdays,
                       "WEEKDAYFULL": spec.weekday_full,
@@ -901,6 +902,7 @@ class ConstructionMatcher:
                 continue
             if el.is_slot:
                 needs_month = needs_month or el.name == "MONTH"
+                needs_clock = needs_clock or el.name == "CLOCK"
                 if el.name in slot_words:
                     heads.append(frozenset(slot_words[el.name]))
                 continue
@@ -909,7 +911,7 @@ class ConstructionMatcher:
                 continue
             targets, _ = _connector_targets(surfaces)
             heads.append(targets | {t.split(" ", 1)[0] for t in targets})
-        return tuple(heads), needs_month
+        return tuple(heads), needs_month, needs_clock
 
     def _licenses_daypart(self, tokens, start, end):
         """Whether a date word before a bare day part, or a number after
@@ -930,10 +932,12 @@ class ConstructionMatcher:
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
-        for (precedence, name, order), (heads, needs_month) in zip(
+        has_clock = any(_CLOCK.fullmatch(t.text) for t in tokens)
+        for (precedence, name, order), (heads, needs_month, needs_clock) in zip(
                 self.compiled.table, self._needs):
             # an order whose required words are absent cannot match anywhere
-            if (needs_month and not has_month) or any(
+            if (needs_month and not has_month) or (
+                    needs_clock and not has_clock) or any(
                     texts.isdisjoint(h) for h in heads):
                 continue
             for start in range(len(tokens)):
