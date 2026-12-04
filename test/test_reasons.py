@@ -86,7 +86,8 @@ def test_hook_reason_is_refused(habitual_june):
     assert day(got.span) == (2018, 6, 3)
 
 
-@pytest.mark.xfail(strict=True, reason="reasons lost on a range")
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#1749 reasons lost on a range")
 def test_range_carries_the_reason_of_its_endpoint():
     got = extract_timespan("desde la calle 2 de mayo hasta el 5 de junio",
                            "es", ANCHOR)
