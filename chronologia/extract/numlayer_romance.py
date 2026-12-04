@@ -58,6 +58,8 @@ class DateWords:
     #: The clock words before which a definite article keeps the fraction,
     #: when the hour comes before them: "sièis oras mens lo quart".
     clock_to: FrozenSet[str] = frozenset()
+    #: The hour words: "oras".
+    hours: FrozenSet[str] = frozenset()
 
 
 def count_words(lang: str, since: Collection[str] = ()) -> CountWords:
@@ -161,7 +163,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             if ((prev is None or prev.text not in words.definite
                  or (i > 2 and tokens[i - 2].text in words.clock_to
                      and (_cardinal(tokens[i - 3])
-                          or tokens[i - 3].text in words.counts.units)))
+                          or tokens[i - 3].text in words.hours)))
                     and nxt not in quarter_nouns and not compound
                     and ends_mention(tok)
                     and tok.mention.kind is not Kind.CARDINAL):

@@ -19,7 +19,8 @@ _WORDS = DateWords(
     unit_ordinals=frozenset({"segonda"}),
     counts=count_words("oc", locale_words("oc", "marker_since")),
     articles_are_words=True,
-    clock_to=locale_words("oc", "clock_dir_to"))
+    clock_to=locale_words("oc", "clock_dir_to"),
+    hours=locale_words("oc", "unit_hour"))
 _PROCLITICS = frozenset({"l", "d", "un", "qu", "n", "s"})
 _PHRASES = [
     (["abans", "jèsus", "crist"], "acn"), (["abans", "jesus", "crist"], "acn"),

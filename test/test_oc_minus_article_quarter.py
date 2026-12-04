@@ -34,6 +34,9 @@ def test_quarter_to(text, start):
     ("i manca lo quart jorn de mai", datetime(2027, 5, 4), datetime(2027, 5, 5)),
     ("manca lo quart diluns de mai", datetime(2027, 5, 24), datetime(2027, 5, 25)),
     ("manca lo quart de mai de 2027", datetime(2027, 5, 4), datetime(2027, 5, 5)),
+    # a unit that is not the hour before the verb
+    ("après tres jorns manca lo quart jorn de mai", datetime(2027, 5, 4), datetime(2027, 5, 5)),
+    ("tres minutas mens lo quart jorn de mai", datetime(2027, 5, 4), datetime(2027, 5, 5)),
 ])
 def test_ordinal_after_article(text, start, end):
     r = extract_timespan(text, "oc", ANCHOR)
