@@ -44,3 +44,15 @@ def test_da_before_a_date_still_opens_a_range(text, start, end):
     got = _read(text)
     assert (got[0], got[1]) == (start, end)
 
+
+
+@pytest.mark.parametrize("text,lang,start,end", [
+    ("Το εργαστήρι θα γίνεται από τη Δευτέρα έως και την Πέμπτη της επόμενης εβδομάδας.",
+     "el", (2017, 7, 3), (2017, 7, 7)),
+    ("Pameran kerajinan tangan dari berbagai daerah itu akan digelar mulai hari Selasa "
+     "sampai hari Rabu minggu depan di balai kota.", "id", (2017, 7, 4), (2017, 7, 6)),
+])
+def test_other_languages_keep_a_range_with_words_after_the_lead(text, lang, start, end):
+    got = extract_timespan(text, lang=lang, anchor=ANCHOR).span
+    assert ((got.start.year, got.start.month, got.start.day),
+            (got.end.year, got.end.month, got.end.day)) == (start, end)

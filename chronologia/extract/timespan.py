@@ -618,6 +618,11 @@ class RangeBound(NamedTuple):
     pieces: Tuple[Tuple[int, int], ...]
 
 
+def _is_sub_day(span) -> bool:
+    width = span.end - span.start
+    return isinstance(width, timedelta) and width < timedelta(days=1)
+
+
 def _with_lead(got, prefix, lead_tok):
     """Prepend the pre-lead text to a composed range's remainder and widen its
     extent over the lead word."""
@@ -1307,18 +1312,21 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                     and _subtractive_clock_complete(
                         text, tokens[lead_at + lead:], engine, anchor):
                 return None
-            # a from-lead found mid-utterance opens a range only when a date or
-            # clock starts right after it or after a second from-word:
-            # "campo da tennis per oggi" is no "from" range, "da casa dal 3
-            # al 5 maggio" is one
+            # a from-lead found mid-utterance after unrelated words does not
+            # end at a clock of its own: "campo da tennis per oggi alle sei"
+            # is a clock on today, not "from today to 6"
             if (got is not None and lead_at > 0 and at_from is not None
                     and at_between is None and got[3].pieces):
-                first = got[3].pieces[0][0]
                 head = next((i for i, t in enumerate(tokens)
-                             if t.char_start == first), None)
+                             if t.char_start == got[3].pieces[0][0]), None)
+                function_words = (spec.connectors.get("article", frozenset())
+                                  | spec.connectors.get("date_article", frozenset()))
+                gap = tokens[lead_at + lead:head]
                 if (head is not None
-                        and first != tokens[lead_at + lead].char_start
-                        and tokens[head - 1].text not in from_surf_words):
+                        and not any(t.text in from_surf_words for t in gap)
+                        and any(t.text not in function_words
+                                and t.text not in spec.units for t in gap)
+                        and _is_sub_day(got[4].span)):
                     got = None
             if got is not None:
                 return (on_day(lead_at, got)
