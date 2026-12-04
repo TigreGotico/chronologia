@@ -5675,7 +5675,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
         _clock_then_daypart = compose_daypart_clock(
             clocks[0][1], dayparts[0][1], _name, False, False,
-            anchor) is not None
+            anchor, True) is not None
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
@@ -5710,7 +5710,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         force_today = dp_is_this or dp_is_today_word
         merged_clock = compose_daypart_clock(clk_res, dp_res, dp_name,
                                              has_meridiem, force_today,
-                                             anchor)
+                                             anchor, _clock_then_daypart)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).

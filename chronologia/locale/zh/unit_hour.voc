@@ -1,2 +1,7 @@
 # Unicode CLDR 47 (release-47, 2ef784e3a416), common/main/zh.xml, dates/fields/field[type="hour"]/relativeTime, «{0}小时后», «{0}小时前».
 小时
+# 个 is the general classifier («(classifier used before a noun that has no
+# specific classifier)», CC-CEDICT 個 个 [ge4]); 两个小时, 三个小时 count hours.
+# Native-speaker usage; CC-CEDICT 小時 小时 «hour».
+个小时
+個小時
