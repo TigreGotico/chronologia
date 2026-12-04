@@ -3409,12 +3409,12 @@ def extract_timespan(
     reasons = frozenset()
     if readings:
         got = readings[0]
+        reasons = got.reasons
         if got.kind == "span":
             res = got.span, got.remainder
         else:
             res = _point_result(text, got.tokens, got.span, got.claimed,
                                 got.match, _timespan_engine(lang), anchor)
-            reasons = got.match.reasons
     if res is None:
         if raising():
             from .nseries import _recur_ctx, _recur_scoped_ordinal
@@ -4776,6 +4776,27 @@ _refused: ContextVar[frozenset] = ContextVar("refused_reasons",
                                              default=frozenset())
 
 
+#: ``(start, end, reasons)`` of each reading with reasons that the current
+#: :func:`~chronologia.extract.reading.read` met, refused ones included; a
+#: range takes the reasons of the readings of its words from it
+_marks: ContextVar[Optional[list]] = ContextVar("reason_marks", default=None)
+
+
+def _mark(tokens, consumed, reasons) -> None:
+    marks = _marks.get()
+    if marks is None or not reasons:
+        return
+    ext = consumed_extent(tokens, consumed)
+    if ext is not None:
+        marks.append((*ext, reasons))
+
+
+def _composed_reasons(resolved, consumed) -> frozenset:
+    """The reasons of every match in ``resolved`` that ``consumed`` covers."""
+    return frozenset().union(*(m.reasons for m, _ in resolved
+                               if consumed.issuperset(range(*m.span))))
+
+
 def _refused_reason_veto(tokens, match, spec) -> bool:
     """True for a reading with a refused reason, and for any reading that
     takes part of the day, month or year run of a refused place name
@@ -4783,7 +4804,9 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     refused = _refused.get()
     if not refused:
         return False
+    span = set(range(*match.span))
     if match.reasons & refused:
+        _mark(tokens, span, match.reasons & refused)
         return True
     if Reason.LOCATION_NAME not in refused:
         return False
@@ -4799,7 +4822,10 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
             first -= 2
         else:
             break
-    return follows_place_noun(tokens, first, spec)
+    if follows_place_noun(tokens, first, spec):
+        _mark(tokens, span, {Reason.LOCATION_NAME})
+        return True
+    return False
 
 
 #: the rules that give a reading a reason from its neighbour tokens, in order:
@@ -6221,13 +6247,15 @@ def _resolve_core(tokens, engine, anchor, enable=(), jurisdiction=None,
     resolves through the *identical* path a whole utterance does, from a
     re-based slice of the same stream.
     """
-    winner = _compose_core(tokens, engine, anchor, enable, jurisdiction, text,
-                           scale_mode, endpoint=endpoint)[1]
+    resolved, winner = _compose_core(tokens, engine, anchor, enable,
+                                     jurisdiction, text, scale_mode,
+                                     endpoint=endpoint)
     if winner is None:
         return None
     res, consumed, rep = winner
     if _core_veto(tokens, consumed, rep, engine, anchor, text):
         return None
+    _mark(tokens, consumed, _composed_reasons(resolved, consumed))
     return res.value, consumed
 
 
@@ -6644,7 +6672,7 @@ def extract_candidates(
                 0 if got.selected else 1, at[0], at[0] - at[1])
         scored.append((rank, Candidate(got.span, got.remainder, got.confidence,
                                        got.construction, got.chars,
-                                       got.match.reasons)))
+                                       got.reasons)))
     # A range or open range ("june 5 to june 12", "since 2019") is
     # extract_timespan's own answer, which the matcher never enumerates: it is
     # the PRIMARY candidate, and a single candidate with the same span is
@@ -6667,6 +6695,7 @@ def extract_candidates(
         # would otherwise tie on confidence and win by insertion order.
         scored.append(((-1,), Candidate(rspan, range_reading.remainder, rconf,
                                         range_reading.construction,
-                                        range_reading.chars)))
+                                        range_reading.chars,
+                                        range_reading.reasons)))
     scored.sort(key=lambda e: e[0])
     return [c for _, c in scored[:limit]]

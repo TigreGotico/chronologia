@@ -23,6 +23,7 @@ from chronologia.extract.pipeline import (consumed_extent, fold_tokens,
                                           join_extents, pretokens,
                                           render_remainder)
 from chronologia.extract.timespan import (WHOLE_REFUSAL, _candidate_veto,
+                                          _composed_reasons, _marks, _refused,
                                           _with_reasons,
                                           _indefinite_daypart_phrase,
                                           _compose_core,
@@ -45,7 +46,8 @@ class Reading:
     span with a point uses ``chars``.  ``primary`` marks the winner of each
     kind: the range and the composed point.  ``selected`` marks a point the
     matcher selected, against a runner-up.  ``confidence`` is set on the
-    points of a full read only.
+    points of a full read only.  ``reasons`` holds the reasons of every
+    reading the range or the composed point is built from.
 
     A range carries its bounds in ``left`` and ``right``; an open range has
     one of them.  A bound reads the stream before the number fold and claims
@@ -66,6 +68,7 @@ class Reading:
     confidence: Optional[float] = None
     left: Optional[Reading] = None
     right: Optional[Reading] = None
+    reasons: FrozenSet = frozenset()
 
 
 def _daypart_across_days(tokens: Tuple[Token, ...], spec) -> bool:
@@ -189,6 +192,25 @@ def read(text: str, lang: str, anchor: datetime,
     ``anchor`` is a naive datetime.  ``first`` stops before the runner-up
     points are enumerated, which ``extract_timespan`` never needs.
     """
+    token = _marks.set([])
+    try:
+        return _read(text, lang, anchor, jurisdiction, enable, scale, first,
+                     endpoint)
+    finally:
+        _marks.reset(token)
+
+
+def _span_reasons(got, marks) -> FrozenSet:
+    """The reasons of each reading in ``marks`` that shares a word with a
+    bound of the range ``got``."""
+    pieces = [p for b in got[3:] if b is not None for p in b.pieces]
+    if not pieces and got[2] is not None:
+        pieces = [got[2]]
+    return frozenset().union(*(r for s, e, r in marks
+                               if any(lo < e and s < hi for lo, hi in pieces)))
+
+
+def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
     engine = _timespan_engine(lang)
     spec = engine.spec
     scale_mode = _resolve_scale_mode(lang, scale)
@@ -198,12 +220,20 @@ def read(text: str, lang: str, anchor: datetime,
     readings = []
     # a "since A until B" directional range comes first: its "since" would let
     # the closed range split on "until" and lose the past anchoring
-    got = (_extract_directional_range(text, raw, engine, anchor, scale_mode)
-           or _extract_range(text, raw, engine, anchor, scale_mode))
-    construction = "date_range"
-    if got is None:
-        got = _extract_open_range(text, raw, engine, anchor, scale_mode)
-        construction = "open_range"
+    # a range that reads a word of a refused reading is no range: the next
+    # reader takes the words, as if the refused endpoint were not a date
+    refused = _refused.get()
+    for construction, find in (("date_range", _extract_directional_range),
+                               ("date_range", _extract_range),
+                               ("open_range", _extract_open_range)):
+        got = find(text, raw, engine, anchor, scale_mode)
+        if got is not None:
+            reasons = _span_reasons(got, _marks.get())
+            if not reasons & refused:
+                break
+            got = None
+    else:
+        reasons = frozenset()
     # a bare "now" or "new year" is recognised as the whole utterance only
     if got is None and _is_now_slice(raw, spec):
         got = _now_span(anchor), "", consumed_extent(raw), None, None
@@ -224,7 +254,8 @@ def read(text: str, lang: str, anchor: datetime,
         readings.append(Reading("span", span, remainder, construction, raw,
                                 claimed, chars, primary=True,
                                 left=_bound(left, raw, construction),
-                                right=_bound(right, raw, construction)))
+                                right=_bound(right, raw, construction),
+                                reasons=reasons))
         if first:
             return readings
 
@@ -253,11 +284,13 @@ def read(text: str, lang: str, anchor: datetime,
                                             if t.index not in claimed])
         return Reading("point", res.value, remainder, match.construction,
                        tokens, claimed, consumed_extent(tokens, claimed),
-                       match=match, **flags)
+                       match=match, reasons=flags.pop("reasons", match.reasons),
+                       **flags)
 
     if first:
         if rep is not None:
-            readings.append(point(res, rep, won, primary=True, selected=True))
+            readings.append(point(res, rep, won, primary=True, selected=True,
+                                  reasons=_composed_reasons(resolved, won)))
         return readings
 
     # The winner is scored as one match over every token it claims, so its
@@ -289,7 +322,8 @@ def read(text: str, lang: str, anchor: datetime,
         if scored.match is wide:
             readings.append(point(scored.resolution, rep, won, primary=True,
                                   selected=True,
-                                  confidence=scored.confidence))
+                                  confidence=scored.confidence,
+                                  reasons=_composed_reasons(resolved, won)))
         else:
             readings.append(point(
                 scored.resolution, scored.match,

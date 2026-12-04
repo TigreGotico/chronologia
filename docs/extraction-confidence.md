@@ -158,9 +158,9 @@ Some dates are also something else. "Avenida 25 de abril" is a street, and "25 d
 | `SCENE_FRAME` | An indefinite frame sets a scene. | "numa manhã de inverno" | 0.3 |
 | `COUNTED_NOUN` | The number counts the next noun. | "a las 5 personas" | 0.4 |
 
-A rule sets `LOCATION_NAME` for a day and a month that follow a place noun. No rule sets the other members. They are reserved: the readings they name return `None`.
+A rule sets `LOCATION_NAME` for a day and a month that follow a place noun. No rule sets the other members. They are reserved: for the readings they name, `extract_timespan` returns `None`.
 
-The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range or an open range carries no reasons.
+The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
 
 ```python
 from datetime import datetime
@@ -175,7 +175,7 @@ top = extract_candidates("Moro na avenida 25 de abril.", "pt", anchor)[0]
 print(top.confidence, sorted(r.value for r in top.reasons))  # 0.2536 ['location_name']
 ```
 
-The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing. `extract_timespan`, `extract_timespans` and `extract_candidates` take `refuse`. `refuse=frozenset(Reason)` drops every weak reading. `explain` and `extract_duration` take no `refuse`: a duration has no reasons.
+The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing. `extract_timespan`, `extract_timespans` and `extract_candidates` take `refuse`. `refuse=frozenset(Reason)` drops every weak reading. A range with a refused endpoint is no range: the other endpoint is read alone, and the words of the refused endpoint stay in the remainder. When both endpoints are refused, the result is `None`. `explain` and `extract_duration` take no `refuse`: a duration has no reasons.
 
 ```python
 print(extract_timespan("Moro na avenida 25 de abril.", "pt", anchor, refuse={Reason.LOCATION_NAME}))  # None
