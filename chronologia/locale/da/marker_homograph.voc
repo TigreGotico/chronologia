@@ -6,3 +6,9 @@
 # "den 3. maj", "maj 2020".
 august
 maj
+# middag: 12:00 and the evening meal. Lex.dk, «middag»: "tidspunktet for
+# Solens øvre kulmination"; Lex.dk, «måltid»: "Aftensmåltidet, også kaldet
+# middagsmaden". A day word before it
+# keeps 12:00 ("i morgen middag"), and so does a preposition of
+# marker_landmark_cue.voc ("ved middag").
+middag
