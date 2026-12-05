@@ -94,8 +94,6 @@ from dataclasses import dataclass
 from typing import (Callable, Iterable, Iterator, Mapping, Optional,
                     Sequence)
 
-from numtag import ARTICLE_CONFIDENCE
-
 from chronologia.astrodate import (BASIS_EXACT, BASIS_PREDICTED,
                                     BASIS_RECONSTRUCTED, BASIS_TABULATED)
 from chronologia.extract.compiler import PRECEDENCE
@@ -139,7 +137,7 @@ REASON_CONFIDENCE = {
     Reason.LOCATION_NAME: 0.3,
     Reason.HOLIDAY_NAME: 0.4,
     Reason.PROPER_NAME: 0.3,
-    Reason.ARTICLE: ARTICLE_CONFIDENCE,
+    Reason.ARTICLE: 0.3,
     Reason.HOMOGRAPH: 0.4,
     Reason.HABITUAL: 0.4,
     Reason.CONCESSIVE: 0.3,
