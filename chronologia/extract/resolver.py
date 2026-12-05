@@ -2178,13 +2178,6 @@ class Resolver:
         start, end = ARCHONS[key]
         return Resolution(DateSpan(start, end), self._consumed(match))
 
-    def _resolve_roman_classical(self, match, anchor):
-        """Raw-Latin date formula ("ante diem III kalends of april"): the same
-        inclusive-backward reckoning as :meth:`_resolve_roman_date`, exposed as a
-        separate construction so the ``classical`` group flag can gate it OFF by default
-        (the a.d.-count Latin surface is opt-in)."""
-        return self._resolve_roman_date(match, anchor)
-
     # -- cycle_ref (generalised weekday over any named day cycle) ----------
 
     def _resolve_cycle_ref(self, match, anchor):
@@ -2936,7 +2929,8 @@ class Resolver:
         "regnal_date": _resolve_regnal_date,
         "roman_date": _resolve_roman_date,
         "archon_ref": _resolve_archon_ref,
-        "roman_classical": _resolve_roman_classical,
+        # Raw Latin, its own construction so the ``classical`` flag gates it.
+        "roman_classical": _resolve_roman_date,
         "cycle_ref": _resolve_cycle_ref,
         "season_ref": _resolve_season_ref,
         "season_fuzzy": _resolve_season_fuzzy,
