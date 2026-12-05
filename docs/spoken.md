@@ -24,7 +24,7 @@ print(spoken_time("it-IT", 13, 30))                      # tredici e trenta
 print(spoken_year("it-IT", 2003))                        # duemilatré
 ```
 
-The number words come from `numtag.spell`. The month names, the joiner between day, month and year, and the day periods come from `chronologia/locale/<lang>/spoken.json`. A tag that carries a private-use part (`pt-PT-x-lisbon`) falls back to its base tag.
+The number words come from `numtag.spell`. The month names, the joiner between day, month and year, and the day periods come from `chronologia/locale/<lang>/spoken.json`. A tag that carries a private-use part (`pt-PT-x-lisbon`) falls back to its base tag. A tag whose region is not in the `tags` list of the data reads as the language, as in RFC 4647 lookup: `es-CL` reads as `es` and `pt-AO` reads as `pt`. A tag whose language has no data has no writer and raises `UnsupportedForm`.
 
 ## A date
 
@@ -94,7 +94,7 @@ print(spoken_time("nl", 0, 0, clock="12h", period=True))           # middernacht
 
 ## Spanish
 
-Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-MX`, `es-AR` and `es-CO`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. With a day period, the hour 12, from 12:00 to 12:59, takes `del mediodía`, and `de la tarde` starts at 13:00. A phrase that names the next hour takes the period of that hour: `una menos cuarto de la tarde` at 12:45, `seis menos cuarto de la mañana` at 5:45. `es-US` reads as `es-MX`. A tag with no data, such as `es-PH`, has no writer.
+Spanish dates join the fields with `de`. Day 1 is `uno` for `es` and `es-ES`, and `primero` for `es-419` and for the Spanish of each country of the Americas: `es-AR`, `es-BO`, `es-CL`, `es-CO`, `es-CR`, `es-CU`, `es-DO`, `es-EC`, `es-SV`, `es-GT`, `es-HN`, `es-MX`, `es-NI`, `es-PA`, `es-PY`, `es-PE`, `es-PR`, `es-UY`, `es-VE` and `es-US`. These tags read the clock as `es`, except `es-MX`, `es-CO` and `es-US`. The article before a time (`las`, `la`) belongs to the text around it, and the writer gives the words after it. A whole hour on the 24-hour clock keeps `horas`, except the hour 1, which is `una`. The phrase style says `menos` for the minutes 35, 40, 45, 50 and 55, and `es-MX` and `es-CO` say `para` and keep the article of the next hour. The `units` style has no Spanish reading and raises `UnsupportedForm`. With a day period, the hour 12, from 12:00 to 12:59, takes `del mediodía`, and `de la tarde` starts at 13:00. A phrase that names the next hour takes the period of that hour: `una menos cuarto de la tarde` at 12:45, `seis menos cuarto de la mañana` at 5:45. `es-US` reads as `es-MX`. Any other tag, such as `es-GQ` or `es-PH`, reads as `es`.
 
 ```python
 print(spoken_date("es", day=3, month=5, year=2020))                  # tres de mayo de dos mil veinte
@@ -115,7 +115,7 @@ print(spoken_time("es", 12, 45, clock="12h", style="phrase", period=True))   # u
 
 ## French
 
-French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for the minutes 35, 40, 45, 50 and 55, `et demi` after `midi` and `minuit`, and reads the hour and the minutes for every other minute (`huit heures sept`, `huit heures trente et une`). `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. `fr-LU` reads as `fr-FR`, with `soixante-dix`. `fr-TN` and `fr-DZ` have no writer. The `units` style has no French reading and raises `UnsupportedForm`.
+French dates have no joiner between the day, the month and the year, and day 1 is `premier`. The article (`le`) belongs to the text around the date. The hour takes the feminine and its noun, `une heure` and `deux heures`, and the minutes take the feminine too, `une heure une`. The words `midi` and `minuit` name the hours 12 and 0, also with minutes, and no day period follows them. A year keeps `cent` and `quatre-vingt` without an `s`, as in `l’an mille neuf cent`. The phrase style says `moins` for the minutes 35, 40, 45, 50 and 55, `et demi` after `midi` and `minuit`, and reads the hour and the minutes for every other minute (`huit heures sept`, `huit heures trente et une`). `fr-BE` and `fr-CH` read `septante` and `nonante`, and `fr-CH` reads `huitante`. `fr-LU` reads as `fr-FR`, with `soixante-dix`. `fr-TN` and `fr-DZ` read as `fr`. The `units` style has no French reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("fr", day=1, month=5, year=2026))                    # premier mai deux mille vingt-six
@@ -625,7 +625,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"), writes("tr"), writes("eu"))   # True True True True True True True True False True True True True True True True True True True False True True True True True True True True True True True True True
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"), writes("tr"), writes("eu"))   # True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True
 
 try:
     spoken_time("fi", 13)

@@ -1,7 +1,8 @@
 """The spoken form of a date, a clock time or a year.
 
 Each function takes a BCP 47 tag. A lect tag (``pt-PT-x-lisbon``) falls back
-to its base. The output is words only. The language rules are data in
+to its base. A region that the data does not list falls back to the language
+(RFC 4647 lookup: ``es-CL`` reads as ``es``). The output is words only. The language rules are data in
 ``chronologia/locale/<lang>/spoken.json``, and every number word comes from
 ``numtag.spell``.
 
@@ -37,7 +38,8 @@ def _base_tag(tag: str) -> tuple:
     if "x" in (p.lower() for p in parts):
         parts = parts[:[p.lower() for p in parts].index("x")]
     region = next((p.upper() for p in parts[1:]
-                   if len(p) == 2 and p.isalpha()), None)
+                   if (len(p) == 2 and p.isalpha())
+                   or (len(p) == 3 and p.isdigit())), None)
     return parts[0].lower(), region
 
 
@@ -68,6 +70,9 @@ def _rules(tag: str, form: str) -> tuple:
     language, region = _base_tag(tag)
     key = language if region is None else f"{language}-{region}"
     rules = _tag_rules(language, key)
+    if rules is None and key != language:
+        key = language
+        rules = _tag_rules(language, key)
     if rules is None:
         raise UnsupportedForm(tag, form, "this language")
     return rules, key

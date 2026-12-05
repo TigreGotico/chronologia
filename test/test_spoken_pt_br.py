@@ -92,4 +92,4 @@ def test_writes_matches_the_writers(tag):
             and _works(spoken_time, tag, 13, 30)
             and _works(spoken_year, tag, 2026))
     assert writes(tag) is real
-    assert writes(tag) is (tag not in ("pt-AO", "xx"))
+    assert writes(tag) is (tag != "xx")

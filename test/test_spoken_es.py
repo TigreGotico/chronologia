@@ -41,8 +41,9 @@ def test_writes(tag):
     assert writes(tag)
 
 
-def test_a_region_without_data_has_no_writer():
-    assert not writes("es-PH")
+def test_a_region_without_data_reads_es():
+    assert writes("es-PH")
+    assert spoken_date("es-PH", day=1, month=5) == "uno de mayo"
 
 
 def test_es_us_reads_as_es_mx():
@@ -237,3 +238,43 @@ def test_no_doce_de_la_tarde(tag, style):
             assert spoken.endswith("de la tarde"), spoken
         else:
             assert spoken.endswith("del mediodía"), spoken
+
+
+_AMERICAN = ["es-419", "es-CL", "es-UY", "es-VE", "es-EC", "es-BO", "es-PY",
+             "es-CR"]
+
+
+@pytest.mark.parametrize("tag", _AMERICAN)
+def test_american_tags_read_day_one_as_primero(tag):
+    assert writes(tag)
+    assert spoken_date(tag, day=1, month=5) == "primero de mayo"
+    assert spoken_date(tag, day=1, month=5, year=2024) \
+        == "primero de mayo de dos mil veinticuatro"
+    assert spoken_date(tag, day=1, month=5, year=2024, weekday=2) \
+        == "miércoles primero de mayo de dos mil veinticuatro"
+    assert spoken_date(tag, day=1, month=5, weekday=2, standalone=True) \
+        == "miércoles, primero de mayo"
+
+
+@pytest.mark.parametrize("tag", ["es-CL", "es-419"])
+def test_american_tags_keep_the_es_clock(tag):
+    for h, m in [(14, 40), (12, 45), (1, 15), (23, 5)]:
+        for kw in [dict(), dict(clock="12h"), dict(clock="12h", style="phrase"),
+                   dict(clock="12h", style="phrase", period=True)]:
+            assert spoken_time(tag, h, m, **kw) == spoken_time("es", h, m, **kw)
+    assert spoken_time("es-CL", 14, 45, clock="12h", style="phrase") \
+        == "tres menos cuarto"
+
+
+def test_a_language_with_no_data_has_no_writer():
+    assert not writes("xx-YY")
+    with pytest.raises(UnsupportedForm):
+        spoken_date("xx-YY", day=1, month=5)
+
+
+@pytest.mark.parametrize("tag, base", [("pt-AO", "pt"), ("de-BE", "de")])
+def test_an_unlisted_region_of_another_language_reads_the_language(tag, base):
+    assert spoken_date(tag, day=1, month=5, year=2024) \
+        == spoken_date(base, day=1, month=5, year=2024)
+    assert spoken_time(tag, 14, 40) == spoken_time(base, 14, 40)
+    assert spoken_year(tag, 1984) == spoken_year(base, 1984)
