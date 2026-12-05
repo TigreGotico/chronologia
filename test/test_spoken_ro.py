@@ -16,8 +16,8 @@ def test_writes(tag):
     assert writes(tag)
 
 
-def test_no_data_for_tag():
-    assert not writes("ro-ZZ")
+def test_an_unlisted_region_reads_the_language():
+    assert writes("ro-ZZ")
 
 
 @pytest.mark.parametrize("fields,expected", [

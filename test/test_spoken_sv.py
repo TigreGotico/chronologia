@@ -15,8 +15,9 @@ def test_writes(tag):
 
 
 @pytest.mark.parametrize("tag", ['sv-FI', 'no'])
-def test_no_data_for_tag(tag):
-    assert not writes(tag)
+def test_an_unlisted_region_reads_the_language(tag):
+    # A region tag falls back to the language; a language with no data does not.
+    assert writes(tag) is ("-" in tag)
 
 
 @pytest.mark.parametrize("fields,expected", [

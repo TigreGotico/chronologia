@@ -61,8 +61,9 @@ def test_writes(tag):
 
 
 @pytest.mark.parametrize("tag", ["ar-AA", "ar-US", "arz", "ar-XX"])
-def test_no_data_for_tag(tag):
-    assert not writes(tag)
+def test_an_unlisted_region_reads_the_language(tag):
+    # A region tag falls back to the language; a language with no data does not.
+    assert writes(tag) is ("-" in tag)
 
 
 @pytest.mark.parametrize("tag,month,expected", [
@@ -200,7 +201,6 @@ def test_regions_read_the_same_times():
     lambda: spoken_year("ar", 2024, case="genitive"),
     lambda: spoken_date("ar", day=1, month=5, case="dative"),
     lambda: spoken_date("ar", day=1, month=5, declension="strong"),
-    lambda: spoken_date("ar-AA", day=1, month=5),
 ])
 def test_unsupported(call):
     with pytest.raises(UnsupportedForm):

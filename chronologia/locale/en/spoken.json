@@ -7,7 +7,7 @@
   "Whole hours and the digits style: OALD 'o'clock' (oald_o-clock.html): 'used with the numbers 1 to 12 when telling the time, to mean an exact hour'; Cambridge 'o'clock' (cambridge_o-clock.html): 'It's two o'clock', 'He called me at four o'clock in the morning'. US page: 'Times of day ending in :00 minutes may be pronounced as the numbered hour followed by o'clock (e.g., 10:00 as ten o'clock ...)'; 'Minutes :01 through :09 are usually pronounced as oh one through oh nine. :10 through :59 are their usual number-words ... \"nine forty-five\"'; 'it is always acceptable to pronounce the time using number words and the aforementioned \"oh\" convention, for example, 12:55 as \"twelve fifty-five\", 12:09 as \"twelve oh-nine\"'. The UK page lists 'six oh five' for 06:05. So the digits style on the 12-hour clock reads 'eight o'clock', 'eight oh five', 'eight thirty'. A whole hour on the 12-hour clock keeps 'o'clock' with or without a day period ('eight o'clock in the morning'). The hour 12 with no period reads 'twelve o'clock'.",
   "The 24-hour clock: UK page: 'We regret to inform that the fifteen hundred [15:00] service from Nottingham is running approximately 10 minutes late'; 'the twenty fifteen [20:15] service'; 'a leading zero is used for the hour of the 24-hour format, as in 08:30 (read \"oh eight thirty\")'. English Wikipedia '24-hour clock' revision 1385175046 (wikipedia_en_24_hour_clock_1385175046.wikitext), US military ACP 121: 'Leading zeros are always written out and are required to be spoken, so 5:43 a.m. is spoken \"zero five forty-three\"', '0200R' 'zero two hundred Romeo', 'twelve hundred'. The writer reads a whole hour as the hour and 'hundred' ('fifteen hundred', 'zero eight hundred', 'zero zero hundred'), the other minutes as two numbers ('twenty fifteen', 'fourteen thirty') and the minutes 1 to 9 with 'oh' ('fourteen oh five'). The hours 0 to 9 take 'zero' before them, as the military page says; the British 'oh eight thirty' is left out. The 'oh' of the minutes 1 to 9 on the 24-hour clock follows the US page rule for the 12-hour clock; no saved page gives '14:05' itself.",
   "Day periods and noon: Unicode CLDR 49.0.0 en data (cldr49_en_ca-gregorian.json and the en-GB, en-AU, en-CA, en-IN files; cldr49_en_dayPeriods_supplemental.json, commit a4b67247b446fd51b475991017a2481911210c60): the rule set en has midnight at 00:00, noon at 12:00, morning1 from 00:00 to 12:00, afternoon1 from 12:00 to 18:00, evening1 from 18:00 to 21:00 and night1 from 21:00 to 24:00; the wide names are 'in the morning', 'in the afternoon', 'in the evening', 'at night', 'midnight' and 'noon'. en-AU has the noon name 'midday' (CLDR en-AU dayPeriods). On the 12-hour clock with a period, the exact hours 0 and 12 read 'midnight' and 'noon' ('midday' in en-AU); OALD 'noon' (oald_noon_1.html): '12 o'clock in the middle of the day'; OALD 'midnight' (oald_midnight_1.html): '12 o'clock at night'. Every other time reads the hour or the phrase and then the period ('half past eight in the morning', 'twelve thirty in the afternoon'). CLDR puts the hours 00:00 to 11:59 in 'in the morning', so 1:30 reads 'one thirty in the morning'. A phrase that names the next hour takes the period of that hour at minute 0 ('period_of': 'named_hour'): 17:45 reads 'quarter to six in the evening', 20:45 'quarter to nine at night', 12:45 'quarter to one in the afternoon'. The exact hours 0 and 12 read 'midnight' and 'noon', so the band list gives a phrase that names twelve the period before it: 11:45 reads 'quarter to twelve in the morning', 23:45 'quarter to twelve at night'. This rule is the repo owner's design ruling: no source states the period of a phrase with 'to'. All the limits come from CLDR only. The American 'a.m.' and 'p.m.' marks are the caller's.",
-  "The 'units' style has no English source and raises UnsupportedForm; no saved page reads a time with seconds. The tags en-IE, en-NZ and en-ZA have no data."
+  "The 'units' style has no English source and raises UnsupportedForm; no saved page reads a time with seconds. en-IE, en-NZ and en-ZA read as en-GB: the block of en-GB applies to them by its name in 'regions'. Unicode CLDR, read with Babel 2.18.0, gives the long date 'd MMMM y' for en_GB, en_IE and en_NZ and 'dd MMMM y' for en_ZA, all day first; the zero of 'dd' is a digit form only. The en-GB block holds date keys only, so the clock of these tags is the clock of en; CLDR gives the short time 'HH:mm' for en_GB, en_IE and en_ZA and 'h:mm a' for en_NZ, and the writer takes the clock from the caller."
  ],
  "tags": [
   "en",
@@ -15,7 +15,10 @@
   "en-GB",
   "en-AU",
   "en-CA",
-  "en-IN"
+  "en-IN",
+  "en-IE",
+  "en-NZ",
+  "en-ZA"
  ],
  "months": [
   "January",
@@ -240,6 +243,9 @@
   ]
  },
  "regions": {
+  "en-IE": "en-GB",
+  "en-NZ": "en-GB",
+  "en-ZA": "en-GB",
   "en-GB": {
    "date_order": [
     "day",
