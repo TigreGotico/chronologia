@@ -1896,9 +1896,12 @@ class ConstructionMatcher:
         return not articles or (marker > 0
                                 and tokens[marker - 1].text in articles)
 
-    def match(self, tokens: Tuple[Token, ...], veto=None) -> Tuple[Match, ...]:
+    def match(self, tokens: Tuple[Token, ...], veto=None,
+              flag=None) -> Tuple[Match, ...]:
         """The non-overlapping parse winners.
 
+        ``flag`` is an optional ``match -> match`` that adds reasons to a raw
+        candidate before ``veto`` sees it.
         ``veto`` is an optional ``match -> bool`` predicate applied to the raw
         candidates BEFORE the overlap contest (:meth:`_select`).  A vetoed
         candidate is removed up front, so a shorter reading it would otherwise
@@ -1907,6 +1910,9 @@ class ConstructionMatcher:
         must yield to the plain year when it is not clause-final).
         """
         cands = [c for c in self._candidates(tokens) if not c.match.doubt]
+        if flag is not None:
+            cands = [c if (m := flag(c.match)) is c.match
+                     else MatchCandidate(m, c.precedence) for c in cands]
         if veto is not None:
             cands = [c for c in cands if not veto(c.match)]
         return tuple(c.match for c in self._select(cands))

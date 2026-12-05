@@ -144,9 +144,23 @@ The engine holds itself to two tested rules (`test/test_confidence.py`). Take a 
 
 Some dates are also something else. "Avenida 25 de abril" is a street, and "25 de abril" is a date. The library reads the date and says why the reading is weak. A date right after a place noun has `Reason.LOCATION_NAME`. A reading that is sure has no reasons.
 
-`Reason` is a string enumeration with two members. `LOCATION_NAME` ("location_name") is in use for a day and a month that follow a place noun. `HOLIDAY_NAME` ("holiday_name") is for a reading that is also the name of a holiday.
+`Reason` is a string enumeration. Each value is the lower-case member name. `ARTICLE` and `HOMOGRAPH` have the same values as `numtag.Reason`. `REASON_CONFIDENCE` maps each member to its factor.
 
-The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. Each reason has one factor, `LOCATION_NAME` 0.3 and `HOLIDAY_NAME` 0.4. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do.
+| Member | Definition | Example | Factor |
+| :--- | :--- | :--- | ---: |
+| `LOCATION_NAME` | The words are also a place name. | "avenida 25 de abril" | 0.3 |
+| `HOLIDAY_NAME` | The words are also the name of a holiday or of a thing named for one. | "the christmas spirit" | 0.4 |
+| `PROPER_NAME` | The words are also a person's name or another proper name. | "don Domingo" | 0.3 |
+| `ARTICLE` | A number or an ordinal is also the indefinite article. | "one day of winter" | `numtag.ARTICLE_CONFIDENCE` (0.3) |
+| `HOMOGRAPH` | A date word has a more frequent other sense. | "o mar" | 0.4 |
+| `HABITUAL` | The words state a custom, not a point in time. | "ogni inverno" | 0.4 |
+| `CONCESSIVE` | A focus particle makes the date the unlikely case. | "même en plein été" | 0.3 |
+| `SCENE_FRAME` | An indefinite frame sets a scene. | "numa manhã de inverno" | 0.3 |
+| `COUNTED_NOUN` | The number counts the next noun. | "a las 5 personas" | 0.4 |
+
+A rule sets `LOCATION_NAME` for a day and a month that follow a place noun. No rule sets the other members. They are reserved: the readings they name return `None`.
+
+The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range or an open range carries no reasons.
 
 ```python
 from datetime import datetime
@@ -161,10 +175,11 @@ top = extract_candidates("Moro na avenida 25 de abril.", "pt", anchor)[0]
 print(top.confidence, sorted(r.value for r in top.reasons))  # 0.2536 ['location_name']
 ```
 
-The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing.
+The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing. `extract_timespan`, `extract_timespans` and `extract_candidates` take `refuse`. `refuse=frozenset(Reason)` drops every weak reading. `explain` and `extract_duration` take no `refuse`: a duration has no reasons.
 
 ```python
 print(extract_timespan("Moro na avenida 25 de abril.", "pt", anchor, refuse={Reason.LOCATION_NAME}))  # None
+print(extract_candidates("Moro na avenida 25 de abril.", "pt", anchor, refuse=frozenset(Reason)))  # []
 ```
 
 The place nouns are in `marker_place_noun.voc` of each locale. A word of `marker_place_link.voc` may stand between the noun and the date (French "rue du 4 septembre"). A comma, a colon or any other word between the noun and the date leaves the date plain: "la rue, le 4 septembre" and "o hospital abre a 25 de abril" have no reasons.
