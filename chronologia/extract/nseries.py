@@ -93,6 +93,10 @@ def extract_duration(
 ) -> Optional[DurationResult]:
     """Extract a :class:`datetime.timedelta` length from ``text``.
 
+    Returns ``(duration, remainder)`` or ``None``.  Calendar units (month, year,
+    decade) need ``anchor`` (a ``date`` is its midnight); without one they give
+    ``None``.  A non-``str`` ``text`` raises :class:`TypeError`.
+
     Calendar units are added months first, with the day pinned to the new month's last day
     (W3C XML Schema 1.1 Part 2, E.3.3), then the fixed-width units.
     """
@@ -123,7 +127,12 @@ _LENGTH_OWNER_BLOCK = ("before", "after", "in", "ago", "since", "from", "to",
 def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                    calendar_needs_marker: bool = False
                    ) -> Optional[DurationResult]:
-    """The engine-based body of :func:`extract_duration`."""
+    """The engine-based body of :func:`extract_duration`.
+
+    A caller that holds the engine (timespan's trailing "for <duration>") reuses it.
+    With ``calendar_needs_marker`` a calendar unit must follow a duration marker
+    ("for 3 months"), or the result is ``None``.
+    """
     spec = engine.spec
     tokens = engine.tokenize(text)
     fracs = _fraction_words(spec)
@@ -136,7 +145,11 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     n = len(tokens)
 
     def _read_scale(k):
-        """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``."""
+        """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``.
+
+        Thousand words are withheld from the number fold because they head the
+        deep-time frame ("mil milhões de anos"), so a duration count composes them here.
+        """
         j = k
         mult = None
         if j < n and tokens[j].is_number:
@@ -566,7 +579,13 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
 
 @dataclass(frozen=True)
 class TimeMention:
-    """One temporal mention inside a longer text."""
+    """One temporal mention inside a longer text.
+
+    ``span`` and ``token_span`` are half-open.  ``char_span`` indexes the
+    original text, from the tokenizer's offsets; it is ``None`` only when every
+    token was engine-synthesised.  ``confidence`` is a deterministic score in
+    ``(0, 1]``, not a probability, and is left out of equality.
+    """
     span: DateSpan
     text: str
     token_span: Tuple[int, int]
@@ -582,7 +601,12 @@ def extract_timespans(
         *,
         refuse: frozenset = frozenset(),
 ) -> List[TimeMention]:
-    """Every non-overlapping temporal mention in ``text``, in reading order."""
+    """Every non-overlapping temporal mention in ``text``, in reading order.
+
+    ``refuse``: a set of :class:`~chronologia.Reason`; no mention is read from a
+    reading with one of them.  A non-``str`` ``text`` raises :class:`TypeError`;
+    text with no mention gives an empty list.
+    """
     require_text(text, "extract_timespans")
     token = _refused.set(frozenset(refuse))
     try:
@@ -718,6 +742,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 def _merge_ranges(out, tokens, text, engine, anchor):
     """Collapse each adjacent mention pair the single-span range detector reads as one
     "from A to B" / "between A and B" span into a single range mention.
+
+    A slice the range detector rejects (an "and"/"or" list) leaves both mentions.
+    A merged pair consumes both ends, so a range never chains into a third mention.
     """
     if len(out) < 2:
         return out
@@ -792,7 +819,11 @@ _SHARED_SCOPE_CONSTRUCTIONS = {"calendar_date", "month_day_ref"}
 
 
 def _distribute_shared_scope(scored, tokens, engine, anchor):
-    """Re-resolve each earlier ordinal in a shared-trailing-scope list."""
+    """Re-resolve each earlier ordinal in a shared-trailing-scope list.
+
+    English only: the list connectors and articles walked over are English
+    surfaces.  A real range ("from the 2nd to the 6th") never reaches here.
+    """
     if not engine.spec.lang.split("-")[0].lower() == "en":
         return []
     from chronologia.extract.numfold_engine import reindex
@@ -847,6 +878,10 @@ def _char_span(tokens, lo, hi):
 def _sentence_period_between(tokens, lo_idx, hi_idx, text):
     """Whether a literal sentence-final ``.`` sits in ``text`` between token ``lo_idx``
     and token ``hi_idx`` (``lo_idx < hi_idx``, both valid token indices).
+
+    The tokenizer drops a sentence-final ``.`` and keeps an ordinal or decimal
+    dot inside its token, so a ``.`` in the gap between tokens is a clause break
+    ("um 14 Uhr. Bitte") and "15. Juni" is not.
     """
     for i in range(lo_idx, hi_idx):
         a, b = tokens[i], tokens[i + 1]
@@ -923,6 +958,9 @@ def _extend_cluster_for_duration(span, text, end_char, boundary, engine):
 def _cluster_resolved(resolved, tokens, spec, text=None):
     """Group resolved ``(match, res)`` pairs into clusters of matches the single-span
     composer would fuse into ONE reading.
+
+    Between two matches only claimed tokens or glue words may stand, and no
+    punctuation: a comma leaves an empty token gap ("monday at 9, friday at 5").
     """
     if not resolved:
         return []
@@ -983,7 +1021,12 @@ _UNIT_FREQ = {"day": "DAILY", "week": "WEEKLY", "month": "MONTHLY",
 
 
 class RecurrenceResult(NamedTuple):
-    """Return of :func:`extract_recurrence`: a rule and the leftover text."""
+    """Return of :func:`extract_recurrence`: a rule and the leftover text.
+
+    A movable feast gives a :class:`~chronologia.recurrence.HolidayRecurrence`
+    and a whole jurisdiction a :class:`~chronologia.recurrence.JurisdictionHolidays`;
+    both expand to real dates but have no RRULE.
+    """
     recurrence: Union[Recurrence, HolidayRecurrence, JurisdictionHolidays]
     remainder: str
 
@@ -996,6 +1039,11 @@ def extract_recurrence(
 ) -> Optional[RecurrenceResult]:
     """Map a recurring phrase onto an RFC 5545
     :class:`~chronologia.recurrence.Recurrence`.
+
+    Returns ``(recurrence, remainder)`` or ``None``.  A movable feast gives a
+    :class:`~chronologia.recurrence.HolidayRecurrence`, which has no RRULE.
+    ``impossible="raise"`` raises :class:`~chronologia.ImpossibleDateError` for a
+    date the calendar rejects.  A non-``str`` ``text`` raises :class:`TypeError`.
     """
     got = _read_recurrence(text, lang, anchor)
     return None if got in (None, _NEVER_OCCURS) else got[0]
@@ -1132,6 +1180,10 @@ def _unread_date_never_occurs(rec, consumed, ctx):
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
+
+    RFC 5545 has no window-end part, so only the start is pinned.  Both ends must
+    read as pure clock times; a date range ("from june to august") is left for
+    :func:`_apply_range_bound`, and "9 to 5" is never the "N minutes to H" idiom.
     """
     from dataclasses import replace as _replace
     if isinstance(rec, (HolidayRecurrence, JurisdictionHolidays)) or rec.until is not None:
@@ -1374,6 +1426,8 @@ def _range_words(rec, consumed, ctx, text, lang, anchor):
     """The tokens of the unconsumed "until" words that join the two bounds of a range,
     the tokens of its left bound with its lead word, and the span reading of the
     range.
+
+    In "every friday until june" the until word has no left bound, so it bounds the rule.
     """
     tokens = ctx.tokens
     runs = _marker_runs(tokens, ctx.until_words, consumed)
@@ -1453,6 +1507,9 @@ def _ground_until(rec, text, ctx, lang, anchor):
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a trailing ``until <date>`` (-> UNTIL) or ``for <duration>`` (-> COUNT)
     bound onto ``rec``, extending ``consumed`` over the words it reads.
+
+    A bound the engine cannot ground stays in the remainder.  Markers may be
+    multi-word ("timp de") and postposed (fi "asti"); the leading reading is tried first.
     """
     from dataclasses import replace as _replace
     tokens = ctx.tokens
@@ -1544,6 +1601,12 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a stranded "from A to B" / "between A and B" range clause onto ``rec``,
     extending ``consumed`` over the words it reads.
+
+    A weekday range folds into BYDAY (inclusive, wraps: friday..monday); any
+    other range sets UNTIL from its right end and clears COUNT (RFC 5545 allows
+    one of them).  R94: a sentence may hold more than one range clause, so this
+    loops until a scan claims nothing.  A bare-number range ("from 1 to 2") never
+    grounds a date; :func:`_apply_clock` may read it later.
     """
     from dataclasses import replace as _replace
     if isinstance(rec, (HolidayRecurrence, JurisdictionHolidays)):
@@ -1719,6 +1782,10 @@ def _apply_year_scope(rec, consumed, ctx, lang, anchor):
     """Fold a trailing whole-YEAR scope ("next year", "this year", "in 2027", a bare
     "2028") onto ``rec`` as ``UNTIL``, extending ``consumed`` over the words it
     reads, instead of stranding it in the remainder.
+
+    UNTIL is the span's end, so "next year" and "until 2028" give the same
+    instant.  Recurrence has no DTSTART, so only the upper edge is kept.  An existing
+    UNTIL/COUNT wins; on a holiday rule the extraction refuses.
     """
     from dataclasses import replace as _replace
     tokens = ctx.tokens
@@ -1754,7 +1821,11 @@ def _apply_year_scope(rec, consumed, ctx, lang, anchor):
 
 
 def _count_from_duration(freq, td, interval=1):
-    """Occurrence count a duration spans at ``freq`` and ``interval``."""
+    """Occurrence count a duration spans at ``freq`` and ``interval``.
+
+    DAILY counts day 0, so ``ceil(d / interval)``: "every 2 days for a year" is
+    183.  MONTHLY/YEARLY give ``None``: a length in days is no count of months.
+    """
     if freq == "DAILY":
         return -(-td.days // interval) or None
     if freq == "WEEKLY":
@@ -1915,7 +1986,12 @@ def _recur_ctx(text, lang, anchor):
 
 
 def _freq_map(connectors):
-    """Lone frequency adverbs -> ``(FREQ, interval)``."""
+    """Lone frequency adverbs -> ``(FREQ, interval)``.
+
+    "biweekly" is every two weeks, the more common sense in Merriam-Webster's
+    usage note; the "twice a week" sense is not read (it needs a count per
+    period, which RRULE has no part for).  "quarterly" is every three months.
+    """
     out = {}
     for key, freq in (("freq_daily", "DAILY"), ("freq_weekly", "WEEKLY"),
                       ("freq_monthly", "MONTHLY"), ("freq_yearly", "YEARLY")):
@@ -1929,13 +2005,20 @@ def _freq_map(connectors):
 
 
 def _weekend_byday(ctx):
-    """The locale's weekend as a ``BYDAY`` tuple."""
+    """The locale's weekend as a ``BYDAY`` tuple.
+
+    The two days from the locale's ``weekend_start`` (Thursday in ar/he, Friday in fa).
+    """
     s = ctx.weekend_start
     return ((None, s % 7), (None, (s + 1) % 7))
 
 
 def _weekday_here(ctx, tok, plural_ok):
-    """The weekday a token names, optionally allowing a derived ``-s`` plural."""
+    """The weekday a token names, optionally allowing a derived ``-s`` plural.
+
+    Plurals are licensed only by position (an ``every`` frame with an ordinal or
+    "last"): pt "domingos" is also a surname, so it is not global vocabulary.
+    """
     wd = ctx.weekdays.get(tok.text)
     if wd is not None or not plural_ok:
         return wd
@@ -2176,7 +2259,11 @@ def _scoped_rule(ctx, m, scope, start):
 
 
 def _nth_weekday_of_year(ordn, wd, interval=1):
-    """The ``ordn``-th ``wd`` of the whole calendar year."""
+    """The ``ordn``-th ``wd`` of the whole calendar year.
+
+    RFC 5545: a signed BYDAY under ``FREQ=YEARLY`` ("last monday of the year" ->
+    ``BYDAY=-1MO``); ``interval`` gives ``INTERVAL=N``.
+    """
     kw = {"interval": interval} if interval != 1 else {}
     return _build_every("yearly", byday=((ordn, wd),), **kw)
 
@@ -2214,7 +2301,13 @@ def _list_region_stop(ctx, tok):
 
 
 def _ordinal_list(ctx):
-    """``<ord> and <ord> [and <ord>...] <weekday> [of [every] month]``."""
+    """``<ord> and <ord> [and <ord>...] <weekday> [of [every] month]``.
+
+    "the first and third monday" is one BYDAY list (RFC 5545 3.3.10:
+    ``BYDAY=1MO,3MO``).  The number fold merges "first and third" into one
+    token, so this finder reads ``ctx.pretokens`` and folds each group alone.
+    A list cannot be an INTERVAL, so the "of the month" tail is optional.
+    """
     p = ctx.pretokens
     n = len(p)
     for w in range(1, n):
@@ -2283,7 +2376,10 @@ def _ordinal_list(ctx):
 
 
 def _is_ordinal_surface(tok):
-    """Whether a folded number token was written as an **ordinal**."""
+    """Whether a folded number token was written as an **ordinal**.
+
+    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
+    """
     import re
     if not tok.is_number:
         return False
@@ -2319,7 +2415,11 @@ def _of_month_name_tail(ctx, r):
 
 
 def _recur_once(ctx):
-    """``[one] once a <unit> [on <weekday>]`` -> the plain per-period frequency."""
+    """``[one] once a <unit> [on <weekday>]`` -> the plain per-period frequency.
+
+    Only a count of one maps: "uma vez" reads, "duas vezes por semana" does not,
+    because a count per period needs an RRULE part that does not exist.
+    """
     t = ctx.tokens
     n = len(t)
     for i, j in sorted(_marker_runs(t, ctx.once_words, set())):
@@ -2474,7 +2574,11 @@ def _preposed_monthday(ctx, t, i):
 
 
 def _recur_repeated_numeral(ctx):
-    """``<from> N <in> N <unit>`` -> ``FREQ=<unit>;INTERVAL=N``."""
+    """``<from> N <in> N <unit>`` -> ``FREQ=<unit>;INTERVAL=N``.
+
+    pt "de quinze em quinze dias", es "de quince en quince días".  The two
+    numerals must match; "de dois em três dias" refuses.
+    """
     if not ctx.from_words or not ctx.in_words:
         return None
     t = ctx.tokens
@@ -2505,6 +2609,9 @@ def _recur_every(ctx):
     """``every [other|N] (<weekday> | <unit> | weekday-word)``, plus the **elliptical**
     nth-weekday / day-of-month readings that drop the "of the month" tail ("every
     last friday", "every 1st").
+
+    The ellipsis needs an explicit ``every``: a bare "last friday" is one date.
+    nl "om de" with no numeral means every other unit ("om de week"), interval 2.
     """
     t = ctx.tokens
     n = len(t)
@@ -2817,6 +2924,9 @@ def _yearly_recur_qualifiers(ctx, engine, date_matches, idx):
     """Scan a ``YEARLY`` adverb's tail for a month qualifier ("in <month>") and a day
     qualifier ("on [the] <Nth>") in either order, folding both when the month is
     present.
+
+    A day with no month ("annually on the 1st") gives ``None``; a month with no
+    day defaults to day 1.
     """
     day = None
     month = None
@@ -2845,6 +2955,8 @@ def _yearly_recur_qualifiers(ctx, engine, date_matches, idx):
 def _skip_clock_at(ctx, lang, idx):
     """The end index just past a clock ("at 9"/"at 9:30") construction anchored EXACTLY
     at token *idx*, or ``None`` when none sits there.
+
+    The clock tokens stay unconsumed, so :func:`_apply_clock` reads the hour later.
     """
     t = ctx.tokens
     if not (idx < len(t) and t[idx].text in ctx.at_words):
@@ -2945,7 +3057,11 @@ def _recur_freq_word(ctx):
 
 
 def _recur_weekday_dayword_bare(ctx):
-    """``<weekday[, weekday ...]> <PLURAL day-word>`` -> WEEKLY;BYDAY=<days>."""
+    """``<weekday[, weekday ...]> <PLURAL day-word>`` -> WEEKLY;BYDAY=<days>.
+
+    Turkish: only the plural day-word ("cuma günleri") marks the recurrence;
+    the singular "cuma günü" names one date and stays unread.
+    """
     if not ctx.recur_day_word:
         return None
     t = ctx.tokens
@@ -2990,7 +3106,12 @@ def _recur_habitual_weekday(ctx):
 
 
 def _recur_holiday(ctx):
-    """``every <holiday>`` -> the holiday's yearly recurrence."""
+    """``every <holiday>`` -> the holiday's yearly recurrence.
+
+    A movable feast (Easter, the eids) has no RRULE and gives a
+    :class:`~chronologia.recurrence.HolidayRecurrence`.  A "year" unit and an "on"
+    filler may stand before the holiday word ("every year on christmas").
+    """
     if not ctx.holidays:
         return None
     from chronologia.civil_holidays import (FixedRule, NthWeekdayRule,
@@ -3071,6 +3192,9 @@ def _recur_holiday(ctx):
 def _recur_jurisdiction_holidays(ctx):
     """``every holiday in <jurisdiction>`` -> the jurisdiction's whole holiday calendar,
     a :class:`~chronologia.recurrence.JurisdictionHolidays`.
+
+    The jurisdiction must resolve through ``ctx.jurisdictions``; an unknown name
+    does not match.
     """
     if not ctx.jurisdictions or not ctx.holiday_words:
         return None

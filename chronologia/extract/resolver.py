@@ -181,8 +181,10 @@ _WEEK_START = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
 
 
 class ResolverInvariant(Exception):
-    """A handler reached a state that a consistent grammar/locale should make unreachable
-    (an exhaustive elif fell through on an unmapped unit/kind)."""
+    """A handler reached a state that a consistent grammar/locale should make unreachable.
+
+    Not a ValueError/KeyError on purpose: the degrade-to-None guard in the
+    dispatch must not catch it, so a mis-mapped unit fails loudly in tests."""
 
 #: the parts of an ISO-8601 week designator token ("2026-W01", "2026-W1-3")
 _ISOWEEK_PARTS = re.compile(r"(?P<year>\d{4})-[wW](?P<week>\d{1,2})"
@@ -207,7 +209,10 @@ def _shift_units(dt: datetime, kind: str, n: int):
 
 
 #: How many years a bare day-and-month may be rolled forward while looking for a year
-#: that actually holds it.
+#: that actually holds it: the widest 29 February gap, 1896 to 1904.  A day no year
+#: holds (Feb 30) runs the range out and is declined.  The bound is also wider than
+#: the gaps the Hebrew 19-year and Hijri 30-year cycles leave between two
+#: occurrences of the same date.
 _ROLL_YEAR_LIMIT = 9
 
 
@@ -749,7 +754,8 @@ class Resolver:
 
     def _resolve_named_day_span_idiom(self, match, anchor):
         """British/Irish idiom "a week today", "a fortnight tomorrow", "two weeks today": N
-        whole-day units *after* the day a DAY_WORD names."""
+        whole-day units *after* the day a DAY_WORD names: "a week tomorrow" is one week
+        from tomorrow (Cambridge/Collins)."""
         unit_kind = self.spec.units[match.slots["UNIT"].text]
         days = self._DAY_UNIT_DAYS.get(unit_kind)
         if days is None:                            # only day-granular units
@@ -763,7 +769,11 @@ class Resolver:
         the same day one or two weeks on (TLFi s.v. "huit": "En huit. Le même jour de la
         semaine suivante"). There the coming weekday plus a week is also the weekday of
         next week (Larousse s.v. "huit": "Lundi, mardi en huit, lundi, mardi de la
-        semaine prochaine")."""
+        semaine prochaine").
+
+        A weekday reads only on or after the anchor's weekday in the locale's week: only
+        there do the two readings (Larousse, TLFi) name the same day; before it they are
+        a week apart, so the phrase refuses."""
         weeks = week_idiom_weeks(match.slots["WEEK_IDIOM"], self.spec)
         if weeks is None:
             return None
@@ -1414,12 +1424,10 @@ class Resolver:
     _resolve_nongregorian_date = _resolve_reckoned_date
 
     def _resolve_iso_date(self, match, anchor):
-        """An ISO-8601 year-first literal: full date or day-less year-month. *
-        ``YYYY-MM-DD`` / ``YYYY/MM/DD`` / ``YYYY.MM.DD`` (the Hungarian civil form) -> a
-        **day-wide** span, exactly as the strict ISO date always did; * ``YYYY-MM`` (the
-        ISO year-month, dash only) -> the **month-wide** span the named month occupies,
-        reusing the same :func:`_gregorian_month_span` width "June 2027" and
-        ``calendar_date`` use."""
+        """An ISO-8601 year-first literal: full date or day-less year-month.
+
+        ``YYYY-MM-DD`` / ``YYYY/MM/DD`` / ``YYYY.MM.DD`` (the Hungarian civil form) is
+        day-wide; ``YYYY-MM`` (dash only) is month-wide, as "June 2027" is."""
         parts = re.split(r"[/.-]", match.slots["ISO"].text)
         if len(parts) == 2:                              # year-month, no day
             y, m = int(parts[0]), int(parts[1])
@@ -1437,7 +1445,11 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_numeric_date(self, match, anchor):
-        """A numeric date ("12/11/2024", "5-6-24", "15.06.2020"), day-wide."""
+        """A numeric date ("12/11/2024", "5-6-24", "15.06.2020"), day-wide.
+
+        The locale's ``dmy`` decides the order, except that a month component
+        above 12 swaps with a valid one ("13/12/2024" is 13 December), as
+        dateutil's dayfirst heuristic does."""
         # the dotted civil date may be written with a space after each dot ("15. 6.
         # 2020"); strip the separator's surrounding whitespace so each component is
         # bare digits and the two-digit year pivot still measures length correctly.
@@ -1481,8 +1493,8 @@ class Resolver:
     def _resolve_numeric_day_month(self, match, anchor):
         """A slash day and month with no year ("25/12"): the next time that day comes
         round, as a bare day-and-month reads (class 3). A locale declares the
-        construction when CLDR writes its numeric day and month that way: CLDR 49 gives
-        pt and pt-PT the pattern "dd/MM" for the skeletons ``Md`` and ``MMdd``
+        construction when CLDR writes its numeric day and month that way:
+        CLDR 49 gives pt and pt-PT the pattern "dd/MM" for the skeletons ``Md`` and ``MMdd``
         (``availableFormats``)."""
         tok = match.slots.get("DAYMONTH") or match.slots["PADDAYMONTH"]
         first, second = (int(part) for part in tok.text.split("/"))
@@ -2612,9 +2624,13 @@ class Resolver:
                           self._consumed(match))
 
     def _zone_tzinfo(self, zone_tok):
-        """Parse a bound ZONE token into a tzinfo, or ``None`` when no zone is present. * a
-        bare RFC/ISO signed numeric offset ("-0500", "+05:30", "-08:00"): hours = the
-        leading digits, minutes = the trailing two."""
+        """Parse a bound ZONE token into a tzinfo, or ``None`` when no zone is present.
+
+        Three shapes give a fixed offset: "utc"/"gmt" with an optional signed tail
+        ("utc+2"); a curated abbreviation ("est", "cet") from the
+        ``clock_zone_<minutes>.voc`` tables, with ambiguous ones (IST, CST) left out;
+        and a signed numeric offset ("-0500", "+05:30").  A city phrase from
+        ``zone_cities.json`` ("new york time") gives a DST-aware ZoneInfo."""
         if zone_tok is None:
             return None
         from datetime import timezone
@@ -2799,7 +2815,9 @@ class Resolver:
                     and self.spec.conventions.bare_half_past):
                 # British-colloquial additive bare half: "half nine" == 09:30, i.e.
                 # half *past* the stated hour (the opposite of the
-                # Continental-Germanic "halb neun" == 08:30).
+                # Continental-Germanic "halb neun" == 08:30).  "quarter nine" is not
+                # English, so a bare quarter refuses unless the locale opts in
+                # (bare_quarter_past: "सवा एक" == 01:15).
                 offset = self.spec.clock_fractions[frac_tok.text]
                 if offset != 30 and not self.spec.conventions.bare_quarter_past:
                     return None
@@ -2807,7 +2825,9 @@ class Resolver:
             elif (frac_tok is not None and dir_tok is None
                     and self.spec.conventions.bare_half_to):
                 # Continental-Germanic "halb neun"/"halv nio" == the half *before*
-                # nine (08:30).
+                # nine (08:30).  A bare quarter ("viertel neun") is regionally
+                # ambiguous and refuses, unless the locale counts toward the hour
+                # (bare_quarter_to: Hungarian "negyed kilenc" == 08:15).
                 offset = self.spec.clock_fractions[frac_tok.text]
                 if offset != 30 and not self.spec.conventions.bare_quarter_to:
                     return None
@@ -2834,6 +2854,7 @@ class Resolver:
                 # the small hours as AM and the late evening as PM (cf. CLDR
                 # day-period bands for ar: night starts at 00:00 and morning at
                 # ~06:00).
+                # 13 to 17 is the afternoon, never the night ("às 15 da noite").
                 if 13 <= spoken_hour <= 17:
                     return None
                 if hour == 12:
@@ -2850,7 +2871,8 @@ class Resolver:
                 # contradictory ("13 pm", "0 am") and names no time -- decline,
                 # exactly as the numeric literal overflow guards do ("13:60" -> None),
                 # rather than silently drop the meridiem and return a confident wrong
-                # hour.
+                # hour.  A day-part word is not an am/pm marker: Finnish "kello 21
+                # illalla" is 21:00, refused only when the hour is outside the band.
                 dp_name = self.spec.dayparts.get(meridiem.text)
                 if bare_12h and not 1 <= spoken_hour <= 12:
                     if dp_name is not None and _hour_in_daypart(dp_name, hour):
@@ -2862,7 +2884,8 @@ class Resolver:
                 # Only a 24-hour clock reaches here with an hour of 0 or from 13. A
                 # morning marker past noon ("15:00 da manhã", "15:30 am") is as
                 # contradictory as the spoken "às 15 da manhã" above, unless the hour
-                # lies in the marker's own day-part band.
+                # lies in the marker's own day-part band.  A night word on the am
+                # half keeps the evening from 18:00 ("23:30 nachts").
                 if off == 0 and spoken_hour >= 13 and not in_band and not (
                         meridiem.text in self.spec.am_night_meridiems
                         and spoken_hour >= 18):

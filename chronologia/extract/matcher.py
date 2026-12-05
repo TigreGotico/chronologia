@@ -59,7 +59,9 @@ def _calendar_for_surface(spec: LangSpec, surface: str):
     return None
 
 
-#: The years a bare numeral may name.
+#: The years a bare numeral may name: four digits CE, five for the Holocene
+#: Era (HE = CE + 10000).  Every path that reads a year from a number uses
+#: this one window, so a larger magnitude is refused.
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
@@ -159,11 +161,12 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # that grounds on a year -- calendar_date, weekend_of_month, quarter_ref --
         # can compose with an era-qualified year exactly like the dedicated
         # era_bc/era_ad constructions do, instead of silently reading the number as a
-        # bare (common-era) Gregorian year and stranding the marker as remainder. *
-        # Buddhist Era's "be" marker is guarded to fire ONLY at end-of-clause
-        # everywhere else in the grammar (see era_buddhist_be construction)
-        # specifically because it collides with the common English verb "be" ("will
-        # june be there").
+        # bare Gregorian year and stranding the marker.  BC/AD only, on purpose:
+        # calendar-backed eras (hijri, solar_hijri) count another calendar's
+        # months, so they cannot share a Gregorian MONTH slot; and the Buddhist
+        # "be" collides with the verb ("will june be there") and this slot has no
+        # end-of-clause guard, while a resolver decline does not retry a shorter
+        # match.
         return _is_era_marker(token, spec)
     if name == "YEAR":
         # a bare number reads as a year when it is too big to be a day/count (>=32) or
@@ -301,18 +304,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
             return False
         return len(m.group(1)) == 2 if name == "PADCLOCK" else True
     if name == "HOUR":
-        # an hour is an integer count -- a dotted decimal ("7.42") is the timetable
-        # clock's HH.MM, handled by DOTCLOCK, not an hour whose fractional minutes get
-        # silently truncated to :00. The guard must only reject a REAL decimal tail (a
-        # digit right after the dot), not every dot in ``raw``: an ``ordinal_dot``
-        # locale's tokenizer folds a sentence-final period straight after a bare hour
-        # ("a las 10.", "klokken 10.") into the token's ``raw`` (``\d+\.(?!\d)`` --
-        # the dot is deliberately NOT followed by a digit, so it can never be a
-        # decimal tail), and a literal ``"." not in token.raw`` check used to veto
-        # that token as a clock hour exactly like a genuine "7.42" timetable decimal
-        # -- stranding the whole date+time merge outside English (whose tokenizer
-        # never folds the trailing dot into ``raw`` in the first place, so it never
-        # hit this guard).
+        # An hour is an integer: a dotted decimal ("7.42") is DOTCLOCK.  Only a
+        # digit after the dot is a decimal tail; an ordinal_dot tokenizer keeps a
+        # sentence-final period in ``raw`` ("a las 10."), which stays an hour.
         return (token.is_number and not re.search(r"\.\d", token.raw)
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
@@ -320,6 +314,7 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "QUARTS":
         # the quarter *count* of the Catalan sistema de campanar ("dos quarts de
         # deu"): how many quarters of the coming hour have already struck.
+        # 0..9 binds a nonsense count so the resolver refuses it explicitly.
         return token.is_number and 0 <= (token.value or 0) <= 9
     if name == "FRACTION":
         return token.text in spec.clock_fractions
@@ -450,7 +445,14 @@ def _counted_refused_unit_before(tokens: Tuple[Token, ...], start: int,
 
 def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
-    """Is the day-part word at ``index`` a named day that a noun owns?"""
+    """Is the day-part word at ``index`` a named day that a noun owns?
+
+    True after "<determiner> <noun> <of_bare>": "la fiesta de mañana" is
+    tomorrow's.  After a verb, "muy" or at the start it is the adverb
+    (Diccionario Vox, «mañana» sense 5: "de mañana loc. adv. Al amanecer, en
+    las primeras horas del día"; sense 7: "muy de mañana loc. adv. Muy
+    temprano, de madrugada").
+    """
     if (index < 2 or tokens[index].text not in spec.named_days
             or tokens[index - 1].text not in spec.connectors.get("of_bare", ())):
         return False
@@ -508,10 +510,14 @@ def _digit_week_numeral(token: Token, spec: LangSpec) -> bool:
 
 def week_idiom_state(tokens: Tuple[Token, ...], i: int,
                      spec: LangSpec) -> Optional[str]:
-    """What the week idiom ("jeudi en huit") that may open at ``i`` is. ``"open"``
-    otherwise: the next word may be the noun the numeral counts ("en huit manches"),
-    another idiom is joined to it ("vendredi en huit, ou en quinze"), or the numeral is
-    in digits ("jeudi en 8"), which no source attests."""
+    """What the week idiom ("jeudi en huit") that may open at ``i`` is.
+
+    ``None``: no idiom opens there.  ``"unit"``: a unit word follows ("en huit
+    heures" counts hours).  ``"ok"``: the idiom ends the text, or a break, a
+    listed follower, a day part, a meridiem or a clock follows.  ``"open"``:
+    anything else, e.g. the noun the numeral counts ("en huit manches") or a
+    digit numeral ("jeudi en 8"), which no source attests.
+    """
     if not spec.week_idioms or i < 1 or i + 1 >= len(tokens):
         return None
     if tokens[i].text not in spec.connectors.get("week_idiom_in", frozenset()):
@@ -1261,8 +1267,11 @@ class ConstructionMatcher:
                     # clock: "June 15 in the morning" tokenises the day number "15" as
                     # a HOUR under the "at? HOUR in? article? MERIDIEM" order, whose
                     # 4-token span then out-spans the 2-token "June 15" calendar_date
-                    # in _select -- so the clock hijacks the day-of-month and strands
-                    # the month.
+                    # in _select -- so the clock hijacks the day-of-month.  Veto a
+                    # HOUR right after a MONTH (one article may stand between).  Only
+                    # the bare reading: Catalan "les" is both "at" and the article,
+                    # so with CLOCKDIR/FRACTION ("les nou i quart") the veto would
+                    # drop a real clock.
                     if (name == "clock_time" and "HOUR" in slots
                             and "CLOCKDIR" not in slots
                             and "FRACTION" not in slots):
@@ -1430,7 +1439,10 @@ class ConstructionMatcher:
 
     @staticmethod
     def _select(candidates: List[MatchCandidate]) -> List[MatchCandidate]:
-        """Pick the non-overlapping winners: longest span, then precedence."""
+        """Pick the non-overlapping winners: longest span, then precedence.
+
+        Runs before resolution, so a winner stands even if the resolver
+        declines it; confidence ranking is a separate question."""
         ordered = sorted(candidates,
                          key=lambda c: (-c.match.length, c.precedence,
                                         c.match.span[0]))
@@ -1467,7 +1479,11 @@ class ConstructionMatcher:
 
     def match(self, tokens: Tuple[Token, ...], veto=None,
               flag=None) -> Tuple[Match, ...]:
-        """The non-overlapping parse winners."""
+        """The non-overlapping parse winners.
+
+        ``flag`` (match -> match) adds reasons first; ``veto`` (match -> bool)
+        drops candidates before the overlap contest, so a shorter reading
+        survives instead of losing to a winner the caller declines."""
         cands = [c for c in self._candidates(tokens) if not c.match.doubt]
         if flag is not None:
             cands = [c if (m := flag(c.match)) is c.match
