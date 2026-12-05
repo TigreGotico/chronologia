@@ -71,15 +71,21 @@ def _stored() -> dict:
         return json.load(fh)
 
 
+def stored(tag: str) -> set:
+    """The stored misses of a tag; a regional tag with no entry has the base list."""
+    table = _stored()
+    return set(table.get(tag, table.get(tag.split("-")[0], ())))
+
+
 @pytest.mark.parametrize("tag", TAGS)
 def test_no_new_miss(tag):
-    new = set(misses(tag)) - set(_stored().get(tag, ()))
+    new = set(misses(tag)) - stored(tag)
     assert not new, sorted(new)
 
 
 @pytest.mark.parametrize("tag", TAGS)
 def test_no_stale_miss(tag):
-    stale = set(_stored().get(tag, ())) - set(misses(tag))
+    stale = stored(tag) - set(misses(tag))
     assert not stale, f"reads right now, remove from the file: {sorted(stale)}"
 
 
@@ -88,7 +94,14 @@ def test_stored_tags_are_written():
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--update"]:
-    table = {tag: list(found) for tag in TAGS if (found := misses(tag))}
+    table = {}
+    for tag in TAGS:
+        base = tag.split("-")[0]
+        if tag == base:
+            if misses(tag):
+                table[tag] = list(misses(tag))
+        elif misses(tag) != misses(base):
+            table[tag] = list(misses(tag))
     with open(_MISSES, "w", encoding="utf8") as fh:
         json.dump(table, fh, indent=1, sort_keys=True)
         fh.write("\n")
