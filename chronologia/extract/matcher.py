@@ -762,6 +762,9 @@ class ConstructionMatcher:
         self.spec = compiled.spec
         self._lead_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("lead_orders", ()))
+        self._lead_words = frozenset().union(
+            self.spec.weekdays, self.spec.named_days,
+            *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
         # plural surfaces of the period nouns: units, weekends, quarters
         connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
@@ -1271,19 +1274,28 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
-                    # No punctuation between the hour and its minute ("he
-                    # scored three, twenty").  A lead order (``lead_orders``)
-                    # also needs a clock lead before the hour, never a noun
-                    # ("room three twenty in the afternoon").
-                    if name == "clock_time" and "HOUR" in slots:
-                        _h = slots["HOUR"].index
-                        if "MINUTE" in slots and any(
-                                t.break_before for t in
-                                tokens[_h + 1:slots["MINUTE"].index + 1]):
+                    # No punctuation between an hour and the minute right
+                    # after it ("he scored three, twenty"); a lead order
+                    # (``lead_orders``) also refuses punctuation anywhere
+                    # between them and needs a clock lead before the hour,
+                    # never a noun ("room three twenty in the afternoon").
+                    # A minute with its unit after a comma on an older order
+                    # still reads ("um 3 Uhr, 20 Minuten").
+                    if name == "clock_time" and "MINUTE" in slots:
+                        _h = slots["HOUR"].index if "HOUR" in slots else -1
+                        _m = slots["MINUTE"].index
+                        if _m == _h + 1 and tokens[_m].break_before:
                             continue
-                        if (order.raw in self._lead_orders
-                                and not self._clock_lead(tokens, _h)):
+                        if order.raw in self._lead_orders and (
+                                any(t.break_before
+                                    for t in tokens[_h + 1:_m + 1])
+                                or not self._clock_lead(tokens, _h)):
                             continue
+                    elif (name == "clock_time" and self._lead_orders
+                          and order.raw in self._lead_orders
+                          and not self._clock_lead(tokens,
+                                                   slots["HOUR"].index)):
+                        continue
                     # A bare hour that is really a day-of-month is a date, not a
                     # clock: "June 15 in the morning" tokenises the day number "15" as
                     # a HOUR under the "at? HOUR in? article? MERIDIEM" order, whose
@@ -1386,11 +1398,7 @@ class ConstructionMatcher:
             i -= 1
         if i < 0 or tokens[i + 1].break_before:
             return True
-        con = self.spec.connectors
-        text = tokens[i].text
-        return (any(text in con.get(key, frozenset()) for key in _CLOCK_LEADS)
-                or text in self.spec.weekdays
-                or text in self.spec.named_days)
+        return tokens[i].text in self._lead_words
 
     def _flag_place_names(self, tokens: Tuple[Token, ...],
                           cands: List[MatchCandidate]) -> List[MatchCandidate]:

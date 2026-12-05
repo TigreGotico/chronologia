@@ -209,6 +209,17 @@ KEEPS = [
     ("de", "von drei bis fünf Uhr nachmittags", (6, 1, 15, 0)),
     ("de", "Viertel nach drei nachmittags", (6, 1, 15, 15)),
     ("de", "drei Stunden zwanzig Minuten", None),
+    # a minute with its unit after a comma still reads
+    ("de", "um 15 Uhr, 20 Minuten", (6, 1, 15, 20)),
+    ("de", "um 3 Uhr, 20 Minuten", (6, 1, 3, 20)),
+    ("de", "3 Uhr, 20 Minuten", (6, 1, 3, 20)),
+    ("de", "es ist 3 Uhr, 20 Minuten", (6, 1, 3, 20)),
+    ("de", "drei Uhr, zwanzig Minuten", (6, 1, 3, 20)),
+    ("fr", "à 3 heures, 20 minutes", (6, 1, 3, 20)),
+    ("fr", "à trois heures, vingt minutes", (6, 1, 3, 20)),
+    # punctuation right after the hour: "at 3" only, "20 pm" stays over
+    ("en", "at 3, 20 pm", (6, 1, 3, 0)),
+    ("en", "at 3 – 20 pm", (6, 1, 3, 0)),
 ]
 
 
