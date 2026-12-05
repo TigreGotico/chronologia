@@ -186,7 +186,9 @@ def attach(tokens: Tuple[Token, ...], text: str,
             continue
         if t.char_start == m.char_span[0]:
             before = _words_before(tokens, i, text)
-            if (last_end is not None
+            # a mention that starts inside a token ("d'un") has no first
+            # token, so it opens no range
+            if (last_first is not None
                     and _closes_range(tokens, last_end, i, text)):
                 # a cue of up to three words, the mention, up to two words
                 # and the closing word: a run of mentions keeps a window of
