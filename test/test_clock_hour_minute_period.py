@@ -102,7 +102,7 @@ def test_hour_minute_period_reads(lang, text, hm):
     ("en", "call me three twenty in the afternoon"),
     ("en", "three to twenty in the afternoon"),
     ("en", "nineteen twenty in the morning"),
-    ("en", "room three twenty pm is free"),
+    ("en", "room three twenty in the afternoon is free"),
     ("en", "he scored three, twenty pm"),
 ])
 def test_ruled_no_reading(lang, text):
@@ -222,3 +222,40 @@ def test_reading_stays(lang, text, want):
     assert r is not None
     s = r.span.start_datetime
     assert (s.month, s.day, s.hour, s.minute) == want
+
+
+# A connector before the hour keeps the clock: (start, end) of the span,
+# by hand. "by", "around" and "the meeting is" read the instant; "before"
+# and "until" read up to the end of the named minute.
+LEADS = [
+    ("en", "by three thirty pm", (15, 30), (15, 31)),
+    ("en", "around seven thirty pm", (19, 30), (19, 31)),
+    ("en", "before eight fifteen am", (0, 0), (8, 16)),
+    ("en", "by eleven fifteen tonight", (23, 15), (23, 16)),
+    ("en", "the meeting is three thirty pm", (15, 30), (15, 31)),
+    ("en", "by three thirty in the afternoon", (15, 30), (15, 31)),
+    ("en", "around seven thirty in the evening", (19, 30), (19, 31)),
+    ("en", "until six forty five in the evening", (0, 0), (18, 46)),
+    ("en", "room three twenty pm is free", (15, 20), (15, 21)),
+    ("da", "indtil tre tyve om eftermiddagen", (0, 0), (15, 21)),
+    ("da", "før tre tyve om eftermiddagen", (0, 0), (15, 21)),
+    ("es", "hasta las tres veinte de la tarde", (0, 0), (15, 21)),
+    ("es", "antes de las tres veinte de la tarde", (0, 0), (15, 21)),
+    ("nl", "tot drie uur twintig 's middags", (0, 0), (15, 21)),
+    ("ca", "fins a les sis i deu de la tarda", (0, 0), (18, 11)),
+]
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    pytest.param(*row, id=f"{row[0]}-{row[1]}") for row in LEADS])
+def test_connector_before_hour_keeps_clock(lang, text, start, end):
+    r = extract_timespan(text, lang, ANCHOR)
+    assert r is not None
+    s, e = r.span.start_datetime, r.span.end_datetime
+    assert ((s.hour, s.minute), (e.hour, e.minute)) == (start, end)
+
+
+def test_noun_before_hour_word_order_reads_no_minute():
+    # nl: the lead order needs a clock lead; "kamer" is a noun.
+    r = extract_timespan("kamer drie uur twintig 's middags", "nl", ANCHOR)
+    assert r is None or r.span.start_datetime.minute != 20

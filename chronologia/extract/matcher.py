@@ -71,6 +71,12 @@ class MatchCandidate:
     precedence: int
 
 
+# Connector sets whose word may stand before the hour of a lead order.
+_CLOCK_LEADS = ("at", "alarm_at", "clock_lead", "by", "before", "after",
+                "until", "from", "to", "between", "since", "hour_approx",
+                "clock_approx")
+
+
 def _is_bare_hour(match: Match) -> bool:
     """A clock that is a marker and an hour only: "at 5", "a las 3"."""
     hour = match.slots.get("HOUR")
@@ -754,6 +760,8 @@ class ConstructionMatcher:
     def __init__(self, compiled: CompiledSpec):
         self.compiled = compiled
         self.spec = compiled.spec
+        self._lead_orders = frozenset(self.spec.construction_flags.get(
+            "clock_time", {}).get("lead_orders", ()))
         # plural surfaces of the period nouns: units, weekends, quarters
         connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
@@ -1263,18 +1271,18 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
-                    # Two numbers side by side are a clock only as one phrase
-                    # that starts a clock: no punctuation between hour and
-                    # minute ("he scored three, twenty"), and before the hour
-                    # (an article may stand between) a clause start, an "at"
-                    # word or a day word, never a noun ("room three twenty pm").
-                    if (name == "clock_time" and "MINUTE" in slots
-                            and "HOUR" in slots
-                            and slots["MINUTE"].index
-                            == slots["HOUR"].index + 1):
-                        if slots["MINUTE"].break_before:
+                    # No punctuation between the hour and its minute ("he
+                    # scored three, twenty").  A lead order (``lead_orders``)
+                    # also needs a clock lead before the hour, never a noun
+                    # ("room three twenty in the afternoon").
+                    if name == "clock_time" and "HOUR" in slots:
+                        _h = slots["HOUR"].index
+                        if "MINUTE" in slots and any(
+                                t.break_before for t in
+                                tokens[_h + 1:slots["MINUTE"].index + 1]):
                             continue
-                        if not self._clock_lead(tokens, slots["HOUR"].index):
+                        if (order.raw in self._lead_orders
+                                and not self._clock_lead(tokens, _h)):
                             continue
                     # A bare hour that is really a day-of-month is a date, not a
                     # clock: "June 15 in the morning" tokenises the day number "15" as
@@ -1380,8 +1388,7 @@ class ConstructionMatcher:
             return True
         con = self.spec.connectors
         text = tokens[i].text
-        return (text in con.get("at", frozenset())
-                or text in con.get("alarm_at", frozenset())
+        return (any(text in con.get(key, frozenset()) for key in _CLOCK_LEADS)
                 or text in self.spec.weekdays
                 or text in self.spec.named_days)
 

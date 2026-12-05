@@ -62,6 +62,9 @@
         "FRACTION CLOCKDIR article? HOUR MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR article? HOUR MERIDIEM? ZONE?"
       ],
+      "lead_orders": [
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?"
+      ],
       "prefer_future": true
     },
     "clock_this_daypart": {

@@ -65,6 +65,9 @@
         "FRACTION CLOCKDIR LANDMARK ZONE?",
         "FRACTION LANDMARK ZONE?"
       ],
+      "lead_orders": [
+        "at? HOUR oclock MINUTE s? MERIDIEM ZONE?"
+      ],
       "prefer_future": true
     },
     "military_time": {
