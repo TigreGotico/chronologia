@@ -1,19 +1,7 @@
 """Match + anchor + Conventions -> Resolution.  All date math lives here.
 
-The sign of a ``relative_offset`` comes from the marker's declared direction
-(``spec.directions``), never from the language.
-
-* Pure-calendar constructions (``named_day``, ``weekday_ref``,
-  ``calendar_date``, ``iso_date``) return midnight of the resolved date.
-* ``relative_offset`` shifts the full anchor datetime and keeps its time of day.
-
-An impossible or unrepresentable date never raises: :meth:`Resolver.resolve`
-returns ``None``. With ``impossible="raise"`` each calendar refusal is
-reported through :func:`chronologia.extract.impossible.decline` and the
-extractor raises :class:`~chronologia.ImpossibleDateError`.
-
-``era_date`` is declared but unimplemented (era phrasing resolves through
-``reckoned_date`` and the eras layer) and raises ``NotImplementedError``.
+A ``relative_offset`` takes its sign from the marker's ``spec.directions``,
+never from the language.  An impossible date returns ``None`` and never raises.
 """
 from __future__ import annotations
 
@@ -51,36 +39,19 @@ from chronologia.extract.ranges import (_ABSOLUTE, _UNIT_OF_CENTURY,
 
 
 def _window_two_digit_year(n: int, anchor_year: int) -> int:
-    """Resolve a bare two-digit year ``n`` (00-99) to a full year via an
-    **anchor-relative sliding-window pivot**.
-
-    A two-digit written year is inherently ambiguous ("the summer of 69" could
-    be 1969 or 2069).  Rather than the fixed POSIX ``%y`` cut at 68/69 (which
-    ages badly and mis-centuries recent years -- "'42" -> 2042, "'20" would
-    read the wrong century), the year takes ICU's default window: the
-    100-year span ``[anchor_year - 80, anchor_year + 19]`` (ICU4J
-    SimpleDateFormat: "within 80 years before and 20 years after the time the
-    SimpleDateFormat instance is created").  Exactly one year in that span ends in ``n``, in whatever
-    century the anchor is: for anchor 2017 the window is 1937..2036 ("'42" ->
-    1942, "'20" -> 2020), and for anchor 2117 it is 2037..2136 ("'20" -> 2120).
-    """
+    """Resolve a bare two-digit year ``n`` (00-99) to a full year via an **anchor-relative
+    sliding-window pivot**. Rather than the fixed POSIX ``%y`` cut at 68/69 (which ages
+    badly and mis-centuries recent years -- "'42" -> 2042, "'20" would read the wrong
+    century), the year takes ICU's default window: the 100-year span ``[anchor_year -
+    80, anchor_year + 19]`` (ICU4J SimpleDateFormat: "within 80 years before and 20
+    years after the time the SimpleDateFormat instance is created")."""
     first = anchor_year - 80
     return first + (n - first) % 100
 
 
 def _pivot_two_digit_year(tok, anchor_year: int) -> int:
-    """Read a ``YEAR`` slot token as an integer year, pivoting a *bare
-    two-digit* run through the anchor-relative window of
-    :func:`_window_two_digit_year`.
-
-    The pivot fires **only** when the raw digit run is exactly two characters,
-    so an explicit three-or-more-digit year ("summer of 500", "in 2024") and
-    an era-marked year (handled by the separate era resolvers, e.g. "44 BC")
-    are never rewritten.  A single-digit surface never reaches this slot at
-    all -- the ``YEAR`` matcher only binds a bare number when its value is
-    >= 32, it has >= 4 digits, or it carries the apostrophe cue ("'08") -- so
-    no one-digit pivot is possible here.
-    """
+    """Read a ``YEAR`` slot token as an integer year, pivoting a *bare two-digit* run
+    through the anchor-relative window of :func:`_window_two_digit_year`."""
     n = int(tok.value)
     raw = tok.raw.lstrip("'").rstrip(".")
     if raw.isdigit() and len(raw) == 2:
@@ -105,16 +76,8 @@ def _era_key_for_token(spec, tok) -> Optional[str]:
 
 
 def _year_with_era(year_tok, era_tok, spec) -> int:
-    """Read an era-qualified ``YEAR`` slot as an astronomical year ("500 BC"
-    -> -499, "44 AD" -> 44, "2560 BE" -> 2017).
-
-    Only call this when ``era_tok is not None``; a bare (unqualified) YEAR
-    goes through :func:`_pivot_two_digit_year` instead, which also handles
-    the anchor-relative two-digit pivot.  An era-qualified year is never
-    two-digit-pivoted -- the marker itself disambiguates the century -- so
-    the literal digit run is read as-is, exactly as the dedicated
-    era_bc/era_ad/era_buddhist_be constructions already do.
-    """
+    """Read an era-qualified ``YEAR`` slot as an astronomical year ("500 BC" -> -499, "44
+    AD" -> 44, "2560 BE" -> 2017)."""
     n = int(year_tok.value)
     from chronologia.eras import ERAS, EraCounting
     key = _era_key_for_token(spec, era_tok)
@@ -135,10 +98,9 @@ def _nth_weekday_of_month_astro(year: int, month: int, weekday: int,
                                 n: int) -> Optional["AstroDate"]:
     """Same as :func:`_nth_weekday_of_month` but returns an
     :class:`~chronologia.astrodate.AstroDate` and supports years outside
-    ``datetime.date``'s 1..9999 range (BC years) -- needed so an
-    era-qualified "the last weekend of june 500 BC" can compose without
-    routing through stdlib ``date``, which cannot represent astronomical
-    year -499 at all."""
+    ``datetime.date``'s 1..9999 range (BC years) -- needed so an era-qualified "the last
+    weekend of june 500 BC" can compose without routing through stdlib ``date``, which
+    cannot represent astronomical year -499 at all."""
     last = _days_in_month(year, month)
     days = [d for d in range(1, last + 1)
             if AstroDate(year, month, d).weekday() == weekday]
@@ -149,11 +111,10 @@ def _nth_weekday_of_month_astro(year: int, month: int, weekday: int,
 
 
 def _pivot_year_str(raw: str, anchor_year: int) -> int:
-    """The same anchor-relative window pivot as :func:`_pivot_two_digit_year`,
-    but for a bare digit *substring* (the year component of a numeric
-    slash/dash date) rather than a slot token: exactly two digits pivot through
-    the window; three or four digits are the explicit year as written.
-    """
+    """The same anchor-relative window pivot as :func:`_pivot_two_digit_year`, but for a
+    bare digit *substring* (the year component of a numeric slash/dash date) rather than
+    a slot token: exactly two digits pivot through the window; three or four digits are
+    the explicit year as written."""
     n = int(raw)
     if len(raw) == 2:
         return _window_two_digit_year(n, anchor_year)
@@ -162,10 +123,8 @@ def _pivot_year_str(raw: str, anchor_year: int) -> int:
 
 def _nth_weekday_of_month(year: int, month: int, weekday: int,
                           n: int) -> Optional[date]:
-    """The ``n``-th ``weekday`` (Mon=0) of ``month``/``year``; ``n < 0`` counts
-    from the end (``-1`` = last).  Returns ``None`` when the month has no such
-    occurrence (e.g. a 5th Monday of a February with only four) -- a
-    non-existent day is vetoed, never fabricated, and the API never raises."""
+    """The ``n``-th ``weekday`` (Mon=0) of ``month``/``year``; ``n < 0`` counts from the
+    end (``-1`` = last)."""
     last = calendar.monthrange(year, month)[1]
     days = [d for d in range(1, last + 1)
             if date(year, month, d).weekday() == weekday]
@@ -176,13 +135,8 @@ def _nth_weekday_of_month(year: int, month: int, weekday: int,
 
 
 def _nth_weekday_of_year(year: int, weekday: int, n: int) -> Optional[date]:
-    """The ``n``-th ``weekday`` (Mon=0) WITHIN calendar ``year`` (Jan 1 through
-    Dec 31); ``n < 0`` counts from the end (``-1`` = last). Sibling to
-    :func:`_nth_weekday_of_month` but scoped to the whole year rather than one
-    month -- "the last monday of 2026", "the first monday in 2027". Returns
-    ``None`` when the year has no such occurrence (an out-of-range ordinal --
-    a year only ever has 52 or 53 of any given weekday), the same refusal
-    policy as :func:`_nth_weekday_of_month`, never fabricating a reading."""
+    """The ``n``-th ``weekday`` (Mon=0) WITHIN calendar ``year`` (Jan 1 through Dec 31);
+    ``n < 0`` counts from the end (``-1`` = last)."""
     jan1 = date(year, 1, 1)
     first = jan1 + timedelta(days=(weekday - jan1.weekday()) % 7)
     count = ((date(year, 12, 31) - first).days // 7) + 1
@@ -195,8 +149,8 @@ def _nth_weekday_of_year(year: int, weekday: int, n: int) -> Optional[date]:
 
 
 def _date_ordinal(n: int, ref_date: date, resolution) -> Optional[date]:
-    """:func:`get_date_ordinal`, or ``None`` when the scope has no such ordinal
-    (a 30th day of February, a 366th day of a common year)."""
+    """:func:`get_date_ordinal`, or ``None`` when the scope has no such ordinal (a 30th day
+    of February, a 366th day of a common year)."""
     try:
         return get_date_ordinal(n, ref_date, resolution)
     except ValueError:
@@ -204,10 +158,8 @@ def _date_ordinal(n: int, ref_date: date, resolution) -> Optional[date]:
 
 
 def _nth_iso_week_of_year(year: int, n: int) -> Optional[date]:
-    """Monday of the ``n``-th ISO 8601 week of ``year``; ``n < 0`` counts from
-    the end (``-1`` = the last week, the one that holds 28 December).  Week 01
-    is "the week with the first Thursday of the Gregorian year", so it can
-    start in late December.  ``None`` when the year has no such week."""
+    """Monday of the ``n``-th ISO 8601 week of ``year``; ``n < 0`` counts from the end
+    (``-1`` = the last week, the one that holds 28 December)."""
     last = date(year, 12, 28).isocalendar()[1]
     w = n if n > 0 else last + n + 1
     if not 1 <= w <= last:
@@ -229,13 +181,8 @@ _WEEK_START = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
 
 
 class ResolverInvariant(Exception):
-    """A handler reached a state that a consistent grammar/locale should make
-    unreachable (an exhaustive elif fell through on an unmapped unit/kind).
-
-    This is a bug in the engine or locale data, NOT "this text is not a date".
-    It deliberately does NOT derive from ``ValueError``/``KeyError`` so the
-    dispatch's degrade-to-``None`` guard never swallows it -- a mis-mapped unit
-    surfaces loudly in tests instead of silently dropping a date."""
+    """A handler reached a state that a consistent grammar/locale should make unreachable
+    (an exhaustive elif fell through on an unmapped unit/kind)."""
 
 #: the parts of an ISO-8601 week designator token ("2026-W01", "2026-W1-3")
 _ISOWEEK_PARTS = re.compile(r"(?P<year>\d{4})-[wW](?P<week>\d{1,2})"
@@ -243,11 +190,7 @@ _ISOWEEK_PARTS = re.compile(r"(?P<year>\d{4})-[wW](?P<week>\d{1,2})"
 
 
 def _shift_units(dt: datetime, kind: str, n: int):
-    """Shift ``dt`` by ``n`` whole units of ``kind`` (n may be negative).
-    Day/week/fortnight shift by timedelta; month and the year-family shift
-    through :func:`_add_months` so a Feb-29 (or month-end) anchor clamps to the
-    target month's last valid day.  Returns ``None`` for a sub-day or
-    uncontainered unit (which names no whole-day span)."""
+    """Shift ``dt`` by ``n`` whole units of ``kind`` (n may be negative)."""
     if kind == "day":
         return dt + timedelta(days=n)
     if kind == "week":
@@ -263,10 +206,8 @@ def _shift_units(dt: datetime, kind: str, n: int):
     return None
 
 
-#: How many years a bare day-and-month may be rolled forward while looking for
-#: a year that actually holds it.  Set by the widest gap between consecutive
-#: 29 Februaries -- 1896 to 1904, across the non-leap year 1900.  A day no year
-#: holds (Jan 45, Feb 30) runs the range out and the reading is declined.
+#: How many years a bare day-and-month may be rolled forward while looking for a year
+#: that actually holds it.
 _ROLL_YEAR_LIMIT = 9
 
 
@@ -306,18 +247,7 @@ def _day_span(dt: datetime) -> DateSpan:
 
 
 def _next_day_month(month: int, day: int, anchor: datetime) -> Optional[datetime]:
-    """The next time a day and a month with no year come round.
-
-    Feb 29 is the only Gregorian day that skips years, so neither the anchor
-    year nor anchor-year-plus-one is guaranteed to have it: at a 2017 anchor
-    "29 February" means 2020, and building datetime(2017, 2, 29) to test
-    whether it has "already passed" raises and throws the whole reading away.
-    Walk forward from the anchor year to the first year that HAS this (month,
-    day) on or after the anchor day.  The walk is bounded by the widest gap
-    between consecutive Feb 29s -- 1896 to 1904, eight years, across a
-    non-leap century -- so a day-of-month no year can hold (Jan 45, Feb 30)
-    exhausts the range and gives None.
-    """
+    """The next time a day and a month with no year come round."""
     for y in range(anchor.year, anchor.year + _ROLL_YEAR_LIMIT):
         try:
             value = datetime(y, month, day)
@@ -329,9 +259,8 @@ def _next_day_month(month: int, day: int, anchor: datetime) -> Optional[datetime
 
 
 def _last_day_month(month: int, day: int, anchor: datetime) -> Optional[datetime]:
-    """The latest day and month with no year that came round before the
-    anchor's day ("last March 5").  The backward twin of
-    :func:`_next_day_month`, bounded by the same eight-year walk."""
+    """The latest day and month with no year that came round before the anchor's day ("last
+    March 5")."""
     for y in range(anchor.year, anchor.year - _ROLL_YEAR_LIMIT, -1):
         try:
             value = datetime(y, month, day)
@@ -343,16 +272,7 @@ def _last_day_month(month: int, day: int, anchor: datetime) -> Optional[datetime
 
 
 def _week_span(start_astro: AstroDate, week_start_name: str) -> DateSpan:
-    """The locale-aligned seven-day week containing ``start_astro``.
-
-    ``week_start_name`` is the locale ``week_start`` convention (Monday for
-    the languages carrying the "week of" marker); the span begins on that
-    weekday on-or-before the given date and is a fixed seven days wide, so
-    its width reads WEEK.  Shared by ``timespan._apply_week_of`` ("the week
-    of X") and ``anchored._try_offset`` ("the week after/before X"), which
-    both widen a resolved date to its calendar week under the same
-    convention.
-    """
+    """The locale-aligned seven-day week containing ``start_astro``."""
     idx = _WEEK_START.get(week_start_name, 0)
     day = AstroDate(start_astro.year, start_astro.month, start_astro.day)
     back = (day.weekday() - idx) % 7
@@ -399,16 +319,8 @@ DATE_CONSTRUCTIONS = frozenset({
 
 def compose_date_clock(date_res: Resolution, clock_res: Resolution,
                        next_day: bool = False) -> Resolution:
-    """Intersect a date span with a clock span: the clock time (minute-wide,
-    or an hour wide for an ordinal hour) placed on the day the date
-    construction selected.
-
-    The date span's ``start`` supplies the calendar day (its left edge is
-    that day's midnight); the clock span's ``start`` supplies the
-    time-of-day.  The result is the clock's minute-wide span on that day --
-    "june 5 at half past ten" -> ``[2027-06-05 10:30, ...10:31)``.
-    ``next_day`` places the clock on the day after the date.
-    """
+    """Intersect a date span with a clock span: the clock time (minute-wide, or an hour
+    wide for an ordinal hour) placed on the day the date construction selected."""
     d = date_res.value.start
     if next_day:
         d = civil_add(d, days=1)
@@ -423,21 +335,11 @@ def compose_date_clock(date_res: Resolution, clock_res: Resolution,
 
 def _daypart_band(day: AstroDate, name: str,
                   after_evening: bool = False) -> DateSpan:
-    """The conventional time-of-day band ``name`` on the civil ``day``.
-
-    The boundaries come from :func:`chronologia.dayparts.daypart_span` (Unicode
-    CLDR 47 day-period rules, locale ``en``): morning ``[06:00, 12:00)``,
-    afternoon ``[12:00, 18:00)``, evening ``[18:00, 21:00)``, night
-    ``[21:00, 06:00)`` (crossing midnight into the next civil day).  The result
-    carries ``BASIS_RECONSTRUCTED``, never ``exact``: a day-part is a
-    conventional cultural boundary, not a clock reading the speaker gave, so the
-    span must not claim the exactness a spoken "at 6am" would.
-
-    ``after_evening`` places a night band that follows the evening (ru
-    "ночью") on the day after ``day``: it is set for a day named relative to
-    the anchor ("сегодня ночью", "завтра ночью", bare "ночью"), and not for a
-    calendar date, whose own small hours "ночью 5 июня" names.
-    """
+    """The conventional time-of-day band ``name`` on the civil ``day``. The boundaries come
+    from :func:`chronologia.dayparts.daypart_span` (Unicode CLDR 47 day-period rules,
+    locale ``en``): morning ``[06:00, 12:00)``, afternoon ``[12:00, 18:00)``, evening
+    ``[18:00, 21:00)``, night ``[21:00, 06:00)`` (crossing midnight into the next civil
+    day)."""
     if after_evening and daypart_lookup(name).follows_evening:
         day = civil_add(day, days=1)
     band = daypart_span(AstroDate(day.year, day.month, day.day), name)
@@ -446,15 +348,7 @@ def _daypart_band(day: AstroDate, name: str,
 
 def compose_date_daypart(date_res: Resolution, daypart_res: Resolution,
                          name: str, after_evening: bool = False) -> Resolution:
-    """Narrow a resolved day to the ``name`` day-part band on that day.
-
-    The date construction ("yesterday", "tomorrow") supplies the civil day (its
-    span's left edge); ``name`` supplies the band.  "yesterday morning" is the
-    morning band of yesterday, replacing the whole-day span the bare date would
-    yield -- the fix for the silent daypart drop.  A midnight-crosser (night)
-    reaches into the following civil day, so "tomorrow night" runs tomorrow
-    21:00 -> the day after 06:00.
-    """
+    """Narrow a resolved day to the ``name`` day-part band on that day."""
     d = date_res.value.start
     band = _daypart_band(d, name, after_evening)
     consumed = tuple(sorted(set(date_res.consumed) | set(daypart_res.consumed)))
@@ -462,28 +356,24 @@ def compose_date_daypart(date_res: Resolution, daypart_res: Resolution,
 
 
 def daypart_follows_evening(name: str) -> bool:
-    """Whether ``name`` is a small-hours night band named from the day before
-    it (ru "сегодня ночью" said in the afternoon is the coming night)."""
+    """Whether ``name`` is a small-hours night band named from the day before it (ru
+    "сегодня ночью" said in the afternoon is the coming night)."""
     return daypart_lookup(name).follows_evening
 
 
 def _daypart_pm_side(name: str) -> bool:
-    """Whether the day-part ``name`` sits on the PM side of noon -- its
-    band starts at/after 12:00, or it crosses midnight (a "night"-shaped
-    band, whatever the locale's own name for it).  Read from the same
-    CLDR-derived band :func:`_daypart_band` already uses, so the check is
-    locale-agnostic: it works for a locale's own canonical daypart key
-    (``"vecher_ru"``) exactly as for the English ``"evening"``.
-    """
+    """Whether the day-part ``name`` sits on the PM side of noon -- its band starts
+    at/after 12:00, or it crosses midnight (a "night"-shaped band, whatever the locale's
+    own name for it). Read from the same CLDR-derived band :func:`_daypart_band` already
+    uses, so the check is locale-agnostic: it works for a locale's own canonical daypart
+    key (``"vecher_ru"``) exactly as for the English ``"evening"``."""
     band = _daypart_band(AstroDate(2000, 1, 1), name)
     return band.end.day != band.start.day or band.start.hour >= 12
 
 
 def _hour_in_daypart(name: str, hour: int) -> bool:
-    """Whether the wall-clock ``hour`` falls inside the day-part ``name``'s
-    band, read from the same CLDR-derived bands everything else here uses.
-    A midnight-crossing band is tested as the union of its two arms.
-    """
+    """Whether the wall-clock ``hour`` falls inside the day-part ``name``'s band, read from
+    the same CLDR-derived bands everything else here uses."""
     band = _daypart_band(AstroDate(2000, 1, 1), name)
     lo, hi = band.start.hour, band.end.hour
     if band.end.day != band.start.day:
@@ -492,17 +382,15 @@ def _hour_in_daypart(name: str, hour: int) -> bool:
 
 
 def _small_night_hour(name: str, hour: int) -> bool:
-    """Whether ``hour`` is a small hour that the band ``name`` holds only on
-    the AM side, when the band holds midnight (03:00 in a night band, never 15:00)."""
+    """Whether ``hour`` is a small hour that the band ``name`` holds only on the AM side,
+    when the band holds midnight (03:00 in a night band, never 15:00)."""
     return (_hour_in_daypart(name, 0) and _hour_in_daypart(name, hour)
             and hour < 12 and not _hour_in_daypart(name, hour + 12))
 
 
 def _daypart_wraps_midnight(name: str) -> bool:
-    """Whether the day-part ``name``'s band crosses midnight into the next
-    civil day (a "night"-shaped band) -- the only kind that legitimately
-    covers the literal hour 0.
-    """
+    """Whether the day-part ``name``'s band crosses midnight into the next civil day (a
+    "night"-shaped band) -- the only kind that legitimately covers the literal hour 0."""
     band = _daypart_band(AstroDate(2000, 1, 1), name)
     return band.end.day != band.start.day
 
@@ -513,24 +401,13 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
                           anchor: Optional[datetime] = None
                           ) -> Optional[Resolution]:
     """Apply a day-part word next to a clock as a meridiem hint: "evening at 9" is 21:00.
-
-    A PM-side day-part shifts a bare 1..11 by +12; an AM-side one leaves it.
-    An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must
-    agree with the day-part's side of noon; a clash ("morning at 9pm")
-    returns ``None``, as a contradictory clock does (R57).
-
-    ``force_today`` marks an explicit-today day-part ("tonight"): the date is
-    pinned to the day-part's own day, undoing the clock's roll to tomorrow on
-    the unshifted hour. A bare day-part ("evening at 3") keeps the clock's
-    roll only when the shifted hour has passed at ``anchor`` too (R117).
-
-    A bare hour already inside the band keeps its value, and the shift
-    applies only outside it ("3 at night" is 03:00, "9 at night" is 21:00),
-    whatever the order of the two words (ruling 40). With ``force_today``, a
-    small hour of a night band is the one of the anchor day while it is still
-    ahead, else the one after the next evening: "tonight at 2" said in the
-    afternoon is 02:00 of the next day.
-    """
+    An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
+    the day-part's side of noon; a clash ("morning at 9pm") returns ``None``, as a
+    contradictory clock does (R57). A bare day-part ("evening at 3") keeps the clock's
+    roll only when the shifted hour has passed at ``anchor`` too (R117). A bare hour
+    already inside the band keeps its value, and the shift applies only outside it ("3
+    at night" is 03:00, "9 at night" is 21:00), whatever the order of the two words
+    (ruling 40)."""
     c = clock_res.value.start
     hour = c.hour
     is_pm_daypart = _daypart_pm_side(name)
@@ -582,12 +459,7 @@ def _astro_is_leap(year: int) -> bool:
 
 
 def _unit_end(start: AstroDate, kind: str) -> AstroDate:
-    """Half-open end of a one-``kind``-wide span starting at ``start``.
-
-    The width IS the referential uncertainty; the derived resolution tiles
-    with :class:`DateSpan`'s width thresholds (a week-wide span reads WEEK,
-    a century-wide span reads CENTURY).
-    """
+    """Half-open end of a one-``kind``-wide span starting at ``start``."""
     if kind == "day":
         return start + timedelta(days=1)
     if kind == "week":
@@ -612,8 +484,8 @@ def _gregorian_month_span(year: int, month: int) -> DateSpan:
 
 def _is_business_day(day, weekend_start: int,
                      jurisdiction: Optional[str]) -> bool:
-    """True when ``day`` is neither a weekend day nor (with a jurisdiction) a
-    public holiday of that jurisdiction."""
+    """True when ``day`` is neither a weekend day nor (with a jurisdiction) a public
+    holiday of that jurisdiction."""
     wd = day.weekday()
     if wd == weekend_start or wd == (weekend_start + 1) % 7:
         return False
@@ -624,8 +496,8 @@ def _is_business_day(day, weekend_start: int,
 
 
 def scoped_ordinal_n(match: Match) -> Optional[int]:
-    """The signed ordinal of a ``scoped_ordinal`` match (-1 is the last), or
-    ``None`` for an unsupported "<ordinal> to last" idiom."""
+    """The signed ordinal of a ``scoped_ordinal`` match (-1 is the last), or ``None`` for
+    an unsupported "<ordinal> to last" idiom."""
     # ``DORD`` is ``ORD`` restricted to an ordinal that kept its written
     # dot -- the same number, read from an order that must not accept a
     # bare count (see the slot's note in ``matcher``).
@@ -636,11 +508,8 @@ def scoped_ordinal_n(match: Match) -> Optional[int]:
         # "penultimate" -- a fixed synonym for "second-to-last" (-2).
         n = -2
     elif ntolast_tok is not None:
-        # an "<ordinal> to last" / "next to last" idiom: ``ORD`` present
-        # means "Nth-to-last" (-N), absent means the "next to last" idiom
-        # (-2).  Bounded at -4 -- "fifth-to-last" and beyond refuse rather
-        # than invent a reading past what the idiom is ever actually used
-        # for.
+        # an "<ordinal> to last" / "next to last" idiom: ``ORD`` present means
+        # "Nth-to-last" (-N), absent means the "next to last" idiom (-2).
         if ord_tok is not None:
             v = int(ord_tok.value)
             if not 2 <= v <= 4:
@@ -654,8 +523,8 @@ def scoped_ordinal_n(match: Match) -> Optional[int]:
 
 
 def scoped_ordinal_split(match: Match) -> bool:
-    """Whether a punctuation mark splits "every month on the 15th, monday":
-    a day of the month, then a weekday of another clause."""
+    """Whether a punctuation mark splits "every month on the 15th, monday": a day of the
+    month, then a weekday of another clause."""
     every, ord_tok, wd_tok = (match.slots.get(k)
                               for k in ("EVERY", "ORD", "WEEKDAY"))
     return (every is not None and ord_tok is not None and wd_tok is not None
@@ -701,27 +570,16 @@ class Resolver:
                         refusal.chars = chars
             return res
         except (ValueError, OverflowError, KeyError):
-            # "This reading does not resolve to a real date" -- an out-of-range
-            # or calendar-invalid value (day 31 of a 30-day month, a year beyond
-            # datetime's reach: ValueError/OverflowError), or a slot whose
-            # surface has no entry in the map a handler consults (KeyError is
-            # load-bearing decline control flow in several handlers, e.g. a
-            # cross-slot lookup that legitimately misses). All three DECLINE the
-            # reading rather than raise to the caller.
-            #
-            # NOT caught: ResolverInvariant -- an exhaustive elif falling through
-            # on an unmapped unit/kind is an engine/locale-data BUG, and must
-            # fail loudly here instead of silently dropping a date.
+            # "This reading does not resolve to a real date" -- an out-of-range or
+            # calendar-invalid value (day 31 of a 30-day month, a year beyond
+            # datetime's reach: ValueError/OverflowError), or a slot whose surface has
+            # no entry in the map a handler consults (KeyError is load-bearing decline
+            # control flow in several handlers, e.g. a cross-slot lookup that
+            # legitimately misses).
             return None
 
     def _scale_factor(self, surface: str, scale_mode: str) -> int:
-        """The multiplier of a SCALE surface under the active dialect scale.
-
-        The dialect-ambiguous billion-cognate is registered in
-        ``spec.scales_by_mode[mode]`` (10^9 short, 10^12 long); every
-        unambiguous scale word (thousand/million/milliard-cognate) lives only in
-        the base ``spec.scales`` map.  The mode table wins when it has the word.
-        """
+        """The multiplier of a SCALE surface under the active dialect scale."""
         by_mode = self.spec.scales_by_mode.get(scale_mode, {})
         if surface in by_mode:
             return by_mode[surface]
@@ -733,8 +591,8 @@ class Resolver:
     # -- constructions -----------------------------------------------------
 
     def _offset_quantity(self, match):
-        """The count of a relative offset: an explicit NUM, else a quantifier
-        ("a"=1, "couple"=2, "half"=0.5), else an implicit 1 ("a week ago")."""
+        """The count of a relative offset: an explicit NUM, else a quantifier ("a"=1,
+        "couple"=2, "half"=0.5), else an implicit 1 ("a week ago")."""
         num_tok = match.slots.get("NUM")
         quant_tok = match.slots.get("QUANT")
         # A NUM and a QUANT together read as a product of the two ("three
@@ -754,13 +612,8 @@ class Resolver:
     }
 
     def _calendar_grain_offset(self, anchor, unit, step):
-        """A possibly fractional offset of a calendar-grain unit -> a datetime, or ``None`` with no defensible reading.
-
-        A fraction is accepted where it is a whole number of months ("half a
-        decade" is 60 months). A fractional month is read in plain days: a
-        half is 15, a quarter is 7 (floored from 7.5, so four quarters stay
-        under one month). Any other fractional month is refused.
-        """
+        """A possibly fractional offset of a calendar-grain unit -> a datetime, or ``None``
+        with no defensible reading."""
         months_per_unit = self._CALENDAR_GRAIN_MONTHS[unit]
         if unit == "month":
             whole = math.trunc(step)
@@ -819,30 +672,13 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_daypart_ref(self, match, anchor):
-        """A time-of-day band ("morning", "night") on a deictically-selected day.
-
-        A bare daypart ("in the morning", "tonight") and "this <daypart>" both
-        name TODAY's band; "last <daypart>" the band a day earlier, "next
-        <daypart>" a day later -- the ``this/last/next`` marker read as a **day**
-        offset (0/-1/+1), not the week offset it means for a calendar period.
-        This is what makes "last night" the night that just ended: the night
-        band anchored to yesterday, ``[yesterday 21:00, today 06:00)``, reaching
-        through midnight into today's small hours.  "tonight" is a lexical
-        today+night surface (it carries no marker).
-
-        When a same-text date construction is present ("yesterday morning"),
-        the engine composes instead (:func:`compose_date_daypart`); this
-        standalone reading is the deictic-only path.
-        """
+        """A time-of-day band ("morning", "night") on a deictically-selected day."""
         name = self.spec.dayparts[match.slots["DAYPART"].text]
         dpx_tok = match.slots.get("DPDEIX")
         if dpx_tok is not None:
             # deictic daypart ("tadi pagi"/"nanti malam"): the marker names the
             # NEAREST past/future occurrence of the band, so the day it lands on
-            # depends on whether today's band edge has passed the anchor.  This
-            # is what makes Indonesian "tadi pagi" = this morning (today's
-            # morning already began) but "tadi malam" = last night (tonight's
-            # band has not begun, so the nearest past night is yesterday's).
+            # depends on whether today's band edge has passed the anchor.
             kind = self.spec.daypart_deictics[dpx_tok.text]
             now = AstroDate.from_datetime(anchor)
             band = _daypart_band(AstroDate.from_datetime(_midnight(anchor)), name)
@@ -872,12 +708,12 @@ class Resolver:
         return Resolution(band, self._consumed(match))
 
     def _named_day_offset(self, match, anchor, step):
-        """"the day after/before <named day>": one day past/short of a named
-        day ("the day after tomorrow" -> +2, "the day before yesterday" -> -2).
-        Only the day unit shifts a named day by a whole day -- the grammar's
-        ``DAYUNIT`` slot (see ``matcher._bind``) already restricts the bound
-        token to "day", so this check is a defensive belt-and-braces guard,
-        not the primary gate (that lives at bind time now)."""
+        """"the day after/before <named day>": one day past/short of a named day ("the day
+        after tomorrow" -> +2, "the day before yesterday" -> -2). Only the day unit
+        shifts a named day by a whole day -- the grammar's ``DAYUNIT`` slot (see
+        ``matcher._bind``) already restricts the bound token to "day", so this check is
+        a defensive belt-and-braces guard, not the primary gate (that lives at bind time
+        now)."""
         if self.spec.units[match.slots["DAYUNIT"].text] != "day":
             return None
         offset = self.spec.named_days[match.slots["DAY_WORD"].text] + step
@@ -891,11 +727,9 @@ class Resolver:
         return self._named_day_offset(match, anchor, -1)
 
     def _resolve_weekday_offset(self, match, anchor):
-        """"a week from tuesday", "two weeks from monday", "two days from
-        friday": N whole-day units after the named weekday's next occurrence,
-        which is today when said on that weekday, as a bare weekday reads.
-        The same day-granular units the named-day twin ("a week from
-        tomorrow") takes."""
+        """"a week from tuesday", "two weeks from monday", "two days from friday": N
+        whole-day units after the named weekday's next occurrence, which is today when
+        said on that weekday, as a bare weekday reads."""
         days = self._DAY_UNIT_DAYS.get(self.spec.units[match.slots["UNIT"].text])
         if days is None:
             return None
@@ -914,10 +748,8 @@ class Resolver:
         return _midnight(anchor) + timedelta(days=offset)
 
     def _resolve_named_day_span_idiom(self, match, anchor):
-        """British/Irish idiom "a week today", "a fortnight tomorrow", "two
-        weeks today": N whole-day units *after* the day a DAY_WORD names.
-        "a week today" is one week from today, "a week tomorrow" one week from
-        tomorrow (Cambridge/Collins)."""
+        """British/Irish idiom "a week today", "a fortnight tomorrow", "two weeks today": N
+        whole-day units *after* the day a DAY_WORD names."""
         unit_kind = self.spec.units[match.slots["UNIT"].text]
         days = self._DAY_UNIT_DAYS.get(unit_kind)
         if days is None:                            # only day-granular units
@@ -927,15 +759,11 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_day_week_idiom(self, match, anchor):
-        """fr "jeudi en huit", "demain en quinze": the named day, counted as
-        day one, then the same day one or two weeks on (TLFi s.v. "huit":
-        "En huit. Le même jour de la semaine suivante").
-
-        A weekday reads only when it falls on or after the anchor's weekday in
-        the locale's week.  There the coming weekday plus a week is also the
-        weekday of next week (Larousse s.v. "huit": "Lundi, mardi en huit,
-        lundi, mardi de la semaine prochaine").  Before it, the two counts
-        name different days a week apart, so the phrase refuses."""
+        """fr "jeudi en huit", "demain en quinze": the named day, counted as day one, then
+        the same day one or two weeks on (TLFi s.v. "huit": "En huit. Le même jour de la
+        semaine suivante"). There the coming weekday plus a week is also the weekday of
+        next week (Larousse s.v. "huit": "Lundi, mardi en huit, lundi, mardi de la
+        semaine prochaine")."""
         weeks = week_idiom_weeks(match.slots["WEEK_IDIOM"], self.spec)
         if weeks is None:
             return None
@@ -959,9 +787,9 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_named_day_offset_from(self, match, anchor):
-        """"a month from tomorrow", "two months from today", "a week from
-        tomorrow": N units after the day a DAY_WORD names -- the named-day
-        counterpart of "3 weeks from monday"."""
+        """"a month from tomorrow", "two months from today", "a week from tomorrow": N
+        units after the day a DAY_WORD names -- the named-day counterpart of "3 weeks
+        from monday"."""
         unit_kind = self.spec.units[match.slots["UNIT"].text]
         qty = self._offset_quantity(match)
         base = self._named_day_base(match, anchor)
@@ -977,10 +805,9 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_sametime_shift(self, match, anchor):
-        """"this time last year", "this time next week", "this time tomorrow":
-        the anchor's exact instant (its time-of-day preserved) shifted by the
-        named period -- a minute-wide moment, like any other time-carrying
-        reference."""
+        """"this time last year", "this time next week", "this time tomorrow": the anchor's
+        exact instant (its time-of-day preserved) shifted by the named period -- a
+        minute-wide moment, like any other time-carrying reference."""
         dw_tok = match.slots.get("DAY_WORD")
         if dw_tok is not None:
             value = anchor + timedelta(days=self.spec.named_days[dw_tok.text])
@@ -1015,9 +842,7 @@ class Resolver:
         return Resolution(_point_span(value, "minute"), self._consumed(match))
 
     def _resolve_holiday_eve(self, match, anchor):
-        """"the eve of christmas", "eve of the new year": the day before a
-        named holiday.  Reuses the holiday's own occurrence selection, then
-        steps one whole day back (Christmas Eve is the eve of Christmas)."""
+        """"the eve of christmas", "eve of the new year": the day before a named holiday."""
         holiday = self._resolve_holiday_ref(match, anchor)
         if holiday is None:
             return None
@@ -1050,10 +875,9 @@ class Resolver:
             back = (anchor.weekday() - target) % 7 or 7
             value = base - timedelta(days=back + (-n - 1) * 7)
             return Resolution(_day_span(value), self._consumed(match))
-        # A bare weekday ("friday") names the next occurrence, and the anchor's
-        # own day when it is that weekday: a day is a span, and a span that
-        # contains the anchor is the current one, as a bare month is.  An
-        # explicit "next" still moves on a week.
+        # A bare weekday ("friday") names the next occurrence, and the anchor's own
+        # day when it is that weekday: a day is a span, and a span that contains the
+        # anchor is the current one, as a bare month is.
         if rel_tok is None:
             value = base + timedelta(days=(target - anchor.weekday()) % 7)
             return Resolution(_day_span(value), self._consumed(match))
@@ -1069,10 +893,8 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_weekday_of_week(self, match, anchor):
-        """"friday of next week", "next week friday": the named weekday of the
-        calendar week (locale ``week_start``) that the relative marker shifts
-        to.  Only a week unit has weekdays to pick from; any other unit
-        declines so the parts stand on their own."""
+        """"friday of next week", "next week friday": the named weekday of the calendar
+        week (locale ``week_start``) that the relative marker shifts to."""
         if self.spec.units.get(match.slots["UNIT"].text) != "week":
             return None
         rel = self.spec.rel_markers[match.slots["REL_MARKER"].text]
@@ -1085,13 +907,8 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_before_last(self, match, anchor):
-        """"the <X> before last" -- the X two occurrences into the past: the
-        most recent past X, then one whole period earlier.  "the Tuesday
-        before last" is the Tuesday before *last* Tuesday (last Tuesday minus a
-        week); "the week before last" the week before *last* week; "the night
-        before last" the night two nights ago.  The trailing marker must be the
-        BACKWARD one ("last") -- "X before next" is not this idiom, so a
-        non-``-1`` marker declines the reading and lets the sub-parts stand."""
+        """"the <X> before last" -- the X two occurrences into the past: the most recent
+        past X, then one whole period earlier."""
         if self.spec.rel_markers[match.slots["REL_MARKER"].text] != -1:
             return None
         base = _midnight(anchor)
@@ -1113,10 +930,9 @@ class Resolver:
         return Resolution(span, self._consumed(match))
 
     def _resolve_after_next(self, match, anchor):
-        """"the <X> after next" -- skip one occurrence ahead (next-next): "the
-        day after next" is the anchor + 2 days, "the morning after next" the
-        morning of that day, "the week after next" the week after *next* week.
-        The trailing marker must be the FORWARD one ("next")."""
+        """"the <X> after next" -- skip one occurrence ahead (next-next): "the day after
+        next" is the anchor + 2 days, "the morning after next" the morning of that day,
+        "the week after next" the week after *next* week."""
         if self.spec.rel_markers[match.slots["REL_MARKER"].text] != 1:
             return None
         base = _midnight(anchor)
@@ -1129,30 +945,23 @@ class Resolver:
         if kind == "day":
             return Resolution(_day_span(base + timedelta(days=2)),
                               self._consumed(match))
-        # Coarser "the <unit> after next" (week/month) is a DEFERRED gap: the
-        # repo deliberately returns None for "the week after next" (an offset
-        # the grammar does not spell -- see test_nl_gap_residue), so declining
-        # the reading here preserves that contract rather than fabricating a
-        # span.  Only the day-granular "day after next" is resolved.
+        # Coarser "the <unit> after next" (week/month) is a DEFERRED gap: the repo
+        # deliberately returns None for "the week after next" (an offset the grammar
+        # does not spell -- see test_nl_gap_residue), so declining the reading here
+        # preserves that contract rather than fabricating a span.
         return None
 
     def _resolve_weekday_ago(self, match, anchor):
-        """"a <weekday> ago" -- the most recent PAST occurrence of the weekday,
-        the same reckoning as "last <weekday>" ("a Monday ago" == "last
-        Monday").  The "... ago" framing looks back exactly like "a week
-        ago"."""
+        """"a <weekday> ago" -- the most recent PAST occurrence of the weekday, the same
+        reckoning as "last <weekday>" ("a Monday ago" == "last Monday")."""
         target = self.spec.weekdays[match.slots["WEEKDAY"].text]
         back = (anchor.weekday() - target) % 7 or 7              # strictly past
         value = _midnight(anchor) - timedelta(days=back)
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_unit_ago_weekday(self, match, anchor):
-        """"a week ago Tuesday", "a fortnight ago Monday" -- the named weekday
-        of the week that was N units ago.  The week/fortnight offset picks the
-        target week (a whole-day granular back-shift); the weekday then pins the
-        exact day WITHIN that week's Monday-start seven days.  The weekday is
-        consumed and actually consulted, so the result is that weekday, not the
-        offset's landing day."""
+        """"a week ago Tuesday", "a fortnight ago Monday" -- the named weekday of the week
+        that was N units ago."""
         kind = self.spec.units.get(match.slots["UNIT"].text)
         weeks = {"week": 1, "fortnight": 2}.get(kind)
         if weeks is None:
@@ -1166,17 +975,8 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_rel_period(self, match, anchor):
-        """"next/last/this <period unit>": the whole calendar period that
-        contains the anchor -- the week, month, year, decade, ... -- shifted
-        by the relative marker.  Calendar-aligned and one-unit wide, so
-        "next week" tiles the seven days of the following week, "this month"
-        the anchor's own month, "last year" the preceding January-December.
-
-        The width IS the referential uncertainty (a seven-day span reads
-        WEEK, a year-wide span reads YEAR), matching the scoped-ordinal and
-        offset families.  Sub-day units and the fortnight have no calendar
-        container to align to, so they fall through to the offset family.
-        """
+        """"next/last/this <period unit>": the whole calendar period that contains the
+        anchor -- the week, month, year, decade, ... -- shifted by the relative marker."""
         kind = self.spec.units.get(match.slots["UNIT"].text)
         rel = self.spec.rel_markers[match.slots["REL_MARKER"].text]
         span = self._period_span(kind, rel, anchor)
@@ -1186,12 +986,9 @@ class Resolver:
 
     def _resolve_rel_span(self, match, anchor):
         """"the next/last <N> <units>": a rolling span of N whole units forward
-        (next/coming) or backward (last/past) from the anchor DAY -- "the next 3
-        weeks" is ``[today, today + 21 days)``, "the last 2 months" is
-        ``[2 months ago, today)``.  Unlike :meth:`_resolve_rel_period`'s single
-        calendar-aligned unit, the span is anchored on the current day, not the
-        calendar grid.  A "this" marker (rel 0), a non-positive count, or a
-        sub-day / uncontainered unit names no such span."""
+        (next/coming) or backward (last/past) from the anchor DAY -- "the next 3 weeks"
+        is ``[today, today + 21 days)``, "the last 2 months" is ``[2 months ago,
+        today)``."""
         rel = self.spec.rel_markers[match.slots["REL_MARKER"].text]
         num = int(match.slots["NUM"].value)
         kind = self.spec.units.get(match.slots["UNIT"].text)
@@ -1207,14 +1004,8 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_rel_span_quarter(self, match, anchor):
-        """"the next/last <N> quarters": calendar-aligned, unlike the
-        day-anchored :meth:`_resolve_rel_span`. "the next 2 quarters" is the
-        *next* two whole calendar quarters -- ``[start of next quarter, start
-        of the quarter 2 further)`` -- matching the calendar grid the
-        singular "the next quarter" (:meth:`_resolve_quarter_ref`) already
-        uses. "the last 2 quarters" is the two whole quarters already ended --
-        ``[start of the quarter 2 back, start of the current quarter)``. A
-        "this" marker (rel 0) or a non-positive count names no such span."""
+        """"the next/last <N> quarters": calendar-aligned, unlike the day-anchored
+        :meth:`_resolve_rel_span`."""
         rel = self.spec.rel_markers[match.slots["REL_MARKER"].text]
         num = int(match.slots["NUM"].value)
         if rel == 0 or num < 1:
@@ -1237,20 +1028,11 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_rel_span_weekend(self, match, anchor):
-        """"the next/last <N> weekends": the *covering* span from the start
-        of the nearest upcoming weekend through the end of the Nth ("the next
-        2 weekends" is Sat-start of the imminent weekend to Sun-end of the
-        one after it), or from the start of the Nth-back weekend through the
-        end of the most recently ended one ("the last 2 weekends").
-
-        Deliberately asymmetric with the singular "next weekend"
-        (:meth:`_resolve_weekend_ref`), which skips the imminent weekend --
-        that skip reads right for naming ONE weekend deictically ("this
-        weekend" already means the imminent one, so "next weekend" must mean
-        the one after), but a COUNT of weekends is naturally inclusive of the
-        nearest one: "the next 2 weekends" covers the two soonest weekends,
-        starting with the one about to happen. A "this" marker (rel 0) or a
-        non-positive count names no such span."""
+        """"the next/last <N> weekends": the *covering* span from the start of the nearest
+        upcoming weekend through the end of the Nth ("the next 2 weekends" is Sat-start
+        of the imminent weekend to Sun-end of the one after it), or from the start of
+        the Nth-back weekend through the end of the most recently ended one ("the last 2
+        weekends")."""
         rel = self.spec.rel_markers[match.slots["REL_MARKER"].text]
         num = int(match.slots["NUM"].value)
         if rel == 0 or num < 1:
@@ -1275,13 +1057,8 @@ class Resolver:
                           self._consumed(match))
 
     def _period_span(self, kind, rel, anchor):
-        """The whole calendar period of ``kind`` containing the anchor, shifted
-        by ``rel`` whole units.  Returns a :class:`DateSpan` for the civil
-        containers (day/week/month/year/decade/century/millennium), or ``None``
-        for a kind with no calendar container (sub-day units, the fortnight).
-
-        Shared by ``rel_period`` and ``fuzzy_period`` so "next week" and the
-        parent of "early next week" are the identical span."""
+        """The whole calendar period of ``kind`` containing the anchor, shifted by ``rel``
+        whole units."""
         if kind == "week":
             base = _midnight(anchor)
             start_idx = _WEEK_START.get(self.conventions.week_start, 0)
@@ -1304,12 +1081,8 @@ class Resolver:
         return None
 
     def _resolve_fuzzy_period(self, match, anchor):
-        """"early/mid/late" (or "beginning/end of") a calendar period naming a
-        UNIT -- "the beginning of the month", "early next week", "late this
-        year".  The parent is the calendar period the UNIT names (anchor's
-        current one, or the one an optional REL_MARKER shifts to); the PART
-        slices it into the conventional first/middle/last third (edges rounded
-        by :func:`chronologia.subdivide`)."""
+        """"early/mid/late" (or "beginning/end of") a calendar period naming a UNIT -- "the
+        beginning of the month", "early next week", "late this year"."""
         from chronologia import subdivide
         kind = self.spec.units.get(match.slots["UNIT"].text)
         if kind not in ("week", "month", "year", "decade", "century",
@@ -1321,10 +1094,9 @@ class Resolver:
         if parent is None:
             return None
         part = self.spec.period_parts[match.slots["PART"].text]
-        # Snap the interior thirds of an era-scale period (decade/century/
-        # millennium) to whole years so a coarse-precision phrase yields no
-        # fractional-day boundaries; week/month/year keep their finer native
-        # cuts.
+        # Snap the interior thirds of an era-scale period (decade/century/ millennium)
+        # to whole years so a coarse-precision phrase yields no fractional-day
+        # boundaries; week/month/year keep their finer native cuts.
         snap = {"decade": "year", "century": "year",
                 "millennium": "year"}.get(kind)
         span = subdivide(parent, part, snap=snap)
@@ -1332,18 +1104,8 @@ class Resolver:
 
     #: month index a calendar quarter (1..4) begins on.
     def _resolve_quarter_ref(self, match, anchor):
-        """A calendar quarter: "Q3 2026", "the third quarter of 2026", "the
-        third quarter" (anchor year), "next/this/last quarter".  Quarter N
-        (1..4) is the three-month span ``[month 3N-2, month 3N+1)``.  A
-        REL_MARKER shifts by whole quarters from the anchor's current one.
-        Anything outside 1..4 does not name a quarter and the construction does
-        not fire.
-
-        An optional ``PART`` ("end of Q3", "start of the quarter") narrows the
-        whole quarter to its first/middle/last third via the same span-native
-        :func:`chronologia.subdivide` the month/year fuzzy narrowings use; an
-        ``ordlast`` day selector ("last day of the quarter", "last day of Q3")
-        returns the single final civil day of the quarter."""
+        """A calendar quarter: "Q3 2026", "the third quarter of 2026", "the third quarter"
+        (anchor year), "next/this/last quarter"."""
         rel_tok = match.slots.get("REL_MARKER")
         num_tok = match.slots.get("ORD") or match.slots.get("NUM")
         if rel_tok is not None:
@@ -1359,18 +1121,14 @@ class Resolver:
             year_tok = match.slots.get("YEAR")
             era_tok = match.slots.get("ERA")
             if era_tok is not None and year_tok is None:
-                # a stray era marker with no YEAR bound alongside it -- see
-                # the identical guard in ``_resolve_calendar_date`` for why
-                # this refuses rather than silently falling back to the
-                # anchor's year.
+                # a stray era marker with no YEAR bound alongside it -- see the
+                # identical guard in ``_resolve_calendar_date`` for why this refuses
+                # rather than silently falling back to the anchor's year.
                 return None
             if year_tok is not None and era_tok is not None:
-                # an era-qualified year ("the first quarter of 500 BC")
-                # composes through the same era registry the bare era_bc/
-                # era_ad constructions use -- see the ``ERA`` slot's
-                # docstring.  ``AstroDate`` below already supports arbitrary
-                # (including negative/BC) years, so no further branching is
-                # needed past computing the right astronomical year here.
+                # an era-qualified year ("the first quarter of 500 BC") composes
+                # through the same era registry the bare era_bc/ era_ad constructions
+                # use -- see the ``ERA`` slot's docstring.
                 year = _year_with_era(year_tok, era_tok, self.spec)
             else:
                 year = (_pivot_two_digit_year(year_tok, anchor.year)
@@ -1394,15 +1152,9 @@ class Resolver:
         return Resolution(span, self._consumed(match))
 
     def _resolve_iso_week_ref(self, match, anchor):
-        """An ISO-8601 week: "week 32", "week 32 of 2026", "the 10th week of 2024" -> ``[Monday, next Monday)``.
-
-        ISO weeks start on Monday whatever the locale's ``week_start``; week 1
-        holds the year's first Thursday. A number outside the year's weeks does
-        not fire. ``NUM`` and ``ORD`` forms resolve to the same span. With
-        ``ordlast`` and no number the week is the one holding 28 December. The
-        prose form needs an ordinal: an ``ORD`` not folded from an ordinal
-        refuses ("duas semanas de 2026" counts weeks).
-        """
+        """An ISO-8601 week: "week 32", "week 32 of 2026", "the 10th week of 2024" ->
+        ``[Monday, next Monday)``. ISO weeks start on Monday whatever the locale's
+        ``week_start``; week 1 holds the year's first Thursday."""
         ord_tok = match.slots.get("ORD")
         if ord_tok is not None and not ord_tok.ordinal:
             return None
@@ -1422,13 +1174,9 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_iso_week_date(self, match, anchor):
-        """The ISO 8601 §4.4.4.2 week literal ``YYYY-Www`` (a week) or ``YYYY-Www-D`` (day 1 = Monday .. 7 = Sunday).
-
-        The year is the ISO week-numbering year: ``2020-W53`` starts
-        2020-12-28. :meth:`datetime.date.fromisocalendar` does the arithmetic.
-        A literal naming no week or weekday ("2024-W53", "2024-W00",
-        "2024-W10-8") returns ``None`` rather than a wider reading.
-        """
+        """The ISO 8601 §4.4.4.2 week literal ``YYYY-Www`` (a week) or ``YYYY-Www-D`` (day
+        1 = Monday .. 7 = Sunday). The year is the ISO week-numbering year: ``2020-W53``
+        starts 2020-12-28. :meth:`datetime.date.fromisocalendar` does the arithmetic."""
         raw = match.slots["ISOWEEK"].text
         # the week number is one or two digits (the standard pads it, real
         # writing often does not), so the parts are read by shape rather than
@@ -1454,13 +1202,8 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_weekend_ref(self, match, anchor):
-        """"this/next/last weekend": the two-day weekend of the anchor's
-        week, shifted a whole week per the relative marker.  A two-day span
-        starting at the locale's first weekend day (``weekend_start``,
-        default Saturday; Friday for Israel and much of the Arab world).
-        The two-day width reads as the weekend it names, not the seven-day
-        week.
-        """
+        """"this/next/last weekend": the two-day weekend of the anchor's week, shifted a
+        whole week per the relative marker."""
         rel_tok = match.slots.get("REL_MARKER")
         rel = self.spec.rel_markers[rel_tok.text] if rel_tok is not None else 0
         base = _midnight(anchor)
@@ -1477,40 +1220,30 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_weekend_of_month(self, match, anchor):
-        """"the first/second/.../last weekend of <month> [year]": the Nth
-        (or, with ``ordlast``, the last) weekend WITHIN that month -- the
-        Saturday/Sunday pair whose Saturday (the locale's ``weekend_start``
-        day) falls in the named month, reusing the same weekend-opens-the-day
-        machinery as :meth:`_resolve_weekend_ref` / :meth:`_resolve_rel_span_weekend`
-        (:func:`_nth_weekday_of_month` with the weekend's opening day).
-
-        The month's year follows the rule of a bare month (ruling 1,
-        :meth:`_month_year`): an explicit YEAR wins; otherwise a month that
-        holds the anchor is this one and a month that has ended is next
-        year's -- "the first weekend of june" said in December names June of
-        the next year.
-        """
+        """"the first/second/.../last weekend of <month> [year]": the Nth (or, with
+        ``ordlast``, the last) weekend WITHIN that month -- the Saturday/Sunday pair
+        whose Saturday (the locale's ``weekend_start`` day) falls in the named month,
+        reusing the same weekend-opens-the-day machinery as :meth:`_resolve_weekend_ref`
+        / :meth:`_resolve_rel_span_weekend` (:func:`_nth_weekday_of_month` with the
+        weekend's opening day). The month's year follows the rule of a bare month
+        (ruling 1, :meth:`_month_year`): an explicit YEAR wins; otherwise a month that
+        holds the anchor is this one and a month that has ended is next year's -- "the
+        first weekend of june" said in December names June of the next year."""
         ord_tok = match.slots.get("ORD")
         n = int(ord_tok.value) if ord_tok is not None else -1
         month = self.spec.months[match.slots["MONTH"].text]
         year_tok = match.slots.get("YEAR")
         era_tok = match.slots.get("ERA")
         if era_tok is not None and year_tok is None:
-            # a stray era marker with no YEAR bound alongside it means the
-            # number that should have been the year instead got swallowed by
-            # a DIFFERENT slot -- e.g. "march 5 BC", where DAY takes the "5"
-            # a month-less reading would have given YEAR and the ERA marker
-            # is left dangling on its own. Composing a date here would silently substitute the
-            # ANCHOR's year for the (unreadable) named one, exactly the
-            # silent-wrong failure mode this fix exists to close, so this
-            # reading is refused rather than guessed.
+            # a stray era marker with no YEAR bound alongside it means the number that
+            # should have been the year instead got swallowed by a DIFFERENT slot --
+            # e.g. "march 5 BC", where DAY takes the "5" a month-less reading would
+            # have given YEAR and the ERA marker is left dangling on its own.
             return None
         if year_tok and era_tok is not None:
-            # an era-qualified year ("the last weekend of june 500 BC")
-            # composes through the same era registry the bare era_bc/era_ad
-            # constructions use -- see the ``ERA`` slot's docstring.  Routed
-            # through the AstroDate-native weekend finder since stdlib
-            # ``date`` cannot represent a BC astronomical year at all.
+            # an era-qualified year ("the last weekend of june 500 BC") composes
+            # through the same era registry the bare era_bc/era_ad constructions use
+            # -- see the ``ERA`` slot's docstring.
             year = _year_with_era(year_tok, era_tok, self.spec)
             start = _nth_weekday_of_month_astro(
                 year, month, self.conventions.weekend_start, n)
@@ -1551,14 +1284,10 @@ class Resolver:
         prefer_future = self.spec.construction_flags.get(
             "calendar_date", {}).get("prefer_future", False)
         if era_tok is not None and year_tok is None:
-            # a stray era marker with no YEAR bound alongside it: the number
-            # that should have been the year instead got swallowed by DAY
-            # -- e.g. "march 5 BC", where DAY takes the "5" and the ERA
-            # marker is left dangling on its own. Composing a date
-            # here would silently substitute the ANCHOR's year for the
-            # (unreadable) named one, exactly the silent-wrong failure mode
-            # this fix exists to close, so this reading is refused rather
-            # than guessed.
+            # a stray era marker with no YEAR bound alongside it: the number that
+            # should have been the year instead got swallowed by DAY -- e.g. "march 5
+            # BC", where DAY takes the "5" and the ERA marker is left dangling on its
+            # own.
             return None
         if year_tok and era_tok is not None:
             # an era-qualified year ("1st january 500 BC") composes through
@@ -1623,11 +1352,8 @@ class Resolver:
         return Resolution(span, self._consumed(match))
 
     def _resolve_reckoned_date(self, match, anchor):
-        """Reckoned date over a registered calendar ("5 Tishrei 5785",
-        "15 Sha'ban"): the unified family the design folds ``era_date`` and
-        ``nongregorian_date`` into.  Resolved through JDN to a DateSpan --
-        day-wide when a day is named, month-wide otherwise.
-        """
+        """Reckoned date over a registered calendar ("5 Tishrei 5785", "15 Sha'ban"): the
+        unified family the design folds ``era_date`` and ``nongregorian_date`` into."""
         cal_key = match.calendar
         surface = match.slots["CAL_MONTH"].text
         month = self.spec.calendar_months[cal_key][surface]
@@ -1643,24 +1369,17 @@ class Resolver:
         else:
             year = calendar.from_jdn(anchor_jdn)[0]     # anchor's calendar year
             if prefer_future and not day_tok:
-                # A bare month names its next occurrence, as on the
-                # Gregorian path: a month that has already ended is next
-                # year's.
+                # A bare month names its next occurrence, as on the Gregorian path: a
+                # month that has already ended is next year's.
                 nyear, nmonth = (year, month + 1) \
                     if month < calendar.month_count else (year + 1, 1)
                 if calendar.to_jdn(nyear, nmonth, 1) <= anchor_jdn:
                     year += 1
         if not year_tok and prefer_future and day_tok:
-            # Same walk as the Gregorian path, in calendar space: a bare
-            # day-and-month names the next time that day comes round, and the
-            # Hijri and Hebrew years skip days the Gregorian one never does --
-            # a 30th of a month that is 29 days long this year, or any day of
-            # Adar II in a common Hebrew year.  A blind +1 lands on such a
-            # year and the round-trip check below discards a valid reading, so
-            # walk to the first year that HAS this (month, day) on or after
-            # the anchor.  The eight-year bound is set by the Gregorian Feb 29
-            # gap and is wider than the Hebrew 19-year and Hijri 30-year
-            # cycles ever leave between two occurrences of the same date.
+            # Same walk as the Gregorian path, in calendar space: a bare day-and-month
+            # names the next time that day comes round, and the Hijri and Hebrew years
+            # skip days the Gregorian one never does -- a 30th of a month that is 29
+            # days long this year, or any day of Adar II in a common Hebrew year.
             for y in range(year, year + _ROLL_YEAR_LIMIT):
                 try:
                     cand = calendar.to_jdn(y, month, day)
@@ -1695,24 +1414,12 @@ class Resolver:
     _resolve_nongregorian_date = _resolve_reckoned_date
 
     def _resolve_iso_date(self, match, anchor):
-        """An ISO-8601 year-first literal: full date or day-less year-month.
-
-        Three literal shapes reach this one resolver (all year-first, so
-        component order is always Y-M-D, locale-independent):
-
-        * ``YYYY-MM-DD`` / ``YYYY/MM/DD`` / ``YYYY.MM.DD`` (the Hungarian
-          civil form) -> a **day-wide** span, exactly as the strict ISO date
-          always did;
-        * ``YYYY-MM`` (the ISO year-month, dash only) -> the **month-wide**
-          span the named month occupies, reusing the same
-          :func:`_gregorian_month_span` width "June 2027" and ``calendar_date``
-          use.  A month outside 1..12 names no month, so "2024-13" resolves to
-          ``None`` (the construction does not fire) rather than silently
-          collapsing to the bare year.
-
-        An impossible day ("2024/02/31") raises ``ValueError`` from
-        ``AstroDate`` and :meth:`resolve` turns it into ``None``.
-        """
+        """An ISO-8601 year-first literal: full date or day-less year-month. *
+        ``YYYY-MM-DD`` / ``YYYY/MM/DD`` / ``YYYY.MM.DD`` (the Hungarian civil form) -> a
+        **day-wide** span, exactly as the strict ISO date always did; * ``YYYY-MM`` (the
+        ISO year-month, dash only) -> the **month-wide** span the named month occupies,
+        reusing the same :func:`_gregorian_month_span` width "June 2027" and
+        ``calendar_date`` use."""
         parts = re.split(r"[/.-]", match.slots["ISO"].text)
         if len(parts) == 2:                              # year-month, no day
             y, m = int(parts[0]), int(parts[1])
@@ -1730,31 +1437,10 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_numeric_date(self, match, anchor):
-        """A numeric date ("12/11/2024", "5-6-24", "15.06.2020"), day-wide.
-
-        The separator carries no meaning here -- slash, dash and the dotted
-        continental form all reach this one resolver, and which of them a
-        language writes is settled in the tokenizer.
-
-        The two leading components map to day/month by the locale's ``dmy``
-        convention: dmy=true reads day-first ("15/06/2024" = 15 June),
-        dmy=false reads month-first ("06/15/2024" = 15 June via the swap
-        below).  The year component is 4-digit as written, 2-digit through the
-        POSIX ``%y`` pivot.
-
-        Ambiguity guard: when the component the locale flag would read as the
-        *month* exceeds 12 while the other is a valid month (<= 12), the two
-        are swapped -- "13/12/2024" is unambiguously 13 December even in a
-        month-first locale (this mirrors dateutil's dayfirst heuristic).  When
-        both components are <= 12 ("01/02/03") the locale flag decides, no
-        swap.  Any component that still names no real calendar date (month > 12,
-        day 0, day-in-month impossible like 31/02) resolves to None rather than
-        being fabricated -- ``AstroDate`` raises ``ValueError`` for the bad day.
-        """
-        # the dotted civil date may be written with a space after each dot
-        # ("15. 6. 2020"); strip the separator's surrounding whitespace so each
-        # component is bare digits and the two-digit year pivot still measures
-        # length correctly.
+        """A numeric date ("12/11/2024", "5-6-24", "15.06.2020"), day-wide."""
+        # the dotted civil date may be written with a space after each dot ("15. 6.
+        # 2020"); strip the separator's surrounding whitespace so each component is
+        # bare digits and the two-digit year pivot still measures length correctly.
         a, b, y = re.split(r"\s*[/.-]\s*", match.slots["NUMDATE"].text.strip())
         year = _pivot_year_str(y, anchor.year)
         first, second = int(a), int(b)
@@ -1775,9 +1461,8 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_spoken_numeric_date(self, match, anchor):
-        """Day, month and year said as three numbers ("cinque tre
-        duemilaventisei"), in that order, day-wide.  A day the month never
-        holds ("31 2 2020") is no date."""
+        """Day, month and year said as three numbers ("cinque tre duemilaventisei"), in
+        that order, day-wide."""
         slots = match.slots
         year = int(slots["SPYEAR"].value)
         if "SPDAYMONTH" in slots:
@@ -1794,15 +1479,11 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_numeric_day_month(self, match, anchor):
-        """A slash day and month with no year ("25/12"): the next time that
-        day comes round, as a bare day-and-month reads (class 3).  The
-        component order is the locale's ``conventions.dmy``.  A month above
-        12 or a day the month never holds ("31/04") is no date.
-
-        A locale declares the construction when CLDR writes its numeric day
-        and month that way: CLDR 49 gives pt and pt-PT the pattern "dd/MM"
-        for the skeletons ``Md`` and ``MMdd`` (``availableFormats``).
-        """
+        """A slash day and month with no year ("25/12"): the next time that day comes
+        round, as a bare day-and-month reads (class 3). A locale declares the
+        construction when CLDR writes its numeric day and month that way: CLDR 49 gives
+        pt and pt-PT the pattern "dd/MM" for the skeletons ``Md`` and ``MMdd``
+        (``availableFormats``)."""
         tok = match.slots.get("DAYMONTH") or match.slots["PADDAYMONTH"]
         first, second = (int(part) for part in tok.text.split("/"))
         day, month = ((first, second) if self.spec.conventions.dmy
@@ -1813,9 +1494,9 @@ class Resolver:
         return Resolution(_day_span(value), self._consumed(match))
 
     def _resolve_hebrew_new_year(self, match, anchor):
-        """"the hebrew new year N": Rosh Hashanah of Hebrew year N -- 1 Tishrei
-        (month 7 in the Nisan-first month numbering this calendar uses),
-        day-wide, converted through the Hebrew calendar's JDN hub."""
+        """"the hebrew new year N": Rosh Hashanah of Hebrew year N -- 1 Tishrei (month 7 in
+        the Nisan-first month numbering this calendar uses), day-wide, converted through
+        the Hebrew calendar's JDN hub."""
         year = _pivot_two_digit_year(match.slots["YEAR"], anchor.year)
         cal = CALENDARS["hebrew"]
         start = AstroDate(*jdn_to_gregorian(cal.to_jdn(year, 7, 1)))
@@ -1823,18 +1504,8 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_year_ref(self, match, anchor):
-        """A bare calendar year ("2027", "in 1995", "the year 2000"): a
-        year-wide span ``[Jan 1 y, Jan 1 y+1)``.  The GYEAR slot only binds a
-        bare digit run inside the GYEAR window, so plain small integers never
-        read as years.  A spelled "year NUM SCALE" ("the year twelve
-        thousand") multiplies the NUM by its scale word -- safe here because
-        the scale word is reserved for deep time only in the "... years ago"
-        framing.
-
-        The product is held to the same window the digit form is: a scale
-        word carries any magnitude ("the year two billion"), and a year no
-        digit numeral could name is not a year, so it resolves to nothing
-        instead of to a span of the year 2000000000."""
+        """A bare calendar year ("2027", "in 1995", "the year 2000"): a year-wide span
+        ``[Jan 1 y, Jan 1 y+1)``."""
         gyear = match.slots.get("GYEAR")
         smallyear = match.slots.get("SMALLYEAR")
         if gyear is not None:
@@ -1855,14 +1526,9 @@ class Resolver:
                 match.slots["SCALE"].text]
             if not GYEAR_MIN <= year <= GYEAR_MAX:
                 return None
-        # Dual-calendar locales (fa) read a bare full-digit year on their
-        # PRIMARY civil calendar, not literal Gregorian: contemporary Persian
-        # "1402" is Solar-Hijri 1402 (2023-03-21..2024-03-21), never medieval
-        # Gregorian 1402 AD.  The reading is bounded to the civil Solar-Hijri
-        # window so Gregorian-scale years (e.g. "2024") stay Gregorian, and the
-        # explicit میلادی/AD marker escapes through the separate era_ad
-        # construction and is unaffected.  Apostrophe two-digit years never
-        # take this path.
+        # Dual-calendar locales (fa) read a bare full-digit year on their PRIMARY
+        # civil calendar, not literal Gregorian: contemporary Persian "1402" is
+        # Solar-Hijri 1402 (2023-03-21..2024-03-21), never medieval Gregorian 1402 AD.
         flags = self.spec.construction_flags.get("year_ref", {})
         cal_key = flags.get("calendar")
         lo, hi = flags.get("calendar_year_range", (0, -1))
@@ -1883,15 +1549,7 @@ class Resolver:
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     def _decade_start(self, decade_tok, num_tok, anchor):
-        """The Gregorian year a decade phrase begins on.
-
-        Digit forms carry their own century: "1990s"/"2020s" -> that decade
-        outright.  A bare tens ("the nineties", "the 90s") uses the
-        *nearest-past* century convention -- the most recent decade with that
-        tens digit that has already begun on the anchor date -- so in 2017
-        "the twenties" is 1920 (2020 is still future) and "the nineties" is
-        1990.  Returns None when the phrase names no whole-ten decade.
-        """
+        """The Gregorian year a decade phrase begins on."""
         if decade_tok is not None:
             tens = self.spec.decade_words[decade_tok.text]
         else:
@@ -1905,12 +1563,7 @@ class Resolver:
         return base - 100 if base > anchor.year else base
 
     def _resolve_decade_ref(self, match, anchor):
-        """A decade span ("the 1990s", "the nineties", "the 90s"): ten years
-        wide.  An optional early/mid/late PART slices it into thirds via
-        :func:`chronologia.subdivide`, whose interior cuts are snapped to whole
-        years (a decade is only decade-precise -- no fractional-day
-        boundaries): early = first ~3 years, mid = middle ~4, late = last ~3
-        ("the mid-2000s" -> 2003..2007)."""
+        """A decade span ("the 1990s", "the nineties", "the 90s"): ten years wide."""
         base = self._decade_start(match.slots.get("DECADE"),
                                   match.slots.get("NUM")
                                   or match.slots.get("DNUM"), anchor)
@@ -1925,12 +1578,7 @@ class Resolver:
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     def _month_year(self, month, anchor):
-        """The year of a named month with no year, as ruling 1 reads it.
-
-        A month that holds the anchor is this month, and a month that has
-        ended is next year's ("janvier" said in June 2017 is January 2018).
-        The locale's ``calendar_date`` ``prefer_future`` flag gates the roll,
-        as it gates the bare month."""
+        """The year of a named month with no year, as ruling 1 reads it."""
         if month < anchor.month and self._rolls():
             return anchor.year + 1
         return anchor.year
@@ -1940,15 +1588,9 @@ class Resolver:
             "calendar_date", {}).get("prefer_future", False)
 
     def _part_month_year(self, match, month, anchor):
-        """``(year, bare)`` for the named month of a part of a month.
-
-        An explicit ``YEAR`` names the year.  A ``REL_MARKER`` after the month
-        reads as it does after a month alone: a year phrase ("of next year",
-        "letzten Jahres") shifts the anchor's year, and a lone marker
-        ("janvier dernier", "enero pasado") names the latest such month that
-        has ended or the first one after the anchor's month.  With neither,
-        the month is the bare month of ruling 1, and ``bare`` is true: the
-        part itself then rolls once it has ended (:meth:`_part_year`)."""
+        """``(year, bare)`` for the named month of a part of a month. With neither, the
+        month is the bare month of ruling 1, and ``bare`` is true: the part itself then
+        rolls once it has ended (:meth:`_part_year`)."""
         year_tok = match.slots.get("YEAR")
         if year_tok is not None:
             return _pivot_two_digit_year(year_tok, anchor.year), False
@@ -1967,20 +1609,8 @@ class Resolver:
         return anchor.year, False
 
     def _part_year(self, year, bare, month, anchor, end_of):
-        """The year of a part of a month with no year or marker of its own.
-
-        Ruling C reads the part as a span: it is the first one whose end is
-        after the anchor.  A part that holds the anchor or is still ahead is
-        this year's, and a part that has ended is next year's: "early
-        november" said on 26 November 2026 is early November 2027, and "late
-        november" is this one.  A part that runs past the end of its month
-        holds the anchor there too: "the last weekend of october" said on
-        1 November 2026 is the weekend of 31 October 2026.  ``year`` is the
-        month's own year (:meth:`_month_year`); the year before it and the
-        year after it are the only other candidates.  ``end_of(year)`` is the
-        end of the part in that year as a naive datetime, or ``None`` when that
-        year has no such part; a year from the month's own on that lacks the
-        part is kept, and the reading then names no day."""
+        """The year of a part of a month with no year or marker of its own. Ruling C reads
+        the part as a span: it is the first one whose end is after the anchor."""
         if not bare or not self._rolls():
             return year
         now = anchor.replace(tzinfo=None)
@@ -1995,10 +1625,8 @@ class Resolver:
         return year
 
     def _resolve_month_fuzzy(self, match, anchor):
-        """"early/mid/late <month>": the early/mid/late third of that month,
-        sliced by :func:`chronologia.subdivide`.  An explicit trailing year
-        ("early March 2019") places the third in THAT year; without one the
-        month's year is the bare month's (:meth:`_month_year`)."""
+        """"early/mid/late <month>": the early/mid/late third of that month, sliced by
+        :func:`chronologia.subdivide`."""
         from chronologia import subdivide
         month = self.spec.months[match.slots["MONTH"].text]
         part = self.spec.period_parts[match.slots["PART"].text]
@@ -2011,12 +1639,8 @@ class Resolver:
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     def _resolve_month_day_ref(self, match, anchor):
-        """"the first of the month" / "on the 3rd": the Nth day of the current
-        month, rolled to next month when that day has already passed
-        (prefer_future).  The bare-preposition orders ("on the 3rd", "by the
-        5th") bind a *digit* day-of-month ordinal via the NORD slot; the
-        "of month_word" order binds a general ORD; the Slavic "двадцатого
-        числа" order binds a spelled day ordinal via WORDORD."""
+        """"the first of the month" / "on the 3rd": the Nth day of the current month,
+        rolled to next month when that day has already passed (prefer_future)."""
         ord_tok = (match.slots.get("ORD") or match.slots.get("WORDORD")
                    or match.slots["NORD"])
         day = int(ord_tok.value)
@@ -2037,13 +1661,10 @@ class Resolver:
             value = datetime(base.year, base.month, day)
         except ValueError:
             value = None                            # day absent in this month
-        # an explicit this/next/last marker names the month outright; only the
-        # bare "the Nth of the month" rolls forward -- to the next month that
-        # actually HAS this day-of-month -- when the day is absent this month or
-        # has already passed.  A blind +1-month _add_months would day-clamp ("the
-        # 30th" past a Jan-31 anchor clamps Feb 30 -> Feb 28, silently
-        # relabelling the day); walk forward instead (a 31st skips the short
-        # months to the next long one).
+        # an explicit this/next/last marker names the month outright; only the bare
+        # "the Nth of the month" rolls forward -- to the next month that actually HAS
+        # this day-of-month -- when the day is absent this month or has already
+        # passed.
         roll = rel_tok is None and prefer_future and (
             value is None or value < _midnight(anchor)
             or (strict and value == _midnight(anchor)))
@@ -2066,13 +1687,8 @@ class Resolver:
     _HALF_SCOPES = {"decade": 10, "century": 100, "millennium": 1000}
 
     def _resolve_half_period(self, match, anchor):
-        """"the first/second half of <period>": the calendar half of a year, decade, century or millennium, or the half of a named month.
-
-        A year splits at July 1, a decade or century at its midpoint year, so
-        halves tile. A month is sliced by :func:`chronologia.subdivide`'s exact
-        elapsed time ("first half of august" is Aug 1 .. Aug 16 12:00). With no
-        ``NUM`` slot the order is ``ordlast``: n = 2.
-        """
+        """"the first/second half of <period>": the calendar half of a year, decade,
+        century or millennium, or the half of a named month."""
         num_tok = match.slots.get("NUM")
         n = int(num_tok.value) if num_tok is not None else 2
         if n not in (1, 2):
@@ -2085,10 +1701,9 @@ class Resolver:
             era_tok = match.slots.get("ERA")
             if era_tok is not None and year_tok is None:
                 # a stray era marker with no YEAR bound alongside it -- see
-                # ``_resolve_calendar_date``'s identical guard: composing here
-                # would silently substitute the anchor's year for the
-                # (unreadable) named one, so this reading is refused rather
-                # than guessed.
+                # ``_resolve_calendar_date``'s identical guard: composing here would
+                # silently substitute the anchor's year for the (unreadable) named
+                # one, so this reading is refused rather than guessed.
                 return None
             if year_tok is not None and era_tok is not None:
                 # an era-qualified year ("first half of august 44 BC")
@@ -2108,17 +1723,11 @@ class Resolver:
                               self._consumed(match))
         year_tok = match.slots.get("GYEAR")
         if year_tok is not None or "SCOPE_UNIT" not in match.slots:
-            # ``year_tok is None`` here means a bare ``year_word`` order with
-            # its optional ``GYEAR`` absent ("the first half of the year"):
-            # ``year_word`` is a literal connector, never a slot, and the
-            # only orders binding neither MONTH nor GYEAR nor SCOPE_UNIT are
-            # those, so reaching here already identifies them.  A bare year
-            # word names the anchor's OWN calendar year, the same reading
-            # ``_resolve_scoped_ordinal``'s year_word branch takes.
-            #
-            # A two-digit / apostrophe year ("the first half of '99") pivots
-            # through the anchor-relative window like the rest of the year
-            # layer; read raw it would name year 99 AD.
+            # ``year_tok is None`` here means a bare ``year_word`` order with its
+            # optional ``GYEAR`` absent ("the first half of the year"): ``year_word``
+            # is a literal connector, never a slot, and the only orders binding
+            # neither MONTH nor GYEAR nor SCOPE_UNIT are those, so reaching here
+            # already identifies them.
             y = (_pivot_two_digit_year(year_tok, anchor.year)
                  if year_tok is not None else anchor.year)
             if n == 1:
@@ -2146,21 +1755,13 @@ class Resolver:
                       3: "third_quarter", 4: "fourth_quarter"}
 
     def _resolve_quarter_of_month(self, match, anchor):
-        """"the first/second/third/fourth quarter of <month>": a quarter of a
-        NAMED MONTH's span, sliced by :func:`chronologia.subdivide`'s exact
-        elapsed-microsecond convention (the same one ``half_period``'s
-        month order and ``month_fuzzy``'s thirds use).  Distinct from
-        ``quarter_ref``'s calendar quarter of a YEAR ("the first quarter of
-        2027") -- that construction binds ``YEAR``, this one binds ``MONTH``,
-        so the two never compete for the same span.
-
-        ``ordlast`` ("last quarter of august") is a literal connector, not a
-        slot, so a match with no bound ``NUM`` came through that order --
-        "last" selects the FINAL quarter of the month, n=4, the same value
-        "fourth" already spells out.  Deliberately MONTH-only (see
-        ``base_grammar.py``'s ``quarter_of_month`` comment): a GYEAR order
-        would collide with ``quarter_ref``'s pre-existing "last quarter"
-        anchor-relative reading, so that YEAR case is left untouched."""
+        """"the first/second/third/fourth quarter of <month>": a quarter of a NAMED MONTH's
+        span, sliced by :func:`chronologia.subdivide`'s exact elapsed-microsecond
+        convention (the same one ``half_period``'s month order and ``month_fuzzy``'s
+        thirds use). Deliberately MONTH-only (see ``base_grammar.py``'s
+        ``quarter_of_month`` comment): a GYEAR order would collide with
+        ``quarter_ref``'s pre-existing "last quarter" anchor-relative reading, so that
+        YEAR case is left untouched."""
         num_tok = match.slots.get("NUM")
         n = int(num_tok.value) if num_tok is not None else 4
         part = self._QUARTER_PARTS.get(n)
@@ -2194,12 +1795,8 @@ class Resolver:
         return self.spec.scope_units.get(tok.text) or self.spec.units[tok.text]
 
     def _scoped_business_day(self, match, anchor, n, jurisdiction):
-        """The ``n``-th business day of a month ("the 3rd working day of
-        march", "the last business day of next month").
-
-        A month with no year and no marker, and a bare "the month", name the
-        next such month whose ``n``-th business day is not before the anchor.
-        """
+        """The ``n``-th business day of a month ("the 3rd working day of march", "the last
+        business day of next month")."""
         ord_tok = match.slots.get("ORD")
         if ord_tok is not None and not ord_tok.ordinal:
             return None     # "5 business days of the month" counts days
@@ -2245,53 +1842,20 @@ class Resolver:
                                    year if fixed else None))
 
     def _resolve_scoped_ordinal(self, match, anchor, jurisdiction=None):
-        """"Nth UNIT of SCOPE" nesting, absolute periods, last-ordinal (-1).
-
-        Ports :func:`scoped_scan.extract_scoped_date` into the engine: the
-        selected-unit width IS the span, resolved through
-        :func:`ranges.get_date_ordinal` (reused verbatim, its scope/unit
-        resolution tables imported).  Shapes are told apart by which slots
-        the matcher bound:
-
-        * ``ORD SCOPE_UNIT`` (no UNIT)              -> absolute period
-          ("the 21st century");
-        * ``ORD UNIT of SORD SCOPE_UNIT``           -> one nesting level
-          ("the first decade of the 21st century");
-        * ``ORD UNIT of MONTH [YEAR]``              -> month-scoped
-          ("the 3rd week of june");
-        * ``ORD UNIT of <year-word> [YEAR]``        -> year-scoped
-          ("the 100th day of the year").
-
-        ``last`` in place of the ordinal selects the final unit (-1).
-        """
+        """"Nth UNIT of SCOPE" nesting, absolute periods, last-ordinal (-1)."""
         n = scoped_ordinal_n(match)
         if n is None or ("EVERY" in match.slots
                          and "REL_MARKER" in match.slots):
             return None
 
-        # A scoped-ordinal selection ("the Nth <unit> of ...") names ONE unit
-        # and is grammatically SINGULAR in every language, so a PLURAL selected
-        # unit is a bare COUNT, never the ordinal day-of-month the ORD slot
-        # read.  The number fold collapses the spelled ordinal "second" and the
-        # cardinal "two" to one token, so unit plurality is the only surviving
-        # signal that "the two days of June" is a count, not "the 2nd day".
-        # Refuse the reading (honest None, exactly as an out-of-range ordinal
-        # already resolves) instead of fabricating June 2.  ``plural_units`` is
-        # every unit surface a locale does NOT list as singular (from its
-        # ``unit1_`` vocab), falling back to ``-s`` morphology for locales that
-        # ship no such vocab; either way the singular "the second day", "the
-        # third week", "the 100th day of the year" are never in it.
+        # A scoped-ordinal selection ("the Nth <unit> of ...") names ONE unit and is
+        # grammatically SINGULAR in every language, so a PLURAL selected unit is a
+        # bare COUNT, never the ordinal day-of-month the ORD slot read.
         sel_tok = (match.slots.get("UNIT") or match.slots.get("SEL_UNIT"))
         if sel_tok is not None and sel_tok.text in self.spec.plural_units:
             return None
-        # The same collapse applies to the OUTER scope noun: "the 2nd century"
-        # is a true ordinal, but "two centuries" folds its cardinal "two" to
-        # the identical ORD token and must not be read as era index 2. A
-        # plural SCOPE_UNIT ("decades"/"centuries") is a bare COUNT, never a
-        # scoped-ordinal's singular scope noun, so it refuses the same way the
-        # SEL_UNIT check above does; genuine offsets ("two centuries ago",
-        # "in two decades") are unaffected -- they bind through
-        # ``relative_offset``'s UNIT slot, not this construction's SCOPE_UNIT.
+        # "two centuries" folds "two" to the same ORD token as "the 2nd century";
+        # a plural SCOPE_UNIT is a bare COUNT, so it refuses like SEL_UNIT above.
         scope_tok = match.slots.get("SCOPE_UNIT")
         if (scope_tok is not None and scope_tok.text in self.spec.plural_units
                 and "EVERY" not in match.slots):
@@ -2326,14 +1890,8 @@ class Resolver:
                 cap_month, cap_year = month, year if year_tok else None
             elif gyear_tok is not None:              # bare year, no month:
                 # "the first/last <weekday> of <YEAR>" -- the Nth (or, with
-                # ``ordlast``, final) occurrence of that weekday WITHIN the
-                # calendar year, not the month-scoped reading above. Without
-                # this branch a bare trailing GYEAR is never bound here at
-                # all (only "of MONTH of? YEAR?" binds a YEAR, and only
-                # alongside a MONTH), so "last monday of 2026" fell through
-                # to the anchor-relative ``weekday_ref`` ("last monday")
-                # instead, silently stranding "of 2026" and answering
-                # relative to the anchor year rather than the named one.
+                # ``ordlast``, final) occurrence of that weekday WITHIN the calendar
+                # year, not the month-scoped reading above.
                 year = int(gyear_tok.value)
                 value = _nth_weekday_of_year(year, target, n)
                 cap_year, cap_per = year, "year"
@@ -2352,11 +1910,10 @@ class Resolver:
                     value = _nth_weekday_of_month(year, month, target, n)
                     if rel_tok:
                         cap_month, cap_year = month, year
-                    # "the first tuesday of the month", with no marker, names
-                    # the next such day once this month's has passed, in the
-                    # next month that has it ("the fifth friday" skips the
-                    # months with four); "of this month" keeps the anchor's
-                    # month.
+                    # "the first tuesday of the month", with no marker, names the next
+                    # such day once this month's has passed, in the next month that
+                    # has it ("the fifth friday" skips the months with four); "of this
+                    # month" keeps the anchor's month.
                     if rel_tok is None and (value is None
                                             or value < anchor.date()):
                         for step in range(1, 13):
@@ -2366,17 +1923,9 @@ class Resolver:
                             if value is not None:
                                 break
                 elif scope_kind == "year":
-                    # "the last monday of the year" / "of this year":
-                    # sibling of the plain UNIT branch's ``scope_kind ==
-                    # "year"`` case a few lines below. Before this branch
-                    # existed the WEEKDAY resolver only ever recognised
-                    # SCOPE_UNIT == "month" here and refused (returned None)
-                    # for "of the year"/"of this year" -- a clean refusal
-                    # rather than a silent-wrong answer, but one that should
-                    # now resolve given the bare-GYEAR reading is established
-                    # (this resolves within the anchor's own year,
-                    # optionally shifted by this/next/last, same as the
-                    # bare-GYEAR case resolving within the NAMED year).
+                    # "the last monday of the year" / "of this year": sibling of the
+                    # plain UNIT branch's ``scope_kind == "year"`` case a few lines
+                    # below.
                     rel_tok = match.slots.get("REL_MARKER")
                     rel = self.spec.rel_markers[rel_tok.text] if rel_tok else 0
                     year = anchor.year + rel
@@ -2387,25 +1936,9 @@ class Resolver:
                     cap_year = year if rel_tok else None
                     cap_per = "year"
                 elif scope_tok is None:
-                    # "the first/last <weekday> of the year_word", bare (no
-                    # GYEAR, no SCOPE_UNIT bound at all) -- ``year_word`` is
-                    # a literal connector, not a slot, so its presence is
-                    # never recorded in ``match.slots``; but the only
-                    # ``scoped_ordinal`` orders that bind WEEKDAY with none
-                    # of MONTH/GYEAR/SCOPE_UNIT are the year_word orders
-                    # added ("ORD WEEKDAY of? article? year_word
-                    # GYEAR?" / "ORD WEEKDAY GYEAR? year_word" with the
-                    # optional GYEAR absent), so reaching here already means
-                    # the match was one of those. Bare year_word ("pierwszy
-                    # poniedziałek roku", "ostatni poniedziałek roku") names
-                    # the anchor's OWN calendar year -- consistent with the
-                    # plain ``UNIT`` "year-scoped (year_word)" branch below,
-                    # which likewise falls back to ``anchor.year`` with no
-                    # explicit YEAR token. Without this branch these bare
-                    # forms had no order binding WEEKDAY+year_word at all, so
-                    # they fell through to the anchor-relative
-                    # ``weekday_ref`` reading ("first/last monday"),
-                    # stranding "roku"/"года".
+                    # "the first <weekday> of the year": only the year_word orders
+                    # bind WEEKDAY with none of MONTH/GYEAR/SCOPE_UNIT, and
+                    # ``year_word`` is a connector, so it is absent from match.slots.
                     value = _nth_weekday_of_year(anchor.year, target, n)
                     cap_per = "year"
                 else:                                # week/decade/... -> no fit
@@ -2441,9 +1974,8 @@ class Resolver:
             part_tok = match.slots.get("PART")
             if part_tok is not None:
                 # "the mid-20th century": narrow the whole period to its
-                # early/mid/late third, interior cuts snapped to whole years
-                # (a century is only century-precise -- no fractional-day
-                # boundaries).
+                # early/mid/late third, interior cuts snapped to whole years (a
+                # century is only century-precise -- no fractional-day boundaries).
                 from chronologia import subdivide
                 start = value if isinstance(value, AstroDate) \
                     else AstroDate.from_date(value)
@@ -2541,15 +2073,11 @@ class Resolver:
 
     # -- scoped period on an era axis ("the 3rd century bc", "2nd century ad")
 
-    #: scope-word kind -> that period's length in whole years.  A scoped
-    #: period ("century") is this many years wide on either axis.
+    #: scope-word kind -> that period's length in whole years.
     _SCOPE_YEARS = {"decade": 10, "century": 100, "millennium": 1000}
 
     def _resolve_scoped_ad(self, match, anchor):
-        """"Nth SCOPE ad/ce": an explicit-AD scoped period.  Identical
-        semantics to the plain absolute scoped period ("the 3rd century")
-        -- the era marker only makes the AD axis explicit and consumes the
-        marker token so it never leaks into the remainder."""
+        """"Nth SCOPE ad/ce": an explicit-AD scoped period."""
         n = int(match.slots["ORD"].value)
         kind = self._scope_kind(match.slots["SCOPE_UNIT"])
         value = get_date_ordinal(n, resolution=_ABSOLUTE[kind])
@@ -2559,8 +2087,8 @@ class Resolver:
         return self._ordinal_result(value, kind, match)
 
     def _scoped_part(self, value, kind, part_tok, match):
-        """Narrow an absolute scoped period to its early/mid/late third,
-        interior cuts snapped to whole years (shared by the AD and BC axes)."""
+        """Narrow an absolute scoped period to its early/mid/late third, interior cuts
+        snapped to whole years (shared by the AD and BC axes)."""
         from chronologia import subdivide
         start = value if isinstance(value, AstroDate) \
             else AstroDate.from_date(value)
@@ -2570,16 +2098,7 @@ class Resolver:
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     def _resolve_scoped_bc(self, match, anchor):
-        """"Nth SCOPE bc/bce": a scoped period on the *BC axis*.
-
-        The nth century BC spans the BC years ``(n-1)*100+1 .. n*100`` -- e.g.
-        the 3rd century BC is 300 BC..201 BC, astronomically ``[-299, -199)``.
-        Both edges are derived through the era registry (``before_christ``,
-        which counts years backwards from AD 1): the older edge is the
-        ``n*length``-th BC year, the younger edge the ``(n-1)*length``-th (the
-        first year already in the next, more-recent period), so consecutive
-        periods tile with no gap.  The span is one whole ``length`` wide.
-        """
+        """"Nth SCOPE bc/bce": a scoped period on the *BC axis*."""
         from chronologia import resolve_era
         n = int(match.slots["ORD"].value)
         kind = self._scope_kind(match.slots["SCOPE_UNIT"])
@@ -2598,13 +2117,7 @@ class Resolver:
         return Resolution(DateSpan(start, end), self._consumed(match))
 
     def _resolve_decade_bc(self, match, anchor):
-        """"the 300s bc": the BC years 309..300 as a base-number decade.
-
-        Both edges come from the ``before_christ`` era registry, as in
-        ``scoped_bc``, so consecutive decades tile: "the 300s bc" is
-        ``[-308, -298)`` and "the 290s bc" is ``[-298, -288)`` in astronomical
-        numbering (X BC is year 1 - X). ``N`` must be a positive whole ten.
-        """
+        """"the 300s bc": the BC years 309..300 as a base-number decade."""
         from chronologia import resolve_era
         n = int(match.slots["NUM"].value)
         if n < 10 or n % 10:
@@ -2620,13 +2133,8 @@ class Resolver:
     # -- regnal_date -------------------------------------------------------
 
     def _resolve_regnal_date(self, match, anchor):
-        """"<era-name> N" / "the Nth year of <era-name>" -> the Gregorian year
-        span that regnal year occupies inside its reign segment.
-
-        Delegates to :class:`~chronologia.regnal.RegnalSequence`, which
-        clamps the year to the segment (Reiwa 1 begins at the 2019 accession,
-        the last year of a closed era ends at the successor's accession).
-        """
+        """"<era-name> N" / "the Nth year of <era-name>" -> the Gregorian year span that
+        regnal year occupies inside its reign segment."""
         seqkey, segname = self.spec.regnal_names[match.slots["ERANAME"].text]
         seq = REGNAL_SEQUENCES[seqkey]
         num_tok = match.slots.get("NUM") or match.slots.get("ORD")
@@ -2643,11 +2151,9 @@ class Resolver:
     # -- roman_date (Kalends / Nones / Ides) -------------------------------
 
     def _resolve_roman_date(self, match, anchor):
-        """"a.d. III Kal. Apr." / "pridie Idus Martias" / "Idibus Martiis":
-        inclusive backward counting from a monthly anchor, over the Julian
-        calendar (see :mod:`chronologia.roman`).  Day-wide span; the
-        ordinal-beyond-the-span case yields ``None``.
-        """
+        """"a.d. III Kal. Apr." / "pridie Idus Martias" / "Idibus Martiis": inclusive
+        backward counting from a monthly anchor, over the Julian calendar (see
+        :mod:`chronologia.roman`)."""
         anchor_name = self.spec.roman_anchors[match.slots["ANCHOR_DAY"].text]
         month = self.spec.months[match.slots["MONTH"].text]
         if "ORD" in match.slots:
@@ -2664,9 +2170,9 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_archon_ref(self, match, anchor):
-        """"in the archonship of Eucleides": the midsummer-to-midsummer span of
-        that eponymous archon-year (403/402 BC), from the attested Attic archon
-        table (:data:`chronologia.archons.ARCHONS`)."""
+        """"in the archonship of Eucleides": the midsummer-to-midsummer span of that
+        eponymous archon-year (403/402 BC), from the attested Attic archon table
+        (:data:`chronologia.archons.ARCHONS`)."""
         from chronologia.archons import ARCHONS
         key = self.spec.archon_names[match.slots["ARCHON"].text]
         start, end = ARCHONS[key]
@@ -2674,22 +2180,15 @@ class Resolver:
 
     def _resolve_roman_classical(self, match, anchor):
         """Raw-Latin date formula ("ante diem III kalends of april"): the same
-        inclusive-backward reckoning as :meth:`_resolve_roman_date`, exposed as
-        a separate construction so the ``classical`` group flag can gate it OFF
-        by default (the a.d.-count Latin surface is opt-in)."""
+        inclusive-backward reckoning as :meth:`_resolve_roman_date`, exposed as a
+        separate construction so the ``classical`` group flag can gate it OFF by default
+        (the a.d.-count Latin surface is opt-in)."""
         return self._resolve_roman_date(match, anchor)
 
     # -- cycle_ref (generalised weekday over any named day cycle) ----------
 
     def _resolve_cycle_ref(self, match, anchor):
-        """"next/last/this <cycle-day>" over an arbitrary named day cycle.
-
-        The generalisation of ``weekday_ref``: the seven-day week is just the
-        ``week`` cycle, so a bare-week query here lands the identical day the
-        legacy weekday path returns.  Also resolves the French Republican
-        décade (month-anchored) and the Roman nundinal cycle (free-running).
-        Day-wide span; midnight of the resolved day.
-        """
+        """"next/last/this <cycle-day>" over an arbitrary named day cycle."""
         surface = match.slots["CYCLE_DAY"].text
         cycle = DAY_CYCLES[self.spec.day_cycles[surface]]
         position = self.spec.cycle_positions[surface]
@@ -2706,20 +2205,7 @@ class Resolver:
     # -- season_ref --------------------------------------------------------
 
     def _resolve_season_ref(self, match, anchor):
-        """Hemisphere-aware meteorological season, next/last/this, "of YYYY".
-
-        Ports the season handling of :func:`scoped_scan.extract_scoped_date`
-        into the engine, reusing ``ranges``'s season tables.  The width is a
-        fixed **three months** (the meteorological season length) from the
-        season's first day; the hemisphere is the language's ``hemisphere``
-        convention (a fact), so the same vocabulary resolves correctly north
-        and south of the equator.
-
-        The ``this``/``last``/``next`` markers are read against the season
-        the anchor falls in, not against the calendar year: a speaker inside
-        a season means that season by "this", the one already over by
-        "last", and the one still to begin by "next".
-        """
+        """Hemisphere-aware meteorological season, next/last/this, "of YYYY"."""
         season = Season[self.spec.seasons[match.slots["SEASON"].text].upper()]
         hemi = (Hemisphere.SOUTH if self.conventions.hemisphere == "south"
                 else Hemisphere.NORTH)
@@ -2741,17 +2227,8 @@ class Resolver:
         return Resolution(DateSpan(span_start, end), self._consumed(match))
 
     def _resolve_season_fuzzy(self, match, anchor):
-        """"early/mid/late <season> [year]": the early/mid/late third of
-        that season's 3-month span, sliced by :func:`chronologia.subdivide`.
-
-        Sibling of ``_resolve_month_fuzzy`` over a ``SEASON`` instead of a
-        ``MONTH``: an explicit trailing ``YEAR`` ("early spring 2027") places
-        the third in THAT year's season; without one the season is the one
-        the anchor currently falls in (the same deictic "bare season" rule
-        ``_resolve_season_ref`` uses for its own bare form -- there is no
-        REL_MARKER slot on this construction, so "early"/"mid"/"late" is
-        always read against the CURRENT season, never "next"/"last").
-        """
+        """"early/mid/late <season> [year]": the early/mid/late third of that season's
+        3-month span, sliced by :func:`chronologia.subdivide`."""
         from chronologia import subdivide
         season = Season[self.spec.seasons[match.slots["SEASON"].text].upper()]
         part = self.spec.period_parts[match.slots["PART"].text]
@@ -2774,16 +2251,9 @@ class Resolver:
     _MONTH_CARDINAL = {3: "march", 6: "june", 9: "september", 12: "december"}
 
     def _resolve_solar_event(self, match, anchor):
-        """"the summer solstice", "vernal equinox 2017", "march equinox 2000": the civil day of the event.
-
-        The instant comes from Meeus ch. 27 in :mod:`chronologia.equinoxes`.
-        A season word picks the event that opens that season, by hemisphere as
-        ``season_ref`` does; "vernal"/"autumnal" map to spring/autumn; a month
-        name names its event directly. A qualifier that contradicts its event
-        ("summer equinox") does not resolve. Without a ``YEAR`` slot the next
-        occurrence on or after the anchor date is used. A bare "the solstice"
-        has no matching order and stays unresolved.
-        """
+        """"the summer solstice", "vernal equinox 2017", "march equinox 2000": the civil
+        day of the event. The instant comes from Meeus ch. 27 in
+        :mod:`chronologia.equinoxes`."""
         from chronologia.equinoxes import (CARDINAL_KIND, equinox_instant,
                                            season_cardinal)
         kind = self.spec.solar_events[match.slots["EVENT"].text]
@@ -2822,11 +2292,10 @@ class Resolver:
         from chronologia.eras import ERAS, Era, resolve_era_year_span
         era_obj = era if isinstance(era, Era) else ERAS[era]
         if era_obj.calendar:
-            # A CALENDAR-BACKED era (Anno Mundi numbers the Hebrew calendar's
-            # own, variable-length years) does NOT start its next year on the
-            # same Gregorian month/day one year later, so a naive +1 Gregorian
-            # year gives a span that is days too long.  Advance the NATIVE
-            # calendar year through the JDN hub instead (calendar-exact).
+            # A CALENDAR-BACKED era (Anno Mundi numbers the Hebrew calendar's own,
+            # variable-length years) does NOT start its next year on the same
+            # Gregorian month/day one year later, so a naive +1 Gregorian year gives a
+            # span that is days too long.
             start, end = resolve_era_year_span(era_obj, n)
             return DateSpan(start, end)
         # a plain offset era (BC/AD, BP, Saka, Holocene, Buddhist, AUC) steps
@@ -2852,99 +2321,87 @@ class Resolver:
                           self._consumed(match))
 
     def _resolve_era_auc(self, match, anchor):
-        """"753 ab urbe condita" / "AUC 753": the year-wide Gregorian span of
-        that ab-urbe-condita year, Varronian epoch (AUC 1 == 753 BC)."""
+        """"753 ab urbe condita" / "AUC 753": the year-wide Gregorian span of that
+        ab-urbe-condita year, Varronian epoch (AUC 1 == 753 BC)."""
         n = int((match.slots.get("NUM") or match.slots.get("ORD")).value)
         return Resolution(self._era_span("ab_urbe_condita", n),
                           self._consumed(match))
 
     def _resolve_era_saka(self, match, anchor):
-        """"in Saka 1900": the Gregorian year-span of that Saka year, resolved
-        through the era registry's epoch (Saka 1 == AD 78), so the epoch offset
-        is applied instead of reading the literal number as a Gregorian year."""
+        """"in Saka 1900": the Gregorian year-span of that Saka year, resolved through the
+        era registry's epoch (Saka 1 == AD 78), so the epoch offset is applied instead
+        of reading the literal number as a Gregorian year."""
         n = int(match.slots["NUM"].value)
         return Resolution(self._era_span("saka", n), self._consumed(match))
 
     def _resolve_era_byzantine(self, match, anchor):
-        """"the year 6260 of the Byzantine era": the Byzantine (Creation) Anno
-        Mundi year, resolved through its epoch (AM 1 == 5509 BC), not the
-        literal number."""
+        """"the year 6260 of the Byzantine era": the Byzantine (Creation) Anno Mundi year,
+        resolved through its epoch (AM 1 == 5509 BC), not the literal number."""
         n = int(match.slots["NUM"].value)
         return Resolution(self._era_span("byzantine_am", n),
                           self._consumed(match))
 
     def _resolve_era_holocene(self, match, anchor):
-        """"the Holocene year 12026": the Human/Holocene Era year (HE == CE +
-        10000), resolved through the registry to its CE year."""
+        """"the Holocene year 12026": the Human/Holocene Era year (HE == CE + 10000),
+        resolved through the registry to its CE year."""
         n = int(match.slots["NUM"].value)
         return Resolution(self._era_span("holocene", n), self._consumed(match))
 
     def _resolve_era_anno_mundi(self, match, anchor):
-        """"anno mundi 5786": the (Hebrew) Anno Mundi / year-of-Creation year,
-        resolved through its epoch (AM 1 == 3761 BC, the Hebrew calendar's
-        Tishrei-based year), not the literal number."""
+        """"anno mundi 5786": the (Hebrew) Anno Mundi / year-of-Creation year, resolved
+        through its epoch (AM 1 == 3761 BC, the Hebrew calendar's Tishrei-based year),
+        not the literal number."""
         n = int(match.slots["NUM"].value)
         return Resolution(self._era_span("anno_mundi", n),
                           self._consumed(match))
 
     def _resolve_era_french_republican(self, match, anchor):
-        """"l'an II de la République": the French Republican calendar's own
-        year numbering, resolved through its epoch (An I == 22 September
-        1792, the calendar's own Vendémiaire-based year), not the literal
-        number read as a Gregorian year."""
+        """"l'an II de la République": the French Republican calendar's own year numbering,
+        resolved through its epoch (An I == 22 September 1792, the calendar's own
+        Vendémiaire-based year), not the literal number read as a Gregorian year."""
         n = int(match.slots["NUM"].value)
         return Resolution(self._era_span("french_republican", n),
                           self._consumed(match))
 
     def _resolve_era_buddhist(self, match, anchor):
-        """"Buddhist Era 2560" / "2560 BE": the Gregorian year-span of that
-        Buddhist-Era year, resolved through the registry's epoch (BE == CE +
-        543, so BE 2560 == AD 2017), not the literal number.  An adjacent
-        calendar month ("Buddhist Era 2560 May") narrows the span to that
-        month of the resolved Gregorian year (see :meth:`_narrow_to_month`)."""
+        """"Buddhist Era 2560" / "2560 BE": the Gregorian year-span of that Buddhist-Era
+        year, resolved through the registry's epoch (BE == CE + 543, so BE 2560 == AD
+        2017), not the literal number."""
         n = int(match.slots["NUM"].value)
         span = self._era_span("buddhist", n)
         return Resolution(self._narrow_to_month(span, match),
                           self._consumed(match))
 
     def _resolve_era_buddhist_be(self, match, anchor):
-        """"2540 BE": the bare "BE" Buddhist-Era abbreviation, wired SUFFIX-ONLY
-        (``NUM be``, never ``be NUM``).  "be" is a common English verb, so a
-        prefix order would misfire on "there will be 3 dogs"; requiring the year
-        to PRECEDE the marker keeps the surface adjacent-to-year, exactly as the
-        spelled ``buddhist`` form does.  Resolves through the same BE epoch
-        (BE == CE + 543, so BE 2540 == 1997 CE)."""
+        """"2540 BE": the bare "BE" Buddhist-Era abbreviation, wired SUFFIX-ONLY (``NUM
+        be``, never ``be NUM``)."""
         n = int(match.slots["NUM"].value)
         span = self._era_span("buddhist", n)
         return Resolution(self._narrow_to_month(span, match),
                           self._consumed(match))
 
     def _resolve_era_hijri(self, match, anchor):
-        """"1447 AH" / "AH 1447" / "Anno Hegirae 1447": the Gregorian year-span
-        of that Islamic (lunar) Hijri year, resolved through the registry's
-        epoch (AH 1 == 622-07-19, the tabular civil-Hijri calendar), never the
-        literal number read as a Gregorian year.  Calendar-backed, so the span
-        advances the native Hijri year (not a naive +1 Gregorian year)."""
+        """"1447 AH" / "AH 1447" / "Anno Hegirae 1447": the Gregorian year-span of that
+        Islamic (lunar) Hijri year, resolved through the registry's epoch (AH 1 ==
+        622-07-19, the tabular civil-Hijri calendar), never the literal number read as a
+        Gregorian year."""
         n = int(match.slots["NUM"].value)
         span = self._era_span("hijri", n)
         return Resolution(self._narrow_to_month(span, match),
                           self._consumed(match))
 
     def _resolve_era_solar_hijri(self, match, anchor):
-        """"1404 Solar Hijri" / "S.H. 1404": the Gregorian year-span of that
-        Iranian Solar Hijri (Jalali) year, resolved through the registry's
-        epoch (SH 1 == 622-03-21, vernal-equinox Nowruz), not the literal
-        number.  Calendar-backed, so the span advances the native solar year."""
+        """"1404 Solar Hijri" / "S.H. 1404": the Gregorian year-span of that Iranian Solar
+        Hijri (Jalali) year, resolved through the registry's epoch (SH 1 == 622-03-21,
+        vernal-equinox Nowruz), not the literal number."""
         n = int(match.slots["NUM"].value)
         span = self._era_span("solar_hijri", n)
         return Resolution(self._narrow_to_month(span, match),
                           self._consumed(match))
 
     def _narrow_to_month(self, span, match):
-        """Narrow a whole-year era span to a single month when the match
-        carries a MONTH slot; otherwise return the year span unchanged.  The
-        month is the same named-month binding a plain "May 2020" uses -- the
-        Gregorian month of the era-resolved year."""
+        """Narrow a whole-year era span to a single month when the match carries a MONTH
+        slot; otherwise return the year span unchanged."""
         month_tok = match.slots.get("MONTH")
         if month_tok is None:
             return span
@@ -2952,9 +2409,7 @@ class Resolver:
         return _gregorian_month_span(span.start.year, month)
 
     def _resolve_roman_eve(self, match, anchor):
-        """"the eve of the Ides of March": the day before a Roman-anchor date.
-        Reuses the Roman-anchor resolution, then steps one whole day back --
-        the same -1-day offset the holiday eve applies."""
+        """"the eve of the Ides of March": the day before a Roman-anchor date."""
         roman = self._resolve_roman_date(match, anchor)
         if roman is None:
             return None
@@ -2965,10 +2420,8 @@ class Resolver:
             self._consumed(match))
 
     def _resolve_olympiad_ref(self, match, anchor):
-        """"the third olympiad" / "olympiad 87": the 4-year span of Olympiad N
-        from the 776 BC epoch.  An optional inner ORD ("the 2nd year of the
-        87th olympiad") narrows the span to that single year of the tetrad.
-        """
+        """"the third olympiad" / "olympiad 87": the 4-year span of Olympiad N from the 776
+        BC epoch."""
         from chronologia.eras import resolve_era_year_span
         onum = match.slots.get("ORD") or match.slots.get("NUM")
         n = int(onum.value)
@@ -2985,31 +2438,19 @@ class Resolver:
 
     # -- deep_time ("66 million years ago", "4.5 billion years ago") ------
 
-    #: scale multiplier -> chronologia SI-prefixed Before-Present unit.  The
-    #: sig-fig precision rule lives *at the spoken unit*: "66 million" is
-    #: 1-Ma-wide (one place of the "66"), not year-precise, so the value
-    #: string and its scale unit -- not the pre-multiplied year count -- are
-    #: what :func:`chronologia.resolve_bp` must see.
+    #: scale multiplier -> chronologia SI-prefixed Before-Present unit.
     _BP_SCALE_UNITS = {1_000: "ka", 1_000_000: "Ma", 1_000_000_000: "Ga"}
 
     def _resolve_deep_time(self, match, anchor, scale_mode="short"):
-        """Numeric deep time via the radiocarbon before-present convention.
-
-        The value is ``NUM x SCALE`` years before present (1950).  The span's
-        width is the *referential precision* read off the spoken value's last
-        significant digit at its scale unit: "66 million" -> 1 Ma wide, "66.5
-        million" -> 100 ka, "4.5 billion" -> 100 Ma.  We route the untouched
-        value **string** and the SI unit through :func:`chronologia.resolve_bp`
-        so the sig-fig rule applies before value x scale collapses to years.
-        """
+        """Numeric deep time via the radiocarbon before-present convention. The value is
+        ``NUM x SCALE`` years before present (1950)."""
         from chronologia import resolve_bp
         num = match.slots["NUM"]
         factor = self._scale_factor(match.slots["SCALE"].text, scale_mode)
         if num.article:
-            # the indefinite-article form ("a million years ago") is a
-            # colloquial count-from-now offset, not a geological measurement:
-            # a single-year point at ``anchor.year - count*scale``, never the
-            # numeral form's sig-fig span.
+            # the indefinite-article form ("a million years ago") is a colloquial
+            # count-from-now offset, not a geological measurement: a single-year point
+            # at ``anchor.year - count*scale``, never the numeral form's sig-fig span.
             year = anchor.year - int(num.value) * factor
             start = AstroDate(year, anchor.month, anchor.day,
                               anchor.hour, anchor.minute)
@@ -3050,8 +2491,8 @@ class Resolver:
         return wk
 
     def holiday_in_year(self, match, year, consumed):
-        """The ``holiday_ref`` match's occurrence in ``year`` ("this year at
-        christmas"), or None."""
+        """The ``holiday_ref`` match's occurrence in ``year`` ("this year at christmas"),
+        or None."""
         wk = self._known_holiday(match)
         got = wk.span_for(year) if wk is not None else None
         if got is None:
@@ -3060,26 +2501,8 @@ class Resolver:
         return Resolution(DateSpan(span.start, span.end), tuple(consumed))
 
     def _resolve_holiday_ref(self, match, anchor):
-        """"christmas" / "when is easter" / "next christmas" / "last easter" /
-        "natal 2020" -> the holiday's own :class:`DateSpan`.
-
-        The surface names a globally well-known holiday (``spec.holidays`` maps
-        it to a stable key); the date is produced by that holiday's canonical
-        rule in :data:`chronologia.civil_holidays.WELL_KNOWN` — a movable
-        holiday (easter and its cycle) still resolves through the computus
-        engine, never re-derived here.  Which *year*'s occurrence is chosen:
-
-        * an explicit ``YEAR`` slot -> that year;
-        * a ``next`` marker -> the strictly-future next occurrence;
-        * a ``last`` marker -> the most recent strictly-past occurrence;
-        * a ``this`` marker -> this anchor year's occurrence;
-        * bare (no marker) -> the next occurrence **on or after** the anchor
-          date (so on Christmas Day itself, "christmas" is that very day; the
-          day after, it is next year's).
-
-        The result carries the holiday's own span shape (whole-day, or half-day
-        where the rule is a half-day).
-        """
+        """"christmas" / "when is easter" / "next christmas" / "last easter" / "natal 2020"
+        -> the holiday's own :class:`DateSpan`."""
         wk = self._known_holiday(match)
         if wk is None:
             return None
@@ -3100,23 +2523,12 @@ class Resolver:
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     def _resolve_new_year_ref(self, match, anchor):
-        """Bare "new year" / "new years" -> New Year's Day (Jan 1), the
-        occurrence on or after the anchor date -- the same choice a bare
-        holiday reference makes.
-
-        Kept a construction of its own (order ``new year_word``) rather than a
-        multiword holiday surface: folding "new year" into a single token would
-        shadow :meth:`_resolve_hebrew_new_year` ("the hebrew new year 5786"),
-        whose grammar needs "new" and "year" as SEPARATE slots.  Wiring it here
-        makes ``extract_candidates``, ``extract_timespan`` and phrase
-        composition ("new year party") all agree on the same reading, instead
-        of only the whole-utterance fast path resolving it.
-
-        The DEFINITE-ARTICLE form ("the new year") is deliberately NOT this
-        holiday -- it is the ambiguous "coming year" period.  The order carries
-        no ``article`` slot, so "the" is never folded in; a leading "the" is
-        vetoed by :func:`_new_year_definite_article_veto` in both public APIs.
-        """
+        """Bare "new year" / "new years" -> New Year's Day (Jan 1), the occurrence on or
+        after the anchor date -- the same choice a bare holiday reference makes. Kept a
+        construction of its own (order ``new year_word``) rather than a multiword
+        holiday surface: folding "new year" into a single token would shadow
+        :meth:`_resolve_hebrew_new_year` ("the hebrew new year 5786"), whose grammar
+        needs "new" and "year" as SEPARATE slots."""
         from chronologia.extract.timespan import _new_year_span
         # an explicit year ("new year 2030", "new year in 2027") names THAT
         # year's Jan 1, not the prefer-future occurrence -- bind and pivot it
@@ -3131,11 +2543,7 @@ class Resolver:
 
     @staticmethod
     def _holiday_year(wk, anchor_date, rel):
-        """The Gregorian year of the occurrence selected by ``rel`` (or bare).
-
-        ``rel`` is None (bare, on-or-after), +1 (next, strictly future), -1
-        (last, strictly past) or 0 (this year).
-        """
+        """The Gregorian year of the occurrence selected by ``rel`` (or bare)."""
         def occ(y):
             got = wk.date_for(y)
             if got is None:
@@ -3159,20 +2567,7 @@ class Resolver:
 
     def _resolve_clock_time(self, match, anchor):
         """Resolve a clock reference to a **minute-wide** span anchored on the
-        resolved-or-anchor date.
-
-        Three shapes, distinguished by which slots the matcher bound:
-
-        * ``CLOCK`` -- a ``HH:MM[:SS]`` digit literal, taken verbatim;
-        * ``FRACTION CLOCKDIR HOUR`` -- "half past ten", "quarter to five":
-          the fraction's minutes are added on the *past* side and subtracted
-          (rolling the hour back one) on the *to* side;
-        * bare ``HOUR`` (from "at ten", "ten o'clock") -- minute 0.
-
-        An optional ``MERIDIEM`` slot applies the language's am/pm policy
-        (12h -> 24h).  ``prefer_future`` (a construction fact) rolls a time
-        already past on the anchor day to the next day.
-        """
+        resolved-or-anchor date."""
         hms = self._clock_hms(match)
         if hms is None:
             return None
@@ -3203,9 +2598,8 @@ class Resolver:
             dt -= timedelta(days=1)
         elif prefer_future and dt < anchor and not today_word:
             dt = dt + timedelta(days=1)
-        # "a las 2 esta noche" or "at 2 tonight" said by day: tonight's small
-        # hours fall on the next calendar day.  Said at 01:00, the night is
-        # already running.  Twelve is the midnight that ends the day.
+        # "a las 2 esta noche" or "at 2 tonight" said by day: tonight's small hours
+        # fall on the next calendar day.
         if ((match.construction == "clock_this_daypart" or today_word)
                 and meridiem.text in self.spec.night_meridiems
                 and (hour == 0 or hour < 6 and (6 <= anchor.hour or dt < anchor))):
@@ -3218,24 +2612,9 @@ class Resolver:
                           self._consumed(match))
 
     def _zone_tzinfo(self, zone_tok):
-        """Parse a bound ZONE token into a tzinfo, or ``None`` when no zone
-        is present.
-
-        Three shapes resolve to a *fixed* offset:
-
-        * ``"utc"`` / ``"gmt"`` optionally with a signed offset ("utc+2",
-          "gmt-5:30") -- the acronym's base offset (0 for UTC/GMT) plus the tail.
-        * a curated set of common, **unambiguous** zone abbreviations
-          ("est", "cet", "jst", ...) whose fixed offset lives in the
-          ``clock_zone_<minutes>.voc`` tables.  These are deliberately a
-          simplification: FIXED offsets, NOT DST-aware IANA zones, and the
-          curated set excludes genuinely ambiguous abbreviations (IST, ACST,
-          CST-as-China, ...), which stay in the remainder rather than guess.
-        * a bare RFC/ISO signed numeric offset ("-0500", "+05:30", "-08:00"):
-          hours = the leading digits, minutes = the trailing two.
-
-        A city phrase from ``zone_cities.json`` ("new york time") is the one
-        DST-aware shape: it gives the IANA :class:`zoneinfo.ZoneInfo`."""
+        """Parse a bound ZONE token into a tzinfo, or ``None`` when no zone is present. * a
+        bare RFC/ISO signed numeric offset ("-0500", "+05:30", "-08:00"): hours = the
+        leading digits, minutes = the trailing two."""
         if zone_tok is None:
             return None
         from datetime import timezone
@@ -3263,23 +2642,14 @@ class Resolver:
     #: military "HHMM hours" / bare "0600" reuse the clock resolver verbatim.
     _resolve_military_time = _resolve_clock_time
 
-    #: "<hour[:min]> this <daypart>" ("2:30 this afternoon", "3 this morning"):
-    #: the daypart word binds the MERIDIEM slot (afternoon/evening -> pm,
-    #: morning -> am), so the reading resolves through the shared clock path.
-    #: It carries no ``prefer_future`` flag, so the wall time stays on TODAY --
-    #: "this afternoon" is this calendar day's afternoon even when already past.
+    #: "<hour[:min]> this <daypart>" ("2:30 this afternoon", "3 this morning"): the
+    #: daypart word binds the MERIDIEM slot (afternoon/evening -> pm, morning -> am),
+    #: so the reading resolves through the shared clock path.
     _resolve_clock_this_daypart = _resolve_clock_time
 
     def _resolve_subdivision_time(self, match, anchor):
-        """A clock reading in an alternative day subdivision, rescaled to civil
-        time by exact day-fraction arithmetic.
-
-        French decimal time ("5 decimal hours" == exactly noon): the reading
-        is converted through the subdivision's unit->day-fraction table to
-        civil microseconds since midnight.  The span width is the smallest
-        named subdivision unit's civil duration -- honest referential width,
-        so "5 decimal hours" is a 2.4-civil-hour-wide span, not a false point.
-        """
+        """A clock reading in an alternative day subdivision, rescaled to civil time by
+        exact day-fraction arithmetic."""
         sub = DAY_SUBDIVISIONS[self.spec.day_subdivision]
         subh = int(match.slots["SUBH"].value)
         subm_tok = match.slots.get("SUBM")
@@ -3312,16 +2682,11 @@ class Resolver:
             parts = [int(p) for p in clock.text.split(":")]
             hour, minute = parts[0], parts[1]
             second = parts[2] if len(parts) > 2 else 0
-            # A trailing spoken fraction after a folded CLOCK hour: Arabic tells
-            # the hour first ("الساعة الثالثة" -> CLOCK 3:00) and hangs the
-            # fraction off it in HOUR-CLOCKDIR-FRACTION order -- "الثالثة والنصف"
-            # (three and-a-half == 03:30), "العاشرة والربع" (ten and-a-quarter ==
-            # 10:15), "الواحدة إلا ربع" (one less-a-quarter == 00:45).  This is
-            # the mirror of English's "half past three"; the CLOCK branch reads
-            # the bare hour, so the fraction offset is applied here, reusing the
-            # shared clock_fractions/clock_dirs spec maps.  The meridiem below
-            # reads the hour AS SPOKEN, so a subtractive "to" rollback lands on
-            # the right side of noon/midnight.
+            # A trailing spoken fraction after a folded CLOCK hour: Arabic tells the
+            # hour first ("الساعة الثالثة" -> CLOCK 3:00) and hangs the fraction off
+            # it in HOUR-CLOCKDIR-FRACTION order -- "الثالثة والنصف" (three and-a-half
+            # == 03:30), "العاشرة والربع" (ten and-a-quarter == 10:15), "الواحدة إلا
+            # ربع" (one less-a-quarter == 00:45).
             frac_tok = match.slots.get("FRACTION")
             dir_tok = match.slots.get("CLOCKDIR")
             if frac_tok is not None and dir_tok is not None:
@@ -3348,32 +2713,19 @@ class Resolver:
             raw = miltime.raw.rstrip(".")
             hour, minute, second = int(raw[:2]), int(raw[2:]), 0
         elif match.slots.get("QUARTS") is not None:
-            # Catalan *sistema de campanar* -- the traditional bell-tower
-            # reckoning, which counts quarters already struck **toward** the
-            # named hour, and is numerically incompatible with the additive
-            # *sistema de rellotge* the same language also uses:
-            #
-            #     un quart de deu    == 09:15   (rellotge: les nou i quart)
-            #     dos quarts de deu  == 09:30   (rellotge: les nou i mitja)
-            #     tres quarts de deu == 09:45   (rellotge: les deu menys quart)
-            #
-            # The named hour is the one being *approached*, so the value is
-            # (hour - 1) + N*15 minutes -- "un quart de deu" is 9:15, never
-            # 10:15.  Worked example: "un quart d'una" names one o'clock with
-            # one quarter struck -> 12:15, the twelve-hour name of the
-            # preceding hour (campanar is inherently a 12-hour reckoning).
-            #
-            # Source: Optimot / Nova gramatica (IEC), "Les hores en catala:
-            # sistema de campanar i sistema de rellotge",
+            # Catalan *sistema de campanar* counts quarters struck toward the named
+            # hour: (hour - 1) + N*15 minutes, so "un quart de deu" is 09:15 and
+            # "un quart d'una" 12:15 (campanar is a 12-hour reckoning).
+            # Source: Optimot / Nova gramatica (IEC), "Les hores en catala: sistema de
+            # campanar i sistema de rellotge",
             # https://aplicacions.llengua.gencat.cat/llc/AppJava/index.html?action=Principal&method=detall&input_cercar=hores&numPagina=1&database=FITXES_PUB&idFont=12802&idHit=12802&tipusFont=Fitxes+de+l%27Optimot
             # and Diputacio de Barcelona, "Sistema tradicional o de campanar",
             # https://llengua.diba.cat/sistema-tradicional-o-de-campanar
             second = 0
             quarters = int(match.slots["QUARTS"].value or 0)
             hour = int(match.slots["HOUR"].value)
-            # There is no fourth quarter -- four quarters is simply the hour
-            # itself ("una hora"), and no zeroth quarter exists either.  Both
-            # are refused rather than guessed.
+            # There is no fourth quarter -- four quarters is simply the hour itself
+            # ("una hora"), and no zeroth quarter exists either.
             if not 1 <= quarters <= 3 or not 1 <= hour <= 12:
                 return None
             spoken_hour = hour
@@ -3399,11 +2751,10 @@ class Resolver:
             dir_tok = match.slots.get("CLOCKDIR")
             half_tok = match.slots.get("HALF")
             if half_tok is not None:
-                # minutes around the half hour before the stated hour:
-                # "tien voor half negen" is 8.20, "tien over half negen" 8.40
-                # (Team Taaladvies, "Kloktijden: acht uur zeventien / zeventien
-                # over acht / dertien voor halfnegen").  A count of 30 or more
-                # leaves the half hour, so it names no time.
+                # minutes around the half hour before the stated hour: "tien voor half
+                # negen" is 8.20, "tien over half negen" 8.40 (Team Taaladvies,
+                # "Kloktijden: acht uur zeventien / zeventien over acht / dertien voor
+                # halfnegen").
                 offset = (self.spec.clock_fractions[frac_tok.text]
                           if frac_tok is not None else int(min_tok.value))
                 if offset >= 30:
@@ -3421,68 +2772,42 @@ class Resolver:
                 else:                                           # to (before)
                     hour -= 1
                     minute = 60 - offset
-                    # 12-hour reckoning: minutes/quarter *to* one o'clock are
-                    # spoken as twelve-something ("une heure moins le quart" =
-                    # 12:45), so the hour that rolls back from 1 to 0 surfaces
-                    # as 12, not 00 -- but only where the locale reckons the
-                    # clock in 12 hours (French), not the Germanic 24-hour
-                    # "kvart i ett" == 00:45.  A landmark base (noon 12 -> 11,
-                    # midnight 0 -> -1 -> 23) never lands on 0 here, so this
-                    # only ever fires for the spelled hour 1.
+                    # 12-hour reckoning: minutes/quarter *to* one o'clock are spoken
+                    # as twelve-something ("une heure moins le quart" = 12:45), so the
+                    # hour that rolls back from 1 to 0 surfaces as 12, not 00 -- but
+                    # only where the locale reckons the clock in 12 hours (French),
+                    # not the Germanic 24-hour "kvart i ett" == 00:45. A landmark base
+                    # (noon 12 -> 11, midnight 0 -> -1 -> 23) never lands on 0 here,
+                    # so this only ever fires for the spelled hour 1.
                     if hour == 0 and self.spec.conventions.toward_hour_12h:
                         hour = 12
                         spoken_hour = 12
             elif min_tok is not None and dir_tok is None:
-                # An ADDITIVE minute count with no direction word at all:
-                # Korean writes 세 시 십 분 -- "three hour ten minute" -- and
-                # the minutes simply belong to the hour just named, exactly as
-                # a digit clock's do.  Every other locale that binds MINUTE
-                # requires a CLOCKDIR in the same order (its minutes are
-                # spoken as "past"/"to" something), so those readings are
-                # unaffected; without this branch the bound minutes were
-                # silently dropped and the phrase came back as the whole
-                # hour, a wrong time rather than a refusal.
+                # An ADDITIVE minute count with no direction word at all: Korean
+                # writes 세 시 십 분 -- "three hour ten minute" -- and the minutes simply
+                # belong to the hour just named, exactly as a digit clock's do.
                 minute = int(min_tok.value)
             elif (frac_tok is not None and dir_tok is None
                     and frac_tok.text in self.spec.clock_fractions_prev):
-                # a fraction word that names its own direction: Hindi "पौने"
-                # ("a quarter less") counts BACK from the hour it is followed
-                # by, so "पौने दस" is 09:45 -- while the very same locale's
-                # "साढ़े"/"सवा" count forward from theirs.  The asymmetry is
-                # lexical, so it is read off the word rather than off a
-                # whole-locale convention, and the naive symmetric fold that
-                # would return 10:45 never happens.
+                # a fraction word that names its own direction: Hindi "पौने" ("a
+                # quarter less") counts BACK from the hour it is followed by, so "पौने
+                # दस" is 09:45 -- while the very same locale's "साढ़े"/"सवा" count
+                # forward from theirs.
                 hour -= 1
                 minute = self.spec.clock_fractions_prev[frac_tok.text]
             elif (frac_tok is not None and dir_tok is None
                     and self.spec.conventions.bare_half_past):
-                # British-colloquial additive bare half: "half nine" == 09:30,
-                # i.e. half *past* the stated hour (the opposite of the
-                # Continental-Germanic "halb neun" == 08:30).  Only the half is
-                # colloquial; "quarter nine" is not English, so a bare quarter
-                # is rejected rather than guessed.
-                # ``bare_quarter_past`` is the past-side mirror of
-                # ``bare_quarter_to``: a locale whose quarter word is as
-                # ordinary as its half word ("सवा एक" == 01:15) opts the
-                # quarter in, instead of the reading being guessed.
+                # British-colloquial additive bare half: "half nine" == 09:30, i.e.
+                # half *past* the stated hour (the opposite of the
+                # Continental-Germanic "halb neun" == 08:30).
                 offset = self.spec.clock_fractions[frac_tok.text]
                 if offset != 30 and not self.spec.conventions.bare_quarter_past:
                     return None
                 minute = offset
             elif (frac_tok is not None and dir_tok is None
                     and self.spec.conventions.bare_half_to):
-                # Continental-Germanic "halb neun"/"halv nio" == the half
-                # *before* nine (08:30).  Only the half-fraction takes this
-                # bare form; a bare quarter ("viertel neun") is regionally
-                # ambiguous, so it is rejected rather than guessed -- UNLESS
-                # the locale runs the Finno-Ugric counting-toward-the-hour
-                # system (bare_quarter_to), where every fraction names that
-                # much of the way toward the coming hour and so the quarters
-                # are unambiguous: Hungarian "negyed kilenc" == 08:15,
-                # "haromnegyed kilenc" == 08:45; Estonian "veerand uheksa" /
-                # "kolmveerand uheksa" likewise.  In both readings the stated
-                # hour is the *coming* one, so minute == the fraction offset
-                # applied to the previous hour.
+                # Continental-Germanic "halb neun"/"halv nio" == the half *before*
+                # nine (08:30).
                 offset = self.spec.clock_fractions[frac_tok.text]
                 if offset != 30 and not self.spec.conventions.bare_quarter_to:
                     return None
@@ -3498,25 +2823,17 @@ class Resolver:
                 hour += 24
         meridiem = match.slots.get("MERIDIEM")
         if meridiem is not None:
-            # digit/military clocks never roll the hour back, so their spoken
-            # hour IS the final hour.  They also reach here with spoken_hour
-            # still None (only the bare/spelled hour paths set it), so its
-            # None-ness marks an explicit 24-hour clock whose hour is final.
+            # digit/military clocks never roll the hour back, so their spoken hour IS
+            # the final hour.
             bare_12h = spoken_hour is not None
             if spoken_hour is None:
                 spoken_hour = hour
             if meridiem.text in self.spec.night_meridiems:
-                # NIGHT is a daypart BAND that crosses midnight, not a uniform
-                # +12 PM shift.  "the one at night" is 01:00 (not 13:00) and
-                # "twelve at night" is midnight 00:00 (not noon).  The band
-                # splits the named 12-hour clock into: small hours 1..5 stay
-                # AM (01..05), evening hours 6..11 are PM (18..23), and twelve
-                # is midnight.  The AM/PM cut at 5|6 follows Arabic usage,
-                # where ليل covers the small hours as AM and the late evening
-                # as PM (cf. CLDR day-period bands for ar: night starts at
-                # 00:00 and morning at ~06:00).
-                # An hour from 13 to 17 lies in the afternoon, never the night
-                # ("15:30 da noite", "às 15 da noite"), so it names no time.
+                # NIGHT is a daypart BAND that crosses midnight, not a uniform +12 PM
+                # shift. The AM/PM cut at 5|6 follows Arabic usage, where ليل covers
+                # the small hours as AM and the late evening as PM (cf. CLDR
+                # day-period bands for ar: night starts at 00:00 and morning at
+                # ~06:00).
                 if 13 <= spoken_hour <= 17:
                     return None
                 if hour == 12:
@@ -3528,21 +2845,12 @@ class Resolver:
                 # "zwölf Uhr mittags" is noon; the noon word moves no hour.
                 pass
             else:
-                # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN
-                # hour, 1..12.  A bare spoken hour of 0 or >=13 combined with a
-                # meridiem is contradictory ("13 pm", "0 am") and names no time
-                # -- decline, exactly as the numeric literal overflow guards do
-                # ("13:60" -> None), rather than silently drop the meridiem and
-                # return a confident wrong hour.  This does NOT apply to a
-                # daypart marker over an explicit 24-hour clock ("15:30
-                # odpoledne", "öğleden sonra 15:30"), whose hour is already final.
-                # A day-part WORD in the meridiem slot is not an am/pm
-                # abbreviation: Finnish postposes it after a 24-hour hour
-                # ("kello 21 illalla") and means the band, so the pair is
-                # contradictory only when the hour falls OUTSIDE that band.
-                # "kello 21 illalla" is 21:00, "kello 15 illalla" still names
-                # no time.  Bare "pm" is nowhere a day-part surface, so the
-                # flat "15 pm" refusal above is untouched.
+                # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN hour,
+                # 1..12. A bare spoken hour of 0 or >=13 combined with a meridiem is
+                # contradictory ("13 pm", "0 am") and names no time -- decline,
+                # exactly as the numeric literal overflow guards do ("13:60" -> None),
+                # rather than silently drop the meridiem and return a confident wrong
+                # hour.
                 dp_name = self.spec.dayparts.get(meridiem.text)
                 if bare_12h and not 1 <= spoken_hour <= 12:
                     if dp_name is not None and _hour_in_daypart(dp_name, hour):
@@ -3551,31 +2859,26 @@ class Resolver:
                 off = self.spec.meridiems[meridiem.text]
                 in_band = dp_name is not None and _hour_in_daypart(dp_name,
                                                                    hour)
-                # Only a 24-hour clock reaches here with an hour of 0 or from
-                # 13.  A morning marker past noon ("15:00 da manhã", "15:30
-                # am") is as contradictory as the spoken "às 15 da manhã"
-                # above, unless the hour lies in the marker's own day-part
-                # band.  A night word on the am half keeps the evening from
-                # 18:00 ("23:30 nachts"); 13 to 17 is the afternoon.
+                # Only a 24-hour clock reaches here with an hour of 0 or from 13. A
+                # morning marker past noon ("15:00 da manhã", "15:30 am") is as
+                # contradictory as the spoken "às 15 da manhã" above, unless the hour
+                # lies in the marker's own day-part band.
                 if off == 0 and spoken_hour >= 13 and not in_band and not (
                         meridiem.text in self.spec.am_night_meridiems
                         and spoken_hour >= 18):
                     return None
-                # An afternoon or evening marker never holds midnight ("0h da
-                # tarde", "00:30 pm").  A word whose band a usage source pins
-                # does not hold a 24-hour clock outside it ("22h da tarde").
-                # A CLDR day-period band is a formatting label, not a usage
-                # limit, so any other word keeps the clock ("22:30 evening",
-                # "15:30 pm").
+                # An afternoon or evening marker never holds midnight ("0h da tarde",
+                # "00:30 pm"). A word whose band a usage source pins does not hold a
+                # 24-hour clock outside it ("22h da tarde"). A CLDR day-period band is
+                # a formatting label, not a usage limit, so any other word keeps the
+                # clock ("22:30 evening", "15:30 pm").
                 if off == 12 and (spoken_hour == 0 or (
                         meridiem.text in self.spec.band_meridiems
                         and spoken_hour >= 13 and not in_band)):
                     return None
                 # decide the +/-12 shift from the SPOKEN hour's 12h meaning, then
-                # apply it to the (possibly rolled-back) hour, so a subtractive
-                # "to twelve pm/am" lands the right side of noon/midnight.  "pm"
-                # promotes a spoken 1..11 into the afternoon (12 pm is already
-                # noon); "am" demotes a spoken 12 (midnight) by 12 hours.
+                # apply it to the (possibly rolled-back) hour, so a subtractive "to
+                # twelve pm/am" lands the right side of noon/midnight.
                 if off == 12 and spoken_hour < 12:
                     hour = (hour + 12) % 24
                 # "12 this morning" is noon, as "this morning at 12" is.
