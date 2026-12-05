@@ -104,4 +104,4 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - The spelled number twelve reads only the tens. Example (reader `extract_duration`, lang `kab`, anchor 2017-06-27 13:04): `sin mraw n tesdidin` gives a length of 10 min and `sin` left over. [#1239](https://github.com/TigreGotico/chronologia/issues/1239)
 
 ---
-[← Italian](it.md) · [Home](../index.md) · [Korean →](ko.md)
+[← Japanese](ja.md) · [Home](../index.md) · [Korean →](ko.md)

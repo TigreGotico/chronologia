@@ -42,6 +42,15 @@ The figure adds the rows of the date benches for each leader locale. It leaves o
 
 `img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The rest of each bar is every other outcome: wrong, none, and the three remainder outcomes.
 
+The second figure shows the `no_date_false_dates` count of each leader locale: the number of no-date rows where the reader gave a date. The count is a ceiling in the test, so a lower bar is better. The figure gives counts, not shares, because `floors.json` does not hold the number of no-date rows of each locale.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/false_dates-dark.svg">
+  <img alt="False dates on no-date rows by leader locale. fr is highest at 62, es-CO 60, da 42. bn is lowest at 1, it and mwr 4." src="img/false_dates.svg">
+</picture>
+
+`img/plot_outcomes.py` makes this figure from the same file.
+
 ## Which benches run
 
 The default suite runs three small benches (`corpus_tests`, `date_missing_langs` and `date_month_part`) as a smoke check. The other 16 benches have the `benchmark` marker. The test suite deselects them unless the `-m` expression names `benchmark`, so `pytest -m "not slow"` also skips them. A separate CI job runs the 16 benches:

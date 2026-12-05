@@ -70,9 +70,9 @@ Some dates cannot be computed by anyone. The library does not pretend otherwise.
 
 | Topic | What you get | Guide |
 |---|---|---|
-| Who is this for? | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers and voice assistants. Start here. | [use-cases](use-cases.md) |
+| Who is this for? | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers and voice assistants. | [audiences](audiences.md) |
 | Reading human dates | `extract_timespan` turns a phrase into a span. Also durations, recurrences, candidates with character offsets, and how the vocabulary of a language works. | [extraction](extraction.md) |
-| Speaking dates | `chronologia.spoken` writes a date, a clock time and a year as words. Portuguese has writer data. | [spoken](spoken.md) |
+| Speaking dates | `chronologia.spoken` writes a date, a clock time and a year as words. The page lists the languages with writer data. | [spoken](spoken.md) |
 | Troubleshooting | Why a phrase gave `None` or an unexpected date, with a check for each cause. | [troubleshooting](troubleshooting.md) |
 | Calendars | Eighteen calendars beside the Gregorian: Julian, Revised Julian, Hebrew, Islamic, Solar Hijri, Chinese (1901 to 2099), Coptic, Ethiopian, Armenian, Berber, ancient Egyptian, Maya Long Count, French Republican, Bahá'í and ISO week. The Islamic calendar has an arithmetic form and the Saudi Umm al-Qura table. | [calendars](calendars.md) |
 | Calendar reforms | Thirteen timelines: Rome, Britain, Sweden, Russia, Greece, Japan, and the days that Samoa, the Philippines and Alaska deleted or lived twice. Ask for a deleted day and you get a typed `NeverExisted`. | [timelines](timelines.md) |
@@ -107,4 +107,4 @@ Where no citable source exists, the library refuses and documents the gap. Each 
 Apache-2.0 © TigreGotico
 
 ---
-[← Who is this for?](use-cases.md) · [Home](index.md) · [Getting started →](getting-started.md)
+[← Who is this for?](audiences.md) · [Home](index.md) · [Getting started →](getting-started.md)
