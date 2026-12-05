@@ -4455,13 +4455,18 @@ def _participle_season_veto(tokens, match, spec) -> bool:
     French "été" is the season and the past participle of "être": "il a été
     malade le 15 mai" says nothing about summer.  The participle follows a form
     of "avoir", and the season never does, so the reading is dropped there and
-    the date beside it stays.  A language with no such file is untouched.
+    the date beside it stays.  One adverb from ``marker_participle_adverb.voc``
+    can stand between them: "a toujours été".  A language with no such file
+    is untouched.
     """
     start = match.span[0]
     if start == 0 or tokens[start].text not in spec.seasons:
         return False
-    return tokens[start - 1].text in spec.connectors.get("participle_aux",
-                                                         frozenset())
+    aux = spec.connectors.get("participle_aux", frozenset())
+    if tokens[start - 1].text in aux:
+        return True
+    return (start > 1 and tokens[start - 2].text in aux
+            and tokens[start - 1].text in spec.connectors.get("participle_adverb", ()))
 
 
 def _every_season_veto(tokens, match, spec) -> bool:
@@ -4479,7 +4484,9 @@ def _every_season_veto(tokens, match, spec) -> bool:
 
 
 def _season_modifier_veto(tokens, match, spec) -> bool:
-    """True for a bare season that modifies a noun: "concert d'été".
+    """True for a bare season that modifies a noun: "concert d'été", and for
+    a bare part of the day after a word of ``marker_modifier_of.voc``:
+    "une infirmière de nuit".
 
     The season stands after a word of ``marker_of.voc`` that follows a noun
     with a determiner ("son concert d'été", "il cameriere d'estate").  The
@@ -4489,11 +4496,15 @@ def _season_modifier_veto(tokens, match, spec) -> bool:
     than a bare season, and a noun that is a unit of time ("le premier jour
     d'été") stays a frame.
     """
-    if match.construction != "season_ref" or set(match.slots) != {"SEASON"}:
+    b, e = match.span
+    if match.construction == "season_ref" and set(match.slots) == {"SEASON"}:
+        words, links = spec.seasons, spec.connectors.get("of", ())
+    elif match.construction == "daypart_ref" and e - b == 1:
+        words, links = spec.dayparts, spec.connectors.get("modifier_of", ())
+    else:
         return False
-    b = match.span[0]
-    if (b < 3 or tokens[b].text not in spec.seasons or tokens[b].break_before
-            or tokens[b - 1].text not in spec.connectors.get("of", ())):
+    if (b < 3 or tokens[b].text not in words or tokens[b].break_before
+            or tokens[b - 1].text not in links):
         return False
     noun = tokens[b - 2]
     determiners = (spec.connectors.get("article", frozenset())
