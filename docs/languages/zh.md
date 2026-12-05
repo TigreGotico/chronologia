@@ -44,3 +44,6 @@ CC-CEDICT gives `今天` a second sense, "the present time", as in `今天的中
     datetime.date(2017, 6, 30)
     >>> extract_timespan('下周三开会', "zh", datetime(2017, 6, 27, 13, 4)).span.start.date()
     datetime.date(2017, 7, 5)
+
+---
+[← Catalan](ca.md) · [Home](../index.md) · [Croatian →](hr.md)

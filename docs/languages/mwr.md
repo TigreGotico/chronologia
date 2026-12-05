@@ -61,3 +61,6 @@ The clock words बजे and बज्यां wait on a native answer, so a t
     True
     >>> extract_timespan('क्रिसमस रै तीन दिन पछै', "mwr", anchor) is None
     True
+
+---
+[← Maltese](mt.md) · [Home](../index.md) · [Mirandese →](mwl.md)
