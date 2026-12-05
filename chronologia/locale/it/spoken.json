@@ -1,5 +1,6 @@
 {
  "source": [
+  "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'giovedì, ventotto marzo duemilaventiquattro'.",
   "No 'di' between the fields of a date: Accademia della Crusca, consulenza 86 'L'articolo con le date e le cifre' (Papers: Languages/Romance/Italian/crusca_articolo_date_cifre_86.html), quoting Serianni: Manzoni wrote 'ai 22 di settembre dell'anno 1612' and chose in 1840 the type 'il 22 settembre'. The article and the preposition belong to the text around the date, so the writer gives the fields only.",
   "Day 1 is the ordinal 'primo', every other day a cardinal: Crusca 86, 'il 1/2/2003 (cioè il primo febbraio duemilatré)'; Crusca consulenza 1077 (Papers: crusca_numeri_in_lettere_1077.md), 'il primo ottobre (o il 1° ottobre)'. Treccani Vocabolario, 'uno' (Papers: Languages/Romance/Italian/dates-times/treccani_vocabolario_uno.html), 'l'ordine è dell'uno (più spesso del primo) del mese (cioè del giorno 1)': 'uno' is also attested, 'primo' is the more frequent form. The writer does not see the article of the text around the date and gives 'primo'.",
   "The cardinals are the full forms (no apocope), 'trentuno marzo', 'ventuno': Treccani Vocabolario, 'ventuno' (Papers: treccani_vocabolario_ventuno.html), 'i ventuno (o i ventun) giorni'. numtag gives these with an unmarked gender.",
@@ -15,6 +16,7 @@
   "it-SM and it-VA read as it-IT: the writer data and the numtag spelling are the same, and no page of the library names a difference in the dates, the clock or the years."
  ],
  "tags": ["it", "it-IT", "it-CH", "it-SM", "it-VA"],
+ "weekday_separator": ", ",
  "months": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
  "weekdays": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
  "day_ordinal": [1],

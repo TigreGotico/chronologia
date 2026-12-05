@@ -127,3 +127,10 @@ def test_writes(tag, expected):
 def test_revision_is_the_version():
     from chronologia.version import VERSION_STR
     assert revision() == VERSION_STR
+
+
+def test_standalone_date_comma():
+    assert spoken_date("pt", day=28, month=3, year=2024, weekday=3,
+                       standalone=True) == ("quinta-feira, vinte e oito de"
+                                            " março de dois mil e vinte e"
+                                            " quatro")

@@ -550,6 +550,22 @@ print(spoken_time("eu", 15, 5))                                    # hamabostak 
 print(spoken_time("eu", 16, 0, clock="12h"))                       # laurak
 ```
 
+## The form that stands alone
+
+The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
+
+```python
+print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))      # las siete y cinco
+print(spoken_time("es", 13, 0, clock="12h", style="phrase", standalone=True))     # la una en punto
+print(spoken_time("es-CO", 18, 40, clock="12h", style="phrase", standalone=True)) # veinte para las siete
+print(spoken_time("es", 13, 2, standalone=True))                                  # las trece cero dos
+print(spoken_date("de-DE", day=4, month=3, year=2026, weekday=2, standalone=True))  # Mittwoch, vierter März zweitausendsechsundzwanzig
+print(spoken_date("it", day=28, month=3, year=2024, weekday=3, standalone=True))    # giovedì, ventotto marzo duemilaventiquattro
+print(spoken_date("fr", day=7, month=3, year=2024, weekday=3, standalone=True))     # jeudi sept mars deux mille vingt-quatre
+```
+
+A phrase that holds its own article (`veinte para las siete`) takes no other article. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading.
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -568,7 +584,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `day_words` | A map from a day number to the word that the writer says for that day: Romanian says `întâi` for day 1. |
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `pair_low` drops the hundreds word when the rest is that number or more, and writes the hundreds and the rest as two words (`negentien vierentachtig`). `one` is optional. |
-| `day_case` | `gender`, `default` (the case), `default_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
+| `day_case` | `gender`, `default` (the case), `default_declension`, `standalone_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `standalone_declension` is the declension of a standalone date when the caller gives no case and no declension. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
 | `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date) and `nouns` (the noun after the year, by case): the year is an ordinal, and a case that numtag does not spell raises `UnsupportedForm`. |
 | `time_case` | When true, the digits style takes `case` and declines the hour and the minutes. |
@@ -589,6 +605,8 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
+| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. |
+| `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`. Without this key, a space. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_last` | When true, the weekday follows the date (Turkish `dört Aralık iki bin yirmi altı Cuma`). The default puts it first. |
 | `digits.hour_case` | The case in which numtag spells the hour in the digits style: Basque `absolutive-plural` gives `bostak`. A `case` from the caller replaces it. An hour that numtag cannot spell in the case raises `UnsupportedForm`. |
