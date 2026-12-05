@@ -74,6 +74,8 @@ The Roman calendar anchors rest on a Wikipedia article. That source is weaker th
 
 **A bare `mañana` as the morning.** It resolves, but as tomorrow. The morning reading is not reachable without an article, a demonstrative or `de`. That is a refusal of the ambiguous reading rather than a gap.
 
+**A scene that an indefinite article opens.** `una mañana de neblina`, `una tarde de verano` and `una noche antes` return nothing. The article is not the hour one, and `mañana` directly after it is not tomorrow. The articles are in `marker_frame_indef.voc` and the nouns in `marker_frame_noun.voc`. A number, a weekday or a year in the text keeps its own reading: `una mañana de agosto de 2019` gives August 2019. `una cita mañana` is tomorrow, because a noun stands between the article and `mañana`.
+
 ## Open questions for a native speaker
 
 1. Where exactly does `de la noche` stop being AM? The vocabulary puts the ceiling at five, following the `madrugada` band, but `las cinco de la mañana` and `las cinco de la madrugada` are both ordinary Spanish.
