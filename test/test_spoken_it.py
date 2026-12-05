@@ -97,7 +97,7 @@ def test_years(year, expected):
     ((23, 45), dict(style="phrase", clock="12h", period=True),
      "mezzanotte meno un quarto"),
     ((17, 45), dict(style="phrase", clock="12h", period=True),
-     "sei meno un quarto del pomeriggio"),
+     "sei meno un quarto di sera"),
     ((12, 0), dict(style="phrase", clock="12h", period=True), "mezzogiorno"),
 ])
 def test_times(clock, options, expected):
@@ -134,3 +134,16 @@ def test_standalone_date_comma():
                        standalone=True) \
         == "giovedì, ventotto marzo duemilaventiquattro"
     assert spoken_date("it", weekday=3, standalone=True) == "giovedì"
+
+
+# A phrase that names the next hour takes the period of that hour at :00.
+@pytest.mark.parametrize("tag,clock,expected", [
+    ("it", (5, 45), "sei meno un quarto di mattina"),
+    ("it-CH", (17, 45), "sei meno un quarto di sera"),
+    ("it", (11, 45), "mezzogiorno meno un quarto"),
+    ("it", (12, 45), "una meno un quarto del pomeriggio"),
+    ("it", (5, 30), "cinque e mezza di notte"),
+])
+def test_phrase_period_of_named_hour(tag, clock, expected):
+    assert spoken_time(tag, *clock, clock="12h", style="phrase",
+                       period=True) == expected

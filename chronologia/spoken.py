@@ -452,7 +452,10 @@ def _phrase(hour: int, minute: int, period: bool, tag: str,
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and spoken_hour not in (0, 12):
-        speak += " " + _day_period(hour, clock_minute, rules)
+        if spoken_hour != hour and rules.get("period_of") == "named_hour":
+            speak += " " + _day_period(spoken_hour, 0, rules)
+        else:
+            speak += " " + _day_period(hour, clock_minute, rules)
     return speak, spoken_hour % 12 or 12
 
 
