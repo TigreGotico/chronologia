@@ -64,6 +64,8 @@ An hour or a minute out of range raises `ValueError`.
 
 `test/test_spoken_time_round_trip.py` gives each 12-hour clock time with its day period to `extract_timespan`, in the `digits` and `phrase` styles. The test compares the hour and the minute of the span start with the input. The clock times that do not read correctly are in `test/data/spoken_time_round_trip_misses.json`. The test fails when a clock time that is not in the file reads incorrectly. It also fails when a clock time in the file reads correctly. Remove that entry, so that the list only gets shorter.
 
+In `en`, `da`, `es`, `nl` and `ca`, `extract_timespan` reads the `digits` form with a day period as one clock time: "three twenty in the afternoon" is 15:20, «tre tyve om eftermiddagen» is 15:20 and «om drie uur dertig 's nachts» is 03:30. An hour from 13 to 23 reads only when the day period holds it: "nineteen twenty in the evening" is 19:20. Two numbers side by side read as an hour and a minute only when no punctuation is between them, and when the word before the hour is an `at` word, an article, a day word or the start of the clause. So "room three twenty in the afternoon" and "he scored three, twenty pm" give no clock time. Two numbers with no day period and no `at` word ("three twenty") give no clock time.
+
 ## Italian
 
 Italian dates have no joiner between the day, the month and the year, and day 1 is `primo`. The article and the preposition belong to the text around the date. A whole hour has no noun, and the hour 1 is `una`. `it-SM` and `it-VA` read as `it-IT`. A phrase that names the next hour takes the period of that hour: `sei meno un quarto di sera` at 17:45. The `units` style has no Italian reading and raises `UnsupportedForm`.

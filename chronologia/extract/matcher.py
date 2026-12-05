@@ -1263,6 +1263,19 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
+                    # Two numbers side by side are a clock only as one phrase
+                    # that starts a clock: no punctuation between hour and
+                    # minute ("he scored three, twenty"), and before the hour
+                    # (an article may stand between) a clause start, an "at"
+                    # word or a day word, never a noun ("room three twenty pm").
+                    if (name == "clock_time" and "MINUTE" in slots
+                            and "HOUR" in slots
+                            and slots["MINUTE"].index
+                            == slots["HOUR"].index + 1):
+                        if slots["MINUTE"].break_before:
+                            continue
+                        if not self._clock_lead(tokens, slots["HOUR"].index):
+                            continue
                     # A bare hour that is really a day-of-month is a date, not a
                     # clock: "June 15 in the morning" tokenises the day number "15" as
                     # a HOUR under the "at? HOUR in? article? MERIDIEM" order, whose
@@ -1356,6 +1369,21 @@ class ConstructionMatcher:
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
         return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
+
+    def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the words before an hour open a clock phrase."""
+        i = hour - 1
+        if i >= 0 and tokens[i].text in self.spec.connectors.get(
+                "article", frozenset()):
+            i -= 1
+        if i < 0 or tokens[i + 1].break_before:
+            return True
+        con = self.spec.connectors
+        text = tokens[i].text
+        return (text in con.get("at", frozenset())
+                or text in con.get("alarm_at", frozenset())
+                or text in self.spec.weekdays
+                or text in self.spec.named_days)
 
     def _flag_place_names(self, tokens: Tuple[Token, ...],
                           cands: List[MatchCandidate]) -> List[MatchCandidate]:

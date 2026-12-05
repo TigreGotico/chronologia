@@ -39,6 +39,7 @@
         "at? CLOCK in? MERIDIEM ZONE?",
         "CLOCK MERIDIEM? ZONE?",
         "at HOUR in? MERIDIEM? ZONE?", "at? HOUR in? MERIDIEM ZONE?",
+        "at? HOUR MINUTE in? MERIDIEM ZONE?",
         "FRACTION CLOCKDIR HOUR in? MERIDIEM? ZONE?",
         "FRACTION HOUR in? MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR in? MERIDIEM? ZONE?",
