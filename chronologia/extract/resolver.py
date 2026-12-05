@@ -2857,6 +2857,10 @@ class Resolver:
                 # 13 to 17 is the afternoon, never the night ("às 15 da noite").
                 if 13 <= spoken_hour <= 17:
                     return None
+                # Below the locale's night floor an evening hour is not the
+                # night either: Danish "klokken otte om natten" names no time.
+                if 6 <= spoken_hour < self.spec.conventions.night_pm_floor:
+                    return None
                 if hour == 12:
                     hour = 0
                 elif 6 <= hour <= 11:

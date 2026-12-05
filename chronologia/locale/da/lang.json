@@ -151,7 +151,8 @@
     "hemisphere": "north",
     "prefer_future": true,
     "bare_half_to": true,
-    "toward_hour_12h": true
+    "toward_hour_12h": true,
+    "night_pm_floor": 11
   },
   "quantifiers": {
     "1": [
