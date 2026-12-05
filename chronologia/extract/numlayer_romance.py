@@ -151,6 +151,13 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             claimed.add(i)
         elif word in words.quarter_articles and nxt in words.fractions:
             claimed.add(i)
+        elif (word in words.fractions and tok.mention.kind is Kind.FRACTION
+              and tok.mention.value == "0.5"
+              and ends_mention(tok) and after in words.counts.units):
+            # the half of a unit: "une demi-heure" is the article and the
+            # half word before the unit, which the grammar reads as words.
+            # A count with a half ("tres y media horas", 3.5) stays a number
+            _claim_mention(tokens, i, claimed)
         elif word in words.fractions:
             # the half or quarter of a clock hour: "las tres y media" is 3.5,
             # "las dos menos cuarto" is 1:45.  After a definite article or
