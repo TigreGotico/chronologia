@@ -1,0 +1,50 @@
+[
+ {
+  "locale": "pt-PT",
+  "false_dates": 9
+ },
+ {
+  "locale": "pt-BR",
+  "false_dates": 8
+ },
+ {
+  "locale": "es-CO",
+  "false_dates": 60
+ },
+ {
+  "locale": "fr",
+  "false_dates": 23
+ },
+ {
+  "locale": "it",
+  "false_dates": 4
+ },
+ {
+  "locale": "de",
+  "false_dates": 5
+ },
+ {
+  "locale": "nl",
+  "false_dates": 9
+ },
+ {
+  "locale": "da",
+  "false_dates": 42
+ },
+ {
+  "locale": "kab",
+  "false_dates": 9
+ },
+ {
+  "locale": "hi",
+  "false_dates": 11
+ },
+ {
+  "locale": "bn",
+  "false_dates": 1
+ },
+ {
+  "locale": "mwr",
+  "false_dates": 4
+ }
+]

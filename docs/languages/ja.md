@@ -46,3 +46,6 @@ The blocklist holds `今日日` (きょうび, "these days"), from デジタル�
     datetime.date(2017, 6, 30)
     >>> extract_timespan('今度の土曜日、夏祭りが開かれるらしいよ。', "ja", datetime(2017, 6, 27, 13, 4)).span.start.date()
     datetime.date(2017, 7, 1)
+
+---
+[← Italian](it.md) · [Home](../index.md) · [Kabyle →](kab.md)

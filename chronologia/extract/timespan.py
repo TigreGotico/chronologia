@@ -3400,21 +3400,15 @@ def extract_timespan(
     Text that names nothing temporal, the empty string included, returns
     ``None``.
     """
-    from chronologia.extract.reading import read
     require_text(text, "extract_timespan")
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    token = _refused.set(frozenset(refuse))
-    try:
-        readings = read(text, lang, anchor, jurisdiction, enable, scale,
-                        first=True)
-    finally:
-        _refused.reset(token)
+    got = _yielded_reading(text, lang, anchor, jurisdiction, enable, scale,
+                           frozenset(refuse))
     res = None
     reasons = frozenset()
-    if readings:
-        got = readings[0]
+    if got is not None:
         reasons = got.reasons
         if got.kind == "span":
             res = got.span, got.remainder
@@ -3435,6 +3429,47 @@ def extract_timespan(
         # clock drops half of what was said.
         return None
     return out
+
+
+def _first_reading(text, lang, anchor, jurisdiction, enable, scale, refuse):
+    """The first reading of ``text`` with ``refuse`` in force, or ``None``."""
+    from chronologia.extract.reading import read
+    token = _refused.set(refuse)
+    try:
+        readings = read(text, lang, anchor, jurisdiction, enable, scale,
+                        first=True)
+    finally:
+        _refused.reset(token)
+    return readings[0] if readings else None
+
+
+def _yielded_reading(text, lang, anchor, jurisdiction, enable, scale,
+                     refuse):
+    """The reading :func:`extract_timespan` returns: the first reading, or,
+    when it has reasons, the first plain reading of other words."""
+    args = text, lang, anchor, jurisdiction, enable, scale
+    got = _first_reading(*args, refuse)
+    if got is not None and got.reasons:
+        other = _first_reading(*args, refuse | frozenset(Reason))
+        if other is not None and _apart(_reading_extent(got),
+                                        _reading_extent(other)):
+            return other
+    return got
+
+
+def _reading_extent(reading) -> Tuple[int, int]:
+    """The ``[start, end)`` character extent of the words ``reading`` reads."""
+    if reading.chars is not None:
+        return reading.chars
+    pieces = consumed_pieces(reading.tokens, reading.claimed)
+    return min(p[0] for p in pieces), max(p[1] for p in pieces)
+
+
+def _apart(a, b) -> bool:
+    """Whether the ``[start, end)`` extents ``a`` and ``b`` share no
+    character: a reading with reasons yields only to a plain reading of other
+    words."""
+    return a[1] <= b[0] or b[1] <= a[0]
 
 
 def _is_whole_duration(text: str, lang: str) -> bool:
@@ -4837,42 +4872,10 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     return False
 
 
-#: the rules that give a reading a reason from its neighbour tokens, in order:
-#: ``(tokens, match, spec) -> Reason | None``
-_REASON_RULES: tuple = ()
-
-
 def _reasons(tokens, match, spec) -> frozenset:
     """The reasons the neighbour tokens give ``match``."""
-    return frozenset(reason for rule in _REASON_RULES
-                     if (reason := rule(tokens, match, spec)) is not None)
-
-
-def _with_reasons(tokens, match, spec):
-    """``match`` with the reasons of :func:`_reasons` added."""
-    if not _REASON_RULES:
-        return match
-    extra = _reasons(tokens, match, spec)
-    return replace(match, reasons=match.reasons | extra) if extra else match
-
-
-def _reason_flag(tokens, spec):
-    """The ``flag`` of :meth:`ConstructionMatcher.match`; ``None`` when no
-    rule can give a reason, so the matcher skips the pass."""
-    if not _REASON_RULES:
-        return None
-    return lambda m: _with_reasons(tokens, m, spec)
-
-
-#: the rules that give a reading a reason from its neighbour tokens, in order:
-#: ``(tokens, match, spec) -> Reason | None``
-_REASON_RULES: tuple = ()
-
-
-def _reasons(tokens, match, spec) -> frozenset:
-    """The reasons the neighbour tokens give ``match``."""
-    return frozenset(reason for rule in _REASON_RULES
-                     if (reason := rule(tokens, match, spec)) is not None)
+    return frozenset(reason for rule, reason in _REASON_RULES
+                     if rule(tokens, match, spec))
 
 
 def _with_reasons(tokens, match, spec):
@@ -4923,10 +4926,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
-            or _habitual_holiday_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec)
-            or _name_cue_veto(tokens, match, spec))
+            or _noun_homograph_veto(tokens, match, spec))
 
 
 #: connectors that mark the holiday next to them as a time ("on/at/during
@@ -6736,4 +6737,23 @@ def extract_candidates(
                                         range_reading.chars,
                                         range_reading.reasons)))
     scored.sort(key=lambda e: e[0])
+    if scored and scored[0][1].reasons:
+        # the reading extract_timespan returns moves ahead of the weak
+        # primary
+        got = _yielded_reading(text, lang, anchor, None, (), scale,
+                               frozenset(refuse))
+        plain = next((e for e in scored[1:]
+                      if got is not None and not got.reasons
+                      and e[1].span == got.span), None)
+        if plain is not None:
+            scored.remove(plain)
+            scored.insert(0, plain)
     return [c for _, c in scored[:limit]]
+
+
+#: the rules that give a reading a reason from its neighbour tokens:
+#: ``(predicate, reason)``, where ``predicate(tokens, match, spec) -> bool``
+_REASON_RULES = (
+    (_habitual_holiday_veto, Reason.HABITUAL),
+    (_name_cue_veto, Reason.PROPER_NAME),
+)

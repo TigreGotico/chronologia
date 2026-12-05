@@ -165,4 +165,4 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - A working-day or day-of-month recurrence reads as every day. Example (reader `extract_recurrence`, lang `it-IT`, anchor 2026-11-22 09:00): `ogni giorno lavorativo alle 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `lavorativo` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
 ---
-[← Irish](ga.md) · [Home](../index.md) · [Kabyle →](kab.md)
+[← Irish](ga.md) · [Home](../index.md) · [Japanese →](ja.md)
