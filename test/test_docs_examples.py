@@ -117,6 +117,8 @@ def test_false_dates_figure_data_matches_the_floors():
     alt = re.search(r'alt="False dates on no-date rows[^"]*"',
                     (_REPO_ROOT / "docs" / "benchmark-tests.md").read_text(encoding="utf-8")).group(0)
     by_locale = {row["locale"]: row["false_dates"] for row in stored}
-    for locale in ("fr", "es-CO", "da", "bn", "it", "mwr"):
-        assert re.search(rf"\b{by_locale[locale]}\b", alt), locale
+    # "fr is highest at 62, es-CO 60, da 42. bn is lowest at 1, it and mwr 4."
+    for locale in ("fr", "es-CO", "da", "bn", "mwr"):
+        assert re.search(rf"\b{locale}\b[^,.\d]*\b{by_locale[locale]}\b", alt), locale
+    assert by_locale["it"] == by_locale["mwr"]
 
