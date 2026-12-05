@@ -4761,7 +4761,19 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
         i = b - 1
         while i >= 0 and b - i <= 2 and tokens[i].text in skip:
             glued, i = glued or tokens[i].text in glue, i - 1
-        return glued and (frame_head(i) or frame_head(i - 1))
+        if not glued:
+            return False
+        if frame_head(i) or frame_head(i - 1):
+            return True
+        # a demonstrative phrase after the head: "una mañana de esas frías
+        # de agosto"
+        for j in range(b - 1, max(b - 6, -1), -1):
+            if (tokens[j + 1].break_before or tokens[j].is_number
+                    or tokens[j].text in spec.rel_markers):
+                return False
+            if frame_head(j):
+                return True
+        return False
     return False
 
 
@@ -4805,6 +4817,37 @@ def _name_cue_veto(tokens, match, spec) -> bool:
         b >= 2 and prev in spec.connectors.get("name_relation", ())
         and tokens[b - 2].text in spec.connectors.get("name_possessive", ())
         and tokens[b - 1].one_space_before)
+
+
+def _capital_name_veto(tokens, match, spec) -> bool:
+    """True for a one-word month reading written with a capital
+    inside a sentence, in a language that writes these words in lower case
+    (one with ``marker_name_date_head.voc``): "Parce, Julio me dijo", "la
+    surface de Mars".  A connector other than "of" before the word keeps the
+    date ("en Julio", "depuis Mars").  So does "of" after a connector or a
+    word of the file ("antes de Julio", "au mois de Mars").  A text in
+    capitals has no such cue.
+    """
+    heads = spec.connectors.get("name_date_head")
+    b, e = match.span
+    if not heads or e - b != 1 or b == 0:
+        return False
+    t = tokens[b]
+    if (not t.cap or t.sentence_break_before
+            or t.text not in spec.months
+            or all(w.cap for w in tokens if w.raw.isalpha())
+            or _clock_or_date_follows(tokens, e, spec)):
+        return False
+
+    def date_word(w):
+        return (w.is_number or w.text in spec.rel_markers or w.text in heads
+                or any(w.text in words for kind, words in spec.connectors.items()
+                       if kind != "of" and not kind.startswith("name_")))
+
+    prev = tokens[b - 1]
+    if prev.text in spec.connectors.get("of", ()):
+        return b < 2 or not date_word(tokens[b - 2])
+    return not date_word(prev)
 
 
 def _noun_homograph_veto(tokens, match, spec) -> bool:
@@ -6773,4 +6816,5 @@ def extract_candidates(
 _REASON_RULES = (
     (_habitual_holiday_veto, Reason.HABITUAL),
     (_name_cue_veto, Reason.PROPER_NAME),
+    (_capital_name_veto, Reason.PROPER_NAME),
 )

@@ -15,13 +15,13 @@
   "locale": "es-CO",
   "benches": 12,
   "rows": 1041,
-  "correct_percent": 84.9
+  "correct_percent": 86.0
  },
  {
   "locale": "fr",
   "benches": 16,
   "rows": 1822,
-  "correct_percent": 92.0
+  "correct_percent": 92.9
  },
  {
   "locale": "it",
