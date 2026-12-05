@@ -1,0 +1,96 @@
+"""Read each clock time that ``spoken_time`` writes again with ``extract_timespan``.
+
+A reading passes when the start of the span has the hour and the minute that
+the writer got. The known misses are in
+test/data/spoken_time_round_trip_misses.json. A new miss fails
+``test_no_new_miss``; a stored miss that reads right fails
+``test_no_stale_miss``. Regenerate the file with:
+
+    python test/test_spoken_time_round_trip.py --update
+"""
+import glob
+import json
+import os
+import sys
+from datetime import datetime
+from functools import lru_cache
+
+import pytest
+
+from chronologia import extract_timespan
+from chronologia.spoken import UnsupportedForm, spoken_time, writes
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_MISSES = os.path.join(_ROOT, "test", "data",
+                       "spoken_time_round_trip_misses.json")
+ANCHOR = datetime(2026, 6, 1)
+MINUTES = (0, 5, 15, 20, 30, 45)
+# The 12-hour forms carry the day period: with no period they are ambiguous.
+FORMS = (("digits", "12h", True), ("phrase", "12h", True))
+
+TAGS = sorted({tag
+               for path in glob.glob(os.path.join(
+                   _ROOT, "chronologia", "locale", "*", "spoken.json"))
+               for tag in json.load(open(path, encoding="utf8"))["tags"]
+               if writes(tag)})
+
+
+@lru_cache(maxsize=None)
+def _read(text: str, language: str):
+    # The region of a tag changes only the number scale of the reader, never
+    # a clock time, so one reading per language serves every region.
+    found = extract_timespan(text, language, ANCHOR)
+    start = found.span.start_datetime if found else None
+    return None if start is None else (start.hour, start.minute)
+
+
+def grid(tag: str):
+    """(key, text, reading) for each clock time that the tag writes."""
+    language = tag.split("-")[0]
+    for style, clock, period in FORMS:
+        for hour in range(24):
+            for minute in MINUTES:
+                try:
+                    text = spoken_time(tag, hour, minute, clock=clock,
+                                       style=style, period=period,
+                                       standalone=True)
+                except UnsupportedForm:
+                    continue
+                key = f"{hour:02d}:{minute:02d} {style} {clock}"
+                yield key, text, _read(text, language), (hour, minute)
+
+
+@lru_cache(maxsize=None)
+def misses(tag: str) -> tuple:
+    return tuple(sorted(key for key, _, got, want in grid(tag)
+                        if got != want))
+
+
+def _stored() -> dict:
+    with open(_MISSES, encoding="utf8") as fh:
+        return json.load(fh)
+
+
+@pytest.mark.parametrize("tag", TAGS)
+def test_no_new_miss(tag):
+    new = set(misses(tag)) - set(_stored().get(tag, ()))
+    assert not new, sorted(new)
+
+
+@pytest.mark.parametrize("tag", TAGS)
+def test_no_stale_miss(tag):
+    stale = set(_stored().get(tag, ())) - set(misses(tag))
+    assert not stale, f"reads right now, remove from the file: {sorted(stale)}"
+
+
+def test_stored_tags_are_written():
+    assert set(_stored()) <= set(TAGS)
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--update"]:
+    table = {tag: list(found) for tag in TAGS if (found := misses(tag))}
+    with open(_MISSES, "w", encoding="utf8") as fh:
+        json.dump(table, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    print(f"{len(TAGS)} tags in, {len(table)} tags with misses out, "
+          f"{sum(map(len, table.values()))} misses")
