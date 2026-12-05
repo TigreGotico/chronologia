@@ -2521,24 +2521,24 @@
    "wrong": 62
   },
   "es": {
-   "correct": 58,
+   "correct": 62,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 43,
+   "false_date": 39,
    "leftover": 0,
    "none": 0,
-   "wrong": 43
+   "wrong": 39
   },
   "es-CO": {
-   "correct": 41,
+   "correct": 50,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 14,
+   "false_date": 5,
    "leftover": 0,
    "none": 0,
-   "wrong": 14
+   "wrong": 5
   },
   "et": {
    "correct": 77,
@@ -2581,34 +2581,34 @@
    "wrong": 0
   },
   "fr": {
-   "correct": 92,
+   "correct": 107,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 18,
+   "false_date": 3,
    "leftover": 0,
    "none": 0,
-   "wrong": 18
+   "wrong": 3
   },
   "fr-BE": {
-   "correct": 98,
+   "correct": 110,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 14,
+   "false_date": 2,
    "leftover": 0,
    "none": 0,
-   "wrong": 14
+   "wrong": 2
   },
   "fr-CH": {
-   "correct": 102,
+   "correct": 111,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 10,
+   "false_date": 1,
    "leftover": 0,
    "none": 0,
-   "wrong": 10
+   "wrong": 1
   },
   "fy": {
    "correct": 11,
@@ -8764,15 +8764,15 @@
   "el": 82,
   "en": 71,
   "eo": 62,
-  "es": 50,
-  "es-CO": 17,
+  "es": 46,
+  "es-CO": 8,
   "et": 55,
   "eu": 65,
   "fa": 68,
   "fi": 8,
-  "fr": 23,
-  "fr-BE": 27,
-  "fr-CH": 21,
+  "fr": 8,
+  "fr-BE": 15,
+  "fr-CH": 12,
   "fy": 138,
   "gl": 148,
   "he": 38,
