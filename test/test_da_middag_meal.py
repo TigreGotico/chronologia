@@ -82,3 +82,18 @@ def test_the_meal_of_today_gives_the_day():
 def test_a_weekday_before_a_homograph_month_keeps_the_weekday(lang, text, day):
     got = extract_timespan(text, lang=lang, anchor=ANCHOR)
     assert got.span.start == day
+
+
+@pytest.mark.parametrize("text", [
+    "de grinede ad August",
+    "alle lo ad Maj",
+    "vi sad ved August",
+    "det handler omkring Maj",
+])
+def test_a_landmark_cue_does_not_cue_a_month_that_is_a_name(text):
+    assert extract_timespan(text, lang="da", anchor=ANCHOR) is None
+
+
+def test_a_laugh_at_a_person_keeps_the_day_word():
+    got = extract_timespan("hun smilede ad August i går", lang="da", anchor=ANCHOR)
+    assert got.span.start == AstroDate(2017, 6, 27)
