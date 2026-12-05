@@ -76,3 +76,19 @@ def test_daypart_noun_with_a_date_keeps_its_reading(text, start, end):
     assert s.start == ad(start), f"{text!r} resolved to {s}"
     if end is not None:
         assert s.end == ad(end), f"{text!r} resolved to {s}"
+
+
+# "d'ici" is a two-token lead ("d", "ici"): the count still runs from now.
+# The next business day after Tuesday 2017-06-27 is Wednesday 2017-06-28.
+@pytest.mark.parametrize("text", [
+    "Votre commande part d'ici un jour ouvré.",
+    "Le dossier sera traité d'ici un jour ouvrable.",
+    "La réponse arrive dans un jour ouvré.",
+])
+def test_lead_before_article_counts_one_business_day(text):
+    s = span(text)
+    assert (s.start.year, s.start.month, s.start.day) == (2017, 6, 28), f"{text!r} resolved to {s}"
+
+
+def test_bare_article_business_day_is_no_date():
+    nomatch("Pour beaucoup d'infirmières, un jour ouvré semble long.")
