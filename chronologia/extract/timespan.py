@@ -4740,6 +4740,11 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
 
     if c == "daypart_ref" and e - b == 1:
         return frame_head(b)
+    # a head that is also a day word ("una mañana"): only the article
+    # directly before it, since "una cita mañana" is tomorrow
+    if c == "named_day" and e - b == 1:
+        return (b > 0 and tokens[b].text in heads and article(tokens[b - 1])
+                and not tokens[b].break_before)
     if c in ("clock_time", "scoped_ordinal") and e - b == 2:
         return article(tokens[b]) and frame_head(b + 1)
     if c in ("season_ref", "calendar_date"):

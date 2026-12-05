@@ -15,7 +15,7 @@
   "locale": "es-CO",
   "benches": 12,
   "rows": 1041,
-  "correct_percent": 80.8
+  "correct_percent": 84.9
  },
  {
   "locale": "fr",
