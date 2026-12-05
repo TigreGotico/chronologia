@@ -2007,7 +2007,7 @@ def _freq_map(connectors):
 def _weekend_byday(ctx):
     """The locale's weekend as a ``BYDAY`` tuple.
 
-    The two days from the locale's ``weekend_start`` (Thursday in ar/he, Friday in fa).
+    The two days from the locale's ``weekend_start``.
     """
     s = ctx.weekend_start
     return ((None, s % 7), (None, (s + 1) % 7))

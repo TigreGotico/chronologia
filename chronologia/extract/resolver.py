@@ -2628,7 +2628,7 @@ class Resolver:
 
         Three shapes give a fixed offset: "utc"/"gmt" with an optional signed tail
         ("utc+2"); a curated abbreviation ("est", "cet") from the
-        ``clock_zone_<minutes>.voc`` tables, with ambiguous ones (IST, CST) left out;
+        ``clock_zone_<minutes>.voc`` tables, with ambiguous ones (IST, ACST) left out;
         and a signed numeric offset ("-0500", "+05:30").  A city phrase from
         ``zone_cities.json`` ("new york time") gives a DST-aware ZoneInfo."""
         if zone_tok is None:
