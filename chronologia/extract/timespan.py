@@ -32,7 +32,7 @@ from chronologia.extract.anchored import (apply_anchored_offset,
                                               apply_ordinal_count,
                                               marker_names_a_reference)
 from chronologia.extract.business import apply_business_days
-from chronologia.extract.confidence import branch_prior
+from chronologia.extract.confidence import REASON_CONFIDENCE, branch_prior
 from chronologia.extract.compiler import ConstructionCompiler
 from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
@@ -809,10 +809,16 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 edge = min(n, stop + _TAIL_DATE_WORDS)
                 day = extract_timespan(
                     text[tokens[stop].char_start:tokens[edge - 1].char_end],
-                    spec.lang, anchor)
+                    spec.lang, anchor, refuse=_refused.get())
                 if day is not None:
                     if day.span.end - day.span.start != timedelta(days=1):
                         continue
+                    # the day dates the range, so the range keeps its
+                    # reasons: they go on the words of a range bound
+                    marks = _marks.get()
+                    bound = got[1][3] or got[1][4]
+                    if marks is not None and day.reasons and bound:
+                        marks.append((bound.pieces, day.reasons, False))
                     span = _rebase(span, day.span.start)
                     tail = " ".join(p for p in (
                         day.remainder,
@@ -3409,12 +3415,12 @@ def extract_timespan(
     reasons = frozenset()
     if readings:
         got = readings[0]
+        reasons = got.reasons
         if got.kind == "span":
             res = got.span, got.remainder
         else:
             res = _point_result(text, got.tokens, got.span, got.claimed,
                                 got.match, _timespan_engine(lang), anchor)
-            reasons = got.match.reasons
     if res is None:
         if raising():
             from .nseries import _recur_ctx, _recur_scoped_ordinal
@@ -4776,6 +4782,26 @@ _refused: ContextVar[frozenset] = ContextVar("refused_reasons",
                                              default=frozenset())
 
 
+#: ``(pieces, reasons, refused)`` of each reading with reasons that the
+#: current :func:`~chronologia.extract.reading.read` met: the offsets of the
+#: words it claims, its reasons, and whether ``refuse`` dropped it.  A range
+#: takes the reasons of the readings its bounds keep from it.
+_marks: ContextVar[Optional[list]] = ContextVar("reason_marks", default=None)
+
+
+def _mark(tokens, consumed, reasons, refused=False) -> None:
+    marks = _marks.get()
+    if marks is not None and reasons:
+        marks.append((consumed_pieces(tokens, consumed), frozenset(reasons),
+                      refused))
+
+
+def _composed_reasons(resolved, consumed) -> frozenset:
+    """The reasons of every match in ``resolved`` that ``consumed`` covers."""
+    return frozenset().union(*(m.reasons for m, _ in resolved
+                               if consumed.issuperset(range(*m.span))))
+
+
 def _refused_reason_veto(tokens, match, spec) -> bool:
     """True for a reading with a refused reason, and for any reading that
     takes part of the day, month or year run of a refused place name
@@ -4783,7 +4809,9 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     refused = _refused.get()
     if not refused:
         return False
+    span = set(range(*match.span))
     if match.reasons & refused:
+        _mark(tokens, span, match.reasons & refused, True)
         return True
     if Reason.LOCATION_NAME not in refused:
         return False
@@ -4799,7 +4827,37 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
             first -= 2
         else:
             break
-    return follows_place_noun(tokens, first, spec)
+    if follows_place_noun(tokens, first, spec):
+        _mark(tokens, span, {Reason.LOCATION_NAME}, True)
+        return True
+    return False
+
+
+#: the rules that give a reading a reason from its neighbour tokens, in order:
+#: ``(tokens, match, spec) -> Reason | None``
+_REASON_RULES: tuple = ()
+
+
+def _reasons(tokens, match, spec) -> frozenset:
+    """The reasons the neighbour tokens give ``match``."""
+    return frozenset(reason for rule in _REASON_RULES
+                     if (reason := rule(tokens, match, spec)) is not None)
+
+
+def _with_reasons(tokens, match, spec):
+    """``match`` with the reasons of :func:`_reasons` added."""
+    if not _REASON_RULES:
+        return match
+    extra = _reasons(tokens, match, spec)
+    return replace(match, reasons=match.reasons | extra) if extra else match
+
+
+def _reason_flag(tokens, spec):
+    """The ``flag`` of :meth:`ConstructionMatcher.match`; ``None`` when no
+    rule can give a reason, so the matcher skips the pass."""
+    if not _REASON_RULES:
+        return None
+    return lambda m: _with_reasons(tokens, m, spec)
 
 
 #: the rules that give a reading a reason from its neighbour tokens, in order:
@@ -6221,13 +6279,15 @@ def _resolve_core(tokens, engine, anchor, enable=(), jurisdiction=None,
     resolves through the *identical* path a whole utterance does, from a
     re-based slice of the same stream.
     """
-    winner = _compose_core(tokens, engine, anchor, enable, jurisdiction, text,
-                           scale_mode, endpoint=endpoint)[1]
+    resolved, winner = _compose_core(tokens, engine, anchor, enable,
+                                     jurisdiction, text, scale_mode,
+                                     endpoint=endpoint)
     if winner is None:
         return None
     res, consumed, rep = winner
     if _core_veto(tokens, consumed, rep, engine, anchor, text):
         return None
+    _mark(tokens, consumed, _composed_reasons(resolved, consumed))
     return res.value, consumed
 
 
@@ -6644,7 +6704,7 @@ def extract_candidates(
                 0 if got.selected else 1, at[0], at[0] - at[1])
         scored.append((rank, Candidate(got.span, got.remainder, got.confidence,
                                        got.construction, got.chars,
-                                       got.match.reasons)))
+                                       got.reasons)))
     # A range or open range ("june 5 to june 12", "since 2019") is
     # extract_timespan's own answer, which the matcher never enumerates: it is
     # the PRIMARY candidate, and a single candidate with the same span is
@@ -6658,7 +6718,9 @@ def extract_candidates(
         within = [c for _, c in scored
                   if _within(c.span, rspan)]
         rconf = round(max([c.confidence for c in within], default=0.9)
-                      * branch_prior(range_reading.construction), 4)
+                      * branch_prior(range_reading.construction)
+                      * min((REASON_CONFIDENCE[r]
+                             for r in range_reading.reasons), default=1.0), 4)
         # endpoints strictly inside the range stay as runner-ups
         scored = [(rk, c) for rk, c in scored
                   if not _same_span(c.span, rspan)]
@@ -6667,6 +6729,7 @@ def extract_candidates(
         # would otherwise tie on confidence and win by insertion order.
         scored.append(((-1,), Candidate(rspan, range_reading.remainder, rconf,
                                         range_reading.construction,
-                                        range_reading.chars)))
+                                        range_reading.chars,
+                                        range_reading.reasons)))
     scored.sort(key=lambda e: e[0])
     return [c for _, c in scored[:limit]]
