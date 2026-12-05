@@ -2,7 +2,7 @@
 
 Each function takes a BCP 47 tag. A lect tag (``pt-PT-x-lisbon``) falls back
 to its base. A region that the data does not list falls back to the language
-(RFC 4647 lookup: ``es-CL`` reads as ``es``). The output is words only. The language rules are data in
+(RFC 4647 lookup: ``es-GQ`` reads as ``es``). The output is words only. The language rules are data in
 ``chronologia/locale/<lang>/spoken.json``, and every number word comes from
 ``numtag.spell``.
 

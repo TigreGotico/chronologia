@@ -278,3 +278,15 @@ def test_an_unlisted_region_of_another_language_reads_the_language(tag, base):
         == spoken_date(base, day=1, month=5, year=2024)
     assert spoken_time(tag, 14, 40) == spoken_time(base, 14, 40)
     assert spoken_year(tag, 1984) == spoken_year(base, 1984)
+
+
+@pytest.mark.parametrize("tag", ["es-005", "es-013", "es-029", "es-BZ",
+                                 "es-BR"])
+def test_american_regions_read_as_es_419(tag):
+    assert spoken_date(tag, day=1, month=5, year=2024) \
+        == "primero de mayo de dos mil veinticuatro"
+
+
+@pytest.mark.parametrize("tag", ["es-019", "es-003", "es-021"])
+def test_regions_with_the_us_and_canada_read_as_es(tag):
+    assert spoken_date(tag, day=1, month=5) == "uno de mayo"

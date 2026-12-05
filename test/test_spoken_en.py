@@ -227,3 +227,11 @@ def test_impossible_dates(fields):
 def test_phrase_period_of_named_hour(tag, clock, expected):
     assert spoken_time(tag, *clock, clock="12h", style="phrase",
                        period=True) == expected
+
+
+@pytest.mark.parametrize("tag", ["en-IE", "en-NZ", "en-ZA"])
+def test_day_first_tags_read_as_en_gb(tag):
+    assert spoken_date(tag, day=1, month=1, year=2024) \
+        == "first of January twenty twenty-four"
+    assert spoken_date(tag, day=1, month=1, year=2024, weekday=0) \
+        == "Monday first of January twenty twenty-four"
