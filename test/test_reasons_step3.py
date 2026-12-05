@@ -148,3 +148,27 @@ def test_flagged_reading_yields_to_a_plain_reading_of_other_words(
         e = got.span.end
         assert (e.year, e.month, e.day) == end
     assert got.reasons == reasons
+
+
+TOP = [
+    ("es", "Mi primo Julio llega el 3 de agosto.", (2017, 8, 3), set()),
+    ("pt", "Nunca falta bacalhau no Natal e parto amanhã.", (2017, 6, 28),
+     set()),
+    ("pt", "Moro na avenida 5 de outubro e chego amanhã.", (2017, 6, 28),
+     set()),
+    # the endpoint "el 5 de junio" shares the words of the range
+    ("es", "desde la calle 2 de mayo hasta el 5 de junio", (2018, 5, 2),
+     {Reason.LOCATION_NAME}),
+]
+
+
+@pytest.mark.parametrize("lang,text,start,reasons", TOP)
+def test_top_candidate_is_the_extract_timespan_reading(lang, text, start,
+                                                       reasons):
+    cands = extract_candidates(text, lang, ANCHOR)
+    assert day(cands[0].span) == start
+    assert cands[0].reasons == reasons
+    assert cands[0].span == extract_timespan(text, lang, ANCHOR).span
+    # the weak reading keeps a place after the plain one
+    if not reasons:
+        assert any(c.reasons for c in cands[1:])

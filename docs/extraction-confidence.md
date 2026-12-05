@@ -185,7 +185,7 @@ custom = extract_timespan("O bacalhau nunca falta na consoada.", "pt", anchor)
 print(custom.span.start_datetime, sorted(r.value for r in custom.reasons))  # 2017-12-24 00:00:00 ['habitual']
 ```
 
-A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range.
+A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range. `extract_candidates` puts that plain reading first, and the weak reading keeps its place in the confidence order after it.
 
 ```python
 cousin = extract_timespan("Mi primo Julio llega el 3 de agosto.", "es", anchor)

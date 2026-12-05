@@ -3409,10 +3409,9 @@ def extract_timespan(
     if got is not None and got.reasons:
         # a reading with reasons yields to a plain reading of other words
         other = _first_reading(*args, frozenset(refuse) | got.reasons)
-        if other is not None and not other.reasons:
-            a, b = _reading_extent(got), _reading_extent(other)
-            if a[1] <= b[0] or b[1] <= a[0]:
-                got = other
+        if (other is not None and not other.reasons
+                and _apart(_reading_extent(got), _reading_extent(other))):
+            got = other
     res = None
     reasons = frozenset()
     if got is not None:
@@ -3456,6 +3455,13 @@ def _reading_extent(reading) -> Tuple[int, int]:
         return reading.chars
     pieces = consumed_pieces(reading.tokens, reading.claimed)
     return min(p[0] for p in pieces), max(p[1] for p in pieces)
+
+
+def _apart(a, b) -> bool:
+    """Whether the ``[start, end)`` extents ``a`` and ``b`` share no
+    character: a reading with reasons yields only to a plain reading of other
+    words."""
+    return a[1] <= b[0] or b[1] <= a[0]
 
 
 def _is_whole_duration(text: str, lang: str) -> bool:
@@ -6691,7 +6697,7 @@ def extract_candidates(
                 0 if got.selected else 1, at[0], at[0] - at[1])
         scored.append((rank, Candidate(got.span, got.remainder, got.confidence,
                                        got.construction, got.chars,
-                                       got.reasons)))
+                                       got.reasons), _reading_extent(got)))
     # A range or open range ("june 5 to june 12", "since 2019") is
     # extract_timespan's own answer, which the matcher never enumerates: it is
     # the PRIMARY candidate, and a single candidate with the same span is
@@ -6702,24 +6708,33 @@ def extract_candidates(
         # endpoint reading that falls WITHIN its span -- never the strongest
         # unrelated construction elsewhere in the text (a trailing ISO literal
         # the range does not even consume must not launder its score in).
-        within = [c for _, c in scored
+        within = [c for _, c, _ in scored
                   if _within(c.span, rspan)]
         rconf = round(max([c.confidence for c in within], default=0.9)
                       * branch_prior(range_reading.construction)
                       * min((REASON_CONFIDENCE[r]
                              for r in range_reading.reasons), default=1.0), 4)
         # endpoints strictly inside the range stay as runner-ups
-        scored = [(rk, c) for rk, c in scored
-                  if not _same_span(c.span, rspan)]
+        scored = [e for e in scored if not _same_span(e[1].span, rspan)]
         # rank the range STRICTLY first (-1): it must beat a meridiem-blind
         # subtractive clock_time reading of the same phrase ("5 to 9 am") that
         # would otherwise tie on confidence and win by insertion order.
         scored.append(((-1,), Candidate(rspan, range_reading.remainder, rconf,
                                         range_reading.construction,
                                         range_reading.chars,
-                                        range_reading.reasons)))
+                                        range_reading.reasons),
+                       _reading_extent(range_reading)))
     scored.sort(key=lambda e: e[0])
-    return [c for _, c in scored[:limit]]
+    if scored and scored[0][1].reasons:
+        # the same yield as extract_timespan: the first plain candidate of
+        # other words moves ahead of the weak primary
+        weak = scored[0][2]
+        plain = next((e for e in scored[1:] if not e[1].reasons
+                      and _apart(weak, e[2])), None)
+        if plain is not None:
+            scored.remove(plain)
+            scored.insert(0, plain)
+    return [c for _, c, _ in scored[:limit]]
 
 
 #: the rules that give a reading a reason from its neighbour tokens:
