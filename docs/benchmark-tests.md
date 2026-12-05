@@ -37,7 +37,7 @@ The figure adds the rows of the date benches for each leader locale. It leaves o
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/outcomes-dark.svg">
-  <img alt="Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.1 percent, pt-BR 92.7, it 90.7. mwr is lowest at 54.9 percent, kab 73.7." src="img/outcomes.svg">
+  <img alt="Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.1 percent, pt-BR 92.7, fr 92.0, it 90.7. mwr is lowest at 54.9 percent, kab 73.7." src="img/outcomes.svg">
 </picture>
 
 `img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The rest of each bar is every other outcome: wrong, none, and the three remainder outcomes.
@@ -46,7 +46,7 @@ The second figure shows the `no_date_false_dates` count of each leader locale: t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/false_dates-dark.svg">
-  <img alt="False dates on no-date rows by leader locale. fr is highest at 62, es-CO 60, da 42. bn is lowest at 1, it and mwr 4." src="img/false_dates.svg">
+  <img alt="False dates on no-date rows by leader locale. es-CO is highest at 60, da 42, fr 23. bn is lowest at 1, it and mwr 4." src="img/false_dates.svg">
 </picture>
 
 `img/plot_outcomes.py` makes this figure from the same file.

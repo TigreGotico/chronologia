@@ -221,6 +221,7 @@ def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
     business day.  "Dentro de um dia útil" and "em um dia útil" count from
     now: a connector, or a word from ``marker_business_lead.voc`` ("binnen
     één werkdag"), stands before the article.
+    A lead of two tokens from ``marker_business_lead.voc`` counts too: "d'ici un jour ouvré".
     """
     articles = spec.connectors.get("frame_indef")
     t = tokens[start]
@@ -229,9 +230,14 @@ def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
         return False
     skip = (_WORD_CLASS_SUFFIXES
             if spec.conventions.business_article_skips_word_classes else ())
-    return start == 0 or not any(tokens[start - 1].text in v
-                                 for k, v in spec.connectors.items()
-                                 if not (skip and k.endswith(skip)))
+    if start == 0:
+        return True
+    if any(tokens[start - 1].text in v for k, v in spec.connectors.items()
+           if not (skip and k.endswith(skip))):
+        return False
+    phrases = [lead.split() for lead in spec.connectors.get("business_lead", ())]
+    return not any(len(p) <= start and [w.text for w in tokens[start - len(p):start]] == p
+                   for p in phrases)
 
 
 def _article_lacks_lead(tokens, start: int, hi: int, spec: LangSpec) -> bool:
