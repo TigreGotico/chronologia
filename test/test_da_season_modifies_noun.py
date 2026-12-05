@@ -26,6 +26,9 @@ SEASON = [
     "Vi rejser i løbet af sommeren.",
     "Vi er væk resten af sommeren.",
     "Vi er væk hele sommeren.",
+    "Vi er væk hele resten af sommeren.",
+    "Vi er væk hele resten af sommer.",
+    "Vi rejser hele starten af sommeren.",
 ]
 
 
