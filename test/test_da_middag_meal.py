@@ -1,0 +1,70 @@
+"""Danish «middag» is the main meal as well as 12:00.
+
+With no time cue the word names the meal, and the text has no date. A
+preposition of time («ved», «omkring») or a day word before it keeps 12:00.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan
+from chronologia.astrodate import AstroDate
+
+ANCHOR = datetime(2017, 6, 28, 9, 0)
+
+
+@pytest.mark.parametrize("text", [
+    "Hun lavede en lækker middag med laks og nye kartofler til sine gæster.",
+    "Bedstemor insisterede på at lave middag til hele familien.",
+    "Kokken serverede en overdådig middag med vildt og svampe fra skoven.",
+    "Hos min farmor står der altid en lun middag med kartofler og brun sovs klar.",
+])
+def test_a_meal_is_no_date(text):
+    assert extract_timespan(text, lang="da", anchor=ANCHOR) is None
+
+
+@pytest.mark.parametrize("text,start", [
+    ("middag", AstroDate(2017, 6, 28, 12, 0)),
+    ("ved middag", AstroDate(2017, 6, 28, 12, 0)),
+    ("omkring middag", AstroDate(2017, 6, 28, 12, 0)),
+    ("i morgen middag", AstroDate(2017, 6, 29, 12, 0)),
+    ("i dag middag", AstroDate(2017, 6, 28, 12, 0)),
+    ("i går middag", AstroDate(2017, 6, 27, 12, 0)),
+    # 2017-06-28 is a Wednesday
+    ("mandag middag", AstroDate(2017, 7, 3, 12, 0)),
+    ("fredag ved middag", AstroDate(2017, 6, 30, 12, 0)),
+    # 3 May is before the anchor, so it is the next one
+    ("den 3. maj middag", AstroDate(2018, 5, 3, 12, 0)),
+])
+def test_a_time_cue_keeps_noon(text, start):
+    got = extract_timespan(text, lang="da", anchor=ANCHOR)
+    assert got is not None
+    assert got.span.start == start
+
+
+def test_a_clock_time_beside_the_meal_is_read():
+    got = extract_timespan("vi spiser middag klokken 18", lang="da", anchor=ANCHOR)
+    assert got.span.start == AstroDate(2017, 6, 28, 18, 0)
+    assert got.remainder == "vi spiser middag"
+
+
+def test_a_day_word_beside_the_meal_keeps_the_day():
+    got = extract_timespan("hun lavede middag i går", lang="da", anchor=ANCHOR)
+    assert got.span.start == AstroDate(2017, 6, 27, 0, 0)
+    assert got.span.end == AstroDate(2017, 6, 28, 0, 0)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#1787: «til» keeps the clock sense of «middag»")
+def test_an_invitation_to_the_meal_is_no_date():
+    text = "Vi inviterede de nye naboer til middag"
+    assert extract_timespan(text, lang="da", anchor=ANCHOR) is None
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#1787: «dagens» is not read")
+def test_the_meal_of_today_gives_the_day():
+    got = extract_timespan("Jeg har glemt at købe ind til dagens middag",
+                           lang="da", anchor=ANCHOR)
+    assert got is not None
+    assert got.span.start == AstroDate(2017, 6, 28)

@@ -4660,7 +4660,8 @@ def _homograph_veto(tokens, match, spec) -> bool:
     it (a preposition, a demonstrative, an article), a relative marker right
     after it ("vara trecută"), a word from ``marker_homograph_cue.voc`` on
     either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
-    ("lḥedd ṣṣbeḥ"), or a number on either side.  A cue that the match
+    ("lḥedd ṣṣbeḥ"), a day word, weekday or month right before it (da "i
+    morgen middag"), or a number on either side.  A cue that the match
     consumes ("no verão", "verão de 2027") makes a longer match, which this
     veto leaves alone.  A word that is the whole input keeps the date sense.
     """
@@ -4674,6 +4675,9 @@ def _homograph_veto(tokens, match, spec) -> bool:
         prev = tokens[b - 1]
         if prev.is_number or any(prev.text in v for k, v in spec.connectors.items()
                                  if k != "homograph" and not k.startswith("cued_day")):
+            return False
+        if (prev.text in spec.named_days or prev.text in spec.weekdays
+                or prev.text in spec.months):
             return False
     if e < len(tokens):
         nxt = tokens[e]

@@ -2471,14 +2471,14 @@
    "wrong": 52
   },
   "da": {
-   "correct": 88,
+   "correct": 108,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 24,
+   "false_date": 4,
    "leftover": 0,
    "none": 0,
-   "wrong": 24
+   "wrong": 4
   },
   "de": {
    "correct": 109,
@@ -3521,8 +3521,8 @@
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 31,
-   "wrong": 3
+   "none": 33,
+   "wrong": 1
   },
   "de": {
    "correct": 70,
@@ -8759,7 +8759,7 @@
   "bn": 1,
   "ca": 130,
   "cs": 83,
-  "da": 42,
+  "da": 22,
   "de": 5,
   "el": 82,
   "en": 71,
