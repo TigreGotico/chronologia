@@ -162,7 +162,7 @@ def test_phrase(clock, expected):
     ((8, 30), "half past eight in the morning"),
     ((9, 45), "quarter to ten in the morning"),
     ((12, 30), "half past twelve in the afternoon"),
-    ((17, 45), "quarter to six in the afternoon"),
+    ((17, 45), "quarter to six in the evening"),
     ((18, 0), "six o'clock in the evening"),
     ((20, 10), "ten past eight in the evening"),
     ((21, 0), "nine o'clock at night"),
@@ -208,3 +208,21 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("en-US", **fields)
+
+
+# A phrase that names the next hour takes the period of that hour at :00;
+# a phrase that names twelve takes the period before noon or midnight.
+@pytest.mark.parametrize("tag,clock,expected", [
+    ("en", (11, 45), "quarter to twelve in the morning"),
+    ("en", (23, 45), "quarter to twelve at night"),
+    ("en-GB", (17, 45), "quarter to six in the evening"),
+    ("en-US", (20, 45), "quarter to nine at night"),
+    ("en", (12, 45), "quarter to one in the afternoon"),
+    ("en-US", (17, 31), "twenty-nine minutes to six in the evening"),
+    ("en-AU", (20, 35), "twenty-five to nine at night"),
+    ("en", (12, 15), "quarter past twelve in the afternoon"),
+    ("en", (0, 15), "quarter past twelve in the morning"),
+])
+def test_phrase_period_of_named_hour(tag, clock, expected):
+    assert spoken_time(tag, *clock, clock="12h", style="phrase",
+                       period=True) == expected
