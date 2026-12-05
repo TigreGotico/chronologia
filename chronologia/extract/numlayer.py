@@ -264,6 +264,8 @@ def number_token(mention: NumberMention, first: Token, last: Token,
     return Token(text=str(num), raw=str(num), index=0, is_number=True,
                  value=num, char_start=first.char_start,
                  char_end=last.char_end,
+                 break_before=first.break_before,
+                 sentence_break_before=first.sentence_break_before,
                  ordinal=mention.kind is Kind.ORDINAL, mention=mention,
                  before=first.before, after=first.after,
                  trailing_currency=last.trailing_currency)

@@ -171,7 +171,8 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
-    {"prefer_future", "group", "calendar", "calendar_year_range"})
+    {"prefer_future", "group", "calendar", "calendar_year_range",
+     "lead_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
@@ -351,6 +352,8 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
+            elif key == "lead_orders" and not set(val) <= set(orders or ()):
+                errors.append(f"{where}: a lead order is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
                 errors.append(f"{where}: unknown construction group {val!r} "
                               f"(known: {sorted(KNOWN_GROUPS)})")

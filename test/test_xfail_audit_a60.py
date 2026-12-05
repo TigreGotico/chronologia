@@ -26,21 +26,21 @@ CLOCK_ROWS = (
         ("um halb zwölf vormittags", "de", (11, 30)),
         ("um halb zwölf abends", "de", (23, 30)),
     ])
-    + _clock(1772, "nl '<h> uur <m>' not read", [
+    + _clock(1773, "es '<h> cero <m>' not read", [
+        ("a las tres cero cinco de la tarde", "es", (15, 5)),
+    ])
+    + _clock(1774, "ca noon word «migdia» not read", [
+        ("a les una i deu del migdia", "ca", (13, 10)),
+    ])
+    + [pytest.param(t, lang, hm, id=f"{lang}-{t}") for t, lang, hm in [
         ("om drie uur dertig 's nachts", "nl", (3, 30)),
         ("om zeven uur vijf 's ochtends", "nl", (7, 5)),
         ("om tien uur dertig 's avonds", "nl", (22, 30)),
-    ])
-    + _clock(1773, "es '<h> [cero] <m>' not read", [
-        ("a las tres cero cinco de la tarde", "es", (15, 5)),
         ("a las once veinte de la noche", "es", (23, 20)),
         ("a las ocho veinte de la mañana", "es", (8, 20)),
-    ])
-    + _clock(1774, "ca '<h> [hores] i <m>' not read", [
         ("a les sis i deu de la tarda", "ca", (18, 10)),
         ("a les dues hores i cinquanta de la tarda", "ca", (14, 50)),
-        ("a les una i deu del migdia", "ca", (13, 10)),
-    ])
+    ]]
     + _clock(1775, "minutes after a named hour lost", [
         ("à minuit cinq", "fr", (0, 5)),
         ("à midi vingt", "fr", (12, 20)),
