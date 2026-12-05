@@ -4678,11 +4678,15 @@ def _homograph_veto(tokens, match, spec) -> bool:
                                  if k not in ("homograph", "landmark_cue")
                                  and not k.startswith("cued_day")):
             return False
-        if (all(t.text in spec.clock_landmarks for t in tokens[b:e])
-                and (prev.text in spec.named_days or prev.text in spec.weekdays
-                     or prev.text in spec.months
-                     or prev.text in spec.connectors.get("landmark_cue", ()))):
-            return False
+        if all(t.text in spec.clock_landmarks for t in tokens[b:e]):
+            if (prev.text in spec.named_days or prev.text in spec.weekdays
+                    or prev.text in spec.months):
+                return False
+            # a daypart before the cue names another part of the day ("i
+            # aften ved middag" is the evening)
+            if (prev.text in spec.connectors.get("landmark_cue", ())
+                    and not (b > 1 and tokens[b - 2].text in spec.dayparts)):
+                return False
     if e < len(tokens):
         nxt = tokens[e]
         if (nxt.is_number or nxt.text in spec.rel_markers
