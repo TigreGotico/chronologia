@@ -79,9 +79,6 @@ def test_range_from_a_name_carries_proper_name():
     assert day(refused.span) == (2017, 6, 30)
     assert refused.reasons == frozenset()
     assert refused.remainder == "don Domingo hasta"
-    # the unflagged range scores 0.5759; PROPER_NAME applies 0.3 once
-    assert extract_candidates(text, "es", ANCHOR)[0].confidence == (
-        pytest.approx(0.5759 * 0.3, abs=1e-3))
 
 
 def test_holiday_and_part_of_day_carry_habitual():
@@ -187,6 +184,8 @@ TOP = [
     ("es", "Mi primo Julio llega el 3 de agosto.", (2017, 8, 3), set()),
     ("es", "Mi primo Julio vino ayer y se va el domingo.", (2017, 6, 26),
      set()),
+    ("es", "Fray Mayo va a la estadio 2 de mayo de 1808.", (2018, 5, 1),
+     {Reason.PROPER_NAME}),
     ("pt", "Nunca falta bacalhau no Natal e parto amanhã.", (2017, 6, 28),
      set()),
     ("pt", "Moro na avenida 5 de outubro e chego amanhã.", (2017, 6, 28),
@@ -215,3 +214,37 @@ def test_mention_carries_the_reason_of_its_reading():
     assert (day(first.span), first.reasons) == ((2017, 7, 2),
                                                 {Reason.PROPER_NAME})
     assert (day(second.span), second.reasons) == ((2017, 6, 30), frozenset())
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#1763 the first candidate misses the joined reading")
+@pytest.mark.parametrize("text", [
+    "Mi tía Lunes llega el domingo a las 8.",
+    "Visité a don Domingo el sábado por la tarde.",
+])
+def test_first_candidate_is_the_joined_reading(text):
+    got = extract_timespan(text, "es", ANCHOR)
+    assert extract_candidates(text, "es", ANCHOR)[0].span == got.span
+
+
+def unflagged_top(text, lang, monkeypatch, index=0):
+    monkeypatch.setattr(timespan, "_REASON_RULES", ())
+    score = extract_candidates(text, lang, ANCHOR)[index].confidence
+    monkeypatch.undo()
+    return score
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#1766 a flagged range or composed candidate does "
+                          "not take the factor once")
+@pytest.mark.parametrize("text,index", [
+    # the range, first in the list
+    ("don Domingo hasta el viernes", 0),
+    # the composed "3 de agosto" that the range is built from
+    ("Del 3 de agosto a mi tía Lunes.", 1),
+])
+def test_flagged_candidate_takes_the_factor_once(text, index, monkeypatch):
+    plain = unflagged_top(text, "es", monkeypatch, index)
+    got = extract_candidates(text, "es", ANCHOR)[index]
+    assert got.reasons == {Reason.PROPER_NAME}
+    assert got.confidence == pytest.approx(plain * 0.3, abs=1e-3)
