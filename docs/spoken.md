@@ -157,6 +157,7 @@ Danish dates have no joiner, and the day is an ordinal for every day: `første m
 ```python
 print(spoken_date("da", day=1, month=5, year=2026))                          # første maj to tusind og seksogtyve
 print(spoken_date("da", day=21, month=3, year=2026, weekday=5))              # lørdag enogtyvende marts to tusind og seksogtyve
+print(spoken_date("da", day=4, month=3, weekday=2, standalone=True))         # onsdag den fjerde marts
 print(spoken_year("da", 1914))                                               # nitten hundrede og fjorten
 print(spoken_time("da", 14, 30))                                             # fjorten tredive
 print(spoken_time("da", 13, 30, clock="12h", style="phrase"))                # halv to
@@ -607,7 +608,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
 | `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. |
-| `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`. Without this key, a space. |
+| `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_last` | When true, the weekday follows the date (Turkish `dört Aralık iki bin yirmi altı Cuma`). The default puts it first. |
 | `digits.hour_case` | The case in which numtag spells the hour in the digits style: Basque `absolutive-plural` gives `bostak`. A `case` from the caller replaces it. An hour that numtag cannot spell in the case raises `UnsupportedForm`. |

@@ -128,3 +128,19 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("da", **fields)
+
+
+# CLDR da full date format: "EEEE 'den' d. MMMM y".
+@pytest.mark.parametrize("fields,expected", [
+    (dict(day=4, month=3, weekday=2), "onsdag den fjerde marts"),
+    (dict(day=4, month=3, year=2026, weekday=2),
+     "onsdag den fjerde marts to tusind og seksogtyve"),
+    (dict(day=4, month=3), "fjerde marts"),
+    (dict(weekday=2), "onsdag"),
+])
+def test_standalone_date(fields, expected):
+    assert spoken_date("da-DK", **fields, standalone=True) == expected
+
+
+def test_default_date_has_no_den():
+    assert spoken_date("da", day=4, month=3, weekday=2) == "onsdag fjerde marts"
