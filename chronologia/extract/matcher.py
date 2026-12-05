@@ -1391,7 +1391,10 @@ class ConstructionMatcher:
         return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
-        """Whether the words before an hour open a clock phrase."""
+        """Whether the words before an hour open a clock phrase. An ordinal
+        is no hour ("the first twenty in the afternoon")."""
+        if tokens[hour].ordinal:
+            return False
         i = hour - 1
         if i >= 0 and tokens[i].text in self.spec.connectors.get(
                 "article", frozenset()):

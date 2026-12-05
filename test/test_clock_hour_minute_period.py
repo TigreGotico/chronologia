@@ -270,3 +270,25 @@ def test_noun_before_hour_word_order_reads_no_minute():
     # nl: the lead order needs a clock lead; "kamer" is a noun.
     r = extract_timespan("kamer drie uur twintig 's middags", "nl", ANCHOR)
     assert r is None or r.span.start_datetime.minute != 20
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "the first twenty in the afternoon were busy"),
+    ("en", "the third twenty in the afternoon"),
+    ("es", "los primeros veinte de la tarde"),
+    ("da", "de første tyve om eftermiddagen"),
+    ("nl", "de eerste twintig 's middags"),
+    ("ca", "els primers vint de la tarda"),
+])
+def test_an_ordinal_is_no_hour(lang, text):
+    assert extract_timespan(text, lang, ANCHOR) is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "the second ten in the morning"),
+    ("en", "the third ten in the morning"),
+    ("es", "el segundo diez de la mañana"),
+])
+def test_an_ordinal_before_an_hour_keeps_the_hour(lang, text):
+    r = extract_timespan(text, lang, ANCHOR)
+    assert (r.span.start.hour, r.span.start.minute) == (10, 0)
