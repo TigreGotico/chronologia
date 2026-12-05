@@ -158,7 +158,13 @@ Some dates are also something else. "Avenida 25 de abril" is a street, and "25 d
 | `SCENE_FRAME` | An indefinite frame sets a scene. | "numa manhã de inverno" | 0.3 |
 | `COUNTED_NOUN` | The number counts the next noun. | "a las 5 personas" | 0.4 |
 
-A rule sets `LOCATION_NAME` for a day and a month that follow a place noun. No rule sets the other members. They are reserved: for the readings they name, `extract_timespan` returns `None`.
+Three rules set a reason:
+
+- `LOCATION_NAME`: a day and a month, or a holiday, right after a word of `marker_place_noun.voc` ("avenida 25 de abril").
+- `PROPER_NAME`: a one-word weekday or month with a capital, right after a title of `marker_name_title.voc` ("don Domingo"), or after a possessive of `marker_name_possessive.voc` and a noun of `marker_name_relation.voc` ("mi primo Julio").
+- `HABITUAL`: a bare holiday name after a time preposition, in a clause with a word of `marker_habitual_adverb.voc` ("o bacalhau nunca falta na consoada").
+
+No rule sets the other members. For the readings they name, `extract_timespan` returns `None`.
 
 The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
 
@@ -173,6 +179,10 @@ plain = extract_timespan("O hospital abre a 25 de abril.", "pt", anchor)
 print(plain.span.start_datetime, sorted(plain.reasons))  # 2018-04-25 00:00:00 []
 top = extract_candidates("Moro na avenida 25 de abril.", "pt", anchor)[0]
 print(top.confidence, sorted(r.value for r in top.reasons))  # 0.2536 ['location_name']
+cousin = extract_timespan("Mi primo Julio vino.", "es", anchor)
+print(cousin.span.start_datetime, sorted(r.value for r in cousin.reasons))  # 2017-07-01 00:00:00 ['proper_name']
+custom = extract_timespan("O bacalhau nunca falta na consoada.", "pt", anchor)
+print(custom.span.start_datetime, sorted(r.value for r in custom.reasons))  # 2017-12-24 00:00:00 ['habitual']
 ```
 
 The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing. `extract_timespan`, `extract_timespans` and `extract_candidates` take `refuse`. `refuse=frozenset(Reason)` drops every weak reading. A range with a refused endpoint is no range: the other endpoint is read alone, and the words of the refused endpoint stay in the remainder. When both endpoints are refused, the result is `None`. `explain` and `extract_duration` take no `refuse`: a duration has no reasons.

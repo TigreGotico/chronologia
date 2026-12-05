@@ -4833,42 +4833,10 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     return False
 
 
-#: the rules that give a reading a reason from its neighbour tokens, in order:
-#: ``(tokens, match, spec) -> Reason | None``
-_REASON_RULES: tuple = ()
-
-
 def _reasons(tokens, match, spec) -> frozenset:
     """The reasons the neighbour tokens give ``match``."""
-    return frozenset(reason for rule in _REASON_RULES
-                     if (reason := rule(tokens, match, spec)) is not None)
-
-
-def _with_reasons(tokens, match, spec):
-    """``match`` with the reasons of :func:`_reasons` added."""
-    if not _REASON_RULES:
-        return match
-    extra = _reasons(tokens, match, spec)
-    return replace(match, reasons=match.reasons | extra) if extra else match
-
-
-def _reason_flag(tokens, spec):
-    """The ``flag`` of :meth:`ConstructionMatcher.match`; ``None`` when no
-    rule can give a reason, so the matcher skips the pass."""
-    if not _REASON_RULES:
-        return None
-    return lambda m: _with_reasons(tokens, m, spec)
-
-
-#: the rules that give a reading a reason from its neighbour tokens, in order:
-#: ``(tokens, match, spec) -> Reason | None``
-_REASON_RULES: tuple = ()
-
-
-def _reasons(tokens, match, spec) -> frozenset:
-    """The reasons the neighbour tokens give ``match``."""
-    return frozenset(reason for rule in _REASON_RULES
-                     if (reason := rule(tokens, match, spec)) is not None)
+    return frozenset(reason for rule, reason in _REASON_RULES
+                     if rule(tokens, match, spec))
 
 
 def _with_reasons(tokens, match, spec):
@@ -4919,10 +4887,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
-            or _habitual_holiday_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec)
-            or _name_cue_veto(tokens, match, spec))
+            or _noun_homograph_veto(tokens, match, spec))
 
 
 #: connectors that mark the holiday next to them as a time ("on/at/during
@@ -6733,3 +6699,11 @@ def extract_candidates(
                                         range_reading.reasons)))
     scored.sort(key=lambda e: e[0])
     return [c for _, c in scored[:limit]]
+
+
+#: the rules that give a reading a reason from its neighbour tokens:
+#: ``(predicate, reason)``, where ``predicate(tokens, match, spec) -> bool``
+_REASON_RULES = (
+    (_habitual_holiday_veto, Reason.HABITUAL),
+    (_name_cue_veto, Reason.PROPER_NAME),
+)

@@ -161,15 +161,16 @@ print(extract_timespan("even in summer", "en", anchor))                         
 print(extract_timespan("even this summer", "en", anchor).span.start_datetime.date()) # 2017-06-01
 ```
 
-**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it names no date.
+**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
 
 ```python
-from chronologia import extract_recurrence
+from chronologia import Reason, extract_recurrence
 
 print(extract_recurrence("ao sábado", "pt", anchor).recurrence.freq)       # WEEKLY
 print(sorted(load_lang_spec("pt").connectors["habitual_adverb"]))          # ['nunca', 'sempre']
 print(extract_timespan("na consoada", "pt", anchor).span.start_datetime.date())   # 2017-12-24
-print(extract_timespan("nunca falta na consoada", "pt", anchor))           # None
+print(sorted(extract_timespan("nunca falta na consoada", "pt", anchor).reasons))   # [<Reason.HABITUAL: 'habitual'>]
+print(extract_timespan("nunca falta na consoada", "pt", anchor, refuse={Reason.HABITUAL}))   # None
 ```
 
 ### How a veto reads the data
