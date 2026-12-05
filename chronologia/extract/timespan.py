@@ -4765,14 +4765,14 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
             return False
         if frame_head(i) or frame_head(i - 1):
             return True
-        # a demonstrative phrase after the head: "una mañana de esas frías
-        # de agosto"
+        # "of" and a demonstrative phrase after the head: "una mañana de
+        # esas frías de agosto", not "una mañana me dijo que en agosto"
         for j in range(b - 1, max(b - 6, -1), -1):
             if (tokens[j + 1].break_before or tokens[j].is_number
                     or tokens[j].text in spec.rel_markers):
                 return False
             if frame_head(j):
-                return True
+                return tokens[j + 1].text in spec.connectors.get("of", ())
         return False
     return False
 

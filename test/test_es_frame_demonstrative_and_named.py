@@ -44,3 +44,20 @@ def test_a_date_keeps_its_reading(text, start, end):
     got = extract_timespan(text, "es-CO", ANCHOR, refuse=REFUSE)
     assert got is not None
     assert (got.span.start, got.span.end) == (AstroDate(*start), AstroDate(*end))
+
+
+# a frame noun at the start of a clause leaves a later date in the clause
+# alone; the next August is 2017-08, the next December 2017-12
+@pytest.mark.parametrize("lang,text,start", [
+    ("es", "Una mañana me dijo que en agosto viajamos", AstroDate(2017, 8, 1)),
+    ("es", "Un día me dijo que en diciembre se casa", AstroDate(2017, 12, 1)),
+    ("es", "Una noche le prometí que en verano volvería", AstroDate(2017, 6, 1)),
+    ("es", "un día vendré de vacaciones en agosto", AstroDate(2017, 8, 1)),
+    ("pt", "Um dia ele disse que em dezembro casa", AstroDate(2017, 12, 1)),
+    ("pt", "uma manhã eu disse que em agosto viajamos", AstroDate(2017, 8, 1)),
+    ("nl", "een dag kom ik in augustus", AstroDate(2017, 8, 1)),
+    ("fr", "un matin je pars en août", AstroDate(2017, 8, 1)),
+])
+def test_a_frame_noun_before_a_clause_keeps_its_date(lang, text, start):
+    got = extract_timespan(text, lang, ANCHOR, refuse=REFUSE)
+    assert got is not None and got.span.start == start
