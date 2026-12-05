@@ -54,7 +54,7 @@ Each page ends with links to the previous and the next page in this order.
 | [task-ranges.md](task-ranges.md) | You have a phrase with two ends, or one end and the present, and you want one span. |
 | [task-durations.md](task-durations.md) | You have a phrase that gives a length of time, not a date, and you want a `timedelta`. |
 | [task-recurrence.md](task-recurrence.md) | You have a phrase such as "every other monday at 9", and you want a rule and its next dates. |
-| [task-holidays.md](task-holidays.md) | You want "in 2 business days" to skip the public holidays of one country, and you want to see those holidays. |
+| [task-holidays.md](task-holidays.md) | You want "in 2 business days" to skip the holidays of one country, and you want to see those holidays. |
 | [task-candidates.md](task-candidates.md) | A phrase has more than one reading, and you want to see each reading and its score. |
 | [task-refuse.md](task-refuse.md) | A date in the text can also be a place name or a holiday name, and you want to know this or drop the reading. |
 | [task-impossible-dates.md](task-impossible-dates.md) | A phrase names a date that does not exist, and you want the reason, not only `None`. |

@@ -103,3 +103,20 @@ def test_outcome_figure_data_matches_the_floors():
     by_locale = {row["locale"]: row["correct_percent"] for row in stored}
     for locale in ("pt-PT", "pt-BR", "it", "kab", "mwr"):
         assert f"{by_locale[locale]}" in alt, locale
+
+
+def test_false_dates_figure_data_matches_the_floors():
+    import json
+    import sys
+
+    sys.path.insert(0, str(_REPO_ROOT / "docs" / "img"))
+    import plot_outcomes
+
+    stored = json.loads((_REPO_ROOT / "docs" / "img" / "false_dates.json").read_text(encoding="utf-8"))
+    assert stored == plot_outcomes.false_date_rows()
+    alt = re.search(r'alt="False dates on no-date rows[^"]*"',
+                    (_REPO_ROOT / "docs" / "benchmark-tests.md").read_text(encoding="utf-8")).group(0)
+    by_locale = {row["locale"]: row["false_dates"] for row in stored}
+    for locale in ("fr", "es-CO", "da", "bn", "it", "mwr"):
+        assert re.search(rf"\b{by_locale[locale]}\b", alt), locale
+
