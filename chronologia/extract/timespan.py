@@ -4494,7 +4494,8 @@ def _season_modifier_veto(tokens, match, spec) -> bool:
     and cannot outrank the offset or date beside it.  A year or a relative
     marker after the season ("le festival d'été 2018") makes the match more
     than a bare season, and a noun that is a unit of time ("le premier jour
-    d'été") stays a frame.
+    d'été") or a part of a period from ``marker_period_part.voc`` ("hele
+    resten af sommeren") stays a frame.
     """
     b, e = match.span
     if match.construction == "season_ref" and set(match.slots) == {"SEASON"}:
@@ -4511,6 +4512,7 @@ def _season_modifier_veto(tokens, match, spec) -> bool:
                    | spec.connectors.get("determiner", frozenset()))
     return (not noun.break_before and tokens[b - 3].text in determiners
             and noun.text not in spec.units
+            and noun.text not in spec.connectors.get("period_part", ())
             and noun.text not in spec.dayparts
             and noun.text not in spec.weekdays)
 
