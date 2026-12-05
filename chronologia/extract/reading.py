@@ -23,6 +23,7 @@ from chronologia.extract.pipeline import (consumed_extent, fold_tokens,
                                           join_extents, pretokens,
                                           render_remainder)
 from chronologia.extract.timespan import (WHOLE_REFUSAL, _candidate_veto,
+                                          _with_reasons,
                                           _indefinite_daypart_phrase,
                                           _compose_core,
                                           _extract_directional_range,
@@ -266,10 +267,12 @@ def read(text: str, lang: str, anchor: datetime,
         wide = replace(rep, span=(min(won), max(won) + 1))
         resolved = [(wide, res) if m is rep else (m, r) for m, r in resolved]
     chosen = {id(m): r for m, r in resolved}
-    runner_ups = [c.match for c in engine.matcher._candidates(tokens)
+    flagged = (_with_reasons(tokens, c.match, spec)
+               for c in engine.matcher._candidates(tokens))
+    runner_ups = [m for m in flagged
                   if spec.construction_flags.get(
-                      c.match.construction, {}).get("group") in (None, *enable)
-                  and not _candidate_veto(tokens, c.match, spec)]
+                      m.construction, {}).get("group") in (None, *enable)
+                  and not _candidate_veto(tokens, m, spec)]
     matches = [m for m, _ in resolved] + runner_ups
 
     def resolve(match):

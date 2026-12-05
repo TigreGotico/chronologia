@@ -49,7 +49,8 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
-                                          extract_timespan)
+                                          _refused, _refused_reason_veto,
+                                          _reason_flag, extract_timespan)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                      Recurrence)
 from chronologia.recurrence import every as _build_every
@@ -768,6 +769,8 @@ def extract_timespans(
         lang: str = "en",
         anchor: Optional[datetime] = None,
         scale: Optional[str] = None,
+        *,
+        refuse: frozenset = frozenset(),
 ) -> List[TimeMention]:
     """Every non-overlapping temporal mention in ``text``, in reading order.
 
@@ -780,11 +783,24 @@ def extract_timespans(
 
     Returns a list of :class:`TimeMention` (empty when nothing matched).
 
+    ``refuse`` is a set of :class:`~chronologia.Reason`, as in
+    :func:`~chronologia.extract.extract_timespan`: no mention is read from a
+    reading with one of these reasons.
+
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that names nothing temporal, the empty string included, returns an
     empty list.
     """
     require_text(text, "extract_timespans")
+    token = _refused.set(frozenset(refuse))
+    try:
+        return _timespans(text, lang, anchor, scale, frozenset(refuse))
+    finally:
+        _refused.reset(token)
+
+
+def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
+    """The body of :func:`extract_timespans`, with ``refuse`` in force."""
     from chronologia.extract.confidence import score_candidates
 
     engine = _timespan_engine(lang)
@@ -794,8 +810,11 @@ def extract_timespans(
         anchor = anchor.replace(tzinfo=None)
     tokens = engine.tokenize(text)
 
+    spec = engine.spec
+    veto = ((lambda m: _refused_reason_veto(tokens, m, spec)) if refuse
+            else None)
     scored = list(score_candidates(
-        engine.matcher.match(tokens),
+        engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
         lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec,
         tokens))
     scored.sort(key=lambda sc: sc.match.span[0])
@@ -872,7 +891,8 @@ def extract_timespans(
         # clause boundary) so an un-consumed trailing connector ("then",
         # "and") never gets pulled into the composed reading's own extent.
         slice_text = text[start_char:end_char]
-        result = extract_timespan(slice_text, lang, anchor=anchor, scale=scale)
+        result = extract_timespan(slice_text, lang, anchor=anchor, scale=scale,
+                                  refuse=refuse)
         if result is None:
             # composition declined (e.g. a daypart/clock meridiem
             # contradiction) -- keep the matches uncomposed rather than drop

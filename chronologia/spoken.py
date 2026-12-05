@@ -309,6 +309,7 @@ class _Words(dict):
         self.tag, self.rules = tag, rules
         self.named = False
         self.lead = None
+        self.names_next = False
 
     def _hour(self, value: int) -> str:
         phrase = self.rules["phrase"]
@@ -337,6 +338,8 @@ class _Words(dict):
                 "hour", "next", "hours", "ord", "next_ord", "next_hours",
                 "half"):
             self.lead = following if key.startswith("next") else shown
+        if key in ("next", "next_ord", "next_hours", "half", "article_next"):
+            self.names_next = True
         if key == "hour":
             words = self._hour(shown)
         elif key == "next":
@@ -408,6 +411,8 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and not words.named:
+        if words.names_next and rules.get("period_of") == "named_hour":
+            hour, minute = (hour + 1) % 24, 0
         speak += " " + _day_period(hour, minute, rules)
     held = "article" in words or "article_next" in words
     return speak, None if held else words.lead
