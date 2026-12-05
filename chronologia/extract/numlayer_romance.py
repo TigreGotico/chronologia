@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Callable, Collection, Dict, FrozenSet, Optional, Set, Tuple
 
-from numtag import ARTICLE_CONFIDENCE, Kind, Role
+from numtag import Kind, Reason, Role
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
@@ -144,7 +144,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             # ninth everywhere else ("las nonas jornadas")
             claimed.add(i)
         elif (words.articles_are_words and _alone(tok)
-              and tok.mention.confidence <= ARTICLE_CONFIDENCE
+              and Reason.ARTICLE in tok.mention.reasons
               and not (prev is not None
                        and prev.text in words.clock_prepositions)):
             # the indefinite article: "un giorno", "une semaine"
