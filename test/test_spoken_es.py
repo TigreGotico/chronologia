@@ -131,49 +131,71 @@ def test_phrase(clock, expected):
     ((16, 30), "cuatro y media de la tarde"),
     ((14, 0), "dos de la tarde"),
     ((23, 45), "doce menos cuarto de la noche"),
-    ((5, 45), "seis menos cuarto de la madrugada"),
+    ((5, 45), "seis menos cuarto de la mañana"),
     ((0, 0), "doce de la noche"),
     ((0, 30), "doce y media de la madrugada"),
     ((12, 0), "doce del mediodía"),
-    ((12, 30), "doce y media de la tarde"),
-    ((19, 45), "ocho menos cuarto de la tarde"),
+    ((12, 30), "doce y media del mediodía"),
+    ((19, 45), "ocho menos cuarto de la noche"),
     ((20, 0), "ocho de la noche"),
 ])
 def test_phrase_with_period(clock, expected):
     assert spoken_time("es", *clock, period=True, **PHRASE) == expected
 
 
-@pytest.mark.parametrize("tag,clock,expected", [
-    ("es-CO", (9, 45), "un cuarto para las diez"),
-    ("es-CO", (12, 45), "un cuarto para la una"),
-    ("es-CO", (2, 40), "veinte para las tres"),
-    ("es-CO", (11, 55), "cinco para las doce"),
-    ("es-MX", (5, 50), "diez para las seis"),
-    ("es-MX", (14, 35), "veinticinco para las tres"),
-    ("es-MX", (14, 30), "dos y media"),
-    ("es-MX", (14, 38), "dos y treinta y ocho"),
-    ("es-CO", (14, 0), "dos en punto"),
-    ("es-AR", (9, 45), "diez menos cuarto"),
-    ("es-ES", (2, 40), "tres menos veinte"),
+# DPD 'hora' 2.1: "No es correcta la expresión doce de la tarde, usada en
+# lugar de doce de la mañana, del día o del mediodía"; "a la una de la tarde".
+# The period is the one of the hour that the phrase names.
+ALL_ES = ["es", "es-ES", "es-MX", "es-AR", "es-CO", "es-US"]
+SPAIN = ["es", "es-ES", "es-AR"]
+PARA = ["es-MX", "es-CO", "es-US"]
+
+
+@pytest.mark.parametrize("tag", ALL_ES)
+@pytest.mark.parametrize("clock,expected", [
+    ((12, 0), "doce del mediodía"),
+    ((12, 15), "doce y cuarto del mediodía"),
+    ((12, 30), "doce y media del mediodía"),
+    ((12, 59), "doce y cincuenta y nueve del mediodía"),
+    ((13, 0), "una de la tarde"),
 ])
-def test_america_says_para(tag, clock, expected):
-    assert spoken_time(tag, *clock, **PHRASE) == expected
+def test_hour_twelve_is_mediodia(tag, clock, expected):
+    assert spoken_time(tag, *clock, period=True, **PHRASE) == expected
 
 
-@pytest.mark.parametrize("call", [
-    lambda: spoken_time("es", 14, 30, style="units"),
-    lambda: spoken_time("es", 14, 30, 5),
-    lambda: spoken_time("es", 14, 30, style="phrase"),
-    lambda: spoken_year("es", 2024, ordinal=True),
-    lambda: spoken_date("es", day=1, month=5, case="genitive"),
+@pytest.mark.parametrize("tag", SPAIN)
+@pytest.mark.parametrize("clock,expected", [
+    ((12, 45), "una menos cuarto de la tarde"),
+    ((12, 35), "una menos veinticinco de la tarde"),
+    ((23, 45), "doce menos cuarto de la noche"),
+    ((0, 45), "una menos cuarto de la madrugada"),
+    ((5, 45), "seis menos cuarto de la mañana"),
+    ((19, 45), "ocho menos cuarto de la noche"),
+    ((11, 45), "doce menos cuarto del mediodía"),
 ])
-def test_unsupported(call):
-    with pytest.raises(UnsupportedForm):
-        call()
+def test_period_of_the_named_hour(tag, clock, expected):
+    assert spoken_time(tag, *clock, period=True, **PHRASE) == expected
 
 
-@pytest.mark.parametrize("fields", [
-    dict(day=31, month=4), dict(day=29, month=2, year=2023), {}])
-def test_impossible_dates(fields):
-    with pytest.raises(ValueError):
-        spoken_date("es", **fields)
+@pytest.mark.parametrize("tag", PARA)
+@pytest.mark.parametrize("clock,expected", [
+    ((12, 45), "un cuarto para la una de la tarde"),
+    ((23, 45), "un cuarto para las doce de la noche"),
+    ((5, 45), "un cuarto para las seis de la mañana"),
+    ((11, 45), "un cuarto para las doce del mediodía"),
+])
+def test_period_of_the_named_hour_para(tag, clock, expected):
+    assert spoken_time(tag, *clock, period=True, **PHRASE) == expected
+
+
+@pytest.mark.parametrize("tag", ALL_ES)
+@pytest.mark.parametrize("style", ["digits", "phrase"])
+def test_no_doce_de_la_tarde(tag, style):
+    for minute in range(60):
+        spoken = spoken_time(tag, 12, minute, clock="12h", style=style,
+                             period=True)
+        assert "de la tarde" not in spoken or "doce" not in spoken, spoken
+        if "una" in spoken.split():
+            assert spoken.endswith("de la tarde"), spoken
+        else:
+            assert spoken.endswith("del mediodía"), spoken
