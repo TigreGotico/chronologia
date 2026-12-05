@@ -46,7 +46,7 @@ The second figure shows the `no_date_false_dates` count of each leader locale: t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/false_dates-dark.svg">
-  <img alt="False dates on no-date rows by leader locale. da is highest at 22, hi 11, es-CO 8. fr and bn are lowest at 1, mwr 4." src="img/false_dates.svg">
+  <img alt="False dates on no-date rows by leader locale. da is highest at 18, hi 11, es-CO 8. fr and bn are lowest at 1, mwr 4." src="img/false_dates.svg">
 </picture>
 
 `img/plot_outcomes.py` makes this figure from the same file.
