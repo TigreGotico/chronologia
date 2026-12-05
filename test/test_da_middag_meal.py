@@ -1,4 +1,4 @@
-"""Danish «middag» is the main meal as well as 12:00.
+"""Danish «middag» is the evening meal as well as 12:00.
 
 With no time cue the word names the meal, and the text has no date. A
 preposition of time («ved», «omkring») or a day word before it keeps 12:00.
@@ -27,6 +27,7 @@ def test_a_meal_is_no_date(text):
     ("middag", AstroDate(2017, 6, 28, 12, 0)),
     ("ved middag", AstroDate(2017, 6, 28, 12, 0)),
     ("omkring middag", AstroDate(2017, 6, 28, 12, 0)),
+    ("hen ad middag", AstroDate(2017, 6, 28, 12, 0)),
     ("i morgen middag", AstroDate(2017, 6, 29, 12, 0)),
     ("i dag middag", AstroDate(2017, 6, 28, 12, 0)),
     ("i går middag", AstroDate(2017, 6, 27, 12, 0)),
@@ -68,3 +69,16 @@ def test_the_meal_of_today_gives_the_day():
                            lang="da", anchor=ANCHOR)
     assert got is not None
     assert got.span.start == AstroDate(2017, 6, 28)
+
+
+# 2017-06-28 is a Wednesday. A weekday before a month word that also has a
+# frequent other sense keeps the weekday: de "August" is a first name, ro
+# "mai" is "more", uk "лютий" is "fierce".
+@pytest.mark.parametrize("lang,text,day", [
+    ("de", "Montag August ruft an", AstroDate(2017, 7, 3)),
+    ("ro", "vineri mai multe", AstroDate(2017, 6, 30)),
+    ("uk", "у понеділок лютий вітер", AstroDate(2017, 7, 3)),
+])
+def test_a_weekday_before_a_homograph_month_keeps_the_weekday(lang, text, day):
+    got = extract_timespan(text, lang=lang, anchor=ANCHOR)
+    assert got.span.start == day
