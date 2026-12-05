@@ -321,7 +321,7 @@ The fix is not in a separate parser. It is in what the reckoning layer is *allow
 from chronologia import extract_timespan, AstroDate
 from datetime import datetime
 
-anchor = datetime(2024, 1, 1)   # the assistant's "now"
+anchor = datetime(2024, 1, 1)   # the present moment of the assistant
 
 # The phrase, read the way the user said it, no pre-cleaning:
 june, _ = extract_timespan("remind me in june 2027", "en", anchor)
