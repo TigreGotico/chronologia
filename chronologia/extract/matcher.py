@@ -1287,8 +1287,9 @@ class ConstructionMatcher:
                         if _m == _h + 1 and tokens[_m].break_before:
                             continue
                         if order.raw in self._lead_orders and (
-                                any(t.break_before
-                                    for t in tokens[_h + 1:_m + 1])
+                                tokens[_m].ordinal
+                                or any(t.break_before
+                                       for t in tokens[_h + 1:_m + 1])
                                 or not self._clock_lead(tokens, _h)):
                             continue
                     elif (name == "clock_time" and self._lead_orders

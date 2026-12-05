@@ -279,8 +279,12 @@ def test_noun_before_hour_word_order_reads_no_minute():
     ("da", "de første tyve om eftermiddagen"),
     ("nl", "de eerste twintig 's middags"),
     ("ca", "els primers vint de la tarda"),
+    ("en", "three twenty-third in the afternoon"),
+    ("en", "three 20th in the afternoon"),
+    ("da", "tre tyvende om eftermiddagen"),
+    ("es", "tres vigésimo de la tarde"),
 ])
-def test_an_ordinal_is_no_hour(lang, text):
+def test_an_ordinal_is_no_hour_and_no_minute(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
 
 
