@@ -79,6 +79,9 @@ def test_range_from_a_name_carries_proper_name():
     assert day(refused.span) == (2017, 6, 30)
     assert refused.reasons == frozenset()
     assert refused.remainder == "don Domingo hasta"
+    # the unflagged range scores 0.5759; PROPER_NAME applies 0.3 once
+    assert extract_candidates(text, "es", ANCHOR)[0].confidence == (
+        pytest.approx(0.5759 * 0.3, abs=1e-3))
 
 
 def test_holiday_and_part_of_day_carry_habitual():
@@ -90,6 +93,27 @@ def test_holiday_and_part_of_day_carry_habitual():
     refused = extract_timespan(text, "pt", ANCHOR, refuse=ALL)
     assert (day(refused.span), refused.span.start.hour) == ((2017, 6, 27), 19)
     assert "consoada" in refused.remainder
+    # the unflagged reading scores 0.8375; HABITUAL applies 0.4 once
+    assert extract_candidates(text, "pt", ANCHOR)[0].confidence == (
+        pytest.approx(0.8375 * 0.4, abs=1e-3))
+
+
+def names_october(tokens, match, spec):
+    return "outubro" in {t.text for t in tokens[match.span[0]:match.span[1]]}
+
+
+def test_lowest_factor_of_two_reasons_wins(monkeypatch):
+    text = "Moro na avenida 5 de outubro."
+    monkeypatch.setattr(timespan, "_REASON_RULES", ())
+    place = extract_candidates(text, "pt", ANCHOR)[0]
+    assert place.reasons == {Reason.LOCATION_NAME}
+    monkeypatch.setattr(timespan, "_REASON_RULES",
+                        ((names_october, Reason.HABITUAL),))
+    both = extract_candidates(text, "pt", ANCHOR)[0]
+    assert both.reasons == {Reason.LOCATION_NAME, Reason.HABITUAL}
+    # LOCATION_NAME (0.3) is lower than HABITUAL (0.4): the score stays
+    assert both.confidence == place.confidence
+    monkeypatch.setattr(timespan, "_REASON_RULES", ())
 
 
 # A reading with reasons yields to a plain reading of other words; it stays
@@ -110,6 +134,15 @@ YIELD = [
      None, set()),
     ("es", "Vivo en la calle 12 de octubre y llego mañana.", (2017, 6, 28),
      None, set()),
+    # two weak readings with other reasons, then a plain date
+    ("es", "Don Domingo vive en la calle 2 de mayo y llega mañana.",
+     (2017, 6, 28), None, set()),
+    ("es", "Vivo en la calle 2 de mayo, don Domingo llega mañana.",
+     (2017, 6, 28), None, set()),
+    ("es", "Don Domingo y doña Abril viven en el barrio 9 de julio; vuelven "
+     "el 3 de agosto.", (2017, 8, 3), None, set()),
+    ("es", "Mi primo Julio vive en la calle 12 de octubre y llega el viernes.",
+     (2017, 6, 30), None, set()),
     # plain date first, flagged words later
     ("es", "El 5 de agosto viene mi primo Julio.", (2017, 8, 5), None, set()),
     ("es", "Mañana llega don Domingo.", (2017, 6, 28), None, set()),
@@ -152,6 +185,8 @@ def test_flagged_reading_yields_to_a_plain_reading_of_other_words(
 
 TOP = [
     ("es", "Mi primo Julio llega el 3 de agosto.", (2017, 8, 3), set()),
+    ("es", "Mi primo Julio vino ayer y se va el domingo.", (2017, 6, 26),
+     set()),
     ("pt", "Nunca falta bacalhau no Natal e parto amanhã.", (2017, 6, 28),
      set()),
     ("pt", "Moro na avenida 5 de outubro e chego amanhã.", (2017, 6, 28),
@@ -172,3 +207,11 @@ def test_top_candidate_is_the_extract_timespan_reading(lang, text, start,
     # the weak reading keeps a place after the plain one
     if not reasons:
         assert any(c.reasons for c in cands[1:])
+
+
+def test_mention_carries_the_reason_of_its_reading():
+    first, second = extract_timespans("Don Domingo vuelve el viernes.", "es",
+                                      ANCHOR)
+    assert (day(first.span), first.reasons) == ((2017, 7, 2),
+                                                {Reason.PROPER_NAME})
+    assert (day(second.span), second.reasons) == ((2017, 6, 30), frozenset())

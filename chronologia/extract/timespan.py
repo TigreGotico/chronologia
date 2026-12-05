@@ -3404,14 +3404,8 @@ def extract_timespan(
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    args = text, lang, anchor, jurisdiction, enable, scale
-    got = _first_reading(*args, frozenset(refuse))
-    if got is not None and got.reasons:
-        # a reading with reasons yields to a plain reading of other words
-        other = _first_reading(*args, frozenset(refuse) | got.reasons)
-        if (other is not None and not other.reasons
-                and _apart(_reading_extent(got), _reading_extent(other))):
-            got = other
+    got = _yielded_reading(text, lang, anchor, jurisdiction, enable, scale,
+                           frozenset(refuse))
     res = None
     reasons = frozenset()
     if got is not None:
@@ -3447,6 +3441,20 @@ def _first_reading(text, lang, anchor, jurisdiction, enable, scale, refuse):
     finally:
         _refused.reset(token)
     return readings[0] if readings else None
+
+
+def _yielded_reading(text, lang, anchor, jurisdiction, enable, scale,
+                     refuse):
+    """The reading :func:`extract_timespan` returns: the first reading, or,
+    when it has reasons, the first plain reading of other words."""
+    args = text, lang, anchor, jurisdiction, enable, scale
+    got = _first_reading(*args, refuse)
+    if got is not None and got.reasons:
+        other = _first_reading(*args, refuse | frozenset(Reason))
+        if other is not None and _apart(_reading_extent(got),
+                                        _reading_extent(other)):
+            return other
+    return got
 
 
 def _reading_extent(reading) -> Tuple[int, int]:
@@ -6710,7 +6718,12 @@ def extract_candidates(
         # the range does not even consume must not launder its score in).
         within = [c for _, c, _ in scored
                   if _within(c.span, rspan)]
-        rconf = round(max([c.confidence for c in within], default=0.9)
+        # an endpoint's own reasons leave its score: the range's reasons
+        # apply their factor once
+        rconf = round(max([c.confidence / min((REASON_CONFIDENCE[r]
+                                               for r in c.reasons),
+                                              default=1.0)
+                           for c in within], default=0.9)
                       * branch_prior(range_reading.construction)
                       * min((REASON_CONFIDENCE[r]
                              for r in range_reading.reasons), default=1.0), 4)
@@ -6726,11 +6739,17 @@ def extract_candidates(
                        _reading_extent(range_reading)))
     scored.sort(key=lambda e: e[0])
     if scored and scored[0][1].reasons:
-        # the same yield as extract_timespan: the first plain candidate of
-        # other words moves ahead of the weak primary
+        # the reading extract_timespan returns moves ahead of the weak
+        # primary; with no candidate of its span, the first plain candidate
+        # of other words does
+        got = _yielded_reading(text, lang, anchor, None, (), scale,
+                               frozenset(refuse))
         weak = scored[0][2]
-        plain = next((e for e in scored[1:] if not e[1].reasons
-                      and _apart(weak, e[2])), None)
+        plain = next((e for e in scored[1:]
+                      if got is not None and not got.reasons
+                      and e[1].span == got.span), None)
+        plain = plain or next((e for e in scored[1:] if not e[1].reasons
+                               and _apart(weak, e[2])), None)
         if plain is not None:
             scored.remove(plain)
             scored.insert(0, plain)

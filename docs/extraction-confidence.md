@@ -160,13 +160,13 @@ Some dates are also something else. "Avenida 25 de abril" is a street, and "25 d
 
 Three rules set a reason:
 
-- `LOCATION_NAME`: a day and a month, or a holiday, right after a word of `marker_place_noun.voc` ("avenida 25 de abril").
+- `LOCATION_NAME`: a day and a month right after a word of `marker_place_noun.voc` ("avenida 25 de abril"), also when that date is a holiday.
 - `PROPER_NAME`: a one-word weekday or month with a capital, right after a title of `marker_name_title.voc` ("don Domingo"), or after a possessive of `marker_name_possessive.voc` and a noun of `marker_name_relation.voc` ("mi primo Julio").
 - `HABITUAL`: a bare holiday name after a time preposition, in a clause with a word of `marker_habitual_adverb.voc` ("o bacalhau nunca falta na consoada").
 
 No rule sets the other members. For the readings they name, `extract_timespan` returns `None`.
 
-The reasons are on the result of `extract_timespan` (`.reasons`) and on each candidate of `extract_candidates`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
+The reasons are on the result of `extract_timespan` (`.reasons`), on each candidate of `extract_candidates` and on each mention of `extract_timespans`. They are no part of equality, and a result still unpacks as `(span, remainder)`. A reading with reasons has a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
 
 ```python
 from datetime import datetime
@@ -185,7 +185,7 @@ custom = extract_timespan("O bacalhau nunca falta na consoada.", "pt", anchor)
 print(custom.span.start_datetime, sorted(r.value for r in custom.reasons))  # 2017-12-24 00:00:00 ['habitual']
 ```
 
-A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range. `extract_candidates` puts that plain reading first, and the weak reading keeps its place in the confidence order after it.
+A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range. `extract_candidates` puts first the candidate with the span of the reading that `extract_timespan` returns. When no candidate has that span, the first plain candidate of other words goes first. The weak candidate keeps its place in the confidence order after it.
 
 ```python
 cousin = extract_timespan("Mi primo Julio llega el 3 de agosto.", "es", anchor)

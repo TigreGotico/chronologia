@@ -755,13 +755,15 @@ class TimeMention:
     is the intended one (see :mod:`chronologia.extract.confidence`); it is
     **not** a probability.  It is excluded from equality/hash (``compare=False``)
     so a mention still compares by its identity (span + extent), never by a
-    derived score.
+    derived score.  ``reasons`` holds the :class:`~chronologia.Reason` values
+    of the readings the mention is built from; it is no part of equality.
     """
     span: DateSpan
     text: str
     token_span: Tuple[int, int]
     char_span: Optional[Tuple[int, int]] = None
     confidence: float = field(default=1.0, compare=False)
+    reasons: frozenset = field(default=frozenset(), compare=False)
 
 
 def extract_timespans(
@@ -953,7 +955,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         # a folded number token carries its digits, so the surface comes from
         # the utterance whenever the tokenizer recorded where the words were
         surface = text[cs[0]:cs[1]] if cs else " ".join(t.raw for t in tokens[lo:hi])
-        mentions.append(TimeMention(value, surface, (lo, hi), cs, conf))
+        reasons = frozenset().union(*(sc.match.reasons for sc in scored
+                                      if lo <= sc.match.span[0]
+                                      and sc.match.span[1] <= hi))
+        mentions.append(TimeMention(value, surface, (lo, hi), cs, conf,
+                                    reasons))
     return mentions
 
 
