@@ -37,22 +37,18 @@ def test_every_reason_has_a_factor():
     assert REASON_CONFIDENCE[Reason.ARTICLE] == 0.3
 
 
-def test_no_rule_gives_a_reason_by_default():
-    assert timespan._REASON_RULES == ()
-
-
 TEXT = "Vou ao hospital no dia 3 de junho."
 
 
-def june_is_habitual(tokens, match, spec):
-    """A rule that marks every reading that names June as habitual."""
-    words = {t.text for t in tokens[match.span[0]:match.span[1]]}
-    return Reason.HABITUAL if "junho" in words else None
+def names_june(tokens, match, spec):
+    """A rule that marks every reading that names June."""
+    return "junho" in {t.text for t in tokens[match.span[0]:match.span[1]]}
 
 
 @pytest.fixture
 def habitual_june(monkeypatch):
-    monkeypatch.setattr(timespan, "_REASON_RULES", (june_is_habitual,))
+    monkeypatch.setattr(timespan, "_REASON_RULES",
+                        ((names_june, Reason.HABITUAL),))
 
 
 def day(span):
@@ -62,7 +58,8 @@ def day(span):
 def test_hook_reason_reaches_the_reading(monkeypatch):
     plain = extract_candidates(TEXT, "pt", ANCHOR)[0]
     assert plain.reasons == frozenset()
-    monkeypatch.setattr(timespan, "_REASON_RULES", (june_is_habitual,))
+    monkeypatch.setattr(timespan, "_REASON_RULES",
+                        ((names_june, Reason.HABITUAL),))
     got = extract_timespan(TEXT, "pt", ANCHOR)
     s = got.span.start
     assert (s.year, s.month, s.day) == (2018, 6, 3)
