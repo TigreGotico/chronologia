@@ -21,7 +21,7 @@
   "locale": "fr",
   "benches": 16,
   "rows": 1822,
-  "correct_percent": 92.0
+  "correct_percent": 92.4
  },
  {
   "locale": "it",
