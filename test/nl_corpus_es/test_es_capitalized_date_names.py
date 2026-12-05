@@ -8,9 +8,9 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import Reason, extract_timespan
 
-from ._corpus import ANCHOR, ad, nomatch, start
+from ._corpus import ANCHOR, ad, start
 
 
 @pytest.mark.parametrize("text", [
@@ -33,7 +33,8 @@ from ._corpus import ANCHOR, ad, nomatch, start
     "don Domingo de la tienda",
 ])
 def test_name_after_cue_is_no_date(text):
-    nomatch(text)
+    assert extract_timespan(text, "es", ANCHOR,
+                            refuse=frozenset(Reason)) is None
 
 
 # next Monday after Tue 2017-06-27 is 2017-07-03; next Friday 2017-06-30;

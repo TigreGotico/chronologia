@@ -18,10 +18,12 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from chronologia import extract_duration, extract_recurrence, extract_timespan
+from chronologia import Reason, extract_duration, extract_recurrence, extract_timespan
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
 REVISION = "bc3ff06f1fb52b897122e3d71e64928dfc4addd4"
+#: the reasons the consumers refuse: a weak reading counts as no reading
+REFUSE = frozenset(Reason)
 COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]
 
 HERE = Path(__file__).parent
@@ -91,12 +93,12 @@ def read(r):
         got = extract_duration(r["text"], r["lang"])
         return got and seconds(got.duration)
     if k == "span":
-        got = extract_timespan(r["text"], r["lang"], a)
+        got = extract_timespan(r["text"], r["lang"], a, refuse=REFUSE)
         return got and [minute(got.span.start), minute(got.span.end)]
     if k == "rrule":
         got = extract_recurrence(r["text"], r["lang"], a)
         return got and dict(p.split("=", 1) for p in str(got.recurrence).split(";"))
-    got = extract_timespan(r["text"], r["lang"], a)
+    got = extract_timespan(r["text"], r["lang"], a, refuse=REFUSE)
     if "remainder" in (r["gold"] or {}):
         return got and (minute(got.span.start), got.remainder)
     got = got and got.span.start
