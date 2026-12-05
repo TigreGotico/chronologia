@@ -166,7 +166,7 @@ Three rules set a reason:
 
 No rule sets the other members. For the readings they name, `extract_timespan` returns `None`.
 
-The reasons are on the result of `extract_timespan` (`.reasons`), on each candidate of `extract_candidates` and on each mention of `extract_timespans`. They are no part of equality, and a result still unpacks as `(span, remainder)`. The result of `extract_timespan` with reasons, and each candidate with reasons that one match of `extract_candidates` reads, take the factor of the reason, so they have a lower confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
+The reasons are on the result of `extract_timespan` (`.reasons`), on each candidate of `extract_candidates` and on each mention of `extract_timespans`. They are no part of equality, and a result still unpacks as `(span, remainder)`. Each candidate with reasons that one match of `extract_candidates` reads takes the factor of the reason, so it has a lower confidence. The result of `extract_timespan` has no confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
 
 ```python
 from datetime import datetime
@@ -185,7 +185,7 @@ custom = extract_timespan("O bacalhau nunca falta na consoada.", "pt", anchor)
 print(custom.span.start_datetime, sorted(r.value for r in custom.reasons))  # 2017-12-24 00:00:00 ['habitual']
 ```
 
-A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range. When the list of `extract_candidates` holds the reading that `extract_timespan` returns, that candidate is first. The other candidates keep the confidence order.
+A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range. When the list of `extract_candidates` holds the reading that `extract_timespan` returns, that candidate is first. The weak reading that gave way is second. The other candidates follow in confidence order.
 
 ```python
 cousin = extract_timespan("Mi primo Julio llega el 3 de agosto.", "es", anchor)
