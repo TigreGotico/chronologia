@@ -343,6 +343,13 @@ class Conventions:
     # ("einen Werktag später"): "depois de um dia útil tão cansativo" names a
     # kind of day.
     business_article_needs_lead: bool = False
+    # The lowest spoken hour a NIGHT word moves into the evening half.  The
+    # default 6 keeps the Arabic band split (ليل: 1-5 the small hours, 6-11
+    # the late evening).  A locale whose night word does not reach that far
+    # into the evening sets it higher: in Danish "klokken seks om natten" is
+    # not said and 18:00-22:00 is "om aftenen", so da sets 11 and a spoken
+    # hour from 6 up to the floor beside a night word names no time.
+    night_pm_floor: int = 6
 
 
 @dataclass(frozen=True)

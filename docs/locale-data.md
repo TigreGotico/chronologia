@@ -118,6 +118,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
+| `night_pm_floor` (default 6) | holds a value, not a flag: the lowest spoken hour a night word moves into the evening. A spoken hour from 6 up to it beside a night word names no time. Danish sets 11, because "klokken otte om natten" is not said |
 
 [Adding a language](adding-a-language.md#the-clock-fraction-words-and-the-convention-flags) explains the clock flags with their sources. The loaded spec holds the conventions of a locale, so you can check what it sets:
 

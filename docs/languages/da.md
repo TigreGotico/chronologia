@@ -44,7 +44,7 @@ The bare `morgen` is not a named day. en.wiktionary gives Danish `morgen` only a
 
 A minute count stacked on a half (`fem over halv ti`, ordinary Danish for 09:35) resolves to 09:30 with `fem over` in the remainder. That is a wrong time, not a refusal, and it is the sharpest edge in the locale after the two below.
 
-**A spoken hour binds to a following `om <daypart>` phrase as its meridiem.** `klokken otte om aftenen` is 20:00, `kvart over tre om eftermiddagen` 15:15, `klokken ni om formiddagen` 09:00. The definite surfaces `morgenen` and `formiddagen` hold the hour in the AM half and `eftermiddagen` and `aftenen` push it into the PM half, a flat twelve-hour move on the spoken 1-11 hour. `natten` is separate. It is a band that crosses midnight. `klokken tre om natten` is 03:00, `klokken elleve om natten` is 23:00 and `klokken tolv om natten` is midnight, with the AM ceiling following the CLDR `nat` band.
+**A spoken hour binds to a following `om <daypart>` phrase as its meridiem.** `klokken otte om aftenen` is 20:00, `kvart over tre om eftermiddagen` 15:15, `klokken ni om formiddagen` 09:00. The definite surfaces `morgenen` and `formiddagen` hold the hour in the AM half and `eftermiddagen` and `aftenen` push it into the PM half, a flat twelve-hour move on the spoken 1-11 hour. `natten` is separate. It is a band that crosses midnight. `klokken tre om natten` is 03:00, `klokken elleve om natten` is 23:00 and `klokken tolv om natten` is midnight, with the AM ceiling following the CLDR `nat` band. The hours six to ten beside `om natten` name no time (`night_pm_floor` 11): a native speaker reports that `klokken seks om natten` is not said, because six is `om morgenen` or `om aftenen`, and that ten is `om aftenen`. Eleven `om natten` is heard, if rarely.
 
 Three things about that binding are worth knowing before relying on it.
 
@@ -91,10 +91,6 @@ The clock words, the range markers, the seasons and the holiday vocabulary recor
 **A bare duration.** `to uger` returns nothing. A quantity with no direction marker is still only a quantity.
 
 **The deictic day-part adverbs.** `i morges` returns nothing, and `i morgen tidlig` resolves tomorrow with `tidlig` unread. The framed band words do resolve, leaving the framing `i` or `om` in the remainder: `i eftermiddag`, `i aften`, `i nat` and `om eftermiddagen` all return their band.
-
-## Open questions for a native speaker
-
-1. Is `klokken seks om natten` 06:00 or 18:00 in ordinary use? The band split puts it at 18:00.
 
 ## Regional variants
 
