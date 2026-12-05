@@ -634,8 +634,27 @@ class LangSpec:
 
 class Reason(str, Enum):
     """Why a reading has a low confidence."""
-    LOCATION_NAME = "location_name"  # also a place name: "avenida 25 de abril"
-    HOLIDAY_NAME = "holiday_name"    # also the name of a holiday
+    # also a place name: "avenida 25 de abril"
+    LOCATION_NAME = "location_name"
+    # also the name of a holiday or of a thing named for one: "the christmas
+    # spirit"
+    HOLIDAY_NAME = "holiday_name"
+    # also a person's name or another proper name: "don Domingo"
+    PROPER_NAME = "proper_name"
+    # a number or an ordinal is also the indefinite article: "one day of
+    # winter"; the value is numtag's
+    ARTICLE = "article"
+    # a date word has a more frequent other sense: "o mar"; the value is
+    # numtag's
+    HOMOGRAPH = "homograph"
+    # the words state a custom, not a point in time: "ogni inverno"
+    HABITUAL = "habitual"
+    # a focus particle makes the date the unlikely case: "même en plein été"
+    CONCESSIVE = "concessive"
+    # an indefinite frame sets a scene: "numa manhã de inverno"
+    SCENE_FRAME = "scene_frame"
+    # the number counts the next noun: "a las 5 personas"
+    COUNTED_NOUN = "counted_noun"
 
 
 @dataclass(frozen=True)

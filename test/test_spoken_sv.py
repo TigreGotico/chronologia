@@ -122,3 +122,11 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("sv", **fields)
+
+
+def test_standalone_without_data_is_default():
+    assert spoken_date("sv", day=7, month=3, year=2024, weekday=3,
+                       standalone=True) \
+        == spoken_date("sv", day=7, month=3, year=2024, weekday=3)
+    assert spoken_time("sv", 7, 5, standalone=True) \
+        == spoken_time("sv", 7, 5)

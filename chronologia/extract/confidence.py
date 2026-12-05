@@ -94,6 +94,8 @@ from dataclasses import dataclass
 from typing import (Callable, Iterable, Iterator, Mapping, Optional,
                     Sequence)
 
+from numtag import ARTICLE_CONFIDENCE
+
 from chronologia.astrodate import (BASIS_EXACT, BASIS_PREDICTED,
                                     BASIS_RECONSTRUCTED, BASIS_TABULATED)
 from chronologia.extract.compiler import PRECEDENCE
@@ -133,7 +135,17 @@ _DOUBT_FACTOR = 0.5
 # --- reasons: the words of the reading have a second meaning ----------------
 # One factor per reason; a reading with several keeps the lowest.  Like every
 # factor here it multiplies the score.
-REASON_CONFIDENCE = {Reason.LOCATION_NAME: 0.3, Reason.HOLIDAY_NAME: 0.4}
+REASON_CONFIDENCE = {
+    Reason.LOCATION_NAME: 0.3,
+    Reason.HOLIDAY_NAME: 0.4,
+    Reason.PROPER_NAME: 0.3,
+    Reason.ARTICLE: ARTICLE_CONFIDENCE,
+    Reason.HOMOGRAPH: 0.4,
+    Reason.HABITUAL: 0.4,
+    Reason.CONCESSIVE: 0.3,
+    Reason.SCENE_FRAME: 0.3,
+    Reason.COUNTED_NOUN: 0.4,
+}
 
 # --- anchoring: a lone period word with no temporal marker next to it ------
 # A prior, not a fit: such a reading keeps three quarters of its score, so a

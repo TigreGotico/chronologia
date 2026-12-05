@@ -88,12 +88,14 @@ def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     # language hook + multiword merge), so the trace reflects the real parse
     tokens = prematch_tokens(text, spec)
     matcher = ConstructionMatcher(compiled)
-    candidates = matcher._candidates(tokens)
+    # imported here because timespan imports this module
+    from chronologia.extract.timespan import _candidate_veto, _with_reasons
+    candidates = [MatchCandidate(_with_reasons(tokens, c.match, spec),
+                                 c.precedence)
+                  for c in matcher._candidates(tokens)]
     # the same pre-selection veto extract_timespan applies, so a reading its
     # context rules out (a bare Scandinavian "jul" as the month) never wins
-    # the trace while it loses the real parse.  Imported here because
-    # timespan imports this module.
-    from chronologia.extract.timespan import _candidate_veto
+    # the trace while it loses the real parse.
     vetoed = {id(c) for c in candidates
               if _candidate_veto(tokens, c.match, spec)}
     selected = matcher._select([c for c in candidates
