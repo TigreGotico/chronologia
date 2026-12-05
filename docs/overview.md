@@ -70,7 +70,7 @@ Some dates cannot be computed by anyone. The library does not pretend otherwise.
 
 | Topic | What you get | Guide |
 |---|---|---|
-| Who is this for? | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers and voice assistants. Start here. | [use-cases](use-cases.md) |
+| Who is this for? | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers and voice assistants. Start here. | [audiences](audiences.md) |
 | Reading human dates | `extract_timespan` turns a phrase into a span. Also durations, recurrences, candidates with character offsets, and how the vocabulary of a language works. | [extraction](extraction.md) |
 | Speaking dates | `chronologia.spoken` writes a date, a clock time and a year as words. Portuguese has writer data. | [spoken](spoken.md) |
 | Troubleshooting | Why a phrase gave `None` or an unexpected date, with a check for each cause. | [troubleshooting](troubleshooting.md) |
@@ -107,4 +107,4 @@ Where no citable source exists, the library refuses and documents the gap. Each 
 Apache-2.0 © TigreGotico
 
 ---
-[← Who is this for?](use-cases.md) · [Home](index.md) · [Getting started →](getting-started.md)
+[← Who is this for?](audiences.md) · [Home](index.md) · [Getting started →](getting-started.md)
