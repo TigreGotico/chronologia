@@ -50,7 +50,7 @@ TIMES = [
     ((14, 30), dict(style="phrase", clock="12h", period=True),
      "duas e meia da tarde"),
     ((18, 45), dict(style="phrase", clock="12h", period=True),
-     "sete menos um quarto da tarde"),
+     "sete menos um quarto da noite"),
 ]
 
 
@@ -134,3 +134,20 @@ def test_standalone_date_comma():
                        standalone=True) == ("quinta-feira, vinte e oito de"
                                             " março de dois mil e vinte e"
                                             " quatro")
+
+
+# A phrase that names the next hour takes the period of that hour at :00.
+@pytest.mark.parametrize("tag,clock,expected", [
+    ("pt-PT", (5, 35), "seis menos vinte e cinco da manhã"),
+    ("pt-PT", (5, 45), "seis menos um quarto da manhã"),
+    ("pt-PT", (5, 55), "seis menos cinco da manhã"),
+    ("pt", (18, 40), "sete menos vinte da noite"),
+    ("pt", (18, 50), "sete menos dez da noite"),
+    ("pt-PT", (11, 45), "meio-dia menos um quarto"),
+    ("pt-PT", (23, 45), "meia-noite menos um quarto"),
+    ("pt-PT", (12, 45), "uma menos um quarto da tarde"),
+    ("pt-BR", (18, 40), "seis e quarenta da tarde"),
+])
+def test_phrase_period_of_named_hour(tag, clock, expected):
+    assert spoken_time(tag, *clock, clock="12h", style="phrase",
+                       period=True) == expected

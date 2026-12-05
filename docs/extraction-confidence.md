@@ -151,7 +151,7 @@ Some dates are also something else. "Avenida 25 de abril" is a street, and "25 d
 | `LOCATION_NAME` | The words are also a place name. | "avenida 25 de abril" | 0.3 |
 | `HOLIDAY_NAME` | The words are also the name of a holiday or of a thing named for one. | "the christmas spirit" | 0.4 |
 | `PROPER_NAME` | The words are also a person's name or another proper name. | "don Domingo" | 0.3 |
-| `ARTICLE` | A number or an ordinal is also the indefinite article. | "one day of winter" | `numtag.ARTICLE_CONFIDENCE` (0.3) |
+| `ARTICLE` | A number or an ordinal is also the indefinite article. | "one day of winter" | 0.3 |
 | `HOMOGRAPH` | A date word has a more frequent other sense. | "o mar" | 0.4 |
 | `HABITUAL` | The words state a custom, not a point in time. | "ogni inverno" | 0.4 |
 | `CONCESSIVE` | A focus particle makes the date the unlikely case. | "même en plein été" | 0.3 |

@@ -34,7 +34,7 @@ def test_every_reason_has_a_factor():
     assert all(0 < f < 1 for f in REASON_CONFIDENCE.values())
     assert REASON_CONFIDENCE[Reason.LOCATION_NAME] == 0.3
     assert REASON_CONFIDENCE[Reason.HOLIDAY_NAME] == 0.4
-    assert REASON_CONFIDENCE[Reason.ARTICLE] == numtag.ARTICLE_CONFIDENCE
+    assert REASON_CONFIDENCE[Reason.ARTICLE] == 0.3
 
 
 def test_no_rule_gives_a_reason_by_default():
