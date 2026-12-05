@@ -62,6 +62,8 @@ In `pt`, `it`, `en` and `es`, a phrase that names the next hour takes the day pe
 
 An hour or a minute out of range raises `ValueError`.
 
+`test/test_spoken_time_round_trip.py` gives each 12-hour clock time with its day period to `extract_timespan`, in the `digits` and `phrase` styles. The test compares the hour and the minute of the span start with the input. The clock times that do not read correctly are in `test/data/spoken_time_round_trip_misses.json`. The test fails when a clock time that is not in the file reads incorrectly. It also fails when a clock time in the file reads correctly. Remove that entry, so that the list only gets shorter.
+
 ## Italian
 
 Italian dates have no joiner between the day, the month and the year, and day 1 is `primo`. The article and the preposition belong to the text around the date. A whole hour has no noun, and the hour 1 is `una`. `it-SM` and `it-VA` read as `it-IT`. A phrase that names the next hour takes the period of that hour: `sei meno un quarto di sera` at 17:45. The `units` style has no Italian reading and raises `UnsupportedForm`.
