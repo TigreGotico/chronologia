@@ -66,6 +66,15 @@ KEEP = [
     ("Le résultat arrive dans un jour.", dt(2017, 6, 28, 13, 4), None),
     ("Le résultat arrive dans deux jours.", dt(2017, 6, 29, 13, 4), None),
     ("Il est parti il y a un jour.", dt(2017, 6, 26, 13, 4), None),
+    ("J'en ai un demain matin.", dt(2017, 6, 28, 4), dt(2017, 6, 28, 12)),
+    ("J'en ai une demain soir.", dt(2017, 6, 28, 18), dt(2017, 6, 29)),
+    ("Il y en a un demain après-midi.", dt(2017, 6, 28, 12), dt(2017, 6, 28, 18)),
+    ("J'en ai un lundi matin.", dt(2017, 7, 3, 4), dt(2017, 7, 3, 12)),
+    ("J'en ai encore un jeudi soir.", dt(2017, 6, 29, 18), dt(2017, 6, 30)),
+    ("Tu en as une vendredi matin ?", dt(2017, 6, 30, 4), dt(2017, 6, 30, 12)),
+    ("On s'en fait un samedi soir ?", dt(2017, 7, 1, 18), dt(2017, 7, 2)),
+    ("On en a vu un hier soir.", dt(2017, 6, 26, 18), dt(2017, 6, 27)),
+    ("Un ce soir, un demain matin.", dt(2017, 6, 27, 18), dt(2017, 6, 28)),
     ("Ils se sont mariés le jour de Noël 2018.", dt(2018, 12, 25), dt(2018, 12, 26)),
 ]
 

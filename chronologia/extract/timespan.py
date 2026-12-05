@@ -4660,7 +4660,8 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     daypart itself, the article read as a clock hour ("uma manhã" as 1 am),
     the article read as an ordinal ("um dia útil" as day 1), and a bare
     season or month glued to the frame by "of" or "in".  A number or a
-    relative marker in the reading keeps it.  A language with no such file is
+    relative marker in the reading keeps it, and so does a relative day or a
+    weekday between the article and the noun ("j'en ai un demain matin").  A language with no such file is
     untouched.
     """
     articles = spec.connectors.get("frame_indef")
@@ -4683,7 +4684,10 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
                 return False
             if article(tokens[j]):
                 return True
-            if tokens[j].is_number or tokens[j].text in glue:
+            if (tokens[j].is_number or tokens[j].text in glue
+                    or tokens[j].text in spec.named_days
+                    or tokens[j].text in spec.weekdays
+                    or tokens[j].text in spec.rel_markers):
                 return False
         return False
 
