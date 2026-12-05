@@ -3400,21 +3400,22 @@ def extract_timespan(
     Text that names nothing temporal, the empty string included, returns
     ``None``.
     """
-    from chronologia.extract.reading import read
     require_text(text, "extract_timespan")
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    token = _refused.set(frozenset(refuse))
-    try:
-        readings = read(text, lang, anchor, jurisdiction, enable, scale,
-                        first=True)
-    finally:
-        _refused.reset(token)
+    args = text, lang, anchor, jurisdiction, enable, scale
+    got = _first_reading(*args, frozenset(refuse))
+    if got is not None and got.reasons:
+        # a reading with reasons yields to a plain reading of other words
+        other = _first_reading(*args, frozenset(refuse) | got.reasons)
+        if other is not None and not other.reasons:
+            a, b = _reading_extent(got), _reading_extent(other)
+            if a[1] <= b[0] or b[1] <= a[0]:
+                got = other
     res = None
     reasons = frozenset()
-    if readings:
-        got = readings[0]
+    if got is not None:
         reasons = got.reasons
         if got.kind == "span":
             res = got.span, got.remainder
@@ -3435,6 +3436,26 @@ def extract_timespan(
         # clock drops half of what was said.
         return None
     return out
+
+
+def _first_reading(text, lang, anchor, jurisdiction, enable, scale, refuse):
+    """The first reading of ``text`` with ``refuse`` in force, or ``None``."""
+    from chronologia.extract.reading import read
+    token = _refused.set(refuse)
+    try:
+        readings = read(text, lang, anchor, jurisdiction, enable, scale,
+                        first=True)
+    finally:
+        _refused.reset(token)
+    return readings[0] if readings else None
+
+
+def _reading_extent(reading) -> Tuple[int, int]:
+    """The ``[start, end)`` character extent of the words ``reading`` reads."""
+    if reading.chars is not None:
+        return reading.chars
+    pieces = consumed_pieces(reading.tokens, reading.claimed)
+    return min(p[0] for p in pieces), max(p[1] for p in pieces)
 
 
 def _is_whole_duration(text: str, lang: str) -> bool:

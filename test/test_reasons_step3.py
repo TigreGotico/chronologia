@@ -90,3 +90,61 @@ def test_holiday_and_part_of_day_carry_habitual():
     refused = extract_timespan(text, "pt", ANCHOR, refuse=ALL)
     assert (day(refused.span), refused.span.start.hour) == ((2017, 6, 27), 19)
     assert "consoada" in refused.remainder
+
+
+# A reading with reasons yields to a plain reading of other words; it stays
+# when no such reading exists or when the plain reading shares its words.
+# Tomorrow is 2017-06-28 and yesterday 2017-06-26.  A range ends on the day
+# after its last day: "hasta el viernes" from Sunday 2 July ends after Friday
+# 7 July, "a Lunes" from 3 August after Monday 7 August, "até ao ano novo"
+# after 1 January 2018.
+YIELD = [
+    # flagged words first, plain date later
+    ("es", "Mi primo Julio llega el 3 de agosto.", (2017, 8, 3), None, set()),
+    ("es", "Don Domingo vuelve el viernes.", (2017, 6, 30), None, set()),
+    ("pt", "Nunca falta bacalhau no Natal e parto amanhã.", (2017, 6, 28),
+     None, set()),
+    ("pt", "Na consoada sempre comemos polvo, e amanhã vou à praça.",
+     (2017, 6, 28), None, set()),
+    ("pt", "Moro na avenida 5 de outubro e chego amanhã.", (2017, 6, 28),
+     None, set()),
+    ("es", "Vivo en la calle 12 de octubre y llego mañana.", (2017, 6, 28),
+     None, set()),
+    # plain date first, flagged words later
+    ("es", "El 5 de agosto viene mi primo Julio.", (2017, 8, 5), None, set()),
+    ("es", "Mañana llega don Domingo.", (2017, 6, 28), None, set()),
+    ("pt", "Amanhã digo-te: sempre comemos peru no Natal.", (2017, 6, 28),
+     None, set()),
+    ("pt", "Ontem disseste que nunca passas no Natal sozinho.", (2017, 6, 26),
+     None, set()),
+    ("pt", "Amanhã vou à avenida 5 de outubro.", (2017, 6, 28), None, set()),
+    ("es", "Mañana vamos a la plaza 3 de mayo.", (2017, 6, 28), None, set()),
+    # flagged words alone
+    ("es", "Hablé con don Domingo.", (2017, 7, 2), None, {Reason.PROPER_NAME}),
+    ("pt", "Sempre comemos peru no Natal.", (2017, 12, 25), None,
+     {Reason.HABITUAL}),
+    ("pt", "Moro na avenida 5 de outubro.", (2017, 10, 5), None,
+     {Reason.LOCATION_NAME}),
+    ("es", "Vivo en la calle 12 de octubre.", (2017, 10, 12), None,
+     {Reason.LOCATION_NAME}),
+    # flagged words in a range with a plain endpoint
+    ("es", "don Domingo hasta el viernes", (2017, 7, 2), (2017, 7, 8),
+     {Reason.PROPER_NAME}),
+    ("es", "Del 3 de agosto a mi tía Lunes.", (2017, 8, 3), (2017, 8, 8),
+     {Reason.PROPER_NAME}),
+    ("pt", "Nunca trabalho no natal até ao ano novo.", (2017, 12, 25),
+     (2018, 1, 2), {Reason.HABITUAL}),
+    ("es", "desde la calle 2 de mayo hasta el 5 de junio", (2018, 5, 2),
+     (2018, 6, 6), {Reason.LOCATION_NAME}),
+]
+
+
+@pytest.mark.parametrize("lang,text,start,end,reasons", YIELD)
+def test_flagged_reading_yields_to_a_plain_reading_of_other_words(
+        lang, text, start, end, reasons):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert day(got.span) == start
+    if end is not None:
+        e = got.span.end
+        assert (e.year, e.month, e.day) == end
+    assert got.reasons == reasons

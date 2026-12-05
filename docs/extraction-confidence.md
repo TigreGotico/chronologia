@@ -185,6 +185,13 @@ custom = extract_timespan("O bacalhau nunca falta na consoada.", "pt", anchor)
 print(custom.span.start_datetime, sorted(r.value for r in custom.reasons))  # 2017-12-24 00:00:00 ['habitual']
 ```
 
+A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range.
+
+```python
+cousin = extract_timespan("Mi primo Julio llega el 3 de agosto.", "es", anchor)
+print(cousin.span.start_datetime, sorted(cousin.reasons))  # 2017-08-03 00:00:00 []
+```
+
 The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing. `extract_timespan`, `extract_timespans` and `extract_candidates` take `refuse`. `refuse=frozenset(Reason)` drops every weak reading. A range with a refused endpoint is no range: the other endpoint is read alone, and the words of the refused endpoint stay in the remainder. When both endpoints are refused, the result is `None`. `explain` and `extract_duration` take no `refuse`: a duration has no reasons.
 
 ```python
