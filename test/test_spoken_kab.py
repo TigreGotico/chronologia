@@ -39,15 +39,19 @@ def test_hour_names(hour, expected):
     ((9, 55), "lɛecṛa ɣir xemsa"),
     ((7, 50), "ttmanya ɣir ɛecṛa"),
     ((9, 40), "lɛecṛa ɣir ɛecrin"),
+    ((9, 20), "ttesɛa u ɛecrin n ddqayeq"),
+    ((5, 50), "ssetta ɣir ɛecṛa"),
+    ((9, 15), "ttesɛa u ṛbeɛ"),
+    ((9, 30), "ttesɛa d wezgen"),
     ((12, 15), "ttnac u ṛbeɛ"),
     ((11, 45), "ttnac ɣir ṛṛbeɛ"),
     ((0, 30), "ttnac d wezgen"),
-    ((8, 7), "ttmanya u sebɛa"),
-    ((8, 20), "ttmanya u ɛecrin"),
-    ((8, 25), "ttmanya u xemsa u ɛecrin"),
-    ((8, 1), "ttmanya u yiwet"),
-    ((8, 2), "ttmanya u snat"),
-    ((8, 57), "ttmanya u sebɛa u xemsin"),
+    ((8, 7), "ttmanya u sebɛa n ddqayeq"),
+    ((8, 20), "ttmanya u ɛecrin n ddqayeq"),
+    ((8, 25), "ttmanya u xemsa u ɛecrin n ddqayeq"),
+    ((8, 1), "ttmanya u yiwet n ddqayeq"),
+    ((8, 2), "ttmanya u snat n ddqayeq"),
+    ((8, 57), "ttmanya u sebɛa u xemsin n ddqayeq"),
 ])
 def test_phrase(clock, expected):
     assert spoken_time("kab", *clock, clock="12h", style="phrase") == expected
@@ -61,7 +65,7 @@ def test_phrase(clock, expected):
     ((0, 0), "ttnac n yiḍ"),
     ((12, 15), "ttnac u ṛbeɛ n tmeddit"),
     ((0, 15), "ttnac u ṛbeɛ n tṣebḥit"),
-    ((11, 59), "leḥdac u tesɛa u xemsin n tṣebḥit"),
+    ((11, 59), "leḥdac u tesɛa u xemsin n ddqayeq n tṣebḥit"),
 ])
 def test_phrase_with_period(clock, expected):
     assert spoken_time("kab", *clock, clock="12h", style="phrase",
@@ -70,8 +74,8 @@ def test_phrase_with_period(clock, expected):
 
 @pytest.mark.parametrize("clock,options,expected", [
     ((10, 0), dict(clock="12h"), "lɛecṛa"),
-    ((15, 7), dict(clock="12h"), "tlata u sebɛa"),
-    ((10, 20), {}, "lɛecṛa u ɛecrin"),
+    ((15, 7), dict(clock="12h"), "tlata u sebɛa n ddqayeq"),
+    ((10, 20), {}, "lɛecṛa u ɛecrin n ddqayeq"),
     ((10, 0), dict(clock="12h", period=True), "lɛecṛa n tṣebḥit"),
     ((12, 0), dict(clock="12h", period=True), "ttnac n uzal"),
 ])
