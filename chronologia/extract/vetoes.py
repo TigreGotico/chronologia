@@ -672,6 +672,22 @@ def _month_holiday_collision_veto(tokens, match, spec) -> bool:
     return tokens[match.span[0]].text in collisions
 
 
+def _festival_month_veto(tokens, match, spec) -> bool:
+    """True for a bare month name that is the complement of a festival noun.
+
+    A word of ``marker_festival_noun.voc``, a word of ``marker_of.voc`` and
+    the month name ("tameɣra n Yennayer") name the festival after the month.
+    The month is not the date of the text.  A month with a day or a year
+    keeps its reading.
+    """
+    if match.construction != "calendar_date" or set(match.slots) != {"MONTH"}:
+        return False
+    b = match.span[0]
+    return (b > 1 and not tokens[b].break_before and not tokens[b - 1].break_before
+            and tokens[b - 1].text in spec.connectors.get("of", ())
+            and tokens[b - 2].text in spec.connectors.get("festival_noun", ()))
+
+
 def _relday_daypart_homograph_veto(tokens, match, spec) -> bool:
     """True for a ``daypart_ref`` match whose ``DAYPART`` token is ALSO a
     ``DAY_WORD`` surface (Spanish/Galician "mañana" is both "tomorrow" and
@@ -1199,6 +1215,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stray_capitalized_am_veto(tokens, match, spec)
             or _stray_year_zero_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
+            or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
