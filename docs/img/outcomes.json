@@ -2,8 +2,8 @@
  {
   "locale": "pt-PT",
   "benches": 16,
-  "rows": 1850,
-  "correct_percent": 94.3
+  "rows": 1849,
+  "correct_percent": 94.4
  },
  {
   "locale": "pt-BR",
@@ -20,8 +20,8 @@
  {
   "locale": "fr",
   "benches": 16,
-  "rows": 1822,
-  "correct_percent": 93.2
+  "rows": 1821,
+  "correct_percent": 93.3
  },
  {
   "locale": "it",
