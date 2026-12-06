@@ -123,15 +123,9 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A part of the day in another clause leaves a lone hour as spoken. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `at 8 or at 9 pm` gives 2017-06-28 08:00 to 2017-06-28 08:01 and `or at 9 pm` left over. [#1001](https://github.com/TigreGotico/chronologia/issues/1001)
 
-- A spoken hour with `tonight` reads the next morning, not this evening. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `at 8 tonight` gives 2017-06-28 08:00 to 2017-06-28 08:01 and `tonight` left over. [#1002](https://github.com/TigreGotico/chronologia/issues/1002)
-
 - A clock after `for`, `to` or `per` is not read, and a reschedule phrase reads the old time. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `move my alarm to 9` gives no reading. [#1008](https://github.com/TigreGotico/chronologia/issues/1008)
 
-- An infinitive `to` before `tomorrow morning` opens a range. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `remind me to call the bank tomorrow morning` gives 2017-06-27 06:00 to 2017-06-28 12:00 and `remind me call the bank` left over. [#1013](https://github.com/TigreGotico/chronologia/issues/1013)
-
 - Two parts of the day joined by `and` read as the first band and leave the hour behind. Example (reader `extract_timespan`, lang `en`, anchor 2026-09-25 12:00): `morning and evening at 8` gives 2026-09-25 06:00 to 2026-09-25 12:00 and `and evening at 8` left over. [#1049](https://github.com/TigreGotico/chronologia/issues/1049)
-
-- A plural part of the day before an alarm loses the hour. Example (reader `extract_timespan`, lang `en`, anchor 2026-09-25 12:00): `good night, set an alarm at 7` gives 2026-09-25 21:00 to 2026-09-26 06:00 and `good set an alarm at 7` left over. [#1051](https://github.com/TigreGotico/chronologia/issues/1051)
 
 - The minutes after an alarm hour are dropped. [#1058](https://github.com/TigreGotico/chronologia/issues/1058)
 
@@ -139,13 +133,11 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The unit word after `and a quarter` or `and a half` stays in the remainder. Example (reader `extract_duration`, lang `en`, anchor 2017-06-27 13:04): `an hour and a quarter of an hour` gives a length of 75 min and `hour` left over. [#1240](https://github.com/TigreGotico/chronologia/issues/1240)
 
-- A list of hours reads the first two numbers as one clock. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-17 08:00): `alarm at 7, 8 and 9 tonight` gives 2026-11-18 07:08 to 2026-11-18 07:09 and `alarm and 9 tonight` left over. [#1296](https://github.com/TigreGotico/chronologia/issues/1296)
+- A list of hours reads only the first hour. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-17 08:00): `alarm at 7, 8 and 9 tonight` gives 2026-11-18 07:00 to 2026-11-18 07:01 and `alarm 8 and 9 tonight` left over. [#1296](https://github.com/TigreGotico/chronologia/issues/1296)
 
 - A clock with `a quarter past` before a date leaves words in the remainder. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `at a quarter past ten on the 14th of march` gives 2027-03-14 10:15 to 2027-03-14 10:16 and `at a` left over. [#1301](https://github.com/TigreGotico/chronologia/issues/1301)
 
 - The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 23:00): `at 8 hr. pm` gives 2026-11-23 08:00 to 2026-11-23 08:01 and `hr. pm` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
-
-- A day number or an offset before a part of the day and a clock loses the day. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `in 2 days evening at 8` gives 2026-11-22 20:00 to 2026-11-22 20:01 and `in 2 days` left over. [#1325](https://github.com/TigreGotico/chronologia/issues/1325)
 
 - `last night` with a clock reads the wrong night. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `last night at 11` gives 2026-11-22 23:00 to 2026-11-22 23:01. [#1333](https://github.com/TigreGotico/chronologia/issues/1333)
 
@@ -227,11 +219,9 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The candidate reader does not raise in raise mode, where the event reader does. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `the sixth monday of may 2027` gives no reading. [#1276](https://github.com/TigreGotico/chronologia/issues/1276)
 
-- The last business day of every month reads as a plain monthly rule. Example (reader `extract_recurrence`, lang `en`, anchor 2026-11-22 09:00): `the last business day of every month` gives the rule `FREQ=MONTHLY` and `the last business day of` left over. [#1289](https://github.com/TigreGotico/chronologia/issues/1289)
-
 - The event summary turns a spelled numeral into a digit. Example (reader `extract_event`, lang `en`, anchor 2026-11-22 09:00): `a second meeting tomorrow` gives start 2026-11-23 00:00, length none, summary `2 meeting`. [#1297](https://github.com/TigreGotico/chronologia/issues/1297)
 
-- A count of business days at the start or end of a month reads no span. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `the last 3 business days of the month` gives no reading. [#1303](https://github.com/TigreGotico/chronologia/issues/1303)
+- A count of business days at the start or end of a month reads one day. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `the last 3 business days of the month` gives 2026-11-25 00:00 to 2026-11-26 00:00 and `the last of the month` left over. [#1303](https://github.com/TigreGotico/chronologia/issues/1303)
 
 - A cardinal before a singular business-day noun reads nothing. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `pay rent on the 3 business day of the month` gives no reading. [#1304](https://github.com/TigreGotico/chronologia/issues/1304)
 

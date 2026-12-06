@@ -140,8 +140,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A day-part word after a clock time does not move the hour. Example (reader `extract_timespan`, lang `fy`, anchor 2026-01-30 10:00): `om 8 oere jûns` gives 2026-01-31 08:00 to 2026-01-31 08:01 and `jûns` left over. [#1220](https://github.com/TigreGotico/chronologia/issues/1220)
-
 - A spelled hour reads as 20 hours, not 24. Example (reader `extract_timespan`, lang `fy`, anchor 2026-01-30 10:00): `fjouwer en tweintich oeren lyn` gives 2026-01-29 14:00 to 2026-01-29 15:00 and `fjouwer en` left over. [#1226](https://github.com/TigreGotico/chronologia/issues/1226)
 
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `fy`, anchor 2020-01-01 00:00): `february 30 2020` gives 2020-01-01 00:00 to 2021-01-01 00:00 and `february 30` left over. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)

@@ -62,13 +62,9 @@ python benchmark/run.py --sample 50 --seed 0
 
 ## Against ovos-date-parser
 
-This comparison scores chronologia and ovos-date-parser 0.29 on the same outside date benchmark. The benchmark rows come from the bench classes in `tools/bench/data/date_*.jsonl` of the agent workspace, not from the corpora of this repository. A row is correct only when the reader gives the gold value. The `source` key of the result file names the chronologia commit and the benchmark version that the numbers come from.
+This comparison scores chronologia and ovos-date-parser 0.29 on the date benches of the public [chronologia-benchmark](https://huggingface.co/datasets/TigreGotico/chronologia-benchmark) dataset, not on the corpora of this repository. A row is correct only when the reader gives the gold value. The `source` key of `docs/benchmarks/odp_vs_chronologia.json` names the reader versions and the number of benches.
 
-`tools/plot_benchmarks.py` makes the figure, the table and `benchmarks/odp_vs_chronologia.json`. Its input is the summary TSV `knowledge/wiki/audits/chronologia/vs-odp029/table.tsv` in the agent workspace. That file scores chronologia at commit d202532a. To make the files again, run this command from the root of this repository:
-
-```bash
-python tools/plot_benchmarks.py ~/AgentWorkspaces/knowledge/wiki/audits/chronologia/vs-odp029/table.tsv
-```
+`tools/plot_benchmarks.py` makes the figure, the table and the JSON file from the per-bench summary TSV of the date bench scorer. The docstring of the script lists the columns of the TSV.
 
 The Bench rows column names the rows that measure each leader tag. A bench locale with no region tag has rows in the general language, with no regional variety. The Locale data column names the folder in `chronologia/locale/` that reads the rows. The es rows have no region tag, so they do not measure es-CO.
 

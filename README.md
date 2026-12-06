@@ -18,7 +18,7 @@ Try it: [chronologia demo Space](https://huggingface.co/spaces/TigreGotico/chron
 uv pip install --prerelease=allow chronologia
 ```
 
-You need Python 3.11 or newer. The calendar code uses only the standard library. The reading of phrases needs two small helpers that the install adds. **numtag** reads the numbers of most languages. The table in [docs/languages/index.md](docs/languages/index.md) lists them and names the reader of each other language. **ovos-spec-tools** loads the vocabulary of each language. The `test` extra adds the test and benchmark tools.
+You need Python 3.11 or newer.
 
 ## Quick start
 
@@ -37,17 +37,7 @@ A phrase names a stretch of time, not an instant. The third argument is the anch
 
 ## Documentation
 
-| Topic | Guide |
-|---|---|
-| All guides in reading order | [docs/index.md](docs/index.md) |
-| First steps and recipes | [docs/getting-started.md](docs/getting-started.md) |
-| Spans, refusals, the topic of each guide, correctness | [docs/overview.md](docs/overview.md) |
-| Reading human dates | [docs/extraction.md](docs/extraction.md) |
-| Calendars | [docs/calendars.md](docs/calendars.md) |
-| Command line | [docs/command-line.md](docs/command-line.md) |
-| How deep each language goes | [docs/language-coverage.md](docs/language-coverage.md) |
-| Sources and number readers of each language | [docs/languages/index.md](docs/languages/index.md) |
-| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
+The guides are listed in reading order in [docs/index.md](docs/index.md).
 
 ## License
 

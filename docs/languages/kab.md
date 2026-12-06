@@ -87,17 +87,13 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A weekday range or list followed by a clock drops the clock or picks a past day. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `seg letnayen ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` gives 2017-06-26 00:00 to 2017-06-27 13:04 and `ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
+- A weekday range followed by a clock gives a span that ends on the first day. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `seg letnayen ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` gives 2017-07-03 00:00 to 2017-07-03 09:01 and `smektay-iyi ad ẓreɣ imaylen-iw` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
 
 - A half past the hour loses the half. [#1021](https://github.com/TigreGotico/chronologia/issues/1021)
 
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `3 wussan aya` gives no reading. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 
-- A word for next or last beside a season, month or week stays in the remainder. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `tafsut i d-iteddun` gives 2017-03-01 00:00 to 2017-06-01 00:00 and `i d-iteddun` left over. [#993](https://github.com/TigreGotico/chronologia/issues/993)
-
-- The last weekday of a month gives the whole month, or the weekday alone. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `letnayen aneggaru n meɣres` gives 2017-07-03 00:00 to 2017-07-04 00:00 and `aneggaru n meɣres` left over. [#1005](https://github.com/TigreGotico/chronologia/issues/1005)
-
-- A compound number loses a part. Example (reader `extract_duration`, lang `kab`, anchor 2017-06-27 13:04): `mraw d sin n tesdidin` gives a length of 2 min and `mraw d` left over. [#1210](https://github.com/TigreGotico/chronologia/issues/1210)
+- The last weekday of a month gives the whole month, or the weekday alone. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `letnayen aneggaru n meɣres` gives 2018-03-01 00:00 to 2018-04-01 00:00 and `n` left over. [#1005](https://github.com/TigreGotico/chronologia/issues/1005)
 
 - Some number words give no length. Example (reader `extract_duration`, lang `kab`, anchor 2017-06-27 13:04): `tlatin tasint` gives no length. [#1211](https://github.com/TigreGotico/chronologia/issues/1211)
 

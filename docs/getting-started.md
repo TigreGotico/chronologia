@@ -20,7 +20,7 @@ uv pip install --prerelease=allow chronologia
 
 That is everything. You need Python 3.11 or newer. The reckoning core is pure standard library. The natural-language layer needs two small pure-Python helpers.
 
-The package **numtag** reads the numbers of most languages. [The language table](languages/index.md) lists them. The package **ovos-spec-tools** loads each language's vocabulary. Nothing here ever talks to the internet.
+The package **numtag** reads the numbers of most languages. [The language table](languages/index.md) lists them and names the reader of each other language. The package **ovos-spec-tools** loads each language's vocabulary. The `test` extra adds the test and benchmark tools. Nothing here ever talks to the internet.
 
 ## Your first extraction (60 seconds)
 

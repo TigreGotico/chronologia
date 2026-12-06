@@ -14,7 +14,7 @@ Sixty-five languages load. They are not all tested to the same depth, and three 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/support_rows-dark.svg">
-  <img alt="Test rows that pass, by feature and leader locale. Portuguese is the only locale with spoken rows. Bengali and Marwari have rows for only two or three features." src="img/support_rows.svg">
+  <img alt="Test rows that pass, by feature and leader locale. Spoken rows exist for Portuguese (1143), Spanish, French, Italian, German, Dutch, Danish and Kabyle; Hindi, Bengali and Marwari have none. Bengali has rows for only two features and Marwari for three." src="img/support_rows.svg">
 </picture>
 
 `img/plot_support.py` makes this figure from `languages/support.json`. [The support table](languages/index.md#support-table) gives the same counts with the status of each feature.
@@ -26,14 +26,14 @@ Sixty-five languages load. They are not all tested to the same depth, and three 
 **Early:** Kabyle, Hindi, Bengali, Marwari, Aragonese, Asturian, Belarusian, Welsh, Esperanto, Filipino, Irish, Hausa, Armenian, Icelandic, Japanese, Georgian, Korean, Lithuanian, Latvian, Macedonian, Maltese, Mirandese, Occitan, Albanian, Serbian, Swahili, Tamil, Thai, Vietnamese and Chinese. The vocabulary is in place and the engine is shared, so a lot already works. No native speaker has read these languages end to end. Several omit constructions that their source grammars do not use in the same way:
 
 - Welsh has no seasons and no millennium unit.
-- Chinese and Japanese read only relative day words, weekdays, a weekday in a relative week and relative offsets (`named_day`, `weekday_ref`, `weekday_of_week` and `relative_offset`). They disable every other construction, so calendar dates, month names, seasons and day parts read nothing. See [Chinese](languages/zh.md) and [Japanese](languages/ja.md).
+- Chinese and Japanese read relative day words, weekdays, a weekday in a relative week, relative offsets, calendar dates and clocks (`named_day`, `weekday_ref`, `weekday_of_week`, `relative_offset`, `calendar_date` and `clock_time`). They disable every other construction, so seasons, ranges and recurrence read nothing. See [Chinese](languages/zh.md) and [Japanese](languages/ja.md).
 - Irish and Esperanto have no day parts.
 - Georgian has no century unit and no "every" quantifier. Armenian omits several markers.
 - Macedonian has no minutes-to-the-hour clock, because its own style guides count only forward from the hour.
 - Swahili refuses its sunrise-counted clock. Hausa shows no such ambiguity, so it reads its spoken hour.
 - Thai refuses a bare "N โมง" hour, because nothing in the phrase says which half of the day it names.
 - Korean ships no single-syllable weekday abbreviations, because each one is also an everyday word (일 is the day, the numeral one and Sunday at once). It ships no spelled month names.
-- Vietnamese reads no ordinals and no bare "năm" as five.
+- Vietnamese reads no bare "năm" as five.
 
 Occitan shows how a locale deepens. A native speaker reviewed its word lists, and "davant-ièr" reads as the day before yesterday.
 

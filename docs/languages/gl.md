@@ -147,8 +147,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
-- A day-part phrase after a noun reads as the morning, and a week phrase breaks the clock. Example (reader `extract_timespan`, lang `gl`, anchor 2017-06-27 13:04): `amósame as alarmas de mañá` gives 2017-06-27 06:00 to 2017-06-27 12:00 and `amósame as alarmas` left over. [#1014](https://github.com/TigreGotico/chronologia/issues/1014)
-
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `gl`, anchor 2026-09-25 12:00): `ás 8.30` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 - A count later in the sentence drops the clock. Example (reader `extract_timespan`, lang `gl-es`, anchor 2026-09-25 12:00): `mañá ás 3 da tarde compra as 3 cousas` gives 2026-09-26 00:00 to 2026-09-27 00:00 and `ás 3 da tarde compra as 3 cousas` left over. [#1199](https://github.com/TigreGotico/chronologia/issues/1199)
