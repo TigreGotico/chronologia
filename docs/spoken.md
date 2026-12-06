@@ -213,7 +213,7 @@ print(spoken_time("gl", 8, 25, clock="12h", style="phrase"))                 # o
 
 ## Swedish
 
-Swedish dates have no joiner, and the day is an ordinal for every day: `första maj`, `tjugoförsta maj`. The article `den` belongs to the text around the date. The year 1100 to 2099 reads as hundreds in one word (`nittonhundrafjorton`, `tjugohundratjugosex`; 2000 is `tjugohundra`), and every other year is one cardinal (`ettusentvå`, `tvåtusenetthundra`). The phrase style has six forms: `halv` names the next hour (`halv nio` is 8:30), `kvart över` is the minute 15, `kvart i` is the minute 45, `fem i halv` is the minute 25, `fem över halv` is the minute 35 and `tjugo i` is the minute 40. The last three come from a Språkrådet answer; the others come from wiki-tier pages. Every other minute reads the hour and the minutes (`åtta tio`, `åtta noll fem`). The hour 1 is `ett`. The word `klockan` belongs to the text around the time. The day periods are `på natten`, `på morgonen` (from 5:00), `på förmiddagen` (from 10:00), `på eftermiddagen` and `på kvällen` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Swedish reading and raises `UnsupportedForm`.
+Swedish dates have no joiner, and the day is an ordinal for every day: `första maj`, `tjugoförsta maj`. The article `den` belongs to the text around the date. The year 1100 to 2099 reads as hundreds in one word (`nittonhundrafjorton`, `tjugohundratjugosex`; 2000 is `tjugohundra`), and every other year is one cardinal (`ettusentvå`, `tvåtusenetthundra`). The phrase style follows the 5-minute grid: `fem över`, `tio över`, `kvart över`, `tjugo över`, `fem i halv`, `halv` (which names the next hour: `halv nio` is 8:30), `fem över halv`, `tjugo i`, `kvart i`, `tio i` and `fem i`. `fem i halv`, `fem över halv` and `tjugo i` come from a Språkrådet answer; the others come from wiki-tier pages. The minutes 2 to 29 off the grid read `N minuter över <hour>` (`arton minuter över åtta`) and the minutes 41 to 58 read `N minuter i <next hour>` (`tre minuter i sex`); `9 minuter i halv` is also usual for 21 to 29. The minutes 1, 31 to 34, 36 to 39 and 59 read the hour and the minutes (`åtta noll ett`, `åtta trettiotre`). The hour 1 is `ett`. The word `klockan` belongs to the text around the time. The day periods are `på natten`, `på morgonen` (from 5:00), `på förmiddagen` (from 10:00), `på eftermiddagen` and `på kvällen` (from 18:00), and midnight with a period is `midnatt`. The `units` style has no Swedish reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("sv", day=1, month=5, year=2026))                          # första maj tjugohundratjugosex
@@ -227,7 +227,7 @@ print(spoken_time("sv", 8, 25, clock="12h", style="phrase"))                 # f
 print(spoken_time("sv", 8, 35, clock="12h", style="phrase"))                 # fem över halv nio
 print(spoken_time("sv", 8, 40, clock="12h", style="phrase"))                 # tjugo i nio
 print(spoken_year("sv", 2026))                                               # tjugohundratjugosex
-print(spoken_time("sv", 8, 12, clock="12h", style="phrase"))                 # åtta tolv
+print(spoken_time("sv", 8, 12, clock="12h", style="phrase"))                 # tolv minuter över åtta
 print(spoken_time("sv", 17, 45, clock="12h", style="phrase", period=True))   # kvart i sex på eftermiddagen
 print(spoken_time("sv", 0, 0, clock="12h", period=True))                     # midnatt
 ```
