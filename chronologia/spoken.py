@@ -503,6 +503,8 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
         if minute < 10 and digits["minute_zero"]:
             speak += " " + digits["minute_zero"]
         speak += " " + _number(minute, tag, rules["count_gender"], case=case)
+        if "minute_noun" in digits:
+            speak += " " + digits["minute_noun"]
     elif "whole_hour" in digits:
         speak += " " + digits["whole_hour"]
     return speak
