@@ -967,14 +967,17 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     the article read as an ordinal ("um dia útil" as day 1), and a bare
     season or month glued to the frame by "of" or "in".  A number or a
     relative marker in the reading keeps it, and so does a relative day or a
-    weekday between the article and the noun ("j'en ai un demain matin").  A language with no such file is
-    untouched.
+    weekday between the article and the noun ("j'en ai un demain matin").  A
+    glue and a demonstrative from ``marker_frame_demonstrative.voc`` may stand
+    between the noun and the month, with one adjective after it.  A language
+    with no such file is untouched.
     """
     articles = spec.connectors.get("frame_indef")
     if not articles:
         return False
     heads = spec.connectors.get("frame_noun", frozenset())
     glue = spec.connectors.get("of", frozenset()) | spec.connectors.get("in", frozenset())
+    demonstratives = spec.connectors.get("frame_demonstrative", frozenset())
     b, e = match.span
     c = match.construction
 
@@ -1020,6 +1023,14 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
         i = b - 1
         while i >= 0 and b - i <= 2 and tokens[i].text in skip:
             glued, i = glued or tokens[i].text in glue, i - 1
+        # a partitive frame ("una noche de esas largas de diciembre"): the
+        # glue and a demonstrative, then at most one adjective, before the head
+        k = i
+        for step in (0, 1):
+            if (k - step - 1 >= 0 and tokens[k - step].text in demonstratives
+                    and tokens[k - step - 1].text in glue):
+                i = k - step - 2
+                break
         return glued and (frame_head(i) or frame_head(i - 1))
     return False
 
