@@ -163,7 +163,7 @@ def test_phrase(clock, expected):
     ((8, 30), "half past eight in the morning"),
     ((9, 45), "quarter to ten in the morning"),
     ((12, 30), "half past twelve in the afternoon"),
-    ((17, 45), "quarter to six in the evening"),
+    ((17, 45), "quarter to six in the afternoon"),
     ((18, 0), "six o'clock in the evening"),
     ((20, 10), "ten past eight in the evening"),
     ((21, 0), "nine o'clock at night"),
@@ -211,20 +211,25 @@ def test_impossible_dates(fields):
         spoken_date("en-US", **fields)
 
 
-# A phrase that names the next hour takes the period of that hour at :00;
-# a phrase that names twelve takes the period before noon or midnight.
+# The period follows the clock time (CLDR en: morning1 to 12:00, afternoon1
+# 12:00-18:00, evening1 18:00-21:00, night1 from 21:00), not the named hour.
 @pytest.mark.parametrize("tag,clock,expected", [
     ("en", (11, 45), "quarter to twelve in the morning"),
     ("en", (23, 45), "quarter to twelve at night"),
-    ("en-GB", (17, 45), "quarter to six in the evening"),
-    ("en-US", (20, 45), "quarter to nine at night"),
+    ("en-GB", (17, 45), "quarter to six in the afternoon"),
+    ("en-US", (20, 45), "quarter to nine in the evening"),
     ("en", (12, 45), "quarter to one in the afternoon"),
-    ("en-US", (17, 31), "twenty-nine minutes to six in the evening"),
-    ("en-AU", (20, 35), "twenty-five to nine at night"),
+    ("en-US", (17, 31), "twenty-nine minutes to six in the afternoon"),
+    ("en-AU", (20, 35), "twenty-five to nine in the evening"),
+    ("en-US", (17, 35), "twenty-five to six in the afternoon"),
+    ("en-GB", (17, 35), "twenty-five to six in the afternoon"),
+    ("en-US", (20, 40), "twenty to nine in the evening"),
+    ("en-GB", (20, 59), "one minute to nine in the evening"),
+    ("en-GB", (21, 40), "twenty to ten at night"),
     ("en", (12, 15), "quarter past twelve in the afternoon"),
     ("en", (0, 15), "quarter past twelve in the morning"),
 ])
-def test_phrase_period_of_named_hour(tag, clock, expected):
+def test_phrase_period_follows_clock_time(tag, clock, expected):
     assert spoken_time(tag, *clock, clock="12h", style="phrase",
                        period=True) == expected
 
