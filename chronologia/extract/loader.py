@@ -370,7 +370,8 @@ def _conventions(conv: dict) -> Conventions:
             "business_article_skips_word_classes", False),
         business_article_needs_lead=conv.get(
             "business_article_needs_lead", False),
-        weekend_start=conv.get("weekend_start", 5))
+        weekend_start=conv.get("weekend_start", 5),
+        night_pm_floor=conv.get("night_pm_floor", 6))
 
 
 def _tokenizer_modes(tok: dict) -> TokenizerModes:
