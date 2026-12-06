@@ -31,6 +31,8 @@ def test_festival_of_a_month_gives_no_date(text):
 
 KEEP = [
     ("Ass n Yennayer", "2018-01-01"),
+    # a range endpoint keeps its month
+    ("seg tmeɣra n Yennayer ar Furar", "2018-01-01"),
     ("ass n Yennayer", "2018-01-01"),
     ("deg 12 Yennayer", "2018-01-12"),
     ("tameɣra n 12 Yennayer", "2018-01-12"),
