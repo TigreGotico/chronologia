@@ -17,6 +17,7 @@ import the shared helpers at module scope with no import cycle.
 from __future__ import annotations
 
 import functools
+import json
 import os
 import re
 import threading
@@ -184,6 +185,16 @@ _TIMESPAN_ENGINES: Dict[str, "DateTimeEngine"] = {}
 _ENGINE_LOCK = threading.Lock()
 
 
+@functools.lru_cache(maxsize=None)
+def _region_conventions(code: str) -> dict:
+    """The ``region_conventions`` block of ``locale/<code>/lang.json``."""
+    path = os.path.join(LOCALE_DIR, code, "lang.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh).get("region_conventions", {})
+
+
 def _timespan_engine(lang: str) -> "DateTimeEngine":
     """Return the memoised :class:`DateTimeEngine` for ``lang``.
 
@@ -202,8 +213,11 @@ def _timespan_engine(lang: str) -> "DateTimeEngine":
     dmy_override = _REGION_DMY.get(region)
     week_override = _REGION_WEEK_START.get(region)
     number_lang = _REGION_NUMBER_LANG.get(region)
+    hemisphere_override = _region_conventions(code).get(
+        region[len(code) + 1:], {}).get("hemisphere")
     cache_key = (region if dmy_override is not None or week_override is not None
-                 or number_lang is not None else code)
+                 or number_lang is not None or hemisphere_override is not None
+                 else code)
     engine = _TIMESPAN_ENGINES.get(cache_key)
     if engine is not None:
         return engine
@@ -222,6 +236,8 @@ def _timespan_engine(lang: str) -> "DateTimeEngine":
                 conv = replace(conv, dmy=dmy_override)
             if week_override is not None and conv.week_start != week_override:
                 conv = replace(conv, week_start=week_override)
+            if hemisphere_override is not None:
+                conv = replace(conv, hemisphere=hemisphere_override)
             if conv is not spec.conventions:
                 spec = replace(spec, conventions=conv)
             if number_lang is not None:

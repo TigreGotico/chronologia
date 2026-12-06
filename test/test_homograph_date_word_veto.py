@@ -45,7 +45,8 @@ DATED = [
     ("pt-PT", "vamos à praia no verão", datetime(2026, 6, 1)),
     ("pt-PT", "este verão vamos à praia", datetime(2026, 6, 1)),
     ("pt-PT", "o verão de 2027", datetime(2027, 6, 1)),
-    ("pt-BR", "o verão chegou", datetime(2026, 6, 1)),
+    # southern summer: 2026-03-10 lies in autumn, so the 2026 summer starts 1 December
+    ("pt-BR", "o verão chegou", datetime(2026, 12, 1)),
     ("pt-PT", "no verão de 2020 fomos ao Algarve", datetime(2020, 6, 1)),
     ("de", "im Sommer fahren wir an die Ostsee", datetime(2026, 6, 1)),
     ("de", "im August fahren wir an die Ostsee", datetime(2026, 8, 1)),

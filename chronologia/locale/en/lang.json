@@ -412,6 +412,11 @@
       ]
     }
   },
+  "region_conventions": {
+    "au": {"hemisphere": "south"},
+    "nz": {"hemisphere": "south"},
+    "za": {"hemisphere": "south"}
+  },
   "conventions": {
     "week_start": "monday",
     "dmy": false,

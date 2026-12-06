@@ -451,6 +451,7 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
         suffix_strip=tuple(tuple(pair) for pair in cfg.get("suffix_strip", [])),
         orders=orders, construction_flags=flags,
         conventions=_conventions(cfg.get("conventions", {})),
+        region_conventions=cfg.get("region_conventions", {}),
         tokenizer=_tokenizer_modes(cfg.get("tokenizer", {})),
         guards=cfg.get("guards", {}),
         hook=hook,

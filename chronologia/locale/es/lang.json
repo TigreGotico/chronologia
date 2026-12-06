@@ -181,6 +181,14 @@
       ]
     }
   },
+  "region_conventions": {
+    "ar": {"hemisphere": "south"},
+    "bo": {"hemisphere": "south"},
+    "cl": {"hemisphere": "south"},
+    "pe": {"hemisphere": "south"},
+    "py": {"hemisphere": "south"},
+    "uy": {"hemisphere": "south"}
+  },
   "conventions": {
     "week_start": "monday",
     "dmy": true,
