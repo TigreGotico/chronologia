@@ -10,10 +10,7 @@ see: README.md, docs/getting-started.md, docs/languages/index.md
 
 **chronologia reads a date the way a person wrote it ("the 15th of Ramadan 1446", "next winter", "66 million years ago") and computes across every calendar that people have used.** It works offline, it does not guess, and it says what it cannot know.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/odp_vs_chronologia-dark.svg">
-  <img alt="Strict correct rate per leader locale on the date benches: chronologia is higher than ovos-date-parser in every measured locale." src="img/odp_vs_chronologia.svg">
-</picture>
+![Strict correct rate per leader locale on the date benches: chronologia is higher than ovos-date-parser in every measured locale.](img/odp_vs_chronologia.png)
 
 [`tools/plot_benchmarks.py`](../tools/plot_benchmarks.py) makes this figure from `benchmarks/odp_vs_chronologia.json`. [Benchmarks](benchmarks.md#against-ovos-date-parser) gives the table and the method. The rows are a regression set, not a held-out set.
 

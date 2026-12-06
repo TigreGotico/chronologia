@@ -98,7 +98,7 @@ def test_outcome_figure_data_matches_the_floors():
 
     stored = json.loads((_REPO_ROOT / "docs" / "img" / "outcomes.json").read_text(encoding="utf-8"))
     assert stored == plot_outcomes.rows()
-    alt = re.search(r'alt="Share of benchmark rows[^"]*"',
+    alt = re.search(r'!\[Share of benchmark rows[^\]]*\]',
                     (_REPO_ROOT / "docs" / "benchmark-tests.md").read_text(encoding="utf-8")).group(0)
     by_locale = {row["locale"]: row["correct_percent"] for row in stored}
     for locale in ("pt-PT", "pt-BR", "it", "kab", "mwr"):
@@ -114,7 +114,7 @@ def test_false_dates_figure_data_matches_the_floors():
 
     stored = json.loads((_REPO_ROOT / "docs" / "img" / "false_dates.json").read_text(encoding="utf-8"))
     assert stored == plot_outcomes.false_date_rows()
-    alt = re.search(r'alt="False dates on no-date rows[^"]*"',
+    alt = re.search(r'!\[False dates on no-date rows[^\]]*\]',
                     (_REPO_ROOT / "docs" / "benchmark-tests.md").read_text(encoding="utf-8")).group(0)
     by_locale = {row["locale"]: row["false_dates"] for row in stored}
     # the alt text gives each number after its locale

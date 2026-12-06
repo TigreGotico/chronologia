@@ -3,7 +3,7 @@
     python docs/img/plot_outcomes.py
 
 The numbers come from test/benchmark/floors.json. The script writes two
-figures, each as .json, .svg and -dark.svg in docs/img/: outcomes, the share
+figures, each as .json and .png in docs/img/: outcomes, the share
 of the date-bench rows that read correctly, and false_dates, the
 no_date_false_dates count of each locale.
 """
