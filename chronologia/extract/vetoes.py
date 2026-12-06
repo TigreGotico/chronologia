@@ -730,18 +730,20 @@ def _verb_homograph_veto(tokens, match, spec) -> bool:
 
     pt "verão" is also "they will see": "os turistas verão uma cachoeira".  The
     word is the verb when a word of ``marker_verb_object_opener.voc`` follows
-    and no word of ``marker_verb_not_after.voc`` ("no", "neste", "o") stands
-    before it.  The tokenizer folds "um" and "uma" to the number 1, which
-    stands for both here.  A language with no such files is untouched.
+    with no punctuation between, and no word of ``marker_verb_not_after.voc``
+    ("no", "neste", "é", "meu") stands before it.  The tokenizer folds a spelled
+    "um" and "uma" to the number 1; a digit "1" is not an article.
     """
     opener = spec.connectors.get("verb_object_opener")
     b = match.span[0]
     if (not opener or tokens[b].text not in spec.connectors.get("homograph", ())
-            or b + 1 >= len(tokens)):
+            or b + 1 >= len(tokens) or tokens[b + 1].break_before):
         return False
 
     def listed(token, words):
-        return token.text in words or (token.value == 1 and "um" in words)
+        spelled_one = (token.value == 1 and token.char_start is not None
+                       and token.char_end - token.char_start > 1)
+        return token.text in words or (spelled_one and "um" in words)
 
     return (listed(tokens[b + 1], opener)
             and (b == 0 or not listed(tokens[b - 1], spec.connectors["verb_not_after"])))

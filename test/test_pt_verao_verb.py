@@ -14,6 +14,15 @@ SUMMER = ((2017, 6, 1), (2017, 9, 1))
 LANGS = ["pt-BR", "pt-PT"]
 
 SEASON_ROWS = [
+    ("É verão o ano todo aqui.", SUMMER),
+    ("Já é verão a sério.", SUMMER),
+    ("No Rio é verão o tempo todo.", SUMMER),
+    ("Ainda é verão, a praia está cheia.", SUMMER),
+    ("Ainda é verão a esta hora.", SUMMER),
+    ("Sempre que é verão a gente viaja.", SUMMER),
+    ("Meu verão mais feliz.", SUMMER),
+    ("O meu verão a dois.", SUMMER),
+    ("Verão: uma estação quente.", SUMMER),
     ("No verão vamos à praia.", SUMMER),
     ("Neste verão viajo para o Porto.", SUMMER),
     ("O verão passado foi quente.", ((2016, 6, 1), (2016, 9, 1))),
