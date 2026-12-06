@@ -1,0 +1,11 @@
+# Words that come directly before a month in a date: "begin augustus", "eind augustus", "half augustus", "medio augustus", "de maand augustus".
+# Dutch writes month names in lower case (Taalunie, "Maanden en dagen": "januari, februari"), so a capital month after another word is a name.
+maand
+maanden
+begin
+eind
+einde
+half
+medio
+midden
+halverwege
