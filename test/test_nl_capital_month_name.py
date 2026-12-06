@@ -34,6 +34,12 @@ def test_capital_month_after_a_word_is_a_name(text):
     ("Omstreeks Augustus komt hij.", 8, 1),
     ("Uiterlijk Augustus beslissen we.", 8, 1),
     ("Hij komt pas Augustus terug.", 8, 1),
+    ("Vóór Augustus moet het klaar.", 8, 1),
+    ("Ná Augustus begint het schooljaar.", 8, 1),
+    ("In de loop van Augustus beslissen we.", 8, 1),
+    ("Begin van Augustus gaan we weg.", 8, 1),
+    ("Aan het eind van Augustus sluiten we.", 8, 21),
+    ("In het midden van Augustus is het druk.", 8, 11),
 ])
 def test_month_after_a_date_word_stays_a_plain_date(text, month, day):
     r = extract_timespan(text, anchor=ANCHOR, lang="nl")
