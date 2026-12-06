@@ -1959,14 +1959,14 @@
    "wrong": 23
   },
   "de": {
-   "correct": 67,
+   "correct": 76,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 42
+   "wrong": 33
   },
   "el": {
    "correct": 64,
@@ -3525,13 +3525,13 @@
    "wrong": 1
   },
   "de": {
-   "correct": 70,
+   "correct": 71,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 1,
+   "none": 0,
    "wrong": 1
   },
   "el": {
@@ -7815,7 +7815,7 @@
    "false_date": 0,
    "leftover": 0,
    "none": 1,
-   "wrong": 61
+   "wrong": 51
   },
   "el": {
    "correct": 88,

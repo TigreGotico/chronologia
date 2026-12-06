@@ -32,8 +32,8 @@
  {
   "locale": "de",
   "benches": 16,
-  "rows": 1781,
-  "correct_percent": 91.3
+  "rows": 1771,
+  "correct_percent": 92.4
  },
  {
   "locale": "nl",
