@@ -1110,27 +1110,32 @@ def _land_measure_veto(tokens, match, spec) -> bool:
     """True for a one-word reading that names a land measure.
 
     Dutch "morgen" is also a land measure.  It is the measure when a
-    determiner, a number or "in" stands before it and a word of
+    determiner or "in" stands directly before it and a word of
     ``marker_land_noun.voc`` follows it, directly or after a word of
-    ``marker_and.voc``: "een morgen weiland", "in morgen en roeden".
+    ``marker_and.voc``: "een morgen weiland", "in morgen en roeden".  A number
+    is no cue ("om 3 morgen land ik"), but the tokenizer folds a spelled
+    "een" to 1, so a spelled 1 is the article.  Punctuation breaks the phrase.
     """
     land = spec.connectors.get("land_noun")
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
     if not land or e - b != 1 or b == 0 or tokens[b].text not in words:
         return False
-    prev = tokens[b - 1]
-    if not (prev.is_number
-            or prev.text in (spec.connectors.get("indef", frozenset())
-                             | spec.connectors.get("noun_determiner", frozenset())
-                             | spec.connectors.get("in", frozenset())
-                             | spec.connectors.get("ordlast", frozenset()))):
-        return False
+    cues = (spec.connectors.get("indef", frozenset())
+            | spec.connectors.get("noun_determiner", frozenset())
+            | spec.connectors.get("in", frozenset())
+            | spec.connectors.get("ordlast", frozenset()))
     rest = tokens[e:e + 2]
-    if rest and rest[0].text in land:
+    prev = tokens[b - 1]
+    spelled_one = (prev.value == 1 and prev.char_start is not None
+                   and prev.char_end - prev.char_start > 1)
+    if (not tokens[b].one_space_before or not (spelled_one or prev.text in cues)
+            or not rest or not rest[0].one_space_before):
+        return False
+    if rest[0].text in land:
         return True
     return (len(rest) == 2 and rest[0].text in spec.connectors.get("and", ())
-            and rest[1].text in land)
+            and rest[1].one_space_before and rest[1].text in land)
 
 
 def _refused_reason_veto(tokens, match, spec) -> bool:

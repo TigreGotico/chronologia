@@ -7,7 +7,7 @@ roeden genomen").  After a determiner, a number or "in", and before a land noun,
 it is the measure and names no date.  Anchor Wednesday 2017-06-28 10:00, so
 "tomorrow" is 2017-06-29 up to 2017-06-30.
 """
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 
@@ -23,11 +23,14 @@ MEASURE = [
     "De boer kocht er stilletjes nog een morgen weiland bij, tot grote ergernis van zijn buren.",
     "Het oude kadaster vermeldt de oppervlakte van die akkers nog keurig in morgen en roeden.",
     "De oude boer verkocht met pijn in het hart zijn laatste morgen weiland aan de buurman.",
-    "Hij bezit tien morgen akkerland.",
     "Ik koop een morgen bos.",
 ]
 
 TOMORROW_ROWS = [
+    "Gate 12. Morgen land ik in Rome.",
+    "Het was 2-1. Morgen land ik in Rome.",
+    "Ik zie er een. Morgen land ik.",
+    "Ik werk tot 5 morgen grond ik de muur.",
     "Morgen ga ik naar de markt.",
     "Ik zie je morgen.",
     "Morgen weiland maaien we het gras.",
@@ -74,3 +77,14 @@ def test_morgenochtend_is_tomorrow_morning():
     found = extract_timespan("Ik ga morgenochtend weg.", "nl", ANCHOR)
     assert (found.span.start.datetime(), found.span.end.datetime()) == (
         datetime(2017, 6, 29, 6), datetime(2017, 6, 29, 12))
+
+
+@pytest.mark.parametrize("text", [
+    "Ik vertrek om acht. Morgen land ik in Rome.",
+    "Hij belt om 8, morgen land ik.",
+    "Ik kom om 8 morgen, land ik dan?",
+    "Om 3 morgen land ik.",
+    "Om half 8 morgen land ik.",
+])
+def test_tomorrow_with_a_clock_stays(text):
+    assert extract_timespan(text, "nl", ANCHOR)[0].start_datetime.date() == date(2017, 6, 29)
