@@ -1,8 +1,9 @@
 {
  "source": [
   "The preposition or the case ending after a date or a time is the caller's. Month and weekday names: Unicode CLDR 47 ca-gregorian tr.json (Papers: Reference/Calendars/cldr47_ca_gregorian/tr.json), format wide months 'Ocak' ... 'Aralık', weekdays 'Pazartesi' ... 'Pazar'. The date order is that of CLDR: long 'd MMMM y', 'MMMMd' 'd MMMM', 'yMMMM' 'MMMM y', and full 'd MMMM y EEEE' with the weekday last. The day reads as the cardinal: TDK Yazım Kuralları 'Sayıların Yazılışı' (Papers: Languages/Turkic/Turkish/tdk_sayilarin_yazilisi.html) rule 9 marks an ordinal written in digits with a dot or a suffix ('15., 56., XX.; 15’inci, 56’ncı'), and the CLDR date patterns put no mark after the day. The year reads as one cardinal, as rule 2 of the same page writes numbers ('bin iki yüz elli bir'). numtag spells every number.",
-  "The digits style: the hour and the minutes as cardinals. TDK Güncel Türkçe Sözlük 'yarım' (Papers: Languages/Turkic/Turkish/tdk_yarım.json), sense 4: 'Saatte on iki otuz'. A whole hour is the bare hour ('on bir'). The minutes 1 to 9 ('on yedi beş' or 'on yedi sıfır beş') and the hour 0 on the 24-hour clock have no saved source and raise UnsupportedForm (digits.refuse_minutes, digits.refuse_hours).",
-  "Not written, each raises UnsupportedForm: the phrase style, which needs the hour in a case that numtag does not spell for tr (TDK 'Sayıların Yazılışı' rule 1: 'saat dokuzu beş geçe, saat yediye çeyrek kala'; Güncel Türkçe Sözlük 'geçe': 'Sekizi çeyrek geçe', 'kala': 'ikiye yirmi kala'); 'buçuk' for the half hour, which has no saved source as a clock reading; the day periods; the units style."
+  "The digits style: the hour and the minutes as cardinals. TDK Güncel Türkçe Sözlük 'yarım' (Papers: Languages/Turkic/Turkish/tdk_yarım.json), sense 4: 'Saatte on iki otuz'. A whole hour is the bare hour ('on bir'). The minutes 1 to 9 read 'sıfır' and the digit: Balyemez 2008, 'Türkiye Türkçesinde Dakikalı Saat İfadeleri ve Saat Grubu', Dil Araştırmaları Dergisi 2, p. 89 (Papers: Languages/Turkic/Turkish/balyemez2008_dakikali_saat_ifadeleri_dad2_dergipark.txt): 'saat dokuz sıfır beş'. The hour 0 on the 24-hour clock has no saved source and raises UnsupportedForm (digits.refuse_hours).",
+  "The day periods: Unicode CLDR supplemental dayPeriods, main branch, locales 'tr' (Papers: Languages/Turkic/Turkish/cldr_supplemental_dayPeriods_tr.xml): midnight 00:00 'gece yarısı', noon 12:00 'öğle', morning1 06:00 to 11:00 'sabah', morning2 11:00 to 12:00 'öğleden önce', afternoon1 12:00 to 18:00 'öğleden sonra', afternoon2 18:00 to 19:00 'akşamüstü', evening1 19:00 to 21:00 'akşam', night1 21:00 to 06:00 'gece'. The names are those of the format context of cldr_tr_main_dayPeriods.xml (the wide width repeats the abbreviated width). The period comes before the time: the CLDR tr time pattern with a day period is 'B h:mm' (availableFormats Bhm in Reference/Calendars/cldr47_ca_gregorian/tr.json), so 06:30 reads 'sabah altı otuz'. The exact midnight and noon on the 12-hour clock read 'gece yarısı' and 'öğle'.",
+ "Not written, each raises UnsupportedForm: the phrase style, which needs the hour in a case that numtag does not spell for tr (TDK 'Sayıların Yazılışı' rule 1: 'saat dokuzu beş geçe, saat yediye çeyrek kala'; Güncel Türkçe Sözlük 'geçe': 'Sekizi çeyrek geçe', 'kala': 'ikiye yirmi kala'); 'buçuk' for the half hour, which has no saved source as a clock reading; the units style. The exact times 00:00 and 12:00 with a period read 'gece yarısı' and 'öğle' in every style."
  ],
  "tags": [
   "tr",
@@ -42,20 +43,23 @@
   "hour_word_clocks": [],
   "hour_word_minutes": true,
   "bare_hours": [],
-  "minute_zero": "",
+  "minute_zero": "sıfır",
   "refuse_hours": [
    0
-  ],
-  "refuse_minutes": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   9
   ]
- }
+ },
+ "period_first": true,
+ "exact_periods": {
+  "0": "gece yarısı",
+  "12": "öğle"
+ },
+ "day_periods": [
+  [0, "gece"],
+  [6, "sabah"],
+  [11, "öğleden önce"],
+  [12, "öğleden sonra"],
+  [18, "akşamüstü"],
+  [19, "akşam"],
+  [21, "gece"]
+ ]
 }

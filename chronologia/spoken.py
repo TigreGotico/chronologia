@@ -600,7 +600,9 @@ def _time(tag: str, hour: int, minute: int, second: Optional[int],
             return rules["midnight"] if hour == 0 else rules["noon"], \
                 hour % 12 or 12, rules
         if not _named_hour(hour, rules):
-            speak += " " + _day_period(hour, minute, rules)
+            period = _day_period(hour, minute, rules)
+            speak = f"{period} {speak}" if rules.get("period_first") \
+                else f"{speak} {period}"
     return speak, shown, rules
 
 
