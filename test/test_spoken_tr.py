@@ -69,7 +69,6 @@ def test_phrase_from_tdk(hour, minute, expected):
 
 @pytest.mark.parametrize("call", [
     lambda: spoken_time("tr", 8, 30, clock="12h", style="phrase"),
-    lambda: spoken_time("tr", 8, 30, clock="12h", period=True),
     lambda: spoken_time("tr", 8, 30, style="units"),
     lambda: spoken_time("tr", 8, 30, 15),
     lambda: spoken_time("tr", 8, 30, case="dative"),
@@ -81,10 +80,9 @@ def test_refused(call):
         call()
 
 
-@pytest.mark.parametrize("hour,minute", [(17, 5), (9, 1), (0, 30), (0, 0)])
+@pytest.mark.parametrize("hour,minute", [(0, 30), (0, 0), (0, 5)])
 def test_unsourced_digits_refused(hour, minute):
-    """No saved source decides 'on yedi beş' or 'on yedi sıfır beş', or names
-    the hour 0 on the 24-hour clock."""
+    """No saved source names the hour 0 on the 24-hour clock."""
     with pytest.raises(UnsupportedForm):
         spoken_time("tr", hour, minute)
 
@@ -96,3 +94,32 @@ def test_midnight_on_the_12_hour_clock():
 def test_day_period_on_the_24_hour_clock():
     with pytest.raises(ValueError):
         spoken_time("tr", 8, 30, period=True)
+
+
+@pytest.mark.parametrize("hour,minute,clock,expected", [
+    (9, 5, "24h", "dokuz sıfır beş"),
+    (14, 7, "24h", "on dört sıfır yedi"),
+    (17, 1, "24h", "on yedi sıfır bir"),
+    (5, 9, "12h", "beş sıfır dokuz"),
+])
+def test_minutes_one_to_nine(hour, minute, clock, expected):
+    """Balyemez 2008 p. 89: 'saat dokuz sıfır beş'."""
+    assert spoken_time("tr", hour, minute, clock=clock) == expected
+
+
+@pytest.mark.parametrize("hour,minute,expected", [
+    (6, 30, "sabah altı otuz"),
+    (11, 30, "öğleden önce on bir otuz"),
+    (18, 30, "akşamüstü altı otuz"),
+    (20, 0, "akşam sekiz"),
+    (23, 15, "gece on bir on beş"),
+    (0, 0, "gece yarısı"),
+    (12, 0, "öğle"),
+    (0, 30, "gece on iki otuz"),
+    (12, 30, "öğleden sonra on iki otuz"),
+    (3, 5, "gece üç sıfır beş"),
+])
+def test_day_period_precedes_the_time(hour, minute, expected):
+    """CLDR tr availableFormats Bhm is 'B h:mm': the period comes first."""
+    assert spoken_time("tr", hour, minute, clock="12h",
+                       period=True) == expected
