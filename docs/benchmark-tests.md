@@ -37,7 +37,7 @@ The figure adds the rows of the date benches for each leader locale. It leaves o
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/outcomes-dark.svg">
-  <img alt="Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.3 percent, fr 93.2, pt-BR 92.7, it 92.2. mwr is lowest at 54.9 percent, kab 73.7." src="img/outcomes.svg">
+  <img alt="Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.3 percent, fr 93.2, pt-BR 92.7, de 92.4, it 92.2. mwr is lowest at 54.9 percent, kab 73.7." src="img/outcomes.svg">
 </picture>
 
 `img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The rest of each bar is every other outcome: wrong, none, and the three remainder outcomes.

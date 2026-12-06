@@ -199,7 +199,7 @@ L -3.5 0
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #9c9c9c" x="69.25649" y="130.362389" transform="rotate(-0 69.25649 130.362389)">de (1781)</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #9c9c9c" x="69.25649" y="130.362389" transform="rotate(-0 69.25649 130.362389)">de (1771)</text>
      </g>
     </g>
     <g id="ytick_7">
@@ -305,8 +305,8 @@ z
    </g>
    <g id="patch_8">
     <path d="M 76.25649 119.270706 
-L 455.333652 119.270706 
-L 455.333652 133.855634 
+L 459.900846 119.270706 
+L 459.900846 133.855634 
 L 76.25649 133.855634 
 z
 " clip-path="url(#p7ef62520fd)" style="fill: #338ced"/>
@@ -385,7 +385,7 @@ L 491.45601 253.998979
     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #efefef" x="463.222443" y="110.410135" transform="rotate(-0 463.222443 110.410135)">92.2</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #efefef" x="459.485647" y="128.641295" transform="rotate(-0 459.485647 128.641295)">91.3</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #efefef" x="464.052842" y="128.641295" transform="rotate(-0 464.052842 128.641295)">92.4</text>
    </g>
    <g id="text_26">
     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #efefef" x="457.824849" y="146.872455" transform="rotate(-0 457.824849 146.872455)">90.9</text>

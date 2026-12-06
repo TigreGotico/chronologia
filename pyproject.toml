@@ -30,7 +30,7 @@ classifiers = [
 # .voc vocabulary bundles under chronologia/locale/. The calendrical core
 # (dates, spans, calendars, eras) runs on the standard library alone.
 dependencies = [
-    "numtag>=1.12.0a1",
+    "numtag>=4.0.0a1",
     "ovos-spec-tools>=1.5.0a1",
 ]
 
