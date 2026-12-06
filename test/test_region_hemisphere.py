@@ -86,3 +86,10 @@ def test_region_engine_does_not_leak_into_the_base_language():
     second = extract_timespan("no verão", "pt", _ANCHOR)[0]
     assert first.start_datetime.date() == _S_SUMMER[0]
     assert second.start_datetime.date() == _N_SUMMER[0]
+
+
+def test_schema_rejects_an_unknown_hemisphere_value():
+    from chronologia.extract.schema import validate_config
+    cfg = {"region_conventions": {"br": {"hemisphere": "sourth"}}}
+    assert validate_config(cfg, "pt") == [
+        "[pt] region_conventions 'br' hemisphere must be 'north' or 'south'"]

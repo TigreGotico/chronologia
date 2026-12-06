@@ -275,6 +275,9 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
             if key not in REGION_CONVENTION_KEYS:
                 errors.append(
                     f"{ctx} unknown region_conventions key {key!r} for {region!r}")
+        if conv.get("hemisphere", "south") not in ("north", "south"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} hemisphere must be 'north' or 'south'")
     for key in cfg.get("guards", {}):
         if key not in GUARD_KEYS:
             errors.append(f"{ctx} unknown guards key {key!r}")

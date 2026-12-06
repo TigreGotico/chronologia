@@ -491,8 +491,6 @@ class LangSpec:
     # not June 2).  Empty for a non-``-s`` language leaves that reading
     # untouched, so the derivation can never wrongly veto there.
     plural_units: frozenset = frozenset()
-    # region subtag (lower case) -> convention overrides for that region
-    region_conventions: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     ordinal_suffixes: Tuple[str, ...] = ()
     # weekday cycle binding: cycle name a weekday_ref order resolves against
     # (default None == the calendar's canonical 7-day week)
