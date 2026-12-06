@@ -177,7 +177,7 @@ CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
     "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "suffix_strip", "day_subdivision",
-    "positions", "base_grammar"})
+    "positions", "base_grammar", "region_conventions"})
 
 #: marker roles whose POSITIONALITY may be declared -- the open-range and
 #: recurrence-bound framing words the engine scans for around a date.  Each maps
@@ -201,6 +201,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "duration_count_follows_unit",
     "clock_of_recurrence", "business_article_skips_word_classes",
     "business_article_needs_lead"})
+#: convention keys a region subtag may override (``region_conventions``).
+REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
                                         "day_and_clock_apart"})
 
@@ -268,6 +270,14 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
     for key in cfg.get("conventions", {}):
         if key not in CONVENTION_KEYS:
             errors.append(f"{ctx} unknown conventions key {key!r}")
+    for region, conv in cfg.get("region_conventions", {}).items():
+        for key in conv:
+            if key not in REGION_CONVENTION_KEYS:
+                errors.append(
+                    f"{ctx} unknown region_conventions key {key!r} for {region!r}")
+        if conv.get("hemisphere", "south") not in ("north", "south"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} hemisphere must be 'north' or 'south'")
     for key in cfg.get("guards", {}):
         if key not in GUARD_KEYS:
             errors.append(f"{ctx} unknown guards key {key!r}")

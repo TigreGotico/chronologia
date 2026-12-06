@@ -199,6 +199,9 @@
       ]
     }
   },
+  "region_conventions": {
+    "br": {"hemisphere": "south"}
+  },
   "conventions": {
     "week_start": "monday",
     "dmy": true,

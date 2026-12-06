@@ -119,6 +119,8 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
 
+The optional `region_conventions` object maps a region subtag in lower case to convention overrides, and `hemisphere` is the only key that it accepts. The tag `pt-BR` reads `region_conventions.br` of the `pt` locale, so Brazilian seasons use the southern meteorological blocks (summer December to February). The bare language code keeps the `conventions` value.
+
 [Adding a language](adding-a-language.md#the-clock-fraction-words-and-the-convention-flags) explains the clock flags with their sources. The loaded spec holds the conventions of a locale, so you can check what it sets:
 
 ```python
