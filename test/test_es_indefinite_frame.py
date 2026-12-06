@@ -21,6 +21,10 @@ NO_DATE = [
     "Una tarde de verano nos sentamos en el parque.",
     "Una noche de diciembre salimos a caminar.",
     "Fue una noche antes de la boda.",
+    "Una mañana de esas frías de agosto, mi abuela se fue caminando hasta la plaza.",
+    "Una mañana de esas frías de enero, mi abuela se fue caminando hasta la finca.",
+    "Una noche de esas largas de diciembre.",
+    "Una tarde de esas de agosto salimos.",
 ]
 
 # (text, start, end)
@@ -35,6 +39,10 @@ DATES = [
     ("Fue una mañana de 2019.", (2019, 1, 1), (2020, 1, 1)),
     ("Fue una mañana de lunes.", (2017, 7, 3), (2017, 7, 4)),
     ("Llegó a la una de la mañana.", (2017, 6, 28, 1), (2017, 6, 28, 1, 1)),
+    ("Un día de estos viajo en diciembre.", (2017, 12, 1), (2018, 1, 1)),
+    ("Una mañana de lunes en agosto.", (2017, 8, 1), (2017, 9, 1)),
+    ("Viajo en agosto, una mañana de esas.", (2017, 8, 1), (2017, 8, 2)),
+    ("Una noche de esas largas del 5 de diciembre.", (2017, 12, 5), (2017, 12, 6)),
     ("Una tarde a las 5 sonó el teléfono.", (2017, 6, 27, 17), (2017, 6, 27, 17, 1)),
 ]
 
