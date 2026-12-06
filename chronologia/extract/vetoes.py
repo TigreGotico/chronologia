@@ -1106,6 +1106,33 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     return prev.text in determiners or prev.spelled in determiners
 
 
+def _land_measure_veto(tokens, match, spec) -> bool:
+    """True for a one-word reading that names a land measure.
+
+    Dutch "morgen" is also a land measure.  It is the measure when a
+    determiner, a number or "in" stands before it and a word of
+    ``marker_land_noun.voc`` follows it, directly or after a word of
+    ``marker_and.voc``: "een morgen weiland", "in morgen en roeden".
+    """
+    land = spec.connectors.get("land_noun")
+    words = spec.connectors.get("noun_homograph")
+    b, e = match.span
+    if not land or e - b != 1 or b == 0 or tokens[b].text not in words:
+        return False
+    prev = tokens[b - 1]
+    if not (prev.is_number
+            or prev.text in (spec.connectors.get("indef", frozenset())
+                             | spec.connectors.get("noun_determiner", frozenset())
+                             | spec.connectors.get("in", frozenset())
+                             | spec.connectors.get("ordlast", frozenset()))):
+        return False
+    rest = tokens[e:e + 2]
+    if rest and rest[0].text in land:
+        return True
+    return (len(rest) == 2 and rest[0].text in spec.connectors.get("and", ())
+            and rest[1].text in land)
+
+
 def _refused_reason_veto(tokens, match, spec) -> bool:
     """True for a reading with a refused reason, and for any reading that
     takes part of the day, month or year run of a refused place name
@@ -1170,7 +1197,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec))
+            or _noun_homograph_veto(tokens, match, spec)
+            or _land_measure_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
