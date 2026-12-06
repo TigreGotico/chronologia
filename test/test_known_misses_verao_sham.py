@@ -47,7 +47,7 @@ SHAM_NARRATION_ANKHEN = (
 )
 
 VERAO_REASON = "#1808 pt «verão» as «they will see» before um/uma/duas"
-SHAM_REASON = "benchmarks ruling: habitual/generic «शाम» names no date; no issue yet"
+SHAM_REASON = "benchmarks ruling: habitual/generic «शाम» names no date (#1830)"
 
 
 @pytest.mark.parametrize(
