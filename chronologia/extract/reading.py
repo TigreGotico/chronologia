@@ -22,10 +22,9 @@ from chronologia.extract.model import Match, Token
 from chronologia.extract.pipeline import (consumed_extent, fold_tokens,
                                           join_extents, pretokens,
                                           render_remainder)
-from chronologia.extract.timespan import (WHOLE_REFUSAL, _candidate_veto,
-                                          _composed_reasons, _marks,
+from chronologia.extract.timespan import (WHOLE_REFUSAL,
+                                          _composed_reasons,
                                           _with_reasons,
-                                          _indefinite_daypart_phrase,
                                           _compose_core,
                                           _extract_directional_range,
                                           _extract_open_range, _extract_range,
@@ -33,6 +32,8 @@ from chronologia.extract.timespan import (WHOLE_REFUSAL, _candidate_veto,
                                           _lone_spoken_hour, _new_year_span,
                                           _now_span, _resolve_scale_mode,
                                           _timespan_engine)
+from chronologia.extract.vetoes import (_candidate_veto, _indefinite_daypart_phrase,
+                                        _marks)
 
 
 @dataclass(frozen=True)

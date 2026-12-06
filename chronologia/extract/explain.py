@@ -89,7 +89,8 @@ def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     tokens = prematch_tokens(text, spec)
     matcher = ConstructionMatcher(compiled)
     # imported here because timespan imports this module
-    from chronologia.extract.timespan import _candidate_veto, _with_reasons
+    from chronologia.extract.timespan import _with_reasons
+    from chronologia.extract.vetoes import _candidate_veto
     candidates = [MatchCandidate(_with_reasons(tokens, c.match, spec),
                                  c.precedence)
                   for c in matcher._candidates(tokens)]
