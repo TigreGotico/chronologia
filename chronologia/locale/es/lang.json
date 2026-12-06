@@ -182,7 +182,7 @@
     }
   },
   "region_conventions": {
-    "ar": {"hemisphere": "south"},
+    "ar": {"hemisphere": "south", "season_year": "end"},
     "bo": {"hemisphere": "south"},
     "cl": {"hemisphere": "south"},
     "pe": {"hemisphere": "south"},

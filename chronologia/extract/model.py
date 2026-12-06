@@ -224,6 +224,9 @@ class Conventions:
     week_start: str = "monday"
     dmy: bool = True
     hemisphere: Optional[str] = None
+    # Year a summer named with one year belongs to: "start" is the year it
+    # begins in, "end" the year it ends in (a southern summer spans New Year).
+    season_year: str = "start"
     prefer_future: bool = True
     # First day of the two-day weekend, as a Python weekday() index
     # (Monday=0).  The default 5 (Saturday) gives the Sat-Sun weekend of most

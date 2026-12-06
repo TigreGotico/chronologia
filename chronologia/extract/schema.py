@@ -202,7 +202,7 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "clock_of_recurrence", "business_article_skips_word_classes",
     "business_article_needs_lead"})
 #: convention keys a region subtag may override (``region_conventions``).
-REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere"})
+REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
                                         "day_and_clock_apart"})
 
@@ -278,6 +278,9 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
         if conv.get("hemisphere", "south") not in ("north", "south"):
             errors.append(
                 f"{ctx} region_conventions {region!r} hemisphere must be 'north' or 'south'")
+        if conv.get("season_year", "start") not in ("start", "end"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} season_year must be 'start' or 'end'")
     for key in cfg.get("guards", {}):
         if key not in GUARD_KEYS:
             errors.append(f"{ctx} unknown guards key {key!r}")

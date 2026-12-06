@@ -213,10 +213,12 @@ def _timespan_engine(lang: str) -> "DateTimeEngine":
     dmy_override = _REGION_DMY.get(region)
     week_override = _REGION_WEEK_START.get(region)
     number_lang = _REGION_NUMBER_LANG.get(region)
-    hemisphere_override = _region_conventions(code).get(
-        region[len(code) + 1:], {}).get("hemisphere")
+    region_conv = _region_conventions(code).get(region[len(code) + 1:], {})
+    hemisphere_override = region_conv.get("hemisphere")
+    season_year_override = region_conv.get("season_year")
     cache_key = (region if dmy_override is not None or week_override is not None
                  or number_lang is not None or hemisphere_override is not None
+                 or season_year_override is not None
                  else code)
     engine = _TIMESPAN_ENGINES.get(cache_key)
     if engine is not None:
@@ -238,6 +240,8 @@ def _timespan_engine(lang: str) -> "DateTimeEngine":
                 conv = replace(conv, week_start=week_override)
             if hemisphere_override is not None:
                 conv = replace(conv, hemisphere=hemisphere_override)
+            if season_year_override is not None:
+                conv = replace(conv, season_year=season_year_override)
             if conv is not spec.conventions:
                 spec = replace(spec, conventions=conv)
             if number_lang is not None:

@@ -2216,6 +2216,19 @@ class Resolver:
 
     # -- season_ref --------------------------------------------------------
 
+    def _season_year(self, season, hemi, year):
+        """Calendar year the named season starts in.
+
+        Southern summer starts in December; where ``season_year`` is ``end``
+        «verão de 2027» is the summer that ends in 2027 (INMET/INPE Nota
+        Técnica "Prognóstico climático de verão" 2026: December 2025 to March
+        2026 is «verão de 2026»; Perfil: "verano 2026-2027" is "verano 2027").
+        """
+        if (hemi == Hemisphere.SOUTH and season == Season.SUMMER
+                and self.conventions.season_year == "end"):
+            return year - 1
+        return year
+
     def _resolve_season_ref(self, match, anchor):
         """Hemisphere-aware meteorological season, next/last/this, "of YYYY"."""
         season = Season[self.spec.seasons[match.slots["SEASON"].text].upper()]
@@ -2225,8 +2238,8 @@ class Resolver:
         year_tok = match.slots.get("YEAR")
         rel_tok = match.slots.get("REL_MARKER")
         if year_tok is not None:
-            start = season_to_date(season,
-                                   _pivot_two_digit_year(year_tok, anchor.year), hemi)
+            start = season_to_date(season, self._season_year(
+                season, hemi, _pivot_two_digit_year(year_tok, anchor.year)), hemi)
         elif rel_tok is not None and self.spec.rel_markers[rel_tok.text] > 0:
             start = next_season_date(season, ref, hemi)
         elif rel_tok is not None and self.spec.rel_markers[rel_tok.text] < 0:
@@ -2248,8 +2261,8 @@ class Resolver:
                 else Hemisphere.NORTH)
         year_tok = match.slots.get("YEAR")
         if year_tok is not None:
-            start = season_to_date(season,
-                                   _pivot_two_digit_year(year_tok, anchor.year), hemi)
+            start = season_to_date(season, self._season_year(
+                season, hemi, _pivot_two_digit_year(year_tok, anchor.year)), hemi)
         else:
             start = current_season_date(season, anchor.date(), hemi)
         start_dt = datetime(start.year, start.month, start.day)

@@ -200,7 +200,7 @@
     }
   },
   "region_conventions": {
-    "br": {"hemisphere": "south"}
+    "br": {"hemisphere": "south", "season_year": "end"}
   },
   "conventions": {
     "week_start": "monday",
