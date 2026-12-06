@@ -12,10 +12,7 @@ This page answers: how well does each language read, and which constructions do 
 
 Sixty-five languages load. They are not all tested to the same depth, and three bands say how deep. Inside each band, the languages that have a language leader come first, in leader order. The other languages follow in code order.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/support_rows-dark.svg">
-  <img alt="Test rows that pass, by feature and leader locale. Spoken rows exist for Portuguese (1143), Spanish, French, Italian, German, Dutch, Danish and Kabyle; Hindi, Bengali and Marwari have none. Bengali has rows for only two features and Marwari for three." src="img/support_rows.svg">
-</picture>
+![Test rows that pass, by feature and leader locale. Spoken rows exist for Portuguese (1143), Spanish, French, Italian, German, Dutch, Danish and Kabyle; Hindi, Bengali and Marwari have none. Bengali has rows for only two features and Marwari for three.](img/support_rows.png)
 
 `img/plot_support.py` makes this figure from `languages/support.json`. [The support table](languages/index.md#support-table) gives the same counts with the status of each feature.
 

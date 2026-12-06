@@ -69,10 +69,7 @@ This comparison scores chronologia and ovos-date-parser 0.29 on the date benches
 The Bench rows column names the rows that measure each leader tag. A bench locale with no region tag has rows in the general language, with no regional variety. The Locale data column names the folder in `chronologia/locale/` that reads the rows. The es rows have no region tag, so they do not measure es-CO.
 
 <!-- odp-table:start -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/odp_vs_chronologia-dark.svg">
-  <img alt="Strict correct rate per leader locale: chronologia is higher than ovos-date-parser 0.29 in 10 of 10 measured bench locales; largest gap nl-NL · nl 0.86 against 0.35, smallest gap fr-FR · fr 0.84 against 0.73." src="img/odp_vs_chronologia.svg">
-</picture>
+![Strict correct rate per leader locale: chronologia is higher than ovos-date-parser 0.29 in 10 of 10 measured bench locales; largest gap nl-NL · nl 0.86 against 0.35, smallest gap fr-FR · fr 0.84 against 0.73.](img/odp_vs_chronologia.png)
 
 | Leader tag | Bench rows | Locale data | Rows | chronologia | ovos-date-parser 0.29 | Ready |
 |:---|:---|:---|---:|---:|---:|:---|

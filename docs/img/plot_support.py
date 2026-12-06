@@ -3,8 +3,7 @@
     python docs/img/plot_support.py
 
 The numbers come from docs/languages/support.json. The script writes
-docs/img/support_rows.json, docs/img/support_rows.svg and
-docs/img/support_rows-dark.svg.
+docs/img/support_rows.json and docs/img/support_rows.png.
 """
 import json
 import os
