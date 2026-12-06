@@ -7,3 +7,7 @@
 # so marker_daypart_after_day.voc limits it to the place after a day word.
 # The noun "Morgen" is not here: it is also the word for tomorrow.
 früh
+# "in der Früh(e)" is a synonym of "am Morgen, morgens": DWDS, "morgens", synonym list
+# (Papers: spoken-date-time/dwds_morgens.txt, 04/2026).
+in der früh
+in der frühe
