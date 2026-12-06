@@ -145,3 +145,20 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("kab", **fields)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("ttnac u xemsa n ddqayeq n tmeddit", (12, 5)),
+    ("ttesɛa u ɛecrin n ddqayeq n tṣebḥit", (9, 20)),
+    ("ɣef lxemsa u xemsin n ddqayeq", (17, 50)),
+])
+def test_the_reader_takes_the_minute_noun(text, expected):
+    # The last text is the kab.wikipedia line (Tafsut n Yimaziɣen, revision
+    # 116328); with no day period the reader takes the next 5:50 after the anchor
+    # 13:04, which is 17:50.
+    from datetime import datetime
+    from chronologia import extract_timespan
+    result = extract_timespan(text, "kab", datetime(2017, 6, 27, 13, 4))
+    assert (result.span.start_datetime.hour,
+            result.span.start_datetime.minute) == expected
+    assert result.remainder == ""
