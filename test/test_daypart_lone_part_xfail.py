@@ -24,7 +24,6 @@ def test_de_am_morgen_is_the_morning():
     assert _start("Am Morgen hat mich meine Schwester angerufen", "de") == TODAY + timedelta(hours=5)
 
 
-@pytest.mark.xfail(strict=True, reason="chronologia#1465: de 'in der Früh' gives no reading")
 def test_de_in_der_frueh_is_the_morning():
     assert _start("Ausgerechnet in der Früh ist mir das Wechselgeld unter die Theke gerollt", "de") == TODAY + timedelta(hours=5)
 
