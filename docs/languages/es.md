@@ -119,6 +119,12 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     True
     >>> extract_timespan('quince días', "es", anchor) is None
     True
+    >>> extract_timespan('una mañana de neblina', "es", anchor) is None
+    True
+    >>> extract_timespan('una tarde de verano', "es", anchor) is None
+    True
+    >>> extract_timespan('una noche antes', "es", anchor) is None
+    True
 
 ## Known limits
 
@@ -131,15 +137,11 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A part of the day before a clock stays in the remainder. Example (reader `extract_timespan`, lang `es-ES`, anchor 2026-10-17 12:00): `tarde a las 4:30` gives 2026-10-17 16:30 to 2026-10-17 16:31 and `tarde` left over. [#1002](https://github.com/TigreGotico/chronologia/issues/1002)
 
-- A plural, adverbial or recurring part of the day is not read, so the hour reads in the wrong half. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `recuérdame cada mañana tomar mi medicina a las 8` gives 2017-06-28 00:00 to 2017-06-29 00:00 and `recuérdame cada tomar mi medicina a las 8` left over. [#1009](https://github.com/TigreGotico/chronologia/issues/1009)
+- A recurring part of the day leaves its quantifier in the remainder. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `recuérdame cada mañana tomar mi medicina a las 8` gives 2017-06-28 08:00 to 2017-06-28 08:01 and `recuérdame cada tomar mi medicina` left over. [#1009](https://github.com/TigreGotico/chronologia/issues/1009)
 
 - A weekday range or list followed by a clock drops the clock or picks a past day. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `de lunes a viernes a las ocho de la mañana avísame` gives 2017-07-03 00:00 to 2017-07-03 08:01 and `avísame` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
 
 - An approximate clock such as `about nine` is not read. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `avíseme de lunes a viernes por la mañana tipo 7` gives 2017-07-03 00:00 to 2017-07-04 00:00 and `avíseme de a viernes por la mañana tipo 7` left over. [#1011](https://github.com/TigreGotico/chronologia/issues/1011)
-
-- A day-part phrase after a noun reads as the morning, and a week phrase breaks the clock. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `léeme las alarmas de mañana` gives 2017-06-27 06:00 to 2017-06-27 12:00 and `léeme las alarmas` left over. [#1014](https://github.com/TigreGotico/chronologia/issues/1014)
-
-- A clock form reads wrong or not at all. Example (reader `extract_timespan`, lang `es`, anchor 2024-06-15 10:00): `11 55 de la tarde` gives no reading. [#1032](https://github.com/TigreGotico/chronologia/issues/1032)
 
 - A day word with an early, late or part-of-day word gives midnight. Example (reader `extract_timespan`, lang `es`, anchor 1998-01-01 00:00): `ayer noche` gives 1997-12-31 00:00 to 1998-01-01 00:00 and `noche` left over. [#1033](https://github.com/TigreGotico/chronologia/issues/1033)
 
@@ -147,11 +149,9 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A count later in the sentence drops the clock. Example (reader `extract_timespan`, lang `es-es`, anchor 2026-09-25 12:00): `mañana a las 3 de la tarde compra las 3 cosas` gives 2026-09-26 00:00 to 2026-09-27 00:00 and `a las 3 de la tarde compra las 3 cosas` left over. [#1199](https://github.com/TigreGotico/chronologia/issues/1199)
 
-- A part of the day after a clock or a weekday stays in the remainder. Example (reader `extract_timespan`, lang `es-ES`, anchor 2026-10-17 12:00): `a las 8 en la mañana` gives 2026-10-18 08:00 to 2026-10-18 08:01 and `en la mañana` left over. [#1200](https://github.com/TigreGotico/chronologia/issues/1200)
-
 - A day-labelled range start next to a clock with a day part reads as an hour. Example (reader `extract_timespan`, lang `es`, anchor 2026-01-30 10:00): `entre el día 3 y las 5 de la tarde` gives 2026-01-30 15:00 to 2026-01-30 17:01. [#1229](https://github.com/TigreGotico/chronologia/issues/1229)
 
-- A part of the day before a clock reads only the date. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `mañana tarde a las 5` gives 2026-11-23 00:00 to 2026-11-24 00:00 and `tarde a las 5` left over. [#1299](https://github.com/TigreGotico/chronologia/issues/1299)
+- A part of the day before a clock reads the clock in the wrong half of the day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `mañana tarde a las 5` gives 2026-11-23 05:00 to 2026-11-23 05:01. [#1299](https://github.com/TigreGotico/chronologia/issues/1299)
 
 - The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 23:00): `a las 8 hrs. de la noche` gives 2026-11-23 08:00 to 2026-11-23 08:01 and `hrs. de la noche` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
 

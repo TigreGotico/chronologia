@@ -160,7 +160,7 @@ One sentence covers all of it. The whole library upholds this invariant: **a spa
 
 The JDN hub, the type system and the scope boundaries exist to keep that promise.
 
-## Reference: the six registries
+## Reference: the registries
 
 | registry | holds | keyed by |
 |---|---|---|
@@ -169,9 +169,18 @@ The JDN hub, the type system and the scope boundaries exist to keep that promise
 | `REGNAL_SEQUENCES` | successions of reigns | sequence name |
 | `DAY_CYCLES` | the week and its cousins | cycle name |
 | `DAY_SUBDIVISIONS` | alternative divisions of the day | subdivision name |
+| `YEAR_CYCLES` | cycles of years, as the sexagenary cycle | cycle name |
+| `UNEQUAL_HOUR_SYSTEMS` | systems that divide daylight and night into twelve hours each | system name |
+| `CLOCK_CONVENTIONS` | clocks counted from sunset or sunrise | convention name |
 | `TIMELINES` | jurisdictions' calendar reforms | jurisdiction key |
+| `PERIODS` | named periods, as the geological eras (see [deep-time.md](deep-time.md)) | period name |
+| `COSMIC_PERIODS` | named periods of the early universe | period name |
+| `COSMOLOGIES` | parameter sets for cosmic time | model name |
+| `AXES` | day axes, as the Earth day and the Mars sol | axis name |
+| `MISSION_ERAS` | spacecraft mission clocks | mission name |
+| `CONVENTIONS` and `ASR_METHODS` | prayer-time angle conventions and afternoon-prayer shadow methods | method name |
 
-Named periods live in a seventh registry, `PERIODS` (see [deep-time.md](deep-time.md)). Every entry in every registry converts through the same JDN hub, and every shipped number traces to a cited source.
+Every entry in every registry converts through the same JDN hub, and every shipped number traces to a cited source. To list the registry names that the package exports, run `python -c "import chronologia as c; print(sorted(n for n in dir(c) if n.isupper() and isinstance(getattr(c, n), dict)))"`.
 
 ---
 [← Command line](command-line.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)

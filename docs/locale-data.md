@@ -19,7 +19,7 @@ Each file has one job. A change to a file changes only what that file drives.
 | `<slot>.voc` | `locale/<code>/` | The surface words of one slot, one word per line. A `#` header says where the words come from. |
 | `lang.json` | `locale/<code>/` | Tokenizer options, the constructions that the language enables and their orders, calendar conventions and the number fold. |
 | `zone_cities.json` | `locale/<code>/` | The cities and the time cues that make a clock time zone-qualified. |
-| `spoken.json` | `locale/pt/` | The writer data of [`chronologia.spoken`](spoken.md). |
+| `spoken.json` | `locale/<code>/` | The writer data of [`chronologia.spoken`](spoken.md). |
 | `<code>.tab` | `holiday_data/` | The holiday rules of one jurisdiction, with their source. See [civil holidays](civil-holidays.md). |
 | `*.tab` | `calendar_data/` | Calendar tables, such as the Umm al-Qura months and the Attic archons. |
 | `branch_priors.json` | `data/` | The priors and the cut-offs of the [confidence score](extraction-confidence.md). |

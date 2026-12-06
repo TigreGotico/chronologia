@@ -14,7 +14,7 @@ The test suite scores the [chronologia-benchmark](https://huggingface.co/dataset
 
 ## What the dataset is
 
-The dataset has 96,457 rows in 19 benches and 55 languages, with one parquet file for each language in `data/`. Each row has an `id` and a `kind` (`date`, `span`, `duration` or `rrule`). Each row has a phrase, an anchor time and a gold reading. The gold is a date, a date and time, a day part, a month, a span, a duration, a recurrence rule or a UTC instant. Some golds also give the text that must stay after the date is removed.
+The dataset has 96,435 rows in 19 benches and 55 languages, with one parquet file for each language in `data/`. Each row has an `id` and a `kind` (`date`, `span`, `duration` or `rrule`). Each row has a phrase, an anchor time and a gold reading. The gold is a date, a date and time, a day part, a month, a span, a duration, a recurrence rule or a UTC instant. Some golds also give the text that must stay after the date is removed.
 
 A language model wrote the phrases. Thus the dataset is a regression set. It shows when the behaviour of the library changes. Do not use its counts as a held-out accuracy claim.
 

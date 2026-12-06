@@ -140,11 +140,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `it`, anchor 2026-09-25 12:00): `alle 8.30` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
-- A part of the day said alone gives no reading. Example (reader `extract_timespan`, lang `it`, anchor 2017-06-27 13:04): `stasera` gives no reading. [#1103](https://github.com/TigreGotico/chronologia/issues/1103)
-
 - A day-labelled range start next to a clock with a day part reads as an hour. Example (reader `extract_timespan`, lang `it`, anchor 2026-01-30 10:00): `tra il giorno 10 e le 8 di sera` gives 2026-01-30 22:00 to 2026-01-31 20:01. [#1229](https://github.com/TigreGotico/chronologia/issues/1229)
-
-- A spelled evening clock with `meno un quarto` gives no reading. Example (reader `extract_timespan`, lang `it`, anchor 2026-10-17 12:00): `stasera dieci meno un quarto` gives no reading. [#1234](https://github.com/TigreGotico/chronologia/issues/1234)
 
 **Dates, ranges and weeks**
 

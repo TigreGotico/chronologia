@@ -161,10 +161,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
-- A day word with a part of the day loses the clock. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `weck mich morgen früh um halb sieben` gives 2017-06-28 00:00 to 2017-06-29 00:00 and `weck mich früh um halb sieben` left over. [#1016](https://github.com/TigreGotico/chronologia/issues/1016)
-
-- A day word with an early, late or part-of-day word gives midnight. Example (reader `extract_timespan`, lang `de`, anchor 2117-09-03 13:30): `morgen früh um 6 uhr` gives 2117-09-04 00:00 to 2117-09-05 00:00 and `früh um 6 uhr` left over. [#1033](https://github.com/TigreGotico/chronologia/issues/1033)
-
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 8.15` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 - A night clock with minutes gives the morning hour, where the same clock without minutes gives the evening hour. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `um 11:00 nachts` gives 2017-06-28 11:00 to 2017-06-28 11:01. [#1079](https://github.com/TigreGotico/chronologia/issues/1079)

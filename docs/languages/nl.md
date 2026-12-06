@@ -131,7 +131,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - An evening word after `vandaag` gives the morning hour. [#1081](https://github.com/TigreGotico/chronologia/issues/1081)
 
-- An evening word before the clock does not read as one time. Example (reader `extract_timespan`, lang `nl`, anchor 2017-06-27 13:04): `vandaag 's avonds om 8:00` gives 2017-06-27 00:00 to 2017-06-28 00:00 and `s avonds om 8:00` left over. [#1134](https://github.com/TigreGotico/chronologia/issues/1134)
+- An evening word before the clock stays in the remainder. Example (reader `extract_timespan`, lang `nl`, anchor 2017-06-27 13:04): `vandaag 's avonds om 8:00` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `s avonds` left over. [#1134](https://github.com/TigreGotico/chronologia/issues/1134)
 
 - The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `nl`, anchor 2026-11-22 23:00): `om 8 u. 's avonds` gives 2026-11-23 08:00 to 2026-11-23 08:01 and `u. 's avonds` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
 
@@ -146,8 +146,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 **Offsets, lengths and holidays**
 
 - A counted offset reads wrong. Example (reader `extract_timespan`, lang `nl`, anchor 1998-01-01 00:00): `-1 uur` gives 1998-01-01 01:00 to 1998-01-01 01:01. [#1202](https://github.com/TigreGotico/chronologia/issues/1202)
-
-- `five minutes past the hour` adds an hour. Example (reader `extract_duration`, lang `nl`, anchor 2017-06-27 13:04): `vijf minuten na het uur` gives a length of 65 min and `na` left over. [#1206](https://github.com/TigreGotico/chronologia/issues/1206)
 
 **Recurrence**
 

@@ -42,7 +42,7 @@ The result is a **span**: a stretch of time with a start and an end, not an inst
 
 ## The guides, in reading order
 
-Each page ends with links to the previous and the next page in this order.
+Each page above the language provenance pages ends with links to the previous and the next page in this order. The language provenance pages are the exception: after [languages/index.md](languages/index.md), their footers chain by the English name of the language, from Albanian to West Frisian.
 
 ### Orientation
 

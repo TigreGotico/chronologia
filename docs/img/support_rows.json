@@ -19,7 +19,7 @@
   "ranges": 172,
   "recurrence": 42,
   "holidays": 621,
-  "spoken": 0
+  "spoken": 171
  },
  {
   "locale": "fr",
@@ -30,7 +30,7 @@
   "ranges": 340,
   "recurrence": 39,
   "holidays": 451,
-  "spoken": 0
+  "spoken": 151
  },
  {
   "locale": "it",
@@ -41,7 +41,7 @@
   "ranges": 140,
   "recurrence": 18,
   "holidays": 341,
-  "spoken": 0
+  "spoken": 76
  },
  {
   "locale": "de",
@@ -52,7 +52,7 @@
   "ranges": 413,
   "recurrence": 40,
   "holidays": 768,
-  "spoken": 0
+  "spoken": 136
  },
  {
   "locale": "nl",
@@ -63,7 +63,7 @@
   "ranges": 313,
   "recurrence": 11,
   "holidays": 696,
-  "spoken": 0
+  "spoken": 90
  },
  {
   "locale": "da",
@@ -74,7 +74,7 @@
   "ranges": 345,
   "recurrence": 19,
   "holidays": 391,
-  "spoken": 0
+  "spoken": 80
  },
  {
   "locale": "kab",
@@ -85,7 +85,7 @@
   "ranges": 6,
   "recurrence": 8,
   "holidays": 7,
-  "spoken": 0
+  "spoken": 78
  },
  {
   "locale": "hi",

@@ -165,8 +165,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A date built from two parts loses one of them. Example (reader `extract_timespan`, lang `he`, anchor 2017-06-27 13:04): `תזכיר לי בעוד שלושה ימים בשעה 15:30` gives 2017-06-30 13:04 to 2017-07-01 13:04 and `תזכיר לי בשעה 15:30` left over. [#1034](https://github.com/TigreGotico/chronologia/issues/1034)
-
 - A word with the prefix ו or ל is not read. Example (reader `extract_timespan`, lang `he`, anchor 2017-06-27 13:04): `בעוד שעה ורבע` gives 2017-06-27 14:04 to 2017-06-27 15:04 and `ורבע` left over. [#1207](https://github.com/TigreGotico/chronologia/issues/1207)
 
 ---
