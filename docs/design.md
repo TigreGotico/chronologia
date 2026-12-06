@@ -180,7 +180,7 @@ The JDN hub, the type system and the scope boundaries exist to keep that promise
 | `MISSION_ERAS` | spacecraft mission clocks | mission name |
 | `CONVENTIONS` and `ASR_METHODS` | prayer-time angle conventions and afternoon-prayer shadow methods | method name |
 
-Every entry in every registry converts through the same JDN hub, and every shipped number traces to a cited source. To list the registry names that the package exports, run `python -c "import chronologia as c; print(sorted(n for n in dir(c) if n.isupper() and isinstance(getattr(c, n), dict)))"`.
+Every entry in every registry converts through the same JDN hub, and every shipped number traces to a cited source. To list every dict that the package exports, registries included, run `python -c "import chronologia as c; print(sorted(n for n in dir(c) if n.isupper() and not n.startswith('_') and isinstance(getattr(c, n), dict)))"`.
 
 ---
 [← Command line](command-line.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)

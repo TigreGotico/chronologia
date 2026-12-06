@@ -22,7 +22,7 @@ A counted week, month or year is the anchor plus the count. "In 2 weeks" is the 
 
 ## B. A named period is the calendar unit
 
-"Next week" is the calendar week after the anchor's week, starting on the first weekday of the locale. In the same way, "last month" is the previous calendar month. A rolling seven days is not a named period: `la semana vinient` (next week) said on Tuesday 2017-06-27 starts on Monday 2017-07-03, not on 2017-07-04. The first weekday is the `week_start` convention of the locale. To read it, run `python -c "from chronologia.extract.loader import load_lang_spec; print(load_lang_spec('ar').conventions.week_start)"`.
+"Next week" is the calendar week after the anchor's week, starting on the first weekday of the locale. In the same way, "last month" is the previous calendar month. A rolling seven days is not a named period: Aragonese `la semana vinient` (next week) said on Tuesday 2017-06-27 starts on Monday 2017-07-03, not on 2017-07-04. The first weekday is the `week_start` convention of the locale. To read it for Aragonese, run `python -c "from chronologia.extract.loader import load_lang_spec; print(load_lang_spec('an').conventions.week_start)"`.
 
 ## C. `prefer_future` means the next occurrence
 
