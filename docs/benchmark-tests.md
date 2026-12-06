@@ -35,13 +35,13 @@ The test also prints each count that is different from the floor.
 
 The figure adds the rows of the date benches for each leader locale. It leaves out the corpus tests and the benches that do not read one date for each row. Because a language model wrote the rows, the shares show how much of the regression set the library reads. They are not a held-out accuracy.
 
-![Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.3 percent, fr 93.2, pt-BR 92.7, de 92.4, it 92.2. mwr is lowest at 54.9 percent, kab 73.7.](img/outcomes.png)
+![Share of benchmark rows read correctly by leader locale. pt-PT is highest at 94.4 percent, fr 93.3, pt-BR 92.7, de 92.4, it 92.2. mwr is lowest at 54.9 percent, kab 74.0.](img/outcomes.png)
 
 `img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The rest of each bar is every other outcome: wrong, none, and the three remainder outcomes.
 
 The second figure shows the `no_date_false_dates` count of each leader locale: the number of no-date rows where the reader gave a date. The count is a ceiling in the test, so a lower bar is better. The figure gives counts, not shares, because `floors.json` does not hold the number of no-date rows of each locale.
 
-![False dates on no-date rows by leader locale. kab is highest at 9, pt-BR 8, es-CO 7, da 4. de is lowest at 0, fr and bn 1, mwr 4.](img/false_dates.png)
+![False dates on no-date rows by leader locale. pt-BR is highest at 8, hi 6, es-CO and kab 5, da 4. de is lowest at 0, fr and bn 1, mwr 4.](img/false_dates.png)
 
 `img/plot_outcomes.py` makes this figure from the same file.
 
