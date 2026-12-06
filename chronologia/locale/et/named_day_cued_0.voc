@@ -1,5 +1,5 @@
 # Day adjectives that read as today only with a cue after them
-# (timespan._cued_day_veto), as their frequent sense is "present-day".
+# (vetoes._cued_day_veto), as their frequent sense is "present-day".
 # Present-day sense: EKI õigekeelsussõnaraamat "tänane", example "Tänane pensionisüsteem" glossed "nüüdne, praegune".
 # Adjective "tänane" (of today), ÕS type 10, genitive -se: the lemma, its genitive and the
 # translative and terminative forms in the entry examples.

@@ -1,5 +1,5 @@
 # Day adjectives that read as today only with a cue after them
-# (timespan._cued_day_veto), as their frequent sense is "present-day".
+# (vetoes._cued_day_veto), as their frequent sense is "present-day".
 # The en.wiktionary.org entry lists "today's" only; the present-day use
 # ("сьогоднішній світ") is gated the same way.
 # Source: en.wiktionary.org, entry "сьогоднішній", Ukrainian declension table.

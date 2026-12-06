@@ -36,7 +36,7 @@ ROOT CAUSE (two distinct bugs, both closed here):
    matcher's longest-span contest -- even when "antes"/"después" (before/
    after) precedes it, where "de" is obviously the "antes DE" preposition
    glue, not the daypart's "of". Fixed by a new pre-selection veto,
-   ``timespan._relday_daypart_homograph_veto`` (wired into
+   ``vetoes._relday_daypart_homograph_veto`` (wired into
    ``_candidate_veto``): a ``daypart_ref`` match is declined when its
    DAYPART token surface is ALSO a DAY_WORD surface AND is immediately
    preceded by a "before"/"after" connector -- "antes de mañana" can never

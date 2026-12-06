@@ -28,15 +28,16 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
                                           _RANGE_TO, _conn_surfaces,
-                                          _exclusion_vetoes, _extract_range,
+                                          _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
                                           _is_whole_duration, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
-                                          _refused, _refused_reason_veto,
                                           _reason_flag, extract_timespan)
+from chronologia.extract.vetoes import (_exclusion_vetoes, _refused,
+                                        _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                      Recurrence)
 from chronologia.recurrence import every as _build_every
