@@ -1,7 +1,7 @@
 [
  {
   "locale": "pt-PT",
-  "false_dates": 9
+  "false_dates": 4
  },
  {
   "locale": "pt-BR",
@@ -9,7 +9,7 @@
  },
  {
   "locale": "es-CO",
-  "false_dates": 8
+  "false_dates": 7
  },
  {
   "locale": "fr",
@@ -17,11 +17,11 @@
  },
  {
   "locale": "it",
-  "false_dates": 4
+  "false_dates": 3
  },
  {
   "locale": "de",
-  "false_dates": 5
+  "false_dates": 0
  },
  {
   "locale": "nl",
@@ -29,7 +29,7 @@
  },
  {
   "locale": "da",
-  "false_dates": 18
+  "false_dates": 4
  },
  {
   "locale": "kab",
@@ -37,7 +37,7 @@
  },
  {
   "locale": "hi",
-  "false_dates": 11
+  "false_dates": 6
  },
  {
   "locale": "bn",

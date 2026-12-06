@@ -3,7 +3,7 @@
   "locale": "pt-PT",
   "benches": 16,
   "rows": 1850,
-  "correct_percent": 94.1
+  "correct_percent": 94.3
  },
  {
   "locale": "pt-BR",
@@ -14,8 +14,8 @@
  {
   "locale": "es-CO",
   "benches": 12,
-  "rows": 1041,
-  "correct_percent": 85.8
+  "rows": 1040,
+  "correct_percent": 85.9
  },
  {
   "locale": "fr",
@@ -27,13 +27,13 @@
   "locale": "it",
   "benches": 16,
   "rows": 1816,
-  "correct_percent": 90.7
+  "correct_percent": 92.2
  },
  {
   "locale": "de",
   "benches": 16,
   "rows": 1781,
-  "correct_percent": 90.5
+  "correct_percent": 91.3
  },
  {
   "locale": "nl",
@@ -44,8 +44,8 @@
  {
   "locale": "da",
   "benches": 16,
-  "rows": 1853,
-  "correct_percent": 79.2
+  "rows": 1841,
+  "correct_percent": 79.7
  },
  {
   "locale": "kab",
@@ -56,8 +56,8 @@
  {
   "locale": "hi",
   "benches": 16,
-  "rows": 1713,
-  "correct_percent": 83.3
+  "rows": 1708,
+  "correct_percent": 84.0
  },
  {
   "locale": "bn",

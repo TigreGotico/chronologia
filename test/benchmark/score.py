@@ -21,7 +21,7 @@ from pathlib import Path
 from chronologia import Reason, extract_duration, extract_recurrence, extract_timespan
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
-REVISION = "bc3ff06f1fb52b897122e3d71e64928dfc4addd4"
+REVISION = "0cecc45ad59b6f5f56040ae1b1e31587b859d07f"
 #: the reasons the consumers refuse: a weak reading counts as no reading
 REFUSE = frozenset(Reason)
 COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]

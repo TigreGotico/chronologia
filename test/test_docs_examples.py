@@ -120,5 +120,6 @@ def test_false_dates_figure_data_matches_the_floors():
     # the alt text gives each number after its locale
     for locale in ("fr", "es-CO", "da", "bn", "mwr"):
         assert re.search(rf"\b{locale}\b[^,.\d]*\b{by_locale[locale]}\b", alt), locale
-    assert by_locale["it"] == by_locale["mwr"]
+    top = max(by_locale.values())
+    assert all(re.search(rf"\b{loc}\b", alt) for loc, n in by_locale.items() if n == top)
 
