@@ -18,6 +18,14 @@
         "before QUANT UNIT MARKER"
       ]
     },
+    "decade_ref": {
+      "orders": [
+        "article? PART of? DECADE",
+        "PART? DECADE",
+        "article? PART of? NUM plural",
+        "PART? NUM plural"
+      ]
+    },
     "weekend_ref": {
       "orders": [
         "REL_MARKER WEEKEND",

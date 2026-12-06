@@ -68,6 +68,10 @@ The `morgen` band is transcribed in `chronologia/dayparts.py`. `klokken ni om mo
 
 **Fuzzy month parts** are `begyndelsen af`, `midten af` and `slutningen af`.
 
+**Spoken decades** read the definite plural of the tens word, which Den Danske Ordbog glosses as the decade (`firserne`, the years 1980-1989): `tyverne` through `halvfemserne` resolve to the 1920s through the 1990s, also inside a sentence (`han blev født i halvfjerdserne`, with `han blev født i` in the remainder). The early, mid and late thirds take the period-part words: `begyndelsen af firserne` is 1980-1983, `midten af tresserne` 1963-1967 and `i de sene firserne` 1987-1990. The bare cardinals `firs` and `halvfems` stay numbers.
+
+**Digit decades** take the ending `erne` as their plural marker, the way Retskrivningsordbogen writes them with an apostrophe (`1980'erne`, `80'erne`): both resolve to 1980-1990, and `slutningen af 90'erne` to 1997-2000. Without the ending `1980` stays the single year.
+
 **The ordinal-last determiner** is `sidste`, so `sidste mandag i maj` resolves. The vocabulary file cites Den Danske Ordbog.
 
 **`halvanden`**, the ordinary Danish word for 1.5 (Den Danske Ordbog, from Old Norse *halfr annarr*), is declared as the `1.5` quantifier. numtag reads it as the fraction 1.5, not as a bare `0.5`. `halvanden time siden` resolves to 1.5 hours ago rather than half an hour ago.
@@ -85,8 +89,6 @@ Den Danske Ordbog is the source named in the day-part and `sidste` vocabulary he
 The clock words, the range markers, the seasons and the holiday vocabulary record no source. Most weekday and month names cite Unicode CLDR 47.
 
 ## What refuses
-
-**Decades.** `80'erne` and `firserne` return nothing. The locale declares no decade construction. Bokmål declares one and reads `80-tallet`.
 
 **A bare duration.** `to uger` returns nothing. A quantity with no direction marker is still only a quantity.
 
@@ -128,14 +130,16 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span.start_datetime.isoformat(), rest
     ('2017-06-27T12:45:00', '')
     >>> anchor = datetime(2017, 6, 27, 13, 4)
-    >>> extract_timespan("80'erne", "da", anchor) is None
-    True
+    >>> span, rest = extract_timespan("80'erne", "da", anchor)
+    >>> span.start.year, span.end.year, rest
+    (1980, 1990, '')
     >>> extract_timespan('en kold morgen i februar', "da", anchor) is None
     True
     >>> extract_timespan('en aften i maj', "da", anchor) is None
     True
-    >>> extract_timespan('firserne', "da", anchor) is None
-    True
+    >>> span, rest = extract_timespan('firserne', "da", anchor)
+    >>> span.start.year, span.end.year, rest
+    (1980, 1990, '')
     >>> extract_timespan('to uger', "da", anchor) is None
     True
     >>> extract_timespan('i morges', "da", anchor) is None

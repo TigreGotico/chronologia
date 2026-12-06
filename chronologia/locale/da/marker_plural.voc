@@ -1,0 +1,4 @@
+# Retskrivningsordbogen writes the decade with an apostrophe before the
+# definite plural ending: 1980'erne, 80'erne ("firserne"). The tokenizer
+# splits the apostrophe off, so the ending is read as its own token.
+erne
