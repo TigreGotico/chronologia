@@ -264,6 +264,10 @@ class Conventions:
     # "12 Uhr" with no day-part word names noon: DWDS, "Mittag", 1a: "Mitte des
     # Tages, (etwa) 12 Uhr".  Midnight takes a night word ("zwölf Uhr nachts").
     lone_twelve_noon: bool = False
+    # The clock word ("Uhr") marks the 24-hour clock: German "9 Uhr" is 09:00
+    # and "21 Uhr" is 21:00, so a clock that carries the word has no second,
+    # twelve-hour reading (ruling 17 reads only a lone hour with no clock word).
+    clock_word_24h: bool = False
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the

@@ -27,7 +27,7 @@ def test_interval_is_not_a_clock(text):
     ("um ein Uhr", 1, 0),
     ("Der Zug fährt um eins ab", 1, 0),
     ("Um eins kommt die Terz", 1, 0),
-    ("um acht Uhr dreißig", 20, 30),
+    ("um acht Uhr dreißig", 8, 30),
     ("Um fünf kleine Kinder abholen.", 17, 0),
     ("Um vier kleine Runde im Park.", 16, 0),
     ("Um drei Sekunden schneller als gestern", 15, 0),
