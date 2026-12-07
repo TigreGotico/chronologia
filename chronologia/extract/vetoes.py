@@ -1133,6 +1133,27 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     return prev.text in determiners or prev.spelled in determiners
 
 
+def _article_month_veto(tokens, match, spec) -> bool:
+    """True for a date that starts at a spelled word of
+    ``marker_article_not_day.voc`` before a month name, or that is that month
+    name alone.
+
+    The tokenizer folds the article "en" into the number 1, so Danish "en
+    august skikkelse" reads as 1 August, or as August after the article.  The
+    language writes a day as an ordinal ("den 1. august", "den første
+    august"), so the spelled article is no day, and the month after it is the
+    adjective.  A digit 1 has no spelled form and keeps its reading.
+    """
+    words = spec.connectors.get("article_not_day")
+    b = match.span[0]
+    if not words:
+        return False
+    if tokens[b].spelled in words and b + 1 < len(tokens) and tokens[b + 1].text in spec.months:
+        return True
+    return (b > 0 and match.span[1] - b == 1 and tokens[b - 1].spelled in words
+            and tokens[b].text in spec.months)
+
+
 def _land_measure_veto(tokens, match, spec) -> bool:
     """True for a one-word reading that names a land measure.
 
@@ -1231,7 +1252,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
             or _noun_homograph_veto(tokens, match, spec)
-            or _land_measure_veto(tokens, match, spec))
+            or _land_measure_veto(tokens, match, spec)
+            or _article_month_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
