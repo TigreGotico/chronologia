@@ -212,11 +212,19 @@ def _is_prepared_for(tokens: Tuple[Token, ...], i: int) -> bool:
 
 
 def _is_averted(tokens: Tuple[Token, ...], i: int) -> bool:
-    """A genitive कल and "से बचाने के लिए" in its clause: "कल की धूप से
-    बचाने के लिए"."""
+    """A genitive कल and "से बचाने के लिए" in a present-tense clause: "कल
+    की धूप से बचाने के लिए किसान फसल ढक रहे हैं".
+
+    A perfective main verb ("हम दुकान में रुके") fits a hazard of either
+    day, and its forms are an open set, so the clause must hold a present
+    auxiliary and no agent in ने or past participle of होना.
+    """
     if i + 1 >= len(tokens) or tokens[i + 1].text not in _GENITIVE:
         return False
     lo, words = _clause(tokens, i)
+    if (not _PRESENT_AUX.intersection(words) or _AGENT.intersection(words)
+            or _PERFECTIVE.intersection(words)):
+        return False
     return any(words[k - 1:k + 3] == ("से", w, "के", "लिए")
                for k, w in enumerate(words) if k > i - lo + 1 and w in _AVERT)
 
