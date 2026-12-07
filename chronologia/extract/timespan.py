@@ -2447,7 +2447,7 @@ def _fold_day_early(tokens, span, consumed, spec):
     if last + 1 >= len(tokens):
         return span, consumed
     word = tokens[last + 1]
-    if word.index in consumed or word.text not in early:
+    if word.index in consumed or word.text not in early or word.break_before:
         return span, consumed
     start = span.start
     if start is None or span.end is None:
@@ -4346,6 +4346,18 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             touching = [d for d in dates if _adjacent(d[0], dayparts[0][0])]
             if len(touching) == 1 and touching[0] is dates[0]:
                 eff_dates = touching
+    # a later day part in another clause does not take the band off the day
+    # part that touches the date: "i morgen tidlig, ... i aften"
+    eff_dayparts = dayparts
+    if len(eff_dates) == 1 and len(dayparts) > 1 and not clocks:
+        date = eff_dates[0][0]
+        touching = [p for p in dayparts if _adjacent(date, p[0])]
+        if (len(touching) == 1 and date.span[1] <= touching[0][0].span[0]
+                and all(p is touching[0] or any(
+                    tokens[i].break_before
+                    for i in range(touching[0][0].span[1], p[0].span[0] + 1))
+                    for p in dayparts)):
+            eff_dayparts = touching
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
     # week back to one minute (or one band) on its Monday and swallow the clock
@@ -4477,15 +4489,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         res = compose_date_clock(eff_dates[0][1], clk_res, night_after)
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], clk_match)
-    elif (not _week and len(dayparts) == 1 and len(eff_dates) == 1
+    elif (not _week and len(eff_dayparts) == 1 and len(eff_dates) == 1
             and not clocks
-            and _adjacent(eff_dates[0][0], dayparts[0][0])):
-        name = engine.spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
+            and _adjacent(eff_dates[0][0], eff_dayparts[0][0])):
+        name = engine.spec.dayparts[eff_dayparts[0][0].slots["DAYPART"].text]
         res = compose_date_daypart(
-            eff_dates[0][1], dayparts[0][1], name,
+            eff_dates[0][1], eff_dayparts[0][1], name,
             after_evening=eff_dates[0][0].construction in _NIGHT_AFTER_DAYS)
         rep = eff_dates[0][0]
-        glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
+        glue_consumed = _composition_glue(eff_dates[0][0], eff_dayparts[0][0])
     elif (len(clocks) == 1 and len(eff_dates) == 1
             and eff_dates[0][0].construction == "season_ref"
             and not _framed_by_in(eff_dates[0][0])

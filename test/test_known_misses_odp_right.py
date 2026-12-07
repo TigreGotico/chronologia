@@ -24,7 +24,6 @@ def xf(issue, cause):
 
 
 DAY = "inflected day word gives no reading"
-DAYPART = "daypart after tomorrow dropped, reads 00:00"
 MWR = "winter plus one reads today 00:00"
 KAB = "ccetwa as rain reads as the winter season"
 HOLIDAY = "holiday in a habitual sentence reads the date"
@@ -38,9 +37,9 @@ DATE_CASES = [
 ]
 
 DAYPART_CASES = [
-    pytest.param("Jeg skal hente min søster i lufthavnen i morgen tidlig, så jeg må nok gå tidligt i seng i aften.", "da", marks=xf(1845, DAYPART), id="da-morgen-tidlig"),
-    pytest.param("Mañana temprano me toca llevar el carro al taller porque está sonando muy raro el motor.", "es-CO", marks=xf(1845, DAYPART), id="es-CO-manana-temprano-1"),
-    pytest.param("Mi tía nos va a traer unos tamales recién hechos mañana temprano, así que no se le ocurra desayunar antes, mijo.", "es-CO", marks=xf(1845, DAYPART), id="es-CO-manana-temprano-2"),
+    pytest.param("Jeg skal hente min søster i lufthavnen i morgen tidlig, så jeg må nok gå tidligt i seng i aften.", "da", id="da-morgen-tidlig"),
+    pytest.param("Mañana temprano me toca llevar el carro al taller porque está sonando muy raro el motor.", "es-CO", id="es-CO-manana-temprano-1"),
+    pytest.param("Mi tía nos va a traer unos tamales recién hechos mañana temprano, así que no se le ocurra desayunar antes, mijo.", "es-CO", id="es-CO-manana-temprano-2"),
 ]
 
 NONE_CASES = [
