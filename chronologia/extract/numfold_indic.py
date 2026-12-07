@@ -92,6 +92,7 @@ _DATIVE = _surfaces("marker_tense_dative.voc")
 _AGENT = _surfaces("marker_tense_agent.voc")
 _PROGRESSIVE = _surfaces("marker_tense_progressive.voc")
 _PREPARATION = _surfaces("marker_tense_preparation.voc")
+_AVERT = _surfaces("marker_tense_avert.voc")
 _PERFECTIVE = _surfaces("marker_tense_perfective.voc")
 _NOUN_LINK = _surfaces("marker_relative.voc") | _surfaces("marker_noun_link.voc")
 _READY = _surfaces("marker_tense_ready.voc")
@@ -210,6 +211,16 @@ def _is_prepared_for(tokens: Tuple[Token, ...], i: int) -> bool:
     return "लिए" in words and ready and bool(_PRESENT_AUX.intersection(words))
 
 
+def _is_averted(tokens: Tuple[Token, ...], i: int) -> bool:
+    """A genitive कल and "से बचाने के लिए" in its clause: "कल की धूप से
+    बचाने के लिए"."""
+    if i + 1 >= len(tokens) or tokens[i + 1].text not in _GENITIVE:
+        return False
+    lo, words = _clause(tokens, i)
+    return any(words[k - 1:k + 3] == ("से", w, "के", "लिए")
+               for k, w in enumerate(words) if k > i - lo + 1 and w in _AVERT)
+
+
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Rewrite कल to yesterday or tomorrow by the tense of the verbs after it.
 
@@ -229,7 +240,8 @@ def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
             not past and _is_necessity(tokens, i)
         ) or (
             not past and (_is_progressive(tokens, i)
-                          or _is_prepared_for(tokens, i))
+                          or _is_prepared_for(tokens, i)
+                          or _is_averted(tokens, i))
         ) or any(
             w.endswith(s) and len(w) > len(s)
             for w in after for s in _FUTURE_SUFFIXES)
