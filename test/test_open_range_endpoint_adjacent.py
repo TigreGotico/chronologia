@@ -13,6 +13,9 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
 XF_1663 = pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason="#1663: an open range opens over a reading that is not next to its marker")
+XF_1858 = pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="#1858: a leading «Til/Till X» before a clause reads as until X, not for X")
 
 
 def _span(text, lang):
@@ -41,19 +44,19 @@ def _span(text, lang):
     # a leading "til"/"till" that a clause follows names the day itself
     pytest.param("da", "Til juleaften har vi tænkt os at tage op i sommerhuset.",
      ((2017, 12, 24, 0, 0), (2017, 12, 25, 0, 0)),
-                 marks=XF_1663),
+                 marks=XF_1858),
     pytest.param("nb", "Til helga har vi planer.",
      ((2017, 7, 1, 0, 0), (2017, 7, 3, 0, 0)),
-                 marks=XF_1663),
+                 marks=XF_1858),
     pytest.param("nn", "Til julaftan har vi tenkt å reise heim.",
      ((2017, 12, 24, 0, 0), (2017, 12, 25, 0, 0)),
-                 marks=XF_1663),
+                 marks=XF_1858),
     pytest.param("sv", "Till julafton tänkte vi åka hem.",
      ((2017, 12, 24, 0, 0), (2017, 12, 25, 0, 0)),
-                 marks=XF_1663),
+                 marks=XF_1858),
     pytest.param("da", "Til påskedag næste år vil vi samle familien.",
      ((2018, 4, 1, 0, 0), (2018, 4, 2, 0, 0)),
-                 marks=XF_1663),
+                 marks=XF_1858),
 ])
 def test_no_open_range_without_adjacent_endpoint(lang, text, gold):
     assert _span(text, lang) == gold
