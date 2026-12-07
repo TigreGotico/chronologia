@@ -230,7 +230,8 @@
     "dmy": true,
     "hemisphere": "north",
     "prefer_future": true,
-    "toward_hour_12h": true
+    "toward_hour_12h": true,
+    "clock_word_24h": true
   },
   "quantifiers": {
     "1": [

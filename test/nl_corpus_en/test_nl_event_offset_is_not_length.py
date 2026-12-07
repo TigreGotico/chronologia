@@ -302,8 +302,9 @@ def test_nl_quarter_hour_offset_spans_like_its_english_form(nl, en):
     ("id", "1 jam lagi", datetime(2026, 1, 30, 11)),
     ("vi", "7 ngày trước", datetime(2026, 1, 23, 10)),
     ("it", "fra un quarto d'ora", datetime(2026, 1, 30, 10, 15)),
-    # a bare clock hour has no date to carry the event: "2 heures" is the next 14:00
-    ("fr", "2 heures", datetime(2026, 1, 30, 14)),
+    # a bare clock hour has no date to carry the event. "heures" is the 24-hour
+    # count (OQLF BDL 21516), so "2 heures" is the next 02:00
+    ("fr", "2 heures", datetime(2026, 1, 31, 2)),
     ("nl", "15 uur", datetime(2026, 1, 30, 15)),
     # "saat 12" is as wide as "3 gün", but it is not the length's words
     ("tr", "3 gün önce saat 12", datetime(2026, 1, 27, 12)),
