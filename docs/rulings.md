@@ -119,6 +119,8 @@ The weekday is that same Friday (ruling 6). The count moves from it even when th
 
 A locale can set `lone_twelve_noon`. A lone twelve is then noon, as written: de "um 12 Uhr" said at 13:04 is 12:00 on the next day, because DWDS, "Mittag", 1a, gives "Mitte des Tages, (etwa) 12 Uhr". A night word still gives midnight ("um zwölf Uhr nachts").
 
+A locale can set `clock_word_24h`. A clock that carries the clock word has one reading: de "um 9 Uhr" said at 13:04 is 09:00 on the next day, and "um 21 Uhr" is 21:00. DIN 5008 writes the 24-hour time as "9 Uhr" and "17:30 Uhr" (de.wikipedia, "Uhrzeit", Schreibweise). That source covers the written digit form only. Spelled forms ("um neun Uhr") follow the benchmark gold: the same page says that spoken German mostly uses the 12-hour count ("Im mündlichen Sprachgebrauch bedient man sich meist des 12-Stunden-Formats", Sprechweise) and gives "fünf Uhr fünfzehn [nachmittags]" for 17:15. The ruling still reads a lone hour with no clock word ("um 9"), and a part of the day still decides ("um 9 Uhr abends" is 21:00).
+
 A digit clock follows ruling 23, and 24-hour hours (13 to 23) are as written. A letter-h clock ("8h", "20h", "6h30") reads as written, because the letter h marks the written 24-hour form. So fr "à 8h" said at 15:00 is 08:00 the next day. Ruling 2 still decides when a bare hour is a clock at all.
 
 **18. pt "quinze dias" is fifteen days**. Priberam s.v. "quinzena", 1: "Período de quinze dias seguidos." No dictionary sense gives "quinze dias" the reading of two weeks, so "daqui a quinze dias" counts fifteen days.
