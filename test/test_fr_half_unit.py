@@ -70,7 +70,7 @@ def numbers(request, monkeypatch):
     ("une demi-heure avant midi", datetime(2026, 12, 4, 11, 30), ""),
     ("dans un demi-siècle", datetime(2076, 12, 4, 10, 0), ""),
     ("il y a un demi-siècle", datetime(1976, 12, 4, 10, 0), ""),
-    ("à trois heures et demie", datetime(2026, 12, 5, 3, 30), ""),
+    ("à trois heures et demie", datetime(2026, 12, 4, 15, 30), ""),
     ("dans une heure et demie", datetime(2026, 12, 4, 11, 30), ""),
     ("demain à midi et demi", datetime(2026, 12, 5, 12, 30), ""),
 ])

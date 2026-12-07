@@ -7,6 +7,11 @@ hour "selon une période de 24 heures, soit de 0 à 23" and spells it out as
 Without the clock word ("à 11") ruling 17 stays, and a part of the day still
 decides ("à 11 heures du soir").
 
+A fraction or a to/past offset ("et quart", "et demie", "moins le quart",
+"moins dix"; de "halb", "Viertel nach", "Viertel vor") marks the spoken
+twelve-hour count (TLFi, "un": "une heure et quart, une heure et demie"), so
+such a clock keeps ruling 17, the same as de "um halb neun".
+
 Anchor: Tuesday 2017-06-27 13:04, so 11:00 has passed today and the next
 11:00 is 2017-06-28.  Every expected value is worked out by hand from it.
 """
@@ -24,9 +29,6 @@ CHANGED = [
     ("à neuf heures", (28, 9, 0)),
     ("à 3 heures", (28, 3, 0)),
     ("à 11 heures 30", (28, 11, 30)),
-    ("à 11 heures et demie", (28, 11, 30)),
-    ("à 11 heures moins le quart", (28, 10, 45)),
-    ("à 9 heures et quart", (28, 9, 15)),
     ("à 12 heures", (28, 12, 0)),
     ("À 11 HEURES", (28, 11, 0)),
     ("aujourd'hui à 9 heures", (27, 9, 0)),
@@ -59,4 +61,25 @@ UNCHANGED = [
 @pytest.mark.parametrize("text,expected", CHANGED + UNCHANGED)
 def test_fr_heures_reads_the_24_hour_clock(text, expected):
     start = extract_timespan(text, "fr", ANCHOR).span.start
+    assert (start.day, start.hour, start.minute) == expected
+
+
+FRACTION_KEEPS_TWELVE = [
+    ("fr", "à 11 heures et demie", (27, 23, 30)),
+    ("fr", "à 11 heures moins le quart", (27, 22, 45)),
+    ("fr", "à 9 heures et quart", (27, 21, 15)),
+    ("fr", "à trois heures et quart", (27, 15, 15)),
+    ("fr", "à trois heures moins dix", (27, 14, 50)),
+    ("fr", "une heure et quart", (27, 13, 15)),
+    ("de", "um halb drei Uhr", (27, 14, 30)),
+    ("de", "um Viertel nach drei Uhr", (27, 15, 15)),
+    ("de", "um Dreiviertel drei Uhr", (27, 14, 45)),
+    ("de", "um Viertel vor drei Uhr", (27, 14, 45)),
+    ("de", "um halb 9 Uhr", (27, 20, 30)),
+]
+
+
+@pytest.mark.parametrize("lang,text,expected", FRACTION_KEEPS_TWELVE)
+def test_a_fraction_keeps_the_next_twelve_reading(lang, text, expected):
+    start = extract_timespan(text, lang, ANCHOR).span.start
     assert (start.day, start.hour, start.minute) == expected
