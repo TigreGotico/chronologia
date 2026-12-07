@@ -120,7 +120,9 @@ def _year(year: int, tag: str, rules: dict,
           case: Optional[str] = None) -> str:
     """The year as one cardinal, or as hundreds where the language says so."""
     spec = rules.get("year_hundreds")
-    if "year_form" in rules:
+    if str(year) in rules.get("year_exact", ()):
+        words = rules["year_exact"][str(year)]
+    elif "year_form" in rules:
         words = spell(str(year), tag, form=SpokenForm(rules["year_form"]),
                       case=case)[0].text
     elif spec is None or not spec["from"] <= year <= spec["to"] \
