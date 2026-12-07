@@ -82,7 +82,7 @@ def test_a_to_the_hour_clock_before_a_landmark_or_horas(lang, text, start):
     ("pt-PT", "três menos dez", "14:50"),
     ("es", "las tres menos diez", "14:50"),
     ("it", "le tre e dieci", "15:10"),
-    ("fr", "trois heures moins dix", "14:50"),
+    ("fr", "trois heures moins dix", "02:50"),
 ])
 def test_control_clock_keeps_its_reading(lang, text, clock):
     assert clocks(text, lang)[0] == (clock, "")

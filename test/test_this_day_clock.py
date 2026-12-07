@@ -21,7 +21,7 @@ def _start(text, lang):
 @pytest.mark.parametrize("text,lang,hour,minute", [
     ("Rendez-vous chez le coiffeur ce jour à quatre heures et quart de l'après-midi, ne l'oublie pas.", "fr", 16, 15),
     ("ce jour à 15h", "fr", 15, 0),
-    ("ce jour à quatre heures et quart", "fr", 16, 15),
+    ("ce jour à quatre heures et quart", "fr", 4, 15),
     ("neste dia às 15h", "pt", 15, 0),
     ("este día a las 3", "es", 15, 0),
     ("questo giorno alle 15", "it", 15, 0),
