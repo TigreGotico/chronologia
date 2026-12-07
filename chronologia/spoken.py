@@ -371,7 +371,8 @@ class _Words(dict):
         else:
             scale, offset = self.entry["n"]
             words = _number(scale * self.minute + offset, self.tag,
-                            self.rules["count_gender"],
+                            self.entry.get("n_gender",
+                                           self.rules["count_gender"]),
                             case=self.entry.get(
                                 "n_case", self.rules.get("count_case")))
         self[key] = words
