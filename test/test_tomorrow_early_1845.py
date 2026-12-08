@@ -44,6 +44,10 @@ CHANGED = [
     ("es", "pasado mañana temprano viajo", band("06-29", 6, 12)),
     ("es", "Mañana por la mañana, y esta tarde descanso.", ES_TOMORROW_MORNING),
     ("es", "MAÑANA TEMPRANO", ES_TOMORROW_MORNING),
+    # the early word wins over a day part in a later clause
+    ("es", "Mañana temprano. Por la tarde descanso.", ES_TOMORROW_MORNING),
+    ("es", "mañana temprano, por la tarde descanso", ES_TOMORROW_MORNING),
+    ("es", "mañana, temprano.", ES_TOMORROW_MORNING),
     # a break after the day: "cedo ou tarde" is "sooner or later"
     ("gl", "mañá, cedo ou tarde", TOMORROW),
 ]
@@ -71,6 +75,12 @@ UNCHANGED = [
     ("es", "mañana por la mañana y por la tarde", TOMORROW),
     ("es", "la fiesta de mañana empieza temprano", TOMORROW),
     ("es", "mañana, temprano o tarde, lo sabremos", TOMORROW),
+    # a day part in the same clause is an alternative or an addition
+    ("es", "mañana temprano o esta noche", TOMORROW),
+    ("es", "mañana temprano y por la tarde", TOMORROW),
+    ("da", "i morgen tidlig eller i aften", TOMORROW),
+    ("da", "i morgen tidlig, om eftermiddagen hviler jeg", TOMORROW),
+    ("gl", "mañá, cedo", band("06-28", 6, 12)),
 ]
 
 

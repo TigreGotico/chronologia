@@ -2436,24 +2436,47 @@ def _fold_day_early(tokens, span, consumed, spec):
     In Galician and Asturian the word names the first hours of the day it
     follows, so a whole-day span narrows to that day's morning band and the
     word is consumed.  A span that is already the morning band ("mañá pola
-    mañá cedo") keeps its value and takes the word.  Any other span, or an
-    "early" word with no bound day before it ("chegou cedo"), is left as it
-    is.  A locale opts in with ``marker_day_early.voc``.
+    mañá cedo") keeps its value and takes the word.  An "early" word with no
+    bound day before it ("chegou cedo") is left as it is.  A locale opts in
+    with ``marker_day_early.voc``.
+
+    After a break the word is the day's only when it closes its clause
+    ("mañá, cedo"); "mañá, cedo ou tarde" is "sooner or later".  A day part
+    later in the word's clause is an alternative or an addition ("mañana
+    temprano o esta noche"), so the day stays whole.  A day part composed
+    onto the day from another clause ("mañana temprano, por la tarde") does
+    not replace the early word: the reading is the morning, and the later
+    day part goes back to the remainder.
     """
     early = spec.connectors.get("day_early", frozenset())
     if not early or not consumed:
         return span, consumed
-    last = max(i for i, t in enumerate(tokens) if t.index in consumed)
-    if last + 1 >= len(tokens):
+    first = next(i for i, t in enumerate(tokens) if t.index in consumed)
+    k = first + 1
+    while (k < len(tokens) and tokens[k].index in consumed
+           and tokens[k].text not in early):
+        k += 1
+    if k >= len(tokens) or tokens[k].text not in early:
         return span, consumed
-    word = tokens[last + 1]
-    if word.index in consumed or word.text not in early or word.break_before:
+    word = tokens[k]
+    closes = k + 1 >= len(tokens) or tokens[k + 1].break_before
+    if word.break_before and not closes:
+        return span, consumed
+    clause_end = next((j for j in range(k + 1, len(tokens))
+                       if tokens[j].break_before), len(tokens))
+    if any(tokens[j].text in spec.dayparts for j in range(k + 1, clause_end)):
         return span, consumed
     start = span.start
     if start is None or span.end is None:
         return span, consumed
     day = AstroDate(start.year, start.month, start.day)
     morning = _daypart_band(day, "morning")
+    later = [i for i, t in enumerate(tokens) if t.index in consumed and i > k]
+    if later:
+        if not any(tokens[j].break_before for j in range(k + 1, later[0] + 1)):
+            return span, consumed
+        return morning, {t.index for t in tokens[first:k + 1]
+                         if t.index in consumed} | {word.index}
     whole_day = (span.start == day
                  and span.end == AstroDate.from_datetime(
                      datetime(day.year, day.month, day.day)
