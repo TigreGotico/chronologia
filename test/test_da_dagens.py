@@ -1,4 +1,4 @@
-"""Danish «dagens» + a day-bound noun reads today, and yields to any other date."""
+"""Danish «dagens» + a day-bound noun reads today, and yields to any other reading."""
 from datetime import datetime
 
 import pytest
@@ -22,13 +22,19 @@ def span(text):
     ("dagens frokost den 3. juli", "2017-07-03T00:00", "2017-07-04T00:00"),
     ("dagens møde kl. 14 i morgen", "2017-06-28T14:00", "2017-06-28T14:01"),
     ("Dagens Nyheder er en avis fra 1868", "1868-01-01T00:00", "1869-01-01T00:00"),
+    ("dagens møde er flyttet til næste uge", "2017-07-03T00:00", "2017-07-10T00:00"),
+    ("dagens møde er i lokale 3", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens tilbud: 2 for 1", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens avis side 12", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens frokost er til 4 personer", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens ret koster 89 kr", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens ret koster otteogfirs kroner", "2017-06-27T00:00", "2017-06-28T00:00"),
 ])
 def test_reads(text, start, end):
     assert span(text) == (start, end)
 
 
 @pytest.mark.parametrize("text", [
-    "dagens ret koster altid 89 kr",
     "Det tåler ikke dagens lys.",
     "I dagens løb skiftede vejret flere gange.",
     "Dagens Danmark er et andet land end før.",

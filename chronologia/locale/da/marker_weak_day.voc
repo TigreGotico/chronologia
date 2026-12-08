@@ -1,4 +1,4 @@
-# Day words that read only when the text has no other date word or number.
+# Day phrases that yield to any other reading of the text, and are no range endpoint.
 # Each is a two-word entry of named_day_0.voc.
 dagens ret
 dagens morgenmad
