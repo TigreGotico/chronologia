@@ -1,0 +1,38 @@
+"""Danish «dagens» + a day-bound noun reads today, and yields to any other date."""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan
+
+ANCHOR = datetime(2017, 6, 27, 9, 0)
+
+
+def span(text):
+    got = extract_timespan(text, "da", ANCHOR)
+    return got and (got.span.start.isoformat()[:16], got.span.end.isoformat()[:16])
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("Dagens ret er stegt flæsk med persillesovs.", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("Har du læst dagens avis?", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("Dagens møde er aflyst.", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("Dagens frokost var god, så jeg tager en portion mere.", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens middag i går var god", "2017-06-26T00:00", "2017-06-27T00:00"),
+    ("dagens frokost den 3. juli", "2017-07-03T00:00", "2017-07-04T00:00"),
+    ("dagens møde kl. 14 i morgen", "2017-06-28T14:00", "2017-06-28T14:01"),
+    ("Dagens Nyheder er en avis fra 1868", "1868-01-01T00:00", "1869-01-01T00:00"),
+])
+def test_reads(text, start, end):
+    assert span(text) == (start, end)
+
+
+@pytest.mark.parametrize("text", [
+    "dagens ret koster altid 89 kr",
+    "Det tåler ikke dagens lys.",
+    "I dagens løb skiftede vejret flere gange.",
+    "Dagens Danmark er et andet land end før.",
+    "Søndagens ret var bedre.",
+])
+def test_no_date(text):
+    assert span(text) is None

@@ -1217,6 +1217,24 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _weak_day_veto(tokens, match, spec) -> bool:
+    """True for a day word of ``marker_weak_day.voc`` when another date word
+    or a digit number is in the text.  A spelled number is often the article
+    ("en portion"), so it does not count.
+
+    Danish "dagens ret" is "today's dish" alone, but in "dagens middag i går"
+    or "Dagens Nyheder er en avis fra 1868" the other date names the time.
+    """
+    weak = spec.connectors.get("weak_day")
+    b, e = match.span
+    if not weak or e - b != 1 or tokens[b].text not in weak:
+        return False
+    return any((w.is_number and not w.spelled)
+               or w.text in spec.named_days or w.text in spec.months
+               or w.text in spec.weekdays or w.text in spec.rel_markers
+               for i, w in enumerate(tokens) if not b <= i < e)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1253,7 +1271,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _indefinite_frame_veto(tokens, match, spec)
             or _noun_homograph_veto(tokens, match, spec)
             or _land_measure_veto(tokens, match, spec)
-            or _article_month_veto(tokens, match, spec))
+            or _article_month_veto(tokens, match, spec)
+            or _weak_day_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
