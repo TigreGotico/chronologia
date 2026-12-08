@@ -789,6 +789,28 @@ def _season_modifier_veto(tokens, match, spec) -> bool:
             and noun.text not in spec.weekdays)
 
 
+def _season_argument_veto(tokens, match, spec) -> bool:
+    """True for a bare season with no postposition after it, in a locale with
+    ``marker_season_postcue.voc``.
+
+    In a language with postpositions a season names a time only with a
+    postposition after it ("सर्दियों में", in winter) or a demonstrative or
+    relative word before it ("इस सर्दी", this winter).  With neither, the
+    season is the subject or the object of its clause: "मुझे सर्दियाँ अधूरी-सी
+    लगती हैं" (winters seem incomplete to me).  A text that is only the
+    season keeps its reading.
+    """
+    posts = spec.connectors.get("season_postcue")
+    if (not posts or match.construction != "season_ref"
+            or set(match.slots) != {"SEASON"} or len(tokens) == 1):
+        return False
+    b, e = match.span
+    if e < len(tokens) and not tokens[e].break_before and tokens[e].text in posts:
+        return False
+    return not (b > 0 and not tokens[b].break_before
+                and tokens[b - 1].text in spec.rel_markers)
+
+
 def _concessive_season_veto(tokens, match, spec) -> bool:
     """True for a bare season governed by a concessive focus particle.
 
@@ -1241,6 +1263,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
             or _season_modifier_veto(tokens, match, spec)
+            or _season_argument_veto(tokens, match, spec)
             or _concessive_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
@@ -1258,7 +1281,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name after a plain time preposition in a clause
-    with a word of ``marker_habitual_adverb.voc``.
+    with a word of ``marker_habitual_adverb.voc`` or a generic predicate.
 
     "o bacalhau nunca falta na consoada" states a custom, not the date of the
     next Christmas Eve.  A name with a year, a demonstrative or an offset has
@@ -1267,8 +1290,9 @@ def _habitual_holiday_veto(tokens, match, spec) -> bool:
     ``marker_habitual_adverb_follow.voc`` ("nunca mais"), a clause with the
     adverb in another clause and an utterance with a number.
     """
-    adverbs = spec.connectors.get("habitual_adverb")
-    if not adverbs or match.construction != "holiday_ref" or set(match.slots) != {"HOLIDAY"}:
+    adverbs = spec.connectors.get("habitual_adverb", frozenset())
+    if (not (adverbs or spec.connectors.get("generic_copula"))
+            or match.construction != "holiday_ref" or set(match.slots) != {"HOLIDAY"}):
         return False
     cues = spec.connectors.get("on", frozenset()) | spec.connectors.get("in", frozenset())
     i = match.slots["HOLIDAY"].index - 1
@@ -1291,8 +1315,28 @@ def _habitual_holiday_veto(tokens, match, spec) -> bool:
     while last < len(tokens) and not tokens[last].break_before:
         last += 1
     after = spec.connectors.get("habitual_adverb_follow", frozenset())
-    return any(t.text in adverbs and not (k + 1 < len(tokens) and tokens[k + 1].text in after)
-               for k, t in enumerate(tokens[first:last], first))
+    if any(t.text in adverbs and not (k + 1 < len(tokens) and tokens[k + 1].text in after)
+           for k, t in enumerate(tokens[first:last], first)):
+        return True
+    return _generic_predicate(tokens, i, cues, spec)
+
+
+def _generic_predicate(tokens, i, cues, spec) -> bool:
+    """Whether the time cue at ``i`` follows a copula of
+    ``marker_generic_copula.voc`` and one predicate word: "é sagrado no
+    Natal", "são obrigatórias na consoada".
+
+    The clause states a property, not an event on one date.  A copula
+    followed by the cue ("a festa é no Natal") or by an article dates the
+    holiday, and so does a plan with more words between the copula and the
+    cue ("a ideia é reunir a família no Natal").
+    """
+    if i < 2 or tokens[i].break_before or tokens[i - 1].break_before:
+        return False
+    pred = tokens[i - 1].text
+    return (tokens[i - 2].text in spec.connectors.get("generic_copula", ())
+            and pred not in cues
+            and pred not in spec.connectors.get("article", frozenset()))
 
 
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:

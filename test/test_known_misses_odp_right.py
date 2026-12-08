@@ -27,7 +27,6 @@ DAY = "inflected day word gives no reading"
 DAYPART = "daypart after tomorrow dropped, reads 00:00"
 MWR = "winter plus one reads today 00:00"
 KAB = "ccetwa as rain reads as the winter season"
-HOLIDAY = "holiday in a habitual sentence reads the date"
 
 DATE_CASES = [
     pytest.param("Jeg glemte helt at købe ind, så dagens aftensmad bliver nok bare rugbrød med ost.", "da", "2017-06-27", marks=xf(1787, DAY), id="da-dagens"),
@@ -51,9 +50,9 @@ NONE_CASES = [
     pytest.param("Ccetwa tessebzeg aqendur-iw akk mi d-ffɣeɣ ɣer webrid.", "kab", marks=xf(1846, KAB), id="kab-1"),
     pytest.param("Tekkat ccetwa s ddehc ɣef uxxam-nneɣ, ihi nqell-d tiqbac akken ad nesseḥbes aman.", "kab", marks=xf(1846, KAB), id="kab-2"),
     pytest.param("Na varanda da avó, a primavera que ela plantou no vaso de barro já está cheia de flores amarelas.", "pt-PT", marks=xf(1817, "primavera as a plant noun reads as the season"), id="pt-PT-primavera"),
-    pytest.param("Lá em casa, o bacalhau com todos é sagrado no Natal, e ninguém se atreve a sugerir outra coisa.", "pt-PT", marks=xf(1847, HOLIDAY), id="pt-PT-natal"),
-    pytest.param("Lá em casa, o bacalhau com todos é sagrado na consoada, e ninguém se atreve a mudar a receita da avó.", "pt-PT", marks=xf(1847, HOLIDAY), id="pt-PT-consoada"),
-    pytest.param("क्रिसमस की खुशबू वाले केक और कैरोल गीतों के बिना मुझे सर्दियाँ अधूरी-सी लगती हैं।", "hi", marks=xf(1847, HOLIDAY), id="hi-krismas"),
+    pytest.param("Lá em casa, o bacalhau com todos é sagrado no Natal, e ninguém se atreve a sugerir outra coisa.", "pt-PT", id="pt-PT-natal"),
+    pytest.param("Lá em casa, o bacalhau com todos é sagrado na consoada, e ninguém se atreve a mudar a receita da avó.", "pt-PT", id="pt-PT-consoada"),
+    pytest.param("क्रिसमस की खुशबू वाले केक और कैरोल गीतों के बिना मुझे सर्दियाँ अधूरी-सी लगती हैं।", "hi", id="hi-krismas"),
     pytest.param("¡Miércoles, se me regó el tinto encima del teclado del computador nuevo!", "es-CO", marks=xf(1848, "weekday as an interjection reads the date"), id="es-CO-miercoles"),
 ]
 
