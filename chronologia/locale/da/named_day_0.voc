@@ -2,3 +2,22 @@
 # day.relative-type-0.
 idag
 i dag
+# «dagens» (genitive of «dag») is "today's" only before a noun bound to one
+# day. Alone it also means daylight («dagens lys»), "during the day" («i
+# dagens løb») and "present-day" («dagens Danmark»), so only these noun
+# phrases read today. NAOB, «dag» 2.3, gives the shared Dano-Norwegian use:
+# "særlig brukt i genitiv nærværende tid", «dagens avis». The noun list is
+# native knowledge (Claude Opus 5.5), not human-reviewed.
+dagens ret
+dagens morgenmad
+dagens frokost
+dagens middag
+dagens aftensmad
+dagens avis
+dagens møde
+dagens program
+dagens vejrudsigt
+dagens træning
+dagens tilbud
+dagens opgaver
+dagens nyheder
