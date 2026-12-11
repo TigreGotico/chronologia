@@ -128,6 +128,10 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # Whether an inverted exclamation mark "¡" stood between the previous
+    # token (or the start of the utterance) and this one: the token opens
+    # an exclamation.
+    exclaim_before: bool = False
     # Whether exactly one ASCII space, and nothing else, stood between the
     # previous token and this one.  A newline, a tab or a dropped dash,
     # ellipsis or punctuation mark clears it.
@@ -599,6 +603,12 @@ class LangSpec:
     #: closed-class filler (copulas/pronouns) the exclusion idiom skips over when
     #: deciding whether a trigger is adjacent ("unless it is Tuesday").
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
+    #: weekday surfaces that are also an interjection ("¡Miércoles!")
+    interjections: FrozenSet[str] = field(default_factory=frozenset)
+    #: the "se" of "¡Miércoles, se me regó!"
+    interjection_follow: FrozenSet[str] = field(default_factory=frozenset)
+    #: the dative clitic after it ("me", "te", "le")
+    interjection_dative: FrozenSet[str] = field(default_factory=frozenset)
     # Words of the planted-season veto: kept out of ``connectors``, which other
     # rules read as the set of function words.
     planting_verbs: FrozenSet[str] = field(default_factory=frozenset)

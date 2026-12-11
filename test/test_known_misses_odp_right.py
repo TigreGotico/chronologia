@@ -51,7 +51,7 @@ NONE_CASES = [
     pytest.param("Lá em casa, o bacalhau com todos é sagrado no Natal, e ninguém se atreve a sugerir outra coisa.", "pt-PT", id="pt-PT-natal"),
     pytest.param("Lá em casa, o bacalhau com todos é sagrado na consoada, e ninguém se atreve a mudar a receita da avó.", "pt-PT", id="pt-PT-consoada"),
     pytest.param("क्रिसमस की खुशबू वाले केक और कैरोल गीतों के बिना मुझे सर्दियाँ अधूरी-सी लगती हैं।", "hi", id="hi-krismas"),
-    pytest.param("¡Miércoles, se me regó el tinto encima del teclado del computador nuevo!", "es-CO", marks=xf(1848, "weekday as an interjection reads the date"), id="es-CO-miercoles"),
+    pytest.param("¡Miércoles, se me regó el tinto encima del teclado del computador nuevo!", "es-CO", id="es-CO-miercoles"),
 ]
 
 
