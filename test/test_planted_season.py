@@ -13,6 +13,9 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
 SPRING_2017 = ("2017-03-01", "2017-06-01")
 SPRING_2018 = ("2018-03-01", "2018-06-01")
 SUMMER_2017 = ("2017-06-01", "2017-09-01")
+AUTUMN_2017 = ("2017-09-01", "2017-12-01")
+WINTER_2017 = ("2017-12-01", "2018-03-01")
+BR_WINTER_2017 = ("2017-06-01", "2017-09-01")
 BR_SPRING_2017 = ("2017-09-01", "2017-12-01")
 
 
@@ -53,6 +56,19 @@ def test_planted_season_is_the_plant(text, lang):
     ("Regámos a horta. A primavera chegou cedo.", "pt-PT", SPRING_2017),
     ("na primavera plantamos tomates", "pt-BR", BR_SPRING_2017),
     ("Ela regou as flores durante a primavera.", "pt-BR", BR_SPRING_2017),
+    ("semeamos o verão inteiro", "pt-PT", SUMMER_2017),
+    ("regámos o verão todo", "pt-PT", SUMMER_2017),
+    ("plantamos o inverno inteiro", "pt-BR", BR_WINTER_2017),
+    ("plantar o outono", "pt-PT", AUTUMN_2017),
+    ("o verão que eu plantei batatas foi quente", "pt-PT", SUMMER_2017),
+    ("o outono que nós semeámos trigo foi seco", "pt-PT", AUTUMN_2017),
+    ("o inverno que regámos pouco foi chuvoso", "pt-PT", WINTER_2017),
+    ("regámos a primavera toda", "pt-PT", SPRING_2017),
+    ("regamos a primavera toda", "pt-PT", SPRING_2017),
+    ("plantamos a primavera toda", "pt-BR", BR_SPRING_2017),
+    ("as plantas a primavera faz crescer", "pt-PT", SPRING_2017),
+    ("o rego a primavera enche", "pt-PT", SPRING_2017),
+    ("a rega a primavera dispensa", "pt-PT", SPRING_2017),
     ("en primavera vamos a París", "es", SPRING_2017),
     ("la primavera que ella plantó", "es", SPRING_2017),
     ("na primavera imos a Vigo", "gl", SPRING_2017),

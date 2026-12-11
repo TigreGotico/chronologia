@@ -103,6 +103,8 @@ _EXACT = {
     "marker_planting_verb": (("planting_verbs", _SET),),
     "marker_planting_filler": (("planting_fillers", _SET),),
     "marker_planting_relative": (("planting_relatives", _SET),),
+    "marker_plant_season": (("plant_seasons", _SET),),
+    "marker_season_quantifier": (("season_quantifiers", _SET),),
     "marker_at_counts": (("at_counts", _SET),),
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_upcoming": (("upcoming", _SET),),

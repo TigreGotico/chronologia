@@ -62,8 +62,6 @@ def test_an_invitation_to_the_meal_is_no_date():
     assert extract_timespan(text, lang="da", anchor=ANCHOR) is None
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#1787: «dagens» is not read")
 def test_the_meal_of_today_gives_the_day():
     got = extract_timespan("Jeg har glemt at købe ind til dagens middag",
                            lang="da", anchor=ANCHOR)

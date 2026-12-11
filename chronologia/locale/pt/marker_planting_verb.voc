@@ -4,10 +4,11 @@
 # «[Botânica] Planta (Primula vulgaris) da família das primuláceas, de flores
 # amarelas».  The forms follow the regular -ar paradigm; "semear" takes -ei- in
 # the stressed stem (semeio, semeie) and "regar" takes -gu- before e (reguei).
+# Forms that are also nouns are left out: planta, plantas (Priberam s.v.
+# "planta"), rega, regas (s.v. "rega"), rego (s.v. "rego"), transplante,
+# transplantes (s.v. "transplante").
 # Priberam s.v. "plantar" (https://dicionario.priberam.org/plantar), verbo transitivo, «1. Meter na terra (alguma planta) para que se desenvolva.»
 planto
-plantas
-planta
 plantamos
 plantais
 plantam
@@ -103,9 +104,6 @@ semearem
 semear
 semeando
 # Priberam s.v. "regar" (https://dicionario.priberam.org/regar), verbo transitivo, «1. Banhar ou aspergir com água, geralmente terreno ou plantas (ex.: foi regar a horta; regou o tomateiro).»
-rego
-regas
-rega
 regamos
 regais
 regam
@@ -184,8 +182,6 @@ transplantarias
 transplantaríamos
 transplantaríeis
 transplantariam
-transplante
-transplantes
 transplantemos
 transplanteis
 transplantem
