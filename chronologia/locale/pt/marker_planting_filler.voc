@@ -1,0 +1,34 @@
+# Words that can stand between a planting verb and its season object
+# («plantou uma primavera», «reguei a minha primavera»), or between «que» and
+# the planting verb of a relative clause («a primavera que ela plantou»).
+# Articles and possessives: Priberam s.v. "o", "um", "meu"; subject pronouns:
+# Priberam s.v. "eu", "ele", "nós", "você".  Contractions such as «na» are
+# absent on purpose: «plantámos na primavera» keeps the season as a time.
+o
+a
+os
+as
+um
+uma
+# The number layer folds «uma» to the digit before the veto reads it.
+1
+meu
+minha
+teu
+tua
+seu
+sua
+nosso
+nossa
+vosso
+vossa
+eu
+tu
+ele
+ela
+nós
+vós
+eles
+elas
+você
+vocês

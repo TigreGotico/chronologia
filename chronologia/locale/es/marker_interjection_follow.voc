@@ -1,6 +1,5 @@
-# Words that open a new clause after «¡Miércoles,»: a clitic pronoun of a
-# finite verb («se me regó», «me caí») or the exclamative «qué».  A lexical
-# cue: any other word after the comma keeps the weekday.
+# Pronoun-sequence cue after «¡Miércoles,»: the accidental «se» of a
+# mishap, followed directly by a dative clitic of
+# marker_interjection_dative.voc («se me regó», «se me olvidó»).  A bare
+# «se» («se juega el partido») keeps the weekday.
 se
-me
-qué

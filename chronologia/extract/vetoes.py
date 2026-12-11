@@ -789,6 +789,46 @@ def _season_modifier_veto(tokens, match, spec) -> bool:
             and noun.text not in spec.weekdays)
 
 
+def _planted_season_veto(tokens, match, spec) -> bool:
+    """True for a bare season that is the object of a verb in
+    ``marker_planting_verb.voc``: the word names a plant, not the season.
+    Only a season of ``marker_plant_season.voc`` is a plant, and a word of
+    ``marker_season_quantifier.voc`` after it ("a primavera toda", also
+    after a comma: "a primavera, toda ela") keeps it a stretch of time.
+
+    Portuguese "primavera" is also the plant Primula.  The verb takes the
+    season as its object directly ("reguei a primavera") or through a
+    relative clause ("a primavera que ela plantou").  Only words of
+    ``marker_planting_filler.voc`` may stand between, so "na primavera
+    plantámos tomates" keeps its date.  A language with no such file is
+    untouched.
+    """
+    verbs = spec.planting_verbs
+    if (not verbs or match.construction != "season_ref"
+            or set(match.slots) != {"SEASON"}):
+        return False
+    s = match.slots["SEASON"].index
+    if (tokens[s].raw.lower() not in spec.plant_seasons
+            or (s + 1 < len(tokens)
+                and tokens[s + 1].raw.lower() in spec.season_quantifiers)):
+        return False
+    fill = spec.planting_fillers
+    i = s - 1
+    while i >= 0 and tokens[i].raw.lower() in fill and not tokens[i + 1].break_before:
+        i -= 1
+    if i >= 0 and not tokens[i + 1].break_before and tokens[i].raw.lower() in verbs:
+        return True
+    j = s + 1
+    if (j >= len(tokens) or tokens[j].break_before
+            or tokens[j].raw.lower() not in spec.planting_relatives):
+        return False
+    j += 1
+    while j < len(tokens) and not tokens[j].break_before and tokens[j].raw.lower() in fill:
+        j += 1
+    return (j < len(tokens) and not tokens[j].break_before
+            and tokens[j].raw.lower() in verbs)
+
+
 def _season_argument_veto(tokens, match, spec) -> bool:
     """True for a bare season with no postposition after it, in a locale with
     ``marker_season_postcue.voc``.
@@ -1261,22 +1301,26 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
 
 def _interjection_weekday_veto(tokens, match, spec) -> bool:
     """True for a bare weekday of ``marker_interjection.voc`` that opens an
-    exclamation and is followed, after a comma, by a word of
-    ``marker_interjection_follow.voc``: es "¡Miércoles, se me regó el tinto!"
-    is the minced oath, not Wednesday.
+    exclamation and is followed, after a comma, by a pronoun sequence: a word
+    of ``marker_interjection_follow.voc`` and then a word of
+    ``marker_interjection_dative.voc``.  es "¡Miércoles, se me regó el
+    tinto!" is the minced oath, not Wednesday: "se me" is the accidental
+    "se" of a mishap.
 
-    The follow word is a lexical cue for a new clause (a clitic or "qué").
-    A sentence break after the weekday ("¡Miércoles! Hay reunión") or any
-    other word after the comma ("¡Miércoles, nos vemos!") keeps the date.
+    Any other clause after the comma ("¡Miércoles, se juega el partido!"),
+    a sentence break ("¡Miércoles! Hay reunión") or a lead word keeps the
+    date.
     """
     b, e = match.span
-    if (e - b != 1 or e == len(tokens)
+    if (e - b != 1 or e + 1 >= len(tokens)
             or tokens[b].text not in spec.interjections
             or not tokens[b].exclaim_before):
         return False
     nxt = tokens[e]
     return (nxt.break_before and not nxt.sentence_break_before
-            and nxt.text in spec.interjection_follow)
+            and nxt.text in spec.interjection_follow
+            and not tokens[e + 1].break_before
+            and tokens[e + 1].text in spec.interjection_dative)
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
@@ -1305,6 +1349,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _season_modifier_veto(tokens, match, spec)
             or _season_argument_veto(tokens, match, spec)
             or _concessive_season_veto(tokens, match, spec)
+            or _planted_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _interjection_weekday_veto(tokens, match, spec)

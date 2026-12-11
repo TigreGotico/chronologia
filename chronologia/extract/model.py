@@ -605,8 +605,17 @@ class LangSpec:
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
     #: weekday surfaces that are also an interjection ("¡Miércoles!")
     interjections: FrozenSet[str] = field(default_factory=frozenset)
-    #: words that open the clause after an interjection weekday ("se", "qué")
+    #: the "se" of "¡Miércoles, se me regó!"
     interjection_follow: FrozenSet[str] = field(default_factory=frozenset)
+    #: the dative clitic after it ("me", "te", "le")
+    interjection_dative: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of the planted-season veto: kept out of ``connectors``, which other
+    # rules read as the set of function words.
+    planting_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    planting_fillers: FrozenSet[str] = field(default_factory=frozenset)
+    planting_relatives: FrozenSet[str] = field(default_factory=frozenset)
+    plant_seasons: FrozenSet[str] = field(default_factory=frozenset)
+    season_quantifiers: FrozenSet[str] = field(default_factory=frozenset)
     # the clock prepositions that also introduce a counted group ("at", "a",
     # "om"), and the nouns that count people or things a clock never takes
     # ("people", "vecinas", "mensen"); read by the counted-hour test only, so

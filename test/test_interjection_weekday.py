@@ -22,15 +22,18 @@ def read(text, lang):
 def xf(text, lang):
     return pytest.param(text, lang, marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
-        reason="#1871: interjection after a sentence break or a lead word"))
+        reason="#1871: interjection outside the «¡Miércoles, se me …» shape"))
 
 
 INTERJECTIONS = [
     ("¡Miércoles, se me regó el tinto encima del teclado del computador nuevo!", "es-CO"),
     ("¡Miércoles, se me olvidaron las llaves en casa!", "es"),
-    ("¡Miércoles, qué susto me diste!", "es-MX"),
-    ("¡Miércoles, me caí de la bici!", "es-AR"),
-    ("Se me cayó el vaso y grité: ¡miércoles, qué torpe soy!", "es"),
+    ("¡Miércoles, se te cayó el helado!", "es-MX"),
+    ("¡Miércoles, se nos fue el bus!", "es-AR"),
+    ("Grité: ¡miércoles, se le rompió la pantalla!", "es"),
+    xf("¡Miércoles, qué susto me diste!", "es-MX"),
+    xf("¡Miércoles, me caí de la bici!", "es-AR"),
+    xf("¡Miércoles, qué día!", "es"),
     xf("¡Miércoles! Se me olvidó la cartera.", "es"),
     xf("¡Ay, miércoles! Otra vez se fue la luz.", "es"),
     xf("¡Ay, miércoles, perdí el bus!", "es-CO"),
@@ -57,6 +60,12 @@ WEEKDAYS = [
     ("¡Miércoles!, nos vemos", "es", "2017-06-28T00:00"),
     ("¡Miércoles... nos vemos!", "es", "2017-06-28T00:00"),
     ("¡Miércoles, por fin!", "es", "2017-06-28T00:00"),
+    ("¡Miércoles, se juega el partido!", "es", "2017-06-28T00:00"),
+    ("¡Miércoles, se abre la tienda!", "es-ES", "2017-06-28T00:00"),
+    ("¡Miércoles, se celebra la fiesta!", "es", "2017-06-28T00:00"),
+    ("¡Miércoles, me toca a mí!", "es", "2017-06-28T00:00"),
+    ("¡Miércoles, me caso!", "es-ES", "2017-06-28T00:00"),
+    ("¡Miércoles, qué bien, hay mercado!", "es", "2017-06-28T00:00"),
     ("¡Miércoles, al fin!", "es", "2017-06-28T00:00"),
     ("¡Miércoles y jueves libres!", "es", "2017-06-28T00:00"),
     ("¡Miércoles, jueves y viernes sin clase!", "es", "2017-06-28T00:00"),

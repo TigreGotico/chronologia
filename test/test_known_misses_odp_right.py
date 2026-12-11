@@ -48,7 +48,7 @@ NONE_CASES = [
     pytest.param("सीयाळै रै एक दिन म्हैं गांव री सूनी गळियां में भटकतौ-भटकतौ उण जूनी हवेली तांई पूग ग्यौ, जठै दादीसा री बातां आज भी गूंजती लागै।", "mwr", marks=xf(1844, MWR), id="mwr-4"),
     pytest.param("Ccetwa tessebzeg aqendur-iw akk mi d-ffɣeɣ ɣer webrid.", "kab", marks=xf(1846, KAB), id="kab-1"),
     pytest.param("Tekkat ccetwa s ddehc ɣef uxxam-nneɣ, ihi nqell-d tiqbac akken ad nesseḥbes aman.", "kab", marks=xf(1846, KAB), id="kab-2"),
-    pytest.param("Na varanda da avó, a primavera que ela plantou no vaso de barro já está cheia de flores amarelas.", "pt-PT", marks=xf(1817, "primavera as a plant noun reads as the season"), id="pt-PT-primavera"),
+    pytest.param("Na varanda da avó, a primavera que ela plantou no vaso de barro já está cheia de flores amarelas.", "pt-PT", id="pt-PT-primavera"),
     pytest.param("Lá em casa, o bacalhau com todos é sagrado no Natal, e ninguém se atreve a sugerir outra coisa.", "pt-PT", id="pt-PT-natal"),
     pytest.param("Lá em casa, o bacalhau com todos é sagrado na consoada, e ninguém se atreve a mudar a receita da avó.", "pt-PT", id="pt-PT-consoada"),
     pytest.param("क्रिसमस की खुशबू वाले केक और कैरोल गीतों के बिना मुझे सर्दियाँ अधूरी-सी लगती हैं।", "hi", id="hi-krismas"),
