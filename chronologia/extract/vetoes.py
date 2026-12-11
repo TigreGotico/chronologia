@@ -800,11 +800,11 @@ def _planted_season_veto(tokens, match, spec) -> bool:
     plantámos tomates" keeps its date.  A language with no such file is
     untouched.
     """
-    verbs = spec.connectors.get("planting_verb")
+    verbs = spec.planting_verbs
     if (not verbs or match.construction != "season_ref"
             or set(match.slots) != {"SEASON"}):
         return False
-    fill = spec.connectors.get("planting_filler", ())
+    fill = spec.planting_fillers
     s = match.slots["SEASON"].index
     i = s - 1
     while i >= 0 and tokens[i].raw.lower() in fill and not tokens[i + 1].break_before:
@@ -813,7 +813,7 @@ def _planted_season_veto(tokens, match, spec) -> bool:
         return True
     j = s + 1
     if (j >= len(tokens) or tokens[j].break_before
-            or tokens[j].raw.lower() not in spec.connectors.get("planting_relative", ())):
+            or tokens[j].raw.lower() not in spec.planting_relatives):
         return False
     j += 1
     while j < len(tokens) and not tokens[j].break_before and tokens[j].raw.lower() in fill:
