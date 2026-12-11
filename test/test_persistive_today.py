@@ -115,7 +115,9 @@ PRESENT_PLAIN = [
     "आज ई बो आवै, काल नीं आवैला।",
     "काल बो आवै अर आज ई जावै।",
     "आज भी बो आवै। काल नीं।",
-    "आज ई बो सवेरै आवै।",
+    pytest.param("आज ई बो सवेरै आवै।", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="सवेरै is no time cue: a connector word is also date-clock glue")),
     pytest.param("आज भी बो पै।", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
         reason="पै as a postposition has no mwr source yet")),

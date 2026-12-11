@@ -877,8 +877,7 @@ def _persistive_clause(tokens, match, spec):
 
     A part of the day, a clock word of ``marker_at.voc`` or a month in the
     clause, another day word, a weekday or a word of
-    ``marker_other_day.voc`` in the text, a word of
-    ``marker_time_adverb.voc`` in the clause, or a particle at the end of its
+    ``marker_other_day.voc`` in the text, or a particle at the end of its
     clause gives ``None``: the date stands.
     """
     c = spec.connectors
@@ -903,8 +902,8 @@ def _persistive_clause(tokens, match, spec):
     while last < len(tokens) and not tokens[last].break_before:
         last += 1
     clause = tokens[first:last]
-    cues = c.get("at", frozenset()) | c.get("time_adverb", frozenset())
-    if any(t.text in cues or t.text in spec.dayparts or t.text in spec.months
+    at = c.get("at", frozenset())
+    if any(t.text in at or t.text in spec.dayparts or t.text in spec.months
            for t in clause):
         return None
     return clause
