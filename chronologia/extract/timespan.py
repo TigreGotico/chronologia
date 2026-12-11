@@ -2436,24 +2436,47 @@ def _fold_day_early(tokens, span, consumed, spec):
     In Galician and Asturian the word names the first hours of the day it
     follows, so a whole-day span narrows to that day's morning band and the
     word is consumed.  A span that is already the morning band ("mañá pola
-    mañá cedo") keeps its value and takes the word.  Any other span, or an
-    "early" word with no bound day before it ("chegou cedo"), is left as it
-    is.  A locale opts in with ``marker_day_early.voc``.
+    mañá cedo") keeps its value and takes the word.  An "early" word with no
+    bound day before it ("chegou cedo") is left as it is.  A locale opts in
+    with ``marker_day_early.voc``.
+
+    After a break the word is the day's only when it closes its clause
+    ("mañá, cedo"); "mañá, cedo ou tarde" is "sooner or later".  A day part
+    later in the word's clause is an alternative or an addition ("mañana
+    temprano o esta noche"), so the day stays whole.  A day part composed
+    onto the day from another clause ("mañana temprano, por la tarde") does
+    not replace the early word: the reading is the morning, and the later
+    day part goes back to the remainder.
     """
     early = spec.connectors.get("day_early", frozenset())
     if not early or not consumed:
         return span, consumed
-    last = max(i for i, t in enumerate(tokens) if t.index in consumed)
-    if last + 1 >= len(tokens):
+    first = next(i for i, t in enumerate(tokens) if t.index in consumed)
+    k = first + 1
+    while (k < len(tokens) and tokens[k].index in consumed
+           and tokens[k].text not in early):
+        k += 1
+    if k >= len(tokens) or tokens[k].text not in early:
         return span, consumed
-    word = tokens[last + 1]
-    if word.index in consumed or word.text not in early:
+    word = tokens[k]
+    closes = k + 1 >= len(tokens) or tokens[k + 1].break_before
+    if word.break_before and not closes:
+        return span, consumed
+    clause_end = next((j for j in range(k + 1, len(tokens))
+                       if tokens[j].break_before), len(tokens))
+    if any(tokens[j].text in spec.dayparts for j in range(k + 1, clause_end)):
         return span, consumed
     start = span.start
     if start is None or span.end is None:
         return span, consumed
     day = AstroDate(start.year, start.month, start.day)
     morning = _daypart_band(day, "morning")
+    later = [i for i, t in enumerate(tokens) if t.index in consumed and i > k]
+    if later:
+        if not any(tokens[j].break_before for j in range(k + 1, later[0] + 1)):
+            return span, consumed
+        return morning, {t.index for t in tokens[first:k + 1]
+                         if t.index in consumed} | {word.index}
     whole_day = (span.start == day
                  and span.end == AstroDate.from_datetime(
                      datetime(day.year, day.month, day.day)
@@ -4346,6 +4369,18 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             touching = [d for d in dates if _adjacent(d[0], dayparts[0][0])]
             if len(touching) == 1 and touching[0] is dates[0]:
                 eff_dates = touching
+    # a later day part in another clause does not take the band off the day
+    # part that touches the date: "i morgen tidlig, ... i aften"
+    eff_dayparts = dayparts
+    if len(eff_dates) == 1 and len(dayparts) > 1 and not clocks:
+        date = eff_dates[0][0]
+        touching = [p for p in dayparts if _adjacent(date, p[0])]
+        if (len(touching) == 1 and date.span[1] <= touching[0][0].span[0]
+                and all(p is touching[0] or any(
+                    tokens[i].break_before
+                    for i in range(touching[0][0].span[1], p[0].span[0] + 1))
+                    for p in dayparts)):
+            eff_dayparts = touching
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
     # week back to one minute (or one band) on its Monday and swallow the clock
@@ -4477,15 +4512,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         res = compose_date_clock(eff_dates[0][1], clk_res, night_after)
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], clk_match)
-    elif (not _week and len(dayparts) == 1 and len(eff_dates) == 1
+    elif (not _week and len(eff_dayparts) == 1 and len(eff_dates) == 1
             and not clocks
-            and _adjacent(eff_dates[0][0], dayparts[0][0])):
-        name = engine.spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
+            and _adjacent(eff_dates[0][0], eff_dayparts[0][0])):
+        name = engine.spec.dayparts[eff_dayparts[0][0].slots["DAYPART"].text]
         res = compose_date_daypart(
-            eff_dates[0][1], dayparts[0][1], name,
+            eff_dates[0][1], eff_dayparts[0][1], name,
             after_evening=eff_dates[0][0].construction in _NIGHT_AFTER_DAYS)
         rep = eff_dates[0][0]
-        glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
+        glue_consumed = _composition_glue(eff_dates[0][0], eff_dayparts[0][0])
     elif (len(clocks) == 1 and len(eff_dates) == 1
             and eff_dates[0][0].construction == "season_ref"
             and not _framed_by_in(eff_dates[0][0])
