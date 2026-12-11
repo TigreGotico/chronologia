@@ -1259,43 +1259,24 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     return False
 
 
-#: connector kinds whose word after a weekday continues the date
-#: ("¡Miércoles, a las diez!", "¡Miércoles, de 9 a 5!")
-_DATE_JOINERS = ("at", "on", "in", "of", "from", "to", "until", "article",
-                 "date_lead", "and", "or", "before", "after", "between",
-                 "during")
-
-
 def _interjection_weekday_veto(tokens, match, spec) -> bool:
-    """True for a bare weekday of ``marker_interjection.voc`` that is the head
-    of an exclamation: es "¡Miércoles, se me regó el tinto!" is the minced
-    oath, not Wednesday.
+    """True for a bare weekday of ``marker_interjection.voc`` that opens an
+    exclamation and is followed, after a comma, by a word of
+    ``marker_interjection_follow.voc``: es "¡Miércoles, se me regó el tinto!"
+    is the minced oath, not Wednesday.
 
-    The word opens the exclamation ("¡Miércoles") or follows one lead word
-    in it ("¡Ay, miércoles"), and a punctuation break follows it.  A number,
-    a date word or a connector after the break keeps the weekday ("¡Miércoles,
-    5 de julio!"), as does a word that is the whole input.
+    The follow word is a lexical cue for a new clause (a clitic or "qué").
+    A sentence break after the weekday ("¡Miércoles! Hay reunión") or any
+    other word after the comma ("¡Miércoles, nos vemos!") keeps the date.
     """
     b, e = match.span
-    if e - b != 1 or tokens[b].text not in spec.interjections:
+    if (e - b != 1 or e == len(tokens)
+            or tokens[b].text not in spec.interjections
+            or not tokens[b].exclaim_before):
         return False
-    tok = tokens[b]
-    opened = tok.exclaim_before or (
-        b == 1 and tok.break_before and tokens[0].exclaim_before)
-    if not opened:
-        return False
-    if e == len(tokens):
-        return b > 0
     nxt = tokens[e]
-    if not nxt.break_before:
-        return False
-    if nxt.sentence_break_before:
-        return True
-    return not (nxt.is_number or nxt.text in spec.weekdays
-                or nxt.text in spec.months or nxt.text in spec.dayparts
-                or nxt.text in spec.named_days
-                or any(nxt.text in spec.connectors.get(k, ())
-                       for k in _DATE_JOINERS))
+    return (nxt.break_before and not nxt.sentence_break_before
+            and nxt.text in spec.interjection_follow)
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:

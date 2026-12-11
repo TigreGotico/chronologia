@@ -605,6 +605,8 @@ class LangSpec:
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
     #: weekday surfaces that are also an interjection ("¡Miércoles!")
     interjections: FrozenSet[str] = field(default_factory=frozenset)
+    #: words that open the clause after an interjection weekday ("se", "qué")
+    interjection_follow: FrozenSet[str] = field(default_factory=frozenset)
     # the clock prepositions that also introduce a counted group ("at", "a",
     # "om"), and the nouns that count people or things a clock never takes
     # ("people", "vecinas", "mensen"); read by the counted-hour test only, so

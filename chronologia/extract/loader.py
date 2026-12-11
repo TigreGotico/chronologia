@@ -101,6 +101,7 @@ _EXACT = {
     "marker_exclusion_scope": (("exclusion_scope", _SET),),
     "marker_exclusion_filler": (("exclusion_filler", _SET),),
     "marker_interjection": (("interjections", _SET),),
+    "marker_interjection_follow": (("interjection_follow", _SET),),
     "marker_at_counts": (("at_counts", _SET),),
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_upcoming": (("upcoming", _SET),),
