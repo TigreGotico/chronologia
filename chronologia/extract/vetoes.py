@@ -800,8 +800,11 @@ def _planted_season_veto(tokens, match, spec) -> bool:
     season as its object directly ("reguei a primavera") or through a
     relative clause ("a primavera que ela plantou").  Only words of
     ``marker_planting_filler.voc`` may stand between, so "na primavera
-    plantámos tomates" keeps its date.  A language with no such file is
-    untouched.
+    plantámos tomates" keeps its date.  In the relative clause one noun may
+    follow a word of ``marker_planting_possessive.voc`` ("a primavera que
+    minha avó plantou").  After a word of ``marker_planting_time_cue.voc``
+    the clause tells when ("na primavera que ela plantou tomates").  A
+    language with no such file is untouched.
     """
     verbs = spec.planting_verbs
     if (not verbs or match.construction != "season_ref"
