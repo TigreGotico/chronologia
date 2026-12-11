@@ -65,6 +65,8 @@ def test_planted_season_is_the_plant(text, lang):
     ("o inverno que regámos pouco foi chuvoso", "pt-PT", WINTER_2017),
     ("regámos a primavera toda", "pt-PT", SPRING_2017),
     ("regamos a primavera toda", "pt-PT", SPRING_2017),
+    ("regámos a primavera inteirinha", "pt-PT", SPRING_2017),
+    ("regámos a primavera, toda ela", "pt-PT", SPRING_2017),
     ("plantamos a primavera toda", "pt-BR", BR_SPRING_2017),
     ("as plantas a primavera faz crescer", "pt-PT", SPRING_2017),
     ("o rego a primavera enche", "pt-PT", SPRING_2017),

@@ -793,8 +793,8 @@ def _planted_season_veto(tokens, match, spec) -> bool:
     """True for a bare season that is the object of a verb in
     ``marker_planting_verb.voc``: the word names a plant, not the season.
     Only a season of ``marker_plant_season.voc`` is a plant, and a word of
-    ``marker_season_quantifier.voc`` after it ("a primavera toda") keeps it
-    a stretch of time.
+    ``marker_season_quantifier.voc`` after it ("a primavera toda", also
+    after a comma: "a primavera, toda ela") keeps it a stretch of time.
 
     Portuguese "primavera" is also the plant Primula.  The verb takes the
     season as its object directly ("reguei a primavera") or through a
@@ -809,7 +809,7 @@ def _planted_season_veto(tokens, match, spec) -> bool:
         return False
     s = match.slots["SEASON"].index
     if (tokens[s].raw.lower() not in spec.plant_seasons
-            or (s + 1 < len(tokens) and not tokens[s + 1].break_before
+            or (s + 1 < len(tokens)
                 and tokens[s + 1].raw.lower() in spec.season_quantifiers)):
         return False
     fill = spec.planting_fillers
