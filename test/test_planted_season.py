@@ -91,6 +91,9 @@ def test_season_as_time_keeps_its_span(text, lang, span):
     ("A primavera que teu irmão plantou cresceu.", "pt-PT"),
     ("A primavera que minhas filhas plantaram está florida.", "pt-BR"),
     ("A primavera que vossa avó plantou deu flor.", "pt-PT"),
+    ("A primavera que minha avó plantou nos vasos secou.", "pt-BR"),
+    ("Até a primavera que ela plantou morreu.", "pt-BR"),
+    ("Até a primavera que minha mãe plantou morreu.", "pt-BR"),
 ])
 def test_possessive_subject_of_a_planting_clause(text, lang, refuse):
     assert extract_timespan(text, lang, ANCHOR, refuse=refuse) is None
@@ -120,6 +123,8 @@ def test_possessive_subject_of_a_planting_clause(text, lang, refuse):
     ("A primavera, que minha avó plantou rosas, foi seca.", "pt-PT", SPRING_2017),
     ("Na primavera que minha avó plantou tomates, choveu muito.", "pt-PT", SPRING_2017),
     ("Na primavera que ela plantou tomates, choveu muito.", "pt-PT", SPRING_2017),
+    ("A primavera que minha filha plantou rosas foi seca.", "pt-PT", SPRING_2017),
+    ("A primavera que minha avó plantou tomates foi chuvosa.", "pt-BR", BR_SPRING_2017),
 ])
 def test_possessive_clause_without_planting_keeps_the_season(text, lang, span, refuse):
     got = extract_timespan(text, lang, ANCHOR, refuse=refuse)

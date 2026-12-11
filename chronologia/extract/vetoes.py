@@ -802,7 +802,12 @@ def _planted_season_veto(tokens, match, spec) -> bool:
     ``marker_planting_filler.voc`` may stand between, so "na primavera
     plantámos tomates" keeps its date.  In the relative clause one noun may
     follow a word of ``marker_planting_possessive.voc`` ("a primavera que
-    minha avó plantou").  After a word of ``marker_planting_time_cue.voc``
+    minha avó plantou"), unless the verb takes its own object: a plural
+    noun outside marker_planting_adjunct.voc ("a primavera que minha
+    filha plantou rosas foi seca").  The main verb after the clause agrees
+    with the singular season, and a third person singular verb does not end
+    in -s, so "a primavera que minha avó plantou secou" stays the plant.
+    After a word of ``marker_planting_time_cue.voc``
     the clause tells when ("na primavera que ela plantou tomates").  A
     language with no such file is untouched.
     """
@@ -833,11 +838,17 @@ def _planted_season_veto(tokens, match, spec) -> bool:
     possessives = spec.planting_possessives
     if j < len(tokens) and not tokens[j].break_before and tokens[j].raw.lower() in possessives:
         j += 1
-    if (j < len(tokens) and tokens[j - 1].raw.lower() in possessives
-            and not tokens[j].break_before and tokens[j].raw.lower() not in verbs):
-        j += 1
-    return (j < len(tokens) and not tokens[j].break_before
-            and tokens[j].raw.lower() in verbs)
+    noun_subject = (j < len(tokens) and tokens[j - 1].raw.lower() in possessives
+                    and not tokens[j].break_before and tokens[j].raw.lower() not in verbs)
+    j += noun_subject
+    if (j >= len(tokens) or tokens[j].break_before
+            or tokens[j].raw.lower() not in verbs):
+        return False
+    if not noun_subject or j + 1 >= len(tokens) or tokens[j + 1].break_before:
+        return True
+    after = tokens[j + 1].raw.lower()
+    return (after in fill or after in spec.planting_adjuncts
+            or not after.endswith("s"))
 
 
 def _season_argument_veto(tokens, match, spec) -> bool:
