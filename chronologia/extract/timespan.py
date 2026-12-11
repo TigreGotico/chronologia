@@ -1524,8 +1524,8 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     """
     # an endpoint read only from a weak day phrase yields to the other one
     weak = engine.spec.connectors.get("weak_day")
-    if weak:
-        folded = fold_tokens(tuple(sub), engine.spec, text)
+    folded = fold_tokens(tuple(sub), engine.spec, text) if weak else ()
+    if any(t.text in weak for t in folded):
         found = engine.matcher.match(
             folded, lambda m: _candidate_veto(folded, m, engine.spec, True),
             _reason_flag(folded, engine.spec))
