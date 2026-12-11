@@ -871,40 +871,31 @@ def _season_argument_veto(tokens, match, spec) -> bool:
                    for t in tokens[first:last])
 
 
-def _persistive_today_veto(tokens, match, spec) -> bool:
-    """True for "today" followed directly by a word of
-    ``marker_today_persistive.voc`` in a clause with a habitual verb and no
-    punctual time cue.
+def _persistive_clause(tokens, match, spec):
+    """The clause of "today" followed directly by a word of
+    ``marker_today_persistive.voc`` ("आज भी", "आज ई"), or ``None``.
 
-    hi "आज भी" and mwr "आज भी" mean "still, to this day" with a habitual
-    verb: "वह आवाज़ आज भी गूंजती है" (the voice still echoes) names no date.
-    The cue is a participle ending of ``marker_habitual_participle.voc``
-    followed by a word of ``marker_habitual_aux.voc`` ("गूंजती है", "गूंजती
-    लागै"), or a word of ``marker_remember.voc`` followed by such a word
-    ("याद है").  A participle ending after a genitive of ``marker_of.voc``
-    ("उसका पता है") is a noun.  Any other verb keeps today: "आज भी छुट्टी
-    है", "आज ई बो आयो", mwr "आज भी बो आवै" (the simple present is also a
-    subjunctive and a future).  A part of the day, a clock word of
-    ``marker_at.voc`` or a month in the clause, another day word, a weekday
-    or a word of ``marker_other_day.voc`` in the text, or a particle at the
-    end of its clause also keeps the date.
+    A part of the day, a clock word of ``marker_at.voc`` or a month in the
+    clause, another day word, a weekday or a word of
+    ``marker_other_day.voc`` in the text, or a particle at the end of its
+    clause gives ``None``: the date stands.
     """
     c = spec.connectors
     particles = c.get("today_persistive")
     if (not particles or match.construction != "named_day"
             or set(match.slots) != {"DAY_WORD"}):
-        return False
+        return None
     i = match.slots["DAY_WORD"].index
     j = i + 1
     if (spec.named_days.get(tokens[i].text) != 0 or j >= len(tokens)
             or tokens[j].break_before or tokens[j].text not in particles
             or j + 1 == len(tokens) or tokens[j + 1].break_before):
-        return False
+        return None
     other = c.get("other_day", frozenset())
     if any(k != i and (t.text in spec.named_days or t.text in spec.weekdays
                        or t.text in other)
            for k, t in enumerate(tokens)):
-        return False
+        return None
     first, last = i, j + 1
     while first > 0 and not tokens[first].break_before:
         first -= 1
@@ -914,7 +905,26 @@ def _persistive_today_veto(tokens, match, spec) -> bool:
     at = c.get("at", frozenset())
     if any(t.text in at or t.text in spec.dayparts or t.text in spec.months
            for t in clause):
+        return None
+    return clause
+
+
+def _persistive_today_veto(tokens, match, spec) -> bool:
+    """True for a clause of :func:`_persistive_clause` with a habitual verb.
+
+    hi "आज भी" and mwr "आज भी" mean "still, to this day" with a habitual
+    verb: "वह आवाज़ आज भी गूंजती है" (the voice still echoes) names no date.
+    The cue is a participle ending of ``marker_habitual_participle.voc``
+    followed by a word of ``marker_habitual_aux.voc`` ("गूंजती है", "गूंजती
+    लागै"), or a word of ``marker_remember.voc`` followed by such a word
+    ("याद है").  A participle ending after a genitive of ``marker_of.voc``
+    ("उसका पता है") is a noun.  Any other verb keeps today: "आज भी छुट्टी
+    है", "आज ई बो आयो".
+    """
+    clause = _persistive_clause(tokens, match, spec)
+    if clause is None:
         return False
+    c = spec.connectors
     participles = c.get("habitual_participle", ())
     aux = c.get("habitual_aux", frozenset())
     remember = c.get("remember", frozenset())
@@ -930,6 +940,25 @@ def _persistive_today_veto(tokens, match, spec) -> bool:
                 and not any(prev.endswith(g) for g in of)):
             return True
     return False
+
+
+def _persistive_present(tokens, match, spec) -> bool:
+    """True for a clause of :func:`_persistive_clause` that ends in a simple
+    present: a verb with an ending of ``marker_present_ending.voc`` that is
+    not a word of ``marker_habitual_aux.voc``.
+
+    mwr "गांव आळा आज ई वां री बातां करै" may be "still talk about them" or
+    "will talk about them today": the simple present is also a subjunctive
+    and a future.  The reading stays and carries the reason.
+    """
+    clause = _persistive_clause(tokens, match, spec)
+    if clause is None:
+        return False
+    c = spec.connectors
+    w = clause[-1].text
+    return (w not in c.get("habitual_aux", frozenset())
+            and any(w.endswith(x) and len(w) > len(x)
+                    for x in c.get("present_ending", ())))
 
 
 def _concessive_season_veto(tokens, match, spec) -> bool:
@@ -1660,6 +1689,7 @@ def _core_veto(tokens, consumed, rep, engine, anchor, text):
 #: ``(predicate, reason)``, where ``predicate(tokens, match, spec) -> bool``
 _REASON_RULES = (
     (_habitual_holiday_veto, Reason.HABITUAL),
+    (_persistive_present, Reason.HABITUAL),
     (_name_cue_veto, Reason.PROPER_NAME),
     (_capital_name_veto, Reason.PROPER_NAME),
 )

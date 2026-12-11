@@ -158,11 +158,12 @@ Some dates are also something else. "Avenida 25 de abril" is a street, and "25 d
 | `SCENE_FRAME` | An indefinite frame sets a scene. | "numa manhã de inverno" | 0.3 |
 | `COUNTED_NOUN` | The number counts the next noun. | "a las 5 personas" | 0.4 |
 
-Three rules set a reason:
+Four rules set a reason:
 
 - `LOCATION_NAME`: a day and a month right after a word of `marker_place_noun.voc` ("avenida 25 de abril"), also when that date is a holiday.
 - `PROPER_NAME`: a one-word weekday or month with a capital, right after a title of `marker_name_title.voc` ("don Domingo"), or after a possessive of `marker_name_possessive.voc` and a noun of `marker_name_relation.voc` ("mi primo Julio"). In a language with `marker_name_date_head.voc` (es, fr), a one-word month with a capital inside a sentence takes the reason too ("Parce, Julio me dijo", "la surface de Mars"). A date connector before the word keeps a plain date ("en Julio", "depuis Mars", "au mois de Mars").
 - `HABITUAL`: a bare holiday name after a time preposition, in a clause with a word of `marker_habitual_adverb.voc` ("o bacalhau nunca falta na consoada").
+- `HABITUAL`: "today" and a particle of `marker_today_persistive.voc` in a clause that ends in a simple present with an ending of `marker_present_ending.voc` (mwr "आज ई वां री बातां करै"). The mwr -ै present is also a subjunctive and a future, so the words may mean "still" or "today".
 
 No rule sets the other members. For the readings they name, `extract_timespan` returns `None`.
 
