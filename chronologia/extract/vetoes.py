@@ -818,12 +818,20 @@ def _planted_season_veto(tokens, match, spec) -> bool:
         i -= 1
     if i >= 0 and not tokens[i + 1].break_before and tokens[i].raw.lower() in verbs:
         return True
+    if i >= 0 and not tokens[i + 1].break_before and tokens[i].raw.lower() in spec.planting_time_cues:
+        return False
     j = s + 1
     if (j >= len(tokens) or tokens[j].break_before
             or tokens[j].raw.lower() not in spec.planting_relatives):
         return False
     j += 1
     while j < len(tokens) and not tokens[j].break_before and tokens[j].raw.lower() in fill:
+        j += 1
+    possessives = spec.planting_possessives
+    if j < len(tokens) and not tokens[j].break_before and tokens[j].raw.lower() in possessives:
+        j += 1
+    if (j < len(tokens) and tokens[j - 1].raw.lower() in possessives
+            and not tokens[j].break_before and tokens[j].raw.lower() not in verbs):
         j += 1
     return (j < len(tokens) and not tokens[j].break_before
             and tokens[j].raw.lower() in verbs)

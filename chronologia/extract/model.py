@@ -614,6 +614,8 @@ class LangSpec:
     planting_verbs: FrozenSet[str] = field(default_factory=frozenset)
     planting_fillers: FrozenSet[str] = field(default_factory=frozenset)
     planting_relatives: FrozenSet[str] = field(default_factory=frozenset)
+    planting_possessives: FrozenSet[str] = field(default_factory=frozenset)
+    planting_time_cues: FrozenSet[str] = field(default_factory=frozenset)
     plant_seasons: FrozenSet[str] = field(default_factory=frozenset)
     season_quantifiers: FrozenSet[str] = field(default_factory=frozenset)
     # the clock prepositions that also introduce a counted group ("at", "a",
