@@ -1537,4 +1537,18 @@ class ConstructionMatcher:
                      else MatchCandidate(m, c.precedence) for c in cands]
         if veto is not None:
             cands = [c for c in cands if not veto(c.match)]
-        return tuple(c.match for c in self._select(cands))
+        return tuple(c.match for c in self._select(self._drop_weak(cands, tokens)))
+
+    def _drop_weak(self, cands, tokens):
+        """Drop a reading of a ``marker_weak_day.voc`` phrase when another
+        reading covers other tokens: in Danish "dagens middag i går" the day
+        is yesterday, and "dagens ret" names today only alone."""
+        weak = self.spec.connectors.get("weak_day")
+        if not weak:
+            return cands
+        def is_weak(m):
+            b, e = m.span
+            return e - b == 1 and tokens[b].text in weak
+        spans = [c.match.span for c in cands if not is_weak(c.match)]
+        return [c for c in cands if not is_weak(c.match) or not any(
+            e <= c.match.span[0] or b >= c.match.span[1] for b, e in spans)]
