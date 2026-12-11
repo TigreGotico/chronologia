@@ -229,25 +229,40 @@ def _is_averted(tokens: Tuple[Token, ...], i: int) -> bool:
                for k, w in enumerate(words) if k > i - lo + 1 and w in _AVERT)
 
 
+_IRREALIS = frozenset(("होता", "होती", "होते", "होतीं"))
+_CONJUNCTIONS = frozenset(("और", "तथा", "एवं"))
+
+
 def _is_guarded(tokens: Tuple[Token, ...], i: int) -> bool:
-    """A genitive कल inside a purpose clause with a protected object in को:
-    "पौधों को कल की धूप से बचाने के लिए माली ने जाली डाल दी".
+    """A genitive कल whose noun is what a purpose clause protects an object
+    in को from: "पौधों को कल की तेज़ धूप से बचाने के लिए माली ने जाली डाल दी".
 
     The precaution names what it protects, so the hazard has not come yet,
     whatever the tense of the main verb.  Without the object ("कल की बारिश
     से बचने के लिए हम रुके") the clause can tell of shelter from a past
     hazard, and _is_averted needs a present auxiliary.  Only transitive
     बचाने takes the object; a को before intransitive बचने marks a dative
-    subject ("मुझको ... बचने के लिए निकलना पड़ा").
+    subject.  The noun of कल, with at most one modifier, must stand right
+    before से: in "कल की बारिश से हुए नुकसान से बचाने" the hazard is damage
+    already done.  A past contingent (देखा होता, Greaves 1921, §202) or अगर
+    marks an unreal past, and a को before और belongs to another clause.
     """
     if i + 1 >= len(tokens) or tokens[i + 1].text not in _GENITIVE:
         return False
     lo, words = _clause(tokens, i)
     at = i - lo
-    if "को" not in words[:at]:
+    if words[0] == "अगर" or _IRREALIS.intersection(words):
         return False
-    return any(words[k - 1:k + 3] == ("से", "बचाने", "के", "लिए")
-               for k in range(at + 2, len(words)))
+    before = words[:at]
+    for k in range(len(before) - 1, -1, -1):
+        if before[k] in _CONJUNCTIONS:
+            before = before[k + 1:]
+            break
+    if "को" not in before:
+        return False
+    return any(words[k:k + 4] in (("से", "बचाने", "के", "लिए"),
+                                  ("से", "बचाव", "के", "लिए"))
+               for k in (at + 3, at + 4))
 
 
 def _kal_direction(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
