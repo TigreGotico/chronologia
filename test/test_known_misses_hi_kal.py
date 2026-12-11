@@ -31,5 +31,6 @@ def test_hi_kal_known_miss(text, expected):
     if expected is None:
         assert result is None
     else:
+        assert result is not None
         start = result.span.start
         assert (start.year, start.month, start.day) == (expected.year, expected.month, expected.day)

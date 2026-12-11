@@ -871,6 +871,47 @@ def _season_argument_veto(tokens, match, spec) -> bool:
                    for t in tokens[first:last])
 
 
+def _persistive_today_veto(tokens, match, spec) -> bool:
+    """True for "today" followed directly by a word of
+    ``marker_today_persistive.voc`` in a clause with no future verb and no
+    punctual time cue.
+
+    hi "आज भी" and mwr "आज ई" mean "still, to this day": "वह आवाज़ आज भी
+    गूंजती है" (the voice still echoes) names no date.  The same words with
+    a future, necessity or prospective verb ("मैं आज भी दफ़्तर जाऊँगा") or with a part of the day, a clock
+    word of ``marker_at.voc``, a weekday or a month in the clause ("आज भी शाम को मीटिंग
+    है") name today.  The clause ends at a punctuation or line break; a
+    particle at the end of its clause ("आज भी, सोमवार की तरह, ...") keeps the
+    date.
+    """
+    particles = spec.connectors.get("today_persistive")
+    if (not particles or match.construction != "named_day"
+            or set(match.slots) != {"DAY_WORD"}):
+        return False
+    i = match.slots["DAY_WORD"].index
+    j = i + 1
+    if (spec.named_days.get(tokens[i].text) != 0 or j >= len(tokens)
+            or tokens[j].break_before or tokens[j].text not in particles
+            or j + 1 == len(tokens) or tokens[j + 1].break_before):
+        return False
+    first, last = i, j + 1
+    while first > 0 and not tokens[first].break_before:
+        first -= 1
+    while last < len(tokens) and not tokens[last].break_before:
+        last += 1
+    c = spec.connectors
+    words = frozenset().union(*(c.get(k, ()) for k in (
+        "tense_future", "tense_future_be", "tense_necessity", "tense_prospective", "at")))
+    suffixes = c.get("tense_future_suffix", ())
+    for t in tokens[first:last]:
+        w = t.text
+        if (w in words or w in spec.dayparts or w in spec.weekdays
+                or w in spec.months
+                or any(w.endswith(x) and len(w) > len(x) for x in suffixes)):
+            return False
+    return True
+
+
 def _concessive_season_veto(tokens, match, spec) -> bool:
     """True for a bare season governed by a concessive focus particle.
 
@@ -1327,6 +1368,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _concessive_season_veto(tokens, match, spec)
             or _planted_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
+            or _persistive_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
