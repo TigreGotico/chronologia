@@ -1299,6 +1299,30 @@ def _refused_reason_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _interjection_weekday_veto(tokens, match, spec) -> bool:
+    """True for a bare weekday of ``marker_interjection.voc`` that opens an
+    exclamation and is followed, after a comma, by a pronoun sequence: a word
+    of ``marker_interjection_follow.voc`` and then a word of
+    ``marker_interjection_dative.voc``.  es "¡Miércoles, se me regó el
+    tinto!" is the minced oath, not Wednesday: "se me" is the accidental
+    "se" of a mishap.
+
+    Any other clause after the comma ("¡Miércoles, se juega el partido!"),
+    a sentence break ("¡Miércoles! Hay reunión") or a lead word keeps the
+    date.
+    """
+    b, e = match.span
+    if (e - b != 1 or e + 1 >= len(tokens)
+            or tokens[b].text not in spec.interjections
+            or not tokens[b].exclaim_before):
+        return False
+    nxt = tokens[e]
+    return (nxt.break_before and not nxt.sentence_break_before
+            and nxt.text in spec.interjection_follow
+            and not tokens[e + 1].break_before
+            and tokens[e + 1].text in spec.interjection_dative)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1328,6 +1352,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _planted_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
+            or _interjection_weekday_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
             or _stranded_year_veto(tokens, match, spec)
