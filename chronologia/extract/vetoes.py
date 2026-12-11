@@ -873,18 +873,23 @@ def _season_argument_veto(tokens, match, spec) -> bool:
 
 def _persistive_today_veto(tokens, match, spec) -> bool:
     """True for "today" followed directly by a word of
-    ``marker_today_persistive.voc`` in a clause with no future verb and no
-    punctual time cue.
+    ``marker_today_persistive.voc`` in a clause with a habitual or stative
+    verb and no punctual time cue.
 
-    hi "आज भी" and mwr "आज ई" mean "still, to this day": "वह आवाज़ आज भी
-    गूंजती है" (the voice still echoes) names no date.  The same words with
-    a future, necessity or prospective verb ("मैं आज भी दफ़्तर जाऊँगा") or with a part of the day, a clock
-    word of ``marker_at.voc``, a weekday or a month in the clause ("आज भी शाम को मीटिंग
-    है") name today.  The clause ends at a punctuation or line break; a
-    particle at the end of its clause ("आज भी, सोमवार की तरह, ...") keeps the
-    date.
+    hi "आज भी" and mwr "आज ई" mean "still, to this day" with a habitual
+    verb: "वह आवाज़ आज भी गूंजती है" (the voice still echoes) names no date.
+    The cue is a participle ending of ``marker_habitual_participle.voc``
+    followed by a word of ``marker_habitual_aux.voc`` ("गूंजती है", "गूंजती
+    लागै"), a word of ``marker_stative.voc`` followed by such a word ("याद
+    है"), or a last word of the clause with an ending of
+    ``marker_simple_present_suffix.voc`` (mwr "गूंजै").  Any other verb, or a
+    part of the day, a clock word of ``marker_at.voc``, a weekday or a month
+    in the clause, keeps today: "आज भी छुट्टी है", "आज ई बो आयो".  The clause
+    ends at a punctuation or line break; a particle at the end of its clause
+    keeps the date.
     """
-    particles = spec.connectors.get("today_persistive")
+    c = spec.connectors
+    particles = c.get("today_persistive")
     if (not particles or match.construction != "named_day"
             or set(match.slots) != {"DAY_WORD"}):
         return False
@@ -899,17 +904,22 @@ def _persistive_today_veto(tokens, match, spec) -> bool:
         first -= 1
     while last < len(tokens) and not tokens[last].break_before:
         last += 1
-    c = spec.connectors
-    words = frozenset().union(*(c.get(k, ()) for k in (
-        "tense_future", "tense_future_be", "tense_necessity", "tense_prospective", "at")))
-    suffixes = c.get("tense_future_suffix", ())
-    for t in tokens[first:last]:
+    clause = tokens[first:last]
+    at = c.get("at", frozenset())
+    if any(t.text in at or t.text in spec.dayparts or t.text in spec.weekdays
+           or t.text in spec.months for t in clause):
+        return False
+    participles = c.get("habitual_participle", ())
+    aux = c.get("habitual_aux", frozenset())
+    stative = c.get("stative", frozenset())
+    for t, nxt in zip(clause, clause[1:]):
         w = t.text
-        if (w in words or w in spec.dayparts or w in spec.weekdays
-                or w in spec.months
-                or any(w.endswith(x) and len(w) > len(x) for x in suffixes)):
-            return False
-    return True
+        if nxt.text in aux and (w in stative or any(
+                w.endswith(x) and len(w) > len(x) for x in participles)):
+            return True
+    w = clause[-1].text
+    return any(w.endswith(x) and len(w) > len(x)
+               for x in c.get("simple_present_suffix", ())) and w not in aux
 
 
 def _concessive_season_veto(tokens, match, spec) -> bool:
