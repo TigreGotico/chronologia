@@ -789,6 +789,39 @@ def _season_modifier_veto(tokens, match, spec) -> bool:
             and noun.text not in spec.weekdays)
 
 
+def _planted_season_veto(tokens, match, spec) -> bool:
+    """True for a bare season that is the object of a verb in
+    ``marker_planting_verb.voc``: the word names a plant, not the season.
+
+    Portuguese "primavera" is also the plant Primula.  The verb takes the
+    season as its object directly ("reguei a primavera") or through a
+    relative clause ("a primavera que ela plantou").  Only words of
+    ``marker_planting_filler.voc`` may stand between, so "na primavera
+    plantámos tomates" keeps its date.  A language with no such file is
+    untouched.
+    """
+    verbs = spec.connectors.get("planting_verb")
+    if (not verbs or match.construction != "season_ref"
+            or set(match.slots) != {"SEASON"}):
+        return False
+    fill = spec.connectors.get("planting_filler", ())
+    s = match.slots["SEASON"].index
+    i = s - 1
+    while i >= 0 and tokens[i].raw.lower() in fill and not tokens[i + 1].break_before:
+        i -= 1
+    if i >= 0 and not tokens[i + 1].break_before and tokens[i].raw.lower() in verbs:
+        return True
+    j = s + 1
+    if (j >= len(tokens) or tokens[j].break_before
+            or tokens[j].raw.lower() not in spec.connectors.get("planting_relative", ())):
+        return False
+    j += 1
+    while j < len(tokens) and not tokens[j].break_before and tokens[j].raw.lower() in fill:
+        j += 1
+    return (j < len(tokens) and not tokens[j].break_before
+            and tokens[j].raw.lower() in verbs)
+
+
 def _concessive_season_veto(tokens, match, spec) -> bool:
     """True for a bare season governed by a concessive focus particle.
 
@@ -1242,6 +1275,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _every_season_veto(tokens, match, spec)
             or _season_modifier_veto(tokens, match, spec)
             or _concessive_season_veto(tokens, match, spec)
+            or _planted_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
