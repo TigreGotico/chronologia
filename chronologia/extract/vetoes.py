@@ -877,7 +877,8 @@ def _persistive_clause(tokens, match, spec):
 
     A part of the day, a clock word of ``marker_at.voc`` or a month in the
     clause, another day word, a weekday or a word of
-    ``marker_other_day.voc`` in the text, or a particle at the end of its
+    ``marker_other_day.voc`` in the text, a word of
+    ``marker_time_adverb.voc`` in the clause, or a particle at the end of its
     clause gives ``None``: the date stands.
     """
     c = spec.connectors
@@ -902,8 +903,8 @@ def _persistive_clause(tokens, match, spec):
     while last < len(tokens) and not tokens[last].break_before:
         last += 1
     clause = tokens[first:last]
-    at = c.get("at", frozenset())
-    if any(t.text in at or t.text in spec.dayparts or t.text in spec.months
+    cues = c.get("at", frozenset()) | c.get("time_adverb", frozenset())
+    if any(t.text in cues or t.text in spec.dayparts or t.text in spec.months
            for t in clause):
         return None
     return clause
@@ -944,19 +945,27 @@ def _persistive_today_veto(tokens, match, spec) -> bool:
 
 def _persistive_present(tokens, match, spec) -> bool:
     """True for a clause of :func:`_persistive_clause` that ends in a simple
-    present: a verb with an ending of ``marker_present_ending.voc`` that is
-    not a word of ``marker_habitual_aux.voc``.
+    present: a verb with an ending of ``marker_present_ending.voc``.
 
     mwr "गांव आळा आज ई वां री बातां करै" may be "still talk about them" or
     "will talk about them today": the simple present is also a subjunctive
-    and a future.  The reading stays and carries the reason.
+    and a future.  The reading stays and carries the reason.  A last word of
+    ``marker_habitual_aux.voc``, ``marker_present_copula.voc``,
+    ``marker_postposition.voc`` or ``marker_genitive_pronoun.voc``, or a last
+    word after a genitive of ``marker_of.voc`` or
+    ``marker_genitive_pronoun.voc``, is no verb: "आज भी बो म्हारै सागै".
     """
     clause = _persistive_clause(tokens, match, spec)
-    if clause is None:
+    if clause is None or len(clause) < 2:
         return False
     c = spec.connectors
-    w = clause[-1].text
-    return (w not in c.get("habitual_aux", frozenset())
+    w, prev = clause[-1].text, clause[-2].text
+    pronouns = c.get("genitive_pronoun", frozenset())
+    no_verb = (c.get("habitual_aux", frozenset())
+               | c.get("present_copula", frozenset())
+               | c.get("postposition", frozenset()) | pronouns)
+    return (w not in no_verb and prev not in pronouns
+            and prev not in c.get("of", frozenset())
             and any(w.endswith(x) and len(w) > len(x)
                     for x in c.get("present_ending", ())))
 

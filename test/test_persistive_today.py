@@ -106,6 +106,22 @@ PRESENT_KEEP = [
 
 # No -ै present at the end of the clause, or a copula: no reason.
 PRESENT_PLAIN = [
+    "आज भी बो म्हारै सागै।",
+    "आज भी बो घरै।",
+    "आज ई बो म्हारै।",
+    "आज भी बा थारै कनै।",
+    "आज ई बो मै।",
+    "आज भी बो हुवै।",
+    "आज ई बो आवै, काल नीं आवैला।",
+    "काल बो आवै अर आज ई जावै।",
+    "आज भी बो आवै। काल नीं।",
+    "आज ई बो सवेरै आवै।",
+    pytest.param("आज भी बो पै।", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="पै as a postposition has no mwr source yet")),
+    pytest.param("आज ई मेळो छै।", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="छै is not attested as the mwr copula, so it is no exclusion")),
     "बा हवेली आज भी ऊभी है।",
     "आज ई मेह आवैला।",
     "आज ई बो आयो।",
