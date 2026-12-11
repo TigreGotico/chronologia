@@ -1522,11 +1522,16 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     carries tokens lent by the other endpoint, whose text belongs to that
     endpoint and so must not reach this one's remainder.
     """
-    # a weak day phrase yields to the other endpoint's reading
+    # an endpoint read only from a weak day phrase yields to the other one
     weak = engine.spec.connectors.get("weak_day")
-    if weak and any(t.text in weak
-                    for t in fold_tokens(tuple(sub), engine.spec, text)):
-        return None
+    if weak:
+        folded = fold_tokens(tuple(sub), engine.spec, text)
+        found = engine.matcher.match(
+            folded, lambda m: _candidate_veto(folded, m, engine.spec, True),
+            _reason_flag(folded, engine.spec))
+        if found and all(m.span[1] - m.span[0] == 1
+                         and folded[m.span[0]].text in weak for m in found):
+            return None
     # "now" as an endpoint is the anchor instant: a fixed point, never rolled or
     # year-pulled (kind "dated", pinned).  Wiring it here is what lets "from now
     # to X" / "between now and X" compose as [anchor, X] instead of collapsing to

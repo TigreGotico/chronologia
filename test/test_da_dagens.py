@@ -29,6 +29,9 @@ def span(text):
     ("dagens frokost er til 4 personer", "2017-06-27T00:00", "2017-06-28T00:00"),
     ("dagens ret koster 89 kr", "2017-06-27T00:00", "2017-06-28T00:00"),
     ("dagens ret koster otteogfirs kroner", "2017-06-27T00:00", "2017-06-28T00:00"),
+    ("dagens møde kl. 9 til 11", "2017-06-27T09:00", "2017-06-27T11:01"),
+    ("fra dagens møde til fredag", "2017-06-30T00:00", "2017-07-01T00:00"),
+    ("dagens møde til kl. 16", "2017-06-27T16:00", "2017-06-27T16:01"),
 ])
 def test_reads(text, start, end):
     assert span(text) == (start, end)
