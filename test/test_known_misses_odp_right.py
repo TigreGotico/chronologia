@@ -24,6 +24,7 @@ def xf(issue, cause):
 
 
 DAY = "inflected day word gives no reading"
+MWR = "simple present in -ै is also a subjunctive, so it is no habitual cue"
 KAB = "ccetwa as rain reads as the winter season"
 
 DATE_CASES = [
@@ -41,8 +42,8 @@ DAYPART_CASES = [
 ]
 
 NONE_CASES = [
-    pytest.param("सियाळै री एक सवेर म्हारी दादीसा गांव रै कुवै माथै बैठी लोकगीत गावती मिळी, अर बा मीठी आवाज आज भी म्हारै कानां में गूंजै।", "mwr", id="mwr-1"),
-    pytest.param("सियाळै री एक धूंधळी सवेर में म्हारा दादोसा ऊंट लेय'र धोरां कानी निकळग्या, अर गांव आळा आज ई वां री बातां करै।", "mwr", id="mwr-2"),
+    pytest.param("सियाळै री एक सवेर म्हारी दादीसा गांव रै कुवै माथै बैठी लोकगीत गावती मिळी, अर बा मीठी आवाज आज भी म्हारै कानां में गूंजै।", "mwr", marks=xf(1844, MWR), id="mwr-1"),
+    pytest.param("सियाळै री एक धूंधळी सवेर में म्हारा दादोसा ऊंट लेय'र धोरां कानी निकळग्या, अर गांव आळा आज ई वां री बातां करै।", "mwr", marks=xf(1844, MWR), id="mwr-2"),
     pytest.param("म्हनै आज ई याद है के सियाळै री एक धूंधळी सवेर दादीसा चूल्है माथै बाजरी री रोटियां सेकती थकी म्हांनै जूनी कहाणियां सुणावता हा।", "mwr", id="mwr-3"),
     pytest.param("सीयाळै रै एक दिन म्हैं गांव री सूनी गळियां में भटकतौ-भटकतौ उण जूनी हवेली तांई पूग ग्यौ, जठै दादीसा री बातां आज भी गूंजती लागै।", "mwr", id="mwr-4"),
     pytest.param("Ccetwa tessebzeg aqendur-iw akk mi d-ffɣeɣ ɣer webrid.", "kab", marks=xf(1846, KAB), id="kab-1"),

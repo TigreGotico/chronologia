@@ -1,0 +1,8 @@
+# Day words that name a day other than today, in either direction: कल
+# (yesterday or tomorrow) and परसों (the day before yesterday or the day
+# after tomorrow).  CLDR 47, locale hi, relative-type--1 and relative-type-1;
+# en.wiktionary.org, entries "कल" and "परसों".  With one of them in the
+# text, "आज भी" contrasts two days ("आज भी मैं दफ़्तर जाता हूँ, कल छुट्टी
+# है") and names today.
+कल
+परसों
