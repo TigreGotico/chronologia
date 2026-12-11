@@ -851,6 +851,28 @@ def _planted_season_veto(tokens, match, spec) -> bool:
             or not after.endswith("s"))
 
 
+def _verb_season_veto(tokens, match, spec) -> bool:
+    """True for a bare season word that is a verb form before its object.
+
+    Portuguese "verão" is also the future of "ver" (they will see): «os
+    turistas verão uma cachoeira».  The word is the verb when a word of
+    ``marker_verb_season_object.voc`` (an article, a determiner, «que»)
+    follows it directly, and no word of ``marker_verb_season_noun_cue.voc``
+    («no», «este», «o», «durante») stands directly before it.  So «passámos o
+    verão a ler» and «no verão os dias são longos» keep the season.
+    """
+    if (not spec.verb_seasons or match.construction != "season_ref"
+            or set(match.slots) != {"SEASON"}):
+        return False
+    s = match.slots["SEASON"].index
+    if (tokens[s].raw.lower() not in spec.verb_seasons or s + 1 >= len(tokens)
+            or tokens[s + 1].break_before
+            or tokens[s + 1].raw.lower() not in spec.verb_season_objects):
+        return False
+    return (s == 0 or tokens[s].break_before
+            or tokens[s - 1].raw.lower() not in spec.verb_season_noun_cues)
+
+
 def _season_argument_veto(tokens, match, spec) -> bool:
     """True for a bare season with no postposition after it, in a locale with
     ``marker_season_postcue.voc``.
@@ -1433,6 +1455,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _season_argument_veto(tokens, match, spec)
             or _concessive_season_veto(tokens, match, spec)
             or _planted_season_veto(tokens, match, spec)
+            or _verb_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or _persistive_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))

@@ -619,6 +619,10 @@ class LangSpec:
     planting_adjuncts: FrozenSet[str] = field(default_factory=frozenset)
     plant_seasons: FrozenSet[str] = field(default_factory=frozenset)
     season_quantifiers: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of the verb-season veto, also kept out of ``connectors``.
+    verb_seasons: FrozenSet[str] = field(default_factory=frozenset)
+    verb_season_objects: FrozenSet[str] = field(default_factory=frozenset)
+    verb_season_noun_cues: FrozenSet[str] = field(default_factory=frozenset)
     # the clock prepositions that also introduce a counted group ("at", "a",
     # "om"), and the nouns that count people or things a clock never takes
     # ("people", "vecinas", "mensen"); read by the counted-hour test only, so
