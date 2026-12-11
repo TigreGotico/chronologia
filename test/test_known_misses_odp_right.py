@@ -30,7 +30,7 @@ DATE_CASES = [
     pytest.param("Jeg glemte helt at købe ind, så dagens aftensmad bliver nok bare rugbrød med ost.", "da", "2017-06-27", id="da-dagens"),
     pytest.param("Wie heeft er eigenlijk nog zin in de vandaagse vergadering, nu de airco op kantoor weer eens het loodje heeft gelegd?", "nl", "2017-06-27", marks=xf(1843, DAY), id="nl-vandaagse"),
     pytest.param("मेरी दादी कल के मेले के लिए अभी से ढेर सारी मिठाइयाँ बनाने में जुटी हैं।", "hi", "2017-06-28", id="hi-kal-ke"),
-    pytest.param("बगीचे में लगे नए पौधों को कल की तेज़ धूप से बचाने के लिए माली ने उन पर हरी जाली डाल दी।", "hi", "2017-06-28", marks=xf(1843, "perfective main verb fits a hazard of either day"), id="hi-kal-ki"),
+    pytest.param("बगीचे में लगे नए पौधों को कल की तेज़ धूप से बचाने के लिए माली ने उन पर हरी जाली डाल दी।", "hi", "2017-06-28", id="hi-kal-ki"),
     pytest.param("Rega bem os tomateiros ao fim da tarde, que a canícula de amanhã promete ser impiedosa para a horta.", "pt-PT", "2017-06-28", marks=xf(1849, "canícula read as a day part, amanhã lost"), id="pt-PT-canicula"),
 ]
 
