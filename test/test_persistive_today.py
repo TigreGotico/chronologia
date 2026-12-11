@@ -1,7 +1,9 @@
 """«आज भी» / «आज ई» ("still, to this day") names no date in hi and mwr.
 
 Only a habitual verb or याद है drops the date; any other verb, a clock word
-or a part of the day in the clause keeps today.
+or a part of the day in the clause keeps today.  An mwr clause that ends in
+a simple present in -ै keeps today with ``Reason.HABITUAL``: the -ै present
+is also a subjunctive and a future (Grierson, LSI IX/2, p. 26).
 Anchor 2017-06-27: today is 2017-06-27, tomorrow 2017-06-28.
 """
 from datetime import datetime
@@ -11,12 +13,10 @@ import pytest
 from chronologia import Reason, extract_timespan
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
-MISS = pytest.mark.xfail(strict=True, raises=AssertionError,
-                         reason="#1844: simple present in -ै is no habitual cue")
 
 CASES = [
-    pytest.param("mwr", "सियाळै री एक सवेर म्हारी दादीसा गांव रै कुवै माथै बैठी लोकगीत गावती मिळी, अर बा मीठी आवाज आज भी म्हारै कानां में गूंजै।", None, marks=MISS),
-    pytest.param("mwr", "सियाळै री एक धूंधळी सवेर में म्हारा दादोसा ऊंट लेय'र धोरां कानी निकळग्या, अर गांव आळा आज ई वां री बातां करै।", None, marks=MISS),
+    ("mwr", "सियाळै री एक सवेर म्हारी दादीसा गांव रै कुवै माथै बैठी लोकगीत गावती मिळी, अर बा मीठी आवाज आज भी म्हारै कानां में गूंजै।", None),
+    ("mwr", "सियाळै री एक धूंधळी सवेर में म्हारा दादोसा ऊंट लेय'र धोरां कानी निकळग्या, अर गांव आळा आज ई वां री बातां करै।", None),
     ("mwr", "म्हनै आज ई याद है के सियाळै री एक धूंधळी सवेर दादीसा चूल्है माथै बाजरी री रोटियां सेकती थकी म्हांनै जूनी कहाणियां सुणावता हा।", None),
     ("mwr", "सीयाळै रै एक दिन म्हैं गांव री सूनी गळियां में भटकतौ-भटकतौ उण जूनी हवेली तांई पूग ग्यौ, जठै दादीसा री बातां आज भी गूंजती लागै।", None),
     ("hi", "वह मीठी आवाज़ आज भी मेरे कानों में गूंजती है।", None),
@@ -48,9 +48,9 @@ CASES = [
     ("mwr", "बो आज भी मेळै में जासी।", '2017-06-27'),
     ("hi", "मैं आज भी उसे बहुत याद करता हूँ।", None),
     ("hi", "वे पेड़ आज भी मीठे फल देते हैं।", None),
-    pytest.param("mwr", "गांव आळा आज भी वां री बातां करै।", None, marks=MISS),
+    ("mwr", "गांव आळा आज भी वां री बातां करै।", None),
     ("mwr", "म्हनै आज भी वा बात याद है।", None),
-    pytest.param("mwr", "बो आज ई उणी घर में रैवै।", None, marks=MISS),
+    ("mwr", "बो आज ई उणी घर में रैवै।", None),
     ("mwr", "बा आवाज आज ई गूंजती लागै।", None),
     ("hi", "आज भी छुट्टी है।", '2017-06-27'),
     ("hi", "आज भी मैच है।", '2017-06-27'),
@@ -73,9 +73,9 @@ CASES = [
     ("mwr", "आज भी दवाई लेवजो।", '2017-06-27'),
     ("mwr", "आज भी बो मोड़ो आयो।", '2017-06-27'),
     ("mwr", "आज ई घर री सफाई निपटा लेवां।", '2017-06-27'),
-    ("mwr", "आज ई चालै?", '2017-06-27'),
-    ("mwr", "आज ई मेह आवै।", '2017-06-27'),
-    ("mwr", "आज भी बो आवै।", '2017-06-27'),
+    ("mwr", "आज ई चालै?", None),
+    ("mwr", "आज ई मेह आवै।", None),
+    ("mwr", "आज भी बो आवै।", None),
     ("hi", "आज भी उसका पता है।", '2017-06-27'),
     ("hi", "आज भी मैं दफ़्तर जाता हूँ, कल छुट्टी है।", '2017-06-27'),
 ]
@@ -86,3 +86,62 @@ def test_persistive_today(lang, text, expected):
     got = extract_timespan(text, lang, ANCHOR, refuse=frozenset(Reason))
     assert (got and str(got.span.start)[:10]) == expected
 
+
+
+# Default mode: the -ै present keeps today and carries HABITUAL.
+PRESENT_KEEP = [
+    "आज ई चालै?",
+    "आज ई मेह आवै।",
+    "आज भी बो आवै।",
+    "बो आज ई उणी घर में रैवै।",
+    "गांव आळा आज भी वां री बातां करै।",
+    "गांव आळा आज ई वां री बातां करै।",
+    "बा मीठी आवाज आज भी म्हारै कानां में गूंजै।",
+    "बो आज भी मंदर में भजन गावै।",
+    "आज भी बा रोटी पोवै।",
+    "आज ई दादोसा कहाणी सुणावै।",
+    "आज भी टाबर खेत में खेलै।",
+    "सियाळै री एक सवेर म्हारी दादीसा गांव रै कुवै माथै बैठी लोकगीत गावती मिळी, अर बा मीठी आवाज आज भी म्हारै कानां में गूंजै।",
+]
+
+# No -ै present at the end of the clause, or a copula: no reason.
+PRESENT_PLAIN = [
+    "आज भी बो म्हारै सागै।",
+    "आज भी बो घरै।",
+    "आज ई बो म्हारै।",
+    "आज भी बा थारै कनै।",
+    "आज ई बो मै।",
+    "आज भी बो हुवै।",
+    "आज ई बो आवै, काल नीं आवैला।",
+    "काल बो आवै अर आज ई जावै।",
+    "आज भी बो आवै। काल नीं।",
+    pytest.param("आज ई बो सवेरै आवै।", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="सवेरै is no time cue: a connector word is also date-clock glue")),
+    pytest.param("आज भी बो पै।", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="पै as a postposition has no mwr source yet")),
+    pytest.param("आज ई मेळो छै।", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="छै is not attested as the mwr copula, so it is no exclusion")),
+    "बा हवेली आज भी ऊभी है।",
+    "आज ई मेह आवैला।",
+    "आज ई बो आयो।",
+    "आज भी छुट्टी है।",
+    "बो आज भी मेळै में जासी।",
+    "आज ई मेळो है।",
+]
+
+
+@pytest.mark.parametrize("text", PRESENT_KEEP)
+def test_present_keeps_today_with_reason(text):
+    got = extract_timespan(text, "mwr", ANCHOR)
+    assert str(got.span.start)[:10] == "2017-06-27"
+    assert Reason.HABITUAL in got.reasons
+
+
+@pytest.mark.parametrize("text", PRESENT_PLAIN)
+def test_no_present_no_reason(text):
+    got = extract_timespan(text, "mwr", ANCHOR)
+    assert str(got.span.start)[:10] == "2017-06-27"
+    assert Reason.HABITUAL not in got.reasons
