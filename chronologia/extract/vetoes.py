@@ -1018,12 +1018,12 @@ def _until_today(tokens, i, spec):
     at ``tokens[i]``, or ``None``.
 
     pt "até hoje" is a limit ("o prazo é até hoje") or "to this day" (Priberam
-    s.v. «ainda»: "Até agora").  A clock word of ``marker_at.voc``, a part of
-    the day or a number after "today" ("até hoje à noite", "até hoje de
+    s.v. «ainda»: "Até agora.").  A clock word of ``marker_at.voc``, a part
+    of the day or a number after "today" ("até hoje à noite", "até hoje de
     manhã"), or another day word or weekday in the text gives ``None``.
     """
     c = spec.connectors
-    if (not c.get("persistive_remember") or i == 0
+    if (not spec.persistive_verbs or i == 0
             or spec.named_days.get(tokens[i].text) != 0
             or tokens[i].break_before or tokens[i - 1].text not in c["until"]):
         return None
@@ -1040,26 +1040,43 @@ def _until_today(tokens, i, spec):
     return i - 1
 
 
+def _persistive_cue_after(tokens, i, spec) -> bool:
+    """True when the clause after "hoje" at ``tokens[i]`` starts, after at
+    most one subject word, with a verb of ``clause_persistive_verb.voc`` or a
+    negation of ``clause_persistive_negation.voc`` not followed by a word of
+    ``clause_persistive_modal.voc``."""
+    for k in (i + 1, i + 2):
+        if k >= len(tokens) or any(t.break_before for t in tokens[i + 1:k + 1]):
+            return False
+        w = tokens[k].text
+        if w in spec.persistive_verbs:
+            return True
+        if w in spec.persistive_negations:
+            return (k + 1 < len(tokens) and not tokens[k + 1].break_before
+                    and tokens[k + 1].text not in spec.persistive_modals)
+    return False
+
+
 def persistive_until_today(tokens, i, spec) -> bool:
     """True when "até hoje" with "today" at ``tokens[i]`` means "to this day".
 
-    Two shapes are certain: a verb of ``marker_persistive_remember.voc``
-    directly before ("lembro até hoje de uma manhã"), and "até hoje" at the
-    start of its clause, or after a word of ``marker_and.voc``,
-    ``clause_contrast.voc`` or ``clause_subordinator.voc``, with more words
-    of its clause after it ("e até hoje eu concordo").  A limit puts "até
-    hoje" after its verb: "o prazo é até hoje", "fica aberto até hoje".
+    Two shapes are certain: a verb of ``clause_persistive_verb.voc``
+    directly before "até" ("lembro até hoje de uma manhã"), and "até hoje"
+    at the start of its clause, or after a word of ``marker_and.voc``,
+    ``clause_contrast.voc`` or ``clause_subordinator.voc``, followed by the
+    cue of :func:`_persistive_cue_after` ("e até hoje eu concordo").  A
+    limit has no such cue: "até hoje podem votar", "o prazo é até hoje".
     """
     u = _until_today(tokens, i, spec)
     if u is None:
         return False
-    c = spec.connectors
     if (u > 0 and not tokens[u].break_before
-            and tokens[u - 1].text in c["persistive_remember"]):
+            and tokens[u - 1].text in spec.persistive_verbs):
         return True
-    lead = c.get("and", frozenset()) | spec.contrast_words | spec.subordinators
+    lead = (spec.connectors.get("and", frozenset()) | spec.contrast_words
+            | spec.subordinators)
     opens = u == 0 or tokens[u].break_before or tokens[u - 1].text in lead
-    return opens and i + 1 < len(tokens) and not tokens[i + 1].break_before
+    return opens and _persistive_cue_after(tokens, i, spec)
 
 
 def _persistive_until_today_veto(tokens, match, spec) -> bool:

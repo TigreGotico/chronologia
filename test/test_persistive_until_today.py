@@ -37,6 +37,27 @@ KEEP = [
     ("pt-PT", "Lembra-me de ligar ao médico hoje.", "2017-06-27T00:00"),
 ]
 
+# A fronted "até" opens the span at the anchor instant; a later one names the
+# whole day.  Either way the span ends at the end of 2017-06-27.
+DEADLINE = [
+    ("Até hoje o banco fica aberto.", "2017-06-27T13:04"),
+    ("Até hoje vale o desconto.", "2017-06-27T13:04"),
+    ("Até hoje podem votar.", "2017-06-27T13:04"),
+    ("Até hoje tens de pagar a fatura.", "2017-06-27T13:04"),
+    ("Até hoje é possível inscrever-se.", "2017-06-27T13:04"),
+    ("Até hoje dá para entregar.", "2017-06-27T13:04"),
+    ("Mas até hoje dá para entregar.", "2017-06-27T00:00"),
+    ("Que até hoje entreguem o relatório.", "2017-06-27T00:00"),
+    ("Até hoje mesmo podem votar.", "2017-06-27T13:04"),
+    ("Até hoje inclusive podem votar.", "2017-06-27T13:04"),
+    ("Até hoje é o último dia.", "2017-06-27T13:04"),
+    ("Até hoje não podem votar.", "2017-06-27T13:04"),
+    ("Lembro que até hoje o prazo é válido.", "2017-06-27T00:00"),
+    ("Lembra-te: até hoje tens de pagar.", "2017-06-27T00:00"),
+    ("Lembra que até hoje tens de pagar.", "2017-06-27T00:00"),
+    ("Lembra até hoje de pagar a conta.", "2017-06-27T00:00"),
+]
+
 HABITUAL = [
     ("pt-PT", "A tradição continua até hoje.", "2017-06-27T00:00"),
     ("pt-BR", "Essa casa existe até hoje.", "2017-06-27T00:00"),
@@ -69,6 +90,14 @@ def test_limit_keeps_today(lang, text, expected):
     got = extract_timespan(text, lang, ANCHOR)
     assert got is not None and start(got) == expected
     assert Reason.HABITUAL not in got.reasons
+
+
+@pytest.mark.parametrize("lang", ["pt-PT", "pt-BR"])
+@pytest.mark.parametrize("text,expected", DEADLINE)
+def test_deadline_keeps_today(lang, text, expected):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert (start(got), str(got.span.end)[:16]) == (expected, "2017-06-28T00:00")
+    assert got.reasons == frozenset()
 
 
 @pytest.mark.parametrize("lang,text,expected", HABITUAL)
