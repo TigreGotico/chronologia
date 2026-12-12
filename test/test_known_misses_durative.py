@@ -1,4 +1,4 @@
-"""Known misses: durative «até hoje» and the «primavera» plant sentence (pt-BR).
+"""Known misses: durative «até hoje» and «primavera» plant sentences (pt-BR).
 
 Each case is a native sentence that describes a past or ongoing event without
 a calendar expression. extract_timespan must return None for these. The tests
@@ -24,6 +24,7 @@ PRIMAVERA_PLANTOU = (
     "A primavera que minha avó plantou junto ao muro cobriu o portão inteiro "
     "com flores roxas."
 )
+PRIMAVERA_ALFACE = "A primavera que minha mãe plantou alface foi chuvosa."
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1816 durative «até hoje» with a morning-of-winter clause")
@@ -36,6 +37,11 @@ def test_ate_hoje_agree_with_mother():
     assert extract_timespan(ATE_HOJE_CONCORDO, lang="pt-BR", anchor=ANCHOR) is None
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1817 «primavera» as the season noun in a plant sentence")
 def test_primavera_grandmother_planted_wall():
     assert extract_timespan(PRIMAVERA_PLANTOU, lang="pt-BR", anchor=ANCHOR) is None
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1877 a singular bare object of the planting verb keeps the season")
+def test_primavera_mother_planted_lettuce_keeps_spring():
+    got = extract_timespan(PRIMAVERA_ALFACE, lang="pt-BR", anchor=ANCHOR)
+    assert got is not None and (str(got.span.start)[:10], str(got.span.end)[:10]) == ("2017-09-01", "2017-12-01")
