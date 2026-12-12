@@ -61,6 +61,16 @@ DEADLINE = [
     ("Até hoje não esqueçam de votar.", "2017-06-27T13:04"),
     ("Até hoje não se pode estacionar.", "2017-06-27T13:04"),
     ("Até hoje eu penso entregar o trabalho.", "2017-06-27T13:04"),
+    ("Até hoje acho que devo pagar.", "2017-06-27T13:04"),
+    ("Até hoje eu acho que deves entregar.", "2017-06-27T13:04"),
+    ("Até hoje sinto que tenho de pagar.", "2017-06-27T13:04"),
+    ("Até hoje acho importante votar.", "2017-06-27T13:04"),
+    ("Até hoje acho bom pagar a conta.", "2017-06-27T13:04"),
+    ("Até hoje acho preferível votar.", "2017-06-27T13:04"),
+    ("Até hoje penso em pagar a conta.", "2017-06-27T13:04"),
+    ("Até hoje guardamos a mesa para vocês.", "2017-06-27T13:04"),
+    ("Até hoje eu guardo o lugar.", "2017-06-27T13:04"),
+    ("Até hoje concordo que devem pagar.", "2017-06-27T13:04"),
 ]
 
 HABITUAL = [
@@ -78,7 +88,8 @@ CHANGE = [
               "cheiro do panetone, e até hoje eu concordo com ela."),
     ("pt-BR", "Lembro até hoje do cheiro da casa da minha avó."),
     ("pt-PT", "Recordo até hoje aquela viagem a Coimbra."),
-    ("pt-PT", "Até hoje guardo a carta que me escreveste."),
+    ("pt-PT", "Até hoje acredito em ti."),
+    ("pt-BR", "Até hoje acredito em ti."),
 ]
 
 
@@ -119,15 +130,17 @@ def test_to_this_day_names_no_date(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
 
 
-NEGATED_PAST = [
+MISSED = [
     "Até hoje não recebi o pagamento.",
     "Até hoje nunca vi neve.",
     "E até hoje ninguém explicou o motivo.",
+    "Até hoje guardo a carta que me escreveste.",
+    "Até hoje penso nisso.",
 ]
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#1879 a negated past verb after a fronted «até hoje»")
-def test_negated_past_names_no_date():
-    assert [extract_timespan(t, "pt-PT", ANCHOR) for t in NEGATED_PAST] \
-        == [None] * len(NEGATED_PAST)
+                   reason="#1879 a fronted «até hoje» with a negated past or a verb of memory or opinion")
+def test_other_persistive_senses_name_no_date():
+    assert [extract_timespan(t, "pt-PT", ANCHOR) for t in MISSED] \
+        == [None] * len(MISSED)

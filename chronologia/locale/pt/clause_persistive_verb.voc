@@ -1,21 +1,7 @@
-# A declarative first-person verb of memory, opinion or feeling.  Directly
-# before "até hoje" ("lembro até hoje"), or after a fronted "até hoje" and
-# at most one subject word ("e até hoje eu concordo"), it marks the sense
-# "to this day" (Priberam s.v. «ainda»: "Até agora.").  Forms that are also
-# imperatives (lembra, recorda) are not listed.
-lembro
-lembramos
-recordo
-recordamos
+# A first-person verb of agreement or belief after a fronted "até hoje"
+# and at most one subject word: "e até hoje eu concordo com ela" means
+# "to this day" (Priberam s.v. «ainda»: "Até agora.").
 concordo
 concordamos
-penso
-pensamos
-acho
-achamos
-sinto
-sentimos
-guardo
-guardamos
 acredito
 acreditamos

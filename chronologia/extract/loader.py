@@ -89,6 +89,8 @@ _EXACT = {
     "clause_contrast": (("contrast_words", _SET),),
     "clause_subordinator": (("subordinators", _SET),),
     "clause_persistive_verb": (("persistive_verbs", _SET),),
+    "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
+    "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),

@@ -1023,7 +1023,7 @@ def _until_today(tokens, i, spec):
     manhã"), or another day word or weekday in the text gives ``None``.
     """
     c = spec.connectors
-    if (not spec.persistive_verbs or i == 0
+    if (not spec.persistive_memory_verbs or i == 0
             or spec.named_days.get(tokens[i].text) != 0
             or tokens[i].break_before or tokens[i - 1].text not in c["until"]):
         return None
@@ -1042,22 +1042,28 @@ def _until_today(tokens, i, spec):
 
 def _persistive_cue_after(tokens, i, spec) -> bool:
     """True when the clause after "hoje" at ``tokens[i]`` starts, after at
-    most one subject word, with a verb of ``clause_persistive_verb.voc`` not
-    followed by an infinitive: "eu penso entregar" is "I intend to deliver"."""
+    most one subject word, with a verb of ``clause_persistive_verb.voc``,
+    and no later word of the clause is in ``clause_persistive_block.voc``
+    or an infinitive: "até hoje concordo que devem pagar" is a limit."""
+    end = i + 1
+    while end < len(tokens) and not tokens[end].break_before:
+        end += 1
     for k in (i + 1, i + 2):
-        if k >= len(tokens) or any(t.break_before for t in tokens[i + 1:k + 1]):
+        if k >= end:
             return False
         if tokens[k].text in spec.persistive_verbs:
-            nxt = tokens[k + 1].text if k + 1 < len(tokens) else ""
-            return not (nxt.endswith(("ar", "er", "ir", "or"))
-                        and nxt not in spec.persistive_verbs)
+            return not any(
+                t.text in spec.persistive_blockers
+                or (t.text.endswith(("ar", "er", "ir", "or"))
+                    and t.text not in spec.persistive_verbs)
+                for t in tokens[k + 1:end])
     return False
 
 
 def persistive_until_today(tokens, i, spec) -> bool:
     """True when "até hoje" with "today" at ``tokens[i]`` means "to this day".
 
-    Two shapes are certain: a verb of ``clause_persistive_verb.voc``
+    Two shapes are certain: a verb of ``clause_persistive_memory.voc``
     directly before "até" ("lembro até hoje de uma manhã"), and "até hoje"
     at the start of its clause, or after a word of ``marker_and.voc``,
     ``clause_contrast.voc`` or ``clause_subordinator.voc``, followed by the
@@ -1068,7 +1074,7 @@ def persistive_until_today(tokens, i, spec) -> bool:
     if u is None:
         return False
     if (u > 0 and not tokens[u].break_before
-            and tokens[u - 1].text in spec.persistive_verbs):
+            and tokens[u - 1].text in spec.persistive_memory_verbs):
         return True
     lead = (spec.connectors.get("and", frozenset()) | spec.contrast_words
             | spec.subordinators)
