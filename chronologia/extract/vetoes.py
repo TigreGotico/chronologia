@@ -1042,18 +1042,15 @@ def _until_today(tokens, i, spec):
 
 def _persistive_cue_after(tokens, i, spec) -> bool:
     """True when the clause after "hoje" at ``tokens[i]`` starts, after at
-    most one subject word, with a verb of ``clause_persistive_verb.voc`` or a
-    negation of ``clause_persistive_negation.voc`` not followed by a word of
-    ``clause_persistive_modal.voc``."""
+    most one subject word, with a verb of ``clause_persistive_verb.voc`` not
+    followed by an infinitive: "eu penso entregar" is "I intend to deliver"."""
     for k in (i + 1, i + 2):
         if k >= len(tokens) or any(t.break_before for t in tokens[i + 1:k + 1]):
             return False
-        w = tokens[k].text
-        if w in spec.persistive_verbs:
-            return True
-        if w in spec.persistive_negations:
-            return (k + 1 < len(tokens) and not tokens[k + 1].break_before
-                    and tokens[k + 1].text not in spec.persistive_modals)
+        if tokens[k].text in spec.persistive_verbs:
+            nxt = tokens[k + 1].text if k + 1 < len(tokens) else ""
+            return not (nxt.endswith(("ar", "er", "ir", "or"))
+                        and nxt not in spec.persistive_verbs)
     return False
 
 

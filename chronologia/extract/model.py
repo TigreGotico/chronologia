@@ -461,11 +461,9 @@ class LangSpec:
     # Subordinators and relative words ("that", "que", "dat").  A clock after
     # one belongs to the subordinate clause, not to a day before it.
     subordinators: FrozenSet[str] = field(default_factory=frozenset)
-    # pt cues of "até hoje" as "to this day": first-person verbs of memory
-    # or opinion, negations, and the modal words that undo a negation cue.
+    # pt first-person verbs of memory or opinion that mark "até hoje" as
+    # "to this day".
     persistive_verbs: FrozenSet[str] = field(default_factory=frozenset)
-    persistive_negations: FrozenSet[str] = field(default_factory=frozenset)
-    persistive_modals: FrozenSet[str] = field(default_factory=frozenset)
     # Singular articles after a clock preposition ("a la" in es, ca): they
     # time the hour one only, so a bare number above one behind them is no clock.
     singular_at: FrozenSet[str] = field(default_factory=frozenset)

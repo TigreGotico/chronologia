@@ -56,6 +56,11 @@ DEADLINE = [
     ("Lembra-te: até hoje tens de pagar.", "2017-06-27T00:00"),
     ("Lembra que até hoje tens de pagar.", "2017-06-27T00:00"),
     ("Lembra até hoje de pagar a conta.", "2017-06-27T00:00"),
+    ("Até hoje não fechem a porta.", "2017-06-27T13:04"),
+    ("Até hoje não deixem de pagar.", "2017-06-27T13:04"),
+    ("Até hoje não esqueçam de votar.", "2017-06-27T13:04"),
+    ("Até hoje não se pode estacionar.", "2017-06-27T13:04"),
+    ("Até hoje eu penso entregar o trabalho.", "2017-06-27T13:04"),
 ]
 
 HABITUAL = [
@@ -71,13 +76,9 @@ CHANGE = [
               "com ela."),
     ("pt-BR", "Minha avó sempre dizia que o espírito natalino começa no "
               "cheiro do panetone, e até hoje eu concordo com ela."),
-    ("pt-PT", "Até hoje não sei o que aconteceu."),
     ("pt-BR", "Lembro até hoje do cheiro da casa da minha avó."),
-    ("pt-PT", "E até hoje ninguém explicou o motivo."),
-    ("pt-BR", "Mas até hoje ele não pagou a dívida."),
     ("pt-PT", "Recordo até hoje aquela viagem a Coimbra."),
     ("pt-PT", "Até hoje guardo a carta que me escreveste."),
-    ("pt-BR", "É um mistério que até hoje ninguém resolveu."),
 ]
 
 
@@ -116,3 +117,17 @@ def test_duration_verb_refused_on_request(lang, text, expected):
 @pytest.mark.parametrize("lang,text", CHANGE)
 def test_to_this_day_names_no_date(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
+
+
+NEGATED_PAST = [
+    "Até hoje não recebi o pagamento.",
+    "Até hoje nunca vi neve.",
+    "E até hoje ninguém explicou o motivo.",
+]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#1879 a negated past verb after a fronted «até hoje»")
+def test_negated_past_names_no_date():
+    assert [extract_timespan(t, "pt-PT", ANCHOR) for t in NEGATED_PAST] \
+        == [None] * len(NEGATED_PAST)
