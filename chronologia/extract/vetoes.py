@@ -1013,6 +1013,94 @@ def _persistive_present(tokens, match, spec) -> bool:
                     for x in c.get("present_ending", ())))
 
 
+def _until_today(tokens, i, spec):
+    """The index of the word of ``marker_until.voc`` before the bare "today"
+    at ``tokens[i]``, or ``None``.
+
+    pt "até hoje" is a limit ("o prazo é até hoje") or "to this day" (Priberam
+    s.v. «ainda»: "Até agora.").  A clock word of ``marker_at.voc``, a part
+    of the day or a number after "today" ("até hoje à noite", "até hoje de
+    manhã"), or another day word or weekday in the text gives ``None``.
+    """
+    c = spec.connectors
+    if (not spec.persistive_memory_verbs or i == 0
+            or spec.named_days.get(tokens[i].text) != 0
+            or tokens[i].break_before or tokens[i - 1].text not in c["until"]):
+        return None
+    if any(k != i and (t.text in spec.named_days or t.text in spec.weekdays)
+           for k, t in enumerate(tokens)):
+        return None
+    after = tokens[i + 1:i + 3]
+    if after and not after[0].break_before:
+        nxt = after[0]
+        if (nxt.text in c.get("at", ()) or nxt.text in spec.dayparts
+                or nxt.is_number or (len(after) > 1 and nxt.text in c.get("of", ())
+                                     and after[1].text in spec.dayparts)):
+            return None
+    return i - 1
+
+
+def _persistive_cue_after(tokens, i, spec) -> bool:
+    """True when the clause after "hoje" at ``tokens[i]`` starts, after at
+    most one subject word, with a verb of ``clause_persistive_verb.voc``,
+    and no later word of the clause is in ``clause_persistive_block.voc``
+    or an infinitive: "até hoje concordo que devem pagar" is a limit."""
+    end = i + 1
+    while end < len(tokens) and not tokens[end].break_before:
+        end += 1
+    for k in (i + 1, i + 2):
+        if k >= end:
+            return False
+        if tokens[k].text in spec.persistive_verbs:
+            return not any(
+                t.text in spec.persistive_blockers
+                or (t.text.endswith(("ar", "er", "ir", "or"))
+                    and t.text not in spec.persistive_verbs)
+                for t in tokens[k + 1:end])
+    return False
+
+
+def persistive_until_today(tokens, i, spec) -> bool:
+    """True when "até hoje" with "today" at ``tokens[i]`` means "to this day".
+
+    Two shapes are certain: a verb of ``clause_persistive_memory.voc``
+    directly before "até" ("lembro até hoje de uma manhã"), and "até hoje"
+    at the start of its clause, or after a word of ``marker_and.voc``,
+    ``clause_contrast.voc`` or ``clause_subordinator.voc``, followed by the
+    cue of :func:`_persistive_cue_after` ("e até hoje eu concordo").  A
+    limit has no such cue: "até hoje podem votar", "o prazo é até hoje".
+    """
+    u = _until_today(tokens, i, spec)
+    if u is None:
+        return False
+    if (u > 0 and not tokens[u].break_before
+            and tokens[u - 1].text in spec.persistive_memory_verbs):
+        return True
+    lead = (spec.connectors.get("and", frozenset()) | spec.contrast_words
+            | spec.subordinators)
+    opens = u == 0 or tokens[u].break_before or tokens[u - 1].text in lead
+    return opens and _persistive_cue_after(tokens, i, spec)
+
+
+def _persistive_until_today_veto(tokens, match, spec) -> bool:
+    """:func:`persistive_until_today` for a bare named-day match."""
+    return (match.construction == "named_day"
+            and set(match.slots) == {"DAY_WORD"}
+            and persistive_until_today(tokens, match.slots["DAY_WORD"].index,
+                                       spec))
+
+
+def _persistive_until_today(tokens, match, spec) -> bool:
+    """True for "até hoje" directly after a verb of
+    ``marker_persistive_state.voc``: "a tradição continua até hoje" (still
+    goes on) and "a promoção continua até hoje" (ends today) both occur."""
+    if match.construction != "named_day" or set(match.slots) != {"DAY_WORD"}:
+        return False
+    u = _until_today(tokens, match.slots["DAY_WORD"].index, spec)
+    return (u is not None and u > 0 and not tokens[u].break_before
+            and tokens[u - 1].text in spec.connectors.get("persistive_state",
+                                                          ()))
+
 def _concessive_season_veto(tokens, match, spec) -> bool:
     """True for a bare season governed by a concessive focus particle.
 
@@ -1495,6 +1583,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _verb_season_veto(tokens, match, spec)
             or _cued_day_veto(tokens, match, spec)
             or _persistive_today_veto(tokens, match, spec)
+            or _persistive_until_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _interjection_weekday_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
@@ -1743,6 +1832,7 @@ def _core_veto(tokens, consumed, rep, engine, anchor, text):
 _REASON_RULES = (
     (_habitual_holiday_veto, Reason.HABITUAL),
     (_persistive_present, Reason.HABITUAL),
+    (_persistive_until_today, Reason.HABITUAL),
     (_name_cue_veto, Reason.PROPER_NAME),
     (_capital_name_veto, Reason.PROPER_NAME),
 )
