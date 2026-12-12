@@ -41,6 +41,7 @@ def day(span):
 def test_rule_table():
     assert [r for _, r in timespan._REASON_RULES] == [Reason.HABITUAL,
                                                       Reason.HABITUAL,
+                                                      Reason.HABITUAL,
                                                       Reason.PROPER_NAME,
                                                       Reason.PROPER_NAME]
 

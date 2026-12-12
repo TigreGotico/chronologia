@@ -75,7 +75,8 @@ from chronologia.extract.vetoes import (
     _mark,
     _marks,
     _refused,
-    _sentence_boundary_between)
+    _sentence_boundary_between,
+    persistive_until_today)
 
 
 class _SpanAndRemainder(NamedTuple):
@@ -3109,6 +3110,9 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         if (k < n and tokens[k].text
                 in spec.connectors.get("until_amount", ())):
             # "hasta cuántos grados": the limit is an amount, not a time
+            return None
+        if (k < n and build is until_span
+                and persistive_until_today(tokens, k, spec)):
             return None
         ep = (since_endpoint if build is since_span else endpoint)(tokens[k:])
         if clause_break(ep, tokens[k:]):

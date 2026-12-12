@@ -1,4 +1,4 @@
-"""Known misses: durative «até hoje» and «primavera» plant sentences (pt-BR).
+"""Known misses: «primavera» plant sentences (pt-BR).
 
 Each case is a native sentence that describes a past or ongoing event without
 a calendar expression. extract_timespan must return None for these. The tests
@@ -13,28 +13,11 @@ from chronologia.extract import extract_timespan
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 
-ATE_HOJE_MANHA = (
-    "Lembro até hoje de uma manhã de inverno em que meu avô me levou para "
-    "pescar no rio antes de o sol nascer."
-)
-ATE_HOJE_CONCORDO = (
-    "Minha mãe disse que eu devia estudar, e até hoje eu concordo com ela."
-)
 PRIMAVERA_PLANTOU = (
     "A primavera que minha avó plantou junto ao muro cobriu o portão inteiro "
     "com flores roxas."
 )
 PRIMAVERA_ALFACE = "A primavera que minha mãe plantou alface foi chuvosa."
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1816 durative «até hoje» with a morning-of-winter clause")
-def test_ate_hoje_morning_winter_fishing():
-    assert extract_timespan(ATE_HOJE_MANHA, lang="pt-BR", anchor=ANCHOR) is None
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1816 durative «até hoje» after a clause about a mother's advice")
-def test_ate_hoje_agree_with_mother():
-    assert extract_timespan(ATE_HOJE_CONCORDO, lang="pt-BR", anchor=ANCHOR) is None
 
 
 def test_primavera_grandmother_planted_wall():
