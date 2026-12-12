@@ -78,3 +78,54 @@ def test_planted_season_is_the_plant(text, lang):
 ])
 def test_season_as_time_keeps_its_span(text, lang, span):
     assert read(text, lang) == span
+
+
+@pytest.mark.parametrize("refuse", [frozenset(), frozenset(Reason)])
+@pytest.mark.parametrize("text, lang", [
+    ("A primavera que minha avó plantou junto ao muro cobriu o portão inteiro com flores roxas.", "pt-BR"),
+    ("A primavera que meu pai plantou secou.", "pt-BR"),
+    ("A primavera que a minha mãe semeou já floriu.", "pt-PT"),
+    ("A primavera que o meu avô plantou no quintal morreu.", "pt-PT"),
+    ("A primavera que sua vizinha regou ficou linda.", "pt-BR"),
+    ("A primavera que nossa tia transplantou pegou bem.", "pt-BR"),
+    ("A primavera que teu irmão plantou cresceu.", "pt-PT"),
+    ("A primavera que minhas filhas plantaram está florida.", "pt-BR"),
+    ("A primavera que vossa avó plantou deu flor.", "pt-PT"),
+    ("A primavera que minha avó plantou nos vasos secou.", "pt-BR"),
+    ("Até a primavera que ela plantou morreu.", "pt-BR"),
+    ("Até a primavera que minha mãe plantou morreu.", "pt-BR"),
+])
+def test_possessive_subject_of_a_planting_clause(text, lang, refuse):
+    assert extract_timespan(text, lang, ANCHOR, refuse=refuse) is None
+
+
+@pytest.mark.parametrize("refuse", [frozenset(), frozenset(Reason)])
+@pytest.mark.parametrize("text, lang, span", [
+    ("A primavera que minha avó adorava chegou.", "pt-BR", BR_SPRING_2017),
+    ("A primavera que minha avó adorava", "pt-BR", BR_SPRING_2017),
+    ("A primavera que meu pai tanto esperava chegou.", "pt-PT", SPRING_2017),
+    ("A primavera que minha avó viu foi a mais bonita.", "pt-PT", SPRING_2017),
+    ("A primavera que minha avó passou em Lisboa foi chuvosa.", "pt-PT", SPRING_2017),
+    ("A primavera que meu filho nasceu foi fria.", "pt-BR", BR_SPRING_2017),
+    ("A primavera que meu avô adorava voltou.", "pt-PT", SPRING_2017),
+    ("A primavera que minha mãe esperava chegou.", "pt-BR", BR_SPRING_2017),
+    ("A primavera que minha avó muito amava chegou.", "pt-PT", SPRING_2017),
+    ("A primavera que meu avô recebeu foi a mais quente.", "pt-BR", BR_SPRING_2017),
+    ("Na primavera minha avó plantou rosas.", "pt-BR", BR_SPRING_2017),
+    ("Na primavera, minha avó plantou rosas.", "pt-BR", BR_SPRING_2017),
+    ("Esta primavera minha avó plantou rosas.", "pt-PT", SPRING_2017),
+    ("Na primavera passada meu pai plantou tomates.", "pt-PT", SPRING_2017),
+    ("Minha avó plantou rosas na primavera.", "pt-BR", BR_SPRING_2017),
+    ("A primavera de 2018 minha avó plantou rosas.", "pt-PT", SPRING_2018),
+    ("Na primavera que vem meu pai planta tomates.", "pt-PT", SPRING_2018),
+    ("O verão que minha avó passou na praia foi quente.", "pt-PT", SUMMER_2017),
+    ("O verão que minha avó plantou tomates foi quente.", "pt-PT", SUMMER_2017),
+    ("A primavera, que minha avó plantou rosas, foi seca.", "pt-PT", SPRING_2017),
+    ("Na primavera que minha avó plantou tomates, choveu muito.", "pt-PT", SPRING_2017),
+    ("Na primavera que ela plantou tomates, choveu muito.", "pt-PT", SPRING_2017),
+    ("A primavera que minha filha plantou rosas foi seca.", "pt-PT", SPRING_2017),
+    ("A primavera que minha avó plantou tomates foi chuvosa.", "pt-BR", BR_SPRING_2017),
+])
+def test_possessive_clause_without_planting_keeps_the_season(text, lang, span, refuse):
+    got = extract_timespan(text, lang, ANCHOR, refuse=refuse)
+    assert (str(got.span.start)[:10], str(got.span.end)[:10]) == span
