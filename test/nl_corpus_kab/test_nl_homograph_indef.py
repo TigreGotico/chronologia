@@ -3,6 +3,8 @@
 
 tafsut (spring) is also a given name, lḥedd (Sunday) is also "limit", azal
 (daytime) is also "value"; the Tatoeba ids are in marker_homograph.voc.
+ccetwa (winter) is also "rain"; deg, di and -ayi keep the season.  The next
+winter starts on Fri 2017-12-01.
 "yiwet n tṣebḥit" ("one morning") is indefinite and names no date; the
 sources are in marker_indef_daypart.voc.  Anchor Tue 2017-06-27 13:04: the
 next Sunday is 2017-07-02, the next 06:00 and 13:00 fall on 2017-06-28.
@@ -27,6 +29,8 @@ NO_DATE = [
     "Yiwet n tṣebḥit n tefsut, yemma tekker-d zik.",
     "Yiwen wass deg ccetwa, yeɣli-d wedfel s tugett ɣef yixxamen n taddart.",
     "Ttmektiɣ yiwen wass deg ccetwa, mi d-yewwi jeddi tazart seg lexla.",
+    "Ccetwa tessebzeg aqendur-iw akk mi d-ffɣeɣ ɣer webrid.",
+    "Tekkat ccetwa s ddehc ɣef uxxam-nneɣ, ihi nqell-d tiqbac akken ad nesseḥbes aman.",
 ]
 
 
@@ -43,6 +47,10 @@ DATED = [
     ("ad nruḥ deg tafsut", datetime(2017, 3, 1)),
     ("Sem 20 Tub 2023 d ass n tmettant.", datetime(2023, 10, 20)),
     ("Nunembeṛ", datetime(2017, 11, 1)),
+    ("ad nruḥ deg ccetwa", datetime(2017, 12, 1)),
+    ("ad nruḥ di ccetwa", datetime(2017, 12, 1)),
+    ("ccetwa-ayi", datetime(2017, 12, 1)),
+    ("ccetwa", datetime(2017, 12, 1)),
 ]
 
 
