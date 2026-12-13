@@ -15,6 +15,11 @@ lḥedd
 # "Tamrint-a ɣur-s azal meqqren."; 2294744: "Ɣur-i azal n yedrimen swayes
 # ara t-id-aɣeɣ."  Daytime sense, 7013385: "Ass n lḥedd ɣef ttnac n uzal".
 azal
+# ccetwa "winter" is also "rain, winter weather" (Algerian Arabic ccta).  The
+# native reviewer, TigreGotico/chronologia#1846: "tekkat ccetwa" and
+# "tessebzeg aqendur-iw, aman" name the weather, not a time.  "deg ccetwa",
+# "di ccetwa" and "ccetwa-ayi" keep the season through the cue.
+ccetwa
 # The CLDR month abbreviations (month_*.voc) are short and read as a month only
 # next to a cue: "20 Tub 2023".
 yen
