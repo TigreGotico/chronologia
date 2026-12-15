@@ -12,7 +12,7 @@ from chronologia.civil_holidays import CivilHoliday
 from chronologia.dayparts import lookup
 from chronologia.extract import extract_duration, extract_timespans
 from chronologia.langtag import resolve_tag
-from chronologia.spoken import UnsupportedForm, spoken_date, writes
+from chronologia.spoken import UnsupportedForm, spoken_date, spoken_year, writes
 
 ANCHOR = datetime(2026, 1, 15, 12)
 MARCH_4 = (2026, 3, 4)
@@ -137,3 +137,38 @@ def test_malformed_tag_is_unsupported_not_a_new_error(tag):
 def test_a_dialect_does_not_borrow_its_parent_locale():
     assert resolve_tag("arz") == "arz"
     assert resolve_tag("arz", "spoken.json") == "arz"
+
+
+@pytest.mark.parametrize("tag,text", [
+    ("ar-arz", "4 مارس 2026"),
+    ("zh-yue-HK", "2026年3月4日"),
+    ("hy-arevmda", "4 մարտի 2026"),
+    ("ms-zlm", "4 Mac 2026"),
+])
+def test_a_written_language_subtag_keeps_its_locale(tag, text):
+    assert day(text, tag) == MARCH_4
+
+
+@pytest.mark.parametrize("tag,expected", [
+    ("en-GB-SoniaNeural", "en-gb"), ("es-MX-DaliaNeural", "es-mx"),
+    ("fr-CH-x", "fr-ch"), ("pt-BR-x", "pt-br"), ("en_GB.UTF-8", "en-gb"),
+])
+def test_a_malformed_tail_keeps_the_region(tag, expected):
+    assert resolve_tag(tag) == expected
+
+
+def test_a_malformed_tail_keeps_the_regional_words():
+    assert spoken_year("fr-CH-x", 1970) == spoken_year("fr-CH", 1970)
+    assert spoken_date("es-MX-DaliaNeural", day=1, month=3) == \
+        spoken_date("es-MX", day=1, month=3)
+
+
+def test_a_macrolanguage_locale_serves_only_its_default_member():
+    # mwr is a macrolanguage; its default member is rwr (Marwari of India)
+    assert resolve_tag("rwr") == "mwr"
+    assert resolve_tag("dhd") == "dhd"
+
+
+def test_no_writes_bokmal():
+    assert spoken_date("no", day=4, month=3, year=2026) == \
+        spoken_date("nb", day=4, month=3, year=2026)
