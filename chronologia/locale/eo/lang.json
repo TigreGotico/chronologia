@@ -20,14 +20,14 @@
   },
   "clock_time": {
    "orders": [
-    "CLOCK",
-    "at? article HOUR oclock? CLOCKDIR article? FRACTION",
-    "FRACTION CLOCKDIR at? article HOUR",
-    "at? article HOUR oclock? CLOCKDIR article? MINUTE minute_word?",
-    "MINUTE minute_word? CLOCKDIR at? article HOUR",
-    "at? article HOUR MINUTE minute_word?",
-    "at? article HOUR oclock?",
-    "at? LANDMARK"
+    "CLOCK ZONE?",
+    "at? article HOUR oclock? CLOCKDIR article? FRACTION ZONE?",
+    "FRACTION CLOCKDIR at? article HOUR ZONE?",
+    "at? article HOUR oclock? CLOCKDIR article? MINUTE minute_word? ZONE?",
+    "MINUTE minute_word? CLOCKDIR at? article HOUR ZONE?",
+    "at? article HOUR MINUTE minute_word? ZONE?",
+    "at? article HOUR oclock? ZONE?",
+    "at? LANDMARK ZONE?"
    ],
    "prefer_future": true
   },

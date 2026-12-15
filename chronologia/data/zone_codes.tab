@@ -1,0 +1,31 @@
+# Zone abbreviations read after a clock time in every language.
+#
+# These are international codes, not words of a language, so one table serves
+# all locales. The engine reads a code from this table only when the text
+# writes it in capitals inside a mixed-case text ("18:00 CET"); a locale that
+# lists a code in its own clock_zone_<minutes>.voc reads it in any case.
+#
+# Source of every offset: the IANA tz database (python zoneinfo), the
+# standard-time abbreviation and its fixed UTC offset in 2017:
+#   code TAB minutes_from_utc TAB IANA zone that names the abbreviation
+# Left out, because a code has two common meanings: CST (US, China, Cuba),
+# BST (British, Bangladesh), IST (India, Israel, Ireland) and AST (Atlantic,
+# Arabia). English still reads CST and BST from its own clock_zone files.
+utc	0	UTC
+gmt	0	Europe/London
+wet	0	Europe/Lisbon
+cet	60	Europe/Paris
+cest	120	Europe/Paris
+eet	120	Europe/Athens
+edt	-240	America/New_York
+est	-300	America/New_York
+cdt	-300	America/Chicago
+mdt	-360	America/Denver
+mst	-420	America/Denver
+pdt	-420	America/Los_Angeles
+pst	-480	America/Los_Angeles
+jst	540	Asia/Tokyo
+kst	540	Asia/Seoul
+aest	600	Australia/Sydney
+aedt	660	Australia/Sydney
+nzst	720	Pacific/Auckland

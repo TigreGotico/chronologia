@@ -152,7 +152,7 @@ print(ist.span.start_datetime.tzinfo)   # None
 print(ist.remainder)                    # IST
 ```
 
-The listed abbreviations are in the `clock_zone_<minutes>.voc` files of the locale, one file for each offset in minutes. For example, `clock_zone_-300.voc` holds `est` and `cdt`.
+The listed abbreviations are in two places. The international codes (`CET`, `EST`, `PST`, `JST`, `UTC` and others) are in `chronologia/data/zone_codes.tab` and apply in every language, but only when the text writes the code in capitals beside lower-case words and the code follows the clock time ("à 18h EST"). A word that equals a code ("il est 18 heures") is not read as a zone. The names of one language are in the `clock_zone_<minutes>.voc` files of its locale, one file for each offset in minutes. For example, `clock_zone_-300.voc` of English holds `est` and `cdt`.
 
 ## When you think it is a bug
 

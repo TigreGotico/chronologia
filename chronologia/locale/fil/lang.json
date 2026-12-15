@@ -25,17 +25,17 @@
   },
   "clock_time": {
    "orders": [
-    "at CLOCK ng MERIDIEM",
-    "CLOCK ng MERIDIEM",
-    "at? CLOCK ng MERIDIEM",
-    "at? CLOCK",
-    "at HOUR and? FRACTION ng MERIDIEM",
-    "at HOUR and? FRACTION",
-    "at HOUR ng MERIDIEM",
-    "at HOUR",
-    "MINUTE na? minute_word? CLOCKDIR ang? mag? HOUR ng? MERIDIEM?",
-    "HOUR ng MERIDIEM",
-    "at? LANDMARK"
+    "at CLOCK ng MERIDIEM ZONE?",
+    "CLOCK ng MERIDIEM ZONE?",
+    "at? CLOCK ng MERIDIEM ZONE?",
+    "at? CLOCK ZONE?",
+    "at HOUR and? FRACTION ng MERIDIEM ZONE?",
+    "at HOUR and? FRACTION ZONE?",
+    "at HOUR ng MERIDIEM ZONE?",
+    "at HOUR ZONE?",
+    "MINUTE na? minute_word? CLOCKDIR ang? mag? HOUR ng? MERIDIEM? ZONE?",
+    "HOUR ng MERIDIEM ZONE?",
+    "at? LANDMARK ZONE?"
    ],
    "prefer_future": true
   },

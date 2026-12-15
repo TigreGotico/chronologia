@@ -649,6 +649,9 @@ class LangSpec:
     # a trailing signed offset on the surface token ("utc+2") is added at
     # resolve time.  Facts from the ``clock_zone_<minutes>.voc`` convention.
     clock_zones: Mapping[str, int] = field(default_factory=dict)
+    # international zone codes ("est", "cet") from ``data/zone_codes.tab``, shared
+    # by every locale; read only from a token written in capitals.
+    capital_zones: Mapping[str, int] = field(default_factory=dict)
     # "<city> time" surface -> IANA zone name ("new york time" ->
     # "America/New_York"), from ``zone_cities.json``.  The offset is
     # resolved on the target date, so DST applies.

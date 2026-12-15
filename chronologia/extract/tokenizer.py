@@ -673,7 +673,10 @@ class Tokenizer:
                                     index=i, char_start=cs, char_end=ce, cap=cap))
         # re-index sequentially (finditer index already sequential, but be
         # explicit so callers can trust index == position)
-        mixed_case = any(c.islower() for c in text)
+        # capitals prove a code only beside lower-case words, or when the code
+        # is the one cased word of the text ("18:00 EST", "18時 JST")
+        mixed_case = (any(c.islower() for c in text)
+                      or sum(t.raw != t.raw.upper() for t in tokens) == 1)
         return tuple(Token(t.text, t.raw, i, t.is_number, t.value,
                            t.char_start, t.char_end, t.cap,
                            prev_cap=(tokens[i - 1].cap if i > 0 else False),

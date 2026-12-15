@@ -48,6 +48,7 @@
         "at CLOCK s? MERIDIEM ZONE?",
         "at CLOCK oclock s? MERIDIEM ZONE?",
         "CLOCK oclock s? MERIDIEM ZONE?",
+        "CLOCK oclock ZONE",
         "at DOTCLOCK oclock ZONE?",
         "DOTCLOCK oclock ZONE",
         "CLOCK MERIDIEM? ZONE?",

@@ -275,7 +275,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # parsed at resolve time.
         base = re.match(r"[a-z]+", token.text)
         if base is not None:
-            return base.group(0) in spec.clock_zones
+            return (base.group(0) in spec.clock_zones
+                    or token.upper and base.group(0) in spec.capital_zones)
         # a bare RFC/ISO signed numeric offset ("-0500", "+05:30") is a zone
         # with no acronym; its fixed offset is parsed at resolve time.
         return re.fullmatch(r"[+-](?:0\d|1[0-4]):?[0-5]\d", token.text) is not None

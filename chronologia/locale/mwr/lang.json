@@ -20,9 +20,9 @@
   },
   "clock_time": {
    "orders": [
-    "CLOCK MERIDIEM?",
-    "FRACTION HOUR at? MERIDIEM?",
-    "HOUR at MERIDIEM?"
+    "CLOCK MERIDIEM? ZONE?",
+    "FRACTION HOUR at? MERIDIEM? ZONE?",
+    "HOUR at MERIDIEM? ZONE?"
    ],
    "prefer_future": true
   },

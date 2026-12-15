@@ -19,8 +19,8 @@
     },
     "clock_time": {
       "orders": [
-        "CLOCK",
-        "LANDMARK"
+        "CLOCK ZONE?",
+        "LANDMARK ZONE?"
       ],
       "prefer_future": true
     },

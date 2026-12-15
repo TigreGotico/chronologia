@@ -445,7 +445,7 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
           and new_start.date() == anchor.date() + timedelta(days=1)):
         today = new_start.replace(year=anchor.year, month=anchor.month,
                                   day=anchor.day)
-        if today.datetime() >= anchor.replace(tzinfo=None):
+        if today.replace(tzinfo=None).datetime() >= anchor.replace(tzinfo=None):
             new_start = today
     consumed = tuple(sorted(set(clock_res.consumed) | set(daypart_res.consumed)))
     width = clock_res.value.end - clock_res.value.start
@@ -2659,7 +2659,8 @@ class Resolver:
             off = sign * (int(num.group(2)) * 60 + int(num.group(3)))
             return timezone(timedelta(minutes=off))
         m = re.match(r"([a-z]+)([+-])?(\d{1,2})?:?(\d{2})?$", text)
-        base_min = self.spec.clock_zones.get(m.group(1), 0)
+        base_min = self.spec.clock_zones.get(
+            m.group(1), self.spec.capital_zones.get(m.group(1), 0))
         off = base_min
         if m.group(2) is not None:
             hh = int(m.group(3) or 0)
