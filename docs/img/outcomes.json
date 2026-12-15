@@ -3,13 +3,13 @@
   "locale": "pt-PT",
   "benches": 16,
   "rows": 1849,
-  "correct_percent": 94.4
+  "correct_percent": 95.1
  },
  {
   "locale": "pt-BR",
   "benches": 16,
   "rows": 1860,
-  "correct_percent": 92.7
+  "correct_percent": 93.5
  },
  {
   "locale": "es-CO",
@@ -21,43 +21,43 @@
   "locale": "fr",
   "benches": 16,
   "rows": 1821,
-  "correct_percent": 93.3
+  "correct_percent": 94.0
  },
  {
   "locale": "it",
   "benches": 16,
   "rows": 1816,
-  "correct_percent": 92.2
+  "correct_percent": 93.2
  },
  {
   "locale": "de",
   "benches": 16,
   "rows": 1771,
-  "correct_percent": 92.4
+  "correct_percent": 93.3
  },
  {
   "locale": "nl",
   "benches": 16,
   "rows": 1696,
-  "correct_percent": 90.9
+  "correct_percent": 91.3
  },
  {
   "locale": "da",
   "benches": 16,
   "rows": 1841,
-  "correct_percent": 79.7
+  "correct_percent": 80.6
  },
  {
   "locale": "kab",
   "benches": 16,
   "rows": 1625,
-  "correct_percent": 74.0
+  "correct_percent": 74.8
  },
  {
   "locale": "hi",
   "benches": 16,
   "rows": 1708,
-  "correct_percent": 84.0
+  "correct_percent": 85.7
  },
  {
   "locale": "bn",
@@ -69,6 +69,6 @@
   "locale": "mwr",
   "benches": 16,
   "rows": 1754,
-  "correct_percent": 54.9
+  "correct_percent": 56.6
  }
 ]
