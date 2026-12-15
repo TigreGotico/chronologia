@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json, chronologia/locale/uk/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish and Basque have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque and Ukrainian have writer data. Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -559,6 +559,19 @@ print(spoken_time("eu", 15, 5))                                    # hamabostak 
 print(spoken_time("eu", 16, 0, clock="12h"))                       # laurak
 ```
 
+## Ukrainian
+
+A Ukrainian date reads the day as the neuter ordinal and the month in the genitive (`друге лютого`). The year in a date is the genitive ordinal followed by `року` (`дві тисячі двадцять шостого року`). `spoken_year` gives the same form, and `case="locative"` gives `дві тисячі двадцять шостому році`. numtag spells no case for Ukrainian, so the data gives the endings of the last word of the year, and the day has no case: a `case` for a day raises `UnsupportedForm`. The digits style reads the hour as the feminine ordinal and the minutes as cardinals (`сьома сорок пʼять`). A whole hour takes `година`, and the minutes 1 to 9 take `година` and the noun of the minutes (`сьома година пʼять хвилин`). The hour 0 on the 24-hour clock, the phrase style and the units style raise `UnsupportedForm`.
+
+```python
+print(spoken_date("uk", day=2, month=2, year=2026))   # друге лютого дві тисячі двадцять шостого року
+print(spoken_date("uk", day=8, month=3))              # восьме березня
+print(spoken_year("uk", 2026, case="locative"))       # дві тисячі двадцять шостому році
+print(spoken_time("uk", 7, 45))                       # сьома сорок пʼять
+print(spoken_time("uk", 7, 30, clock="12h", period=True))   # сьома тридцять ранку
+print(spoken_time("uk", 12, 0, clock="12h", period=True))   # дванадцята година дня
+```
+
 ## The form that stands alone
 
 The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
@@ -597,7 +610,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
 | `year_exact` | A map from a year, as a string, to its words. The year reads as that text and no other rule applies (Swedish `1000` reads `ettusen`). |
 | `year_form` | A numtag `SpokenForm` value: the year is the first numtag spelling in that form, and `year_hundreds` does not apply. German `"year"` gives `hundertfünfzig` and `neunzehnhundertvierundachtzig`. numtag must list the form in `capabilities(tag)["forms"]`; a test checks this for every language that sets the key. |
-| `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date) and `nouns` (the noun after the year, by case): the year is an ordinal, and a case that numtag does not spell raises `UnsupportedForm`. |
+| `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date), `nouns` (the noun after the year, by case) and `endings` (by case, a list of `[old, new]` endings of the last word, for a language whose numtag lexicon has no case: Ukrainian `ий` to `ого`): the year is an ordinal, and a case that numtag does not spell and `endings` does not list raises `UnsupportedForm`. |
 | `time_case` | When true, the digits style takes `case` and declines the hour and the minutes. |
 | `hour_form` | `ordinal` makes the hour an ordinal in the digits and phrase styles (Polish `trzynasta`). `ordinal_from_one` is the same except that the hour 0 stays a cardinal (Arabic `الثالثة`). The default is the cardinal. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
@@ -631,7 +644,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"), writes("tr"), writes("eu"))   # True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"), writes("tr"), writes("eu"), writes("uk"))   # True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True
 
 try:
     spoken_time("fi", 13)

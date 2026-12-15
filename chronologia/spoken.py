@@ -150,12 +150,26 @@ def _year(year: int, tag: str, rules: dict,
     return words
 
 
+def _decline(words: str, endings: list) -> str:
+    """The last word with its first matching [old, new] ending replaced, for a
+    language whose numtag lexicon has no case."""
+    head, _, last = words.rpartition(" ")
+    old, new = next(e for e in endings if last.endswith(e[0]))
+    return f"{head} {last[:-len(old)]}{new}".strip()
+
+
 def _ordinal_year(year: int, tag: str, case: Optional[str],
                   rules: dict) -> str:
     """The year as an ordinal in the case, with the noun of that case."""
     spec = rules["year_ordinal"]
+    endings = spec.get("endings", {}).get(case)
     try:
-        words = _number(year, tag, spec["gender"], SpokenForm.ORDINAL, case)
+        if endings:
+            words = _decline(_number(year, tag, spec["gender"],
+                                     SpokenForm.ORDINAL), endings)
+        else:
+            words = _number(year, tag, spec["gender"], SpokenForm.ORDINAL,
+                            case)
     except ValueError:
         raise UnsupportedForm(tag, "year", f"case {case!r}") from None
     noun = spec["nouns"].get(case)
@@ -322,7 +336,7 @@ class _Words(dict):
         self.names_next = False
 
     def _hour(self, value: int) -> str:
-        phrase = self.rules["phrase"]
+        phrase = self.rules.get("phrase", {})
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
         return _hour_number(value, self.tag, gender, self.rules)

@@ -1,0 +1,202 @@
+{
+ "source": [
+  "The preposition before a date or a time ('о', 'об', 'на') is the caller's, and so is the word 'року' of a date written with digits. Month and weekday names: Unicode CLDR 47 ca-gregorian uk.json (Papers: Reference/Calendars/cldr47_ca_gregorian/uk.json), format wide months 'січня' ... 'грудня' (the form of a month with a day; CLDR pattern MMMMd 'd MMMM'), stand-alone wide months 'січень' ... 'грудень', weekdays 'понеділок' ... 'неділя'. The apostrophe is U+02BC, as in CLDR ('пʼятниця') and in numtag; the Український правопис prints U+2019.",
+  "Date: Batiuk, 'Уживання числівників для позначення часу і дат', zno.if.ua (Papers: Languages/Slavic/Ukrainian/dates/zno_if_ua_3551_chas_data.html; school-teaching tier, it cites СУМ-20 and Правопис): 'Числівник у даті узгоджується з пропущеним словом число, тому має форму середнього роду: перше, друге, третє… тридцять перше.'; 'Котре сьогодні число? — називний відмінок: Сьогодні друге лютого.'; 'Назва місяця в даті завжди стоїть у родовому відмінку'; 'Рік у повній даті — теж у родовому: друге лютого дві тисячі двадцять шостого року'; 'Спочатку пишемо число, потім місяць і рік'. The writer gives the day as the neuter nominative ordinal (the answer to 'Котре число?') and no other case: the genitive 'Якого числа? — другого лютого' of the same page needs a day declension that numtag uk does not have, so a case for a day raises UnsupportedForm. The year in a date is the genitive ordinal followed by 'року'.",
+  "Year: the same page: 'Котрого року? — родовий відмінок: дві тисячі двадцять шостого року; У котрому році? — місцевий: у дві тисячі двадцять шостому році', 'У складеному порядковому числівнику змінюємо лише останнє слово'. The year is the masculine ordinal of numtag with its last word put in the case, and the noun 'року' (genitive) or 'році' (locative). numtag uk spells an ordinal with no case, so the data gives the endings of the last word: genitive '-ий' to '-ого' and '-ій' to '-ього', locative '-ий' to '-ому' and '-ій' to '-ьому'. Wiktionary 'двадцятий' (hard declension: genitive 'двадцятого', locative 'двадцятому') and 'третій' (soft declension: genitive 'третього', locative 'третьому'). Other cases raise UnsupportedForm. spoken_year gives the genitive by default.",
+  "The digits style: the same page: 'Офіційний — як на електронному табло: годину називаємо порядковим числівником, хвилини — кількісним (сьома сорок п’ять)'; the table '7:15 офіційно: сьома п’ятнадцять', '7:30 сьома тридцять', '7:45 сьома сорок п’ять', '7:55 сьома п’ятдесят п’ять', '19:30 дев’ятнадцята тридцять'; 'У розкладах, на квитках і в оголошеннях години лічимо від 0 до 24: о сімнадцятій тридцять'; the hour is the feminine ordinal ('Годину доби називаємо порядковим числівником жіночого роду: він узгоджується зі словом година'). A whole hour: '7:00 сьома (година), офіційно так само: сьома година'; the writer gives 'сьома година'. The page gives one example below 15 minutes, '7:05 офіційно: сьома година п’ять хвилин'; the writer extends it to the minutes 1 to 9 (its own choice, not on the page). The minutes take the feminine cardinal and the noun agrees with the number: the page quotes 'двадцять одна хвилина', 'дві години' and 'п’ять годин'; the forms 'одна хвилина' and 'дві хвилини' are derived from that rule, not quoted. The writer gives 'година', the feminine cardinal and 'хвилина', 'хвилини' or 'хвилин'. The hour 0 on the 24-hour clock has no reading on the page, so it raises UnsupportedForm.",
+  "Day periods: the same page: 'Частину доби додаємо іменником у родовому відмінку: о сьомій ранку, о другій дня, о дев’ятій вечора, о третій ночі', 'перша година ночі', 'дванадцята година дня', and 'опівночі — о дванадцятій годині ночі'. Bounds: Unicode CLDR supplemental dayPeriods, locale uk (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml): night1 00:00 to 04:00 'ночі', morning1 04:00 to 12:00 'ранку', afternoon1 12:00 to 18:00 'дня', evening1 18:00 to 24:00 'вечора'; the nouns are those of the page. Midnight and noon on the 12-hour clock read 'дванадцята година ночі' and 'дванадцята година дня'. Not written, each raises UnsupportedForm: the phrase style ('пів на восьму', 'чверть на восьму', 'за чверть восьма' of the page), which needs the accusative of the hour that numtag uk does not spell; the units style."
+ ],
+ "tags": [
+  "uk",
+  "uk-UA"
+ ],
+ "months": [
+  "січень",
+  "лютий",
+  "березень",
+  "квітень",
+  "травень",
+  "червень",
+  "липень",
+  "серпень",
+  "вересень",
+  "жовтень",
+  "листопад",
+  "грудень"
+ ],
+ "months_day": [
+  "січня",
+  "лютого",
+  "березня",
+  "квітня",
+  "травня",
+  "червня",
+  "липня",
+  "серпня",
+  "вересня",
+  "жовтня",
+  "листопада",
+  "грудня"
+ ],
+ "weekdays": [
+  "понеділок",
+  "вівторок",
+  "середа",
+  "четвер",
+  "пʼятниця",
+  "субота",
+  "неділя"
+ ],
+ "day_ordinal": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "day_case": {
+  "gender": "neuter",
+  "default": null,
+  "default_declension": "standard",
+  "declensions": {
+   "standard": "standard"
+  }
+ },
+ "date_joiner": "",
+ "hour_gender": "feminine",
+ "count_gender": "feminine",
+ "year_gender": "masculine",
+ "hour_form": "ordinal",
+ "year_ordinal": {
+  "gender": "masculine",
+  "default": "genitive",
+  "date_case": "genitive",
+  "endings": {
+   "genitive": [
+    [
+     "ий",
+     "ого"
+    ],
+    [
+     "ій",
+     "ього"
+    ]
+   ],
+   "locative": [
+    [
+     "ий",
+     "ому"
+    ],
+    [
+     "ій",
+     "ьому"
+    ]
+   ]
+  },
+  "nouns": {
+   "genitive": "року",
+   "locative": "році"
+  }
+ },
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "refuse_hours": [
+   0
+  ],
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour} година"
+   },
+   {
+    "at": [
+     1
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} година {n} хвилина"
+   },
+   {
+    "at": [
+     2,
+     3,
+     4
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} година {n} хвилини"
+   },
+   {
+    "from": 5,
+    "to": 9,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} година {n} хвилин"
+   },
+   {
+    "from": 10,
+    "to": 59,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{hour} {n}"
+   }
+  ]
+ },
+ "day_periods": [
+  [
+   0,
+   "ночі"
+  ],
+  [
+   4,
+   "ранку"
+  ],
+  [
+   12,
+   "дня"
+  ],
+  [
+   18,
+   "вечора"
+  ]
+ ]
+}
