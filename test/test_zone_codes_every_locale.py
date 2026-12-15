@@ -175,3 +175,10 @@ def test_zone_in_a_part_of_the_day_phrase_keeps_the_wall_clock():
     got = _read("hi", "शाम 6 बजे EST", datetime(2017, 6, 27, 19, 4))
     assert got.span.start.utcoffset() == timedelta(hours=-5)
     assert got.span.start.replace(tzinfo=None).hour == 18
+
+
+def test_zoned_hour_with_a_pm_word_keeps_its_afternoon_reading():
+    # 8 of the evening at CET (+1:00) is 20:00 CET, which is 19:00 UTC.
+    got = _read("oc", "Aqueste vèspre a 8 oras CET")
+    assert got.span.start == datetime(2017, 6, 27, 19, 0, tzinfo=timezone.utc)
+    assert got.span.start.utcoffset() == timedelta(hours=1)

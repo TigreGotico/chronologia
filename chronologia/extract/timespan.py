@@ -4839,8 +4839,9 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
         if not today:
             return res
         clock_match = clocks[0]
-    if clock_match.construction != "clock_time" or "ZONE" in clock_match.slots:
+    if clock_match.construction != "clock_time":
         return res
+    zoned = "ZONE" in clock_match.slots
     # A fraction or a to/past offset keeps the twelve-hour spoken count.
     if (spec.conventions.clock_word_24h
             and not {"FRACTION", "CLOCKDIR"} & clock_match.slots.keys()
@@ -4896,6 +4897,9 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
         # an am word, a night word, or a mix keeps the written hour
         return res
     pm = bool(meridiem_words)
+    if zoned and not pm:
+        # a zoned lone hour keeps its written reading; only a pm word decides
+        return res
     read = set(range(*clock_match.span)) | (set(range(*rep.span))
                                              if today else set())
     if set(res.consumed) != read:
@@ -4916,6 +4920,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     if not later:
         return res
     moment = AstroDate.from_datetime(min(later))
+    if zoned:
+        moment = moment.replace(tzinfo=start.tzinfo)
     return replace(res, value=DateSpan(moment, moment + (
         res.value.end - res.value.start), res.value.basis))
 
