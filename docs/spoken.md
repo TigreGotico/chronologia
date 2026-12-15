@@ -46,6 +46,32 @@ except ValueError as err:
     print(err)   # day 31 does not exist in month 2
 ```
 
+## A weekday, a month or a day alone
+
+`spoken_weekday`, `spoken_month` and `spoken_day` write one name. `spoken_weekday` takes a `date`, a `datetime` or a weekday number (0 for Monday). `spoken_month` takes a month number (1 for January). `spoken_day` takes a day of the month and reads it as `spoken_date` reads a day alone: an ordinal where the language says the day so, else a cardinal. The names keep the case of the language data: lower case in Portuguese, Spanish and French, capitalised in English and German.
+
+```python
+import datetime
+
+from chronologia.spoken import spoken_day, spoken_month, spoken_weekday
+
+print(spoken_weekday("fr", datetime.date(2024, 3, 15)))   # vendredi
+print(spoken_weekday("de", 2))                            # Mittwoch
+print(spoken_month("es", 3))                              # marzo
+print(spoken_day("fr", 1))                                # premier
+print(spoken_day("en", 4))                                # fourth
+```
+
+`spoken_month` gives the form that follows a day by default, which is the genitive in Russian, Ukrainian and Polish. `standalone=True` gives the nominative, the CLDR stand-alone name. The weekday names of every writer language are equal in both contexts. `spoken_day` with `standalone=True` gives the form that fills a slot with no word before it, as `spoken_date` does (German `vierter`).
+
+```python
+print(spoken_month("ru", 3))                      # марта
+print(spoken_month("ru", 3, standalone=True))     # март
+print(spoken_day("de", 4, standalone=True))       # vierter
+```
+
+A language with no writer raises `UnsupportedForm`. A weekday, a month or a day out of range raises `ValueError`.
+
 ## A clock time
 
 `spoken_time` takes the hour, the minute and options. The `style` option picks `digits` (the default), `units` or `phrase`. The `clock` option picks `24h` (the default) or `12h`. The `period` option adds the part of the day on the 12-hour clock. The `phrase` style needs the 12-hour clock.

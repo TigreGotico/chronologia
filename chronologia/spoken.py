@@ -237,6 +237,33 @@ def _refuse(tag: str, form: str, **marks):
             raise UnsupportedForm(tag, form, f"{name} {value!r}")
 
 
+def _day(tag: str, rules: dict, base: str, day: int, case: Optional[str],
+         declension: Optional[str], standalone: bool) -> str:
+    """The words of a day of the month: an ordinal or a cardinal by the
+    language, in the case and declension the language data lists."""
+    day_case = rules.get("day_case")
+    if day_case is None:
+        _refuse(tag, "date", case=case, declension=declension)
+    elif standalone and declension is None and case is None:
+        declension = day_case.get("standalone_declension")
+    elif declension is not None and declension not in day_case["declensions"]:
+        raise UnsupportedForm(tag, "date", f"declension {declension!r}")
+    form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
+        else SpokenForm.CARDINAL
+    if str(day) in rules.get("day_words", {}):
+        return rules["day_words"][str(day)]
+    if day_case is None:
+        return _number(day, base, rules["year_gender"], form)
+    try:
+        reason = day_case["declensions"][
+            declension or day_case["default_declension"]]
+        return _number(day, base, day_case["gender"], form,
+                       case or day_case["default"], reason)
+    except ValueError:
+        detail = f"case {case or day_case['default']!r}"
+        raise UnsupportedForm(tag, "date", detail) from None
+
+
 def spoken_date(tag: str, *, day: Optional[int] = None,
                 month: Optional[int] = None, year: Optional[int] = None,
                 weekday: Optional[int] = None, case: Optional[str] = None,
@@ -252,30 +279,10 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
-    day_case = rules.get("day_case")
-    if day_case is None:
-        _refuse(tag, "date", case=case, declension=declension)
-    elif standalone and declension is None and case is None:
-        declension = day_case.get("standalone_declension")
-    elif declension is not None and declension not in day_case["declensions"]:
-        raise UnsupportedForm(tag, "date", f"declension {declension!r}")
     fields = {}
     if day is not None:
-        form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
-            else SpokenForm.CARDINAL
-        if str(day) in rules.get("day_words", {}):
-            fields["day"] = rules["day_words"][str(day)]
-        elif day_case is None:
-            fields["day"] = _number(day, base, rules["year_gender"], form)
-        else:
-            try:
-                reason = day_case["declensions"][
-                    declension or day_case["default_declension"]]
-                fields["day"] = _number(day, base, day_case["gender"], form,
-                                        case or day_case["default"], reason)
-            except ValueError:
-                detail = f"case {case or day_case['default']!r}"
-                raise UnsupportedForm(tag, "date", detail) from None
+        fields["day"] = _day(tag, rules, base, day, case, declension,
+                             standalone)
     if month is not None:
         months = rules.get("months_day", rules["months"]) \
             if day is not None else rules["months"]
@@ -293,6 +300,41 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
     return date
+
+
+def spoken_day(tag: str, day: int, *, case: Optional[str] = None,
+               declension: Optional[str] = None,
+               standalone: bool = False) -> str:
+    """The spoken day of the month alone, as ``spoken_date`` reads a day:
+    an ordinal where the language says the day so ("quatrième"), else a
+    cardinal."""
+    rules, base = _rules(tag, "day")
+    _check_date(day, None, None, None)
+    return _day(tag, rules, base, day, case, declension, standalone)
+
+
+def spoken_month(tag: str, month: int, *, standalone: bool = False) -> str:
+    """The month name, 1 for January. ``standalone`` gives the nominative
+    (CLDR stand-alone) name; the default is the format name that follows a
+    day, the genitive in Russian, Ukrainian and Polish."""
+    rules, _ = _rules(tag, "month")
+    _check_date(None, month, None, None)
+    return rules["months"][month - 1] if standalone \
+        else rules.get("months_day", rules["months"])[month - 1]
+
+
+def spoken_weekday(tag: str, date_or_weekday, *,
+                   standalone: bool = False) -> str:
+    """The weekday name of a ``date`` or ``datetime``, or of a weekday number
+    (0 for Monday). The weekday names of every writer language are the same
+    in the format and the stand-alone context, so ``standalone`` keeps the
+    signature of ``spoken_month``."""
+    rules, _ = _rules(tag, "weekday")
+    weekday = date_or_weekday if isinstance(date_or_weekday, int) \
+        else date_or_weekday.weekday()
+    if not 0 <= weekday <= 6:
+        raise ValueError(f"weekday {weekday} is outside 0 to 6")
+    return rules["weekdays"][weekday]
 
 
 def _join_date(fields: list, rules: dict) -> str:
