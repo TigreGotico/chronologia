@@ -9,7 +9,9 @@ where the gold has one), error (the reader raised). A gold with a remainder
 also compares the leftover text: edge when one short word at the phrase edge
 differs, else leftover or eaten. A time-zone gold compares UTC instants; a
 naive reading is in the anchor zone. A no-date gold is correct when the reader
-gives nothing and wrong when it gives a date.
+gives nothing and wrong when it gives a date. A mentions gold lists every date
+that the sentence names: it is correct when the reader finds the same number
+of dates and each one, in text order, is correct.
 """
 import json
 import signal
@@ -18,10 +20,11 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from chronologia import Reason, extract_duration, extract_recurrence, extract_timespan
+from chronologia import (Reason, extract_duration, extract_recurrence,
+                         extract_timespan, extract_timespans)
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
-REVISION = "650598c2037a54c5ea1e3664b9410d61f8d0b76d"
+REVISION = "5ae0db28e7353e910871e35f7b51bbf3ce2387cb"
 #: the reasons the consumers refuse: a weak reading counts as no reading
 REFUSE = frozenset(Reason)
 COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]
@@ -95,6 +98,9 @@ def read(r):
     if k == "span":
         got = extract_timespan(r["text"], r["lang"], a, refuse=REFUSE)
         return got and [minute(got.span.start), minute(got.span.end)]
+    if k == "mentions":
+        found = extract_timespans(r["text"], r["lang"], a, refuse=REFUSE)
+        return [minute(m.span.start) for m in sorted(found, key=lambda m: m.char_span)]
     if k == "rrule":
         got = extract_recurrence(r["text"], r["lang"], a)
         return got and dict(p.split("=", 1) for p in str(got.recurrence).split(";"))
@@ -113,6 +119,9 @@ def in_band(lang, part, hour):
 
 
 def correct(gold, got, lang):
+    if "mentions" in gold:
+        return len(got) == len(gold["mentions"]) and all(
+            correct(g, m, lang) for g, m in zip(gold["mentions"], got))
     if "span" in gold:
         return got == gold["span"]
     if "duration_s" in gold:
