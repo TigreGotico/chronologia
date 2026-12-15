@@ -1866,6 +1866,7 @@ class _RecurCtx:
     for_words: set = frozenset()
     at_words: set = frozenset()
     weekend_word: set = frozenset()
+    on_weekend_word: set = frozenset()
     weekend_start: int = 5
     on_words: set = frozenset()
     once_words: set = frozenset()
@@ -1961,6 +1962,7 @@ def _recur_ctx(text, lang, anchor):
         for_words=set(C.get("recur_for", ())),
         at_words=set(C.get("at", ())),
         weekend_word=set(C.get("weekend", ())),
+        on_weekend_word=set(C.get("on_weekend", ())),
         weekend_start=spec.conventions.weekend_start,
         on_words=set(C.get("on", ())),
         once_words=set(C.get("recur_once", ())),
@@ -3056,7 +3058,9 @@ def _recur_freq_word(ctx):
         byday = None
         if tok.text in ctx.weekday_word:
             byday = tuple((None, k) for k in range(5))  # MO..FR
-        elif tok.text in ctx.weekend_word:
+        # The on-word of de, nl, fr, es and pt holds the singular article
+        # ("am", "le", "el"), and "el fin de semana" names one weekend.
+        elif tok.text in ctx.on_weekend_word:
             byday = _weekend_byday(ctx)
         if byday is None:
             continue
