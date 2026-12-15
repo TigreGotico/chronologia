@@ -4,7 +4,7 @@
   "The article before a time ('són les', 'és la', 'a les') is not the writer's. The text of the document, section 5.3, adds 'a' or 'quan' to the time, and its footnote 5 says that 'l'article definit femení singular no s'apostrofa davant el mot una quan designa l'hora'. The preposition 'de' of a quarter is part of the phrase and takes the elided form before 'una' and 'onze': 'un quart d'una de la matinada', 'tres quarts d'onze de la nit' (table 1).",
   "Day periods: table 1 of the same document gives matinada from 00.15 to 05.14, matí from 05.15 to 11.14, migdia from 11.15 to 14.14, tarda from 14.15 to 18.14, vespre from 18.15 to 22.14 and nit from 22.15 to 00.14, with 'de la matinada', 'del matí', 'del migdia', 'de la tarda', 'del vespre' and 'de la nit'. The period is that of the time said and not that of the hour named: 05.15 is 'un quart de sis del matí'. The words 'vesprada', 'horabaixa' and 'capvespre' for the afternoon are left out. The document does not say 'mitjanit' with an hour. The standard of the other territories (Valencian 'les vuit i mitja', 'menys quart'), 'mig quart', 'un quart i mig' and the gradations of the old API's variant 'quarts_full' are left out: the document names them as other varieties and does not give a rule for every minute.",
   "The 24-hour units style is the 'notació internacional' of the document: 'són les vint hores i cinc minuts', 'són les vint hores i quaranta-cinc minuts'. The digits style is the same without the word 'minuts'. The hour 12 on the 12-hour clock is 'dotze': 'les dotze de la nit', 'les dotze del migdia'.",
-  "Date: day, month, year, joined by 'de', with 'd'' before a name that starts with a vowel (d'abril, d'agost, d'octubre). The day is a cardinal ('un', 'dos' ... 'trenta-un'; gender: Gramàtica de la llengua catalana, 17.2, quadre 17.1, 'un una', 'vint-i-un vint-i-una'); numtag gives the masculine. The article before the date is the caller's. The month and weekday names (gener ... desembre; dilluns ... diumenge, lowercase) are those of Unicode CLDR ca.xml, read with Babel 2.19.0, without the 'de' and 'd'' that CLDR puts in front of the month. The reading of the first day of the month has a partial source: DIEC2, 'u' 2 (Papers: Languages/Iberian/Catalan/diec2_u_0006019.json), 'L’1 de setembre', which writes the figure and not the spoken form; 'primer de maig' (the name of the holiday) and 'u de maig' are left out and day 1 reads 'un'. The year is one cardinal ('dos mil vint-i-sis', 'mil nou-cents catorze').",
+  "Date: day, month, year, joined by 'de', with 'd'' before a name that starts with a vowel (d'abril, d'agost, d'octubre). The day is a cardinal, and a cardinal that marks order is 'u' and not 'un': Consorci per a la Normalització Lingüística, 'Els numerals catalans' (Papers: Languages/Iberian/Catalan/cpnl_numerals_catalans.md), 'Quan fem servir els cardinals per indicar l’ordre, no prenen mai la forma femenina i diem u i no un', with the examples 'Va arribar el dia vint-i-u' and 'Comencen l’u de juny'. So the days 1, 21 and 31 are 'u', 'vint-i-u' and 'trenta-u' (day_words), and numtag gives the other days. The article before the date is the caller's. The month and weekday names (gener ... desembre; dilluns ... diumenge, lowercase) are those of Unicode CLDR ca.xml, read with Babel 2.19.0, without the 'de' and 'd'' that CLDR puts in front of the month. 'Primer de maig', the name of the holiday, is left out. The year is one cardinal ('dos mil vint-i-sis', 'mil nou-cents catorze') that ends in 'u' and not 'un' (year_final: 'dos mil u'): Institut d'Estudis Catalans, Manual d'estil, chapter XII (Papers: Languages/Iberian/Catalan/manual_estil_xii_quantificadors.txt), section 4.2.1.a lists 'Els dies i els anys en les datacions' as order numbers, and section 2.2.1.3 says of 'un' that 'quan emprem aquest numeral amb valor ordinal pren també aquesta forma', 'u'.",
   "Regions: the writer has one block for ca, ca-ES and ca-AD. The document says the quarter system is not used in the whole language area, so a Valencian or Balearic tag that reaches this block gets the central reading."
  ],
  "tags": [
@@ -35,6 +35,7 @@
   "dissabte",
   "diumenge"
  ],
+ "day_words": {"1": "u", "21": "vint-i-u", "31": "trenta-u"},
  "day_ordinal": [],
  "date_joiner": "de",
  "joiner_elision": {
@@ -45,6 +46,7 @@
  "hour_gender": "feminine",
  "count_gender": null,
  "year_gender": null,
+ "year_final": {"un": "u", "vint-i-un": "vint-i-u", "trenta-un": "trenta-u", "quaranta-un": "quaranta-u", "cinquanta-un": "cinquanta-u", "seixanta-un": "seixanta-u", "setanta-un": "setanta-u", "vuitanta-un": "vuitanta-u", "noranta-un": "noranta-u"},
  "zero_is_plural": true,
  "units": {
   "hour": [

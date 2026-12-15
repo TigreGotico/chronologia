@@ -89,3 +89,17 @@ def test_no_date_ceiling_is_the_bench_sum():
         for lang, f in by_lang.items():
             total[lang] += 0 if f.get("locale_missing") else f[score.FALSE_DATE]
     assert dict(total) == NO_DATE
+
+
+TWO_DATES = {"mentions": [{"date": "2017-06-27", "daypart": "afternoon"}, {"date": "2017-06-28"}]}
+
+
+@pytest.mark.parametrize("got,expected", [
+    (["2017-06-27T17:00", "2017-06-28T00:00"], True),
+    (["2017-06-28T00:00", "2017-06-27T17:00"], False),
+    (["2017-06-27T17:00"], False),
+    (["2017-06-27T17:00", "2017-06-28T00:00", "2017-06-29T00:00"], False),
+    (["2017-06-27T17:00", "2017-06-29T00:00"], False),
+], ids=["every-date", "swapped", "one-missing", "one-extra", "one-wrong"])
+def test_mentions_gold_needs_every_date(got, expected):
+    assert score.correct(TWO_DATES, got, "pt-PT") is expected

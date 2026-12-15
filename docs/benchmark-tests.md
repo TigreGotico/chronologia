@@ -14,7 +14,7 @@ The test suite scores the [chronologia-benchmark](https://huggingface.co/dataset
 
 ## What the dataset is
 
-At the revision that `test/benchmark/score.py` pins (`REVISION`), the dataset has 96,435 rows in 19 benches and 55 languages, with one parquet file for each language in `data/`. Each row has an `id` and a `kind` (`date`, `span`, `duration` or `rrule`). Each row has a phrase, an anchor time and a gold reading. The gold is a date, a date and time, a day part, a month, a span, a duration, a recurrence rule or a UTC instant. Some golds also give the text that must stay after the date is removed.
+At the revision that `test/benchmark/score.py` pins (`REVISION`), the dataset has 96,424 rows in 20 benches and 55 languages, with one parquet file for each language in `data/`. Each row has an `id` and a `kind` (`date`, `span`, `duration`, `rrule` or `mentions`). Each row has a phrase, an anchor time and a gold reading. The gold is a date, a date and time, a day part, a month, a span, a duration, a recurrence rule, a UTC instant or the list of every date in the sentence (`mentions`). Some golds also give the text that must stay after the date is removed.
 
 A language model wrote the phrases. Thus the dataset is a regression set. It shows when the behaviour of the library changes. Do not use its counts as a held-out accuracy claim.
 
@@ -47,7 +47,7 @@ The second figure shows the `no_date_false_dates` count of each leader locale: t
 
 ## Which benches run
 
-The default suite runs three small benches (`corpus_tests`, `date_missing_langs` and `date_month_part`) as a smoke check. The other 16 benches have the `benchmark` marker. The test suite deselects them unless the `-m` expression names `benchmark`, so `pytest -m "not slow"` also skips them. A separate CI job runs the 16 benches:
+The default suite runs three small benches (`corpus_tests`, `date_missing_langs` and `date_month_part`) as a smoke check. The other 17 benches have the `benchmark` marker. The test suite deselects them unless the `-m` expression names `benchmark`, so `pytest -m "not slow"` also skips them. A separate CI job runs the 17 benches:
 
 ```
 pytest test/benchmark -m benchmark -n 2

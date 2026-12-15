@@ -8228,6 +8228,18 @@
    "wrong": 73
   }
  },
+ "date_two_mentions": {
+  "pt-PT": {
+   "correct": 1,
+   "eaten": 0,
+   "edge": 0,
+   "error": 0,
+   "false_date": 0,
+   "leftover": 0,
+   "none": 0,
+   "wrong": 0
+  }
+ },
  "date_two_parts": {
   "an": {
    "correct": 67,
