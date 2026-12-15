@@ -34,7 +34,7 @@ NATIVE = [
     (("ca-ES-valencia", "ca", "ca_ES"), "4 de març de 2026"),
     (("zh-Hant-TW", "zh", "zh-CN", "cmn", "zh_Hant_TW"), "2026年3月4日"),
     (("he", "iw", "he-IL"), "4 במרץ 2026"),
-    (("nb", "nb-NO", "NB_no"), "4. mars 2026"),
+    (("nb", "nb-NO", "NB_no", "no", "no-NO"), "4. mars 2026"),
     (("fil", "tl", "fil-PH"), "Marso 4, 2026"),
     (("id", "in", "id-ID"), "4 Maret 2026"),
 ]
@@ -61,7 +61,7 @@ def test_gb_spellings_read_numeric_dates_day_first(tag):
     ("pt-BR", "pt-br"), ("pt_BR", "pt-br"), ("PT-br", "pt-br"),
     ("pt-Latn-BR", "pt-br"), ("pt_PT", "pt-pt"), ("en-Latn-GB", "en-gb"),
     ("zh-Hant-TW", "zh-tw"), ("ca-ES-valencia", "ca-es"), ("iw", "he"),
-    ("tl", "fil"), ("in", "id"), ("cmn", "zh"), ("en", "en"),
+    ("tl", "fil"), ("in", "id"), ("cmn", "zh"), ("no_NO", "nb-no"), ("en", "en"),
     ("EN", "en"),
 ])
 def test_resolve_tag(tag, expected):
@@ -137,5 +137,3 @@ def test_malformed_tag_is_unsupported_not_a_new_error(tag):
 def test_a_dialect_does_not_borrow_its_parent_locale():
     assert resolve_tag("arz") == "arz"
     assert resolve_tag("arz", "spoken.json") == "arz"
-    # "no" names two written standards, nb and nn: neither locale is chosen
-    assert resolve_tag("no") == "no"

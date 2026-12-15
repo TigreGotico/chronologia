@@ -82,7 +82,7 @@ print(three_pm.width)                           # 0:01:00
 
 ## Language tags
 
-Every function that takes a `lang` or `tag` argument accepts any spelling of a BCP-47 language tag. Case and separator do not matter: `en-US`, `en_us` and `EN-us` name the same language. Script, variant and extension subtags are accepted and ignored. The package linguatag reads the tag, so legacy and alternate codes resolve to the locale that serves them: `iw` reads as `he`, `tl` as `fil`, `in` as `id` and `cmn` as `zh`.
+Every function that takes a `lang` or `tag` argument accepts any spelling of a BCP-47 language tag. Case and separator do not matter: `en-US`, `en_us` and `EN-us` name the same language. Script, variant and extension subtags are accepted and ignored. The package linguatag reads the tag, so legacy and alternate codes resolve to the locale that serves them: `iw` reads as `he`, `tl` as `fil`, `in` as `id`, `cmn` as `zh` and `no` as `nb`.
 
 The region subtag stays in force. `en-GB` reads the numeric date `03/04/2026` as 3 April, `en-US` reads it as 4 March, and `pt-BR` and `pt-PT` count the short and the long scale. A tag whose language has no locale raises `NotImplementedError` in the extractors and `UnsupportedForm` in the writers. A tag is resolved once and cached.
 
