@@ -20,6 +20,8 @@ from datetime import timedelta
 from types import MappingProxyType
 from typing import FrozenSet, Mapping, Optional, Tuple
 
+from chronologia.langtag import resolve_tag
+
 from chronologia.astrodate import BASIS_PREDICTED, AstroDate, DateSpan
 
 from .rules import CATEGORIES, DecreeTableRule, RuleKind
@@ -227,14 +229,11 @@ class CivilHoliday:
         :attr:`name` itself. ``lang`` is matched exactly, then by its primary
         subtag (so ``"pt-BR"`` falls back to ``"pt"``).
         """
-        for table in (self.names, self.translations):
-            if lang in table:
-                return table[lang]
-        base = lang.split("-", 1)[0]
-        if base != lang:
+        key = resolve_tag(lang)
+        for candidate in (lang, key, key.split("-")[0]):
             for table in (self.names, self.translations):
-                if base in table:
-                    return table[base]
+                if candidate in table:
+                    return table[candidate]
         return self.name
 
     def to_json(self) -> dict:

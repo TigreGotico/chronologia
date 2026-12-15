@@ -54,6 +54,7 @@ from typing import Dict, List, Optional, Tuple, Union
 
 from chronologia.astrodate import (AstroDate, DateSpan, _fold_offsets,
                                    civil_add, resolve_wall_clock)
+from chronologia.langtag import resolve_tag
 from chronologia.timelines import NeverExisted
 
 #: One-minute minimal width for instant anchors (noon, midnight), matching the
@@ -559,7 +560,7 @@ def lookup(name: str, lang: Optional[str] = None, *,
     if lang is None:
         lang = region
     if lang is not None:
-        specific = DAY_PARTS.get(f"{name}_{lang.lower()}")
+        specific = DAY_PARTS.get(f"{name}_{resolve_tag(lang).partition('-')[0]}")
         if specific is not None:
             return specific
     default = DAY_PARTS.get(name)

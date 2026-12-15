@@ -17,6 +17,7 @@ from typing import Optional
 
 from numtag import SpokenForm, spell
 
+from chronologia.langtag import resolve_tag
 from chronologia.version import VERSION_STR
 
 _LOCALE_DIR = os.path.join(os.path.dirname(__file__), "locale")
@@ -34,13 +35,8 @@ class UnsupportedForm(ValueError):
 
 def _base_tag(tag: str) -> tuple:
     """(language, region) of a tag, with the private-use part removed."""
-    parts = tag.strip().replace("_", "-").split("-")
-    if "x" in (p.lower() for p in parts):
-        parts = parts[:[p.lower() for p in parts].index("x")]
-    region = next((p.upper() for p in parts[1:]
-                   if (len(p) == 2 and p.isalpha())
-                   or (len(p) == 3 and p.isdigit())), None)
-    return parts[0].lower(), region
+    language, _, region = resolve_tag(tag, "spoken.json").partition("-")
+    return language, region.upper() or None
 
 
 @lru_cache(maxsize=None)
