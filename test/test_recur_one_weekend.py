@@ -18,6 +18,9 @@ ONE_WEEKEND = [
     ("es", "recuérdame el fin de semana que tengo que llamar"),
     ("pt", "no fim de semana que vem"),
     ("pt", "vou ao Porto no fim de semana"),
+    ("pt", "choveu todo o fim de semana passado"),
+    ("pt", "vou trabalhar todo o fim de semana"),
+    ("pt-BR", "vou viajar todo o fim de semana"),
 ]
 
 
@@ -30,6 +33,7 @@ def test_one_weekend_is_not_a_rule(lang, text):
     ("es", "cena el fin de semana pasado"),
     ("fr", "dîner le week-end dernier"),
     ("pt", "jantar no fim de semana passado"),
+    ("pt", "choveu todo o fim de semana passado"),
 ])
 def test_an_event_last_weekend_keeps_its_date(lang, text):
     event = extract_event(text, lang, ANCHOR)

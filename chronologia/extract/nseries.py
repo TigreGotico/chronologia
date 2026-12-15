@@ -2766,6 +2766,10 @@ def _recur_every(ctx):
         # The days come from the locale's own weekend convention, not from a
         # hardcoded SA+SU.
         if t[j].text in ctx.weekend_word:
+            # pt "todo o fim de semana" is the whole of one weekend;
+            # "todos os fins de semana" is every weekend.
+            if saw_article and t[i].text in ctx.spec.season_quantifiers:
+                continue
             return (_build_every("weekly", byday=_weekend_byday(ctx), **iv),
                     set(range(i, j + 1)))
         # "every quarter" is MONTHLY;INTERVAL=3 (as the lone "quarterly" adverb in _freq_map); "every other quarter"
@@ -3058,8 +3062,9 @@ def _recur_freq_word(ctx):
         byday = None
         if tok.text in ctx.weekday_word:
             byday = tuple((None, k) for k in range(5))  # MO..FR
-        # The on-word of de, nl, fr, es and pt holds the singular article
-        # ("am", "le", "el"), and "el fin de semana" names one weekend.
+        # The on-word of de, fr, es and pt holds the singular article ("am",
+        # "le", "el"), so "el fin de semana" names one weekend, as nl
+        # "op weekend" does.
         elif tok.text in ctx.on_weekend_word:
             byday = _weekend_byday(ctx)
         if byday is None:
