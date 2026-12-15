@@ -44,14 +44,16 @@ def test_an_unlisted_region_reads_the_language(tag):
 
 
 @pytest.mark.parametrize("fields,expected", [
-    (dict(day=1, month=5, year=2026), "un de maig de dos mil vint-i-sis"),
-    (dict(day=1, month=4, year=2026), "un d'abril de dos mil vint-i-sis"),
+    (dict(day=1, month=5, year=2026), "u de maig de dos mil vint-i-sis"),
+    (dict(day=1, month=4, year=2026), "u d'abril de dos mil vint-i-sis"),
     (dict(day=8, month=8), "vuit d'agost"),
-    (dict(day=21, month=10), "vint-i-un d'octubre"),
+    (dict(day=21, month=10), "vint-i-u d'octubre"),
     (dict(day=31, month=12, year=1999),
-     "trenta-un de desembre de mil nou-cents noranta-nou"),
+     "trenta-u de desembre de mil nou-cents noranta-nou"),
     (dict(day=9, month=9, year=2023, weekday=5),
      "dissabte nou de setembre de dos mil vint-i-tres"),
+    (dict(day=1), "u"),
+    (dict(day=11, month=6), "onze de juny"),
     (dict(day=2), "dos"),
     (dict(month=10), "octubre"),
     (dict(month=3, year=2024), "març de dos mil vint-i-quatre"),
