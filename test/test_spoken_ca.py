@@ -66,7 +66,9 @@ def test_dates(fields, expected):
 @pytest.mark.parametrize("year,expected", [
     (2026, "dos mil vint-i-sis"), (2000, "dos mil"),
     (1914, "mil nou-cents catorze"), (1900, "mil nou-cents"),
-    (1100, "mil cent"), (1, "un")])
+    (1100, "mil cent"), (1, "u"), (2001, "dos mil u"),
+    (2021, "dos mil vint-i-u"), (1931, "mil nou-cents trenta-u"),
+    (1991, "mil nou-cents noranta-u")])
 def test_years(year, expected):
     assert spoken_year("ca-ES", year) == expected
 
