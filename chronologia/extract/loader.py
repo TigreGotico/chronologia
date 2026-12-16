@@ -38,7 +38,7 @@ import glob
 import json
 import os
 from functools import lru_cache
-from importlib import import_module
+from importlib import import_module, resources
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -426,6 +426,16 @@ def _load_holidays(spec: LangSpec) -> Tuple[Dict[str, str], Dict[str, str]]:
     return holidays, sources
 
 
+@lru_cache(maxsize=None)
+def _load_capital_zones() -> Dict[str, int]:
+    """``data/zone_codes.tab``: zone code -> fixed UTC offset in minutes."""
+    text = resources.files("chronologia.data").joinpath(
+        "zone_codes.tab").read_text(encoding="utf-8")
+    rows = (line.split("\t") for line in text.splitlines()
+            if line.strip() and not line.startswith("#"))
+    return {row[0]: int(row[1]) for row in rows}
+
+
 def _load_zone_cities(lang_dir: str, cfg: dict) -> Dict[str, str]:
     """``zone_cities.json``: every pattern x city-name surface -> IANA zone.
 
@@ -480,7 +490,8 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
                      for val, forms in cfg.get("quantifiers", {}).items()
                      for s in forms},
         positions=cfg.get("positions", {}),
-        zone_cities=_load_zone_cities(lang_dir, cfg))
+        zone_cities=_load_zone_cities(lang_dir, cfg),
+        capital_zones=_load_capital_zones())
 
     # Bad locale data raises here, with locale and field context, instead of
     # silently disabling a construction.

@@ -187,6 +187,10 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 
+| `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
+
+The international codes (`CET`, `EST`, `PST`, `JST`, `UTC` and others) are not words of a language. They are in the shared file `chronologia/data/zone_codes.tab` and need no `.voc` file. A language that lists the order slot `ZONE?` at the end of its clock orders reads them after a clock time ("um 18 Uhr CET"). The engine reads such a code only when the text writes it in capitals next to lower-case words, so a word of your language that equals a code ("est" in French) stays a word. A code that you list in `clock_zone_<minutes>.voc` is read in any case.
+
 A **landmark** is a named clock instant. The number in the file name is the minutes past midnight. A **daypart** names a stretch of the day.
 
 Here is the part that surprises people: **the hours are not the same in every language. You must not assume English's**. Spanish runs one *tarde* from noon until eight in the evening, across what English splits into afternoon and evening. German has six bands, and *Nachmittag* does not start at noon. Swedish and Norwegian have a *förmiddag* / *formiddag*, a late-morning band English cannot name in one word at all. So the bands are **data**, listed per language in `chronologia/dayparts.py`, and your job is to say what your language's bands actually are.

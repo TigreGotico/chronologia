@@ -22,6 +22,7 @@ Each file has one job. A change to a file changes only what that file drives.
 | `spoken.json` | `locale/<code>/` | The writer data of [`chronologia.spoken`](spoken.md). |
 | `<code>.tab` | `holiday_data/` | The holiday rules of one jurisdiction, with their source. See [civil holidays](civil-holidays.md). |
 | `*.tab` | `calendar_data/` | Calendar tables, such as the Umm al-Qura months and the Attic archons. |
+| `zone_codes.tab` | `data/` | The international zone codes (`CET`, `EST`, `JST` and others) that every language reads after a clock time, with the offset of each. |
 | `branch_priors.json` | `data/` | The priors and the cut-offs of the [confidence score](extraction-confidence.md). |
 
 ## How a language works, and how to add one

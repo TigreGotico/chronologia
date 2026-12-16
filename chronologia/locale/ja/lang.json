@@ -21,13 +21,13 @@
     },
     "clock_time": {
       "orders": [
-        "MERIDIEM? CLOCK",
-        "MERIDIEM of? HOUR oclock MINUTE minute_word",
-        "MERIDIEM of? HOUR oclock FRACTION",
-        "MERIDIEM of? HOUR oclock",
-        "HOUR oclock MINUTE minute_word",
-        "HOUR oclock FRACTION",
-        "HOUR oclock"
+        "MERIDIEM? CLOCK ZONE?",
+        "MERIDIEM of? HOUR oclock MINUTE minute_word ZONE?",
+        "MERIDIEM of? HOUR oclock FRACTION ZONE?",
+        "MERIDIEM of? HOUR oclock ZONE?",
+        "HOUR oclock MINUTE minute_word ZONE?",
+        "HOUR oclock FRACTION ZONE?",
+        "HOUR oclock ZONE?"
       ],
       "prefer_future": true
     }

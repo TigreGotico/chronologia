@@ -2,7 +2,7 @@
 
 Gold is calendar arithmetic on the anchor, Tuesday 2017-06-27 13:04.
 """
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -38,7 +38,7 @@ def test_a_frame_longer_than_a_day_stays_the_frame(lang, text, start, end):
     ("fr", "le concert d été commence à 18 h", datetime(2017, 6, 27, 18, 0)),
     ("pt-PT", "A transmissão em direto do concerto de verão começa às 18h00 CET, "
               "por isso convém ligar a televisão uns minutos antes.",
-     datetime(2017, 6, 27, 18, 0)),
+     datetime(2017, 6, 27, 18, 0, tzinfo=timezone(timedelta(hours=1)))),
     ("en", "tomorrow the shop opens at 9 am", datetime(2017, 6, 28, 9, 0)),
 ])
 def test_a_season_modifier_or_a_day_keeps_the_clock(lang, text, start):

@@ -20,14 +20,14 @@
   },
   "clock_time": {
    "orders": [
-    "CLOCK",
-    "FRACTION HOUR at",
-    "FRACTION HOUR clf strikes?",
-    "HOUR at",
-    "HOUR clf strikes",
-    "HOUR clf time",
-    "LANDMARK at",
-    "LANDMARK clf strikes?"
+    "CLOCK ZONE?",
+    "FRACTION HOUR at ZONE?",
+    "FRACTION HOUR clf strikes? ZONE?",
+    "HOUR at ZONE?",
+    "HOUR clf strikes ZONE?",
+    "HOUR clf time ZONE?",
+    "LANDMARK at ZONE?",
+    "LANDMARK clf strikes? ZONE?"
    ],
    "prefer_future": true
   },

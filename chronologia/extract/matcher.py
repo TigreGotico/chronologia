@@ -270,12 +270,13 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "ZONE":
         if token.text in spec.zone_cities:
             return True
-        # the base acronym ("utc"/"gmt") must be a known zone surface; any
-        # trailing signed offset ("utc+2") rides on the same token and is
-        # parsed at resolve time.
-        base = re.match(r"[a-z]+", token.text)
+        # the acronym ("utc"/"gmt") must be a known zone surface; a signed
+        # offset ("utc+2") rides on the same token. Any other tail ("estです")
+        # is not a zone.
+        base = re.fullmatch(r"([a-z]+)(?:[+-]\d{1,2}(?::?\d{2})?)?", token.text)
         if base is not None:
-            return base.group(0) in spec.clock_zones
+            return (base.group(1) in spec.clock_zones
+                    or token.upper and base.group(1) in spec.capital_zones)
         # a bare RFC/ISO signed numeric offset ("-0500", "+05:30") is a zone
         # with no acronym; its fixed offset is parsed at resolve time.
         return re.fullmatch(r"[+-](?:0\d|1[0-4]):?[0-5]\d", token.text) is not None
@@ -672,6 +673,18 @@ def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
         "thisdeixis", frozenset())
 
 
+def _dotted_meridiem_ends(tokens: Tuple[Token, ...], ti: int,
+                          slots: Dict[str, Token]) -> bool:
+    """Whether the dot before ``ti`` closes a dotted meridiem ("p.m. EST").
+
+    A code after any other sentence end is no zone ("às 18h. EST de
+    Setúbal", "às 6 da tarde. EST é a sigla").
+    """
+    meridiem = slots.get("MERIDIEM")
+    return (ti > 0 and meridiem is tokens[ti - 1]
+            and all(len(letter) == 1 for letter in meridiem.text.split()))
+
+
 def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
           ei: int, ti: int, spec: LangSpec,
           slots: Dict[str, Token]) -> Optional[Tuple[int, Dict[str, Token]]]:
@@ -693,7 +706,9 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                        and any(e.name == "ERA" for e in elements[ei + 1:]))
         if (ti < len(tokens) and _bind(el, tokens[ti], spec, era_follows)
                 and (el.name != "MERIDIEM"
-                     or _meridiem_binds(tokens, ti, spec))):
+                     or _meridiem_binds(tokens, ti, spec))
+                and (el.name != "ZONE" or not tokens[ti].sentence_break_before
+                     or _dotted_meridiem_ends(tokens, ti, slots))):
             bound = dict(slots)
             bound["CLOCKDIR" if el.name == "CLOCKTO" else el.name] = tokens[ti]
             consider(_walk(elements, tokens, ei + 1, ti + 1, spec, bound))
