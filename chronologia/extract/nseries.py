@@ -37,8 +37,8 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_vetoes, _refused,
-                                        _refused_reason_veto)
+from chronologia.extract.vetoes import (_exclusion_vetoes, _reading_anchor,
+                                        _refused, _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                      Recurrence)
 from chronologia.recurrence import every as _build_every
@@ -636,10 +636,14 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     spec = engine.spec
     veto = ((lambda m: _refused_reason_veto(tokens, m, spec)) if refuse
             else None)
-    scored = list(score_candidates(
-        engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
-        lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec,
-        tokens))
+    anchor_token = _reading_anchor.set(anchor)
+    try:
+        scored = list(score_candidates(
+            engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
+            lambda m: engine.resolver.resolve(m, anchor, scale_mode),
+            engine.spec, tokens))
+    finally:
+        _reading_anchor.reset(anchor_token)
     scored.sort(key=lambda sc: sc.match.span[0])
     resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}

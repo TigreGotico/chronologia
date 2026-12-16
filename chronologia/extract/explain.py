@@ -90,10 +90,14 @@ def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     matcher = ConstructionMatcher(compiled)
     # imported here because timespan imports this module
     from chronologia.extract.timespan import _with_reasons
-    from chronologia.extract.vetoes import _candidate_veto
-    candidates = [MatchCandidate(_with_reasons(tokens, c.match, spec),
-                                 c.precedence)
-                  for c in matcher._candidates(tokens)]
+    from chronologia.extract.vetoes import _candidate_veto, _reading_anchor
+    anchor_token = _reading_anchor.set(anchor)
+    try:
+        candidates = [MatchCandidate(_with_reasons(tokens, c.match, spec),
+                                     c.precedence)
+                      for c in matcher._candidates(tokens)]
+    finally:
+        _reading_anchor.reset(anchor_token)
     # the same pre-selection veto extract_timespan applies, so a reading its
     # context rules out (a bare Scandinavian "jul" as the month) never wins
     # the trace while it loses the real parse.

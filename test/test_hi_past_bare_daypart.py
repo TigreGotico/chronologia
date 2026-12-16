@@ -9,7 +9,7 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import Reason, extract_timespan
+from chronologia import Reason, extract_timespan, extract_timespans
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 EVENING = (datetime(2017, 6, 27, 16), datetime(2017, 6, 27, 20))
@@ -21,30 +21,45 @@ def read(text, **kw):
     return got and (got.span.start, got.span.end)
 
 
-# a bare part of the day, a verb of a finished event ends the clause
+# a bare part of the day with को or तक, a perfective of जाना ends the clause
 PAST = [
     "लगातार बैठकों और फ़ाइलों के बीच कार्यदिवस इतना लंबा लगा कि शाम तक सबकी आँखें थक गईं।",
-    "शाम को बारिश हो गई।",
     "शाम को सब लोग घर चले गए।",
     "शाम को मेहमान चले गये।",
     "शाम को बच्ची सो गयी।",
     "शाम को दोनों बहनें हँस पड़ीं और घर चली गयीं।",
+    "रात को बिजली चली गई।",
+    "रात को सब लोग सो गए।",
+    "शाम को हम सब थक गईं।",
+]
+
+# a conditional or temporal clause, a genitive or "for", a plan, a copula or
+# a form of होना: the evening may be tonight, so no reason
+NO_REASON = [
+    "अगर शाम को बारिश हो गई, तो मैच रद्द होगा।",
+    "अगर शाम को वह चला गया, तो मैं भी चला जाऊँगा।",
+    "अगर शाम तक काम पूरा हो गया, तो हम फ़िल्म देखेंगे।",
+    "जब शाम हो गई, तो हम निकलेंगे।",
+    "यदि शाम को वह चला गया तो मैं रुकूँगा।",
+    "शाम की मीटिंग कैंसल हो गई।",
+    "शाम का प्रोग्राम रद्द हो गया।",
+    "शाम की टिकट मिल गई।",
+    "शाम का खाना बन गया।",
+    "शाम के लिए सब तैयार हो गया।",
+    "शाम के लिए टेबल बुक हो गया।",
+    "शाम की मीटिंग तय हो गई।",
+    "मीटिंग शाम को तय हो गई।",
+    "शाम को बारिश हो गई।",
+    "मुझे शाम को जाना था।",
+    "शाम को मेरी मीटिंग थी।",
+    "शाम को पार्टी थी।",
+    "शाम को मिलना तय हुआ।",
+    "शाम को आने का वादा हुआ।",
     "शाम को बाज़ार में बहुत भीड़ थी।",
     "शाम को वह बहुत थका हुआ था।",
     "शाम को बारिश हुई।",
-    "रात को बिजली चली गई।",
-    "रात को सब लोग सो गए।",
 ]
-
-# the part of the day has started at the anchor time: a past event fits it
-STARTED = [
-    ("सुबह की ठंडी हवा में सब बाहर निकल गए।", ANCHOR),
-    ("दोपहर को बच्चे खेलकर थक गए।", ANCHOR),
-    ("शाम को बारिश हो गई।", datetime(2017, 6, 27, 18, 30)),
-    ("शाम को बारिश हो गई।", datetime(2017, 6, 27, 22, 0)),
-    ("रात को बिजली चली गई।", datetime(2017, 6, 27, 23, 0)),
-    ("रात को बिजली चली गई।", datetime(2017, 6, 27, 2, 0)),
-]
+NO_REASON_ANCHORS = [ANCHOR, datetime(2017, 6, 27, 7, 0)]
 
 # a day word, a number or no past verb: the reading stays, with no reason
 KEEP = [
@@ -80,6 +95,35 @@ def test_past_clause_refused(text):
     assert extract_timespan(text, "hi", ANCHOR, refuse=frozenset(Reason)) is None
 
 
+@pytest.mark.parametrize("text", PAST)
+def test_extract_timespans_agrees(text):
+    refuse = frozenset(Reason)
+    assert extract_timespans(text, "hi", ANCHOR, refuse=refuse) == []
+    assert extract_timespans(text, "hi", ANCHOR)[0].reasons == {Reason.HABITUAL}
+
+
+@pytest.mark.parametrize("anchor", NO_REASON_ANCHORS)
+@pytest.mark.parametrize("text", NO_REASON)
+def test_no_reason(text, anchor):
+    got = extract_timespan(text, "hi", anchor)
+    assert got is not None
+    assert got.reasons == frozenset()
+    assert extract_timespan(text, "hi", anchor, refuse=frozenset(Reason)) is not None
+
+
+# the part of the day has started at the anchor time: a past event fits it
+STARTED = [
+    ("सुबह की ठंडी हवा में सब बाहर निकल गए।", ANCHOR),
+    ("सुबह को सब बाहर निकल गए।", ANCHOR),
+    ("दोपहर को बच्चे खेलकर थक गए।", ANCHOR),
+    ("शाम को सब लोग घर चले गए।", datetime(2017, 6, 27, 18, 30)),
+    ("शाम को सब लोग घर चले गए।", datetime(2017, 6, 27, 22, 0)),
+    ("रात को बिजली चली गई।", datetime(2017, 6, 27, 23, 0)),
+    ("रात को बिजली चली गई।", datetime(2017, 6, 27, 2, 0)),
+    ("रात हो गई, अब सो जाओ।", datetime(2017, 6, 27, 19, 30)),
+]
+
+
 @pytest.mark.parametrize("text,span", KEEP)
 def test_keeps_reading_without_reason(text, span):
     got = extract_timespan(text, "hi", ANCHOR, refuse=frozenset(Reason))
@@ -100,7 +144,7 @@ def test_started_part_of_day_keeps_reading(text, anchor):
 
 
 def test_evening_not_started_is_refused_before_it_starts_only():
-    text = "शाम को बारिश हो गई।"
+    text = "शाम को सब लोग घर चले गए।"
     refuse = frozenset(Reason)
     assert extract_timespan(text, "hi", datetime(2017, 6, 27, 15, 59), refuse=refuse) is None
     assert extract_timespan(text, "hi", datetime(2017, 6, 27, 16, 0), refuse=refuse) is not None

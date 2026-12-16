@@ -1085,40 +1085,47 @@ def persistive_until_today(tokens, i, spec) -> bool:
 
 
 def _past_bare_daypart(tokens, match, spec) -> bool:
-    """True for a bare part of the day in a clause that ends in a finished
-    event ("शाम तक सबकी आँखें थक गईं", "the eyes grew tired by evening").
+    """True for a bare part of the day with a word of ``marker_on.voc`` or
+    ``marker_until.voc`` right after it, in a clause that ends in a perfective
+    of जाना ("शाम तक सबकी आँखें थक गईं", "the eyes grew tired by evening").
 
     The perfective states "the simple fact that something was done ... in the
-    past" (Greaves 1921, section 252).  A bare part of the day that starts
+    past" (Greaves 1921, section 252). A bare part of the day that starts
     later than the anchor time, today, cannot hold a past event: the clause
     narrates.  A part of the day that has started keeps its reading.  The
-    last word of the clause is a word of
-    ``marker_past_event.voc``, ``marker_tense_past.voc`` or
-    ``marker_tense_perfective.voc``.  A day word, a weekday, a month or a
-    number anywhere in the text dates the clause and keeps the reading.
+    last word of the clause is a word of ``marker_past_event.voc`` and is not
+    after a word of ``marker_past_event_block.voc``.  A word of
+    ``marker_conditional.voc``, a day word, a weekday, a month or a number
+    anywhere in the text keeps the reading, and so does a part of the day
+    with another word after it ("शाम की मीटिंग", "शाम के लिए").
     """
     c = spec.connectors
-    past = (c.get("past_event", frozenset()) | c.get("tense_past", frozenset())
-            | c.get("tense_perfective", frozenset()))
+    past = c.get("past_event")
     anchor = _reading_anchor.get()
-    if (not c.get("past_event") or anchor is None
-            or match.construction != "daypart_ref"
+    if (not past or anchor is None or match.construction != "daypart_ref"
             or set(match.slots) != {"DAYPART"}):
         return False
-    band = lookup(spec.dayparts[match.slots["DAYPART"].text], spec.lang)
+    i = match.slots["DAYPART"].index
+    if (i + 1 >= len(tokens) or tokens[i + 1].break_before
+            or tokens[i + 1].text not in (c.get("on", frozenset())
+                                          | c.get("until", frozenset()))):
+        return False
+    band = lookup(spec.dayparts[tokens[i].text], spec.lang)
     now = anchor.time()
     if not (now < band.start if band.start < band.end
             else band.end <= now < band.start):
         return False
     other = c.get("other_day", frozenset())
+    cond = c.get("conditional", frozenset())
     if any(t.text in spec.named_days or t.text in spec.weekdays
-           or t.text in spec.months or t.text in other or t.is_number
-           for t in tokens):
+           or t.text in spec.months or t.text in other or t.text in cond
+           or t.is_number for t in tokens):
         return False
     end = match.span[1]
     while end < len(tokens) and not tokens[end].break_before:
         end += 1
-    return tokens[end - 1].text in past
+    return (tokens[end - 1].text in past and end - 1 > i
+            and tokens[end - 2].text not in c.get("past_event_block", ()))
 
 
 def _persistive_until_today_veto(tokens, match, spec) -> bool:
