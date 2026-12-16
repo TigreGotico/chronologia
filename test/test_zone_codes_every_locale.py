@@ -112,6 +112,17 @@ def test_utc_and_gmt_in_locales_that_listed_no_zone(lang):
 # Texts that must not take a zone: a word equal to a code, a lower-case code,
 # a code in an all-capitals text, a code not directly after the clock.
 NO_ZONE = [
+    # a code that opens the next sentence is not the zone of the clock
+    ("pt-PT", "A aula começa às 18h. EST de Setúbal, sala 2."),
+    ("pt-BR", "A reunião é às 18h. EST é a sigla da escola."),
+    ("es-CO", "La clase es a las 6. EST es la sigla de la escuela."),
+    ("fr", "Rendez-vous à 18h. CET après-midi sera long."),
+    ("fr", "18 h. EST-CE que tu viens ?"),
+    ("it", "Ci vediamo alle 18. EST è il nome della società."),
+    ("de", "Wir treffen uns um 18 Uhr. EST steht für die Schule."),
+    ("da", "Vi ses kl. 18. EST er navnet på skolen."),
+    ("kab", "Ad nemlil ɣef 18:00. EST d isem n uɣerbaz."),
+    ("hi", "6 बजे। EST"),
     ("fr", "il est 18 heures, est-ce que tu viens"),
     ("fr", "à 18h est arrivé le train"),
     ("fr", "18 h, cet après-midi"),
@@ -182,3 +193,14 @@ def test_zoned_hour_with_a_pm_word_keeps_its_afternoon_reading():
     got = _read("oc", "Aqueste vèspre a 8 oras CET")
     assert got.span.start == datetime(2017, 6, 27, 19, 0, tzinfo=timezone.utc)
     assert got.span.start.utcoffset() == timedelta(hours=1)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ja", "18時 ESTです"), ("ja", "18時 JSTに開始"), ("ja", "18:00 CETで"),
+    ("zh", "18:00 EST开始"), ("hi", "6 बजे ESTपर"), ("de", "um 18 Uhr CETÄ"),
+    ("en", "at 6 pm ESTです"),
+])
+def test_a_code_with_a_glued_tail_is_no_zone(lang, text):
+    got = _read(lang, text)
+    assert got is not None and got.span.start.hour == 18
+    assert got.span.start.tzinfo is None

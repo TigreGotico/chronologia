@@ -6,7 +6,7 @@
 # lists a code in its own clock_zone_<minutes>.voc reads it in any case.
 #
 # Source of every offset: the IANA tz database (python zoneinfo), the
-# standard-time abbreviation and its fixed UTC offset in 2017:
+# abbreviation (standard or summer time) and its fixed UTC offset in 2017:
 #   code TAB minutes_from_utc TAB IANA zone that names the abbreviation
 # Left out, because a code has two common meanings: CST (US, China, Cuba),
 # BST (British, Bangladesh), IST (India, Israel, Ireland) and AST (Atlantic,
