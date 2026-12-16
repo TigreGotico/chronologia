@@ -268,8 +268,6 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "DPDEIX":
         return token.text in spec.daypart_deictics
     if name == "ZONE":
-        if token.sentence_break_before:
-            return False
         if token.text in spec.zone_cities:
             return True
         # the acronym ("utc"/"gmt") must be a known zone surface; a signed
@@ -696,7 +694,11 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                        and any(e.name == "ERA" for e in elements[ei + 1:]))
         if (ti < len(tokens) and _bind(el, tokens[ti], spec, era_follows)
                 and (el.name != "MERIDIEM"
-                     or _meridiem_binds(tokens, ti, spec))):
+                     or _meridiem_binds(tokens, ti, spec))
+                # "às 18h. EST de Setúbal": a code after a sentence end is no
+                # zone, but the dot of "p.m. EST" ends the meridiem only
+                and (el.name != "ZONE" or not tokens[ti].sentence_break_before
+                     or "MERIDIEM" in slots)):
             bound = dict(slots)
             bound["CLOCKDIR" if el.name == "CLOCKTO" else el.name] = tokens[ti]
             consider(_walk(elements, tokens, ei + 1, ti + 1, spec, bound))

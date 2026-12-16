@@ -204,3 +204,15 @@ def test_a_code_with_a_glued_tail_is_no_zone(lang, text):
     got = _read(lang, text)
     assert got is not None and got.span.start.hour == 18
     assert got.span.start.tzinfo is None
+
+
+@pytest.mark.parametrize("text,day,hour,offset", [
+    ("at 6 p.m. EST", 27, 18, -300),
+    ("the call is at 6 p.m. EST tomorrow", 28, 18, -300),
+    ("6 a.m. PST", 28, 6, -480),
+    ("at 6 p.m. UTC", 27, 18, 0),
+])
+def test_the_dot_of_a_meridiem_is_no_sentence_end(text, day, hour, offset):
+    got = _read("en", text, datetime(2017, 6, 27, 13, 4, tzinfo=timezone.utc))
+    assert (got.span.start.day, got.span.start.hour) == (day, hour)
+    assert got.span.start.utcoffset() == timedelta(minutes=offset)
