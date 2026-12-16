@@ -40,7 +40,7 @@ def test_writes(tag):
     assert writes(tag)
 
 
-@pytest.mark.parametrize("tag", ["da-GL", "no"])
+@pytest.mark.parametrize("tag", ["da-GL", "is"])
 def test_an_unlisted_region_reads_the_language(tag):
     # A region tag falls back to the language; a language with no data does not.
     assert writes(tag) is ("-" in tag)

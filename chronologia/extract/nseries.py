@@ -19,6 +19,7 @@ from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import NUMTAG_LANGS
+from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
 from chronologia.extract import reading
 from chronologia.extract.reading import read
@@ -102,6 +103,7 @@ def extract_duration(
     (W3C XML Schema 1.1 Part 2, E.3.3), then the fixed-width units.
     """
     require_text(text, "extract_duration")
+    lang = resolve_tag(lang)
     engine = _timespan_engine(lang)
     if anchor is not None:
         if not isinstance(anchor, datetime):
@@ -612,6 +614,7 @@ def extract_timespans(
     text with no mention gives an empty list.
     """
     require_text(text, "extract_timespans")
+    lang = resolve_tag(lang)
     token = _refused.set(frozenset(refuse))
     try:
         return _timespans(text, lang, anchor, scale, frozenset(refuse))
@@ -1070,6 +1073,7 @@ def _read_recurrence(text, lang, anchor):
     returns :data:`_NEVER_OCCURS` where the public function returns ``None``.
     """
     require_text(text, "extract_recurrence")
+    lang = resolve_tag(lang)
     ctx = _recur_ctx(text, lang, anchor)
     tokens = ctx.tokens
 

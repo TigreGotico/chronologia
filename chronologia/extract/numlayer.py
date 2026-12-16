@@ -28,6 +28,7 @@ from typing import (Callable, Collection, Dict, FrozenSet, Mapping,
 from numtag import Form, Kind, NumberMention, Scale, tag_numbers
 from ovos_spec_tools import expand, read_resource_file
 
+from chronologia.langtag import resolve_tag
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex, run_extent
 
@@ -50,7 +51,7 @@ _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 def reads(lang: str) -> bool:
     """Whether numtag reads the numbers of ``lang``, a locale or a region
     tag."""
-    return lang.split("-")[0] in NUMTAG_LANGS
+    return resolve_tag(lang).split("-")[0] in NUMTAG_LANGS
 
 
 @lru_cache(maxsize=4096)

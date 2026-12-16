@@ -28,6 +28,7 @@ from dataclasses import dataclass, field, replace
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, WideDuration
+from chronologia.langtag import resolve_tag
 from chronologia.extract.anchored import (apply_anchored_offset,
                                               apply_compound_offset,
                                               apply_ordinal_count,
@@ -203,7 +204,7 @@ def _timespan_engine(lang: str) -> "DateTimeEngine":
     again.  Raises :class:`NotImplementedError` for languages that have no
     engine locale data (``chronologia/locale/<code>/lang.json``).
     """
-    region = lang.strip().lower().replace("_", "-")
+    region = resolve_tag(lang)
     code = region.split("-")[0]
     # English is the one base language whose NUMERIC day/month order splits by
     # region -- the US reads mdy ("03/04" = March 4), the rest of the anglosphere
@@ -329,7 +330,7 @@ def _resolve_scale_mode(lang: str, scale):
             raise ValueError(
                 f"scale must be 'short', 'long' or None, not {scale!r}")
         return scale
-    key = lang.strip().lower().replace("_", "-")
+    key = resolve_tag(lang)
     if key in _REGION_SCALE:
         return _REGION_SCALE[key]
     base = key.split("-")[0]
@@ -3472,6 +3473,7 @@ def extract_timespan(
     ``None``.
     """
     require_text(text, "extract_timespan")
+    lang = resolve_tag(lang)
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
@@ -5110,6 +5112,7 @@ def extract_candidates(
     """
     from chronologia.extract.reading import read
     require_text(text, "extract_candidates")
+    lang = resolve_tag(lang)
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
