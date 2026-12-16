@@ -609,6 +609,12 @@ class LangSpec:
     #: closed-class filler (copulas/pronouns) the exclusion idiom skips over when
     #: deciding whether a trigger is adjacent ("unless it is Tuesday").
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
+    #: German-type verb-final negation: a trigger before the reference negates
+    #: the clause-final verb, not the reference, when the clause ends in a word
+    #: with one of ``exclusion_verb_suffixes`` (infinitive endings) and no
+    #: ``exclusion_contrast`` word ("sondern") follows in the sentence.
+    exclusion_contrast: FrozenSet[str] = field(default_factory=frozenset)
+    exclusion_verb_suffixes: FrozenSet[str] = field(default_factory=frozenset)
     #: weekday surfaces that are also an interjection ("¡Miércoles!")
     interjections: FrozenSet[str] = field(default_factory=frozenset)
     #: the "se" of "¡Miércoles, se me regó!"

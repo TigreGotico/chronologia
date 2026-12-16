@@ -106,10 +106,27 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
         return False
     hard = set(triggers) - set(spec.exclusion_coord)
     if words & hard:
-        return True
+        return not _negates_final_verb(tokens, consumed, text, spec)
     if (words & set(spec.exclusion_coord)) and (words & set(spec.exclusion_scope)):
         return True
     return False
+
+
+def _negates_final_verb(tokens, consumed, text, spec) -> bool:
+    """True when the clause after the reference ends in an infinitive-shaped
+    lowercase word and no contrast word follows in the sentence: the trigger
+    then negates that verb ("sollte nicht um 18 Uhr einschalten"), not the
+    reference.  A contrast ("nicht um 18 Uhr, sondern um 19 Uhr") keeps the veto.
+    """
+    if not spec.exclusion_verb_suffixes:
+        return False
+    rest = text[tokens[max(consumed)].char_end:]
+    sentence = re.split(r"[.!?;\n]", rest, maxsplit=1)[0].lower()
+    if set(re.findall(r"[^\W\d_]+", sentence)) & set(spec.exclusion_contrast):
+        return False
+    words = re.findall(r"[^\W\d_]+", rest.split(",", 1)[0])
+    last = words[-1] if words else ""
+    return last.islower() and last.endswith(tuple(spec.exclusion_verb_suffixes))
 
 
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,

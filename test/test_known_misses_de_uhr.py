@@ -17,12 +17,6 @@ def _read(text):
     return extract_timespan(text, "de", ANCHOR, refuse=frozenset(Reason))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1810: a negation before «um» vetoes the clock")
-def test_negated_verb_keeps_the_clock():
-    r = _read("Wer die Diskussion verpassen möchte, sollte besser nicht um 18 Uhr einschalten.")
-    assert r is not None and r.span.start.isoformat()[:16] == "2017-06-27T18:00"
-
-
 def test_zone_abbreviation_after_uhr_keeps_the_zone():
     r = _read("sollte um 18 Uhr CET einschalten")
     assert r.span.start == datetime(2017, 6, 27, 17, 0, tzinfo=timezone.utc)

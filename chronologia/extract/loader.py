@@ -103,6 +103,8 @@ _EXACT = {
     "marker_exclusion_coord": (("exclusion_coord", _SET),),
     "marker_exclusion_scope": (("exclusion_scope", _SET),),
     "marker_exclusion_filler": (("exclusion_filler", _SET),),
+    "marker_exclusion_contrast": (("exclusion_contrast", _SET),),
+    "marker_exclusion_verb_suffix": (("exclusion_verb_suffixes", _SET),),
     "marker_interjection": (("interjections", _SET),),
     "marker_interjection_follow": (("interjection_follow", _SET),),
     "marker_interjection_dative": (("interjection_dative", _SET),),
