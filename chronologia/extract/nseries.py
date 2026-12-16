@@ -2774,6 +2774,13 @@ def _recur_every(ctx):
             # "todos os fins de semana" is every weekend.
             if saw_article and t[i].text in ctx.spec.season_quantifiers:
                 continue
+            # "every first weekend of the month" is one weekend a month. No
+            # RRULE says it exactly (a month that starts on a Sunday has a
+            # one-day first weekend), so decline rather than read it weekly.
+            if (interval != 1 or num_val is not None) and (
+                    _of_month_tail(ctx, j + 1) > j + 1
+                    or (num_val == 1 and _is_ordinal_surface(t[num_idx]))):
+                return None, frozenset()
             return (_build_every("weekly", byday=_weekend_byday(ctx), **iv),
                     set(range(i, j + 1)))
         # "every quarter" is MONTHLY;INTERVAL=3 (as the lone "quarterly" adverb in _freq_map); "every other quarter"
