@@ -106,10 +106,40 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
         return False
     hard = set(triggers) - set(spec.exclusion_coord)
     if words & hard:
-        return True
+        return not (words & hard <= spec.exclusion_particles
+                    and _negates_final_verb(tokens, consumed, text, spec))
     if (words & set(spec.exclusion_coord)) and (words & set(spec.exclusion_scope)):
         return True
     return False
+
+
+def _negates_final_verb(tokens, consumed, text, spec) -> bool:
+    """True when one infinitive-shaped lowercase word directly follows the
+    reference and ends the clause ("sollte nicht um 18 Uhr einschalten"): the
+    trigger then negates that verb, not the reference.  Any other word after
+    the reference keeps the veto, so a new clause with no punctuation ("nicht
+    am montag wir gehen schwimmen") still excludes the date, and so does a
+    contrast later in the sentence ("nicht am Montag kommen, nur am Dienstag").
+    """
+    if not spec.exclusion_verb_suffixes:
+        return False
+    rest = text[tokens[max(consumed)].char_end:]
+    verb = re.match(r"\s*([^\W\d_]+)", rest)
+    if verb is None:
+        return False
+    after = rest[verb.end():].lstrip()
+    if after and (after[0].isalnum() or after[0] in "-'"):
+        return False
+    end = next((i for i, c in enumerate(rest) if c in _SENTENCE_ENDS), len(rest))
+    if set(re.findall(r"[^\W\d_]+", rest[:end].lower())) & spec.exclusion_contrast:
+        return False
+    word = verb.group(1)
+    # "nicht am Montag morgen": a date or time word of the locale is no verb
+    if any(word in vocab for vocab in (
+            spec.named_days, spec.dayparts, spec.weekdays, spec.months,
+            spec.units, spec.seasons, spec.period_parts, spec.clock_landmarks)):
+        return False
+    return word.islower() and word.endswith(tuple(spec.exclusion_verb_suffixes))
 
 
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,

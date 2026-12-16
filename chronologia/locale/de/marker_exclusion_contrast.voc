@@ -1,0 +1,10 @@
+# A word after the date that corrects it ("nicht um 18 Uhr, sondern um 19 Uhr",
+# "nicht am Montag, nur am Dienstag"): the trigger then excludes the date.
+# Duden Grammatik (2016) §1431 names «sondern»; the other words are a guard
+# that keeps the exclusion where a correction can follow.
+sondern
+aber
+nur
+erst
+lieber
+eher
