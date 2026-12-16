@@ -673,6 +673,18 @@ def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
         "thisdeixis", frozenset())
 
 
+def _dotted_meridiem_ends(tokens: Tuple[Token, ...], ti: int,
+                          slots: Dict[str, Token]) -> bool:
+    """Whether the dot before ``ti`` closes a dotted meridiem ("p.m. EST").
+
+    A code after any other sentence end is no zone ("às 18h. EST de
+    Setúbal", "às 6 da tarde. EST é a sigla").
+    """
+    meridiem = slots.get("MERIDIEM")
+    return (ti > 0 and meridiem is tokens[ti - 1]
+            and all(len(letter) == 1 for letter in meridiem.text.split()))
+
+
 def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
           ei: int, ti: int, spec: LangSpec,
           slots: Dict[str, Token]) -> Optional[Tuple[int, Dict[str, Token]]]:
@@ -695,10 +707,8 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
         if (ti < len(tokens) and _bind(el, tokens[ti], spec, era_follows)
                 and (el.name != "MERIDIEM"
                      or _meridiem_binds(tokens, ti, spec))
-                # "às 18h. EST de Setúbal": a code after a sentence end is no
-                # zone, but the dot of "p.m. EST" ends the meridiem only
                 and (el.name != "ZONE" or not tokens[ti].sentence_break_before
-                     or "MERIDIEM" in slots)):
+                     or _dotted_meridiem_ends(tokens, ti, slots))):
             bound = dict(slots)
             bound["CLOCKDIR" if el.name == "CLOCKTO" else el.name] = tokens[ti]
             consider(_walk(elements, tokens, ei + 1, ti + 1, spec, bound))

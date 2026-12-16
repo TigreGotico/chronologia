@@ -123,6 +123,15 @@ NO_ZONE = [
     ("da", "Vi ses kl. 18. EST er navnet på skolen."),
     ("kab", "Ad nemlil ɣef 18:00. EST d isem n uɣerbaz."),
     ("hi", "6 बजे। EST"),
+    # a part-of-day word that ends the sentence is no dotted meridiem
+    ("pt-PT", "A aula é às 6 da tarde. EST de Setúbal, sala 2."),
+    ("pt-BR", "A reunião é às 6 da tarde. EST é a sigla da escola."),
+    ("es-CO", "La clase es a las 6 de la tarde. EST es la sigla de la escuela."),
+    ("fr", "Rendez-vous à 6 h du soir. CET après-midi sera long."),
+    ("fr", "On se voit à 6 h du soir. EST-CE que tu viens ?"),
+    ("it", "Ci vediamo alle 6 di sera. EST è il nome della società."),
+    ("de", "Wir treffen uns um 6 Uhr abends. EST steht für die Schule."),
+    ("da", "Vi ses kl. 6 om aftenen. EST er navnet på skolen."),
     ("fr", "il est 18 heures, est-ce que tu viens"),
     ("fr", "à 18h est arrivé le train"),
     ("fr", "18 h, cet après-midi"),
@@ -211,8 +220,18 @@ def test_a_code_with_a_glued_tail_is_no_zone(lang, text):
     ("the call is at 6 p.m. EST tomorrow", 28, 18, -300),
     ("6 a.m. PST", 28, 6, -480),
     ("at 6 p.m. UTC", 27, 18, 0),
+    ("at 6 P.M. EST", 27, 18, -300),
+    ("at 6.30 p.m. EST", 27, 18, -300),
 ])
 def test_the_dot_of_a_meridiem_is_no_sentence_end(text, day, hour, offset):
     got = _read("en", text, datetime(2017, 6, 27, 13, 4, tzinfo=timezone.utc))
     assert (got.span.start.day, got.span.start.hour) == (day, hour)
+    assert got.span.start.utcoffset() == timedelta(minutes=offset)
+
+
+@pytest.mark.parametrize("lang,text,offset", [
+    ("es", "a las 6 p. m. EST", -300), ("es-CO", "a las 6 a. m. PST", -480),
+])
+def test_a_spaced_dotted_meridiem_keeps_the_zone(lang, text, offset):
+    got = _read(lang, text)
     assert got.span.start.utcoffset() == timedelta(minutes=offset)
