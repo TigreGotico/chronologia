@@ -134,6 +134,11 @@ def _negates_final_verb(tokens, consumed, text, spec) -> bool:
     if set(re.findall(r"[^\W\d_]+", rest[:end].lower())) & spec.exclusion_contrast:
         return False
     word = verb.group(1)
+    # "nicht am Montag morgen": a date or time word of the locale is no verb
+    if any(word in vocab for vocab in (
+            spec.named_days, spec.dayparts, spec.weekdays, spec.months,
+            spec.units, spec.seasons, spec.period_parts, spec.clock_landmarks)):
+        return False
     return word.islower() and word.endswith(tuple(spec.exclusion_verb_suffixes))
 
 

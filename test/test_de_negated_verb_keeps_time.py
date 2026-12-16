@@ -97,6 +97,14 @@ def test_zone_of_the_issue_sentence_is_kept():
     "bitte nicht am montag ich muss arbeiten",
     "nicht um 18 uhr wir wollen später essen",
     "nicht am montag am dienstag können wir uns treffen",
+    "nicht heute morgen",
+    "bitte nicht heute morgen",
+    "Ich komme nicht heute morgen",
+    "nicht gestern morgen",
+    "nicht am Freitag morgen",
+    "nicht am montag morgen",
+    "Ich komme nicht Montag morgen",
+    "Wir sehen uns nicht am Dienstag morgen",
 ])
 def test_an_exclusion_that_is_no_verb_negation_keeps_the_veto(text):
     assert extract_timespan(text, "de", ANCHOR) is None
