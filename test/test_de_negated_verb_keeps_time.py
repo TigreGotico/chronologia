@@ -72,3 +72,22 @@ def test_zone_of_the_issue_sentence_is_kept():
     got = extract_timespan("sollte besser nicht um 18 Uhr CET einschalten.", "de", ANCHOR)
     assert got.span.start == datetime(2017, 6, 27, 17, 0, tzinfo=timezone.utc)
     assert got.span.start.utcoffset() == timedelta(hours=1)
+
+
+@pytest.mark.parametrize("text", [
+    "Wir können uns jeden Tag außer am Montag treffen",
+    "Wir können uns jeden Tag außer Montag treffen",
+    "Ich kann außer am Montag immer kommen",
+    "Außer am Montag können wir uns treffen",
+    "Ich kann jeden Tag ausser am Montag kommen",
+    "Kein Montag ohne Kaffee trinken",
+    "Nicht am Montag. Wir gehen am Dienstag schwimmen",
+    "Bitte nicht am Montag. Ich muss da arbeiten",
+    "Nicht um 18 Uhr! Wir wollen später essen",
+    "Nicht um 18 Uhr; wir wollen später essen",
+    "Nicht um 18 Uhr. Wir essen",
+    "Nicht am Montag kommen, nur am Dienstag",
+    "Nicht um 18 Uhr kommen, erst um 19 Uhr",
+])
+def test_an_exclusion_that_is_no_verb_negation_keeps_the_veto(text):
+    assert extract_timespan(text, "de", ANCHOR) is None

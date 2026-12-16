@@ -615,6 +615,9 @@ class LangSpec:
     #: ``exclusion_contrast`` word ("sondern") follows in the sentence.
     exclusion_contrast: FrozenSet[str] = field(default_factory=frozenset)
     exclusion_verb_suffixes: FrozenSet[str] = field(default_factory=frozenset)
+    #: the exclusion triggers that can negate the verb («nicht»); a
+    #: preposition («außer») or a determiner («kein») always excludes.
+    exclusion_particles: FrozenSet[str] = field(default_factory=frozenset)
     #: weekday surfaces that are also an interjection ("¡Miércoles!")
     interjections: FrozenSet[str] = field(default_factory=frozenset)
     #: the "se" of "¡Miércoles, se me regó!"

@@ -106,7 +106,8 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
         return False
     hard = set(triggers) - set(spec.exclusion_coord)
     if words & hard:
-        return not _negates_final_verb(tokens, consumed, text, spec)
+        return not (words & hard <= spec.exclusion_particles
+                    and _negates_final_verb(tokens, consumed, text, spec))
     if (words & set(spec.exclusion_coord)) and (words & set(spec.exclusion_scope)):
         return True
     return False
@@ -121,10 +122,10 @@ def _negates_final_verb(tokens, consumed, text, spec) -> bool:
     if not spec.exclusion_verb_suffixes:
         return False
     rest = text[tokens[max(consumed)].char_end:]
-    sentence = re.split(r"[.!?;\n]", rest, maxsplit=1)[0].lower()
-    if set(re.findall(r"[^\W\d_]+", sentence)) & set(spec.exclusion_contrast):
+    sentence = re.split(r"[.!?;\n]", rest, maxsplit=1)[0]
+    if set(re.findall(r"[^\W\d_]+", sentence.lower())) & spec.exclusion_contrast:
         return False
-    words = re.findall(r"[^\W\d_]+", rest.split(",", 1)[0])
+    words = re.findall(r"[^\W\d_]+", sentence.split(",", 1)[0])
     last = words[-1] if words else ""
     return last.islower() and last.endswith(tuple(spec.exclusion_verb_suffixes))
 
