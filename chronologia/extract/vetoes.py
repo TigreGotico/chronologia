@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import re
 from contextvars import ContextVar
+from datetime import datetime
 from typing import Optional
 
+from chronologia.dayparts import lookup
 from chronologia.extract.matcher import follows_place_noun, is_date_part
 from chronologia.extract.anchored import marker_names_a_reference
 from chronologia.extract.model import Reason
@@ -1082,6 +1084,43 @@ def persistive_until_today(tokens, i, spec) -> bool:
     return opens and _persistive_cue_after(tokens, i, spec)
 
 
+def _past_bare_daypart(tokens, match, spec) -> bool:
+    """True for a bare part of the day in a clause that ends in a finished
+    event ("शाम तक सबकी आँखें थक गईं", "the eyes grew tired by evening").
+
+    The perfective states "the simple fact that something was done ... in the
+    past" (Greaves 1921, section 252).  A bare part of the day that starts
+    later than the anchor time, today, cannot hold a past event: the clause
+    narrates.  A part of the day that has started keeps its reading.  The
+    last word of the clause is a word of
+    ``marker_past_event.voc``, ``marker_tense_past.voc`` or
+    ``marker_tense_perfective.voc``.  A day word, a weekday, a month or a
+    number anywhere in the text dates the clause and keeps the reading.
+    """
+    c = spec.connectors
+    past = (c.get("past_event", frozenset()) | c.get("tense_past", frozenset())
+            | c.get("tense_perfective", frozenset()))
+    anchor = _reading_anchor.get()
+    if (not c.get("past_event") or anchor is None
+            or match.construction != "daypart_ref"
+            or set(match.slots) != {"DAYPART"}):
+        return False
+    band = lookup(spec.dayparts[match.slots["DAYPART"].text], spec.lang)
+    now = anchor.time()
+    if not (now < band.start if band.start < band.end
+            else band.end <= now < band.start):
+        return False
+    other = c.get("other_day", frozenset())
+    if any(t.text in spec.named_days or t.text in spec.weekdays
+           or t.text in spec.months or t.text in other or t.is_number
+           for t in tokens):
+        return False
+    end = match.span[1]
+    while end < len(tokens) and not tokens[end].break_before:
+        end += 1
+    return tokens[end - 1].text in past
+
+
 def _persistive_until_today_veto(tokens, match, spec) -> bool:
     """:func:`persistive_until_today` for a bare named-day match."""
     return (match.construction == "named_day"
@@ -1833,6 +1872,7 @@ _REASON_RULES = (
     (_habitual_holiday_veto, Reason.HABITUAL),
     (_persistive_present, Reason.HABITUAL),
     (_persistive_until_today, Reason.HABITUAL),
+    (_past_bare_daypart, Reason.HABITUAL),
     (_name_cue_veto, Reason.PROPER_NAME),
     (_capital_name_veto, Reason.PROPER_NAME),
 )
@@ -1928,6 +1968,11 @@ def _clock_or_date_follows(tokens, i, spec) -> bool:
             return False
         j += 1
     return False
+
+
+#: the anchor of the reading in progress
+_reading_anchor: ContextVar[Optional[datetime]] = ContextVar(
+    "reading_anchor", default=None)
 
 
 #: the reasons the caller of ``extract_timespan`` refuses

@@ -33,7 +33,7 @@ from chronologia.extract.timespan import (WHOLE_REFUSAL,
                                           _now_span, _resolve_scale_mode,
                                           _timespan_engine)
 from chronologia.extract.vetoes import (_candidate_veto, _indefinite_daypart_phrase,
-                                        _marks)
+                                        _marks, _reading_anchor)
 
 
 @dataclass(frozen=True)
@@ -194,10 +194,12 @@ def read(text: str, lang: str, anchor: datetime,
     points are enumerated, which ``extract_timespan`` never needs.
     """
     token = _marks.set([])
+    anchor_token = _reading_anchor.set(anchor)
     try:
         return _read(text, lang, anchor, jurisdiction, enable, scale, first,
                      endpoint)
     finally:
+        _reading_anchor.reset(anchor_token)
         _marks.reset(token)
 
 

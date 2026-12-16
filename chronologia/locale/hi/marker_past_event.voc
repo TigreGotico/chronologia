@@ -1,0 +1,16 @@
+# Perfective forms of जाना "to go" that end a clause about a finished event:
+# "अपने अपने घर छोड़ कर भाग गये" (they left their houses and fled) and "वह कल चला
+# गया" (he went yesterday).  Greaves, Hindi Grammar (1921), section 252, p. 277:
+# the indefinite perfect tense expresses "the simple fact that something was
+# done, or that something occurred, in the past, without any indication as to
+# the exact time when it occurred"; section 253, p. 278 gives the examples.
+# The forms are the masculine and feminine, singular and plural, in the two
+# spellings of the stem (गय-, गइ-/गई).  The past of होना (marker_tense_past.voc,
+# marker_tense_perfective.voc) belongs to the same tense.
+गया
+गयी
+गई
+गए
+गये
+गयीं
+गईं
