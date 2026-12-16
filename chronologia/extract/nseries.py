@@ -3385,7 +3385,9 @@ def _recur_date_anchored(ctx):
                         g.text in ctx.articles
                         or (not g.is_number
                             and _weekday_here(ctx, g, True) is None
-                            and g.text not in ctx.units and g.text not in ctx.every)
+                            and g.text not in ctx.units and g.text not in ctx.every
+                            and g.text not in ctx.weekday_word
+                            and g.text not in ctx.weekend_word)
                         for g in gap):
                     return m
             return None
