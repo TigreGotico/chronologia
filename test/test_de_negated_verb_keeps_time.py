@@ -88,6 +88,15 @@ def test_zone_of_the_issue_sentence_is_kept():
     "Nicht um 18 Uhr. Wir essen",
     "Nicht am Montag kommen, nur am Dienstag",
     "Nicht um 18 Uhr kommen, erst um 19 Uhr",
+    "Nicht am Montag… wir gehen schwimmen",
+    "Nicht am Montag – wir gehen schwimmen",
+    "Nicht am Montag — wir wollen am Dienstag essen",
+    "Nicht am Montag: wir gehen schwimmen",
+    "Nicht am Montag (wir gehen schwimmen)",
+    "nicht am montag wir gehen am dienstag schwimmen",
+    "bitte nicht am montag ich muss arbeiten",
+    "nicht um 18 uhr wir wollen später essen",
+    "nicht am montag am dienstag können wir uns treffen",
 ])
 def test_an_exclusion_that_is_no_verb_negation_keeps_the_veto(text):
     assert extract_timespan(text, "de", ANCHOR) is None

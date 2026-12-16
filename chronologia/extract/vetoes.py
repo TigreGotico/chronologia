@@ -114,20 +114,27 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
 
 
 def _negates_final_verb(tokens, consumed, text, spec) -> bool:
-    """True when the clause after the reference ends in an infinitive-shaped
-    lowercase word and no contrast word follows in the sentence: the trigger
-    then negates that verb ("sollte nicht um 18 Uhr einschalten"), not the
-    reference.  A contrast ("nicht um 18 Uhr, sondern um 19 Uhr") keeps the veto.
+    """True when one infinitive-shaped lowercase word directly follows the
+    reference and ends the clause ("sollte nicht um 18 Uhr einschalten"): the
+    trigger then negates that verb, not the reference.  Any other word after
+    the reference keeps the veto, so a new clause with no punctuation ("nicht
+    am montag wir gehen schwimmen") still excludes the date, and so does a
+    contrast later in the sentence ("nicht am Montag kommen, nur am Dienstag").
     """
     if not spec.exclusion_verb_suffixes:
         return False
     rest = text[tokens[max(consumed)].char_end:]
-    sentence = re.split(r"[.!?;\n]", rest, maxsplit=1)[0]
-    if set(re.findall(r"[^\W\d_]+", sentence.lower())) & spec.exclusion_contrast:
+    verb = re.match(r"\s*([^\W\d_]+)", rest)
+    if verb is None:
         return False
-    words = re.findall(r"[^\W\d_]+", sentence.split(",", 1)[0])
-    last = words[-1] if words else ""
-    return last.islower() and last.endswith(tuple(spec.exclusion_verb_suffixes))
+    after = rest[verb.end():].lstrip()
+    if after and (after[0].isalnum() or after[0] in "-'"):
+        return False
+    end = next((i for i, c in enumerate(rest) if c in _SENTENCE_ENDS), len(rest))
+    if set(re.findall(r"[^\W\d_]+", rest[:end].lower())) & spec.exclusion_contrast:
+        return False
+    word = verb.group(1)
+    return word.islower() and word.endswith(tuple(spec.exclusion_verb_suffixes))
 
 
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,
