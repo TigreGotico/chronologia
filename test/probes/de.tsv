@@ -1,0 +1,23 @@
+text	anchor	expected	kind	source
+Er trägt einen Mantel, selbst mitten im Sommer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Sie singt Weihnachtslieder sogar im Sommer.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Ein langer Arbeitstag liegt hinter mir.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Ein Arbeitstag in der Pflege verlangt oft mehr Geduld, als man denkt.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Für viele Pflegekräfte fühlt sich ein Arbeitstag oft endlos an.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Für viele fühlt sich ein Arbeitstag oft länger an, als er aussieht.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Nach einem Arbeitstag voller Termine bin ich müde.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Unser Vereinstreffen beginnt heute pünktlich um 20 Uhr CET im kleinen Saal hinter der Bibliothek.	2017-06-27T13:04:00+01:00	2017-06-27T19:00+00:00	must-read	gold:clkc/probes
+Heute pünktlich um 20 Uhr im kleinen Saal beginnt das Treffen.	2017-06-27T13:04:00+01:00	2017-06-27T19:00+00:00	must-read	gold:clkc/probes
+Ein Arbeitstag in der Pflege verlangt oft mehr Geduld, als man von außen vermuten würde.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Für viele Pflegekräfte fühlt sich ein Arbeitstag oft endlos an, weil kaum Zeit für eine richtige Pause bleibt.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Für viele Pflegekräfte fühlt sich ein Arbeitstag oft länger an, als er auf dem Papier aussieht.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Die Melodie steigt nur um eine kleine Sekunde, was dem Lied etwas seltsam Unruhiges verleiht.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Die Melodie steigt an dieser Stelle nur um eine kleine Sekunde, was selbst erfahrene Chorsänger oft überrascht.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Wer die Podiumsdiskussion zur Zukunft der Stadtbibliothek verpassen möchte, sollte besser nicht um 18 Uhr CET einschalten, denn dann beginnt die Übertragung.	2017-06-27T13:04:00+01:00	2017-06-27T17:00:00+00:00	must-read	gold:r10_still/zone_abbrev
+Die Übertragung des Konzerts aus der Elbphilharmonie beginnt pünktlich um 9 Uhr CET, also stellt euch lieber schon mal den Wecker.	2017-06-27T13:04:00+01:00	2017-06-28T08:00:00+00:00	must-read	gold:r10_still/zone_abbrev
+Sogar morgen arbeite ich.	2017-06-27T13:04:00+01:00	2017-06-28T00:00	must-stay	dev-snapshot:probe_table
+Wir liefern einen Arbeitstag später	2017-06-27T13:04:00+01:00	2017-06-28T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+Die Lieferung erfolgt in einem Arbeitstag.	2017-06-27T13:04:00+01:00	2017-06-28T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+Eines Abends im Sommer saßen wir draußen.	2017-06-27T13:04:00	none	must-stay	dev-snapshot:pe
+Eines Morgens um sieben stand er vor der Tür.	2017-06-27T13:04:00	none	must-stay	dev-snapshot:pe
+Eines Sommers fuhren wir im August nach Rügen.	2017-06-27T13:04:00	2017-06-01T00:00:00	must-stay	dev-snapshot:pe
