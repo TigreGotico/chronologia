@@ -34,7 +34,7 @@ jobs:
       - name: Read the dataset pin
         id: pin
         run: echo "revision=$(grep -oP '^REVISION = "\K[0-9a-f]{40}' test/benchmark/score.py)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: chronologia-benchmark-${{ steps.pin.outputs.revision }}
