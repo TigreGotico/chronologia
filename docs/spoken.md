@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json, chronologia/locale/uk/spoken.json
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json, chronologia/locale/uk/spoken.json, chronologia/locale/mwl/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time or a year into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque and Ukrainian have writer data. Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -572,6 +572,24 @@ print(spoken_time("uk", 7, 30, clock="12h", period=True))   # сьома три�
 print(spoken_time("uk", 12, 0, clock="12h", period=True))   # дванадцята година дня
 ```
 
+## Mirandese
+
+A Mirandese date joins the day, the month and the year with `de`. Day 1 is `purmeiro`, and the other days are cardinals. The month and weekday names are those of the Convenção Ortográfica (1999), in lowercase: `junho` and `julho`, not `júnio` and `júlio`. A weekday reads only alone: a weekday with a date raises `UnsupportedForm`, because no source joins them. The year is one cardinal from numtag. The hour is a feminine cardinal (`ũa`, `dues`), the minutes follow `i`, and the minute 30 is `i meia`. The hour 12 is `meidie` and the hour 0 is `meia nuite`. The phrase style says `dues menos un quarto` at 1:45. The article before a time (`la`, `las`) belongs to the text around it. These forms raise `UnsupportedForm`, because no source reads them: the hours 13 to 23 on the 24-hour clock, the minutes of the hour 0 after 0:00, the minute 15, the minute 45 in the digits style, the day periods and the units style. So `writes("mwl")` is `False`, while `spoken_date` and `spoken_year` read. `chronologia/locale/mwl/spoken.json` quotes the sources, and [the Mirandese page](languages/mwl.md) lists the questions for a native speaker.
+
+```python
+from chronologia.spoken import writes
+
+print(spoken_date("mwl", day=17, month=9, year=2014))                  # dezassiete de setembre de dous mil i catorze
+print(spoken_date("mwl", day=1, month=12))                             # purmeiro de dezembre
+print(spoken_date("mwl", weekday=6))                                   # demingo
+print(spoken_year("mwl", 2026))                                        # dous mil i bint'i seis
+print(spoken_time("mwl", 18, 30, clock="12h"))                         # seis i meia
+print(spoken_time("mwl", 13, 45, clock="12h", style="phrase"))         # dues menos un quarto
+print(spoken_time("mwl", 12, 20))                                      # meidie i binte
+print(spoken_time("mwl", 0, 0))                                        # meia nuite
+print(writes("mwl"))                                                   # False
+```
+
 ## The form that stands alone
 
 The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
@@ -625,7 +643,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `period_of` | `named_hour` gives a phrase that names the next hour (`{next}`, `{next_ord}`, `{next_hours}`, `{half}`, `{article_next}` in `phrase.table`, or a minute in `phrase.before_minutes`) the day period of that hour at minute 0. With no key, the period is the one of the clock time. |
 | `period_first` | `true` puts the day period of the digits and units styles before the time (Turkish `sabah altı otuz`). With no key, it follows the time. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
-| `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. Arabic uses it. |
+| `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. An entry with `named` uses that text when the hour is in `hour_names`, as in `phrase.table`. Arabic and Mirandese use it. |
 | `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. Without a `phrase` key, the phrase style raises `UnsupportedForm`. |
 | `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
@@ -633,6 +651,8 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. |
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
+| `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
+| `refuse_times` | A list of `[hour, first minute, last minute]`, on the 24-hour number: the times in a range raise `UnsupportedForm` in every style. Mirandese `[0, 1, 59]` leaves only `meia nuite` for the hour 0. |
 | `weekday_last` | When true, the weekday follows the date (Turkish `dört Aralık iki bin yirmi altı Cuma`). The default puts it first. |
 | `digits.hour_case` | The case in which numtag spells the hour in the digits style: Basque `absolutive-plural` gives `bostak`. A `case` from the caller replaces it. An hour that numtag cannot spell in the case raises `UnsupportedForm`. |
 | `regions` | A block of keys for one tag, over the language keys. A string instead of a block names another tag whose block applies: `"es-US": "es-MX"`. A tag in `tags` with no entry reads as the language keys alone. |

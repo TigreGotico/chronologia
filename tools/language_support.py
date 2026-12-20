@@ -180,7 +180,7 @@ def save(results):
 def cell(code, feature, tag, results):
     passed, rows = results[code][feature]
     data = has_data(code, feature, tag)
-    if feature == SPOKEN and not data:
+    if feature == SPOKEN and not data and not passed:
         return "no"
     if data and passed:
         word = "yes"
