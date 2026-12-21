@@ -114,7 +114,7 @@ Cells: status, own test rows passed / own test rows.
 | [Macedonian](mk.md) | mk | mk | numfold_macedonian | yes 59/59 | yes 64/64 | partial 0/0 | yes 55/55 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Malay](ms.md) | ms | ms | numtag | yes 38/38 | yes 36/36 | yes 14/14 | yes 29/29 | yes 15/15 | yes 36/36 | yes 22/22 | yes 64/64 | no |
 | [Maltese](mt.md) | mt | mt | numfold_maltese | yes 34/34 | yes 33/33 | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no | no |
-| [Mirandese](mwl.md) | mwl | mwl | numtag | yes 44/44 | yes 18/18 | yes 14/14 | yes 18/18 | yes 19/19 | yes 19/19 | no 0/0 | partial 60/62 | no |
+| [Mirandese](mwl.md) | mwl | mwl | numtag | yes 44/44 | yes 18/18 | yes 14/14 | yes 18/18 | yes 19/19 | yes 19/19 | no 0/0 | partial 78/80 | no |
 | [Norwegian Bokmål](nb.md) | nb | nb | numtag | yes 311/311 | yes 55/55 | yes 13/13 | yes 30/30 | yes 269/269 | yes 19/19 | yes 441/441 | yes 74/74 | no |
 | [Norwegian Nynorsk](nn.md) | nn | nn | numtag | yes 770/770 | yes 53/53 | yes 13/13 | yes 27/27 | yes 29/29 | yes 19/19 | yes 71/71 | yes 61/61 | no |
 | [Occitan](oc.md) | oc | oc | numtag | yes 29/29 | yes 67/67 | yes 14/14 | yes 54/54 | yes 16/16 | yes 20/20 | no 0/0 | yes 81/81 | no |

@@ -76,7 +76,7 @@ The most consequential one is the conjunction. Mirandese writes "and" as `i`, an
 
 ## Spoken forms
 
-`chronologia.spoken` writes Mirandese dates, years and clock times from `chronologia/locale/mwl/spoken.json`, which quotes each source. The writer uses the month and weekday names of the Convenção Ortográfica (1999): `junho` and `julho`, where the reader takes `júnio` and `júlio` from Biquipédia. Day 1 is `purmeiro`, as in Ferreira's «l purmeiro de dezembre». A clock time reads as in «a las seis i meia» and «a meidie i binte». A form that no source gives raises `UnsupportedForm`: the hours 13 to 23 on the 24-hour clock, the quarter past, the day periods, a weekday with a date and the minutes after `meia nuite`. [Speaking dates, times and years](../spoken.md#mirandese) gives the examples.
+`chronologia.spoken` writes Mirandese dates, years and clock times from `chronologia/locale/mwl/spoken.json`, which quotes each source. The writer uses the month and weekday names of the Convenção Ortográfica (1999): `junho` and `julho`, where the reader takes `júnio` and `júlio` from Biquipédia. Day 1 is `purmeiro`, as in Ferreira's «l purmeiro de dezembre». A clock time reads as in «a las seis i meia» and «a meidie i binte». In the form that stands alone the writer gives the article («las seis i meia», «la ũa»), except before «meidie» and «meia nuite», which take none. A form that no source gives raises `UnsupportedForm`: the hours 13 to 23 on the 24-hour clock, the quarter past, the day periods, a weekday with a date, a standalone date that names a day, a month or a year, and the minutes after `meia nuite`. The sources lead a date with different words («l purmeiro de dezembre», «Die 17 de setembre de 2014»), so the writer gives no bare standalone date; a weekday alone still reads. [Speaking dates, times and years](../spoken.md#mirandese) gives the examples.
 
 ## Open questions for a native speaker
 
@@ -103,6 +103,10 @@ The most consequential one is the conjunction. Mirandese writes "and" as `i`, an
 11. Before a month that starts with a vowel, is it `de abril` or `d'abril`?
 
 12. Is 0:20 said `meia nuite i binte`?
+
+13. Is half past noon said `meidie i meia`, and half past midnight `meia nuite i meia`?
+
+14. Are the minute counts after the hour masculine (`dues i dous`, `ũa i un`), or feminine like the hour?
 
 ## Checked examples
 

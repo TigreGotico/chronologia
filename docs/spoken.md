@@ -574,7 +574,7 @@ print(spoken_time("uk", 12, 0, clock="12h", period=True))   # дванадцят
 
 ## Mirandese
 
-A Mirandese date joins the day, the month and the year with `de`. Day 1 is `purmeiro`, and the other days are cardinals. The month and weekday names are those of the Convenção Ortográfica (1999), in lowercase: `junho` and `julho`, not `júnio` and `júlio`. A weekday reads only alone: a weekday with a date raises `UnsupportedForm`, because no source joins them. The year is one cardinal from numtag. The hour is a feminine cardinal (`ũa`, `dues`), the minutes follow `i`, and the minute 30 is `i meia`. The hour 12 is `meidie` and the hour 0 is `meia nuite`. The phrase style says `dues menos un quarto` at 1:45. The article before a time (`la`, `las`) belongs to the text around it. These forms raise `UnsupportedForm`, because no source reads them: the hours 13 to 23 on the 24-hour clock, the minutes of the hour 0 after 0:00, the minute 15, the minute 45 in the digits style, the day periods and the units style. So `writes("mwl")` is `False`, while `spoken_date` and `spoken_year` read. `chronologia/locale/mwl/spoken.json` quotes the sources, and [the Mirandese page](languages/mwl.md) lists the questions for a native speaker.
+A Mirandese date joins the day, the month and the year with `de`. Day 1 is `purmeiro`, and the other days are cardinals. The month and weekday names are those of the Convenção Ortográfica (1999), in lowercase: `junho` and `julho`, not `júnio` and `júlio`. A weekday reads only alone: a weekday with a date raises `UnsupportedForm`, because no source joins them. The year is one cardinal from numtag. The hour is a feminine cardinal (`ũa`, `dues`), the minutes follow `i`, and the minute 30 is `i meia`. The hour 12 is `meidie` and the hour 0 is `meia nuite`. The phrase style says `dues menos un quarto` at 1:45. The article before a time (`la`, `las`) belongs to the text around it, except in the standalone form, where the writer gives it (`las seis i meia`, `la ũa`); a reading led by `meidie` or `meia nuite` takes no article. These forms raise `UnsupportedForm`, because no source reads them: the hours 13 to 23 on the 24-hour clock, the minutes of the hour 0 after 0:00, the minute 15, the minute 45 in the digits style, the day periods, the units style and a standalone date that names a day, a month or a year (the sources lead a date with different words, «l purmeiro de dezembre» and «Die 17 de setembre de 2014», and no source gives the bare form). So `writes("mwl")` is `False`, while `spoken_date` and `spoken_year` read. `chronologia/locale/mwl/spoken.json` quotes the sources, and [the Mirandese page](languages/mwl.md) lists the questions for a native speaker.
 
 ```python
 from chronologia.spoken import writes
@@ -587,6 +587,9 @@ print(spoken_time("mwl", 18, 30, clock="12h"))                         # seis i 
 print(spoken_time("mwl", 13, 45, clock="12h", style="phrase"))         # dues menos un quarto
 print(spoken_time("mwl", 12, 20))                                      # meidie i binte
 print(spoken_time("mwl", 0, 0))                                        # meia nuite
+print(spoken_time("mwl", 18, 30, clock="12h", standalone=True))       # las seis i meia
+print(spoken_time("mwl", 13, 0, clock="12h", standalone=True))        # la ũa
+print(spoken_time("mwl", 12, 20, standalone=True))                     # meidie i binte
 print(writes("mwl"))                                                   # False
 ```
 
@@ -602,9 +605,11 @@ print(spoken_time("es", 13, 2, standalone=True))                                
 print(spoken_date("de-DE", day=4, month=3, year=2026, weekday=2, standalone=True))  # Mittwoch, vierter März zweitausendsechsundzwanzig
 print(spoken_date("it", day=28, month=3, year=2024, weekday=3, standalone=True))    # giovedì, ventotto marzo duemilaventiquattro
 print(spoken_date("fr", day=7, month=3, year=2024, weekday=3, standalone=True))     # jeudi sept mars deux mille vingt-quatre
+print(spoken_time("mwl", 18, 30, clock="12h", standalone=True))                    # las seis i meia
+print(spoken_time("mwl", 12, 0, standalone=True))                                   # meidie
 ```
 
-A phrase that holds its own article (`veinte para las siete`) takes no other article. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading.
+A phrase that holds its own article (`veinte para las siete`) takes no other article. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading. In Mirandese the standalone time takes the article (`las seis i meia`, `la ũa`), except a reading led by `meidie` or `meia nuite`; a standalone date that names a day, a month or a year raises `UnsupportedForm`, and a weekday alone reads (`demingo`).
 
 ## A year
 
@@ -648,10 +653,11 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
-| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. |
+| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. |
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
+| `refuse_standalone_date` | When true, a standalone date (`standalone=True`) that names a day, a month or a year raises `UnsupportedForm`; a weekday alone still reads. The Mirandese sources lead a date with different words («l purmeiro», «Die 17»), and no source gives the bare standalone form. |
 | `refuse_times` | A list of `[hour, first minute, last minute]`, on the 24-hour number: the times in a range raise `UnsupportedForm` in every style. Mirandese `[0, 1, 59]` leaves only `meia nuite` for the hour 0. |
 | `weekday_last` | When true, the weekday follows the date (Turkish `dört Aralık iki bin yirmi altı Cuma`). The default puts it first. |
 | `digits.hour_case` | The case in which numtag spells the hour in the digits style: Basque `absolutive-plural` gives `bostak`. A `case` from the caller replaces it. An hour that numtag cannot spell in the case raises `UnsupportedForm`. |

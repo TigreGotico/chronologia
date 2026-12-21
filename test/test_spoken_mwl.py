@@ -60,6 +60,25 @@ def test_a_weekday_with_a_date_is_refused():
         spoken_date("mwl", day=5, month=6, year=2027, weekday=5)
 
 
+@pytest.mark.parametrize("fields", [
+    dict(day=1),
+    dict(day=1, month=12),
+    dict(day=17, month=9, year=2014),
+    dict(month=3),
+    dict(month=10, year=1914),
+])
+def test_a_standalone_date_is_refused(fields):
+    # No source gives one word before a date that stands alone: Ferreira
+    # writes «l purmeiro de dezembre», Froles «Die 17 de setembre de 2014».
+    with pytest.raises(UnsupportedForm):
+        spoken_date("mwl", **fields, standalone=True)
+
+
+def test_a_standalone_weekday_reads():
+    # Ferreira, the article: «dixo-me que benien demingo»
+    assert spoken_date("mwl", weekday=6, standalone=True) == "demingo"
+
+
 @pytest.mark.parametrize("year,expected", [
     (2000, "dous mil"),
     (2026, "dous mil i bint'i seis"),
@@ -103,6 +122,34 @@ def test_years(year, expected):
     ((11, 20), {}, "onze i binte"),
 ])
 def test_times(args, options, expected):
+    assert spoken_time("mwl", *args, **options) == expected
+
+
+@pytest.mark.parametrize("args,options,expected", [
+    # Froles Mirandesas: «a las seis i meia de la tarde»
+    ((18, 30), dict(clock="12h", standalone=True), "las seis i meia"),
+    # Froles Mirandesas: «a las nuobe i meia de la nuite»
+    ((21, 30), dict(clock="12h", standalone=True), "las nuobe i meia"),
+    # Ferreira, the article: «l reloijo yá dou la ua»;
+    # Convenção 1999: «1 - Un, Ũa»
+    ((13, 0), dict(clock="12h", standalone=True), "la ũa"),
+    ((1, 0), dict(standalone=True), "la ũa"),
+    # Froles Mirandesas: «a las nuobe de la manhana»
+    ((9, 0), dict(standalone=True), "las nuobe"),
+    # Ferreira, the article: «quando dir las dieç»
+    ((10, 0), dict(clock="12h", style="phrase", standalone=True), "las dieç"),
+    # Ferreira, the article: «Son las dues menos un quarto»
+    ((13, 45), dict(clock="12h", style="phrase", standalone=True),
+     "las dues menos un quarto"),
+    # Ferreira, the article: «nun s'usa l artigo culas spressones meidie
+    # i meia nuite»; Froles Mirandesas: «a meidie i binte»
+    ((12, 0), dict(standalone=True), "meidie"),
+    ((12, 20), dict(standalone=True), "meidie i binte"),
+    ((12, 0), dict(clock="12h", style="phrase", standalone=True), "meidie"),
+    ((0, 0), dict(standalone=True), "meia nuite"),
+    ((0, 0), dict(clock="12h", style="phrase", standalone=True), "meia nuite"),
+])
+def test_standalone_times(args, options, expected):
     assert spoken_time("mwl", *args, **options) == expected
 
 

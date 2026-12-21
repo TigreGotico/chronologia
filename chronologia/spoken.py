@@ -248,6 +248,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
+    if standalone and rules.get("refuse_standalone_date") \
+            and (day is not None or month is not None or year is not None):
+        raise UnsupportedForm(tag, "date", "a standalone date")
     if weekday is not None and rules.get("weekday_alone") \
             and (day, month, year) != (None, None, None):
         raise UnsupportedForm(tag, "date", "a weekday with a date")
@@ -544,7 +547,10 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
     speak, lead, rules = _time(tag, hour, minute, second, clock, style,
                                period, case)
     articles = rules.get("time_article")
-    if standalone and articles and lead is not None:
+    # hour_names is keyed by the 24-hour number, as hour is. A reading led
+    # by a named hour takes no article: Mirandese meidie, meia nuite.
+    if standalone and articles and lead is not None \
+            and str(hour) not in rules.get("hour_names", {}):
         speak = f"{articles.get(str(lead), articles['default'])} {speak}"
     return speak
 
