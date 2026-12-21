@@ -43,6 +43,7 @@ from typing import Optional, Union
 
 from chronologia.astrodate import DateSpan
 from chronologia.extract.impossible import reports_impossible
+from chronologia.langtag import resolve_tag
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                     Recurrence, occurrences)
 
@@ -260,7 +261,7 @@ def extract_event(
     from chronologia.extract.pipeline import require_text
 
     require_text(text, "extract_event")
-    lang = lang.strip().replace("_", "-")
+    lang = resolve_tag(lang)
 
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):

@@ -50,7 +50,7 @@ TIMES = [
     ((14, 30), dict(style="phrase", clock="12h", period=True),
      "duas e meia da tarde"),
     ((18, 45), dict(style="phrase", clock="12h", period=True),
-     "sete menos um quarto da tarde"),
+     "sete menos um quarto da noite"),
 ]
 
 
@@ -99,7 +99,6 @@ def test_bad_times(clock, options):
     lambda: spoken_date("pt-PT", day=1, month=5, case="genitive"),
     lambda: spoken_year("pt-PT", 2024, ordinal=True),
     lambda: spoken_date("hi", day=1, month=5),
-    lambda: spoken_date("pt-AO", day=1, month=5),
 ])
 def test_unsupported(call):
     with pytest.raises(UnsupportedForm):
@@ -119,7 +118,7 @@ def test_year_range(year):
 
 @pytest.mark.parametrize("tag,expected", [
     ("pt-PT", True), ("pt", True), ("pt_PT", True), ("pt-PT-x-lisbon", True),
-    ("pt-BR", True), ("pt-AO", False), ("en-US", False), ("it", False)])
+    ("pt-BR", True), ("pt-AO", True), ("ja", False), ("fi", False)])
 def test_writes(tag, expected):
     assert writes(tag) is expected
 
@@ -127,3 +126,27 @@ def test_writes(tag, expected):
 def test_revision_is_the_version():
     from chronologia.version import VERSION_STR
     assert revision() == VERSION_STR
+
+
+def test_standalone_date_comma():
+    assert spoken_date("pt", day=28, month=3, year=2024, weekday=3,
+                       standalone=True) == ("quinta-feira, vinte e oito de"
+                                            " março de dois mil e vinte e"
+                                            " quatro")
+
+
+# A phrase that names the next hour takes the period of that hour at :00.
+@pytest.mark.parametrize("tag,clock,expected", [
+    ("pt-PT", (5, 35), "seis menos vinte e cinco da manhã"),
+    ("pt-PT", (5, 45), "seis menos um quarto da manhã"),
+    ("pt-PT", (5, 55), "seis menos cinco da manhã"),
+    ("pt", (18, 40), "sete menos vinte da noite"),
+    ("pt", (18, 50), "sete menos dez da noite"),
+    ("pt-PT", (11, 45), "meio-dia menos um quarto"),
+    ("pt-PT", (23, 45), "meia-noite menos um quarto"),
+    ("pt-PT", (12, 45), "uma menos um quarto da tarde"),
+    ("pt-BR", (18, 40), "seis e quarenta da tarde"),
+])
+def test_phrase_period_of_named_hour(tag, clock, expected):
+    assert spoken_time(tag, *clock, clock="12h", style="phrase",
+                       period=True) == expected

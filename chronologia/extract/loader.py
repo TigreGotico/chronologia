@@ -21,6 +21,8 @@ filename                meaning
 ``marker_future.voc``   direction marker, sign +1
 ``marker_next.voc``     relative marker, +1 week
 ``marker_last.voc``     relative marker, -1 week
+``marker_after_next.voc`` relative marker, +2 weeks
+``marker_before_last.voc`` relative marker, -2 weeks
 ``marker_this.voc``     relative marker, current week
 ``marker_<x>.voc``      connector vocab named ``x`` (e.g. ``of``)
 ======================  ===========================================
@@ -36,7 +38,7 @@ import glob
 import json
 import os
 from functools import lru_cache
-from importlib import import_module
+from importlib import import_module, resources
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -72,6 +74,8 @@ _EXACT = {
     "marker_future": (("directions", 1),),
     "marker_next": (("rel_markers", 1),),
     "marker_last": (("rel_markers", -1),),
+    "marker_after_next": (("rel_markers", 2),),
+    "marker_before_last": (("rel_markers", -2),),
     "marker_this": (("rel_markers", 0),),
     "marker_dayparttoday": (("daypart_today_words", _SET),),
     "marker_daypartyesterday": (("daypart_yesterday_words", _SET),),
@@ -84,6 +88,9 @@ _EXACT = {
     "clock_meridiem_late": (("late_meridiems", _SET),),
     "clause_contrast": (("contrast_words", _SET),),
     "clause_subordinator": (("subordinators", _SET),),
+    "clause_persistive_verb": (("persistive_verbs", _SET),),
+    "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
+    "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
@@ -96,6 +103,23 @@ _EXACT = {
     "marker_exclusion_coord": (("exclusion_coord", _SET),),
     "marker_exclusion_scope": (("exclusion_scope", _SET),),
     "marker_exclusion_filler": (("exclusion_filler", _SET),),
+    "marker_exclusion_contrast": (("exclusion_contrast", _SET),),
+    "marker_exclusion_verb_suffix": (("exclusion_verb_suffixes", _SET),),
+    "marker_exclusion_particle": (("exclusion_particles", _SET),),
+    "marker_interjection": (("interjections", _SET),),
+    "marker_interjection_follow": (("interjection_follow", _SET),),
+    "marker_interjection_dative": (("interjection_dative", _SET),),
+    "marker_planting_verb": (("planting_verbs", _SET),),
+    "marker_planting_filler": (("planting_fillers", _SET),),
+    "marker_planting_relative": (("planting_relatives", _SET),),
+    "marker_planting_possessive": (("planting_possessives", _SET),),
+    "marker_planting_time_cue": (("planting_time_cues", _SET),),
+    "marker_planting_adjunct": (("planting_adjuncts", _SET),),
+    "marker_plant_season": (("plant_seasons", _SET),),
+    "marker_season_quantifier": (("season_quantifiers", _SET),),
+    "marker_verb_season": (("verb_seasons", _SET),),
+    "marker_verb_season_object": (("verb_season_objects", _SET),),
+    "marker_verb_season_noun_cue": (("verb_season_noun_cues", _SET),),
     "marker_at_counts": (("at_counts", _SET),),
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_upcoming": (("upcoming", _SET),),
@@ -253,7 +277,7 @@ def _add_cycle(tables: dict, lang: str, base: str, surfaces: List[str]) -> None:
 
 def _add_cued_day(tables: dict, lang: str, base: str, surfaces: List[str]) -> None:
     # A day adjective whose frequent sense is "present-day": a named day that
-    # reads only with a cue beside it (see timespan._cued_day_veto).
+    # reads only with a cue beside it (see vetoes._cued_day_veto).
     tables["named_days"].update(dict.fromkeys(surfaces, int(base[len("named_day_cued_"):])))
     cued = tables["connectors"].get("cued_day", frozenset())
     tables["connectors"]["cued_day"] = cued | frozenset(surfaces)
@@ -352,6 +376,7 @@ def _conventions(conv: dict) -> Conventions:
         bare_quarter_to=conv.get("bare_quarter_to", False),
         toward_hour_12h=conv.get("toward_hour_12h", False),
         lone_twelve_noon=conv.get("lone_twelve_noon", False),
+        clock_word_24h=conv.get("clock_word_24h", False),
         bare_half_past=conv.get("bare_half_past", False),
         bare_quarter_past=conv.get("bare_quarter_past", False),
         since_directional=conv.get("since_directional", False),
@@ -364,7 +389,10 @@ def _conventions(conv: dict) -> Conventions:
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
         business_article_skips_word_classes=conv.get(
             "business_article_skips_word_classes", False),
-        weekend_start=conv.get("weekend_start", 5))
+        business_article_needs_lead=conv.get(
+            "business_article_needs_lead", False),
+        weekend_start=conv.get("weekend_start", 5),
+        night_pm_floor=conv.get("night_pm_floor", 6))
 
 
 def _tokenizer_modes(tok: dict) -> TokenizerModes:
@@ -399,6 +427,16 @@ def _load_holidays(spec: LangSpec) -> Tuple[Dict[str, str], Dict[str, str]]:
         holidays[" ".join(t.text for t in toks)] = key
         sources[key] = well_known_source(key, spec.lang)
     return holidays, sources
+
+
+@lru_cache(maxsize=None)
+def _load_capital_zones() -> Dict[str, int]:
+    """``data/zone_codes.tab``: zone code -> fixed UTC offset in minutes."""
+    text = resources.files("chronologia.data").joinpath(
+        "zone_codes.tab").read_text(encoding="utf-8")
+    rows = (line.split("\t") for line in text.splitlines()
+            if line.strip() and not line.startswith("#"))
+    return {row[0]: int(row[1]) for row in rows}
 
 
 def _load_zone_cities(lang_dir: str, cfg: dict) -> Dict[str, str]:
@@ -455,7 +493,8 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
                      for val, forms in cfg.get("quantifiers", {}).items()
                      for s in forms},
         positions=cfg.get("positions", {}),
-        zone_cities=_load_zone_cities(lang_dir, cfg))
+        zone_cities=_load_zone_cities(lang_dir, cfg),
+        capital_zones=_load_capital_zones())
 
     # Bad locale data raises here, with locale and field context, instead of
     # silently disabling a construction.

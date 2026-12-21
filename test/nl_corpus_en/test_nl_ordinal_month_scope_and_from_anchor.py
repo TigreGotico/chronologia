@@ -13,7 +13,7 @@ Two independent silent-wrong leaks, closed here:
    alone and stranded "of the Nth month" in the remainder -- an
    anchor-relative weekend with the scope silently dropped. Fixed by
    refusing (None) rather than surfacing the truncated span: see
-   ``_stranded_ordinal_scope_veto`` in ``chronologia/extract/timespan.py``.
+   ``_stranded_ordinal_scope_veto`` in ``chronologia/extract/vetoes.py``.
 
 2. "N units from <date>" ("2 weeks from june 1st"): the offset-WITH-
    explicit-anchor construction (``apply_anchored_offset`` in

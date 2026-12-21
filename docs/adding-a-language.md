@@ -187,6 +187,10 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 
+| `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
+
+The international codes (`CET`, `EST`, `PST`, `JST`, `UTC` and others) are not words of a language. They are in the shared file `chronologia/data/zone_codes.tab` and need no `.voc` file. A language that lists the order slot `ZONE?` at the end of its clock orders reads them after a clock time ("um 18 Uhr CET"). The engine reads such a code only when the text writes it in capitals next to lower-case words, so a word of your language that equals a code ("est" in French) stays a word. A code that you list in `clock_zone_<minutes>.voc` is read in any case.
+
 A **landmark** is a named clock instant. The number in the file name is the minutes past midnight. A **daypart** names a stretch of the day.
 
 Here is the part that surprises people: **the hours are not the same in every language. You must not assume English's**. Spanish runs one *tarde* from noon until eight in the evening, across what English splits into afternoon and evening. German has six bands, and *Nachmittag* does not start at noon. Swedish and Norwegian have a *förmiddag* / *formiddag*, a late-morning band English cannot name in one word at all. So the bands are **data**, listed per language in `chronologia/dayparts.py`, and your job is to say what your language's bands actually are.
@@ -244,6 +248,7 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `bare_half_to` | "half nine" means **8:30** (German/Dutch/Scandinavian: the half *before* nine, "halb neun") |
 | `bare_quarter_to` | a bare quarter counts *toward* the coming hour (Hungarian/Estonian: "quarter nine" = 8:15) |
 | `lone_twelve_noon` | a lone spoken twelve with no am/pm word and no part of the day is noon, not the next of noon and midnight (ruling 17). German sets it: "um 12 Uhr" is 12:00. A night word still gives midnight ("um zwölf Uhr nachts") |
+| `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German and French set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
 | `toward_hour_12h` | in a toward-the-hour system, renames the hour before one as *twelve* on the toward-hour path. A bare "half toward one" still resolves to the next of 00:30 and 12:30, whichever comes first after the anchor (ruling 17). The locales Slovenian, Russian, Polish and Czech set it |
 
 Pick the one that matches how *your* language actually speaks. If none applies, because your language always says the direction word out loud, leave them all off (the default). The plain-language question to ask yourself is: *"In my language, does 'half nine' mean 8:30 or 9:30?"*, and set the flag accordingly.
@@ -348,6 +353,8 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_until.voc` | "until" / "till" (as in "every Friday **until** June", bounds the rule with an `UNTIL`) |
 | `marker_weekday.voc` | the class noun "weekday(s)" (as in "every weekday", distinct from any one named weekday) |
 | `marker_weekday_count.voc` | the plural forms of the class noun that name a count ("5 weekdays of the month"), never an ordinal |
+| `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
+| `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
 | `marker_recur_habitual.voc` | (optional) a habitual preposition some languages use instead of "every" before a weekday, Portuguese marks it with `à` / `às` / `ao` / `aos` ("**à** segunda" = "on Mondays, habitually") |
 
 `special_weekend.voc` (Tier 3) and the weekday and month files (Tier 1) do double duty here. "Every weekend", "every Friday" and "the third Tuesday of November" all resolve through the weekday and month vocabulary that you already wrote. There is nothing to add for those.

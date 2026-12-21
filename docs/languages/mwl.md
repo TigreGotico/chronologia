@@ -124,4 +124,4 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     True
 
 ---
-[← Maltese](mt.md) · [Home](../index.md) · [Norwegian Bokmål →](nb.md)
+[← Marwari](mwr.md) · [Home](../index.md) · [Norwegian Bokmål →](nb.md)

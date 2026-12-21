@@ -94,8 +94,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `ro`, anchor 2017-06-27 13:04): `mai vorbim` gives 2018-05-01 00:00 to 2018-06-01 00:00 and `vorbim` left over. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
-
 - `peste o jumătate de oră` gives no span. Example (reader `extract_timespan`, lang `ro`, anchor 2026-01-30 10:00): `peste o jumătate de zi` gives no reading. [#1191](https://github.com/TigreGotico/chronologia/issues/1191)
 
 ---

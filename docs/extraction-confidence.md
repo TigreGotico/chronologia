@@ -140,5 +140,68 @@ It is also **not a judgement about the sentence**. The parser cannot tell a look
 
 The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the gold corpus of every language. A fully claimed gold phrase scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
 
+## Reasons and confidence
+
+Some dates are also something else. "Avenida 25 de abril" is a street, and "25 de abril" is a date. The library reads the date and says why the reading is weak. A date right after a place noun has `Reason.LOCATION_NAME`. A reading that is sure has no reasons.
+
+`Reason` is a string enumeration. Each value is the lower-case member name. `ARTICLE` and `HOMOGRAPH` have the same values as `numtag.Reason`. `REASON_CONFIDENCE` maps each member to its factor.
+
+| Member | Definition | Example | Factor |
+| :--- | :--- | :--- | ---: |
+| `LOCATION_NAME` | The words are also a place name. | "avenida 25 de abril" | 0.3 |
+| `HOLIDAY_NAME` | The words are also the name of a holiday or of a thing named for one. | "the christmas spirit" | 0.4 |
+| `PROPER_NAME` | The words are also a person's name or another proper name. | "don Domingo" | 0.3 |
+| `ARTICLE` | A number or an ordinal is also the indefinite article. | "one day of winter" | 0.3 |
+| `HOMOGRAPH` | A date word has a more frequent other sense. | "o mar" | 0.4 |
+| `HABITUAL` | The words state a custom, not a point in time. | "ogni inverno" | 0.4 |
+| `CONCESSIVE` | A focus particle makes the date the unlikely case. | "même en plein été" | 0.3 |
+| `SCENE_FRAME` | An indefinite frame sets a scene. | "numa manhã de inverno" | 0.3 |
+| `COUNTED_NOUN` | The number counts the next noun. | "a las 5 personas" | 0.4 |
+
+Four rules set a reason:
+
+- `LOCATION_NAME`: a day and a month right after a word of `marker_place_noun.voc` ("avenida 25 de abril"), also when that date is a holiday.
+- `PROPER_NAME`: a one-word weekday or month with a capital, right after a title of `marker_name_title.voc` ("don Domingo"), or after a possessive of `marker_name_possessive.voc` and a noun of `marker_name_relation.voc` ("mi primo Julio"). In a language with `marker_name_date_head.voc` (es, fr), a one-word month with a capital inside a sentence takes the reason too ("Parce, Julio me dijo", "la surface de Mars"). A date connector before the word keeps a plain date ("en Julio", "depuis Mars", "au mois de Mars").
+- `HABITUAL`: a bare holiday name after a time preposition, in a clause with a word of `marker_habitual_adverb.voc` ("o bacalhau nunca falta na consoada").
+- `HABITUAL`: pt "até hoje" directly after a verb of `marker_persistive_state.voc` ("a tradição continua até hoje"). The words may mean "still goes on" or "goes on until today" ("a promoção continua até hoje"). A clock word, a part of the day or a number after "hoje", or another day word in the text, keeps a plain date. "até hoje" directly after a first-person verb of memory of `clause_persistive_memory.voc` ("lembro até hoje") means "to this day" and gives no date. "até hoje" at the start of its clause gives no date when, after at most one subject word, a verb of `clause_persistive_verb.voc` follows ("e até hoje eu concordo", "até hoje acredito em ti"), and no later word of the clause is a word of `clause_persistive_block.voc` ("que", a modal) or an infinitive ("até hoje concordo que devem pagar" keeps the date). With no such cue, a fronted "até hoje" is a limit and keeps the date ("até hoje podem votar").
+- `HABITUAL`: "today" and a particle of `marker_today_persistive.voc` in a clause that ends in a simple present with an ending of `marker_present_ending.voc` (mwr "आज ई वां री बातां करै"). The mwr -ै present is also a subjunctive and a future, so the words may mean "still" or "today". A last word of `marker_habitual_aux.voc` or `marker_present_copula.voc` (है, लागै, हुवै) is an auxiliary or a copula, not a simple present, and gets no reason. A postposition or a locative of `marker_postposition.voc` (सागै, कनै, घरै), a pronoun of `marker_genitive_pronoun.voc` (म्हारै), or a word after a genitive also gets no reason. A day word of `marker_other_day.voc` (काल) in the text keeps a plain date. छै is not in the copula list, because the mwr sources give है as the present of the copula.
+
+No rule sets the other members. For the readings they name, `extract_timespan` returns `None`.
+
+The reasons are on the result of `extract_timespan` (`.reasons`), on each candidate of `extract_candidates` and on each mention of `extract_timespans`. They are no part of equality, and a result still unpacks as `(span, remainder)`. Each candidate with reasons that one match of `extract_candidates` reads takes the factor of the reason, so it has a lower confidence. The result of `extract_timespan` has no confidence. A reading with several reasons takes the lowest factor. The factor multiplies the score, as the other factors do. A range, an open range and a composed reading (a day with a clock) carry the reasons of each reading they are built from.
+
+```python
+from datetime import datetime
+from chronologia import Reason, extract_candidates, extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)
+street = extract_timespan("Moro na avenida 25 de abril.", "pt", anchor)
+print(street.span.start_datetime, sorted(r.value for r in street.reasons))  # 2018-04-25 00:00:00 ['location_name']
+plain = extract_timespan("O hospital abre a 25 de abril.", "pt", anchor)
+print(plain.span.start_datetime, sorted(plain.reasons))  # 2018-04-25 00:00:00 []
+top = extract_candidates("Moro na avenida 25 de abril.", "pt", anchor)[0]
+print(top.confidence, sorted(r.value for r in top.reasons))  # 0.2536 ['location_name']
+cousin = extract_timespan("Mi primo Julio vino.", "es", anchor)
+print(cousin.span.start_datetime, sorted(r.value for r in cousin.reasons))  # 2017-07-01 00:00:00 ['proper_name']
+custom = extract_timespan("O bacalhau nunca falta na consoada.", "pt", anchor)
+print(custom.span.start_datetime, sorted(r.value for r in custom.reasons))  # 2017-12-24 00:00:00 ['habitual']
+```
+
+A reading with reasons yields to a reading with no reasons from other words of the text. `extract_timespan` returns the plain reading when its words and the words of the weak reading do not overlap. A range keeps its reasons, because each endpoint shares words with the range. When the list of `extract_candidates` holds the reading that `extract_timespan` returns, that candidate is first. The weak reading that gave way is second. The other candidates follow in confidence order.
+
+```python
+cousin = extract_timespan("Mi primo Julio llega el 3 de agosto.", "es", anchor)
+print(cousin.span.start_datetime, sorted(cousin.reasons))  # 2017-08-03 00:00:00 []
+```
+
+The caller decides what to do with a weak reading. The keyword `refuse` takes a set of reasons. A reading with one of them is dropped, and so are the other parts of the words that gave it the reason ("avenida 25 de abril de 1974" gives no month and no year). The default refuses nothing. `extract_timespan`, `extract_timespans` and `extract_candidates` take `refuse`. `refuse=frozenset(Reason)` drops every weak reading. A range with a refused endpoint is no range: the other endpoint is read alone, and the words of the refused endpoint stay in the remainder. When both endpoints are refused, the result is `None`. `explain` and `extract_duration` take no `refuse`: a duration has no reasons.
+
+```python
+print(extract_timespan("Moro na avenida 25 de abril.", "pt", anchor, refuse={Reason.LOCATION_NAME}))  # None
+print(extract_candidates("Moro na avenida 25 de abril.", "pt", anchor, refuse=frozenset(Reason)))  # []
+```
+
+The place nouns are in `marker_place_noun.voc` of each locale. A word of `marker_place_link.voc` may stand between the noun and the date (French "rue du 4 septembre"). A comma, a colon or any other word between the noun and the date leaves the date plain: "la rue, le 4 septembre" and "o hospital abre a 25 de abril" have no reasons.
+
 ---
 [← When the library returns nothing](extraction-refusals.md) · [Home](index.md) · [Troubleshooting: why did I get None or a wrong date →](troubleshooting.md)

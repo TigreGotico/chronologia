@@ -47,6 +47,8 @@ def _matches(expected, value):
 
 # Rows that read right on dev: plain tests that keep the fix.
 FIXED_SPANS = {
+    "1 05 de la madrugada",
+    "11 55 de la tarde",
     "gogorarazi astegun guztietako arratsaldean amari deitzeko 6etan",
     "good evening, set an alarm at 7",
     "good night, set an alarm at 7",
@@ -63,6 +65,7 @@ FIXED_SPANS = {
     "stelle bitte einen wecker für morgen früh um sechs",
     "weck mich morgen früh um halb sieben",
     "morgen früh um 6 uhr",
+    "mañana temprano",
 }
 FIXED_LENGTHS = {
     "sæt en timer",

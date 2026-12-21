@@ -105,4 +105,4 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     True
 
 ---
-[← Malay](ms.md) · [Home](../index.md) · [Mirandese →](mwl.md)
+[← Malay](ms.md) · [Home](../index.md) · [Marwari →](mwr.md)

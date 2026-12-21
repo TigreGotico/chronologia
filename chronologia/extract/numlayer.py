@@ -28,6 +28,7 @@ from typing import (Callable, Collection, Dict, FrozenSet, Mapping,
 from numtag import Form, Kind, NumberMention, Scale, tag_numbers
 from ovos_spec_tools import expand, read_resource_file
 
+from chronologia.langtag import resolve_tag
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex, run_extent
 
@@ -50,7 +51,7 @@ _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 def reads(lang: str) -> bool:
     """Whether numtag reads the numbers of ``lang``, a locale or a region
     tag."""
-    return lang.split("-")[0] in NUMTAG_LANGS
+    return resolve_tag(lang).split("-")[0] in NUMTAG_LANGS
 
 
 @lru_cache(maxsize=4096)
@@ -186,7 +187,9 @@ def attach(tokens: Tuple[Token, ...], text: str,
             continue
         if t.char_start == m.char_span[0]:
             before = _words_before(tokens, i, text)
-            if (last_end is not None
+            # a mention that starts inside a token ("d'un") has no first
+            # token, so it opens no range
+            if (last_first is not None
                     and _closes_range(tokens, last_end, i, text)):
                 # a cue of up to three words, the mention, up to two words
                 # and the closing word: a run of mentions keeps a window of
@@ -262,6 +265,8 @@ def number_token(mention: NumberMention, first: Token, last: Token,
     return Token(text=str(num), raw=str(num), index=0, is_number=True,
                  value=num, char_start=first.char_start,
                  char_end=last.char_end,
+                 break_before=first.break_before,
+                 sentence_break_before=first.sentence_break_before,
                  ordinal=mention.kind is Kind.ORDINAL, mention=mention,
                  before=first.before, after=first.after,
                  trailing_currency=last.trailing_currency)

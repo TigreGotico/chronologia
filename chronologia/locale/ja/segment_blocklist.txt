@@ -16,3 +16,9 @@
 # デジタル大辞泉 / 日本国語大辞典 (Kotobank) きのう‐きょう【昨日今日】, sense 2
 # "only recently"; sense 1, the two days, also loses its reading
 昨日今日
+# Wiktionary 十分 (Japanese, じゅうぶん) «enough, plenty, sufficient»: not ten
+# minutes.  The kanji clock 三時十分 then reads 3:00 with 十分 in the remainder.
+十分
+# Wiktionary 分 (Japanese, ぶん) «a part, a share, a portion»: the 分 of 三分の一
+# is a fraction word, not minutes.
+分の

@@ -94,13 +94,13 @@ The weekday and month names cite Unicode CLDR 47.
 
 The tag `fr-FR` gets the same results as `fr`: the same locale data, the lexicon of France in numtag and the long scale. chronologia implements no other difference for `fr-FR`.
 
-The tags `fr-BE` and `fr-CH` read numbers with the Belgian and Swiss lexicons of numtag. Both read `septante` and `nonante`, and `fr-CH` also reads `huitante`. The tags `fr` and `fr-FR` do not read these words.
+The tags `fr-BE` and `fr-CH` read numbers with the Belgian and Swiss lexicons of numtag. The tags `fr` and `fr-FR` also read `septante`, `huitante` and `nonante`, so every French tag gives the same date for these words.
 
     >>> from datetime import datetime
     >>> from chronologia import extract_timespan
     >>> anchor = datetime(2027, 6, 2, 12, 0)
-    >>> extract_timespan("dans septante jours", "fr-FR", anchor) is None
-    True
+    >>> extract_timespan("dans septante jours", "fr-FR", anchor)[0].start_datetime.date().isoformat()
+    '2027-08-11'
     >>> extract_timespan("dans septante jours", "fr-BE", anchor)[0].start_datetime.date().isoformat()
     '2027-08-11'
 
@@ -183,8 +183,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - A unit word with no number counts as one. Example (reader `extract_timespan`, lang `fr`, anchor 2017-06-27 13:04): `il reste combien de jours avant le 15 mai` gives 2018-05-14 00:00 to 2018-05-15 00:00 and `il reste combien` left over. [#1004](https://github.com/TigreGotico/chronologia/issues/1004)
 
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `fr`, anchor 2117-09-03 13:30): `elle a 2h de route` gives 2117-09-04 02:00 to 2117-09-04 02:01 and `elle de route` left over. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
-
-- Bare `fr` does not read the Belgian and Swiss tens. Example (reader `extract_duration`, lang `fr`, anchor 2026-01-30 10:00): `dans septante-et-un jours` gives a length of 1440 min and `dans septante-et` left over. [#1075](https://github.com/TigreGotico/chronologia/issues/1075)
 
 - The last weekday of next month reads as the last weekday of this month. Example (reader `extract_event`, lang `fr`, anchor 2026-10-17 09:00): `le dernier vendredi du mois prochain` gives start 2026-10-30 00:00, length none, summary `prochain`. [#1295](https://github.com/TigreGotico/chronologia/issues/1295)
 

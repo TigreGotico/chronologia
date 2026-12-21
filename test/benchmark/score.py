@@ -9,7 +9,9 @@ where the gold has one), error (the reader raised). A gold with a remainder
 also compares the leftover text: edge when one short word at the phrase edge
 differs, else leftover or eaten. A time-zone gold compares UTC instants; a
 naive reading is in the anchor zone. A no-date gold is correct when the reader
-gives nothing and wrong when it gives a date.
+gives nothing and wrong when it gives a date. A mentions gold lists every date
+that the sentence names: it is correct when the reader finds the same number
+of dates and each one, in text order, is correct.
 """
 import json
 import signal
@@ -18,15 +20,26 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from chronologia import extract_duration, extract_recurrence, extract_timespan
+from chronologia import (Reason, extract_duration, extract_recurrence,
+                         extract_timespan, extract_timespans)
 
 REPO_ID = "TigreGotico/chronologia-benchmark"
-REVISION = "7972aefcf97cd5ffe6075a817fd65846e867df05"
+REVISION = "5ae0db28e7353e910871e35f7b51bbf3ce2387cb"
+#: the reasons the consumers refuse: a weak reading counts as no reading
+REFUSE = frozenset(Reason)
 COLUMNS = ["id", "bench", "kind", "locale_missing", "lang", "text", "anchor", "gold"]
 
 HERE = Path(__file__).parent
 FLOORS = HERE / "floors.json"
 OUTCOMES = ("correct", "wrong", "none", "eaten", "leftover", "edge", "error")
+# A no-date row (gold none) where the reader gave a date. Counted next to the
+# outcomes; it is a subset of wrong.
+FALSE_DATE = "false_date"
+# Ceilings that the gate compares. The other outcomes partition the rows, so a
+# ceiling on them would block a fix that turns a wrong row into none.
+CEILINGS = ("wrong", "error", FALSE_DATE)
+# Per-language sum of the per-bench false_date ceilings.
+NO_DATE = "no_date_false_dates"
 
 # Per-locale bands from CLDR dayPeriods, one hour wider on both sides. A locale
 # with no CLDR rules uses DEFAULT_BANDS.
@@ -83,12 +96,15 @@ def read(r):
         got = extract_duration(r["text"], r["lang"])
         return got and seconds(got.duration)
     if k == "span":
-        got = extract_timespan(r["text"], r["lang"], a)
+        got = extract_timespan(r["text"], r["lang"], a, refuse=REFUSE)
         return got and [minute(got.span.start), minute(got.span.end)]
+    if k == "mentions":
+        found = extract_timespans(r["text"], r["lang"], a, refuse=REFUSE)
+        return [minute(m.span.start) for m in sorted(found, key=lambda m: m.char_span)]
     if k == "rrule":
         got = extract_recurrence(r["text"], r["lang"], a)
         return got and dict(p.split("=", 1) for p in str(got.recurrence).split(";"))
-    got = extract_timespan(r["text"], r["lang"], a)
+    got = extract_timespan(r["text"], r["lang"], a, refuse=REFUSE)
     if "remainder" in (r["gold"] or {}):
         return got and (minute(got.span.start), got.remainder)
     got = got and got.span.start
@@ -103,6 +119,9 @@ def in_band(lang, part, hour):
 
 
 def correct(gold, got, lang):
+    if "mentions" in gold:
+        return len(got) == len(gold["mentions"]) and all(
+            correct(g, m, lang) for g, m in zip(gold["mentions"], got))
     if "span" in gold:
         return got == gold["span"]
     if "duration_s" in gold:
@@ -152,5 +171,13 @@ def score(rows):
     """{lang: Counter of outcomes} for rows."""
     counts = defaultdict(Counter)
     for r in rows:
-        counts[r["lang"]][outcome(r)] += 1
+        o = outcome(r)
+        counts[r["lang"]][o] += 1
+        if o == "wrong" and r["gold"] is None:
+            counts[r["lang"]][FALSE_DATE] += 1
     return counts
+
+
+def floor_row(c):
+    """The floors.json entry for one Counter of outcomes."""
+    return {o: c[o] for o in OUTCOMES + (FALSE_DATE,)}

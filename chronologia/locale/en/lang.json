@@ -143,7 +143,9 @@
         "at HOUR MERIDIEM? ZONE?",
         "at HOUR MINUTE MERIDIEM? ZONE?",
         "HOUR MINUTE MERIDIEM ZONE?",
+        "at? HOUR MINUTE in? article? MERIDIEM ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
+        "FRACTION CLOCKDIR HOUR in? article? MERIDIEM ZONE?",
         "FRACTION HOUR MERIDIEM? ZONE?",
         "at HOUR oclock MERIDIEM? ZONE?",
         "HOUR oclock MERIDIEM? ZONE?",
@@ -154,7 +156,11 @@
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR LANDMARK ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?",
+        "MINUTE CLOCKDIR HOUR in? article? MERIDIEM ZONE?",
         "MINUTE CLOCKDIR LANDMARK ZONE?"
+      ],
+      "lead_orders": [
+        "at? HOUR MINUTE in? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },
@@ -405,6 +411,11 @@
         "article? PENULT WEEKDAY"
       ]
     }
+  },
+  "region_conventions": {
+    "au": {"hemisphere": "south"},
+    "nz": {"hemisphere": "south"},
+    "za": {"hemisphere": "south"}
   },
   "conventions": {
     "week_start": "monday",

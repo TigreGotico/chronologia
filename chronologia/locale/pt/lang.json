@@ -199,6 +199,9 @@
       ]
     }
   },
+  "region_conventions": {
+    "br": {"hemisphere": "south", "season_year": "end"}
+  },
   "conventions": {
     "week_start": "monday",
     "dmy": true,
@@ -206,7 +209,8 @@
     "prefer_future": true,
     "bare_at_markers": ["a", "as"],
     "clock_of_recurrence": true,
-    "business_article_skips_word_classes": true
+    "business_article_skips_word_classes": true,
+    "business_article_needs_lead": true
   },
   "quantifiers": {
     "1": [

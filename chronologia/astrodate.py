@@ -1,29 +1,22 @@
 """AstroDate: a datetime-compatible point with an unbounded year.
 
-``datetime`` only represents years 1..9999 — its C-level bounds are hard.
-Phrases like "44 BC", "the year 12000" or "5 Tishrei 5785" name instants
-outside that window, so this module provides a frozen, tz-naive **point**
-that carries the full ``year..microsecond`` field set of ``datetime`` but
-lets the year be any integer (astronomical numbering: 1 BC == year 0,
-proleptic Gregorian).
+``datetime`` covers years 1..9999 only.  Phrases such as "44 BC" or "5 Tishrei
+5785" name instants outside that window, so AstroDate is a frozen, tz-naive
+point with the ``year..microsecond`` fields of ``datetime`` and any integer
+year (astronomical numbering: 1 BC is year 0, proleptic Gregorian).
 
-Subclassing ``datetime`` is impossible (the year bounds are exactly what is
-being escaped), so compatibility is protocol-based: AstroDate duck-types
-``datetime``'s public API — ``replace``/``weekday``/``isoweekday``/
-``isocalendar``/``toordinal``/``date``/``time``/``isoformat``/``strftime``,
-``timedelta`` arithmetic, and comparisons **and equality** that interoperate
-with ``date``/``datetime`` (equal instant ⇒ equal, hash-consistent with
-``datetime`` for in-range values).  A test walks ``datetime``'s public API
-and asserts AstroDate answers every member.
+``datetime`` cannot be subclassed past its year bounds, so AstroDate duck-types
+its public API: ``replace``, ``weekday``, ``isoweekday``, ``isocalendar``,
+``toordinal``, ``date``, ``time``, ``isoformat``, ``strftime``, ``timedelta``
+arithmetic, and comparison and equality with ``date``/``datetime`` (equal
+instants are equal and hash like ``datetime`` for in-range values).  A test
+checks that AstroDate answers every public ``datetime`` member.
 
-AstroDate carries no imprecision: there are no optional calendar fields and
-no resolution tag — referential width lives in :class:`DateSpan`, not here.
+AstroDate carries no imprecision; width lives in :class:`DateSpan`.
 
-The proleptic-Gregorian ordinal / weekday math routes through
-``calendars.gregorian_to_jdn`` / ``jdn_to_gregorian`` (the JDN hub), so this
-module and the calendar layer never disagree.  ``date.toordinal()`` uses
-RD (Rata Die, 0001-01-01 == 1); JDN(0001-01-01) == 1721426, hence
-``ordinal == jdn - 1721425``.
+Ordinal and weekday math goes through ``calendars.gregorian_to_jdn`` and
+``jdn_to_gregorian``, so this module and the calendar layer agree.
+``toordinal()`` is RD (0001-01-01 is 1), so ``ordinal == jdn - 1721425``.
 """
 from __future__ import annotations
 

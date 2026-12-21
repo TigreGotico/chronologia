@@ -26,11 +26,11 @@
   },
   "clock_time": {
    "orders": [
-    "CLOCK MERIDIEM?",
-    "FRACTION HOUR at? MERIDIEM?",
-    "HOUR CLOCKDIR MINUTE UNIT? MERIDIEM?",
-    "HOUR at MERIDIEM?",
-    "LANDMARK at?"
+    "CLOCK MERIDIEM? ZONE?",
+    "FRACTION HOUR at? MERIDIEM? ZONE?",
+    "HOUR CLOCKDIR MINUTE UNIT? MERIDIEM? ZONE?",
+    "HOUR at MERIDIEM? ZONE?",
+    "LANDMARK at? ZONE?"
    ],
    "prefer_future": true
   },

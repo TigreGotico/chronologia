@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Callable, Collection, Dict, FrozenSet, Optional, Set, Tuple
 
-from numtag import ARTICLE_CONFIDENCE, Kind, Role
+from numtag import Kind, Reason, Role
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
@@ -55,6 +55,11 @@ class DateWords:
     #: The prepositions after which the article-like word is the hour 1:
     #: it "alle una di notte".
     clock_prepositions: FrozenSet[str] = frozenset()
+    #: The clock words before which a definite article keeps the fraction,
+    #: when the hour comes before them: "sièis oras mens lo quart".
+    clock_to: FrozenSet[str] = frozenset()
+    #: The hour words: "oras".
+    hours: FrozenSet[str] = frozenset()
 
 
 def count_words(lang: str, since: Collection[str] = ()) -> CountWords:
@@ -139,13 +144,20 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             # ninth everywhere else ("las nonas jornadas")
             claimed.add(i)
         elif (words.articles_are_words and _alone(tok)
-              and tok.mention.confidence <= ARTICLE_CONFIDENCE
+              and Reason.ARTICLE in tok.mention.reasons
               and not (prev is not None
                        and prev.text in words.clock_prepositions)):
             # the indefinite article: "un giorno", "une semaine"
             claimed.add(i)
         elif word in words.quarter_articles and nxt in words.fractions:
             claimed.add(i)
+        elif (word in words.fractions and tok.mention.kind is Kind.FRACTION
+              and tok.mention.value == "0.5"
+              and ends_mention(tok) and after in words.counts.units):
+            # the half of a unit: "une demi-heure" is the article and the
+            # half word before the unit, which the grammar reads as words.
+            # A count with a half ("tres y media horas", 3.5) stays a number
+            _claim_mention(tokens, i, claimed)
         elif word in words.fractions:
             # the half or quarter of a clock hour: "las tres y media" is 3.5,
             # "las dos menos cuarto" is 1:45.  After a definite article or
@@ -155,7 +167,10 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             # ordinal is the ordinal too: "o décimo cuarto mes" is the 14th
             compound = (tok.mention.kind is Kind.ORDINAL and prev is not None
                         and prev.mention is tok.mention and not _minus(prev))
-            if ((prev is None or prev.text not in words.definite)
+            if ((prev is None or prev.text not in words.definite
+                 or (i > 2 and tokens[i - 2].text in words.clock_to
+                     and (_cardinal(tokens[i - 3])
+                          or tokens[i - 3].text in words.hours)))
                     and nxt not in quarter_nouns and not compound
                     and ends_mention(tok)
                     and tok.mention.kind is not Kind.CARDINAL):

@@ -290,8 +290,6 @@ test/nl_corpus_da/test_nl_r112_period_time_merge.py::test_bare_marker_hour_perio
 test/nl_corpus_de/test_de_adversarial.py::test_bare_quarter_regional_toward_hour[dreiviertel sieben-6-45]
 test/nl_corpus_de/test_de_adversarial.py::test_bare_quarter_regional_toward_hour[viertel elf-10-15]
 test/nl_corpus_de/test_de_adversarial.py::test_bare_quarter_regional_toward_hour[viertel neun-8-15]
-test/nl_corpus_de/test_de_clock.py::test_bare_hour[acht uhr-8]
-test/nl_corpus_de/test_de_clock.py::test_bare_hour[drei uhr-3]
 test/nl_corpus_de/test_de_clock.py::test_bare_hour[um 9-9]
 test/nl_corpus_de/test_de_clock.py::test_bare_hour[um drei-3]
 test/nl_corpus_de/test_de_clock.py::test_bare_quarter_regional_toward_hour[dreiviertel neun-8-45]
@@ -320,13 +318,7 @@ test/nl_corpus_de/test_de_clock.py::test_quarter_explicit_direction[viertel nach
 test/nl_corpus_de/test_de_clock.py::test_quarter_explicit_direction[viertel vor neun-8-45]
 test/nl_corpus_de/test_de_clock.py::test_quarter_explicit_direction[viertel vor zw\xf6lf-11-45]
 test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_forms_that_already_read[halb acht-7-30]
-test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_forms_that_already_read[um 7 uhr-7-0]
 test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_forms_that_already_read[viertel acht-7-15]
-test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_minute_after_uhr[7 uhr 30-28-7-30]
-test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_minute_after_uhr[um 7 uhr 30 uhr-28-7-30]
-test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_minute_after_uhr[um 7 uhr 30-28-7-30]
-test/nl_corpus_de/test_nl_hour_uhr_minute.py::test_the_minute_after_uhr[um sieben uhr drei\xdfig-28-7-30]
-test/nl_corpus_de/test_nl_r119_clock_for_duration.py::test_dateless_clock_plus_hours_extends_end
 test/nl_corpus_el/test_el_clock.py::test_spoken_clock[\u03b4\u03ad\u03ba\u03b1 \u03ba\u03b1\u03b9 \u03bc\u03b9\u03c3\u03ae-10-30]
 test/nl_corpus_el/test_el_clock.py::test_spoken_clock[\u03b5\u03bd\u03bd\u03ad\u03b1 \u03ba\u03b1\u03b9 \u03c4\u03ad\u03c4\u03b1\u03c1\u03c4\u03bf-9-15]
 test/nl_corpus_el/test_el_clock.py::test_spoken_clock[\u03bc\u03af\u03b1 \u03ba\u03b1\u03b9 \u03bc\u03b9\u03c3\u03ae-1-30]
@@ -630,15 +622,7 @@ test/nl_corpus_fil/test_fil_numerals.py::test_spanish_count_drives_the_clock_hou
 test/nl_corpus_fil/test_fil_numerals.py::test_spanish_count_drives_the_clock_hour[siyete-7]
 test/nl_corpus_fil/test_fil_numerals.py::test_spanish_count_drives_the_clock_hour[tres-3]
 test/nl_corpus_fil/test_fil_omitted_surfaces.py::test_the_quarter_hour_has_no_dedicated_word
-test/nl_corpus_fr/test_nl_afternoon_clock.py::test_afternoon_adds_twelve_hours_over_bare_hour
-test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_a_clock_alone_or_after_a_marker_still_reads[3 heures-28-3-0]
-test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_a_clock_alone_or_after_a_marker_still_reads[\xe0 3 heures-28-3-0]
 test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_a_marked_clock_with_a_fraction_still_reads
-test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_a_word_of_approximation_or_start_marks_a_clock[vers 3 heures-28-3]
-test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_the_verb_that_states_the_hour_in_another_form[il \xe9tait 3 heures-3]
-test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_the_verb_that_states_the_hour_marks_a_clock[c'est 3 heures-28-3]
-test/nl_corpus_fr/test_nl_bare_hour_in_sentence.py::test_the_verb_that_states_the_hour_marks_a_clock[il est 3 heures-28-3]
-test/nl_corpus_fr/test_nl_clock.py::test_clock[\xe0 trois heures-2017-6-28-3-0]
 test/nl_corpus_fr/test_nl_clock.py::test_clock[dix heures moins le quart-2017-6-28-9-45]
 test/nl_corpus_fr/test_nl_clock.py::test_clock[huit heures et quart-2017-6-28-8-15]
 test/nl_corpus_fr/test_nl_clock.py::test_clock[neuf heures et demie-2017-6-28-9-30]
@@ -648,19 +632,13 @@ test/nl_corpus_fr/test_nl_clock.py::test_clock[une heure et quart-2017-6-28-1-15
 test/nl_corpus_fr/test_nl_clock.py::test_clock[une heure moins dix-2017-6-28-12-50]
 test/nl_corpus_fr/test_nl_clock.py::test_clock[une heure moins le quart-2017-6-28-12-45]
 test/nl_corpus_fr/test_nl_clock.py::test_moins_le_quart_not_a_range
-test/nl_corpus_fr/test_nl_decades.py::test_bare_spelled_clock
 test/nl_corpus_fr/test_nl_hour_heures_minute.py::test_the_forms_that_already_read[neuf heures et quart-28-9-15]
 test/nl_corpus_fr/test_nl_hour_heures_minute.py::test_the_forms_that_already_read[neuf heures moins dix-28-8-50]
-test/nl_corpus_fr/test_nl_hour_heures_minute.py::test_the_forms_that_already_read[neuf heures-28-9-0]
-test/nl_corpus_fr/test_nl_hour_heures_minute.py::test_the_minute_after_heures[\xe0 9 heures 10-28-9-10]
-test/nl_corpus_fr/test_nl_hour_heures_minute.py::test_the_minute_after_heures[\xe0 neuf heures dix-28-9-10]
-test/nl_corpus_fr/test_nl_hour_heures_minute.py::test_the_minute_after_heures[neuf heures dix-28-9-10]
 test/nl_corpus_fr/test_nl_moins_minutes.py::test_moins_minutes[dix heures moins dix-9-50]
 test/nl_corpus_fr/test_nl_moins_minutes.py::test_moins_minutes[dix heures moins vingt-9-40]
 test/nl_corpus_fr/test_nl_moins_minutes.py::test_moins_minutes[neuf heures moins cinq-8-55]
 test/nl_corpus_fr/test_nl_moins_minutes.py::test_moins_minutes[onze heures moins vingt-10-40]
 test/nl_corpus_fr/test_nl_moins_minutes.py::test_quart_regressions[dix heures moins le quart-9-45]
-test/nl_corpus_fr/test_nl_ranges.py::test_a_without_a_from_lead_is_not_a_range
 test/nl_corpus_fr/test_nl_resweep_clock.py::test_clock_resweep[cinq heures et demie-ymdhm15]
 test/nl_corpus_fr/test_nl_resweep_clock.py::test_clock_resweep[cinq heures et quart-ymdhm14]
 test/nl_corpus_fr/test_nl_resweep_clock.py::test_clock_resweep[cinq heures moins cinq-ymdhm64]
@@ -1863,7 +1841,6 @@ test/nl_corpus_vi/test_vi_split_clock.py::test_ruoi_without_the_hour_word[hai r\
 test/nl_corpus_vi/test_vi_split_clock.py::test_ruoi_without_the_hour_word[m\u01b0\u1eddi r\u01b0\u1ee1i-10]
 test/test_number_fold_overflow_and_holiday_shift_regressions.py::test_bare_clock_range_with_meridiem_no_bogus_day_roll
 test/test_number_fold_overflow_and_holiday_shift_regressions.py::test_subtractive_clock_beats_descending_meridiem_range
-test/test_duration_is_not_a_clock.py::test_a_clock_time_still_reads[\xe0 2 heures-fr-2]
 test/test_duration_is_not_a_clock.py::test_a_clock_time_still_reads[ve 2 hodiny-cs-2]
 test/test_engine_bare_half_to.py::test_bare_half_counts_down[halb neun-8-30]
 test/test_engine_bare_half_to.py::test_de_bare_quarter_is_regional_toward_hour

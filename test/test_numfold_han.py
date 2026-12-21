@@ -164,9 +164,12 @@ def test_base_grammar_allow_list(lang):
               encoding="utf-8") as fh:
         spec = json.load(fh)
     disabled = spec["base_grammar"]["disable"]
+    # calendar_date reads "2026年12月25日" and "12月25日" through the locale
+    # orders; clock_time reads "下午三点半" and "午後3時".
     assert set(BASE_GRAMMAR) - set(disabled) == {
-        "named_day", "weekday_ref", "weekday_of_week"}
-    assert set(spec["constructions"]) == {"relative_offset"}
+        "calendar_date", "named_day", "weekday_ref", "weekday_of_week"}
+    assert set(spec["constructions"]) == {
+        "calendar_date", "clock_time", "relative_offset"}
 
 
 def test_scan_numeral_run_is_one_word_and_stops_at_a_surface():

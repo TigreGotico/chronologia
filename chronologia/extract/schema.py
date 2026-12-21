@@ -91,7 +91,8 @@ NUMERIC_SLOTS: FrozenSet[str] = frozenset({
     "NUM", "DNUM", "DAY", "YEAR", "YEARANY", "GYEAR", "ORD", "SORD", "DORD", "WORDORD",
     "SUBH", "SUBM", "SUBS",
     "HOUR", "MINUTE", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
-    "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH"})
+    "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH",
+    "SPDAY", "SPMONTH", "SPYEAR", "SPDAYMONTH", "ZEROPAD"})
 
 #: uppercase slots that actually bind a *connector* surface set, not a value map.
 CONNECTOR_SLOTS: Dict[str, str] = {
@@ -170,12 +171,13 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
-    {"prefer_future", "group", "calendar", "calendar_year_range"})
+    {"prefer_future", "group", "calendar", "calendar_year_range",
+     "lead_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
     "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "suffix_strip", "day_subdivision",
-    "positions", "base_grammar"})
+    "positions", "base_grammar", "region_conventions"})
 
 #: marker roles whose POSITIONALITY may be declared -- the open-range and
 #: recurrence-bound framing words the engine scans for around a date.  Each maps
@@ -193,11 +195,14 @@ TOKENIZER_KEYS: FrozenSet[str] = frozenset({"split_contractions", "ordinal_dot",
 CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "week_start", "dmy", "hemisphere", "prefer_future", "bare_half_to",
     "bare_quarter_to", "toward_hour_12h", "bare_half_past",
-    "bare_quarter_past", "weekend_start",
+    "bare_quarter_past", "weekend_start", "night_pm_floor",
     "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
-    "bare_at_markers", "lone_twelve_noon",
+    "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
     "duration_count_follows_unit",
-    "clock_of_recurrence", "business_article_skips_word_classes"})
+    "clock_of_recurrence", "business_article_skips_word_classes",
+    "business_article_needs_lead"})
+#: convention keys a region subtag may override (``region_conventions``).
+REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
                                         "day_and_clock_apart"})
 
@@ -265,6 +270,17 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
     for key in cfg.get("conventions", {}):
         if key not in CONVENTION_KEYS:
             errors.append(f"{ctx} unknown conventions key {key!r}")
+    for region, conv in cfg.get("region_conventions", {}).items():
+        for key in conv:
+            if key not in REGION_CONVENTION_KEYS:
+                errors.append(
+                    f"{ctx} unknown region_conventions key {key!r} for {region!r}")
+        if conv.get("hemisphere", "south") not in ("north", "south"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} hemisphere must be 'north' or 'south'")
+        if conv.get("season_year", "start") not in ("start", "end"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} season_year must be 'start' or 'end'")
     for key in cfg.get("guards", {}):
         if key not in GUARD_KEYS:
             errors.append(f"{ctx} unknown guards key {key!r}")
@@ -349,6 +365,8 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
+            elif key == "lead_orders" and not set(val) <= set(orders or ()):
+                errors.append(f"{where}: a lead order is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
                 errors.append(f"{where}: unknown construction group {val!r} "
                               f"(known: {sorted(KNOWN_GROUPS)})")

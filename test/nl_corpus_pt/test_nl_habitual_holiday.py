@@ -10,7 +10,9 @@ from datetime import datetime
 
 import pytest
 
-from ._corpus import ad, nomatch, start
+from chronologia import Reason, extract_timespan
+
+from ._corpus import ANCHOR, ad, start
 
 HABITUAL = [
     "Lá em casa, o bacalhau com todos nunca pode faltar na consoada, mesmo que metade da família torça o nariz às couves.",
@@ -27,7 +29,8 @@ HABITUAL = [
 
 @pytest.mark.parametrize("text", HABITUAL)
 def test_habitual_holiday_names_no_date(text):
-    nomatch(text)
+    assert extract_timespan(text, "pt", ANCHOR,
+                            refuse=frozenset(Reason)) is None
 
 
 KEPT = [

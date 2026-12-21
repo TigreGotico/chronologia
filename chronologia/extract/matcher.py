@@ -1,26 +1,17 @@
-"""Tokens -> matches, with precedence and longest-span resolution.
-
-Each construction order is matched by a plain backtracking walk over its
-:class:`SlotElement` sequence (optional slots try both present and
-skipped; the longest consumption wins).  Slot binding is a single lookup
-into the language's typed vocab maps -- there are no per-language regexes
-to debug, only named slots.
-
-Overlap resolution follows the doc: among competing matches the longest
-span wins, ties broken by precedence (era > scoped > calendar > ...).
-Selected matches never overlap.
-"""
+"""Tokens -> matches, with precedence and longest-span resolution."""
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, FrozenSet, List, Optional, Tuple
+
+from numtag import Kind, Reason as NumberReason
 
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
 from chronologia.extract.compiler import CompiledSpec
-from chronologia.extract.model import (LangSpec, Match, SlotElement,
+from chronologia.extract.model import (LangSpec, Match, Reason, SlotElement,
                                            Token)
 
 # the literal shapes a slot may bind are exactly the shapes the tokenizer kept
@@ -35,23 +26,42 @@ _DAYMONTH = re.compile(tokenizer._SLASHFRAC)
 _PADDAYMONTH = re.compile(r"\d{2}/\d{2}")
 
 
+def is_date_part(token: Token, spec: LangSpec) -> bool:
+    """True for a day or year number, a month, or a holiday name written as a day and a
+    month ("25 de abril"); a name that starts with an article ("le 14 juillet") starts
+    with a word that is no part of the date."""
+    return (token.is_number or token.text in spec.months
+            or (token.text in spec.holidays
+                and token.text.split()[0].isdigit()))
+
+
+def follows_place_noun(tokens: Tuple[Token, ...], first: int,
+                       spec: LangSpec) -> bool:
+    """True when the date part ``tokens[first]`` directly follows a place noun, with no
+    break between and at most one place link word."""
+    nouns = spec.connectors.get("place_noun", frozenset())
+    if (not nouns or first == 0 or tokens[first].break_before
+            or not is_date_part(tokens[first], spec)):
+        return False
+    before = first - 1
+    if (tokens[before].text in spec.connectors.get("place_link", frozenset())
+            and before > 0 and not tokens[before].break_before):
+        before -= 1
+    return tokens[before].text in nouns
+
+
 def _calendar_for_surface(spec: LangSpec, surface: str):
-    """Which registered calendar owns a calendar-month surface (surfaces are
-    unique across calendars within a language, so the first hit is the
-    only hit)."""
+    """Which registered calendar owns a calendar-month surface (surfaces are unique across
+    calendars within a language, so the first hit is the only hit)."""
     for cal_key, months in spec.calendar_months.items():
         if surface in months:
             return cal_key
     return None
 
 
-#: The years a bare numeral may name.  A written year is a 4-5 digit run, so
-#: the window is 1000..99999: four digits for the Common Era, five for the
-#: Human/Holocene Era form (HE = CE + 10000, see :mod:`chronologia.eras`) that
-#: "the year 12000" is written in.  Every path that reads a year from a plain
-#: number -- digits here, a spelled composition in the number fold, a
-#: NUM x SCALE phrase in the resolver -- measures against this one window, so
-#: a magnitude no digit year could carry is refused rather than resolved.
+#: The years a bare numeral may name: four digits CE, five for the Holocene
+#: Era (HE = CE + 10000).  Every path that reads a year from a number uses
+#: this one window, so a larger magnitude is refused.
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
@@ -59,6 +69,12 @@ GYEAR_MIN, GYEAR_MAX = 1000, 99999
 class MatchCandidate:
     match: Match
     precedence: int
+
+
+# Connector sets whose word may stand before the hour of a lead order.
+_CLOCK_LEADS = ("at", "alarm_at", "clock_lead", "by", "before", "after",
+                "until", "from", "to", "between", "since", "hour_approx",
+                "clock_approx")
 
 
 def _is_bare_hour(match: Match) -> bool:
@@ -70,10 +86,22 @@ def _is_bare_hour(match: Match) -> bool:
 
 
 def _is_era_marker(token: Token, spec: LangSpec) -> bool:
-    """Whether ``token`` is a BC/AD era marker -- the surface test the ``ERA``
-    slot applies, shared with the ``YEAR`` slot's lookahead below."""
+    """Whether ``token`` is a BC/AD era marker -- the surface test the ``ERA`` slot
+    applies, shared with the ``YEAR`` slot's lookahead below."""
     return (token.text in spec.connectors.get("bc", frozenset())
             or token.text in spec.connectors.get("ad", frozenset()))
+
+
+def spoken_value(token: Token) -> Optional[float]:
+    """The value of a number token that is not a count."""
+    if token.is_number:
+        return None if token.count else token.value
+    mention = token.mention
+    if (mention is not None and mention.kind is Kind.CARDINAL
+            and mention.value == "1"
+            and mention.char_span == (token.char_start, token.char_end)):
+        return 1
+    return None
 
 
 def _bind(element: SlotElement, token: Token, spec: LangSpec,
@@ -96,21 +124,10 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # this slot deliberately stays narrower than UNIT.
         return spec.units.get(token.text) in ("day", "month")
     if name == "DAYUNIT":
-        # day-only sibling of UNIT -- the "the day after/before <named day>"
-        # idiom (constructions ``named_day_after``/``named_day_before``) only
-        # ever shifts by a WHOLE DAY (``resolver._named_day_offset`` declines
-        # any other unit), so a sub-day unit ("an hour") must never bind this
-        # slot at all.  Before this slot existed, "an hour before tomorrow at
-        # 9" matched the bare ``UNIT`` slot here, WON the span as the longest
-        # match against the general offset construction, then the resolver
-        # declined it (unit != day) -- and the matcher, having already
-        # committed to that (losing) span, never fell back to matching
-        # "tomorrow" as its own ``named_day`` reference with "an hour before"
-        # left as a stranded pre-amble for the general anchored-offset pass.
-        # The whole phrase silently vanished/mis-resolved instead. Binding
-        # this slot to "day" only lets "an hour before tomorrow" fail this
-        # construction outright, so the matcher picks the (correct) bare
-        # ``named_day`` reading instead.
+        # day-only sibling of UNIT -- the "the day after/before <named day>" idiom
+        # (constructions ``named_day_after``/``named_day_before``) only ever shifts by
+        # a WHOLE DAY (``resolver._named_day_offset`` declines any other unit), so a
+        # sub-day unit ("an hour") must never bind this slot at all.
         return spec.units.get(token.text) == "day"
     if name == "BDAY":
         # the business-day class noun ("business", "Werktag", "weekday")
@@ -146,78 +163,67 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "DAY":
         return token.is_number and 1 <= (token.value or 0) <= 31
     if name == "ERA":
-        # an era marker trailing a bare YEAR ("500 BC", "44 AD") so a
-        # construction that grounds on a year -- calendar_date,
-        # weekend_of_month, quarter_ref -- can compose with an era-qualified
-        # year exactly like the dedicated era_bc/era_ad constructions do,
-        # instead of silently reading the number as a bare (common-era)
-        # Gregorian year and stranding the marker as remainder.
-        #
-        # Deliberately BC/AD only, not the full offset-era set:
-        # * calendar-backed eras (hijri, solar_hijri) number a DIFFERENT
-        #   calendar's own months, so mixing them with a Gregorian
-        #   MONTH/quarter slot would be incoherent -- those stay on their
-        #   own dedicated era_* constructions.
-        # * Buddhist Era's "be" marker is guarded to fire ONLY at
-        #   end-of-clause everywhere else in the grammar (see era_buddhist_be
-        #   construction) specifically because it collides with the common
-        #   English verb "be" ("will june be there").  This slot has no
-        #   such position guard, and a resolver decline (``None``) here
-        #   does NOT fall back to a shorter match without ERA -- the
-        #   matcher tries the longest candidate span first and does not
-        #   retry -- so speculatively binding "be" would silently break
-        #   ordinary "june" + verb-"be" sentences that used to resolve
-        #   fine.  Buddhist-Era composition with these three constructions
-        #   stays unsupported (refuses -- see the resolvers' guards) rather
-        #   than risk that regression.
+        # an era marker trailing a bare YEAR ("500 BC", "44 AD") so a construction
+        # that grounds on a year -- calendar_date, weekend_of_month, quarter_ref --
+        # can compose with an era-qualified year exactly like the dedicated
+        # era_bc/era_ad constructions do, instead of silently reading the number as a
+        # bare Gregorian year and stranding the marker.  BC/AD only, on purpose:
+        # calendar-backed eras (hijri, solar_hijri) count another calendar's
+        # months, so they cannot share a Gregorian MONTH slot; and the Buddhist
+        # "be" collides with the verb ("will june be there") and this slot has no
+        # end-of-clause guard, while a resolver decline does not retry a shorter
+        # match.
         return _is_era_marker(token, spec)
     if name == "YEAR":
-        # a bare number reads as a year when it is too big to be a day/count
-        # (>=32) or written with >=4 digits; an apostrophe cue ("'20", "'08")
-        # licenses even a small two-digit run as a year -- it is the strong
-        # signal a two-digit year was intended, so it is not silently dropped.
-        # The length checks measure the DIGIT run, not the raw: a 2-digit
-        # ordinal ("10th") is 4 raw chars (two digits + "th") and used to sneak
-        # "March 5th, 10th" into a bogus GYEAR=10 reading, yet a language year
-        # surface carries its own suffix too (Basque "2020ko" = "of 2020"), so
-        # counting digits keeps the real 4-digit year while rejecting the
-        # 2-digit ordinal.
+        # a bare number reads as a year when it is too big to be a day/count (>=32) or
+        # written with >=4 digits; an apostrophe cue ("'20", "'08") licenses even a
+        # small two-digit run as a year -- it is the strong signal a two-digit year
+        # was intended, so it is not silently dropped.
         n_digits = sum(c.isdigit() for c in token.raw)
         if not token.is_number:
             return False
         # An explicit era marker the SAME order goes on to bind removes the
-        # day-of-month ambiguity the >=32 floor exists to guard: "31" in
-        # "march 15th, 31 bc" cannot be anything but a year, and the day slot
-        # is already filled.  Without this the ERA-bearing order fails to
-        # match at all, the shorter month-day reading wins, and the parser
-        # answers with the NEXT occurrence of march 15th while stranding "bc"
-        # in the remainder -- a confident answer two millennia adrift.  The
-        # marker must be claimed by an ERA element still ahead in this order:
-        # loosening the floor for a marker no slot binds would only trade one
-        # wrong year for another and strand the marker just the same.
+        # day-of-month ambiguity the >=32 floor exists to guard: "31" in "march 15th,
+        # 31 bc" cannot be anything but a year, and the day slot is already filled.
         if era_follows:
             return True
         return ((token.value or 0) >= 32
                 or n_digits >= 4
                 or (token.apostrophe and n_digits == 2))
+    if name in ("SPDAY", "SPMONTH"):
+        # a spoken day or month: a cardinal, or the ordinal "first" for a day
+        high = 31 if name == "SPDAY" else 12
+        value = spoken_value(token)
+        return (value is not None and 1 <= value <= high
+                and (not token.ordinal
+                     or (name == "SPDAY" and value == 1)))
+    if name == "SPDAYMONTH":
+        # "venti tre": numtag joins a tens word and a unit word into one
+        # number, which holds a day (the tens) and a month (the unit)
+        value = token.value or 0
+        return (token.is_number and not token.count and not token.ordinal
+                and (21 <= value <= 29 or 31 <= value <= 39)
+                and token.mention is not None
+                and len(token.mention.text.split()) == 2)
+    if name == "SPYEAR":
+        return (token.is_number and not token.count and not token.ordinal
+                and 1000 <= (token.value or 0) <= 2999)
+    if name == "ZEROPAD":
+        # the spoken zero before a one-digit day or month
+        return token.is_number and token.value == 0 and not token.ordinal
     if name == "YEARANY":
-        # like YEAR, but WITHOUT the >=32 lower bound: used only by
-        # constructions whose leading word already disambiguates a trailing
-        # number as a year rather than a day/count ("new year 27" cannot mean
-        # a day-of-month -- there is no month/day slot in this construction),
-        # so the two-digit-year pivot must bind uniformly regardless of
-        # whether the value happens to be <32 ("27") or >=32 ("99").  Still
-        # requires >=2 digits so a stray single digit doesn't get read as a
-        # year.
+        # like YEAR, but WITHOUT the >=32 lower bound: used only by constructions
+        # whose leading word already disambiguates a trailing number as a year rather
+        # than a day/count ("new year 27" cannot mean a day-of-month -- there is no
+        # month/day slot in this construction), so the two-digit-year pivot must bind
+        # uniformly regardless of whether the value happens to be <32 ("27") or >=32
+        # ("99").
         n_digits = sum(c.isdigit() for c in token.raw)
         return token.is_number and n_digits >= 2
     if name == "SMALLYEAR":
-        # a year below the bare GYEAR window (< 1000), licensed ONLY when an
-        # explicit "year_word" sits in front of it in the order string --
-        # that word is what tells "in year 5" apart from "in a year" + a
-        # stranded count.  Without the word a small number stays ambiguous
-        # with a day/count and is refused here (year_ref's GYEAR order still
-        # binds it unqualified once it reaches 4 digits).
+        # a year below the bare GYEAR window (< 1000), licensed ONLY when an explicit
+        # "year_word" sits in front of it in the order string -- that word is what
+        # tells "in year 5" apart from "in a year" + a stranded count.
         raw = token.raw.rstrip(".")
         return (token.is_number and raw.isdigit() and raw[0] != "0"
                 and 0 < int(raw) < GYEAR_MIN)
@@ -226,11 +232,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # window, so small integers ("5", "123") and digit soup
         # ("1234567890") never read as a year when nothing else anchors them
         raw = token.raw.rstrip(".")
-        # an apostrophe two-digit run is a bare year on its own ("'99", "in
-        # '05"): the apostrophe licenses it even though it falls below the
-        # 4-digit GYEAR window -- the resolver pivots it through the anchor
-        # window.  A leading zero here is a written year digit ("'05"), not a
-        # clock reading, so it is allowed for the apostrophe form only.
+        # an apostrophe two-digit run is a bare year on its own ("'99", "in '05"): the
+        # apostrophe licenses it even though it falls below the 4-digit GYEAR window
+        # -- the resolver pivots it through the anchor window.
         if token.apostrophe and raw.isdigit() and len(raw) == 2:
             return True
         # a leading zero marks a clock reading ("0600"), never a year
@@ -248,11 +252,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # so "1500" stays a year while "0600" reads as a clock
         return raw[0] == "0" if name == "MILTIMEZ" else True
     if name == "MILTIMENZ":
-        # a bare four-digit HHMM whose leading digit is NOT zero -- the shape
-        # that reads as a year on its own ("1500"), licensed to a clock only
-        # when a military zone qualifier follows ("1500 Zulu", "1500Z").  The
-        # leading-zero forms are already MILTIMEZ, so excluding them here keeps
-        # "0800Z"/"0300 Zulu" resolving through their existing order, unchanged.
+        # a bare four-digit HHMM whose leading digit is NOT zero -- the shape that
+        # reads as a year on its own ("1500"), licensed to a clock only when a
+        # military zone qualifier follows ("1500 Zulu", "1500Z").
         raw = token.raw.rstrip(".")
         if not (token.is_number and not token.count and raw.isdigit()
                 and len(raw) == 4):
@@ -268,12 +270,13 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "ZONE":
         if token.text in spec.zone_cities:
             return True
-        # the base acronym ("utc"/"gmt") must be a known zone surface; any
-        # trailing signed offset ("utc+2") rides on the same token and is
-        # parsed at resolve time.
-        base = re.match(r"[a-z]+", token.text)
+        # the acronym ("utc"/"gmt") must be a known zone surface; a signed
+        # offset ("utc+2") rides on the same token. Any other tail ("estです")
+        # is not a zone.
+        base = re.fullmatch(r"([a-z]+)(?:[+-]\d{1,2}(?::?\d{2})?)?", token.text)
         if base is not None:
-            return base.group(0) in spec.clock_zones
+            return (base.group(1) in spec.clock_zones
+                    or token.upper and base.group(1) in spec.capital_zones)
         # a bare RFC/ISO signed numeric offset ("-0500", "+05:30") is a zone
         # with no acronym; its fixed offset is parsed at resolve time.
         return re.fullmatch(r"[+-](?:0\d|1[0-4]):?[0-5]\d", token.text) is not None
@@ -285,11 +288,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return _ISOWEEK.fullmatch(token.text) is not None
     if name == "NUMDATE":
         return _NUMDATE.fullmatch(token.text) is not None
-    # a day and a month with no year ("25/12"): the tokenizer keeps the
-    # two-part slash run whole as a fraction.  PADDAYMONTH is the form the
-    # numeric pattern writes, two digits each ("dd/MM"), for the place where
-    # no day word licenses the date and a fraction ("1/2", "3/4") must stay
-    # a fraction.
+    # a day and a month with no year ("25/12"): the tokenizer keeps the two-part slash
+    # run whole as a fraction.
     if name == "DAYMONTH":
         return _DAYMONTH.fullmatch(token.text) is not None
     if name == "PADDAYMONTH":
@@ -298,18 +298,11 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "CLOCK":
         return _CLOCK.fullmatch(token.text) is not None
     if name in ("DOTCLOCK", "PADCLOCK"):
-        # the dot as a clock separator -- the British/European 24-hour
-        # timetable form "HH.MM" ("the 07.42 to London", "departs at 15.30").
-        # The tokenizer reads a dotted run as a decimal number ("07.42" ->
-        # value 7.42), so the shape is recovered from the surviving ``raw``:
-        # a valid wall clock, hour 0..23 and minute 00..59, spelled with a
-        # single interior dot.  PADCLOCK additionally requires the zero-padded
-        # two-digit hour of the timetable convention -- the stricter form used
-        # where the licensing cue is only a leading article, so "the 3.14
-        # release" keeps its decimal reading while "the 09.15 departure" reads
-        # as a clock.  Licensing lives in the grammar orders (a leading "at",
-        # a trailing meridiem, or an article on the padded form); an uncued
-        # bare decimal binds no clock order and stays a number.
+        # the dot as a clock separator -- the British/European 24-hour timetable form
+        # "HH.MM" ("the 07.42 to London", "departs at 15.30"). Licensing lives in the
+        # grammar orders (a leading "at", a trailing meridiem, or an article on the
+        # padded form); an uncued bare decimal binds no clock order and stays a
+        # number.
         m = re.fullmatch(r"(\d{1,2})\.(\d{2})", token.raw)
         if m is None:
             return False
@@ -318,30 +311,17 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
             return False
         return len(m.group(1)) == 2 if name == "PADCLOCK" else True
     if name == "HOUR":
-        # an hour is an integer count -- a dotted decimal ("7.42") is the
-        # timetable clock's HH.MM, handled by DOTCLOCK, not an hour whose
-        # fractional minutes get silently truncated to :00.  The guard must
-        # only reject a REAL decimal tail (a digit right after the dot), not
-        # every dot in ``raw``: an ``ordinal_dot`` locale's tokenizer folds a
-        # sentence-final period straight after a bare hour ("a las 10.",
-        # "klokken 10.") into the token's ``raw`` (``\d+\.(?!\d)`` -- the dot
-        # is deliberately NOT followed by a digit, so it can never be a
-        # decimal tail), and a literal ``"." not in token.raw`` check used to
-        # veto that token as a clock hour exactly like a genuine "7.42"
-        # timetable decimal -- stranding the whole date+time merge outside
-        # English (whose tokenizer never folds the trailing dot into ``raw``
-        # in the first place, so it never hit this guard).  Requiring a digit
-        # after the dot keeps "7.42" on DOTCLOCK while letting "10." bind HOUR.
+        # An hour is an integer: a dotted decimal ("7.42") is DOTCLOCK.  Only a
+        # digit after the dot is a decimal tail; an ordinal_dot tokenizer keeps a
+        # sentence-final period in ``raw`` ("a las 10."), which stays an hour.
         return (token.is_number and not re.search(r"\.\d", token.raw)
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
         return token.is_number and 0 <= (token.value or 0) <= 59
     if name == "QUARTS":
-        # the quarter *count* of the Catalan sistema de campanar ("dos quarts
-        # de deu"): how many quarters of the coming hour have already struck.
-        # Bound generously (0..9) so a nonsense count still binds here and is
-        # refused explicitly by the resolver, rather than falling through to
-        # some other construction that would guess a time.
+        # the quarter *count* of the Catalan sistema de campanar ("dos quarts de
+        # deu"): how many quarters of the coming hour have already struck.
+        # 0..9 binds a nonsense count so the resolver refuses it explicitly.
         return token.is_number and 0 <= (token.value or 0) <= 9
     if name == "FRACTION":
         return token.text in spec.clock_fractions
@@ -383,12 +363,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # "penultimate" -- a single-word synonym for "second-to-last".
         return token.text in spec.connectors.get("penult", frozenset())
     if name == "NORD":
-        # a *digit* day-of-month ordinal ("3rd", "15th") -- the surface run
-        # still carries its ordinal suffix, so ``raw`` is not all-digits.
-        # Spelled ordinals ("first", "third") fold to a bare-digit ``raw``
-        # and are deliberately excluded: "on the third floor"/"on the first
-        # try" are homographs, not dates.  A plain cardinal ("3") is excluded
-        # for the same reason.  Range-capped 1..31 (a day-of-month).
+        # a *digit* day-of-month ordinal ("3rd", "15th") -- the surface run still
+        # carries its ordinal suffix, so ``raw`` is not all-digits.
         raw = token.raw.rstrip(".")
         return (token.is_number and 1 <= (token.value or 0) <= 31
                 and raw[:1].isdigit() and not raw.isdigit())
@@ -397,13 +373,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # never a cardinal or a digit, which the day fold leaves unflagged.
         return token.day_ordinal and 1 <= (token.value or 0) <= 31
     if name == "DORD":
-        # an ordinal that still WEARS its ordinal mark: a digit run whose
-        # ``raw`` keeps the trailing dot an ``ordinal_dot`` locale writes its
-        # ordinals with ("20." in "v 20. storočí").  ``ORD`` cannot be used
-        # where the construction's other reading is a bare count, because the
-        # number fold collapses the cardinal "20", the spelled "päť" and the
-        # dotted ordinal "20." to one numeric token -- the dot in ``raw`` is
-        # the only surviving evidence that an ordinal was written at all.
+        # an ordinal that still WEARS its ordinal mark: a digit run whose ``raw``
+        # keeps the trailing dot an ``ordinal_dot`` locale writes its ordinals with
+        # ("20." in "v 20. storočí").
         return (token.is_number and (token.value or 0) >= 1
                 and token.raw[:1].isdigit() and token.raw.endswith("."))
     if name in ("SUBH", "SUBM", "SUBS"):
@@ -416,11 +388,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # like "anno"/"semana" (which would hijack a year or ISO-week reading)
         return spec.scope_units.get(token.text) in ("century", "millennium")
     if name == "DCUNIT":
-        # a DECADE scope unit only -- the head of the decade-naming phrase
-        # ("dekade 1990", "thập kỷ 1990") in the languages that frame a decade
-        # this way instead of pluralising the numeral.  Restricted to decade
-        # words for the same reason CMUNIT is restricted to century and
-        # millennium: a century word here would read "abad 1990" as a decade.
+        # a DECADE scope unit only -- the head of the decade-naming phrase ("dekade
+        # 1990", "thập kỷ 1990") in the languages that frame a decade this way instead
+        # of pluralising the numeral.
         return spec.scope_units.get(token.text) == "decade"
     if name == "SCOPE_UNIT":
         # the outer scope of an ordinal ("the third CENTURY") is never a
@@ -454,17 +424,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
     if name == "DECADE":
         return token.text in spec.decade_words
     if name == "DNUM":
-        # a numeral that *names* a decade, for the languages whose decade
-        # phrase is a framing year-word plus a plain number ("les années 1980",
-        # "gli anni ottanta", "anii optzeci").  A decade opens on a whole ten,
-        # so only a whole ten binds here: either a bare tens the nearest-past
-        # century convention places ("les années 80"), or a four-digit year
-        # that is itself the base of its decade ("les années 1980").  The same
-        # framing word introduces an ordinary run of years -- "les années
-        # 1914-1918" are the war years, not a decade -- and refusing 1914 here
-        # rather than in the resolver is what leaves that reading to the
-        # range machinery, since the parse winner is chosen before any
-        # construction is resolved.
+        # a numeral that *names* a decade, for the languages whose decade phrase is a
+        # framing year-word plus a plain number ("les années 1980", "gli anni
+        # ottanta", "anii optzeci").
         if not token.is_number or token.value is None:
             return False
         n = token.value
@@ -477,19 +439,7 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
 
 def _counted_refused_unit_before(tokens: Tuple[Token, ...], start: int,
                                  spec: LangSpec) -> bool:
-    """Is there a counted ``daypart_counted_ambiguous`` unit before ``start``?
-
-    The shape looked for is ``<unit> <count>`` -- the unit LEADS its count in
-    the only locale that declares this vocabulary, matching how that language
-    counts everything else ("saa tatu", hour three).  One intervening word is
-    allowed between the count and the day-part, because the genitive linker
-    stands there in the fuller phrasing ("saa sita **za** mchana"); allowing
-    exactly one keeps the veto adjacent rather than letting it reach across a
-    clause into an unrelated count.
-
-    Returns ``False`` for every locale that ships no such vocabulary, which is
-    every locale but Swahili.
-    """
+    """Is there a counted ``daypart_counted_ambiguous`` unit before ``start``?"""
     ambiguous = spec.connectors.get("daypart_counted_ambiguous", frozenset())
     if not ambiguous:
         return False
@@ -504,19 +454,11 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
 
-    True for "<determiner> <noun> <of_bare> <word>" where the word is also
-    a named-day word and the determiner is an article, a contracted
-    article (``marker_article_contracted.voc``) or a possessive
-    (``marker_possessive.voc``): "la fiesta de mañana", "mis citas de
-    mañana" (tomorrow's).  A locale with no possessive list also reads a
-    bare owner that opens the text, "reunión de mañá", as the day, unless
-    that owner is a degree word.  Otherwise the word keeps the band: es "de
-    mañana" after a verb ("Salimos de mañana"), after "muy" or at the
-    start is the adverb
-    (Diccionario Vox, «mañana» sense 5: "de mañana loc. adv. Al amanecer,
-    en las primeras horas del día"; sense 7: "muy de mañana loc. adv. Muy
-    temprano, de madrugada").  A clock, day, weekday or day-part owner also
-    keeps the band ("el lunes de mañana").
+    True after "<determiner> <noun> <of_bare>": "la fiesta de mañana" is
+    tomorrow's.  After a verb, "muy" or at the start it is the adverb
+    (Diccionario Vox, «mañana» sense 5: "de mañana loc. adv. Al amanecer, en
+    las primeras horas del día"; sense 7: "muy de mañana loc. adv. Muy
+    temprano, de madrugada").
     """
     if (index < 2 or tokens[index].text not in spec.named_days
             or tokens[index - 1].text not in spec.connectors.get("of_bare", ())):
@@ -546,14 +488,7 @@ def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
 
 def _counted_plural_daypart(tokens: Tuple[Token, ...], index: int,
                             spec: LangSpec) -> bool:
-    """Is the plural day-part word at ``index`` counted, not a part of the day?
-
-    "three nights", "two mornings ago" and "for 3 nights" count days; they
-    name no band.  A plural listed in ``daypart_plural`` is a count when a
-    number stands directly before it or a ``daypart_plural_after`` word
-    ("ago", "from now") follows it.  Spelled numbers are already digit
-    tokens here.  A locale with no such vocabulary is untouched.
-    """
+    """Is the plural day-part word at ``index`` counted, not a part of the day?"""
     if tokens[index].text not in spec.connectors.get("daypart_plural",
                                                      frozenset()):
         return False
@@ -564,19 +499,16 @@ def _counted_plural_daypart(tokens: Tuple[Token, ...], index: int,
 
 
 def week_idiom_weeks(token: Token, spec: LangSpec) -> Optional[int]:
-    """The weeks a spelled week-idiom numeral adds ("huit" -> 1), or ``None``.
-
-    The number fold writes "huit" as "8", so the spoken surface is read from
-    the number mention.  Digits are no idiom: the locution is attested with
-    the spelled numeral only."""
+    """The weeks a spelled week-idiom numeral adds ("huit" -> 1), or ``None``. Digits are
+    no idiom: the locution is attested with the spelled numeral only."""
     said = (token.mention.text if token.mention is not None
             else token.text).lower()
     return spec.week_idioms.get(said) if said.isalpha() else None
 
 
 def _digit_week_numeral(token: Token, spec: LangSpec) -> bool:
-    """A digit count that spells an idiom numeral ("8" for "huit"): the
-    numerals count the day named as day one, so they are 7 x weeks + 1."""
+    """A digit count that spells an idiom numeral ("8" for "huit"): the numerals count the
+    day named as day one, so they are 7 x weeks + 1."""
     return (token.is_number and token.mention is None
             and token.value is not None and float(token.value).is_integer()
             and int(token.value) in {7 * w + 1
@@ -587,16 +519,12 @@ def week_idiom_state(tokens: Tuple[Token, ...], i: int,
                      spec: LangSpec) -> Optional[str]:
     """What the week idiom ("jeudi en huit") that may open at ``i`` is.
 
-    ``None`` when no idiom opens there: no preposition and numeral of the
-    idiom, no weekday or day word before them (one relative word may stand
-    between, as in "jeudi prochain en huit"), or a break inside that run.
-    ``"unit"`` when a unit word follows ("en huit heures" counts hours).
-    ``"ok"`` when the idiom ends the utterance or a break, a word the locale
-    lists in ``marker_week_idiom_follow.voc``, a day part, a meridiem or a
-    clock follows.  ``"open"`` otherwise: the next word may be the noun the
-    numeral counts ("en huit manches"), another idiom is joined to it
-    ("vendredi en huit, ou en quinze"), or the numeral is in digits ("jeudi
-    en 8"), which no source attests."""
+    ``None``: no idiom opens there.  ``"unit"``: a unit word follows ("en huit
+    heures" counts hours).  ``"ok"``: the idiom ends the text, or a break, a
+    listed follower, a day part, a meridiem or a clock follows.  ``"open"``:
+    anything else, e.g. the noun the numeral counts ("en huit manches") or a
+    digit numeral ("jeudi en 8"), which no source attests.
+    """
     if not spec.week_idioms or i < 1 or i + 1 >= len(tokens):
         return None
     if tokens[i].text not in spec.connectors.get("week_idiom_in", frozenset()):
@@ -642,19 +570,7 @@ def week_idiom_state(tokens: Tuple[Token, ...], i: int,
 
 def _connector_span(name: str, tokens: Tuple[Token, ...], ti: int,
                     spec: LangSpec) -> int:
-    """Longest run of tokens from ``ti`` matching a connector surface.
-
-    A connector surface may be **multi-word** ("vor christus", "v. chr.",
-    "before the present"): it is compared against the token stream by
-    surface text, punctuation-split the same way the tokenizer splits it
-    (dots dropped).  The comparison is on the joined run rather than
-    word-for-word because a connector surface that is ALSO multiword
-    vocabulary somewhere in the language (English "week end", Basque "orain
-    dela", Irish "go dtí") has already been glued into a single token by
-    ``pipeline.merge_multiword``, and that token's text carries the whole
-    surface, spaces included.  Returns the number of tokens consumed (0 if
-    none matched).
-    """
+    """Longest run of tokens from ``ti`` matching a connector surface."""
     surfaces = spec.connectors.get(name)
     if not surfaces or ti >= len(tokens):
         return 0
@@ -672,9 +588,8 @@ def _connector_span(name: str, tokens: Tuple[Token, ...], ti: int,
 
 @lru_cache(maxsize=None)
 def _connector_targets(surfaces: frozenset) -> Tuple[frozenset, int]:
-    """The surfaces of a connector as :func:`_connector_span` compares them,
-    and the length of the longest.  The matcher asks for a connector at every
-    token of every construction, so each set is normalised once."""
+    """The surfaces of a connector as :func:`_connector_span` compares them, and the length
+    of the longest."""
     targets = frozenset(filter(None, (" ".join(s.lower().replace(".", " ").split())
                                       for s in surfaces)))
     return targets, max(map(len, targets), default=0)
@@ -682,8 +597,8 @@ def _connector_targets(surfaces: frozenset) -> Tuple[frozenset, int]:
 
 def alarm_marker_span(tokens: Tuple[Token, ...],
                       spec: LangSpec) -> Optional[Tuple[int, int]]:
-    """The first alarm noun with its preposition in ``tokens``
-    (``marker_alarm_at.voc``), as the index of its first token and its length."""
+    """The first alarm noun with its preposition in ``tokens`` (``marker_alarm_at.voc``),
+    as the index of its first token and its length."""
     tokens = tuple(tokens)
     for i in range(len(tokens)):
         n = _connector_span("alarm_at", tokens, i, spec)
@@ -694,11 +609,8 @@ def alarm_marker_span(tokens: Tuple[Token, ...],
 
 def is_alarm_bare_range(left: Tuple[Token, ...],
                         spec: LangSpec) -> bool:
-    """Whether the left side of a split at "to" is an alarm marker and one bare
-    number: "alarm for 20" in "alarm for 20 to 8".  An alarm names one instant
-    and the pair is the clock "twenty to eight".  A meridiem, a day word or an
-    article on the left makes it a real range, and a meridiem on the right is
-    handled before this check."""
+    """Whether the left side of a split at "to" is an alarm marker and one bare number:
+    "alarm for 20" in "alarm for 20 to 8"."""
     marker = alarm_marker_span(left, spec)
     if marker is None:
         return False
@@ -708,10 +620,8 @@ def is_alarm_bare_range(left: Tuple[Token, ...],
 
 def _day_cue_follows(tokens: Tuple[Token, ...], end: int,
                      spec: LangSpec) -> bool:
-    """Whether a meridiem word reads with a second hour right after this bare
-    hour: "alarm for 7 or 8 pm", "7 or 8 in the morning".  The cue counts only
-    after one joiner word (``marker_alarm_joiner.voc``) and a second bare hour;
-    a date word between the hour and the cue keeps the alarm reading."""
+    """Whether a meridiem word reads with a second hour right after this bare hour: "alarm
+    for 7 or 8 pm", "7 or 8 in the morning"."""
     if (end + 1 >= len(tokens) or tokens[end].break_before
             or tokens[end].text not in spec.alarm_joiners
             or not tokens[end + 1].is_number):
@@ -734,11 +644,10 @@ def _day_cue_follows(tokens: Tuple[Token, ...], end: int,
 
 def _alarm_hour_goes_on(tokens: Tuple[Token, ...], end: int,
                         spec: LangSpec) -> bool:
-    """Whether the words after the hour of an "alarm for <hour>" reading make
-    it a length or leave minutes unread: a unit ("10 minutes"), a word that
-    adds to a count (``marker_alarm_length.voc``: "10 more minutes"), a number,
-    a clock fraction or direction, or any word before a second counted unit
-    ("10 through 15 minutes")."""
+    """Whether the words after the hour of an "alarm for <hour>" reading make it a length
+    or leave minutes unread: a unit ("10 minutes"), a word that adds to a count
+    (``marker_alarm_length.voc``: "10 more minutes"), a number, a clock fraction or
+    direction, or any word before a second counted unit ("10 through 15 minutes")."""
     if end >= len(tokens):
         return False
     word = tokens[end].text
@@ -754,14 +663,7 @@ def _alarm_hour_goes_on(tokens: Tuple[Token, ...], end: int,
 
 def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
                     spec: LangSpec) -> bool:
-    """Whether the part-of-day word at ``ti`` can set a clock's meridiem.
-
-    A part of day in the next sentence ("um 7 Uhr. Nachmittag habe ich
-    frei") does not.  A part-of-day noun ("Abend", "Nachmittag") does only
-    right after a today word ("um 8 Uhr heute Abend"); after a bare number
-    it is a count or an ordinal ("am 3. Abend", "Kapitel 5 Nachmittag").
-    The noun list is a locale fact (``marker_meridiem_after_deixis.voc``).
-    """
+    """Whether the part-of-day word at ``ti`` can set a clock's meridiem."""
     if tokens[ti].sentence_break_before:
         return False
     if tokens[ti].text not in spec.connectors.get("meridiem_after_deixis",
@@ -771,20 +673,22 @@ def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
         "thisdeixis", frozenset())
 
 
+def _dotted_meridiem_ends(tokens: Tuple[Token, ...], ti: int,
+                          slots: Dict[str, Token]) -> bool:
+    """Whether the dot before ``ti`` closes a dotted meridiem ("p.m. EST").
+
+    A code after any other sentence end is no zone ("às 18h. EST de
+    Setúbal", "às 6 da tarde. EST é a sigla").
+    """
+    meridiem = slots.get("MERIDIEM")
+    return (ti > 0 and meridiem is tokens[ti - 1]
+            and all(len(letter) == 1 for letter in meridiem.text.split()))
+
+
 def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
           ei: int, ti: int, spec: LangSpec,
           slots: Dict[str, Token]) -> Optional[Tuple[int, Dict[str, Token]]]:
-    """The single longest completion of ``elements`` from token ``ti``.
-
-    Returns the ``(end, slots)`` with the greatest end position, or ``None`` if
-    the elements cannot be matched from here. Branches are explored in a fixed
-    order (bind, suffix-absorb, optional-skip) and ties are broken toward the
-    earlier branch -- identical to ``max(all_completions, key=end)`` with
-    Python's first-maximal tie-break, since that max is associative. Keeping
-    only the running best (rather than materialising every completion) turns the
-    exponential *space* of an order with many optional slots into O(depth), and
-    avoids the list-concatenation churn on the hot path.
-    """
+    """The single longest completion of ``elements`` from token ``ti``."""
     if ei == len(elements):
         return (ti, dict(slots))
     el = elements[ei]
@@ -802,18 +706,17 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                        and any(e.name == "ERA" for e in elements[ei + 1:]))
         if (ti < len(tokens) and _bind(el, tokens[ti], spec, era_follows)
                 and (el.name != "MERIDIEM"
-                     or _meridiem_binds(tokens, ti, spec))):
+                     or _meridiem_binds(tokens, ti, spec))
+                and (el.name != "ZONE" or not tokens[ti].sentence_break_before
+                     or _dotted_meridiem_ends(tokens, ti, slots))):
             bound = dict(slots)
             bound["CLOCKDIR" if el.name == "CLOCKTO" else el.name] = tokens[ti]
             consider(_walk(elements, tokens, ei + 1, ti + 1, spec, bound))
-            # A digit ordinal the language writes with a hyphenated
-            # inflectional suffix ("5-е", "2-го") tokenises as the number plus
-            # a stray suffix letter; absorb that trailing suffix so the numeral
-            # binds its day-of-month / Nth-weekday slot exactly as the spelled
-            # ordinal ("второе") does.  Only fires where a language declares the
-            # suffix surfaces (ordinal_suffix connector, Russian and kin); the
-            # decade "1980-е годы" still matches through its own plural slot on
-            # the non-absorbing path, so nothing changes there.
+            # A digit ordinal the language writes with a hyphenated inflectional
+            # suffix ("5-е", "2-го") tokenises as the number plus a stray suffix
+            # letter; absorb that trailing suffix so the numeral binds its
+            # day-of-month / Nth-weekday slot exactly as the spelled ordinal
+            # ("второе") does.
             suffixes = spec.connectors.get("ordinal_suffix")
             if (suffixes and tokens[ti].is_number
                     and ti + 1 < len(tokens)
@@ -834,12 +737,49 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
     return best
 
 
+def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
+                  spec: LangSpec) -> bool:
+    """Whether the numbers ``tokens[start:end]`` form a date of their own."""
+    # a folded number loses its break flag, so the gap in characters must be
+    # the one space of a plain run
+    if any(t.char_start - p.char_end != 1
+           for p, t in zip(tokens[start:end], tokens[start + 1:end])):
+        return False
+    connectors = spec.connectors
+    cue = False
+    if start > 0 and not tokens[start].break_before:
+        prev = tokens[start - 1]
+        if prev.is_number or prev.text in connectors.get(
+                "spoken_date_refused_after", frozenset()):
+            return False
+        cue = prev.text in connectors.get("spoken_date_cue", frozenset())
+    if end == len(tokens) or tokens[end].break_before:
+        return True
+    # dictation speaks its punctuation ("punto", "due punti"), a break
+    if _connector_span("spoken_punctuation", tokens, end, spec):
+        return True
+    nxt = tokens[end].text
+    if cue:
+        # a unit before a number is a clock ("ore dieci"), not a count
+        unit_count = nxt in spec.units and not (
+            end + 1 < len(tokens) and tokens[end + 1].is_number)
+        return not (tokens[end].is_number or unit_count
+                    or nxt in connectors.get("spoken_date_refused_next",
+                                             frozenset()))
+    return nxt in connectors.get("spoken_date_follow", frozenset())
+
+
 class ConstructionMatcher:
     """Runs a compiled table over a token stream."""
 
     def __init__(self, compiled: CompiledSpec):
         self.compiled = compiled
         self.spec = compiled.spec
+        self._lead_orders = frozenset(self.spec.construction_flags.get(
+            "clock_time", {}).get("lead_orders", ()))
+        self._lead_words = frozenset().union(
+            self.spec.weekdays, self.spec.named_days,
+            *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
         # plural surfaces of the period nouns: units, weekends, quarters
         connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
@@ -854,18 +794,11 @@ class ConstructionMatcher:
                        for _p, _n, order in compiled.table]
 
     def _order_needs(self, order):
-        """``(connector heads, needs month)`` for one order.
-
-        Each required (not optional) literal connector gives the set of
-        surfaces it can start with, as :func:`_connector_span` compares them:
-        a whole surface, or the first word of a multiword one.  A walk of the
-        order can only succeed when, for each, some token's text (or the first
-        word of a token glued from several words) is in that set; and when the
-        order requires a ``MONTH``, when some token is a month.  A required
-        weekday or relative-marker slot binds only a token whose text is in
-        its word set, so that set is a head too."""
+        """``(connector heads, needs month, needs clock)`` for one order."""
         heads = []
         needs_month = False
+        needs_clock = False
+        needs_numbers = 0
         spec = self.spec
         slot_words = {"WEEKDAY": spec.weekdays,
                       "WEEKDAYFULL": spec.weekday_full,
@@ -875,6 +808,9 @@ class ConstructionMatcher:
                 continue
             if el.is_slot:
                 needs_month = needs_month or el.name == "MONTH"
+                needs_clock = needs_clock or el.name == "CLOCK"
+                needs_numbers += el.name in ("SPDAY", "SPMONTH", "SPYEAR",
+                                                  "SPDAYMONTH")
                 if el.name in slot_words:
                     heads.append(frozenset(slot_words[el.name]))
                 continue
@@ -883,11 +819,11 @@ class ConstructionMatcher:
                 continue
             targets, _ = _connector_targets(surfaces)
             heads.append(targets | {t.split(" ", 1)[0] for t in targets})
-        return tuple(heads), needs_month
+        return tuple(heads), needs_month, needs_clock, needs_numbers
 
     def _licenses_daypart(self, tokens, start, end):
-        """Whether a date word before a bare day part, or a number after
-        it, ties the day part to a day."""
+        """Whether a date word before a bare day part, or a number after it, ties the day
+        part to a day."""
         spec = self.spec
         prev = tokens[start - 1]
         if prev.is_number or prev.text in spec.named_days or (
@@ -904,10 +840,15 @@ class ConstructionMatcher:
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
-        for (precedence, name, order), (heads, needs_month) in zip(
+        has_clock = any(_CLOCK.fullmatch(t.text) for t in tokens)
+        n_numbers = sum(spoken_value(t) is not None for t in tokens)
+        for (precedence, name, order), (heads, needs_month, needs_clock,
+                         needs_numbers) in zip(
                 self.compiled.table, self._needs):
             # an order whose required words are absent cannot match anywhere
-            if (needs_month and not has_month) or any(
+            if (needs_month and not has_month) or (
+                    needs_clock and not has_clock) or (
+                    n_numbers < needs_numbers) or any(
                     texts.isdisjoint(h) for h in heads):
                 continue
             for start in range(len(tokens)):
@@ -916,16 +857,22 @@ class ConstructionMatcher:
                     continue
                 end, slots = best
                 if end > start:
+                    # Three spoken numbers are a date only when they stand alone: a
+                    # number just before the day makes a longer run (a phone or code),
+                    # and what follows the year must be a break, a function word or
+                    # the end, never a counted noun ("cinque tre duemila euro").
+                    if name == "spoken_numeric_date" and not (
+                            _stands_alone(tokens, start, end, self.spec)):
+                        continue
                     # The week idiom reads only where nothing after it may
                     # be the noun it counts: "jeudi en huit heures" counts
                     # hours, "en huit manches" may count rounds.
                     if (name == "day_week_idiom" and week_idiom_state(
                             tokens, end - 2, self.spec) != "ok"):
                         continue
-                    # In "lundi en huit" and "samedi en huit au soir" the
-                    # numeral belongs to the week idiom: neither the bare day
-                    # nor a clock on "huit" is a reading of its own.  Where
-                    # the idiom itself refuses, the phrase refuses.
+                    # In "lundi en huit" and "samedi en huit au soir" the numeral
+                    # belongs to the week idiom: neither the bare day nor a clock on
+                    # "huit" is a reading of its own.
                     if (name in ("weekday_ref", "named_day")
                             and week_idiom_state(tokens, end, self.spec)
                             in ("ok", "open")):
@@ -933,15 +880,11 @@ class ConstructionMatcher:
                     if (name == "clock_time" and week_idiom_state(
                             tokens, start - 1, self.spec) == "ok"):
                         continue
-                    # A weekday whose genitive surface is ALSO the
-                    # dictionary-default genitive of a "week" word ("prošle
-                    # nedelje" -- dictionaries give "last week" as the primary
-                    # reading of that exact genitive, not "last Sunday") is a
-                    # genuinely ambiguous phrase: refuse the weekday reading
-                    # instead of silently picking one sense.  The ambiguous
-                    # surface is a locale fact (``marker_weekday_week_ambiguous
-                    # .voc`` -> ``spec.connectors["weekday_week_ambiguous"]``);
-                    # a locale that ships none of these words is unaffected.
+                    # A weekday whose genitive surface is ALSO the dictionary-default
+                    # genitive of a "week" word ("prošle nedelje" -- dictionaries give
+                    # "last week" as the primary reading of that exact genitive, not
+                    # "last Sunday") is a genuinely ambiguous phrase: refuse the
+                    # weekday reading instead of silently picking one sense.
                     if (name in ("weekday_ref", "weekday_of_week")
                             and ("WEEKDAY" in slots or "WEEKDAYFULL" in slots)
                             and (slots.get("WEEKDAY") or slots.get(
@@ -949,27 +892,18 @@ class ConstructionMatcher:
                             in self.spec.connectors.get(
                                 "weekday_week_ambiguous", frozenset())):
                         continue
-                    # A "this" marker that a locale keeps away from a
-                    # weekday ("neste luns") gives no weekday reading of its
-                    # own; the bare weekday reads instead.  The list is a
-                    # locale fact (``marker_this_not_weekday.voc``).
+                    # A "this" marker that a locale keeps away from a weekday ("neste
+                    # luns") gives no weekday reading of its own; the bare weekday
+                    # reads instead.
                     if (name == "weekday_ref" and "REL_MARKER" in slots
                             and slots["REL_MARKER"].text
                             in self.spec.connectors.get(
                                 "this_not_weekday", frozenset())):
                         continue
-                    # A word one or two before a day part that leaves its day
-                    # unknown gives no reading: an indefinite numeral
-                    # ("শীতের এক কুয়াশাভরা সকালে", "one foggy winter morning")
-                    # or a day word with two directions (Bengali কাল).  The
-                    # list is a locale fact (``marker_daypart_refused.voc``).
-                    # A genitive right after a weekday ("सुकरवार रै सांझ")
-                    # names that weekday's day part, so it does not refuse,
-                    # unless the weekday is itself refused ("काल सोमवार").
-                    # The next-word list is a locale fact
-                    # (``marker_daypart_refused_next.voc``): "सुकरवार री
-                    # सांझ" reads, "टोळी री बैठक दिनूगै" reads, "इकतीस री
-                    # रात" refuses.
+                    # A word one or two before a day part that leaves its day unknown
+                    # gives no reading: an indefinite numeral ("শীতের এক কুয়াশাভরা
+                    # সকালে", "one foggy winter morning") or a day word with two
+                    # directions (Bengali কাল).
                     if name == "daypart_ref":
                         _con = self.spec.connectors
                         _prev_no = _con.get("weekday_refused_prev",
@@ -988,12 +922,10 @@ class ConstructionMatcher:
                                 and tokens[start - 1].text in _con.get(
                                     "daypart_refused_next", frozenset())):
                             continue
-                    # A weekday that a word before it leaves undated
-                    # (Marwari "ईस्टर रै अदीतवार", "काल सोमवार"), or that
-                    # opens a range or an offset after it ("सोमवार सूं",
-                    # "मंगळवार रै पछै"), gives no reading of its own.  The
-                    # lists are locale facts (``marker_weekday_refused_prev
-                    # .voc``, ``marker_weekday_refused_next.voc``).
+                    # A weekday that a word before it leaves undated (Marwari "ईस्टर
+                    # रै अदीतवार", "काल सोमवार"), or that opens a range or an offset
+                    # after it ("सोमवार सूं", "मंगळवार रै पछै"), gives no reading of
+                    # its own.
                     if name in ("weekday_ref", "weekday_of_week",
                                 "weekday_offset") and (
                             (start > 0 and tokens[start - 1].text
@@ -1003,9 +935,8 @@ class ConstructionMatcher:
                                 "weekday_refused_next", frozenset())
                                 for t in tokens[end:end + 2])):
                         continue
-                    # A bare month that opens an offset after it ("नवंबर पछै",
-                    # after November) is not that month.  The list is a
-                    # locale fact (``marker_month_refused_next.voc``).
+                    # A bare month that opens an offset after it ("नवंबर पछै", after
+                    # November) is not that month.
                     if (slots and not set(slots) - {"MONTH", "CAL_MONTH"}
                             and end < len(tokens)
                             and tokens[end].text in self.spec.connectors.get(
@@ -1020,14 +951,9 @@ class ConstructionMatcher:
                             and any(t.text in self.spec.weekdays
                                     for t in tokens[end:end + 2])):
                         continue
-                    # A period next to a genitive names a day of something
-                    # else: "आगलै हफ्तै रै सनीचर" (a day of next week),
-                    # "मंगळवार रै आगलै दिन" (the day after Tuesday).  The
-                    # list is a locale fact (``marker_period_refused_genitive
-                    # .voc``).
-                    # A plural unit names no single period: Marwari "इण
-                    # दिनां" is "these days".  The list is a locale fact
-                    # (``marker_period_refused_unit.voc``).
+                    # A period next to a genitive names a day of something else: "आगलै
+                    # हफ्तै रै सनीचर" (a day of next week), "मंगळवार रै आगलै दिन" (the
+                    # day after Tuesday).
                     if (name == "rel_period" and "UNIT" in slots
                             and slots["UNIT"].text in self.spec.connectors.get(
                                 "period_refused_unit", frozenset())):
@@ -1039,25 +965,16 @@ class ConstructionMatcher:
                                 or (start > 0
                                     and tokens[start - 1].text in _gen)):
                             continue
-                    # A count right after a genitive counts from the noun
-                    # before it, not from now: Marwari "क्रिसमस रै दो दिन
-                    # पछै" is two days after Christmas.  Where that noun is
-                    # no date this locale reads, the offset gives no
-                    # reading.  The list is a locale fact
-                    # (``marker_offset_refused.voc``).
+                    # A count right after a genitive counts from the noun before it,
+                    # not from now: Marwari "क्रिसमस रै दो दिन पछै" is two days after
+                    # Christmas.
                     if (name == "relative_offset" and start > 0
                             and tokens[start - 1].text
                             in self.spec.connectors.get(
                                 "offset_refused", frozenset())):
                         continue
-                    # A weekday joined to a market noun by a link word
-                    # ("ssuq l letnayen", the Monday market) names the market,
-                    # not a date.  Without the link the market is a place
-                    # ("ɣer ssuq ssebt-agi", to the market this Saturday).
-                    # Dictionary spelling writes the link into the weekday
-                    # token ("ssuq el_lḥedd").  The market nouns and the link
-                    # words are locale facts (``marker_weekday_market.voc``
-                    # and ``marker_weekday_link.voc``).
+                    # A weekday joined to a market noun by a link word ("ssuq l
+                    # letnayen", the Monday market) names the market, not a date.
                     if name == "weekday_ref" and start > 0:
                         _markets = self.spec.connectors.get(
                             "weekday_market", frozenset())
@@ -1068,11 +985,9 @@ class ConstructionMatcher:
                                 or (tokens[start - 1].text in _markets
                                     and "_" in tokens[start].text)):
                             continue
-                    # A marker contracted with its preposition ("deste",
-                    # "desta") always comes before its noun, so a match never
-                    # ends on it: "a semana deste natal" is the week of
-                    # Christmas, not this week.  The list is a locale fact
-                    # (``marker_rel_preposed.voc``).
+                    # A marker contracted with its preposition ("deste", "desta")
+                    # always comes before its noun, so a match never ends on it: "a
+                    # semana deste natal" is the week of Christmas, not this week.
                     if (tokens[end - 1].text
                             in self.spec.connectors.get(
                                 "rel_preposed", frozenset())):
@@ -1084,11 +999,9 @@ class ConstructionMatcher:
                             and any(t.text in self._plural_periods
                                     for t in tokens[start:end])):
                         continue
-                    # Some words open a day part only right after a day:
-                    # "el llunes de mañana" is Monday morning, but in "a
-                    # partir de mañana" and "el día de mañana" the word
-                    # "mañana" is tomorrow.  The list is a locale fact
-                    # (``marker_daypart_after_day.voc``).
+                    # Some words open a day part only right after a day: "el llunes de
+                    # mañana" is Monday morning, but in "a partir de mañana" and "el
+                    # día de mañana" the word "mañana" is tomorrow.
                     if (name == "daypart_ref" and "REL_MARKER" not in slots
                             and tokens[start].text
                             in self.spec.connectors.get(
@@ -1106,15 +1019,11 @@ class ConstructionMatcher:
                             and any(t.break_before
                                     for t in tokens[start + 1:end])):
                         continue
-                    # A bare weekday match immediately followed by an
-                    # unconsumed genitive/duration "day" word ("nedelju
-                    # dana") is the frozen idiom that disambiguates a
-                    # week-doubling weekday word AS a week -- but expressing
-                    # that reading needs grammar this family does not have.
-                    # Silently answering the lone-weekday sub-reading and
-                    # stranding "dana" would be a worse wrong answer than no
-                    # answer, so the whole phrase refuses instead: veto the
-                    # weekday match whenever a bare day-unit word trails it.
+                    # A bare weekday match immediately followed by an unconsumed
+                    # genitive/duration "day" word ("nedelju dana") is the frozen
+                    # idiom that disambiguates a week-doubling weekday word AS a week
+                    # -- but expressing that reading needs grammar this family does
+                    # not have.
                     if (name == "weekday_ref" and end < len(tokens)
                             and self.spec.units.get(tokens[end].text)
                             == "day"):
@@ -1130,14 +1039,9 @@ class ConstructionMatcher:
                             and end < len(tokens)
                             and tokens[end].text in self.spec.units):
                         continue
-                    # A marker that only modifies a singular period ("the
-                    # following week") gives no date before a plural period
-                    # word ("the following weeks were hard"), which names no
-                    # single period.  Any candidate that reads such a word
-                    # directly after the marker is refused, whether the
-                    # marker is bound inside the candidate or stands just
-                    # before it.  The marker list is a locale fact
-                    # (``marker_singular_only.voc``).
+                    # A marker that only modifies a singular period ("the following
+                    # week") gives no date before a plural period word ("the following
+                    # weeks were hard"), which names no single period.
                     _mi = (slots["REL_MARKER"].index if "REL_MARKER" in slots
                            else start - 1)
                     if (0 <= _mi < len(tokens) - 1
@@ -1145,20 +1049,10 @@ class ConstructionMatcher:
                                 "singular_only", frozenset())
                             and tokens[_mi + 1].text in self._plural_periods):
                         continue
-                    # "Last" also means final (Priberam s.v. "último", 1:
-                    # "Que vem ou está depois de todos"), and an "of" phrase
-                    # after the period says what it is the final one of: "o
-                    # último dia de escola" is the final day of school, not
-                    # yesterday.  A construction that reads the "of" phrase
-                    # as a date ("o último dia do mês", "a última semana de
-                    # 2026") is a longer candidate and still wins.  A locale
-                    # opts in by listing its "of" words in
-                    # ``marker_ordlast_of.voc``: where the "last" word also
-                    # means "previous" and the preposition also means "in"
-                    # (de "letzte Woche im Büro", fr "la semaine dernière de
-                    # nouveau"), the phrase names a place or an activity
-                    # instead, so those locales ship no such file.  See
-                    # ``_final_of`` for the article and locution tests.
+                    # "Last" also means final (Priberam s.v. "último", 1: "Que vem ou
+                    # está depois de todos"), and an "of" phrase after the period says
+                    # what it is the final one of: "o último dia de escola" is the
+                    # final day of school, not yesterday.
                     if (name == "rel_period" and "REL_MARKER" in slots
                             and slots["REL_MARKER"].text
                             in self.spec.connectors.get(
@@ -1167,19 +1061,9 @@ class ConstructionMatcher:
                                                slots["REL_MARKER"].index,
                                                end)):
                         continue
-                    # A weekday word that is also a feminine ordinal ("a
-                    # segunda dose", "pela segunda vez", "quinta vez") names
-                    # a Monday only when no ordinal noun follows it.  A
-                    # weekday word that is also a fraction ("a terça parte")
-                    # names no day before its fraction noun.  A punctuation
-                    # mark between the two keeps the weekday: a calendar
-                    # note ("segunda, aula de piano") names the day, then
-                    # the event.  The four lists are locale facts
-                    # (``marker_weekday_ordinal_homonym.voc``,
-                    # ``marker_ordinal_noun.voc``,
-                    # ``marker_weekday_fraction_homonym.voc`` and
-                    # ``marker_fraction_noun.voc``); a locale shipping none
-                    # is unaffected.
+                    # A weekday word that is also a feminine ordinal ("a segunda
+                    # dose", "pela segunda vez", "quinta vez") names a Monday only
+                    # when no ordinal noun follows it.
                     _wd = slots.get("WEEKDAY") or slots.get("WEEKDAYFULL")
                     if (name == "weekday_ref" and _wd is not None
                             and end < len(tokens)
@@ -1195,16 +1079,9 @@ class ConstructionMatcher:
                                      in self.spec.connectors.get(
                                          "fraction_noun", frozenset())))):
                         continue
-                    # "faz N anos" counts back ("faz dois anos") only at the
-                    # start of a clause; after a subject it is the verb "to
-                    # turn" ("a minha filha faz dez anos").  Any word but a
-                    # lead word makes a year count an age; a month count
-                    # has a narrower test below.  The
-                    # tokenizer drops punctuation, so a clause start is the
-                    # start of the utterance or a lead word such as "já".
-                    # The marker and the lead words are locale facts
-                    # (``marker_past_clause_initial.voc`` and
-                    # ``marker_clause_lead.voc``).
+                    # "faz N anos" counts back ("faz dois anos") only at the start of
+                    # a clause; after a subject it is the verb "to turn" ("a minha
+                    # filha faz dez anos").
                     if (name == "relative_offset" and "MARKER" in slots
                             and slots["MARKER"].text
                             in self.spec.connectors.get(
@@ -1217,17 +1094,10 @@ class ConstructionMatcher:
                             not in self.spec.connectors.get(
                                 "clause_lead", frozenset())):
                         continue
-                    # A month count is an age too ("o bebé faz dois meses":
-                    # Priberam s.v. "fazer", 13: "Atingir determinado tempo
-                    # ou determinada quantidade",
-                    # https://dicionario.priberam.org/fazer), but only with
-                    # its subject alone before "faz" (see
-                    # ``_subject_opens``).  After a verb, an object or a
-                    # place it counts back ("comprei o carro faz dois
-                    # meses", "fui a Lisboa faz dois meses"), and so it does
-                    # before "que" ("a minha mãe faz dois meses que está
-                    # internada"): that "que" follows a time phrase
-                    # (``marker_elapsed_que.voc``).
+                    # A month count is an age too ("o bebé faz dois meses": Priberam
+                    # s.v. "fazer", 13: "Atingir determinado tempo ou determinada
+                    # quantidade", https://dicionario.priberam.org/fazer), but only
+                    # with its subject alone before "faz" (see ``_subject_opens``).
                     if (name == "relative_offset" and "MARKER" in slots
                             and slots["MARKER"].text
                             in self.spec.connectors.get(
@@ -1243,19 +1113,10 @@ class ConstructionMatcher:
                             and self._subject_opens(tokens,
                                                     slots["MARKER"].index)):
                         continue
-                    # Impersonal "fazer" also names the weather (Priberam
-                    # s.v. "fazer", 26: "Haver determinada condição
-                    # atmosférica", https://dicionario.priberam.org/fazer):
-                    # "faz um dia lindo", "faz um dia de sol".  A count of
-                    # one day refuses when a weather word qualifies the
-                    # day with no punctuation after the unit: an
-                    # adjective, or "de" and a weather noun.  Any other word
-                    # leaves the count ("faz um dia inteiro que não como"),
-                    # and so does a weather word that opens the next
-                    # sentence ("O avião caiu faz um dia. Frio e chuva
-                    # dificultam as buscas").  The lists are locale facts
-                    # (``marker_weather_adjective.voc``,
-                    # ``marker_weather_noun.voc`` and ``marker_of.voc``).
+                    # Impersonal "fazer" also names the weather (Priberam s.v.
+                    # "fazer", 26: "Haver determinada condição atmosférica",
+                    # https://dicionario.priberam.org/fazer): "faz um dia lindo", "faz
+                    # um dia de sol".
                     if (name == "relative_offset" and "MARKER" in slots
                             and slots["MARKER"].text
                             in self.spec.connectors.get(
@@ -1290,23 +1151,18 @@ class ConstructionMatcher:
                             and tokens[end].text
                             in self.spec.connectors.get("of", frozenset())):
                         continue
-                    # A relative clause after the unit makes the count a
-                    # noun phrase: Kabyle "deg sebɛa wussan i d-yeqqimen"
-                    # is "in the seven days that remain", no offset.  The
-                    # relative words are a locale fact
-                    # (``marker_count_relative.voc``).
+                    # A relative clause after the unit makes the count a noun phrase:
+                    # Kabyle "deg sebɛa wussan i d-yeqqimen" is "in the seven days
+                    # that remain", no offset.
                     if (name == "relative_offset" and "UNIT" in slots
                             and end < len(tokens)
                             and slots["UNIT"].index == end - 1
                             and _connector_span("count_relative", tokens,
                                                 end, self.spec)):
                         continue
-                    # A direction word after the unit counts only if it can
-                    # follow its count: "dois anos atrás" does, while "em"
-                    # is a preposition and "dois anos em maio" is not "in
-                    # two years".  The trailing words are a locale fact
-                    # (``marker_postposed_direction.voc``); a locale without
-                    # the file keeps every trailing marker.
+                    # A direction word after the unit counts only if it can follow its
+                    # count: "dois anos atrás" does, while "em" is a preposition and
+                    # "dois anos em maio" is not "in two years".
                     postposed = self.spec.connectors.get(
                         "postposed_direction")
                     if (postposed and name == "relative_offset"
@@ -1314,31 +1170,20 @@ class ConstructionMatcher:
                             and slots["MARKER"].index > slots["UNIT"].index
                             and slots["MARKER"].text not in postposed):
                         continue
-                    # A spelled ordinal after an indefinite article ("a third
-                    # of the month is gone", "an eighth of March") is a
-                    # fraction, never a day-of-month: a date names its day
-                    # with the definite article or none ("the third of the
-                    # month", "third of March").
+                    # A spelled ordinal after an indefinite article ("a third of the
+                    # month is gone", "an eighth of March") is a fraction, never a
+                    # day-of-month: a date names its day with the definite article or
+                    # none ("the third of the month", "third of March").
                     if (name == "month_day_ref" and "ORD" in slots
                             and slots["ORD"].index > 0
                             and tokens[slots["ORD"].index - 1].text
                             in self.spec.connectors.get("indef", frozenset())):
                         continue
-                    # The mirror of the veto above, on the other side of the
-                    # weekday: a COUNT immediately before a weekday word that
-                    # doubles as a duration ("ორი კვირა" -- two weeks, or two
-                    # Sundays) can only be the duration, and a locale that
-                    # ships no such duration unit cannot express it.  Answering
-                    # the weekday alone would hand a caller who asked for a
-                    # span of weeks one specific Sunday, so the phrase refuses.
-                    # This declines a false weekday reading; it does not assert
-                    # the duration one, which stays unavailable.  The
-                    # count-ambiguous surface is a locale fact
-                    # (``marker_weekday_counted_ambiguous.voc`` ->
-                    # ``spec.connectors["weekday_counted_ambiguous"]``), and is
-                    # kept apart from ``weekday_week_ambiguous`` above because
-                    # the two state different things: that one refuses the
-                    # weekday reading outright, this one only under a count.
+                    # The mirror of the veto above, on the other side of the weekday:
+                    # a COUNT immediately before a weekday word that doubles as a
+                    # duration ("ორი კვირა" -- two weeks, or two Sundays) can only be
+                    # the duration, and a locale that ships no such duration unit
+                    # cannot express it.
                     if (name == "weekday_ref" and start > 0
                             and tokens[start - 1].is_number
                             and (slots.get("WEEKDAY") or slots.get(
@@ -1348,28 +1193,20 @@ class ConstructionMatcher:
                             in self.spec.connectors.get(
                                 "weekday_counted_ambiguous", frozenset())):
                         continue
-                    # "the year 1 am" is the Anno Mundi era marker, not the
-                    # 01:00 ante-meridiem clock: veto a bare HOUR+MERIDIEM
-                    # clock reading whose hour sits immediately after a
-                    # year-word ("year"/"years"), so the clock parser never
-                    # captures the era-marked value.
+                    # "the year 1 am" is the Anno Mundi era marker, not the 01:00
+                    # ante-meridiem clock: veto a bare HOUR+MERIDIEM clock reading
+                    # whose hour sits immediately after a year-word ("year"/"years"),
+                    # so the clock parser never captures the era-marked value.
                     if (name == "clock_time" and "MERIDIEM" in slots
                             and "CLOCK" not in slots and start > 0
                             and tokens[start - 1].text
                             in self.spec.connectors.get(
                                 "year_word", frozenset())):
                         continue
-                    # A subtractive-clock reading ("6 to 8" == 6 minutes to
-                    # eight) whose hour is immediately followed by a DURATION
-                    # unit is not a clock at all: "6 to 8 hours" / "5 to 10
-                    # minutes" name an interval length, not a time of day.
-                    # Reading them as a clock fabricated a bogus time (07:54)
-                    # and stranded the unit -- so "cook for 6 to 8 hours" was
-                    # returned as a minute-wide span.  Veto the CLOCKDIR reading
-                    # when a duration unit trails the match, so the phrase stays
-                    # a duration(-range) and extract_timespan defers to
-                    # extract_duration.  A real clock range carries no trailing
-                    # unit ("6 to 8 pm", "from 9 to 5"), so this is untouched.
+                    # A subtractive-clock reading ("6 to 8" == 6 minutes to eight)
+                    # whose hour is immediately followed by a DURATION unit is not a
+                    # clock at all: "6 to 8 hours" / "5 to 10 minutes" name an
+                    # interval length, not a time of day.
                     if (name == "clock_time" and "CLOCKDIR" in slots
                             and end < len(tokens)
                             and tokens[end].text in (
@@ -1389,29 +1226,21 @@ class ConstructionMatcher:
                                 | set(self.spec.scope_units))):
                         continue
                     # "new year 15 minutes" is a duration, not the year 2015:
-                    # YEARANY's only gate below YEAR's own is >=2 digits (no
-                    # >=32 lower bound, see its _bind docstring), so it also
-                    # swallows the leading number of a trailing duration/count
-                    # phrase. A unit word immediately after the bound YEARANY
-                    # token means the number was never a year at all -- veto
-                    # this order so the bare "new year_word" order wins at the
-                    # same start instead, leaving the whole "15 minutes" in
-                    # the remainder for extract_duration to read.
+                    # YEARANY's only gate below YEAR's own is >=2 digits (no >=32
+                    # lower bound, see its _bind docstring), so it also swallows the
+                    # leading number of a trailing duration/count phrase.
                     if (name == "new_year_ref" and "YEARANY" in slots
                             and end < len(tokens)
                             and tokens[end].text in (
                                 set(self.spec.units)
                                 | set(self.spec.singular_units))):
                         continue
-                    # Positional licensing for the bare-daypart reading: a
-                    # capitalised daypart word that is the tail of a capitalised
-                    # multi-word phrase ("Guy Fawkes Night", "Twelfth Night") is
-                    # a proper-noun holiday name, not the night band -- refuse
-                    # the bare "DAYPART" order so the daypart never hijacks the
-                    # noun and strands the rest of the name.  Only the BARE form
-                    # (no REL_MARKER licensing it) is guarded; "this Night" is
-                    # not.  Gated on the locale convention so noun-capitalising
-                    # languages are unaffected.
+                    # Positional licensing for the bare-daypart reading: a capitalised
+                    # daypart word that is the tail of a capitalised multi-word phrase
+                    # ("Guy Fawkes Night", "Twelfth Night") is a proper-noun holiday
+                    # name, not the night band -- refuse the bare "DAYPART" order so
+                    # the daypart never hijacks the noun and strands the rest of the
+                    # name.
                     if (name == "daypart_ref" and list(slots) == ["DAYPART"]
                             and self.spec.conventions.bare_daypart_initial
                             and start > 0
@@ -1432,27 +1261,11 @@ class ConstructionMatcher:
                             and tokens[start].prev_cap):
                         continue
                     # The mirror, on the other side of the day-part, of the
-                    # counted-weekday veto above: a COUNT on a unit whose
-                    # clock reading the locale REFUSES ("saa tatu usiku" --
-                    # Swahili hour three of the night, unreadable because the
-                    # traditional count runs from sunrise and both conventions
-                    # occur in print) sitting immediately before a bare
-                    # day-part word.  The band alone is not the answer to that
-                    # question: "saa moja asubuhi" names ONE HOUR inside the
-                    # morning, so returning the 07:00-12:00 morning hands a
-                    # caller who asked for an hour a five-hour span and drops
-                    # the hour they asked about into the remainder -- a wrong
-                    # answer with a visible fragment, which this library ranks
-                    # below returning nothing.  Veto the band so the whole
-                    # phrase refuses together.  As with the weekday veto, this
-                    # declines a false reading without asserting the refused
-                    # one, which stays unavailable.  The ambiguous unit is a
-                    # locale fact (``marker_daypart_counted_ambiguous.voc`` ->
-                    # ``spec.connectors["daypart_counted_ambiguous"]``), so a
-                    # locale that reads its hours normally is untouched --
-                    # English "at three tonight" deliberately keeps its hour.
-                    # A bare band ("usiku") and a band on a named day ("kesho
-                    # usiku") name no hour and are never vetoed.
+                    # counted-weekday veto above: a COUNT on a unit whose clock
+                    # reading the locale REFUSES ("saa tatu usiku" -- Swahili hour
+                    # three of the night, unreadable because the traditional count
+                    # runs from sunrise and both conventions occur in print) sitting
+                    # immediately before a bare day-part word.
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and "REL_MARKER" not in slots
                             and _counted_refused_unit_before(
@@ -1468,40 +1281,46 @@ class ConstructionMatcher:
                     if ("DAYPART" in slots and _counted_plural_daypart(
                             tokens, slots["DAYPART"].index, self.spec)):
                         continue
-                    # "the last TWO days of the month" is not "the 2nd day of
-                    # the month": a rel-marker ("last"/"next"/"this") sitting
-                    # UNCONSUMED immediately before a scoped-ordinal match means
-                    # the number is a COUNT under that modifier ("last two" -- a
-                    # 2-day span), not the ordinal day-of-month the ORD slot
-                    # read.  Reading it fabricated June 2 for "the last two days
-                    # of the month".  Veto the candidate so the mis-read
-                    # cardinal-as-ordinal reading is not returned (honest None
-                    # over silently-wrong); the legitimate "the last day" /
-                    # "the 2nd day" (only an article before the match, the
-                    # modifier bound INSIDE the order) is untouched.
+                    # "the last TWO days of the month" is not "the 2nd day of the
+                    # month": a rel-marker ("last"/"next"/"this") sitting UNCONSUMED
+                    # immediately before a scoped-ordinal match means the number is a
+                    # COUNT under that modifier ("last two" -- a 2-day span), not the
+                    # ordinal day-of-month the ORD slot read.
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
-                    # A bare hour that is really a day-of-month is a date, not
-                    # a clock: "June 15 in the morning" tokenises the day number
-                    # "15" as a HOUR under the "at? HOUR in? article? MERIDIEM"
-                    # order, whose 4-token span then out-spans the 2-token
-                    # "June 15" calendar_date in _select -- so the clock hijacks
-                    # the day-of-month and strands the month.  A HOUR sitting
-                    # immediately after a MONTH surface (modulo one unconsumed
-                    # article, "June the 15 ...") is not a time of day; veto the
-                    # clock reading so the calendar_date wins.  A real clock
-                    # after a month ("June 15 at 3pm") leads with "at", so its
-                    # HOUR is preceded by that connector (or the day number),
-                    # never a bare month, and stays untouched.  Gated to the
-                    # genuinely bare reading (no CLOCKDIR/FRACTION): a spoken
-                    # fractional clock ("les nou i quart" = quarter past nine)
-                    # can never be misread as a day-of-month digit in the first
-                    # place, and Catalan's own "at" marker doubles as the
-                    # definite article ("les"), so a full year-less date
-                    # ("25 de desembre les nou i quart") skipped the article
-                    # straight onto its own MONTH and vetoed a real clock
-                    # -- the CLOCKDIR/FRACTION already disambiguate it.
+                    # No punctuation between an hour and the minute right
+                    # after it ("he scored three, twenty"); a lead order
+                    # (``lead_orders``) also refuses punctuation anywhere
+                    # between them and needs a clock lead before the hour,
+                    # never a noun ("room three twenty in the afternoon").
+                    # A minute with its unit after a comma on an older order
+                    # still reads ("um 3 Uhr, 20 Minuten").
+                    if name == "clock_time" and "MINUTE" in slots:
+                        _h = slots["HOUR"].index if "HOUR" in slots else -1
+                        _m = slots["MINUTE"].index
+                        if _m == _h + 1 and tokens[_m].break_before:
+                            continue
+                        if order.raw in self._lead_orders and (
+                                tokens[_m].ordinal
+                                or any(t.break_before
+                                       for t in tokens[_h + 1:_m + 1])
+                                or not self._clock_lead(tokens, _h)):
+                            continue
+                    elif (name == "clock_time" and self._lead_orders
+                          and order.raw in self._lead_orders
+                          and not self._clock_lead(tokens,
+                                                   slots["HOUR"].index)):
+                        continue
+                    # A bare hour that is really a day-of-month is a date, not a
+                    # clock: "June 15 in the morning" tokenises the day number "15" as
+                    # a HOUR under the "at? HOUR in? article? MERIDIEM" order, whose
+                    # 4-token span then out-spans the 2-token "June 15" calendar_date
+                    # in _select -- so the clock hijacks the day-of-month.  Veto a
+                    # HOUR right after a MONTH (one article may stand between).  Only
+                    # the bare reading: Catalan "les" is both "at" and the article,
+                    # so with CLOCKDIR/FRACTION ("les nou i quart") the veto would
+                    # drop a real clock.
                     if (name == "clock_time" and "HOUR" in slots
                             and "CLOCKDIR" not in slots
                             and "FRACTION" not in slots):
@@ -1512,19 +1331,13 @@ class ConstructionMatcher:
                             _hi -= 1
                         if _hi >= 0 and tokens[_hi].text in self.spec.months:
                             continue
-                    # A bare-hour clock immediately after an article-less "at"
-                    # is not a licensed clock time in a language that always
-                    # names the hour WITH its agreeing article ("a la una",
-                    # "às três") -- "a un rato"/"daqui a um bocado" tokenise
-                    # the everyday indefinite article/count "un"/"um" as the
-                    # numeral 1, and the bare "a" connector alone then reads it
-                    # as 01:00, fabricating a time out of "in a while" and
-                    # "reached an agreement".  Veto that reading so those
-                    # locales require the article-bearing connector ("la"/
-                    # "las"/"al", "à"/"às"/"ao") the same way real clock times
-                    # are spoken.  Positive clock evidence (CLOCKDIR/FRACTION/
-                    # MINUTE/MERIDIEM) still licenses the bare form -- only the
-                    # article-less HOUR-alone reading is refused.
+                    # A bare-hour clock immediately after an article-less "at" is not
+                    # a licensed clock time in a language that always names the hour
+                    # WITH its agreeing article ("a la una", "às três") -- "a un
+                    # rato"/"daqui a um bocado" tokenise the everyday indefinite
+                    # article/count "un"/"um" as the numeral 1, and the bare "a"
+                    # connector alone then reads it as 01:00, fabricating a time out
+                    # of "in a while" and "reached an agreement".
                     if (name == "clock_time" and "HOUR" in slots
                             and "CLOCKDIR" not in slots
                             and "FRACTION" not in slots
@@ -1546,14 +1359,9 @@ class ConstructionMatcher:
                                      and _day_cue_follows(tokens, end,
                                                           self.spec)))):
                         continue
-                    # A holiday name takes no indefinite article when it is
-                    # an adjective plus a weekday: "have a good friday" is the
-                    # adjective and the day, not Good Friday.  A single-word
-                    # name ("Karfreitag") has no such homograph and is kept.
-                    # The locale lists the articles in
-                    # ``marker_holiday_indef.voc``.  A language whose article
-                    # is also its numeral ("een") reaches the matcher as the
-                    # number 1, so a leading 1 counts as the article there.
+                    # A holiday name takes no indefinite article when it is an
+                    # adjective plus a weekday: "have a good friday" is the adjective
+                    # and the day, not Good Friday.
                     if "HOLIDAY" in slots and start > 0:
                         _surface = slots["HOLIDAY"].text.split()
                         _indef = self.spec.connectors.get(
@@ -1570,13 +1378,10 @@ class ConstructionMatcher:
                         cal = _calendar_for_surface(
                             self.spec, slots["CAL_MONTH"].text)
                         # A calendar with a bounded tabulated sibling (umm_al_qura
-                        # backs the unbounded islamic_civil arithmetic) must not
-                        # read a YEAR beyond that table as a genuine reckoned
-                        # year: "ramadan 2027" is the Gregorian-2027 occurrence of
-                        # the holiday, not AH 2027 (2588 CE).  Dropping the
-                        # reckoned candidate lets the holiday_ref reading win the
-                        # selection.  Past/near AH years stay on the arithmetic
-                        # path ("ramadan 1446", "ramadan 1000" are untouched).
+                        # backs the unbounded islamic_civil arithmetic) must not read
+                        # a YEAR beyond that table as a genuine reckoned year:
+                        # "ramadan 2027" is the Gregorian-2027 occurrence of the
+                        # holiday, not AH 2027 (2588 CE).
                         if cal is not None and "YEAR" in slots:
                             sib = next((c for c in CALENDARS.values()
                                         if getattr(c, "fallback", None) == cal
@@ -1599,29 +1404,39 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
-        return self._flag_counted_hours(tokens, out)
+        return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
+
+    def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the words before an hour open a clock phrase. An ordinal
+        is no hour ("the first twenty in the afternoon")."""
+        if tokens[hour].ordinal:
+            return False
+        i = hour - 1
+        if i >= 0 and tokens[i].text in self.spec.connectors.get(
+                "article", frozenset()):
+            i -= 1
+        if i < 0 or tokens[i + 1].break_before:
+            return True
+        return tokens[i].text in self._lead_words
+
+    def _flag_place_names(self, tokens: Tuple[Token, ...],
+                          cands: List[MatchCandidate]) -> List[MatchCandidate]:
+        """Mark each date or holiday that directly follows a place noun."""
+        flagged: List[MatchCandidate] = []
+        for cand in cands:
+            match = cand.match
+            if (("MONTH" in match.slots or "HOLIDAY" in match.slots)
+                    and follows_place_noun(tokens, match.span[0], self.spec)):
+                cand = MatchCandidate(
+                    replace(match,
+                            reasons=match.reasons | {Reason.LOCATION_NAME}),
+                    cand.precedence)
+            flagged.append(cand)
+        return flagged
 
     def _flag_counted_hours(self, tokens: Tuple[Token, ...],
                             cands: List[MatchCandidate]) -> List[MatchCandidate]:
-        """Mark each bare-hour clock whose number counts the next noun.
-
-        In some languages the preposition of a clock also introduces a counted
-        group: "wave at 5 people", "a las 3 vecinas" (to the three
-        neighbours), "om 3 mensen" (about three people).  The locale lists
-        those prepositions in ``marker_at_counts.voc`` and the nouns that count
-        people or things in ``marker_counted_noun.voc``.  A bare hour behind
-        one of the prepositions, or behind an alarm noun and its "for"
-        (``marker_alarm_at.voc``), and directly before one of the nouns is
-        doubtful, unless a comma or a sentence period ends the hour.  Any
-        other word after the hour, a verb included, leaves the
-        clock as it is.  A marker that is also an auxiliary
-        (``marker_participle_aux.voc``, fr "il a huit chats") makes a bare
-        hour doubtful in every context.  A clock that ends on an hour unit
-        right behind a length marker (``marker_in.voc``,
-        ``marker_during.voc``: fr "en huit heures") counts hours, and is
-        doubtful too.  A doubtful clock stays a candidate, marked ``doubt``;
-        :meth:`match` leaves it out of the parse winners.
-        """
+        """Mark each bare-hour clock whose number counts the next noun."""
         prepositions, nouns = self.spec.at_counts, self.spec.counted_noun
         aux = self.spec.connectors.get("participle_aux", frozenset())
         lengths = (self.spec.connectors.get("in", frozenset())
@@ -1640,7 +1455,7 @@ class ConstructionMatcher:
             elif (_is_bare_hour(match) and end < len(tokens)
                     and not tokens[end].break_before
                     and not tokens[end - 1].raw.endswith(".")
-                    and tokens[end].text in nouns
+                    and self._counted_noun_follows(tokens, match, nouns)
                     and (_connector_span("alarm_at", tokens, start, self.spec)
                          or any(t.text in prepositions for t in
                                 tokens[max(0, start - 1):
@@ -1650,17 +1465,25 @@ class ConstructionMatcher:
             flagged.append(cand)
         return flagged
 
+    def _counted_noun_follows(self, tokens: Tuple[Token, ...], match: Match,
+                              nouns: FrozenSet[str]) -> bool:
+        """Does a counted noun follow the hour of a bare-hour clock?"""
+        end = match.span[1]
+        if tokens[end].text in nouns:
+            return True
+        mention = tokens[match.slots["HOUR"].index].mention
+        word = tokens[end]
+        return (mention is not None and NumberReason.ARTICLE in mention.reasons
+                and end + 1 < len(tokens) and not tokens[end + 1].break_before
+                and word.text.endswith(tuple(self.spec.connectors.get(
+                    "attributive_ending", ())))
+                and word.text not in self.spec.connectors.get("oclock", ())
+                and tokens[end + 1].text in nouns)
+
     def _subject_opens(self, tokens: Tuple[Token, ...], marker: int) -> bool:
-        """Whether the words before ``tokens[marker]`` are its subject alone
-        and open the sentence: a subject pronoun ("ela faz"), or a
-        determiner phrase ("o bebé faz", "a minha filha faz").  A pronoun
-        after a word is an object instead ("falei com ela faz dois meses",
-        pt-BR "vi ela faz dois meses").  Punctuation right before
-        ``tokens[marker]`` sets the count apart from the subject, which
-        then belongs to a later verb ("a minha mãe, faz dois meses,
-        morreu").  The lists are locale facts
-        (``marker_subject_pronoun.voc`` and
-        ``marker_subject_determiner.voc``)."""
+        """Whether the words before ``tokens[marker]`` are its subject alone and open the
+        sentence: a subject pronoun ("ela faz"), or a determiner phrase ("o bebé faz",
+        "a minha filha faz")."""
         def opens(i: int) -> bool:
             return i == 0 or tokens[i].break_before
 
@@ -1680,16 +1503,8 @@ class ConstructionMatcher:
     def _select(candidates: List[MatchCandidate]) -> List[MatchCandidate]:
         """Pick the non-overlapping winners: longest span, then precedence.
 
-        This is the parse-winner contest, and it is deliberately
-        **resolution-independent** -- it runs on the raw enumerated candidates
-        before the resolver is consulted, so the winner stands even for
-        readings the resolver later declines.  It is *not* the same question as
-        confidence ranking (:func:`chronologia.extract.confidence.confidence`),
-        which scores already-*resolved* readings for the candidate API: the two
-        legitimately disagree (a bare ``calendar_date`` may out-score the
-        anchored-offset reading that wins the parse), and they are kept as two
-        explicit layers rather than one algorithm.  See ``docs/extraction.md``.
-        """
+        Runs before resolution, so a winner stands even if the resolver
+        declines it; confidence ranking is a separate question."""
         ordered = sorted(candidates,
                          key=lambda c: (-c.match.length, c.precedence,
                                         c.match.span[0]))
@@ -1706,19 +1521,8 @@ class ConstructionMatcher:
 
     def _final_of(self, tokens: Tuple[Token, ...], marker: int,
                   end: int) -> bool:
-        """Whether the "last <unit>" right before ``tokens[end]`` is the
-        adjective "final" with an "of" complement after it.  An "of" word
-        must follow the unit with no break between them, and it must not
-        open an adverbial locution: a listed pair ("na última semana de
-        manhã", "de novo"), or a manner noun as the next word or the one
-        after it ("de forma notável", "de qualquer forma", "da mesma
-        forma").  A locale that lists
-        articles for the adjective also needs one right before the marker:
-        en bare "last week" is "previous" ("I told you last week of the
-        change"), only "the last week of school" is "final".  The lists are
-        locale facts (``marker_ordlast_of.voc``,
-        ``marker_ordlast_of_locution.voc``, ``marker_manner_noun.voc`` and
-        ``marker_ordlast_article.voc``)."""
+        """Whether the "last <unit>" right before ``tokens[end]`` is the adjective "final"
+        with an "of" complement after it."""
         connectors = self.spec.connectors
         if (end >= len(tokens) or tokens[end].break_before
                 or tokens[end].text not in connectors.get("ordlast_of",
@@ -1735,17 +1539,31 @@ class ConstructionMatcher:
         return not articles or (marker > 0
                                 and tokens[marker - 1].text in articles)
 
-    def match(self, tokens: Tuple[Token, ...], veto=None) -> Tuple[Match, ...]:
+    def match(self, tokens: Tuple[Token, ...], veto=None,
+              flag=None) -> Tuple[Match, ...]:
         """The non-overlapping parse winners.
 
-        ``veto`` is an optional ``match -> bool`` predicate applied to the raw
-        candidates BEFORE the overlap contest (:meth:`_select`).  A vetoed
-        candidate is removed up front, so a shorter reading it would otherwise
-        out-span survives the contest instead of being silently suppressed by a
-        winner the caller means to decline (e.g. a bare-"be" era reading that
-        must yield to the plain year when it is not clause-final).
-        """
+        ``flag`` (match -> match) adds reasons first; ``veto`` (match -> bool)
+        drops candidates before the overlap contest, so a shorter reading
+        survives instead of losing to a winner the caller declines."""
         cands = [c for c in self._candidates(tokens) if not c.match.doubt]
+        if flag is not None:
+            cands = [c if (m := flag(c.match)) is c.match
+                     else MatchCandidate(m, c.precedence) for c in cands]
         if veto is not None:
             cands = [c for c in cands if not veto(c.match)]
-        return tuple(c.match for c in self._select(cands))
+        return tuple(c.match for c in self._select(self._drop_weak(cands, tokens)))
+
+    def _drop_weak(self, cands, tokens):
+        """Drop a reading of a ``marker_weak_day.voc`` phrase when another
+        reading covers other tokens: in Danish "dagens middag i går" the day
+        is yesterday, and "dagens ret" names today only alone."""
+        weak = self.spec.connectors.get("weak_day")
+        if not weak:
+            return cands
+        def is_weak(m):
+            b, e = m.span
+            return e - b == 1 and tokens[b].text in weak
+        spans = [c.match.span for c in cands if not is_weak(c.match)]
+        return [c for c in cands if not is_weak(c.match) or not any(
+            e <= c.match.span[0] or b >= c.match.span[1] for b, e in spans)]

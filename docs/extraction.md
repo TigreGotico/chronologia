@@ -80,5 +80,11 @@ three_pm, _ = extract_timespan("3 pm", "en", datetime(2024, 1, 1))
 print(three_pm.width)                           # 0:01:00
 ```
 
+## Language tags
+
+The extractors, the writers of `chronologia.spoken`, `dayparts.lookup` and `CivilHoliday.display_name` accept any spelling of a BCP-47 language tag. Case and separator do not matter: `en-US`, `en_us` and `EN-us` name the same language. Script, variant and extension subtags are accepted and ignored. The package linguatag reads the tag, so legacy and alternate codes resolve to the locale that serves them: `iw` reads as `he`, `tl` as `fil`, `in` as `id`, `cmn` as `zh` and `no` as `nb`.
+
+The region subtag stays in force. `en-GB` reads the numeric date `03/04/2026` as 3 April, `en-US` reads it as 4 March, and `pt-BR` and `pt-PT` count the short and the long scale. When the language of a tag has no locale, the first subtag that the caller wrote is used: `ar-arz` reads as `ar`, and `zh-yue-HK` as `zh-hk`. A locale of a macrolanguage serves only its default member, so `rwr` reads as `mwr` and `dhd` has no locale. A text that is not well formed after the region keeps the region: `en-GB-SoniaNeural` reads as `en-GB`. A tag whose language has no locale raises `NotImplementedError` in the extractors and `UnsupportedForm` in the writers. A tag is resolved once and cached.
+
 ---
 [← Getting started](getting-started.md) · [Home](index.md) · [Dates, periods and offsets →](extraction-dates.md)

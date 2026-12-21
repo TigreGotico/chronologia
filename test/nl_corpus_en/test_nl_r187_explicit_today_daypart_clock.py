@@ -60,6 +60,9 @@ def test_pm_explicit_today_daypart_stays_on_anchor_day(daypart, h):
     if (daypart, h) == ("tonight", 12):
         # the midnight that ends the day (chronologia issue 1002)
         assert (s.year, s.month, s.day, s.hour) == (2026, 8, TODAY + 1, 0)
+    elif daypart == "tonight" and h <= 5:
+        # ruling 40: a night word with 1 to 5 names the small hours
+        assert (s.year, s.month, s.day, s.hour) == (2026, 8, TODAY + 1, h)
     else:
         assert (s.year, s.month, s.day) == (2026, 8, TODAY), text
         assert s.hour == _pm(h), text

@@ -388,14 +388,13 @@ def _warn_if_past_heat_death(result: Union[date, datetime, "AstroDate"]
     ``result`` straight through — the library still supports these dates.
     """
     global _heat_death_warned
-    year = getattr(result, "year", 0)
-    if year > HEAT_DEATH_YEAR and not _heat_death_warned:
+    if result.year > HEAT_DEATH_YEAR and not _heat_death_warned:
         _heat_death_warned = True
         _log.warning(
             "resolved a date in astronomical year %s — past the heat death of "
             "the universe (~10^100 yr, Adams & Laughlin 1997, Rev. Mod. Phys. "
             "69, 337). Entropy is maximal, the last black holes have evaporated "
-            "into the Dark Era, and no clocks remain to read this date.", year)
+            "into the Dark Era, and no clocks remain to read this date.", result.year)
     return result
 
 

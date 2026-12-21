@@ -5,7 +5,7 @@ covers: the JDN number line, the AstroDate point and the DateSpan interval, with
 source: chronologia/astrodate.py, chronologia/__init__.py:__all__
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/getting-started.md
-see: docs/use-cases.md, docs/design.md
+see: docs/use-cases.md, docs/audiences.md, docs/design.md
 -->
 
 This page answers: how do I install chronologia and make my first extraction, conversion and span?
@@ -18,9 +18,9 @@ This page teaches you the three ideas the whole library is built from. You do no
 uv pip install --prerelease=allow chronologia
 ```
 
-That is everything. You need Python 3.11 or newer. The reckoning core is pure standard library. The natural-language layer needs two small pure-Python helpers.
+That is everything. You need Python 3.11 or newer. The reckoning core is pure standard library. The natural-language layer needs three small pure-Python helpers.
 
-The package **numtag** reads the numbers of most languages. [The language table](languages/index.md) lists them. The package **ovos-spec-tools** loads each language's vocabulary. Nothing here ever talks to the internet.
+The package **numtag** reads the numbers of most languages. [The language table](languages/index.md) lists them and names the reader of each other language. The package **linguatag** reads every language tag. The package **ovos-spec-tools** loads each language's vocabulary. The `test` extra adds the test and benchmark tools. Nothing here ever talks to the internet.
 
 ## Your first extraction (60 seconds)
 

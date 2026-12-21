@@ -10,10 +10,7 @@ see: README.md, docs/getting-started.md, docs/languages/index.md
 
 **chronologia reads a date the way a person wrote it ("the 15th of Ramadan 1446", "next winter", "66 million years ago") and computes across every calendar that people have used.** It works offline, it does not guess, and it says what it cannot know.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/odp_vs_chronologia-dark.svg">
-  <img alt="Strict correct rate per leader locale on the date benches: chronologia is higher than ovos-date-parser in every measured locale." src="img/odp_vs_chronologia.svg">
-</picture>
+![Strict correct rate per leader locale on the date benches: chronologia is higher than ovos-date-parser in every measured locale.](img/odp_vs_chronologia.png)
 
 [`tools/plot_benchmarks.py`](../tools/plot_benchmarks.py) makes this figure from `benchmarks/odp_vs_chronologia.json`. [Benchmarks](benchmarks.md#against-ovos-date-parser) gives the table and the method. The rows are a regression set, not a held-out set.
 
@@ -37,18 +34,29 @@ The result is a **span**: a stretch of time with a start and an end, not an inst
 
 **Two ways in. Pick your track:**
 
-- **First time here, and want a quick result.** Go to [getting-started.md](getting-started.md). It gives a first extraction to copy, six common recipes and the three ideas that everything builds on. Then browse [use-cases.md](use-cases.md) for worked programs in your field.
+- **First time here, and want a quick result.** Go to [getting-started.md](getting-started.md). It gives a first extraction to copy, six common recipes and the three ideas that everything builds on. Then browse [use-cases.md](use-cases.md) for one recipe for each task, and [audiences.md](audiences.md) for worked programs in your field.
 - **Building on the library, and want the full surface.** Start with [design.md](design.md). It covers the JDN hub, the four value types, the scope boundaries, and what the library refuses to do and why. If a result surprises you, go to [troubleshooting.md](troubleshooting.md).
 
 ## The guides, in reading order
 
-Each page ends with links to the previous and the next page in this order.
+Each page above the language provenance pages ends with links to the previous and the next page in this order. The language provenance pages are the exception: after [languages/index.md](languages/index.md), their footers chain by the English name of the language, from Albanian to West Frisian.
 
 ### Orientation
 
 | Guide | What it gives you |
 |---|---|
-| [use-cases.md](use-cases.md) | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers, and voice assistants. The best first read. |
+| [use-cases.md](use-cases.md) | One recipe page for each common task. The best first read. |
+| [task-read-one-date.md](task-read-one-date.md) | You have a sentence that holds one date, and you want the date and the words that are left. |
+| [task-read-every-date.md](task-read-every-date.md) | You have a text with more than one date, and you want each date and the place where it occurs. |
+| [task-ranges.md](task-ranges.md) | You have a phrase with two ends, or one end and the present, and you want one span. |
+| [task-durations.md](task-durations.md) | You have a phrase that gives a length of time, not a date, and you want a `timedelta`. |
+| [task-recurrence.md](task-recurrence.md) | You have a phrase such as "every other monday at 9", and you want a rule and its next dates. |
+| [task-holidays.md](task-holidays.md) | You want "in 2 business days" to skip the holidays of one country, and you want to see those holidays. |
+| [task-candidates.md](task-candidates.md) | A phrase has more than one reading, and you want to see each reading and its score. |
+| [task-refuse.md](task-refuse.md) | A date in the text can also be a place name or a holiday name, and you want to know this or drop the reading. |
+| [task-impossible-dates.md](task-impossible-dates.md) | A phrase names a date that does not exist, and you want the reason, not only `None`. |
+| [task-spoken.md](task-spoken.md) | You have a date or a clock time, and you want the words that a person says aloud. |
+| [audiences.md](audiences.md) | Worked programs for archivists, historians, archaeologists, faith communities, astronomers, engineers, and voice assistants. |
 | [overview.md](overview.md) | Spans and their basis, what the library refuses to compute, the topic of each guide, how correctness is checked, and related projects. |
 | [getting-started.md](getting-started.md) | The three primitives, the JDN number line, the `AstroDate` point, and the `DateSpan` interval, taught from zero. |
 
@@ -66,7 +74,7 @@ Each page ends with links to the previous and the next page in this order.
 | [extraction-refusals.md](extraction-refusals.md) | Why a phrase gives `None`, how to tell a refusal from a bug, impossible dates, and look-alike words. |
 | [extraction-confidence.md](extraction-confidence.md) | The confidence score, the ranked readings of `extract_candidates`, and the `explain` trace. |
 | [troubleshooting.md](troubleshooting.md) | A checklist for a `None` result or an unexpected date, with a runnable check for each cause. |
-| [spoken.md](spoken.md) | `chronologia.spoken` writes a date, a clock time and a year as words. Portuguese has writer data. |
+| [spoken.md](spoken.md) | `chronologia.spoken` writes a date, a clock time and a year as words. [spoken](spoken.md) lists the languages with writer data. |
 | [architecture.md](architecture.md) | One sentence followed through the tokenizer, the number fold, the matcher, the resolver and the composition passes, with the module of each step. |
 | [locale-data.md](locale-data.md) | What each locale data file drives, the contract that the loader checks, and one worked example of adding a word. |
 | [language-coverage.md](language-coverage.md) | The three depth bands of the locales, and the constructions that the early locales omit. |

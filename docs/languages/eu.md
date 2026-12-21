@@ -108,9 +108,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A plural, adverbial or recurring part of the day is not read, so the hour reads in the wrong half. Example (reader `extract_timespan`, lang `eu`, anchor 2017-06-27 13:04): `gogorarazi goizetan medikazioa hartzeko 8etan` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `gogorarazi goizetan medikazioa hartzeko` left over. [#1009](https://github.com/TigreGotico/chronologia/issues/1009)
 
-- A digit clock with a case suffix is not read. Example (reader `extract_timespan`, lang `eu`, anchor 2017-06-27 13:04): `gogorarazi astegun guztietako arratsaldean amari deitzeko 6etan` gives 2017-06-27 12:00 to 2017-06-27 19:00 and `gogorarazi astegun guztietako amari deitzeko 6etan` left over. [#1017](https://github.com/TigreGotico/chronologia/issues/1017)
-
-- A part of the day after a clock or a weekday stays in the remainder. Example (reader `extract_timespan`, lang `eu`, anchor 2017-06-27 13:04): `3:00 gauean` gives 2017-06-28 03:00 to 2017-06-28 03:01 and `gauean` left over. [#1200](https://github.com/TigreGotico/chronologia/issues/1200)
+- `gauean` (at night) after a clock gives the wrong half of the day. Example (reader `extract_timespan`, lang `eu`, anchor 2017-06-27 13:04): `3:00 gauean` gives 2017-06-27 15:00 to 2017-06-27 15:01. [#1200](https://github.com/TigreGotico/chronologia/issues/1200)
 
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `eu`, anchor 2017-06-27 13:04): `duela aste bat` gives 2017-01-02 00:00 to 2017-01-09 00:00 and `duela` left over. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 

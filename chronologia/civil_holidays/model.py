@@ -20,9 +20,11 @@ from datetime import timedelta
 from types import MappingProxyType
 from typing import FrozenSet, Mapping, Optional, Tuple
 
+from chronologia.langtag import resolve_tag
+
 from chronologia.astrodate import BASIS_PREDICTED, AstroDate, DateSpan
 
-from .rules import CATEGORIES, RuleKind
+from .rules import CATEGORIES, DecreeTableRule, RuleKind
 from .shifts import ObservedShift, ShiftPolicy
 
 _log = logging.getLogger(__name__)
@@ -99,8 +101,7 @@ class HolidayRule:
             # rule disagrees with a tabulated year, extrapolating it past the
             # horizon would fabricate a date the table itself contradicts.
             wk = WELL_KNOWN_BY_KEY[self.predict]
-            horizon = getattr(self.kind, "horizon", None)
-            bounds = horizon() if horizon is not None else None
+            bounds = self._horizon()
             if bounds is not None:
                 for y in range(bounds[0], bounds[1] + 1):
                     tabulated = {d for d, _ in self.kind.observances(y)}
@@ -135,19 +136,19 @@ class HolidayRule:
             return False
         return True
 
+    def _horizon(self) -> Optional[Tuple[int, int]]:
+        if isinstance(self.kind, DecreeTableRule):
+            return self.kind.horizon()
+        return None
+
     def past_horizon(self, year: int) -> bool:
         """True when ``year`` is outside this rule's :class:`DecreeTableRule` horizon.
 
         Only a decree-table kind has a horizon; any other kind (computable every
         year) is never "past" one, so this is ``False`` for it.
         """
-        horizon = getattr(self.kind, "horizon", None)
-        if horizon is None:
-            return False
-        bounds = horizon()
-        if bounds is None:
-            return False
-        return year < bounds[0] or year > bounds[1]
+        bounds = self._horizon()
+        return bounds is not None and not bounds[0] <= year <= bounds[1]
 
     def resolve(self, year: int, strict_horizon: bool = False
                 ) -> Tuple[Tuple[AstroDate, str], ...]:
@@ -228,14 +229,11 @@ class CivilHoliday:
         :attr:`name` itself. ``lang`` is matched exactly, then by its primary
         subtag (so ``"pt-BR"`` falls back to ``"pt"``).
         """
-        for table in (self.names, self.translations):
-            if lang in table:
-                return table[lang]
-        base = lang.split("-", 1)[0]
-        if base != lang:
+        key = resolve_tag(lang)
+        for candidate in (lang, key, key.split("-")[0]):
             for table in (self.names, self.translations):
-                if base in table:
-                    return table[base]
+                if candidate in table:
+                    return table[candidate]
         return self.name
 
     def to_json(self) -> dict:

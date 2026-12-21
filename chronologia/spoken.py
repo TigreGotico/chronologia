@@ -1,7 +1,8 @@
 """The spoken form of a date, a clock time or a year.
 
 Each function takes a BCP 47 tag. A lect tag (``pt-PT-x-lisbon``) falls back
-to its base. The output is words only. The language rules are data in
+to its base. A region that the data does not list falls back to the language
+(RFC 4647 lookup: ``es-GQ`` reads as ``es``). The output is words only. The language rules are data in
 ``chronologia/locale/<lang>/spoken.json``, and every number word comes from
 ``numtag.spell``.
 
@@ -16,6 +17,7 @@ from typing import Optional
 
 from numtag import SpokenForm, spell
 
+from chronologia.langtag import resolve_tag
 from chronologia.version import VERSION_STR
 
 _LOCALE_DIR = os.path.join(os.path.dirname(__file__), "locale")
@@ -33,12 +35,8 @@ class UnsupportedForm(ValueError):
 
 def _base_tag(tag: str) -> tuple:
     """(language, region) of a tag, with the private-use part removed."""
-    parts = tag.strip().replace("_", "-").split("-")
-    if "x" in (p.lower() for p in parts):
-        parts = parts[:[p.lower() for p in parts].index("x")]
-    region = next((p.upper() for p in parts[1:]
-                   if len(p) == 2 and p.isalpha()), None)
-    return parts[0].lower(), region
+    language, _, region = resolve_tag(tag, "spoken.json").partition("-")
+    return language, region.upper() or None
 
 
 @lru_cache(maxsize=None)
@@ -56,7 +54,11 @@ def _tag_rules(language: str, key: str) -> Optional[dict]:
     rules = _rules_for(language)
     if rules is None or key not in rules["tags"]:
         return None
-    return {**rules, **rules.get("regions", {}).get(key, {})}
+    regions = rules.get("regions", {})
+    block = regions.get(key, {})
+    if isinstance(block, str):
+        block = regions[block]
+    return {**rules, **block}
 
 
 def _rules(tag: str, form: str) -> tuple:
@@ -64,6 +66,9 @@ def _rules(tag: str, form: str) -> tuple:
     language, region = _base_tag(tag)
     key = language if region is None else f"{language}-{region}"
     rules = _tag_rules(language, key)
+    if rules is None and key != language:
+        key = language
+        rules = _tag_rules(language, key)
     if rules is None:
         raise UnsupportedForm(tag, form, "this language")
     return rules, key
@@ -86,14 +91,110 @@ def revision() -> str:
 
 
 def _number(value: int, tag: str, gender: str,
-            form: SpokenForm = SpokenForm.CARDINAL) -> str:
-    return spell(str(value), tag, form=form, gender=gender)[0].text
+            form: SpokenForm = SpokenForm.CARDINAL,
+            case: Optional[str] = None, reason: Optional[str] = None,
+            names: Optional[list] = None) -> str:
+    """The spelling whose variant names equal ``names``, else the first one
+    with the given reason, else the best spelling."""
+    spellings = spell(str(value), tag, form=form, gender=gender, case=case)
+    if names is not None:
+        wanted = frozenset(names)
+        named = next((s.text for s in spellings if s.names == wanted), None)
+        if named is not None:
+            return named
+    return next((s.text for s in spellings if s.reason.value == reason),
+                spellings[0].text)
 
 
 def _count(value: int, unit: str, gender: str, tag: str, rules: dict) -> str:
     singular, plural = rules["units"][unit]
     one = value == 1 or (value == 0 and not rules["zero_is_plural"])
     return f"{_number(value, tag, gender)} {singular if one else plural}"
+
+
+def _year(year: int, tag: str, rules: dict,
+          case: Optional[str] = None) -> str:
+    """The year as one cardinal, or as hundreds where the language says so."""
+    spec = rules.get("year_hundreds")
+    if str(year) in rules.get("year_exact", ()):
+        words = rules["year_exact"][str(year)]
+    elif "year_form" in rules:
+        words = spell(str(year), tag, form=SpokenForm(rules["year_form"]),
+                      case=case)[0].text
+    elif spec is None or not spec["from"] <= year <= spec["to"] \
+            or any(a <= year <= b for a, b in spec.get("skip", [])):
+        words = _number(year, tag, rules["year_gender"], case=case,
+                        names=rules.get("year_spelling"))
+    else:
+        high, low = divmod(year, 100)
+        words = _number(high, tag, rules["year_gender"]) + spec["word"]
+        if low >= spec.get("pair_low", 100):
+            words = _number(high, tag, rules["year_gender"]) + " " + \
+                _number(low, tag, rules["year_gender"])
+        elif low:
+            one = _number(1, tag, rules["year_gender"])
+            tail = _number(low, tag, rules["year_gender"])
+            prefix = spec.get("low_prefix", "") if low < 10 else ""
+            words += spec.get("joiner", "") + prefix + (
+                spec["one"] if tail == one and "one" in spec else tail)
+        else:
+            words += spec.get("round", "")
+    final = rules.get("year_final")
+    if final:
+        head, _, last = words.rpartition(" ")
+        words = f"{head} {final.get(last, last)}".strip()
+    return words
+
+
+def _decline(words: str, endings: list) -> str:
+    """The last word with its first matching [old, new] ending replaced, for a
+    language whose numtag lexicon has no case."""
+    head, _, last = words.rpartition(" ")
+    old, new = next(e for e in endings if last.endswith(e[0]))
+    return f"{head} {last[:-len(old)]}{new}".strip()
+
+
+def _ordinal_year(year: int, tag: str, case: Optional[str],
+                  rules: dict) -> str:
+    """The year as an ordinal in the case, with the noun of that case."""
+    spec = rules["year_ordinal"]
+    endings = spec.get("endings", {}).get(case)
+    try:
+        if endings:
+            words = _decline(_number(year, tag, spec["gender"],
+                                     SpokenForm.ORDINAL), endings)
+        else:
+            words = _number(year, tag, spec["gender"], SpokenForm.ORDINAL,
+                            case)
+    except ValueError:
+        raise UnsupportedForm(tag, "year", f"case {case!r}") from None
+    noun = spec["nouns"].get(case)
+    return f"{words} {noun}" if noun else words
+
+
+def _hour_number(value: int, tag: str, gender: Optional[str], rules: dict,
+                 case: Optional[str] = None) -> str:
+    """The hour as its own word, an ordinal ("hour_form") or a cardinal. The
+    form "ordinal_from_one" has no zero, so the hour 0 stays a cardinal."""
+    word = rules.get("hour_words", {}).get(str(value))
+    if word:
+        return word
+    kind = rules.get("hour_form")
+    form = SpokenForm.ORDINAL if kind == "ordinal" \
+        or kind == "ordinal_from_one" and value else SpokenForm.CARDINAL
+    return _number(value, tag, gender, form, case)
+
+
+def _named_hour(hour: int, rules: dict) -> Optional[str]:
+    """The word that replaces the hour and its noun: "midi", "minuit"."""
+    return rules.get("hour_names", {}).get(str(hour))
+
+
+def _hour_noun(value: int, noun) -> str:
+    """The noun after an hour: a string, or [singular, plural]."""
+    if isinstance(noun, list):
+        return noun[0] if value == 1 else noun[1]
+    return noun
 
 
 def _check_year(year: int):
@@ -135,40 +236,218 @@ def _refuse(tag: str, form: str, **marks):
 def spoken_date(tag: str, *, day: Optional[int] = None,
                 month: Optional[int] = None, year: Optional[int] = None,
                 weekday: Optional[int] = None, case: Optional[str] = None,
-                declension: Optional[str] = None) -> str:
+                declension: Optional[str] = None,
+                standalone: bool = False) -> str:
     """The spoken form of a full or partial date.
 
     A day alone gives the day reading, a month alone the month name and a
     weekday alone the weekday name.
     ``weekday`` is 0 for Monday, as ``datetime.weekday()``.
+    ``standalone`` gives the form that fills a sentence slot with no word
+    before it: "Mittwoch, vierter März".
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
-    _refuse(tag, "date", case=case, declension=declension)
-    words = []
+    day_case = rules.get("day_case")
+    if day_case is None:
+        _refuse(tag, "date", case=case, declension=declension)
+    elif standalone and declension is None and case is None:
+        declension = day_case.get("standalone_declension")
+    elif declension is not None and declension not in day_case["declensions"]:
+        raise UnsupportedForm(tag, "date", f"declension {declension!r}")
+    fields = {}
     if day is not None:
         form = SpokenForm.ORDINAL if day in rules["day_ordinal"] \
             else SpokenForm.CARDINAL
-        words.append(_number(day, base, rules["year_gender"], form))
+        if str(day) in rules.get("day_words", {}):
+            fields["day"] = rules["day_words"][str(day)]
+        elif day_case is None:
+            fields["day"] = _number(day, base, rules["year_gender"], form)
+        else:
+            try:
+                reason = day_case["declensions"][
+                    declension or day_case["default_declension"]]
+                fields["day"] = _number(day, base, day_case["gender"], form,
+                                        case or day_case["default"], reason)
+            except ValueError:
+                detail = f"case {case or day_case['default']!r}"
+                raise UnsupportedForm(tag, "date", detail) from None
     if month is not None:
-        words.append(rules["months"][month - 1])
+        months = rules.get("months_day", rules["months"]) \
+            if day is not None else rules["months"]
+        fields["month"] = months[month - 1]
     if year is not None:
-        words.append(_number(year, base, rules["year_gender"]))
-    date = f" {rules['date_joiner']} ".join(words)
+        fields["year"] = _ordinal_year(year, base, rules["year_ordinal"][
+            "date_case"], rules) if "year_ordinal" in rules \
+            else _year(year, base, rules, rules.get("date_year_case"))
+    order = rules.get("date_order", ("day", "month", "year"))
+    date = _join_date([(f, fields[f]) for f in order if f in fields], rules)
     if weekday is not None:
-        date = f"{rules['weekdays'][weekday]} {date}".rstrip()
+        name = rules["weekdays"][weekday]
+        separator = rules.get("weekday_separator", " ") \
+            if standalone and date else " "
+        date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
+            else f"{name}{separator}{date}".rstrip()
     return date
 
 
-def _day_period(hour: int, rules: dict) -> str:
-    return [word for start, word in rules["day_periods"] if hour >= start][-1]
+def _join_date(fields: list, rules: dict) -> str:
+    """The (name, words) fields with the joiner, elided before a vowel when the
+    language says so ("d'abril"). A joiner given as a map is keyed by the two
+    field names ("day month") and is empty for the other pairs."""
+    joiner = rules["date_joiner"]
+    elision = rules.get("joiner_elision")
+    date, last = "", None
+    for name, word in fields:
+        if last is None:
+            date = word
+        elif elision and word[0] in elision["before"]:
+            date += elision["form"] + word
+        else:
+            between = joiner if isinstance(joiner, str) \
+                else joiner.get(f"{last} {name}", "")
+            date += f" {between} {word}" if between else f" {word}"
+        last = name
+    return date
+
+
+def _day_period(hour: int, minute: int, rules: dict) -> str:
+    """The last period that starts at or before the time. An entry is
+    [hour, word] or [hour, word, minute]."""
+    return [word for start, word, *at in rules["day_periods"]
+            if (hour, minute) >= (start, *at)][-1]
+
+
+class _Words(dict):
+    """The words a phrase template can name, spelled when first used."""
+
+    def __init__(self, hour: int, minute: int, entry: dict, tag: str,
+                 rules: dict, shown: Optional[int] = None):
+        super().__init__()
+        self.hour, self.minute, self.entry = hour, minute, entry
+        self.shown = hour % 12 or 12 if shown is None else shown
+        self.tag, self.rules = tag, rules
+        self.named = False
+        self.lead = None
+        self.names_next = False
+
+    def _hour(self, value: int) -> str:
+        phrase = self.rules.get("phrase", {})
+        gender = phrase["hour_gender"] if "hour_gender" in phrase \
+            else self.rules["hour_gender"]
+        return _hour_number(value, self.tag, gender, self.rules)
+
+    def _ordinal(self, value: int) -> str:
+        spec = self.rules["phrase"]["ordinal"]
+        return _number(value, self.tag, spec["gender"], SpokenForm.ORDINAL,
+                       self.entry.get("ord_case", spec["case"]))
+
+    def _hours(self, hour: int, shown: int) -> str:
+        """The named hour, or the number and the noun."""
+        named = _named_hour(hour, self.rules)
+        if named:
+            self.named = True
+            return named
+        noun = _hour_noun(shown, self.rules["digits"]["hour_word"])
+        return f"{_number(shown, self.tag, self.rules['hour_gender'])} {noun}"
+
+    def __missing__(self, key: str) -> str:
+        shown = self.shown
+        following = shown % 12 + 1
+        if self.lead is None and key in (
+                "hour", "next", "hours", "ord", "next_ord", "next_hours",
+                "half"):
+            self.lead = following if key.startswith("next") else shown
+        if key in ("next", "next_ord", "next_hours", "half", "article_next"):
+            self.names_next = True
+        if key == "hour":
+            words = self._hour(shown)
+        elif key == "next":
+            words = self._hour(following)
+        elif key == "hours":
+            words = self._hours(self.hour, shown)
+        elif key == "ord":
+            words = self._ordinal(shown)
+        elif key == "next_ord":
+            words = self._ordinal(following)
+        elif key == "next_hours":
+            words = self._hours((self.hour + 1) % 24, following)
+        elif key == "half":
+            half = self.rules["phrase"]["half"]
+            next_hour = self._hour(following)
+            words = half["prefix"] + half["fuse"].get(next_hour, next_hour)
+        elif key in ("article", "article_next"):
+            articles = self.rules["phrase"]["articles"]
+            number = shown if key == "article" else following
+            words = articles.get(str(number), articles["default"])
+        else:
+            scale, offset = self.entry["n"]
+            words = _number(scale * self.minute + offset, self.tag,
+                            self.entry.get("n_gender",
+                                           self.rules["count_gender"]),
+                            case=self.entry.get(
+                                "n_case", self.rules.get("count_case")))
+        self[key] = words
+        return words
+
+
+def _table_entry(minute: int, table: list) -> dict:
+    """The first entry that lists the minute, spans it, or has neither key."""
+    for entry in table:
+        if "at" in entry:
+            if minute in entry["at"]:
+                return entry
+        elif "from" in entry:
+            if entry["from"] <= minute <= entry["to"]:
+                return entry
+        else:
+            return entry
+    raise ValueError(f"no phrase entry for minute {minute}")
+
+
+def _on_the_hour(speak: str, phrase: dict, tag: str) -> str:
+    if "on_the_hour" not in phrase:
+        raise UnsupportedForm(tag, "time", "the whole hour in the phrase"
+                              " style without a day period")
+    return f"{speak} {phrase['on_the_hour']}" if phrase["on_the_hour"] \
+        else speak
+
+
+def _phrase_table(hour: int, minute: int, period: bool, tag: str,
+                  rules: dict) -> tuple:
+    """A phrase from the first table entry that holds the minute, and the
+    hour that leads it (None when the phrase holds its article)."""
+    phrase = rules["phrase"]
+    entry = _table_entry(minute, phrase["table"])
+    shown = hour % 12 or 12
+    named = {"refuse_hour": shown, "refuse_next": shown % 12 + 1}
+    for key, value in named.items():
+        if value in entry.get(key, ()):
+            raise UnsupportedForm(tag, "time", f"the phrase style at {hour}:"
+                                  f"{minute:02}, which names the hour {value}")
+    template = entry["named"] if "named" in entry \
+        and _named_hour(hour, rules) else entry["text"]
+    words = _Words(hour, minute, entry, tag, rules)
+    speak = template.format_map(words)
+    if minute == 0 and not period:
+        speak = _on_the_hour(speak, phrase, tag)
+    if period and not words.named:
+        if words.names_next and rules.get("period_of") == "named_hour":
+            hour, minute = (hour + 1) % 24, 0
+        speak += " " + _day_period(hour, minute, rules)
+    held = "article" in words or "article_next" in words
+    return speak, None if held else words.lead
 
 
 def _phrase(hour: int, minute: int, period: bool, tag: str,
-            rules: dict) -> str:
-    """The conversational 12-hour reading: "duas e meia da tarde"."""
+            rules: dict) -> tuple:
+    """The conversational 12-hour reading: "duas e meia da tarde", and the
+    hour that leads it."""
     phrase = rules["phrase"]
+    if "table" in phrase:
+        return _phrase_table(hour, minute, period, tag, rules)
     spoken_hour = hour
+    clock_minute = minute
     if minute in phrase["before_minutes"]:
         minute -= 60
         spoken_hour = (hour + 1) % 24
@@ -189,25 +468,85 @@ def _phrase(hour: int, minute: int, period: bool, tag: str,
         speak += f" {phrase['before']} " + _number(-minute, tag,
                                                    rules["count_gender"])
     if minute == 0 and not period:
-        if "on_the_hour" not in phrase:
-            raise UnsupportedForm(tag, "time", "the whole hour in the phrase"
-                                  " style without a day period")
-        speak += " " + phrase["on_the_hour"]
+        speak = _on_the_hour(speak, phrase, tag)
     if period and spoken_hour not in (0, 12):
-        speak += " " + _day_period(hour, rules)
+        if spoken_hour != hour and rules.get("period_of") == "named_hour":
+            speak += " " + _day_period(spoken_hour, 0, rules)
+        else:
+            speak += " " + _day_period(hour, clock_minute, rules)
+    return speak, spoken_hour % 12 or 12
+
+
+def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
+            rules: dict, case: Optional[str] = None) -> str:
+    """The clock as numbers when the language names the hour: "veertien uur
+    dertig", "diecinueve horas", "catorce cero cuatro", "midi cinq"."""
+    digits = rules["digits"]
+    if shown in digits.get("refuse_hours", ()) \
+            or minute in digits.get("refuse_minutes", ()):
+        raise UnsupportedForm(tag, "time", f"the digits style at {shown}:"
+                              f"{minute:02}, which no source reads")
+    if "table" in digits:
+        entry = _table_entry(minute, digits["table"])
+        return entry["text"].format_map(
+            _Words(hour, minute, entry, tag, rules, shown))
+    speak = _named_hour(hour, rules)
+    if speak is None:
+        try:
+            speak = _hour_number(shown, tag, rules["hour_gender"], rules,
+                                 case or digits.get("hour_case"))
+        except ValueError:
+            raise UnsupportedForm(tag, "time", f"case {case!r}" if case
+                                  else f"the hour {shown}") from None
+        if clock == "24h" and shown < 10 and "hour_zero_24h" in digits:
+            speak = digits["hour_zero_24h"] + " " + speak
+        if clock in digits["hour_word_clocks"] \
+                and shown not in digits["bare_hours"] \
+                and (minute == 0 or digits["hour_word_minutes"]):
+            noun = digits["hour_word_24h"] if clock == "24h" \
+                and "hour_word_24h" in digits else digits["hour_word"]
+            speak += " " + _hour_noun(shown, noun)
+        prefix = digits.get("hour_prefix", "")
+        if isinstance(prefix, dict):
+            prefix = prefix.get(str(shown), "")
+        speak = prefix + speak
+    if minute:
+        if "minute_and" in digits:
+            speak += " " + digits["minute_and"]
+        if minute < 10 and digits["minute_zero"]:
+            speak += " " + digits["minute_zero"]
+        speak += " " + _number(minute, tag, rules["count_gender"], case=case)
+        if "minute_noun" in digits:
+            speak += " " + digits["minute_noun"]
+    elif "whole_hour" in digits:
+        speak += " " + digits["whole_hour"]
     return speak
 
 
 def spoken_time(tag: str, hour: int, minute: int = 0,
                 second: Optional[int] = None, *, clock: str = "24h",
                 style: str = "digits", period: bool = False,
-                case: Optional[str] = None) -> str:
+                case: Optional[str] = None,
+                standalone: bool = False) -> str:
     """The spoken form of a clock time.
 
-    ``style`` is "digits" (the clock as numbers), "units" (with the words
+    ``style`` is "digits" (the clock as numbers), "units" (where the language has it, with the words
     for hour, minute and second) or "phrase" (the 12-hour conversational
     reading). ``period`` says the part of the day on the 12h clock.
+    ``standalone`` gives the form that fills a sentence slot with no word
+    before it: "las siete y cinco".
     """
+    speak, lead, rules = _time(tag, hour, minute, second, clock, style,
+                               period, case)
+    articles = rules.get("time_article")
+    if standalone and articles and lead is not None:
+        speak = f"{articles.get(str(lead), articles['default'])} {speak}"
+    return speak
+
+
+def _time(tag: str, hour: int, minute: int, second: Optional[int],
+          clock: str, style: str, period: bool, case: Optional[str]) -> tuple:
+    """The reading, the hour number that leads it, and the rules."""
     rules, base = _rules(tag, "time")
     if not 0 <= hour <= 23 or not 0 <= minute <= 59 \
             or (second is not None and not 0 <= second <= 59):
@@ -220,16 +559,26 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
         raise ValueError(f"unknown style {style!r}")
     if period and clock != "12h":
         raise ValueError("a day period needs the 12h clock")
-    _refuse(tag, "time", case=case)
+    if period and "day_periods" not in rules:
+        raise UnsupportedForm(tag, "time", "a day period")
+    if "time_case" not in rules or style != "digits":
+        _refuse(tag, "time", case=case)
+    if clock == "12h" and period and minute == 0 and second is None \
+            and str(hour) in rules.get("exact_periods", {}):
+        return rules["exact_periods"][str(hour)], hour % 12 or 12, rules
     if style == "phrase":
         if clock != "12h" or second is not None:
             detail = f"the phrase style on the {clock} clock"
             raise UnsupportedForm(tag, "time", detail if second is None
                                   else detail + " with seconds")
-        return _phrase(hour, minute, period, base, rules)
+        if "phrase" not in rules:
+            raise UnsupportedForm(tag, "time", "the phrase style")
+        return (*_phrase(hour, minute, period, base, rules), rules)
     shown = hour if clock == "24h" else hour % 12 or 12
-    hours = _count(shown, "hour", rules["hour_gender"], base, rules)
     if style == "units":
+        if "units" not in rules:
+            raise UnsupportedForm(tag, "time", "the units style")
+        hours = _count(shown, "hour", rules["hour_gender"], base, rules)
         parts = [hours]
         if minute:
             parts.append(_count(minute, "minute", rules["count_gender"],
@@ -245,17 +594,31 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
             raise UnsupportedForm(tag, "time",
                                   f"the digits style on the {clock} clock"
                                   " with seconds")
-        if minute:
+        if "digits" in rules:
+            try:
+                speak = _digits(hour, shown, minute, clock, base, rules, case)
+            except ValueError:
+                if case is None:
+                    raise
+                raise UnsupportedForm(tag, "time", f"case {case!r}") from None
+        elif minute:
             speak = _number(shown, base, rules["hour_gender"]) \
                 + f" {rules['and']} " \
                 + _number(minute, base, rules["count_gender"])
+        elif rules["hour_noun"]:
+            speak = _count(shown, "hour", rules["hour_gender"], base, rules)
         else:
-            speak = hours
+            speak = _number(shown, base, rules["hour_gender"])
     if clock == "12h" and period:
-        if minute == 0 and second is None and hour in (0, 12):
-            return rules["midnight"] if hour == 0 else rules["noon"]
-        speak += " " + _day_period(hour, rules)
-    return speak
+        if "midnight" in rules and minute == 0 and second is None \
+                and hour in (0, 12):
+            return rules["midnight"] if hour == 0 else rules["noon"], \
+                hour % 12 or 12, rules
+        if not _named_hour(hour, rules):
+            period = _day_period(hour, minute, rules)
+            speak = f"{period} {speak}" if rules.get("period_first") \
+                else f"{speak} {period}"
+    return speak, shown, rules
 
 
 def spoken_year(tag: str, year: int, *, ordinal: bool = False,
@@ -266,5 +629,9 @@ def spoken_year(tag: str, year: int, *, ordinal: bool = False,
     _check_year(year)
     if ordinal:
         raise UnsupportedForm(tag, "year", "an ordinal year")
+    if "year_ordinal" in rules:
+        _refuse(tag, "year", declension=declension)
+        return _ordinal_year(year, base, case or rules["year_ordinal"][
+            "default"], rules)
     _refuse(tag, "year", case=case, declension=declension)
-    return _number(year, base, rules["year_gender"])
+    return _year(year, base, rules)

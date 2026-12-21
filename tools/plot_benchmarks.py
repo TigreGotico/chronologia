@@ -5,7 +5,7 @@
 The input is the per-bench summary TSV of the date bench scorer
 (columns bench, side, lang, n, chronologia_correct, odp029_correct, ...).
 The script writes docs/benchmarks/odp_vs_chronologia.json, the figure
-docs/img/odp_vs_chronologia{.json,.svg,-dark.svg}, and the figure and the
+docs/img/odp_vs_chronologia{.json,.png}, and the figure and the
 table between the odp-table markers in docs/benchmarks.md.
 """
 import csv
@@ -107,11 +107,8 @@ def table(data):
 
 
 def block(data):
-    picture = ("<picture>\n"
-               '  <source media="(prefers-color-scheme: dark)" srcset="img/odp_vs_chronologia-dark.svg">\n'
-               f'  <img alt="{alt(figure_data(data))}" src="img/odp_vs_chronologia.svg">\n'
-               "</picture>")
-    return f"{picture}\n\n{table(data)}"
+    image = f"![{alt(figure_data(data))}](img/odp_vs_chronologia.png)"
+    return f"{image}\n\n{table(data)}"
 
 
 def rendered_page(data):

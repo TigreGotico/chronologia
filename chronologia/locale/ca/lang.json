@@ -33,6 +33,8 @@
         "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM? ZONE?",
         "at? at HOUR of? article? MERIDIEM? ZONE?",
         "at? at HOUR oclock of? article? MERIDIEM? ZONE?",
+        "at? at? HOUR oclock? CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR oclock of? article? MERIDIEM ZONE?",
         "at? HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR MERIDIEM ZONE?",
         "at? LANDMARK of? article? MERIDIEM? ZONE?",
@@ -40,6 +42,10 @@
         "at? at CLOCK oclock of? article? MERIDIEM ZONE?",
         "at? CLOCK of? article? MERIDIEM ZONE?",
         "at? at? CLOCK MERIDIEM? ZONE?"
+      ],
+      "lead_orders": [
+        "at? at? HOUR oclock? CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR oclock of? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },

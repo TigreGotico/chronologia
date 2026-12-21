@@ -1,41 +1,30 @@
 """Cosmological reckoning: span-valued epochs and parameter-set variants.
 
-Deep-time on Earth (:mod:`chronologia.periods`, :func:`chronologia.eras.resolve_bp`)
-already places million- and billion-year dates on the Before-Present axis with
-their uncertainty carried as span *width*.  Cosmology pushes two things past
-what that machinery assumed, and this module adds exactly those two mechanisms:
+Deep-time dates already sit on the Before-Present axis with their uncertainty
+carried as span width (:mod:`chronologia.periods`,
+:func:`chronologia.eras.resolve_bp`).  This module adds two mechanisms.
 
-1. **Span-valued era epochs** (:class:`UncertainEra`).  Every earthly epoch is a
-   fixed instant; the Big Bang is not.  Its position — 13.787 ± 0.020 Gyr
-   before present (Planck 2018) — is *itself* an interval, so an era counted
-   from it must propagate the epoch's own uncertainty into every date it
-   resolves.  :func:`resolve_cosmic` does this by **interval arithmetic**: the
-   epoch's ±20 Myr and the value's significant-figure width simply **add**
-   (Section "combination rule" below).
+1. Span-valued era epochs (:class:`UncertainEra`).  The Big Bang is 13.787 +-
+   0.020 Gyr before present (Planck 2018), itself an interval.
+   :func:`resolve_cosmic` uses interval arithmetic: the epoch's uncertainty and
+   the value's significant-figure width add.
 
-2. **Cosmology parameter-set variants** (:class:`CosmologyParams`).  Converting
-   a redshift to a lookback time is not a single computation — it depends on the
-   Hubble constant, which two careful measurements disagree about (the *Hubble
-   tension*): Planck's CMB value 67.4 and the SH0ES local distance-ladder value
-   73.04 km/s/Mpc.  Rather than pick a winner, the library **ships both as named
-   variants** and makes :func:`lookback_time` take a ``cosmology=`` argument, so
-   the disagreement is expressed by calling it twice.
+2. Cosmology parameter sets (:class:`CosmologyParams`).  Lookback time depends
+   on the Hubble constant, where Planck's CMB value (67.4) and the SH0ES
+   distance-ladder value (73.04 km/s/Mpc) disagree.  Both ship as named
+   variants and :func:`lookback_time` takes a ``cosmology=`` argument.
 
-Sources (cited):
+Sources:
 
-* Planck 2018 (arXiv:1807.06209):
-  H0 = 67.4 ± 0.5 km/s/Mpc, Ωm = 0.315 ± 0.007 (flat ⇒ ΩΛ = 0.685).
-* Wikipedia, "Age of the universe" — the Planck 2018 age 13.787 ± 0.020 Gyr.
-* Riess et al. 2022 (SH0ES, arXiv:2112.04510):
-  H0 = 73.04 ± 1.04 km/s/Mpc, a 5σ tension with Planck.
-* Wikipedia, "Recombination (cosmology)" — recombination at ~380,000 yr.
-* Wikipedia, "Chronology of the universe" — Planck-epoch and reionization
-  boundary times.
+* Planck 2018 (arXiv:1807.06209): H0 = 67.4 +- 0.5 km/s/Mpc, Om = 0.315 +-
+  0.007 (flat, OL = 0.685).
+* Wikipedia, "Age of the universe": 13.787 +- 0.020 Gyr.
+* Riess et al. 2022, SH0ES (arXiv:2112.04510): H0 = 73.04 +- 1.04 km/s/Mpc.
+* Wikipedia, "Recombination (cosmology)": about 380,000 yr.
+* Wikipedia, "Chronology of the universe": Planck-epoch and reionization times.
 
-The lookback integral is flat-ΛCDM only and neglects radiation; that limit is
-stated where it bites (the z→∞ gold, below).  Sagan's Cosmic Calendar is a
-*presentation* affine map and lives in ``docs/mars-and-beyond.md`` as a runnable
-example, not in this core.
+The lookback integral is flat LambdaCDM and neglects radiation.  Sagan's Cosmic
+Calendar is a presentation map and lives in ``docs/mars-and-beyond.md``.
 """
 from __future__ import annotations
 

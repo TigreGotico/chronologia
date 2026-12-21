@@ -119,7 +119,8 @@ if TYPE_CHECKING:
                                      RecurrenceResult, TimeMention, explain,
                                      extract_candidates, extract_duration,
                                      extract_recurrence, extract_timespan,
-                                     extract_timespans)
+                                     extract_timespans, Reason)
+    from chronologia.extract.confidence import REASON_CONFIDENCE
     from chronologia.events import Event, extract_event
     from chronologia.extract.impossible import ImpossibleDateError
     from chronologia.ical import from_ical, to_ical
@@ -249,6 +250,10 @@ _EXPORTS = {
         "Candidate", "DateSpanResult", "DurationResult", "RecurrenceResult",
         "TimeMention", "explain", "extract_candidates", "extract_duration",
         "extract_recurrence", "extract_timespan", "extract_timespans",
+        "Reason",
+    ),
+    "chronologia.extract.confidence": (
+        "REASON_CONFIDENCE",
     ),
     "chronologia.events": (
         "Event", "extract_event",

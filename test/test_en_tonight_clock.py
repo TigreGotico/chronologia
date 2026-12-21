@@ -56,18 +56,18 @@ CASES = [
      datetime(2017, 6, 28, 7, 0), "evening is busy"),
     ("en", "call me at 7 tomorrow, evening is busy", TUE,
      datetime(2017, 6, 28, 7, 0), "call me evening is busy"),
+    # ruling 40: a night word names the night that starts on the day's evening
+    ("en", "at 2 tomorrow night", TUE, datetime(2017, 6, 29, 2, 0), ""),
+    ("en", "at 12 tomorrow night", TUE, datetime(2017, 6, 29, 0, 0), ""),
+    ("en", "at 12 on friday night", TUE, datetime(2017, 7, 1, 0, 0), ""),
     # a part of the day that cannot hold the hour stays in the remainder
-    ("en", "at 2 tomorrow night", TUE, datetime(2017, 6, 28, 2, 0), "night"),
-    ("en", "at 12 tomorrow night", TUE, datetime(2017, 6, 28, 12, 0),
-     "night"),
-    ("en", "at 12 on friday night", TUE, datetime(2017, 6, 30, 12, 0),
-     "night"),
     ("pt", "às 2 amanhã à noite", TUE, datetime(2017, 6, 28, 2, 0),
      "à noite"),
     ("fr", "à 2 heures demain soir", TUE, datetime(2017, 6, 28, 2, 0),
      "soir"),
     ("de", "um 9 heute nacht", TUE, datetime(2017, 6, 27, 9, 0), "nacht"),
-    ("de", "um 12 heute nacht", TUE, datetime(2017, 6, 27, 12, 0), "nacht"),
+    # ruling 40: midnight at the end of the evening
+    ("de", "um 12 heute nacht", TUE, datetime(2017, 6, 28, 0, 0), ""),
     ("de", "um 11 morgen nacht", TUE, datetime(2017, 6, 28, 11, 0), "nacht"),
     ("en", "at 9 tomorrow night", TUE, datetime(2017, 6, 28, 21, 0), ""),
     # never before the anchor: said at 05:59, the coming night
@@ -86,16 +86,16 @@ CASES = [
     ("de", "wie ist das wetter am mittwoch um 11 uhr mittags",
      datetime(2017, 6, 27), datetime(2017, 6, 28, 11, 0),
      "wie ist das wetter"),
-]
-
-# rows of the issue that still read wrong
-OPEN = [
     ("de", "setze den frisörtermin auf halb neun am abend",
      datetime(2017, 6, 27), datetime(2017, 6, 27, 20, 30),
      "setze den frisörtermin auf"),
     ("de", "wie ist das wetter am mittwoch um 7 uhr 30 am abend",
      datetime(2017, 6, 27), datetime(2017, 6, 28, 19, 30),
      "wie ist das wetter"),
+]
+
+# rows of the issue that still read wrong
+OPEN = [
     ("es", "tarde a las 4:30", datetime(2026, 10, 17, 12, 0),
      datetime(2026, 10, 17, 16, 30), ""),
     ("it", "stasera 10", datetime(2026, 10, 17, 12, 0),

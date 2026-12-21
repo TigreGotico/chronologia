@@ -128,6 +128,10 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # Whether an inverted exclamation mark "¡" stood between the previous
+    # token (or the start of the utterance) and this one: the token opens
+    # an exclamation.
+    exclaim_before: bool = False
     # Whether exactly one ASCII space, and nothing else, stood between the
     # previous token and this one.  A newline, a tab or a dropped dash,
     # ellipsis or punctuation mark clears it.
@@ -224,6 +228,9 @@ class Conventions:
     week_start: str = "monday"
     dmy: bool = True
     hemisphere: Optional[str] = None
+    # Year a summer named with one year belongs to: "start" is the year it
+    # begins in, "end" the year it ends in (a southern summer spans New Year).
+    season_year: str = "start"
     prefer_future: bool = True
     # First day of the two-day weekend, as a Python weekday() index
     # (Monday=0).  The default 5 (Saturday) gives the Sat-Sun weekend of most
@@ -261,6 +268,10 @@ class Conventions:
     # "12 Uhr" with no day-part word names noon: DWDS, "Mittag", 1a: "Mitte des
     # Tages, (etwa) 12 Uhr".  Midnight takes a night word ("zwölf Uhr nachts").
     lone_twelve_noon: bool = False
+    # A clock with the clock word ("Uhr") reads on the 24-hour clock. DIN 5008
+    # covers the written digit form only; spelled forms follow the benchmark
+    # gold, and spoken German also uses "Uhr" with the 12-hour count.
+    clock_word_24h: bool = False
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
@@ -337,6 +348,19 @@ class Conventions:
     # ``*_adjective.voc``) right before an indefinite business-day count does
     # not make it a count: "com tanto sol, um dia útil custa mais".
     business_article_skips_word_classes: bool = False
+    # An indefinite article before a business-day unit counts one day only
+    # after a lead word (``in``, ``after``, a future direction word, ``marker_business_lead.voc``)
+    # within two tokens, or before a word from ``marker_business_trail.voc``
+    # ("einen Werktag später"): "depois de um dia útil tão cansativo" names a
+    # kind of day.
+    business_article_needs_lead: bool = False
+    # The lowest spoken hour a NIGHT word moves into the evening half.  The
+    # default 6 keeps the Arabic band split (ليل: 1-5 the small hours, 6-11
+    # the late evening).  A locale whose night word does not reach that far
+    # into the evening sets it higher: in Danish "klokken seks om natten" is
+    # not said and 18:00-22:00 is "om aftenen", so da sets 11 and a spoken
+    # hour from 6 up to the floor beside a night word names no time.
+    night_pm_floor: int = 6
 
 
 @dataclass(frozen=True)
@@ -437,6 +461,12 @@ class LangSpec:
     # Subordinators and relative words ("that", "que", "dat").  A clock after
     # one belongs to the subordinate clause, not to a day before it.
     subordinators: FrozenSet[str] = field(default_factory=frozenset)
+    # pt cues of "até hoje" as "to this day": verbs after a fronted "até
+    # hoje", memory verbs directly before it, and the clause words that
+    # make a fronted "até hoje" a limit.
+    persistive_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    persistive_memory_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    persistive_blockers: FrozenSet[str] = field(default_factory=frozenset)
     # Singular articles after a clock preposition ("a la" in es, ca): they
     # time the hour one only, so a bare number above one behind them is no clock.
     singular_at: FrozenSet[str] = field(default_factory=frozenset)
@@ -579,6 +609,35 @@ class LangSpec:
     #: closed-class filler (copulas/pronouns) the exclusion idiom skips over when
     #: deciding whether a trigger is adjacent ("unless it is Tuesday").
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
+    #: German-type verb-final negation: a trigger before the reference negates
+    #: the clause-final verb, not the reference, when the clause ends in a word
+    #: with one of ``exclusion_verb_suffixes`` (infinitive endings) and no
+    #: ``exclusion_contrast`` word ("sondern") follows in the sentence.
+    exclusion_contrast: FrozenSet[str] = field(default_factory=frozenset)
+    exclusion_verb_suffixes: FrozenSet[str] = field(default_factory=frozenset)
+    #: the exclusion triggers that can negate the verb («nicht»); a
+    #: preposition («außer») or a determiner («kein») always excludes.
+    exclusion_particles: FrozenSet[str] = field(default_factory=frozenset)
+    #: weekday surfaces that are also an interjection ("¡Miércoles!")
+    interjections: FrozenSet[str] = field(default_factory=frozenset)
+    #: the "se" of "¡Miércoles, se me regó!"
+    interjection_follow: FrozenSet[str] = field(default_factory=frozenset)
+    #: the dative clitic after it ("me", "te", "le")
+    interjection_dative: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of the planted-season veto: kept out of ``connectors``, which other
+    # rules read as the set of function words.
+    planting_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    planting_fillers: FrozenSet[str] = field(default_factory=frozenset)
+    planting_relatives: FrozenSet[str] = field(default_factory=frozenset)
+    planting_possessives: FrozenSet[str] = field(default_factory=frozenset)
+    planting_time_cues: FrozenSet[str] = field(default_factory=frozenset)
+    planting_adjuncts: FrozenSet[str] = field(default_factory=frozenset)
+    plant_seasons: FrozenSet[str] = field(default_factory=frozenset)
+    season_quantifiers: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of the verb-season veto, also kept out of ``connectors``.
+    verb_seasons: FrozenSet[str] = field(default_factory=frozenset)
+    verb_season_objects: FrozenSet[str] = field(default_factory=frozenset)
+    verb_season_noun_cues: FrozenSet[str] = field(default_factory=frozenset)
     # the clock prepositions that also introduce a counted group ("at", "a",
     # "om"), and the nouns that count people or things a clock never takes
     # ("people", "vecinas", "mensen"); read by the counted-hour test only, so
@@ -599,6 +658,9 @@ class LangSpec:
     # a trailing signed offset on the surface token ("utc+2") is added at
     # resolve time.  Facts from the ``clock_zone_<minutes>.voc`` convention.
     clock_zones: Mapping[str, int] = field(default_factory=dict)
+    # international zone codes ("est", "cet") from ``data/zone_codes.tab``, shared
+    # by every locale; read only from a token written in capitals.
+    capital_zones: Mapping[str, int] = field(default_factory=dict)
     # "<city> time" surface -> IANA zone name ("new york time" ->
     # "America/New_York"), from ``zone_cities.json``.  The offset is
     # resolved on the target date, so DST applies.
@@ -626,6 +688,31 @@ class LangSpec:
     positions: Mapping[str, str] = field(default_factory=dict)
 
 
+class Reason(str, Enum):
+    """Why a reading has a low confidence."""
+    # also a place name: "avenida 25 de abril"
+    LOCATION_NAME = "location_name"
+    # also the name of a holiday or of a thing named for one: "the christmas
+    # spirit"
+    HOLIDAY_NAME = "holiday_name"
+    # also a person's name or another proper name: "don Domingo"
+    PROPER_NAME = "proper_name"
+    # a number or an ordinal is also the indefinite article: "one day of
+    # winter"; the value is numtag's
+    ARTICLE = "article"
+    # a date word has a more frequent other sense: "o mar"; the value is
+    # numtag's
+    HOMOGRAPH = "homograph"
+    # the words state a custom, not a point in time: "ogni inverno"
+    HABITUAL = "habitual"
+    # a focus particle makes the date the unlikely case: "même en plein été"
+    CONCESSIVE = "concessive"
+    # an indefinite frame sets a scene: "numa manhã de inverno"
+    SCENE_FRAME = "scene_frame"
+    # the number counts the next noun: "a las 5 personas"
+    COUNTED_NOUN = "counted_noun"
+
+
 @dataclass(frozen=True)
 class Match:
     """One construction claiming a span of tokens."""
@@ -638,6 +725,8 @@ class Match:
     # after it ("a las 5 personas", "look at 5 houses"); see
     # ``ConstructionMatcher._flag_counted_hours``
     doubt: bool = False
+    # why the reading is weak; never part of equality
+    reasons: FrozenSet[Reason] = field(default=frozenset(), compare=False)
 
     @property
     def length(self) -> int:
