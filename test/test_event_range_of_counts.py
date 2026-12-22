@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from chronologia import extract_event
+from chronologia import extract_duration, extract_event
 
 ANCHOR = datetime(2026, 1, 30, 10, 0)
 
@@ -72,3 +72,14 @@ def test_a_year_that_no_range_word_joins_to_the_length_is_the_date(
     event = extract_event(text, lang, anchor=ANCHOR)
     assert event.span.start.datetime() == start
     assert event.duration == timedelta(hours=2)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "between 3 and 5 days"), ("pt", "entre 3 e 5 dias"),
+    ("es", "entre 3 y 5 días"), ("de", "zwischen 3 und 5 Tagen"),
+    ("fr", "entre 3 et 5 jours"), ("pt", "3 a 5 dias"),
+])
+def test_a_range_of_counts_is_a_length_with_no_word_left(lang, text):
+    found = extract_duration(text, lang, anchor=ANCHOR)
+    assert found.duration == timedelta(days=5)
+    assert found.remainder == ""

@@ -522,13 +522,15 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     # A duration range ("3 to 5 days") reads as its upper bound, since the return type is one
     # ``timedelta``; the lower bound and its separator are folded in, not left in the remainder.
     for k in range(1, n - 1):
-        joins = to_words | and_words if k > 1 and \
-            tokens[k - 2].text in between else to_words
-        if (k not in consumed
-                and (tokens[k].text in _RANGE_TO or tokens[k].text in joins)
+        led = k > 1 and tokens[k - 2].text in between
+        joins = to_words | and_words if led else to_words
+        # the length may hold the word as its article (pt "2000 a 3000 horas")
+        joined = tokens[k].text in joins and (
+            k not in consumed or tokens[k + 1].is_number)
+        if ((joined or k not in consumed and tokens[k].text in _RANGE_TO)
                 and k - 1 not in consumed and tokens[k - 1].is_number
                 and k + 1 in consumed):
-            consumed.update((k - 1, k))
+            consumed.update((k - 2, k - 1, k) if led else (k - 1, k))
     # A duration-marking preposition directly before the duration ("for 90 minutes") is glue: fold it in.
     # It reuses the ``recur_for`` vocabulary and must sit immediately before the earliest consumed token
     # ("meet for lunch in 90 minutes" stays in the remainder). "in" is excluded: it marks an offset.
