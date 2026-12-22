@@ -46,8 +46,6 @@ def test_hour_letter_range_with_hyphen(text, lang):
     assert (r.span.end.day, r.span.end.hour) == (4, 17)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='#1746 zh "这周四" gives no reading')
 def test_zh_spoken_this_week_thursday():
     r = extract_timespan("这周四开会", "zh", ANCHOR)
     assert r is not None

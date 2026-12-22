@@ -81,7 +81,6 @@ def test_weekday(lang, text, gold):
 
 
 # 周 is a surname, and 先 of 先生 is no marker (CC-CEDICT 周 «surname Zhou»).
-# 这周X and 这星期X have no source (Leipzig 0 hits), so they do not read.
 # 马上 «at once» and 晚上 «evening» (CC-CEDICT) hold no marker 上.  今度 +
 # a past verb is 今度 sense ３ «最近。このごろ。» (デジタル大辞泉), as in
 # «今度九州に転勤しました»: no future date.  这个周X, 上周星期X, 下周星期X and
@@ -89,8 +88,6 @@ def test_weekday(lang, text, gold):
 TRAPS = [
     ("zh", "周先生来了"),
     ("zh", "周总理"),
-    ("zh", "这周四我们部门要去郊外爬山。"),
-    ("zh", "这星期四我们去爬山"),
     ("zh", "晚上周"),
     ("ja", "先生に会った"),
     ("ja", "今度引っ越してきた田中です"),

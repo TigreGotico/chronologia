@@ -42,6 +42,9 @@ a run ends with a past ending (``past_endings.txt``), a marker with a
 connector and a weekday after it (今度の日曜日に行った) is filler: there
 the marker means "recently", not "next".
 
+A range word (``marker_to.voc``: 到) is a word only between two weekdays; a
+clock or date range around it stays unread.
+
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
 dictionary surface inside it never reads.
@@ -141,6 +144,7 @@ class WeekWords:
     #: open a clock reading.
     day_words: FrozenSet[str] = frozenset()
     clock_openers: FrozenSet[str] = frozenset()
+    range_words: FrozenSet[str] = frozenset()
 
 
 NO_WEEK_WORDS = WeekWords()
@@ -208,6 +212,12 @@ def scan(run: str, words: FrozenSet[str],
                     word = ""
                 elif word in week.weeks and not after_marker:
                     is_word = False
+            elif is_word and word in week.range_words:
+                after = _longest(run, i + size, words, max_word)
+                # in 下周一 the week word is its own span before 一
+                lent = run[spans[-2][0]:spans[-1][1]] if len(spans) > 1 else ""
+                is_word = (prev in week.weekdays or lent in week.weekdays) \
+                    and run[i + size:i + size + after] in week.weekdays
             elif is_word and word in week.connectors:
                 is_word = prev in week.weeks or prev in week.markers or (
                     (prev in week.day_words or prev in week.clock_openers)
@@ -325,7 +335,8 @@ def week_words(lang: str) -> WeekWords:
         # Past endings only matter after a connector; zh has neither.
         tuple(_read_words(past)) if connectors else (),
         _words_of(lang, "named_day_*.voc", "weekday_[0-6].voc"),
-        _words_of(lang, "clock_meridiem_*.voc"))
+        _words_of(lang, "clock_meridiem_*.voc"),
+        _words_of(lang, "marker_to.voc"))
 
 
 @functools.cache
