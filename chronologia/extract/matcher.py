@@ -1323,15 +1323,22 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and "GYEAR" in slots
                             and "WEEKDAY" in slots and "ORD" in slots
                             and slots["WEEKDAY"].text in self.spec.months
+                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
+                            and slots["GYEAR"].index
+                            == slots["WEEKDAY"].index + 1
                             and not slots["ORD"].ordinal):
                         continue
-                    # "el día 14" is a day of the month; "el día 2 de la
-                    # huelga" counts the days of something else
+                    # "el día 14" ends its clause or meets a clock or range
+                    # word; "el día 2 de la huelga" and "el día 3 cafés" count
+                    # something else
                     if (name == "month_day_ref" and "day_label" in order.raw
                             and "month_word" not in order.raw
                             and end < len(tokens)
-                            and tokens[end].text
-                            in self.spec.connectors.get("of", ())):
+                            and not tokens[end].break_before
+                            and not any(
+                                tokens[end].text
+                                in self.spec.connectors.get(k, ())
+                                for k in ("at", "from", "until", "to"))):
                         continue
                     # No punctuation between an hour and the minute right
                     # after it ("he scored three, twenty"); a lead order

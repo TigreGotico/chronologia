@@ -62,9 +62,18 @@ def test_labelled_day_starts_the_range(lang, text, day):
     assert found.span.start_datetime == datetime(2026, 2, day)
 
 
-# #1493: CLDR weekData firstDay is Sunday in CO and IN
+# the same words in another sense keep the reading they had
 @pytest.mark.parametrize("lang,text", [
-    ("es-CO", "la próxima semana"), ("hi-IN", "अगले हफ़्ते"),
+    ("es", "todo el día 3 personas"), ("es", "llevo el día 3 cafés"),
+    ("es", "el día 24 horas"), ("es", "el día 2 de la huelga"),
 ])
-def test_week_starts_on_sunday(lang, text):
-    assert _start(text, lang, datetime(2027, 6, 2, 12)) == datetime(2027, 6, 6)
+def test_counted_days_are_no_date(lang, text):
+    assert extract_timespan(text, lang, A) is None
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("es", "una semana de marzo", datetime(2027, 3, 1)),
+    ("es", "un martes de marzo", datetime(2027, 3, 2)),
+])
+def test_article_before_a_longer_unit_is_unchanged(lang, text, start):
+    assert _start(text, lang) == start

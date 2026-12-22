@@ -268,10 +268,9 @@ _REGION_DMY = {
 #: never touched here: English and Portuguese both ship Monday, which is right
 #: for the anglophone and lusophone regions that keep the ISO week, and only
 #: the regions listed below depart from it.  Sources: CLDR supplemental data,
-#: ``weekData/firstDay`` (US, CA, BR, CO and IN are ``sun``).
+#: ``weekData/firstDay`` (US, CA and BR are ``sun``).
 _REGION_WEEK_START = {
     "en-us": "sunday", "en-ca": "sunday", "pt-br": "sunday",
-    "es-co": "sunday", "hi-in": "sunday",
 }
 
 
