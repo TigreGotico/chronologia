@@ -3,3 +3,5 @@
 # days.stand-alone.wide, days.format.abbreviated,
 # days.stand-alone.abbreviated.
 چهارشنبه
+# the same compound with a zero-width non-joiner
+چهار‌شنبه
