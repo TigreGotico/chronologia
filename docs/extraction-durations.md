@@ -122,12 +122,13 @@ assert [m.char_span for m in whole] == [(16, 44)]
 
 Each of these gives `None`:
 
-- the minutes of a clock time: "five minutes past five".
+- the minutes of a clock time: "five minutes past five", "five past five in the evening". The hour must end the phrase, or have a daypart, a meridiem, "o'clock" or a day word after it.
 - a rate: "two days a year", "drei Tage pro Monat", "every year for three days".
 - a length from an anchor: "a week from this month".
 - a day word: "the day after tomorrow".
 - a count with a minus sign: "-1 uur".
 - a century or millennium as an ordinal: "siglo 21".
+- one article and a century or millennium with other words and no length marker: "a century egg". "for a century", "a century ago", "half a century" and "a century" alone are lengths.
 
 ```python
 from chronologia import extract_duration

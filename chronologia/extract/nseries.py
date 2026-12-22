@@ -278,9 +278,10 @@ def _spaced_compound(tokens, j, text, spec) -> Optional[int]:
 
 
 def _is_clock_after(tokens, unit_at, spec, text) -> bool:
-    """A direction word and an hour that ends the phrase: the count is the minutes
-    of a clock time ("five minutes past five"). A word after the number may be its
-    noun ("20 minutes to 2 cities"), so that stays a length.
+    """A direction word and an hour that ends the phrase, or has a daypart after
+    it: the count is the minutes of a clock time ("five past five in the
+    evening"). Another word may be the noun of the number ("to 2 cities"), so
+    that stays a length.
     """
     n = len(tokens)
     if unit_at + 2 >= n or tokens[unit_at + 1].text not in spec.clock_dirs:
@@ -288,8 +289,15 @@ def _is_clock_after(tokens, unit_at, spec, text) -> bool:
     hour = tokens[unit_at + 2]
     if not (hour.is_number and hour.value is not None and 0 <= hour.value <= 24):
         return False
-    rest = text[hour.char_end:].lstrip()
-    return not rest or rest[0] in ".,;:!?)"
+    rest = text[hour.char_end:].strip().lower()
+    glue = _article_words(spec).union(*(spec.connectors.get(name, ())
+                                        for name in ("in", "of", "at", "on")))
+    while rest.split(" ", 1)[0] in glue and " " in rest:
+        rest = rest.split(" ", 1)[1].lstrip()
+    closers = (*spec.dayparts, *spec.meridiems, *spec.named_days,
+               *spec.connectors.get("oclock", ()))
+    return not rest or rest[0] in ".,;:!?)" or any(
+        re.match(re.escape(w) + r"(?!\w)", rest) for w in closers)
 
 
 def _is_rate(tokens, parts, text, spec) -> bool:
@@ -456,7 +464,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     # "l'ora", "the hour": a definite article counts one only when the text
     # names no other length ("dura dodici giorni ... non vedo l'ora").
     definite = articles - indef - {
-        s for s, v in spec.quantifiers.items() if v == 1.0} - of_words
+        s for s, v in spec.quantifiers.items() if v == 1.0}
     definite_reads = []
     consumed = set()
 
@@ -628,8 +636,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 # week" is one week of a series, never fourteen days.
                 j += 1
             elif (_is_military_time(tokens[j])
-                  and (j + 1 >= n or _unit_of(tokens[j + 1]) in (None, "hour"))
-                  and not (j and tokens[j - 1].text in in_words)):
+                  and not (j + 1 < n and (
+                      _unit_of(tokens[j + 1]) in ("minute", "second")
+                      or _unit_of(tokens[j + 1]) == "hour" and j
+                      and tokens[j - 1].text in in_words))):
                 # a leading zero marks a clock ("0600 hours", "zero six
                 # hundred hours"), never a count of hours
                 j += 1
@@ -668,10 +678,12 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         adjacent = j
         while j < n and tokens[j].text in filler:
             j += 1
-        # "at 9 the day before": a definite article parts a number from the unit
+        # "at 9 the day before": the number is a clock and the rest a day word
         if (count_tok is not None and not frac_lead and j > adjacent
-                and tokens[adjacent].text in definite):
-            i = j + 1 if j < n and _unit_of(tokens[j]) is not None else adjacent
+                and tokens[adjacent].text in definite
+                and j + 1 < n and _unit_of(tokens[j]) == "day"
+                and tokens[j + 1].text in before_after):
+            i = j + 1
             continue
         # "half of a hundred days" = 0.5 * 100: a leading fraction may scale an explicit count across the
         # "of a" filler. Guarded so "a hundred days" and "half a day" are untouched.
@@ -728,7 +740,8 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 continue
             if article_one in definite:
                 # "the day after tomorrow" names a day
-                if not (end < n and tokens[end].text in before_after):
+                if not (unit == "day" and end < n
+                        and tokens[end].text in before_after):
                     definite_reads.append(_Length(i, end, unit, count))
             else:
                 parts.append(_Length(i, end, unit, count))
@@ -826,7 +839,51 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             prev = tokens[tok.index - 1] if tok.index else None
             if prev is None or prev.is_number or prev.text in count_words:
                 return None
+    if _is_bare_century(tokens, parts, consumed, marked, spec, definite, text):
+        return None
     return tokens, parts, consumed, marked
+
+
+def _is_bare_century(tokens, parts, consumed, marked, spec, definite,
+                     text) -> bool:
+    """"a century egg", "he scored a century": one article and a century or a
+    millennium, with other words around and nothing that marks a length. It
+    is one with a marker ("for a century", "a century ago"), alone, or with a
+    fraction or another length ("half a century").
+    """
+    if len(parts) != 1 or marked:
+        return False
+    part = parts[0]
+    if part.unit not in _DUR_ORDINAL_PRONE or part.count > 1:
+        return False
+    # the word as written: the normaliser may turn an article into "1"
+    head = tokens[part.start]
+    first = text[head.char_start:head.char_end].lower().split()[0]
+    articles = spec.connectors.get("indef") or _article_words(spec)
+    led_by_definite = first in definite or (
+        part.start and tokens[part.start - 1].text in definite)
+    if not (led_by_definite or part.count == 1 and first in articles):
+        return False
+    if all(t.index in consumed or not any(c.isalnum() for c in t.text)
+           for t in tokens):
+        return False
+    words = [t.text for t in tokens]
+    # "hace un siglo", "dentro de un siglo", "un século atrás"
+    before = part.start - 1
+    if before > 0 and words[before] in spec.connectors.get("of", ()):
+        before -= 1
+    if (before >= 0 and words[before] in spec.directions
+            or part.end < len(words) and words[part.end] in spec.directions):
+        return False
+    for names, at_end in ((("ago", "in", "offset_lead", "since", "during"), False),
+                          (("ago", "offset_after"), True)):
+        for name in names:
+            for marker in _conn_surfaces(spec, name, ()):
+                size = len(marker)
+                at = part.end if at_end else part.start - size
+                if size and at >= 0 and words[at:at + size] == marker:
+                    return False
+    return True
 
 
 @dataclass(frozen=True)

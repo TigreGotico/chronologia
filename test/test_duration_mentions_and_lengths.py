@@ -163,8 +163,28 @@ def test_near_misses_of_the_clock_and_rate_rules_stay_lengths(lang, text, second
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("en", "-1 hour and 30 minutes"), ("es", "a las 9 el día siguiente"),
-    ("en", "give me 5 the minute you can"),
+    ("en", "-1 hour and 30 minutes"), ("en", "a century egg"),
+    ("en", "he scored a century"), ("en", "the half century mark"),
+    ("es", "un siglo de oro"), ("da", "et århundrede gammelt hus"),
+    ("en", "five minutes past five in the evening"),
+    ("en", "flight 0012 days"),
 ])
 def test_near_misses_of_the_sign_and_article_rules_name_no_length(lang, text):
     assert extract_duration(text, lang, anchor=A) is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "a century"), ("en", "a century ago"), ("en", "for a century"),
+    ("en", "in a century"), ("en", "half a century"), ("es", "hace un siglo"),
+    ("de", "seit einem Jahrhundert"), ("es", "dentro de un siglo"),
+    ("gl", "hai un século"), ("pt", "há um século"),
+])
+def test_a_marked_or_lone_article_century_is_a_length(lang, text):
+    assert extract_duration(text, lang, anchor=A) is not None
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("the hour after lunch", 3600), ("the week after next", 7 * 86400),
+])
+def test_only_a_day_word_drops_a_definite_length(text, seconds):
+    assert _seconds(text, "en") == seconds

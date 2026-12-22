@@ -1592,11 +1592,11 @@ class ConstructionMatcher:
         return tuple(c.match for c in self._select(self._drop_weak(cands, tokens)))
 
     def _counts_a_unit(self, m, tokens):
-        """A leading-zero hhmm before a unit other than the hour is a count
+        """A leading-zero hhmm before "minutes" or "seconds" is a count
         ("0030 minutes"), not a military clock."""
         if "MILTIMEZ" not in m.slots or m.span[1] >= len(tokens):
             return False
-        return self.spec.units.get(tokens[m.span[1]].text) not in (None, "hour")
+        return self.spec.units.get(tokens[m.span[1]].text) in ("minute", "second")
 
     def _drop_weak(self, cands, tokens):
         """Drop a reading of a ``marker_weak_day.voc`` phrase when another
