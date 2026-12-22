@@ -51,3 +51,20 @@ def test_a_year_the_construction_cannot_bind_still_declines():
 
 def test_day_no_year_holds_is_declined():
     nomatch("30 february")
+
+
+def test_yearless_range_ending_on_leap_day_uses_one_leap_year():
+    for anchor, year in [(datetime(2026, 11, 22, 9), 2028),
+                         (datetime(2096, 3, 1, 9), 2104)]:
+        for phrase, month, day in [("1 february", 2, 1), ("1", 2, 1),
+                                   ("28 january", 1, 28)]:
+            r = parse(f"from {phrase} to 29 february", anchor)
+            assert r.span.start == ad(datetime(year, month, day))
+            assert r.span.end == ad(datetime(year, 3, 1))
+            assert r.remainder == ""
+
+
+def test_explicit_range_can_start_before_the_leap_year():
+    r = parse("from 28 january 2027 to 29 february 2028")
+    assert r.span.start == ad(datetime(2027, 1, 28))
+    assert r.span.end == ad(datetime(2028, 3, 1))
