@@ -12,6 +12,7 @@ A value out of range or a date that does not exist raises ``ValueError``.
 import calendar
 import json
 import os
+from datetime import date as Date
 from functools import lru_cache
 from typing import Optional
 
@@ -237,7 +238,8 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
                 month: Optional[int] = None, year: Optional[int] = None,
                 weekday: Optional[int] = None, case: Optional[str] = None,
                 declension: Optional[str] = None,
-                standalone: bool = False) -> str:
+                standalone: bool = False,
+                now: Optional[Date] = None) -> str:
     """The spoken form of a full or partial date.
 
     A day alone gives the day reading, a month alone the month name and a
@@ -245,12 +247,19 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     ``weekday`` is 0 for Monday, as ``datetime.weekday()``.
     ``standalone`` gives the form that fills a sentence slot with no word
     before it: "Mittwoch, vierter März".
+    With ``now``, a full date that is the day before, the day of or the day
+    after ``now`` gives that day word alone: "tomorrow".
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
     if standalone and rules.get("refuse_standalone_date") \
             and (day is not None or month is not None or year is not None):
         raise UnsupportedForm(tag, "date", "a standalone date")
+    if now is not None and None not in (day, month, year):
+        away = (Date(year, month, day)
+                - Date(now.year, now.month, now.day)).days
+        if away in (-1, 0, 1):
+            return _day_word(tag, away)
     if weekday is not None and rules.get("weekday_alone") \
             and (day, month, year) != (None, None, None):
         raise UnsupportedForm(tag, "date", "a weekday with a date")
@@ -295,6 +304,17 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
     return date
+
+
+def _day_word(tag: str, away: int) -> str:
+    """The first surface of the reader's ``named_day_<away>.voc``."""
+    path = os.path.join(_LOCALE_DIR, _base_tag(tag)[0],
+                        f"named_day_{away}.voc")
+    if not os.path.exists(path):
+        raise UnsupportedForm(tag, "date", "a relative day")
+    with open(path, encoding="utf-8") as fh:
+        return next(line.strip() for line in fh
+                    if line.strip() and not line.startswith("#"))
 
 
 def _join_date(fields: list, rules: dict) -> str:
@@ -578,6 +598,8 @@ def _time(tag: str, hour: int, minute: int, second: Optional[int],
         raise UnsupportedForm(tag, "time", "a day period")
     if "time_case" not in rules or style != "digits":
         _refuse(tag, "time", case=case)
+    if style != "digits" and style not in rules:
+        raise UnsupportedForm(tag, "time", f"the {style} style")
     if clock == "12h" and period and minute == 0 and second is None \
             and str(hour) in rules.get("exact_periods", {}):
         return rules["exact_periods"][str(hour)], hour % 12 or 12, rules
@@ -586,13 +608,9 @@ def _time(tag: str, hour: int, minute: int, second: Optional[int],
             detail = f"the phrase style on the {clock} clock"
             raise UnsupportedForm(tag, "time", detail if second is None
                                   else detail + " with seconds")
-        if "phrase" not in rules:
-            raise UnsupportedForm(tag, "time", "the phrase style")
         return (*_phrase(hour, minute, period, base, rules), rules)
     shown = hour if clock == "24h" else hour % 12 or 12
     if style == "units":
-        if "units" not in rules:
-            raise UnsupportedForm(tag, "time", "the units style")
         hours = _count(shown, "hour", rules["hour_gender"], base, rules)
         parts = [hours]
         if minute:

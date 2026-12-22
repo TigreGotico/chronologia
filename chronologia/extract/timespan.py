@@ -998,7 +998,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         # month it starts in
         now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         for back in range(1, 9):
-            if start.year - back < MINYEAR:
+            if not MINYEAR <= start.year - back <= MAXYEAR:
                 return None
             at = anchor.replace(year=start.year - back, month=1, day=1,
                                 hour=0, minute=0, second=0, microsecond=0)
