@@ -1,0 +1,10 @@
+# Treccani, Vocabolario, https://www.treccani.it/vocabolario/feriale/, 2a:
+# "Lavorativo, non festivo: i giorni f. della settimana";
+# https://www.treccani.it/vocabolario/lavorativo/: "giorno l., giorno feriale,
+# destinato al lavoro".
+# The dictionary names a day of work; Monday to Friday is the business day of
+# this library (docs/rulings.md, 39).
+giorno feriale
+giorni feriali
+giorno lavorativo
+giorni lavorativi

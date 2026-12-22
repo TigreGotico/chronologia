@@ -34,7 +34,7 @@ The bare `morgen` is not a named day. en.wiktionary gives Danish `morgen` only a
 
 **The date line** is little-endian with a dotted ordinal day: `den 3. oktober 1990` resolves, so does the bare `3. oktober 1990`. `ordinal_dot` is on and Danish writes the dotted civil date. `15.06.2020` reads, as does the ISO `2020-06-15`.
 
-**The dotted timetable clock.** `14.30` reads the same as the colon form `14:30`. The `dotted_clock` tokenizer mode, which Finnish and Danish declare, reads it. The dotted date stays whole (`3.6.2020` is 3 June 2020), and plain decimals such as `1.000` and `2.5` fall through to the number rule. `klokken 14.30` returns 14:30 with `klokken` left in the remainder.
+**The dotted timetable clock.** `14.30` reads the same as the colon form `14:30`. The `dotted_clock` tokenizer mode, which Finnish and Danish declare, reads it. The dotted date stays whole (`3.6.2020` is 3 June 2020), and plain decimals such as `1.000` and `2.5` fall through to the number rule. The at-marker binds in front of both forms: `kl. 14.30` and `klokken 14:30` read 14:30 with an empty remainder.
 
 **Relative offsets** are `om` forward and `siden` backward, with `for` licensed as a leading before-marker, so both `for tre dage siden` and `tre dage siden` resolve. Units ship in singular and plural with a separate `unit1_` file each.
 
@@ -43,6 +43,8 @@ The bare `morgen` is not a named day. en.wiktionary gives Danish `morgen` only a
 **`middag` is the evening meal as well as 12:00.** Alone in a sentence it names the meal, and the text has no date: `Hun lavede en lækker middag` gives nothing. A day word, a weekday or a month before it keeps 12:00 (`i morgen middag`, `mandag middag`), and so do the prepositions `ved`, `omkring` and `ad` (`ved middag`, `hen ad middag`). A day part before the preposition names another part of the day, and the word is the meal: `i aften ved middag` is the evening. The word as the whole input is 12:00. After `til` the word keeps 12:00 (`fra morgen til middag`), so `invitere til middag` reads as 12:00.
 
 A minute count stacked on a half (`fem over halv ti`, ordinary Danish for 09:35) resolves to 09:30 with `fem over` in the remainder. That is a wrong time, not a refusal, and it is the sharpest edge in the locale after the two below.
+
+**`om mandagen` is every Monday.** Den Danske Ordbog gives `om mandagen` two senses: "hver mandag" (every Monday), and one certain Monday in a story. So `extract_recurrence` reads the definite weekday after `om` only when the text also has a clock time, or when the phrase is the whole text. `om mandagen kl 7` gives a weekly rule. `om mandagen, da de kom hjem` gives no rule. The indefinite form gives no rule either, because `fortæl om mandag` means "tell about Monday". The seven forms are in `habitual_weekday_<n>.voc`.
 
 **A spoken hour binds to a following `om <daypart>` phrase as its meridiem.** `klokken otte om aftenen` is 20:00, `kvart over tre om eftermiddagen` 15:15, `klokken ni om formiddagen` 09:00. The definite surfaces `morgenen` and `formiddagen` hold the hour in the AM half and `eftermiddagen` and `aftenen` push it into the PM half, a flat twelve-hour move on the spoken 1-11 hour. `natten` is separate. It is a band that crosses midnight. `klokken tre om natten` is 03:00, `klokken elleve om natten` is 23:00 and `klokken tolv om natten` is midnight, with the AM ceiling following the CLDR `nat` band. The hours six to ten beside `om natten` name no time (`night_pm_floor` 11): a native speaker reports that `klokken seks om natten` is not said, because six is `om morgenen` or `om aftenen`, and that ten is `om aftenen`. Eleven `om natten` is heard, if rarely.
 
@@ -148,8 +150,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - A part of the day with no day word answers the band that has already passed. Example (reader `extract_timespan`, lang `da`, anchor 2017-06-27 13:04): `Hvad tid på morgenen gryr dagen ovre i London?` gives 2017-06-27 05:00 to 2017-06-27 10:00 and `Hvad tid gryr dagen ovre i London` left over. [#997](https://github.com/TigreGotico/chronologia/issues/997)
 
 - A clock preposition phrase is not read. Example (reader `extract_timespan`, lang `da`, anchor 2017-06-27 13:04): `flyt aftalen i morgen til klokken femten` gives 2017-06-28 00:00 to 2017-06-28 15:01 and `flyt aftalen` left over. [#1015](https://github.com/TigreGotico/chronologia/issues/1015)
-
-- The words `klokken` and `kl.` stay in the remainder before a digit clock. Example (reader `extract_timespan`, lang `da`, anchor 2017-06-27 00:00): `Påmind mig klokken 10:45` gives 2017-06-27 10:45 to 2017-06-27 10:46 and `Påmind mig klokken` left over. [#1375](https://github.com/TigreGotico/chronologia/issues/1375)
 
 - A clock form reads wrong or not at all. Example (reader `extract_timespan`, lang `da`, anchor 2117-09-03 13:30): `20` gives no reading. [#1032](https://github.com/TigreGotico/chronologia/issues/1032)
 
