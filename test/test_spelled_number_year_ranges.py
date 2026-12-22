@@ -51,3 +51,19 @@ def test_a_long_scale_count_is_one_unit_of_its_last_digit_wide(
     found = extract_timespan(text, lang, ANCHOR)
     assert found.span.start.year == 1950 - years
     assert found.span.end.year == 1950 - years + width
+
+
+@pytest.mark.parametrize("lang,text,years,width", [
+    ("de", "vor 2,5 Billionen Jahren", 2_500_000_000_000, 10 ** 11),
+    ("en", "1/2 trillion years ago", 500_000_000_000, 10 ** 11),
+    ("en", "2,500 trillion years ago", 2_500 * 10 ** 12, 10 ** 12),
+    ("en", "2.50 trillion years ago", 2_500_000_000_000, 10 ** 10),
+    ("de", "vor 2,5 Millionen Jahren", 2_500_000, 10 ** 5),
+    ("en", "1/2 million years ago", 500_000, 10 ** 5),
+    ("en", "66 million years ago", 66_000_000, 10 ** 6),
+])
+def test_a_written_count_before_a_scale_is_read_by_its_value(
+        lang, text, years, width):
+    found = extract_timespan(text, lang, ANCHOR)
+    assert found.span.start.year == 1950 - years
+    assert found.span.end.year == 1950 - years + width
