@@ -396,7 +396,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 j += 1
             elif (j and j + 1 < n and tokens[j - 1].text in spec.months
                   and tokens[j + 1].text
-                  in spec.connectors.get("day_word", ())):
+                  in spec.connectors.get("date_day", ())):
                 j += 2  # "3月4日": the day of a month, not a length
             elif tokens[j].is_number:
                 # A digit run hundreds of characters long overflows float(); such a count names no real length,

@@ -42,8 +42,9 @@ a run ends with a past ending (``past_endings.txt``), a marker with a
 connector and a weekday after it (今度の日曜日に行った) is filler: there
 the marker means "recently", not "next".
 
-A range word (``marker_to.voc``: 到) is a word only between two weekdays; a
-clock or date range around it stays unread.
+A range word (``marker_to.voc``: 到) is a word only between two weekdays.  It
+stays filler behind a "this" or "last" week marker, whose range end would
+resolve from the anchor, and where a number or a clock word follows.
 
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
@@ -145,6 +146,10 @@ class WeekWords:
     day_words: FrozenSet[str] = frozenset()
     clock_openers: FrozenSet[str] = frozenset()
     range_words: FrozenSet[str] = frozenset()
+    #: the markers that open no weekday range
+    range_blockers: FrozenSet[str] = frozenset()
+    #: a number token follows the run
+    number_follows: bool = False
 
 
 NO_WEEK_WORDS = WeekWords()
@@ -216,8 +221,14 @@ def scan(run: str, words: FrozenSet[str],
                 after = _longest(run, i + size, words, max_word)
                 # in 下周一 the week word is its own span before 一
                 lent = run[spans[-2][0]:spans[-1][1]] if len(spans) > 1 else ""
+                rest = run[i + size + after:]
+                head = [run[a:b] for a, b, w in spans[-3:] if w]
                 is_word = (prev in week.weekdays or lent in week.weekdays) \
-                    and run[i + size:i + size + after] in week.weekdays
+                    and run[i + size:i + size + after] in week.weekdays \
+                    and not week.range_blockers.intersection(head) \
+                    and not week.number_follows \
+                    and not numerals.intersection(rest) \
+                    and not any(w in rest for w in week.clock_openers)
             elif is_word and word in week.connectors:
                 is_word = prev in week.weeks or prev in week.markers or (
                     (prev in week.day_words or prev in week.clock_openers)
@@ -271,7 +282,7 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
     """Replace each Han or kana token by its scanned words and fillers."""
     out: List[Token] = []
     changed = False
-    for tok in tokens:
+    for k, tok in enumerate(tokens):
         if tok.is_number and out and out[-1].text.endswith(ORDINAL_PREFIX):
             changed = True
             out.append(dataclasses.replace(tok, text=FILLER_MARK + tok.text,
@@ -280,7 +291,9 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
         if tok.is_number or not is_cjk(tok.text):
             out.append(tok)
             continue
-        spans = scan(tok.text, words, blocked, numerals, units, markers, week)
+        spans = scan(tok.text, words, blocked, numerals, units, markers,
+                     dataclasses.replace(week, number_follows=any(
+                         t.is_number for t in tokens[k + 1:])))
         if len(spans) == 1 and spans[0][2]:
             out.append(tok)
             continue
@@ -336,7 +349,8 @@ def week_words(lang: str) -> WeekWords:
         tuple(_read_words(past)) if connectors else (),
         _words_of(lang, "named_day_*.voc", "weekday_[0-6].voc"),
         _words_of(lang, "clock_meridiem_*.voc"),
-        _words_of(lang, "marker_to.voc"))
+        _words_of(lang, "marker_to.voc"),
+        _words_of(lang, "marker_this.voc", "marker_last.voc"))
 
 
 @functools.cache

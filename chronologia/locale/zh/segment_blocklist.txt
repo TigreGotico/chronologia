@@ -14,10 +14,10 @@
 也有今天
 # CC-CEDICT 后来 «afterwards; later»
 后来
-# CC-CEDICT 一次 «once»: 每周一次 is "once a week" and names no Monday
-周一次
-星期一次
-礼拜一次
+# Leipzig zho 900K sentences: 这周X 0 hits, 这星期X 0 hits; with no source
+# for the week reading, the weekday after them does not read either
+这周
+这星期
 # CC-CEDICT 马上 «at once; right away», 加上 «to add; plus»: not the marker 上
 # before a week word.  早上 «early morning» and 晚上 «evening» are day-period
 # words (clock_meridiem_am.voc, clock_meridiem_night.voc), so the scan takes

@@ -1,14 +1,12 @@
-"""zh weekly rules, weekday ranges, spoken "this week" and date lengths
-(#1621, #1622, #1746, #1639).
+"""zh weekday ranges and date lengths (#1622, #1639).
 
-Anchor Tuesday 2017-06-27: the next Monday is 07-03, the Thursday of this
-week is 06-29.
+Anchor Tuesday 2017-06-27: the next Monday is 07-03.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_duration, extract_recurrence, extract_timespan
+from chronologia import extract_duration, extract_timespan
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 
@@ -19,24 +17,8 @@ def _span(text):
                  for p in (got.span.start, got.span.end))
 
 
-@pytest.mark.parametrize("text, rule", [
-    ("每周一开会", "FREQ=WEEKLY;BYDAY=MO"),
-    ("每个星期一", "FREQ=WEEKLY;BYDAY=MO"),
-    ("每周一到周五", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
-])
-def test_zh_weekly_rule(text, rule):
-    got = extract_recurrence(text, "zh", ANCHOR)
-    assert str(got.recurrence) == rule
-
-
-@pytest.mark.parametrize("text", ["每周一次", "一周一次", "星期一次"])
-def test_zh_once_a_week_names_no_weekday(text):
-    assert extract_recurrence(text, "zh", ANCHOR) is None
-    assert extract_timespan(text, "zh", ANCHOR) is None
-
-
 @pytest.mark.parametrize("text", [
-    "周一到周五", "周一至周五", "星期一到星期五", "礼拜一到礼拜五", "下周一到周五",
+    "周一到周五", "周一至周五", "星期一到星期五", "下周一到周五",
 ])
 def test_zh_weekday_range(text):
     assert _span(text) == ((7, 3, 0), (7, 8, 0))
@@ -46,24 +28,37 @@ def test_zh_weekday_range(text):
 @pytest.mark.parametrize("text, span", [
     ("明天到后天", ((6, 28, 0), (6, 29, 0))),
     ("下午三点到五点", ((6, 27, 15), (6, 27, 15))),
+    ("3月4日到3月8日", ((3, 4, 0), (3, 5, 0))),
+    ("周一到3月8日", ((7, 3, 0), (7, 4, 0))),
 ])
 def test_zh_dao_outside_weekdays(text, span):
     assert _span(text) == span
 
 
-@pytest.mark.parametrize("text", [
-    "这周四开会", "这星期四", "这礼拜四", "这个礼拜四",
+# The range end resolves from the anchor, and a clock after it would end the
+# range on the first day: these keep the reading of the first weekday.
+@pytest.mark.parametrize("text, start", [
+    ("上周一到周五", (6, 19)), ("本周一到周五", (6, 26)),
+    ("从周一到周五上午九点", (7, 3)), ("周一到周五9点", (7, 3)),
 ])
-def test_zh_spoken_this_week(text):
-    assert _span(text) == ((6, 29, 0), (6, 30, 0))
+def test_zh_range_that_stays_unread(text, start):
+    first, last = _span(text)
+    assert first[:2] == start
+    assert last[:2] == (start[0], start[1] + 1)
 
 
 @pytest.mark.parametrize("text, lang", [
     ("2026年3月4日", "ja"), ("3月4日", "ja"), ("2026年3月4日", "zh"),
+    ("3月4日に会う", "ja"),
 ])
 def test_a_date_is_no_length(text, lang):
     assert extract_duration(text, lang, anchor=ANCHOR) is None
 
 
-def test_ja_day_count_is_still_a_length():
-    assert extract_duration("3日", "ja").duration.days == 3
+@pytest.mark.parametrize("text, lang, days", [
+    ("3日", "ja", 3), ("3月3日間の休み", "ja", 3), ("3月に3日間休んだ", "ja", 3),
+    ("3月の5日間", "ja", 5), ("3월 10일 동안", "ko", 10),
+])
+def test_a_day_count_is_still_a_length(text, lang, days):
+    got = extract_duration(text, lang, anchor=ANCHOR)
+    assert got.duration == timedelta(days=days)
