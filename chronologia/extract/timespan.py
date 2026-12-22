@@ -268,9 +268,10 @@ _REGION_DMY = {
 #: never touched here: English and Portuguese both ship Monday, which is right
 #: for the anglophone and lusophone regions that keep the ISO week, and only
 #: the regions listed below depart from it.  Sources: CLDR supplemental data,
-#: ``weekData/firstDay`` (US, CA and BR are ``sun``).
+#: ``weekData/firstDay`` (US, CA, BR, CO and IN are ``sun``).
 _REGION_WEEK_START = {
     "en-us": "sunday", "en-ca": "sunday", "pt-br": "sunday",
+    "es-co": "sunday", "hi-in": "sunday",
 }
 
 
@@ -1830,8 +1831,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # :func:`extract_duration`.  A genuine clock range never carries a duration
     # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
     units = set(spec.units) | set(spec.singular_units)
-    if any(t.text in units for t in left_tok) \
-            or any(t.text in units for t in right_tok):
+    # a day label ("el día 3") names a day of a month, never an hour
+    not_hour = units | set(spec.connectors.get("day_label", ()))
+    if any(t.text in not_hour for t in left_tok) \
+            or any(t.text in not_hour for t in right_tok):
         return None
     # a 24-hour bare hour counts only when both bounds are hours alone
     # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
@@ -4287,6 +4290,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 and _same_sentence(day, clk) and not _is_length(clk)
                 and not tokens[start].break_before
                 and not _singular_at_hour(clk)):
+            return False
+        # "a la primera" (at the first try): an ordinal that ends the clock
+        # with no am or pm word is no hour to join across other words
+        hour_tok = clk[0].slots.get("HOUR")
+        if (hour_tok is not None and hour_tok.ordinal
+                and hour_tok.index == tokens[end - 1].index
+                and "MERIDIEM" not in clk[0].slots):
             return False
         if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
             end += 1

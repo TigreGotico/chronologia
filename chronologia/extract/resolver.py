@@ -11,6 +11,8 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Optional
 
+from numtag import Reason as NumberReason
+
 from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
                                    _days_in_month, civil_add)
 from chronologia.extract.impossible import (bad_day, decline, no_such, ordinal,
@@ -1876,7 +1878,20 @@ class Resolver:
         if match.slots.get("BDAY") is not None:
             return self._scoped_business_day(match, anchor, n, jurisdiction)
 
+        # "un día de marzo": an article is no ordinal
+        ord_tok = match.slots.get("ORD")
+        if (ord_tok is not None and not ord_tok.ordinal
+                and ord_tok.mention is not None
+                and NumberReason.ARTICLE in ord_tok.mention.reasons):
+            return None
+
         wd_tok = match.slots.get("WEEKDAY")
+        # "3 mar 2019" is a date: an abbreviation that names a month and a
+        # weekday ("mar") is the month between a cardinal and a year
+        if (wd_tok is not None and "GYEAR" in match.slots
+                and wd_tok.text in self.spec.months
+                and ord_tok is not None and not ord_tok.ordinal):
+            return None
         if wd_tok is not None:                      # nth weekday of a month
             target = self.spec.weekdays[wd_tok.text]
             cap_month = cap_year = None
