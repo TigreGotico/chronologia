@@ -551,3 +551,11 @@ def test_a_range_of_years_after_a_month_keeps_its_years():
     s = extract_timespan("em março de dois mil e dez a três mil pessoas",
                          "pt", _FRIDAY).span
     assert s.start == datetime(2010, 3, 1)
+
+
+def test_a_range_of_years_after_desde_o_ano_holds_both_years():
+    """The range word "desde" before "o ano" cues the second number too."""
+    s, rest = extract_timespan(
+        "desde o ano dois mil até dois mil e dez em Lisboa", "pt", _FRIDAY)
+    assert (s.start, s.end, rest) == (datetime(2000, 1, 1),
+                                      datetime(2011, 1, 1), "em Lisboa")
