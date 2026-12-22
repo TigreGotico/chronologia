@@ -35,7 +35,12 @@
     "clock_time": {
       "orders": [
         "CLOCK MERIDIEM? ZONE?",
+        "CLOCK in MERIDIEM ZONE?",
+        "CLOCK of MERIDIEM ZONE?",
         "at HOUR MERIDIEM? ZONE?",
+        "at? HOUR MERIDIEM ZONE?",
+        "at HOUR in MERIDIEM ZONE?",
+        "at HOUR of MERIDIEM ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
         "FRACTION HOUR MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?",
@@ -162,7 +167,19 @@
   "guards": {
     "bare_year_min_digits": 4
   },
-  "hook": "chronologia.extract.numfold_germanic:fold_nn",
+  "number_fold": {
+    "word_numbers": [
+      {
+        "words": {
+          "fyrste": 1,
+          "tjuefyrste": 21,
+          "trettifyrste": 31
+        },
+        "ordinal": true,
+        "source": "numtag reads no number in \"fyrste\" and its compounds (numtag#141)"
+      }
+    ]
+  },
   "base_grammar": {
     "disable": [
       "calendar_date"

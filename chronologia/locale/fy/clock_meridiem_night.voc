@@ -1,0 +1,7 @@
+# The night adverb names a band that crosses midnight: "trije oere nachts" is
+# 03:00, "alve oere nachts" is 23:00 and "tolve oere nachts" is 00:00.  The
+# resolver keeps hours 1..5 AM, moves 6..11 to PM and reads 12 as midnight,
+# as for nl "'s nachts".  Band: daypart_nacht_fy.voc [00:00, 06:00).
+# Wurdboek fan de Fryske taal (WFT, Fryske Akademy, gtb.ivdnt.org/iWDB),
+# bw. "nachts" id 65838: "'s Nachts ... (vrijwel) iedere nacht".
+nachts

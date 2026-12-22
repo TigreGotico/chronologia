@@ -1,0 +1,24 @@
+# Date, time and year rows of TigreGotico/text2spoken tests/data/de.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce. The case is the one the words before the date ask for: 'Am' and 'Vom' the dative, 'den' the accusative.
+# Rows that no writer call can reproduce (ranges, two values in one row, a ratio, an impossible date) are left out; the test file lists the count.
+id	kind	tag	fields	expected
+de-031	date	de-DE	{"day":12,"month":3,"year":2024,"case":"dative"}	zwölften März zweitausendvierundzwanzig
+de-032	date	de-DE	{"day":12,"month":3,"year":2024,"case":"dative"}	zwölften März zweitausendvierundzwanzig
+de-033	date	de-DE	{"day":3,"month":5,"case":"dative"}	dritten Mai
+de-034	date	de-DE	{"day":12,"month":3,"year":2024,"case":"accusative"}	zwölften März zweitausendvierundzwanzig
+de-035	date	de-AT	{"day":3,"month":1,"year":2024,"case":"dative"}	dritten Jänner zweitausendvierundzwanzig
+de-036	date	de-AT	{"day":3,"month":1,"year":2024,"case":"dative"}	dritten Jänner zweitausendvierundzwanzig
+de-038	time	de-DE	{"hour":14,"minute":30}	vierzehn Uhr dreißig
+de-039	time	de-DE	{"hour":6,"minute":30}	sechs Uhr dreißig
+de-040	time	de-DE	{"hour":1,"minute":0}	ein Uhr
+de-041	time	de-DE	{"hour":11,"minute":7}	elf Uhr sieben
+de-044	time	de-CH	{"hour":14,"minute":30}	vierzehn Uhr dreissig
+de-045	time	de-DE	{"hour":14,"minute":30}	vierzehn Uhr dreißig
+de-046	time	de-DE	{"hour":14,"minute":0}	vierzehn Uhr
+de-105	time	de-DE	{"hour":1,"minute":15}	ein Uhr fünfzehn
+de-047	year	de-DE	{"year":1989}	neunzehnhundertneunundachtzig
+de-048	year	de-DE	{"year":2024}	zweitausendvierundzwanzig
+de-174	year	de-DE	{"year":1774}	siebzehnhundertvierundsiebzig
+de-175	year	de-DE	{"year":1832}	achtzehnhundertzweiunddreißig
+de-185	year	de-DE	{"year":1832}	achtzehnhundertzweiunddreißig
+de-190	year	de-DE	{"year":1989}	neunzehnhundertneunundachtzig

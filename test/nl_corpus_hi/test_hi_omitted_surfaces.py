@@ -9,16 +9,22 @@ is exactly when the behaviour should be revisited.
 """
 import pytest
 
-from ._corpus import nomatch, parse, remainder
+from ._corpus import nomatch, parse, remainder, span
 
 
 @pytest.mark.parametrize("text", ["प्रथम", "द्वितीय", "तृतीय", "दशम",
-                                  "द्वितीय दिन", "प्रथम सदी"])
+                                  "द्वितीय दिन"])
 def test_the_sanskritic_ordinals_are_not_shipped(text):
     """प्रथम / द्वितीय / तृतीय / दशम are a separate learned register from the
     vernacular पहला / दूसरा / तीसरा / दसवाँ series that ships.  Mixing the two
     would need the register's own paradigm, so it is left out."""
     nomatch(text)
+
+
+def test_pratham_sadi_reads_the_first_century():
+    """numtag reads प्रथम as the ordinal 1, so प्रथम सदी is the 1st century."""
+    s = span("प्रथम सदी")
+    assert (s.start.year, s.end.year) == (1, 101)
 
 
 @pytest.mark.parametrize("text", ["बृहस्पतिवार", "बृहस्पतिवार को"])
@@ -43,23 +49,6 @@ def test_a_vikram_samvat_year_is_not_converted():
     assert r is not None
     assert r[0].start.year == 2081
     assert "विक्रम" in r[1]
-
-
-@pytest.mark.parametrize("text", [
-    "छह बजे से दस बजे तक",
-    "सोमवार से शुक्रवार तक",
-    "मार्च से जून तक",
-])
-def test_a_closed_range_leaves_its_far_bound_unread(text):
-    """Hindi frames a closed range with BOTH markers postposed -- "A से B तक",
-    the start closed by से and the end by तक.  The range grammar reads a
-    LEADING frame ("from A to B"), so only the open reading fires and the far
-    bound stays visible in the remainder rather than being silently dropped.
-    The open ranges themselves ("शुक्रवार तक", "सोमवार से") do resolve."""
-    r = parse(text)
-    assert r is not None
-    assert r[1] != ""
-    assert "से" in r[1] or "तक" in r[1]
 
 
 @pytest.mark.parametrize("text", [

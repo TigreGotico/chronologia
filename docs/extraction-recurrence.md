@@ -1,0 +1,139 @@
+# Recurring phrases
+
+<!-- agent-hint
+covers: how extract_recurrence turns phrases such as every friday or daily for two weeks into RFC 5545 rules
+source: chronologia/recurrence.py, chronologia/extract/nseries.py
+generated: no
+verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/extraction-recurrence.md
+see: docs/recurrence.md, docs/extraction.md
+-->
+
+This page answers: how does a phrase that repeats become a rule, and which phrases give no rule?
+
+## How often? `extract_recurrence`
+
+A recurring phrase ("every friday", "the first monday of every month") maps onto the RFC 5545 [`Recurrence`](recurrence.md) of the library. This is the *same* rule object that you expand into concrete dates with `occurrences`. `extract_recurrence` returns that rule and the leftover text.
+
+```python
+from chronologia import extract_recurrence, occurrences
+from chronologia.astrodate import AstroDate
+
+rule, remainder = extract_recurrence("every other week", "en")
+assert rule.to_string() == "FREQ=WEEKLY;INTERVAL=2"
+assert remainder == ""
+
+# "first monday of every month" is an ordinal-weekday monthly rule ...
+rule, _ = extract_recurrence("first monday of every month", "en")
+assert rule.to_string() == "FREQ=MONTHLY;BYDAY=1MO"
+# ... and it is a real Recurrence, so you can expand it into dates
+first_three = list(occurrences(rule, AstroDate(2025, 1, 1), count=3))
+assert [d.start.day for d in first_three] == [6, 3, 3]   # Jan/Feb/Mar 2025
+
+# a one-off reference is not a recurrence
+assert extract_recurrence("next friday", "en") is None
+```
+
+The return is a `RecurrenceResult`, a named 2-tuple. Unpack it as `recurrence, remainder`, index it (`[0]`/`[1]`), or read `result.recurrence` / `result.remainder`.
+
+**Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
+
+```python
+from chronologia import extract_recurrence
+
+assert extract_recurrence("every 10th of may", "en")[0].to_string() == (
+    "FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=10")
+assert extract_recurrence("the 10th of every month", "en")[0].to_string() == (
+    "FREQ=MONTHLY;BYMONTHDAY=10")
+```
+
+**A clock pin** ("at 9", "at 9:30", "at noon") folds onto the rule as `BYHOUR` (and `BYMINUTE`), the one civil time-of-day a recurring rule *does* carry:
+
+```python
+assert extract_recurrence("daily at 9", "en")[0].to_string() == (
+    "FREQ=DAILY;BYHOUR=9")
+assert extract_recurrence("every wednesday at 9:30", "en")[0].to_string() == (
+    "FREQ=WEEKLY;BYDAY=WE;BYHOUR=9;BYMINUTE=30")
+```
+
+**A trailing bound** folds onto the rule: an `until` marker plus a date sets `UNTIL` ("every friday until june"). A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule: "daily for two weeks" → `COUNT=14` and "every monday for 6 weeks" → `COUNT=6`. An interval steps through the duration from its first day: "every 2 days for 10 days" is days 0, 2, 4, 6 and 8, so `COUNT=5`.
+
+A calendar length ("daily for a month") counts from `anchor`. When the text names another start day ("every day starting march 1 for a month"), that count would be wrong. So the bound stays in the remainder and the rule has no `COUNT`. Both markers may be **multi-word** and **postposed**, the marker following the date/duration rather than leading it, because languages express these bounds either way:
+
+```python
+# multi-word leading for-marker (Romanian "timp de", Russian "в течение")
+assert extract_recurrence("fiecare vineri timp de 6 săptămâni", "ro")[0].to_string() == (
+    "FREQ=WEEKLY;COUNT=6;BYDAY=FR")
+# postposed for-marker (Estonian "<duration> jooksul")
+assert extract_recurrence("iga esmaspäev 6 nädala jooksul", "et")[0].to_string() == (
+    "FREQ=WEEKLY;COUNT=6;BYDAY=MO")
+```
+
+An **explicit occurrence count**, a trailing "`<N>` times" on an otherwise complete rule, sets `COUNT` directly, the RFC 5545 total:
+
+```python
+assert extract_recurrence("every day 3 times", "en")[0].to_string() == "FREQ=DAILY;COUNT=3"
+assert extract_recurrence("daily 5 times", "en")[0].to_string() == "FREQ=DAILY;COUNT=5"
+assert extract_recurrence("every monday 4 times", "en")[0].to_string() == (
+    "FREQ=WEEKLY;COUNT=4;BYDAY=MO")
+```
+
+A *rate*, "`<N>` times a `<period>`", "twice a week", is different: it names occurrences *per period*, which RFC 5545 has no part for. So it returns `None` rather than a fabricated rule. "0 times" is degenerate (no occurrences) and is likewise declined, left in the remainder rather than emitted as `COUNT=0`:
+
+```python
+assert extract_recurrence("3 times a day", "en") is None
+assert extract_recurrence("twice a week", "en") is None
+```
+
+**"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
+
+```python
+assert extract_recurrence("every quarter", "en")[0].to_string() == "FREQ=MONTHLY;INTERVAL=3"
+assert extract_recurrence("quarterly", "en")[0].to_string() == "FREQ=MONTHLY;INTERVAL=3"
+assert extract_recurrence("every other quarter", "en")[0].to_string() == (
+    "FREQ=MONTHLY;INTERVAL=6")
+```
+
+**Holidays** recur too. A *fixed*-date holiday becomes a real yearly rule. A *movable* feast (Easter, the Islamic `eid` feasts…) has no RFC 5545 rule. So it becomes a [`HolidayRecurrence`](recurrence.md), an object that still expands to real dates but refuses to serialize to a rule string:
+
+```python
+from chronologia.recurrence import HolidayRecurrence
+
+assert extract_recurrence("every christmas", "en")[0].to_string() == (
+    "FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25")
+
+movable, _ = extract_recurrence("every easter", "en")
+assert movable == HolidayRecurrence("easter")
+```
+
+Like the others it is data-driven across languages. The weekday names, the `every` marker and the unit words come from the locale:
+
+```python
+from chronologia import extract_recurrence
+
+assert extract_recurrence("cada viernes", "es")[0].to_string() == "FREQ=WEEKLY;BYDAY=FR"
+assert extract_recurrence("jeden wochentag", "de")[0].to_string() == (
+    "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR")
+assert extract_recurrence("toutes les deux semaines", "fr")[0].to_string() == (
+    "FREQ=WEEKLY;INTERVAL=2")
+```
+
+## Bounded recurrence: UNTIL and COUNT
+
+[`extract_recurrence`](recurrence.md) folds a trailing bound onto the rule. An `until` / `till` marker plus a date sets `UNTIL`. A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule. 14 days of a daily rule is 14 hits, and 6 weeks of a weekly rule is 6:
+
+```python
+from datetime import datetime
+from chronologia import extract_recurrence
+
+rec, _ = extract_recurrence("daily for two weeks", "en")
+assert rec.to_string() == "FREQ=DAILY;COUNT=14"
+
+rec, _ = extract_recurrence("every monday for 6 weeks", "en")
+assert rec.to_string() == "FREQ=WEEKLY;COUNT=6;BYDAY=MO"
+
+rec, _ = extract_recurrence("every friday until june", "en", datetime(2026, 1, 1))
+assert rec.until is not None       # UNTIL the resolved June date
+```
+
+---
+[← Durations, several mentions and character offsets](extraction-durations.md) · [Home](index.md) · [When the library returns nothing →](extraction-refusals.md)

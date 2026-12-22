@@ -1,0 +1,80 @@
+{
+  "tokenizer": {
+    "split_contractions": false,
+    "ordinal_dot": false,
+    "decimal_comma": false
+  },
+  "constructions": {
+    "relative_offset": {
+      "orders": [
+        "NUM UNIT MARKER"
+      ]
+    },
+    "calendar_date": {
+      "orders": [
+        "YEAR year_word MONTH DAY day_word",
+        "YEAR year_word MONTH",
+        "MONTH DAY day_word",
+        "MONTH"
+      ],
+      "prefer_future": true
+    },
+    "clock_time": {
+      "orders": [
+        "MERIDIEM? CLOCK ZONE?",
+        "MERIDIEM of? HOUR oclock MINUTE minute_word ZONE?",
+        "MERIDIEM of? HOUR oclock FRACTION ZONE?",
+        "MERIDIEM of? HOUR oclock ZONE?",
+        "HOUR oclock MINUTE minute_word ZONE?",
+        "HOUR oclock FRACTION ZONE?",
+        "HOUR oclock ZONE?"
+      ],
+      "prefer_future": true
+    }
+  },
+  "conventions": {
+    "hemisphere": null,
+    "week_start": "sunday",
+    "prefer_future": true,
+    "bare_half_past": true
+  },
+  "guards": {
+    "bare_year_min_digits": 4
+  },
+  "base_grammar": {
+    "override": {
+      "weekday_of_week": [
+        "REL_MARKER UNIT of WEEKDAYFULL",
+        "REL_MARKER UNIT WEEKDAYFULL"
+      ],
+      "weekday_ref": [
+        "WEEKDAYFULL",
+        "REL_MARKER of WEEKDAYFULL"
+      ]
+    },
+    "disable": [
+      "daypart_ref",
+      "half_period",
+      "holiday_ref",
+      "iso_date",
+      "iso_week_date",
+      "month_fuzzy",
+      "named_day_after",
+      "named_day_before",
+      "named_period",
+      "numeric_date",
+      "quarter_of_month",
+      "rel_period",
+      "rel_span",
+      "rel_span_quarter",
+      "rel_span_weekend",
+      "scoped_ordinal",
+      "season_fuzzy",
+      "season_ref",
+      "weekday_offset",
+      "weekend_of_month"
+    ]
+  },
+  "pre_hook": "chronologia.extract.segment_cjk:segment_ja",
+  "hook": "chronologia.extract.segment_cjk:fold_ja"
+}

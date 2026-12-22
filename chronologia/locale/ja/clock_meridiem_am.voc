@@ -1,0 +1,7 @@
+# Unicode CLDR 47 (Babel 2.18.0 ja locale data), read back by
+# format_time(time(9), "a h:mm") = «午前 9:00»; Wiktionary 午前
+# «forenoon, AM»: 午前８時25分 «eight twenty-five AM».
+午前
+# Wiktionary 朝 (Japanese) «the morning»; 未明 «early dawn».
+朝
+未明

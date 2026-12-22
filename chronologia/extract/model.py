@@ -94,6 +94,17 @@ class Token:
     # this flag is the only record that the next token is a suffix written
     # onto this one, not a separate word ("15 a" with the article "a").
     trailing_hyphen: bool = False
+    # Whether a currency symbol (Unicode category Sc) followed this token in
+    # the original utterance, with only spaces between ("three thousand $").
+    # The tokenizer drops the symbol, so this flag is the only record that a
+    # currency measures the number.
+    trailing_currency: bool = False
+    # Whether the token was written in capitals ("USD") in an utterance that
+    # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
+    # this flag is the only record that a three letter word is an ISO 4217
+    # code and not a word ("all", "try").  In an all-capitals utterance every
+    # word is in capitals, so none of them is read as a code.
+    upper: bool = False
     # Whether this number token was composed from an INDEFINITE ARTICLE deep-time
     # magnitude ("a million years ago", "a hundred thousand years ago") rather
     # than a spoken numeral.  The article form is a colloquial count-from-now
@@ -103,12 +114,28 @@ class Token:
     # ``_fold_article_magnitude`` and read by the deep-time resolver, which is
     # the only place that tells the two readings apart once the count is a digit.
     article: bool = False
+    # The lower-case source word of a number token folded from one spelled
+    # word ("einen" for the 1 of "einen Morgen"); empty on other tokens.
+    spelled: str = ""
     # Whether clause punctuation (, . ; : ? !) stood between the previous
     # token and this one in the original utterance.  The tokenizer drops
     # punctuation, so this flag is the only record that two adjacent tokens
     # sat in different clauses; constructions that join neighbouring words
     # ("friday, next week ...") read it to refuse a join across the break.
     break_before: bool = False
+    # Whether a sentence end (. ! ? ; or an ellipsis) stood between the
+    # previous token and this one.  A comma sets ``break_before`` only.  A dot
+    # after digits ("a las 7. Esta noche") counts too, as the number token
+    # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
+    sentence_break_before: bool = False
+    # Whether an inverted exclamation mark "¡" stood between the previous
+    # token (or the start of the utterance) and this one: the token opens
+    # an exclamation.
+    exclaim_before: bool = False
+    # Whether exactly one ASCII space, and nothing else, stood between the
+    # previous token and this one.  A newline, a tab or a dropped dash,
+    # ellipsis or punctuation mark clears it.
+    one_space_before: bool = False
     # Whether this number token was folded from an ORDINAL ("second", "2nd",
     # Danish "2.", "terceira").  The value alone cannot tell "the second
     # week" (which week) from "two weeks" (how long), so the duration reader
@@ -132,15 +159,16 @@ class Token:
     mention: Optional["NumberMention"] = field(default=None, compare=False)
     # The texts of the up to three tokens before the first token of a numtag
     # mention, in its clause of the whole utterance; ``None`` on every other
-    # token.  Set by ``numlayer.attach``, so a range endpoint folded on its
-    # own still sees the word that makes the mention a year: "since two
-    # thousand and ten I have lived here".
+    # token.  After another mention it holds that mention's words, a place
+    # mark and the words between the two.  Set by ``numlayer.attach``, so a
+    # range endpoint folded on its own still sees the word that makes the
+    # mention a year: "since two thousand and ten I have lived here".
     before: Optional[Tuple[str, ...]] = field(default=None, compare=False)
-    # On the first token of a mention one word before another mention: that
-    # word, a place mark for the second mention, and the word after it, in
-    # the same clause.  Set by ``numlayer.attach``, so a unit after the
-    # second number of a range measures the first one too: "between two
-    # thousand and three thousand dollars".
+    # On the first token of a mention one or two words before another mention:
+    # the last of those words, a place mark for the second mention, and the
+    # word after it, in the same clause.  Set by ``numlayer.attach``, so a
+    # unit after the second number of a range measures the first one too:
+    # "between two thousand and three thousand dollars".
     after: Optional[Tuple[str, ...]] = field(default=None, compare=False)
 
 
@@ -187,6 +215,11 @@ class TokenizerModes:
     # the decimal point (English), the dotted clock stays cue-licensed
     # through the ``DOTCLOCK``/``PADCLOCK`` slots instead.
     dotted_clock: bool = False
+    # the dotted clock binds as one token that keeps its dot spelling, so only
+    # a ``DOTCLOCK`` slot reads it and a bare "11.00" (a price, a version)
+    # never meets the colon ``CLOCK`` slot.  For a comma-decimal locale whose
+    # dotted clock needs a clock word beside it ("11.00 uur").
+    dotted_clock_cued: bool = False
 
 
 @dataclass(frozen=True)
@@ -195,6 +228,9 @@ class Conventions:
     week_start: str = "monday"
     dmy: bool = True
     hemisphere: Optional[str] = None
+    # Year a summer named with one year belongs to: "start" is the year it
+    # begins in, "end" the year it ends in (a southern summer spans New Year).
+    season_year: str = "start"
     prefer_future: bool = True
     # First day of the two-day weekend, as a Python weekday() index
     # (Monday=0).  The default 5 (Saturday) gives the Sat-Sun weekend of most
@@ -228,6 +264,14 @@ class Conventions:
     # et" == 00:30, Frisian "healwei ienen") leave it off.  A fact, not logic --
     # the resolver reads it only when the toward-hour subtraction hits zero.
     toward_hour_12h: bool = False
+    # A lone spoken twelve is noon, not the next of noon and midnight.  German
+    # "12 Uhr" with no day-part word names noon: DWDS, "Mittag", 1a: "Mitte des
+    # Tages, (etwa) 12 Uhr".  Midnight takes a night word ("zwölf Uhr nachts").
+    lone_twelve_noon: bool = False
+    # A clock with the clock word ("Uhr") reads on the 24-hour clock. DIN 5008
+    # covers the written digit form only; spelled forms follow the benchmark
+    # gold, and spoken German also uses "Uhr" with the 12-hour count.
+    clock_word_24h: bool = False
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
@@ -256,6 +300,10 @@ class Conventions:
     # capital does not distinguish a proper noun.  A fact, not logic -- the
     # matcher reads it, mirroring the es/gl/pt bare-daypart drop for "mañana".
     daypart_proper_noun_guard: bool = False
+    # A bare day part reads only at the start of a sentence or next to a
+    # date or clock word: "রাতে ... আসর বসবে" is tonight, while "বর্ষার ভেজা
+    # সকালে" (on a wet monsoon morning) names no day.
+    bare_daypart_initial: bool = False
     # "since A until B" is a DIRECTIONAL range: "since" past-anchors the start
     # (its most recent past occurrence) while "until" places the end at-or-after
     # that start, so "since monday until friday" reads [last monday, next
@@ -290,21 +338,29 @@ class Conventions:
     # A fact, not logic -- the matcher reads it to veto that one reading;
     # languages that mark clock hours without articles at all leave it empty.
     bare_at_markers: FrozenSet[str] = frozenset()
-    # A day-or-coarser ``relative_offset`` ("3 days ago", "next month") composes
-    # with an adjacent trailing ``clock_time`` exactly like a ``named_day``
-    # does ("yesterday at 9" -> yesterday 09:00): the clock pins the offset day
-    # to a minute, instead of the offset standing alone with the clock stranded
-    # in the remainder.  Off by default -- most locales leave "3 days ago at
-    # 9am" un-composed (a queued, separate gap) -- set only for languages where
-    # the offset's trailing marker word is ALSO the clock's "at" preposition
-    # (Turkic/Iranian "saat"), so the two constructions read as one phrase
-    # ("3 gün əvvəl saat 9" = "9 o'clock, 3 days ago") rather than two.
-    # Basque sets it because the "-ko" suffix turns the offset into a modifier
-    # of the time noun after it ("duela 3 eguneko gaua" = the night of three
-    # days ago): "-ko atzizkia adizlagunei eransten zaie eta izenlagunak
-    # eratortzen ditu", with "atzo -> atzoko egunkaria" (Trask, "-Ko atzizkia
-    # euskaraz", Euskera XXX, pp. 168-169).
-    offset_clock_composes: bool = False
+    # The locale joins a clock to the recurrence that follows it with its "of"
+    # word ("às dez de cada sábado", "a las diez de cada sábado"), so that
+    # word is part of the clock whatever the text after the recurrence is.
+    # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
+    # the words before the clock unless the recurrence ends the text.
+    clock_of_recurrence: bool = False
+    # A word from a noun or adjective connector file (``*_noun.voc``,
+    # ``*_adjective.voc``) right before an indefinite business-day count does
+    # not make it a count: "com tanto sol, um dia útil custa mais".
+    business_article_skips_word_classes: bool = False
+    # An indefinite article before a business-day unit counts one day only
+    # after a lead word (``in``, ``after``, a future direction word, ``marker_business_lead.voc``)
+    # within two tokens, or before a word from ``marker_business_trail.voc``
+    # ("einen Werktag später"): "depois de um dia útil tão cansativo" names a
+    # kind of day.
+    business_article_needs_lead: bool = False
+    # The lowest spoken hour a NIGHT word moves into the evening half.  The
+    # default 6 keeps the Arabic band split (ليل: 1-5 the small hours, 6-11
+    # the late evening).  A locale whose night word does not reach that far
+    # into the evening sets it higher: in Danish "klokken seks om natten" is
+    # not said and 18:00-22:00 is "om aftenen", so da sets 11 and a spoken
+    # hour from 6 up to the floor beside a night word names no time.
+    night_pm_floor: int = 6
 
 
 @dataclass(frozen=True)
@@ -395,6 +451,34 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
+    # word decides nothing, and the hour reads as if it stood alone.  A
+    # surface here is also present in ``meridiems`` with 12.
+    noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that start a contrasting clause ("but").  A day before one and a
+    # clock after it belong to different clauses.
+    contrast_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Subordinators and relative words ("that", "que", "dat").  A clock after
+    # one belongs to the subordinate clause, not to a day before it.
+    subordinators: FrozenSet[str] = field(default_factory=frozenset)
+    # pt cues of "até hoje" as "to this day": verbs after a fronted "até
+    # hoje", memory verbs directly before it, and the clause words that
+    # make a fronted "até hoje" a limit.
+    persistive_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    persistive_memory_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    persistive_blockers: FrozenSet[str] = field(default_factory=frozenset)
+    # Singular articles after a clock preposition ("a la" in es, ca): they
+    # time the hour one only, so a bare number above one behind them is no clock.
+    singular_at: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that may follow a clock and still belong to the clause the clock
+    # closes ("à 21 heures pour voir le film"); any other word after a clock
+    # opens a new clause ("Monday he said at 3 o'clock he left").
+    clock_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
+    # Before a clock and after another word of its clause such a word is the
+    # adverb ("llego tarde a las 6:30").  A surface here is also present in
+    # ``meridiems``.
+    late_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     clock_dirs: Mapping[str, int] = field(default_factory=dict)       # past +1 / to -1
     # season_ref slot vocab (surface -> canonical season name)
     seasons: Mapping[str, str] = field(default_factory=dict)
@@ -439,6 +523,21 @@ class LangSpec:
     # per-calendar day-subdivision name (a lang.json fact); its unit->fraction
     # table lives in cycles.DAY_SUBDIVISIONS (French decimal time: 10h/100m/100s)
     day_subdivision: Optional[str] = None
+    # "<day> en huit" (fr): the numeral of a day-counted week idiom ->
+    # the number of weeks it adds, from ``week_idiom_<weeks>.voc``.  The
+    # named day is day one, so "huit" (eight) is one week on.
+    week_idioms: Mapping[str, int] = field(default_factory=dict)
+    # Word sets of the week idiom and of the "huit jours" reading, kept out of
+    # ``connectors`` because they are function words ("à", "ou", "pour") that
+    # must not become link words of other readings: what may follow the idiom
+    # (``marker_week_idiom_follow.voc``), what joins a second idiom to it
+    # (``marker_week_idiom_join.voc``), and what keeps a count of days
+    # literal before the count or after the day noun
+    # (``marker_day_count_literal_before/after.voc``).
+    week_idiom_follow: FrozenSet[str] = frozenset()
+    week_idiom_join: FrozenSet[str] = frozenset()
+    day_count_literal_before: FrozenSet[str] = frozenset()
+    day_count_literal_after: FrozenSet[str] = frozenset()
     # regnal era surface -> (sequence key, segment name), from the
     # regnal_<seqkey>_<segname>.voc filename convention (Japanese nengō)
     regnal_names: Mapping[str, Tuple[str, str]] = field(default_factory=dict)
@@ -482,6 +581,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # bare daypart surfaces lexically fused with YESTERDAY (da "aftes"): the
+    # band and a clock in it fall on the day before the anchor.  Facts from the
+    # ``marker_daypartyesterday.voc`` filename.
+    daypart_yesterday_words: FrozenSet[str] = field(default_factory=frozenset)
     # quantifier surface -> count ("a" -> 1, "couple" -> 2, "half" -> 0.5)
     quantifiers: Mapping[str, float] = field(default_factory=dict)
     # weekend surface forms ("weekend", "fim de semana", "Wochenende", ...)
@@ -506,12 +609,42 @@ class LangSpec:
     #: closed-class filler (copulas/pronouns) the exclusion idiom skips over when
     #: deciding whether a trigger is adjacent ("unless it is Tuesday").
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
+    #: German-type verb-final negation: a trigger before the reference negates
+    #: the clause-final verb, not the reference, when the clause ends in a word
+    #: with one of ``exclusion_verb_suffixes`` (infinitive endings) and no
+    #: ``exclusion_contrast`` word ("sondern") follows in the sentence.
+    exclusion_contrast: FrozenSet[str] = field(default_factory=frozenset)
+    exclusion_verb_suffixes: FrozenSet[str] = field(default_factory=frozenset)
+    #: the exclusion triggers that can negate the verb («nicht»); a
+    #: preposition («außer») or a determiner («kein») always excludes.
+    exclusion_particles: FrozenSet[str] = field(default_factory=frozenset)
+    #: weekday surfaces that are also an interjection ("¡Miércoles!")
+    interjections: FrozenSet[str] = field(default_factory=frozenset)
+    #: the "se" of "¡Miércoles, se me regó!"
+    interjection_follow: FrozenSet[str] = field(default_factory=frozenset)
+    #: the dative clitic after it ("me", "te", "le")
+    interjection_dative: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of the planted-season veto: kept out of ``connectors``, which other
+    # rules read as the set of function words.
+    planting_verbs: FrozenSet[str] = field(default_factory=frozenset)
+    planting_fillers: FrozenSet[str] = field(default_factory=frozenset)
+    planting_relatives: FrozenSet[str] = field(default_factory=frozenset)
+    planting_possessives: FrozenSet[str] = field(default_factory=frozenset)
+    planting_time_cues: FrozenSet[str] = field(default_factory=frozenset)
+    planting_adjuncts: FrozenSet[str] = field(default_factory=frozenset)
+    plant_seasons: FrozenSet[str] = field(default_factory=frozenset)
+    season_quantifiers: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of the verb-season veto, also kept out of ``connectors``.
+    verb_seasons: FrozenSet[str] = field(default_factory=frozenset)
+    verb_season_objects: FrozenSet[str] = field(default_factory=frozenset)
+    verb_season_noun_cues: FrozenSet[str] = field(default_factory=frozenset)
     # the clock prepositions that also introduce a counted group ("at", "a",
     # "om"), and the nouns that count people or things a clock never takes
     # ("people", "vecinas", "mensen"); read by the counted-hour test only, so
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    upcoming: FrozenSet[str] = field(default_factory=frozenset)
     # the words that join two alarm hours that share one later meridiem, from
     # ``marker_alarm_joiner.voc``
     alarm_joiners: FrozenSet[str] = field(default_factory=frozenset)
@@ -525,6 +658,13 @@ class LangSpec:
     # a trailing signed offset on the surface token ("utc+2") is added at
     # resolve time.  Facts from the ``clock_zone_<minutes>.voc`` convention.
     clock_zones: Mapping[str, int] = field(default_factory=dict)
+    # international zone codes ("est", "cet") from ``data/zone_codes.tab``, shared
+    # by every locale; read only from a token written in capitals.
+    capital_zones: Mapping[str, int] = field(default_factory=dict)
+    # "<city> time" surface -> IANA zone name ("new york time" ->
+    # "America/New_York"), from ``zone_cities.json``.  The offset is
+    # resolved on the target date, so DST applies.
+    zone_cities: Mapping[str, str] = field(default_factory=dict)
     # country/region-name surface -> jurisdiction code ("portugal" -> "PT"),
     # from the ``jurisdiction_<code>.voc`` convention. Per-locale opt-in vocab
     # covering only the jurisdictions that locale names; empty for a locale
@@ -548,6 +688,31 @@ class LangSpec:
     positions: Mapping[str, str] = field(default_factory=dict)
 
 
+class Reason(str, Enum):
+    """Why a reading has a low confidence."""
+    # also a place name: "avenida 25 de abril"
+    LOCATION_NAME = "location_name"
+    # also the name of a holiday or of a thing named for one: "the christmas
+    # spirit"
+    HOLIDAY_NAME = "holiday_name"
+    # also a person's name or another proper name: "don Domingo"
+    PROPER_NAME = "proper_name"
+    # a number or an ordinal is also the indefinite article: "one day of
+    # winter"; the value is numtag's
+    ARTICLE = "article"
+    # a date word has a more frequent other sense: "o mar"; the value is
+    # numtag's
+    HOMOGRAPH = "homograph"
+    # the words state a custom, not a point in time: "ogni inverno"
+    HABITUAL = "habitual"
+    # a focus particle makes the date the unlikely case: "même en plein été"
+    CONCESSIVE = "concessive"
+    # an indefinite frame sets a scene: "numa manhã de inverno"
+    SCENE_FRAME = "scene_frame"
+    # the number counts the next noun: "a las 5 personas"
+    COUNTED_NOUN = "counted_noun"
+
+
 @dataclass(frozen=True)
 class Match:
     """One construction claiming a span of tokens."""
@@ -560,6 +725,8 @@ class Match:
     # after it ("a las 5 personas", "look at 5 houses"); see
     # ``ConstructionMatcher._flag_counted_hours``
     doubt: bool = False
+    # why the reading is weak; never part of equality
+    reasons: FrozenSet[Reason] = field(default=frozenset(), compare=False)
 
     @property
     def length(self) -> int:

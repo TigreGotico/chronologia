@@ -49,110 +49,51 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import List, Optional, Set, Tuple
 
-from chronologia.civil_holidays import is_civil_holiday
 from chronologia.extract.anchored import _gap_words, _offset_base
+from chronologia.extract.impossible import decline, ordinal
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
+from chronologia.extract.pipeline import consumed_extent
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, _add_months,
-                                              _day_span, _midnight,
-                                              _pivot_two_digit_year)
+                                              _day_span, _is_business_day,
+                                              _midnight)
 
 Pair = Tuple[Match, Resolution]
 
 
-def _is_business_day(day: datetime, weekend_start: int,
-                     jurisdiction: Optional[str]) -> bool:
-    """True when ``day`` is neither a weekend day nor (with a jurisdiction) a
-    public holiday of that jurisdiction."""
-    wd = day.weekday()
-    if wd == weekend_start or wd == (weekend_start + 1) % 7:
-        return False
-    if jurisdiction and is_civil_holiday(day, jurisdiction,
-                                         categories=("public",)):
-        return False
-    return True
-
-
 def _nth_business_day(base: datetime, n: int, sign: int, weekend_start: int,
-                      jurisdiction: Optional[str]) -> datetime:
+                      jurisdiction: Optional[str]) -> Optional[datetime]:
     """The ``n``-th business day strictly after (``sign>0``) or before
-    (``sign<0``) the midnight of ``base``."""
+    (``sign<0``) the midnight of ``base``, or ``None`` when it lies outside the
+    range ``datetime`` holds.
+
+    Every full week holds five business days, so without a jurisdiction the
+    whole weeks of the count are jumped in one step.  A holiday calendar
+    leaves no such shortcut and the count walks day by day, so a count larger
+    than the days left in the range is refused before the walk.
+    """
     day = _midnight(base)
+    if n > ((datetime.max if sign > 0 else datetime.min) - day).days * sign:
+        return None
     step = timedelta(days=1 if sign > 0 else -1)
-    seen = 0
-    while seen < n:
-        day = day + step
-        if _is_business_day(day, weekend_start, jurisdiction):
-            seen += 1
+    weeks = 0 if jurisdiction or n < 1 else (n - 1) // 5
+    try:
+        day += weeks * 7 * step
+        seen = weeks * 5
+        while seen < n:
+            day += step
+            if _is_business_day(day, weekend_start, jurisdiction):
+                seen += 1
+    except OverflowError:
+        return None
     return day
+
+
+def _out_of_range(n: int) -> str:
+    return f"the {ordinal(n)} business day is outside the dates a calendar holds"
 
 
 def _is_day_unit(tok: Token, spec: LangSpec) -> bool:
     return spec.units.get(tok.text) == "day"
-
-
-def _is_year_token(tok: Token) -> bool:
-    """True when ``tok`` reads as a written year, mirroring the ``YEAR`` slot
-    matcher: a bare number too big to be a day/count (>=32), written with >=4
-    digits, or a two-digit run carrying the apostrophe cue ("'19")."""
-    if not tok.is_number:
-        return False
-    raw = tok.raw.rstrip(".")
-    return ((tok.value or 0) >= 32 or len(raw) >= 4
-            or (tok.apostrophe and len(raw.lstrip("'")) == 2))
-
-
-def _trailing_year(tokens, p: int, spec: LangSpec, scan_gap, anchor: datetime
-                   ) -> Optional[Tuple[int, int]]:
-    """An explicit year sitting just past a named month ("of March 2019", "de
-    marzo de 2019"), modulo an article/of gap.  Returns ``(year, end_index)``
-    with ``end_index`` one past the year token; otherwise ``None``."""
-    k = p
-    while k < len(tokens) and tokens[k].text in scan_gap:
-        k += 1
-    if k < len(tokens) and _is_year_token(tokens[k]):
-        return _pivot_two_digit_year(tokens[k], anchor.year), k + 1
-    return None
-
-
-def _month_scope(tokens, hi: int, spec: LangSpec, gap, anchor: datetime
-                 ) -> Optional[Tuple[datetime, int, Set[int]]]:
-    """A trailing "of <month>" scope on a business-day count.
-
-    "the first business day of next month" / "the third working day of July"
-    scopes the count to a calendar month rather than the anchor.  The month is
-    either **named** ("of July", anchor year -- or an explicit trailing year,
-    "of March 2019") or **relative** ("of this|next|last month", "of the
-    month").  Returns ``(first, end_index, consumed_ids)`` where ``first`` is
-    midnight of that month's first day (so the caller derives the nth or last
-    business day inside it); otherwise ``None``.
-    """
-    scan_gap = gap | frozenset(spec.connectors.get("of", ()))
-    k = hi
-    while k < len(tokens) and tokens[k].text in scan_gap:
-        k += 1
-    # named month: "of July", optionally with an explicit year "of March 2019"
-    if k < len(tokens) and tokens[k].text in spec.months:
-        month = spec.months[tokens[k].text]
-        year = anchor.year
-        end = k + 1
-        yr = _trailing_year(tokens, k + 1, spec, scan_gap, anchor)
-        if yr is not None:
-            year, end = yr
-        return datetime(year, month, 1), end, set(range(hi, end))
-    # relative month: "of (this|next|last) month" / "of the month"
-    month_words = spec.connectors.get("month_word", frozenset())
-    if not month_words:
-        return None
-    rel = 0
-    if k < len(tokens) and tokens[k].text in spec.rel_markers:
-        rel = spec.rel_markers[tokens[k].text]
-        k += 1
-    while k < len(tokens) and tokens[k].text in scan_gap:
-        k += 1
-    if k >= len(tokens) or tokens[k].text not in month_words:
-        return None
-    first = _add_months(datetime(anchor.year, anchor.month, 1), rel)
-    return first, k + 1, set(range(hi, k + 1))
 
 
 def _dom_ref(tokens, p: int, spec: LangSpec, anchor: datetime
@@ -267,15 +208,98 @@ def _date_ref(tokens, hi: int, resolved: List[Pair], spec: LangSpec,
     return None
 
 
+#: connector files that list nouns or adjectives, not linking words
+_WORD_CLASS_SUFFIXES = ("_noun", "_adjective")
+
+
+def _bare_article_count(tokens, start: int, spec: LangSpec) -> bool:
+    """Whether the count is an indefinite article (``marker_frame_indef.voc``,
+    or a spelled numeral 1 that the tokenizer folds it into) with no connector
+    before it, in a language with that file.
+
+    "Para muitos enfermeiros, um dia útil parece longo" talks about any
+    business day.  "Dentro de um dia útil" and "em um dia útil" count from
+    now: a connector, or a word from ``marker_business_lead.voc`` ("binnen
+    één werkdag"), stands before the article.
+    A lead of two tokens from ``marker_business_lead.voc`` counts too: "d'ici un jour ouvré".
+    """
+    articles = spec.connectors.get("frame_indef")
+    t = tokens[start]
+    spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+    if not articles or not (t.raw.lower() in articles or (t.value == 1 and spelled)):
+        return False
+    skip = (_WORD_CLASS_SUFFIXES
+            if spec.conventions.business_article_skips_word_classes else ())
+    if start == 0:
+        return True
+    if any(tokens[start - 1].text in v for k, v in spec.connectors.items()
+           if not (skip and k.endswith(skip))):
+        return False
+    phrases = [lead.split() for lead in spec.connectors.get("business_lead", ())]
+    return not any(len(p) <= start and [w.text for w in tokens[start - len(p):start]] == p
+                   for p in phrases)
+
+
+def _article_lacks_lead(tokens, start: int, hi: int, spec: LangSpec) -> bool:
+    """Whether the indefinite article at ``start`` names a kind of day: no lead
+    word before it, or a modifier from ``marker_business_modifier.voc`` right
+    after the unit ("um dia útil tão cansativo", "einem Arbeitstag voller
+    Termine").  A trail word after the unit ("einen Werktag später") counts
+    as a lead."""
+    if not spec.conventions.business_article_needs_lead:
+        return False
+    t = tokens[start]
+    spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+    if t.value != 1 or not spelled:
+        return False
+    after = tokens[hi].text if hi < len(tokens) else None
+    if after in spec.connectors.get("business_modifier", ()):
+        return True
+    if after in spec.connectors.get("business_trail", ()):
+        return False
+    leads = (spec.connectors.get("in", frozenset())
+             | spec.connectors.get("after", frozenset())
+             | {w for w, sign in spec.directions.items() if sign > 0})
+    if any(w.text in leads for w in tokens[max(0, start - 2):start]):
+        return False
+    phrases = [lead.split() for lead in spec.connectors.get("business_lead", ())]
+    return not any([w.text for w in tokens[start - len(p):start]] == p
+                   for p in phrases)
+
+
+def _article_count_lead(tokens, lo: int, hi: int, spec: LangSpec) -> Optional[int]:
+    """Index of the article in "<lead> un jour ouvré", where an indefinite
+    article just before the business unit counts one day.  Only a lead from
+    ``marker_business_lead.voc`` qualifies (a multi-word entry matches
+    consecutive tokens, "d ici"), so "un jour ouvrable comme un autre" names
+    no offset.  The unit must end its clause: "dans un jour ouvré normal"
+    names a kind of day, not a point in time."""
+    if hi < len(tokens) and not tokens[hi].break_before:
+        return None
+    leads = spec.connectors.get("business_lead", ())
+    art = lo - 1
+    if art < 1 or tokens[art].text not in spec.connectors.get("indef", ()):
+        return None
+    for lead in leads:
+        words = lead.split()
+        first = art - len(words)
+        if (first >= 0 and [t.text for t in tokens[first:art]] == words
+                and not any(t.break_before for t in tokens[first + 1:lo + 1])):
+            return art
+    return None
+
+
 def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
                         anchor: datetime,
                         jurisdiction: Optional[str],
-                        resolve_ref=None) -> List[Pair]:
+                        resolve_ref=None, refused=()) -> List[Pair]:
     """Rewrite a "in N business days" / "the next working day" / "N working
     days after <date>" phrase into its day-wide business-day span.
 
     A business phrase claims its tokens and drops any weaker match overlapping
-    them, exactly as the other anchor-relative passes do.
+    them, exactly as the other anchor-relative passes do.  The n-th business
+    day of a month is a ``scoped_ordinal`` reading: this pass leaves the words
+    of such a match, resolved or ``refused``, to it.
     """
     surfaces = spec.connectors.get("business")
     if not surfaces:
@@ -283,8 +307,6 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
     gap = _gap_words(spec) | frozenset(spec.connectors.get("article", ())) \
         | frozenset(spec.connectors.get("in", ()))
     nextw = frozenset(s for s, v in spec.rel_markers.items() if v > 0)
-    lastw = frozenset(s for s, v in spec.rel_markers.items() if v < 0)
-    artwords = frozenset(spec.connectors.get("article", ()))
     weekend_start = spec.conventions.weekend_start
     n = len(tokens)
     for i, t in enumerate(tokens):
@@ -304,13 +326,17 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
             j -= 1
         if j >= 0 and tokens[j].is_number and tokens[j].value \
                 and tokens[j].value >= 1:
-            count, start, mode = int(tokens[j].value), j, "nth"
+            count, start = int(tokens[j].value), j
         elif j >= 0 and tokens[j].text in nextw:
-            count, start, mode = 1, j, "nth"
-        elif j >= 0 and tokens[j].text in lastw:
-            # "the last business day" -- only meaningful scoped to a month.
-            count, start, mode = 1, j, "last"
+            count, start = 1, j
+        elif (lead := _article_count_lead(tokens, lo, hi, spec)) is not None:
+            count, start = 1, lead
         else:
+            continue
+        # an n-th business day of a month is a scoped_ordinal reading; this
+        # pass leaves its words to it, also when it was refused
+        if any(m.construction == "scoped_ordinal" and m.span[0] <= i < m.span[1]
+               for m in [*refused, *(m for m, _ in resolved)]):
             continue
         # swallow a leading "in" marker ("in 5 business days") into the claim so
         # it does not strand in the remainder -- the clock ("... at 3pm") that
@@ -318,33 +344,6 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
         inwords = frozenset(spec.connectors.get("in", ()))
         while start - 1 >= 0 and tokens[start - 1].text in inwords:
             start -= 1
-        scope = _month_scope(tokens, hi, spec, gap, anchor)
-        if scope is not None:
-            first, end, scope_ids = scope
-            if mode == "last":
-                # last business day of the month == first business day strictly
-                # before the first of the *next* month.
-                value = _nth_business_day(_add_months(first, 1), 1, -1,
-                                          weekend_start, jurisdiction)
-            else:
-                value = _nth_business_day(first - timedelta(days=1), count, 1,
-                                          weekend_start, jurisdiction)
-            # a scoped phrase reads as one unit -- swallow its leading article
-            # ("the last working day of ...") so the remainder is clean.
-            s0 = start
-            while s0 - 1 >= 0 and tokens[s0 - 1].text in artwords:
-                s0 -= 1
-            claimed = set(range(s0, hi)) | scope_ids
-            pair = (Match("business_days", (s0, end), {}),
-                    Resolution(_day_span(value), tuple(sorted(claimed))))
-            kept = [(m, r) for m, r in resolved
-                    if not (set(range(*m.span)) & claimed)]
-            kept.append(pair)
-            return kept
-        if mode == "last":
-            # "the last business day" with no month scope is not a count we can
-            # resolve -- leave it for weaker passes rather than guessing.
-            continue
         ref = _date_ref(tokens, hi, resolved, spec, gap, anchor, resolve_ref)
         if ref is not None:
             base, sign, end, claimed = ref
@@ -357,15 +356,20 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
             # an unrelated date.  The plain (non-business) offset path already
             # returns None for the same input; match it.
             continue
+        elif _bare_article_count(tokens, start, spec) \
+                or _article_lacks_lead(tokens, start, hi, spec):
+            continue
         else:
             base, sign, end = anchor, 1, hi
             claimed = set(range(start, hi))
         value = _nth_business_day(base, count, sign, weekend_start,
                                   jurisdiction)
-        pair = (Match("business_days", (start, end), {}),
-                Resolution(_day_span(value), tuple(sorted(claimed))))
         kept = [(m, r) for m, r in resolved
                 if not (set(range(*m.span)) & claimed)]
-        kept.append(pair)
+        if value is None:
+            decline(_out_of_range(count), consumed_extent(tokens, claimed))
+            return kept
+        kept.append((Match("business_days", (start, end), {}),
+                     Resolution(_day_span(value), tuple(sorted(claimed)))))
         return kept
     return resolved

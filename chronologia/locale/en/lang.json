@@ -143,7 +143,9 @@
         "at HOUR MERIDIEM? ZONE?",
         "at HOUR MINUTE MERIDIEM? ZONE?",
         "HOUR MINUTE MERIDIEM ZONE?",
+        "at? HOUR MINUTE in? article? MERIDIEM ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
+        "FRACTION CLOCKDIR HOUR in? article? MERIDIEM ZONE?",
         "FRACTION HOUR MERIDIEM? ZONE?",
         "at HOUR oclock MERIDIEM? ZONE?",
         "HOUR oclock MERIDIEM? ZONE?",
@@ -154,7 +156,11 @@
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR LANDMARK ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?",
+        "MINUTE CLOCKDIR HOUR in? article? MERIDIEM ZONE?",
         "MINUTE CLOCKDIR LANDMARK ZONE?"
+      ],
+      "lead_orders": [
+        "at? HOUR MINUTE in? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },
@@ -384,11 +390,17 @@
       ],
       "scoped_ordinal": [
         "article? ORD to NTOLAST WEEKDAY of MONTH of? YEAR?",
-        "article? ORD to NTOLAST WEEKDAY of REL_MARKER? article? SCOPE_UNIT",
+        "article? ORD to NTOLAST WEEKDAY of REL_MARKER? article? EVERY? SCOPE_UNIT",
+        "article? ORD to NTOLAST DAYUNIT? BDAY DAYUNIT? of MONTH of? YEAR?",
+        "article? ORD to NTOLAST DAYUNIT? BDAY DAYUNIT? of REL_MARKER? article? EVERY? SCOPE_UNIT",
         "article? ntolast_next to NTOLAST WEEKDAY of MONTH of? YEAR?",
-        "article? ntolast_next to NTOLAST WEEKDAY of REL_MARKER? article? SCOPE_UNIT",
+        "article? ntolast_next to NTOLAST WEEKDAY of REL_MARKER? article? EVERY? SCOPE_UNIT",
+        "article? ntolast_next to NTOLAST DAYUNIT? BDAY DAYUNIT? of MONTH of? YEAR?",
+        "article? ntolast_next to NTOLAST DAYUNIT? BDAY DAYUNIT? of REL_MARKER? article? EVERY? SCOPE_UNIT",
         "article? PENULT WEEKDAY of MONTH of? YEAR?",
-        "article? PENULT WEEKDAY of REL_MARKER? article? SCOPE_UNIT",
+        "article? PENULT WEEKDAY of REL_MARKER? article? EVERY? SCOPE_UNIT",
+        "article? PENULT DAYUNIT? BDAY DAYUNIT? of MONTH of? YEAR?",
+        "article? PENULT DAYUNIT? BDAY DAYUNIT? of REL_MARKER? article? EVERY? SCOPE_UNIT",
         "article? ORD to NTOLAST WEEKDAY of GYEAR",
         "article? ntolast_next to NTOLAST WEEKDAY of GYEAR",
         "article? PENULT WEEKDAY of GYEAR"
@@ -399,6 +411,11 @@
         "article? PENULT WEEKDAY"
       ]
     }
+  },
+  "region_conventions": {
+    "au": {"hemisphere": "south"},
+    "nz": {"hemisphere": "south"},
+    "za": {"hemisphere": "south"}
   },
   "conventions": {
     "week_start": "monday",

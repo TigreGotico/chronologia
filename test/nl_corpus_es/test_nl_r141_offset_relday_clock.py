@@ -8,7 +8,7 @@ mis-read as "antes [de mañana]" ("before [in] the morning") because "de
 mañana" (2 tokens, "of"+DAYPART) beat the bare 1-token "mañana" (tomorrow)
 reading in the matcher's longest-span contest -- even directly after
 "antes"/"después", where the "of the morning" reading makes no sense.
-Fixed by ``timespan._relday_daypart_homograph_veto``.
+Fixed by ``vetoes._relday_daypart_homograph_veto``.
 
 Expected values are independently hand-computed against the anchor, never
 read back from the parser.
