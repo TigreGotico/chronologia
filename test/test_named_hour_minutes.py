@@ -73,3 +73,10 @@ def test_fr_written_range_after_words(text, day, end, rest):
     assert (start.month, start.day, start.hour, start.minute) == day + (10, 0)
     assert (stop.month, stop.day, stop.hour, stop.minute) == day + end
     assert got.remainder == rest
+
+
+def test_fr_ch_clock_after_aujourdhui():  # #1555
+    text = ("il a réglé la sauvegarde automatique d'aujourd'hui sur trois "
+            "heures moins quart du matin")
+    start = extract_timespan(text, "fr-CH", ANCHOR).span.start.datetime()
+    assert (start.date(), start.hour, start.minute) == (ANCHOR.date(), 2, 45)
