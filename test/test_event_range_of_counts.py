@@ -12,7 +12,6 @@ import pytest
 
 from chronologia import extract_event
 
-ISSUE = "https://github.com/TigreGotico/chronologia/issues/1053"
 ANCHOR = datetime(2026, 1, 30, 10, 0)
 
 DAY_WORD = [
@@ -29,6 +28,11 @@ DAY_WORD = [
      date(2026, 1, 29)),
     ("en", "it lasted between two thousand and three thousand hours "
      "yesterday", date(2026, 1, 29)),
+    ("es", "duró entre dos mil y tres mil horas ayer", date(2026, 1, 29)),
+    ("fr", "ça a duré entre deux mille et trois mille heures hier",
+     date(2026, 1, 29)),
+    ("de", "es dauerte zwischen zweitausend und dreitausend Stunden gestern",
+     date(2026, 1, 29)),
 ]
 
 NO_DAY_WORD = [
@@ -44,7 +48,6 @@ def test_the_event_starts_at_the_day_word(lang, text, day):
     assert event.span.start.datetime().date() == day
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
 @pytest.mark.parametrize("lang,text", NO_DAY_WORD)
 def test_a_range_of_lengths_with_no_day_word_has_no_start(lang, text):
     event = extract_event(text, lang, anchor=ANCHOR)
@@ -56,3 +59,16 @@ def test_a_year_after_a_length_stays_the_date():
                           anchor=ANCHOR)
     assert event.span.start.datetime() == datetime(2010, 1, 1)
     assert event.duration == timedelta(hours=3)
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("en", "meeting for two hours in 2027", datetime(2027, 1, 1)),
+    ("es", "reunión de dos horas en 2027", datetime(2027, 1, 1)),
+    ("de", "Besprechung für zwei Stunden in 2027", datetime(2027, 1, 1)),
+    ("pt", "reunião de duas horas em 2027", datetime(2027, 1, 1)),
+])
+def test_a_year_that_no_range_word_joins_to_the_length_is_the_date(
+        lang, text, start):
+    event = extract_event(text, lang, anchor=ANCHOR)
+    assert event.span.start.datetime() == start
+    assert event.duration == timedelta(hours=2)

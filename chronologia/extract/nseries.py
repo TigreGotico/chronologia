@@ -521,7 +521,10 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     # A duration range ("3 to 5 days") reads as its upper bound, since the return type is one
     # ``timedelta``; the lower bound and its separator are folded in, not left in the remainder.
     for k in range(1, n - 1):
-        if (k not in consumed and tokens[k].text in _RANGE_TO
+        joins = to_words | and_words if k > 1 and \
+            tokens[k - 2].text in between else to_words
+        if (k not in consumed
+                and (tokens[k].text in _RANGE_TO or tokens[k].text in joins)
                 and k - 1 not in consumed and tokens[k - 1].is_number
                 and k + 1 in consumed):
             consumed.update((k - 1, k))
