@@ -2483,13 +2483,18 @@ class Resolver:
             end = AstroDate(year + 1, anchor.month, anchor.day,
                             anchor.hour, anchor.minute)
             return Resolution(DateSpan(start, end), self._consumed(match))
-        unit = self._BP_SCALE_UNITS.get(factor)
-        if unit is not None:
-            span = resolve_bp(num.text, unit)
+        # the written digits give the width; "2,5", "1/2" and "2,500" are no
+        # decimal literals, so their value does
+        if re.fullmatch(r"\d+(\.\d+)?", num.text):
+            count = Decimal(num.text)
+        elif num.value == int(num.value):
+            count = Decimal(int(num.value))
         else:
-            # no SI unit for this scale: shift the digits to keep their width
-            span = resolve_bp(Decimal(num.text).scaleb(len(str(factor)) - 1),
-                              "a")
+            count = Decimal(str(num.value))
+        unit = self._BP_SCALE_UNITS.get(factor)
+        if unit is None:
+            count, unit = count.scaleb(len(str(factor)) - 1), "a"
+        span = resolve_bp(count, unit)
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     # -- named_period ("during the jurassic", "the late cretaceous") ------
