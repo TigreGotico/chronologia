@@ -225,5 +225,7 @@ An hour from 6 to 11 with a night word is the evening hour: "tonight at 9" is 21
 
 No speaker says "tonight at 2" for two in the afternoon. The night band is not a PM hint. It holds the hours that the band data lists, and a bare hour that the band holds on the AM side only (03:00, never 15:00) keeps its value. A night band that starts after midnight (de "Nacht", fr "nuit") names the small hours of the coming night once the small hours of today have passed. An evening band (fr "soir", pt "noite", es "noche") holds no hour from 1 to 5, so it keeps the PM reading: fr "ce soir à 2 heures" is 14:00.
 
+**41. A count before a multi-word working-day noun gives no rule**. "cada 3 días laborables", "a cada 3 dias úteis" and "every other working day" step over the weekend, and no RFC 5545 rule part expresses that step, so `extract_recurrence` returns None. An ordinal with no period names no rule either: "every first business day" and "cada primer día laborable" return None. The one-word class noun keeps the interval reading it had before the multi-word nouns existed: "every other weekday" is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR`, and "every first weekday" is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`.
+
 ---
 [← EDTF: how archives write dates they're not sure about](edtf.md) · [Home](index.md) · [Calendars →](calendars.md)

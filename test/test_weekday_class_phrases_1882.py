@@ -87,7 +87,8 @@ def test_en_every_day_working_is_not_the_working_day():
 @pytest.mark.parametrize("lang,text", [
     ("es", "cada 3 días laborables"),
     ("pt", "a cada 3 dias úteis"),
-    ("en", "every other weekday"),
+    ("en", "every other working day"),
+    ("en", "every 2 working days"),
     ("en", "every first business day"),
     ("es", "cada primer día laborable"),
 ])
@@ -95,6 +96,19 @@ def test_every_nth_working_day_has_no_rule(lang, text):
     """A count of working days steps over the weekend, and RFC 5545 has no
     part that says so.  An ordinal with no period names no rule either."""
     assert _rule(text, lang) is None
+
+
+@pytest.mark.parametrize("text,rrule", [
+    ("every other weekday", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR"),
+    ("every second weekday", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR"),
+    ("every third weekday", "FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,TU,WE,TH,FR"),
+    ("every 2 weekdays", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR"),
+    ("every 3 weekdays", "FREQ=WEEKLY;INTERVAL=3;BYDAY=MO,TU,WE,TH,FR"),
+    ("every first weekday", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+])
+def test_single_word_weekday_keeps_its_interval_reading(text, rrule):
+    """The pre-existing one-word class noun keeps its base reading."""
+    assert _rule(text, "en") == (rrule, "")
 
 
 def test_the_working_day_takes_an_end():

@@ -2774,12 +2774,14 @@ def _recur_every(ctx):
             # pt "todo o dia útil" is the whole of one day
             if saw_article and t[i].text in ctx.spec.season_quantifiers:
                 continue
-            # "every 3 working days" steps over the weekend, which no RRULE
-            # says, and "every first working day" is not every one of them
-            if interval != 1 or num_val is not None:
+            # A count of a multi-word working-day noun steps over the
+            # weekend, which no RRULE says, and an ordinal with no period
+            # names no rule.  The pre-existing one-word class noun keeps its
+            # interval reading ("every other weekday").
+            if width > 1 and (interval != 1 or num_val is not None):
                 return None, frozenset()
             byday = tuple((None, k) for k in range(5))
-            return _build_every("weekly", byday=byday), set(range(i, j + width))
+            return _build_every("weekly", byday=byday, **iv), set(range(i, j + width))
         # the sibling class noun: "every weekend" is the very same determiner
         # plus class-noun frame as "every weekday", and reads the same way.
         # The days come from the locale's own weekend convention, not from a

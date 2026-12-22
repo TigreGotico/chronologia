@@ -45,11 +45,14 @@ for lang, phrase in [("en", "every weekday"), ("en", "every working day"),
                      ("gl", "cada día laborable"), ("fr", "tous les jours de semaine")]:
     assert extract_recurrence(phrase, lang)[0].to_string() == workweek
 
-# a count of working days steps over the weekend, and RFC 5545 has no part for that
+# a count of a multi-word working-day noun steps over the weekend, and RFC 5545
+# has no part for that; the one-word class noun keeps its interval reading
 assert extract_recurrence("cada 3 días laborables", "es") is None
+assert extract_recurrence("every other weekday", "en")[0].to_string() == (
+    "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR")
 ```
 
-The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
+The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
 
 **Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
 
