@@ -136,8 +136,10 @@ def multiword_surfaces(spec: LangSpec) -> Tuple[str, ...]:
     Multiword *connectors* ("vor christus", "قبل الميلاد", "que vén") are
     excluded on purpose -- the matcher binds those natively via
     ``_connector_span``, so pre-merging them here would double-handle the
-    surface."""
-    seen = set()
+    surface.  The one exception is ``marker_refused_day.voc``: a phrase that
+    holds a day word and names no day (Kabyle "seld uzekka").  Merged, it
+    fills no slot, so no reader takes the day word out of it."""
+    seen = {s for s in spec.connectors.get("refused_day", ()) if " " in s}
     for table in (spec.periods, spec.named_days, spec.clock_landmarks,
                   spec.meridiems, spec.seasons, spec.units, spec.months,
                   spec.weekdays, spec.rel_markers, spec.directions,

@@ -1170,6 +1170,20 @@ class ConstructionMatcher:
                             and slots["MARKER"].index > slots["UNIT"].index
                             and slots["MARKER"].text not in postposed):
                         continue
+                    # Some direction words are sourced with a count of days only
+                    # (Kabyle "seld sin wussan", "sin wussan ɣer deffir").  They
+                    # take no other unit, and a postposed one before the count is
+                    # the adverb "back".
+                    if (name == "relative_offset" and "MARKER" in slots
+                            and "UNIT" in slots
+                            and slots["MARKER"].text in self.spec.connectors.get(
+                                "day_count_only", frozenset())
+                            and (self.spec.units.get(slots["UNIT"].text) != "day"
+                                 or (postposed
+                                     and slots["MARKER"].text in postposed
+                                     and slots["MARKER"].index
+                                     < slots["UNIT"].index))):
+                        continue
                     # A spelled ordinal after an indefinite article ("a third of the
                     # month is gone", "an eighth of March") is a fraction, never a
                     # day-of-month: a date names its day with the definite article or
