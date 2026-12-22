@@ -1318,6 +1318,21 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
+                    # "3 mar 2019" is a date: an abbreviation that names a month
+                    # and a weekday is the month between a cardinal and a year
+                    if (name == "scoped_ordinal" and "GYEAR" in slots
+                            and "WEEKDAY" in slots and "ORD" in slots
+                            and slots["WEEKDAY"].text in self.spec.months
+                            and not slots["ORD"].ordinal):
+                        continue
+                    # "el día 14" is a day of the month; "el día 2 de la
+                    # huelga" counts the days of something else
+                    if (name == "month_day_ref" and "day_label" in order.raw
+                            and "month_word" not in order.raw
+                            and end < len(tokens)
+                            and tokens[end].text
+                            in self.spec.connectors.get("of", ())):
+                        continue
                     # No punctuation between an hour and the minute right
                     # after it ("he scored three, twenty"); a lead order
                     # (``lead_orders``) also refuses punctuation anywhere

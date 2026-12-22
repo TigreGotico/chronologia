@@ -1886,12 +1886,6 @@ class Resolver:
             return None
 
         wd_tok = match.slots.get("WEEKDAY")
-        # "3 mar 2019" is a date: an abbreviation that names a month and a
-        # weekday ("mar") is the month between a cardinal and a year
-        if (wd_tok is not None and "GYEAR" in match.slots
-                and wd_tok.text in self.spec.months
-                and ord_tok is not None and not ord_tok.ordinal):
-            return None
         if wd_tok is not None:                      # nth weekday of a month
             target = self.spec.weekdays[wd_tok.text]
             cap_month = cap_year = None

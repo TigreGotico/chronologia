@@ -4293,10 +4293,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             return False
         # "a la primera" (at the first try): an ordinal that ends the clock
         # with no am or pm word is no hour to join across other words
-        hour_tok = clk[0].slots.get("HOUR")
+        hour_tok = clk.slots.get("HOUR")
         if (hour_tok is not None and hour_tok.ordinal
                 and hour_tok.index == tokens[end - 1].index
-                and "MERIDIEM" not in clk[0].slots):
+                and "MERIDIEM" not in clk.slots):
             return False
         if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
             end += 1
