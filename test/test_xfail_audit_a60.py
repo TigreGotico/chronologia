@@ -89,7 +89,7 @@ def test_contracted_from_one_keeps_range_start(text, lang, end_hour):
 
 
 @pytest.mark.parametrize("text", [
-    pytest.param("a day in may", marks=_x(1778, "indefinite 'a day' read as an offset")),
+    "a day in may",
 ])
 def test_indefinite_day_is_no_offset(text):
     r = extract_timespan(text, "en", A09)

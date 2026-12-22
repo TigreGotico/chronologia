@@ -4906,6 +4906,9 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
             for i in range(clock_match.span[0],
                            min(clock_match.span[1] + 1, len(tokens))))):
         return res
+    # "12 noon" names its instant
+    if "LANDMARK" in clock_match.slots:
+        return res
     hour = clock_match.slots.get("HOUR")
     clock = clock_match.slots.get("CLOCK")
     if hour is not None:
