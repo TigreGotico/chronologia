@@ -75,7 +75,7 @@ The weekday and month names cite Unicode CLDR 47.
 
 **`halb` on its own.** With no hour and no landmark after it, `halb` is not a time.
 
-**The morning as a day part.** `morgens` alone returns nothing. `Morgen` is the morning only directly after a day word: `heute Morgen` is today from 05:00 to 10:00, and `gestern Morgen um halb sieben` is 06:30 on the day before. In all other places `morgen` is "tomorrow".
+**The morning as a day part.** `morgens` returns nothing. `heute Morgen` resolves the whole of today with `Morgen` left in the remainder rather than narrowing to 05:00-10:00. The collision with `morgen` "tomorrow" is the reason. The band exists in the CLDR table but has no surface bound to it.
 
 **A bare holiday offset marker.** `nach Ostern` returns nothing on its own. A holiday offset needs a measured distance: `zwei Wochen nach Ostern` and `vierzehn Tage nach Ostern` both resolve to the same day.
 
@@ -86,7 +86,7 @@ The weekday and month names cite Unicode CLDR 47.
 ## Open questions for a native speaker
 
 1. Should the bare toward-the-hour quarters be gated behind a regional variant rather than shipped for all German? The setting reads `viertel neun` as 08:15 in a northern text as readily as in a Bavarian one.
-2. Does `morgens` alone name a time? It reads nothing.
+2. How should `Morgen` and `morgens` be told apart from `morgen` "tomorrow"? The distinction is capitalisation in writing and context in speech, and neither is available to a case-folding tokenizer.
 3. Does the Nacht band really start at midnight for a German reader, given that `heute Nacht` said in the evening usually means the coming night?
 4. Are `Kalenden`, `Nonen` and `Iden` the forms a German text actually uses, or is the Latin left untranslated in most modern writing?
 

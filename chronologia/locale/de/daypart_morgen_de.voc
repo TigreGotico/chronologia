@@ -5,11 +5,8 @@
 # Bedeutung 2: "am Morgen, morgens" (https://www.dwds.de/wb/früh), as in
 # "morgen früh" and "heute früh".  Bare "früh" is the adjective "early",
 # so marker_daypart_after_day.voc limits it to the place after a day word.
+# The noun "Morgen" is not here: it is also the word for tomorrow.
 früh
-# "Morgen" after a day word is that day's morning ("heute Morgen", "gestern
-# Morgen"): DWDS, "Morgen", with "heute Morgen".  Alone it is the word for
-# tomorrow, so marker_daypart_after_day.voc limits it too.
-morgen
 # "in der Früh(e)" is a synonym of "am Morgen, morgens": DWDS, "morgens", synonym list
 # (Papers: spoken-date-time/dwds_morgens.txt, 04/2026).
 in der früh

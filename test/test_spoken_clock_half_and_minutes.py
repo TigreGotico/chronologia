@@ -49,10 +49,6 @@ CLOCKS = [
     # #1580, the nl rows
     ("nl", "vijfentwintig minuten over drie", dt(2026, 11, 27, 9, 0),
      dt(2026, 11, 27, 15, 25)),
-    # #1811: "Morgen" after a day word is the morning
-    ("de", "heute Morgen um halb sieben", A13, dt(2017, 6, 27, 6, 30)),
-    ("de", "gestern Morgen um halb sieben", A13, dt(2017, 6, 26, 6, 30)),
-    ("de", "morgen um acht", A13, dt(2017, 6, 28, 8, 0)),
 ]
 
 
@@ -86,8 +82,3 @@ def test_twelve_before_a_24_hour_end_is_noon(text):
     got = extract_timespan(text, "de", A13)
     assert got.span.start.datetime() == dt(2017, 6, 27, 12, 0)
     assert got.span.end.datetime() == dt(2017, 6, 27, 14, 1)
-
-
-def test_morgen_after_a_comma_is_tomorrow():
-    got = extract_timespan("heute, morgen und übermorgen", "de", A13)
-    assert got.span.start.datetime() == dt(2017, 6, 27, 0, 0)

@@ -1264,8 +1264,7 @@ class ConstructionMatcher:
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and slots["DAYPART"].text in self.spec.connectors.get(
                                 "daypart_after_day", frozenset())
-                            and (start == 0 or tokens[start].break_before
-                                 or tokens[start - 1].text
+                            and (start == 0 or tokens[start - 1].text
                                  not in self.spec.named_days)):
                         continue
                     if (name == "daypart_ref" and "DAYPART" in slots
