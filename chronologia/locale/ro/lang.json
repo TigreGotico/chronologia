@@ -171,6 +171,11 @@
         "PART REL_MARKER UNIT"
       ]
     },
+    "season_ref": {
+      "orders": [
+        "article? SEASON year_word YEAR"
+      ]
+    },
     "holiday_ref": {
       "orders": [
         "REL_MARKER HOLIDAY",
