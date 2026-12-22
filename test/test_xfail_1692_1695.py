@@ -27,7 +27,6 @@ def test_est_clock_rolls_to_same_day_in_written_zone():
     assert r.span.start.astimezone(UTC) == datetime(2017, 6, 27, 18, 0, tzinfo=UTC)
 
 
-@pytest.mark.xfail(strict=True, reason="#1695 de 'von 12 bis 14 Uhr' starts at midnight, not noon")
 def test_de_clock_range_from_12_starts_at_noon():
     r = extract_timespan("von 12 bis 14 Uhr", "de", ANCHOR_DE)
     assert r is not None

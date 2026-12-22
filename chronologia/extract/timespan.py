@@ -1850,6 +1850,16 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     rights = _clock_candidates(text, right_tok, engine, anchor)
     if not lefts or not rights:
         return None
+    # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so the
+    # bare 12 before it is noon
+    pos = _bare_hour_pos(left_tok, spec, (12, 12))
+    if borrow is None and pos is not None and rights[0][0].start.hour >= 13:
+        noon = replace(left_tok[pos], text="12:00", raw="12:00",
+                       is_number=False, value=None)
+        v = _variant_endpoint(text, tuple(left_tok[:pos]) + (noon,)
+                              + tuple(left_tok[pos + 1:]), engine, anchor)
+        if v is not None:
+            lefts.insert(0, v)
     # the endpoint with no day of its own is the one that moves; when both are
     # dateless the right joins the left, matching the generic composition's
     # left-anchored reading ("from 9am to 5pm" and "from 9 to 5" agree).
