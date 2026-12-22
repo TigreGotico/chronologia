@@ -19,6 +19,7 @@ _WORDS = DateWords(
     unit_ordinals=frozenset({"segonda"}),
     counts=count_words("oc", locale_words("oc", "marker_since")),
     articles_are_words=True,
+    hour_ones=frozenset({"una"}),
     clock_to=locale_words("oc", "clock_dir_to"),
     hours=locale_words("oc", "unit_hour"))
 _PROCLITICS = frozenset({"l", "d", "un", "qu", "n", "s"})
@@ -40,9 +41,15 @@ _PHRASES = [
 _ORD_SUFFIXES = frozenset({"èr", "er", "n", "nd", "en", "ena", "a", "d"})
 
 
+def split_elisions(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """The Occitan ``pre_hook``: split an elided proclitic from its word
+    ("d'una" gives "d" and "una"), so a range lead and its hour are words."""
+    return elision_split(tokens, _PROCLITICS)
+
+
 def fold_oc(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The Occitan number fold."""
-    tokens = elision_split(tokens, _PROCLITICS)
+    tokens = split_elisions(tokens)
     for seq, surface in _PHRASES:
         tokens = collapse_phrase(tokens, seq, surface)
     tokens = drop_digit_suffix(collapse_h_clock(tokens), _ORD_SUFFIXES)

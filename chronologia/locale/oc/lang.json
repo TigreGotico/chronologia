@@ -194,6 +194,7 @@
     "bare_year_min_digits": 4
   },
   "hook": "chronologia.extract.numlayer_oc:fold_oc",
+  "pre_hook": "chronologia.extract.numlayer_oc:split_elisions",
   "base_grammar": {
     "marker_position": "post",
     "override": {
