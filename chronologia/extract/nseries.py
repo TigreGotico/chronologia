@@ -277,16 +277,19 @@ def _spaced_compound(tokens, j, text, spec) -> Optional[int]:
     return None
 
 
-def _is_clock_after(tokens, unit_at, spec) -> bool:
-    """A direction word and an hour after the unit: the count is the minutes of a
-    clock time ("five minutes past five").
+def _is_clock_after(tokens, unit_at, spec, text) -> bool:
+    """A direction word and an hour that ends the phrase: the count is the minutes
+    of a clock time ("five minutes past five"). A word after the number may be its
+    noun ("20 minutes to 2 cities"), so that stays a length.
     """
     n = len(tokens)
     if unit_at + 2 >= n or tokens[unit_at + 1].text not in spec.clock_dirs:
         return False
     hour = tokens[unit_at + 2]
-    return (hour.is_number and hour.value is not None and 0 <= hour.value <= 24
-            and (unit_at + 3 >= n or tokens[unit_at + 3].text not in spec.units))
+    if not (hour.is_number and hour.value is not None and 0 <= hour.value <= 24):
+        return False
+    rest = text[hour.char_end:].lstrip()
+    return not rest or rest[0] in ".,;:!?)"
 
 
 def _is_rate(tokens, parts, text, spec) -> bool:
@@ -315,10 +318,12 @@ def _is_rate(tokens, parts, text, spec) -> bool:
                 and any(p.end <= k - 2 for p in parts)):
             return True
         # a comma between them starts a new phrase: "two days, a week at most"
-        if before in per and (k - 1 in ends
-                              or k >= 2 and tokens[k - 2].text in times) \
+        # a number after the period dates it: de "3 Tage im Jahr 2020"
+        if (before in per and not (k + 1 < len(tokens) and tokens[k + 1].is_number)
+                and (k - 1 in ends
+                     or k >= 2 and tokens[k - 2].text in times)
                 and not text[tokens[k - 2].char_end:
-                             tokens[k - 1].char_start].strip():
+                             tokens[k - 1].char_start].strip()):
             return True
     return False
 
@@ -380,6 +385,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     spec = engine.spec
     tokens = engine.tokenize(_decimal_points_as_commas(text, spec)
                              if spec.tokenizer.decimal_comma else text)
+    # "-1 hour and 30 minutes": the sign that opens the text is on the whole length
+    if tokens and len(tokens[0].text) > 1 and tokens[0].text[0] in "-\u2212":
+        return None
     fracs = _fraction_words(spec)
     articles = _article_words(spec)
     of_words = set(spec.connectors.get("of", ()))
@@ -663,7 +671,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         # "at 9 the day before": a definite article parts a number from the unit
         if (count_tok is not None and not frac_lead and j > adjacent
                 and tokens[adjacent].text in definite):
-            i = adjacent
+            i = j + 1 if j < n and _unit_of(tokens[j]) is not None else adjacent
             continue
         # "half of a hundred days" = 0.5 * 100: a leading fraction may scale an explicit count across the
         # "of a" filler. Guarded so "a hundred days" and "half a day" are untouched.
@@ -715,7 +723,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 i += 1
                 continue
             if unit in ("minute", "quarter_hour") and _is_clock_after(
-                    tokens, j, spec):
+                    tokens, j, spec, text):
                 i = j + 1
                 continue
             if article_one in definite:

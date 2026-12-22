@@ -151,3 +151,20 @@ def test_result_spans_1242(lang, text, spans, remainder):
     duration, rest = got
     assert (duration, rest) == (got.duration, remainder)
     assert isinstance(duration, timedelta)
+
+
+@pytest.mark.parametrize("lang,text,seconds", [
+    ("en", "it takes 20 minutes to 2 cities", 1200),
+    ("es", "10 minutos para 2 personas", 600),
+    ("de", "3 Tage im Jahr 2020", 3 * 86400),
+])
+def test_near_misses_of_the_clock_and_rate_rules_stay_lengths(lang, text, seconds):
+    assert _seconds(text, lang) == seconds
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "-1 hour and 30 minutes"), ("es", "a las 9 el día siguiente"),
+    ("en", "give me 5 the minute you can"),
+])
+def test_near_misses_of_the_sign_and_article_rules_name_no_length(lang, text):
+    assert extract_duration(text, lang, anchor=A) is None
