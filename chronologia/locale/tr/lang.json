@@ -103,13 +103,12 @@
     "dmy": true,
     "hemisphere": null,
     "prefer_future": true,
-    "bare_half_past": true,
-    "offset_clock_composes": true
+    "bare_half_past": true
   },
   "guards": {
     "bare_year_min_digits": 4
   },
-  "hook": "chronologia.extract.numfold_turkic:fold_tr",
+  "hook": "chronologia.extract.numlayer_turkic:fold_tr",
   "quantifiers": {
     "1": [
       "bir"

@@ -168,11 +168,6 @@ def _midnight_utc(point: AstroDate) -> AstroDate:
     return AstroDate(point.year, point.month, point.day)
 
 
-def _minutes_to_instant(midnight: AstroDate, minutes: float) -> AstroDate:
-    """UTC minutes-past-midnight to an :class:`AstroDate` (rolls across days)."""
-    return midnight + timedelta(minutes=minutes)
-
-
 def _boundary(point: AstroDate, latitude: float, longitude: float,
               zenith: float, eqtime: float, decl: float,
               *, evening: bool) -> SunEvent:
@@ -193,7 +188,7 @@ def _boundary(point: AstroDate, latitude: float, longitude: float,
     ha = math.degrees(math.acos(cos_ha))
     signed = -ha if evening else ha
     minutes = 720.0 - 4.0 * (longitude + signed) - eqtime
-    return _minutes_to_instant(_midnight_utc(point), minutes)
+    return _midnight_utc(point) + timedelta(minutes=minutes)
 
 
 def _validate(latitude: float, longitude: float) -> None:
@@ -213,7 +208,8 @@ def _sun_events_solar_day(point: AstroDate, latitude: float,
     eqtime = _eqtime_minutes(g)
     decl = _declination(g)
 
-    solar_noon = _minutes_to_instant(midnight, 720.0 - 4.0 * longitude - eqtime)
+    solar_noon = midnight + timedelta(
+        minutes=720.0 - 4.0 * longitude - eqtime)
 
     def morning(z):
         return _boundary(point, latitude, longitude, z, eqtime, decl,
@@ -293,51 +289,27 @@ def sun_events(date, latitude: float, longitude: float,
               zone: Optional[_tzinfo] = None) -> SunEvents:
     """Solar boundaries of ``date`` at (``latitude``, ``longitude``).
 
-    ``date`` is an :class:`AstroDate`, :class:`~datetime.date`, or
+    ``date`` is an :class:`AstroDate`, :class:`~datetime.date` or
     :class:`~datetime.datetime` (only the calendar date is used).  Latitude is
-    degrees north (-90..90), longitude degrees **east** (-180..180); both are
-    range-validated (``ValueError`` otherwise).  Returns a :class:`SunEvents`
-    whose ``solar_noon`` is always present and whose rise/set/twilight fields
-    are each an :class:`AstroDate` or a :class:`NoSunEvent` (polar honesty).
+    degrees north (-90..90), longitude degrees **east** (-180..180); ``ValueError``
+    otherwise.  ``solar_noon`` is always present; every rise/set/twilight field is
+    an :class:`AstroDate` or a :class:`NoSunEvent` (polar honesty).
 
-    **``zone=None`` (default): solar-day anchoring, unchanged.**  ``date`` is
-    read as the UTC calendar day and every field is the crossing of *that* UTC
-    day, naive.  This is byte-identical to the library's behaviour before
-    ``zone`` existed -- every pre-existing caller and test is untouched.
+    ``zone=None``: ``date`` is the UTC calendar day and every field is a naive UTC
+    crossing of that day.
 
     >>> ev = sun_events(AstroDate(2000, 3, 20), 0.0, 0.0)
     >>> ev.solar_noon.hour
     12
 
-    **``zone=<tzinfo>``: civil-day anchoring.**  ``date`` is instead read as a
-    **civil day in ``zone``** -- the wall-clock stretch ``[00:00, 24:00)`` of
-    that zone on that date.  The UTC solar day and the zone's civil day need
-    not coincide (a zone west of Greenwich starts its civil day before the UTC
-    day that shares its date; a zone far east, after), so this method computes
-    the ordinary solar-day events for ``date - 1``, ``date``, and ``date + 1``
-    (covering any zone offset up to the day boundaries) and, for each field
-    independently, keeps whichever of those crossings converts (via
-    :meth:`AstroDate.astimezone`) into the requested civil window.
-
-    Because a day can be dropped or repeated at the International Date Line,
-    the civil day *can* contain two occurrences of one kind of event (or,
-    symmetrically, zero) -- the classic case being a zone many hours ahead of
-    UTC (e.g. ``Pacific/Kiritimati``, UTC+14) paired with a longitude that
-    still sits west of the date line, so its solar sunrise/sunset instants and
-    its civil day disagree about which calendar date they fall on.  When two
-    occurrences land in the civil window, **the first (earlier) instant is
-    returned** -- the same "first crossing wins" convention as the plain
-    solar-day method already uses for a single day; when none does (a
-    persistent high-latitude polar day/night), the :class:`NoSunEvent` for the
-    solar day sharing ``date``'s own calendar date is returned, since a
-    :class:`NoSunEvent` names no instant to reinterpret in ``zone``.
-
-    Every returned :class:`AstroDate` (``solar_noon`` and any real
-    rise/set/twilight field) is **aware**, converted into ``zone`` via
-    :meth:`~chronologia.astrodate.AstroDate.astimezone`; ``NoSunEvent`` fields
-    stay as produced by the underlying solar-day computation (naive UTC
-    ``date``), since they carry no instant.  ``NoSunEvent`` itself is
-    otherwise unaffected by ``zone``.
+    ``zone=<tzinfo>``: ``date`` is the civil day ``[00:00, 24:00)`` in ``zone``.
+    The solar-day events of ``date - 1``, ``date`` and ``date + 1`` are computed
+    and, per field, the crossing that falls in the civil window is kept, as an
+    aware :class:`AstroDate` in ``zone``.  Near the date line a civil day can hold
+    two occurrences of one event (e.g. ``Pacific/Kiritimati``, UTC+14, at a
+    longitude west of the line): the earlier one wins.  When none falls in the
+    window (polar day or night), the :class:`NoSunEvent` of ``date``'s own solar
+    day is returned unconverted, since it names no instant.
     """
     _validate(latitude, longitude)
     point = _as_astrodate(date)

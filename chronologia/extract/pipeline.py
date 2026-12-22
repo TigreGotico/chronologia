@@ -6,7 +6,7 @@ so a trace never misrepresents a real parse:
 
 1. tokenize (language tokenizer modes);
 2. normalise (temporal-lemma / suffix-strip morphology);
-3. the language ``hook`` (English: the spelled-number fold ``numfold``), so a
+3. the language ``hook`` (the spelled-number fold, read through numtag), so a
    written-out number ("the fifth of june") binds the same slot a digit would;
 4. multiword-vocab merge -- period surfaces the tokenizer split ("bronze age")
    folded back into one token so a single slot can bind them.
@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
@@ -83,6 +83,42 @@ def render_remainder(text: str, tokens) -> str:
     return _WS.sub(" ", " ".join(parts)).strip()
 
 
+def consumed_extent(tokens, consumed=None) -> Optional[Tuple[int, int]]:
+    """The half-open ``[start, end)`` offsets into the original text from the
+    first to the last character of the ``tokens`` whose index is in
+    ``consumed`` (every token when ``consumed`` is ``None``).  Tokens without a
+    recorded extent are skipped; ``None`` when none has one."""
+    lo = hi = None
+    for t in tokens:
+        if t.char_start is None or t.char_end is None or (
+                consumed is not None and t.index not in consumed):
+            continue
+        if lo is None or t.char_start < lo:
+            lo = t.char_start
+        if hi is None or t.char_end > hi:
+            hi = t.char_end
+    return None if lo is None else (lo, hi)
+
+
+def consumed_pieces(tokens, consumed=None) -> Tuple[Tuple[int, int], ...]:
+    """The ``[start, end)`` offsets of each of the ``tokens`` whose index is in
+    ``consumed`` (every token when ``consumed`` is ``None``): the exact words a
+    reading claims, where :func:`consumed_extent` gives only their outer
+    extent.  Tokens without a recorded extent are skipped."""
+    return tuple((t.char_start, t.char_end) for t in tokens
+                 if t.char_start is not None and t.char_end is not None
+                 and (consumed is None or t.index in consumed))
+
+
+def join_extents(*extents: Optional[Tuple[int, int]]
+                 ) -> Optional[Tuple[int, int]]:
+    """The smallest extent that holds every extent given; ``None`` is skipped."""
+    found = [e for e in extents if e is not None]
+    if not found:
+        return None
+    return min(e[0] for e in found), max(e[1] for e in found)
+
+
 def multiword_surfaces(spec: LangSpec) -> Tuple[str, ...]:
     """Every multiword vocabulary surface the tokenizer split on whitespace,
     longest first so "late bronze age" wins over "bronze age".
@@ -108,7 +144,7 @@ def multiword_surfaces(spec: LangSpec) -> Tuple[str, ...]:
                   spec.scope_units, spec.clock_fractions, spec.clock_dirs,
                   spec.decade_words, spec.weekend_words, spec.holidays,
                   spec.regnal_names, spec.archon_names, spec.dayparts,
-                  spec.jurisdictions):
+                  spec.jurisdictions, spec.zone_cities):
         seen.update(s for s in table if " " in s)
     for cal in spec.calendar_months.values():
         seen.update(s for s in cal if " " in s)
@@ -121,7 +157,7 @@ def _num_unit_preamble(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> boo
     :func:`merge_multiword` runs, the number fold has already turned a
     spelled numeral into a digit token, so a plain ``Token.is_number`` check
     suffices (unlike the earlier, still-spelled-number stage guarded in
-    ``numfold_romance._collapse_phrase``)."""
+    ``numlayer.collapse_phrase``)."""
     if i < 2:
         return False
     unit_tok, num_tok = tokens[i - 1], tokens[i - 2]
@@ -169,7 +205,9 @@ def merge_multiword(tokens: Tuple[Token, ...],
                                  char_start=run[0].char_start,
                                  char_end=run[-1].char_end, cap=run[0].cap,
                                  prev_cap=run[0].prev_cap,
-                                 break_before=run[0].break_before))
+                                 break_before=run[0].break_before,
+                                 sentence_break_before=(
+                                     run[0].sentence_break_before)))
                 i += n
                 break
         else:
@@ -253,8 +291,28 @@ def _fold_around_counted_seconds(tokens: Tuple[Token, ...], hook,
     return reindex(tuple(out))
 
 
+# One text is read several times (span, candidates, retries), each pass folding
+# the same slices again.  The fold is pure, so its result is cached per
+# (spec, text, tokens).  The value keeps the spec alive, so its id stays unique.
+_FOLD_CACHE: dict = {}
+_FOLD_CACHE_MAX = 4096
+
+
 def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
                 text: str) -> Tuple[Token, ...]:
+    key = (id(spec), text, tokens)
+    hit = _FOLD_CACHE.get(key)
+    if hit is not None:
+        return hit[1]
+    folded = _fold_tokens(tokens, spec, text)
+    if len(_FOLD_CACHE) >= _FOLD_CACHE_MAX:
+        _FOLD_CACHE.clear()
+    _FOLD_CACHE[key] = (spec, folded)
+    return folded
+
+
+def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
+                 text: str) -> Tuple[Token, ...]:
     """The folding tail of the pipeline applied to a (sub-)stream of pretokens.
 
     Number fold (the per-language ``hook``, then its ``post_hook``), the
@@ -272,7 +330,19 @@ def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     # it runs here rather than in the per-language hook.
     tokens = fold_roman_numerals(tokens, spec, text)
     tokens = merge_multiword(tokens, multiword_surfaces(spec), spec)
-    return _open_clock_before_fraction(tokens, spec)
+    return _mark_spelled(_open_clock_before_fraction(tokens, spec), text)
+
+
+def _mark_spelled(tokens: Tuple[Token, ...], text: str) -> Tuple[Token, ...]:
+    """Record the source word of each number folded from one spelled word."""
+    out = []
+    for t in tokens:
+        if t.is_number and t.char_start is not None:
+            word = text[t.char_start:t.char_end].lower()
+            if word.isalpha():
+                t = replace(t, spelled=word)
+        out.append(t)
+    return tuple(out)
 
 
 _WHOLE_HOUR = re.compile(r"(\d{1,2}):00")

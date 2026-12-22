@@ -13,7 +13,7 @@ Two independent silent-wrong leaks, closed here:
    alone and stranded "of the Nth month" in the remainder -- an
    anchor-relative weekend with the scope silently dropped. Fixed by
    refusing (None) rather than surfacing the truncated span: see
-   ``_stranded_ordinal_scope_veto`` in ``chronologia/extract/timespan.py``.
+   ``_stranded_ordinal_scope_veto`` in ``chronologia/extract/vetoes.py``.
 
 2. "N units from <date>" ("2 weeks from june 1st"): the offset-WITH-
    explicit-anchor construction (``apply_anchored_offset`` in
@@ -151,8 +151,8 @@ def test_from_june_to_august_pinned_as_on_dev():
 
 
 def test_extract_recurrence_every_monday_from_june_to_august_unchanged():
-    """Control: the recurrence "from X to Y" machinery (nseries.py) is
-    UNCHANGED -- weekly Monday recurrence bounded by an August 1st UNTIL."""
+    """A weekly Monday rule from June to August ends with August: UNTIL is
+    1 September, the end of the span "from june to august"."""
     r = extract_recurrence("every monday from june to august", "en", A)
     assert r is not None
     assert r.remainder == ""
@@ -160,7 +160,7 @@ def test_extract_recurrence_every_monday_from_june_to_august_unchanged():
     assert rec.freq == "WEEKLY"
     assert rec.byday == ((None, 0),)
     u = rec.until
-    assert (u.year, u.month, u.day) == (2026, 8, 1)
+    assert (u.year, u.month, u.day) == (2026, 9, 1)
 
 
 # ---------------------------------------------------------------------------
@@ -170,8 +170,12 @@ def test_last_weekend_of_june_control_unchanged():
     r = _result("the last weekend of june")
     assert r is not None and r.remainder == ""
     s, e = r.span.start, r.span.end
-    assert (s.year, s.month, s.day) == (2026, 6, 27)
-    assert (e.year, e.month, e.day) == (2026, 6, 29)
+    # ruling 1 (26 November 2026): a part of a month takes its month's year;
+    # the anchor is 2026-08-10, June has ended, so it is June 2027.  June 1 2027
+    # is a Tuesday, so the Saturdays are 5/12/19/26: the last weekend is
+    # Sat 26 - Sun 27, ending 28.
+    assert (s.year, s.month, s.day) == (2027, 6, 26)
+    assert (e.year, e.month, e.day) == (2027, 6, 28)
 
 
 def test_first_monday_of_october_control_unchanged():

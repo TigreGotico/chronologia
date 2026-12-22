@@ -1,0 +1,6 @@
+# Unicode CLDR 47 (Babel 2.18.0 zh locale data), dayPeriods format wide
+# afternoon2 «下午», read back by format_time(time(15), "a h:mm") = «下午 3:00»;
+# CC-CEDICT (MDBG export 2026-12-03) 下午 «afternoon/p.m.».
+下午
+# CC-CEDICT 傍晚 «in the evening/when night falls/towards evening/at dusk».
+傍晚

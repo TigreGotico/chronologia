@@ -1,0 +1,242 @@
+{
+ "source": [
+  "The article and the preposition before a date or a time are the caller's ('до первого мая', 'к двенадцатому марта', 'в четырнадцать тридцать'). The caller passes `case` to spoken_date, to spoken_year and to the digits style of spoken_time, as text2spoken does for German; the case of a gold row is the one that the word before the date asks for ('До' the genitive, 'К' the dative, 'В' the locative, 'На' and 'Сегодня' the nominative or the accusative of the neuter day).",
+  "Date: day, month, year, with no word between the fields, as in the text2spoken rows (tests/data/ru.tsv on origin/dev: 'двенадцатого марта две тысячи двадцать четвёртого года', 'девятое мая тысяча девятьсот сорок пятого года'). The day is the ordinal of the neuter noun 'число' ('первое мая' nominative, 'первого мая' genitive, 'к двенадцатому марта' dative); numtag.spell declines it. The month is the genitive when a day is given and the nominative alone ('май'), the year in a date is the genitive ordinal masculine followed by 'года'. The months and weekdays are Unicode CLDR ru.xml, read with Babel 2.19.0 (format wide months in the genitive: января ... декабря; stand-alone wide months: январь ... декабрь; weekdays понедельник ... воскресенье).",
+  "The year is an ordinal and the noun 'год' stands after it, in the case of the phrase: Rosenthal 1985, Справочник по правописанию и литературной правке (Papers: Languages/Slavic/rozental1985_spravochnik_pravopisanie_literaturnaya_pravka_ocr.pdf, PDF page 210, OCR text), 'в тысяча девятьсот шестьдесят пятом году (не: «в тысячу девятьсот шестьдесят пятом году»)'. spoken_year takes `case` and gives 'две тысячи двадцать шестой год' (nominative, the default), 'в … двадцать шестом году' (locative), 'к … тридцатому году' (dative), 'с … девяностого года' (genitive); the nouns are 'год' for the nominative and the accusative, 'года' for the genitive, 'году' for the dative and the locative, 'годом' for the instrumental. numtag spells 2000 as 'двухтысячный' and 1900 as 'тысяча девятисотый', as the text2spoken rows ru-085 expect.",
+  "The digits style: the hour, then the minutes, with 'ноль' before the minutes 1 to 9 and 'ноль-ноль' for a whole hour: the text2spoken rows 'в двенадцать ноль-ноль' (ru-049), 'четырнадцать тридцать' (ru-050), 'девять ноль пять' (ru-052), 'до восемнадцати тридцати' (ru-051); the cardinals take the case that the word before the time asks for ('до восемнадцати тридцати' is the genitive of the hour and of the minutes). The hour takes the masculine form ('один', 'два') and the minutes the feminine form ('одна', 'две'); no saved source states these two choices, and the old writer uses the masculine for both. The hour 1 reads 'один'; the old writer says 'час'; no saved source shows 'час' in the digits style, and 'час' cannot take the genitive 'до часа' from numtag, so it is left out.",
+  "The phrase style on the 12-hour clock: Gramota.ru справочная служба, вопрос № 243028 (Papers: gramota_vopros_243028_polovina_devyatogo.html), 'Время можно передать словами половина девятого утра / вечера'; вопрос № 208708 'Была половина девятого утра'; вопрос № 280961, 'Полчаса девятого – неправильно (даже в разговорной речи)'; вопрос № 246508 (gramota_vopros_246508_bez_chetverti.html), 'Без четверти пять.' So the half hour reads 'половина' and the genitive ordinal of the next hour, and the quarter to reads 'без четверти' and the cardinal of the next hour. The other minutes are learner tier: ruslanguage.ru 'How to tell the time in Russian' (Papers: ruslanguage_how_to_tell_the_time.html), 'Сейчас четверть десятого', 'Сейчас пять минут второго', 'Сейчас десять минут третьего', 'Сейчас двадцать минут одиннадцатого', 'Сейчас двадцать пять минут шестого', 'Сейчас без двадцати пяти минут пять', 'Сейчас без двадцати минут девять', 'Сейчас без десяти минут шесть', 'Сейчас без пяти минут три', and the noun 'минута (for 1 and 21), минуты (for 2, 3, 4, 22, 23, 24) or минут for the other numbers'; masterrussian.com 'How To Tell Time In Russian' (masterrussian_how_to_tell_time.html), 'без пяти минут два (1:55); без четверти десять (9:45)' and 'If the number of minutes remained is 1 or 21, use the singular genitive form of the numeral, namely одной, двадцати одной. You should add the word минуты', 'Instead of 15 minutes use the word четверти'. The writer reads 'N минут(а, ы)' and the genitive ordinal of the next hour for the minutes 1 to 29 ('четверть' at 15, 'половина' at 30) and 'без N минут(ы)' and the cardinal of the next hour for the minutes 31 to 59 ('без четверти' at 45); the short form without 'минут' ('без пяти три') is left out, the pages give it as an option. The minutes 1 to 14 and 16 to 29 are sourced by the rule of the learner pages and by the examples for 3, 5, 10, 20 and 25 only. The next hour 1 after 'без' reads 'час' ('без четверти час', ruslanguage.ru), a form numtag cannot spell, so the phrase style raises UnsupportedForm for 12:31 to 12:59 on the 12-hour clock; the cardinal 1 would read 'без четверти один'. A whole hour reads in the phrase style only with a day period ('девять утра'); the form 'три часа ровно' (masterrussian.com) needs 'час', 'часа' and 'часов' by number and is left out. The hour 1 before a day period reads 'один' in numtag and the Russian is 'час ночи', so the writer raises UnsupportedForm for it.",
+  "Day periods: 'утра', 'дня', 'вечера' and 'ночи' are the words of the old writer and of masterrussian.com ('утра', 'дня', 'вечера' or 'ночи'); the old writer's bounds (ночи before 4, утра before 12, дня before 18, вечера after) have no saved source. The writer takes the period of the clock time, where the old writer takes the period of the hour that it names. Midnight and noon with a day period read 'полночь' and 'полдень', as the old writer; no saved source gives them. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": [
+  "ru",
+  "ru-RU"
+ ],
+ "months": [
+  "январь",
+  "февраль",
+  "март",
+  "апрель",
+  "май",
+  "июнь",
+  "июль",
+  "август",
+  "сентябрь",
+  "октябрь",
+  "ноябрь",
+  "декабрь"
+ ],
+ "months_day": [
+  "января",
+  "февраля",
+  "марта",
+  "апреля",
+  "мая",
+  "июня",
+  "июля",
+  "августа",
+  "сентября",
+  "октября",
+  "ноября",
+  "декабря"
+ ],
+ "weekdays": [
+  "понедельник",
+  "вторник",
+  "среда",
+  "четверг",
+  "пятница",
+  "суббота",
+  "воскресенье"
+ ],
+ "day_ordinal": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "day_case": {
+  "gender": "neuter",
+  "default": "nominative",
+  "default_declension": "standard",
+  "declensions": {
+   "standard": "standard"
+  }
+ },
+ "date_joiner": "",
+ "hour_gender": "masculine",
+ "count_gender": "feminine",
+ "year_gender": "masculine",
+ "year_ordinal": {
+  "gender": "masculine",
+  "default": "nominative",
+  "date_case": "genitive",
+  "nouns": {
+   "nominative": "год",
+   "accusative": "год",
+   "genitive": "года",
+   "dative": "году",
+   "locative": "году",
+   "prepositional": "году",
+   "instrumental": "годом"
+  }
+ },
+ "time_case": true,
+ "digits": {
+  "hour_word": "",
+  "hour_word_clocks": [],
+  "hour_word_minutes": true,
+  "bare_hours": [],
+  "minute_zero": "ноль",
+  "whole_hour": "ноль-ноль"
+ },
+ "exact_periods": {
+  "0": "полночь",
+  "12": "полдень"
+ },
+ "day_periods": [
+  [
+   0,
+   "ночи"
+  ],
+  [
+   4,
+   "утра"
+  ],
+  [
+   12,
+   "дня"
+  ],
+  [
+   18,
+   "вечера"
+  ]
+ ],
+ "phrase": {
+  "ordinal": {
+   "gender": "masculine",
+   "case": "genitive"
+  },
+  "table": [
+   {
+    "at": [
+     0
+    ],
+    "text": "{hour}",
+    "refuse_hour": [
+     1
+    ]
+   },
+   {
+    "at": [
+     15
+    ],
+    "text": "четверть {next_ord}"
+   },
+   {
+    "at": [
+     30
+    ],
+    "text": "половина {next_ord}"
+   },
+   {
+    "at": [
+     45
+    ],
+    "text": "без четверти {next}",
+    "refuse_next": [
+     1
+    ]
+   },
+   {
+    "at": [
+     1,
+     21
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} минута {next_ord}"
+   },
+   {
+    "at": [
+     2,
+     3,
+     4,
+     22,
+     23,
+     24
+    ],
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} минуты {next_ord}"
+   },
+   {
+    "from": 1,
+    "to": 29,
+    "n": [
+     1,
+     0
+    ],
+    "text": "{n} минут {next_ord}"
+   },
+   {
+    "at": [
+     39,
+     59
+    ],
+    "n": [
+     -1,
+     60
+    ],
+    "n_case": "genitive",
+    "text": "без {n} минуты {next}",
+    "refuse_next": [
+     1
+    ]
+   },
+   {
+    "from": 31,
+    "to": 58,
+    "n": [
+     -1,
+     60
+    ],
+    "n_case": "genitive",
+    "text": "без {n} минут {next}",
+    "refuse_next": [
+     1
+    ]
+   }
+  ]
+ }
+}

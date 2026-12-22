@@ -1,55 +1,33 @@
 """Pure arithmetic calendar conversions through a Julian Day Number hub.
 
-Every calendar converts to and from an integer **Julian Day Number** (JDN,
-the astronomical count with the noon epoch, so ``gregorian_to_jdn(2000, 1,
-1) == 2451545``).  JDN is the single interchange hub: to convert Hijri ->
-Hebrew you go Hijri -> JDN -> Hebrew.  Nothing here imports the engine and
-nothing here is language-aware; this module is math only.
+Every calendar converts to and from an integer Julian Day Number (JDN, noon
+epoch, ``gregorian_to_jdn(2000, 1, 1) == 2451545``); Hijri to Hebrew goes
+Hijri -> JDN -> Hebrew.  This module is math only: no engine imports, no
+language awareness, no holiday resolution.
 
-Scope: **arithmetic** calendars whose rules are deterministic tables.  No
-observational/astronomical calendars (sighting-based Hijri, Chinese) and no
-holiday resolution.  Tabular Hijri can differ by +-1 day from an
-observation-based sighting; that caveat is documented on ``islamic_civil``.
+Scope: arithmetic calendars with deterministic rules.  Observational calendars
+(sighting-based Hijri, Chinese) are out of scope; tabular Hijri can differ from
+a sighting by +-1 day (see ``islamic_civil``).  The Burmese and Javanese
+lunisolar calendars are excluded: their leap rules are era-specific or reported
+inconsistently, and no canonical source pins a verifiable rule.
 
-Deliberately excluded (considered, not shipped): the **Burmese** (Makaranta /
-Thandeikta) and **Javanese** lunisolar calendars.  Neither reduces to a
-verifiable pure-arithmetic rule.  The Burmese watat (intercalary-month)
-determination depends on an apparent-solar-longitude excess and carries
-era-specific royal-decree exception years, so a faithful implementation needs
-embedded exception tables rather than a formula.  The Javanese 8-year windu
-cycle is nominally arithmetic (three 355-day "wuntu" years per windu), but its
-leap-year positions are reported inconsistently across sources and the system
-applies a 120-year "kurup" correction (the Aboge -> Asapon epoch shift) that
-moves the leap pattern; no single downloaded canonical source pins both the
-rule and datable gold values, so an implementation could not be verified.
-Rather than invent unverified leap rules, both are left out.
+Algorithm sources:
 
-Every algorithm is transcribed from a downloaded canonical source, never
-from a conversion library:
-
-* Gregorian/Julian JDN pair -- Fliegel & Van Flandern (1968), CACM 11(10):657,
-  the integer algorithm reproduced in the Explanatory Supplement to the
-  Astronomical Almanac (Richards).  Cross-checked against the USNO Julian
-  Date reference.
-* Islamic (tabular/civil) and Hebrew (molad + dechiyot) -- Dershowitz &
-  Reingold, "Calendrical Calculations", Software--Practice & Experience
-  20(9):899-928 (1990), transcribed from the Lisp in that paper;
-  the paper works in "absolute dates" (RD, fixed day count with RD 1 =
-  proleptic Gregorian 0001-01-01), converted to JDN here by the constant
+* Gregorian/Julian JDN pair: Fliegel & Van Flandern (1968), CACM 11(10):657,
+  as reproduced in the Explanatory Supplement to the Astronomical Almanac.
+  Cross-checked against the USNO Julian Date reference.
+* Islamic (tabular) and Hebrew (molad + dechiyot): Dershowitz & Reingold,
+  *Calendrical Calculations*, Software--Practice & Experience 20(9):899-928
+  (1990).  Their absolute date RD (RD 1 = 0001-01-01 Gregorian) converts by
   ``JDN = RD + 1721425``.
-* French Republican (Romme arithmetic variant) and Bahá'í (arithmetic
-  Badí', pre-2015 Gregorian-locked Naw-Rúz) -- the arithmetic rules and
-  epochs from the published reference tables, both built directly on the
-  Gregorian JDN conversion above.
+* French Republican (Romme arithmetic) and Baha'i (arithmetic Badi', Naw-Ruz
+  locked to the Gregorian calendar before 2015): published reference tables,
+  built on the Gregorian JDN conversion.
 
-Hebrew month numbering (documented decision): this module uses the
-**ecclesiastical / biblical** numbering of Dershowitz & Reingold, Nisan = 1
-... Tishri = 7 ... Adar (II) = 12/13.  The civil new year (Rosh HaShanah)
-therefore falls on 1 Tishri = month 7.  This numbering is used because the
-paper's epoch constant and every intermediate formula are derived under it;
-adopting the civil numbering (Tishri = 1) would silently break the cited
-arithmetic.  Vocabulary that names the months for a language must map
-"tishri" -> 7, "nisan" -> 1, etc.
+Hebrew months use the Dershowitz & Reingold numbering: Nisan = 1, Tishri = 7,
+Adar (II) = 12/13, so Rosh HaShanah is month 7.  Every constant and formula of
+the cited arithmetic depends on it, so vocabulary must map "tishri" -> 7 and
+"nisan" -> 1.
 """
 from __future__ import annotations
 
@@ -924,9 +902,8 @@ def solar_hijri_from_jdn(jdn: int) -> Tuple[int, int, int]:
 #   positions (355-day Jemawal/Dal/Jimakir) and the 120-year kurup -1-day
 #   correction that distinguishes the two conventions are reported
 #   inconsistently across sources, and no single canonical source pins each
-#   variant's leap table together with datable civil gold conversions.  (This
-#   reaffirms the exclusion already documented in the module header, now with
-#   the tabulated mechanism available: the blocker is the data, not the code.)
+#   variant's leap table together with datable civil gold conversions.  The
+#   blocker is the data, not the code.
 # * **Observed Saudi Hijri** (``islamic_observed_sa``).  ``umm_al_qura`` already
 #   carries the official Saudi civil table; a *sighting-announced* table that
 #   differs from it would need a citable archive of the dates actually announced
@@ -1058,16 +1035,6 @@ def _validate_fields(cal, year: int, month: int, day: int) -> None:
 # have to thread raw integers through it.  ``CalendarDate`` is the object a
 # calendar hands back, and every ``Calendar``/``TabulatedCalendar`` grows a
 # ``date(...)`` / ``from_astro(...)`` pair so a round trip stays in objects.
-
-
-def _gregorian_jdn_of(moment) -> int:
-    """Proleptic-Gregorian JDN of any ``.year/.month/.day``-bearing instant.
-
-    Accepts an :class:`~chronologia.astrodate.AstroDate`, a ``datetime.date``
-    or a ``datetime.datetime`` interchangeably (time-of-day is ignored) — the
-    single coercion point behind every ``from_astro`` facade below.
-    """
-    return gregorian_to_jdn(moment.year, moment.month, moment.day)
 
 
 @dataclass(frozen=True)
@@ -1244,7 +1211,8 @@ class TabulatedCalendar:
         ``moment`` is any ``AstroDate``/``date``/``datetime``; raises
         :class:`CalendarRangeError` when the instant is outside the table.
         """
-        y, m, d = self.from_jdn(_gregorian_jdn_of(moment))
+        y, m, d = self.from_jdn(
+            gregorian_to_jdn(moment.year, moment.month, moment.day))
         return CalendarDate(self.key, y, m, d)
 
 
@@ -1376,7 +1344,8 @@ class Calendar:
         ``moment`` is any ``AstroDate``/``date``/``datetime`` (the Gregorian
         instant); returns the matching civil date in this calendar's numbering.
         """
-        y, m, d = self.from_jdn(_gregorian_jdn_of(moment))
+        y, m, d = self.from_jdn(
+            gregorian_to_jdn(moment.year, moment.month, moment.day))
         return CalendarDate(self.key, y, m, d)
 
 

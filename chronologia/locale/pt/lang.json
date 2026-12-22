@@ -38,23 +38,46 @@
     "clock_time": {
       "orders": [
         "alarm_at HOUR MERIDIEM? ZONE?",
-        "at? HOUR oclock? CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
-        "at? HOUR oclock? CLOCKDIR MINUTE of? article? MERIDIEM? ZONE?",
-        "at HOUR oclock? of? article? MERIDIEM? ZONE?",
+        "at? HOUR oclock? CLOCKDIR article? FRACTION ZONE?",
+        "at? HOUR oclock? CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "at? HOUR oclock? CLOCKDIR article? FRACTION at MERIDIEM ZONE?",
+        "at? HOUR oclock? CLOCKDIR article? FRACTION dayframe MERIDIEM ZONE?",
+        "at? HOUR oclock? CLOCKDIR MINUTE ZONE?",
+        "at? HOUR oclock? CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? HOUR oclock? CLOCKDIR MINUTE at MERIDIEM ZONE?",
+        "at? HOUR oclock? CLOCKDIR MINUTE dayframe MERIDIEM ZONE?",
+        "at HOUR oclock? ZONE?",
+        "at HOUR oclock of ZONE?",
+        "at HOUR oclock? of? article? MERIDIEM ZONE?",
         "at? HOUR oclock? of? article? MERIDIEM ZONE?",
+        "at? HOUR oclock? at MERIDIEM ZONE?",
+        "at? HOUR oclock? dayframe MERIDIEM ZONE?",
         "at? HOUR oclock? MERIDIEM ZONE?",
-        "at? LANDMARK CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
-        "at? LANDMARK CLOCKDIR MINUTE of? article? MERIDIEM? ZONE?",
-        "at? LANDMARK of? article? MERIDIEM? ZONE?",
+        "at? LANDMARK CLOCKDIR article? FRACTION ZONE?",
+        "at? LANDMARK CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "at? LANDMARK CLOCKDIR MINUTE ZONE?",
+        "at? LANDMARK CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? LANDMARK ZONE?",
+        "at? LANDMARK of? article? MERIDIEM ZONE?",
         "at CLOCK oclock? of? article? MERIDIEM ZONE?",
         "at? CLOCK oclock? of? article? MERIDIEM ZONE?",
         "at? CLOCK oclock? MERIDIEM ZONE?",
         "at? CLOCK of? article? MERIDIEM ZONE?",
+        "at? CLOCK at MERIDIEM ZONE?",
+        "at? CLOCK dayframe MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?",
-        "FRACTION CLOCKDIR article? HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR article? HOUR MERIDIEM? ZONE?"
+        "indef? FRACTION CLOCKDIR article? HOUR MERIDIEM? ZONE?",
+        "indef? FRACTION CLOCKDIR article? HOUR of? article? MERIDIEM ZONE?",
+        "MINUTE CLOCKTO article? HOUR MERIDIEM? ZONE?",
+        "MINUTE CLOCKTO article? HOUR of? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
+    },
+    "clock_this_daypart": {
+      "orders": [
+        "at? CLOCK oclock? thisdeixis MERIDIEM ZONE?",
+        "at? HOUR oclock? thisdeixis MERIDIEM ZONE?"
+      ]
     },
     "era_bc": {
       "orders": [
@@ -176,12 +199,18 @@
       ]
     }
   },
+  "region_conventions": {
+    "br": {"hemisphere": "south", "season_year": "end"}
+  },
   "conventions": {
     "week_start": "monday",
     "dmy": true,
     "hemisphere": null,
     "prefer_future": true,
-    "bare_at_markers": ["a", "as"]
+    "bare_at_markers": ["a", "as"],
+    "clock_of_recurrence": true,
+    "business_article_skips_word_classes": true,
+    "business_article_needs_lead": true
   },
   "quantifiers": {
     "1": [
@@ -195,6 +224,9 @@
     "0.25": [
       "quarto",
       "quartos"
+    ],
+    "0.75": [
+      "três quartos"
     ]
   },
   "guards": {

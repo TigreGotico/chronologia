@@ -27,17 +27,17 @@
   },
   "clock_time": {
    "orders": [
-    "at CLOCK oclock MERIDIEM",
-    "CLOCK oclock MERIDIEM",
-    "CLOCK MERIDIEM?",
-    "at HOUR oclock MERIDIEM?",
-    "HOUR oclock MERIDIEM?",
-    "at HOUR MERIDIEM",
-    "FRACTION CLOCKDIR at? HOUR oclock? MERIDIEM?",
-    "FRACTION CLOCKDIR LANDMARK",
-    "MINUTE minute_word? CLOCKDIR at? HOUR oclock? MERIDIEM?",
-    "MINUTE minute_word? CLOCKDIR LANDMARK",
-    "at? LANDMARK"
+    "at CLOCK oclock MERIDIEM ZONE?",
+    "CLOCK oclock MERIDIEM ZONE?",
+    "CLOCK MERIDIEM? ZONE?",
+    "at HOUR oclock MERIDIEM? ZONE?",
+    "HOUR oclock MERIDIEM? ZONE?",
+    "at HOUR MERIDIEM ZONE?",
+    "FRACTION CLOCKDIR at? HOUR oclock? MERIDIEM? ZONE?",
+    "FRACTION CLOCKDIR LANDMARK ZONE?",
+    "MINUTE minute_word? CLOCKDIR at? HOUR oclock? MERIDIEM? ZONE?",
+    "MINUTE minute_word? CLOCKDIR LANDMARK ZONE?",
+    "at? LANDMARK ZONE?"
    ],
    "prefer_future": true
   },

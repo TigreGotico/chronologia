@@ -1,0 +1,13 @@
+# Date and time rows of TigreGotico/text2spoken tests/data/nl.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the time produces. The file has no date row: text2spoken tests/data/nl.tsv has none, and nl-065 keeps its numeric date as written.
+# Rows nl-211 and nl-212 read the time in the phrase style on the 12-hour clock; the other rows use the digits style.
+id	kind	tag	fields	expected
+nl-065	time	nl-NL	{"hour":14,"minute":30}	veertien uur dertig
+nl-203	time	nl-NL	{"hour":8,"minute":17}	acht uur zeventien
+nl-204	time	nl-NL	{"hour":16,"minute":50}	zestien uur vijftig
+nl-205	time	nl-NL	{"hour":9,"minute":0}	negen uur
+nl-206	time	nl-NL	{"hour":0,"minute":5}	nul uur vijf
+nl-211	time	nl-NL	{"hour":2,"minute":30,"clock":"12h","style":"phrase"}	halfdrie
+nl-212	time	nl-NL	{"hour":4,"minute":15,"clock":"12h","style":"phrase"}	kwart over vier
+nl-213	time	nl-NL	{"hour":8,"minute":20}	acht uur twintig
+nl-214	time	nl-NL	{"hour":7,"minute":45}	zeven uur vijfenveertig

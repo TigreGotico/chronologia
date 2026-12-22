@@ -58,10 +58,8 @@ def test_explicit_year(text, ymd):
     assert start(text) == AstroDate(*ymd)
 
 
-def test_confusable_still_binds_easter():
-    r = parse("ovos da páscoa")
-    assert r is not None and r[0].start == AstroDate(2018, 4, 1)
-    assert "ovos" in r[1]
+def test_confusable_modifier_does_not_bind_easter():
+    nomatch("ovos da páscoa")
 
 
 @pytest.mark.parametrize("text", [
@@ -72,7 +70,7 @@ def test_no_holiday_no_match(text):
     nomatch(text)
 
 
-@pytest.mark.xfail(reason="holiday/place homograph (Natal, Brazil) out of scope", strict=True)
+@pytest.mark.xfail(raises=AssertionError, reason="holiday/place homograph (Natal, Brazil) out of scope", strict=True)
 def test_place_homograph_should_not_bind():
     nomatch("vou para natal no brasil")
 

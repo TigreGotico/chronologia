@@ -73,10 +73,36 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
         "article? ordlast SEL_UNIT of article? SORD SCOPE_UNIT",
         "article? ORD WEEKDAY of MONTH of? YEAR?",
         "article? ordlast WEEKDAY of MONTH of? YEAR?",
-        "article? ORD WEEKDAY of REL_MARKER? article? SCOPE_UNIT",
-        "article? ordlast WEEKDAY of REL_MARKER? article? SCOPE_UNIT",
+        "article? ORD WEEKDAY of MONTH of article? year_word YEAR",
+        "article? ordlast WEEKDAY of MONTH of article? year_word YEAR",
+        "article? ORD WEEKDAY of article? month_word of MONTH of? YEAR?",
+        "article? ordlast WEEKDAY of article? month_word of MONTH of? YEAR?",
+        "article? ORD WEEKDAY of article? month_word? of? MONTH of? article? REL_MARKER year_word",
+        "article? ordlast WEEKDAY of article? month_word? of? MONTH of? article? REL_MARKER year_word",
+        "article? ORD WEEKDAY of article? month_word? of? MONTH of? article? year_word REL_MARKER",
+        "article? ordlast WEEKDAY of article? month_word? of? MONTH of? article? year_word REL_MARKER",
+        "article? ORD WEEKDAY of REL_MARKER? article? EVERY? SCOPE_UNIT",
+        "article? ordlast WEEKDAY of REL_MARKER? article? EVERY? SCOPE_UNIT",
+        # de "der erste Montag jedes Monats": a genitive scope with no "of"
+        "article? ORD WEEKDAY EVERY SCOPE_UNIT",
+        "article? ordlast WEEKDAY EVERY SCOPE_UNIT",
+        # "every month on the first monday", pt "todos os meses no 1.º domingo"
+        "EVERY article? SCOPE_UNIT on? article? ORD WEEKDAY",
+        "EVERY article? SCOPE_UNIT on? article? ordlast WEEKDAY",
+        # "the 3rd business day of march", "o 3.º dia útil do mês": the
+        # n-th business day of a month, read before "ORD UNIT of MONTH" so
+        # the day unit of the class noun is not a bare day ordinal.
+        "article? ORD DAYUNIT? BDAY DAYUNIT? of? MONTH of? YEAR?",
+        "article? ordlast DAYUNIT? BDAY DAYUNIT? of? MONTH of? YEAR?",
+        "article? ORD DAYUNIT? BDAY DAYUNIT? of? REL_MARKER? article? EVERY? SCOPE_UNIT",
+        "article? ordlast DAYUNIT? BDAY DAYUNIT? of? REL_MARKER? article? EVERY? SCOPE_UNIT",
         "article? ORD UNIT of MONTH of? YEAR?",
         "article? ordlast UNIT of MONTH of? YEAR?",
+        # a year phrase after the month ("the first week of january next
+        # year", "o último dia de janeiro do ano passado") names the month's
+        # year, as it does after the month alone (ruling 1)
+        "article? ORD UNIT of MONTH of? article? REL_MARKER? year_word REL_MARKER?",
+        "article? ordlast UNIT of MONTH of? article? REL_MARKER? year_word REL_MARKER?",
         "article? ORD UNIT of article? year_word YEAR?",
         "article? ordlast UNIT of article? year_word YEAR?",
         # "the 12th month of 2026" / "the 100th day of 2026": a bare trailing
@@ -217,6 +243,8 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
     "weekend_of_month": [
         "article? ORD WEEKEND of MONTH of? YEAR? ERA?",
         "article? ordlast WEEKEND of MONTH of? YEAR? ERA?",
+        "article? ORD WEEKEND of MONTH of? article? REL_MARKER? year_word REL_MARKER?",
+        "article? ordlast WEEKEND of MONTH of? article? REL_MARKER? year_word REL_MARKER?",
     ],
     # "last/next <season>" ("next winter"), "<season> of <year>" ("summer of
     # 2024") and the bare "<season> <year>?" ("summer 2024", or a deictic
@@ -318,6 +346,8 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
         "article? NUM half of? REL_MARKER? article? SCOPE_UNIT",
         "article? NUM half of? MONTH of? YEAR? ERA?",
         "article? ordlast half of? MONTH of? YEAR? ERA?",
+        "article? NUM half of? MONTH of? article? REL_MARKER? year_word REL_MARKER?",
+        "article? ordlast half of? MONTH of? article? REL_MARKER? year_word REL_MARKER?",
     ],
     # "the first/second/third/fourth quarter of <month>" -- a quarter of a
     # NAMED MONTH's span (distinct from ``quarter_ref``'s calendar quarter of
@@ -338,6 +368,8 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
     "quarter_of_month": [
         "article? NUM quarter_word of? MONTH of? YEAR? ERA?",
         "article? ordlast quarter_word of? MONTH of? YEAR? ERA?",
+        "article? NUM quarter_word of? MONTH of? article? REL_MARKER? year_word REL_MARKER?",
+        "article? ordlast quarter_word of? MONTH of? article? REL_MARKER? year_word REL_MARKER?",
     ],
     # "early/mid/late <month>" ("early March" -> the first third of March, a
     # ~10-day span; "late December" -> the last third).  ``PART`` binds the
@@ -367,6 +399,10 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
     # ``extend``; those locales carry the trailing ``YEAR?`` on their own order.
     "month_fuzzy": [
         "article? PART of? MONTH of? YEAR?",
+        # a year phrase after the month ("late january last year", "Ende
+        # Januar letzten Jahres", "principios de enero del año que viene")
+        # names the month's year, as it does after the month alone (ruling 1)
+        "article? PART of? MONTH of? article? REL_MARKER? year_word REL_MARKER?",
     ],
     # "early/mid/late <season> [year]" ("early spring 2027" -> the first
     # third of spring 2027; "late winter" -> the last third of the anchor
@@ -547,10 +583,52 @@ MARKER_POSTFIX_ORDERS: Dict[str, List[str]] = {
     "season_ref": [
         "article? SEASON REL_MARKER",
     ],
+    # the marker trails the period noun: "el último viernes del mes que
+    # viene", "le dernier vendredi du mois prochain".  A locale that puts its
+    # marker before the noun ("the last friday of next month") must not read
+    # the next phrase's "this"/"next" as this marker.
+    "scoped_ordinal": [
+        "article? ORD WEEKDAY of article? SCOPE_UNIT REL_MARKER",
+        "article? ordlast WEEKDAY of article? SCOPE_UNIT REL_MARKER",
+    ],
     # "last/next <month>" postposed: "mars dernier", "marzo pasado", "em
-    # março passado", "marzo scorso".
+    # março passado", "marzo scorso".  A relative year after the month
+    # trails its year noun the same way: "noviembre del año que viene",
+    # "novembro do ano passado".
     "calendar_date": [
         "during? MONTH REL_MARKER",
+        "during? DAY? MONTH of? article? year_word REL_MARKER",
+    ],
+}
+
+# ---------------------------------------------------------------------------
+# A lone marker after the month of a part of a month ("fin janvier dernier",
+# "finales de enero pasado", "le premier lundi de mars dernier", "el último
+# día de enero pasado") reads as it does after the month alone, so these
+# orders follow ``calendar_date``'s ``marker_position`` knob: a locale that
+# reads "janvier dernier" reads its parts the same way (ruling 1).
+# ---------------------------------------------------------------------------
+MONTH_PART_POSTFIX_ORDERS: Dict[str, List[str]] = {
+    "month_fuzzy": [
+        "article? PART of? MONTH REL_MARKER",
+    ],
+    "half_period": [
+        "article? NUM half of? MONTH REL_MARKER",
+        "article? ordlast half of? MONTH REL_MARKER",
+    ],
+    "quarter_of_month": [
+        "article? NUM quarter_word of? MONTH REL_MARKER",
+        "article? ordlast quarter_word of? MONTH REL_MARKER",
+    ],
+    "weekend_of_month": [
+        "article? ORD WEEKEND of MONTH REL_MARKER",
+        "article? ordlast WEEKEND of MONTH REL_MARKER",
+    ],
+    "scoped_ordinal": [
+        "article? ORD WEEKDAY of MONTH REL_MARKER",
+        "article? ordlast WEEKDAY of MONTH REL_MARKER",
+        "article? ORD UNIT of MONTH REL_MARKER",
+        "article? ordlast UNIT of MONTH REL_MARKER",
     ],
 }
 
@@ -689,6 +767,8 @@ def merge_orders(cfg: Mapping,
         # reserved for any future construction whose base is itself postposed.
         if _marker_pos(name) in ("post", "both"):
             contrib += MARKER_POSTFIX_ORDERS.get(name, [])
+        if _marker_pos("calendar_date") in ("post", "both"):
+            contrib += MONTH_PART_POSTFIX_ORDERS.get(name, [])
         # ``season_year_order`` gates the YEAR-first season surface, exactly as
         # ``marker_position`` gates the postposed marker.  ``season_first``
         # (default): base season-first orders only.  ``year_first`` / ``both``:

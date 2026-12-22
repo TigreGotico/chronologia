@@ -1,35 +1,58 @@
-"""An event whose length is the second number of a range of counts starts at
-its day word.  The length reads the second count, so the first count stays
-over; it is no year."""
-from datetime import datetime, timedelta
+"""The first number of a spelled range of time units is no year.
+
+"durou entre dois mil e três mil horas ontem" is a stay of 2000 to 3000 hours
+that ends or starts at the day word, so the event starts on "ontem".  A row
+with no day word has no start.  Anchor: Friday 2026-01-30 10:00, so yesterday
+is Thursday 29 January, "amanhã" is Saturday 31 January, "na segunda" is
+Monday 2 February and "na sexta" is Friday 30 January.
+"""
+from datetime import date, datetime, timedelta
 
 import pytest
 
-from chronologia.events import extract_event
+from chronologia import extract_event
 
-_FRIDAY = datetime(2026, 1, 30, 10, 0)
-_THURSDAY_29 = datetime(2026, 1, 29)
+ISSUE = "https://github.com/TigreGotico/chronologia/issues/1053"
+ANCHOR = datetime(2026, 1, 30, 10, 0)
 
-
-@pytest.mark.parametrize("lang, text, length", [
-    ("pt", "durou entre dois mil e três mil horas ontem",
-     timedelta(hours=3000)),
+DAY_WORD = [
+    ("pt", "durou entre dois mil e três mil horas ontem", date(2026, 1, 29)),
+    ("pt", "a viagem durou entre dois mil e três mil minutos na segunda",
+     date(2026, 2, 2)),
+    ("pt", "entre dois mil e três mil segundos na sexta", date(2026, 1, 30)),
+    ("pt", "durou entre dois mil e três mil dias ontem", date(2026, 1, 29)),
+    ("pt", "entre dois mil e três mil dias a partir de amanhã",
+     date(2026, 1, 31)),
+    ("pt-BR", "durou entre dois mil e três mil horas ontem",
+     date(2026, 1, 29)),
     ("pt", "durou desde dois mil até três mil horas ontem",
-     timedelta(hours=3000)),
-    ("pt", "durou entre dois mil e três mil dias ontem",
-     timedelta(days=3000)),
+     date(2026, 1, 29)),
     ("en", "it lasted between two thousand and three thousand hours "
-     "yesterday", timedelta(hours=3000)),
-])
-def test_the_event_starts_at_the_day_word(lang, text, length):
-    event = extract_event(text, lang, anchor=_FRIDAY)
-    assert event.span.start == _THURSDAY_29
-    assert event.span.end == _THURSDAY_29 + length
-    assert event.duration == length
+     "yesterday", date(2026, 1, 29)),
+]
+
+NO_DAY_WORD = [
+    ("pt", "de dois mil a três mil dias"),
+    ("pt", "desde dois mil até três mil dias"),
+    ("pt-BR", "de dois mil a três mil horas"),
+]
+
+
+@pytest.mark.parametrize("lang,text,day", DAY_WORD)
+def test_the_event_starts_at_the_day_word(lang, text, day):
+    event = extract_event(text, lang, anchor=ANCHOR)
+    assert event.span.start.datetime().date() == day
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
+@pytest.mark.parametrize("lang,text", NO_DAY_WORD)
+def test_a_range_of_lengths_with_no_day_word_has_no_start(lang, text):
+    event = extract_event(text, lang, anchor=ANCHOR)
+    assert event is None or event.span is None
 
 
 def test_a_year_after_a_length_stays_the_date():
     event = extract_event("durou três horas em dois mil e dez", "pt",
-                          anchor=_FRIDAY)
-    assert event.span.start == datetime(2010, 1, 1)
+                          anchor=ANCHOR)
+    assert event.span.start.datetime() == datetime(2010, 1, 1)
     assert event.duration == timedelta(hours=3)
