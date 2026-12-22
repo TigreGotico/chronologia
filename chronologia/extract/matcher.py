@@ -1311,6 +1311,12 @@ class ConstructionMatcher:
                     # never a noun ("room three twenty in the afternoon").
                     # A minute with its unit after a comma on an older order
                     # still reads ("um 3 Uhr, 20 Minuten").
+                    # "12 noon", "12 midnight": only twelve stands before the
+                    # name of its own instant
+                    if (name == "clock_time" and "LANDMARK" in slots
+                            and "HOUR" in slots and "CLOCKDIR" not in slots
+                            and slots["HOUR"].value != 12):
+                        continue
                     if name == "clock_time" and "MINUTE" in slots:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
