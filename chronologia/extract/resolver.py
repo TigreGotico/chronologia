@@ -400,6 +400,12 @@ def _daypart_wraps_midnight(name: str) -> bool:
     return band.end.day != band.start.day
 
 
+def _daypart_ends_at_midnight(name: str) -> bool:
+    """Whether the day-part ``name``'s band ends at 24:00."""
+    band = _daypart_band(AstroDate(2000, 1, 1), name)
+    return band.end.day != band.start.day and band.end.hour == 0
+
+
 def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
                           name: str, has_explicit_meridiem: bool,
                           force_today: bool = False,
@@ -430,17 +436,21 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
         in_band = _hour_in_daypart(name, hour)
         new_hour = ((hour % 12) + 12
                     if is_pm_daypart and hour != 12 and not in_band else hour)
-        # a night band never holds noon: "tonight at 12" is midnight
-        if hour == 12 and _hour_in_daypart(name, 0):
+        # a band that reaches midnight never holds noon: "tonight at 12" and
+        # nl "vanavond om 12" are midnight
+        if hour == 12 and (_hour_in_daypart(name, 0)
+                           or _daypart_ends_at_midnight(name)):
             new_hour = 0
     new_start = c.replace(hour=new_hour)
     if force_today:
         d = daypart_res.value.start
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
-        if _small_night_hour(name, new_hour):
-            if (anchor is None
-                    or new_start.datetime() < anchor.replace(tzinfo=None)):
-                new_start = new_start + timedelta(days=1)
+        # midnight is the one that ends the named day; the other small hours
+        # move on only when they have passed
+        if new_hour == 0 or _small_night_hour(name, new_hour) and (
+                anchor is None
+                or new_start.datetime() < anchor.replace(tzinfo=None)):
+            new_start = new_start + timedelta(days=1)
     elif (anchor is not None
           and new_start.date() == anchor.date() + timedelta(days=1)):
         today = new_start.replace(year=anchor.year, month=anchor.month,
@@ -2892,6 +2902,11 @@ class Resolver:
                 # hour.  A day-part word is not an am/pm marker: Finnish "kello 21
                 # illalla" is 21:00, refused only when the hour is outside the band.
                 dp_name = self.spec.dayparts.get(meridiem.text)
+                # A day-part word places the time that is meant: "halb zwölf
+                # abends" is 23:30, counted back from twelve.  An am/pm mark
+                # stays with the named hour ("a quarter to twelve pm", 11:45).
+                if dp_name is not None and spoken_hour == 12 and hour == 11:
+                    spoken_hour = hour
                 if bare_12h and not 1 <= spoken_hour <= 12:
                     if dp_name is not None and _hour_in_daypart(dp_name, hour):
                         return hour, minute, second
