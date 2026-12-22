@@ -415,3 +415,7 @@ The parent is the calendar container that the phrase names. It is the current we
 
 ---
 [← Reading dates written by humans](extraction.md) · [Home](index.md) · [Holidays by name →](extraction-holidays.md)
+
+## A day label without a month, and the abbreviation "mar"
+
+In Spanish and Galician, "el día 14" and "no día 14" name the next 14th. The reader takes the phrase only at the end of its clause or before a clock or range word, so "el día 3 cafés" is no date. A cardinal, a month abbreviation and a year make a date: "3 mar 2019" is 3 March 2019, not a Tuesday of 2019. An article before the unit "day" is not an ordinal, so "un día de marzo" names no day.
