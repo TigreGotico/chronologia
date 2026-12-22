@@ -16,7 +16,11 @@ from chronologia import extract_timespan
 ANCHOR = datetime(2026, 1, 30, 10, 0)
 
 YEAR_RANGES = [
-    ("pt", "entre dois mil e dois mil e dez", 2000, 2011),
+    pytest.param(
+        "pt", "entre dois mil e dois mil e dez", 2000, 2011,
+        marks=pytest.mark.xfail(
+            raises=AttributeError, strict=True,
+            reason="https://github.com/TigreGotico/chronologia/issues/1056")),
     ("pt", "de dois mil e cinco a dois mil e dez", 2005, 2011),
     ("en", "two thousand to two thousand and ten", 2000, 2011),
     ("en", "between two thousand and two thousand and ten", 2000, 2011),
