@@ -2760,8 +2760,9 @@ class Resolver:
                 return None
             spoken_hour = hour
             hour -= 1
+            # "un quart d'una" counts from twelve, so twelve names the half
             if hour == 0:
-                hour = 12
+                hour = spoken_hour = 12
             minute = quarters * 15
         else:
             second = 0
@@ -2881,8 +2882,10 @@ class Resolver:
                     hour += 12
                 # hours 1..5 keep their AM value unchanged
             elif meridiem.text in self.spec.noon_meridiems:
-                # "zwölf Uhr mittags" is noon; the noon word moves no hour.
-                pass
+                # a noon word names the hour nearest noon: "zwölf Uhr mittags"
+                # is 12:00, "la una del mediodía" 13:00, "las once" 11:00.
+                if hour < 6:
+                    hour += 12
             else:
                 # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN hour,
                 # 1..12. A bare spoken hour of 0 or >=13 combined with a meridiem is
@@ -2924,6 +2927,7 @@ class Resolver:
                     hour = (hour + 12) % 24
                 # "12 this morning" is noon, as "this morning at 12" is.
                 elif (off == 0 and spoken_hour == 12
+                      and meridiem.text not in self.spec.twelve_noon_meridiems
                       and match.construction != "clock_this_daypart"):
                     hour = (hour - 12) % 24
         return hour, minute, second

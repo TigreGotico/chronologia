@@ -40,6 +40,22 @@ assert extract_timespan("at 8:30", "en", anchor).span.start.datetime() == dateti
 assert extract_timespan("at 08:30", "en", anchor).span.start.datetime() == datetime(2017, 6, 28, 8, 30)
 ```
 
+## A noon word, and twelve in the morning
+
+A noon word after a clock gives the hour that is nearest noon. German "mittags", Spanish "del mediodía" and Catalan "del migdia" are noon words. "la una del mediodía" is 13:00 and "las once del mediodía" is 11:00. Spanish "doce de la mañana" is noon, as the Diccionario panhispánico de dudas writes it.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2026, 6, 1)
+
+assert extract_timespan("la una del mediodía", "es", anchor).span.start.datetime() == datetime(2026, 6, 1, 13, 0)
+assert extract_timespan("las doce de la mañana", "es", anchor).span.start.datetime() == datetime(2026, 6, 1, 12, 0)
+assert extract_timespan("a les una i deu del migdia", "ca", anchor).span.start.datetime() == datetime(2026, 6, 1, 13, 10)
+assert extract_timespan("a las tres cero cinco de la tarde", "es", anchor).span.start.datetime() == datetime(2026, 6, 1, 15, 5)
+```
+
 ### Time-of-day dayparts ("this morning", "yesterday morning", "tonight")
 
 A **daypart** names a conventional band *within* a day, morning, afternoon, evening, night, and `daypart_ref` resolves one against the anchor. The bands are the Unicode CLDR 47 day-period rules (locale `en`), the same source [`chronologia.dayparts`](../chronologia/dayparts.py) cites:
