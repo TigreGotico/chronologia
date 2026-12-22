@@ -2483,17 +2483,18 @@ class Resolver:
             end = AstroDate(year + 1, anchor.month, anchor.day,
                             anchor.hour, anchor.minute)
             return Resolution(DateSpan(start, end), self._consumed(match))
-        # the written digits give the width; "2,5", "1/2" and "2,500" are no
-        # decimal literals, so their value does
-        if re.fullmatch(r"\d+(\.\d+)?", num.text):
-            count = Decimal(num.text)
-        elif num.value == int(num.value):
-            count = Decimal(int(num.value))
-        else:
-            count = Decimal(str(num.value))
+        # the written digits give the width, unless the point groups ("2.500" in de)
         unit = self._BP_SCALE_UNITS.get(factor)
+        count = Decimal(str(num.value))
+        if re.fullmatch(r"\d+(\.\d+)?", num.text) and \
+                Decimal(num.text) == count:
+            count = Decimal(num.text)
+        elif count == int(count):
+            count = Decimal(int(count))
         if unit is None:
             count, unit = count.scaleb(len(str(factor)) - 1), "a"
+        elif "/" in num.text:
+            return None  # "2 1/2 million": the whole part stands apart
         span = resolve_bp(count, unit)
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
