@@ -290,7 +290,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
 
     def _clock_reads(count_at, unit_at):
         # a clock whose preposition precedes the count and which ends after
-        # the unit noun: "om 8 uur", "à 8 heures"
+        # the unit noun: "om 8 uur", "à 8 heures", "om 8 uur en 30 minuten"
         nonlocal clock_spans
         if clock_spans is None:
             clock_spans = [m.span for m in engine.matcher.match(tokens, None)
@@ -467,7 +467,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                          or float(count * calendar_months[unit]).is_integer())):
                 i += 1
                 continue
-            if unit == "hour" and count_tok is not None and _clock_reads(
+            if unit in ("hour", "minute") and count_tok is not None and _clock_reads(
                     count_tok.index, j):
                 i += 1
                 continue

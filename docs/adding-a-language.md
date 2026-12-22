@@ -224,7 +224,7 @@ The fix is to **license the day-part reading positionally**: leave the bare `DAY
 
 Bare "mañana" then keeps its tomorrow reading, and "mañana por la tarde" still reads as tomorrow afternoon.
 
-Your language may have no such position. German says *heute Morgen* with nothing in front of the word. Then no correct way to list it exists, and the band ships with no vocabulary. German keeps *Vormittag*, *Nachmittag*, *Abend* and *Nacht*, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
+A word can also be the part of the day only directly after a day word. German *heute Morgen* is this morning, and *morgen* in other places is tomorrow. List such a word in `daypart_*.voc` and also in `marker_daypart_after_day.voc`. The reader then refuses it where no day word is directly before it.
 
 ### The clock-fraction words and the convention flags
 

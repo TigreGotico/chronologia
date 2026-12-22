@@ -1264,7 +1264,8 @@ class ConstructionMatcher:
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and slots["DAYPART"].text in self.spec.connectors.get(
                                 "daypart_after_day", frozenset())
-                            and (start == 0 or tokens[start - 1].text
+                            and (start == 0 or tokens[start].break_before
+                                 or tokens[start - 1].text
                                  not in self.spec.named_days)):
                         continue
                     if (name == "daypart_ref" and "DAYPART" in slots
@@ -1314,6 +1315,12 @@ class ConstructionMatcher:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
                         if _m == _h + 1 and tokens[_m].break_before:
+                            continue
+                        # "um 8 Uhr 3 Stunden": a number with a unit of its
+                        # own counts that unit, not minutes past the hour
+                        if (_m == end - 1 and end < len(tokens)
+                                and self.spec.units.get(tokens[end].text)
+                                not in (None, "minute")):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
