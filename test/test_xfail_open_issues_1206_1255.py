@@ -47,14 +47,14 @@ DURATIONS = (
         ("kab", "tlatin tasint", A_2017, 30, None),
         ("sv", "starta en 9 minuters timer", A_2017, 540, "starta en timer"),
     ]
-    + duration_rows(1231, [
+    + [
         ("ms", "dua setengah jam lagi", A_2017, 9000, None),
         ("ms", "satu setengah jam lagi", A_2017, 5400, None),
         ("ms", "dua belas setengah hari lagi", A_2017, 1080000, None),
         ("id", "dua setengah jam lagi", A_2017, 9000, None),
         ("id", "satu setengah jam lagi", A_2017, 5400, None),
         ("id", "dua belas setengah hari lagi", A_2017, 1080000, None),
-    ])
+    ]
     + duration_rows(1236, [
         ("ar", "ثلاثون ثانية", A_2017, 30, None),
         ("ar", "ثلاثة أيام وخمس ساعات", A_2017, 277200, None),
