@@ -5,11 +5,10 @@ from dataclasses import replace
 from typing import Tuple
 
 from chronologia.extract.model import LangSpec, Token
-from chronologia.extract.numfold_engine import reindex
-from chronologia.extract.numfold_romance import (_collapse_h_clock,
-                                                 _collapse_phrase,
-                                                 _elision_split, _glue,
-                                                 _merge_digit_ordinal)
+from chronologia.extract.numlayer import (collapse_h_clock, collapse_phrase,
+                                          drop_digit_suffix, elision_split,
+                                          glue_abbreviations)
+from chronologia.extract.numfold_engine import reindex, run_extent
 from chronologia.extract.numlayer_romance import (Claims, DateWords,
                                                   count_words, fold,
                                                   locale_words)
@@ -57,7 +56,7 @@ def split_elisions(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The French ``pre_hook``: split an elided proclitic from its word
     ("d'onze" gives "d" and "onze"), so the number layer finds the number in
     the word.  A lexical apostrophe stays: "aujourd'hui"."""
-    return _elision_split(tokens, _PROCLITICS)
+    return elision_split(tokens, _PROCLITICS)
 
 
 def _day_phrases(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -71,7 +70,9 @@ def _day_phrases(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
                             or out[i - 2].mention is not None))
             if [t.text for t in out[i:i + n]] == words and not counted:
                 raw = " ".join(t.raw for t in out[i:i + n])
-                out[i:i + n] = [Token(text=surface, raw=raw, index=0)]
+                cs, ce = run_extent(out[i:i + n])
+                out[i:i + n] = [Token(text=surface, raw=raw, index=0,
+                                      char_start=cs, char_end=ce)]
             i += 1
     return reindex(tuple(out))
 
@@ -95,12 +96,12 @@ def fold_fr(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """
     tokens = split_elisions(tokens)
     for words, surface in _PHRASES:
-        tokens = _collapse_phrase(tokens, words, surface)
+        tokens = collapse_phrase(tokens, words, surface)
     tokens = _day_phrases(tokens)
-    tokens = _collapse_h_clock(tokens, frozenset({"dans", "ilya"}),
+    tokens = collapse_h_clock(tokens, frozenset({"dans", "ilya"}),
                                frozenset({"et", "moins"}))
-    tokens = _merge_digit_ordinal(tokens, _ORDINAL_SUFFIXES)
-    return fold(_glue(tokens), _WORDS, _une_heure)
+    tokens = drop_digit_suffix(tokens, _ORDINAL_SUFFIXES)
+    return fold(glue_abbreviations(tokens), _WORDS, _une_heure)
 
 
 def _governed_hour_length(tokens, spec, governors, fractions, minus,
@@ -231,9 +232,109 @@ def fold_fr_hour_length(tokens: Tuple[Token, ...],
     soustraction" (TLFi, s.v. "moins", II.A), and "moins le quart est plus
     fréq. que moins un quart" (TLFi, s.v. "quart", B.1.a).
     """
-    return _governed_hour_length(
+    tokens = _governed_hour_length(
         tokens, spec, governors=frozenset({"dans", "ilya"}),
         fractions={"demie": 30, "demi": 30, "quart": 15},
         minus=frozenset({"moins"}),
         minus_articles=frozenset({"le", "la", "un"}),
         second_symbols=frozenset({"s", "sec"}))
+    return _inclusive_weeks(tokens, spec)
+
+
+def _inclusive_weeks(tokens: Tuple[Token, ...],
+                     spec: LangSpec) -> Tuple[Token, ...]:
+    """Read the spoken "huit jours" as seven days and "quinze jours" as
+    fourteen.
+
+    French counts these days inclusively, the first day and the last:
+    "Huit jours, dans l'usage courant, une semaine entière en comptant le
+    premier jour et le dernier" and "Quinze jours, dans l'usage courant, deux
+    semaines complètes" (Académie française, 9th ed., s.v. "huit" and
+    "quinze").  The numerals and their week counts are the locale's
+    ``week_idiom_<weeks>.voc`` words, seven days a week.
+
+    The sense is that of the spelled numeral in everyday use, so a count in
+    digits ("15 jours") is read as written, and so is a count the law or a
+    qualifier makes literal: "Lorsqu'un délai est exprimé en jours, celui de
+    l'acte [...] qui le fait courir ne compte pas" and "Tout délai expire le
+    dernier jour à vingt-quatre heures" (Code de procédure civile, art. 641
+    and 642).  The words before the count ("délai") and after the day noun
+    ("francs", "pleins", "ouvrés") that keep it literal are in
+    ``marker_day_count_literal_before.voc`` and
+    ``marker_day_count_literal_after.voc``.  A count added to a larger unit
+    ("deux mois et quinze jours") is part of a literal sum and stays too."""
+    if not spec.week_idioms:
+        return tokens
+    conn = spec.connectors
+    before = spec.day_count_literal_before
+    after = (spec.day_count_literal_after
+             | conn.get("business", frozenset()))
+    of = conn.get("of", frozenset())
+    joiners = conn.get("and", frozenset())
+    repeat = conn.get("week_idiom_in", frozenset())
+    ranges = conn.get("to", frozenset()) | spec.week_idiom_join
+    out = list(tokens)
+
+    def spoken_weeks(tok):
+        # the number layer keeps the spelled surface on the mention
+        said = (tok.mention.text.lower() if tok.mention is not None else "")
+        if not (tok.is_number and not tok.ordinal and said.isalpha()):
+            return None
+        return spec.week_idioms.get(said)
+
+    for i, tok in enumerate(out[:-1]):
+        weeks = spoken_weeks(tok)
+        # a cardinal before the plural day noun only: "le quinzième jour de
+        # mars" is the fifteenth day
+        if (weeks is None or spec.units.get(out[i + 1].text) != "day"
+                or out[i + 1].text not in spec.plural_units):
+            continue
+        nxt = [t.text for t in out[i + 2:i + 4]]
+        if nxt and (nxt[0] in after or " ".join(nxt) in after):
+            continue
+        # the lower count of "huit jours à quinze jours complets" shares the
+        # range's context: the words after the upper count keep it literal too
+        if (i + 3 < len(out) and out[i + 2].text in ranges
+                and out[i + 3].is_number):
+            tail = i + 4
+            if tail < len(out) and spec.units.get(out[tail].text) == "day":
+                tail += 1
+            far = [t.text for t in out[tail:tail + 2]]
+            if far and (far[0] in after or " ".join(far) in after):
+                continue
+        # "de huit à quinze jours", "huit ou quinze jours": the lower count of
+        # a range shares the day noun, and the range shares its context
+        # "de huit jours à quinze jours" repeats the day noun after the
+        # lower count
+        low = None
+        if i >= 2 and out[i - 1].text in ranges:
+            if out[i - 2].is_number:
+                low = i - 2
+            elif (i >= 3 and spec.units.get(out[i - 2].text) == "day"
+                  and out[i - 3].is_number):
+                low = i - 3
+        head = i if low is None else low
+        if head >= 1 and (out[head - 1].text in before
+                          or (head >= 2 and out[head - 1].text in of
+                              and out[head - 2].text in before)):
+            continue
+        # a count added to a larger unit, with or without "et": "deux mois
+        # et quinze jours", "2 mois quinze jours"
+        k = head - 1
+        if k >= 0 and out[k].text in joiners:
+            k -= 1
+        if k >= 0 and spec.units.get(out[k].text) not in (None, "day"):
+            continue
+        days = 7 * weeks
+        out[i] = replace(tok, text=str(days), value=type(tok.value)(days))
+        low_weeks = spoken_weeks(out[low]) if low is not None else None
+        if low_weeks is not None:
+            out[low] = replace(out[low], text=str(7 * low_weeks),
+                               value=type(out[low].value)(7 * low_weeks))
+        # "de quinze en quinze jours" restates the count: both are the week
+        # count, or the two would disagree
+        if (i >= 2 and out[i - 1].text in repeat
+                and spoken_weeks(out[i - 2]) == weeks):
+            out[i - 2] = replace(out[i - 2], text=str(days),
+                                 value=type(tok.value)(days))
+    return tuple(out)

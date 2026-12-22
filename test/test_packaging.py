@@ -85,7 +85,8 @@ def test_declaration_covers_every_package():
 
 #: Build leftovers that make a build lie about the current configuration.
 _STALE = shutil.ignore_patterns("build", "*.egg-info", "__pycache__", ".git",
-                                ".pytest_cache", "dist", "test", "benchmark")
+                                ".pytest_cache", "dist", "test", "benchmark",
+                                ".venv", ".worktrees")
 
 
 @pytest.fixture(scope="module")
@@ -180,3 +181,69 @@ def test_installed_wheel_imports_and_parses(built_wheel, tmp_path):
         f"--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}"
     )
     assert "OK" in proc.stdout
+
+
+def test_wheel_carries_every_tracked_data_file(built_wheel):
+    """Each non-Python file git tracks under ``chronologia/`` is in the wheel.
+
+    ``package-data`` lists globs, so a data file with a new extension is
+    silently left out while the source tree, which tests import, still has it.
+    """
+    listing = subprocess.run(
+        ["git", "-C", str(_REPO_ROOT), "ls-files", "chronologia"],
+        capture_output=True, text=True, check=True).stdout.split("\n")
+    tracked = {p for p in listing if p and not p.endswith((".py", ".pyc"))}
+    with zipfile.ZipFile(built_wheel) as zf:
+        names = set(zf.namelist())
+    missing = sorted(tracked - names)
+    print(f"data files in tree: {len(tracked)}, in wheel: "
+          f"{len(tracked & names)}, missing: {len(missing)}")
+    assert not missing, f"tracked data files absent from the wheel: {missing}"
+
+
+#: (sentence, language, expected (start, end) or None) at the anchor below.
+#: 2026-06-10 is a Wednesday, so 今度の日曜日 is Sunday 2026-06-14.
+_CJK_ANCHOR = (2026, 6, 10, 10, 0)
+_CJK_CASES = [
+    # zh segment_blocklist.txt: 大后天 and 先天与后天 stay filler.
+    ("大后天", "zh", None),
+    ("先天与后天", "zh", None),
+    # ja past_endings.txt: a past verb makes 今度 mean "recently", not "next".
+    ("今度の日曜日に行った", "ja", None),
+    # ja segment_blocklist.txt: 明日香村 is a village, not 明日 (tomorrow).
+    ("明日香村に行く", "ja", None),
+    # control: a future verb keeps the reading, so None above is not a crash.
+    ("今度の日曜日に行く", "ja", ((2026, 6, 14), (2026, 6, 15))),
+]
+
+
+def test_installed_wheel_reads_zh_and_ja_like_the_source(built_wheel, tmp_path):
+    """The wheel interpreter gives the values worked out from the calendar."""
+    site = tmp_path / "site"
+    with zipfile.ZipFile(built_wheel) as zf:
+        zf.extractall(site)
+    script = (
+        "import sys, json\n"
+        f"sys.path.insert(0, {str(site)!r})\n"
+        "from datetime import datetime\n"
+        "import chronologia.extract.segment_cjk as seg\n"
+        f"assert seg.__file__.startswith({str(site)!r}), seg.__file__\n"
+        "from chronologia.extract import extract_timespan\n"
+        f"anchor = datetime{_CJK_ANCHOR!r}\n"
+        "out = []\n"
+        f"for text, lang, _ in {_CJK_CASES!r}:\n"
+        "    r = extract_timespan(text, lang, anchor)\n"
+        "    out.append(None if r is None else\n"
+        "               [[r.span.start.year, r.span.start.month, r.span.start.day],\n"
+        "                [r.span.end.year, r.span.end.month, r.span.end.day]])\n"
+        "print(json.dumps(out))\n"
+    )
+    proc = subprocess.run([sys.executable, "-I", "-c", script],
+                          capture_output=True, text=True, cwd=str(tmp_path))
+    assert proc.returncode == 0, proc.stderr
+    import json
+    got = json.loads(proc.stdout.strip().splitlines()[-1])
+    want = [None if e is None else [list(e[0]), list(e[1])]
+            for _, _, e in _CJK_CASES]
+    assert got == want, [(c[0], g, w) for c, g, w in zip(_CJK_CASES, got, want)
+                         if g != w]

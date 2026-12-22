@@ -1,0 +1,27 @@
+# Date and time rows of TigreGotico/text2spoken tests/data/es.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the date or time produces: the article before the time is not the writer's (a las, a la), and es-040 drops 'horas', which reads the symbol h of the text (DPD 'hora' 5.4).
+# Rows es-063, es-064 and es-066 are not writer rows: a ratio, a verse and month 13 stay as written. The tag column is the tag of the row.
+id	kind	tag	fields	expected
+es-035	date	es-ES	{"day":12,"month":3,"year":2024}	doce de marzo de dos mil veinticuatro
+es-036	date	es-ES	{"day":1,"month":5,"year":2024}	uno de mayo de dos mil veinticuatro
+es-037	date	es-MX	{"day":1,"month":5,"year":2024}	primero de mayo de dos mil veinticuatro
+es-038	date	es-AR	{"day":1,"month":5,"year":2024}	primero de mayo de dos mil veinticuatro
+es-039	time	es-ES	{"hour":14,"minute":30}	catorce treinta
+es-040	time	es-ES	{"hour":11,"minute":30}	once treinta
+es-041	time	es-ES	{"hour":1,"minute":0}	una
+es-042	time	es-ES	{"hour":0,"minute":0}	cero horas
+es-043	time	es-ES	{"hour":19,"minute":0}	diecinueve horas
+es-044	time	es-ES	{"hour":16,"minute":30,"period":true,"clock":"12h","style":"phrase"}	cuatro y media de la tarde
+es-045	time	es-ES	{"hour":3,"minute":15,"period":true,"clock":"12h","style":"phrase"}	tres y cuarto de la madrugada
+es-090	time	es-ES	{"hour":20,"minute":30,"period":true,"clock":"12h","style":"phrase"}	ocho y media de la noche
+es-240	time	es-CO	{"hour":3,"minute":10,"clock":"12h","style":"phrase"}	tres y diez
+es-241	time	es-CO	{"hour":5,"minute":25,"clock":"12h","style":"phrase"}	cinco y veinticinco
+es-242	time	es-CO	{"hour":6,"minute":15,"clock":"12h","style":"phrase"}	seis y cuarto
+es-243	time	es-CO	{"hour":9,"minute":30,"clock":"12h","style":"phrase"}	nueve y media
+es-244	time	es-ES	{"hour":2,"minute":40,"clock":"12h","style":"phrase"}	tres menos veinte
+es-255	time	es-ES	{"hour":1,"minute":45}	una cuarenta y cinco
+es-256	time	es-ES	{"hour":1,"minute":50}	una cincuenta
+es-257	time	es-ES	{"hour":9,"minute":45,"clock":"12h","style":"phrase"}	diez menos cuarto
+es-258	time	es-CO	{"hour":9,"minute":45,"clock":"12h","style":"phrase"}	un cuarto para las diez
+es-259	time	es-CO	{"hour":2,"minute":40,"clock":"12h","style":"phrase"}	veinte para las tres
+es-260	time	es-MX	{"hour":5,"minute":50,"clock":"12h","style":"phrase"}	diez para las seis

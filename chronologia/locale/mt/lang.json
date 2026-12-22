@@ -22,12 +22,12 @@
   },
   "clock_time": {
    "orders": [
-    "at? article? HOUR CLOCKDIR FRACTION MERIDIEM?",
-    "at? article? HOUR CLOCKDIR MINUTE minute_word? MERIDIEM?",
-    "at article? HOUR MERIDIEM?",
-    "at? article HOUR MERIDIEM?",
-    "at? CLOCK MERIDIEM?",
-    "at? article? LANDMARK"
+    "at? article? HOUR CLOCKDIR FRACTION MERIDIEM? ZONE?",
+    "at? article? HOUR CLOCKDIR MINUTE minute_word? MERIDIEM? ZONE?",
+    "at article? HOUR MERIDIEM? ZONE?",
+    "at? article HOUR MERIDIEM? ZONE?",
+    "at? CLOCK MERIDIEM? ZONE?",
+    "at? article? LANDMARK ZONE?"
    ],
    "prefer_future": true
   },

@@ -162,24 +162,19 @@ def temporal_hour_span(date, latitude: float, longitude: float,
                        ) -> Union[DateSpan, NoSunEvent]:
     """The ``hour_number``-th unequal hour of ``date`` under ``system``.
 
-    ``hour_number`` runs ``1..system.total_hours``: ``1..day_hours`` are the
-    daylight hours (dawn->dusk divided into ``day_hours``), and the rest are
-    the night hours (this evening's dusk -> the *next* morning's dawn divided
-    into ``night_hours``).  Latitude is degrees north, longitude degrees east
-    (the :func:`sun_events` convention).
+    ``hour_number`` runs ``1..system.total_hours``: ``1..day_hours`` divide dawn to
+    dusk, the rest divide this evening's dusk to the next morning's dawn.
+    Latitude is degrees north, longitude degrees east (the :func:`sun_events`
+    convention).
 
-    Returns a :class:`DateSpan` whose ``width`` is that hour's true length --
-    which varies with date and latitude -- and whose ``basis`` is
-    ``"tabulated"`` (the solar model is class-B; see the module docstring).
-    If the solar anchor the hour needs does not occur (polar day / night), the
-    typed :class:`NoSunEvent` from :func:`sun_events` is returned unchanged --
-    never an exception, never a fabricated time.
+    Returns a :class:`DateSpan` whose ``width`` is that hour's true length (it
+    varies with date and latitude) and whose ``basis`` is ``"tabulated"`` (the
+    solar model is class-B; see the module docstring).  When the solar anchor does
+    not occur (polar day or night), the :class:`NoSunEvent` from
+    :func:`sun_events` is returned unchanged.
 
-    ``zone``, when given, changes only *presentation*: the underlying solar
-    computation is the same UTC solar-day arithmetic either way (the instants
-    are identical), but the returned :class:`DateSpan`'s ``start``/``end``
-    become aware readings in ``zone``.  A :class:`NoSunEvent` result is
-    returned unconverted, since it names no instant.
+    ``zone`` changes only the presentation: ``start`` and ``end`` become aware
+    readings in ``zone``; a :class:`NoSunEvent` is returned unconverted.
 
     >>> ss = temporal_hour_span(AstroDate(2024, 6, 21), 41.9, 12.5, 1, ROMAN_HOURS)
     >>> round(ss.width.total_seconds() / 60)   # a June day-hour at Rome
@@ -232,17 +227,14 @@ def convention_time(date, latitude: float, longitude: float, hour: int,
                     ) -> Union[AstroDate, NoSunEvent]:
     """The instant of clock-count ``hour`` under ``convention`` on ``date``.
 
-    The hour is a steady 60 minutes; the count's origin is ``convention``'s
-    solar anchor.  ``hour`` runs ``0..convention.count`` and wraps modulo
-    ``count``, so hour 0 and hour ``count`` both land on the anchor itself
-    (Italian hour 24 == the sunset that opens the day; Babylonian hour 0 ==
-    sunrise).  Returns a UTC :class:`AstroDate`, or the typed
-    :class:`NoSunEvent` from :func:`sun_events` when the anchor does not occur.
+    The hour is a steady 60 minutes counted from ``convention``'s solar anchor.
+    ``hour`` runs ``0..convention.count`` and wraps modulo ``count``: hours 0 and
+    ``count`` both land on the anchor (Italian hour 24 is the sunset that opens
+    the day; Babylonian hour 0 is sunrise).  Returns a UTC :class:`AstroDate`, or
+    the :class:`NoSunEvent` from :func:`sun_events` when the anchor does not occur.
 
-    ``zone``, when given, changes only *presentation*: the computed instant is
-    identical either way; the return value is converted (via
-    :meth:`~chronologia.astrodate.AstroDate.astimezone`) into an aware reading
-    in ``zone``.  A :class:`NoSunEvent` result is returned unconverted.
+    ``zone`` changes only the presentation: the instant is converted to an aware
+    reading in ``zone``; a :class:`NoSunEvent` is returned unconverted.
 
     >>> t = convention_time(AstroDate(2024, 6, 21), 41.9, 12.5, 24, ITALIAN_HOURS)
     >>> ev = sun_events(AstroDate(2024, 6, 21), 41.9, 12.5)

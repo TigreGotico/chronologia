@@ -340,6 +340,7 @@ def test_scalar_marker_position_unchanged_for_weekday_and_period():
                                               "rel_period": "post",
                                               "weekday_of_week": "post",
                                               "season_ref": "post",
+                                              "scoped_ordinal": "post",
                                               "calendar_date": "post"}}}, {})
     assert scalar == mapping             # scalar == the equivalent full mapping
 
@@ -637,8 +638,10 @@ def _week_start_index(lang):
 
 
 def _week_vocab_langs():
-    return [lang for lang in _LANGS
-            if all(_voc_first(lang, s) for s in
+    # zh and ja write the phrase unspaced and in one order only; their rows
+    # are in test_weekday_cjk.py.
+    return [lang for lang in _LANGS if lang not in ("zh", "ja")
+            and all(_voc_first(lang, s) for s in
                    ("weekday_4", "marker_next", "marker_last", "unit_week"))]
 
 

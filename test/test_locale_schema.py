@@ -78,6 +78,32 @@ def test_non_numeric_quantifier_key_is_flagged():
     assert any("not a numeric string" in e for e in errs)
 
 
+def test_unknown_number_fold_key_is_flagged():
+    errs = validate_config({"number_fold": {"word_numbres": {}}}, "xx")
+    assert errs == ["[xx] unknown number_fold key 'word_numbres'"]
+
+
+def test_misspelt_number_fold_row_key_is_flagged():
+    cfg = {"number_fold": {
+        "compounds": [{"heads": {"a": "a"}, "tail": ["b"]}],
+        "fraction_counts": [{"word": "halv", "value": 0.5, "uint": "timme"}]}}
+    assert validate_config(cfg, "xx") == [
+        "[xx] number_fold compounds row has unknown key 'tail'",
+        "[xx] number_fold compounds row lacks 'tails'",
+        "[xx] number_fold fraction_counts row has unknown key 'uint'"]
+
+
+def test_number_fold_row_takes_a_source():
+    cfg = {"number_fold": {"phrase_numbers": [
+        {"words": "een paar", "value": 2, "source": "Van Dale"}]}}
+    assert validate_config(cfg, "xx") == []
+
+
+def test_number_fold_with_hook_is_flagged():
+    cfg = {"number_fold": {}, "hook": "a.b:c"}
+    assert any("replaces 'hook'" in e for e in validate_config(cfg, "xx"))
+
+
 def test_unknown_construction_group_is_flagged():
     cfg = {"constructions": {"named_day": {"orders": ["DAY_WORD"],
                                            "group": "made_up"}}}
@@ -105,6 +131,35 @@ def test_reachability_flags_missing_vocabulary():
     stripped = replace(spec, scales={})       # remove the SCALE vocabulary
     errs = validate_reachability(stripped, cfg, "en")
     assert any("unreachable" in e and "SCALE" in e for e in errs)
+
+
+def test_reachability_flags_optional_connector_without_vocabulary():
+    spec = load_lang_spec("en")
+    cfg = {"constructions": {"clock_time": {"orders": ["at? ofd? HOUR"]}}}
+    errs = validate_reachability(spec, cfg, "en")
+    assert any("unreachable" in e and "ofd" in e for e in errs)
+
+
+def test_optional_shared_connector_may_lack_vocabulary():
+    # "article?" is a base-grammar connector; a language without articles
+    # shares the order and ships no article vocabulary
+    from dataclasses import replace
+    spec = load_lang_spec("en")
+    stripped = replace(spec, connectors={k: v for k, v in spec.connectors.items()
+                                         if k != "article"})
+    cfg = {"constructions": {"weekend_ref": {"orders": ["article? WEEKEND"]}}}
+    assert validate_reachability(stripped, cfg, "en") == []
+
+
+@pytest.mark.parametrize("section", ["override", "extend"])
+def test_base_grammar_orders_are_checked(section):
+    spec = load_lang_spec("en")
+    for order, expected in (("REL_MARKER WEEKDAYY", "unknown slot 'WEEKDAYY'"),
+                            ("ofd WEEKDAY", "no vocabulary for ofd"),
+                            ("ofd? WEEKDAY", "no vocabulary for ofd")):
+        cfg = {"base_grammar": {section: {"weekday_ref": [order]}}}
+        errs = validate_config(cfg, "en") + validate_reachability(spec, cfg, "en")
+        assert any(expected in e and section in e for e in errs), (order, errs)
 
 
 def test_positions_unknown_role_is_flagged():

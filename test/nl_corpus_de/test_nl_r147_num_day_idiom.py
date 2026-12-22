@@ -6,7 +6,7 @@ wins the matcher's longest-span overlap contest against the generic
 NUM-aware offset construction, stranding the numeral and always shifting by
 a fixed 1 day.
 
-FIX: ``timespan._num_preamble_named_day_idiom_veto`` vetoes the idiom match
+FIX: ``vetoes._num_preamble_named_day_idiom_veto`` vetoes the idiom match
 whenever a NUM token immediately precedes its ``DAYUNIT`` slot, so the bare
 ``named_day`` match wins instead and the generic anchored-offset pass folds
 the numeral-scaled offset on correctly.

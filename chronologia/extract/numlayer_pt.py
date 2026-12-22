@@ -16,19 +16,19 @@ from typing import Dict, FrozenSet, Set, Tuple
 from numtag import Kind
 
 from chronologia.extract.model import Token
-from chronologia.extract.numfold_romance import (_LOCALE_ROOT,
-                                                 _collapse_h_clock, _glue)
 from chronologia.extract.numfold_engine import reindex
-from chronologia.extract.numlayer import (CountWords, counts_things,
-                                          fold_mentions,
+from chronologia.extract.numlayer import (CountWords, _LOCALE_DIR,
+                                          collapse_h_clock, counts_things,
+                                          fold_mentions, glue_abbreviations,
                                           mark_counts, mention_number,
                                           scale_factor, scale_factors,
+                                          voc_file_words,
                                           withhold_split_counts)
 
 
 def _voc(*prefixes: str) -> FrozenSet[str]:
     """The pt surfaces of every ``locale/pt/<prefix>*.voc`` file."""
-    folder = os.path.join(_LOCALE_ROOT, "pt")
+    folder = os.path.join(_LOCALE_DIR, "pt")
     out = set()
     for name in os.listdir(folder):
         if name.startswith(prefixes) and name.endswith(".voc"):
@@ -94,7 +94,10 @@ _MONTHS = _voc("month_")
 _COUNT_WORDS = CountWords(
     scales=_SCALES, cues=_YEAR_CUES | _voc("marker_since"), months=_MONTHS,
     units=_UNITS, currencies=_voc("currency"),
-    ranges={"desde": _voc("marker_until")})
+    codes=voc_file_words("pt", "currency_code.voc"),
+    qualifiers=voc_file_words("pt", "currency_qualifier.voc"),
+    ranges={"desde": _voc("marker_until"), "de": _voc("marker_to")},
+    amounts={"entre": _voc("marker_and")})
 
 
 def _number_in(tok: Token, low: float, high: float) -> bool:
@@ -196,17 +199,22 @@ def _date_words(tokens: Tuple[Token, ...]
             (ordinals if _ordinal_weekday(tokens, i) else claimed).add(i)
         elif word in _UNIT_NOUNS:
             claimed.add(i)
+        elif word == "três" and prev == "e" and nxt == "quartos" and nxt2 != "de":
+            claimed.add(i)
         elif word in _QUARTER_ARTICLES and nxt in _QUARTERS:
             claimed.add(i)
         elif word in _CLOCK_FRACTIONS:
             if word == "quarto" and (prev in _DEFINITE
                                      or nxt in _QUARTER_NOUNS):
                 ordinals.add(i)
-            elif _ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
+            elif (_ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL
+                  and not (tok.mention.kind is Kind.ORDINAL
+                           and not _alone(tok))):
                 # the half or quarter of a clock hour: "às três e meia" is
                 # 3.5, "meio-dia e quarto" holds "quarto".  In a count ("uma
                 # dúzia e meia", 18) numtag reads the half as part of the
-                # number, and the mention is a cardinal.
+                # number, and the mention is a cardinal.  The last word of a
+                # compound ordinal ("décimo quarto") is the ordinal's own.
                 claimed.add(i)
         elif word == "dez":
             # the CLDR abbreviation of "dezembro", in the month slot of "N de
@@ -260,7 +268,7 @@ def fold_pt(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     tokenizer splits ("a.c.", "meio-dia") are glued back into one word.
     """
     tokens = reindex(withhold_split_counts(
-        _glue(_collapse_h_clock(tokens)), _UNITS, _FACTORS))
+        glue_abbreviations(collapse_h_clock(tokens)), _UNITS, _FACTORS))
     claimed, ordinals, scales = _date_words(tokens)
     # a homograph read as an ordinal by its position keeps its written word,
     # so a mention's text shows "o quarto trimestre"

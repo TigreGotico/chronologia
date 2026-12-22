@@ -23,9 +23,9 @@
   },
   "clock_time": {
    "orders": [
-    "CLOCK",
-    "FRACTION HOUR",
-    "LANDMARK"
+    "CLOCK ZONE?",
+    "FRACTION HOUR ZONE?",
+    "LANDMARK ZONE?"
    ],
    "prefer_future": true
   },

@@ -6,9 +6,10 @@ Run it with::
 
 Human dates are often ambiguous. "Spring 2025" could mean the season, or it
 could be read as just the year. Rather than silently pick one,
-``extract_candidates`` returns *all* the readings it found, ranked by
-**confidence** — a score from 0 to 1 saying how sure the library is. The
-best reading is first.
+``extract_candidates`` returns *all* the readings it found. The first one is
+the reading ``extract_timespan`` selects; the others follow by
+**confidence** — a score from 0 to 1 that ranks readings by how often their
+kind of reading is right.
 
 Each ``Candidate`` carries:
 
@@ -24,19 +25,21 @@ from chronologia import extract_candidates
 anchor = datetime(2024, 1, 1)
 
 candidates = extract_candidates("spring 2025", "en", anchor, limit=5)
-print("Readings of 'spring 2025', best first:\n")
+print("Readings of 'spring 2025', selected reading first:\n")
 for c in candidates:
     print(f"  {c.confidence:.2f}  {c.construction:12}  "
           f"{c.span.start_datetime.date()} -> {c.span.end_datetime.date()}")
 
-# There is more than one reading, and they come back sorted high-to-low.
+# There is more than one reading; after the selected one, they come back
+# sorted high-to-low.
 assert len(candidates) >= 2
-scores = [c.confidence for c in candidates]
+scores = [c.confidence for c in candidates[1:]]
 assert scores == sorted(scores, reverse=True)
 
-# The winner is the season reading — a spring, not a whole year.
+# The selected reading is the season, a spring and not a whole year.  Its
+# confidence is low: season readings are rarely right on the date benches.
 best = candidates[0]
-print(f"\nBest reading: {best.construction} at {best.confidence:.2f}")
+print(f"\nSelected reading: {best.construction} at {best.confidence:.2f}")
 assert best.construction == "season_ref"
 
 print("\nOK — ambiguity surfaced and ranked, never silently resolved.")

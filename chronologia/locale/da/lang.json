@@ -18,6 +18,14 @@
         "before QUANT UNIT MARKER"
       ]
     },
+    "decade_ref": {
+      "orders": [
+        "article? PART of? DECADE",
+        "PART? DECADE",
+        "article? PART of? NUM plural",
+        "PART? NUM plural"
+      ]
+    },
     "weekend_ref": {
       "orders": [
         "REL_MARKER WEEKEND",
@@ -39,6 +47,7 @@
         "at? CLOCK in? MERIDIEM ZONE?",
         "CLOCK MERIDIEM? ZONE?",
         "at HOUR in? MERIDIEM? ZONE?", "at? HOUR in? MERIDIEM ZONE?",
+        "at? HOUR MINUTE in? MERIDIEM ZONE?",
         "FRACTION CLOCKDIR HOUR in? MERIDIEM? ZONE?",
         "FRACTION HOUR in? MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR in? MERIDIEM? ZONE?",
@@ -47,7 +56,19 @@
         "FRACTION CLOCKDIR LANDMARK ZONE?",
         "FRACTION LANDMARK ZONE?"
       ],
+      "lead_orders": [
+        "at? HOUR MINUTE in? MERIDIEM ZONE?"
+      ],
       "prefer_future": true
+    },
+    "clock_this_daypart": {
+      "orders": [
+        "at? CLOCK thisdeixis MERIDIEM ZONE?",
+        "FRACTION CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "FRACTION HOUR thisdeixis MERIDIEM ZONE?",
+        "MINUTE CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "at? HOUR thisdeixis MERIDIEM ZONE?"
+      ]
     },
     "military_time": {
       "orders": [
@@ -138,7 +159,8 @@
     "hemisphere": "north",
     "prefer_future": true,
     "bare_half_to": true,
-    "toward_hour_12h": true
+    "toward_hour_12h": true,
+    "night_pm_floor": 11
   },
   "quantifiers": {
     "1": [
@@ -158,7 +180,7 @@
   "guards": {
     "bare_year_min_digits": 4
   },
-  "hook": "chronologia.extract.numlayer_da:fold_da",
+  "number_fold": {},
   "base_grammar": {
     "disable": [
       "calendar_date"

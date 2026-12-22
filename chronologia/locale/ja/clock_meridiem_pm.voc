@@ -1,0 +1,6 @@
+# Unicode CLDR 47 (Babel 2.18.0 ja locale data), read back by
+# format_time(time(15), "a h:mm") = «午後 3:00»; Wiktionary 午後
+# «afternoon, PM»: 午後四時半 «half past four PM».
+午後
+# Wiktionary 夕方 «early evening»: 夕方5時 is 17:00.
+夕方

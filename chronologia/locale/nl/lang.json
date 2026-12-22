@@ -3,7 +3,8 @@
     "decimal_comma": true,
     "split_contractions": false,
     "ordinal_dot": false,
-    "dotted_date": true
+    "dotted_date": true,
+    "dotted_clock_cued": true
   },
   "constructions": {
     "decade_bc": {
@@ -47,10 +48,16 @@
         "at CLOCK s? MERIDIEM ZONE?",
         "at CLOCK oclock s? MERIDIEM ZONE?",
         "CLOCK oclock s? MERIDIEM ZONE?",
+        "CLOCK oclock ZONE",
+        "at DOTCLOCK oclock ZONE?",
+        "DOTCLOCK oclock ZONE",
         "CLOCK MERIDIEM? ZONE?",
         "at HOUR s? MERIDIEM? ZONE?",
         "at HOUR oclock s? MERIDIEM? ZONE?",
         "HOUR oclock s? MERIDIEM? ZONE?",
+        "at? HOUR oclock MINUTE s? MERIDIEM ZONE?",
+        "at? MINUTE CLOCKDIR HALF HOUR s? MERIDIEM? ZONE?",
+        "at? FRACTION CLOCKDIR HALF HOUR s? MERIDIEM? ZONE?",
         "FRACTION CLOCKDIR HOUR s? MERIDIEM? ZONE?",
         "FRACTION HOUR s? MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR s? MERIDIEM? ZONE?",
@@ -58,6 +65,9 @@
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR LANDMARK ZONE?",
         "FRACTION LANDMARK ZONE?"
+      ],
+      "lead_orders": [
+        "at? HOUR oclock MINUTE s? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },
@@ -166,6 +176,50 @@
   "guards": {
     "bare_year_min_digits": 4
   },
-  "hook": "chronologia.extract.numlayer_nl:fold_nl",
-  "pre_hook": "chronologia.extract.numlayer_nl:split_nl_relday_daypart"
+  "number_fold": {
+    "word_numbers": [
+      {
+        "words": {
+          "anderhalve": 1.5
+        },
+        "ordinal": false,
+        "source": "\"anderhalve\" is the form of \"anderhalf\" before a de-word (\"anderhalve week\"); numtag reads only \"anderhalf\".  Van Dale: both are 1,5."
+      }
+    ],
+    "ordinal_suffixes": [
+      "de",
+      "e",
+      "ste",
+      "te"
+    ],
+    "phrase_numbers": [
+      {
+        "words": "een paar",
+        "value": 2,
+        "source": "\"een paar\" is \"a couple\": two.  Van Dale, \"paar\": \"een paar: twee, enkele\"."
+      }
+    ],
+    "compounds": [
+      {
+        "heads": {
+          "overmorgen": "overmorgen",
+          "morgen": "morgen",
+          "gister": "gisteren",
+          "maandag": "maandag",
+          "dinsdag": "dinsdag",
+          "woensdag": "woensdag",
+          "donderdag": "donderdag",
+          "vrijdag": "vrijdag",
+          "zaterdag": "zaterdag",
+          "zondag": "zondag"
+        },
+        "tails": [
+          "avond",
+          "middag",
+          "nacht",
+          "ochtend"
+        ]
+      }
+    ]
+  }
 }
