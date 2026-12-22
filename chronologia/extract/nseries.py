@@ -300,12 +300,16 @@ def _is_rate(tokens, parts, text, spec) -> bool:
     from_words = spec.connectors.get("from", frozenset())
     deixis = spec.connectors.get("thisdeixis", frozenset())
     ends = {p.end for p in parts}
+    starts = {p.start for p in parts}
     for k in range(1, len(tokens)):
         unit = spec.units.get(tokens[k].text)
         if unit not in _RATE_PERIODS:
             continue
         before = tokens[k - 1].text
-        if unit in _DUR_CALENDAR_MONTHS and before in every:
+        # "three days every year", "every year for three days"; "lasts two
+        # days, and every year it draws a crowd" stays a length
+        if (unit in _DUR_CALENDAR_MONTHS and before in every
+                and (k - 1 in ends or starts & {k + 1, k + 2})):
             return True
         if (k >= 2 and before in deixis and tokens[k - 2].text in from_words
                 and any(p.end <= k - 2 for p in parts)):

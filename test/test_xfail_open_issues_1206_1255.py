@@ -41,14 +41,12 @@ DURATIONS = (
         ("ar", "شهرين", A_2017, 61 * 86400, None),
         ("ar", "سنتين", A_2017, 730 * 86400, None),
     ])
-    + duration_rows(1210, [
+    + [
         ("da", "ni og fyrre sekunder", A_2017, 49, None),
-    ])
-    + [("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None)]
-    + duration_rows(1211, [
+        ("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None),
         ("kab", "tlatin tasint", A_2017, 30, None),
         ("sv", "starta en 9 minuters timer", A_2017, 540, "starta en timer"),
-    ])
+    ]
     + duration_rows(1231, [
         ("ms", "dua setengah jam lagi", A_2017, 9000, None),
         ("ms", "satu setengah jam lagi", A_2017, 5400, None),
