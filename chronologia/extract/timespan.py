@@ -2157,6 +2157,20 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    # A bare 29 February can skip several years. Read the earlier
+    # month/day in that leap year too, keeping a crossing of New Year
+    # (December to February) and explicitly dated endpoints separate.
+    last = right[0].start
+    first = left[0].start
+    if ((last.month, last.day) == (2, 29) and first.year < last.year
+            and (first.month, first.day) <= (2, 29)
+            and left[2] == right[2] == "dated" and not left[3] and not right[3]
+            and not since and left[0].end - first == timedelta(days=1)
+            and (shared_left or any(t.text in spec.months for t in left_tok))
+            and any(t.text in spec.months for t in right_tok)
+            and not _definite_endpoint(left_tok, spec)
+            and not _definite_endpoint(right_tok, spec)):
+        left = (_rebase(left[0], first.replace(year=last.year)),) + left[1:]
     left_bound = RangeBound(left[0], left[1], left[5])
     # one interval is read on one clock: a zone named on a single endpoint
     # governs both, so the two ends stay comparable (see _align_awareness).
