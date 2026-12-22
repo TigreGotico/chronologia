@@ -17,6 +17,7 @@ from numtag import Kind
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
+from chronologia.extract.numlayer_romance import _minus
 from chronologia.extract.numlayer import (CountWords, _LOCALE_DIR,
                                           collapse_h_clock, counts_things,
                                           fold_mentions, glue_abbreviations,
@@ -197,9 +198,15 @@ def _date_words(tokens: Tuple[Token, ...]
         word = tok.text
         if word in _WEEKDAY_ORDINALS and _alone(tok):
             (ordinals if _ordinal_weekday(tokens, i) else claimed).add(i)
+        elif _minus(tok):
+            # the clock direction, not a sign: "meio-dia menos cinco"
+            claimed.add(i)
         elif word in _UNIT_NOUNS:
             claimed.add(i)
-        elif word == "três" and prev == "e" and nxt == "quartos" and nxt2 != "de":
+        elif (word == "três" and nxt == "quartos" and nxt2 != "de"
+              and (prev in ("e", "menos") or (nxt2 == "para" and i + 3 < n
+                                              and tokens[i + 3].text
+                                              in _DEFINITE))):
             claimed.add(i)
         elif word in _QUARTER_ARTICLES and nxt in _QUARTERS:
             claimed.add(i)

@@ -1000,6 +1000,17 @@ class ConstructionMatcher:
                             and end < len(tokens)
                             and tokens[end].text in self.spec.units):
                         continue
+                    # Minutes said bare after a named hour ("midi vingt") close
+                    # the phrase: "à midi 20 juin" and "à midi deux amis" count
+                    # something else.
+                    if (name == "clock_time" and "LANDMARK" in slots
+                            and "MINUTE" in slots and "CLOCKDIR" not in slots
+                            and end < len(tokens)
+                            and not tokens[end].break_before
+                            and tokens[end].text not in self.spec.meridiems
+                            and tokens[end].text not in self.spec.named_days
+                            and tokens[end].text not in self.spec.weekdays):
+                        continue
                     # An ISO week of a year is one week: a plural week noun
                     # ("duas semanas de 2026", "the last weeks of 2026")
                     # counts weeks or names a stretch of them.
@@ -1229,11 +1240,19 @@ class ConstructionMatcher:
                     # whose hour is immediately followed by a DURATION unit is not a
                     # clock at all: "6 to 8 hours" / "5 to 10 minutes" name an
                     # interval length, not a time of day.
+                    # The hour word after an hour with its article is no
+                    # length: "dez para as três horas".
                     if (name == "clock_time" and "CLOCKDIR" in slots
                             and end < len(tokens)
                             and tokens[end].text in (
                                 set(self.spec.units)
-                                | set(self.spec.singular_units))):
+                                | set(self.spec.singular_units))
+                            and not (
+                                tokens[end].text
+                                in self.spec.connectors.get("oclock", ())
+                                and "HOUR" in slots
+                                and tokens[slots["HOUR"].index - 1].text
+                                in self.spec.connectors.get("article", ()))):
                         continue
                     # A fraction-of-the-hour reading ("половина двадцатого")
                     # whose hour word is followed by a unit or scope-unit noun
