@@ -450,6 +450,21 @@ def _counted_refused_unit_before(tokens: Tuple[Token, ...], start: int,
             and tokens[k - 1].text in ambiguous)
 
 
+def _follows_day(tokens, index: int, spec) -> bool:
+    """Does the day-part word at ``index`` come right after a day?
+
+    The day is a day word: Danish "i morgen tidlig".  When the part is itself
+    a day word, only a weekday makes it the part: Bokmål "lørdag morgen" is
+    Saturday morning, and "morgen" alone is tomorrow.
+    """
+    if index == 0:
+        return False
+    day = tokens[index - 1].text
+    if tokens[index].text in spec.named_days:
+        return day in spec.weekdays and not tokens[index].break_before
+    return day in spec.named_days
+
+
 def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
@@ -1250,8 +1265,8 @@ class ConstructionMatcher:
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and slots["DAYPART"].text in self.spec.connectors.get(
                                 "daypart_after_day", frozenset())
-                            and (start == 0 or tokens[start - 1].text
-                                 not in self.spec.named_days)):
+                            and not _follows_day(
+                                tokens, slots["DAYPART"].index, self.spec)):
                         continue
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and "REL_MARKER" not in slots

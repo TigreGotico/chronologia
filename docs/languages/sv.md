@@ -34,7 +34,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Every day-part word ships in the definite singular beside the bare noun** (`eftermiddagen` next to `eftermiddag`, `kvällen` next to `kväll`) because the definite is the everyday form in `i eftermiddagen` and `under kvällen`. The `å`-less ASCII twins ship too, so `kvall` and `formiddag` match.
 
-**Relative offsets** are `om` forward and `för … sedan` backward, and `lang.json` allows a wide set of orders including a leading `före` for a before-marker and quantifier-first forms. `halvannan` is registered as the one-and-a-half quantifier.
+**Relative offsets** are `om` forward and `för … sedan` backward, and `lang.json` allows a wide set of orders including a leading `före` for a before-marker and quantifier-first forms. `halvannan` is registered as the one-and-a-half quantifier, and the spelled `om en och en halv timme` is 90 minutes ahead. `om ett dygn` is 24 hours ahead: Svensk ordbok (2021) gives `dygn` as "24-timmarsperiod oavsett dess början och slutpunkt".
 
 **Units ship in singular and plural** with a separate `unit1_` file each.
 

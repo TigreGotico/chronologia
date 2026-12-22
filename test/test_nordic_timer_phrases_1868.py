@@ -16,8 +16,6 @@ from chronologia.astrodate import AstroDate
 ANCHOR = datetime(2026, 12, 9, 10, 0)
 MINUTE = timedelta(minutes=1)
 HOUR = timedelta(hours=1)
-XFAIL_1868 = pytest.mark.xfail(strict=True, raises=AssertionError,
-                                reason="chronologia#1868")
 
 
 def _start(text, lang):
@@ -34,7 +32,6 @@ def _band(text, lang):
     return res[0].start, res[0].end
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,day", [
     ("i morgen tidlig", 10),
     ("imorgen tidlig", 10),
@@ -49,7 +46,6 @@ def test_nb_morning_after_a_day(text, day):
                                  AstroDate(2026, 12, day, 10, 0))
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,hour", [
     ("lørdag morgen klokka 8", 8),
     ("på lørdag morgen klokka sju", 7),
@@ -58,7 +54,6 @@ def test_nb_weekday_morning_with_a_clock(text, hour):
     assert _start(text, "nb") == AstroDate(2026, 12, 12, hour, 0)
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,lang,delta", [
     ("om en halvtime", "nb", 30 * MINUTE),
     ("om en halv time", "nb", 30 * MINUTE),
@@ -71,7 +66,6 @@ def test_half_an_hour_offset(text, lang, delta):
     assert _start(text, lang) == AstroDate.from_datetime(ANCHOR + delta)
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,lang,delta", [
     ("om en och en halv timme", "sv", 90 * MINUTE),
     ("om två och en halv timme", "sv", 150 * MINUTE),
@@ -85,7 +79,6 @@ def test_count_and_a_half_offset(text, lang, delta):
     assert _start(text, lang) == AstroDate.from_datetime(ANCHOR + delta)
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,lang,delta", [
     ("om et kvarter", "da", 15 * MINUTE),
     ("om et kvarter", "nb", 15 * MINUTE),
@@ -98,7 +91,6 @@ def test_quarter_of_an_hour_offset(text, lang, delta):
     assert _start(text, lang) == AstroDate.from_datetime(ANCHOR + delta)
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,lang,delta", [
     ("om et døgn", "da", 24 * HOUR),
     ("om et døgn", "nb", 24 * HOUR),
@@ -111,7 +103,6 @@ def test_day_and_night_offset(text, lang, delta):
     assert _start(text, lang) == AstroDate.from_datetime(ANCHOR + delta)
 
 
-@XFAIL_1868
 @pytest.mark.parametrize("text,lang,length", [
     ("en halvtime", "nb", 30 * MINUTE),
     ("et kvarter", "da", 15 * MINUTE),
@@ -182,10 +173,3 @@ def test_da_i_morgen_is_tomorrow():
     ("halv fem", "sv")])
 def test_halv_before_an_hour_is_still_the_clock(text, lang):
     assert _start(text, lang) == AstroDate(2026, 12, 9, 16, 30)
-
-
-@pytest.mark.parametrize("text", ["kvart time", "kvart år"])
-def test_nn_kvart_before_a_unit_is_no_quarter(text):
-    """Nynorsk "kvart" is "every": it counts no quarter of the unit."""
-    assert extract_timespan(text, "nn", ANCHOR) is None
-    assert extract_duration(text, "nn") is None

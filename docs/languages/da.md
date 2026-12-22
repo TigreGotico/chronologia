@@ -36,7 +36,9 @@ The bare `morgen` is not a named day. en.wiktionary gives Danish `morgen` only a
 
 **The dotted timetable clock.** `14.30` reads the same as the colon form `14:30`. The `dotted_clock` tokenizer mode, which Finnish and Danish declare, reads it. The dotted date stays whole (`3.6.2020` is 3 June 2020), and plain decimals such as `1.000` and `2.5` fall through to the number rule. `klokken 14.30` returns 14:30 with `klokken` left in the remainder.
 
-**Relative offsets** are `om` forward and `siden` backward, with `for` licensed as a leading before-marker, so both `for tre dage siden` and `tre dage siden` resolve. Units ship in singular and plural with a separate `unit1_` file each.
+**Relative offsets** are `om` forward and `siden` backward, with `for` licensed as a leading before-marker, so both `for tre dage siden` and `tre dage siden` resolve. Units ship in singular and plural with a separate `unit1_` file each. The spelled count reads as a length: `om en halv time` is 30 minutes ahead and `om en og en halv time` is 90.
+
+**Lengths with a name of their own.** `om et kvarter` is 15 minutes ahead and `om et døgn` is 24 hours ahead. Den Danske Ordbog glosses `kvarter` as "tidsperiode på en fjerdedel af en time, dvs. 15 minutter" and `døgn` as "dvs. 24 timer". Both entries were read in the Wayback Machine copies of 2025. The definite `kvarteret` is left out, because it is also the town district.
 
 **The clock** counts forward with `over` and back with `i`, takes `klokken` or `kl.` as its at-marker, and reads `midnat` and `middag` as the landmark points. The o'clock marker binds only in front of a *bare* hour: `klokken otte` reads 08:00 cleanly, but in `klokken halv to` and `klokken kvart over tre` the time is right and the word `klokken` is left in the remainder, because the locale declares no order that puts the at-marker in front of a fraction.
 
@@ -92,7 +94,7 @@ The clock words, the range markers, the seasons and the holiday vocabulary recor
 
 **A bare duration.** `to uger` returns nothing. A quantity with no direction marker is still only a quantity.
 
-**The deictic day-part adverbs.** `i morges` returns nothing, and `i morgen tidlig` resolves tomorrow with `tidlig` unread. The framed band words do resolve, leaving the framing `i` or `om` in the remainder: `i eftermiddag`, `i aften`, `i nat` and `om eftermiddagen` all return their band.
+**The deictic day-part adverbs.** `i morges` returns nothing. `i morgen tidlig` is tomorrow's morning band. The framed band words do resolve, leaving the framing `i` or `om` in the remainder: `i eftermiddag`, `i aften`, `i nat` and `om eftermiddagen` all return their band.
 
 ## Regional variants
 

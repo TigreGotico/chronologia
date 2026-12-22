@@ -706,9 +706,15 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         if word in words.fractions:
             # the half or quarter of a clock hour: "halb acht" is 7:30,
             # "viertel nach drei" is 3:15.  In a count the fraction is part
-            # of the number and the mention is a cardinal
+            # of the number and the mention is a cardinal.  A counted fraction
+            # before a unit is a count too: Danish "en halv time" is 0.5 hours
+            # and Swedish "en och en halv timme" 1.5 hours.  A lone one stays a
+            # word: Arabic "إلا الربع اليوم" is "to the quarter, today", and
+            # "اليوم" is also the unit "the day"
             if ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
-                claimed.add(i)
+                if (after not in words.counts.units
+                        or tok.char_start == tok.mention.char_span[0]):
+                    claimed.add(i)
             # a fraction word before the hour: Marwari "सवा नव" is 9:15, and
             # numtag reads it as the count 9.25.  Before a unit it stays
             # that count: "सवा दोय घंटा" is 2.25 hours
