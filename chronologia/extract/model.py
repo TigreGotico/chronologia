@@ -451,10 +451,13 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
-    # Noon words: the hour they follow is the one nearest noon ("zwölf Uhr
-    # mittags" 12:00, "la una del mediodía" 13:00).  A surface here is also
-    # present in ``meridiems`` with 12.
+    # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
+    # word decides nothing, and the hour reads as if it stood alone.  A
+    # surface here is also present in ``meridiems`` with 12.
     noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Noon words of a band ("del mediodía"): the hour is the one nearest
+    # noon.  A surface here is also present in ``meridiems`` with 12.
+    around_noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Morning words after which twelve is noon, not midnight.
     twelve_noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Words that start a contrasting clause ("but").  A day before one and a

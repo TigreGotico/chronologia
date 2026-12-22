@@ -42,7 +42,7 @@ assert extract_timespan("at 08:30", "en", anchor).span.start.datetime() == datet
 
 ## A noon word, and twelve in the morning
 
-A noon word after a clock gives the hour that is nearest noon. German "mittags", Spanish "del mediodía" and Catalan "del migdia" are noon words. "la una del mediodía" is 13:00 and "las once del mediodía" is 11:00. Spanish "doce de la mañana" is noon, as the Diccionario panhispánico de dudas writes it.
+Spanish "del mediodía" and Catalan "del migdia" after a clock give the hour that is nearest noon. "la una del mediodía" is 13:00 and "las once del mediodía" is 11:00. Spanish "doce de la mañana" is noon, as the Diccionario panhispánico de dudas writes it.
 
 ```python
 from datetime import datetime

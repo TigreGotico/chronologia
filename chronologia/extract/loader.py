@@ -85,6 +85,7 @@ _EXACT = {
     "clock_meridiem_pm": (("meridiems", 12),),
     "clock_meridiem_pm_band": (("meridiems", 12), ("band_meridiems", _SET)),
     "clock_meridiem_noon": (("meridiems", 12), ("noon_meridiems", _SET)),
+    "clock_meridiem_around_noon": (("meridiems", 12), ("around_noon_meridiems", _SET)),
     "clock_meridiem_late": (("late_meridiems", _SET),),
     "clock_meridiem_twelve_noon": (("twelve_noon_meridiems", _SET),),
     "clause_contrast": (("contrast_words", _SET),),

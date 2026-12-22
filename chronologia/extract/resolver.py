@@ -2882,8 +2882,11 @@ class Resolver:
                     hour += 12
                 # hours 1..5 keep their AM value unchanged
             elif meridiem.text in self.spec.noon_meridiems:
-                # a noon word names the hour nearest noon: "zwölf Uhr mittags"
-                # is 12:00, "la una del mediodía" 13:00, "las once" 11:00.
+                # "zwölf Uhr mittags" is noon; the noon word moves no hour.
+                pass
+            elif meridiem.text in self.spec.around_noon_meridiems:
+                # the hour nearest noon: "la una del mediodía" is 13:00,
+                # "las once del mediodía" 11:00.
                 if hour < 6:
                     hour += 12
             else:

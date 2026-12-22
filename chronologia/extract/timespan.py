@@ -4788,17 +4788,15 @@ _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 def _decides_half(meridiem, match, spec):
     """Whether a meridiem slot names the half of the day for its clock.
 
-    A noon word ("mittags") names it for twelve and for the hours before six:
-    "zwölf Uhr mittags" is noon, "la una del mediodía" 13:00; beside any other
-    hour the clock reads as if it stood alone.
+    A noon word ("mittags") names it only for twelve: "zwölf Uhr mittags" is
+    noon, and beside any other hour the clock reads as if it stood alone.
     """
     if meridiem is None:
         return False
     if meridiem.text not in spec.noon_meridiems:
         return True
     hour = match.slots.get("HOUR")
-    return (hour is not None and hour.is_number
-            and (hour.value == 12 or hour.value < 6))
+    return hour is not None and hour.is_number and hour.value == 12
 
 
 def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
