@@ -171,7 +171,8 @@ def _read_surfaces(lang: str, lang_dir: str, cfg: dict, res) -> Dict[str, List[s
     The tokenizer drops punctuation, so a surface with internal punctuation
     ("μ.μ.", "week-end") can never equal a token's text.  Each surface is
     therefore also registered in its token-canonical form, and the original is
-    kept.
+    kept.  A compound written with a zero-width non-joiner ("پس‌فردا") is also
+    written with a space, so the spaced form is registered too.
     """
     vocab_map = res.vocabularies(lang)
     tok = cfg.get("tokenizer", {})
@@ -186,10 +187,11 @@ def _read_surfaces(lang: str, lang_dir: str, cfg: dict, res) -> Dict[str, List[s
         out = [s.lower() for s in samples]
         seen = set(out)
         for surface in list(out):
-            canon = " ".join(t.text for t in tokenizer.tokenize(surface))
-            if canon and canon not in seen:
-                seen.add(canon)
-                out.append(canon)
+            for form in (surface, surface.replace("\u200c", " ")):
+                canon = " ".join(t.text for t in tokenizer.tokenize(form))
+                if canon and canon not in seen:
+                    seen.add(canon)
+                    out.append(canon)
         surfaces[os.path.basename(path)[:-len(".voc")]] = out
     return surfaces
 
