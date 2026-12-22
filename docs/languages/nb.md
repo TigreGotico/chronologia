@@ -32,11 +32,13 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The named days** come from Unicode CLDR 47, `cldr-dates-full/main/nb/dateFields.json`, whose five day relative-type entries are `i forgårs`, `i går`, `i dag`, `i morgen` and `i overmorgen`. Each ships beside a solid-spelled twin (`iforgårs`, `igår`, `idag`, `imorgen`, `iovermorgen`) and the bare `går`, `morgen`, `forgårs` and `overmorgen` ship as well. Those extra forms are not in the cited file.
 
-The bare `morgen` costs something. It is registered as tomorrow, which is what `i morgen` means once the `i` is dropped. But `morgen` alone is also the ordinary word for the morning. A bare `morgen` resolves to tomorrow's whole day.
+The bare `morgen` costs something. It is registered as tomorrow, which is what `i morgen` means once the `i` is dropped. But `morgen` alone is also the ordinary word for the morning. A bare `morgen` resolves to tomorrow's whole day, and only a weekday before it makes it the morning (see the day parts below).
 
 **The date line** is little-endian with a dotted ordinal day. `den 3. oktober 1990` and the bare `3. oktober 1990` both resolve. `ordinal_dot` is on and Bokmål writes the dotted civil date. `15.06.2020` reads, as does the ISO `2020-06-15`.
 
-**Relative offsets** are `om` forward and `siden` backward, with `for` licensed as a leading before-marker, so both `for tre dager siden` and `tre dager siden` resolve. Units ship in singular and plural: the feminine `uka` beside `uken`, with a separate `unit1_` file each. `halvannen` is registered as the one-and-a-half quantifier. `om halvannen time` is an hour and a half ahead. English Wiktionary carries it as a Bokmål determiner, "one and a half", citing the Bokmål Dictionary.
+**Relative offsets** are `om` forward and `siden` backward, with `for` licensed as a leading before-marker, so both `for tre dager siden` and `tre dager siden` resolve. Units ship in singular and plural: the feminine `uka` beside `uken`, with a separate `unit1_` file each. `halvannen` is registered as the one-and-a-half quantifier. `om halvannen time` is an hour and a half ahead. English Wiktionary carries it as a Bokmål determiner, "one and a half", citing the Bokmål Dictionary. The spelled count reads too: `om en halv time` is 30 minutes ahead and `om en og en halv time` is 90.
+
+**Lengths with a name of their own.** `om en halvtime` is 30 minutes ahead, `om et kvarter` 15 minutes and `om et døgn` 24 hours. Bokmålsordboka glosses `halvtime` as "halvparten av en time, tilsvarende 30 minutter", `kvarter` as "firedel av en time; periode på 15 minutter" and `døgn` as "tidsrom på én dag og én natt; 24 timer". The definite `kvarteret` is left out, because it is also the town district.
 
 **Decades** read off `marker_plural`, whose surfaces are `tallet` and `talet`, so `80-tallet` and `1980-tallet` both resolve to the 1980s. The spelled `åttitallet` does not.
 
@@ -56,9 +58,11 @@ The night word has no entry: `klokka elleve om natta` returns 11:00 rather than 
 
 **Day parts** take their band boundaries from the Unicode CLDR 47 day-period chart. The chart's Bokmål rows carry the period codes with no example words at all (every `nb` cell reads "missing") so the boundaries are read off the Norwegian (`no`) rows, which both written standards share: `natt` from 00:00, `morgen` from 06:00, `formiddag` from 10:00, `ettermiddag` from 12:00 and `kveld` from 18:00. The words are supplied per standard, and `chronologia/ dayparts.py` records that reasoning.
 
-Four of the five bands ship as vocabulary, in the bare and definite forms: `natt`/`natta`/`natten`, `formiddag`/`formiddagen`, `ettermiddag`/`ettermiddagen`, `kveld`/`kvelden`. The `formiddag` is the late morning English cannot name in one word. Bokmålsordboka glosses it as "tid fra morgen til ettermiddag" and "tid mellom frokost og klokka tolv eller middagstid", which is the chart's 10:00-12:00 read loosely.
+Four of the five bands ship in the bare and definite forms: `natt`/`natta`/`natten`, `formiddag`/`formiddagen`, `ettermiddag`/`ettermiddagen`, `kveld`/`kvelden`. The `formiddag` is the late morning English cannot name in one word. Bokmålsordboka glosses it as "tid fra morgen til ettermiddag" and "tid mellom frokost og klokka tolv eller middagstid", which is the chart's 10:00-12:00 read loosely.
 
-The `morgen` band is transcribed in `dayparts.py` but ships no vocabulary file, so it is unreachable and `om morgenen` returns nothing. That is the price of the tomorrow-word collision above. `morgenen` reads only as the meridiem word after a clock. Nynorsk and German leave the morning band out as well. Swedish, Dutch, English, Frisian and Icelandic ship one.
+The `morgen` band reads only right after a day, because of the tomorrow-word collision above. `marker_daypart_after_day.voc` holds its two words. The word `morgen` needs a weekday: `lørdag morgen` is Saturday from 06:00 to 10:00. Bokmålsordboka gives `mandag morgen` and NAOB gives `lørdag morgen` as examples. The word `tidlig` needs a day word: `i morgen tidlig` is tomorrow's band and `i dag tidlig` today's. Bokmålsordboka lists both as set phrases, "om morgenen neste dag" and "om morgenen i dag".
+
+The order `tidlig i morgen` is in neither dictionary, and `tidlig` is also "in good time". The phrase reads as the whole of tomorrow, with `tidlig` in the remainder. `om morgenen` returns nothing, and `morgenen` reads only as the meridiem word after a clock.
 
 A day-part word does bind to a day: `i morgen kveld` is tomorrow evening, `i går kveld` yesterday evening, `mandag kveld` Monday evening. The framed band words resolve on their own too, leaving the framing word in the remainder: `i kveld`, `i natt`, `om ettermiddagen`.
 
@@ -104,7 +108,7 @@ The clock words, the range markers, the seasons and the holiday vocabulary recor
 
 3. Is the `natt` band's AM ceiling at 06:00 right for `om natta`, or does the late evening claim more of it in speech?
 
-4. Should a `morgen` day-part surface ship despite the collision with the tomorrow word?
+4. Does `tidlig i morgen` name tomorrow's morning, as `i morgen tidlig` does?
 
 5. Should `åttitallet` and the other spelled decade names resolve?
 
@@ -135,6 +139,12 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span.start_datetime.isoformat(), rest
     ('2017-06-27T20:00:00', '')
     >>> anchor = datetime(2017, 6, 27, 13, 4)
+    >>> span, rest = extract_timespan('i morgen tidlig', "nb", anchor)
+    >>> span.start_datetime.isoformat(), span.end_datetime.isoformat(), rest
+    ('2017-06-28T06:00:00', '2017-06-28T10:00:00', '')
+    >>> span, rest = extract_timespan('om et kvarter', "nb", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-27T13:19:00', '')
     >>> extract_timespan('halv et', "nb", anchor) is None
     True
     >>> extract_timespan('kvart på et', "nb", anchor) is None
@@ -159,8 +169,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
-
-- A day word with an early, late or part-of-day word gives midnight. Example (reader `extract_timespan`, lang `nb`, anchor 2017-06-27 13:04): `vekk meg i morgen tidlig` gives 2017-06-28 00:00 to 2017-06-29 00:00 and `vekk meg tidlig` left over. [#1033](https://github.com/TigreGotico/chronologia/issues/1033)
 
 - A common word that is no time word reads as a time word. Example (reader `extract_timespan`, lang `nb`, anchor 2017-06-27 13:04): `hei hvordan går det` gives 2017-06-26 00:00 to 2017-06-27 00:00 and `hei hvordan det` left over. [#990](https://github.com/TigreGotico/chronologia/issues/990)
 
