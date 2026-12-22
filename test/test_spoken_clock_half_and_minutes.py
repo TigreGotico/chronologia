@@ -49,8 +49,6 @@ CLOCKS = [
     # #1580, the nl rows
     ("nl", "vijfentwintig minuten over drie", dt(2026, 11, 27, 9, 0),
      dt(2026, 11, 27, 15, 25)),
-    ("nl", "om eenentwintig uur dertig", dt(2026, 11, 27, 9, 0),
-     dt(2026, 11, 27, 21, 30)),
     # #1811: "Morgen" after a day word is the morning
     ("de", "heute Morgen um halb sieben", A13, dt(2017, 6, 27, 6, 30)),
     ("de", "gestern Morgen um halb sieben", A13, dt(2017, 6, 26, 6, 30)),
