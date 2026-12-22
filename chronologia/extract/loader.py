@@ -155,6 +155,7 @@ _PREFIXED: List[Tuple[str, Tuple[str, ...], Callable[[str], Any]]] = [
     ("clock_landmark_", ("clock_landmarks",), int),
     ("daypart_", ("dayparts",), str),
     ("clock_zone_", ("clock_zones",), int),
+    ("habitual_weekday_", ("habitual_weekdays",), int),
 ]
 
 

@@ -35,6 +35,22 @@ assert extract_recurrence("next friday", "en") is None
 
 The return is a `RecurrenceResult`, a named 2-tuple. Unpack it as `recurrence, remainder`, index it (`[0]`/`[1]`), or read `result.recurrence` / `result.remainder`.
 
+**Every working day** is a weekly rule for Monday to Friday. The words come from `marker_weekday.voc`, and an entry can have more than one word:
+
+```python
+workweek = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
+for lang, phrase in [("en", "every weekday"), ("en", "every working day"),
+                     ("es", "todos los días laborables"), ("it", "ogni giorno feriale"),
+                     ("pt", "todos os dias úteis"), ("ca", "cada dia feiner"),
+                     ("gl", "cada día laborable"), ("fr", "tous les jours de semaine")]:
+    assert extract_recurrence(phrase, lang)[0].to_string() == workweek
+
+# a count of working days steps over the weekend, and RFC 5545 has no part for that
+assert extract_recurrence("cada 3 días laborables", "es") is None
+```
+
+The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
+
 **Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
 
 ```python

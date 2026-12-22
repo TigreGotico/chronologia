@@ -14,8 +14,6 @@ from chronologia.astrodate import AstroDate
 
 ANCHOR = datetime(2026, 12, 14, 19, 40)
 WORKWEEK = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
-ISSUE = pytest.mark.xfail(strict=True, raises=AssertionError,
-                          reason="chronologia#1882")
 OPEN_SPAN = pytest.mark.xfail(strict=True, raises=AssertionError,
                               reason="chronologia#1098")
 
@@ -32,7 +30,6 @@ def _start(text, lang):
 
 # -- Every working day -------------------------------------------------------
 
-@ISSUE
 @pytest.mark.parametrize("lang,text,hour,rest", [
     # the rows of the issue
     ("es", "todos los días laborables a las 7", 7, ""),
@@ -87,7 +84,6 @@ def test_en_every_day_working_is_not_the_working_day():
         "FREQ=DAILY", "working from home")
 
 
-@ISSUE
 @pytest.mark.parametrize("lang,text", [
     ("es", "cada 3 días laborables"),
     ("pt", "a cada 3 dias úteis"),
@@ -97,6 +93,22 @@ def test_every_nth_working_day_has_no_rule(lang, text):
     """A count of working days steps over the weekend, and RFC 5545 has no
     part that says so."""
     assert _rule(text, lang) is None
+
+
+def test_the_working_day_takes_an_end():
+    """Friday of the anchor's week is 18 December."""
+    assert _rule("todos los días laborables hasta el viernes", "es") == (
+        "FREQ=WEEKLY;UNTIL=20261218T000000;BYDAY=MO,TU,WE,TH,FR", "")
+
+
+def test_an_adjective_after_a_comma_is_an_aside():
+    assert _rule("todos los días, laborables y festivos, a las 7", "es") == (
+        "FREQ=DAILY;BYHOUR=7", "laborables y festivos")
+
+
+def test_pt_todo_o_dia_util_is_one_whole_day():
+    """Priberam s.v. "todo": Inteiro, íntegro, completo."""
+    assert _rule("todo o dia útil", "pt") is None
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -110,7 +122,6 @@ def test_first_working_day_of_the_month_is_monthly(lang, text):
 
 # -- de: the word after "Uhr" ------------------------------------------------
 
-@ISSUE
 @pytest.mark.parametrize("text,start,rest", [
     ("schalte das licht um 8 uhr ein", (15, 8, 0), "schalte das licht ein"),
     ("schalte das licht um acht uhr ein", (15, 8, 0), "schalte das licht ein"),
@@ -120,6 +131,7 @@ def test_first_working_day_of_the_month_is_monthly(lang, text):
     ("um 8 uhr ein meeting", (15, 8, 0), "ein meeting"),
     ("um 8 uhr eine besprechung", (15, 8, 0), "eine besprechung"),
     ("um 8 uhr einen termin", (15, 8, 0), "einen termin"),
+    ("um 8 uhr eines tages", (15, 8, 0), "eines tages"),
 ])
 def test_de_ein_after_uhr_is_no_minute(text, start, rest):
     day, hour, minute = start
@@ -134,9 +146,13 @@ def test_de_minute_after_uhr_still_reads(text, minute):
     assert _start(text, "de") == (AstroDate(2026, 12, 15, 8, minute), "")
 
 
+def test_de_eine_minute_after_uhr_is_a_minute():
+    assert _start("um 8 uhr eine minute", "de")[0] == AstroDate(
+        2026, 12, 15, 8, 1)
+
+
 # -- gl: "dun" and "dunha" are "de" and the article --------------------------
 
-@ISSUE
 @pytest.mark.parametrize("text,start,rest", [
     ("dentro dunha hora", (2026, 12, 14, 20, 40), ""),
     ("avísame dentro dunha hora", (2026, 12, 14, 20, 40), "avísame"),
@@ -156,7 +172,6 @@ def test_gl_dunha_before_another_noun_is_no_date(text):
 
 # -- da: "kl" before a written clock -----------------------------------------
 
-@ISSUE
 @pytest.mark.parametrize("text,rest", [
     ("varm bilen kl 6.30", "varm bilen"),
     ("varm bilen kl. 6.30", "varm bilen"),
@@ -168,9 +183,24 @@ def test_da_kl_before_a_written_clock_is_read(text, rest):
     assert _start(text, "da") == (AstroDate(2026, 12, 15, 6, 30), rest)
 
 
+def test_da_kl_on_both_ends_of_a_range():
+    found = extract_timespan("fra kl 6.30 til kl 7.30", "da", ANCHOR)
+    assert (found[0].start, found[1]) == (AstroDate(2026, 12, 15, 6, 30), "")
+
+
+@pytest.mark.parametrize("text,start", [
+    ("kl 7 om aftenen", (2026, 12, 15, 19, 0)),
+    ("halv otte om aftenen", (2026, 12, 15, 19, 30)),
+    # three days on from the anchor day, at 7
+    ("klokken 7 om tre dage", (2026, 12, 17, 7, 0)),
+])
+def test_da_om_after_a_clock(text, start):
+    """"om" belongs to the clock only before a part of the day."""
+    assert _start(text, "da") == (AstroDate(*start), "")
+
+
 # -- da: "om mandagen" is "hver mandag" --------------------------------------
 
-@ISSUE
 @pytest.mark.parametrize("text,rule,rest", [
     ("om mandagen kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", ""),
     ("om tirsdagen kl 7", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=7", ""),
@@ -180,6 +210,8 @@ def test_da_kl_before_a_written_clock_is_read(text, rest):
     ("om lørdagen kl 7", "FREQ=WEEKLY;BYDAY=SA;BYHOUR=7", ""),
     ("om søndagen kl 7", "FREQ=WEEKLY;BYDAY=SU;BYHOUR=7", ""),
     ("om mandagen og onsdagen kl 7", "FREQ=WEEKLY;BYDAY=MO,WE;BYHOUR=7", ""),
+    ("om lørdagen og om søndagen kl 9", "FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=9", ""),
+    ("om mandagen halv otte", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7;BYMINUTE=30", ""),
     ("om mandagen", "FREQ=WEEKLY;BYDAY=MO", ""),
     ("tænd lyset om mandagen kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
      "tænd lyset"),

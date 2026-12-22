@@ -71,18 +71,19 @@ def test_range_end_is_first_occurrence_after_start(text, anchor, start, end):
 
 # (lang, text, freq, byday, bymonthday, byhour)
 HEADS = rows(1310, [
-    ("pt-PT", "lembra-me às dez de cada dia útil", "WEEKLY", WEEKDAYS, (), (10,)),
     ("pt-PT", "às dez de cada dia de trabalho", "WEEKLY", WEEKDAYS, (), (10,)),
+    ("pt-PT", "às dez de cada dia 15", "MONTHLY", (), (15,), (10,)),
+    ("es-ES", "cada día de trabajo a las 9", "WEEKLY", WEEKDAYS, (), (9,)),
+]) + [
+    ("pt-PT", "lembra-me às dez de cada dia útil", "WEEKLY", WEEKDAYS, (), (10,)),
     ("pt-PT", "todos os dias úteis às 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("pt-PT", "todos os dias de semana às 9", "WEEKLY", WEEKDAYS, (), (9,)),
-    ("pt-PT", "às dez de cada dia 15", "MONTHLY", (), (15,), (10,)),
     ("es-ES", "cada día laborable a las 9", "WEEKLY", WEEKDAYS, (), (9,)),
-    ("es-ES", "cada día de trabajo a las 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("gl-ES", "cada día de traballo ás 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("ca-ES", "cada dia laborable a les 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("it-IT", "ogni giorno lavorativo alle 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("en-US", "every working day at 9", "WEEKLY", WEEKDAYS, (), (9,)),
-])
+]
 
 
 @pytest.mark.parametrize("lang,text,freq,byday,bymonthday,byhour", HEADS)

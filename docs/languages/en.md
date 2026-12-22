@@ -225,8 +225,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A cardinal before a singular business-day noun reads nothing. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `pay rent on the 3 business day of the month` gives no reading. [#1304](https://github.com/TigreGotico/chronologia/issues/1304)
 
-- A working-day or day-of-month recurrence reads as every day. Example (reader `extract_recurrence`, lang `en-US`, anchor 2026-11-22 09:00): `every working day at 9` gives no rule. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
-
 - An impossible day read apart from its month is dropped, and the rest still reads. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `in february on the 30th` gives 2027-02-01 00:00 to 2027-03-01 00:00 and `on the 30th` left over. [#1328](https://github.com/TigreGotico/chronologia/issues/1328)
 
 - The candidate list and the single-span reader read a clock with a length differently. [#1350](https://github.com/TigreGotico/chronologia/issues/1350)

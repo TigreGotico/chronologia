@@ -1301,6 +1301,13 @@ class ConstructionMatcher:
                         _m = slots["MINUTE"].index
                         if _m == _h + 1 and tokens[_m].break_before:
                             continue
+                        # de "um 8 Uhr ein": a minute that stands alone is
+                        # "eins" (``marker_minute_article.voc``)
+                        if (_m > _h and tokens[_m].spelled in self.spec
+                                .connectors.get("minute_article", ())
+                                and not (end < len(tokens) and self.spec.units
+                                         .get(tokens[end].text) == "minute")):
+                            continue
                         if order.raw in self._lead_orders and (
                                 tokens[_m].ordinal
                                 or any(t.break_before

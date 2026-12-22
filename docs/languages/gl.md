@@ -38,7 +38,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The locative `en`** is a genuine during-word here, so `en xaneiro` binds the month and leaves nothing over. The part-of-day frame `pola`/`polo` lives in its own day-frame vocabulary, separate from the during slot. It does not compete with `en` for it and the marker-prefixed month order comes through clean.
 
-**Relative offsets** are `hai` and `atrás` backward, `en` and `dentro` forward. Relative determiners follow their noun (`a semana pasada`, `o luns que vén`) so the locale sets `marker_position: post`.
+**Relative offsets** are `hai` and `atrás` backward, `en` and `dentro` forward. After `dentro`, the contractions `dun` and `dunha` read as `de un` and `de unha`, so `dentro dunha hora` is one hour from now. The Dicionario da Real Academia Galega gives the contraction. Relative determiners follow their noun (`a semana pasada`, `o luns que vén`) so the locale sets `marker_position: post`.
 
 **Ranges** are `de … a …`, `do … ao …`, `desde …`, `a partir de …`, `ata …` and `deica …`, with `entre … e …` as the other frame. Each preposition is cited to its own DRAG entry, and the `de`+`o` and `a`+`o` contractions to the RAG/ILG *Normas ortográficas e morfolóxicas do idioma galego*. The from-lead carries structural weight for the same reason it does in Portuguese: `a` is a hyper-common preposition. A bare `A a B` is trusted as a range only when a from-lead is present.
 
@@ -181,7 +181,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A bare clock with a zone skips the 12-hour rule. Example (reader `extract_timespan`, lang `gl`, anchor 2017-06-27 13:04): `antes das 9:30 utc` gives 2017-06-27 13:04 to 2017-06-28 09:31. [#1254](https://github.com/TigreGotico/chronologia/issues/1254)
 
-- A working-day or day-of-month recurrence reads as every day. Example (reader `extract_recurrence`, lang `gl-ES`, anchor 2026-11-22 09:00): `cada día de traballo ás 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `de traballo` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
+- A day of the month after "every" reads as every day. Example (reader `extract_recurrence`, lang `gl-ES`, anchor 2026-11-22 09:00): `cada día 15 ás 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `15` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
 ---
 [← French](fr.md) · [Home](../index.md) · [Georgian →](ka.md)
