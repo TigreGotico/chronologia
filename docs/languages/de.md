@@ -163,7 +163,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 8.15` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
-- A night clock with minutes gives the morning hour, where the same clock without minutes gives the evening hour. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `um 11:00 nachts` gives 2017-06-28 11:00 to 2017-06-28 11:01. [#1079](https://github.com/TigreGotico/chronologia/issues/1079)
 
 - The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 23:00): `um 8 Std. abends` gives 2026-11-23 08:00 to 2026-11-23 08:01 and `Std. abends` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
 
