@@ -129,7 +129,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The minutes after an alarm hour are dropped. [#1058](https://github.com/TigreGotico/chronologia/issues/1058)
 
-- A night clock with minutes gives the morning hour, where the same clock without minutes gives the evening hour. [#1079](https://github.com/TigreGotico/chronologia/issues/1079)
 
 - The unit word after `and a quarter` or `and a half` stays in the remainder. Example (reader `extract_duration`, lang `en`, anchor 2017-06-27 13:04): `an hour and a quarter of an hour` gives a length of 75 min and `hour` left over. [#1240](https://github.com/TigreGotico/chronologia/issues/1240)
 
@@ -157,7 +156,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A spelled year before a full stop gives no year when a word starts the next sentence. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `two thousand. Then we moved` gives no reading. [#1042](https://github.com/TigreGotico/chronologia/issues/1042)
 
-- A spelled year range with `the year` or `the years` and a word after it gives only the first year. Example (reader `extract_timespan`, lang `en`, anchor 2026-01-30 10:00): `from the year two thousand to two thousand and ten in Europe` gives 2000-01-01 00:00 to 2001-01-01 00:00 and `from to two thousand and ten in Europe` left over. [#1054](https://github.com/TigreGotico/chronologia/issues/1054)
 
 - The nth weekday of a month reads as the whole month. [#1290](https://github.com/TigreGotico/chronologia/issues/1290)
 
