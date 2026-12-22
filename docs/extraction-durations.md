@@ -1,7 +1,7 @@
 # Durations, several mentions and character offsets
 
 <!-- agent-hint
-covers: how extract_duration reads a length of time, how extract_timespans finds every date in a sentence and how char_span locates a mention
+covers: how extract_duration reads a length of time, how extract_durations finds each length, how extract_timespans finds every date in a sentence and how char_span locates a mention
 source: chronologia/extract/nseries.py, chronologia/extract/pipeline.py
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/extraction-durations.md
@@ -49,7 +49,7 @@ assert extract_duration("wait 10 minutes", "en") == (timedelta(minutes=10), "wai
 
 The return is a `DurationResult`, a named 2-tuple. Unpack it as `duration, remainder`, index it (`[0]`/`[1]`), or read `result.duration` / `result.remainder`. All three reach the same two values.
 
-The **fixed-width** units, minute, hour, day, week, fortnight, have one length. A calendar unit has none of its own (a month is 28-31 days, a year 365 or 366). So it is counted on the calendar from `anchor`. The months come first, and a day that the target month lacks becomes its last day. Then the fixed-width units are added. With no `anchor`, a phrase naming a calendar unit yields no duration:
+The **fixed-width** units, minute, hour, day, week, fortnight, have one length. A calendar unit has none of its own (a month is 28-31 days, a year 365 or 366). Months, years, decades, centuries and millennia are calendar units. So it is counted on the calendar from `anchor`. The months come first, and a day that the target month lacks becomes its last day. Then the fixed-width units are added. With no `anchor`, a phrase naming a calendar unit yields no duration:
 
 ```python
 from chronologia import extract_duration
@@ -93,7 +93,53 @@ assert extract_duration("over 8 uur", "nl")[0] == timedelta(hours=8)
 assert extract_duration("a 8 horas", "es")[0] == timedelta(hours=8)
 ```
 
-## How many? `extract_timespans`
+## Where each length stands
+
+`result.spans` gives the half-open character extents of the words that are not in the remainder. A caller can put a marker in their place.
+
+```python
+from chronologia import extract_duration
+
+text = "boil it 5 minutes 5 times"
+result = extract_duration(text, "en")
+assert [text[a:b] for a, b in result.spans] == ["5 minutes"]
+```
+
+`extract_durations` (plural) gives one `DurationMention` for each length, with its `duration`, `text`, `char_span` and `token_span`. A compound with units from large to small is one length. A preposition before the length is not in the mention.
+
+```python
+from chronologia import extract_durations
+
+mentions = extract_durations("boil for 5 minutes then rest 10 minutes", "en")
+assert [m.text for m in mentions] == ["5 minutes", "10 minutes"]
+assert [m.duration.total_seconds() for m in mentions] == [300, 600]
+
+whole = extract_durations("set a timer for two hours and thirty minutes", "en")
+assert [m.char_span for m in whole] == [(16, 44)]
+```
+
+## Phrases that name no length
+
+Each of these gives `None`:
+
+- the minutes of a clock time: "five minutes past five".
+- a rate: "two days a year", "drei Tage pro Monat", "every year for three days".
+- a length from an anchor: "a week from this month".
+- a day word: "the day after tomorrow".
+- a count with a minus sign: "-1 uur".
+- a century or millennium as an ordinal: "siglo 21".
+
+```python
+from chronologia import extract_duration
+
+for text in ["five minutes past five", "two days a year",
+             "the day after tomorrow"]:
+    assert extract_duration(text, "en") is None
+```
+
+Where the comma is the decimal mark, a point before one or two digits is also read as a decimal mark, as in "1.5 horas".
+
+## How many dates? `extract_timespans`
 
 One sentence can carry more than one date. Where `extract_timespan` collapses to the first, `extract_timespans` (plural) returns **all** non-overlapping mentions in reading order. Each is a `TimeMention` that carries its resolved `span`, the surface `text` it was read from, and its half-open `token_span` extent. A clock time right after a date composes onto that day, exactly as the single edge composes them.
 

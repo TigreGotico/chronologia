@@ -1,0 +1,153 @@
+"""Lengths and their character spans.  Every expected value is hand arithmetic
+on the text, or calendar days counted from the anchor.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_duration, extract_durations, extract_timespan
+
+A = datetime(2017, 6, 27, 13, 4)
+
+
+def _seconds(text, lang):
+    got = extract_duration(text, lang, anchor=A)
+    return None if got is None else got.duration.total_seconds()
+
+
+def _century(years):
+    return (A.replace(year=A.year + years) - A).total_seconds()
+
+
+@pytest.mark.parametrize("lang,text,years", [
+    ("da", "1 århundrede", 100), ("da", "1 årtusinde", 1000),
+    ("gl", "1 século", 100), ("gl", "1 milenio", 1000),
+    ("es", "1 siglo", 100), ("es", "5 siglos", 500),
+    ("es", "1 milenio", 1000), ("es", "5 milenios", 5000),
+    ("pt", "1 milénio", 1000), ("en", "2 centuries", 200),
+    ("en", "a century", 100), ("de", "2 Jahrhunderte", 200),
+])
+def test_century_and_millennium_1203(lang, text, years):
+    assert _seconds(text, lang) == _century(years)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "20 век"), ("es", "siglo 21"), ("es", "el siglo"),
+    ("en", "the 21st century"), ("en", "21 century"), ("en", "the century"),
+])
+def test_an_ordinal_century_is_no_length(lang, text):
+    assert _seconds(text, lang) is None
+
+
+@pytest.mark.parametrize("lang,text,seconds", [
+    ("az", "1.5 saat", 5400), ("es", "7.5 segundos", 7.5),
+    ("fa", "7.5 ثانیه", 7.5), ("gl", "1.5 horas", 5400),
+    ("pt", "2.5 horas", 9000), ("pt", "0.1 segundo", 0.1),
+    ("de", "weck mich in 3 wochen, 497 tagen und 391.6 sekunden",
+     3 * 604800 + 497 * 86400 + 391.6),
+    # three digits after the dot group thousands
+    ("pt", "1.500 segundos", 1500),
+])
+def test_decimal_point_1204(lang, text, seconds):
+    assert _seconds(text, lang) == pytest.approx(seconds)
+
+
+@pytest.mark.parametrize("lang,text,seconds", [
+    ("da", "ni og fyrre sekunder", 49),
+    ("kab", "mraw d yiwen n tesdidin", 660),
+    ("kab", "mraw d sin n tesdidin", 720),
+    ("kab", "ɛecrin d yiwen n tesdidin", 1260),
+    ("kab", "tlatin tasint", 30),
+    ("sv", "starta en 9 minuters timer", 540),
+    ("et", "poolteist tundi", 5400),
+    ("hu", "hét perc", 420),
+])
+def test_compounds_and_unit_words_1210_1211(lang, text, seconds):
+    assert _seconds(text, lang) == seconds
+
+
+@pytest.mark.parametrize("lang,text", [
+    # the minutes of a clock time
+    ("da", "fem minutter over fem"), ("nb", "fem minutter over fem"),
+    ("en", "five minutes past five"), ("nl", "een kwartier over vijf"),
+    # rates and lengths from an anchor
+    ("en", "two days a year"), ("de", "zwei Tage im Jahr"),
+    ("de", "drei Tage pro Monat"), ("de", "zwei Stunden am Tag"),
+    ("en", "every year for three days"), ("en", "a week from this month"),
+    ("en", "2 hours a day"), ("en", "an hour a week"),
+    ("en", "three times a week"),
+    # day words
+    ("en", "at 9 the day before last"), ("en", "the day after next 3 pm"),
+    ("en", "the day after tomorrow"),
+    ("en", "the day before yesterday at 9"),
+])
+def test_names_no_length_1913_1533_1326(lang, text):
+    assert extract_duration(text, lang, anchor=A) is None
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("a day", 86400), ("1 hour and a day", 90000), ("half the day", 43200),
+    ("two days, a week at most", 2 * 86400 + 7 * 86400),
+    ("10 minutes to 2 hours", 7200),
+])
+def test_neighbours_of_the_refusals_stay_lengths(text, seconds):
+    assert _seconds(text, "en") == seconds
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("0030 minutes", 1800), ("for 0045 minutes", 2700),
+    ("wait 0010 minutes", 600), ("in 0005 hours", 18000),
+])
+def test_leading_zero_before_a_unit_is_a_count_1331(text, seconds):
+    assert _seconds(text, "en") == seconds
+    if not text.startswith("in "):
+        assert extract_timespan(text, "en", A) is None
+
+
+@pytest.mark.parametrize("text", ["0030 hours", "meet me at 0030 hours"])
+def test_leading_zero_hours_stay_a_clock(text):
+    assert extract_duration(text, "en") is None
+    assert extract_timespan(text, "en", A).span.start.hour == 0
+
+
+@pytest.mark.parametrize("lang,text", [("nl", "-1 uur"), ("en", "-2 days")])
+def test_a_negative_count_names_nothing_1202(lang, text):
+    assert extract_timespan(text, lang, A) is None
+    assert extract_duration(text, lang, anchor=A) is None
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "set a timer for two hours and thirty minutes",
+     [("two hours and thirty minutes", 9000)]),
+    ("en", "boil for 5 minutes then rest 10 minutes",
+     [("5 minutes", 300), ("10 minutes", 600)]),
+    ("en", "5 minutes and 10 minutes",
+     [("5 minutes", 300), ("10 minutes", 600)]),
+    ("en", "2 hours, 30 minutes", [("2 hours, 30 minutes", 9000)]),
+    ("en", "3 to 5 days", [("3 to 5 days", 432000)]),
+    ("en", "wait an hour and a half", [("an hour and a half", 5400)]),
+    ("fr", "minuteur d'une heure", [("une heure", 3600)]),
+    ("en", "no length here", []),
+])
+def test_mentions_998_1887(lang, text, expected):
+    got = extract_durations(text, lang)
+    assert [(m.text, m.duration.total_seconds()) for m in got] == expected
+    for m in got:
+        assert m.char_span == (text.index(m.text),
+                               text.index(m.text) + len(m.text))
+
+
+@pytest.mark.parametrize("lang,text,spans,remainder", [
+    ("en", "boil it 5 minutes 5 times", ["5 minutes"], "boil it 5 times"),
+    ("pt", "mexe 5 minutos 5 vezes", ["5 minutos"], "mexe 5 vezes"),
+    ("fr", "minuteur d'une heure", ["d'une heure"], "minuteur"),
+    ("ca", "temporitzador d'una hora", ["d'una hora"], "temporitzador"),
+    ("en", "set a timer for two hours", ["for two hours"], "set a timer"),
+])
+def test_result_spans_1242(lang, text, spans, remainder):
+    got = extract_duration(text, lang)
+    assert [text[a:b] for a, b in got.spans] == spans
+    assert got.remainder == remainder
+    duration, rest = got
+    assert (duration, rest) == (got.duration, remainder)
+    assert isinstance(duration, timedelta)

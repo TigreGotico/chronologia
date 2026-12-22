@@ -1567,13 +1567,21 @@ class ConstructionMatcher:
         ``flag`` (match -> match) adds reasons first; ``veto`` (match -> bool)
         drops candidates before the overlap contest, so a shorter reading
         survives instead of losing to a winner the caller declines."""
-        cands = [c for c in self._candidates(tokens) if not c.match.doubt]
+        cands = [c for c in self._candidates(tokens) if not c.match.doubt
+                 and not self._counts_a_unit(c.match, tokens)]
         if flag is not None:
             cands = [c if (m := flag(c.match)) is c.match
                      else MatchCandidate(m, c.precedence) for c in cands]
         if veto is not None:
             cands = [c for c in cands if not veto(c.match)]
         return tuple(c.match for c in self._select(self._drop_weak(cands, tokens)))
+
+    def _counts_a_unit(self, m, tokens):
+        """A leading-zero hhmm before a unit other than the hour is a count
+        ("0030 minutes"), not a military clock."""
+        if "MILTIMEZ" not in m.slots or m.span[1] >= len(tokens):
+            return False
+        return self.spec.units.get(tokens[m.span[1]].text) not in (None, "hour")
 
     def _drop_weak(self, cands, tokens):
         """Drop a reading of a ``marker_weak_day.voc`` phrase when another

@@ -14,6 +14,8 @@ from datetime import date, datetime, timedelta
 from functools import partial
 from typing import List, NamedTuple, Optional, Tuple, Union
 
+import numtag
+
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
 from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
@@ -45,10 +47,14 @@ from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
 from chronologia.recurrence import every as _build_every
 from chronologia.recurrence import nth_weekday_of_month as _nth_weekday_of_month
 
-# Calendar units (month, year, decade) have no fixed length; see extract_duration.
-# A numbered century or millennium names an ordinal century ("20 век", "il 20 secolo"), so it stays unread.
+# Calendar units have no fixed length; see extract_duration.
 _DUR_CALENDAR_MONTHS = {unit: _CALENDAR_UNIT_MONTHS[unit]
-                        for unit in ("month", "year", "decade")}
+                        for unit in ("month", "year", "decade", "century",
+                                     "millennium")}
+# A singular century or millennium after a number above one is an ordinal ("20 век", "il 20 secolo").
+_DUR_ORDINAL_PRONE = ("century", "millennium")
+# The periods a rate is counted per ("two days a year").
+_RATE_PERIODS = ("day", "week", "fortnight", *_DUR_CALENDAR_MONTHS)
 
 _DUR_UNIT_SECONDS = {
     "second": 1,
@@ -62,10 +68,47 @@ _DUR_UNIT_SECONDS = {
 }
 
 
-class DurationResult(NamedTuple):
-    """Return of :func:`extract_duration`: a length of time and the leftover text."""
+class _DurationFields(NamedTuple):
     duration: timedelta
     remainder: str
+
+
+class DurationResult(_DurationFields):
+    """Return of :func:`extract_duration`: a length of time and the leftover text.
+
+    It unpacks as ``(duration, remainder)``.  ``spans`` are the half-open
+    character extents of the input text that are not in ``remainder``.
+    """
+
+    def __new__(cls, duration: timedelta, remainder: str,
+                spans: Tuple[Tuple[int, int], ...] = ()):
+        self = super().__new__(cls, duration, remainder)
+        self.spans = spans
+        return self
+
+
+@dataclass(frozen=True)
+class DurationMention:
+    """One length of time inside a longer text.
+
+    ``token_span`` is half-open.  ``char_span`` is half-open and indexes the
+    original text; it covers the length alone, not a preposition before it.
+    """
+    duration: timedelta
+    text: str
+    token_span: Tuple[int, int]
+    char_span: Tuple[int, int]
+
+
+class _Length(NamedTuple):
+    """One counted unit of a length: tokens ``[start, end)``.  ``joined`` marks
+    the second end of a range, which belongs to the length before it.
+    """
+    start: int
+    end: int
+    unit: str
+    count: float
+    joined: bool = False
 
 
 def _fraction_words(spec):
@@ -106,11 +149,174 @@ def extract_duration(
     require_text(text, "extract_duration")
     lang = resolve_tag(lang)
     engine = _timespan_engine(lang)
-    if anchor is not None:
-        if not isinstance(anchor, datetime):
-            anchor = datetime(anchor.year, anchor.month, anchor.day)
-        anchor = anchor.replace(tzinfo=None)
-    return _duration_core(text, engine, anchor)
+    return _duration_core(text, engine, _naive(anchor))
+
+
+def extract_durations(
+        text: str,
+        lang: str = "en",
+        anchor: Optional[Union[datetime, date]] = None,
+) -> List[DurationMention]:
+    """Every length of time in ``text``, in reading order.
+
+    A compound ("two hours and thirty minutes") is one mention; two lengths that
+    do not form one are two.  The list is empty when :func:`extract_duration`
+    gives ``None``.  ``anchor`` is as for :func:`extract_duration`; each calendar
+    length is counted from it on its own.
+    """
+    require_text(text, "extract_durations")
+    lang = resolve_tag(lang)
+    engine = _timespan_engine(lang)
+    anchor = _naive(anchor)
+    got = _read_lengths(text, engine, anchor)
+    if got is None:
+        return []
+    tokens, parts, _, _ = got
+    and_words = _and_words(engine.spec)
+    groups = []
+    for part in parts:
+        if groups:
+            last = groups[-1][-1]
+            gap = tokens[last.end:part.start]
+            if part.joined or (
+                    _unit_size(part.unit) < _unit_size(last.unit)
+                    and all(t.text in and_words for t in gap)
+                    and not _sentence_period_between(
+                        tokens, last.end - 1, part.start, text)):
+                groups[-1].append(part)
+                continue
+        groups.append([part])
+    mentions = []
+    for group in groups:
+        value = _length_value(group, engine, anchor)
+        lo, hi = group[0].start, group[-1].end
+        # the fold writes "an hour and a half" as a count that spans its unit
+        starts = [t.char_start for t in tokens[lo:hi]
+                  if t.char_start is not None]
+        if value is None or not starts:
+            continue
+        first = min(starts)
+        last = max(t.char_end for t in tokens[lo:hi] if t.char_end is not None)
+        mentions.append(DurationMention(value, text[first:last], (lo, hi),
+                                        (first, last)))
+    return mentions
+
+
+def _naive(anchor):
+    if anchor is None:
+        return None
+    if not isinstance(anchor, datetime):
+        anchor = datetime(anchor.year, anchor.month, anchor.day)
+    return anchor.replace(tzinfo=None)
+
+
+def _unit_size(unit):
+    months = _DUR_CALENDAR_MONTHS.get(unit)
+    return _DUR_UNIT_SECONDS[unit] if months is None else months * 28 * 86400
+
+
+def _length_value(parts, engine, anchor) -> Optional[timedelta]:
+    """The sum of ``parts``, calendar months first, or ``None`` when a
+    ``timedelta`` cannot hold it.
+    """
+    months = total = 0.0
+    for p in parts:
+        if p.unit in _DUR_CALENDAR_MONTHS:
+            months += p.count * _DUR_CALENDAR_MONTHS[p.unit]
+        else:
+            total += p.count * _DUR_UNIT_SECONDS[p.unit]
+    # A count in float range can still sum past what timedelta holds (~999999999 days).
+    try:
+        if not months:
+            return timedelta(seconds=total)
+        end = engine.resolver._calendar_grain_offset(anchor, "month", months)
+        if end is None:
+            return None
+        return end + timedelta(seconds=total) - anchor
+    except (OverflowError, ValueError):
+        return None
+
+
+def _decimal_points_as_commas(text, spec):
+    """``text`` with "1.5 horas" read as "1,5 horas" where the comma is the
+    decimal mark.  The length does not change, so offsets index ``text``.  Three
+    digits group thousands, and two before an hour word write a clock.
+    """
+    def swap(m):
+        unit = spec.units.get(m[3].lower())
+        if unit is None or len(m[2]) == 3 or unit == "hour" and len(m[2]) > 1:
+            return m[0]
+        return m[0].replace(".", ",", 1)
+
+    return re.sub(r"(?<![\d.,:])(\d+)\.(\d+)(?=\s*([^\s\d.,!?]+))", swap, text)
+
+
+def _spaced_compound(tokens, j, text, spec) -> Optional[int]:
+    """The value of ``units and tens`` written apart where numtag writes one
+    word: da "ni og fyrre" for "niogfyrre".
+    """
+    if (spec.lang not in NUMTAG_LANGS or j + 2 >= len(tokens)
+            or tokens[j + 1].text not in _and_words(spec)):
+        return None
+    low, high = tokens[j], tokens[j + 2]
+    if not (low.is_number and high.is_number and 0 < low.value < 10
+            and 20 <= high.value < 100 and high.value % 10 == 0
+            and low.value == int(low.value)):
+        return None
+    between = {w for words in _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+               for w in words}
+    if j and tokens[j - 1].text in between:
+        return None
+    written = text[low.char_start:high.char_end].lower()
+    if any(c.isdigit() for c in written):
+        return None
+    value = int(low.value + high.value)
+    spelled = numtag.spell(value, spec.lang)
+    if spelled and spelled[0].text == written.replace(" ", ""):
+        return value
+    return None
+
+
+def _is_clock_after(tokens, unit_at, spec) -> bool:
+    """A direction word and an hour after the unit: the count is the minutes of a
+    clock time ("five minutes past five").
+    """
+    n = len(tokens)
+    if unit_at + 2 >= n or tokens[unit_at + 1].text not in spec.clock_dirs:
+        return False
+    hour = tokens[unit_at + 2]
+    return (hour.is_number and hour.value is not None and 0 <= hour.value <= 24
+            and (unit_at + 3 >= n or tokens[unit_at + 3].text not in spec.units))
+
+
+def _is_rate(tokens, parts, text, spec) -> bool:
+    """Whether the text is a rate or a length from an anchor, so names no length:
+    "two days a year", "every year for three days", "a week from this month".
+    """
+    every = spec.connectors.get("every", frozenset())
+    per = spec.connectors.get("rate_per", frozenset())
+    times = (spec.connectors.get("recur_count", frozenset())
+             | spec.connectors.get("recur_rate", frozenset()))
+    from_words = spec.connectors.get("from", frozenset())
+    deixis = spec.connectors.get("thisdeixis", frozenset())
+    ends = {p.end for p in parts}
+    for k in range(1, len(tokens)):
+        unit = spec.units.get(tokens[k].text)
+        if unit not in _RATE_PERIODS:
+            continue
+        before = tokens[k - 1].text
+        if unit in _DUR_CALENDAR_MONTHS and before in every:
+            return True
+        if (k >= 2 and before in deixis and tokens[k - 2].text in from_words
+                and any(p.end <= k - 2 for p in parts)):
+            return True
+        # a comma between them starts a new phrase: "two days, a week at most"
+        if before in per and (k - 1 in ends
+                              or k >= 2 and tokens[k - 2].text in times) \
+                and not text[tokens[k - 2].char_end:
+                             tokens[k - 1].char_start].strip():
+            return True
+    return False
 
 
 def _is_military_time(token) -> bool:
@@ -137,8 +343,39 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     With ``calendar_needs_marker`` a calendar unit must follow a duration marker
     ("for 3 months"), or the result is ``None``.
     """
+    got = _read_lengths(text, engine, anchor)
+    if got is None:
+        return None
+    tokens, parts, consumed, marked = got
+    if calendar_needs_marker and not (
+            marked and any(p.unit in _DUR_CALENDAR_MONTHS and p.count
+                           for p in parts)):
+        return None
+    value = _length_value(parts, engine, anchor)
+    if value is None:
+        return None
+    from chronologia.extract.pipeline import render_remainder
+    remainder = render_remainder(text, [t for t in tokens
+                                        if t.index not in consumed])
+    spans = []
+    for k in sorted(consumed):
+        span = _char_span(tokens, k, k + 1)
+        if span is None:
+            continue
+        if spans and k - 1 in consumed:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], span[1]))
+        else:
+            spans.append(span)
+    return DurationResult(value, remainder, tuple(spans))
+
+
+def _read_lengths(text: str, engine, anchor: Optional[datetime]):
+    """``(tokens, parts, consumed, marked)`` for the lengths of ``text``, or
+    ``None``.  ``marked`` says a duration marker ("for") stands before them.
+    """
     spec = engine.spec
-    tokens = engine.tokenize(text)
+    tokens = engine.tokenize(_decimal_points_as_commas(text, spec)
+                             if spec.tokenizer.decimal_comma else text)
     fracs = _fraction_words(spec)
     articles = _article_words(spec)
     of_words = set(spec.connectors.get("of", ()))
@@ -209,9 +446,6 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     definite = articles - indef - {
         s for s, v in spec.quantifiers.items() if v == 1.0}
     definite_reads = []
-    total = 0.0
-    months = 0.0
-    found = False
     consumed = set()
 
     def _unit_of(tok):
@@ -298,16 +532,9 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         return any(start < count_at and unit_at < end
                    for start, end in clock_spans)
 
-    # each length read in the loop below, as (unit, count, start, end), so a
-    # range of two lengths can keep only its upper bound
     parts = []
-
-    def _add(kind, count):
-        nonlocal total, months
-        if kind in calendar_months:
-            months += count * calendar_months[kind]
-        else:
-            total += count * _DUR_UNIT_SECONDS[kind]
+    in_words = _words("in", "offset_lead")
+    before_after = _words("before", "after")
 
     i = 0
     while i < n:
@@ -326,8 +553,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
             if add2 is not None:
                 count += add2
                 end = end2
-            _add(dual, count)
-            found = True
+            parts.append(_Length(i, end, dual, count))
             consumed.update(range(i, end))
             i = end
             continue
@@ -351,8 +577,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                     if add2 is not None:
                         count += add2
                         end = end2
-                    _add(kind, count)
-                    found = True
+                    parts.append(_Length(i, end, kind, count))
                     consumed.update(range(i, end))
                     i = end
                     continue
@@ -390,7 +615,9 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 # an ordinal names WHICH unit, not how many: "the second
                 # week" is one week of a series, never fourteen days.
                 j += 1
-            elif _is_military_time(tokens[j]):
+            elif (_is_military_time(tokens[j])
+                  and (j + 1 >= n or _unit_of(tokens[j + 1]) in (None, "hour"))
+                  and not (j and tokens[j - 1].text in in_words)):
                 # a leading zero marks a clock ("0600 hours", "zero six
                 # hundred hours"), never a count of hours
                 j += 1
@@ -399,7 +626,10 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 # so treat the token as non-numeric and scan on.
                 try:
                     count, count_tok = float(tokens[j].value), tokens[j]
+                    compound = _spaced_compound(tokens, j, text, spec)
                     j += 1
+                    if compound is not None:
+                        count, j = float(compound), j + 2
                 except OverflowError:
                     count, j = None, i + 1
                 # a fraction word right after the count multiplies it: "three
@@ -426,6 +656,11 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         adjacent = j
         while j < n and tokens[j].text in filler:
             j += 1
+        # "at 9 the day before": a definite article parts a number from the unit
+        if (count_tok is not None and not frac_lead and j > adjacent
+                and tokens[adjacent].text in definite):
+            i = adjacent
+            continue
         # "half of a hundred days" = 0.5 * 100: a leading fraction may scale an explicit count across the
         # "of a" filler. Guarded so "a hundred days" and "half a day" are untouched.
         if frac_lead and j < n:
@@ -464,30 +699,37 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                          and i - 1 not in consumed
                          and (i == 0 or tokens[i - 1].text not in of_words))
                     and (unit == "month"
-                         or float(count * calendar_months[unit]).is_integer())):
+                         or float(count * calendar_months[unit]).is_integer())
+                    and not (unit in _DUR_ORDINAL_PRONE
+                             and (article_one in definite
+                                  or count > 1 and tokens[j].text
+                                  not in spec.plural_units))):
                 i += 1
                 continue
             if unit == "hour" and count_tok is not None and _clock_reads(
                     count_tok.index, j):
                 i += 1
                 continue
+            if unit in ("minute", "quarter_hour") and _is_clock_after(
+                    tokens, j, spec):
+                i = j + 1
+                continue
             if article_one in definite:
-                definite_reads.append((unit, count, range(i, end)))
+                # "the day after tomorrow" names a day
+                if not (end < n and tokens[end].text in before_after):
+                    definite_reads.append(_Length(i, end, unit, count))
             else:
-                _add(unit, count)
-                parts.append((unit, count, i, end))
-                found = True
+                parts.append(_Length(i, end, unit, count))
                 consumed.update(range(i, end))
             i = end
             continue
         i += 1
 
-    if not found:
-        for unit, count, span in definite_reads:
-            _add(unit, count)
-            found = True
-            consumed.update(span)
-    if not found:
+    if not parts:
+        parts = definite_reads
+        for part in parts:
+            consumed.update(range(part.start, part.end))
+    if not parts:
         return None
     # A connective "and" bridging two consumed components ("two hours and fifteen minutes") is folded in.
     for k in range(1, n - 1):
@@ -502,22 +744,22 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
     between = {words[0] for words in
                _conn_surfaces(spec, "between", _RANGE_BETWEEN)
                if len(words) == 1}
-    for (u1, c1, s1, e1), (u2, c2, s2, e2) in zip(parts, parts[1:]):
+    for k in range(len(parts) - 1):
+        first, second = parts[k], parts[k + 1]
+        s1, e1, s2, e2 = first.start, first.end, second.start, second.end
         joins = to_words | and_words if s1 > 0 and \
             tokens[s1 - 1].text in between else to_words
         # the word may also open the second length, read as its article
         # (pt "de 6 horas a 8 horas")
         joined = (s2 == e1 + 1 or s2 == e1 and e2 - s2 > 2) \
             and tokens[e1].text in joins
-        if not (joined and (u1 in calendar_months) == (u2 in calendar_months)):
+        if not (joined and (first.unit in calendar_months)
+                == (second.unit in calendar_months)):
             continue
-        if u1 in calendar_months:
-            low = (u1, c1) if (c1 * calendar_months[u1]
-                               <= c2 * calendar_months[u2]) else (u2, c2)
-        else:
-            low = (u1, c1) if (c1 * _DUR_UNIT_SECONDS[u1]
-                               <= c2 * _DUR_UNIT_SECONDS[u2]) else (u2, c2)
-        _add(low[0], -low[1])
+        low = k if (first.count * _unit_size(first.unit)
+                    <= second.count * _unit_size(second.unit)) else k + 1
+        parts[k + 1] = second._replace(joined=True)
+        parts[low] = parts[low]._replace(count=0.0)
         consumed.add(e1)
     # A duration range ("3 to 5 days") reads as its upper bound, since the return type is one
     # ``timedelta``; the lower bound and its separator are folded in, not left in the remainder.
@@ -526,6 +768,10 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 and k - 1 not in consumed and tokens[k - 1].is_number
                 and k + 1 in consumed):
             consumed.update((k - 1, k))
+            parts = [p._replace(start=k - 1) if p.start == k + 1 else p
+                     for p in parts]
+    if _is_rate(tokens, parts, text, spec):
+        return None
     # A duration-marking preposition directly before the duration ("for 90 minutes") is glue: fold it in.
     # It reuses the ``recur_for`` vocabulary and must sit immediately before the earliest consumed token
     # ("meet for lunch in 90 minutes" stays in the remainder). "in" is excluded: it marks an offset.
@@ -540,6 +786,11 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                 consumed.update(range(start - wlen, start))
                 marked = True
                 break
+        # fr "d'une heure": an elided "de" belongs to the length
+        if not marked and start and tokens[start - 1].text in of_words \
+                and tokens[start - 1].char_end is not None \
+                and text[tokens[start - 1].char_end:][:1] in ("'", "\u2019"):
+            consumed.add(start - 1)
         # es "reunión de dos horas": the "de" between a noun and its length
         # belongs to the length; left behind it makes "reunión de mañana".
         of_bare = spec.connectors.get("of_bare", ())
@@ -549,8 +800,6 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                     and not any(owner.text in spec.connectors.get(name, ())
                                 for name in _LENGTH_OWNER_BLOCK):
                 consumed.add(start - 1)
-    if calendar_needs_marker and not (months and marked):
-        return None
     # A stranded calendar-grain unit means the phrase names a length this function cannot express whole,
     # so refuse the entire compound ("3 months and 2 days" -> None), not just its fixed-width part.
     # A unit after a count or an article ("3 days into the month") blocks the reading;
@@ -565,20 +814,7 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
             prev = tokens[tok.index - 1] if tok.index else None
             if prev is None or prev.is_number or prev.text in count_words:
                 return None
-    from chronologia.extract.pipeline import render_remainder
-    remainder = render_remainder(text, [t for t in tokens
-                                        if t.index not in consumed])
-    # A count in float range can still sum past what timedelta holds (~999999999 days); report None.
-    try:
-        if not months:
-            return DurationResult(timedelta(seconds=total), remainder)
-        end = engine.resolver._calendar_grain_offset(anchor, "month", months)
-        if end is None:
-            return None
-        return DurationResult(end + timedelta(seconds=total) - anchor,
-                              remainder)
-    except (OverflowError, ValueError):
-        return None
+    return tokens, parts, consumed, marked
 
 
 @dataclass(frozen=True)
