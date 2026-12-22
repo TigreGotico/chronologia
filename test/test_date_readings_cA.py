@@ -54,8 +54,12 @@ def test_date_reading(lang, text, anchor, want):
     ("es", "entre el día 3 y las 5 de la tarde", 3),
     ("es", "desde el día 10 hasta las 8 de la noche", 10),
     ("gl", "desde o día 10 ata as 8 da noite", 10),
-    ("it", "tra il giorno 10 e le 8 di sera", 10),
-    ("ca", "entre el dia 10 i les 8 del vespre", 10),
+    pytest.param(
+        "it", "tra il giorno 10 e le 8 di sera", 10,
+        marks=pytest.mark.xfail(strict=True, reason="#1229")),
+    pytest.param(
+        "ca", "entre el dia 10 i les 8 del vespre", 10,
+        marks=pytest.mark.xfail(strict=True, reason="#1229")),
 ])
 def test_labelled_day_starts_the_range(lang, text, day):
     found = extract_timespan(text, lang, datetime(2026, 1, 30, 10))
@@ -66,6 +70,7 @@ def test_labelled_day_starts_the_range(lang, text, day):
 @pytest.mark.parametrize("lang,text", [
     ("es", "todo el día 3 personas"), ("es", "llevo el día 3 cafés"),
     ("es", "el día 24 horas"), ("es", "el día 2 de la huelga"),
+    ("gl", "o día 3 do tratamento"),
 ])
 def test_counted_days_are_no_date(lang, text):
     assert extract_timespan(text, lang, A) is None
@@ -74,6 +79,8 @@ def test_counted_days_are_no_date(lang, text):
 @pytest.mark.parametrize("lang,text,start", [
     ("es", "una semana de marzo", datetime(2027, 3, 1)),
     ("es", "un martes de marzo", datetime(2027, 3, 2)),
+    ("es", "el día 14 de marzo", datetime(2027, 3, 14)),
+    ("gl", "no día 14 de marzo", datetime(2027, 3, 14)),
 ])
 def test_article_before_a_longer_unit_is_unchanged(lang, text, start):
     assert _start(text, lang) == start

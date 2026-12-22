@@ -1338,7 +1338,7 @@ class ConstructionMatcher:
                             and not any(
                                 tokens[end].text
                                 in self.spec.connectors.get(k, ())
-                                for k in ("at", "from", "until", "to"))):
+                                for k in ("at", "since", "until", "to"))):
                         continue
                     # No punctuation between an hour and the minute right
                     # after it ("he scored three, twenty"); a lead order
