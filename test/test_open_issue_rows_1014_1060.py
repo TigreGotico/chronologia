@@ -66,6 +66,7 @@ FIXED_SPANS = {
     "weck mich morgen früh um halb sieben",
     "morgen früh um 6 uhr",
     "mañana temprano",
+    "vekk meg i morgen tidlig",
 }
 FIXED_LENGTHS = {
     "sæt en timer",
