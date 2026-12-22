@@ -224,6 +224,8 @@ The fix is to **license the day-part reading positionally**: leave the bare `DAY
 
 Bare "mañana" then keeps its tomorrow reading, and "mañana por la tarde" still reads as tomorrow afternoon.
 
+A second way is `marker_daypart_after_day.voc`. A word in that file names the band only right after a day. Danish and Norwegian list *tidlig* there, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. When the word is also your word for tomorrow, it needs a weekday before it: Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
+
 Your language may have no such position. German says *heute Morgen* with nothing in front of the word. Then no correct way to list it exists, and the band ships with no vocabulary. German keeps *Vormittag*, *Nachmittag*, *Abend* and *Nacht*, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
 
 ### The clock-fraction words and the convention flags

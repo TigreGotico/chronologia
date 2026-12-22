@@ -177,6 +177,24 @@
         "ordinal": true,
         "source": "numtag reads no number in \"annen\" (numtag#140) or \"annet\" (numtag#246)"
       }
+    ],
+    "compounds": [
+      {
+        "heads": {
+          "halv": "halv"
+        },
+        "tails": [
+          "time"
+        ],
+        "source": "Bokmålsordboka \"halvtime\": \"halvparten av en time, tilsvarende 30 minutter\", example \"du går dit på en halvtime\" (https://ordbokene.no/bm/22099)"
+      }
+    ],
+    "fraction_counts": [
+      {
+        "word": "halv",
+        "value": 0.5,
+        "source": "the \"halv\" split from \"halvtime\" is the count before the unit: \"en halvtime\" is 0.5 hours"
+      }
     ]
   },
   "base_grammar": {
