@@ -156,6 +156,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A digit clock written with a space reads only the hour. Example (reader `extract_timespan`, lang `pt`, anchor 2017-06-27 13:04): `às 10 30` gives 2017-06-27 22:00 to 2017-06-27 22:01 and `30` left over. [#1012](https://github.com/TigreGotico/chronologia/issues/1012)
 
+- A clock with minutes in words loses the minutes. Example (reader `extract_timespan`, lang `pt`, anchor 2017-06-27 13:04): `às 8 horas e 30 minutos` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `e 30 minutos` left over. [#1380](https://github.com/TigreGotico/chronologia/issues/1380)
+
 - An event with a noun before an evening clock reads a length of nine and a half hours. Example (reader `extract_event`, lang `pt`, anchor 2026-01-30 10:00): `jantar nove horas e meia de noite amanhã` gives start 2026-01-31 19:00, length 570 min, summary `jantar`. [#1026](https://github.com/TigreGotico/chronologia/issues/1026)
 
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `pt`, anchor 2026-09-25 12:00): `às 8.30` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)

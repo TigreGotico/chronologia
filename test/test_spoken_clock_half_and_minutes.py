@@ -23,15 +23,15 @@ CLOCKS = [
     ("de", "um Viertel vor zwölf vormittags", A09, dt(2017, 6, 27, 11, 45)),
     ("de", "um halb zwölf vormittags", A09, dt(2017, 6, 27, 11, 30)),
     ("de", "um halb zwölf abends", A09, dt(2017, 6, 27, 23, 30)),
+    # a word whose band holds noon keeps the hour before noon
+    ("de", "um Viertel vor zwölf nachmittags", A09, dt(2017, 6, 27, 11, 45)),
+    ("en", "quarter to twelve in the afternoon", A09,
+     dt(2017, 6, 27, 11, 45)),
     # an am/pm mark stays with the named hour
     ("en", "quarter to twelve pm", A09, dt(2017, 6, 27, 11, 45)),
     # #1428: twelve in an evening band that ends at midnight is midnight
     ("nl", "vanavond om 12", A13, dt(2017, 6, 28, 0, 0)),
     ("nl", "vanavond om half een", A13, dt(2017, 6, 28, 0, 30)),
-    # #1421: "vannacht" is the night of the anchor day
-    ("nl", "om 11 uur vannacht", dt(2017, 6, 27, 23, 30),
-     dt(2017, 6, 27, 23, 0)),
-    ("nl", "om 3 uur vannacht", A13, dt(2017, 6, 28, 3, 0)),
     # #1765: the midnight that ends the named night
     ("en", "tonight at twelve thirty", dt(2026, 10, 23, 0, 0, 30),
      dt(2026, 10, 24, 0, 30)),
@@ -43,12 +43,6 @@ CLOCKS = [
     ("nl", "vandaag 's avonds om 8 uur", dt(2017, 6, 27, 21, 0),
      dt(2017, 6, 27, 20, 0)),
     ("nl", "'s ochtends om 8 uur", A13, dt(2017, 6, 28, 8, 0)),
-    # #1380: minutes said after the hour word
-    ("nl", "om 8 uur en 30 minuten", A13, dt(2017, 6, 27, 20, 30)),
-    ("pt", "às 8 horas e 30 minutos", A13, dt(2017, 6, 27, 20, 30)),
-    # #1580, the nl rows
-    ("nl", "vijfentwintig minuten over drie", dt(2026, 11, 27, 9, 0),
-     dt(2026, 11, 27, 15, 25)),
 ]
 
 

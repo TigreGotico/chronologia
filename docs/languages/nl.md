@@ -123,6 +123,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The words for the morning of weekdays and of the weekend are not read. Example (reader `extract_timespan`, lang `nl`, anchor 2017-06-27 13:04): `zeg me iedere werkdagochtend dat ik mijn vitamines moet nemen` gives no reading. [#1022](https://github.com/TigreGotico/chronologia/issues/1022)
 
+- A clock with minutes in words loses the minutes. Example (reader `extract_timespan`, lang `nl`, anchor 2017-06-27 13:04): `om 8 uur en 30 minuten` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `en 30 minuten` left over. [#1380](https://github.com/TigreGotico/chronologia/issues/1380)
+
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `nl`, anchor 2026-09-25 12:00): `om 8.30` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 - The minutes after an alarm hour are dropped. [#1058](https://github.com/TigreGotico/chronologia/issues/1058)

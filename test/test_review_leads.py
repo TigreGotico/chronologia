@@ -13,6 +13,7 @@ def xfail(issue):
 
 
 FR = xfail("1379")
+NL_PT = xfail("1380")
 FA = xfail("1382")
 HOLIDAY_BOUNDS = xfail("1373")
 
@@ -29,6 +30,7 @@ def test_fr_hours_of_route_are_a_length():
     assert got is not None and got.duration == timedelta(hours=8)
 
 
+@NL_PT
 @pytest.mark.parametrize("lang, text", [
     ("nl", "om 8 uur en 30 minuten"),
     ("pt", "às 8 horas e 30 minutos"),

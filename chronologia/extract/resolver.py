@@ -2904,8 +2904,10 @@ class Resolver:
                 dp_name = self.spec.dayparts.get(meridiem.text)
                 # A day-part word places the time that is meant: "halb zwölf
                 # abends" is 23:30, counted back from twelve.  An am/pm mark
-                # stays with the named hour ("a quarter to twelve pm", 11:45).
-                if dp_name is not None and spoken_hour == 12 and hour == 11:
+                # stays with the named hour ("a quarter to twelve pm", 11:45), and so
+                # does a word whose band holds noon ("in the afternoon").
+                if (dp_name is not None and spoken_hour == 12 and hour == 11
+                        and not _hour_in_daypart(dp_name, 12)):
                     spoken_hour = hour
                 if bare_12h and not 1 <= spoken_hour <= 12:
                     if dp_name is not None and _hour_in_daypart(dp_name, hour):
