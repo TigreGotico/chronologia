@@ -46,6 +46,21 @@ except ValueError as err:
     print(err)   # day 31 does not exist in month 2
 ```
 
+## Lengths of time
+
+`spoken_duration(tag, seconds)` says a length of time. It takes seconds or a `timedelta`. `speech=False` gives the clock form.
+
+```python
+from chronologia.spoken import spoken_duration
+
+print(spoken_duration("en", 163))                  # two minutes forty-three seconds
+print(spoken_duration("de", 90000))                # ein Tag eine Stunde
+print(spoken_duration("en", 163, speech=False))    # 2:43
+print(spoken_duration("en", 90061, speech=False))  # 1d 1:01:01
+```
+
+The words give the size of the length only, so the sentence around them says its direction. The display form of a negative length starts with "-". A fraction of a second rounds half up. Polish, Russian and Ukrainian drop it. A language with no duration data raises `UnsupportedForm`: Aragonese, Kabyle, Mirandese and Occitan have none, as no source gives the full singular and plural unit nouns.
+
 ## A clock time
 
 `spoken_time` takes the hour, the minute and options. The `style` option picks `digits` (the default), `units` or `phrase`. The `clock` option picks `24h` (the default) or `12h`. The `period` option adds the part of the day on the 12-hour clock. The `phrase` style needs the 12-hour clock.
