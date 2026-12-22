@@ -1319,8 +1319,10 @@ class ConstructionMatcher:
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour
                         if (_m == end - 1 and end < len(tokens)
-                                and self.spec.units.get(tokens[end].text)
-                                not in (None, "minute")):
+                                and (self.spec.units.get(tokens[end].text)
+                                     not in (None, "minute")
+                                     or tokens[end].text in self.spec
+                                     .connectors.get("recur_count", ()))):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)

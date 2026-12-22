@@ -200,8 +200,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Recurrence**
 
-- A repeat count is not read. Example (reader `extract_recurrence`, lang `fr`, anchor 2026-11-22 09:00): `toutes les lundis 10 fois` gives the rule `FREQ=WEEKLY;BYDAY=MO` and `10 fois` left over. [#1322](https://github.com/TigreGotico/chronologia/issues/1322)
-
 **Events, zones, business days and the API**
 
 - A phrase with `moins le quart` leaves those words in the event summary. [#1028](https://github.com/TigreGotico/chronologia/issues/1028)

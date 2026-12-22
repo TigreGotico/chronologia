@@ -1321,6 +1321,18 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                      previous, daily, since=since,
                                      following=following,
                                      holding=holding)
+            # A bare "to" joins the words beside it.  With a word that neither
+            # bound reads on each side of it, it is a preposition or an
+            # infinitive ("go to the beach", "remind me to call").
+            if got is not None and not led \
+                    and _unread_around(tokens, p, k, got[3], got[4], spec):
+                got = None
+            # "twenty to nine in the evening": a number past 12 with no half
+            # of the day of its own counts minutes, not the hour of a bound
+            if got is not None and not led and _minutes_bound(left_tok, spec, text) \
+                    and _subtractive_clock_complete(
+                        text, tokens[lead_at + lead:], engine, anchor):
+                return None
             # A month-fraction left endpoint ("first half of august", "third
             # quarter of february") whose right side is a BARE lone year
             # joined by "until"/"till"/"through" double-binds that year: the
@@ -2056,6 +2068,29 @@ def _trailing_week_scope(sub, spec):
     if any(spec.units.get(t.text) == "week" for t in scope):
         return scope
     return ()
+
+
+def _unread_around(tokens, p, k, left, right, spec):
+    """True when the word before the connector ``tokens[p:p + k]`` and the word
+    after it, articles aside, both lie outside the readings of the two
+    bounds."""
+    articles = spec.connectors.get("article", frozenset())
+
+    def unread(indices, bound):
+        t = next((tokens[i] for i in indices
+                  if tokens[i].text not in articles), None)
+        return t is not None and t.char_start is not None and not any(
+            a <= t.char_start < b for a, b in bound.pieces or ())
+
+    return unread(range(p - 1, -1, -1), left) \
+        and unread(range(p + k, len(tokens)), right)
+
+
+def _minutes_bound(sub, spec, text):
+    """True for a slice that is one number past 12 and nothing else."""
+    folded = _cardinals_folded(sub, spec, text)
+    return len(folded) == 1 and folded[0].is_number \
+        and folded[0].value is not None and 12 < folded[0].value < 60
 
 
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
@@ -2991,7 +3026,13 @@ def _extract_directional_range(text, tokens, engine, anchor, scale_mode="short")
     # right end reads counts from now, so that end is read at the anchor.
     reads_day_word = _reads_day_word(text, right_tok, engine, anchor,
                                      scale_mode)
-    right_ep = endpoint(right_tok, anchor if reads_day_word else start_dt)
+    # "since january until friday" said in June runs to this week's Friday: a
+    # weekday after a month already past counts from now
+    past_month = any(t.text in spec.months for t in left_tok) \
+        and (start_dt.year, start_dt.month) < (anchor.year, anchor.month) \
+        and all(t.text in spec.weekdays for t in right_tok)
+    right_ep = endpoint(right_tok, anchor if reads_day_word or past_month
+                        else start_dt)
     if right_ep is None:
         return None
     end = right_ep[0].end

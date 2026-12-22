@@ -183,8 +183,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A clock range in a recurrence reads the end hour or a wrong minute. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `cada lunes de 9 a 17 horas` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9` and `horas` left over. [#1315](https://github.com/TigreGotico/chronologia/issues/1315)
 
-- A repeat count is not read. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `cada lunes 10 veces` gives the rule `FREQ=WEEKLY;BYDAY=MO` and `10 veces` left over. [#1322](https://github.com/TigreGotico/chronologia/issues/1322)
-
 **Events, zones, business days and the API**
 
 - A bare clock with a zone skips the 12-hour rule. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `antes de las 9:30 utc` gives 2017-06-27 13:04 to 2017-06-28 09:31. [#1254](https://github.com/TigreGotico/chronologia/issues/1254)
