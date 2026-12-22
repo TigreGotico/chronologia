@@ -88,6 +88,16 @@ def test_a_year_that_no_range_word_joins_to_the_length_is_the_date(
     ("es", "entrega de 2 a 3 días después de navidad", (2026, 12, 28)),
     ("fr", "livraison 2 à 3 jours après noël", (2026, 12, 28)),
     ("es", "de 9 a 17 horas mañana", (2026, 1, 31)),
+    ("es", "garantía desde el 5 de marzo de 2027 hasta 3000 horas de uso", (2027, 3, 5)),
+    ("pt", "válido desde 5 de março de 2027 até 3000 horas de uso", (2027, 3, 5)),
+    ("fr", "départ le 5 mars 2027 à 2100 heures", (2027, 3, 5)),
+    ("it", "partenza il 5 marzo 2027 alle 2100 ore", (2027, 3, 5)),
+    ("ro", "plecare pe 5 martie 2027 la 2100 ore", (2027, 3, 5)),
+    ("pt", "1º de março de 1995 a 2000 dias", (1995, 3, 1)),
+    ("es", "En 2027, hasta 3000 horas de formación gratuita", (2027, 1, 1)),
+    ("pt", "em 2027 até 3000 horas de trabalho", (2027, 1, 1)),
+    ("fr", "En 2027, jusqu'à 3000 heures de formation gratuite", (2027, 1, 1)),
+    ("de", "im Jahr 2027 bis 3000 Stunden Arbeit", (2027, 1, 1)),
 ])
 def test_a_number_that_is_no_lower_bound_stays(lang, text, start):
     found = extract_event(text, lang, anchor=ANCHOR)
