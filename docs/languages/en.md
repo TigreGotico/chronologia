@@ -129,7 +129,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The minutes after an alarm hour are dropped. [#1058](https://github.com/TigreGotico/chronologia/issues/1058)
 
-- A night clock with minutes gives the morning hour, where the same clock without minutes gives the evening hour. [#1079](https://github.com/TigreGotico/chronologia/issues/1079)
 
 - The unit word after `and a quarter` or `and a half` stays in the remainder. Example (reader `extract_duration`, lang `en`, anchor 2017-06-27 13:04): `an hour and a quarter of an hour` gives a length of 75 min and `hour` left over. [#1240](https://github.com/TigreGotico/chronologia/issues/1240)
 
