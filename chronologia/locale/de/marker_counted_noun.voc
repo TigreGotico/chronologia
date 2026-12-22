@@ -30,3 +30,10 @@ tische
 karten
 zimmer
 euro
+# Music nouns that count steps after "um eine" ("steigt um eine Terz"):
+# de.wiktionary.org, Terz [1] "Musik: ein Intervall mit zwei Tönen Unterschied";
+# Stufe [2] "einzelner Abschnitt einer Erscheinung, Entwicklung, Skala oder eines Systems";
+# Sekunde [2] "Musik: zweite Tonstufe; das Intervall zwischen zwei benachbarten Tonstufen".
+terz
+stufe
+sekunde

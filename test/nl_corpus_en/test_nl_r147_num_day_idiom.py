@@ -19,7 +19,7 @@ intervening "de" the idiom's own contiguous grammar order does not allow,
 so the idiom never matches there at all, and the numeral always composes
 correctly through the generic pass (``anchored.apply_anchored_offset``).
 
-FIX: ``timespan._num_preamble_named_day_idiom_veto`` vetoes a
+FIX: ``vetoes._num_preamble_named_day_idiom_veto`` vetoes a
 ``named_day_after``/``named_day_before`` match whenever a NUM token
 immediately precedes its ``DAYUNIT`` slot, forcing the bare ``named_day``
 match to win instead -- exactly the shape Spanish already produces -- so

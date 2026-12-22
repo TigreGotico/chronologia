@@ -1,0 +1,14 @@
+# Time rows of TigreGotico/text2spoken tests/data/ca.tsv (origin/dev), reduced by hand to the fields the writer takes.
+# The expected text is the part of the row's expected sentence that the field values produce; the verb and the article before a time ("Són les", "És") are the caller's.
+# The file has no date or year row. A row with a day period (ca-124, ca-126, ca-127, ca-128) is read with period set.
+id	kind	tag	fields	expected
+ca-122	time	ca-ES	{"hour":20,"minute":5,"clock":"12h","style":"phrase"}	vuit i cinc
+ca-123	time	ca-ES	{"hour":20,"minute":30,"clock":"12h","style":"phrase"}	dos quarts de nou
+ca-124	time	ca-ES	{"hour":5,"minute":15,"clock":"12h","style":"phrase","period":true}	un quart de sis del matí
+ca-125	time	ca-ES	{"hour":20,"minute":45,"clock":"12h","style":"phrase"}	tres quarts de nou
+ca-126	time	ca-ES	{"hour":22,"minute":45,"clock":"12h","style":"phrase","period":true}	tres quarts d'onze de la nit
+ca-127	time	ca-ES	{"hour":0,"minute":15,"clock":"12h","style":"phrase","period":true}	un quart d'una de la matinada
+ca-128	time	ca-ES	{"hour":5,"minute":14,"clock":"12h","style":"phrase","period":true}	cinc i catorze de la matinada
+ca-131	time	ca-ES	{"hour":5,"minute":15,"clock":"12h","style":"phrase"}	un quart de sis
+ca-132	time	ca-ES	{"hour":1,"minute":15,"clock":"12h","style":"phrase"}	un quart de dues
+ca-138	time	ca-ES	{"hour":20,"minute":30,"clock":"12h","style":"phrase"}	dos quarts de nou

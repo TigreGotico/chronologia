@@ -1,0 +1,11 @@
+# Abbreviations whose closing dot does not end a sentence, so a dot after one
+# of them does not split an open range ("bis einschl. Freitag").
+# Source: Duden, entries "einschl.", "inkl.", "bzw.", "ca.", "usw." and "z. B."
+# (each marked "Abkürzung"), at https://www.duden.de/rechtschreibung/<word>_
+# with <word> one of einschl, inkl, bzw, ca, usw.
+einschl.
+inkl.
+bzw.
+ca.
+usw.
+z.B.

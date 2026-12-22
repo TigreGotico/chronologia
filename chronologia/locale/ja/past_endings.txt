@@ -1,0 +1,18 @@
+# Past endings at the end of a run, with the sentence-final particles after
+# them.  デジタル大辞泉 (Kotobank) こん‐ど【今度】 sense ３ «最近。このごろ。»,
+# example «今度九州に転勤しました»: before a past verb, 今度 is "recently".
+# A past verb ends in た (行った, 行きました, でした) or in だ after ん or い
+# (読んだ, 泳いだ).  たら and たり are no past ending.
+た
+たよ
+たね
+たな
+たわ
+たか
+たけど
+んだ
+んだよ
+んだね
+いだ
+いだよ
+いだね

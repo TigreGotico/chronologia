@@ -433,17 +433,13 @@ def mission_sol(mission: str, sol: int) -> DateSpan:
     Raises ``KeyError`` for an unknown mission and ``ValueError`` for a sol below
     the mission's landing sol (mission sols do not run before touchdown).
     """
+    from datetime import timedelta
     m = MISSION_ERAS[mission]
     if sol < m.landing_sol:
         raise ValueError(
             f"{mission} has no sol {sol}: its landing sol is {m.landing_sol} "
             f"(sols do not run before touchdown)")
     offset = sol - m.landing_sol
-    start = m.landing_utc + _sols_timedelta(offset)
-    end = m.landing_utc + _sols_timedelta(offset + 1)
+    start = m.landing_utc + timedelta(seconds=offset * MARS_SOL_SECONDS)
+    end = m.landing_utc + timedelta(seconds=(offset + 1) * MARS_SOL_SECONDS)
     return DateSpan(start, end)
-
-
-def _sols_timedelta(n_sols: float):
-    from datetime import timedelta
-    return timedelta(seconds=n_sols * MARS_SOL_SECONDS)

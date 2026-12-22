@@ -28,9 +28,10 @@ Two entry points:
 
 ``validate_reachability(spec, cfg, lang)``
     Given a loaded :class:`~chronologia.extract.model.LangSpec`, checks that
-    every *required* slot / connector of every order has non-empty backing
-    vocabulary in the locale -- i.e. the order can actually fire.  A ``.voc``
-    referenced by a required slot but missing or empty is a defect.
+    every slot / connector of every order has non-empty backing vocabulary in
+    the locale -- i.e. the order can actually fire.  Optional slots and the
+    optional connectors of the shared base grammar may lack vocabulary; any
+    other ``.voc`` an order names but the locale lacks is a defect.
 
 ``validate(cfg, lang, spec)`` runs both and raises
 :class:`LocaleSchemaError` aggregating all findings with locale + field
@@ -40,9 +41,14 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, FrozenSet, List
+from typing import Dict, FrozenSet, List, Tuple
 
+from chronologia.extract.base_grammar import (BASE_GRAMMAR,
+                                              MARKER_POSTFIX_ORDERS,
+                                              MONTH_PART_POSTFIX_ORDERS,
+                                              SEASON_YEAR_FIRST_ORDERS)
 from chronologia.extract.compiler import PRECEDENCE, UNIMPLEMENTED
+from chronologia.extract.numlayer import NUMBER_FOLD_KEYS, NUMBER_FOLD_ROWS
 
 #: bump when the checker's accepted shape changes.
 SCHEMA_VERSION = 1
@@ -85,13 +91,15 @@ NUMERIC_SLOTS: FrozenSet[str] = frozenset({
     "NUM", "DNUM", "DAY", "YEAR", "YEARANY", "GYEAR", "ORD", "SORD", "DORD", "WORDORD",
     "SUBH", "SUBM", "SUBS",
     "HOUR", "MINUTE", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
-    "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH"})
+    "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH",
+    "SPDAY", "SPMONTH", "SPYEAR", "SPDAYMONTH", "ZEROPAD"})
 
 #: uppercase slots that actually bind a *connector* surface set, not a value map.
 CONNECTOR_SLOTS: Dict[str, str] = {
     "PRIDIE": "pridie",
     "NTOLAST": "ordlast",
     "PENULT": "penult",
+    "HOURSPAN": "hour_span",
 }
 
 #: slots reachable if *either* the scope-unit or the plain-unit map is present.
@@ -107,6 +115,7 @@ SLOT_VOCAB_ATTR: Dict[str, str] = {
     "MARKER": "directions",
     "DIRECTION_MARKER": "directions",
     "DAY_WORD": "named_days",
+    "WEEK_IDIOM": "week_idioms",
     "REL_MARKER": "rel_markers",
     "WEEKEND": "weekend_words",
     "WEEKDAY": "weekdays",
@@ -117,8 +126,10 @@ SLOT_VOCAB_ATTR: Dict[str, str] = {
     "ZONE": "clock_zones",
     "QUANT": "quantifiers",
     "FRACTION": "clock_fractions",
+    "HALF": "clock_fractions",
     "CLOCKMIN": "clock_dir_minutes",
     "CLOCKDIR": "clock_dirs",
+    "CLOCKTO": "clock_dirs",
     "MERIDIEM": "meridiems",
     "SEASON": "seasons",
     "EVENT": "solar_events",
@@ -139,6 +150,16 @@ SLOT_VOCAB_ATTR: Dict[str, str] = {
 #: locale (engine-derived), so an order using one is never counted unreachable.
 _NON_VOC_SLOTS: FrozenSet[str] = frozenset({"HOLIDAY"})
 
+#: connector names the shared base grammar uses.  An optional one a locale has
+#: no vocabulary for is how a language without it (``article?``) shares the
+#: order; any other optional connector without vocabulary is a typo.
+_SHARED_CONNECTORS: FrozenSet[str] = frozenset(
+    tok.rstrip("?")
+    for orders in (BASE_GRAMMAR, MARKER_POSTFIX_ORDERS,
+                   MONTH_PART_POSTFIX_ORDERS, SEASON_YEAR_FIRST_ORDERS)
+    for raws in orders.values() for raw in raws for tok in raw.split()
+    if not tok.rstrip("?").isupper())
+
 #: known construction names -- the precedence table plus the declared-but-
 #: unresolved set are the only names the engine understands.
 KNOWN_CONSTRUCTIONS: FrozenSet[str] = frozenset(PRECEDENCE) | UNIMPLEMENTED
@@ -150,12 +171,13 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
-    {"prefer_future", "group", "calendar", "calendar_year_range"})
+    {"prefer_future", "group", "calendar", "calendar_year_range",
+     "lead_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
-    "hook", "pre_hook", "post_hook", "lemmas", "suffix_strip", "day_subdivision",
-    "positions", "base_grammar"})
+    "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "suffix_strip", "day_subdivision",
+    "positions", "base_grammar", "region_conventions"})
 
 #: marker roles whose POSITIONALITY may be declared -- the open-range and
 #: recurrence-bound framing words the engine scans for around a date.  Each maps
@@ -169,23 +191,48 @@ KNOWN_POSITIONS: FrozenSet[str] = frozenset({"pre", "post", "affix"})
 TOKENIZER_KEYS: FrozenSet[str] = frozenset({"split_contractions", "ordinal_dot",
                                           "ordinal_dot_max_digits",
                                           "dotted_date", "decimal_comma",
-                                          "dotted_clock"})
+                                          "dotted_clock", "dotted_clock_cued"})
 CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "week_start", "dmy", "hemisphere", "prefer_future", "bare_half_to",
     "bare_quarter_to", "toward_hour_12h", "bare_half_past",
-    "bare_quarter_past", "weekend_start",
-    "daypart_proper_noun_guard", "since_directional", "bare_at_markers",
-    "offset_clock_composes", "duration_count_follows_unit"})
-GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits"})
+    "bare_quarter_past", "weekend_start", "night_pm_floor",
+    "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
+    "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
+    "duration_count_follows_unit",
+    "clock_of_recurrence", "business_article_skips_word_classes",
+    "business_article_needs_lead"})
+#: convention keys a region subtag may override (``region_conventions``).
+REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
+GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
+                                        "day_and_clock_apart"})
 
 
-def _order_slots(raw: str, errors: List[str], where: str) -> List[str]:
-    """Parse an order string into its element names, recording malformations.
+def _configured_orders(cfg: dict, ctx: str):
+    """Every ``(where, raw)`` order a locale declares: the inline
+    ``constructions`` orders and the ``base_grammar`` override/extend orders."""
+    for name, body in cfg.get("constructions", {}).items():
+        if isinstance(body, dict) and isinstance(body.get("orders"), list):
+            for raw in body["orders"]:
+                if isinstance(raw, str):
+                    yield f"{ctx} construction {name!r} order {raw!r}", raw
+    bg = cfg.get("base_grammar", {})
+    for section in ("override", "extend"):
+        for name, orders in (bg.get(section, {}) if isinstance(bg, dict)
+                             else {}).items():
+            for raw in orders if isinstance(orders, list) else ():
+                if isinstance(raw, str):
+                    yield (f"{ctx} base_grammar {section} {name!r} "
+                           f"order {raw!r}"), raw
 
-    Returns the *required* (non-optional) element names for downstream
-    reachability, and appends a message per malformed / unknown token.
+
+def _order_slots(raw: str, errors: List[str], where: str
+                 ) -> List[Tuple[str, bool]]:
+    """Parse an order string into its ``(name, optional)`` elements, recording
+    malformations.
+
+    Appends a message per malformed / unknown token.
     """
-    required: List[str] = []
+    names: List[Tuple[str, bool]] = []
     for tok in raw.split():
         if tok.count("?") > 1 or ("?" in tok and not tok.endswith("?")):
             errors.append(f"{where}: token {tok!r} has malformed optional "
@@ -205,9 +252,8 @@ def _order_slots(raw: str, errors: List[str], where: str) -> List[str]:
             errors.append(f"{where}: malformed connector literal {name!r} in "
                           f"order {raw!r}")
             continue
-        if not optional:
-            required.append(name)
-    return required
+        names.append((name, optional))
+    return names
 
 
 def validate_config(cfg: dict, lang: str) -> List[str]:
@@ -224,9 +270,31 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
     for key in cfg.get("conventions", {}):
         if key not in CONVENTION_KEYS:
             errors.append(f"{ctx} unknown conventions key {key!r}")
+    for region, conv in cfg.get("region_conventions", {}).items():
+        for key in conv:
+            if key not in REGION_CONVENTION_KEYS:
+                errors.append(
+                    f"{ctx} unknown region_conventions key {key!r} for {region!r}")
+        if conv.get("hemisphere", "south") not in ("north", "south"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} hemisphere must be 'north' or 'south'")
+        if conv.get("season_year", "start") not in ("start", "end"):
+            errors.append(
+                f"{ctx} region_conventions {region!r} season_year must be 'start' or 'end'")
     for key in cfg.get("guards", {}):
         if key not in GUARD_KEYS:
             errors.append(f"{ctx} unknown guards key {key!r}")
+    for key, value in cfg.get("number_fold", {}).items():
+        if key not in NUMBER_FOLD_KEYS:
+            errors.append(f"{ctx} unknown number_fold key {key!r}")
+        for row in value if key in NUMBER_FOLD_ROWS else ():
+            required, optional = NUMBER_FOLD_ROWS[key]
+            errors.extend(f"{ctx} number_fold {key} row has unknown key {k!r}"
+                          for k in row if k not in required + optional)
+            errors.extend(f"{ctx} number_fold {key} row lacks {k!r}"
+                          for k in required if k not in row)
+    if "number_fold" in cfg and ("hook" in cfg or "pre_hook" in cfg):
+        errors.append(f"{ctx} 'number_fold' replaces 'hook' and 'pre_hook'")
 
     bg = cfg.get("base_grammar", {})
     if not isinstance(bg, dict):
@@ -292,15 +360,19 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 if not isinstance(raw, str):
                     errors.append(f"{where}: order {raw!r} is not a string")
                     continue
-                _order_slots(raw, errors, where)
         for key, val in body.items():
             if key == "orders":
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
+            elif key == "lead_orders" and not set(val) <= set(orders or ()):
+                errors.append(f"{where}: a lead order is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
                 errors.append(f"{where}: unknown construction group {val!r} "
                               f"(known: {sorted(KNOWN_GROUPS)})")
+
+    for where, raw in _configured_orders(cfg, ctx):
+        _order_slots(raw, errors, where)
 
     for key, forms in cfg.get("quantifiers", {}).items():
         try:
@@ -333,23 +405,22 @@ def _slot_reachable(name: str, spec) -> bool:
 
 
 def validate_reachability(spec, cfg: dict, lang: str) -> List[str]:
-    """Findings for orders whose required slot/connector has no vocabulary.
+    """Findings for orders that name a slot or connector with no vocabulary.
 
-    An order that can never fire (a required ``.voc`` is missing or empty in the
-    locale) is a defect: dead data that silently disables a construction.
+    Optional slots and the optional connectors of the shared base grammar are
+    exempt.  Any other missing or empty ``.voc`` is a defect: dead data that
+    silently disables a construction, or a typo in a connector name.
     """
     errors: List[str] = []
     ctx = f"[{lang}]"
-    for name, body in cfg.get("constructions", {}).items():
-        for raw in body.get("orders", []):
-            if not isinstance(raw, str):
-                continue
-            where = f"{ctx} construction {name!r} order {raw!r}"
-            missing = [el for el in _order_slots(raw, [], where)
-                       if not _slot_reachable(el, spec)]
-            if missing:
-                errors.append(f"{where}: unreachable -- no vocabulary for "
-                              f"{', '.join(sorted(set(missing)))}")
+    for where, raw in _configured_orders(cfg, ctx):
+        missing = [name for name, optional in _order_slots(raw, [], where)
+                   if not _slot_reachable(name, spec)
+                   and not (optional and (name.isupper()
+                                          or name in _SHARED_CONNECTORS))]
+        if missing:
+            errors.append(f"{where}: unreachable -- no vocabulary for "
+                          f"{', '.join(sorted(set(missing)))}")
 
     # a declared marker positionality is dead unless the locale actually ships
     # the role's marker surfaces (``marker_<role>.voc``): a ``post``/``affix``

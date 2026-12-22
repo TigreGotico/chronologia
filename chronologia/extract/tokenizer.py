@@ -78,6 +78,11 @@ _UNICODE_TABLE = str.maketrans(_UNICODE_FOLD)
 # class and dropped from the matching key, as the ZWNJ is, so either
 # spelling matches and the offsets still index the original text.
 _INTRAWORD_ZW = dict.fromkeys((0x200C, 0x200D, *range(0x064B, 0x0653), 0x0670))
+# Bengali ড়, ঢ়, য় have a one-codepoint form (U+09DC, U+09DD, U+09DF) and a
+# base-plus-nukta form; NFC gives the second, and the Samsad dictionary and
+# many keyboards give the first.  The matching key takes the NFC form.
+_INTRAWORD_ZW.update({0x09DC: "\u09a1\u09bc", 0x09DD: "\u09a2\u09bc",
+                      0x09DF: "\u09af\u09bc"})
 # the º / ª ordinal indicators (Spanish/Portuguese/Italian "1º de abril" = the
 # 1st) glued to a digit, with the optional RAE dot ("1.º"): read as the day
 # number by dropping the indicator.  Only after a digit, so a bare "Nº" or a
@@ -250,7 +255,7 @@ _DOTCLOCK = r"(?<!\d)(?<!\d\.)(?:[01]?\d|2[0-3])\.[0-5]\d(?!\d)(?!\.)"
 _NUM = r"\d+(?:\.\d+)?"
 # a timezone acronym with an optional fixed signed offset kept as ONE token so
 # the sign survives ("utc+2", "gmt-5", bare "utc"); language-neutral, like the
-# ISO / clock literals above.  Named-city zones are deliberately out of scope.
+# ISO / clock literals above.  Named-city zones come from ``zone_cities.json``.
 _ZONE = r"(?:utc|gmt)(?:[+-]\d{1,2}(?::?\d{2})?)?"
 # a bare RFC/ISO signed numeric offset kept as ONE token ("-0500", "+05:30",
 # "-08:00") so the sign survives to resolve time.  The hour is bound 00..14 and
@@ -323,12 +328,24 @@ def _is_clause_break(char: str) -> bool:
             and char not in _WORD_INTERNAL_PUNCT)
 
 
+def _currency_follows(text: str, pos: int) -> bool:
+    """Whether a currency symbol is the next character of ``text`` after
+    ``pos``, spaces apart."""
+    rest = text[pos:pos + 3].lstrip()
+    return bool(rest) and unicodedata.category(rest[0]) == "Sc"
+
+
 def _gap_breaks_clause(gap: str) -> bool:
     """Whether the text between two tokens ends a clause.  A hyphen that
     touches both words joins them ("segunda-feira"); a spaced or doubled
     one ("segunda - aula", "terça -- aula") is a dash."""
     return (any(_is_clause_break(c) for c in gap)
             or ("-" in gap and gap != "-"))
+
+#: punctuation that ends a sentence between two tokens
+#: (U+0964 and U+0965 are the danda and double danda of the Indic scripts)
+_SENTENCE_END = frozenset(".!?;\u2026\u037e\u061f\u06d4\u0964\u0965\u3002\uff01\uff1f\uff1b")
+
 
 class Tokenizer:
     """Configured once from a language's :class:`TokenizerModes`."""
@@ -382,9 +399,16 @@ class Tokenizer:
         # The Tamil digits U+0BE6-0BEF and the day/month/year/rupee signs
         # U+0BF3-0BFA are excluded: the numeric rule below already reads the
         # digits, and a currency or bookkeeping symbol is not a letter.
+        # Bengali writes its syllables the same way -- সোমবার is স + ◌ো + ম + ব
+        # + ◌া + র.  Ranges are the Bengali block's mark subranges (Unicode
+        # 16.0 chart U+0980): U+0981-0983 candrabindu/anusvara/visarga, U+09BC
+        # nukta, U+09BE-09CD the vowel signs and the virama, U+09D7 the au
+        # length mark, U+09E2-09E3 the vocalic-l signs.  The Bengali digits
+        # U+09E6-09EF are excluded: the numeric rule below reads them.
         letter = (r"(?:[^\W\d]|[ऀ-ःऺ-ॏ॑-ॗॢॣ]"
                   r"|[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]"
                   r"|[\u0b82\u0bbe-\u0bcd\u0bd7]"
+                  r"|[\u0981-\u0983\u09bc\u09be-\u09c4\u09c7\u09c8\u09cb-\u09cd\u09d7\u09e2\u09e3]"
                   r"|[\u064b-\u0652\u0670])")
         zwj = r"(?:[‌‍׳״]" + letter + r"+)*"
         # a geresh can also be the mark on its OWN, trailing the letters
@@ -411,7 +435,7 @@ class Tokenizer:
             # ahead of the ordinal-dot and bare-number rules below, so a
             # dotted date binds whole rather than being read as a number
             parts.insert(4, _DOTDATE)
-        if modes.dotted_clock:
+        if modes.dotted_clock or modes.dotted_clock_cued:
             # after _DOTDATE (a dotted date wins its own digits) and ahead of
             # the ordinal-dot and number rules, so "15.30" binds as one clock
             # token instead of splitting into two bare numbers.
@@ -462,6 +486,7 @@ class Tokenizer:
             num = r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)"
         self._decimal_comma = modes.decimal_comma
         self._dotted_clock = modes.dotted_clock
+        self._dotted_clock_cued = modes.dotted_clock_cued
         parts += [num, word]
         self._re = re.compile("|".join(parts), re.UNICODE)
         # Arabic-script native decimal/thousands separators (U+066B/U+066C)
@@ -529,6 +554,10 @@ class Tokenizer:
                     tokens.append(Token(text=raw, raw=raw, index=i,
                                         is_number=True, value=int(num_s) / den,
                                         char_start=cs, char_end=ce))
+                continue
+            if self._dotted_clock_cued and re.fullmatch(_DOTCLOCK, raw) is not None:
+                tokens.append(Token(text=raw, raw=raw, index=i,
+                                    char_start=cs, char_end=ce))
                 continue
             if self._dotted_clock and re.fullmatch(_DOTCLOCK, raw) is not None:
                 # the dotted wall clock: keep the written surface in ``raw``
@@ -644,6 +673,10 @@ class Tokenizer:
                                     index=i, char_start=cs, char_end=ce, cap=cap))
         # re-index sequentially (finditer index already sequential, but be
         # explicit so callers can trust index == position)
+        # capitals prove a code only beside lower-case words, or when the code
+        # is the one cased word of the text ("18:00 EST", "18時 JST")
+        mixed_case = (any(c.islower() for c in text)
+                      or sum(t.raw != t.raw.upper() for t in tokens) == 1)
         return tuple(Token(t.text, t.raw, i, t.is_number, t.value,
                            t.char_start, t.char_end, t.cap,
                            prev_cap=(tokens[i - 1].cap if i > 0 else False),
@@ -654,9 +687,29 @@ class Tokenizer:
                                and t.char_start is not None
                                and _gap_breaks_clause(
                                    low[tokens[i - 1].char_end:t.char_start])),
+                           sentence_break_before=(
+                               i > 0 and tokens[i - 1].char_end is not None
+                               and t.char_start is not None
+                               and (not _SENTENCE_END.isdisjoint(
+                                   low[tokens[i - 1].char_end:t.char_start])
+                                    or (tokens[i - 1].is_number
+                                        and tokens[i - 1].raw.endswith(".")))),
+                           exclaim_before=(
+                               t.char_start is not None
+                               and "\u00a1" in low[(tokens[i - 1].char_end or 0)
+                                                    if i > 0 else 0:t.char_start]),
+                           one_space_before=(
+                               i > 0 and tokens[i - 1].char_end is not None
+                               and t.char_start is not None
+                               and text[tokens[i - 1].char_end:t.char_start] == " "),
                            trailing_dot=(t.char_end is not None
                                          and low[t.char_end:t.char_end + 1] == "."),
                            trailing_hyphen=(t.char_end is not None
                                             and low[t.char_end:t.char_end + 1]
-                                            == "-"))
+                                            == "-"),
+                           trailing_currency=(
+                               t.char_end is not None
+                               and _currency_follows(low, t.char_end)),
+                           upper=(mixed_case and t.char_end is not None
+                                  and text[t.char_start:t.char_end].isupper()))
                      for i, t in enumerate(tokens))

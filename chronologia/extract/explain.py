@@ -51,8 +51,10 @@ class ExplainTrace:
             if w.match.calendar:
                 binding["calendar"] = w.match.calendar
             val = w.resolution.value if w.resolution else "unresolved"
+            why = "".join(f" reason={r.value}"
+                          for r in sorted(w.match.reasons))
             lines.append(f"  MATCH {w.match.construction} "
-                         f"span={w.match.span} slots={binding} -> {val}")
+                         f"span={w.match.span} slots={binding}{why} -> {val}")
         for lost in self.losers:
             lines.append(f"  lost  {lost.match.construction} "
                          f"span={lost.match.span}: {lost.reason}")
@@ -86,12 +88,15 @@ def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     # language hook + multiword merge), so the trace reflects the real parse
     tokens = prematch_tokens(text, spec)
     matcher = ConstructionMatcher(compiled)
-    candidates = matcher._candidates(tokens)
+    # imported here because timespan imports this module
+    from chronologia.extract.timespan import _with_reasons
+    from chronologia.extract.vetoes import _candidate_veto
+    candidates = [MatchCandidate(_with_reasons(tokens, c.match, spec),
+                                 c.precedence)
+                  for c in matcher._candidates(tokens)]
     # the same pre-selection veto extract_timespan applies, so a reading its
     # context rules out (a bare Scandinavian "jul" as the month) never wins
-    # the trace while it loses the real parse.  Imported here because
-    # timespan imports this module.
-    from chronologia.extract.timespan import _candidate_veto
+    # the trace while it loses the real parse.
     vetoed = {id(c) for c in candidates
               if _candidate_veto(tokens, c.match, spec)}
     selected = matcher._select([c for c in candidates
