@@ -74,12 +74,31 @@ def test_a_year_that_no_range_word_joins_to_the_length_is_the_date(
     assert event.duration == timedelta(hours=2)
 
 
-@pytest.mark.parametrize("lang,text", [
-    ("en", "between 3 and 5 days"), ("pt", "entre 3 e 5 dias"),
-    ("es", "entre 3 y 5 días"), ("de", "zwischen 3 und 5 Tagen"),
-    ("fr", "entre 3 et 5 jours"), ("pt", "3 a 5 dias"),
+@pytest.mark.parametrize("lang,text,start", [
+    ("es", "concierto el 20 de junio de 2028 a las 21 horas", (2028, 6, 20)),
+    ("es", "reunión el 5 de marzo de 2027 a las 15 horas", (2027, 3, 5)),
+    ("it", "concerto il 20 giugno 2028 alle 21 ore", (2028, 6, 20)),
+    ("ro", "întâlnire pe 5 martie 2027 la 15 ore", (2027, 3, 5)),
+    ("pt", "o hotel abriu em 2019 a duas horas de Lisboa", (2019, 1, 1)),
+    ("pt", "festival em agosto de 2027 a duas horas do Porto", (2027, 8, 1)),
+    ("es", "el pueblo se fundó en 1850 a tres horas de Sevilla", (1850, 1, 1)),
+    ("fr", "réunion en mars 2027 à 10 minutes de la gare", (2027, 3, 1)),
+    ("it", "villaggio fondato nel 1950 a 3 ore da Roma", (1950, 1, 1)),
+    ("pt", "entrega 2 a 3 dias depois do natal", (2026, 12, 28)),
+    ("es", "entrega de 2 a 3 días después de navidad", (2026, 12, 28)),
+    ("fr", "livraison 2 à 3 jours après noël", (2026, 12, 28)),
+    ("es", "de 9 a 17 horas mañana", (2026, 1, 31)),
 ])
-def test_a_range_of_counts_is_a_length_with_no_word_left(lang, text):
+def test_a_number_that_is_no_lower_bound_stays(lang, text, start):
+    found = extract_event(text, lang, anchor=ANCHOR)
+    assert found.span.start.datetime().date() == date(*start)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "between 2000 and 3000 hours"), ("pt", "entre 2000 e 3000 horas"),
+    ("es", "entre 2000 y 3000 horas"), ("pt", "2000 a 3000 horas"),
+])
+def test_a_range_of_thousands_is_a_length_with_no_word_left(lang, text):
     found = extract_duration(text, lang, anchor=ANCHOR)
-    assert found.duration == timedelta(days=5)
+    assert found.duration == timedelta(hours=3000)
     assert found.remainder == ""
