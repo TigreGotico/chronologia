@@ -9,7 +9,7 @@ Facts stay in the ``locale/<code>/`` vocabulary; the grammar that assembles them
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
 from typing import List, NamedTuple, Optional, Tuple, Union
@@ -32,7 +32,8 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
-                                          _is_whole_duration, _point_result,
+                                          _is_whole_duration,
+                                          _match_conn_at, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
@@ -1854,6 +1855,9 @@ class _RecurCtx:
     every: set
     other: set
     weekday_word: set
+    #: the same class nouns as word lists, for the ones of several words (es
+    #: "día laborable", fr "jour de semaine")
+    weekday_surfaces: list
     weekday_count_word: set
     business: set
     articles: set
@@ -1955,6 +1959,7 @@ def _recur_ctx(text, lang, anchor):
         every=set(C.get("every", ())),
         other=set(C.get("recur_other", ())),
         weekday_word=set(C.get("weekday", ())),
+        weekday_surfaces=_conn_surfaces(spec, "weekday", ()),
         weekday_count_word=set(C.get("weekday_count", ())),
         business=set(C.get("business", ())),
         articles=_article_words(spec),
@@ -2765,9 +2770,21 @@ def _recur_every(ctx):
         if j >= n:
             continue
         iv = {"interval": interval} if interval != 1 else {}
-        if t[j].text in ctx.weekday_word:
+        width = _match_conn_at(t, j, ctx.weekday_surfaces)
+        # a comma makes the adjective an aside: "todos los días, laborables y
+        # festivos" is every day
+        if width and not any(w.break_before for w in t[j + 1:j + width]):
+            # pt "todo o dia útil" is the whole of one day
+            if saw_article and t[i].text in ctx.spec.season_quantifiers:
+                continue
+            # A count of a multi-word working-day noun steps over the
+            # weekend, which no RRULE says, and an ordinal with no period
+            # names no rule.  The pre-existing one-word class noun keeps its
+            # interval reading ("every other weekday").
+            if width > 1 and (interval != 1 or num_val is not None):
+                return None, frozenset()
             byday = tuple((None, k) for k in range(5))
-            return _build_every("weekly", byday=byday, **iv), set(range(i, j + 1))
+            return _build_every("weekly", byday=byday, **iv), set(range(i, j + width))
         # the sibling class noun: "every weekend" is the very same determiner
         # plus class-noun frame as "every weekday", and reads the same way.
         # The days come from the locale's own weekend convention, not from a
@@ -3117,6 +3134,11 @@ def _recur_weekday_dayword_bare(ctx):
 def _recur_habitual_weekday(ctx):
     """``<habitual preposition> <weekday>`` -> ``WEEKLY;BYDAY=<weekday>``.
 
+    A locale with ``habitual_weekday_<n>.voc`` reads only those forms (da "om
+    mandagen").  They also name one certain Monday in a story ("om mandagen, da
+    ..."), and the preposition also means "about", so the rule needs a clock in
+    the text or a phrase that is the whole text.
+
     Source: Ciberduvidas da Lingua Portuguesa, «A(s) segunda(s)-feira(s)», Eunice Marta, 1 June 2012,
     https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/as-segundas-feiras/31385
     """
@@ -3124,13 +3146,21 @@ def _recur_habitual_weekday(ctx):
         return None
     t = ctx.tokens
     n = len(t)
+    definite = ctx.spec.habitual_weekdays
+    if definite:
+        ctx = replace(ctx, weekdays=definite)
+        clocked = any(m.construction == "clock_time"
+                      for m in _timespan_engine(ctx.lang).matcher.match(t))
     for i in range(n - 1):
         if t[i].text not in ctx.habitual_words:
             continue
-        got = _collect_weekdays(ctx, i + 1, True, extra_skip=ctx.habitual_words)
+        got = _collect_weekdays(ctx, i + 1, not definite,
+                                extra_skip=ctx.habitual_words)
         if got is None:
             continue
         days, end = got
+        if definite and not clocked and end - i < n:
+            continue
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))
     return None

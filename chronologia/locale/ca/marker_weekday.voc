@@ -1,0 +1,12 @@
+# Diccionari de la llengua catalana (IEC, DIEC2),
+# https://dlc.iec.cat/Results?DecEntradaText=dia, 4 9: "dia feiner [o dia de
+# cada dia, o dia de feina, o dia laborable, o dia obrer] Dia en què es
+# treballa, que no és de festa."
+# The dictionary names a day of work; Monday to Friday is the business day of
+# this library (docs/rulings.md, 39).
+dia feiner
+dies feiners
+dia laborable
+dies laborables
+dia de feina
+dies de feina

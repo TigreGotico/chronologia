@@ -1,0 +1,15 @@
+# RAE, Diccionario de la lengua española, https://dle.rae.es/laborable:
+# "Dicho de un período de tiempo, destinado oficialmente para trabajar, por
+# oposición a festivo. Apl. a un día"; https://dle.rae.es/hábil, 4.b:
+# "Dicho de un período de tiempo, establecido como válido o computable para
+# realizar una actividad, especialmente administrativa o judicial."
+# The dictionary names a day of work; Monday to Friday is the business day of
+# this library (docs/rulings.md, 39).
+día laborable
+días laborables
+dia laborable
+dias laborables
+día hábil
+días hábiles
+dia habil
+dias habiles

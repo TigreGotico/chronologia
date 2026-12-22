@@ -248,6 +248,12 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     """
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
+    if standalone and rules.get("refuse_standalone_date") \
+            and (day is not None or month is not None or year is not None):
+        raise UnsupportedForm(tag, "date", "a standalone date")
+    if weekday is not None and rules.get("weekday_alone") \
+            and (day, month, year) != (None, None, None):
+        raise UnsupportedForm(tag, "date", "a weekday with a date")
     day_case = rules.get("day_case")
     if day_case is None:
         _refuse(tag, "date", case=case, declension=declension)
@@ -488,7 +494,9 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
-        return entry["text"].format_map(
+        template = entry["named"] if "named" in entry \
+            and _named_hour(hour, rules) else entry["text"]
+        return template.format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
     if speak is None:
@@ -539,7 +547,10 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
     speak, lead, rules = _time(tag, hour, minute, second, clock, style,
                                period, case)
     articles = rules.get("time_article")
-    if standalone and articles and lead is not None:
+    # hour_names is keyed by the 24-hour number, as hour is. A reading led
+    # by a named hour takes no article: Mirandese meidie, meia nuite.
+    if standalone and articles and lead is not None \
+            and str(hour) not in rules.get("hour_names", {}):
         speak = f"{articles.get(str(lead), articles['default'])} {speak}"
     return speak
 
@@ -559,6 +570,10 @@ def _time(tag: str, hour: int, minute: int, second: Optional[int],
         raise ValueError(f"unknown style {style!r}")
     if period and clock != "12h":
         raise ValueError("a day period needs the 12h clock")
+    if any(h == hour and first <= minute <= last
+           for h, first, last in rules.get("refuse_times", ())):
+        raise UnsupportedForm(tag, "time", f"{hour}:{minute:02}, which no"
+                              " source reads")
     if period and "day_periods" not in rules:
         raise UnsupportedForm(tag, "time", "a day period")
     if "time_case" not in rules or style != "digits":

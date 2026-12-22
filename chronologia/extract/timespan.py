@@ -3732,6 +3732,9 @@ def _day_and_clock_apart(tokens, consumed, rep, engine, text):
                    and same_sentence(tokens[m.span[0]], tokens[m.span[1] - 1])
                    for m in engine.matcher.match(tokens, veto, flag))
     if rep.construction == "clock_time":
+        refused = engine.spec.connectors.get("refused_day", frozenset())
+        if any(t.text in refused and same_sentence(t, t) for t in tokens):
+            return True
         # the count is a number, or a word after a future marker that the
         # number fold does not know ("deg telt wussan")
         for i in range(1, len(tokens)):

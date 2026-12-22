@@ -50,7 +50,7 @@ The status follows this rule:
 - **partial**: the data exists and no test row passes, or a test row passes and the locale ships no data for the feature.
 - **no**: the data does not exist, and no test row passes.
 
-A test row counts for a feature when its file name in `test/nl_corpus_<code>/` matches the pattern of the feature in `FEATURES` in the script. A strict `xfail` row and a skipped row count as rows that do not pass. The Spoken column counts the rows in `test/test_spoken*_<code>.py`. It reads `chronologia.spoken.writes(tag)`, so a tag with no writer is "no".
+A test row counts for a feature when its file name in `test/nl_corpus_<code>/` matches the pattern of the feature in `FEATURES` in the script. A strict `xfail` row and a skipped row count as rows that do not pass. The Spoken column counts the rows in `test/test_spoken*_<code>.py`. It reads `chronologia.spoken.writes(tag)`. A tag with no writer and no passing row is "no". A tag that writes some forms but not the date, the time and the year together, as Mirandese, is "partial".
 
 The Ready column and the `ready` key of each locale in `support.json` compare chronologia with ovos-date-parser 0.29 on the outside date benchmark. A tag is ready only when chronologia is correct at least as often as ovos-date-parser on every bench class for that tag. One lower class makes the tag "no", also when the total rate of chronologia is higher. A tag with no bench rows shows "not measured". The flag comes from `docs/benchmarks/odp_vs_chronologia.json`, and [benchmarks.md](../benchmarks.md#against-ovos-date-parser) gives the numbers. A consumer can use the flag to select chronologia in place of ovos-date-parser for a tag.
 
@@ -114,7 +114,7 @@ Cells: status, own test rows passed / own test rows.
 | [Macedonian](mk.md) | mk | mk | numfold_macedonian | yes 59/59 | yes 64/64 | partial 0/0 | yes 55/55 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Malay](ms.md) | ms | ms | numtag | yes 38/38 | yes 36/36 | yes 14/14 | yes 29/29 | yes 15/15 | yes 36/36 | yes 22/22 | yes 64/64 | no |
 | [Maltese](mt.md) | mt | mt | numfold_maltese | yes 34/34 | yes 33/33 | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no | no |
-| [Mirandese](mwl.md) | mwl | mwl | numtag | yes 43/43 | yes 18/18 | yes 14/14 | yes 18/18 | yes 19/19 | yes 19/19 | no 0/0 | no | no |
+| [Mirandese](mwl.md) | mwl | mwl | numtag | yes 44/44 | yes 18/18 | yes 14/14 | yes 18/18 | yes 19/19 | yes 19/19 | no 0/0 | partial 78/80 | no |
 | [Norwegian Bokmål](nb.md) | nb | nb | numtag | yes 311/311 | yes 55/55 | yes 13/13 | yes 30/30 | yes 269/269 | yes 19/19 | yes 441/441 | yes 74/74 | no |
 | [Norwegian Nynorsk](nn.md) | nn | nn | numtag | yes 770/770 | yes 53/53 | yes 13/13 | yes 27/27 | yes 29/29 | yes 19/19 | yes 71/71 | yes 61/61 | no |
 | [Occitan](oc.md) | oc | oc | numtag | yes 29/29 | yes 67/67 | yes 14/14 | yes 54/54 | yes 16/16 | yes 20/20 | no 0/0 | yes 81/81 | no |

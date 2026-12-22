@@ -157,7 +157,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A spelled year before a full stop gives no year when a word starts the next sentence. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `two thousand. Then we moved` gives no reading. [#1042](https://github.com/TigreGotico/chronologia/issues/1042)
 
-- A spelled year range with `the year` or `the years` and a word after it gives only the first year. Example (reader `extract_timespan`, lang `en`, anchor 2026-01-30 10:00): `from the year two thousand to two thousand and ten in Europe` gives 2000-01-01 00:00 to 2001-01-01 00:00 and `from to two thousand and ten in Europe` left over. [#1054](https://github.com/TigreGotico/chronologia/issues/1054)
 
 - The nth weekday of a month reads as the whole month. [#1290](https://github.com/TigreGotico/chronologia/issues/1290)
 
@@ -224,8 +223,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - A count of business days at the start or end of a month reads one day. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `the last 3 business days of the month` gives 2026-11-25 00:00 to 2026-11-26 00:00 and `the last of the month` left over. [#1303](https://github.com/TigreGotico/chronologia/issues/1303)
 
 - A cardinal before a singular business-day noun reads nothing. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `pay rent on the 3 business day of the month` gives no reading. [#1304](https://github.com/TigreGotico/chronologia/issues/1304)
-
-- A working-day or day-of-month recurrence reads as every day. Example (reader `extract_recurrence`, lang `en-US`, anchor 2026-11-22 09:00): `every working day at 9` gives no rule. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
 - An impossible day read apart from its month is dropped, and the rest still reads. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `in february on the 30th` gives 2027-02-01 00:00 to 2027-03-01 00:00 and `on the 30th` left over. [#1328](https://github.com/TigreGotico/chronologia/issues/1328)
 

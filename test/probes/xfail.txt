@@ -1,0 +1,21 @@
+de	Heute pünktlich um 20 Uhr im kleinen Saal beginnt das Treffen.	no issue: probes
+fr	Ce soir, on se retrouve à 21 heures devant le cinéma pour voir le film dont tout le monde parle.	no issue: probes
+fr	Ce soir, on se retrouve à 21 heures chez Julien pour regarder le match ensemble.	no issue: probes
+fr	Ce soir, le grand débat sur la réforme des retraites sera diffusé en direct à 21 h, alors pensez à vous installer.	no issue: probes
+fr	Ce soir, on se retrouve devant le cinéma à 19 heures pour voir le nouveau film dont tout le monde parle.	no issue: zone_none
+fr	Ce soir, on se retrouve chez Julien à 21 heures pour regarder le match ensemble.	no issue: zone_none
+fr	Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le film dont tout le monde parle.	no issue: zone_none
+fr	Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le nouveau film dont tout le monde parle.	no issue: zone_none
+fr	Le plombier a enfin sonné à la porte à 11 heures, et depuis, plus une goutte ne s'échappe du robinet de la cuisine.	no issue: zone_none
+fr	Ce soir, le petit restaurant du coin ferme ses portes à 22 heures, alors dépêchons-nous si nous voulons goûter leur fameuse tarte aux pommes.	no issue: zone_none
+hi	बाज़ार से लौटते समय माँ ने छह पके हुए आम खरीदे ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	बाज़ार से लौटते हुए माँ ने दो किलो ताज़े आम खरीद लिए ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	बाज़ार से लौटते हुए माँ ने टोकरी में पाँच ताज़े आम रख दिए ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	बाज़ार से लौटते हुए माँ ने छह पके आम खरीदे ताकि शाम को सब मिलकर खा सकें।	no issue: amount
+hi	लंबे कार्यदिवस के बाद थकान महसूस होना स्वाभाविक है, इसलिए शाम को थोड़ा आराम ज़रूर करना चाहिए।	no issue: business_word_no_date
+hi	लंबे कार्यदिवस के बाद थकान होना स्वाभाविक है, इसलिए शाम को थोड़ा आराम ज़रूर कीजिए।	no issue: business_word_no_date
+hi	लगातार बैठकों और फ़ाइलों के बीच कार्यदिवस इतना लंबा लगा कि शाम तक सबकी आँखें थक गईं।	no issue: business_word_no_date
+it	Stasera la trasmissione speciale sul jazz europeo andrà in onda alle 21, quindi non fate tardi.	no issue: probes
+nl	Wie heeft er eigenlijk nog zin in de vandaagse vergadering, nu de airco op kantoor weer eens het loodje heeft gelegd?	no issue: day_word_inflected
+pt-PT	O concerto de verão começa às 18h, por isso liguem a televisão.	no issue: probes
+pt-PT	Rega bem os tomateiros ao fim da tarde, que a canícula de amanhã promete ser impiedosa para a horta.	no issue: day_word_inflected
