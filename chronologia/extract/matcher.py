@@ -992,6 +992,14 @@ class ConstructionMatcher:
                             in self.spec.connectors.get(
                                 "rel_preposed", frozenset())):
                         continue
+                    # A marker after a holiday that a period noun follows opens
+                    # that period: "no Natal este ano" is this year.
+                    if (name == "holiday_ref" and "REL_MARKER" in slots
+                            and slots["REL_MARKER"].index
+                            > slots["HOLIDAY"].index
+                            and end < len(tokens)
+                            and tokens[end].text in self.spec.units):
+                        continue
                     # An ISO week of a year is one week: a plural week noun
                     # ("duas semanas de 2026", "the last weeks of 2026")
                     # counts weeks or names a stretch of them.

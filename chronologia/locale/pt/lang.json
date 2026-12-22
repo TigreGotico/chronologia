@@ -141,6 +141,7 @@
     "holiday_ref": {
       "orders": [
         "REL_MARKER HOLIDAY",
+        "during? article? HOLIDAY REL_MARKER",
         "HOLIDAY YEAR",
         "YEAR HOLIDAY",
         "HOLIDAY"
