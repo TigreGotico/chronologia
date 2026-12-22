@@ -658,6 +658,10 @@ class LangSpec:
     # a trailing signed offset on the surface token ("utc+2") is added at
     # resolve time.  Facts from the ``clock_zone_<minutes>.voc`` convention.
     clock_zones: Mapping[str, int] = field(default_factory=dict)
+    # weekday forms that name every such day after a word of
+    # ``marker_recur_habitual.voc`` (da "om mandagen") -> weekday index.  Facts
+    # from the ``habitual_weekday_<n>.voc`` convention.
+    habitual_weekdays: Mapping[str, int] = field(default_factory=dict)
     # international zone codes ("est", "cet") from ``data/zone_codes.tab``, shared
     # by every locale; read only from a token written in capitals.
     capital_zones: Mapping[str, int] = field(default_factory=dict)
@@ -686,6 +690,9 @@ class LangSpec:
     # postpositional languages express these constructions natively instead of
     # being documented exceptions.  Loaded from ``lang.json`` ``positions``.
     positions: Mapping[str, str] = field(default_factory=dict)
+    # the spaced form of each surface written with a zero-width non-joiner; its
+    # words make one compound only when no punctuation stands between them
+    spaced_compounds: FrozenSet[str] = frozenset()
 
 
 class Reason(str, Enum):

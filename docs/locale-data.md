@@ -147,7 +147,7 @@ print(extract_timespan("um dia útil", "pt", anchor))                           
 
 ## The marker families
 
-A `marker_<role>.voc` file holds the words of one grammatical role. The role name says what the engine does with the words. Most roles are a connector between two parts of a date ("of", "at", "in", "ago"). Three families change a reading in a way that is easy to miss.
+A `marker_<role>.voc` file holds the words of one grammatical role. The role name says what the engine does with the words. Most roles are a connector between two parts of a date ("of", "at", "in", "ago"). The families below change a reading in a way that is easy to miss.
 
 **The every family.** `marker_every.voc` holds "every" and "each". A season or a weekday that follows one of these words names a repeated event, so the span reader returns no single date. The recurrence reader takes the phrase instead.
 
@@ -166,7 +166,7 @@ print(extract_timespan("even in summer", "en", anchor))                         
 print(extract_timespan("even this summer", "en", anchor).span.start_datetime.date()) # 2017-06-01
 ```
 
-**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
+**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. A language with `habitual_weekday_<n>.voc` limits the marker to those weekday forms (Danish "om mandagen"). `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
 
 ```python
 from chronologia import Reason, extract_recurrence
@@ -176,6 +176,17 @@ print(sorted(load_lang_spec("pt").connectors["habitual_adverb"]))          # ['n
 print(extract_timespan("na consoada", "pt", anchor).span.start_datetime.date())   # 2017-12-24
 print(sorted(extract_timespan("nunca falta na consoada", "pt", anchor).reasons))   # [<Reason.HABITUAL: 'habitual'>]
 print(extract_timespan("nunca falta na consoada", "pt", anchor, refuse={Reason.HABITUAL}))   # None
+```
+
+**The direction files.** `marker_past.voc` and `marker_future.voc` hold the words that give a counted offset its direction. Two optional files limit them. A word of `marker_postposed_direction.voc` follows its count, and no other word of the locale can. A word of `marker_day_count_only.voc` takes a count of days and no other unit.
+
+**The refused day.** `marker_refused_day.voc` holds a phrase that contains a day word and names no day. The reader keeps the phrase as one token, so no construction takes the day word out of it.
+
+```python
+spec = load_lang_spec("kab")
+print(sorted(spec.connectors["refused_day"]))                     # ['seld uzekka']
+print(extract_timespan("uzekka", "kab", anchor) is None)          # False
+print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 ```
 
 ### How a veto reads the data

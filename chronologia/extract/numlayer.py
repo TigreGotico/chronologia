@@ -439,8 +439,11 @@ def year_cue(before: Tuple[str, ...], words: CountWords) -> Optional[str]:
         if cue in words.cues:
             return cue
     if len(before) > 2 and before[-2] == NUMBER:
-        opener = year_cue(before[:-2], words)
-        if opener is not None and before[-1] in words.ranges.get(opener, ()):
+        # the range word can stand before a year word: "between the years
+        # two thousand and two thousand and ten"
+        if (year_cue(before[:-2], words) is not None
+                and any(before[-1] in words.ranges.get(w, ())
+                        for w in before[:-2])):
             return before[-1]
     return None
 
@@ -673,6 +676,15 @@ def mention_end(tokens: Tuple[Token, ...], i: int) -> int:
     return j
 
 
+def follows_marker(tokens: Tuple[Token, ...], i: int,
+                   markers: FrozenSet[str]) -> bool:
+    """Is the word before the mention of ``tokens[i]`` one of ``markers``?"""
+    k = i
+    while k >= 0 and tokens[k].mention is tokens[i].mention:
+        k -= 1
+    return k >= 0 and tokens[k].text in markers
+
+
 def _claim_mention(tokens: Tuple[Token, ...], i: int, claimed: Set[int]):
     """Claim every word of the mention that ends at ``tokens[i]``."""
     k = i
@@ -690,6 +702,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
     year_words = locale_words(words.lang, "marker_year_word")
     of = locale_words(words.lang, "marker_of")
     roman = locale_words(words.lang, "roman_anchor_")
+    clock_markers = locale_words(words.lang, "marker_at.")
     n = len(tokens)
     for i, tok in enumerate(tokens):
         if tok.mention is None or tok.is_number:
@@ -706,9 +719,17 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         if word in words.fractions:
             # the half or quarter of a clock hour: "halb acht" is 7:30,
             # "viertel nach drei" is 3:15.  In a count the fraction is part
-            # of the number and the mention is a cardinal
+            # of the number and the mention is a cardinal.  A counted fraction
+            # before a unit is a count too: Danish "en halv time" is 0.5 hours
+            # and Swedish "en och en halv timme" 1.5 hours.  A lone one stays a
+            # word: Arabic "إلا الربع اليوم" is "to the quarter, today", and
+            # "اليوم" is also the unit "the day".  After a clock marker it is
+            # no count: in "klokken fem en halv time" the clock is 17:00
             if ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
-                claimed.add(i)
+                if (after not in words.counts.units
+                        or tok.char_start == tok.mention.char_span[0]
+                        or follows_marker(tokens, i, clock_markers)):
+                    claimed.add(i)
             # a fraction word before the hour: Marwari "सवा नव" is 9:15, and
             # numtag reads it as the count 9.25.  Before a unit it stays
             # that count: "सवा दोय घंटा" is 2.25 hours

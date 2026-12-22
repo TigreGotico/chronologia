@@ -44,6 +44,10 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 **No Tifinagh month names ship.** No attestation for them was found, and a transliteration is not an attestation.
 
+**Counted days** take the direction word before or after the count, and a native speaker's [review](https://github.com/TigreGotico/chronologia/pull/1577#issuecomment-7648716622) decides which words do so. "seld sin wussan" and the spoken "mbeɛd sin wussan" are two days from the anchor. "sin wussan ɣer deffir" is two days ago. The review gives these words with days only, so "seld sin wayyuren" (months) gives no reading. "seld" also means "after" a mentioned event in a story. The reader has no such event, so it counts from the anchor.
+
+The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
+
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
 
 ## What this page cannot tell you
@@ -80,6 +84,14 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span, rest = extract_timespan('yennayer 2020', "kab", datetime(2017, 6, 27, 0, 5))
     >>> span.start_datetime.isoformat(), rest
     ('2020-01-01T00:00:00', '')
+    >>> span, rest = extract_timespan('seld sin wussan', "kab", datetime(2017, 6, 27, 0, 5))
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-29T00:05:00', '')
+    >>> span, rest = extract_timespan('sin wussan ɣer deffir', "kab", datetime(2017, 6, 27, 0, 5))
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-25T00:05:00', '')
+    >>> extract_timespan('seld uzekka', "kab", datetime(2017, 6, 27, 0, 5)) is None
+    True
     >>> str(CALENDARS["berber"].date(2976, 1, 1))
     '2026-01-14T00:00:00'
 

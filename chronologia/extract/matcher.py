@@ -450,6 +450,21 @@ def _counted_refused_unit_before(tokens: Tuple[Token, ...], start: int,
             and tokens[k - 1].text in ambiguous)
 
 
+def _follows_day(tokens, index: int, spec) -> bool:
+    """Does the day-part word at ``index`` come right after a day?
+
+    The day is a day word: Danish "i morgen tidlig".  When the part is itself
+    a day word, only a weekday makes it the part: Bokmål "lørdag morgen" is
+    Saturday morning, and "morgen" alone is tomorrow.
+    """
+    if index == 0:
+        return False
+    day = tokens[index - 1].text
+    if tokens[index].text in spec.named_days:
+        return day in spec.weekdays and not tokens[index].break_before
+    return day in spec.named_days
+
+
 def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
@@ -1170,6 +1185,20 @@ class ConstructionMatcher:
                             and slots["MARKER"].index > slots["UNIT"].index
                             and slots["MARKER"].text not in postposed):
                         continue
+                    # Some direction words are sourced with a count of days only
+                    # (Kabyle "seld sin wussan", "sin wussan ɣer deffir").  They
+                    # take no other unit, and a postposed one before the count is
+                    # the adverb "back".
+                    if (name == "relative_offset" and "MARKER" in slots
+                            and "UNIT" in slots
+                            and slots["MARKER"].text in self.spec.connectors.get(
+                                "day_count_only", frozenset())
+                            and (self.spec.units.get(slots["UNIT"].text) != "day"
+                                 or (postposed
+                                     and slots["MARKER"].text in postposed
+                                     and slots["MARKER"].index
+                                     < slots["UNIT"].index))):
+                        continue
                     # A spelled ordinal after an indefinite article ("a third of the
                     # month is gone", "an eighth of March") is a fraction, never a
                     # day-of-month: a date names its day with the definite article or
@@ -1250,8 +1279,8 @@ class ConstructionMatcher:
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and slots["DAYPART"].text in self.spec.connectors.get(
                                 "daypart_after_day", frozenset())
-                            and (start == 0 or tokens[start - 1].text
-                                 not in self.spec.named_days)):
+                            and not _follows_day(
+                                tokens, slots["DAYPART"].index, self.spec)):
                         continue
                     if (name == "daypart_ref" and "DAYPART" in slots
                             and "REL_MARKER" not in slots
@@ -1305,6 +1334,13 @@ class ConstructionMatcher:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
                         if _m == _h + 1 and tokens[_m].break_before:
+                            continue
+                        # de "um 8 Uhr ein": a minute that stands alone is
+                        # "eins" (``marker_minute_article.voc``)
+                        if (_m > _h and tokens[_m].spelled in self.spec
+                                .connectors.get("minute_article", ())
+                                and not (end < len(tokens) and self.spec.units
+                                         .get(tokens[end].text) == "minute")):
                             continue
                         if order.raw in self._lead_orders and (
                                 tokens[_m].ordinal

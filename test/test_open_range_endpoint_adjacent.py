@@ -68,7 +68,8 @@ def test_no_open_range_without_adjacent_endpoint(lang, text, gold):
      ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
     ("en", "since christmas", ((2016, 12, 25, 0, 0), (2017, 6, 27, 13, 4))),
     ("nb", "til fredag", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
-    ("nb", "til mandag morgen", ((2017, 6, 27, 13, 4), (2017, 7, 4, 0, 0))),
+    # the end of the Monday morning band (CLDR 47, locale no: 06:00 to 10:00)
+    ("nb", "til mandag morgen", ((2017, 6, 27, 13, 4), (2017, 7, 3, 10, 0))),
     ("nb", "til jul i år", ((2017, 6, 27, 13, 4), (2017, 12, 26, 0, 0))),
     ("nb", "Til fredag, sa hun.", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),
     ("da", "indtil fredag", ((2017, 6, 27, 13, 4), (2017, 7, 1, 0, 0))),

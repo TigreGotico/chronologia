@@ -92,4 +92,5 @@ def test_writes_matches_the_writers(tag):
             and _works(spoken_time, tag, 13, 30)
             and _works(spoken_year, tag, 2026))
     assert writes(tag) is real
-    assert writes(tag) is (tag != "xx")
+    # Mirandese writes dates and years, but no source reads the 24-hour clock.
+    assert writes(tag) is (tag not in ("xx", "mwl", "mwl-PT"))

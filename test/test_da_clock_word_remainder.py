@@ -6,8 +6,6 @@ import pytest
 from chronologia import extract_timespan
 
 ANCHOR = datetime(2017, 6, 27)
-ISSUE = pytest.mark.xfail(raises=AssertionError,
-    strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1375")
 
 
 @pytest.mark.parametrize("lang, text", [
@@ -21,7 +19,6 @@ def test_the_clock_word_leaves_the_remainder(lang, text):
     assert remainder.split() == text.split()[:2]
 
 
-@ISSUE
 @pytest.mark.parametrize("text", [
     "Påmind mig klokken 10:45", "Påmind mig kl. 10:45", "Påmind mig kl 10:45"])
 def test_da_clock_word_before_a_digit_clock_leaves_the_remainder(text):

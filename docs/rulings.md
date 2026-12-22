@@ -201,7 +201,7 @@ Said in 2117 it is 2120. Said in 2026 it is 2020.
 
 **36. A night word beside a twelve-hour clock picks the half that falls in the night.** de "um elf Uhr nachts", nl "om 11 's nachts" and "om 11:00 's nachts" are 23:00. "um drei Uhr nachts" is 03:00. And "um zwölf Uhr nachts" is 00:00. The night runs on both sides of midnight ("nachts": "in der Nacht", Duden), so the night word does not mark the am half.
 
-It marks the reading inside the locale's night band (ruling 10). When neither half of the hour falls in that band, the clock keeps the am half. A 24-hour clock with a night word follows ruling 20. *Engine limit. The engine reads de "um elf Uhr nachts" as 11:00, the next 11:00 after the anchor.*
+It marks the reading inside the locale's night band (ruling 10). When neither half of the hour falls in that band, the clock keeps the am half. A 24-hour clock with a night word follows ruling 20.
 
 **37. ru "в N-ом часу" is the hour from N-1 to N**. "в восьмом часу" is 07:00 to 08:00, the eighth hour of the clock face, counted as "в половине восьмого" (ruling 9) counts it. A day period fixes the half of the day ("в восьмом часу вечера" is 19:00 to 20:00). With none, the hour takes the next twelve-hour reading after the anchor (ruling 17). The start of the hour picks the reading, as ruling 17 does for a cardinal clock: said at 07:30, "в восьмом часу" is 19:00 to 20:00.
 
@@ -224,6 +224,8 @@ A night word names the night that begins on the evening of the named day, so a d
 An hour from 6 to 11 with a night word is the evening hour: "tonight at 9" is 21:00. The hour 12 with a night word is midnight, 00:00 at the end of that evening: de "heute Nacht um 12 Uhr" is 00:00 of the next day.
 
 No speaker says "tonight at 2" for two in the afternoon. The night band is not a PM hint. It holds the hours that the band data lists, and a bare hour that the band holds on the AM side only (03:00, never 15:00) keeps its value. A night band that starts after midnight (de "Nacht", fr "nuit") names the small hours of the coming night once the small hours of today have passed. An evening band (fr "soir", pt "noite", es "noche") holds no hour from 1 to 5, so it keeps the PM reading: fr "ce soir à 2 heures" is 14:00.
+
+**41. A count before a multi-word working-day noun gives no rule**. "cada 3 días laborables", "a cada 3 dias úteis" and "every other working day" step over the weekend, and no RFC 5545 rule part expresses that step, so `extract_recurrence` returns None. An ordinal with no period names no rule either: "every first business day" and "cada primer día laborable" return None. The one-word class noun keeps the interval reading it had before the multi-word nouns existed: "every other weekday" is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR`, and "every first weekday" is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`.
 
 ---
 [← EDTF: how archives write dates they're not sure about](edtf.md) · [Home](index.md) · [Calendars →](calendars.md)

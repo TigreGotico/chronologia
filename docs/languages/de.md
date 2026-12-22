@@ -38,7 +38,7 @@ It reads all three components or none. A run like `15.13.2020` or `31.02.2020` n
 
 **The relative determiners** are where German is unusually generous, and the vocabulary says why. Besides `letzt-`, everyday German uses `vorig-` and `vergangen-` for a past weekday. All three are attributive adjectives taking the full strong, weak and mixed endings. `marker_last.voc` lists every ending rather than a stem. The source named is Duden's inflection tables for *vorig*, *vergangen* and *letzter*. `letzt-` doubles as the ordinal determiner in `der letzte Montag im Mai`, from the same Duden entry.
 
-**The clock** carries the bare regional quarters and the ordinary `viertel nach` and `viertel vor` directional forms. `Uhr` is the o'clock word and `um` is the "at" marker. Midnight and noon are points. Only one timezone offset ships, UTC.
+**The clock** carries the bare regional quarters and the ordinary `viertel nach` and `viertel vor` directional forms. `Uhr` is the o'clock word and `um` is the "at" marker. Midnight and noon are points. Only one timezone offset ships, UTC. A minute that stands alone after `Uhr` is `eins`, as Duden rules for the numeral. The forms of `ein` there start a noun phrase or are the prefix of a separable verb. So `schalte das Licht um 8 Uhr ein` reads 08:00 and keeps `ein` in the remainder, and `um acht Uhr eins` reads 08:01.
 
 **Day parts** are where German diverges hardest from English, and the vocabulary spells it out. German splits into `Morgen`, `Vormittag`, `Mittag`, `Nachmittag`, `Abend` and `Nacht`, where `Vormittag` is the half English has no word for at all. Duden glosses it as the "Zeit zwischen Morgen und Mittag". All six band boundaries come from the Unicode CLDR 47 day-period chart for `de` and are transcribed in `chronologia/dayparts.py`: Nacht `[00:00, 05:00)`, Morgen `[05:00, 10:00)`, Vormittag `[10:00, 12:00)`, Mittag `[12:00, 13:00)`, Nachmittag `[13:00, 18:00)` and Abend `[18:00, 24:00)`.
 
@@ -163,7 +163,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 8.15` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
-- A night clock with minutes gives the morning hour, where the same clock without minutes gives the evening hour. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `um 11:00 nachts` gives 2017-06-28 11:00 to 2017-06-28 11:01. [#1079](https://github.com/TigreGotico/chronologia/issues/1079)
 
 - The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 23:00): `um 8 Std. abends` gives 2026-11-23 08:00 to 2026-11-23 08:01 and `Std. abends` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
 

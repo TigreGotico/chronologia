@@ -155,6 +155,7 @@ _PREFIXED: List[Tuple[str, Tuple[str, ...], Callable[[str], Any]]] = [
     ("clock_landmark_", ("clock_landmarks",), int),
     ("daypart_", ("dayparts",), str),
     ("clock_zone_", ("clock_zones",), int),
+    ("habitual_weekday_", ("habitual_weekdays",), int),
 ]
 
 
@@ -171,7 +172,8 @@ def _read_surfaces(lang: str, lang_dir: str, cfg: dict, res) -> Dict[str, List[s
     The tokenizer drops punctuation, so a surface with internal punctuation
     ("μ.μ.", "week-end") can never equal a token's text.  Each surface is
     therefore also registered in its token-canonical form, and the original is
-    kept.
+    kept.  A compound written with a zero-width non-joiner ("پس‌فردا") is also
+    written with a space, so the spaced form is registered too.
     """
     vocab_map = res.vocabularies(lang)
     tok = cfg.get("tokenizer", {})
@@ -186,10 +188,11 @@ def _read_surfaces(lang: str, lang_dir: str, cfg: dict, res) -> Dict[str, List[s
         out = [s.lower() for s in samples]
         seen = set(out)
         for surface in list(out):
-            canon = " ".join(t.text for t in tokenizer.tokenize(surface))
-            if canon and canon not in seen:
-                seen.add(canon)
-                out.append(canon)
+            for form in (surface, surface.replace("\u200c", " ")):
+                canon = " ".join(t.text for t in tokenizer.tokenize(form))
+                if canon and canon not in seen:
+                    seen.add(canon)
+                    out.append(canon)
         surfaces[os.path.basename(path)[:-len(".voc")]] = out
     return surfaces
 
@@ -464,8 +467,11 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
     with open(os.path.join(lang_dir, "lang.json"), encoding="utf-8") as fh:
         cfg = json.load(fh)
 
-    vocabulary = _load_vocabulary(lang, _read_surfaces(
-        lang, lang_dir, cfg, _locale_resources(locale_dir)))
+    surfaces = _read_surfaces(lang, lang_dir, cfg, _locale_resources(locale_dir))
+    vocabulary = _load_vocabulary(lang, surfaces)
+    spaced_compounds = frozenset(
+        " ".join(s.replace("\u200c", " ").split())
+        for forms in surfaces.values() for s in forms if "\u200c" in s)
     orders, flags = _load_constructions(cfg)
     if "number_fold" in cfg:
         hook, pre_hook = number_fold(lang, cfg["number_fold"])
@@ -494,7 +500,8 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
                      for s in forms},
         positions=cfg.get("positions", {}),
         zone_cities=_load_zone_cities(lang_dir, cfg),
-        capital_zones=_load_capital_zones())
+        capital_zones=_load_capital_zones(),
+        spaced_compounds=spaced_compounds)
 
     # Bad locale data raises here, with locale and field context, instead of
     # silently disabling a construction.
