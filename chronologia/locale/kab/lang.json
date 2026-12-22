@@ -11,7 +11,9 @@
     "relative_offset": {
       "orders": [
         "MARKER NUM of UNIT",
-        "MARKER NUM UNIT"
+        "MARKER NUM UNIT",
+        "NUM of UNIT MARKER",
+        "NUM UNIT MARKER"
       ]
     },
     "calendar_date": {

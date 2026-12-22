@@ -1292,7 +1292,8 @@ def _homograph_veto(tokens, match, spec) -> bool:
     if b > 0:
         prev = tokens[b - 1]
         if prev.is_number or any(prev.text in v for k, v in spec.connectors.items()
-                                 if k not in ("homograph", "landmark_cue")
+                                 if k not in ("homograph", "landmark_cue",
+                                              "day_count_only")
                                  and not k.startswith("cued_day")):
             return False
         if all(t.text in spec.clock_landmarks for t in tokens[b:e]):

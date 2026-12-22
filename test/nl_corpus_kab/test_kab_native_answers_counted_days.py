@@ -16,8 +16,6 @@ from ._corpus import ANCHOR, LANG
 
 MIDNIGHT = ANCHOR.replace(hour=0, minute=0)
 THIS_MONDAY = MIDNIGHT - timedelta(days=ANCHOR.weekday())
-pending = pytest.mark.xfail(strict=True, raises=AssertionError,
-                            reason="chronologia#1918")
 
 
 def _start(text):
@@ -25,7 +23,6 @@ def _start(text):
     return r and r.span.start.datetime()
 
 
-@pending
 @pytest.mark.parametrize("text,days", [
     # answer 1: "seld N wussan", "mbeɛd N wussan", "seld N n wussan"
     ("seld sin wussan", 2),
@@ -43,20 +40,17 @@ def test_counted_days(text, days):
     assert _start(text) == ANCHOR + timedelta(days=days)
 
 
-@pending
 def test_counted_days_with_a_clock():
     assert _start("seld tlata wussan ɣef sebɛa n tmeddit") \
         == MIDNIGHT + timedelta(days=3, hours=19)
 
 
-@pending
 @pytest.mark.parametrize("text", ["seldazekka", "sellazekka"])
 def test_day_after_tomorrow_in_one_word(text):
     # answer 2
     assert _start(text) == MIDNIGHT + timedelta(days=2)
 
 
-@pending
 @pytest.mark.parametrize("text", [
     # answer 2: "Not attested in normal Kabyle usage"
     "seld uzekka",
@@ -67,7 +61,6 @@ def test_seld_uzekka_is_no_day(text):
     assert _start(text) is None
 
 
-@pending
 @pytest.mark.parametrize("text,expected", [
     # answer 4: "yiɛeddan" is a misspelling of "iɛeddan"
     ("ddurt yiɛeddan", THIS_MONDAY - timedelta(days=7)),
