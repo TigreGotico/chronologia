@@ -146,8 +146,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         elif (words.articles_are_words and _alone(tok)
               and Reason.ARTICLE in tok.mention.reasons
               and not (prev is not None
-                       and (prev.text in words.clock_prepositions
-                            or f"{prev.text} {word}" in words.clock_prepositions))):
+                       and prev.text in words.clock_prepositions)):
             # the indefinite article: "un giorno", "une semaine"
             claimed.add(i)
         elif word in words.quarter_articles and nxt in words.fractions:

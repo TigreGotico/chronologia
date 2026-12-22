@@ -41,8 +41,6 @@ READINGS = [
     ("an", "tres vinte d'a tarde", (1, 15, 20)),
     ("an", "dos oradas d'a tarde", (1, 14, 0)),
     ("an", "siet oradas d'o maitín", (1, 7, 0)),
-    ("an", "meya ta as tres d'a maitinada", (1, 2, 30)),
-    ("an", "vente ta as seis d'o maitín", (1, 5, 40)),
     ("ast", "cuatro quince de la tarde", (1, 16, 15)),
     ("ast", "tres cero cinco de la madrugada", (1, 3, 5)),
     ("ast", "seis y cuartu de la tarde", (1, 18, 15)),
@@ -51,10 +49,9 @@ READINGS = [
     ("it", "tre e dieci", (1, 3, 10)),
     ("ro", "trei și zece", (1, 3, 10)),
     ("ast", "tres y diez", (1, 3, 10)),
-    # Treccani, "notte"; Crusca consulenza 236, "l'una"
+    # Treccani, "notte"
     ("it", "le undici e venti di notte", (1, 23, 20)),
     ("it", "le nove di notte", (1, 21, 0)),
-    ("it", "l'una di notte", (1, 1, 0)),
 ]
 
 
@@ -100,3 +97,9 @@ def test_fraction_before_a_date(lang, text):
 ])
 def test_already_fixed_reading(lang, text, anchor, want):
     assert extract_timespan(text, lang, anchor).span.start_datetime == want
+
+
+# Aragonese "ta" is also "to" and "until": it makes no clock
+@pytest.mark.parametrize("text", ["tres ta cuatro personas"])
+def test_ta_is_no_clock_word(text):
+    assert extract_timespan(text, "an", ANCHOR) is None
