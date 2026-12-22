@@ -695,6 +695,9 @@ class LangSpec:
     # postpositional languages express these constructions natively instead of
     # being documented exceptions.  Loaded from ``lang.json`` ``positions``.
     positions: Mapping[str, str] = field(default_factory=dict)
+    # the spaced form of each surface written with a zero-width non-joiner; its
+    # words make one compound only when no punctuation stands between them
+    spaced_compounds: FrozenSet[str] = frozenset()
 
 
 class Reason(str, Enum):
