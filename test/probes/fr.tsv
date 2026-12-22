@@ -1,0 +1,40 @@
+text	anchor	expected	kind	source
+Chaque fois que je sens l'odeur de la cannelle, l'esprit de Noël me revient, même en plein été.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Chaque fois que je sens l'odeur de la cannelle et des oranges, l'esprit de Noël me revient d'un coup, même en plein été.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Chaque fois que j'entends une vieille chanson de Noël à la radio, même en plein été, je retrouve un peu de cette douce nostalgie de l'enfance.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Chez ma grand-mère, l'odeur du pain d'épices suffit à réveiller en moi tout l'esprit de Noël, même en plein été.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Chaque fois que j'entends un chant de Noël à la radio, même en plein été, je ne peux m'empêcher de sourire.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Chaque fois que je sens l'odeur du pain d'épices, l'esprit de Noël me revient d'un coup, même en plein été.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Chaque fois que je sens l'odeur de la cannelle et des clémentines, l'esprit de Noël me revient d'un coup, même en plein été.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Même en été, je porte un manteau.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Il porte un pull même en hiver.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Ce soir, le débat sur la réforme des retraites sera diffusé en direct à 19 h CET, alors pensez à vous installer devant l'écran un peu avant.	2017-06-27T13:04:00+01:00	2017-06-27T18:00+00:00	must-read	gold:clkc/probes
+Ce soir, on se retrouve à 21 heures devant le cinéma pour voir le film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
+Ce soir, on se retrouve à 21 heures chez Julien pour regarder le match ensemble.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
+Ce soir, le grand débat sur la réforme des retraites sera diffusé en direct à 21 h, alors pensez à vous installer.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
+Votre colis sera livré d'ici un jour ouvrable, alors gardez un œil sur votre boîte aux lettres.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Votre colis sera remis au transporteur d'ici un jour ouvré, nous vous enverrons alors le numéro de suivi.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Votre colis sera expédié d'ici un jour ouvré, nous vous enverrons le numéro de suivi par courriel.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Votre colis sera livré d'ici un jour ouvré, alors gardez votre téléphone à portée de main.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Le colis de pièces détachées devrait arriver à l'atelier d'ici un jour ouvré, ce qui nous laisse juste le temps de préparer l'établi.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Votre colis sera livré d'ici un jour ouvré, nous vous tiendrons informé de son acheminement.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Le colis devrait arriver chez vous d'ici un jour ouvré, si tout se passe comme prévu.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
+Dans le carnet du potager, j'inscris pour aujourd'hui l'arrosage des tomates à huit heures et quart du matin, comme d'habitude.	2017-06-27T13:04:00+01:00	2017-06-27T08:15	must-read	gold:r10_still/clock_form
+Rendez-vous chez le coiffeur ce jour à quatre heures et quart de l'après-midi, ne l'oublie pas !	2017-06-27T13:04:00+01:00	2017-06-27T16:15	must-read	gold:r10_still/clock_form
+Pense à noter dans le registre que la livraison de ce matin était fixée à huit heures et quart, même si le camion est arrivé bien plus tard.	2017-06-27T13:04:00+01:00	2017-06-27T08:15	must-read	gold:r10_still/clock_form
+Pour le registre du jardin partagé, j'inscris que l'arrosage d'aujourd'hui était prévu à sept heures moins le quart du matin.	2017-06-27T13:04:00+01:00	2017-06-27T06:45	must-read	gold:r10_still/clock_form
+Inscris dans le registre que la livraison d'aujourd'hui est arrivée à six heures et quart du matin.	2017-06-27T13:04:00+01:00	2017-06-27T06:15	must-read	gold:r10_still/clock_form
+Ma voisine a toujours été passionnée par les orchidées sauvages qu'elle cultive sur son balcon.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Notre chorale donnera son concert d'été dans cinq jours, alors il faut absolument répéter le dernier morceau.	2017-06-27T13:04:00+01:00	2017-07-02	must-read	gold:r10_still/offset_only
+Demain soir, ma voisine organise une petite fête dans son jardin pour célébrer l'arrivée de l'été.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
+Ce soir, on se retrouve devant le cinéma à 19 heures pour voir le nouveau film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T18:00:00+00:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve chez Julien à 21 heures pour regarder le match ensemble.	2017-06-27T13:04:00+01:00	2017-06-27T20:00:00+00:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T20:00:00+00:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le nouveau film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T20:00:00+00:00	must-read	gold:r10_still/zone_none
+Le plombier a enfin sonné à la porte à 11 heures, et depuis, plus une goutte ne s'échappe du robinet de la cuisine.	2017-06-27T13:04:00+01:00	2017-06-28T10:00:00+00:00	must-read	gold:r10_still/zone_none
+Ce soir, le petit restaurant du coin ferme ses portes à 22 heures, alors dépêchons-nous si nous voulons goûter leur fameuse tarte aux pommes.	2017-06-27T13:04:00+01:00	2017-06-27T21:00:00+00:00	must-read	gold:r10_still/zone_none
+Il a dit la même chose, puis en été nous partons.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
+En plein été, le 15 août, on part.	2017-06-27T13:04:00+01:00	2017-06-01T00:00	must-stay	dev-snapshot:probe_table
+Même l'été 2018 fut chaud.	2017-06-27T13:04:00+01:00	2018-06-01T00:00	must-stay	dev-snapshot:probe_table
+On partira tout de même en été.	2017-06-27T13:04:00+01:00	2017-06-01T00:00	must-stay	dev-snapshot:probe_table
+la semaine prochaine du lundi au vendredi	2026-12-02T10:00:00	2026-12-07T00:00	must-stay	dev-snapshot:pw

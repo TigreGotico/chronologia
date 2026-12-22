@@ -170,7 +170,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A bare clock with a zone skips the 12-hour rule. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `abans de les 9:30 utc` gives 2017-06-27 13:04 to 2017-06-28 09:31. [#1254](https://github.com/TigreGotico/chronologia/issues/1254)
 
-- A working-day or day-of-month recurrence reads as every day. Example (reader `extract_recurrence`, lang `ca-ES`, anchor 2026-11-22 09:00): `cada dia laborable a les 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `laborable` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
+- A day of the month after "every" reads as every day. Example (reader `extract_recurrence`, lang `ca-ES`, anchor 2026-11-22 09:00): `cada dia 15 a les 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `15` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
 ---
 [← Bulgarian](bg.md) · [Home](../index.md) · [Chinese →](zh.md)

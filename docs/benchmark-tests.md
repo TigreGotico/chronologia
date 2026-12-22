@@ -35,7 +35,7 @@ The test also prints each count that is different from the floor.
 
 The figure adds the rows of the date benches for each leader locale. It leaves out the corpus tests and the benches that do not read one date for each row. Because a language model wrote the rows, the shares show how much of the regression set the library reads. They are not a held-out accuracy.
 
-![Share of benchmark rows read correctly by leader locale. pt-PT is highest at 95.1 percent, fr 94.0, pt-BR 93.5, de 93.3, it 93.2. mwr is lowest at 56.6 percent, kab 74.8.](img/outcomes.png)
+![Share of benchmark rows read correctly by leader locale. pt-PT is highest at 95.1 percent, fr 94.0, pt-BR 93.5, de 93.3, it 93.2. mwr is lowest at 56.6 percent, kab 76.4.](img/outcomes.png)
 
 `img/plot_outcomes.py` makes this figure from `test/benchmark/floors.json`. The rest of each bar is every other outcome: wrong, none, and the three remainder outcomes.
 
