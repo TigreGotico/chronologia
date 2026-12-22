@@ -448,7 +448,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     # "l'ora", "the hour": a definite article counts one only when the text
     # names no other length ("dura dodici giorni ... non vedo l'ora").
     definite = articles - indef - {
-        s for s, v in spec.quantifiers.items() if v == 1.0}
+        s for s, v in spec.quantifiers.items() if v == 1.0} - of_words
     definite_reads = []
     consumed = set()
 
