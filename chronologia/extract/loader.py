@@ -466,8 +466,11 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
     with open(os.path.join(lang_dir, "lang.json"), encoding="utf-8") as fh:
         cfg = json.load(fh)
 
-    vocabulary = _load_vocabulary(lang, _read_surfaces(
-        lang, lang_dir, cfg, _locale_resources(locale_dir)))
+    surfaces = _read_surfaces(lang, lang_dir, cfg, _locale_resources(locale_dir))
+    vocabulary = _load_vocabulary(lang, surfaces)
+    spaced_compounds = frozenset(
+        " ".join(s.replace("\u200c", " ").split())
+        for forms in surfaces.values() for s in forms if "\u200c" in s)
     orders, flags = _load_constructions(cfg)
     if "number_fold" in cfg:
         hook, pre_hook = number_fold(lang, cfg["number_fold"])
@@ -496,7 +499,8 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
                      for s in forms},
         positions=cfg.get("positions", {}),
         zone_cities=_load_zone_cities(lang_dir, cfg),
-        capital_zones=_load_capital_zones())
+        capital_zones=_load_capital_zones(),
+        spaced_compounds=spaced_compounds)
 
     # Bad locale data raises here, with locale and field context, instead of
     # silently disabling a construction.

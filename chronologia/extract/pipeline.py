@@ -179,13 +179,17 @@ def merge_multiword(tokens: Tuple[Token, ...],
     period, a fused month, a weekend phrase, ...) has no such competing
     numeral-offset reading and merges unconditionally, exactly as before;
     passing no ``spec`` (as pre-existing callers outside this module might)
-    also degrades to the old unconditional behaviour."""
+    also degrades to the old unconditional behaviour.
+
+    A spaced compound does not merge across punctuation: "پس، فردا" is "so,
+    tomorrow"."""
     if not surfaces:
         return tokens
     dir_markers = (frozenset(spec.connectors.get("after", ()))
                    | frozenset(spec.connectors.get("before", ())))\
         if spec is not None else frozenset()
     named_days = spec.named_days if spec is not None else {}
+    compounds = spec.spaced_compounds if spec is not None else frozenset()
     phrases = [(s.split(), s) for s in surfaces]
     out: List[Token] = []
     i = 0
@@ -198,6 +202,9 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 continue
             if [t.text for t in tokens[i:i + n]] == words:
                 run = tokens[i:i + n]
+                if surface in compounds and any(t.break_before
+                                                for t in run[1:]):
+                    continue
                 raw = " ".join(t.raw for t in run)
                 # the merged token spans the whole surface run: its extent runs
                 # from the first constituent's start to the last's end.
