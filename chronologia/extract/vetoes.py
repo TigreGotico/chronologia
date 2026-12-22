@@ -1708,7 +1708,13 @@ def _dated_by_predicate(tokens, match, spec) -> bool:
     if not (k < len(tokens) and not tokens[k].break_before
             and tokens[k].text in spec.connectors.get("date_copula", ())):
         return False
-    return k + 1 < len(tokens) and tokens[k + 1].text in spec.named_days
+    if not (k + 1 < len(tokens) and tokens[k + 1].text in spec.named_days):
+        return False
+    # the day ends the clause or takes a time: "é hoje uma festa" does not
+    after = k + 2
+    return (after >= len(tokens) or tokens[after].break_before
+            or (tokens[after].text in spec.connectors.get("at", ())
+                and after + 1 < len(tokens) and tokens[after + 1].is_number))
 
 
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:

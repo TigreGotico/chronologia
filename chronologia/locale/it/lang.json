@@ -210,6 +210,7 @@
     }
   },
   "conventions": {
+    "landmark_minute_closes": true,
     "week_start": "monday",
     "dmy": true,
     "hemisphere": "north",

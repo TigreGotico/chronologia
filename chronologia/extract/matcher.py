@@ -1015,16 +1015,31 @@ class ConstructionMatcher:
                             and end < len(tokens)
                             and tokens[end].text in self.spec.units):
                         continue
-                    # Minutes said bare after a named hour ("midi vingt") close
-                    # the phrase: "à midi 20 juin" and "à midi deux amis" count
+                    # Minutes after a named hour ("midi vingt") close the
+                    # phrase: "à midi 20 juin" and "à midi deux amis" count
                     # something else.
                     if (name == "clock_time" and "LANDMARK" in slots
-                            and "MINUTE" in slots and "CLOCKDIR" not in slots
+                            and "MINUTE" in slots
+                            and slots["MINUTE"].index > slots["LANDMARK"].index
+                            and self.spec.conventions.landmark_minute_closes
                             and end < len(tokens)
                             and not tokens[end].break_before
                             and tokens[end].text not in self.spec.meridiems
                             and tokens[end].text not in self.spec.named_days
                             and tokens[end].text not in self.spec.weekdays):
+                        continue
+                    # "passou de 6 para 8 horas" changes a length, "dez para
+                    # as três horas de aula" counts one, and "um quarto para
+                    # o meio-dia e meia" names a later hour.
+                    if (name == "clock_time" and "CLOCKDIR" in slots
+                            and ("HOUR" in slots or "LANDMARK" in slots)
+                            and self._no_to_clock(tokens, slots, end)):
+                        continue
+                    if (name == "holiday_ref" and "REL_MARKER" in slots
+                            and "holiday_postposed" in self.spec.connectors
+                            and slots["REL_MARKER"].index
+                            > slots["HOLIDAY"].index
+                            and not self._postposed_holiday(tokens, slots, end)):
                         continue
                     # An ISO week of a year is one week: a plural week noun
                     # ("duas semanas de 2026", "the last weeks of 2026")
@@ -1581,6 +1596,43 @@ class ConstructionMatcher:
             chosen.append(cand)
         chosen.sort(key=lambda c: c.match.span[0])
         return chosen
+
+    def _postposed_holiday(self, tokens, slots, end):
+        """Whether a marker after a holiday dates it: "o Natal passado", not
+        "postais de Natal passados" or "o Natal, passado um mês"."""
+        words = self.spec.connectors
+        marker, holiday = slots["REL_MARKER"], slots["HOLIDAY"].index
+        if (marker.text not in words["holiday_postposed"]
+                or marker.break_before
+                or (holiday and tokens[holiday - 1].text
+                    not in words["holiday_postposed_cue"])):
+            return False
+        if end == len(tokens) or tokens[end].break_before:
+            return True
+        block = words.get("holiday_postposed_block")
+        return (block is not None and tokens[end].text not in block
+                and not tokens[end].is_number)
+
+    def _no_to_clock(self, tokens, slots, end):
+        words = self.spec.connectors
+        tail = None
+        if end < len(tokens) and not tokens[end].break_before:
+            tail = tokens[end]
+        if ("LANDMARK" in slots and tail is not None
+                and tail.text in self.spec.clock_dirs
+                and end + 1 < len(tokens)
+                and tokens[end + 1].text in self.spec.clock_fractions):
+            return slots["LANDMARK"].index > slots["CLOCKDIR"].index
+        hour = slots.get("HOUR")
+        count = slots.get("MINUTE") or slots.get("FRACTION")
+        if hour is None or count is None or count.index > hour.index:
+            return False
+        if not any(t.text in words.get("oclock", ())
+                   for t in tokens[hour.index + 1:end]):
+            return False
+        return ((count.index > 0
+                 and tokens[count.index - 1].text in words.get("from", ()))
+                or (tail is not None and tail.text in words.get("of", ())))
 
     def _final_of(self, tokens: Tuple[Token, ...], marker: int,
                   end: int) -> bool:
