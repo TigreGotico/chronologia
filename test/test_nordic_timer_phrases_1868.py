@@ -173,3 +173,20 @@ def test_da_i_morgen_is_tomorrow():
     ("halv fem", "sv")])
 def test_halv_before_an_hour_is_still_the_clock(text, lang):
     assert _start(text, lang) == AstroDate(2026, 12, 9, 16, 30)
+
+
+@pytest.mark.parametrize("text,lang,rest", [
+    ("møde klokken fem en halv time", "da", "møde en halv time"),
+    ("klokken fem en halv time", "da", "en halv time"),
+])
+def test_count_after_a_clock_marker_keeps_the_hour(text, lang, rest):
+    res = extract_timespan(text, lang, ANCHOR)
+    assert (res[0].start, res.remainder) == (AstroDate(2026, 12, 9, 17, 0),
+                                             rest)
+
+
+def test_he_half_past_two_before_a_weekday():
+    """Hebrew "at half past two, Monday": "יום" after the half is no unit of
+    a count.  The Monday after the anchor is 2026-12-14."""
+    assert _start("בשעה שתיים וחצי יום שני", "he") == AstroDate(2026, 12, 14,
+                                                               2, 30)
