@@ -50,7 +50,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Fuzzy month parts** are `awal` (early), `pertengahan` (mid) and `akhir` (late).
 
-**Durations** fold ordinary counted phrases (`2 jam`, `3 minggu`) plus the two fraction words `setengah jam` (half an hour, 30 minutes) and `seperempat jam` (a quarter hour, 15 minutes), and chain: `2 hari 4 jam`.
+**Durations** fold ordinary counted phrases (`2 jam`, `3 minggu`) plus the two fraction words `setengah jam` (half an hour, 30 minutes) and `seperempat jam` (a quarter hour, 15 minutes), and chain: `2 hari 4 jam`. A count before `setengah` takes the half: `dua setengah jam` is two and a half hours.
 
 ## Weaker provenance
 
@@ -91,12 +91,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span, rest = extract_timespan('pukul sebelas malam', "id", datetime(2017, 6, 27, 0, 5))
     >>> span.start_datetime.isoformat(), rest
     ('2017-06-27T23:00:00', '')
-
-## Known limits
-
-Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
-
-- A count followed by `setengah` reads half of the count. Example (reader `extract_duration`, lang `id`, anchor 2017-06-27 13:04): `dua setengah jam lagi` gives a length of 60 min and `lagi` left over. [#1231](https://github.com/TigreGotico/chronologia/issues/1231)
 
 ---
 [← Icelandic](is.md) · [Home](../index.md) · [Irish →](ga.md)
