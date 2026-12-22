@@ -2774,8 +2774,9 @@ def _recur_every(ctx):
             # pt "todo o dia útil" is the whole of one day
             if saw_article and t[i].text in ctx.spec.season_quantifiers:
                 continue
-            # "every 3 working days" steps over the weekend, which no RRULE says
-            if interval != 1:
+            # "every 3 working days" steps over the weekend, which no RRULE
+            # says, and "every first working day" is not every one of them
+            if interval != 1 or num_val is not None:
                 return None, frozenset()
             byday = tuple((None, k) for k in range(5))
             return _build_every("weekly", byday=byday), set(range(i, j + width))

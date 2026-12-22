@@ -88,10 +88,12 @@ def test_en_every_day_working_is_not_the_working_day():
     ("es", "cada 3 días laborables"),
     ("pt", "a cada 3 dias úteis"),
     ("en", "every other weekday"),
+    ("en", "every first business day"),
+    ("es", "cada primer día laborable"),
 ])
 def test_every_nth_working_day_has_no_rule(lang, text):
     """A count of working days steps over the weekend, and RFC 5545 has no
-    part that says so."""
+    part that says so.  An ordinal with no period names no rule either."""
     assert _rule(text, lang) is None
 
 
