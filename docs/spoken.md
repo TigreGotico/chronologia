@@ -50,15 +50,11 @@ except ValueError as err:
 
 `spoken_date` takes `now`. A full date that is the day before `now`, the day of `now` or the day after `now` gives the day word alone. The word is the first one that the reader of the language has for that day. Every other date reads in full.
 
-```python
-from datetime import date
-from chronologia.spoken import spoken_date
-
-now = date(2026, 12, 15)
-print(spoken_date("en", day=16, month=12, year=2026, now=now))  # tomorrow
-print(spoken_date("pt-PT", day=15, month=12, year=2026, now=now))  # hoje
-print(spoken_date("en", day=20, month=12, year=2026, now=now))  # December twentieth twenty twenty-six
-```
+| Call, with `today = date(2026, 12, 15)` | Result |
+| :--- | :--- |
+| `spoken_date("en", day=16, month=12, year=2026, now=today)` | tomorrow |
+| `spoken_date("pt-PT", day=15, month=12, year=2026, now=today)` | hoje |
+| `spoken_date("en", day=20, month=12, year=2026, now=today)` | December twentieth twenty twenty-six |
 
 ## A clock time
 
