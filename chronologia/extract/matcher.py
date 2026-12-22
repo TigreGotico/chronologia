@@ -318,6 +318,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
         return token.is_number and 0 <= (token.value or 0) <= 59
+    if name == "MINZERO":
+        # the zero said before a one-digit minute: "las tres cero cinco"
+        return token.is_number and token.value == 0
     if name == "QUARTS":
         # the quarter *count* of the Catalan sistema de campanar ("dos quarts de
         # deu"): how many quarters of the coming hour have already struck.
@@ -1313,6 +1316,9 @@ class ConstructionMatcher:
                     if name == "clock_time" and "MINUTE" in slots:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
+                        if ("MINZERO" in slots
+                                and not 1 <= tokens[_m].value <= 9):
+                            continue
                         if _m == _h + 1 and tokens[_m].break_before:
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is

@@ -90,7 +90,7 @@ SLOT_ALPHABET: FrozenSet[str] = _derive_slot_alphabet()
 NUMERIC_SLOTS: FrozenSet[str] = frozenset({
     "NUM", "DNUM", "DAY", "YEAR", "YEARANY", "GYEAR", "ORD", "SORD", "DORD", "WORDORD",
     "SUBH", "SUBM", "SUBS",
-    "HOUR", "MINUTE", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
+    "HOUR", "MINUTE", "MINZERO", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
     "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH",
     "SPDAY", "SPMONTH", "SPYEAR", "SPDAYMONTH", "ZEROPAD"})
 
