@@ -90,7 +90,9 @@ def test_phrase_with_period(clock, expected):
     ((19, 30), dict(clock="12h", style="phrase", period=True),
      "as sete e media da tarde"),
     ((19, 0), {}, "as dezanove horas"),
-    # RAG "madrugada": "Chegou á unha da madrugada", á = a + a
+    # IES Salvador de Madariaga: "a unha, dúas, tres, catro da tarde"
+    ((13, 0), dict(clock="12h", period=True), "a unha da tarde"),
+    ((14, 0), dict(clock="12h", period=True), "as dúas da tarde"),
     ((1, 0), dict(clock="12h", style="phrase", period=True),
      "a unha da madrugada"),
     # RAG "punto": "Chegou ás sete en punto", ás = a + as
