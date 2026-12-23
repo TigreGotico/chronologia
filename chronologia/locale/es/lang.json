@@ -103,6 +103,9 @@
         "article ORD of article? month_word REL_MARKER",
         "article day_label ORD"
       ],
+      "closed_orders": [
+        "article day_label ORD"
+      ],
       "prefer_future": true
     },
     "month_fuzzy": {

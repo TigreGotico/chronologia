@@ -84,3 +84,63 @@ def test_counted_days_are_no_date(lang, text):
 ])
 def test_article_before_a_longer_unit_is_unchanged(lang, text, start):
     assert _start(text, lang) == start
+
+
+# a clock at the hour that an ordinal names is a clock in these languages
+@pytest.mark.parametrize("lang,text,want", [
+    ("de", "Morgen öffnet das Museum um 10.", datetime(2026, 11, 23, 10)),
+    ("de", "Am Montag habe ich ein Treffen um 9.", datetime(2026, 11, 23, 9)),
+    ("da", "I dag mødes vi klokken 15.", datetime(2026, 11, 22, 15)),
+    ("cs", "Zítra se muzeum otevírá v 10.", datetime(2026, 11, 23, 10)),
+    ("pl", "Jutro mam spotkanie o piątej", datetime(2026, 11, 23, 5)),
+    ("sk", "Zajtra mám stretnutie o piatej", datetime(2026, 11, 23, 5)),
+    ("fa", "فردا جلسه ساعت پنجم", datetime(2026, 11, 23, 5)),
+])
+def test_an_ordinal_hour_keeps_its_day(lang, text, want):
+    assert _start(text, lang) == want
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "hoy a la primera"), ("ca", "avui a la primera"),
+    ("pt", "hoje à primeira"), ("gl", "hoxe á primeira"),
+    ("it", "oggi alla prima"),
+])
+def test_first_try_beside_a_day_is_no_clock(lang, text):
+    assert _start(text, lang) == datetime(2026, 11, 22)
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("pt", "No dia 14 vou ao médico", datetime(2026, 12, 14)),
+    ("pt", "reunião no dia 14 em Lisboa", datetime(2026, 12, 14)),
+    ("pt", "o dia 14 é feriado", datetime(2026, 12, 14)),
+    ("pt", "no dia 14 de manhã", datetime(2026, 12, 14, 6)),
+    ("pt", "no dia 14 pelas 15h", datetime(2026, 12, 14, 15)),
+    ("pt", "a renda vence no dia 8 e a luz no dia 10",
+     datetime(2026, 12, 8)),
+    ("ru", "двадцатого числа", datetime(2026, 12, 20)),
+    ("uk", "двадцятого числа", datetime(2026, 12, 20)),
+    ("es", "el día 14 a las 5", datetime(2026, 12, 14, 5)),
+    ("es", "el día 14 a mediodía", datetime(2026, 12, 14, 12)),
+    ("es", "desde el día 3 hasta el día 7", datetime(2026, 12, 3)),
+    ("gl", "no día 14 ás 5", datetime(2026, 12, 14, 5)),
+])
+def test_other_labelled_days_read(lang, text, want):
+    assert _start(text, lang) == want
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "ganaron el día 3 a 1"), ("es", "todo el día 5 a 6 personas"),
+    ("es", "durante el día 3 a 4 veces"),
+    ("es", "pasamos todo el día 2 a oscuras"), ("es", "caminé todo el día 10"),
+    ("es", "ventas en el día: 5"), ("es", "cobran el día 15 €"),
+    ("es", "el día 5 %"), ("es", "el día 5 -10 grados"),
+    ("es", "En el día 3, el paciente mejoró"),
+    ("es", "desde el día 3 hasta el 7"), ("gl", "desde o día 3 ata o 7"),
+])
+def test_a_counted_day_or_a_score_is_no_date(lang, text):
+    assert extract_timespan(text, lang, A) is None
+
+
+def test_a_day_after_a_clock_range_leaves_the_range():
+    found = extract_timespan("de las 3 a las 5 el día 14", "es", A)
+    assert found.span.end_datetime == datetime(2026, 11, 23, 5, 1)

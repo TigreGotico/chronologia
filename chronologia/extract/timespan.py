@@ -1830,11 +1830,17 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # :func:`extract_duration`.  A genuine clock range never carries a duration
     # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
     units = set(spec.units) | set(spec.singular_units)
-    # a day label ("el día 3") names a day of a month, never an hour
-    not_hour = units | set(spec.connectors.get("day_label", ()))
-    if any(t.text in not_hour for t in left_tok) \
-            or any(t.text in not_hour for t in right_tok):
+    if any(t.text in units for t in left_tok) \
+            or any(t.text in units for t in right_tok):
         return None
+    # the number behind a day label ("el día 3") is a day, never an hour
+    day_labels = spec.connectors.get("day_label", ())
+    for side in (left_tok, right_tok):
+        for t in side:
+            if t.text in day_labels:
+                return None
+            if t.is_number:
+                break
     # a 24-hour bare hour counts only when both bounds are hours alone
     # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
     glue = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
@@ -4163,6 +4169,19 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     if resolved is None:
         return None, set(), None
     apposed |= counted
+
+    def _is_first_try(m):
+        # "a la primera" (at the first try) beside another reading is no clock
+        if m.construction != "clock_time" or "MERIDIEM" in m.slots:
+            return False
+        last = tokens[m.span[1] - 1].char_end
+        if text is None or last is None:
+            return False
+        said = " " + text[:last].lower()
+        return any(said.endswith(" " + p) for p in spec.first_try)
+
+    if any(m.construction != "clock_time" for m, _r in resolved):
+        resolved = [(m, r) for m, r in resolved if not _is_first_try(m)]
     clocks = [(m, r) for m, r in resolved if m.construction == "clock_time"]
     # an offset is a day only to a clock or daypart in its own sentence;
     # beside a weekday or a date it stays a separate reading
@@ -4289,13 +4308,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 and _same_sentence(day, clk) and not _is_length(clk)
                 and not tokens[start].break_before
                 and not _singular_at_hour(clk)):
-            return False
-        # "a la primera" (at the first try): an ordinal that ends the clock
-        # with no am or pm word is no hour to join across other words
-        hour_tok = clk.slots.get("HOUR")
-        if (hour_tok is not None and hour_tok.ordinal
-                and hour_tok.index == tokens[end - 1].index
-                and "MERIDIEM" not in clk.slots):
             return False
         if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
             end += 1

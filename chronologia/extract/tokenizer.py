@@ -347,6 +347,11 @@ def _gap_breaks_clause(gap: str) -> bool:
 _SENTENCE_END = frozenset(".!?;\u2026\u037e\u061f\u06d4\u0964\u0965\u3002\uff01\uff1f\uff1b")
 
 
+# signs that make the number before them a share, a measure or a part of a
+# list; a currency sign has its own flag
+_SYMBOLS = frozenset("%‰°/*-–")
+
+
 class Tokenizer:
     """Configured once from a language's :class:`TokenizerModes`."""
 
@@ -710,6 +715,9 @@ class Tokenizer:
                            trailing_currency=(
                                t.char_end is not None
                                and _currency_follows(low, t.char_end)),
+                           trailing_symbol=(
+                               t.char_end is not None
+                               and low[t.char_end:].lstrip(" ")[:1] in _SYMBOLS),
                            upper=(mixed_case and t.char_end is not None
                                   and text[t.char_start:t.char_end].isupper()))
                      for i, t in enumerate(tokens))

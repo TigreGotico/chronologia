@@ -141,8 +141,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `nl`, anchor 1998-01-01 00:00): `2400` gives 2400-01-01 00:00 to 2401-01-01 00:00. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `nl`, anchor 2026-11-22 09:00): `een dag van maart` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
-
 **Offsets, lengths and holidays**
 
 - A counted offset reads wrong. Example (reader `extract_timespan`, lang `nl`, anchor 1998-01-01 00:00): `-1 uur` gives 1998-01-01 01:00 to 1998-01-01 01:01. [#1202](https://github.com/TigreGotico/chronologia/issues/1202)

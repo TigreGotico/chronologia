@@ -31,6 +31,9 @@
       "orders": [
         "article day_label ORD"
       ],
+      "closed_orders": [
+        "article day_label ORD"
+      ],
       "prefer_future": true
     },
     "clock_time": {

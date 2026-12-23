@@ -99,6 +99,9 @@ class Token:
     # The tokenizer drops the symbol, so this flag is the only record that a
     # currency measures the number.
     trailing_currency: bool = False
+    # Whether a percent, degree, slash, star or dash followed this token with
+    # only spaces between ("5 %", "5 -10").
+    trailing_symbol: bool = False
     # Whether the token was written in capitals ("USD") in an utterance that
     # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
     # this flag is the only record that a three letter word is an ISO 4217
@@ -470,6 +473,14 @@ class LangSpec:
     # Singular articles after a clock preposition ("a la" in es, ca): they
     # time the hour one only, so a bare number above one behind them is no clock.
     singular_at: FrozenSet[str] = field(default_factory=frozenset)
+    # phrases that end like a clock and mean "at the first try"
+    first_try: FrozenSet[str] = field(default_factory=frozenset)
+    # for a labelled day with no month (``closed_orders``): the words that
+    # refuse it in front, the phrases that may follow it, and the phrases that
+    # may follow it only before a number
+    day_blockers: FrozenSet[str] = field(default_factory=frozenset)
+    day_followers: FrozenSet[str] = field(default_factory=frozenset)
+    day_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").

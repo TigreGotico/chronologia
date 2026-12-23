@@ -158,8 +158,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day range with a relative-month end reads as the whole month. Example (reader `extract_timespan`, lang `ca`, anchor 2026-01-30 10:00): `entre el dia 3 i el 5 del mes que ve` gives 2026-02-01 00:00 to 2026-03-01 00:00 and `3 el 5 del` left over. [#1230](https://github.com/TigreGotico/chronologia/issues/1230)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `ca`, anchor 2026-11-22 09:00): `un dia de març` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
-
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `ca`, anchor 2026-09-25 12:00): `un quart d'hora abans de nadal` gives 2026-12-24 00:00 to 2026-12-25 00:00 and `un quart` left over. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
