@@ -107,6 +107,15 @@ CLOCKS = [
     ("de", "um halb eins nachts", A13, dt(6, 28, 0, 30)),
     ("en", "at 12:30 at night", A13, dt(6, 28, 0, 30)),
     ("en", "at 12 at night", A00, dt(6, 28)),
+    # a small-hours word names the hours that start the named day
+    ("es", "el viernes a las doce de la madrugada", A13, dt(6, 30)),
+    ("es", "el viernes a las doce y media de la madrugada", A13, dt(6, 30, 0, 30)),
+    ("es", "mañana a las doce de la madrugada", A13, dt(6, 28)),
+    ("pt", "sexta às doze e meia da madrugada", A13, dt(6, 30, 0, 30)),
+    ("ca", "divendres a les dotze de la matinada", A13, dt(6, 30)),
+    ("gl", "mañá ás doce da madrugada", A13, dt(6, 28)),
+    ("es", "el viernes a las doce de la noche", A13, dt(7, 1)),
+    ("ca", "divendres a les dotze de la nit", A13, dt(7, 1)),
     ("nl", "vannacht om 12", A13, dt(6, 28)),
 ]
 

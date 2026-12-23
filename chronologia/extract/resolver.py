@@ -408,8 +408,14 @@ def _evening_or_night(name: str) -> bool:
 
 
 def _evening_meridiem(spec: LangSpec, word: str) -> bool:
-    """Whether the clock's part-of-day word names an evening or a night."""
-    if word in spec.connectors.get("meridiem_twelve_noon", ()):
+    """Whether the clock's part-of-day word names an evening or a night.
+
+    A word of the morning side names the hours that start a day ("de la
+    madrugada"), so it is neither.
+    """
+    if (word in spec.connectors.get("meridiem_twelve_noon", ())
+            or spec.meridiems.get(word) == 0
+            and word not in spec.am_night_meridiems):
         return False
     name = spec.dayparts.get(word)
     return (word in spec.connectors.get("meridiem_evening", ())
