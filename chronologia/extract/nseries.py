@@ -563,6 +563,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                    for start, end in clock_spans)
 
     plurals = spec.connectors.get("unit_plural", frozenset())
+    minute_nouns = spec.connectors.get("minute_noun", frozenset())
     list_words = and_words | {"-", "\u2013"} | {
         words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
         if len(words) == 1}
@@ -777,6 +778,11 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 continue
             if unit == "hour" and count_tok is not None and _clock_reads(
                     count_tok.index, j):
+                i += 1
+                continue
+            # the minutes of a clock with their noun: kab "lweḥda u xemsa n
+            # ddqayeq" is 1:05
+            if tokens[j].text in minute_nouns and _clock_reads(i, j):
                 i += 1
                 continue
             if article_one in definite:
