@@ -169,6 +169,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A range reading crosses a full stop. [#1352](https://github.com/TigreGotico/chronologia/issues/1352)
 
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `from 14:00 until the 14th at 16:00` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `the 14th` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
+
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `en`, anchor 2026-09-25 12:00): `an hour before easter` gives 2027-03-27 00:00 to 2027-03-28 00:00. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
