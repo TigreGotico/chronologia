@@ -81,6 +81,17 @@ assert extract_duration("eine viertel stunde", "de")[0] == timedelta(minutes=15)
 assert extract_duration("deux heures et demie", "fr")[0] == timedelta(hours=2, minutes=30)
 ```
 
+A whole number and a fraction before a unit are one count, with the fraction in digits ("1 1/2") or as one character ("1½"). A month, a day word or a clock word before the whole number keeps it, and the fraction is then a length of its own:
+
+```python
+from chronologia import extract_duration
+from datetime import timedelta
+
+assert extract_duration("1 1/2 hours", "en")[0] == timedelta(minutes=90)
+assert extract_duration("2¾ Stunden", "de")[0] == timedelta(hours=2, minutes=45)
+assert extract_duration("march 24 1/2 day off", "en") == (timedelta(hours=12), "march 24 off")
+```
+
 A count of hours that a clock reading covers, with its preposition in front, is a clock and no length. Dutch `om 8 uur`, French `à 8 heures` and Portuguese `às 8 horas` give `None`. A preposition that does not mark a clock keeps the length: Dutch `voor 8 uur` and `over 8 uur` and Spanish `a 8 horas` are eight hours.
 
 ```python

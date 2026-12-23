@@ -367,6 +367,7 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # carries its ordinal suffix, so ``raw`` is not all-digits.
         raw = token.raw.rstrip(".")
         return (token.is_number and 1 <= (token.value or 0) <= 31
+                and float(token.value).is_integer()
                 and raw[:1].isdigit() and not raw.isdigit())
     if name == "WORDORD":
         # a day-of-month ordinal spoken as a declined word ("двадцатого") --

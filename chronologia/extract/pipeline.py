@@ -18,7 +18,9 @@ exists to prevent.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import replace
+from fractions import Fraction
 from typing import List, Optional, Tuple
 
 from chronologia.extract.model import LangSpec, Token
@@ -26,7 +28,7 @@ from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
 from chronologia.extract.numlayer import attach
-from chronologia.extract.tokenizer import Tokenizer
+from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
 
 _WS = re.compile(r"\s+")
 
@@ -238,6 +240,97 @@ def _sign_leading_count(tokens: Tuple[Token, ...], text: str,
                     value=None, char_start=0),) + tokens[1:]
 
 
+_FRACTION_CHAR = re.compile(VULGAR_FRACTION)
+_SPACES = re.compile("[ \u00a0\u2009\u202f]*")
+
+
+def _proper_fraction(token: Token) -> Optional[Fraction]:
+    """The value of a written fraction below one ("1/2", "½"), or ``None``."""
+    if _FRACTION_CHAR.fullmatch(token.text):
+        return Fraction(unicodedata.numeric(token.text)).limit_denominator(10)
+    if token.is_number and "/" in token.text and 0 < token.value < 1:
+        return Fraction(token.text)
+    return None
+
+
+def _counted_word(tokens: Tuple[Token, ...], end: int,
+                  spec: LangSpec) -> Optional[str]:
+    """The unit or scale word that the number before ``end`` counts, or
+    ``None``.  The lower bound of a range counts the unit of the upper bound:
+    "1 1/2 to 2 1/2 hours"."""
+    joins = spec.connectors.get("to", frozenset()) | spec.connectors.get(
+        "and", frozenset())
+    if (end + 1 < len(tokens) and tokens[end].text in joins
+            and tokens[end + 1].is_number):
+        end += 2
+        if end < len(tokens) and _proper_fraction(tokens[end]) is not None:
+            end += 1
+    word = tokens[end].text if end < len(tokens) else None
+    return word if word in spec.units or word in spec.scales else None
+
+
+def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
+               spec: LangSpec) -> bool:
+    """Whether the word before the number at ``i`` takes it as a date or a
+    clock hour, so that the fraction after it is a count of its own: "march 24
+    1/2 day off", "dia 5 1/2 hora", "at 5 1/2 hour meeting".
+
+    A plural after a clock word counts the whole number: a fraction below one
+    takes the singular ("a 1 1/2 horas de Madrid").
+    """
+    if i == 0 or (tokens[i].break_before and not tokens[i - 1].trailing_dot):
+        return False
+    word = tokens[i - 1].text
+    if word in spec.months:
+        return True
+    if word in spec.units:
+        # "1 day 1 1/2 hours" counts the day; "day 5" names it
+        return i == 1 or not tokens[i - 2].is_number
+    plural = (counted in spec.plural_units
+              or spec.units.get(counted) in spec.singular_units.values()
+              and counted not in spec.singular_units)
+    return word in spec.connectors.get("at", ()) and not plural
+
+
+def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
+                        spec: LangSpec) -> Tuple[Token, ...]:
+    """Join a whole number and the fraction after it into the one count they
+    write: "1 1/2 hours", "2¾ hours", Swahili "masaa 1 1/2"."""
+    out: List[Token] = []
+    i = 0
+    while i < len(tokens):
+        whole = tokens[i]
+        i += 1
+        out.append(whole)
+        # four digits before a fraction can be a year: "may 2027 1/2 hour"
+        if (i == len(tokens) or not whole.is_number or whole.ordinal
+                or not whole.raw.isdigit() or len(whole.raw) > 3):
+            continue
+        part = tokens[i]
+        value = _proper_fraction(part)
+        gap = text[whole.char_end:part.char_start]
+        if value is None or not _SPACES.fullmatch(gap):
+            continue
+        if spec.conventions.duration_count_follows_unit:
+            joined = i > 1 and tokens[i - 2].text in spec.units
+        else:
+            counted = _counted_word(tokens, i + 1, spec)
+            joined = counted is not None and not (
+                gap and _has_owner(tokens, i - 1, counted, spec))
+        if joined:
+            # one decimal in ``raw``: no hour slot takes it, and two would be
+            # the clock "7.25"
+            count = float(whole.value + value)
+            out[-1] = replace(whole, text=f"{whole.text} {value}",
+                              raw=f"{count:.1f}", value=count,
+                              char_end=part.char_end,
+                              trailing_dot=part.trailing_dot,
+                              trailing_hyphen=part.trailing_hyphen,
+                              trailing_currency=part.trailing_currency)
+            i += 1
+    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
+
+
 def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """The pre-match stream *before* number folding: tokenize + normalise,
     with the number layer attached (:func:`~chronologia.extract.numlayer.attach`).
@@ -249,10 +342,11 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     sub-slice can be folded on its own afterwards (:func:`fold_tokens`).
     """
     tokens = TemporalNormaliser(spec).normalise(
-        _sign_leading_count(Tokenizer(spec.tokenizer).tokenize(text),
-                            text, spec))
+        Tokenizer(spec.tokenizer).tokenize(text))
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
+    tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
+                                 text, spec)
     return attach(tokens, text, spec.number_lang or spec.lang)
 
 

@@ -1,0 +1,127 @@
+"""A whole number and a fraction before a unit are one count: "1 1/2 hours".
+
+Every expected value is hand arithmetic on the text and the anchor.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import (extract_duration, extract_event, extract_recurrence,
+                         extract_timespan)
+
+A = datetime(2017, 6, 27, 13, 4)
+
+
+def _length(text, lang):
+    got = extract_duration(text, lang, anchor=A)
+    return got.duration, got.remainder
+
+
+def _span(text, lang):
+    got = extract_timespan(text, lang, A)
+    return str(got.span.start)[:16], got.remainder
+
+
+@pytest.mark.parametrize("lang,unit", [
+    ("en", "hours"), ("pt", "horas"), ("es", "horas"), ("fr", "heure"),
+    ("it", "ore"), ("de", "Stunden"), ("nl", "uur"), ("da", "time"),
+    ("ca", "hores"), ("gl", "horas"), ("sv", "timme"), ("pl", "godziny"),
+    ("ru", "часа"), ("fi", "tuntia"), ("hu", "óra"), ("tr", "saat"),
+    ("ar", "ساعة"), ("he", "שעות"), ("hi", "घंटे"), ("ja", "時間"),
+])
+@pytest.mark.parametrize("number,minutes", [
+    ("1 1/2", 90), ("1½", 90), ("1 ½", 90), ("2 3/4", 165), ("1\u00a01/2", 90),
+])
+def test_a_mixed_number_is_one_count(lang, unit, number, minutes):
+    assert _length(f"{number} {unit}", lang) == (
+        timedelta(minutes=minutes), "")
+
+
+@pytest.mark.parametrize("lang,text,length,remainder", [
+    ("en", "bake for 3 1/4 hours", timedelta(hours=3, minutes=15), "bake"),
+    ("en", "1 1/2 days", timedelta(days=1, hours=12), ""),
+    ("en", "1 day 1 1/2 hours", timedelta(days=1, minutes=90), ""),
+    ("en", "1 1/2-hour meeting", timedelta(minutes=90), "meeting"),
+    ("en", "1 1/2 to 2 1/2 hours", timedelta(minutes=150), ""),
+    ("en", "1 1/2 thousand days", timedelta(days=1500), ""),
+    ("en", "every 1 1/2 hours", timedelta(minutes=90), "every"),
+    ("es", "a 1 1/2 horas de Madrid", timedelta(minutes=90), "a de Madrid"),
+    # the count stands after its unit
+    ("sw", "saa 1 1/2", timedelta(minutes=90), ""),
+    # 2017-06-27 to 2267-06-27: 62 years divisible by 4, less 2100 and 2200
+    ("en", "2 1/2 centuries", timedelta(days=250 * 365 + 60), ""),
+])
+def test_the_whole_part_is_not_left_over(lang, text, length, remainder):
+    assert _length(text, lang) == (length, remainder)
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("en", "in 1 1/2 hours", "2017-06-27T14:34"),
+    ("en", "in 1½ hours", "2017-06-27T14:34"),
+    ("en", "1 1/2 hours ago", "2017-06-27T11:34"),
+    ("en", "2 1/2 years ago", "2014-12-27T13:04"),
+    ("en", "1 1/2 hours after noon", "2017-06-28T13:30"),
+    ("pt", "daqui a 1 1/2 horas", "2017-06-27T14:34"),
+    ("es", "hace 2 1/2 años", "2014-12-27T13:04"),
+    ("fr", "dans 1 1/2 heure", "2017-06-27T14:34"),
+    ("it", "2 1/2 anni fa", "2014-12-27T13:04"),
+    ("de", "vor 1 1/2 Stunden", "2017-06-27T11:34"),
+    ("nl", "over 1 1/2 uur", "2017-06-27T14:34"),
+    ("da", "om 1 1/2 time", "2017-06-27T14:34"),
+    ("ca", "fa 2 1/2 anys", "2014-12-27T13:04"),
+])
+def test_an_offset_counts_the_mixed_number(lang, text, start):
+    assert _span(text, lang) == (start, "")
+
+
+def test_an_event_lasts_the_mixed_number():
+    event = extract_event("meeting tomorrow for 1 1/2 hours", "en", A)
+    assert event.summary == "meeting"
+    assert event.duration == timedelta(minutes=90)
+
+
+@pytest.mark.parametrize("lang,text,length", [
+    ("en", "march 24 1/2 day off", timedelta(hours=12)),
+    ("en", "sept. 5 1/2 day off", timedelta(hours=12)),
+    ("en", "may 2027 1/2 hour", timedelta(minutes=30)),
+    ("en", "at 5 1/2 hour meeting", timedelta(minutes=30)),
+    ("da", "kl. 5 1/2 time", timedelta(minutes=30)),
+    ("en", "day 5 1/2 hour session", timedelta(minutes=30)),
+    ("en", "1, 1/2 hour", timedelta(minutes=30)),
+    ("pt", "dia 5 1/2 hora de reunião", timedelta(minutes=30)),
+    ("en", "5/6 hours", timedelta(minutes=50)),
+])
+def test_a_date_an_hour_or_a_list_item_is_no_whole_part(lang, text, length):
+    assert _length(text, lang)[0] == length
+
+
+@pytest.mark.parametrize("lang,text,start,remainder", [
+    ("en", "room 1 1/2/2027", "2027-01-02T00:00", "room 1"),
+    ("en", "march 24 1/2", "2018-03-24T00:00", "1/2"),
+    ("en", "march 24 1/2 day off", "2018-03-24T00:00", "1/2 day off"),
+    ("pt", "dia 5 1/2 hora de reunião", "2017-07-05T00:00",
+     "1/2 hora de reunião"),
+    ("en", "2 1/2 cups of flour tomorrow", "2017-06-28T00:00",
+     "2 1/2 cups of flour"),
+])
+def test_a_date_beside_a_fraction_keeps_its_reading(lang, text, start,
+                                                    remainder):
+    assert _span(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("text", [
+    "at 7 1/4 hours", "by 5 1/2 hour", "by 5.5 hour", "2½ million years ago",
+])
+def test_a_count_with_a_fraction_is_no_hour_and_no_day(text):
+    assert extract_timespan(text, "en", A) is None
+
+
+@pytest.mark.parametrize("text", ["am 1 1/2", "um ½ 8"])
+def test_a_fraction_with_no_unit_is_unread(text):
+    assert extract_timespan(text, "de", A) is None
+    assert extract_duration(text, "de", anchor=A) is None
+
+
+def test_a_rule_lasts_no_part_of_the_mixed_number():
+    # a rule holds whole intervals, as with "every 1.5 hours"
+    assert extract_recurrence("every 1 1/2 hours", "en", A) is None
