@@ -25,7 +25,6 @@ def _span(text, lang):
     ("klokken 24 i aftes", TODAY),
     ("klokken 12 i aften", TODAY + timedelta(days=1)),
 ])
-@pytest.mark.xfail(strict=True, reason="#1630: da hour 12/24 with i aften/i aftes reads as noon, not midnight")
 def test_da_evening_hour_12_24_is_midnight(text, start):
     assert _span(text, "da")[0] == start
 

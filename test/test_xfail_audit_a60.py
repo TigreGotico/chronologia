@@ -21,18 +21,16 @@ def _clock(issue, cause, rows):
 
 
 CLOCK_ROWS = (
-    _clock(1771, "de day period applied to the next hour", [
-        ("um Viertel vor zwölf vormittags", "de", (11, 45)),
-        ("um halb zwölf vormittags", "de", (11, 30)),
-        ("um halb zwölf abends", "de", (23, 30)),
-    ])
-    + _clock(1773, "es '<h> cero <m>' not read", [
+    _clock(1773, "es '<h> cero <m>' not read", [
         ("a las tres cero cinco de la tarde", "es", (15, 5)),
     ])
     + _clock(1774, "ca noon word «migdia» not read", [
         ("a les una i deu del migdia", "ca", (13, 10)),
     ])
     + [pytest.param(t, lang, hm, id=f"{lang}-{t}") for t, lang, hm in [
+        ("um Viertel vor zwölf vormittags", "de", (11, 45)),
+        ("um halb zwölf vormittags", "de", (11, 30)),
+        ("um halb zwölf abends", "de", (23, 30)),
         ("om drie uur dertig 's nachts", "nl", (3, 30)),
         ("om zeven uur vijf 's ochtends", "nl", (7, 5)),
         ("om tien uur dertig 's avonds", "nl", (22, 30)),

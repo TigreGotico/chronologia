@@ -80,8 +80,6 @@ A bare toward-hour phrase for one o'clock names the half hour before one, 00:30 
 
 **A recurrence.** `kvar dag` and `dagleg` return nothing. The "every" and frequency words ship but no construction reads them.
 
-**A quarter of an hour.** `om eit kvarter` returns nothing, although `om ein halv time` and `om halvannan time` read.
-
 **A forward-looking "after".** `etter måndag` returns nothing.
 
 **A four-digit clock.** `14.30` and `klokka 14.30` return nothing. The dotted form reads as a date, not a time.
@@ -151,8 +149,12 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span, rest = extract_timespan('om ein halv time', "nn", anchor)
     >>> span.start_datetime.isoformat(), rest
     ('2017-06-27T13:34:00', '')
-    >>> extract_timespan('om eit kvarter', "nn", anchor) is None
-    True
+    >>> span, rest = extract_timespan('om eit kvarter', "nn", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-27T13:19:00', '')
+    >>> span, rest = extract_timespan('i morgon tidleg', "nn", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-28T06:00:00', '')
     >>> extract_timespan('etter måndag', "nn", anchor) is None
     True
     >>> extract_timespan('14.30', "nn", anchor) is None

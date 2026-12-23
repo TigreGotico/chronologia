@@ -168,6 +168,24 @@
     "bare_year_min_digits": 4
   },
   "number_fold": {
+    "compounds": [
+      {
+        "heads": {
+          "halv": "halv"
+        },
+        "tails": [
+          "time"
+        ],
+        "source": "Nynorskordboka \"halvtime\": \"halvparten av ein time, tilsvarande 30 minutt\" (https://ordbokene.no/nn/28599)"
+      }
+    ],
+    "fraction_counts": [
+      {
+        "word": "halv",
+        "value": 0.5,
+        "source": "the \"halv\" split from \"halvtime\" is the count before the unit"
+      }
+    ],
     "word_numbers": [
       {
         "words": {

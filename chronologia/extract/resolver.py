@@ -2619,9 +2619,14 @@ class Resolver:
         meridiem = match.slots.get("MERIDIEM")
         today_word = (meridiem is not None
                       and meridiem.text in self.spec.daypart_today_words)
+        evening_midnight = (meridiem is not None and hour == 0 and minute == 0
+                            and meridiem.text in self.spec.evening_meridiems)
         if meridiem is not None and meridiem.text in self.spec.daypart_yesterday_words:
             dt -= timedelta(days=1)
-        elif prefer_future and dt < anchor and not today_word:
+        elif (prefer_future and dt < anchor and not today_word
+                and not evening_midnight):
+            dt = dt + timedelta(days=1)
+        if evening_midnight:
             dt = dt + timedelta(days=1)
         # "a las 2 esta noche" or "at 2 tonight" said by day: tonight's small hours
         # fall on the next calendar day.
@@ -2883,6 +2888,9 @@ class Resolver:
             elif meridiem.text in self.spec.noon_meridiems:
                 # "zwölf Uhr mittags" is noon; the noon word moves no hour.
                 pass
+            elif (meridiem.text in self.spec.evening_meridiems
+                    and spoken_hour in (12, 24) and minute == 0):
+                hour = 0
             else:
                 # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN hour,
                 # 1..12. A bare spoken hour of 0 or >=13 combined with a meridiem is

@@ -56,6 +56,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 ## What refuses
 
+An offset counted `से` from `कल` or `परसों` has no known start, so `कल से दो हफ़्ते पहले` returns nothing.
+
 **कल and परसों**, as above, the central design decision of this locale.
 
 **The Sanskritic ordinals.** प्रथम, द्वितीय, तृतीय, दशम are a separate learned register from the vernacular series that ships. Mixing them would need that register's own paradigm, so it is left out.
@@ -127,6 +129,8 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> extract_timespan('कल', "hi", anchor) is None
     True
     >>> extract_timespan('एक लाख साल पहले', "hi", anchor) is None
+    True
+    >>> extract_timespan('कल से दो हफ़्ते पहले', "hi", anchor) is None
     True
 
 ---

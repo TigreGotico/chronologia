@@ -1,0 +1,4 @@
+# Band: Unicode CLDR 47, locale no, [06:00, 10:00).  Nynorskordboka "tidleg":
+# "i morgon tidleg", "i dag tidleg" (https://ordbokene.no/nn/78722).  Read
+# only right after a day word (marker_daypart_after_day.voc).
+tidleg

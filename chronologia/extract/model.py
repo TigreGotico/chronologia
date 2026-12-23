@@ -451,6 +451,9 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Evening words beside which hour 12 or 24 is the midnight that ends the
+    # evening.  A surface here is also present in ``meridiems`` with 12.
+    evening_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
     # word decides nothing, and the hour reads as if it stood alone.  A
     # surface here is also present in ``meridiems`` with 12.

@@ -97,6 +97,9 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     True
     >>> extract_timespan('två veckor', "sv", anchor) is None
     True
+    >>> span, rest = extract_timespan('arton minuter över åtta på morgonen', "sv", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-28T08:18:00', '')
 
 ## Known limits
 

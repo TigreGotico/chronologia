@@ -465,6 +465,28 @@ def _follows_day(tokens, index: int, spec) -> bool:
     return day in spec.named_days
 
 
+def _counts_nights(tokens, start: int, end: int, spec) -> bool:
+    """Is the match at ``tokens[start:end]`` part of a count of nights?
+
+    Its last word is a night noun after a number.  It is a count before a past
+    or later word that no "than/of" word follows, and after "<n> days and".  A
+    clock word in the match keeps the clock.
+    """
+    i = end - 1
+    if (tokens[i].text not in spec.connectors.get("night_count_noun", ())
+            or i == 0 or not tokens[i - 1].is_number
+            or start < i - 1):
+        return False
+    if (end < len(tokens) and tokens[end].text
+            in spec.connectors.get("night_count_next", ())
+            and not (end + 1 < len(tokens) and tokens[end + 1].text
+                     in spec.connectors.get("from", ()))):
+        return True
+    return (i > 3 and tokens[i - 2].text in spec.connectors.get("and", ())
+            and spec.units.get(tokens[i - 3].text) == "day"
+            and tokens[i - 4].is_number)
+
+
 def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
@@ -987,6 +1009,20 @@ class ConstructionMatcher:
                             and tokens[start - 1].text
                             in self.spec.connectors.get(
                                 "offset_refused", frozenset())):
+                        continue
+                    # An offset counted from a day word that points both ways has
+                    # no start: Hindi "कल से दो हफ़्ते पहले".
+                    if (name == "relative_offset" and start > 1
+                            and tokens[start - 1].text
+                            in self.spec.connectors.get("from", frozenset())
+                            and tokens[start - 2].text
+                            in self.spec.connectors.get(
+                                "day_ambiguous", frozenset())):
+                        continue
+                    # A count of nights before "ago" or after a count of days
+                    # is no clock and no tonight: Persian "دو شب پیش".
+                    if (name in ("clock_time", "daypart_ref")
+                            and _counts_nights(tokens, start, end, self.spec)):
                         continue
                     # A weekday joined to a market noun by a link word ("ssuq l
                     # letnayen", the Monday market) names the market, not a date.

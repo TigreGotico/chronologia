@@ -60,6 +60,8 @@ The short numeric CLDR date pattern for `fa` (`y/M/d`) orders year first, while 
 
 ## What refuses
 
+A count of nights is no clock. `سه روز و سه شب` and `دو شب پیش` return nothing.
+
 **The Solar Hijri year outside its window.** A bare four-digit year below 1200 or above 1500 is read as Gregorian rather than Jalali, by the `calendar_year_range` guard in `lang.json`. A Jalali year outside that window (a distant historical or far-future Persian date) is not reachable through a bare year and needs the explicit calendar's own construction path.
 
 **The small hours as a day part.** `صبح زود` ("early in the morning", literally combining the `morning` surface with `early`) reaches the fuzzy grammar. But nothing names the CLDR `night2`/`morning1` span (00:00-04:00) as its own band. A phrase meaning specifically "the small hours" has no dedicated surface.
@@ -92,14 +94,20 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span, rest = extract_timespan('از ۵ ژوئن تا ۱۲ ژوئن', "fa", datetime(2017, 6, 27, 0, 5))
     >>> span.start_datetime.isoformat(), rest
     ('2018-06-05T00:00:00', '')
+    >>> anchor = datetime(2017, 6, 27, 13, 4)
+    >>> span, rest = extract_timespan('ساعت ده و پانزده دقیقه', "fa", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-27T22:15:00', '')
+    >>> extract_timespan('سه روز و سه شب', "fa", anchor) is None
+    True
+    >>> extract_timespan('دو شب پیش', "fa", anchor) is None
+    True
 
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
 - A digit clock written with a space reads only the hour. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `در ساعت 10 30` gives 2017-06-27 22:00 to 2017-06-27 22:01 and `در 30` left over. [#1012](https://github.com/TigreGotico/chronologia/issues/1012)
-
-- A clock with minutes after a joining word reads only the hour. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `ساعت ۲۲ و ۴۵ دقیقه` gives 2017-06-27 22:00 to 2017-06-27 22:01 and `و ۴۵ دقیقه` left over. [#1345](https://github.com/TigreGotico/chronologia/issues/1345)
 
 - A verb prefix reads as a month name, or a weekday reads as another day. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `می خوام برم` gives 2018-05-01 00:00 to 2018-06-01 00:00 and `خوام برم` left over. [#989](https://github.com/TigreGotico/chronologia/issues/989)
 
@@ -110,8 +118,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `fa`, anchor 2026-03-11 10:00): `یک ساعت و پنجاه و هفت و نیم دقیقه طول می` gives 2026-05-01 00:00 to 2026-06-01 00:00 and `یک ساعت و پنجاه و هفت و نیم دقیقه طول` left over. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
 
 - A decimal count is dropped from the length. Example (reader `extract_duration`, lang `fa`, anchor 2017-06-27 13:04): `7.5 ثانیه` gives no length. [#1204](https://github.com/TigreGotico/chronologia/issues/1204)
-
-- A count of nights reads as a clock. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `دو شب پیش` gives 2017-06-28 02:00 to 2017-06-28 02:01 and `پیش` left over. [#1382](https://github.com/TigreGotico/chronologia/issues/1382)
 
 ---
 [← Occitan](oc.md) · [Home](../index.md) · [Polish →](pl.md)

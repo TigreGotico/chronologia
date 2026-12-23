@@ -144,6 +144,12 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     True
     >>> extract_timespan('i morges', "da", anchor) is None
     True
+    >>> span, rest = extract_timespan('klokken 12 i aften', "da", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-28T00:00:00', '')
+    >>> span, rest = extract_timespan('kvarter over fem', "da", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-27T17:15:00', '')
 
 ## Known limits
 
