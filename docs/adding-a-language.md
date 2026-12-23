@@ -268,6 +268,16 @@ In some languages the word before a clock hour also introduces a counted group: 
 
 A bare hour behind one of those prepositions and directly before one of those nouns is read as a count. Any other word after the hour, a verb included, leaves the clock as it is ("a las 8 llegamos" is 08:00). Cite a dictionary entry that shows the class of each noun in the file header, and keep the fetched page with your audit.
 
+### When a month name is also a common word ("می")
+
+Persian "می" is May and also the prefix of the continuous verb ("می کشد", it
+takes). Put such a month word in `marker_month_homograph.voc`. A day or a year
+beside the word still makes it the month ("۵ می ۲۰۲۰"). With no day or year,
+the word is the month only after the month noun ("ماه می"), at the end of the
+text or clause ("تا می"), or before "next", "last", "year", "until" or "and"
+("می آینده", "می سال آینده", "از می تا ژوئن"). Leave the file out if your
+language has no such clash.
+
 ### Counting quarters toward the hour ("dos quarts de deu")
 
 Some languages don't just shift the hour. They *count* how many quarters of the coming hour have already struck. Catalan's traditional **sistema de campanar** is the clearest case, and Catalan speaks it alongside the ordinary additive clock, so both have to work at once:
