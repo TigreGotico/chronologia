@@ -1,14 +1,14 @@
-# Speaking dates, times and years
+# Speaking dates, times, years and lengths of time
 
 <!-- agent-hint
-covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
+covers: how chronologia.spoken writes a date, a clock time, a year and a length of time as words, and which languages have writer data
 source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json, chronologia/locale/uk/spoken.json, chronologia/locale/mwl/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
 -->
 
-This page answers: how do I turn a date, a time or a year into the words a person says aloud?
+This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
 The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
 
@@ -55,6 +55,23 @@ except ValueError as err:
 | `spoken_date("en", day=16, month=12, year=2026, now=today)` | tomorrow |
 | `spoken_date("pt-PT", day=15, month=12, year=2026, now=today)` | hoje |
 | `spoken_date("en", day=20, month=12, year=2026, now=today)` | December twentieth twenty twenty-six |
+
+## Lengths of time
+
+`spoken_duration(tag, seconds)` says a length of time. It takes seconds or a `timedelta`. `speech=False` gives the clock form.
+
+```python
+from chronologia.spoken import spoken_duration
+
+print(spoken_duration("en", 163))                  # two minutes forty-three seconds
+print(spoken_duration("de", 90000))                # ein Tag eine Stunde
+print(spoken_duration("en", 163, speech=False))    # 2:43
+print(spoken_duration("en", 90061, speech=False))  # 1d 1:01:01
+```
+
+The words give the size of the length only, so the sentence around them says its direction. The display form of a negative length starts with "-". A fraction of a second rounds half up. Polish, Russian and Ukrainian drop it. The parts join with a bare space ("two minutes forty-three seconds"), as the `nice_duration` of ovos-date-parser joins them. Arabic joins them with "و".
+
+A language with no duration data raises `UnsupportedForm`: CLDR 47 gives no full singular and plural nouns for Aragonese, Kabyle, Mirandese and Occitan. A count with no sourced wording raises it too: an Arabic number of days above 100 that ends in 01 or 02, or whose number word ends in a dual (200, 2000), and a whole number of millions of days in Asturian and Galician.
 
 ## A clock time
 

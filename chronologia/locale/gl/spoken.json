@@ -1,5 +1,6 @@
 {
  "source": [
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for gl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions of days is refused: no source here gives its wording. The numbers are numtag's. CLDR gives no gender for gl: día, minuto and segundo are masculine and hora is feminine (en.wiktionary, Galician entries).",
   "Clock phrases: Universidade de Vigo, 'Galego sen dúbidas' 2013 (Papers: Languages/Iberian/Galician/uvigo_anl_en_galego_sen_duvida_2013.pdf, p. 54), dialogue example: '—Son as dez e cuarto –respondeu ela–.' Second source for 'e cuarto': Xunta de Galicia, IES Salvador de Madariaga, 'Horas oficiais, teoría' (xunta_iessalvadormadariaga_horas_oficiais_teoria.pdf), 'As sete e media da tarde'; this page is a school teaching sheet, so 'e media' is learner tier and no dictionary or grammar of the library shows it. RAG, Dicionario, 'punto' (rag_dicionario_punto.html), 'Chegou ás sete en punto.' The phrase style writes 'en punto' after a whole hour with no day period, 'e cuarto' for the minute 15 and 'e media' for the minute 30. EGAP, 'Calidade da redacción administrativa na Administración local', section 10 (egap_calidade_redaccion_administrativa_admon_local.pdf): 'Deberá comparecer ás dez da mañá', 'a sesión abriuse ás dezaoito horas' (the hour in letters, with 'da mañá' after it, and 'horas' on the 24-hour clock); 'se a hora ten fraccións, expresarase en cifras'. Every other minute reads the hour and the minutes (the digits style, 'oito vinte e cinco'). 'Menos cuarto', 'menos vinte e cinco' and the other 'menos' forms are not shown for a clock time by any saved source, so the writer does not write them, and the duration 'sete horas e media' (EGAP, section 10 c) is a length of time and not a clock time.",
   "The article and the preposition before a time are not the writer's: the old writer gives 'as oito', 'a unha' and joins 'a' with them into 'ás' and 'á' (RAG and ILG, Normas ortográficas e morfolóxicas do idioma galego, 23rd edition, 2.7.1, 'á (a + a art.)', 'ás'). The writer gives the number and the day period only.",
   "Day periods: 'da mañá' and 'da tarde' follow a clock hour in EGAP, 'desde as 9 da mañá ata 8 da tarde'; 'da madrugada' follows a clock hour in RAG, Dicionario, 'madrugada' (rag_dicionario_madrugada.html), 'Chegou á unha da madrugada.' 'Da noite' with a clock hour has no saved source: the word is the usage of the old writer. The four boundaries (0, 6, 12 and 21) have no saved source. No source gives a word for 12:00 with a period.",
@@ -105,5 +106,14 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} día", "other": "{0} días"},
+   "hour": {"gender": "feminine", "one": "{0} hora", "other": "{0} horas"},
+   "minute": {"gender": "masculine", "one": "{0} minuto", "other": "{0} minutos"},
+   "second": {"gender": "masculine", "one": "{0} segundo", "other": "{0} segundos"}
+  },
+  "million_of": true
  }
 }
