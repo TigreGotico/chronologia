@@ -153,7 +153,14 @@ def _decline(words: str, endings: list) -> str:
     language whose numtag lexicon has no case."""
     head, _, last = words.rpartition(" ")
     old, new = next(e for e in endings if last.endswith(e[0]))
-    return f"{head} {last[:-len(old)]}{new}".strip()
+    return f"{head} {last.removesuffix(old)}{new}".strip()
+
+
+def _before_noun(words: str, rules: dict) -> str:
+    """The number as it stands before the noun that it counts: hu "kettő" to
+    "két", sk "dvadsaťjedna" to "dvadsaťjeden"."""
+    endings = rules.get("before_noun")
+    return _decline(words, endings) if endings else words
 
 
 def _ordinal_year(year: int, tag: str, case: Optional[str],
@@ -170,6 +177,8 @@ def _ordinal_year(year: int, tag: str, case: Optional[str],
                             case)
     except ValueError:
         raise UnsupportedForm(tag, "year", f"case {case!r}") from None
+    if spec.get("join_thousands") and year % 1000 == 0:
+        words = words.replace(" ", "")
     noun = spec["nouns"].get(case)
     return f"{words} {noun}" if noun else words
 
@@ -192,8 +201,11 @@ def _named_hour(hour: int, rules: dict) -> Optional[str]:
     return rules.get("hour_names", {}).get(str(hour))
 
 
-def _hour_noun(value: int, noun) -> str:
-    """The noun after an hour: a string, or [singular, plural]."""
+def _hour_noun(value: int, noun, rules: dict) -> str:
+    """The noun after an hour: a string, [singular, plural], or a map from
+    the plural category of the hour."""
+    if isinstance(noun, dict):
+        return noun[_plural_category(value, rules)]
     if isinstance(noun, list):
         return noun[0] if value == 1 else noun[1]
     return noun
@@ -274,6 +286,12 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             fields["day"] = rules["day_words"][str(day)]
         elif day_case is None:
             fields["day"] = _number(day, base, rules["year_gender"], form)
+            if "day_endings" in rules:
+                # sk declines the ten too: "dvadsiateho prvého"
+                parts = fields["day"].split() \
+                    if rules.get("day_endings_each") else [fields["day"]]
+                fields["day"] = " ".join(
+                    _decline(part, rules["day_endings"]) for part in parts)
         else:
             try:
                 reason = day_case["declensions"][
@@ -358,16 +376,25 @@ class _Words(dict):
         self.lead = None
         self.names_next = False
 
+    def _ending(self, words: str) -> str:
+        """The named hour in the case that the entry asks for."""
+        endings = self.entry.get("endings")
+        return _decline(words, endings) if endings else words
+
     def _hour(self, value: int) -> str:
         phrase = self.rules.get("phrase", {})
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
-        return _hour_number(value, self.tag, gender, self.rules)
+        return self._ending(_hour_number(value, self.tag, gender, self.rules))
 
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
-        return _number(value, self.tag, spec["gender"], SpokenForm.ORDINAL,
-                       self.entry.get("ord_case", spec["case"]))
+        # sk "pol jednej": the hour 1 is a cardinal among the ordinals
+        form = SpokenForm.CARDINAL if value in spec.get("cardinal_hours", ()) \
+            else SpokenForm.ORDINAL
+        return self._ending(_number(
+            value, self.tag, spec["gender"], form,
+            self.entry.get("ord_case", spec["case"])))
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""
@@ -375,8 +402,10 @@ class _Words(dict):
         if named:
             self.named = True
             return named
-        noun = _hour_noun(shown, self.rules["digits"]["hour_word"])
-        return f"{_number(shown, self.tag, self.rules['hour_gender'])} {noun}"
+        noun = _hour_noun(shown, self.rules["digits"]["hour_word"],
+                          self.rules)
+        number = _number(shown, self.tag, self.rules["hour_gender"])
+        return f"{_before_noun(number, self.rules)} {noun}"
 
     def __missing__(self, key: str) -> str:
         shown = self.shown
@@ -534,7 +563,7 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                 and (minute == 0 or digits["hour_word_minutes"]):
             noun = digits["hour_word_24h"] if clock == "24h" \
                 and "hour_word_24h" in digits else digits["hour_word"]
-            speak += " " + _hour_noun(shown, noun)
+            speak += " " + _hour_noun(shown, noun, rules)
         prefix = digits.get("hour_prefix", "")
         if isinstance(prefix, dict):
             prefix = prefix.get(str(shown), "")
@@ -704,7 +733,7 @@ def _length(count: int, unit: str, tag: str, rules: dict) -> str:
         raise UnsupportedForm(tag, "duration", f"{count} {unit}")
     if "{0}" not in pattern:  # ar: the singular and the dual carry the count
         return pattern
-    number = _number(count, tag, noun.get("gender"))
+    number = _before_noun(_number(count, tag, noun.get("gender")), rules)
     # ar "مئتان يوم": a dual before its noun drops the nun, which numtag keeps
     if number.endswith(tuple(rules["duration"].get("refuse_ending", ()))):
         raise UnsupportedForm(tag, "duration", f"{count} {unit}")
