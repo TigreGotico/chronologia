@@ -100,10 +100,10 @@ Cells: status, own test rows passed / own test rows.
 | [Finnish](fi.md) | fi | fi | numtag | yes 471/471 | yes 95/96 | yes 13/13 | yes 29/29 | yes 16/16 | yes 10/10 | yes 188/188 | yes 82/82 | no |
 | [Galician](gl.md) | gl | gl | numtag | yes 1328/1328 | yes 118/118 | yes 14/14 | yes 95/95 | yes 144/144 | yes 20/20 | yes 225/226 | yes 56/56 | no |
 | [Georgian](ka.md) | ka | ka | numfold_georgian | yes 42/42 | yes 38/38 | partial 0/0 | yes 42/42 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
-| [Greek](el.md) | el | el | numtag | yes 578/578 | yes 223/223 | yes 16/16 | yes 54/54 | yes 103/103 | yes 21/21 | yes 193/193 | yes 79/79 | no |
+| [Greek](el.md) | el | el | numtag | yes 578/578 | yes 223/223 | yes 16/16 | yes 54/54 | yes 103/103 | yes 21/21 | yes 193/193 | yes 85/85 | no |
 | [Hausa](ha.md) | ha | ha | numfold_chadic | yes 64/64 | yes 35/35 | yes 2/2 | yes 44/44 | yes 17/17 | partial 0/0 | no 0/0 | no | not measured |
 | [Hebrew](he.md) | he | he | numtag | yes 327/327 | yes 45/45 | yes 19/19 | yes 92/92 | yes 81/82 | yes 49/49 | yes 16/16 | no | no |
-| [Hungarian](hu.md) | hu | hu | numtag | yes 568/568 | yes 57/57 | yes 15/15 | yes 34/34 | yes 18/18 | yes 10/10 | yes 326/326 | yes 87/87 | no |
+| [Hungarian](hu.md) | hu | hu | numtag | yes 568/568 | yes 57/57 | yes 15/15 | yes 34/34 | yes 18/18 | yes 10/10 | yes 326/326 | yes 95/95 | no |
 | [Icelandic](is.md) | is | is | numfold_icelandic | yes 42/42 | yes 50/50 | partial 0/0 | yes 66/66 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Indonesian](id.md) | id | id | numtag | yes 769/769 | yes 40/40 | yes 18/18 | yes 33/33 | yes 213/213 | yes 38/38 | yes 106/106 | yes 67/67 | no |
 | [Irish](ga.md) | ga | ga | numfold_irish | yes 60/60 | yes 70/70 | partial 0/0 | yes 74/74 | yes 2/2 | partial 0/0 | no 0/0 | no | not measured |

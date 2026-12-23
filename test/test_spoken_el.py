@@ -9,7 +9,7 @@ import pytest
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
                                 spoken_year, writes)
 
-HOURS = (None, "μία", "δύο", "τρεις", "τέσσερις", "πέντε", "έξι", "επτά",
+HOURS = ("μηδέν", "μία", "δύο", "τρεις", "τέσσερις", "πέντε", "έξι", "επτά",
          "οκτώ", "εννέα", "δέκα", "έντεκα", "δώδεκα", "δεκατρείς",
          "δεκατέσσερις", "δεκαπέντε", "δεκαέξι", "δεκαεπτά", "δεκαοκτώ",
          "δεκαεννέα", "είκοσι", "είκοσι μία", "είκοσι δύο", "είκοσι τρεις")
@@ -23,7 +23,7 @@ def test_writes():
     assert writes("el") and writes("el-GR") and writes("el-CY")
 
 
-@pytest.mark.parametrize("hour", range(1, 24))
+@pytest.mark.parametrize("hour", range(24))
 def test_digits(hour):
     word = HOURS[hour]
     assert [spoken_time("el", hour, m)
@@ -45,9 +45,15 @@ def test_phrase(hour):
 
 
 @pytest.mark.parametrize("hour,minute,style,expected", [
-    (3, 30, "phrase", "τρεις και μισή το βράδυ"),
+    (0, 30, "phrase", "δώδεκα και μισή το βράδυ"),
+    (1, 0, "digits", "μία το πρωί"),
+    (2, 0, "phrase", "δύο το πρωί"),
+    (3, 30, "phrase", "τρεις και μισή το πρωί"),
     (6, 0, "phrase", "έξι το πρωί"),
     (13, 15, "phrase", "μία και τέταρτο το μεσημέρι"),
+    (14, 59, "digits", "δύο και πενήντα εννέα το μεσημέρι"),
+    (15, 0, "digits", "τρεις το απόγευμα"),
+    (16, 0, "phrase", "τέσσερις το απόγευμα"),
     (18, 0, "digits", "έξι το απόγευμα"),
     (21, 45, "phrase", "δέκα παρά τέταρτο το βράδυ"),
     (0, 0, "digits", "μεσάνυχτα"),
@@ -93,7 +99,6 @@ def test_year(year, expected):
 
 
 @pytest.mark.parametrize("call", [
-    lambda: spoken_time("el", 0, 30),
     lambda: spoken_time("el", 5, 30, style="units"),
     lambda: spoken_date("el", day=12, month=6, case="genitive"),
     lambda: spoken_year("el", 2026, ordinal=True),

@@ -149,8 +149,9 @@ def _year(year: int, tag: str, rules: dict,
 
 
 def _decline(words: str, endings: list) -> str:
-    """The last word with its first matching [old, new] ending replaced, for a
-    language whose numtag lexicon has no case."""
+    """The last word with the first ending pair [old, new] that fits it
+    replaced, for a form that numtag does not spell. An empty old ending fits
+    every word."""
     head, _, last = words.rpartition(" ")
     old, new = next(e for e in endings if last.endswith(e[0]))
     return f"{head} {last.removesuffix(old)}{new}".strip()

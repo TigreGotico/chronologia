@@ -633,12 +633,13 @@ print(spoken_date("hu", day=3, month=3, year=2026, weekday=1))            # két
 print(spoken_time("hu", 9, 23))                                           # kilenc óra huszonhárom perc
 print(spoken_time("hu", 12, 2))                                           # tizenkét óra két perc
 print(spoken_time("hu", 17, 15, clock="12h", style="phrase", period=True))   # délután negyed hat
+print(spoken_time("hu", 21, 0, clock="12h", period=True))                 # este kilenc óra
 print(spoken_time("hu", 17, 45, clock="12h", style="phrase"))             # háromnegyed hat
 ```
 
 ## Greek
 
-A Greek date reads the day as a feminine cardinal and the month in the genitive (`τρεις Μαρτίου`). Day 1 is the ordinal `πρώτη`. A `case` raises `UnsupportedForm`. The hour is feminine and the minutes are neuter, and `και` joins them. The phrase style says `και τέταρτο`, `και μισή` and `ακριβώς`, and `παρά` counts back from the next hour from the minute 35. The hour 0 on the 24-hour clock and the units style raise `UnsupportedForm`.
+A Greek date reads the day as a feminine cardinal and the month in the genitive (`τρεις Μαρτίου`). Day 1 is the ordinal `πρώτη`. A `case` raises `UnsupportedForm`. The hour is feminine and the minutes are neuter, and `και` joins them. The phrase style says `και τέταρτο`, `και μισή` and `ακριβώς`, and `παρά` counts back from the next hour from the minute 35. The hour 0 on the 24-hour clock is `μηδέν`. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("el", day=1, month=5))                                  # πρώτη Μαΐου
@@ -646,6 +647,7 @@ print(spoken_date("el", day=3, month=3, year=2026))                       # τρ
 print(spoken_time("el", 3, 18))                                           # τρεις και δεκαοκτώ
 print(spoken_time("el", 13, 30, clock="12h", style="phrase"))             # μία και μισή
 print(spoken_time("el", 13, 35, clock="12h", style="phrase"))             # δύο παρά είκοσι πέντε
+print(spoken_time("el", 15, 0, clock="12h", period=True))                 # τρεις το απόγευμα
 ```
 
 ## Mirandese
