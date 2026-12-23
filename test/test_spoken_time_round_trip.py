@@ -2,7 +2,6 @@
 
 The grid holds the 12-hour clock with a day period. A reading passes when the
 start of the span has the hour and the minute that the writer got. The known
-start of the span has the hour and the minute that the writer got. The known
 misses are in test/data/spoken_time_round_trip_misses.json. A new miss fails
 ``test_no_new_miss``; a stored miss that reads right fails
 ``test_no_stale_miss``. Regenerate the file with:
