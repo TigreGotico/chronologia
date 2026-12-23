@@ -3,7 +3,8 @@
 # fortæller NOGET (om NOGET / NOGEN ...)";
 # https://ordnet.dk/ddo/ordbog?mselect=59003665&query=handle: "NOGET handler om
 # NOGET / NOGEN"; https://ordnet.dk/ddo/ordbog?select=tale,2&query=tale:
-# "NOGEN taler om NOGET/NOGEN".
+# "NOGEN taler med NOGEN (om NOGET)"; https://ordnet.dk/ddo/ordbog?query=snakke, 1.a:
+# "NOGEN snakker om NOGET".
 fortæl
 fortælle
 fortæller
@@ -18,3 +19,8 @@ tale
 taler
 talte
 talt
+snak
+snakke
+snakker
+snakkede
+snakket

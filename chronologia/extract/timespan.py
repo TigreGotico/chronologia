@@ -4799,9 +4799,15 @@ def _fold_count_weekday(resolved, spec, tokens, text, endpoint=False):
     if clocked:
         # "friday at 7, in two weeks we leave": the comma starts another
         # clause.  A range binds the count to one of its ends only.
-        edge = off_match.span[0] if off_match is hi_match else lo[1]
+        edges = {hi[0]} if off_match is hi_match else {lo[1], hi[0]}
+        # "friday at 10 two weeks ago": the clock 10:02 holds the count
+        first = off_match.span[0]
+        count_in_clock = (off_match.slots["UNIT"].index == first
+                          and first - 1 in timed
+                          and tokens[first - 1].is_number)
         # the full stop of "kl. 7" stands inside the clock
-        if endpoint or _punctuated(tokens, edge, text) or any(
+        if endpoint or count_in_clock or any(
+                _punctuated(tokens, i, text) for i in edges) or any(
                 tokens[i].break_before for i in gap
                 if i not in timed or i - 1 not in timed):
             return resolved, set()

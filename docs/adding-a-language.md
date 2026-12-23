@@ -376,7 +376,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
 | `marker_recur_habitual.voc` | (optional) a habitual preposition some languages use instead of "every" before a weekday, Portuguese marks it with `à` / `às` / `ao` / `aos` ("**à** segunda" = "on Mondays, habitually") |
-| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. With these files, the rule needs a clock beside the phrase or a phrase that is the whole text. Write all seven files: with one file, the other six days give no rule |
+| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. With these files, the rule needs a clock in the clause of the phrase or a phrase that is the whole text. Write all seven files: with one file, the other six days give no rule |
 | `marker_about_verb.voc` | (optional) verbs after which that preposition means "about", as in Danish `fortæl om mandagen` |
 
 `special_weekend.voc` (Tier 3) and the weekday and month files (Tier 1) do double duty here. "Every weekend", "every Friday" and "the third Tuesday of November" all resolve through the weekday and month vocabulary that you already wrote. There is nothing to add for those.

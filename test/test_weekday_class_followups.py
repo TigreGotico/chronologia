@@ -73,12 +73,14 @@ def test_a_count_after_a_clock_does_not_take_the_clock(lang, text, start, rest):
     # a date, a day or a week names the one Monday
     "om mandagen den 21. december kl 7",
     "om mandagen kl 7 den 21. december",
+    "om mandagen kl 7, den 21. december",
     "om mandagen i denne uge kl 7",
     "om mandagen kl 7 i denne uge",
     # the clock belongs to another day or another clause
     "filmen handler om mandagen, den vises i morgen kl 20",
     "mind mig i morgen kl 9 om fredagen",
     "om mandagen, da de kom hjem kl 7",
+    "mødet om mandagen er flyttet til fredag kl 7",
     # "om" is "about"
     "fortæl om mandagen kl 7",
     "fortæl mig om mandagen kl 7",
@@ -160,6 +162,19 @@ def test_gl_dun_before_no_unit_is_no_date(text):
     ("pt", "todos os dias úteis e fins de semana", "FREQ=DAILY"),
     ("es", "todos los días laborables y los fines de semana", "FREQ=DAILY"),
     ("en", "every weekday and weekend", "FREQ=DAILY"),
+    # the noun has a "de", which is also "from"
+    ("pt", "todos os dias de semana e feriados às 8", "FREQ=DAILY;BYHOUR=8"),
+    ("fr", "tous les jours de semaine et fériés à 8 heures",
+     "FREQ=DAILY;BYHOUR=8"),
+    ("ca", "tots els dies de feina i festius a les 8", "FREQ=DAILY;BYHOUR=8"),
+    ("gl", "todos os días de traballo e festivos ás 8", "FREQ=DAILY;BYHOUR=8"),
+    # a bound can follow "or not"
+    ("it", "tutti i giorni feriali e non per 2 settimane",
+     "FREQ=DAILY;COUNT=14"),
+    ("it", "tutti i giorni feriali e non fino a giugno",
+     "FREQ=DAILY;UNTIL=20270601T000000"),
+    ("it", "tutti i giorni feriali e non dalle 8 alle 18",
+     "FREQ=DAILY;BYHOUR=8"),
 ])
 def test_working_days_and_the_other_days_are_every_day(lang, text, rule):
     assert extract_recurrence(text, lang, ANCHOR)[0].to_string() == rule
@@ -170,6 +185,32 @@ def test_working_days_and_the_other_days_are_every_day(lang, text, rule):
 def test_da_a_cancelled_meeting_is_no_weekly_rule():
     assert extract_recurrence("mødet om mandagen kl 7 er aflyst", "da",
                               ANCHOR) is None
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#1999")
+@pytest.mark.parametrize("lang,text,rule", [
+    ("es", "todos los días laborables y no laborables", "FREQ=DAILY"),
+    ("it", "tutti i giorni lavorativi e non lavorativi", "FREQ=DAILY"),
+    ("es", "abierto todos los días laborables y festivos cerrado",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("it", "tutti i giorni feriali e festivi esclusi",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("fr", "tous les jours ouvrables et fériés exclus",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("pt", "todos os dias úteis e feriados excluídos",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+])
+def test_words_after_the_working_days(lang, text, rule):
+    assert extract_recurrence(text, lang, ANCHOR)[0].to_string() == rule
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2000")
+def test_a_weekday_range_after_a_length_limits_the_days():
+    rule = extract_recurrence(
+        "every weekday for 2 weeks from monday to wednesday", "en", ANCHOR)[0]
+    assert [day for _, day in rule.byday] == [0, 1, 2]
 
 
 # -- controls ----------------------------------------------------------------
@@ -248,6 +289,9 @@ def test_a_length_counts_from_the_anchor_day(text, anchor, rule, rest):
      (2026, 12, 15, 8, 0), "breakfast in three days in the evening we travel"),
     ("en", "monday at 7 and in two weeks at 9",
      (2026, 12, 21, 7, 0), "and in two weeks at 9"),
+    # the comma ends the clause of the count
+    ("en", "in two weeks at 9, friday gym at 10",
+     (2026, 12, 28, 19, 40), "at 9, friday gym at 10"),
     # 18 December is a Friday
     ("en", "in four days at 10 friday", (2026, 12, 18, 10, 0), ""),
     ("da", "mandag kl. 7.30 om to uger", (2026, 12, 28, 7, 30), ""),
@@ -289,6 +333,28 @@ def test_gl_dentro_dunha_hora_e_media_does_not_lose_the_half():
 @pytest.mark.parametrize("text,rule,rest", [
     ("om mandagen kl 7 fra 1. januar", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
      "fra 1. januar"),
+    ("indtil 1. juni om mandagen kl 7",
+     "FREQ=WEEKLY;UNTIL=20270601T070000;BYDAY=MO", ""),
+    ("fra 1. januar om mandagen kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
+     "fra 1. januar"),
+    # the comma starts another clause
+    ("jeg har fri i dag, om mandagen kl 7 træner jeg",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "jeg har fri i dag træner jeg"),
+    ("yoga om mandagen kl 18, onsdag kl 19 fodbold",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "yoga onsdag kl 19 fodbold"),
+    ("tænd lyset om mandagen mellem klokken 18 og 22",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "tænd lyset mellem og 22"),
+    ("om mandagen skal vi mødes kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
+     "skal vi mødes"),
+    ("om mandagen fra 1. januar kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
+     "fra 1. januar"),
+    ("siden 1. december om mandagen kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
+     "siden 1. december"),
+    ("om mandagen kl 18 onsdag kl 19", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18",
+     "onsdag kl 19"),
+    ("yoga om mandagen kl 18, i morgen svømmer jeg",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "yoga i morgen svømmer jeg"),
+    ("om mandagen præcis kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "præcis"),
     ("om mandagen kl 7 næste år", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "næste år"),
     ("om mandagen kl 7 til juni",
      "FREQ=WEEKLY;UNTIL=20270601T000000;BYDAY=MO;BYHOUR=7", ""),
@@ -322,6 +388,9 @@ def test_da_om_mandagen_with_a_bound_is_still_a_habit(text, rule, rest):
     ("es", "cada día laborable y fines de semana alternos"),
     ("fr", "tous les jours de semaine et un week-end sur deux"),
     ("en", "every weekday and weekends off"),
+    # "per" and "da" start no bound here
+    ("it", "lavoro tutti i giorni feriali e non da casa"),
+    ("it", "lavoro tutti i giorni feriali e non per divertimento"),
     ("en", "every weekday and a weekend a month"),
 ])
 def test_working_days_and_not_the_others_is_monday_to_friday(lang, text):
@@ -363,16 +432,24 @@ def test_each_working_day_noun(lang, text):
 
 @pytest.mark.parametrize("lang,rest", [
     (lang, rest) for lang, rows in {
-        "es": ["y festivo", "y festivos", "o festivo", "o festivos", "o no"],
+        "es": ["y festivo", "y festivos", "o festivo", "o festivos", "o no",
+               "y los festivos", "y días festivos", "y dias festivos",
+               "y los días festivos", "y los dias festivos"],
         "it": ["e festivo", "e festivi", "o festivo", "o festivi", "o non",
-               "o no", "e non"],
+               "o no", "e non", "o meno", "e i festivi", "e nei festivi",
+               "e giorni festivi", "e nei giorni festivi"],
         "pt": ["e feriado", "e feriados", "ou feriado", "ou feriados",
-               "ou não"],
+               "ou não", "e os feriados", "e nos feriados",
+               "e aos feriados"],
         "fr": ["et férié", "et fériés", "ou férié", "ou fériés", "ou non",
-               "ou pas"],
-        "ca": ["i festiu", "i festius", "o festiu", "o festius", "o no"],
+               "ou pas", "et jours fériés", "et les jours fériés",
+               "et les fériés"],
+        "ca": ["i festiu", "i festius", "o festiu", "o festius", "o no",
+               "i els festius", "i dies festius", "i els dies festius"],
         "gl": ["e festivo", "e festivos", "ou festivo", "ou festivos",
-               "ou non"],
+               "ou non", "e os festivos", "e días festivos",
+               "e dias festivos", "e os días festivos",
+               "e os dias festivos"],
     }.items() for rest in rows])
 def test_each_word_that_adds_the_other_days(lang, rest):
     """One row for each entry of ``marker_weekday_rest.voc`` and
@@ -385,7 +462,8 @@ def test_each_word_that_adds_the_other_days(lang, rest):
 
 @pytest.mark.parametrize("verb", [
     "fortæl", "fortælle", "fortæller", "fortalte", "fortalt", "handle",
-    "handler", "handlede", "handlet", "tal", "tale", "taler", "talte", "talt"])
+    "handler", "handlede", "handlet", "tal", "tale", "taler", "talte", "talt",
+    "snak", "snakke", "snakker", "snakkede", "snakket"])
 def test_da_each_verb_that_takes_om(verb):
     assert _rule(f"{verb} om mandagen kl 7", "da") is None
 
@@ -396,9 +474,14 @@ def test_da_each_verb_that_takes_om(verb):
     ("en", "every 2 working days each week"),
     ("en", "check every 2 business days, not every day"),
     ("es", "cada 2 días laborables los lunes"),
+    ("en", "check every 2 business days and not every day"),
+    ("es", "revisar cada 2 días laborables y no todos los días"),
+    ("en", "every 2 working days between june and august every year"),
+    ("en", "every 2 working days in june and july every year"),
+    ("es", "cada 2 días laborables entre enero y marzo de cada año"),
 ])
 def test_a_counted_working_day_with_its_own_period_has_no_rule(lang, text):
-    """Only an "and" opens another rule."""
+    """Only an "and" before another clause opens another rule."""
     assert _rule(text, lang) is None
 
 
