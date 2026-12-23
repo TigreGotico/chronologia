@@ -1028,6 +1028,11 @@ class ConstructionMatcher:
                             and tokens[end].text not in self.spec.named_days
                             and tokens[end].text not in self.spec.weekdays):
                         continue
+                    if (name == "clock_time" and "LANDMARK" in slots
+                            and "MINUTE" in slots
+                            and self.spec.conventions.landmark_minute_closes
+                            and self._no_landmark_minute(tokens, slots)):
+                        continue
                     # "passou de 6 para 8 horas" changes a length, "dez para
                     # as três horas de aula" counts one, and "um quarto para
                     # o meio-dia e meia" names a later hour.
@@ -1610,8 +1615,28 @@ class ConstructionMatcher:
         if end == len(tokens) or tokens[end].break_before:
             return True
         block = words.get("holiday_postposed_block")
-        return (block is not None and tokens[end].text not in block
-                and not tokens[end].is_number)
+        if block is None:
+            return False
+        after = [t.text for t in tokens[end:end + 2]]
+        counted = (len(after) == 2 and after[1] in self.spec.units
+                   and (tokens[end].is_number
+                        or after[0] in words.get("indef", ())))
+        return not counted and " ".join(after) not in block
+
+    def _no_landmark_minute(self, tokens, slots):
+        words = self.spec.connectors
+        landmark, minute = slots["LANDMARK"].index, slots["MINUTE"].index
+        before = landmark - 1
+        if before >= 0 and tokens[before].text in words.get("article", ()):
+            before -= 1
+        lead = tokens[before].text if before >= 0 else None
+        if "CLOCKDIR" in slots:
+            # "tra mezzogiorno e due" is a range
+            return (slots["CLOCKDIR"].text in words.get("and", ())
+                    and lead in words.get("between", ()))
+        # "formule midi 13€": bare digits are minutes only after "à"
+        return (minute > landmark and tokens[minute].raw.isdigit()
+                and lead not in words.get("at", ()))
 
     def _no_to_clock(self, tokens, slots, end):
         words = self.spec.connectors
@@ -1623,16 +1648,27 @@ class ConstructionMatcher:
                 and end + 1 < len(tokens)
                 and tokens[end + 1].text in self.spec.clock_fractions):
             return slots["LANDMARK"].index > slots["CLOCKDIR"].index
-        hour = slots.get("HOUR")
+        target = slots.get("LANDMARK") or slots.get("HOUR")
         count = slots.get("MINUTE") or slots.get("FRACTION")
-        if hour is None or count is None or count.index > hour.index:
+        if count is None or count.index > target.index:
             return False
-        if not any(t.text in words.get("oclock", ())
-                   for t in tokens[hour.index + 1:end]):
+        if "LANDMARK" not in slots and not any(
+                t.text in words.get("oclock", ())
+                for t in tokens[target.index + 1:end]):
             return False
-        return ((count.index > 0
-                 and tokens[count.index - 1].text in words.get("from", ()))
-                or (tail is not None and tail.text in words.get("of", ())))
+        cues = words.get("to_clock_cue")
+        if cues is None:
+            return False
+        if tail is not None and tail.text in words.get("of", ()):
+            return True
+        first = count.index
+        if first and tokens[first - 1].text in words.get("indef", ()):
+            first -= 1
+        if not first or tokens[first].break_before:
+            return False
+        lead = tokens[first - 1].text
+        return not (lead in cues or lead in self.spec.named_days
+                    or lead in self.spec.weekdays)
 
     def _final_of(self, tokens: Tuple[Token, ...], marker: int,
                   end: int) -> bool:

@@ -47,6 +47,9 @@ def _matches(expected, value):
 
 # Span rows that read right on dev: plain tests that keep the fix.
 FIXED_SPANS = {
+    "peste o jumătate de oră",
+    "peste o jumatate de ora",
+    "peste o jumătate de zi",
     "a las 8 en la mañana",
     "23:00 gauean",
     "um 6 früh",

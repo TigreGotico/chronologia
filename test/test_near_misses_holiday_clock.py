@@ -47,6 +47,38 @@ def _start(text, lang):
     ("pt", "reservei três quartos para as quatro noites", None),
     ("fr", "le trajet passe de 1h à 2h", None),
     ("pt", "o voo passou de 2h a 3h", None),
+    ("pt", "mesa para 4 para as 8 horas", None),
+    ("pt", "quero 2 para as 8 horas", None),
+    ("pt", "reservei um quarto para as três horas", None),
 ])
 def test_near_miss(lang, text, expected):
     assert _start(text, lang) == expected
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    # an article before the number is an hour, and "tra ... e" is a range
+    ("it", "tra mezzogiorno e le due", (12, 0)),
+    ("it", "tra mezzanotte e le sei", (0, 0)),
+    ("it", "a mezzanotte e alle tre", (0, 0)),
+    ("it", "tra mezzogiorno e due", (12, 0)),
+    # a count before "para", not minutes to the hour
+    ("pt", "mudei a reunião das 11 para o meio-dia", (12, 0)),
+    ("pt", "mesa para 3 para o meio-dia", (12, 0)),
+    ("pt", "encomendei 10 para a meia-noite", (0, 0)),
+    ("pt", "alugo um quarto para o meio-dia", (12, 0)),
+    # a price
+    ("fr", "formule midi 13€", (12, 0)),
+])
+def test_near_miss_clock(lang, text, expected):
+    start = _start(text, lang)
+    assert (start.hour, start.minute) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("No Natal passado os meus pais vieram", datetime(2016, 12, 25)),
+    ("no Natal passado em Lisboa choveu", datetime(2016, 12, 25)),
+    ("na Páscoa passada a família reuniu-se", datetime(2017, 4, 16)),
+    ("o Natal passado um mês esquece-se", datetime(2017, 12, 25)),
+])
+def test_the_holiday_marker_before_a_clause(text, expected):
+    assert _start(text, "pt") == expected

@@ -88,7 +88,7 @@
         "HOUR article? MERIDIEM ZONE?",
         "at? LANDMARK CLOCKDIR article? FRACTION article? MERIDIEM? ZONE?",
         "at? LANDMARK ZONE?",
-        "at? LANDMARK CLOCKDIR article? MINUTE article? MERIDIEM? ZONE?",
+        "at? LANDMARK CLOCKDIR MINUTE article? MERIDIEM? ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
       ],
