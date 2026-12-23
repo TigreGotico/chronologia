@@ -212,3 +212,8 @@ def test_neighbour_readings(lang, text, start, end):
 def test_nl_minutes_after_the_hour(text, hour, minute):
     start, _ = _read("nl", text)
     assert (start.hour, start.minute) == (hour, minute)
+
+
+def test_a_24_hour_end_is_not_moved_by_the_evening():
+    got = extract_timespan("von 12 bis 14 Euro am Abend", "de", A13)
+    assert got is None or got.span.start.datetime().hour >= 12

@@ -408,6 +408,8 @@ def _evening_or_night(name: str) -> bool:
 
 def _evening_meridiem(spec: LangSpec, word: str) -> bool:
     """Whether the clock's part-of-day word names an evening or a night."""
+    if word in spec.connectors.get("meridiem_twelve_noon", ()):
+        return False
     name = spec.dayparts.get(word)
     return (word in spec.connectors.get("meridiem_evening", ())
             or name is not None and _evening_or_night(name))
@@ -474,7 +476,7 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
         # the midnight that ends the named day; the other small hours move on
         # only when they have passed
-        if ends_day or _small_night_hour(name, new_hour) and (
+        if new_hour == 0 or _small_night_hour(name, new_hour) and (
                 anchor is None
                 or new_start.datetime() < anchor.replace(tzinfo=None)):
             new_start = new_start + timedelta(days=1)
@@ -2986,8 +2988,9 @@ class Resolver:
                         and _hour_in_daypart("night", hour + 12)):
                     hour += 12
                 # noon is in no evening: "12 abends" and "halb eins abends"
-                # are past midnight
-                if (off == 12 and hour == 12
+                # are past midnight. A meridiem that the engine adds to a
+                # range bound (no extent in the text) says nothing
+                if (off == 12 and hour == 12 and meridiem.char_start is not None
                         and _evening_meridiem(self.spec, meridiem.text)):
                     hour = 0
         return hour, minute, second

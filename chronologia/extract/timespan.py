@@ -783,7 +783,11 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band):
             for b in read[3:5]):
         return None
     span = _fit_band(read[0], band)
-    return None if span is None else (span, read)
+    # an end written past 12 is on the 24-hour clock: the band moves nothing
+    if span is None or (read[4].span.start.hour >= 13 and span.start
+                        != _rebase(read[0], band.start).start):
+        return None
+    return span, read
 
 
 def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
