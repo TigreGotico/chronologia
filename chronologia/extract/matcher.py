@@ -1310,6 +1310,11 @@ class ConstructionMatcher:
                     if ("DAYPART" in slots and _counted_plural_daypart(
                             tokens, slots["DAYPART"].index, self.spec)):
                         continue
+                    if (name == "calendar_date" and "MONTH" in slots
+                            and "DAY" not in slots and "YEAR" not in slots
+                            and not self._month_homograph_licensed(
+                                tokens, slots["MONTH"].index)):
+                        continue
                     # "the last TWO days of the month" is not "the 2nd day of the
                     # month": a rel-marker ("last"/"next"/"this") sitting UNCONSUMED
                     # immediately before a scoped-ordinal match means the number is a
@@ -1496,6 +1501,35 @@ class ConstructionMatcher:
                     cand.precedence)
             flagged.append(cand)
         return flagged
+
+    def _month_homograph_licensed(self, tokens: Tuple[Token, ...],
+                                  at: int) -> bool:
+        """Whether the month word at ``at``, with no day or year, reads as the
+        month.
+
+        A word the locale lists in ``marker_month_homograph.voc`` is also a
+        common word: Persian "می" is May and the prefix of the continuous verb
+        ("می کشد", it takes), written apart from its verb.  The prefix always
+        leads a verb, so the word is the month after the month noun ("ماه
+        می"), at the end of the text or clause ("تا می"), or before a
+        relative marker ("می آینده"), the year noun ("می سال آینده"), "until"
+        or "and" ("از می تا ژوئن").
+        Every other month word is always the month.
+        """
+        connectors = self.spec.connectors
+        if tokens[at].text not in connectors.get("month_homograph",
+                                                 frozenset()):
+            return True
+        if at > 0 and self.spec.units.get(tokens[at - 1].text) == "month":
+            return True
+        after = at + 1
+        if after == len(tokens) or tokens[after].break_before:
+            return True
+        if (tokens[after].text in self.spec.rel_markers
+                or self.spec.units.get(tokens[after].text) == "year"):
+            return True
+        return tokens[after].text in (connectors.get("until", frozenset())
+                                      | connectors.get("and", frozenset()))
 
     def _flag_counted_hours(self, tokens: Tuple[Token, ...],
                             cands: List[MatchCandidate]) -> List[MatchCandidate]:
