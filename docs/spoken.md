@@ -46,6 +46,16 @@ except ValueError as err:
     print(err)   # day 31 does not exist in month 2
 ```
 
+## Yesterday, today and tomorrow
+
+`spoken_date` takes `now`. A full date that is the day before `now`, the day of `now` or the day after `now` gives the day word alone. The word is the first one that the reader of the language has for that day. Every other date reads in full.
+
+| Call, with `today = date(2026, 12, 15)` | Result |
+| :--- | :--- |
+| `spoken_date("en", day=16, month=12, year=2026, now=today)` | tomorrow |
+| `spoken_date("pt-PT", day=15, month=12, year=2026, now=today)` | hoje |
+| `spoken_date("en", day=20, month=12, year=2026, now=today)` | December twentieth twenty twenty-six |
+
 ## Lengths of time
 
 `spoken_duration(tag, seconds)` says a length of time. It takes seconds or a `timedelta`. `speech=False` gives the clock form.
@@ -308,7 +318,7 @@ print(spoken_time("en", 9, 15, clock="12h", style="phrase"))                  # 
 print(spoken_time("en", 9, 45, clock="12h", style="phrase"))                  # quarter to ten
 print(spoken_time("en", 8, 35, clock="12h", style="phrase"))                  # twenty-five to nine
 print(spoken_time("en", 8, 22, clock="12h", style="phrase"))                  # twenty-two minutes past eight
-print(spoken_time("en", 17, 45, clock="12h", style="phrase", period=True))    # quarter to six in the evening
+print(spoken_time("en", 17, 45, clock="12h", style="phrase", period=True))    # quarter to six in the afternoon
 print(spoken_time("en", 11, 45, clock="12h", style="phrase", period=True))    # quarter to twelve in the morning
 print(spoken_time("en", 12, 0, clock="12h", period=True))                     # noon
 print(spoken_time("en-AU", 12, 0, clock="12h", period=True))                  # midday
@@ -540,7 +550,7 @@ print(spoken_time("kab", 1, 30, clock="12h", style="phrase"))                 # 
 print(spoken_time("kab", 7, 45, clock="12h", style="phrase"))                 # ttmanya ɣir ṛṛbeɛ
 print(spoken_time("kab", 9, 55, clock="12h", style="phrase"))                 # lɛecṛa ɣir xemsa
 print(spoken_time("kab", 9, 40, clock="12h", style="phrase"))                 # lɛecṛa ɣir ɛecrin
-print(spoken_time("kab", 8, 7, clock="12h", style="phrase"))                  # ttmanya u sebɛa
+print(spoken_time("kab", 8, 7, clock="12h", style="phrase"))                  # ttmanya u sebɛa n ddqayeq
 print(spoken_time("kab", 10, 0, clock="12h", style="phrase", period=True))    # lɛecṛa n tṣebḥit
 print(spoken_time("kab", 12, 0, clock="12h", period=True))                    # ttnac n uzal
 ```

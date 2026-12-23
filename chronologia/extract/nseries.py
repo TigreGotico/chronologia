@@ -519,13 +519,31 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                                <= c2 * _DUR_UNIT_SECONDS[u2]) else (u2, c2)
         _add(low[0], -low[1])
         consumed.add(e1)
+    year_cues = set(spec.months) | set(spec.seasons) | year_forms | _words("in")
+    before_a_year = (of_words | definite) - year_cues  # it "nel" is an article and an "in" word
+
+    def _year_of_a_date(at):
+        # "marzo de 2027 hasta 3000 horas", "en el 2027 hasta 3000 horas"
+        at -= 1
+        while at >= 0 and tokens[at].text in before_a_year:
+            at -= 1
+        return at >= 0 and tokens[at].text in year_cues
+
     # A duration range ("3 to 5 days") reads as its upper bound, since the return type is one
     # ``timedelta``; the lower bound and its separator are folded in, not left in the remainder.
     for k in range(1, n - 1):
-        if (k not in consumed and tokens[k].text in _RANGE_TO
-                and k - 1 not in consumed and tokens[k - 1].is_number
-                and k + 1 in consumed):
+        low, high = tokens[k - 1], tokens[k + 1]
+        if k - 1 in consumed or not low.is_number or k + 1 not in consumed:
+            continue
+        if k not in consumed and tokens[k].text in _RANGE_TO:
             consumed.update((k - 1, k))
+            continue
+        # a lower bound that alone would read as a year; "2027 a las 21 horas" is no range
+        led = k > 1 and tokens[k - 2].text in between
+        if (tokens[k].text in (to_words | and_words if led else to_words)
+                and high.is_number and 1000 <= low.value < high.value
+                and not _year_of_a_date(k - 1)):
+            consumed.update((k - 2, k - 1, k) if led else (k - 1, k))
     # A duration-marking preposition directly before the duration ("for 90 minutes") is glue: fold it in.
     # It reuses the ``recur_for`` vocabulary and must sit immediately before the earliest consumed token
     # ("meet for lunch in 90 minutes" stays in the remainder). "in" is excluded: it marks an offset.

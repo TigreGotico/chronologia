@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Kami ada rapat pukul 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Kami ada rapat	
+Besok museum buka pukul 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	museum buka	
+Saya ke dokter tanggal 14.	none			wrong?
+Konsernya tanggal 3 Maret.	2018-03-03T00:00:00	2018-03-04T00:00:00	Konsernya tanggal	
+Dia pindah ke sini pada tahun 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Dia pindah ke sini pada tahun	
+Sampai jumpa hari Jumat.	2017-06-27T13:04:00	2017-07-01T00:00:00	jumpa	wrong?
+Toko buka dari Senin sampai Jumat.	2017-07-03T00:00:00	2017-07-08T00:00:00	Toko buka	
+Perjalanan itu memakan waktu tiga hari.	none			
+Paketnya tiba dalam 5 hari.	2017-07-02T13:04:00	2017-07-03T13:04:00	Paketnya tiba	
+Saya akan menelepon besok malam.	2017-06-28T18:00:00	2017-06-29T00:00:00	Saya akan menelepon	
+Rapat dengan klien kita pindahkan ke jam tiga lewat seperempat sore ini, ya.	2017-06-28T03:00:00	2017-06-28T03:01:00	Rapat dengan klien kita pindahkan ke lewat seperempat sore ini, ya	wrong?
+Tolong catat bahwa jadwal penyiraman taman hari ini sudah diatur pukul setengah enam pagi.	2017-06-27T05:30:00	2017-06-27T05:31:00	Tolong catat bahwa jadwal penyiraman taman sudah diatur	
+Tolong ingatkan saya menyiram tanaman di balkon hari ini pukul enam lewat seperempat sore, ya.	2017-06-27T06:00:00	2017-06-27T06:01:00	Tolong ingatkan saya menyiram tanaman di balkon lewat seperempat sore, ya	wrong?
+Tolong pesankan meja di restoran dekat kantor untuk kita hari ini pukul setengah tujuh malam, ya.	2017-06-27T18:30:00	2017-06-27T18:31:00	Tolong pesankan meja di restoran dekat kantor untuk kita ya	
+Nanti sore kami akan menjemput nenek di stasiun kereta.	2017-06-27T15:00:00	2017-06-27T18:00:00	kami akan menjemput nenek di stasiun kereta	
+Nanti sore aku mau mampir ke toko buku dekat kampus, kamu mau ikut?	2017-06-27T15:00:00	2017-06-27T18:00:00	aku mau mampir ke toko buku dekat kampus, kamu mau ikut	
+Kami berencana makan bersama di warung sate dekat alun-alun nanti malam.	2017-06-27T18:00:00	2017-06-28T00:00:00	Kami berencana makan bersama di warung sate dekat alun-alun	
+Tolong ingatkan aku untuk menelepon Ibu jam sepuluh malam ini, ya.	2017-06-27T22:00:00	2017-06-27T22:01:00	Tolong ingatkan aku untuk menelepon Ibu ini, ya	
+Tolong ingatkan aku untuk menelepon Ibu hari ini jam delapan malam, ya.	2017-06-27T20:00:00	2017-06-27T20:01:00	Tolong ingatkan aku untuk menelepon Ibu ya	
+Kami berencana mengunjungi nenek di Bandung pada hari Rabu.	2017-06-28T00:00:00	2017-06-29T00:00:00	Kami berencana mengunjungi nenek di Bandung pada	
+Kami berencana memperbaiki sepeda tua milik Kakek pada hari Minggu.	2017-07-02T00:00:00	2017-07-03T00:00:00	Kami berencana memperbaiki sepeda tua milik Kakek pada	
+Besok, hari Rabu, kita jadi berangkat ke pasar ikan pagi-pagi, kan?	2017-06-28T00:00:00	2017-06-29T00:00:00	kita jadi berangkat ke pasar ikan pagi-pagi, kan	
+Jangan lupa, besok hari Rabu kita sudah harus menyerahkan laporan itu ke kantor pusat.	2017-06-28T00:00:00	2017-06-29T00:00:00	Jangan lupa kita sudah harus menyerahkan laporan itu ke kantor pusat	
+Jangan lupa, besok hari Rabu kita sudah harus menyerahkan laporan keuangan kepada direktur.	2017-06-28T00:00:00	2017-06-29T00:00:00	Jangan lupa kita sudah harus menyerahkan laporan keuangan kepada direktur	
+Pameran lukisan di balai desa berlangsung sore ini dari pukul dua sampai pukul enam.	2017-06-28T02:00:00	2017-06-28T06:01:00	Pameran lukisan di balai desa berlangsung sore ini	wrong?
+Pameran lukisan di galeri kecil itu berlangsung sore ini dari pukul lima sampai pukul delapan.	2017-06-27T17:00:00	2017-06-27T20:01:00	Pameran lukisan di galeri kecil itu berlangsung	
+Pameran lukisan karya seniman muda itu akan dibuka untuk umum dari hari Selasa sampai Rabu minggu depan.	2017-07-04T00:00:00	2017-07-06T00:00:00	Pameran lukisan karya seniman muda itu akan dibuka untuk umum	
+Festival layang-layang di pantai itu biasanya berlangsung selama dua hari penuh.	none			
+Lagu pembuka yang dimainkan band itu ternyata berlangsung selama enam menit penuh tanpa jeda.	none			
+Rebus telur setengah matang cukup memakan waktu tujuh menit saja, jadi jangan ditinggal terlalu lama.	none			
+Pasar kaget di ujung gang kami selalu ramai setiap Senin pukul tujuh pagi.	2017-07-03T07:00:00	2017-07-03T07:01:00	Pasar kaget di ujung gang kami selalu ramai setiap	
+Klub catur di balai warga selalu berkumpul setiap hari Rabu pukul sepuluh pagi.	2017-06-28T10:00:00	2017-06-28T10:01:00	Klub catur di balai warga selalu berkumpul setiap	
+Empat hari lagi, kami akan mulai merenovasi dapur rumah nenek.	2017-07-01T13:04:00	2017-07-02T13:04:00	kami akan mulai merenovasi dapur rumah nenek	
+Empat hari lagi, kakak saya akan pindah ke rumah barunya di Bandung.	2017-07-01T13:04:00	2017-07-02T13:04:00	kakak saya akan pindah ke rumah barunya di Bandung	
+Empat hari lagi, kakak saya akan pindah ke apartemen barunya di Bandung.	2017-07-01T13:04:00	2017-07-02T13:04:00	kakak saya akan pindah ke apartemen barunya di Bandung	
+Jangan lupa jemput adikmu di tempat les pukul tiga sore nanti, ya.	2017-06-27T15:00:00	2017-06-27T15:01:00	Jangan lupa jemput adikmu di tempat les nanti, ya	
+Paket buku yang kupesan akhirnya tiba kemarin sore di rumah nenek.	2017-06-26T15:00:00	2017-06-26T18:00:00	Paket buku yang kupesan akhirnya tiba di rumah nenek	
+Kami berencana mengunjungi nenek besok sambil membawa kue buatan sendiri.	2017-06-28T00:00:00	2017-06-29T00:00:00	Kami berencana mengunjungi nenek sambil membawa kue buatan sendiri	
+Kami akan meluncurkan pameran lukisan itu enam hari lagi pukul enam sore.	2017-07-03T18:00:00	2017-07-03T18:01:00	Kami akan meluncurkan pameran lukisan itu	
+Kita bertemu di taman kota tiga hari lagi pukul lima sore untuk latihan paduan suara.	2017-06-30T17:00:00	2017-06-30T17:01:00	Kita bertemu di taman kota untuk latihan paduan suara	
+Kami sekeluarga berencana pulang kampung untuk merayakan Hari Natal bersama nenek di Medan.	2017-12-25T00:00:00	2017-12-26T00:00:00	Kami sekeluarga berencana pulang kampung untuk merayakan bersama nenek di Medan	
+Dua hari setelah Hari Natal, kami berencana mendaki gunung bersama teman-teman lama dari kampung.	2017-12-27T00:00:00	2017-12-28T00:00:00	kami berencana mendaki gunung bersama teman-teman lama dari kampung	
+Nenek menitipkan lima butir telur asin untuk dibawa pulang ke rumah paman.	none			
+Nenek membawa empat keranjang mangga dari kebun untuk dibagikan kepada para tetangga.	none			
+Nenek membawa enam toples kue kering dari kampung untuk dibagikan kepada para tetangga.	none			
+Ibu baru saja membeli dua karung beras di pasar karena persediaan di dapur sudah hampir habis.	none			
+Nenek baru saja memetik tiga buah mangga matang dari pohon di belakang rumah untuk kita makan bersama.	none			
+Nenek baru saja memetik sembilan buah mangga dari pohon di belakang rumah untuk dibagikan kepada tetangga.	none			
+Suatu pagi di musim hujan, nenekku tiba-tiba memutuskan untuk menanam pohon mangga di halaman belakang.	2017-06-27T00:00:00	2017-06-27T10:00:00	Suatu di musim hujan, nenekku tiba-tiba memutuskan untuk menanam pohon mangga di halaman belakang	wrong?
+Pada suatu pagi di musim hujan, nenek saya menemukan seekor anak kucing yang menggigil di bawah pohon mangga.	2017-06-27T00:00:00	2017-06-27T10:00:00	Pada suatu di musim hujan, nenek saya menemukan seekor anak kucing yang menggigil di bawah pohon mangga	wrong?
+Suatu pagi di musim hujan, nenek saya pernah bercerita tentang sungai kecil di belakang rumahnya yang dulu jernih sekali.	2017-06-27T00:00:00	2017-06-27T10:00:00	Suatu di musim hujan, nenek saya pernah bercerita tentang sungai kecil di belakang rumahnya yang dulu jernih sekali	wrong?
+Masa kucingmu bisa membuka pintu kulkas sendiri?	none			
+Anak-anak itu menggambar bulan sabit berwarna perak di dinding kelas mereka.	none			
+Gigi susu adik saya akhirnya tanggal ketika ia menggigit apel merah yang keras itu.	none			
