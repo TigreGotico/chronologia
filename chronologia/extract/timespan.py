@@ -1046,8 +1046,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                 and abs(there[0].start - here[0].start) == timedelta(days=2))
 
     def shared_day(left_tok, right_tok, right_span, pieces):
-        return _shared_day(folded(left_tok), folded(right_tok), right_span,
-                           pieces, endpoint, daily, spec)
+        # only the words that the right clock reads: the sentence may be long
+        stop = max((p[1] for p in pieces), default=0)
+        read = tuple(t for t in right_tok
+                     if t.char_start is not None and t.char_start < stop)
+        return _shared_day(folded(left_tok), folded(read), right_span,
+                           endpoint, daily, spec)
 
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
@@ -1862,13 +1866,11 @@ def _clock_head(sub, spec):
     return end, hour
 
 
-def _shared_day(left_tok, right_tok, right_span, pieces, endpoint, daily,
-                spec):
+def _shared_day(left_tok, right_tok, right_span, endpoint, daily, spec):
     """Whether a day after the right clock of a range dates both clocks
     ("from 14:00 to 16:00 on the 14th").
 
-    ``right_span`` and ``pieces`` are the reading of the right clock.  A left
-    end with any other word than a clock has a day or a sense of its own.  A
+    ``right_span`` is the reading of the right clock.  A left end with any other word than a clock has a day or a sense of its own.  A
     day before the right clock ("from 14:00 until christmas at 16:00") and a
     day that moves with the anchor ("from 10pm to 6am tomorrow") are the day
     of the right end only.
@@ -1879,9 +1881,7 @@ def _shared_day(left_tok, right_tok, right_span, pieces, endpoint, daily,
     end, hour = _clock_head(right_tok, spec)
     if not end or (hour and not left_hour):
         return False
-    # only the words that the right clock reads: the sentence may be long
-    stop = max((p[1] for p in pieces), default=0)
-    named = tuple(t for t in right_tok[end:] if t.char_start < stop)
+    named = right_tok[end:]
     day = endpoint(named) if named else None
     return (day is not None
             and day[0].end - day[0].start == timedelta(days=1)
