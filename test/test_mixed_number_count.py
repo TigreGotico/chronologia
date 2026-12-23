@@ -140,3 +140,11 @@ def test_a_minute_and_a_day_are_whole_numbers():
     assert _span("at 9 1 1/2 hours", "en") == (
         "2017-06-27T21:00", "1 1/2 hours")
     assert _span("in may, 1 1/2 hours daily", "en")[0] == "2018-05-01T00:00"
+
+
+@pytest.mark.xfail(strict=True, reason="#1984")
+@pytest.mark.parametrize("lang,text", [
+    ("en", "one day 1 1/2 hours"), ("es", "un día 1 1/2 horas"),
+])
+def test_a_unit_counted_by_a_spelled_one_is_no_date_1984(lang, text):
+    assert _length(text, lang) == (timedelta(days=1, minutes=90), "")
