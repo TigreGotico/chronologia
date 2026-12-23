@@ -34,13 +34,15 @@ Both endpoints resolve in the **same** frame: the future preference is applied t
 
 A cross-year span like "from december 28 to january 3" simply rolls the *end* into the following year so it never inverts. Any endpoint that resolves to a date works. Bare dates, dates with years and holidays ("from christmas to new year's day") all compose, in dash form too ("july 20 - july 25").
 
-Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name:
+Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name. A clock is one minute wide, so "10am" ends at 10:01:
 
 ```python
 span, _ = extract_timespan("from monday 9am to friday 10am", "en",
                            datetime(2026, 12, 9, 10))
 print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
 ```
+
+Give each weekday its own clock. "monday to friday 9 to 5" does not read as the hours of five days. With "today" or "tomorrow" at one end and a clock at both, one end loses its day ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
 
 **The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
 

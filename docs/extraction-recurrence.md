@@ -103,10 +103,15 @@ assert extract_recurrence("3 times a day", "en") is None
 assert extract_recurrence("twice a week", "en") is None
 ```
 
-**A count that is not whole** gives no rule. RFC 5545 defines `INTERVAL` and `COUNT` as positive integers, and "every 2 days" is not what "every two and a half days" says. `extract_duration` still reads the length:
+**An interval that is not whole** gives no rule. RFC 5545 defines `INTERVAL` as a positive integer, and "every 2 days" is not what "every two and a half days" says. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`. For days and weeks, `extract_duration` still reads the length:
 
 ```python
-assert extract_recurrence("every two and a half days", "en") is None
+from datetime import timedelta
+from chronologia import extract_duration, extract_recurrence
+
+text = "every two and a half days"
+assert extract_recurrence(text, "en") is None
+assert extract_duration(text, "en").duration == timedelta(days=2, hours=12)
 ```
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:

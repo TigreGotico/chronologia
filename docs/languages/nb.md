@@ -60,7 +60,7 @@ The night word has no entry: `klokka elleve om natta` returns 11:00 rather than 
 
 Four of the five bands ship in the bare and definite forms: `natt`/`natta`/`natten`, `formiddag`/`formiddagen`, `ettermiddag`/`ettermiddagen`, `kveld`/`kvelden`. The `formiddag` is the late morning English cannot name in one word. Bokmålsordboka glosses it as "tid fra morgen til ettermiddag" and "tid mellom frokost og klokka tolv eller middagstid", which is the chart's 10:00-12:00 read loosely.
 
-The `morgen` band reads only in some places, because of the tomorrow-word collision above. `daypart_morgen_nb.voc` and `marker_daypart_after_day.voc` both hold its two words. The word `morgen` needs a weekday: `lørdag morgen` is Saturday from 06:00 to 10:00. Bokmålsordboka gives `mandag morgen` and NAOB gives `lørdag morgen` as examples. The word `tidlig` needs `i dag`, `i morgen` or another day word: `i morgen tidlig` is tomorrow's band and `i dag tidlig` today's. Bokmålsordboka lists both as set phrases, "om morgenen neste dag" and "om morgenen i dag". After a weekday `tidlig` does not read: `lørdag tidlig` is the whole Saturday, with `tidlig` in the remainder.
+The `morgen` band reads only in some places, because of the tomorrow-word collision above. `daypart_morgen_nb.voc` and `marker_daypart_after_day.voc` both hold its two words. The word `morgen` needs a weekday: `lørdag morgen` is Saturday from 06:00 to 10:00. Bokmålsordboka gives `mandag morgen` and NAOB gives `lørdag morgen` as examples. The word `tidlig` needs `i dag`, `i morgen` or another day word: `i morgen tidlig` is tomorrow's band and `i dag tidlig` today's. Bokmålsordboka lists both as set phrases, "om morgenen neste dag" and "om morgenen i dag". After a weekday `tidlig` does not read: `lørdag tidlig` is the whole Saturday, with `tidlig` in the remainder, and `lørdag morgen tidlig` is the whole Saturday too. Write the weekday in full: `lør. morgen` reads as tomorrow, with `lør` in the remainder.
 
 The order `tidlig i morgen` is in neither dictionary, and `tidlig` is also "in good time". The phrase reads as the whole of tomorrow, with `tidlig` in the remainder. `om morgenen` returns nothing, and `morgenen` reads only as the meridiem word after a clock.
 
@@ -172,9 +172,9 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A common word that is no time word reads as a time word. Example (reader `extract_timespan`, lang `nb`, anchor 2017-06-27 13:04): `hei hvordan går det` gives 2017-06-26 00:00 to 2017-06-27 00:00 and `hei hvordan det` left over. [#990](https://github.com/TigreGotico/chronologia/issues/990)
 
-- A weekday with a part of the day in a month gives the first day of the month. Example (reader `extract_timespan`, lang `nb`, anchor 2026-12-09 10:00): `lørdag morgen i januar` gives 2027-01-01 06:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
+- A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `nb`, anchor 2026-12-09 10:00): `lørdag morgen i januar` gives 2027-01-01 06:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
 
-- `morgen` after "this" or "next" reads as the word for tomorrow. Example (reader `extract_timespan`, lang `nb`, anchor 2026-12-09 10:00): `denne morgen` gives 2026-12-10 00:00 to 2026-12-11 00:00. [#1961](https://github.com/TigreGotico/chronologia/issues/1961)
+- `morgen` after a word that is no weekday, such as `denne`, `neste`, `hver` or `god`, reads as the word for tomorrow. Example (reader `extract_timespan`, lang `nb`, anchor 2026-12-09 10:00): `denne morgen` gives 2026-12-10 00:00 to 2026-12-11 00:00 and `denne` left over. [#1961](https://github.com/TigreGotico/chronologia/issues/1961)
 
 ---
 [← Mirandese](mwl.md) · [Home](../index.md) · [Norwegian Nynorsk →](nn.md)
