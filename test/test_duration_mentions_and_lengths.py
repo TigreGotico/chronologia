@@ -67,13 +67,9 @@ def test_compounds_and_unit_words_1210_1211(lang, text, seconds):
 
 
 @pytest.mark.parametrize("lang,text", [
-    # the minutes of a clock time
-    ("da", "fem minutter over fem"), ("nb", "fem minutter over fem"),
-    ("en", "five minutes past five"), ("nl", "een kwartier over vijf"),
-    # rates and lengths from an anchor
+    # rates
     ("en", "two days a year"),
     ("de", "drei Tage pro Monat"),
-    ("en", "a week from this month"),
     ("en", "2 hours a day"), ("en", "an hour a week"),
     ("en", "three times a week"),
     # day words
@@ -81,7 +77,7 @@ def test_compounds_and_unit_words_1210_1211(lang, text, seconds):
     ("en", "the day after tomorrow"),
     ("en", "the day before yesterday at 9"),
 ])
-def test_names_no_length_1913_1533_1326(lang, text):
+def test_names_no_length_1533_1326(lang, text):
     assert extract_duration(text, lang, anchor=A) is None
 
 
@@ -158,7 +154,7 @@ def test_result_spans_1242(lang, text, spans, remainder):
     ("es", "10 minutos para 2 personas", 600),
     ("de", "3 Tage im Jahr 2020", 3 * 86400),
 ])
-def test_near_misses_of_the_clock_and_rate_rules_stay_lengths(lang, text, seconds):
+def test_near_misses_of_the_rate_rules_stay_lengths(lang, text, seconds):
     assert _seconds(text, lang) == seconds
 
 
@@ -166,7 +162,6 @@ def test_near_misses_of_the_clock_and_rate_rules_stay_lengths(lang, text, second
     ("en", "-1 hour and 30 minutes"), ("en", "a century egg"),
     ("en", "he scored a century"), ("en", "the half century mark"),
     ("es", "un siglo de oro"), ("da", "et århundrede gammelt hus"),
-    ("en", "five minutes past five in the evening"),
     ("en", "flight 0012 days"),
 ])
 def test_near_misses_of_the_sign_and_article_rules_name_no_length(lang, text):
@@ -252,8 +247,6 @@ def test_a_word_that_also_means_on_the_makes_no_rate(lang, text, seconds):
     ("da", "halvandet århundrede", 150),
     ("en", "2 millennia", 2000),
     ("en", "two and a half millennia", 2500),
-    ("tr", "2 yüzyıl", 200),
-    ("ru", "2 века", 200),
     ("ru", "5 веков", 500),
     ("es", "19 siglos", 1900),
 ])
@@ -280,6 +273,7 @@ def test_spans_survive_replace_and_make():
     ("be", "пачатак 21 стагоддзя"), ("hr", "početkom 21 stoljeća"),
     ("az", "XXI əsr"), ("az", "21 əsr"), ("fil", "ika-21 siglo"),
     ("tr", "2. yüzyıl"), ("ru", "II века"), ("id", "5 abad"),
+    ("tr", "2 yüzyıl"), ("ru", "2 века"),
     ("es", "20 siglo"), ("en", "20 century"),
 ])
 def test_an_ordinal_or_shared_form_century_is_no_length(lang, text):
@@ -288,3 +282,123 @@ def test_an_ordinal_or_shared_form_century_is_no_length(lang, text):
 
 def test_minutes_to_a_number_stay_a_length():
     assert _seconds("add 5 minutes to 10", "en") == 300
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1913")
+@pytest.mark.parametrize("lang,text", [
+    ("da", "fem minutter over fem"), ("nb", "fem minutter over fem"),
+    ("en", "five minutes past five"), ("nl", "een kwartier over vijf"),
+    ("en", "five minutes past five in the evening"),
+])
+def test_minutes_of_a_clock_time_1913_still_read(lang, text):
+    assert extract_duration(text, lang, anchor=A) is None
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1533")
+def test_a_length_from_an_anchor_1533_still_reads():
+    assert extract_duration("a week from this month", "en", anchor=A) is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    # an ordinal, written with a bare number or a form that is also a singular
+    ("ru", "2 век"), ("ru", "во 2 веке"), ("ru", "в 4 веке до нашей эры"),
+    ("ru", "история 3 века"), ("ru", "монета 2 века"),
+    ("ru", "2 тысячи лет и 3 века"),
+    ("uk", "у 2 столітті"), ("uk", "церква 4 століття"),
+    ("be", "у 3 стагоддзі"), ("pl", "w 2 wieku"), ("pl", "2 wiek"),
+    ("pl", "w 4 wieku przed naszą erą"), ("cs", "ve 4 století"),
+    ("de", "im 4 Jahrhundert"), ("de", "2 Jahrhundert nach Christus"),
+    ("da", "det 4 århundrede"), ("da", "i 4 århundrede"),
+    ("es", "el 3 siglo"), ("fr", "au 4 siècle"), ("fr", "le 4 siècle"),
+    ("it", "nel 4 secolo"), ("en", "in the 4 century"),
+    ("en", "a painting from 2 century BC"), ("sr", "u 4 veku"),
+    ("sr", "crkva 4 veka"), ("hr", "crkva iz 4 stoljeća"),
+    ("bg", "през 4 век"), ("bg", "2 век"), ("tr", "4 yüzyıl"),
+    ("el", "τον 4 αιώνα"), ("fi", "4 vuosisata"), ("is", "á 4 öld"),
+    ("is", "saga 2 aldar"), ("lv", "4 gadsimtā"), ("lt", "4 amžiuje"),
+    ("lt", "4 amžiaus pilis"), ("hu", "4 század"), ("az", "4 əsr"),
+    # a plural that closes a list or a range
+    ("ru", "музыка 19 и 20 веков"), ("ru", "архитектура 18-19 веков"),
+    ("ru", "искусство 15 и 16 веков"), ("sr", "umetnost 19 i 20 vekova"),
+    ("en", "18 and 19 centuries"), ("fr", "les 19 et 20 siècles"),
+    ("es", "los siglos 18 y 19"),
+    # Roman numerals and ordinals
+    ("fr", "les XIXe et XXe siècles"), ("fr", "aux 19e et 20e siècles"),
+    ("it", "i secoli XIX e XX"), ("en", "the 18th and 19th centuries"),
+    ("de", "im 19. und 20. Jahrhundert"), ("de", "vom 18. bis 20. Jahrhunderts"),
+    ("nl", "in de 19e en 20e eeuwen"), ("da", "i det 18. og 19. århundreder"),
+    # rates
+    ("en", "3 days a year later"), ("en", "two weeks a month later"),
+    ("en", "it lasted 2 days a week after the wedding"),
+    ("en", "wait 2 hours per day 3"), ("es", "estuve fuera 3 días por Semana Santa"),
+])
+def test_review_rows_with_no_length(lang, text):
+    assert extract_duration(text, lang, anchor=A) is None
+
+
+@pytest.mark.parametrize("lang,text,seconds", [
+    ("es", "2 días de esta semana estuve enfermo", 2 * 86400),
+    ("es", "trabajé 3 días de este mes", 3 * 86400),
+    ("pt", "trabalhei 3 dias desta semana", 3 * 86400),
+    ("pt", "2 dias deste mês", 2 * 86400), ("gl", "2 días desta semana", 2 * 86400),
+    ("fr", "3 jours de cette semaine", 3 * 86400),
+    ("fr", "j'ai travaillé 3 jours de ce mois", 3 * 86400),
+    ("it", "2 giorni di questa settimana", 2 * 86400),
+    ("it", "2 giorni da questa settimana", 2 * 86400),
+    ("ca", "2 dies d'aquesta setmana", 2 * 86400),
+    ("ca", "2 dies de la setmana", 2 * 86400),
+    ("nl", "2 dagen van deze week", 2 * 86400),
+    ("nl", "2 dagen vanaf deze week", 2 * 86400),
+    ("de", "2 Tage von dieser Woche", 2 * 86400),
+    ("de", "drei Tage ab dieser Woche", 3 * 86400),
+    ("sv", "2 dagar från denna vecka", 2 * 86400),
+    ("sv", "2 dagar av denna vecka", 2 * 86400),
+    ("da", "2 dage fra denne uge", 2 * 86400),
+    ("da", "2 dage af denne uge", 2 * 86400),
+    ("ro", "2 zile din această săptămână", 2 * 86400),
+    ("ru", "2 дня с этой недели", 2 * 86400),
+    ("ru", "2 дня из этой недели", 2 * 86400),
+    ("pl", "2 dni z tego tygodnia", 2 * 86400),
+    ("en", "I was sick for 3 days from this month", 3 * 86400),
+    ("en", "3 days from this week", 3 * 86400),
+    ("es", "2 horas por año nuevo", 7200),
+    ("es", "espera 5 minutos y 30", 300), ("es", "5 minutos y 20", 300),
+    ("es", "5 minutos y 20 segundos", 320), ("fr", "5 minutes et 20", 300),
+    ("it", "5 minuti e 20", 300), ("pt", "5 minutos e 20", 300),
+    ("ca", "5 minuts i 20", 300), ("ro", "5 minute și 20", 300),
+    ("de", "warte 10 Minuten nach 5", 600), ("en", "10 minutes after 5", 600),
+    ("nl", "10 minuten over 5", 600), ("en", "add 5 minutes to 10", 300),
+    ("en", "5 minutes to 9", 300),
+    ("de", "zwei Stunden am Tag vorher", 7200),
+    ("de", "zwei Stunden am Tag, als er kam", 7200),
+    ("es", "2 horas al día próximo", 7200),
+    ("sv", "3 dagar i veckan som gick", 3 * 86400),
+    ("nb", "vi jobbet 5 timer i uken som gikk", 5 * 3600),
+    ("da", "podcast på 30 minutter om året der gik", 1800),
+    ("da", "vi talte i 2 timer om dagen i går", 7200),
+    ("da", "2 timer om dagen før sengetid", 7200),
+    ("en", "remind me every month for 2 hours", 7200),
+    ("en", "5 minutes every month and 3 hours", 185 * 60),
+])
+def test_review_rows_that_stay_lengths(lang, text, seconds):
+    assert _seconds(text, lang) == seconds
+
+
+def test_a_schedule_length_beside_two_rates():
+    # 27 June 2017 plus three months is 27 September: 92 days
+    assert _seconds("1 hour a day, 5 days a week, for 3 months", "en") \
+        == 92 * 86400
+
+
+@pytest.mark.parametrize("lang,text,years", [
+    ("es", "1 siglo", 100), ("da", "1 århundrede", 100),
+    # "after 20 centuries": веков is no singular form, so a true count
+    ("ru", "после 20 веков", 2000),
+    ("fr", "2 millenaires", 2000), ("hy", "5 հազարամյակներ", 5000),
+    ("eo", "5 jarcentoj", 500), ("mwl", "5 seclos", 500),
+    ("an", "5 sieglos", 500), ("lt", "2 amžiai", 200),
+])
+def test_century_plurals(lang, text, years):
+    assert _seconds(text, lang) == _century(years)

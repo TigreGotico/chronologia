@@ -54,6 +54,8 @@ _DUR_CALENDAR_MONTHS = {unit: _CALENDAR_UNIT_MONTHS[unit]
                                      "millennium")}
 # A singular century or millennium after a number above one is an ordinal ("20 век", "il 20 secolo").
 _DUR_ORDINAL_PRONE = ("century", "millennium")
+# A Roman numeral, with the ordinal ending it may carry ("XIXe").
+_ROMAN_ORDINAL = r"[IVXLCDM]+(e|er|re|ème|eme|o|º|ª|°|ᵉ|th|st|nd|rd)?"
 # The periods a rate is counted per ("two days a year").
 _RATE_PERIODS = ("day", "week", "fortnight", *_DUR_CALENDAR_MONTHS)
 
@@ -291,44 +293,19 @@ def _spaced_compound(tokens, j, text, spec) -> Optional[int]:
     return None
 
 
-def _is_clock_after(tokens, unit_at, spec, text) -> bool:
-    """A "past" word and an hour that ends the phrase, or has a daypart after
-    it: the count is the minutes of a clock time ("five past five in the
-    evening"). A "to" word also gives a target ("add 5 minutes to 10"), and
-    another word may be the noun of the number, so those stay lengths.
-    """
-    n = len(tokens)
-    if unit_at + 2 >= n or spec.clock_dirs.get(tokens[unit_at + 1].text) != 1:
-        return False
-    hour = tokens[unit_at + 2]
-    if not (hour.is_number and hour.value is not None and 0 <= hour.value <= 24):
-        return False
-    rest = text[hour.char_end:].strip().lower()
-    glue = _article_words(spec).union(*(spec.connectors.get(name, ())
-                                        for name in ("in", "of", "at", "on")))
-    while rest.split(" ", 1)[0] in glue and " " in rest:
-        rest = rest.split(" ", 1)[1].lstrip()
-    closers = (*spec.dayparts, *spec.meridiems, *spec.named_days,
-               *spec.connectors.get("oclock", ()))
-    return not rest or rest[0] in ".,;:!?)" or any(
-        re.match(re.escape(w) + r"(?!\w)", rest) for w in closers)
-
-
 def _rate_parts(tokens, parts, text, spec) -> Tuple[set, set]:
     """What states a rate: the indices of the ``parts`` to drop, and of the
     period tokens ("twice a month") that are no unread length.
 
-    A rate is the length right before "per" and a period ("2 hours per week"),
-    a period counted as a length after a "times" word ("twice a day"), or a
-    length before "from this week". ``marker_rate_per`` holds only words that
-    always state a rate; "am Tag" and "al día" read as plain lengths.
+    A rate is the length right before "per" and a period ("2 hours per week")
+    or a period counted as a length after a "times" word ("twice a day").
+    ``marker_rate_per`` holds only words that always state a rate; "am Tag"
+    and "al día" read as plain lengths.
     """
     words = [t.text for t in tokens]
     per = spec.connectors.get("rate_per", frozenset())
     times = (spec.connectors.get("recur_count", frozenset())
              | spec.connectors.get("recur_rate", frozenset()))
-    from_words = spec.connectors.get("from", frozenset())
-    deixis = spec.connectors.get("thisdeixis", frozenset())
     and_words = _and_words(spec)
     drop, periods = set(), set()
 
@@ -353,8 +330,6 @@ def _rate_parts(tokens, parts, text, spec) -> Tuple[set, set]:
     for k in range(1, len(tokens)):
         if spec.units.get(words[k]) not in _RATE_PERIODS:
             continue
-        if k >= 2 and words[k - 1] in deixis and words[k - 2] in from_words:
-            drop.update(i for i, p in enumerate(parts) if p.end <= k - 2)
         start = k - 1
         if not start or words[start] not in per:
             continue
@@ -588,21 +563,34 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                    for start, end in clock_spans)
 
     plurals = spec.connectors.get("unit_plural", frozenset())
+    list_words = and_words | {"-", "\u2013"} | {
+        words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
+        if len(words) == 1}
+
+    def _closes_a_list(number):
+        # "19 и 20 веков", "18-19 веков": the last number of a list or a range
+        # of ordinals.
+        k = number.index - 1
+        if k >= 0 and tokens[k].text in list_words:
+            k -= 1
+        return k >= 0 and tokens[k].is_number
 
     def _reads_as_count(number, value, surface):
-        # of a century or millennium.  "XXI", "ika-21" and "21." are
-        # ordinals.  A form that is also a singular counts only up to four
-        # ("2 века"); "19 века" is the 19th century's.
+        # of a century or millennium.  "XXI", "XIXe", "ika-21" and "21." are
+        # ordinals.  Above one, only a plural that is no singular form counts:
+        # "2 века" and "4 century" are also how an ordinal is written.
         written = text[number.char_start:number.char_end]
         before = text[:number.char_start]
-        if (re.fullmatch("[IVXLCDM]+", written)
+        if (re.fullmatch(_ROMAN_ORDINAL, written)
                 or any(c.isdigit() for c in written)
                 and any(c.isalpha() for c in written)
                 or before.endswith("-") and before[-2:-1].isalpha()
                 or written.endswith(".")
                 or text[number.char_end:][:1] == "."):
             return False
-        return value <= 4 or surface in plurals
+        if value <= 1 or not value.is_integer():
+            return True
+        return surface in plurals and not _closes_a_list(number)
 
     parts = []
     in_words = _words("in", "offset_lead")
@@ -787,10 +775,6 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             if unit == "hour" and count_tok is not None and _clock_reads(
                     count_tok.index, j):
                 i += 1
-                continue
-            if unit in ("minute", "quarter_hour") and _is_clock_after(
-                    tokens, j, spec, text):
-                i = j + 1
                 continue
             if article_one in definite:
                 # "the day after tomorrow" names a day

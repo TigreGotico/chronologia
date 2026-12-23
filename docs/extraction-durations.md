@@ -122,9 +122,7 @@ assert [m.char_span for m in whole] == [(16, 44)]
 
 Each of these gives `None`:
 
-- the minutes of a clock time: "five minutes past five", "five past five in the evening". The hour must end the phrase, or have a daypart, a meridiem, "o'clock" or a day word after it.
 - a rate: "two days a year", "drei Tage pro Monat". See below.
-- a length from an anchor: "a week from this month".
 - a day word: "the day after tomorrow".
 - a count with a minus sign: "-1 uur".
 - a century or millennium as an ordinal: "siglo 21", "XXI століття", "19 века".
@@ -133,7 +131,7 @@ Each of these gives `None`:
 ```python
 from chronologia import extract_duration
 
-for text in ["five minutes past five", "two days a year",
+for text in ["two days a year",
              "the day after tomorrow"]:
     assert extract_duration(text, "en") is None
 ```
@@ -158,7 +156,7 @@ assert result.duration == timedelta(hours=2)
 
 ## Centuries and millennia
 
-A count of centuries reads after any number only with a form that is a plural and no singular: "19 siglos", "5 веков". Another form reads as a count up to four: "2 века", "2 yüzyıl". With a larger number it names no length, because "19 века" is "of the 19th century". A Roman numeral or an ordinal is never a count.
+Above one, a count of centuries reads only with a form that is a plural and no singular: "19 siglos", "5 веков". Another form is also how an ordinal is written, so "2 века", "2 yüzyıl" and "4 century" name no length. A plural that closes a list or a range ("19 и 20 веков", "18-19 веков") names no length. A Roman numeral or an ordinal is never a count.
 
 ## How many dates? `extract_timespans`
 
