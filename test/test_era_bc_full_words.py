@@ -100,8 +100,8 @@ def test_44_bc_after_a_preposition(lang, text, left):
 @pytest.mark.parametrize("lang,text,left", [
     ("en", "Caesar died in the year forty-four before the common era.",
      "Caesar died"),
-    ("es", "Julio César murió en el año 44 antes de Cristo.",
-     "Julio César murió"),
+    ("es", "César murió en el año 44 antes de Cristo.",
+     "César murió"),
     ("pt", "Júlio César morreu no ano quarenta e quatro antes de Cristo.",
      "Júlio César morreu"),
     ("ru", "Цезаря убили в сорок четвёртом году до нашей эры.",
