@@ -176,8 +176,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A date built from two parts loses one of them. [#1034](https://github.com/TigreGotico/chronologia/issues/1034)
 
-- A spelled range of time units reads the first number as the year 2000. Example (reader `extract_event`, lang `pt`, anchor 2026-01-30 10:00): `de dois mil a três mil dias` gives start 2000-01-01 00:00, length 4320000 min, no summary. [#1053](https://github.com/TigreGotico/chronologia/issues/1053)
-
 
 - A day range with a relative-month end reads as the whole month. Example (reader `extract_timespan`, lang `pt`, anchor 2026-01-30 10:00): `desde o dia 3 até ao 5 do mês que vem` gives 2026-02-01 00:00 to 2026-03-01 00:00 and `3 5 do` left over. [#1230](https://github.com/TigreGotico/chronologia/issues/1230)
 

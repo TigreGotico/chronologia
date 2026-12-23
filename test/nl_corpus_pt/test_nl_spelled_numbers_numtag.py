@@ -254,17 +254,15 @@ def test_a_currency_in_the_next_sentence_measures_no_number():
 
 @pytest.mark.parametrize("lang, text, length, rest", [
     ("en", "between two thousand and three thousand days",
-     timedelta(days=3000), "between two thousand and"),
+     timedelta(days=3000), ""),
     ("en", "between two thousand and three thousand hours",
-     timedelta(hours=3000), "between two thousand and"),
-    ("pt", "entre dois mil e três mil dias", timedelta(days=3000),
-     "entre dois mil e"),
+     timedelta(hours=3000), ""),
+    ("pt", "entre dois mil e três mil dias", timedelta(days=3000), ""),
 ])
 def test_a_range_of_time_units_holds_no_year_and_adds_no_thousand(
         lang, text, length, rest):
-    """The first number of a range of units folds into a number, so the
-    duration reader takes the second number alone, as on origin/dev, and no
-    "thousand" of the first number adds to it."""
+    """The length is the upper bound of the range: the lower bound is part of
+    the range, and no "thousand" of it adds to the length."""
     assert extract_timespans(text, lang, _FRIDAY) == []
     found = extract_duration(text, lang, anchor=_FRIDAY)
     assert (found.duration, found.remainder) == (length, rest)
