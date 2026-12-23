@@ -61,7 +61,7 @@ print(spoken_duration("en", 90061, speech=False))  # 1d 1:01:01
 
 The words give the size of the length only, so the sentence around them says its direction. The display form of a negative length starts with "-". A fraction of a second rounds half up. Polish, Russian and Ukrainian drop it. The parts join with a bare space ("two minutes forty-three seconds"), as the `nice_duration` of ovos-date-parser joins them. Arabic joins them with "و".
 
-A language with no duration data raises `UnsupportedForm`: CLDR 47 has no unit nouns for Aragonese, Kabyle, Mirandese and Occitan. A count with no sourced wording raises it too: an Arabic number of days above 100 that ends in 01 or 02, or whose number word ends in a dual (200, 2000), and a whole number of millions of days in Asturian and Galician.
+A language with no duration data raises `UnsupportedForm`: CLDR 47 gives no full singular and plural nouns for Aragonese, Kabyle, Mirandese and Occitan. A count with no sourced wording raises it too: an Arabic number of days above 100 that ends in 01 or 02, or whose number word ends in a dual (200, 2000), and a whole number of millions of days in Asturian and Galician.
 
 ## A clock time
 

@@ -171,7 +171,7 @@ def test_plural_day_and_hour(tag):
     ("pl", 22 * 3600, "dwadzieścia dwie godziny"),
     ("cs", 11 * DAY, "jedenáct dnů"),
     ("cs", 14 * DAY, "čtrnáct dnů"),
-    # Internetová jazyková příručka: "dvacet jeden den" or "dvacet jedna dnů"
+    # Internetová jazyková příručka: "dvacet jeden žák" or "dvacet jedna žáků"; the noun here is "den"
     ("cs", 21 * DAY, "dvacet jedna dnů"),
     ("cs", 22 * DAY, "dvacet dva dnů"),
     ("ar", 0, "صفر ثانية"),
