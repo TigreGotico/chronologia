@@ -3273,8 +3273,9 @@ def _recur_every(ctx):
             if saw_article and t[i].text in ctx.spec.season_quantifiers:
                 continue
             # A count of a multi-word working-day noun gives no rule (ruling
-            # 41), and an ordinal with no period names none either.  The one-word class noun keeps its interval
-            # reading ("every other weekday").
+            # 41), and an ordinal with no period names none either.  The
+            # one-word class noun keeps its interval reading ("every other
+            # weekday").
             if width > 1 and (interval != 1 or num_val is not None):
                 # "every tenth business day of every quarter" is one phrase;
                 # only an "and" opens another rule
