@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Turime susitikimą 9 valandą.	none			wrong?
+Rytoj muziejus atsidaro 10 valandą.	2017-06-28T00:00:00	2017-06-29T00:00:00	muziejus atsidaro 10 valandą	wrong?
+14 dieną einu pas gydytoją.	none			wrong?
+Koncertas yra kovo 3 dieną.	none			wrong?
+Jis čia atsikraustė 1998 metais.	none			wrong?
+Pasimatysime penktadienį.	2017-06-30T00:00:00	2017-07-01T00:00:00	Pasimatysime	
+Parduotuvė dirba nuo pirmadienio iki penktadienio.	2017-07-03T00:00:00	2017-07-08T00:00:00	Parduotuvė dirba	
+Kelionė trunka tris dienas.	none			
+Siunta atvyks po 5 dienų.	2017-07-02T13:04:00	2017-07-03T13:04:00	Siunta atvyks	
+Paskambinsiu tau rytoj vakare.	2017-06-28T18:00:00	2017-06-29T00:00:00	Paskambinsiu tau	
+Susitikimą su klientu perkėliau į šiandien, ketvirtį šešių po pietų.	2017-06-27T00:00:00	2017-06-28T00:00:00	Susitikimą su klientu perkėliau į ketvirtį šešių po pietų	wrong?
+Šiandien be ketvirčio trys po pietų užsukite į biblioteką atsiimti rezervuotų knygų.	2017-06-27T00:00:00	2017-06-28T00:00:00	be ketvirčio trys po pietų užsukite į biblioteką atsiimti rezervuotų knygų	wrong?
+Sodo laistymo sistemą šiandien nustačiau įsijungti ketvirtį septynių ryto, kol dar vėsu.	2017-06-27T00:00:00	2017-06-28T00:00:00	Sodo laistymo sistemą nustačiau įsijungti ketvirtį septynių ryto, kol dar vėsu	wrong?
+Vandentiekio patikrinimas mūsų laiptinėje buvo paskirtas šiandien ketvirtį devintos ryto.	2017-06-27T00:00:00	2017-06-28T00:00:00	Vandentiekio patikrinimas mūsų laiptinėje buvo paskirtas ketvirtį devintos ryto	wrong?
+Ar jau nusprendei, ką vilkėsi rytojaus vestuvėse?	none			wrong?
+Mano sesuo vakar pagaliau išsikraustė į naują butą prie upės.	2017-06-26T00:00:00	2017-06-27T00:00:00	Mano sesuo pagaliau išsikraustė į naują butą prie upės	
+Kaimynės šuo šįryt vėl iškasė visus mano tulpių svogūnėlius sode.	none			wrong?
+Susitikimą su odontologu perkėliau į šiandien, trečią valandą po pietų.	2017-06-27T00:00:00	2017-06-28T00:00:00	Susitikimą su odontologu perkėliau į trečią valandą po pietų	wrong?
+Susitikimą su kaimynais dėl kiemo remonto paskyriau šiandien dešimtą valandą vakaro.	2017-06-27T00:00:00	2017-06-28T00:00:00	Susitikimą su kaimynais dėl kiemo remonto paskyriau dešimtą valandą vakaro	wrong?
+Sekmadienį ketinu aplankyti močiutę kaime ir padėti jai sode.	2017-07-02T00:00:00	2017-07-03T00:00:00	ketinu aplankyti močiutę kaime ir padėti jai sode	
+Mama jau iškepė pyragą rytdienos šventei, todėl prašė vaikų jo neliesti.	2017-06-28T00:00:00	2017-06-29T00:00:00	Mama jau iškepė pyragą šventei, todėl prašė vaikų jo neliesti	
+Kitos savaitės penktadienį pagaliau išsiruošime prie ežero su visa šeima.	2017-07-07T00:00:00	2017-07-08T00:00:00	pagaliau išsiruošime prie ežero su visa šeima	
+Šį penktadienį pagaliau susitiksime su seneliais sode ir kartu skinsime braškes.	2017-06-30T00:00:00	2017-07-01T00:00:00	pagaliau susitiksime su seneliais sode ir kartu skinsime braškes	
+Praėjusį sekmadienį su močiute kepėme obuolių pyragą, o jo kvapas sklido po visą kiemą.	2017-07-02T00:00:00	2017-07-03T00:00:00	Praėjusį su močiute kepėme obuolių pyragą, o jo kvapas sklido po visą kiemą	wrong?
+Šiandien po pietų susirinkimas vyks nuo ketvirtos iki penktos valandos.	2017-06-27T00:00:00	2017-06-28T00:00:00	po pietų susirinkimas vyks nuo ketvirtos iki penktos valandos	wrong?
+Mūsų kavinė bus uždaryta remontui nuo kitos savaitės pirmadienio iki antradienio imtinai.	2017-07-03T00:00:00	2017-07-05T00:00:00	Mūsų kavinė bus uždaryta remontui imtinai	
+Mūsų bibliotekos skaitykla bus uždaryta nuo kitos savaitės ketvirtadienio iki penktadienio imtinai.	2017-07-06T00:00:00	2017-07-08T00:00:00	Mūsų bibliotekos skaitykla bus uždaryta imtinai	
+Kiaušinį reikia virti tris minutes, kad trynys liktų minkštas.	none			
+Mūsų kaimo vasaros šventė šiemet truks dešimt dienų, tad spėsime ir pasišokti, ir pailsėti.	2017-06-01T00:00:00	2017-09-01T00:00:00	Mūsų kaimo šventė šiemet truks dešimt dienų, tad spėsime ir pasišokti, ir pailsėti	
+Mūsų kaimo vasaros šventė šiemet truks septynias dienas, tad spėsime ir pasišokti, ir pailsėti.	2017-06-01T00:00:00	2017-09-01T00:00:00	Mūsų kaimo šventė šiemet truks septynias dienas, tad spėsime ir pasišokti, ir pailsėti	
+Mano senelis kiekvieną šeštadienį aštuntą valandą ryto eina į turgų šviežios duonos.	2017-07-01T00:00:00	2017-07-02T00:00:00	Mano senelis kiekvieną aštuntą valandą ryto eina į turgų šviežios duonos	wrong?
+Mūsų bibliotekoje kiekvieną antradienį dešimtą valandą ryto vaikams garsiai skaitomos pasakos.	2017-06-27T00:00:00	2017-06-28T00:00:00	Mūsų bibliotekoje kiekvieną dešimtą valandą ryto vaikams garsiai skaitomos pasakos	wrong?
+Rytoj ryte kaimynas žadėjo pagaliau nupjauti žolę savo sode.	2017-06-28T06:00:00	2017-06-28T12:00:00	kaimynas žadėjo pagaliau nupjauti žolę savo sode	
+Mūsų naujoji biblioteka duris lankytojams atvers po šešių dienų.	2017-07-03T13:04:00	2017-07-04T13:04:00	Mūsų naujoji biblioteka duris lankytojams atvers	
+Po penkių dienų mūsų kaimynai pagaliau grįš iš atostogų prie jūros.	2017-07-02T13:04:00	2017-07-03T13:04:00	mūsų kaimynai pagaliau grįš iš atostogų prie jūros	
+Transliacija prasidės 16 val. UTC, tad pasiruoškite iš anksto.	none			wrong?
+Mano sesuo poryt atvažiuos iš Klaipėdos su visa šeima.	2017-06-29T00:00:00	2017-06-30T00:00:00	Mano sesuo atvažiuos iš Klaipėdos su visa šeima	
+Mūsų kaimynė poryt žada atnešti šviežių braškių iš savo sodo.	2017-06-29T00:00:00	2017-06-30T00:00:00	Mūsų kaimynė žada atnešti šviežių braškių iš savo sodo	
+Susitikime prie ežero po trijų dienų dešimtą valandą vakaro, kai jau bus vėsiau.	2017-06-30T13:04:00	2017-07-01T13:04:00	Susitikime prie ežero dešimtą valandą vakaro, kai jau bus vėsiau	wrong?
+Mūsų sodo kaimynai kviečia visus į braškių šventę po penkių dienų trečią valandą po pietų.	2017-07-02T13:04:00	2017-07-03T13:04:00	Mūsų sodo kaimynai kviečia visus į braškių šventę trečią valandą po pietų	wrong?
+Praėjus dviem dienoms po Kalėdų, mūsų šeima ketina išvykti slidinėti į kalnus.	none			wrong?
+Per Naujuosius metus su draugais ketiname užkopti į kalną ir pasitikti pirmąją metų saulę.	none			wrong?
+Močiutė iš turgaus parnešė tris didelius agurkus ir tuoj pat ėmė juos raugti.	none			
+Močiutė iš turgaus parnešė keturis didelius agurkus ir tuoj pat ėmė juos rauginti.	none			
+Močiutė iš turgaus parnešė keturis didelius agurkus, nors žadėjo pirkti tik pomidorų.	none			
+Močiutė iš turgaus parnešė septynis didelius obuolius ir iškart pažadėjo iškepti pyragą.	none			
+Močiutė iš turgaus parnešė vienuolika raudonų obuolių ir liepė mums juos pasidalyti po lygiai.	none			
+Močiutė į turgų nusinešė dešimt stiklainių naminės aviečių uogienės ir grįžo tuščiomis rankomis.	none			
+Vieną rudens rytą kaimyno šuo netikėtai parsivedė namo pasiklydusį ožiuką.	2017-09-01T06:00:00	2017-09-01T12:00:00	Vieną kaimyno šuo netikėtai parsivedė namo pasiklydusį ožiuką	wrong?
+Senelis mėgdavo pasakoti, kaip vieną miglotą rudens rytą prie upės jis netikėtai sutiko briedį.	2017-09-01T06:00:00	2017-09-01T12:00:00	Senelis mėgdavo pasakoti, kaip vieną miglotą prie upės jis netikėtai sutiko briedį	wrong?
+Kažkurį miglotą rudens rytą senelis nusivedė mane prie ežero ir parodė, kaip tyliai užmesti meškerę.	2017-09-01T06:00:00	2017-09-01T12:00:00	Kažkurį miglotą senelis nusivedė mane prie ežero ir parodė, kaip tyliai užmesti meškerę	wrong?
+Močiutės kieme auganti sena liepa visa skamba nuo bičių dūzgimo.	2017-07-01T00:00:00	2017-08-01T00:00:00	Močiutės kieme auganti sena visa skamba nuo bičių dūzgimo	wrong?
+Ant seno beržo šakos tupėjo juodas kovas ir garsiai kranksėjo į praeivius.	2018-03-01T00:00:00	2018-04-01T00:00:00	Ant seno beržo šakos tupėjo juodas ir garsiai kranksėjo į praeivius	wrong?
+Senoji liepa prie bažnyčios taip kvepia, kad bitės neatsitraukia nuo jos žiedų.	2017-07-01T00:00:00	2017-08-01T00:00:00	Senoji prie bažnyčios taip kvepia, kad bitės neatsitraukia nuo jos žiedų	wrong?

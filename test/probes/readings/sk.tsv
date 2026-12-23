@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Zajtra mám stretnutie o piatej	2017-06-28T05:00:00	2017-06-28T05:01:00	mám stretnutie	
+Zajtra sa múzeum otvára o 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	sa múzeum otvára	
+K lekárovi idem 14.	none			wrong?
+Koncert je 3. marca.	2018-03-03T00:00:00	2018-03-04T00:00:00	Koncert je	
+Prisťahoval sa sem v roku 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Prisťahoval sa sem v	
+Uvidíme sa v piatok.	2017-06-30T00:00:00	2017-07-01T00:00:00	Uvidíme sa	
+Obchod je otvorený od pondelka do piatka.	2017-07-03T00:00:00	2017-07-04T00:00:00	Obchod je otvorený od do piatka	wrong?
+Cesta trvá tri dni.	none			
+Balík príde o 5 dní.	2017-07-02T13:04:00	2017-07-03T13:04:00	Balík príde	
+Zavolám ti zajtra večer.	2017-06-28T18:00:00	2017-06-28T22:00:00	Zavolám ti	
+Budík som si dnes nastavil na štvrť na osem ráno, a aj tak som zaspal.	2017-06-27T07:15:00	2017-06-27T07:16:00	Budík som si nastavil na a aj tak som zaspal	
+Do denníka údržby som dnes zapísal, že výpadok servera začal o štvrť na tri v noci.	2017-06-27T13:04:00	2017-06-28T00:00:00	denníka údržby som zapísal, že výpadok servera začal o štvrť na tri v noci	wrong?
+Do kalendára si poznač, že dnešné vyzdvihnutie balíka bolo dohodnuté na pol ôsmej ráno.	2017-06-27T13:04:00	2017-06-28T07:31:00	kalendára si poznač, že dnešné vyzdvihnutie balíka bolo dohodnuté na	wrong?
+Nastav v zázname čas výpadku elektriny na dnes o pol tretej ráno, nech to technici vidia.	2017-06-27T02:30:00	2017-06-27T02:31:00	Nastav v zázname čas výpadku elektriny nech to technici vidia	
+Mama večer upečie jahodový koláč pre susedov.	2017-06-27T18:00:00	2017-06-27T22:00:00	Mama upečie jahodový koláč pre susedov	
+Večer sa s kamarátmi chystáme na koncert do starého mesta.	2017-06-27T18:00:00	2017-06-27T22:00:00	sa s kamarátmi chystáme na koncert do starého mesta	
+Poobede sa konečne pustím do upratovania tej preplnenej pivnice.	none			wrong?
+Stretneme sa pred kinom o ôsmej večer, tak nemeškaj, lebo film začína presne.	2017-06-27T20:00:00	2017-06-27T20:01:00	Stretneme sa pred kinom tak nemeškaj, lebo film začína presne	
+Stretnutie s klientom som presunula na šiestu popoludní, takže sa dnes uvidíme až potom.	2017-06-27T18:00:00	2017-06-27T18:01:00	Stretnutie s klientom som presunula na takže sa dnes uvidíme až potom	
+Na včerajšom koncerte v parku sme sa zabávali až do zotmenia.	none			wrong?
+V nedeľu sa chystáme s deťmi na bicykloch k jazeru, ak nebude pršať.	2017-07-02T00:00:00	2017-07-03T00:00:00	sa chystáme s deťmi na bicykloch k jazeru, ak nebude pršať	
+Hneď v najbližší pondelok idem konečne k zubárovi, tak mi drž palce.	2017-07-03T00:00:00	2017-07-04T00:00:00	Hneď v najbližší idem konečne k zubárovi, tak mi drž palce	
+Už túto nedeľu konečne vyrazíme s deťmi na chatu, takže dúfam, že nebude pršať.	2017-07-02T00:00:00	2017-07-03T00:00:00	Už konečne vyrazíme s deťmi na chatu, takže dúfam, že nebude pršať	
+Už túto sobotu konečne vyrazíme s deťmi k jazeru, tak dúfam, že nám počasie vyjde.	2017-07-01T00:00:00	2017-07-02T00:00:00	Už konečne vyrazíme s deťmi k jazeru, tak dúfam, že nám počasie vyjde	
+Stretnutie s novými kolegami potrvá dnes poobede od štvrtej do piatej.	2017-06-27T00:00:00	2017-06-28T00:00:00	Stretnutie s novými kolegami potrvá poobede od štvrtej do piatej	wrong?
+Dnes poobede od piatej do deviatej bude v knižnici prebiehať čítanie rozprávok pre deti.	2017-06-27T00:00:00	2017-06-28T00:00:00	poobede od piatej do deviatej bude v knižnici prebiehať čítanie rozprávok pre deti	wrong?
+Porada vedenia potrvá dnes popoludní od jednej do tretej, takže si nechajte telefóny vypnuté.	2017-06-27T12:00:00	2017-06-27T18:00:00	Porada vedenia potrvá od jednej do tretej, takže si nechajte telefóny vypnuté	wrong?
+Cesta autobusom z dediny do mesta trvá zvyčajne desať minút, ak nie je zápcha.	none			
+Oprava strechy na našej chalupe potrvá podľa majstra približne dva dni, ak nebude pršať.	none			
+Cesta pešo z našej kancelárie na poštu trvá zhruba päť minút, takže to stihneš ešte pred obedom.	none			
+Moja babka chodí každú nedeľu o desiatej ráno do kostola na omšu.	2017-07-02T10:00:00	2017-07-02T10:01:00	Moja babka chodí každú do kostola na omšu	wrong?
+Môj sused si každú sobotu o deviatej ráno umýva auto pred domom, aj keď prší.	2017-07-01T09:00:00	2017-07-01T09:01:00	Môj sused si každú umýva auto pred domom, aj keď prší	wrong?
+Naša nová knižnica sa otvorí pre verejnosť o štyri dni.	2017-07-01T13:04:00	2017-07-02T13:04:00	Naša nová knižnica sa otvorí pre verejnosť	
+Zajtra popoludní sa s babkou vyberieme na trh po čerstvé jahody.	2017-06-28T12:00:00	2017-06-28T18:00:00	sa s babkou vyberieme na trh po čerstvé jahody	
+Naša nová kaviareň na rohu ulice otvára svoje dvere už o štyri dni.	2017-07-01T13:04:00	2017-07-02T13:04:00	Naša nová kaviareň na rohu ulice otvára svoje dvere už	
+Večer o ôsmej sa stretneme pred divadlom, tak nezabudni vstupenky.	2017-06-27T20:00:00	2017-06-27T20:01:00	sa stretneme pred divadlom, tak nezabudni vstupenky	
+Moja sestra mi včera konečne vrátila požičaný stan.	2017-06-26T00:00:00	2017-06-27T00:00:00	Moja sestra mi konečne vrátila požičaný stan	
+Babka nám o päť dní prinesie z dediny košík čerstvých jahôd.	2017-07-02T13:04:00	2017-07-03T13:04:00	Babka nám prinesie z dediny košík čerstvých jahôd	
+Stretneme sa o dva dni o šiestej popoludní pri fontáne na námestí.	2017-06-29T18:00:00	2017-06-29T18:01:00	Stretneme sa pri fontáne na námestí	
+Stretneme sa o dva dni o ôsmej večer pred divadlom, tak nezabudni lístky.	2017-06-29T20:00:00	2017-06-29T20:01:00	Stretneme sa pred divadlom, tak nezabudni lístky	
+Tri dni po Novom roku sa so susedmi vyberieme na bežky do Vysokých Tatier.	none			wrong?
+Dva dni pred Božím narodením si s babkou upečieme medovníky a celý byt bude voňať škoricou.	2017-06-25T13:04:00	2017-06-26T13:04:00	Božím narodením si s babkou upečieme medovníky a celý byt bude voňať škoricou	wrong?
+Na trhu som kúpila tri zrelé melóny, lebo vyzerali neodolateľne.	none			
+Na poličke v kuchyni stálo sedem hrnčekov, z ktorých každý mal inú farbu.	none			
+Na stole v kuchyni ležalo sedem zrelých broskýň, ktoré babka priniesla z trhu.	none			
+Na poličke v starej kuchyni stálo sedem zaprášených pohárov s domácim lekvárom.	none			
+Na poličke v kuchyni stojí šesť zaprášených pohárov, ktoré po babke nikto nechce vyhodiť.	none			
+Na stole v kuchyni zostali už len štyri jablká, tak si radšej jedno vezmi, kým ich deti nezjedia.	none			
+Jedného zimného rána sme sa zobudili a celá dolina bola zasypaná snehom.	none			
+Jedného hmlistého jesenného rána sa dedko rozhodol, že konečne opraví starý plot za stodolou.	none			
+Jedného hmlistého rána sme s dedkom vyšli do lesa a pri potoku sme narazili na čerstvé stopy líšky.	none			
+Keď som vyliezla z jazera, bola mi taká zima, že mi drkotali zuby.	2017-12-01T00:00:00	2018-03-01T00:00:00	Keď som vyliezla z jazera, bola mi taká že mi drkotali zuby	wrong?
+Tá disonantná malá sekunda v úvode piesne mi vždy naženie zimomriavky.	none			
+Zavri, prosím, to okno, lebo mi je strašná zima a čaj mi už úplne vychladol.	2017-12-01T00:00:00	2018-03-01T00:00:00	Zavri, prosím, to okno, lebo mi je strašná a čaj mi už úplne vychladol	wrong?
