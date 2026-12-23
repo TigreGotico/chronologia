@@ -225,6 +225,19 @@ def merge_multiword(tokens: Tuple[Token, ...],
     return tuple(out)
 
 
+def _sign_leading_count(tokens: Tuple[Token, ...], text: str,
+                        spec: LangSpec) -> Tuple[Token, ...]:
+    """A minus written onto a count that opens the text and counts a unit is a
+    sign, not a bullet ("-1 uur"): the count is no number, as mid-text.
+    """
+    if (len(tokens) < 2 or not tokens[0].is_number or tokens[0].char_start != 1
+            or text[0] not in "-\u2212" or tokens[1].text not in spec.units):
+        return tokens
+    signed = text[:tokens[0].char_end]
+    return (replace(tokens[0], text=signed, raw=signed, is_number=False,
+                    value=None, char_start=0),) + tokens[1:]
+
+
 def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """The pre-match stream *before* number folding: tokenize + normalise,
     with the number layer attached (:func:`~chronologia.extract.numlayer.attach`).
@@ -236,7 +249,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     sub-slice can be folded on its own afterwards (:func:`fold_tokens`).
     """
     tokens = TemporalNormaliser(spec).normalise(
-        Tokenizer(spec.tokenizer).tokenize(text))
+        _sign_leading_count(Tokenizer(spec.tokenizer).tokenize(text),
+                            text, spec))
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
     return attach(tokens, text, spec.number_lang or spec.lang)

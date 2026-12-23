@@ -74,8 +74,6 @@ These are wrong or lossy outputs, not refusals, and each is reproducible with `e
 
 A leading bare `a` is stranded whenever `a las` introduces a time. `a las tres e meya` gives the right 03:30 but leaves `a` in the remainder. So do `a las tres e quarto` and `a las 15:30`. The at-marker file lists `las` but not the two-word `a las`, so the preposition orphans. The value is correct. The span does not cover the phrase.
 
-`a las nueu de maitín` gives 09:00 and strands `maitín`. The morning file lists `maitin` unaccented, and the unaccented form parses cleanly, but Aragonese Wikipedia writes `maitín` far more often than `maitin`. The accented spelling is the common one and the locale does not accept it.
-
 `trimestre 3 2020` returns the whole of 2020 with `trimestre 3` stranded. This is the worst shape a result can take: a plausible span over the wrong unit, with the words that named the real unit thrown away.
 
 `a las tres i meya` returns 03:00 with `i meya` stranded. `i` is not an Aragonese conjunction and is not in the locale. The input is arguably not Aragonese. But the engine answers it with a wrong-hour span rather than refusing.
@@ -124,8 +122,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
-
-- A part of the day after a clock or a weekday stays in the remainder. Example (reader `extract_timespan`, lang `an`, anchor 2017-06-27 13:04): `a las 9 d'o maitín` gives 2017-06-27 21:00 to 2017-06-27 21:01 and `maitín` left over. [#1200](https://github.com/TigreGotico/chronologia/issues/1200)
 
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `an`, anchor 2017-06-27 13:04): `pasau manyana` gives 2017-06-28 00:00 to 2017-06-29 00:00 and `pasau` left over. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 
