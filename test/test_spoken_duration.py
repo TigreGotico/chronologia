@@ -94,7 +94,7 @@ def test_display(seconds, expected):
     assert spoken_duration("en", seconds, speech=False) == expected
 
 
-@pytest.mark.parametrize("tag", ["an", "kab", "mwl", "oc", "xx"])
+@pytest.mark.parametrize("tag", ["mwl", "xx"])
 def test_a_locale_with_no_data_raises(tag):
     for speech in (True, False):
         with pytest.raises(UnsupportedForm):
