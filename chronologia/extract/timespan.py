@@ -4178,7 +4178,8 @@ def _is_this_day(match, spec) -> bool:
             and spec.rel_markers[match.slots["REL_MARKER"].text] == 0)
 
 
-def _compose(resolved, engine, tokens, anchor=None, text=None):
+def _compose(resolved, engine, tokens, anchor=None, text=None,
+             endpoint=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
     Returns ``(res, label_consumed, rep)``:
@@ -4205,7 +4206,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     resolved, apposed = _fold_apposed_weekday(resolved, spec, tokens, text)
     if resolved is None:
         return None, set(), None
-    resolved, counted = _fold_count_weekday(resolved, spec, tokens, text)
+    resolved, counted = _fold_count_weekday(resolved, spec, tokens, text,
+                                            endpoint)
     if resolved is None:
         return None, set(), None
     apposed |= counted
@@ -4414,16 +4416,19 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "friday at 10 in a day": a count after a day and its clock takes neither
-    pinned = [d for d, _r in dates if d.construction != "relative_offset"
-              and any(d.span[1] <= p.span[0] and _adjacent(d, p) for p in pins)]
-    if pinned:
-        dates = [(m, r) for m, r in dates
-                 if m.construction != "relative_offset"
-                 or not any(p.span[0] >= pinned[0].span[1]
-                            and p.span[1] <= m.span[0] for p in pins)]
-        non_weekday_dates = [(m, r) for m, r in dates
-                             if m.construction != "weekday_ref"]
+    # "friday at 10 in a day": a count after a day and its clock takes neither,
+    # and the clocks and day parts after the count belong to it
+    for off in [m for m, _r in dates if m.construction == "relative_offset"]:
+        if any(d.construction != "relative_offset"
+               and d.span[1] <= p.span[0] and p.span[1] <= off.span[0]
+               and _adjacent(d, p) and not _opens_range(p, tokens, spec)
+               for d, _r in dates for p in pins):
+            dates = [(m, r) for m, r in dates if m is not off]
+            clocks = [(m, r) for m, r in clocks if m.span[1] <= off.span[0]]
+            dayparts = [(m, r) for m, r in dayparts
+                        if m.span[1] <= off.span[0]]
+    non_weekday_dates = [(m, r) for m, r in dates
+                         if m.construction != "weekday_ref"]
 
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1
@@ -4709,7 +4714,29 @@ _WEEK_COUNT_UNITS = frozenset({"week", "fortnight"})
 _COUNT_WEEKDAY_LINKS = ("on", "article", "date_article")
 
 
-def _fold_count_weekday(resolved, spec, tokens, text):
+def _opens_range(match, tokens, spec):
+    """Whether a "from" or "between" word stands before ``match``: "9 to 5" in
+    "from 9 to 5" is two hours, not nine minutes to five."""
+    i = match.span[0] - 1
+    return i >= 0 and any(
+        tokens[i].text in spec.connectors.get(key, ())
+        for key in ("from", "between"))
+
+
+def _punctuated(tokens, i, text):
+    """Whether punctuation stands in the text before token ``i``.
+
+    A merged token (fr "il y a", ca "d'aquí a") has no break flag, and a number
+    can hold the full stop of its sentence ("um 10. In zwei Wochen")."""
+    if tokens[i].break_before or text is None:
+        return tokens[i].break_before
+    end, start = tokens[i - 1].char_end, tokens[i].char_start
+    return (tokens[i - 1].is_number and text[end - 1] == "."
+            or any(c in ",;:!?()\n" for c in text[end:start])
+            or _sentence_boundary_between(text, end, start))
+
+
+def _fold_count_weekday(resolved, spec, tokens, text, endpoint=False):
     """A weekday beside a count names that weekday in the period the count
     reaches, or no day.
 
@@ -4751,6 +4778,7 @@ def _fold_count_weekday(resolved, spec, tokens, text):
         return resolved, set()
     (off_match, off_res), (wd_match, wd_res) = offsets[0], weekdays[0]
     (lo, hi) = sorted((off_match.span, wd_match.span))
+    hi_match = off_match if off_match.span == hi else wd_match
     # A word that can join two references ("e", "and") never joins the count
     # to its weekday, even where the locale also lists it as a link.
     links = ({s for key in _COUNT_WEEKDAY_LINKS
@@ -4759,6 +4787,7 @@ def _fold_count_weekday(resolved, spec, tokens, text):
                 for s in spec.connectors.get(key, ())})
     timed = {i for m, _r in resolved
              if m.construction in ("clock_time", "daypart_ref")
+             and not _opens_range(m, tokens, spec)
              for i in range(*m.span)}
     gap = range(lo[1], hi[0])
     between = [i for i in gap if i not in timed]
@@ -4768,8 +4797,13 @@ def _fold_count_weekday(resolved, spec, tokens, text):
     if any(tokens[i].text not in links for i in between):
         return resolved, set()
     if clocked:
-        # "friday at 7, in two weeks we leave": the comma starts another clause
-        if any(tokens[i].break_before for i in range(lo[1], hi[0] + 1)):
+        # "friday at 7, in two weeks we leave": the comma starts another
+        # clause.  A range binds the count to one of its ends only.
+        edge = off_match.span[0] if off_match is hi_match else lo[1]
+        # the full stop of "kl. 7" stands inside the clock
+        if endpoint or _punctuated(tokens, edge, text) or any(
+                tokens[i].break_before for i in gap
+                if i not in timed or i - 1 not in timed):
             return resolved, set()
     elif text is not None and _sentence_boundary_between(
             text, tokens[lo[1] - 1].char_end, tokens[hi[0]].char_start):
@@ -4792,7 +4826,8 @@ def _fold_count_weekday(resolved, spec, tokens, text):
         if wd_match.span[0] < off_match.span[0]:
             return resolved, set()
         if reached.weekday() != target:
-            return None, set()
+            # "in two days at 9 friday gym": the clock keeps the two apart
+            return (resolved if clocked else None), set()
         day = reached
     elif unit in ("month", "year") and sign > 0:
         day = reached + timedelta(days=(target - reached.weekday()) % 7)
@@ -5115,7 +5150,7 @@ def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
     # widen a date carrying the locale's "week of" marker to its whole week
     resolved = _apply_week_of(tokens, resolved, engine.spec)
     res, label_consumed, rep = _compose(resolved, engine, tokens, anchor,
-                                        text)
+                                        text, endpoint)
     if res is None:
         # A day-part+clock meridiem contradiction ("morning at 9pm") --
         # _compose declined the whole reading rather than pick a winner.

@@ -30,8 +30,6 @@ ANCHOR = datetime(2026, 12, 14, 19, 40)
     ("en", "every weekend for 3 weeks", 6),
     # 14 to 23 December: 14-18 and 21-23
     ("es", "todos los días laborables durante 10 días", 8),
-    # 14, 15 and 16 December
-    ("en", "every weekday for 3 days", 3),
     # the weeks of 14 and 28 December
     ("en", "every other weekday for 4 weeks", 10),
     # the weekday range leaves three days of each week
@@ -194,11 +192,28 @@ WORKWEEK = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
     # Saturday 19 and Sunday 20 December hold no weekday
     ("every weekday for 2 days", datetime(2026, 12, 19), WORKWEEK,
      "for 2 days"),
-    # every Tuesday and Wednesday of 14 days, and 6 days from a Thursday
+    # every Tuesday and Wednesday of 14 days
     ("every tuesday and wednesday for 2 weeks", datetime(2026, 12, 17),
      "FREQ=WEEKLY;COUNT=4;BYDAY=TU,WE", ""),
-    ("every tuesday and wednesday for 6 days", datetime(2026, 12, 17),
-     "FREQ=WEEKLY;COUNT=1;BYDAY=TU,WE", ""),
+    # less than a week is the length of the event
+    ("workshop every monday for 2 days", ANCHOR, "FREQ=WEEKLY;BYDAY=MO",
+     "workshop for 2 days"),
+    # Mondays of 14 December 2026 to 13 December 2027
+    ("every monday for a year", ANCHOR, "FREQ=WEEKLY;COUNT=53;BYDAY=MO", ""),
+    # 15-17 and 22-23 December
+    ("every weekday from tuesday to thursday for 10 days", ANCHOR,
+     "FREQ=WEEKLY;COUNT=5;BYDAY=TU,WE,TH", ""),
+    # 14, 16, 18, 22 and 24 December
+    ("every 2 days from monday to friday for 2 weeks", ANCHOR,
+     "FREQ=DAILY;INTERVAL=2;COUNT=5;BYDAY=MO,TU,WE,TH,FR", ""),
+    ("every day from monday to wednesday for 10 days", None,
+     "FREQ=DAILY;BYDAY=MO,TU,WE", "for 10 days"),
+    # five to ten dates, by the day that the three weeks start on
+    ("every other weekday for 3 weeks", None,
+     "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR", "for 3 weeks"),
+    # more dates than a rule can hold
+    ("every day for 300 years", ANCHOR, "FREQ=DAILY", "for 300 years"),
+    ("every weekday for 400 years", ANCHOR, WORKWEEK, "for 400 years"),
     ("every monday for 6 weeks", datetime(2026, 12, 16),
      "FREQ=WEEKLY;COUNT=6;BYDAY=MO", ""),
     ("every week for 6 weeks", datetime(2026, 12, 16),
@@ -220,6 +235,26 @@ def test_a_length_counts_from_the_anchor_day(text, anchor, rule, rest):
     # the comma starts another clause
     ("en", "monday at 7, in two weeks we leave",
      (2026, 12, 21, 7, 0), "in two weeks we leave"),
+    ("da", "fredag kl 10. Om to uger rejser vi",
+     (2026, 12, 18, 10, 0), "Om to uger rejser vi"),
+    ("de", "freitag um 10. In zwei wochen fahren wir",
+     (2026, 12, 18, 10, 0), "In zwei wochen fahren wir"),
+    ("fr", "vendredi à 10 heures, il y a deux semaines on partait",
+     (2026, 12, 18, 10, 0), "il y a deux semaines on partait"),
+    ("ca", "divendres a les 8, d'aquí a dues setmanes marxem",
+     (2026, 12, 18, 8, 0), "d'aquí a dues setmanes marxem"),
+    # what stands after the count belongs to it
+    ("en", "breakfast tomorrow at 8, in three days in the evening we travel",
+     (2026, 12, 15, 8, 0), "breakfast in three days in the evening we travel"),
+    ("en", "monday at 7 and in two weeks at 9",
+     (2026, 12, 21, 7, 0), "and in two weeks at 9"),
+    # 18 December is a Friday
+    ("en", "in four days at 10 friday", (2026, 12, 18, 10, 0), ""),
+    ("da", "mandag kl. 7.30 om to uger", (2026, 12, 28, 7, 30), ""),
+    ("fr", "vendredi à 10 heures il y a deux semaines",
+     (2026, 12, 4, 10, 0), ""),
+    ("ca", "divendres a les 8 d'aquí a dues setmanes",
+     (2027, 1, 1, 8, 0), ""),
     ("en", "friday at 7:30 in two weeks", (2027, 1, 1, 7, 30), ""),
     ("en", "in two weeks at 7 on monday", (2026, 12, 28, 7, 0), ""),
     ("en", "dinner in six days at 10 pm", (2026, 12, 20, 22, 0), "dinner"),
@@ -236,6 +271,9 @@ def test_a_length_counts_from_the_anchor_day(text, anchor, rule, rest):
      (2027, 5, 1, 0, 0), "unha reunión dun mes"),
     ("gl", "dentro dunha hora", (2026, 12, 14, 20, 40), ""),
     ("gl", "dentro dunha quincena", (2026, 12, 28, 19, 40), ""),
+    ("gl", "dentro dunha hora e media hora", (2026, 12, 14, 21, 10), ""),
+    ("gl", "dentro dunha semana, e media ducia de ovos",
+     (2026, 12, 21, 19, 40), "e media ducia de ovos"),
 ])
 def test_a_clock_or_a_count_reads(lang, text, start, rest):
     found = extract_timespan(text, lang, ANCHOR)
@@ -255,6 +293,14 @@ def test_gl_dentro_dunha_hora_e_media_does_not_lose_the_half():
     ("om mandagen kl 7 til juni",
      "FREQ=WEEKLY;UNTIL=20270601T000000;BYDAY=MO;BYHOUR=7", ""),
     ("kl 7 om morgenen om mandagen", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", ""),
+    ("om mandagen klokken halv otte",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7;BYMINUTE=30", ""),
+    ("om mandagen om morgenen kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
+     "om morgenen"),
+    ("tænd lyset om mandagen, kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
+     "tænd lyset"),
+    ("hver dag indtil klokken halv otte", "FREQ=DAILY;UNTIL=20261215T073000",
+     ""),
     ("hver onsdag til jul", "FREQ=WEEKLY;UNTIL=20261225T000000;BYDAY=WE", ""),
 ])
 def test_da_om_mandagen_with_a_bound_is_still_a_habit(text, rule, rest):
@@ -268,6 +314,15 @@ def test_da_om_mandagen_with_a_bound_is_still_a_habit(text, rule, rest):
     ("it", "tutti i giorni feriali e non festivi"),
     ("it", "tutti i giorni feriali e non la domenica"),
     ("fr", "tous les jours ouvrables et non le week-end"),
+    ("it", "tutti i giorni feriali e non a natale"),
+    ("it", "tutti i giorni feriali e non alla domenica"),
+    ("es", "todos los días laborables y festivos no"),
+    ("es", "cada día laborable o no me despierto"),
+    ("es", "cada día laborable y los fines de semana no"),
+    ("es", "cada día laborable y fines de semana alternos"),
+    ("fr", "tous les jours de semaine et un week-end sur deux"),
+    ("en", "every weekday and weekends off"),
+    ("en", "every weekday and a weekend a month"),
 ])
 def test_working_days_and_not_the_others_is_monday_to_friday(lang, text):
     assert _rule(text, lang)[0] == WORKWEEK
@@ -320,7 +375,8 @@ def test_each_working_day_noun(lang, text):
                "ou non"],
     }.items() for rest in rows])
 def test_each_word_that_adds_the_other_days(lang, rest):
-    """One row for each entry of ``marker_weekday_rest*.voc``."""
+    """One row for each entry of ``marker_weekday_rest.voc`` and
+    ``marker_weekday_or_not.voc``."""
     noun = {"es": "todos los días laborables", "it": "tutti i giorni feriali",
             "pt": "todos os dias úteis", "fr": "tous les jours ouvrables",
             "ca": "tots els dies feiners", "gl": "todos os días laborables"}
@@ -332,3 +388,31 @@ def test_each_word_that_adds_the_other_days(lang, rest):
     "handler", "handlede", "handlet", "tal", "tale", "taler", "talte", "talt"])
 def test_da_each_verb_that_takes_om(verb):
     assert _rule(f"{verb} om mandagen kl 7", "da") is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "every tenth business day of every quarter"),
+    ("en", "every fifth working day of every year"),
+    ("en", "every 2 working days each week"),
+    ("en", "check every 2 business days, not every day"),
+    ("es", "cada 2 días laborables los lunes"),
+])
+def test_a_counted_working_day_with_its_own_period_has_no_rule(lang, text):
+    """Only an "and" opens another rule."""
+    assert _rule(text, lang) is None
+
+
+def test_a_count_of_days_and_another_weekday_stay_apart():
+    """Friday is not two days after Monday, so the clock joins neither."""
+    found = extract_timespan("dentist in two days at 9 friday gym at 10", "en",
+                             ANCHOR)
+    start = found[0].start
+    assert (start.year, start.month, start.day) == (2026, 12, 16)
+
+
+def test_from_9_to_5_before_a_count_is_no_minute_of_an_hour():
+    found = extract_timespan(
+        "i work tomorrow from 9 to 5, in three days i rest", "en", ANCHOR)
+    start = found[0].start
+    assert (start.month, start.day) == (12, 15)
+    assert (start.hour, start.minute) != (4, 51)

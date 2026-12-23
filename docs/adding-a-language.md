@@ -370,8 +370,8 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_recur_for.voc` | "for" (as in "every Monday **for** 6 weeks", bounds the rule with a `COUNT`) |
 | `marker_until.voc` | "until" / "till" (as in "every Friday **until** June", bounds the rule with an `UNTIL`) |
 | `marker_weekday.voc` | the class noun "weekday(s)" (as in "every weekday", distinct from any one named weekday). An entry can have more than one word: Spanish `día laborable`, French `jour de semaine` |
-| `marker_weekday_rest.voc` | (optional) the words after that noun that add the other days, so that the rule is daily: Spanish `y festivos`, `o no`. Do not list a bare "and not" |
-| `marker_weekday_rest_final.voc` | (optional) such words that count only where the phrase ends: Italian `e non` |
+| `marker_weekday_rest.voc` | (optional) the words after that noun that name the other days, so that the rule is daily: Spanish `y festivos` |
+| `marker_weekday_or_not.voc` | (optional) "or not" after that noun, read where the phrase ends: Spanish `o no`, Italian `e non` |
 | `marker_weekday_count.voc` | the plural forms of the class noun that name a count ("5 weekdays of the month"), never an ordinal |
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |

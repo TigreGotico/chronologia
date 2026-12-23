@@ -1,0 +1,8 @@
+# "Or not" after "giorni lavorativi": the rule is daily where the phrase ends
+# there.  "non" also excludes the word after it, so "feriali e non festivi"
+# leaves the holidays out.  Treccani, Vocabolario,
+# https://www.treccani.it/vocabolario/non/: "serve a negare o escludere il
+# concetto espresso dal vocabolo cui si premette"; "venga o no, voglia o no".
+e non
+o non
+o no

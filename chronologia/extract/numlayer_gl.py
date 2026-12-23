@@ -33,11 +33,16 @@ def _starts_offset(tokens, i):
     """Whether "dun" or "dunha" at ``i`` counts one unit after "dentro".
 
     Not "dentro dun edificio", "dentro dunha noite" or "dentro dunha hora e
-    media", whose half the offset does not read (chronologia#1967)."""
-    words = [t.text for t in tokens[max(0, i - 1):i + 4]]
-    return (i > 0 and len(words) > 2 and words[0] == "dentro"
-            and words[2] in _UNITS
-            and not (len(words) > 4 and words[3] == "e" and words[4] in _HALF))
+    media", whose half the offset does not read (chronologia#1967).  In "dentro
+    dunha hora e media hora" the half has a unit of its own."""
+    near = tokens[max(0, i - 1):i + 5]
+    words = [t.text for t in near]
+    if i == 0 or len(near) < 3 or words[0] != "dentro" \
+            or words[2] not in _UNITS:
+        return False
+    half = (words[3:4] == ["e"] and words[4:5] and words[4] in _HALF
+            and not any(t.break_before for t in near[3:5]))
+    return not half or words[5:6] != [] and words[5] in _UNITS
 
 
 def split_dun(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:

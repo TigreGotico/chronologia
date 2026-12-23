@@ -52,11 +52,11 @@ assert extract_recurrence("every other weekday", "en")[0].to_string() == (
     "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR")
 ```
 
-The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). A count leaves its words in the remainder, and a later rule still reads: "every 2 working days and every monday" is every Monday.
+The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). A rule after "and" still reads, and the count stays in the remainder: "every 2 working days and every monday" is every Monday.
 
 Two languages also count Saturday, and this reader does not. French labour law counts it as a `jour ouvrable`. Italian `feriale` has both uses: the opening days of an office are Monday to Friday, and a parking sign for `giorni feriali` includes Saturday ([LeGes 2019/3](https://leges.weblaw.ch/it/legesissues/2019/3/l-aggettivo--sabatal_9eeef47eaa.html)). Say "from Monday to Saturday" to include it.
 
-**Working days and the other days** are every day. "Working days and weekends" gives a daily rule. The words of `marker_weekday_rest.voc` ("and holidays", "or not") also give a daily rule in es, it, pt, fr, ca and gl, and they stay in the remainder. "And not" leaves the other days out, so the rule stays Monday to Friday:
+**Working days and the other days** are every day. "Working days and weekends" gives a daily rule. "And holidays" (`marker_weekday_rest.voc`) and "or not" (`marker_weekday_or_not.voc`) also give a daily rule in es, it, pt, fr, ca and gl, and these words stay in the remainder. "And not", "and weekends off" and "and every second weekend" leave days out, so the rule stays Monday to Friday:
 
 ```python
 assert extract_recurrence("todos los días laborables y festivos", "es")[0].to_string() == "FREQ=DAILY"
@@ -86,7 +86,7 @@ assert extract_recurrence("every wednesday at 9:30", "en")[0].to_string() == (
 
 **A trailing bound** folds onto the rule: an `until` marker plus a date sets `UNTIL` ("every friday until june"). A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule: "daily for two weeks" → `COUNT=14` and "every monday for 6 weeks" → `COUNT=6`. An interval steps through the duration from its first day: "every 2 days for 10 days" is days 0, 2, 4, 6 and 8, so `COUNT=5`. A rule with weekdays counts each of them: "every weekday for 2 weeks" → `COUNT=10` and "every monday and friday for 2 weeks" → `COUNT=4`.
 
-A calendar length ("daily for a month") counts from `anchor`. So does a length that is no whole number of weeks, in a rule with weekdays: "every weekday for 10 days" is 6 to 8 dates, by the day it starts on. Without an `anchor`, such a length stays in the remainder. When the text names another start day ("every day starting march 1 for a month"), that count would be wrong. So the bound stays in the remainder and the rule has no `COUNT`. Both markers may be **multi-word** and **postposed**, the marker following the date/duration rather than leading it, because languages express these bounds either way:
+A calendar length ("daily for a month") counts from `anchor`. So does a length that is no whole number of weeks, in a rule with weekdays: "every weekday for 10 days" is 6 to 8 dates, by the day it starts on. Without an `anchor`, such a length stays in the remainder. So does a length of less than a week, because "a workshop every monday for 2 days" gives the length of the workshop, and a length with more than 100,000 dates. When the text names another start day ("every day starting march 1 for a month"), that count would be wrong. So the bound stays in the remainder and the rule has no `COUNT`. Both markers may be **multi-word** and **postposed**, the marker following the date/duration rather than leading it, because languages express these bounds either way:
 
 ```python
 # multi-word leading for-marker (Romanian "timp de", Russian "в течение")
