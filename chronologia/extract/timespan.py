@@ -878,12 +878,17 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
 
 def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     """The range of ``tokens``, moved into the band of a daypart that frames
-    it; the plain reading wins when it already gives the same span."""
+    it; the plain reading wins when it already gives the same span, unless it
+    reads the title word that starts or ends the text."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
-    if got is None or (plain is not None and plain[0] == got[0]):
+    if got is None:
         return plain
-    return got
+    if plain is None or plain[0] != got[0]:
+        return got
+    kept, left = (set(r.casefold().split()) for r in (got[1], plain[1]))
+    edges = {tokens[0].raw.casefold(), tokens[-1].raw.casefold()}
+    return got if edges & (kept - left) else plain
 
 
 def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):

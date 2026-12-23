@@ -216,4 +216,41 @@ def test_nl_minutes_after_the_hour(text, hour, minute):
 
 def test_a_24_hour_end_is_not_moved_by_the_evening():
     got = extract_timespan("von 12 bis 14 Euro am Abend", "de", A13)
-    assert got is None or got.span.start.datetime().hour >= 12
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        dt(2017, 6, 27, 18), dt(2017, 6, 28))
+    assert got.remainder == "12 14 Euro"
+
+
+def test_a_range_in_an_evening_keeps_the_title():
+    got = extract_timespan("Treffen von 10 bis 12 Uhr abends", "de", A13)
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        dt(2017, 6, 27, 22), dt(2017, 6, 28, 0, 1))
+    assert got.remainder == "Treffen"
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/1943")
+def test_nl_a_day_before_a_range_that_ends_at_midnight():
+    got = extract_timespan("vrijdag van 10 tot 12 uur 's avonds", "nl", A13)
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        dt(2017, 6, 30, 22), dt(2017, 7, 1, 0, 1))
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/1946")
+@pytest.mark.parametrize("text, start", [
+    ("am Freitagabend um 12", dt(2017, 7, 1)),
+    ("am Freitagabend um 8", dt(2017, 6, 30, 20)),
+])
+def test_de_weekday_and_day_part_compound(text, start):
+    assert _read("de", text)[0] == start
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/1947")
+@pytest.mark.parametrize("lang, text", [
+    ("de", "Seite 12 heute Abend lesen"),
+    ("en", "read page 12 this evening"),
+])
+def test_a_label_number_is_no_clock(lang, text):
+    assert _read(lang, text) == (dt(2017, 6, 27, 18), dt(2017, 6, 28))
