@@ -546,6 +546,8 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
         entry = _table_entry(minute, digits["table"])
         template = entry["named"] if "named" in entry \
             and _named_hour(hour, rules) else entry["text"]
+        if shown == 0:
+            template = entry.get("zero", template)
         return template.format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)

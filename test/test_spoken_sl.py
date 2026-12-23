@@ -61,7 +61,7 @@ def test_date(fields, expected):
     assert spoken_date("sl", **fields) == expected
 
 
-@pytest.mark.parametrize("hour", range(24))
+@pytest.mark.parametrize("hour", range(1, 24))
 def test_digits(hour):
     word = HOURS_24[hour]
     assert [spoken_time("sl", hour, m) for m in (0, 15, 30, 45)] == [
@@ -70,6 +70,9 @@ def test_digits(hour):
 
 
 @pytest.mark.parametrize("hour,minute,expected", [
+    (0, 0, "nič nič"),
+    (0, 5, "nič nič pet"),
+    (0, 30, "nič trideset"),
     (7, 5, "sedem nič pet"),
     (13, 1, "trinajst nič ena"),
     (18, 42, "osemnajst dvainštirideset"),

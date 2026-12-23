@@ -72,6 +72,8 @@ def test_digits(hour):
 @pytest.mark.parametrize("hour,minute,expected", [
     (7, 13, "седем и тринайсет"),
     (8, 1, "осем и една"),
+    (1, 0, "един часа"),
+    (0, 0, "нула часа"),
     (14, 22, "четиринайсет и двайсет и две"),
 ])
 def test_odd_minutes(hour, minute, expected):
