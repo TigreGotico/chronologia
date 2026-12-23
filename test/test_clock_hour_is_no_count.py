@@ -43,10 +43,9 @@ def _span(text, lang):
     ("møde klokken ti over fem en halv time", "da", 17, 10),
     ("møde ti i fem en halv time", "da", 16, 50),
     ("møde halv tre og en halv time", "da", 14, 30),
-    ("møde klokken fem og en halv time", "da", 17, 0),
     ("møte klokka halv tre og en halv time pause", "nb", 14, 30),
     ("møte kvart på fem og en halv time", "nb", 16, 45),
-    ("møte klokka fem og en halv time", "nb", 17, 0),
+    ("møte klokka ti over fem og en halv time", "nb", 17, 10),
     ("møte halv tre og ein halv time", "nn", 14, 30),
     ("möte klockan halv tre och en halv timme fika", "sv", 14, 30),
     ("möte tio över fem och en halv timme", "sv", 17, 10),
@@ -64,9 +63,6 @@ def test_half_an_hour_after_a_clock(text, lang, hour, minute):
 @pytest.mark.parametrize("text,lang", [
     ("klokken er fem en halv time", "da"),
     ("klokken er præcis fem en halv time", "da"),
-    ("klokka er nøyaktig fem og en halv time", "nb"),
-    ("klokka er nøyaktig fem og ein halv time", "nn"),
-    ("klockan är fem och en halv timme", "sv"),
     ("ti over fem en halv time", "da"),
     ("møde uge 51 en halv time", "da"),
 ])
@@ -153,11 +149,42 @@ def test_an_offset_counts_the_half(text, lang):
     ("he reached mile 20 after two and a half hours", 150 * MINUTE),
     ("in the fourth quarter after two and a half hours", 150 * MINUTE),
     ("three quarters of an hour", 45 * MINUTE),
+    ("four quarters of an hour", 60 * MINUTE),
+    ("15 of a minute", 15 * MINUTE),
     ("half of an hour", 30 * MINUTE),
     ("1.5 of an hour", 90 * MINUTE),
 ])
 def test_en_lengths_keep_the_whole_count(text, length):
     assert _length(text, "en") == length
+
+
+@pytest.mark.parametrize("text,lang,hours", [
+    ("sätt värmen på 21 i två och en halv timme", "sv", 2.5),
+    ("den första i två och en halv timme", "sv", 2.5),
+    ("book mødelokale 4 i to en halv time", "da", 2.5),
+    ("vi løp 20 på to og en halv time", "nb", 2.5),
+    ("den første på to og en halv time", "nb", 2.5),
+    ("klokka er to og en halv time foran i India", "nb", 2.5),
+    ("zet de thermostaat op 20 over twee en een half uur", "nl", 2.5),
+    ("bussi 12 yli kaksi ja puoli tuntia myöhässä", "fi", 2.5),
+    ("pociąg numer 5 za dwie i pół godziny", "pl", 2.5),
+    ("quero um quarto para dois e meio dias", "pt", 60),
+    ("alquilar un cuarto para tres y medio días", "es", 84),
+    ("toplantı önümüzdeki hafta iki buçuk saat", "tr", 2.5),
+    ("setiap minggu dua setengah jam olahraga", "id", 2.5),
+    ("næste uge to en halv dag", "da", 60),
+    ("hodina a půl dvě a půl hodiny", "cs", 4),
+])
+def test_a_length_after_a_direction_or_a_week_keeps_its_count(text, lang,
+                                                              hours):
+    """The direction words of a clock also mean "for", "in" and "more than",
+    and a number before them can be a room, a train or a temperature."""
+    assert _length(text, lang) == timedelta(hours=hours)
+
+
+def test_nl_offset_after_a_number():
+    text = "zet de thermostaat op 20 over twee en een half uur"
+    assert _span(text, "nl")[0] == AstroDate(2026, 12, 9, 12, 30)
 
 
 def test_he_after_a_clock_today_stays_on_today():

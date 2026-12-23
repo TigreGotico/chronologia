@@ -19,7 +19,8 @@ from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (NUMTAG_LANGS,
-                                          is_clock_hour)
+                                          follows_clock_minutes,
+                                          follows_clock_word)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
 from chronologia.extract import reading
@@ -424,8 +425,8 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         add, end = _read_additive(j)
         if add is not None:
             # the number is a clock hour: "halv tre og en halv time"
-            if count_tok is not None and is_clock_hour(
-                    tokens, count_tok.index, spec.lang):
+            if (count_tok is not None and end < n and follows_clock_minutes(
+                    tokens, count_tok.index, tokens[end].text, spec.lang)):
                 i = j
                 continue
             count, j = count + add, end
@@ -433,10 +434,9 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
         while j < n and tokens[j].text in filler:
             j += 1
         # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
-        # is the hour. Only a part of the unit counts across it: "three quarters of an hour", "1.5 of an hour".
-        if (count_tok is not None and count == count_tok.value
-                and count.is_integer()
-                and any(t.text in indef for t in tokens[adjacent:j])):
+        # is the hour.
+        if (count_tok is not None and any(t.text in indef for t in tokens[adjacent:j])
+                and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent
             continue
         # "half of a hundred days" = 0.5 * 100: a leading fraction may scale an explicit count across the
@@ -2690,9 +2690,9 @@ def _recur_every(ctx):
             elif t[j].text in ctx.other:
                 interval, j = 2, j + 1
             elif t[j].is_number:
+                if _whole(t[j]) is None:
+                    break
                 interval = num_val = _whole(t[j])
-                if num_val is None:
-                    return None
                 num_idx, j = j, j + 1
             else:
                 break

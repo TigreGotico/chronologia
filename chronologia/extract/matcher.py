@@ -454,16 +454,14 @@ def _follows_day(tokens, index: int, spec) -> bool:
     """Does the day-part word at ``index`` come right after a day?
 
     The day is a day word: Danish "i morgen tidlig".  When the part is itself
-    a day word, only a weekday or a relative marker makes it the part: Bokmål
-    "lørdag morgen" is Saturday morning, "neste morgen" is the next morning,
-    and "morgen" alone is tomorrow.
+    a day word, only a weekday makes it the part: Bokmål "lørdag morgen" is
+    Saturday morning, and "morgen" alone is tomorrow.
     """
     if index == 0:
         return False
     day = tokens[index - 1].text
     if tokens[index].text in spec.named_days:
-        return ((day in spec.weekdays or day in spec.rel_markers)
-                and not tokens[index].break_before)
+        return day in spec.weekdays and not tokens[index].break_before
     return day in spec.named_days
 
 
