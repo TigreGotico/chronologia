@@ -123,7 +123,7 @@ assert [m.char_span for m in whole] == [(16, 44)]
 Each of these gives `None`:
 
 - the minutes of a clock time: "five minutes past five", "five past five in the evening". The hour must end the phrase, or have a daypart, a meridiem, "o'clock" or a day word after it.
-- a rate: "two days a year", "drei Tage pro Monat", "every year for three days".
+- a rate: "two days a year", "drei Tage pro Monat", "every year for three days". See below.
 - a length from an anchor: "a week from this month".
 - a day word: "the day after tomorrow".
 - a count with a minus sign: "-1 uur".
@@ -138,7 +138,23 @@ for text in ["five minutes past five", "two days a year",
     assert extract_duration(text, "en") is None
 ```
 
-Where the comma is the decimal mark, a point before one or two digits is also read as a decimal mark, as in "1.5 horas".
+Where the comma is the decimal mark, a point before a unit word is also read as a decimal mark, as in "1.5 horas". Three digits after the point are a group of thousands. Two digits before an hour word are a clock time, so "1.25 horas" gives no length.
+
+## Rates
+
+A rate is not a length, but the other lengths of the sentence are. "exercise three times per week for 30 minutes" is 30 minutes. "20 minutes a week, then 3 hours" is 3 hours.
+
+A period that the next words date is one day or month, not a rate: "drei Tage im Monat Mai", "zwei Stunden am Tag der Abreise", "2 horas al día siguiente".
+
+```python
+from datetime import timedelta
+from chronologia import extract_duration
+
+result = extract_duration("meditate for 10 minutes twice per day", "en")
+assert result.duration == timedelta(minutes=10)
+result = extract_duration("zwei Stunden am Tag der Abreise", "de")
+assert result.duration == timedelta(hours=2)
+```
 
 ## How many dates? `extract_timespans`
 

@@ -188,3 +188,109 @@ def test_a_marked_or_lone_article_century_is_a_length(lang, text):
 ])
 def test_only_a_day_word_drops_a_definite_length(text, seconds):
     assert _seconds(text, "en") == seconds
+
+
+def _mentions(text, lang):
+    return [m.duration.total_seconds()
+            for m in extract_durations(text, lang, anchor=A)]
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("exercise three times per week for 30 minutes", [1800]),
+    ("walk 3 times per week for 2 hours", [7200]),
+    ("meditate for 10 minutes twice per day", [600]),
+    ("set a timer for 5 minutes, twice per day", [300]),
+    ("I sleep 8 hours, 3 times per week", [28800]),
+    ("remind me in 20 minutes to take my pill twice per day", [1200]),
+    ("exercise 3 times a week for 30 minutes", [1800]),
+    ("exercise 3 times a month for 30 minutes", [1800]),
+    ("twice a day 30 minutes", [1800]),
+    ("20 minutes a week, then 3 hours", [10800]),
+    ("I work 8 hours a day for 5 days", [432000]),
+])
+def test_a_rate_drops_only_its_own_length(text, seconds):
+    assert _mentions(text, "en") == seconds
+    assert _seconds(text, "en") == sum(seconds)
+
+
+@pytest.mark.parametrize("lang,text,seconds", [
+    ("de", "drei Tage im Monat Mai", 3 * 86400),
+    ("de", "zwei Stunden am Tag der Abreise", 7200),
+    ("de", "10 Minuten am Tag nach der Operation", 600),
+    ("de", "ich habe 3 Stunden am Tag vor Weihnachten gebraucht", 10800),
+    ("de", "zwei Wochen im Jahr davor", 14 * 86400),
+    ("es", "esperé 2 horas al día siguiente", 7200),
+    ("es", "2 días al mes siguiente", 2 * 86400),
+    ("pt", "2 horas por dia da viagem", 7200),
+    ("gl", "2 horas por día seguinte", 7200),
+    ("ca", "2 hores al dia següent", 7200),
+    ("fr", "2 heures par jour du départ", 7200),
+    ("fr", "3 jours par mois de mai", 3 * 86400),
+    ("it", "2 ore al giorno della partenza", 7200),
+    ("nl", "2 uur per dag na het eten", 7200),
+    ("da", "2 timer om dagen efter", 7200),
+    ("nb", "2 timer om dagen etter", 7200),
+    ("sv", "2 timmar om dagen innan", 7200),
+    ("ca", "porta 2 hores al sol", 7200),
+    ("da", "2 timer om natten", 7200),
+])
+def test_a_dated_period_is_no_rate(lang, text, seconds):
+    assert _seconds(text, lang) == seconds
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "drei Tage im Monat"), ("es", "2 horas al día de ejercicio"),
+    ("ca", "2 hores al dia"), ("da", "2 timer om dagen"),
+    ("nb", "2 timer om dagen"), ("sv", "2 timmar om dagen"),
+])
+def test_rates_name_no_length(lang, text):
+    assert extract_duration(text, lang, anchor=A) is None
+
+
+@pytest.mark.parametrize("lang,text,years", [
+    ("en", "a century and a half", 150),
+    ("en", "for a century and a half", 150),
+    ("en", "a millennium and a half", 1500),
+    ("es", "durante un siglo y medio", 150),
+    ("fr", "pendant un siècle et demi", 150),
+    ("it", "per un secolo e mezzo", 150),
+    ("pt", "há um século e meio", 150),
+    ("nl", "anderhalve eeuw", 150),
+    ("da", "halvandet århundrede", 150),
+    ("en", "two millennia", 2000),
+    ("en", "2 millennia", 2000),
+    ("en", "two and a half millennia", 2500),
+])
+def test_fractions_and_plurals_of_the_century(lang, text, years):
+    months = years * 12
+    end = A.replace(year=A.year + months // 12)
+    assert _seconds(text, lang) == (end - A).total_seconds()
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("twee en twintig uur", 22 * 3600), ("twee en twintig dagen", 22 * 86400),
+])
+def test_a_spaced_dutch_compound(text, seconds):
+    assert _seconds(text, "nl") == seconds
+
+
+def test_spans_survive_replace_and_make():
+    got = extract_duration("wait 5 minutes", "en")
+    assert got._replace(remainder="x").spans == got.spans != ()
+    assert type(got)._make(tuple(got)).spans == ()
+
+
+@pytest.mark.parametrize("lang,text,years", [
+    ("fi", "2 vuosisataa", 200), ("hu", "2 évszázad", 200),
+    ("tr", "2 yüzyıl", 200), ("id", "5 abad", 500),
+])
+def test_a_counted_singular_century_is_a_length(lang, text, years):
+    assert _seconds(text, lang) == _century(years)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("tr", "21. yüzyıl"), ("az", "21. əsr"), ("id", "21. abad"),
+    ("es", "20 siglo"), ("en", "20 century"),
+])
+def test_a_pointed_or_singular_ordinal_century(lang, text):
+    assert extract_duration(text, lang, anchor=A) is None

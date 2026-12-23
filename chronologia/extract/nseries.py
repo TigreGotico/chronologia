@@ -9,6 +9,7 @@ Facts stay in the ``locale/<code>/`` vocabulary; the grammar that assembles them
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
@@ -80,11 +81,18 @@ class DurationResult(_DurationFields):
     character extents of the input text that are not in ``remainder``.
     """
 
+    spans: Tuple[Tuple[int, int], ...] = ()  # for ``_make``
+
     def __new__(cls, duration: timedelta, remainder: str,
                 spans: Tuple[Tuple[int, int], ...] = ()):
         self = super().__new__(cls, duration, remainder)
         self.spans = spans
         return self
+
+    def _replace(self, **changes):
+        new = super()._replace(**changes)
+        new.spans = self.spans
+        return new
 
 
 @dataclass(frozen=True)
@@ -251,6 +259,12 @@ def _decimal_points_as_commas(text, spec):
     return re.sub(r"(?<![\d.,:])(\d+)\.(\d+)(?=\s*([^\s\d.,!?]+))", swap, text)
 
 
+def _unmarked(text: str) -> str:
+    """``text`` without diacritics: nl writes "tweeëntwintig", apart "twee en twintig"."""
+    return "".join(c for c in unicodedata.normalize("NFD", text)
+                   if not unicodedata.combining(c))
+
+
 def _spaced_compound(tokens, j, text, spec) -> Optional[int]:
     """The value of ``units and tens`` written apart where numtag writes one
     word: da "ni og fyrre" for "niogfyrre".
@@ -272,7 +286,7 @@ def _spaced_compound(tokens, j, text, spec) -> Optional[int]:
         return None
     value = int(low.value + high.value)
     spelled = numtag.spell(value, spec.lang)
-    if spelled and spelled[0].text == written.replace(" ", ""):
+    if spelled and _unmarked(spelled[0].text) == _unmarked(written.replace(" ", "")):
         return value
     return None
 
@@ -300,40 +314,95 @@ def _is_clock_after(tokens, unit_at, spec, text) -> bool:
         re.match(re.escape(w) + r"(?!\w)", rest) for w in closers)
 
 
-def _is_rate(tokens, parts, text, spec) -> bool:
-    """Whether the text is a rate or a length from an anchor, so names no length:
-    "two days a year", "every year for three days", "a week from this month".
+def _rate_parts(tokens, parts, text, spec) -> Tuple[set, set]:
+    """What states a rate: the indices of the ``parts`` to drop, and of the
+    period tokens ("twice a month") that are no unread length.
+
+    A rate is the length right before a period ("2 hours per week"), a period
+    counted as a length after a "times" word ("twice a day"), a length beside
+    "every month", or a length before "from this week".
     """
+    words = [t.text for t in tokens]
     every = spec.connectors.get("every", frozenset())
     per = spec.connectors.get("rate_per", frozenset())
     times = (spec.connectors.get("recur_count", frozenset())
              | spec.connectors.get("recur_rate", frozenset()))
     from_words = spec.connectors.get("from", frozenset())
     deixis = spec.connectors.get("thisdeixis", frozenset())
-    ends = {p.end for p in parts}
-    starts = {p.start for p in parts}
+    and_words = _and_words(spec)
+    drop, periods = set(), set()
+
+    def _comma_free(k):
+        return not text[tokens[k - 1].char_end:tokens[k].char_start].strip()
+
+    def _chain(i, step):
+        """``parts[i]`` and the components of its compound on one side."""
+        drop.add(i)
+        while 0 <= i + step < len(parts):
+            first, second = sorted((i, i + step))
+            left, right = parts[first], parts[second]
+            gap = range(left.end, right.start)
+            if not (right.joined
+                    or _unit_size(right.unit) < _unit_size(left.unit)
+                    and all(words[g] in and_words for g in gap)
+                    and all(_comma_free(g) for g in
+                            range(left.end, right.start + 1))):
+                return
+            i += step
+            drop.add(i)
+
+    def _dated(end, unit, after_times):
+        # "am Tag der Abreise", "al día siguiente", "im Monat Mai": the words
+        # after the period date it, so it is one day or month, not a rate.
+        # A number does too, unless "times" already says rate.
+        if end >= len(words):
+            return False
+        if tokens[end].is_number:
+            return not after_times
+        if unit == "month":  # "im Monat Mai", "par mois de mai"
+            month = end + (words[end] in spec.connectors.get("of", ()))
+            if month < len(words) and words[month] in spec.months:
+                return True
+        return any(words[end:end + len(marker)] == marker for marker in
+                   _conn_surfaces(spec, "period_dated", ()))
+
+    spans = [(k - 1, k + 1) for k in range(1, len(tokens))
+             if words[k - 1] in per
+             and spec.units.get(words[k]) in _RATE_PERIODS]
+    for phrase in _conn_surfaces(spec, "rate_phrase", ()):
+        spans += [(k, k + len(phrase)) for k in range(len(words))
+                  if words[k:k + len(phrase)] == phrase]
+    for start, end in spans:
+        if not start:
+            continue
+        unit = spec.units.get(words[end - 1])  # none in "om dagen"
+        after_times = words[start - 1] in times
+        owner = next((i for i, p in enumerate(parts) if p.end == start), None)
+        # a comma between them starts a new phrase: "two days, a week at most"
+        if not _comma_free(start) or owner is None and not after_times \
+                or _dated(end, unit, after_times):
+            continue
+        if owner is not None:
+            _chain(owner, -1)
+        drop.update(i for i, p in enumerate(parts)
+                    if p.start < end and start < p.end)
+        periods.add(end - 1)
     for k in range(1, len(tokens)):
-        unit = spec.units.get(tokens[k].text)
+        unit = spec.units.get(words[k])
         if unit not in _RATE_PERIODS:
             continue
-        before = tokens[k - 1].text
-        # "three days every year", "every year for three days"; "lasts two
-        # days, and every year it draws a crowd" stays a length
-        if (unit in _DUR_CALENDAR_MONTHS and before in every
-                and (k - 1 in ends or starts & {k + 1, k + 2})):
-            return True
-        if (k >= 2 and before in deixis and tokens[k - 2].text in from_words
-                and any(p.end <= k - 2 for p in parts)):
-            return True
-        # a comma between them starts a new phrase: "two days, a week at most"
-        # a number after the period dates it: de "3 Tage im Jahr 2020"
-        if (before in per and not (k + 1 < len(tokens) and tokens[k + 1].is_number)
-                and (k - 1 in ends
-                     or k >= 2 and tokens[k - 2].text in times)
-                and not text[tokens[k - 2].char_end:
-                             tokens[k - 1].char_start].strip()):
-            return True
-    return False
+        before = words[k - 1]
+        if unit in _DUR_CALENDAR_MONTHS and before in every:
+            for i, part in enumerate(parts):
+                if part.end == k - 1:
+                    _chain(i, -1)
+                    periods.add(k)
+                elif part.start in (k + 1, k + 2):
+                    _chain(i, 1)
+                    periods.add(k)
+        if (k >= 2 and before in deixis and words[k - 2] in from_words):
+            drop.update(i for i, p in enumerate(parts) if p.end <= k - 2)
+    return drop, periods
 
 
 def _is_military_time(token) -> bool:
@@ -552,6 +621,14 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         return any(start < count_at and unit_at < end
                    for start, end in clock_spans)
 
+    plurals = spec.plural_units | spec.connectors.get("unit_plural", frozenset())
+
+    def _singular_of_two(surface, kind):
+        # only a language with a plural form tells "20 siglo" from "20 siglos";
+        # fi "kaksi vuosisataa" counts with the singular
+        return surface not in plurals \
+            and any(spec.units.get(s) == kind for s in plurals)
+
     parts = []
     in_words = _words("in", "offset_lead")
     before_after = _words("before", "after")
@@ -671,6 +748,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if count is None:
             i = max(i + 1, j)
             continue
+        counted = count
         # "one and a half hours": the fraction precedes the unit.
         add, j = _read_additive(j)
         if add is not None:
@@ -726,8 +804,14 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                          or float(count * calendar_months[unit]).is_integer())
                     and not (unit in _DUR_ORDINAL_PRONE
                              and (article_one in definite
-                                  or count > 1 and tokens[j].text
-                                  not in spec.plural_units))):
+                                  # tr "21. yüzyıl": the point marks an ordinal
+                                  or count_tok is not None
+                                  and (text[count_tok.char_start:
+                                            count_tok.char_end].endswith(".")
+                                       or text[count_tok.char_end:][:1] == ".")
+                                  # "anderhalve eeuw" is no ordinal
+                                  or counted > 1 and counted.is_integer()
+                                  and _singular_of_two(tokens[j].text, unit)))):
                 i += 1
                 continue
             if unit == "hour" and count_tok is not None and _clock_reads(
@@ -756,11 +840,6 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             consumed.update(range(part.start, part.end))
     if not parts:
         return None
-    # A connective "and" bridging two consumed components ("two hours and fifteen minutes") is folded in.
-    for k in range(1, n - 1):
-        if (k not in consumed and tokens[k].text in and_words
-                and k - 1 in consumed and k + 1 in consumed):
-            consumed.add(k)
     # A range whose ends each carry a unit ("8 days to 15 days") reads as its upper bound; the two lengths
     # are not added. Both ends must be fixed or both calendar, joined by one range-``to`` word
     # (or an "and" word behind a one-word "between").
@@ -795,8 +874,17 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             consumed.update((k - 1, k))
             parts = [p._replace(start=k - 1) if p.start == k + 1 else p
                      for p in parts]
-    if _is_rate(tokens, parts, text, spec):
+    rate, periods = _rate_parts(tokens, parts, text, spec)
+    for k in rate:
+        consumed.difference_update(range(parts[k].start, parts[k].end))
+    parts = [p for k, p in enumerate(parts) if k not in rate]
+    if not parts:
         return None
+    # A connective "and" bridging two consumed components ("two hours and fifteen minutes") is folded in.
+    for k in range(1, n - 1):
+        if (k not in consumed and tokens[k].text in and_words
+                and k - 1 in consumed and k + 1 in consumed):
+            consumed.add(k)
     # A duration-marking preposition directly before the duration ("for 90 minutes") is glue: fold it in.
     # It reuses the ``recur_for`` vocabulary and must sit immediately before the earliest consumed token
     # ("meet for lunch in 90 minutes" stays in the remainder). "in" is excluded: it marks an offset.
@@ -832,7 +920,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     count_words = articles | fracs.keys() | {
         s for s, v in spec.quantifiers.items() if v == 1.0}
     for tok in tokens:
-        if tok.index in consumed:
+        if tok.index in consumed or tok.index in periods:
             continue
         kind = spec.units.get(tok.text)
         if kind is not None and kind not in _DUR_UNIT_SECONDS:

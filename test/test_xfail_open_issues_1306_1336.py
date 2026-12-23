@@ -308,12 +308,12 @@ def test_offset_before_a_daypart_and_clock(text, start):
     assert result.remainder == ""
 
 
-@pytest.mark.parametrize("text", rows(1326, [
-    ("at 9 the day before last",),
-    ("the day after next 3 pm",),
-    ("the day after tomorrow",),
-    ("the day before yesterday at 9",),
-]))
+@pytest.mark.parametrize("text", [
+    "at 9 the day before last",
+    "the day after next 3 pm",
+    "the day after tomorrow",
+    "the day before yesterday at 9",
+])
 def test_day_word_is_no_length(text):
     assert extract_duration(text, "en", anchor=ANCHOR) is None
 
@@ -371,12 +371,12 @@ def test_yearless_range_ending_on_29_february(text, anchor, start, end):
     assert (result.span.start.datetime(), result.span.end.datetime()) == (start, end)
 
 
-@pytest.mark.parametrize("text,seconds", rows(1331, [
+@pytest.mark.parametrize("text,seconds", [
     ("0030 minutes", 1800),
     ("for 0045 minutes", 2700),
     ("wait 0010 minutes", 600),
     ("in 0005 hours", 18000),
-]))
+])
 def test_leading_zero_number_before_minutes_is_a_length(text, seconds):
     result = extract_duration(text, "en", anchor=ANCHOR)
     assert result is not None
