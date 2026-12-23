@@ -148,8 +148,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day-labelled range start next to a clock with a day part reads as an hour. Example (reader `extract_timespan`, lang `ca`, anchor 2026-01-30 10:00): `entre el dia 10 i les 8 del vespre` gives 2026-01-30 22:00 to 2026-01-31 20:01. [#1229](https://github.com/TigreGotico/chronologia/issues/1229)
 
-- A clock with a fraction before a dated day reads only the hour. Example (reader `extract_timespan`, lang `ca`, anchor 2026-11-22 09:00): `a les deu i quart del dia 14 de març` gives 2026-11-22 10:00 to 2026-11-22 10:01 and `i quart del dia 14 de març` left over. [#1300](https://github.com/TigreGotico/chronologia/issues/1300)
-
 **Dates, ranges and weeks**
 
 - A date built from two parts loses one of them. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 00:00): `Toca satanic black metal 2 dies per a aquest divendres` gives 2017-06-30 00:00 to 2017-07-01 00:00 and `Toca satanic black metal 2 dies per a` left over. [#1034](https://github.com/TigreGotico/chronologia/issues/1034)
