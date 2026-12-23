@@ -141,6 +141,128 @@ def test_a_counted_day_or_a_score_is_no_date(lang, text):
     assert extract_timespan(text, lang, A) is None
 
 
-def test_a_day_after_a_clock_range_leaves_the_range():
-    found = extract_timespan("de las 3 a las 5 el día 14", "es", A)
-    assert found.span.end_datetime == datetime(2026, 11, 23, 5, 1)
+def _read(text, lang):
+    found = extract_timespan(text, lang, A)
+    if found is None:
+        return None
+    return (found.span.start_datetime, found.span.end_datetime,
+            found.remainder)
+
+
+# 22 November 2026 is a Sunday.  A day after both clocks dates both; a clock
+# holds its last minute.
+@pytest.mark.parametrize("lang,text,start,end,rest", [
+    ("es", "de 14:00 a 16:00 el día 14", (14, 14, 0), (14, 16, 1), ""),
+    ("es", "de las 3 a las 5 el día 14", (14, 3, 0), (14, 5, 1), ""),
+    ("es", "de las 3 a las 5 y media el día 14",
+     (14, 3, 0), (14, 5, 31), ""),
+    ("es", "de 14h a 16h el día 14", (14, 14, 0), (14, 16, 1), ""),
+    ("es", "de 9 am a 5 pm el día 14", (14, 9, 0), (14, 17, 1), ""),
+    ("es", "de las 3 de la tarde a las 5 de la tarde el día 14",
+     (14, 15, 0), (14, 17, 1), ""),
+    ("es", "desde las 10:00 hasta las 11:30 el día 14",
+     (14, 10, 0), (14, 11, 31), ""),
+    ("es", "está cerrado entre las 14:00 y las 16:00 el día 14",
+     (14, 14, 0), (14, 16, 1), "está cerrado"),
+    ("es", "de 10 de la mañana a mediodía el día 14",
+     (14, 10, 0), (14, 12, 1), ""),
+    ("es", "de las 9 de la mañana a las 5 de la tarde el día 14",
+     (14, 9, 0), (14, 17, 1), ""),
+    ("gl", "de 9 da mañá a 5 da tarde o día 14",
+     (14, 9, 0), (14, 17, 1), ""),
+    ("es", "de 22:00 a 2:00 el día 14", (14, 22, 0), (15, 2, 1), ""),
+    ("es", "el día 14 entre las 14:00 y las 16:00",
+     (14, 14, 0), (14, 16, 1), ""),
+    ("es", "de 14:00 a 16:00 en Navidad", (25, 14, 0), (25, 16, 1), ""),
+    ("gl", "entre as 10:00 e as 11:30 o día 14",
+     (14, 10, 0), (14, 11, 31), ""),
+    ("gl", "de 14h a 16h o día 14", (14, 14, 0), (14, 16, 1), ""),
+    ("gl", "desde as 10:00 ata as 11:30 o día 14",
+     (14, 10, 0), (14, 11, 31), ""),
+    ("pt", "de 14:00 a 16:00 no dia 14", (14, 14, 0), (14, 16, 1), ""),
+    ("en", "from 14:00 to 16:00 on the 14th",
+     (14, 14, 0), (14, 16, 1), ""),
+    ("en", "between 14:00 and 16:00 on the 14th",
+     (14, 14, 0), (14, 16, 1), ""),
+])
+def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
+                                                   rest):
+    assert _read(text, lang) == (datetime(2026, 12, *start),
+                                 datetime(2026, 12, *end), rest)
+
+
+@pytest.mark.parametrize("lang,text,start,end,rest", [
+    # a weekday after the range: Tuesday
+    ("es", "de las 3 a las 5 el martes",
+     datetime(2026, 11, 24, 3), datetime(2026, 11, 24, 5, 1), ""),
+    # a day before the right clock dates the right end only
+    ("pt", "desde as 14:00 até ao dia 14 às 16:00",
+     datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), ""),
+    ("en", "from 14:00 until christmas at 16:00",
+     datetime(2026, 11, 22, 14), datetime(2026, 12, 25, 16, 1), ""),
+    # so does a day that moves with the anchor
+    ("en", "from 10pm to 6am tomorrow",
+     datetime(2026, 11, 22, 22), datetime(2026, 11, 23, 6, 1), ""),
+    # a left end with a day of its own keeps it
+    ("en", "from tomorrow at 2pm to 4pm on the 14th",
+     datetime(2026, 11, 23, 14), datetime(2026, 12, 14, 16, 1), ""),
+    ("en", "from tomorrow at 9 in the morning to 5pm on the 14th",
+     datetime(2026, 11, 23, 9), datetime(2026, 12, 14, 17, 1), ""),
+    ("en", "from now to 16:00 on the 14th",
+     datetime(2026, 11, 22, 9), datetime(2026, 12, 14, 16, 1), ""),
+    # a day behind "and" is the second of a list
+    ("es", "el lunes a las 5 y el día 14",
+     datetime(2026, 11, 23, 5), datetime(2026, 11, 23, 5, 1),
+     "y el día 14"),
+    ("gl", "o luns ás 5 e o día 14",
+     datetime(2026, 11, 23, 5), datetime(2026, 11, 23, 5, 1),
+     "e o día 14"),
+])
+def test_a_day_that_dates_one_end(lang, text, start, end, rest):
+    assert _read(text, lang) == (start, end, rest)
+
+
+@pytest.mark.parametrize("lang,text,start,end,rest", [
+    ("gl", "desde o día 3 ata o día 7", (12, 3), (12, 8), ""),
+    ("gl", "desde o día 3 até o día 7", (12, 3), (12, 8), ""),
+    ("gl", "desde o día 3 deica o día 7", (12, 3), (12, 8), ""),
+    ("gl", "desde o día 3 a o día 7", (12, 3), (12, 8), ""),
+    ("es", "desde el día 3 hasta el día 7", (12, 3), (12, 8), ""),
+    ("es", "entre el día 3 y el día 7", (12, 3), (12, 8), ""),
+    ("gl", "entre o día 3 e o día 7", (12, 3), (12, 8), ""),
+    ("gl", "desde o día 25 ata o día 5", (11, 25), (12, 6), ""),
+    ("gl", "desde o luns ata o día 14", (11, 23), (12, 15), ""),
+    ("gl", "desde mañá ata o día 14", (11, 23), (12, 15), ""),
+    ("gl", "desde o luns ata o venres", (11, 23), (11, 28), ""),
+    ("gl", "estou de vacacións desde o día 3 ata o día 7",
+     (12, 3), (12, 8), "estou de vacacións"),
+])
+def test_a_range_of_labelled_days(lang, text, start, end, rest):
+    assert _read(text, lang) == (datetime(2026, *start),
+                                 datetime(2026, *end), rest)
+
+
+@pytest.mark.parametrize("text,end", [
+    ("ata o día 14", datetime(2026, 12, 15)),
+    ("ata a próxima semana", datetime(2026, 11, 30)),
+    ("ata o venres", datetime(2026, 11, 28)),
+])
+def test_an_open_range_with_ata(text, end):
+    assert _read(text, "gl") == (A, end, "")
+
+
+def test_a_price_and_a_day_are_no_date():
+    assert _read("la hora cuesta 5 y el día 30", "es") is None
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("es", "precio: el día 30, la semana 150", None),
+    ("gl", "custa o día 30", None),
+    ("es", "desde ahora hasta el día 14",
+     (A, datetime(2026, 12, 15), "")),
+])
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/1952")
+def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
+    assert _read(text, lang) == want

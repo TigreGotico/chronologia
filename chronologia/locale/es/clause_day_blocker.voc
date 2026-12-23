@@ -1,4 +1,5 @@
-# words before "el día N" that make it a span or a count, not a date
+# words before "el día N" that make it a span, a count or a part of a list, not a date
 todo
 en
 durante
+y

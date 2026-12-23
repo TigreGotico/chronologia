@@ -161,6 +161,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day range with a relative-month end reads as the whole month. Example (reader `extract_timespan`, lang `gl`, anchor 2026-01-30 10:00): `entre o día 3 e o 5 do mes que vén` gives 2026-02-01 00:00 to 2026-03-01 00:00 and `3 o 5 do` left over. [#1230](https://github.com/TigreGotico/chronologia/issues/1230)
 
+- A labelled day in a price reads as a date. Example (reader `extract_timespan`, lang `gl`, anchor 2026-11-22 09:00): `custa o día 30` gives 2026-11-30 00:00 to 2026-12-01 00:00 and `custa` left over. [#1952](https://github.com/TigreGotico/chronologia/issues/1952)
+
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `gl`, anchor 2026-09-25 12:00): `un cuarto de hora antes do nadal` gives 2026-12-24 00:00 to 2026-12-25 00:00 and `un cuarto` left over. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)

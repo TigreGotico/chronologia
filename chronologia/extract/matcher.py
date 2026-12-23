@@ -795,12 +795,6 @@ class ConstructionMatcher:
         if (start > 0 and not tokens[start].break_before
                 and tokens[start - 1].text in self.spec.day_blockers):
             return False
-        # "de las 3 a las 5 el día 14": behind a clock the day is left alone,
-        # or it would move the end of a range and not its start
-        if (start >= 2 and tokens[start - 1].is_number
-                and any(tokens[start - 2].text in self.spec.connectors.get(k, ())
-                        for k in ("article", "at"))):
-            return False
         if end >= len(tokens) or tokens[end].break_before:
             return True
 

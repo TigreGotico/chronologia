@@ -163,6 +163,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `el 14 y 15 de mayo` gives 2027-05-15 00:00 to 2027-05-16 00:00 and `el 14 y` left over. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
+- A labelled day in a price reads as a date, and "ahora" does not open a range that ends on such a day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `desde ahora hasta el día 14` gives 2026-11-14 00:00 to 2026-11-22 09:00 and `ahora hasta` left over. [#1952](https://github.com/TigreGotico/chronologia/issues/1952)
+
 - A length before a day word loses the day. [#1332](https://github.com/TigreGotico/chronologia/issues/1332)
 
 **Offsets, lengths and holidays**
