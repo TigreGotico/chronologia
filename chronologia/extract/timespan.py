@@ -1045,9 +1045,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         return (here is not None and there is not None
                 and abs(there[0].start - here[0].start) == timedelta(days=2))
 
-    def shared_day(left_tok, right_tok):
-        return _shared_day(folded(left_tok), folded(right_tok), endpoint,
-                           daily, spec)
+    def shared_day(left_tok, right_tok, right_span, pieces):
+        return _shared_day(folded(left_tok), folded(right_tok), right_span,
+                           pieces, endpoint, daily, spec)
 
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
@@ -1862,29 +1862,33 @@ def _clock_head(sub, spec):
     return end, hour
 
 
-def _shared_day(left_tok, right_tok, endpoint, daily, spec):
-    """The start of the day that a range of two clocks names after its right
-    clock ("from 14:00 to 16:00 on the 14th"), or ``None``.
+def _shared_day(left_tok, right_tok, right_span, pieces, endpoint, daily,
+                spec):
+    """Whether a day after the right clock of a range dates both clocks
+    ("from 14:00 to 16:00 on the 14th").
 
-    That day dates both clocks.  A left end with any other word has a day or a
-    sense of its own.  A day before the right clock ("from 14:00 until the
-    14th at 16:00") and a day that moves with the anchor ("from 10pm to 6am
-    tomorrow") are the day of the right end only.
+    ``right_span`` and ``pieces`` are the reading of the right clock.  A left
+    end with any other word than a clock has a day or a sense of its own.  A
+    day before the right clock ("from 14:00 until christmas at 16:00") and a
+    day that moves with the anchor ("from 10pm to 6am tomorrow") are the day
+    of the right end only.
     """
     left_end, left_hour = _clock_head(left_tok, spec)
+    if left_end < len(left_tok):
+        return False
     end, hour = _clock_head(right_tok, spec)
-    if (left_end < len(left_tok) or not 0 < end < len(right_tok)
-            or (hour and not left_hour)):
-        return None
-    right, day = endpoint(right_tok), endpoint(right_tok[end:])
-    if (right is None or right[2] != "clock" or day is None
-            or day[0].end - day[0].start != timedelta(days=1)
-            or right[0].start.replace(hour=0, minute=0, second=0,
-                                      microsecond=0, tzinfo=None)
-            != day[0].start.replace(tzinfo=None)
-            or daily(right_tok[end:])):
-        return None
-    return day[0].start
+    if not end or (hour and not left_hour):
+        return False
+    # only the words that the right clock reads: the sentence may be long
+    stop = max((p[1] for p in pieces), default=0)
+    named = tuple(t for t in right_tok[end:] if t.char_start < stop)
+    day = endpoint(named) if named else None
+    return (day is not None
+            and day[0].end - day[0].start == timedelta(days=1)
+            and right_span.start.replace(hour=0, minute=0, second=0,
+                                         microsecond=0, tzinfo=None)
+            == day[0].start.replace(tzinfo=None)
+            and not daily(named))
 
 
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
@@ -1955,7 +1959,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     move_left = (_dateless_clock(left_tok, spec)
                  and not _dateless_clock(right_tok, spec)) \
         or (shared_day is not None
-            and shared_day(left_tok, right_tok) is not None)
+            and shared_day(left_tok, right_tok, rights[0][0], rights[0][3]))
     day = timedelta(days=1)
     for lspan, lrem, lext, lpieces in lefts:
         for rspan, rrem, rext, rpieces in rights:
@@ -2301,7 +2305,8 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         and not any(_NUMERIC_DATE.fullmatch(t.text) for t in left_tok)
     if left_bare_clock and (right_dated or (
             shared_day is not None
-            and shared_day(left_tok, right_tok) is not None)):
+            and right[2] == "clock"
+            and shared_day(left_tok, right_tok, right[0], right[5]))):
         rs, ls = right_span.start, left_span.start
         start = AstroDate(rs.year, rs.month, rs.day, ls.hour, ls.minute,
                           ls.second, ls.microsecond, ls.tzinfo)
