@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Meillä on kokous kello 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Meillä on kokous	
+Huomenna museo avataan kello 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	museo avataan	
+Menen lääkäriin 14. päivä.	none			wrong?
+Konsertti on 3. maaliskuuta.	2018-03-03T00:00:00	2018-03-04T00:00:00	Konsertti on	
+Hän muutti tänne vuonna 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Hän muutti tänne	
+Nähdään perjantaina.	2017-06-30T00:00:00	2017-07-01T00:00:00	Nähdään	
+Kauppa on auki maanantaista perjantaihin.	none			wrong?
+Matka kestää kolme päivää.	none			
+Paketti saapuu 5 päivän kuluttua.	2017-07-02T13:04:00	2017-07-03T13:04:00	Paketti saapuu	
+Soitan sinulle huomenna illalla.	2017-06-28T18:00:00	2017-06-28T23:00:00	Soitan sinulle	
+Sovitaan, että palaveri alkaa tänään iltapäivällä varttia vaille kaksi.	2017-06-27T13:45:00	2017-06-27T13:46:00	Sovitaan, että palaveri alkaa	
+Sovitaan, että tavataan tänään iltapäivällä varttia vaille kolme kirjaston edessä.	2017-06-27T14:45:00	2017-06-27T14:46:00	Sovitaan, että tavataan kirjaston edessä	
+Kirjaa vikailmoitukseen katkoksen alkamisajaksi tänään varttia vaille neljä aamuyöllä.	2017-06-27T15:45:00	2017-06-27T15:46:00	Kirjaa vikailmoitukseen katkoksen alkamisajaksi aamuyöllä	wrong?
+Kirjasin leipomon lokiin, että uunien käynnistys merkitään tänään aamulla puoli viideltä.	2017-06-27T05:00:00	2017-06-27T05:01:00	Kirjasin leipomon lokiin, että uunien käynnistys merkitään puoli	wrong?
+Mennään illalla elokuviin, jos sinäkin ehdit mukaan.	2017-06-27T18:00:00	2017-06-27T23:00:00	Mennään elokuviin, jos sinäkin ehdit mukaan	
+Iltapäivällä käyn vielä hakemassa uudet silmälasit optikolta.	2017-06-27T12:00:00	2017-06-27T18:00:00	käyn vielä hakemassa uudet silmälasit optikolta	
+Mennään illalla elokuviin, jos sinä vain jaksat vielä töiden jälkeen.	2017-06-27T18:00:00	2017-06-27T23:00:00	Mennään elokuviin, jos sinä vain jaksat vielä töiden jälkeen	
+Muistutatko minua soittamaan äidille kymmeneltä illalla?	2017-06-27T22:00:00	2017-06-27T22:01:00	Muistutatko minua soittamaan äidille	
+Muistathan, että sovimme tapaavamme kirjaston edessä tänään seitsemältä illalla.	2017-06-27T19:00:00	2017-06-27T19:01:00	Muistathan, että sovimme tapaavamme kirjaston edessä	
+Eilisen myrskyn jäljiltä pihamme on täynnä katkenneita oksia.	2017-06-26T00:00:00	2017-06-27T00:00:00	myrskyn jäljiltä pihamme on täynnä katkenneita oksia	
+Eilisen myrskyn jäljiltä puutarhamme näyttää aivan taistelukentältä.	2017-06-26T00:00:00	2017-06-27T00:00:00	myrskyn jäljiltä puutarhamme näyttää aivan taistelukentältä	
+Lähdetään tulevana sunnuntaina mökille, jos sää vain sallii.	2017-07-02T00:00:00	2017-07-03T00:00:00	Lähdetään mökille, jos sää vain sallii	
+Ensi viikon maanantaina aion vihdoin viedä vanhat kirjat kierrätykseen.	2017-07-03T00:00:00	2017-07-04T00:00:00	aion vihdoin viedä vanhat kirjat kierrätykseen	
+Eilen maanantaina pyöräilin töihin sateessa, ja koko päivän sukat olivat märät.	2017-06-26T00:00:00	2017-06-27T00:00:00	pyöräilin töihin sateessa, ja koko päivän sukat olivat märät	
+Kirjaston lukusali on avoinna tänään iltapäivällä kello yhdestä viiteen.	2017-06-27T13:00:00	2017-06-27T13:01:00	Kirjaston lukusali on avoinna viiteen	wrong?
+Kirjaston lukusali on suljettuna tänään iltapäivällä kahdesta kuuteen remonttitöiden vuoksi.	2017-06-27T12:00:00	2017-06-27T18:00:00	Kirjaston lukusali on suljettuna kahdesta kuuteen remonttitöiden vuoksi	wrong?
+Kirjaston lukusalissa pidetään rento neuletapaaminen tänä iltapäivänä kello kolmesta seitsemään.	2017-06-27T15:00:00	2017-06-27T15:01:00	Kirjaston lukusalissa pidetään rento neuletapaaminen tänä iltapäivänä seitsemään	wrong?
+Kesäjuhlien valmistelu kestää yleensä kaksi päivää, joten aloitamme hyvissä ajoin.	none			
+Munakoisojen paahtaminen uunissa kestää yleensä kuusi minuuttia, jos viipaleet ovat ohuita.	none			
+Lento Helsingistä Tokioon kestää noin kahdeksan tuntia, joten kannattaa ottaa mukaan hyvä kirja.	none			
+Kirjaston lukupiiri kokoontuu joka torstai kello yhdeksän aamulla.	2017-06-29T09:00:00	2017-06-29T09:01:00	Kirjaston lukupiiri kokoontuu joka	
+Kirjastossa järjestetään lasten satutuokio joka lauantai kello yhdeksän aamulla.	2017-07-01T09:00:00	2017-07-01T09:01:00	Kirjastossa järjestetään lasten satutuokio joka	
+Uusi kirjasto avaa ovensa yleisölle kolmen päivän päästä.	2017-06-30T13:04:00	2017-07-01T13:04:00	Uusi kirjasto avaa ovensa yleisölle	
+Huomenna aamulla aion viimein käydä lenkillä ennen kuin muut heräävät.	2017-06-28T05:00:00	2017-06-28T10:00:00	aion viimein käydä lenkillä ennen kuin muut heräävät	
+Huomenna aamulla aion viimein korjata pyöräni ketjun ennen kuin lähden töihin.	2017-06-28T05:00:00	2017-06-28T10:00:00	aion viimein korjata pyöräni ketjun ennen kuin lähden töihin	
+Muista ottaa pyykit sisään kello neljä, ennen kuin sade alkaa.	2017-06-27T16:00:00	2017-06-27T16:01:00	Muista ottaa pyykit sisään ennen kuin sade alkaa	
+Mummo leipoi tänään korvapuusteja koko suvulle.	2017-06-27T00:00:00	2017-06-28T00:00:00	Mummo leipoi korvapuusteja koko suvulle	
+Mummo on luvannut leipoa sunnuntaina mustikkapiirakkaa koko suvulle.	2017-07-02T00:00:00	2017-07-03T00:00:00	Mummo on luvannut leipoa mustikkapiirakkaa koko suvulle	
+Muistathan, että kokous pidetään viiden päivän päästä kello kuusi iltapäivällä.	2017-07-02T18:00:00	2017-07-02T18:01:00	Muistathan, että kokous pidetään	
+Muistathan, että tapaamme neljän päivän päästä kuudelta iltapäivällä kirjaston edessä.	2017-07-01T18:00:00	2017-07-01T18:01:00	Muistathan, että tapaamme kirjaston edessä	
+Jouluaattona aiomme ajaa mummolaan ja syödä riisipuuroa koko suvun kanssa.	none			wrong?
+Kaksi päivää uudenvuodenpäivän jälkeen aloitamme mökkiremontin, jos sää vain sallii.	none			wrong?
+Ostin torilta kaksi kiloa mansikoita, ja ne olivat jo illalla syöty.	2017-06-27T18:00:00	2017-06-27T23:00:00	Ostin torilta kaksi kiloa mansikoita, ja ne olivat jo syöty	wrong?
+Mummo leipoi meille kolme mustikkapiirakkaa, ja ne katosivat pöydästä hetkessä.	none			
+Ostin torilta neljä kypsää mansikkarasiaa, koska ne näyttivät niin houkuttelevilta.	none			
+Mummo leipoi meille kuusi mustikkapiirakkaa, joten kukaan ei lähtenyt kotiin nälkäisenä.	none			
+Naapurin pihalla kasvaa kaksi valtavaa omenapuuta, joiden hedelmiä saamme aina poimia vapaasti.	none			
+Mummo leipoi meille kaksitoista mustikkapiirakkaa, ja jokainen niistä katosi parempiin suihin ennen iltaa.	none			
+Eräänä sumuisena syysaamuna mummo leipoi korvapuusteja koko kylän lapsille.	none			
+Eräänä sumuisena syysaamuna isoäiti lähti metsään eikä kertonut kenellekään, mitä sieltä etsi.	none			
+Eräänä harmaana marraskuun aamuna mummo päätti yllättäen myydä talonsa ja muuttaa meren rannalle.	2017-11-01T00:00:00	2017-12-01T00:00:00	Eräänä harmaana aamuna mummo päätti yllättäen myydä talonsa ja muuttaa meren rannalle	wrong?
+Kuu kurkisti pilvien takaa ja hopeoi järven tyynen pinnan.	none			
+Täysi kuu loisti kirkkaana järven yllä, kun mummo ripusti pyykit narulle.	none			
+Kuu kumotti hopeisena järven yllä, kun mökin koira haukkui hiljaiseen metsään.	none			

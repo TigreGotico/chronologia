@@ -998,7 +998,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         # month it starts in
         now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         for back in range(1, 9):
-            if start.year - back < MINYEAR:
+            if not MINYEAR <= start.year - back <= MAXYEAR:
                 return None
             at = anchor.replace(year=start.year - back, month=1, day=1,
                                 hour=0, minute=0, second=0, microsecond=0)
@@ -2157,6 +2157,26 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    # A bare 29 February can skip several years. Read the earlier
+    # month/day in that leap year too, keeping a crossing of New Year
+    # (December to February) and explicitly dated endpoints separate.
+    last = right[0].start
+    first = left[0].start
+    if ((last.month, last.day) == (2, 29) and first.year < last.year
+            and (first.month, first.day) <= (2, 29)
+            and left[2] == right[2] == "dated" and not left[3] and not right[3]
+            and not since and left[0].end - first == timedelta(days=1)
+            and (shared_left or any(t.text in spec.months for t in left_tok))
+            and any(t.text in spec.months for t in right_tok)
+            and not _definite_endpoint(left_tok, spec)
+            and not _definite_endpoint(right_tok, spec)):
+        moved = _rebase(left[0], first.replace(year=last.year))
+        # A year in words, in two digits ("'27") or with an era passes the
+        # checks above.  Such a left end does not read as the moved date.
+        again = following(left_tok, AstroDate(last.year, 1, 1)) \
+            if following and not shared_left else None
+        if shared_left or (again and again[0].start == moved.start):
+            left = (moved,) + left[1:]
     left_bound = RangeBound(left[0], left[1], left[5])
     # one interval is read on one clock: a zone named on a single endpoint
     # governs both, so the two ends stay comparable (see _align_awareness).
@@ -2660,6 +2680,8 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
     must fall on that day, or the endpoint names no date.
     """
     weekdays = found[1]
+    if not 1 <= bound.year <= 9999:  # a year that a datetime cannot hold
+        return None
     first = anchor.replace(year=bound.year, month=bound.month, day=1, hour=0,
                            minute=0, second=0, microsecond=0)
     for _ in range(13):
@@ -2670,6 +2692,8 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
                 if weekdays and start.weekday() not in weekdays:
                     return None
                 return ep
+        if (first.year, first.month) == (1, 1):
+            return None
         first = (first.replace(month=first.month - 1) if first.month > 1
                  else first.replace(year=first.year - 1, month=12))
     return None
