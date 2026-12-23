@@ -502,9 +502,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     if force_today:
         d = daypart_res.value.start
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
-        # an evening is over at midnight; the small hours that a band holds
-        # move on only when they have passed
-        if (new_hour == 0 and not _hour_in_daypart(name, 0)
+        # twelve ends the evening or night that the word names; the other
+        # small hours move on only when they have passed
+        if (midnight and evening_or_night_word(spec, word)
                 or _small_night_hour(name, new_hour) and (
                     anchor is None
                     or new_start.datetime() < anchor.replace(tzinfo=None))):

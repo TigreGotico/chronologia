@@ -784,10 +784,19 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band):
             for b in read[3:5]):
         return None
     span = _fit_band(read[0], band)
-    # an end written past 12 is on the 24-hour clock: the band moves nothing
-    if span is None or (read[4].span.start.hour >= 13 and span.start
-                        != _rebase(read[0], band.start).start):
+    if span is None:
         return None
+    end = _rebase(read[4].span, band.start).start
+    if end.hour >= 13 and span.start != _rebase(read[0], band.start).start:
+        folded = fold_tokens(tuple(tokens), engine.spec, text)
+        bare = all(_bare_hour_pos([t for t in folded if any(
+            a <= t.char_start and t.char_end <= b for a, b in bound.pieces)],
+            engine.spec) is not None for bound in read[3:5])
+        # an end written past 12 is on the 24-hour clock, and an end inside
+        # the band is in its half already ("de 8 a 5 de la tarde"): the band
+        # moves nothing
+        if not bare or band.start <= end <= band.end:
+            return None
     return span, read
 
 
@@ -4628,14 +4637,12 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 and _small_night_hour(dp_name, merged_clock.value.start.hour))
             res = compose_date_clock(day_res, merged_clock)
             still_running = (
-                _hour_in_daypart(dp_name, 0)
-                and not _daypart_wraps_midnight(dp_name)
+                not _daypart_wraps_midnight(dp_name)
                 and day_res.value.start.datetime().date() == anchor.date()
                 and res.value.start.datetime() >= anchor.replace(tzinfo=None))
             # the small hours after the evening that the day names, and the
             # midnight that ends it ("morgen Abend um 12")
-            if not still_running and (
-                    small_night_hour
+            if (small_night_hour and not still_running
                     or not night_after_day and ends_named_day(
                         spec, clk_match, merged_clock, dp_word)):
                 res = compose_date_clock(day_res, merged_clock, True)
