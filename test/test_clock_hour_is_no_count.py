@@ -17,11 +17,6 @@ ANCHOR = datetime(2026, 12, 9, 10, 0)
 MINUTE = timedelta(minutes=1)
 
 
-def _xfail(issue):
-    return pytest.mark.xfail(strict=True, raises=AssertionError,
-                             reason=f"chronologia#{issue}")
-
-
 def _event(text, lang):
     event = extract_event(text, lang, ANCHOR)
     assert event is not None, f"{text!r} gives no event"
@@ -40,7 +35,6 @@ def _span(text, lang):
     return res[0].start, res[0].end
 
 
-@_xfail(1955)
 @pytest.mark.parametrize("text,lang,hour,minute", [
     ("møde klokken halv tre en halv time", "da", 14, 30),
     ("møde halv tre en halv time", "da", 14, 30),
@@ -67,7 +61,6 @@ def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     assert _length(text, lang) == 30 * MINUTE
 
 
-@_xfail(1955)
 @pytest.mark.parametrize("text,lang", [
     ("klokken er fem en halv time", "da"),
     ("klokken er præcis fem en halv time", "da"),
@@ -81,14 +74,12 @@ def test_length_after_a_number_that_stands_alone(text, lang):
     assert _length(text, lang) == 30 * MINUTE
 
 
-@_xfail(1955)
 def test_length_after_a_year():
     text = "møde i 2027 en halv time"
     assert _length(text, "da") == 30 * MINUTE
     assert _span(text, "da") == (AstroDate(2027, 1, 1), AstroDate(2028, 1, 1))
 
 
-@_xfail(1955)
 def test_weekly_rule_keeps_the_clock_before_the_length():
     event = extract_event("hver mandag klokken halv fem en halv time", "da",
                           ANCHOR)
@@ -97,7 +88,6 @@ def test_weekly_rule_keeps_the_clock_before_the_length():
             == "FREQ=WEEKLY;BYDAY=MO;BYHOUR=4;BYMINUTE=30")
 
 
-@_xfail(1957)
 @pytest.mark.parametrize("text", [
     "לפני שתיים וחצי היום",
     "בעוד שתיים וחצי היום",
@@ -109,7 +99,6 @@ def test_he_today_is_no_unit_of_a_count(text):
     assert AstroDate(2026, 12, 9) <= start and end <= AstroDate(2026, 12, 10)
 
 
-@_xfail(1957)
 @pytest.mark.parametrize("text", [
     "לפני שתיים וחצי יום שני",
     "לפני שתיים וחצי, יום שני",
@@ -120,7 +109,6 @@ def test_he_monday_is_no_unit_of_a_count(text):
     assert AstroDate(2026, 12, 14) <= start and end <= AstroDate(2026, 12, 15)
 
 
-@_xfail(1957)
 def test_kab_today_is_no_unit_of_a_count():
     """"tlata d wezgen" is half past three and "ass-a" is today."""
     assert _span("tlata d wezgen ass-a", "kab")[0] == AstroDate(
@@ -129,7 +117,6 @@ def test_kab_today_is_no_unit_of_a_count():
     assert (start.day, start.hour % 12, start.minute) == (9, 3, 30)
 
 
-@_xfail(1958)
 @pytest.mark.parametrize("text,start,length", [
     ("møte klokka 17 et kvarter", (9, 17), 15 * MINUTE),
     ("møte klokka to i et kvarter", (9, 14), 15 * MINUTE),

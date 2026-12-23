@@ -15,12 +15,6 @@ from chronologia.astrodate import AstroDate
 ANCHOR = datetime(2026, 12, 9, 10, 0)
 
 
-def _xfail(issue):
-    return pytest.mark.xfail(strict=True, raises=AssertionError,
-                             reason=f"chronologia#{issue}")
-
-
-@_xfail(1959)
 @pytest.mark.parametrize("text,lang,start,end", [
     ("fra mandag morgen til fredag morgen", "nb", (14, 6), (18, 10)),
     ("fra mandag kveld til fredag kveld", "nb", (14, 18), (19, 0)),
@@ -36,7 +30,6 @@ def test_weekday_range_ends_on_its_last_day(text, lang, start, end):
                                           AstroDate(2026, 12, *end, 0))
 
 
-@_xfail(1959)
 @pytest.mark.parametrize("text,lang", [
     ("from monday 9am to friday 10am", "en"),
     ("from monday at 9 to friday at 10", "en"),
@@ -62,7 +55,6 @@ def test_range_with_one_or_ordered_weekdays(text, start, end):
     assert (res[0].end.day, res[0].end.hour) == end
 
 
-@_xfail(1959)
 @pytest.mark.parametrize("text", [
     "from monday at 9am to friday at 5pm",
     "from december 14 at 9am to friday at 5pm",
@@ -72,7 +64,8 @@ def test_range_to_a_weekday_afternoon(text):
     assert (end.day, end.hour) == (18, 17)
 
 
-@_xfail(1960)
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#1960")
 @pytest.mark.parametrize("text,lang", [
     ("lørdag morgen i januar", "nb"),
     ("lørdag kveld i januar", "nb"),

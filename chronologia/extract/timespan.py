@@ -1856,6 +1856,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     move_left = _dateless_clock(left_tok, spec) \
         and not _dateless_clock(right_tok, spec)
     day = timedelta(days=1)
+    # two weekdays are the ends of a range of days: "from monday at 9 to friday
+    # at 10" pairs the hours as on one day and ends four days later
+    named = [[spec.weekdays[t.text] for t in side if t.text in spec.weekdays]
+             for side in (left_tok, right_tok)]
+    apart = (named[1][0] - named[0][0]) % 7 * day if all(named) else timedelta(0)
     for lspan, lrem, lext, lpieces in lefts:
         for rspan, rrem, rext, rpieces in rights:
             ls, rs = _align_awareness(lspan, rspan)
@@ -1863,7 +1868,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
                 else (ls, _rebase(rs, ls.start))
             if ls.start < rs.end <= ls.start + day:
                 rem = " ".join(p for p in (lrem, rrem) if p).strip()
-                return (DateSpan(ls.start, rs.end), rem,
+                return (DateSpan(ls.start, rs.end + apart), rem,
                         join_extents(lext, rext),
                         RangeBound(lspan, lrem, lpieces),
                         RangeBound(rspan, rrem, rpieces))
@@ -2216,7 +2221,14 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             start = earlier[0].start
             left = (earlier[0], earlier[1]) + left[2:]
     if right[2] == "clock":
-        end = _roll_after(right_span, start, timedelta(days=1)).end
+        # a clock or a day part on another weekday than the start recurs each
+        # week: "from monday 9am to friday 10am" ends on the friday
+        ends_on = {spec.weekdays[t.text] for t in right_tok
+                   if t.text in spec.weekdays}
+        weekly = ends_on and not left_bare_clock and not ends_on & {
+            spec.weekdays[t.text] for t in left_tok if t.text in spec.weekdays}
+        end = _roll_after(right_span, start,
+                          timedelta(days=7 if weekly else 1)).end
     elif right[2] == "weekday" and (monthly is None
                                     or monthly(right_tok) is None):
         end = _roll_after(right_span, start, timedelta(days=7)).end

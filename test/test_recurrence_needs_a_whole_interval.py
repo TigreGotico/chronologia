@@ -13,11 +13,7 @@ from chronologia import extract_recurrence
 
 ANCHOR = datetime(2026, 12, 9, 10, 0)
 
-xfail = pytest.mark.xfail(strict=True, raises=AssertionError,
-                          reason="chronologia#1956")
 
-
-@xfail
 @pytest.mark.parametrize("text,lang", [
     ("hver to og en halv dag", "da"),
     ("hver en og en halv uge", "da"),
@@ -45,7 +41,6 @@ def test_a_fraction_of_a_period_is_no_interval(text, lang):
     assert extract_recurrence(text, lang, ANCHOR) is None
 
 
-@xfail
 def test_a_fraction_is_no_count_of_occurrences():
     res = extract_recurrence("every monday 2.5 times", "en", ANCHOR)
     assert res is None or res[0].count is None

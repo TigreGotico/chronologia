@@ -3,10 +3,13 @@
 # transcribed in chronologia/dayparts.py as [06:00, 10:00).
 #
 # "morgen" is also the bare word for tomorrow (named_day_1.voc), so it names
-# the band only right after a weekday (marker_daypart_after_day.voc):
+# the band only right after a weekday or a relative marker
+# (marker_daypart_after_day.voc):
 # Bokmålsordboka "mandag", example "mandag morgen"
 # (https://ordbokene.no/bm/36806); NAOB "lørdag", example "lørdag morgen"
-# (https://naob.no/ordbok/l%C3%B8rdag).
+# (https://naob.no/ordbok/l%C3%B8rdag); NAOB "morgen", quotation "denne morgen"
+# (https://naob.no/ordbok/morgen); NAOB "neste", quotation "neste morgen"
+# (https://naob.no/ordbok/neste_2).
 morgen
 # "tidlig" right after "i morgen" and "i dag" (marker_daypart_after_day.voc).
 tidlig

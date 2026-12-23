@@ -119,6 +119,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A weekday with a part of the day in a month gives the first day of the month. Example (reader `extract_timespan`, lang `en`, anchor 2026-12-09 10:00): `saturday morning in january` gives 2027-01-01 06:00 to 2027-01-01 12:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
+
 - A part of the day with no day word answers the band that has already passed. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `let the upcoming alarm come back each morning` gives 2017-06-27 06:00 to 2017-06-27 12:00 and `let the upcoming alarm come back each` left over. [#997](https://github.com/TigreGotico/chronologia/issues/997)
 
 - A part of the day in another clause leaves a lone hour as spoken. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `at 8 or at 9 pm` gives 2017-06-28 08:00 to 2017-06-28 08:01 and `or at 9 pm` left over. [#1001](https://github.com/TigreGotico/chronologia/issues/1001)

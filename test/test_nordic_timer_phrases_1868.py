@@ -118,8 +118,6 @@ def test_length(text, lang, length):
     assert (res.duration, res.remainder) == (length, "")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#1961")
 @pytest.mark.parametrize("text,day", [
     ("denne morgen", 9),
     ("neste morgen", 10),

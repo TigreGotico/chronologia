@@ -103,6 +103,12 @@ assert extract_recurrence("3 times a day", "en") is None
 assert extract_recurrence("twice a week", "en") is None
 ```
 
+**A count that is not whole** gives no rule. RFC 5545 defines `INTERVAL` and `COUNT` as positive integers, and "every 2 days" is not what "every two and a half days" says. `extract_duration` still reads the length:
+
+```python
+assert extract_recurrence("every two and a half days", "en") is None
+```
+
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 
 ```python

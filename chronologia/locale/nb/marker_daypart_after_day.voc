@@ -5,5 +5,6 @@
 # ("altfor tidlig").  "tidlig i morgen" is in neither Bokmålsordboka nor NAOB,
 # and "tidlig" also means "in good time", so that order keeps the whole day.
 tidlig
-# "morgen" is the noun after a weekday ("mandag morgen") and tomorrow alone.
+# "morgen" is the noun after a weekday ("mandag morgen") or a relative marker
+# ("denne morgen", "neste morgen"), and tomorrow alone.
 morgen

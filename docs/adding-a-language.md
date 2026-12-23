@@ -187,6 +187,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
+| `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). Ship it only if each word in your `marker_at.voc` is a word for the clock, never a preposition such as "at": the hour after it then never joins a length, so *klokken er fem en halv time* is five o'clock and half an hour |
 
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 
@@ -224,7 +225,12 @@ The fix is to **license the day-part reading positionally**: leave the bare `DAY
 
 Bare "mañana" then keeps its tomorrow reading, and "mañana por la tarde" still reads as tomorrow afternoon.
 
-A second way is `marker_daypart_after_day.voc`. A word in that file names the band only right after a day. Danish and Norwegian list *tidlig* there, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. When the word is also your word for tomorrow, it needs a weekday before it: Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
+A second way is `marker_daypart_after_day.voc`. List the word in two files: in the `daypart_*.voc` file of its band, which gives it the band, and in `marker_daypart_after_day.voc`, which limits the place where it names the band. The second file alone changes nothing.
+
+The word before it decides:
+
+- A word that is not in a `named_day_*.voc` file needs a day word, such as *today* or *tomorrow*. Danish and Norwegian list *tidlig*, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. It does not read after a weekday: *lørdag tidlig* is the whole Saturday, with *tidlig* in the remainder.
+- A word that is also in a `named_day_*.voc` file needs a weekday or a relative marker (`marker_this.voc`, `marker_next.voc`, `marker_last.voc`). Norwegian *lørdag morgen* is Saturday morning, *neste morgen* is the next morning, and *morgen* alone is tomorrow.
 
 Your language may have no such position. German says *heute Morgen* with nothing in front of the word. Then no correct way to list it exists, and the band ships with no vocabulary. German keeps *Vormittag*, *Nachmittag*, *Abend* and *Nacht*, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
 

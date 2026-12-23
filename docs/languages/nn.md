@@ -166,5 +166,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A common word that is no time word reads as a time word. Example (reader `extract_timespan`, lang `nn`, anchor 2017-06-27 13:04): `hei korleis går det` gives 2017-06-26 00:00 to 2017-06-27 00:00 and `hei korleis det` left over. [#990](https://github.com/TigreGotico/chronologia/issues/990)
 
+- A weekday with a part of the day in a month gives the first day of the month. Example (reader `extract_timespan`, lang `nn`, anchor 2026-12-09 10:00): `laurdag kveld i januar` gives 2027-01-01 18:00 to 2027-01-02 00:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
+
 ---
 [← Norwegian Bokmål](nb.md) · [Home](../index.md) · [Occitan →](oc.md)

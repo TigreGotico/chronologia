@@ -32,7 +32,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The named days** come from Unicode CLDR 47, `cldr-dates-full/main/nb/dateFields.json`, whose five day relative-type entries are `i forgårs`, `i går`, `i dag`, `i morgen` and `i overmorgen`. Each ships beside a solid-spelled twin (`iforgårs`, `igår`, `idag`, `imorgen`, `iovermorgen`) and the bare `går`, `morgen`, `forgårs` and `overmorgen` ship as well. Those extra forms are not in the cited file.
 
-The bare `morgen` costs something. It is registered as tomorrow, which is what `i morgen` means once the `i` is dropped. But `morgen` alone is also the ordinary word for the morning. A bare `morgen` resolves to tomorrow's whole day, and only a weekday before it makes it the morning (see the day parts below).
+The bare `morgen` costs something. It is registered as tomorrow, which is what `i morgen` means once the `i` is dropped. But `morgen` alone is also the ordinary word for the morning. A bare `morgen` resolves to tomorrow's whole day, and only a weekday or a relative marker before it makes it the morning (see the day parts below).
 
 **The date line** is little-endian with a dotted ordinal day. `den 3. oktober 1990` and the bare `3. oktober 1990` both resolve. `ordinal_dot` is on and Bokmål writes the dotted civil date. `15.06.2020` reads, as does the ISO `2020-06-15`.
 
@@ -60,7 +60,7 @@ The night word has no entry: `klokka elleve om natta` returns 11:00 rather than 
 
 Four of the five bands ship in the bare and definite forms: `natt`/`natta`/`natten`, `formiddag`/`formiddagen`, `ettermiddag`/`ettermiddagen`, `kveld`/`kvelden`. The `formiddag` is the late morning English cannot name in one word. Bokmålsordboka glosses it as "tid fra morgen til ettermiddag" and "tid mellom frokost og klokka tolv eller middagstid", which is the chart's 10:00-12:00 read loosely.
 
-The `morgen` band reads only right after a day, because of the tomorrow-word collision above. `marker_daypart_after_day.voc` holds its two words. The word `morgen` needs a weekday: `lørdag morgen` is Saturday from 06:00 to 10:00. Bokmålsordboka gives `mandag morgen` and NAOB gives `lørdag morgen` as examples. The word `tidlig` needs a day word: `i morgen tidlig` is tomorrow's band and `i dag tidlig` today's. Bokmålsordboka lists both as set phrases, "om morgenen neste dag" and "om morgenen i dag".
+The `morgen` band reads only in some places, because of the tomorrow-word collision above. `daypart_morgen_nb.voc` and `marker_daypart_after_day.voc` both hold its two words. The word `morgen` needs a weekday or a relative marker: `lørdag morgen` is Saturday from 06:00 to 10:00, `denne morgen` is that band today and `neste morgen` tomorrow. Bokmålsordboka gives `mandag morgen` as an example, and NAOB gives `lørdag morgen`, `denne morgen` and `neste morgen`. The word `tidlig` needs `i dag`, `i morgen` or another day word: `i morgen tidlig` is tomorrow's band and `i dag tidlig` today's. Bokmålsordboka lists both as set phrases, "om morgenen neste dag" and "om morgenen i dag". After a weekday `tidlig` does not read: `lørdag tidlig` is the whole Saturday, with `tidlig` in the remainder.
 
 The order `tidlig i morgen` is in neither dictionary, and `tidlig` is also "in good time". The phrase reads as the whole of tomorrow, with `tidlig` in the remainder. `om morgenen` returns nothing, and `morgenen` reads only as the meridiem word after a clock.
 
@@ -171,6 +171,8 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
 - A common word that is no time word reads as a time word. Example (reader `extract_timespan`, lang `nb`, anchor 2017-06-27 13:04): `hei hvordan går det` gives 2017-06-26 00:00 to 2017-06-27 00:00 and `hei hvordan det` left over. [#990](https://github.com/TigreGotico/chronologia/issues/990)
+
+- A weekday with a part of the day in a month gives the first day of the month. Example (reader `extract_timespan`, lang `nb`, anchor 2026-12-09 10:00): `lørdag morgen i januar` gives 2027-01-01 06:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
 
 ---
 [← Mirandese](mwl.md) · [Home](../index.md) · [Norwegian Nynorsk →](nn.md)
