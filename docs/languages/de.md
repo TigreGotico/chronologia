@@ -177,6 +177,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A range reading crosses a full stop. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `Wir treffen uns am Montag. Der Bericht ist bis Freitag fällig.` gives 2017-07-03 00:00 to 2017-07-08 00:00 and `Wir treffen uns Der Bericht ist fällig` left over. [#1352](https://github.com/TigreGotico/chronologia/issues/1352)
 
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `von 14:00 bis 16:00 am 14.` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `am 14.` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
+
 **Offsets, lengths and holidays**
 
 - A decimal count is dropped from the length. Example (reader `extract_duration`, lang `de`, anchor 2017-06-27 13:04): `weck mich in 3 wochen, 497 tagen und 391.6 sekunden` gives a length of 745920 min and `weck mich in und 391.6 sekunden` left over. [#1204](https://github.com/TigreGotico/chronologia/issues/1204)

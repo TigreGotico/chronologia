@@ -192,6 +192,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A range lead after another word stays in the remainder. [#1355](https://github.com/TigreGotico/chronologia/issues/1355)
 
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `fr`, anchor 2026-11-22 09:00): `de 14:00 à 16:00 le 14` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
+
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `fr`, anchor 2026-09-25 12:00): `un quart d'heure avant noël` gives 2026-12-24 00:00 to 2026-12-25 00:00 and `un quart` left over. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
