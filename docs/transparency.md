@@ -45,9 +45,11 @@ python scripts/gate.py marks              # the test files with an xfail mark
 python scripts/gate.py --tree ../other    # the code and tests of another checkout
 ```
 
-The folder `test/probes/readings/` has one TSV file for each locale. Each row has a sentence, the `start`, `end` and `remainder` that `extract_timespan` gives at the anchor 2017-06-27 13:04, and a note. A `start` of `none` means that there is no reading. These files are a record of behaviour, not gold values. The note `wrong?` or an issue number marks a reading that is possibly wrong. A row without a note is not verified as correct.
+The folder `test/probes/readings/` has one TSV file for each locale. Each row has a sentence, the `start`, `end` and `remainder` that `extract_timespan` gives at the anchor 2017-06-27 13:04, and a note. A `start` of `none` means that there is no reading. These files are a record of behaviour, not gold values. The note `wrong` marks a wrong reading. The note `wrong?` or an issue number marks a reading that is possibly wrong. A row without a note is not verified as correct. The option `--write` clears a `wrong` or `wrong?` note only when the reading of the row changes.
 
-The part `readings` prints each row that reads differently, in a group for each language, and exits with 1. `test/test_probe_readings.py` runs this part in the test suite. The part `marks` runs each test file that has an xfail mark. It fails on a test failure and on a strict xfail test that passes. The option `--tree` reads the other checkout with the sentence files of this one.
+Some sentences were written for these files. Other sentences come from the test corpora of this repository and from the [chronologia-benchmark](https://huggingface.co/datasets/TigreGotico/chronologia-benchmark) dataset (Apache-2.0).
+
+The part `readings` prints each row that reads differently, in a group for each language, and exits with 1. A row that raises an error always fails, and `--write` does not change it. `test/test_probe_readings.py` runs this part in the test suite. The part `marks` runs each test file that has an xfail mark. It fails on a test failure and on a strict xfail test that passes. The option `--tree` reads the other checkout with the sentence files of this one.
 
 ## Cross-checks against other implementations
 

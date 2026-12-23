@@ -312,6 +312,8 @@ def diff(base: List[Row], head: List[Row], limit: int,
     duplicates = (len(base) - len(before)) + (len(head) - len(after))
     if duplicates:
         print(f"{len(base) - len(before)} duplicate keys in base, {len(head) - len(after)} in head")
+        for key in sorted({k for rows in (base, head) for k, n in collections.Counter(r[:5] for r in rows).items() if n > 1}):
+            print(f"  duplicate {key}")
     only_base, only_head = sorted(before.keys() - after.keys()), sorted(after.keys() - before.keys())
     for name, keys in (("base", only_base), ("head", only_head)):
         if keys:

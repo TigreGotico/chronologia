@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 from datetime import datetime
+from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,16 +39,17 @@ def readings(write):
     sys.path.insert(0, str(ROOT))
     from benchmark.crossview import diff
 
-    base, head, total = [], [], 0
+    base, head, raised, total = [], [], [], 0
     for path in sorted(PROBES.glob("*.tsv")):
         lang, rows = path.stem, load(path)
         total += len(rows)
         lines = ["\t".join(COLUMNS)]
         for row in rows:
+            new = row
             try:
                 got = extract_timespan(row["text"], lang, ANCHOR)
             except Exception as err:
-                new = {"start": "error", "end": type(err).__name__, "remainder": ""}
+                raised.append(f"{lang}\t{row['text']}\t{type(err).__name__}: {err}")
             else:
                 new = {"start": "none", "end": "", "remainder": ""} if got is None else {
                     "start": got.span.start.isoformat(), "end": got.span.end.isoformat(),
@@ -55,14 +57,17 @@ def readings(write):
             key = (lang, row["text"], "timespan", "none", ANCHOR.isoformat())
             base.append(key + (result(row), "0"))
             head.append(key + (result(new), "0"))
+            stale = row["note"] in ("wrong", "wrong?") and result(new) != result(row)
             lines.append("\t".join((row["text"], new["start"], new["end"],
-                                    new["remainder"], row["note"])))
+                                    new["remainder"], "" if stale else row["note"])))
         if write:
             path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if not total:
         sys.exit(f"no probe rows in {PROBES}")
     changed = diff(base, head, 0, heading=lambda key, cls: key[0], timings=False)
-    return 0 if write or not changed else 1
+    if raised:
+        print(f"\n{len(raised)} rows raised:", *raised, sep="\n  ")
+    return 1 if raised or (changed and not write) else 0
 
 
 def marks(tree, options):
@@ -84,10 +89,12 @@ def main():
         parser.error(f"unknown arguments: {' '.join(options)}")
     tree = args.tree.resolve()
     code = 0
+    sys.path.insert(0, str(tree))
+    import chronologia
+    if Path(chronologia.__file__).resolve() != tree / "chronologia" / "__init__.py":
+        sys.exit(f"{chronologia.__file__} is not under the tree {tree}")
     if args.part != "marks":
-        sys.path.insert(0, str(tree))
-        import chronologia
-        print(f"reading with {chronologia.__file__}")
+        print(f"reading with {chronologia.__file__}, numtag {version('numtag')}")
         code = readings(args.write)
     if args.part != "readings":
         code = marks(tree, options) or code
