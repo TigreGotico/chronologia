@@ -34,11 +34,12 @@ def test_digits_every_hour(hour):
                    f"{word} ienentweintich", f"{word} njoggenenfyftich"]
 
 
-@pytest.mark.parametrize("minute", [0, 5, 30])
-def test_hour_zero_refused(minute):
-    """No saved source reads the hour 0 on the 24-hour clock."""
-    with pytest.raises(UnsupportedForm):
-        spoken_time("fy", 0, minute)
+@pytest.mark.parametrize("minute,expected", [
+    (0, "nul oere"), (5, "nul oere fiif"), (30, "nul oere tritich"),
+])
+def test_hour_zero(minute, expected):
+    """The reading of ovos-date-parser; no printed source was found."""
+    assert spoken_time("fy", 0, minute) == expected
 
 
 @pytest.mark.parametrize("hour", range(24))

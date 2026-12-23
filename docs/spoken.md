@@ -613,23 +613,25 @@ print(spoken_time("fa", 6, 45, clock="12h", style="phrase"))                # ی
 
 ## Hebrew
 
-A Hebrew date reads the day as a masculine cardinal and puts `ב` before the month (`חמישה באוגוסט`). The year is a feminine cardinal. The hour and the minutes are feminine. The digits style reads the hour and the minutes, and the minutes 1 to 9 take `ו` and their noun (`שמונה וחמש דקות`). The phrase style says `ורבע` and `וחצי` after the hour, and `רבע ל` before the next hour. The other minutes take `דקות`. The words `השעה` and `בשעה` belong to the text around the time. The hour 0 on the 24-hour clock and the units style raise `UnsupportedForm`.
+A Hebrew date reads the day as a masculine cardinal and puts `ב` before the month (`חמישה באוגוסט`). The year is a feminine cardinal. The hour and the minutes are feminine. The digits style reads the hour and the minutes, and the minutes 1 to 9 take `ו` and their noun (`שמונה וחמש דקות`). The phrase style says `ורבע` and `וחצי` after the hour, and `רבע ל` before the next hour. The other minutes take `דקות`. The words `השעה` and `בשעה` belong to the text around the time. The hour 0 on the 24-hour clock is `אפס`. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("he", day=5, month=8))                                    # חמישה באוגוסט
 print(spoken_date("he", day=22, month=4, year=2026))                        # עשרים ושניים באפריל אלפיים עשרים ושש
 print(spoken_time("he", 13, 30))                                            # שלוש עשרה שלושים
+print(spoken_time("he", 0, 30))                                             # אפס שלושים
 print(spoken_time("he", 8, 30, clock="12h", style="phrase", period=True))   # שמונה וחצי בבוקר
 print(spoken_time("he", 6, 45, clock="12h", style="phrase"))                # רבע לשבע
 ```
 
 ## Azerbaijani
 
-An Azerbaijani date reads the day and the year as cardinals: day, month, year, and the weekday last. The digits style reads the hour and the minutes as cardinals. The phrase style counts in the next hour: `yarısı` follows the hour in the genitive, so `altının yarısı` is 5:30. The minutes 1 to 29 take the hour in the dative and `dəqiqə işləyib`, and the minutes 31 to 59 take `dəqiqə qalıb`. The day period comes before the time. The word `saat` belongs to the text around the time. The hour 0 on the 24-hour clock, the minutes 1 to 9 in the digits style and the units style raise `UnsupportedForm`.
+An Azerbaijani date reads the day and the year as cardinals: day, month, year, and the weekday last. The digits style reads the hour and the minutes as cardinals, with `sıfır` before the minutes 1 to 9. The hour 0 on the 24-hour clock is `sıfır sıfır`. The phrase style counts in the next hour: `yarısı` follows the hour in the genitive, so `altının yarısı` is 5:30. The minutes 1 to 29 take the hour in the dative and `dəqiqə işləyib`, and the minutes 31 to 59 take `dəqiqə qalıb`. The day period comes before the time. The word `saat` belongs to the text around the time. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("az", day=25, month=9, year=2017))                        # iyirmi beş sentyabr iki min on yeddi
 print(spoken_time("az", 13, 30))                                            # on üç otuz
+print(spoken_time("az", 0, 5))                                              # sıfır sıfır sıfır beş
 print(spoken_time("az", 5, 30, clock="12h", style="phrase"))                # altının yarısı
 print(spoken_time("az", 1, 15, clock="12h", style="phrase"))                # ikiyə on beş dəqiqə işləyib
 print(spoken_time("az", 15, 40, clock="12h", style="phrase", period=True))  # gündüz dördə iyirmi dəqiqə qalıb
@@ -637,7 +639,7 @@ print(spoken_time("az", 15, 40, clock="12h", style="phrase", period=True))  # g�
 
 ## West Frisian
 
-A West Frisian date reads the day as an ordinal, and the month has a capital. The article `de` belongs to the text around the date. The digits style reads the hour, `oere` and the minutes. The phrase style says `kertier oer` and `kertier foar`, and `healwei` names the next hour: `healwei seizen` is 5:30. The hour takes its inflected form after these words. The minutes 25 and 35 count from the half hour. The minutes 21 to 24, 26 to 29, 31 to 34 and 36 to 39 read as in the digits style. The hour 0 on the 24-hour clock and the units style raise `UnsupportedForm`.
+A West Frisian date reads the day as an ordinal, and the month has a capital. The article `de` belongs to the text around the date. The digits style reads the hour, `oere` and the minutes. The phrase style says `kertier oer` and `kertier foar`, and `healwei` names the next hour: `healwei seizen` is 5:30. The hour takes its inflected form after these words. The minutes 25 and 35 count from the half hour. The minutes 21 to 24, 26 to 29, 31 to 34 and 36 to 39 read as in the digits style. The hour 0 on the 24-hour clock is `nul oere`. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("fy", day=10, month=12, year=2005, weekday=5))            # sneon tsiende Desimber twatûzen fiif

@@ -36,11 +36,14 @@ def test_digits_every_hour(hour):
                    f"{word} əlli doqquz"]
 
 
-@pytest.mark.parametrize("hour,minute", [(0, 0), (0, 30), (9, 5), (17, 1)])
-def test_unsourced_digits_refused(hour, minute):
-    """No saved source reads the hour 0 or the minutes 1 to 9."""
-    with pytest.raises(UnsupportedForm):
-        spoken_time("az", hour, minute)
+@pytest.mark.parametrize("hour,minute,clock,expected", [
+    (0, 0, "24h", "sıfır sıfır"), (0, 30, "24h", "sıfır sıfır otuz"),
+    (0, 5, "24h", "sıfır sıfır sıfır beş"), (12, 5, "24h", "on iki sıfır beş"),
+    (17, 1, "24h", "on yeddi sıfır bir"), (0, 30, "12h", "on iki otuz"),
+])
+def test_zero(hour, minute, clock, expected):
+    """«sıfır» as in ovos-date-parser; no printed source was found."""
+    assert spoken_time("az", hour, minute, clock=clock) == expected
 
 
 @pytest.mark.parametrize("hour", range(24))
