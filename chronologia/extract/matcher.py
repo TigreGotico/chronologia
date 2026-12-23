@@ -527,6 +527,13 @@ def week_idiom_weeks(token: Token, spec: LangSpec) -> Optional[int]:
     return spec.week_idioms.get(said) if said.isalpha() else None
 
 
+#: The constructions whose number is a length, which a fraction can count.  Every
+#: other one numbers a year, a week, a quarter or a run of whole periods.
+_FRACTION_COUNTS = frozenset({
+    "relative_offset", "named_day_offset_from", "named_day_span_idiom",
+    "unit_ago_weekday", "deep_time"})
+
+
 def _digit_week_numeral(token: Token, spec: LangSpec) -> bool:
     """A digit count that spells an idiom numeral ("8" for "huit"): the numerals count the
     day named as day one, so they are 7 x weeks + 1."""
@@ -880,6 +887,16 @@ class ConstructionMatcher:
                     continue
                 end, slots = best
                 if end > start:
+                    if ("NUM" in slots and name not in _FRACTION_COUNTS
+                            and not float(slots["NUM"].value).is_integer()):
+                        continue
+                    # "les 2,5 dernières semaines" is no single last week
+                    if (name in ("rel_period", "weekend_ref") and start
+                            and tokens[start - 1].is_number and not float(
+                                tokens[start - 1].value).is_integer()
+                            and any(t.text in self._plural_periods
+                                    for t in tokens[start:end])):
+                        continue
                     # Three spoken numbers are a date only when they stand alone: a
                     # number just before the day makes a longer run (a phone or code),
                     # and what follows the year must be a break, a function word or

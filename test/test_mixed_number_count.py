@@ -142,9 +142,124 @@ def test_a_minute_and_a_day_are_whole_numbers():
     assert _span("in may, 1 1/2 hours daily", "en")[0] == "2018-05-01T00:00"
 
 
-@pytest.mark.xfail(strict=True, reason="#1984")
+@pytest.mark.parametrize("lang,text,remainder", [
+    ("en", "per day 1 1/2 hours", "per day"),
+    ("en", "every day 1 1/2 hours", "every day"),
+    ("en", "this week 1 1/2 hours", "this week"),
+    ("fr", "par jour 1 1/2 heure", "par jour"),
+    ("es", "al día 1 1/2 horas", "al día"),
+    ("de", "pro Woche 1 1/2 Stunden", "pro Woche"),
+    ("de", "am Tag 1 1/2 Stunden", "am Tag"),
+    ("it", "al giorno 1 1/2 ore", "al giorno"),
+    ("pt", "ao dia 1 1/2 horas", "ao dia"),
+])
+def test_a_rate_or_a_period_owns_no_number(lang, text, remainder):
+    assert _length(text, lang) == (timedelta(minutes=90), remainder)
+
+
 @pytest.mark.parametrize("lang,text", [
     ("en", "one day 1 1/2 hours"), ("es", "un día 1 1/2 horas"),
+    ("fr", "un jour 1 1/2 heure"), ("nl", "een dag 1 1/2 uur"),
 ])
-def test_a_unit_counted_by_a_spelled_one_is_no_date_1984(lang, text):
+def test_a_spelled_one_counts_the_day_1984(lang, text):
     assert _length(text, lang) == (timedelta(days=1, minutes=90), "")
+
+
+@pytest.mark.parametrize("lang,text,length", [
+    ("en", "day 5 1/2 hours", timedelta(minutes=30)),
+    ("pt", "dia 5 1/2 hora", timedelta(minutes=30)),
+    ("pt", "reunião no dia 5 1/2 hora", timedelta(minutes=30)),
+    ("pt", "até dia 5 1/2 hora", timedelta(minutes=30)),
+    ("en", "week 5 1/2 day off", timedelta(hours=12)),
+    # half a year: 2017-06-27 to 2017-12-27
+    ("en", "q2 1/2 year results", timedelta(days=183)),
+    ("en", "ad 500 1/2 year", timedelta(days=183)),
+])
+def test_a_number_with_an_owner_keeps_apart(lang, text, length):
+    assert _length(text, lang)[0] == length
+
+
+@pytest.mark.parametrize("lang,text,start,remainder", [
+    ("en", "q2 1/2 year results", "2017-04-01T00:00", "1/2 year results"),
+    ("en", "ad 500 1/2 year", "0500-01-01T00:00", "1/2 year"),
+    # Monday of ISO week 5 of 2017
+    ("en", "week 5 1/2 day off", "2017-01-30T00:00", "1/2 day off"),
+    ("en", "the last 2 1/2 days of march", "2018-03-01T00:00",
+     "the last 2 1/2 days of"),
+    ("en", "the last 2.5 days of march", "2018-03-01T00:00",
+     "the last 2.5 days of"),
+    ("en", "rated 4.5 last week", "2017-06-19T00:00", "rated 4.5"),
+])
+def test_a_whole_number_slot_takes_no_fraction(lang, text, start, remainder):
+    assert _span(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "the past 1 1/2 years"), ("en", "the last 2.5 days"),
+    ("en", "the next 2.5 quarters"), ("en", "the last 2.5 weekends"),
+    ("es", "los últimos 2 1/2 años"), ("es", "los últimos 2,5 días"),
+    ("pt", "os últimos 2,5 dias"), ("de", "die letzten 2 1/2 Tage"),
+    ("de", "die letzten 2,5 Tage"), ("fr", "les 2,5 dernières semaines"),
+    ("en", "ad 500.5"), ("en", "300.5 bc"), ("en", "week 5.5"),
+])
+def test_a_run_of_periods_and_a_year_are_whole(lang, text):
+    assert extract_timespan(text, lang, A) is None
+
+
+@pytest.mark.parametrize("lang,text,days,remainder", [
+    ("en", "every month on the 5 1/2 day off", (5,), "1/2 day off"),
+    ("en", "every month on the 15 1/2 hour call", (15,), "1/2 hour call"),
+    ("es", "cada mes el 5 1/2 hora de pausa", (5,), "1/2 hora de pausa"),
+    ("de", "jeden Monat am 5 1/2 Stunde Pause", (5,), "1/2 Stunde Pause"),
+    ("pt", "todo mês no dia 5 1/2 hora de pausa", (5,),
+     "1/2 hora de pausa"),
+    ("en", "every month on the 5.5", (), "on the 5.5"),
+    ("en", "the 5.5 of every month", (), "the 5.5 of"),
+    ("en", "every month on the 5", (5,), ""),
+])
+def test_a_monthly_rule_takes_a_whole_day(lang, text, days, remainder):
+    got = extract_recurrence(text, lang, A)
+    assert got.recurrence.freq == "MONTHLY"
+    assert got.recurrence.bymonthday == days
+    assert got.remainder == remainder
+
+
+def test_a_yearly_rule_leaves_a_fraction_over():
+    assert extract_recurrence("every year on may 2.5", "en",
+                              A).remainder == "2.5"
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "every monday 2.5 times"), ("en", "every two and a half days"),
+    ("de", "alle zweieinhalb tage"), ("da", "hver en og en halv uge"),
+    ("nl", "elke anderhalve week"), ("hi", "हर ढाई दिन"),
+])
+def test_a_spelled_fraction_gives_no_rule_1956(lang, text):
+    assert extract_recurrence(text, lang, A) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#1997")
+@pytest.mark.parametrize("lang,text,length", [
+    ("pt", "reunião dia 5 1/2 hora", timedelta(minutes=30)),
+    ("it", "al giorno 1 1/2 ora", timedelta(minutes=90)),
+])
+def test_a_day_word_inside_a_phrase_1997(lang, text, length):
+    assert _length(text, lang)[0] == length
+
+
+@pytest.mark.xfail(strict=True, reason="#1996")
+@pytest.mark.parametrize("text,start", [
+    ("1 to 2 hours ago", "2017-06-27T11:04"),
+    ("1 1/2 to 2 1/2 hours ago", "2017-06-27T10:34"),
+])
+def test_a_range_of_hours_ago_1996(text, start):
+    assert _span(text, "en") == (start, "")
+
+
+@pytest.mark.xfail(strict=True, reason="#1998")
+@pytest.mark.parametrize("text", [
+    "2.5 weekends ago", "in 2.5 business days", "2.5 mondays from now",
+    "2.5 mondays ago", "the monday after the 5.5",
+])
+def test_a_count_of_named_days_is_whole_1998(text):
+    assert extract_timespan(text, "en", A) is None

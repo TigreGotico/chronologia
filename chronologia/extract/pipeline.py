@@ -278,30 +278,41 @@ def _is_plural(word: str, spec: LangSpec) -> bool:
 
 def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
                spec: LangSpec) -> bool:
-    """Whether the word before the number at ``i`` takes it as a date or a
+    """Whether the words before the number at ``i`` take it as a date or a
     clock hour, so that the fraction after it is a count of its own: "march 24
     1/2 day off", "dia 5 1/2 hora", "at 5 1/2 hour meeting".
 
-    A plural after a clock word counts the whole number: a fraction below one
-    takes the singular ("a 1 1/2 horas de Madrid").
+    A plural after a clock word, or after a day word inside the phrase, counts
+    the whole number: a fraction below one takes the singular ("a 1 1/2 horas de Madrid").
     """
     if i == 0 or (tokens[i].break_before and not tokens[i - 1].trailing_dot):
         return False
     word = tokens[i - 1].text
     before = i - 2
-    if word in spec.months:
+    articles = spec.connectors.get("article", ())
+    on = spec.connectors.get("on", ())
+    if word in spec.months or word in spec.connectors.get("ad", ()):
         # "24. März 1 1/2 Stunden", "5 of may 1 1/2 hours": the day is named
         if before >= 0 and tokens[before].text in spec.connectors.get("of", ()):
             before -= 1
         return before < 0 or not tokens[before].is_number
-    if word in spec.units:
-        # "day 5" names a day; "1 day 1 1/2 hours", "two days 1 1/2 hours" and
-        # "a day 1 1/2 hours" count them
-        return not _is_plural(word, spec) and (before < 0 or not (
-            tokens[before].is_number
-            or tokens[before].text in spec.connectors.get("indef", ())))
-    return (word in spec.connectors.get("at", ())
-            and not _is_plural(counted, spec))
+    unit = None if _is_plural(word, spec) else spec.units.get(word)
+    if unit in ("day", "week") and (before < 0 or tokens[i - 1].break_before):
+        return True  # "day 5 1/2 hours", "week 5 1/2 day off"
+    if _is_plural(counted, spec):
+        return False
+    dated = tokens[before].text if before >= 0 else None
+    if unit == "day":
+        # "no dia 5", "até dia 5", but "per day 1 1/2 hour", "a day 1 1/2 hour"
+        return (dated in on or dated in spec.connectors.get("until", ())
+                or dated in articles
+                and dated not in spec.connectors.get("indef", ()))
+    # a rule names its day: "every month on the 5 1/2 day off"
+    every = spec.connectors.get("every", ())
+    return word in spec.connectors.get("at", ()) or (
+        word in articles
+        and (word in on or dated in on or dated in spec.months)
+        and any(t.text in every for t in tokens[:i]))
 
 
 def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
@@ -318,6 +329,9 @@ def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
         if (i == len(tokens) or not whole.is_number or whole.ordinal
                 or not whole.raw.isdigit() or len(whole.raw) > 3):
             continue
+        before = text[whole.char_start - 1:whole.char_start]
+        if before.lower() != before.upper():
+            continue  # a letter owns the number: "q2 1/2 year results"
         part = tokens[i]
         value = _proper_fraction(part)
         gap = text[whole.char_end:part.char_start]

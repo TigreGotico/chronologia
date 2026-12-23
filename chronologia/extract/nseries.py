@@ -1477,6 +1477,8 @@ def _read_recurrence(text, lang, anchor):
                                                    lang, anchor)
             rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
                                           range_words)
+            if rec is None:
+                return None
             rec, consumed, start = _apply_range_bound(rec, consumed, ctx, lang,
                                                       anchor, range_words)
             if rec is _NEVER_OCCURS:
@@ -1973,6 +1975,8 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                 continue
             if any(k not in consumed for k in range(i + 1, n)):
                 continue  # "<N> times a day": a per-period rate, not a total
+            if not float(tokens[p].value).is_integer():
+                return None, frozenset()  # an RRULE count is whole
             cnt = int(tokens[p].value)
             if cnt < 1:
                 break  # "0 times": degenerate, no COUNT=0
@@ -2599,6 +2603,9 @@ def _scoped_rule(ctx, m, scope, start):
                              or t[start - 1].text in ctx.every):
             start -= 1
     lead = t[start - 1] if start > 0 else None
+    if lead is not None and lead.is_number and (
+            not float(lead.value).is_integer()):
+        lead = None  # no interval and no occurrence number
     numeric_last = (int(lead.value) if bare_last and lead is not None
                     and lead.is_number and lead.index == head.index - 2
                     else None)
@@ -2948,7 +2955,7 @@ def _preposed_monthday(ctx, t, i):
                           and ctx.units[t[k].text] == "day")):
         k -= 1
     day_val = None
-    if k >= 0 and t[k].is_number and 1 <= int(t[k].value) <= 31:
+    if k >= 0 and t[k].is_number and t[k].value in _MONTH_DAYS:
         day_val = int(t[k].value)
     elif (k >= 0 and t[k].text in ctx.rel_markers
           and ctx.rel_markers[t[k].text] == -1):
@@ -2994,6 +3001,10 @@ def _recur_repeated_numeral(ctx):
                 freq = "WEEKLY"
             return _build_every(freq, **iv), set(range(i, i + 5))
     return None
+
+
+#: The day numbers of a month; "5.5" is none of them.
+_MONTH_DAYS = range(1, 32)
 
 
 def _recur_every(ctx):
@@ -3134,7 +3145,7 @@ def _recur_every(ctx):
         if (saw_article and num_val is None
                 and j + 1 < n and t[j].text in ctx.units
                 and ctx.units[t[j].text] == "day"
-                and t[j + 1].is_number and 1 <= int(t[j + 1].value) <= 31):
+                and t[j + 1].is_number and t[j + 1].value in _MONTH_DAYS):
             return (_build_every("monthly", bymonthday=int(t[j + 1].value)),
                     set(range(i, _of_month_tail(ctx, j + 2))))
 
@@ -3186,7 +3197,7 @@ def _recur_every(ctx):
                 k = j + 2
                 while k < n and t[k].text in ctx.articles:
                     k += 1
-                if k < n and t[k].is_number and 1 <= int(t[k].value) <= 31:
+                if k < n and t[k].is_number and t[k].value in _MONTH_DAYS:
                     kw["bymonthday"] = int(t[k].value)
                     end = _of_month_tail(ctx, k + 1)
             if "bymonthday" not in kw:
@@ -3297,7 +3308,7 @@ def _monthly_bymonthday_qualifier(ctx, idx):
     k = idx + 1
     while k < n and t[k].text in ctx.articles:
         k += 1
-    if k < n and t[k].is_number and 1 <= int(t[k].value) <= 31:
+    if k < n and t[k].is_number and t[k].value in _MONTH_DAYS:
         return int(t[k].value), _of_month_tail(ctx, k + 1)
     return None
 
@@ -3717,7 +3728,7 @@ def _recur_date_anchored(ctx):
                               and ctx.units[t[k].text] == "day")):
             k -= 1
         day_val = None
-        if k >= 0 and t[k].is_number and 1 <= int(t[k].value) <= 31:
+        if k >= 0 and t[k].is_number and t[k].value in _MONTH_DAYS:
             day_val = int(t[k].value)
         elif (k >= 0 and t[k].text in ctx.rel_markers
               and ctx.rel_markers[t[k].text] == -1):
@@ -3743,7 +3754,7 @@ def _recur_date_anchored(ctx):
         while r < n and not t[r].is_number and steps < 3:
             r += 1
             steps += 1
-        if (r < n and t[r].is_number and 1 <= int(t[r].value) <= 31
+        if (r < n and t[r].is_number and t[r].value in _MONTH_DAYS
                 and not (r + 1 < n and t[r + 1].text in ctx.count_words)):
             return (_build_every("monthly", bymonthday=int(t[r].value)),
                     set(range(i, r + 1)))
