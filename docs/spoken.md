@@ -664,7 +664,7 @@ print(spoken_year("pt", 44, era="bc"))   # quarenta e quatro antes de Cristo
 print(spoken_year("eu", 44, era="bc"))   # Kristo aurretik berrogeita lau
 ```
 
-Aragonese, Kabyle, Malay and Mirandese have no era name and raise `UnsupportedForm`.
+The writer has no era name for Aragonese, Kabyle, Malay and Mirandese, and raises `UnsupportedForm`.
 
 ## The writer data
 

@@ -76,7 +76,7 @@ def _rules(tag: str, form: str) -> tuple:
     return rules, key
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=256)
 def _names(tag: str) -> Optional[tuple]:
     """(locale, names) of a language with ``names.json``, which has no writer."""
     language = resolve_tag(tag, "names.json").partition("-")[0]

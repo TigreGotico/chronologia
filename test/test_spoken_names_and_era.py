@@ -11,9 +11,11 @@ NOW = date(2026, 12, 31)
 
 
 # CLDR 47: ca-gregorian.json, stand-alone wide names of March, December, Monday and Sunday;
-# dateFields.json, day.relative-type -1, 0 and 1.
+# dateFields.json, day.relative-type -1, 0 and 1. CLDR prints the Dutch day words for fy; the
+# Frisian words are those of the Wikivoyage West Frisian phrasebook (Papers:
+# Languages/Germanic/Frisian/wikivoyage_phrasebook.md).
 @pytest.mark.parametrize("tag,names,days", [
-    ("az-AZ", ("mart", "dekabr", "bazar ertəsi", "bazar"), ("dünən", "bugün", "sabah")),
+    ("az-AZ", ("mart", "dekabr", "bazar ertəsi", "bazar"), ("dünən", "bu gün", "sabah")),
     ("bg-BG", ("март", "декември", "понеделник", "неделя"), ("вчера", "днес", "утре")),
     ("el-GR", ("Μάρτιος", "Δεκέμβριος", "Δευτέρα", "Κυριακή"), ("χθες", "σήμερα", "αύριο")),
     ("et-EE", ("märts", "detsember", "esmaspäev", "pühapäev"), ("eile", "täna", "homme")),
