@@ -35,8 +35,8 @@ def test_zh_dao_outside_weekdays(text, span):
     assert _span(text) == span
 
 
-# The range end resolves from the anchor, and a clock after it would end the
-# range on the first day: these keep the reading of the first weekday.
+# Behind 上 and 本 the range end resolves from the anchor, and a lone clock
+# takes the place of the range end: these keep the reading of the first weekday.
 @pytest.mark.parametrize("text, start", [
     ("上周一到周五", (6, 19)), ("本周一到周五", (6, 26)),
     ("从周一到周五上午九点", (7, 3)), ("周一到周五9点", (7, 3)),
@@ -62,3 +62,41 @@ def test_a_date_is_no_length(text, lang):
 def test_a_day_count_is_still_a_length(text, lang, days):
     got = extract_duration(text, lang, anchor=ANCHOR)
     assert got.duration == timedelta(days=days)
+
+
+@pytest.mark.parametrize("text", [
+    "周一到周五 9:00", "周一到周五8:30上课", "周一到周五，上午九点开会",
+    "周一到周五 早上九点开会", "周一到周五，九点",
+])
+def test_zh_lone_clock_keeps_the_first_day(text):
+    got = extract_timespan(text, "zh", ANCHOR)
+    assert (got.span.start.month, got.span.start.day) == (7, 3)
+    assert "周五" in got.remainder
+
+
+@pytest.mark.parametrize("text", [
+    "周一到周五 9:00-17:00", "周一至周五 09:00—18:00",
+    "周一到周五，九点到十七点",
+    "周一到周五，每天九点上班", "周一到周五上班，九点打卡",
+])
+def test_zh_range_beside_opening_hours(text):
+    assert "周五" not in extract_timespan(text, "zh", ANCHOR).remainder
+
+
+@pytest.mark.parametrize("text", [
+    "9月周一到周五", "九月周一到周五", "2017年9月周一到周五", "9月的周一到周五开放",
+    "7月周二到周四开会",
+    "下个月周一到周五",
+])
+def test_zh_month_before_a_range(text):
+    assert "到" in extract_timespan(text, "zh", ANCHOR).remainder
+
+
+@pytest.mark.parametrize("text", [
+    "3月4日間違えた", "3月4日間隔", "3月4日間近", "3月4日間もなく", "3月4日間に合った",
+])
+def test_ja_aida_word_after_a_date(text):
+    got = extract_timespan(text, "ja", ANCHOR)
+    assert (got.span.start.month, got.span.start.day,
+            got.span.end.day) == (3, 4, 5)
+

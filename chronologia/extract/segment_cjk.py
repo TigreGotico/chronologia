@@ -44,7 +44,10 @@ the marker means "recently", not "next".
 
 A range word (``marker_to.voc``: 到) is a word only between two weekdays.  It
 stays filler behind a "this" or "last" week marker, whose range end would
-resolve from the anchor, and where a number or a clock word follows.
+resolve from the anchor, and behind a month.  It also stays filler where one
+clock or number follows in the same clause, since a clock there takes the
+place of the range end.  A clock range and an "every" word before the clock
+keep the range.
 
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
@@ -60,6 +63,7 @@ import dataclasses
 import functools
 import glob
 import os
+import re
 from typing import Callable, FrozenSet, List, Optional, Tuple
 
 from numtag import Form, tag_numbers
@@ -148,8 +152,11 @@ class WeekWords:
     range_words: FrozenSet[str] = frozenset()
     #: the markers that open no weekday range
     range_blockers: FrozenSet[str] = frozenset()
-    #: a number token follows the run
-    number_follows: bool = False
+    every_words: FrozenSet[str] = frozenset()
+    month_words: FrozenSet[str] = frozenset()
+    #: the text of the tokens before the run, and the tokens after it
+    before: str = ""
+    after: Tuple[Token, ...] = ()
 
 
 NO_WEEK_WORDS = WeekWords()
@@ -161,6 +168,38 @@ def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
         if run[i:j] in words:
             return j - i
     return 0
+
+
+_CLOCK = (r"(?:\d{1,2}[:：]\d\d|[\d零一二两兩三四五六七八九十]+ ?[点點时時]"
+          r"(?:半|[\d零一二三四五六七八九十]+分?)?)")
+
+
+def _lone_clock(rest: str, week: "WeekWords") -> bool:
+    """Whether the clause after a weekday range holds one clock or number.
+
+    The clause is ``rest`` of the run and the tokens after it, up to the first
+    break that follows a word other than a day period.
+    """
+    clause, numbered = rest, False
+    for tok in week.after:
+        words = clause
+        for opener in week.clock_openers:
+            words = words.replace(opener, "")
+        # the dash of "09:00—18:00" is a break too: two clocks stay together
+        if tok.break_before and words.strip() and not (
+                re.search(_CLOCK + "$", words) and re.match(_CLOCK, tok.text)):
+            break
+        clause += " " + tok.text.lstrip(FILLER_MARK)
+        numbered = numbered or tok.is_number
+    found = re.search(_CLOCK, clause)
+    if not found:
+        return numbered
+    if any(w in clause[:found.start()] for w in week.every_words):
+        return False
+    openers = "|".join(map(re.escape, sorted(week.clock_openers, key=len,
+                                             reverse=True)))
+    span = rf"{_CLOCK} ?(?:[-~～—―–－到至] ?)?(?:(?:{openers}) ?)?{_CLOCK}"
+    return not re.search(span, clause)
 
 
 def _opens_week(run: str, j: int, week: WeekWords, words: FrozenSet[str],
@@ -202,6 +241,12 @@ def scan(run: str, words: FrozenSet[str],
             is_word = bool(size)
         if not size:
             size = _longest(run, i, words, max_word)
+            # 日間違えた: the blocked 間違 cuts 日間 down to the word 日
+            for k in range(1, size):
+                if _longest(run, i + k, blocked, max_block) > size - k \
+                        and run[i:i + k] in words:
+                    size = k
+                    break
             is_word = bool(size)
             word = run[i:i + size]
             prev = run[spans[-1][0]:spans[-1][1]] \
@@ -226,9 +271,11 @@ def scan(run: str, words: FrozenSet[str],
                 is_word = (prev in week.weekdays or lent in week.weekdays) \
                     and run[i + size:i + size + after] in week.weekdays \
                     and not week.range_blockers.intersection(head) \
-                    and not week.number_follows \
+                    and not any(w in week.before + run[:i]
+                                for w in week.month_words) \
                     and not numerals.intersection(rest) \
-                    and not any(w in rest for w in week.clock_openers)
+                    and not any(w in rest for w in week.clock_openers) \
+                    and not _lone_clock(rest, week)
             elif is_word and word in week.connectors:
                 is_word = prev in week.weeks or prev in week.markers or (
                     (prev in week.day_words or prev in week.clock_openers)
@@ -292,8 +339,10 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
             out.append(tok)
             continue
         spans = scan(tok.text, words, blocked, numerals, units, markers,
-                     dataclasses.replace(week, number_follows=any(
-                         t.is_number for t in tokens[k + 1:])))
+                     dataclasses.replace(
+                         week, after=tokens[k + 1:],
+                         before="".join(t.text for t in tokens[:k])
+                         .replace(" ", "")))
         if len(spans) == 1 and spans[0][2]:
             out.append(tok)
             continue
@@ -338,6 +387,8 @@ def units(lang: str) -> FrozenSet[str]:
 def week_words(lang: str) -> WeekWords:
     connectors = _words_of(lang, "marker_of.voc")
     past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
+    every = os.path.join(_LOCALE_ROOT, lang, "range_every.txt")
+    month = os.path.join(_LOCALE_ROOT, lang, "range_month.txt")
     return WeekWords(
         _words_of(lang, "marker_this.voc", "marker_next.voc",
                   "marker_last.voc", "marker_after_next.voc",
@@ -350,7 +401,10 @@ def week_words(lang: str) -> WeekWords:
         _words_of(lang, "named_day_*.voc", "weekday_[0-6].voc"),
         _words_of(lang, "clock_meridiem_*.voc"),
         _words_of(lang, "marker_to.voc"),
-        _words_of(lang, "marker_this.voc", "marker_last.voc"))
+        _words_of(lang, "marker_this.voc", "marker_last.voc"),
+        frozenset(_read_words(every)) if os.path.exists(every) else frozenset(),
+        _words_of(lang, "month_*.voc") | digit_months(lang)
+        | (_read_words(month) if os.path.exists(month) else frozenset()))
 
 
 @functools.cache

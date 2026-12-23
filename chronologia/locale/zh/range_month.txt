@@ -1,0 +1,3 @@
+# 个月 is the counted month (CC-CEDICT 個月 «months»): 下个月 before a weekday
+# range names a month, so the range stays unread.
+个月

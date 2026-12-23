@@ -22,3 +22,13 @@
 # Wiktionary 分 (Japanese, ぶん) «a part, a share, a portion»: the 分 of 三分の一
 # is a fraction word, not minutes.
 分の
+# 間違える, 間近, 間もなく and 間に合う (デジタル大辞泉, Kotobank): 間 opens these
+# words, so "4日間違えた" holds the date 4日 and no length 日間
+間違
+間近
+間もな
+間に合
+間隔
+間際
+間接
+間食
