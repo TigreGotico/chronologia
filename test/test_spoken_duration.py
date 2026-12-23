@@ -107,7 +107,19 @@ def test_no_length(value):
         spoken_duration("en", value)
 
 
-def test_writes_does_not_ask_for_a_duration():
+@pytest.fixture
+def occitan_with_no_duration(monkeypatch):
+    rules = {key: value for key, value in spoken._rules_for("oc").items()
+             if key != "duration"}
+    monkeypatch.setattr(spoken, "_rules_for", lambda language: rules)
+    spoken._tag_rules.cache_clear()
+    yield
+    spoken._tag_rules.cache_clear()
+
+
+def test_writes_does_not_ask_for_a_duration(occitan_with_no_duration):
+    with pytest.raises(UnsupportedForm):
+        spoken_duration("oc", 60)
     assert spoken.writes("oc")
 
 
