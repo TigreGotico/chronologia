@@ -189,6 +189,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A weekday or clock range in a recurrence loses its end. Example (reader `extract_recurrence`, lang `de`, anchor 2026-11-22 09:00): `jeden Montag bis Freitag 9 Uhr` gives the rule `FREQ=WEEKLY;BYDAY=MO,FR;BYHOUR=9`. [#1321](https://github.com/TigreGotico/chronologia/issues/1321)
 
+- A repeat count is not read. Example (reader `extract_recurrence`, lang `de`, anchor 2026-11-22 09:00): `jeden Montag 10 mal` gives the rule `FREQ=WEEKLY;BYDAY=MO` and `10 mal` left over. [#1322](https://github.com/TigreGotico/chronologia/issues/1322)
+
 **Events, zones, business days and the API**
 
 - The event summary keeps the article and the day word before a day number. Example (reader `extract_event`, lang `de`, anchor 2025-06-18 10:30): `Treffen am Tag 5 Mai` gives start 2026-05-05 00:00, length none, summary `treffen am tag`. [#1218](https://github.com/TigreGotico/chronologia/issues/1218)

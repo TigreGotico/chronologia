@@ -247,11 +247,11 @@ def test_monday_from_1_to_15_december_first_event():
     assert event.span.start.datetime().date() == date(2026, 12, 7)
 
 
-@pytest.mark.parametrize("lang,text", [
+@pytest.mark.parametrize("lang,text", rows(1322, [
     ("de", "jeden Montag 10 mal"),
     ("es", "cada lunes 10 veces"),
     ("fr", "toutes les lundis 10 fois"),
-])
+]))
 def test_repeat_count_word(lang, text):
     result = extract_recurrence(text, lang, ANCHOR)
     assert result is not None
@@ -259,6 +259,7 @@ def test_repeat_count_word(lang, text):
     assert result.remainder == ""
 
 
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1322")
 def test_de_repeat_count_is_no_minute():
     result = extract_recurrence("jeden Montag um 9 Uhr 10 mal", "de", ANCHOR)
     assert result is not None

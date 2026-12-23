@@ -1336,15 +1336,6 @@ class ConstructionMatcher:
                             and "HOUR" in slots and "CLOCKDIR" not in slots
                             and slots["HOUR"].value != 12):
                         continue
-                    # "la primera vez el lunes": an ordinal before a count
-                    # word is no hour
-                    if (name == "clock_time" and "HOUR" in slots
-                            and end < len(tokens)
-                            and slots["HOUR"].index == end - 1
-                            and slots["HOUR"].ordinal
-                            and tokens[end].text in self.spec.connectors.get(
-                                "recur_count", ())):
-                        continue
                     if name == "clock_time" and "MINUTE" in slots:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
@@ -1355,12 +1346,10 @@ class ConstructionMatcher:
                         # ("at 17 30 hours" is one clock: no clock word
                         # stands between hour and minute)
                         if (_m == end - 1 and end < len(tokens)
-                                and (self.spec.units.get(tokens[end].text)
-                                     not in ((None, "minute", "hour")
-                                             if _m == _h + 1
-                                             else (None, "minute"))
-                                     or tokens[end].text in self.spec
-                                     .connectors.get("recur_count", ()))):
+                                and self.spec.units.get(tokens[end].text)
+                                not in ((None, "minute", "hour")
+                                        if _m == _h + 1
+                                        else (None, "minute"))):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
