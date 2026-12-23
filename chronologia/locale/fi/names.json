@@ -1,0 +1,26 @@
+{
+ "source": "Unicode CLDR 47 ca-gregorian.json for fi: the stand-alone wide month and day names.",
+ "months": [
+  "tammikuu",
+  "helmikuu",
+  "maaliskuu",
+  "huhtikuu",
+  "toukokuu",
+  "kesäkuu",
+  "heinäkuu",
+  "elokuu",
+  "syyskuu",
+  "lokakuu",
+  "marraskuu",
+  "joulukuu"
+ ],
+ "weekdays": [
+  "maanantai",
+  "tiistai",
+  "keskiviikko",
+  "torstai",
+  "perjantai",
+  "lauantai",
+  "sunnuntai"
+ ]
+}
