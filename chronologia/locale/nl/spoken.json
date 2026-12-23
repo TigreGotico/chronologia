@@ -1,5 +1,6 @@
 {
  "source": [
+  "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for nl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'donderdag, achtentwintig maart tweeduizend vierentwintig'.",
   "Month and weekday names in lowercase: Taaladvies.net, 'Datumnotatie' (Papers: Languages/Germanic/Dutch/taaladvies-datumnotatie.html), 'de naam van de maand wordt met kleine letters voluit geschreven'. The weekday names (maandag ... zondag) are those of ovos-date-parser res/nl/date_time.json; no fetched page lists them.",
   "Date order day, month, year, with no word between the fields: Onze Taal, 'Datumnotatie' (Papers: onzetaal-datumnotatie.html), the date '1 mei 2025' with the month in full 'sluit aan bij de manier waarop je de datum meestal uitspreekt'; Taaladvies.net 'Datumnotatie', '14 april 2011 heeft de voorkeur'. The weekday comes first, as in nice_date of ovos-date-parser.",
@@ -44,5 +45,13 @@
    {"from": 31, "to": 44, "n": [1, -30], "text": "{n} over {half}"},
    {"from": 46, "to": 59, "n": [-1, 60], "text": "{n} voor {next}"}
   ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dag", "other": "{0} dagen"},
+   "hour": {"gender": "neuter", "one": "{0} uur", "other": "{0} uur"},
+   "minute": {"gender": "masculine", "one": "{0} minuut", "other": "{0} minuten"},
+   "second": {"gender": "masculine", "one": "{0} seconde", "other": "{0} seconden"}
+  }
  }
 }
