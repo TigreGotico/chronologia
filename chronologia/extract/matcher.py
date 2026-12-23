@@ -161,7 +161,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return any(token.text in months
                    for months in spec.calendar_months.values())
     if name == "DAY":
-        return token.is_number and 1 <= (token.value or 0) <= 31
+        return (token.is_number and 1 <= (token.value or 0) <= 31
+                and float(token.value).is_integer())
     if name == "ERA":
         # an era marker trailing a bare YEAR ("500 BC", "44 AD") so a construction
         # that grounds on a year -- calendar_date, weekend_of_month, quarter_ref --
@@ -317,7 +318,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return (token.is_number and not re.search(r"\.\d", token.raw)
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
-        return token.is_number and 0 <= (token.value or 0) <= 59
+        return (token.is_number and 0 <= (token.value or 0) <= 59
+                and float(token.value or 0).is_integer())
     if name == "QUARTS":
         # the quarter *count* of the Catalan sistema de campanar ("dos quarts de
         # deu"): how many quarters of the coming hour have already struck.

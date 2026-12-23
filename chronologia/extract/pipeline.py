@@ -269,6 +269,13 @@ def _counted_word(tokens: Tuple[Token, ...], end: int,
     return word if word in spec.units or word in spec.scales else None
 
 
+def _is_plural(word: str, spec: LangSpec) -> bool:
+    """Whether a unit word is known to be a plural form."""
+    return (word in spec.plural_units
+            or spec.units.get(word) in spec.singular_units.values()
+            and word not in spec.singular_units)
+
+
 def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
                spec: LangSpec) -> bool:
     """Whether the word before the number at ``i`` takes it as a date or a
@@ -281,15 +288,20 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
     if i == 0 or (tokens[i].break_before and not tokens[i - 1].trailing_dot):
         return False
     word = tokens[i - 1].text
+    before = i - 2
     if word in spec.months:
-        return True
+        # "24. März 1 1/2 Stunden", "5 of may 1 1/2 hours": the day is named
+        if before >= 0 and tokens[before].text in spec.connectors.get("of", ()):
+            before -= 1
+        return before < 0 or not tokens[before].is_number
     if word in spec.units:
-        # "1 day 1 1/2 hours" counts the day; "day 5" names it
-        return i == 1 or not tokens[i - 2].is_number
-    plural = (counted in spec.plural_units
-              or spec.units.get(counted) in spec.singular_units.values()
-              and counted not in spec.singular_units)
-    return word in spec.connectors.get("at", ()) and not plural
+        # "day 5" names a day; "1 day 1 1/2 hours", "two days 1 1/2 hours" and
+        # "a day 1 1/2 hours" count them
+        return not _is_plural(word, spec) and (before < 0 or not (
+            tokens[before].is_number
+            or tokens[before].text in spec.connectors.get("indef", ())))
+    return (word in spec.connectors.get("at", ())
+            and not _is_plural(counted, spec))
 
 
 def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,

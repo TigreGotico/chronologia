@@ -3024,6 +3024,8 @@ def _recur_every(ctx):
             elif t[j].text in ctx.other:
                 interval, j = 2, j + 1
             elif t[j].is_number:
+                if not float(t[j].value).is_integer():
+                    return None  # an RRULE interval is whole: "every 2 1/2 days"
                 interval = num_val = int(t[j].value)
                 num_idx, j = j, j + 1
             else:
@@ -3562,6 +3564,7 @@ def _recur_holiday(ctx):
         # before.
         interval = None
         if (j < n and t[j].is_number and j + 1 < n
+                and float(t[j].value).is_integer()
                 and t[j + 1].text in ctx.units
                 and ctx.units[t[j + 1].text] == "year"):
             interval = int(t[j].value)
@@ -3761,6 +3764,7 @@ def _recur_date_anchored(ctx):
         # bound as an interval when a year unit immediately follows.
         interval = None
         if (j < n and t[j].is_number and j + 1 < n
+                and float(t[j].value).is_integer()
                 and t[j + 1].text in ctx.units
                 and ctx.units[t[j + 1].text] == "year"):
             interval = int(t[j].value)

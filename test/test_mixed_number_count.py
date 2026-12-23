@@ -41,6 +41,11 @@ def test_a_mixed_number_is_one_count(lang, unit, number, minutes):
     ("en", "bake for 3 1/4 hours", timedelta(hours=3, minutes=15), "bake"),
     ("en", "1 1/2 days", timedelta(days=1, hours=12), ""),
     ("en", "1 day 1 1/2 hours", timedelta(days=1, minutes=90), ""),
+    ("en", "two days 1 1/2 hours", timedelta(days=2, minutes=90), ""),
+    ("en", "a day 1 1/2 hours", timedelta(days=1, minutes=90), ""),
+    ("de", "24. März 1 1/2 Stunden", timedelta(minutes=90), "24. März"),
+    ("en", "the 5 of may 1 1/2 hours", timedelta(minutes=90),
+     "the 5 of may"),
     ("en", "1 1/2-hour meeting", timedelta(minutes=90), "meeting"),
     ("en", "1 1/2 to 2 1/2 hours", timedelta(minutes=150), ""),
     ("en", "1 1/2 thousand days", timedelta(days=1500), ""),
@@ -122,6 +127,16 @@ def test_a_fraction_with_no_unit_is_unread(text):
     assert extract_duration(text, "de", anchor=A) is None
 
 
-def test_a_rule_lasts_no_part_of_the_mixed_number():
-    # a rule holds whole intervals, as with "every 1.5 hours"
-    assert extract_recurrence("every 1 1/2 hours", "en", A) is None
+@pytest.mark.parametrize("text", [
+    "every 1 1/2 hours", "every 2 1/2 days", "every 2½ weeks",
+    "every 2.5 days", "every 1 1/2 years on christmas",
+])
+def test_an_interval_with_a_fraction_gives_no_rule(text):
+    # an RRULE interval is a whole number (RFC 5545, 3.3.10)
+    assert extract_recurrence(text, "en", A) is None
+
+
+def test_a_minute_and_a_day_are_whole_numbers():
+    assert _span("at 9 1 1/2 hours", "en") == (
+        "2017-06-27T21:00", "1 1/2 hours")
+    assert _span("in may, 1 1/2 hours daily", "en")[0] == "2018-05-01T00:00"
