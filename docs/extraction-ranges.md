@@ -34,11 +34,12 @@ Both endpoints resolve in the **same** frame: the future preference is applied t
 
 A cross-year span like "from december 28 to january 3" simply rolls the *end* into the following year so it never inverts. Any endpoint that resolves to a date works. Bare dates, dates with years and holidays ("from christmas to new year's day") all compose, in dash form too ("july 20 - july 25").
 
-**A day after two clocks is the day of the end**. The start is on that day too: "from 2pm to 4pm tomorrow" is 14:00 to 16:01 tomorrow. When the start clock is not before the end clock, the start is on the day before: "from 10pm to 2am tomorrow" is 22:00 today to 02:01 tomorrow, and "from 22:00 to 2:00 on the 14th" starts on the 13th. A midnight ends the day that it names, so "from 10pm to midnight tomorrow" is on tomorrow. The rule is the same for a weekday, a date, "today" and "tomorrow". The day dates the right end only in three cases:
+**A day after two clocks dates both**. "from 2pm to 4pm tomorrow" is 14:00 to 16:01 tomorrow, and "from 14:00 to 16:00 on the 14th" starts and ends on the 14th. When the start clock is not before the end clock, a weekday or a date is the day of the start: "from 22:00 to 2:00 on the 14th" ends on the 15th. The day dates the right end only in four cases:
 
 - The day is before the right clock: "from 14:00 until christmas at 16:00".
 - The left end has a day or a word of its own: "from today at 2pm to 4pm tomorrow".
 - The left end has no clock: "from now until 4pm tomorrow".
+- The day moves with the anchor, and the start clock is not before the end clock: "from 10pm to 6am tomorrow" starts today. A night word after the clocks makes it the day of the start: "from 10 to 2 at night tomorrow" starts tomorrow.
 
 **A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday".
 

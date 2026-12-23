@@ -170,7 +170,7 @@ def _read(text, lang):
      (14, 9, 0), (14, 17, 1), ""),
     ("gl", "de 9 da mañá a 5 da tarde o día 14",
      (14, 9, 0), (14, 17, 1), ""),
-    ("es", "de 22:00 a 2:00 el día 14", (13, 22, 0), (14, 2, 1), ""),
+    ("es", "de 22:00 a 2:00 el día 14", (14, 22, 0), (15, 2, 1), ""),
     ("es", "el día 14 entre las 14:00 y las 16:00",
      (14, 14, 0), (14, 16, 1), ""),
     ("es", "de 14:00 a 16:00 en Navidad", (25, 14, 0), (25, 16, 1), ""),
@@ -218,7 +218,7 @@ def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
      datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), ""),
     ("en", "from 14:00 until christmas at 16:00",
      datetime(2026, 11, 22, 14), datetime(2026, 12, 25, 16, 1), ""),
-    # a start clock after the end clock is on the day before
+    # so does a day that moves with the anchor
     ("en", "from 10pm to 6am tomorrow",
      datetime(2026, 11, 22, 22), datetime(2026, 11, 23, 6, 1), ""),
     # a left end with a day of its own keeps it

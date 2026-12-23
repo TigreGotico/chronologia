@@ -150,43 +150,50 @@ def test_from_two_to_four_tomorrow(lang, text):
      dt(2017, 6, 30, 14), dt(2017, 6, 30, 16, 1)),
     ("en", "from 2pm to 4pm on july 5",
      dt(2017, 7, 5, 14), dt(2017, 7, 5, 16, 1)),
-    # it is not: the start is on the day before
+    # it is not: the end is on the day after the named one
+    ("en", "from 10pm to 2am on friday",
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1)),
+    ("es", "de 22:00 a 2:00 el viernes",
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1)),
+    ("en", "from 10pm to 2am on july 5",
+     dt(2017, 7, 5, 22), dt(2017, 7, 6, 2, 1)),
+    ("en", "from 22:00 to 2:00 on the 5th",
+     dt(2017, 7, 5, 22), dt(2017, 7, 6, 2, 1)),
+    ("en", "from 10pm to midnight on friday",
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 0, 1)),
+    # "tomorrow" is then the day of the end, and "today" is not
     ("en", "from 10pm to 2am tomorrow",
      dt(2017, 6, 27, 22), dt(2017, 6, 28, 2, 1)),
     ("fr", "de 22h à 2h demain", dt(2017, 6, 27, 22), dt(2017, 6, 28, 2, 1)),
     ("pt", "das 22h às 2h de amanhã",
      dt(2017, 6, 27, 22), dt(2017, 6, 28, 2, 1)),
-    ("en", "from 10pm to 2am today",
-     dt(2017, 6, 26, 22), dt(2017, 6, 27, 2, 1)),
-    ("en", "from 10pm to 2am on friday",
-     dt(2017, 6, 29, 22), dt(2017, 6, 30, 2, 1)),
-    ("es", "de 22:00 a 2:00 el viernes",
-     dt(2017, 6, 29, 22), dt(2017, 6, 30, 2, 1)),
-    ("en", "from 10pm to 2am on july 5",
-     dt(2017, 7, 4, 22), dt(2017, 7, 5, 2, 1)),
-    ("en", "from 8am to 8am tomorrow",
-     dt(2017, 6, 27, 8), dt(2017, 6, 28, 8, 1)),
-    # the midnight ends the day that it names
     ("en", "from 10pm to midnight tomorrow",
-     dt(2017, 6, 28, 22), dt(2017, 6, 29, 0, 1)),
-    ("en", "from 22:00 to 0:00 tomorrow",
-     dt(2017, 6, 28, 22), dt(2017, 6, 29, 0, 1)),
-    ("en", "from 10pm to midnight on friday",
-     dt(2017, 6, 30, 22), dt(2017, 7, 1, 0, 1)),
+     dt(2017, 6, 27, 22), dt(2017, 6, 28, 0, 1)),
+    ("en", "from 10pm to 2am today",
+     dt(2017, 6, 27, 22), dt(2017, 6, 28, 2, 1)),
     # a night word beside the clocks
     ("en", "from 10 to 2 at night tomorrow",
-     dt(2017, 6, 27, 22), dt(2017, 6, 28, 2, 1)),
+     dt(2017, 6, 28, 22), dt(2017, 6, 29, 2, 1)),
     ("en", "from 10 to 2 at night on friday",
-     dt(2017, 6, 29, 22), dt(2017, 6, 30, 2, 1)),
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1)),
     ("de", "von 10 bis 2 Uhr nachts am Freitag",
-     dt(2017, 6, 29, 22), dt(2017, 6, 30, 2, 1)),
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1)),
     ("es", "de 10 a 2 de la noche el viernes",
-     dt(2017, 6, 29, 22), dt(2017, 6, 30, 2, 1)),
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1)),
     ("de", "von 9 Uhr abends bis 23 Uhr morgen",
      dt(2017, 6, 28, 21), dt(2017, 6, 28, 23, 1)),
     # "tomorrow night" is the night that starts tomorrow
     ("en", "from 10 to 2 tomorrow night",
      dt(2017, 6, 28, 22), dt(2017, 6, 29, 2, 1)),
+    ("es", "de 10 a 2 de la noche mañana",
+     dt(2017, 6, 28, 22), dt(2017, 6, 29, 2, 1)),
+    ("nl", "van 10 tot 2 uur 's nachts morgen",
+     dt(2017, 6, 28, 22), dt(2017, 6, 29, 2, 1)),
+    # two parts of the day
+    ("en", "from morning to evening tomorrow",
+     dt(2017, 6, 28, 6), dt(2017, 6, 28, 21)),
+    ("en", "from morning to evening on friday",
+     dt(2017, 6, 30, 6), dt(2017, 6, 30, 21)),
     # the start has a day, or no clock
     ("en", "from today at 2pm to 4pm tomorrow",
      dt(2017, 6, 27, 14), dt(2017, 6, 28, 16, 1)),
@@ -195,11 +202,16 @@ def test_from_two_to_four_tomorrow(lang, text):
     ("en", "from tonight at 8 to 10am tomorrow",
      dt(2017, 6, 27, 20), dt(2017, 6, 28, 10, 1)),
     ("en", "from now until 4pm tomorrow", TUESDAY, dt(2017, 6, 28, 16, 1)),
+    # the end is a day, not a clock
+    ("en", "from 9am to friday", dt(2017, 6, 28, 9), dt(2017, 7, 1)),
     # the day is before the end clock
     ("en", "from 2pm until friday at 4pm",
      dt(2017, 6, 27, 14), dt(2017, 6, 30, 16, 1)),
+    # a comma before the day: a the range is still on it
+    ("en", "from 2 to 4 in the afternoon, tomorrow we go to the beach",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1)),
 ])
-def test_a_day_after_the_range_is_the_day_of_its_end(lang, text, start, end):
+def test_a_range_with_a_day_after_it(lang, text, start, end):
     assert _read(lang, text)[:2] == (start, end)
 
 
@@ -338,3 +350,17 @@ def test_a_time_word_beside_the_start_clock(lang, text, start, end):
 ])
 def test_a_24_hour_clock_before_manana(lang, text):
     assert _read(lang, text) == (dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "")
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/2012")
+def test_a_day_before_a_range_that_ends_on_a_second_day():
+    assert _read("en", "on friday from 10pm until saturday at 2am") == (
+        dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1), "")
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/2013")
+def test_one_in_the_morning_is_not_13():
+    assert _read("en", "from 10 to 1 in the morning tomorrow") == (
+        dt(2017, 6, 27, 22), dt(2017, 6, 28, 1, 1), "")

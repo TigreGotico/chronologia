@@ -852,6 +852,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             # "at night tomorrow": the day after the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days
+                    and not tokens[m].break_before
                     for m in range(lo + 1, hi)):
                 continue
             got = stop = None
@@ -1027,10 +1028,6 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
         if got is None:
             return None
         span, rem, ext, left, right = got
-        # the day is the day of the end; the hour after midnight ends it
-        # ("halb eins nachts am Freitag")
-        if span.end - day[0].start > timedelta(hours=25):
-            span = _rebase(span, span.start - timedelta(days=1))
         rem = " ".join(p for p in (
             render_remainder(text, list(tokens[:lo])), rem,
             render_remainder(text, list(tokens[end:]))) if p)
@@ -1215,7 +1212,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
 
     def shared_day(left_tok, left_pieces, right_tok, right_span, pieces):
         return _shared_day(folded(left_tok), left_pieces, folded(right_tok),
-                           right_span, pieces, endpoint, daily, spec)
+                           right_span, pieces, endpoint, spec)
 
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
@@ -2018,7 +2015,7 @@ def _clock_head(sub, spec):
 
 
 def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
-                endpoint, daily, spec):
+                endpoint, spec):
     """The start of the day named after the right clock of a range ("from 2pm
     to 4pm tomorrow"), or ``None``.
 
@@ -2026,9 +2023,7 @@ def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
     ``right_span`` and ``pieces`` are the reading of the right clock.  A left
     end with any other time word than a clock has a day or a sense of its own; a
     title or "sharp" beside the clock has none.  A day before the right clock
-    ("from 14:00 until christmas at 16:00") and a day that moves with the anchor
-    after two parts of the day ("from morning to evening tomorrow") are the day
-    of the right end only.
+    ("from 14:00 until christmas at 16:00") is the day of the right end only.
     """
     parts = {*spec.meridiems, *spec.dayparts, *spec.named_days,
              *spec.daypart_today_words}
@@ -2046,8 +2041,7 @@ def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
     stop = max((p[1] for p in pieces), default=0)
     named = tuple(t for t in right_tok[end:] if t.char_start < stop)
     day = endpoint(named) if named else None
-    if (day is None or day[0].end - day[0].start < timedelta(days=1)
-            or (not left_hour and daily(named))):
+    if day is None or day[0].end - day[0].start < timedelta(days=1):
         return None
     start = day[0].start.replace(tzinfo=right_span.start.tzinfo)
     # the midnight that ends the day is on the next date
@@ -2515,21 +2509,18 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     # governs both, so the two ends stay comparable (see _align_awareness).
     left_span, right_span = _align_awareness(left[0], right[0])
     # A day after the right clock ("9am to 5pm on monday") is the day of the
-    # end.  The start is on that day too, or on the day before when its clock
-    # is not before the end clock ("from 10pm to 2am tomorrow").  A midnight
-    # ends the day that it names.
+    # start too, and an earlier end clock is on the next day ("from 10pm to 2am
+    # on friday").  But a day that moves with the anchor is then the day of the
+    # end only: "from 10pm to 2am tomorrow" starts today.
     right_dated = any(t.text in spec.weekdays for t in right_tok) \
         or any(t.text in spec.months for t in right_tok)
     named = shared_day(left_tok, left[5], right_tok, right_span, right[5]) \
         if left[2] == right[2] == "clock" and shared_day else None
     start = left_span.start
     if named is not None:
-        day = timedelta(days=1)
-        if right_span.start == named:
-            right_span = _rebase(right_span, named + day)
-        start = _rebase(left_span, named).start
-        if start >= right_span.start:
-            start -= day
+        shared = _rebase(left_span, named).start
+        if shared < right_span.start or not daily(right_tok):
+            start = shared
     # roll a cyclic right endpoint forward into the same cycle as the start; a
     # dated endpoint already carries its year, so it is left untouched.  The
     # roll is arithmetic (see _roll_after): the cycle count is chosen by the
