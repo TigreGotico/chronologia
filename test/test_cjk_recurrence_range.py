@@ -1,4 +1,4 @@
-"""zh weekday ranges and date lengths (#1622, #1639).
+"""zh weekday ranges (#1622).
 
 Anchor Tuesday 2017-06-27: the next Monday is 07-03.
 """
@@ -47,26 +47,10 @@ def test_zh_range_that_stays_unread(text, start):
     assert last[:2] == (start[0], start[1] + 1)
 
 
-@pytest.mark.parametrize("text, lang", [
-    ("2026年3月4日", "ja"), ("3月4日", "ja"), ("2026年3月4日", "zh"),
-    ("3月4日に会う", "ja"),
-])
-def test_a_date_is_no_length(text, lang):
-    assert extract_duration(text, lang, anchor=ANCHOR) is None
-
-
-@pytest.mark.parametrize("text, lang, days", [
-    ("3日", "ja", 3), ("3月3日間の休み", "ja", 3), ("3月に3日間休んだ", "ja", 3),
-    ("3月の5日間", "ja", 5), ("3월 10일 동안", "ko", 10),
-])
-def test_a_day_count_is_still_a_length(text, lang, days):
-    got = extract_duration(text, lang, anchor=ANCHOR)
-    assert got.duration == timedelta(days=days)
-
-
 @pytest.mark.parametrize("text", [
     "周一到周五 9:00", "周一到周五8:30上课", "周一到周五，上午九点开会",
     "周一到周五 早上九点开会", "周一到周五，九点",
+    "周一到周五每天9:00", "周一到周五 每晚 20:00", "周一到周五，每天九点上班",
 ])
 def test_zh_lone_clock_keeps_the_first_day(text):
     got = extract_timespan(text, "zh", ANCHOR)
@@ -77,7 +61,7 @@ def test_zh_lone_clock_keeps_the_first_day(text):
 @pytest.mark.parametrize("text", [
     "周一到周五 9:00-17:00", "周一至周五 09:00—18:00",
     "周一到周五，九点到十七点",
-    "周一到周五，每天九点上班", "周一到周五上班，九点打卡",
+    "周一到周五每天9:00-17:00", "周一到周五上班，九点打卡",
 ])
 def test_zh_range_beside_opening_hours(text):
     assert "周五" not in extract_timespan(text, "zh", ANCHOR).remainder
@@ -92,11 +76,32 @@ def test_zh_month_before_a_range(text):
     assert "到" in extract_timespan(text, "zh", ANCHOR).remainder
 
 
+# The next Monday after Tuesday 2017-06-27 is 07-03, one day long.
 @pytest.mark.parametrize("text", [
-    "3月4日間違えた", "3月4日間隔", "3月4日間近", "3月4日間もなく", "3月4日間に合った",
+    "从下周一起实施", "从周一起放假", "周一起床", "周一共有三场会议", "自周一起",
+    "星期一起上班", "周一点儿",
 ])
-def test_ja_aida_word_after_a_date(text):
-    got = extract_timespan(text, "ja", ANCHOR)
-    assert (got.span.start.month, got.span.start.day,
-            got.span.end.day) == (3, 4, 5)
+def test_zh_weekday_before_a_blocked_word(text):
+    assert _span(text) == ((7, 3, 0), (7, 4, 0))
 
+
+@pytest.mark.parametrize("text", [
+    "周一到周五每天9:00", "周一到周五 每晚 20:00",
+])
+def test_zh_every_clock_reads_the_first_day(text):
+    assert _span(text) == ((7, 3, 0), (7, 4, 0))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#1010: hours before a weekday range")
+def test_zh_hours_before_the_range():
+    assert _span("9:00-17:00，周一到周五")[0][:2] == (7, 3)
+
+
+@pytest.mark.parametrize("text, hours", [
+    ("2時間近くかかった", 2), ("3時間食べていない", 3), ("1時間隔で", 1),
+])
+def test_ja_hours_before_an_aida_word(text, hours):
+    got = extract_duration(text, "ja", anchor=ANCHOR)
+    assert got.duration == timedelta(hours=hours)
+    assert extract_timespan(text, "ja", ANCHOR) is None

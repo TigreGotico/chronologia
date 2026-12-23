@@ -46,8 +46,7 @@ A range word (``marker_to.voc``: 到) is a word only between two weekdays.  It
 stays filler behind a "this" or "last" week marker, whose range end would
 resolve from the anchor, and behind a month.  It also stays filler where one
 clock or number follows in the same clause, since a clock there takes the
-place of the range end.  A clock range and an "every" word before the clock
-keep the range.
+place of the range end.  A clock range keeps the weekday range.
 
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
@@ -152,7 +151,6 @@ class WeekWords:
     range_words: FrozenSet[str] = frozenset()
     #: the markers that open no weekday range
     range_blockers: FrozenSet[str] = frozenset()
-    every_words: FrozenSet[str] = frozenset()
     month_words: FrozenSet[str] = frozenset()
     #: the text of the tokens before the run, and the tokens after it
     before: str = ""
@@ -194,8 +192,6 @@ def _lone_clock(rest: str, week: "WeekWords") -> bool:
     found = re.search(_CLOCK, clause)
     if not found:
         return numbered
-    if any(w in clause[:found.start()] for w in week.every_words):
-        return False
     openers = "|".join(map(re.escape, sorted(week.clock_openers, key=len,
                                              reverse=True)))
     span = rf"{_CLOCK} ?(?:[-~～—―–－到至] ?)?(?:(?:{openers}) ?)?{_CLOCK}"
@@ -241,12 +237,6 @@ def scan(run: str, words: FrozenSet[str],
             is_word = bool(size)
         if not size:
             size = _longest(run, i, words, max_word)
-            # 日間違えた: the blocked 間違 cuts 日間 down to the word 日
-            for k in range(1, size):
-                if _longest(run, i + k, blocked, max_block) > size - k \
-                        and run[i:i + k] in words:
-                    size = k
-                    break
             is_word = bool(size)
             word = run[i:i + size]
             prev = run[spans[-1][0]:spans[-1][1]] \
@@ -387,7 +377,6 @@ def units(lang: str) -> FrozenSet[str]:
 def week_words(lang: str) -> WeekWords:
     connectors = _words_of(lang, "marker_of.voc")
     past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
-    every = os.path.join(_LOCALE_ROOT, lang, "range_every.txt")
     month = os.path.join(_LOCALE_ROOT, lang, "range_month.txt")
     return WeekWords(
         _words_of(lang, "marker_this.voc", "marker_next.voc",
@@ -402,7 +391,6 @@ def week_words(lang: str) -> WeekWords:
         _words_of(lang, "clock_meridiem_*.voc"),
         _words_of(lang, "marker_to.voc"),
         _words_of(lang, "marker_this.voc", "marker_last.voc"),
-        frozenset(_read_words(every)) if os.path.exists(every) else frozenset(),
         _words_of(lang, "month_*.voc") | digit_months(lang)
         | (_read_words(month) if os.path.exists(month) else frozenset()))
 

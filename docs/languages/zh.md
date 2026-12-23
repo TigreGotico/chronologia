@@ -26,7 +26,7 @@ A week marker reads only directly before a week word, and a week word reads only
 
 `这周` + weekday and `这星期` + weekday have 0 hits in the Leipzig corpus, so both are blocklist words and the weekday after them does not read. CC-CEDICT has no entry for `这个周`, and no source gives a second week word after `上周`, `下周` or `本周`. Thus `这个周`, `上周星期`, `下周星期` and `本周星期` are also blocklist words: `这个周三` and `下周星期三` read nothing.
 
-`到` and `至` (CC-CEDICT «until», «to») join two weekdays: `周一到周五` is Monday to the end of Friday. They are words between two weekdays only, so a clock range such as `三点到五点` reads its first clock. They join no range behind `上`, `本` or `这个`, nor behind a month, as in `9月周一到周五`. They also join none when one clock follows in the same clause, as in `周一到周五 9:00`. A clock range (`周一到周五 9:00-17:00`) and `每天` before the clock keep the range.
+`到` and `至` (CC-CEDICT «until», «to») join two weekdays: `周一到周五` is Monday to the end of Friday. They are words between two weekdays only, so a clock range such as `三点到五点` reads its first clock. They join no range behind `上`, `本` or `这个`, nor behind a month, as in `9月周一到周五`. They also join none when one clock follows in the same clause, as in `周一到周五 9:00`. A clock range (`周一到周五 9:00-17:00`) keeps the weekday range. `每天` or `每晚` before a single clock does not.
 
 A count and a unit with no marker after them read nothing: `一天` ("one day") and `二十五日` give no offset. No source gives `N天以后`, so `五天以后` reads nothing.
 
