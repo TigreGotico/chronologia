@@ -1,0 +1,11 @@
+# Words after "dias úteis" that add the other days, so the rule is daily.
+# Dicionário Priberam, https://dicionario.priberam.org/dia, "dia útil":
+# "Qualquer dia entre segunda-feira e sexta-feira, desde que não seja feriado".
+# A Saturday is in neither word; the daily rule holds it.
+e feriado
+e feriados
+ou feriado
+ou feriados
+e os feriados
+e nos feriados
+e aos feriados

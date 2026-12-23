@@ -16,6 +16,7 @@ units of the scale word.
 """
 from __future__ import annotations
 
+import json
 import re
 from bisect import bisect_right
 from dataclasses import dataclass, field, replace
@@ -676,13 +677,109 @@ def mention_end(tokens: Tuple[Token, ...], i: int) -> int:
     return j
 
 
-def follows_marker(tokens: Tuple[Token, ...], i: int,
-                   markers: FrozenSet[str]) -> bool:
-    """Is the word before the mention of ``tokens[i]`` one of ``markers``?"""
-    k = i
-    while k >= 0 and tokens[k].mention is tokens[i].mention:
+def names_a_day(tokens: Tuple[Token, ...], at: int, lang: str) -> bool:
+    """Do the words at ``at`` name a day?
+
+    The first word can also be a unit: Hebrew "היום" is "today" and "the day",
+    "יום שני" is Monday, and Kabyle "ass-a" is today.
+    """
+    return any(all(at + k < len(tokens) and tokens[at + k].text == word
+                   for k, word in enumerate(name.split()))
+               for name in locale_words(lang, "named_day_", "weekday_"))
+
+
+@lru_cache(maxsize=None)
+def half_before_hour(lang: str) -> bool:
+    """Whether a half before an hour points to that hour in ``lang``: "halv
+    tre" is 2:30 (``bare_half_to`` in ``lang.json``)."""
+    data = json.loads((_LOCALE_DIR / lang / "lang.json").read_text("utf-8"))
+    return data.get("conventions", {}).get("bare_half_to", False)
+
+
+def follows_clock_word(tokens: Tuple[Token, ...], at: int, lang: str) -> bool:
+    """Does the number at ``at`` follow a clock marker: "klokken fem", "klokken
+    er fem"?"""
+    links = locale_words(lang, "marker_clock_link.")
+    k = at - 1
+    while k > 0 and tokens[k].text in links:
         k -= 1
-    return k >= 0 and tokens[k].text in markers
+    return k >= 0 and tokens[k].text in locale_words(lang, "marker_at.")
+
+
+def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: str,
+                          lang: str) -> bool:
+    """Do the minutes of a clock stand before the number at ``at``, so that it
+    is an hour and "and a half ``unit``" after it a length of its own?
+
+    Only a locale where a half points to the next hour has such phrases:
+    "halv tre", "kvart over fem", "ti over fem".  The direction words also
+    stand between a number and a length (Swedish "på 21 i två och en halv
+    timme", Dutch "kamer 12 over twee en een half uur"), so a number of
+    minutes needs a clock word before it, or is a spelled multiple of five
+    before a word that opens no offset.  The length is at most some days.
+    """
+    if (at == 0 or tokens[at].break_before or not half_before_hour(lang)
+            or unit not in locale_words(
+                lang, "unit_second.", "unit_minute.", "unit_quarter_hour.",
+                "unit_hour.", "unit_day.")):
+        return False
+    before = tokens[at - 1].text
+    if before in locale_words(lang, "clock_fraction_30."):
+        # Czech "hodina a půl" is an hour and a half
+        return at == 1 or tokens[at - 2].text not in locale_words(
+            lang, "marker_and.")
+    if at == 1 or before not in locale_words(lang, "clock_dir_"):
+        return False
+    minutes = tokens[at - 2]
+    if minutes.text in locale_words(lang, "clock_fraction_15."):
+        return True
+    value = minutes.value if minutes.is_number else (
+        minutes.mention.value if minutes.mention is not None
+        and minutes.mention.kind is Kind.CARDINAL else None)
+    if value is None:
+        return False
+    return (follows_clock_word(tokens, at - 2, lang)
+            or (minutes.spelled or not minutes.raw.isdigit())
+            and float(value) in (5, 10, 20, 25)
+            and before not in locale_words(lang, "marker_future.",
+                                           "marker_in."))
+
+
+def stands_alone(tokens: Tuple[Token, ...], at: int, i: int, lang: str
+                 ) -> bool:
+    """Is the number at ``at`` complete without the fraction ``tokens[i]``?
+
+    It is the hour after a clock marker ("klokken fem", "klokken er fem") or
+    after the minutes, a year in four digits, or a week in two digits ("uge 51
+    en halv time").
+    """
+    first = tokens[at]
+    if first.is_number and first.raw.isdigit():
+        if len(first.raw) == 4:
+            return True
+        if (len(first.raw) == 2 and at > 0 and i == at + 2
+                and tokens[at + 1].text in locale_words(lang, "marker_indef.")
+                and tokens[at - 1].text in locale_words(
+                    lang, "marker_week_num.")):
+            return True
+    return (follows_clock_word(tokens, at, lang)
+            or follows_clock_minutes(tokens, at, tokens[i + 1].text, lang))
+
+
+def counts_unit(tokens: Tuple[Token, ...], i: int, words: DateWords) -> bool:
+    """Is the fraction ``tokens[i]``, the last word of its mention, part of a
+    count of the unit after it?
+
+    Danish "en halv time" is 0.5 hours and Swedish "en och en halv timme" 1.5
+    hours.  A lone fraction is no count: Arabic "إلا الربع اليوم" is "to the
+    quarter, today".  Nor is one after a number that stands alone: "klokken
+    fem en halv time", "halv tre en halv time", "i 2027 en halv time".
+    """
+    start = _mention_start(tokens, i + 1)
+    return (start < i and i + 1 < len(tokens)
+            and tokens[i + 1].text in words.counts.units
+            and not names_a_day(tokens, i + 1, words.lang)
+            and not stands_alone(tokens, start, i, words.lang))
 
 
 def _claim_mention(tokens: Tuple[Token, ...], i: int, claimed: Set[int]):
@@ -702,7 +799,6 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
     year_words = locale_words(words.lang, "marker_year_word")
     of = locale_words(words.lang, "marker_of")
     roman = locale_words(words.lang, "roman_anchor_")
-    clock_markers = locale_words(words.lang, "marker_at.")
     n = len(tokens)
     for i, tok in enumerate(tokens):
         if tok.mention is None or tok.is_number:
@@ -719,17 +815,11 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         if word in words.fractions:
             # the half or quarter of a clock hour: "halb acht" is 7:30,
             # "viertel nach drei" is 3:15.  In a count the fraction is part
-            # of the number and the mention is a cardinal.  A counted fraction
-            # before a unit is a count too: Danish "en halv time" is 0.5 hours
-            # and Swedish "en och en halv timme" 1.5 hours.  A lone one stays a
-            # word: Arabic "إلا الربع اليوم" is "to the quarter, today", and
-            # "اليوم" is also the unit "the day".  After a clock marker it is
-            # no count: in "klokken fem en halv time" the clock is 17:00
-            if ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL:
-                if (after not in words.counts.units
-                        or tok.char_start == tok.mention.char_span[0]
-                        or follows_marker(tokens, i, clock_markers)):
-                    claimed.add(i)
+            # of the number and the mention is a cardinal, or a unit follows
+            # (:func:`counts_unit`)
+            if (ends_mention(tok) and tok.mention.kind is not Kind.CARDINAL
+                    and not counts_unit(tokens, i, words)):
+                claimed.add(i)
             # a fraction word before the hour: Marwari "सवा नव" is 9:15, and
             # numtag reads it as the count 9.25.  Before a unit it stays
             # that count: "सवा दोय घंटा" is 2.25 hours

@@ -207,11 +207,16 @@ def test_a_count_of_years_agrees_with_its_last_word(lang, text, years):
     assert got.duration == _length(END_OF_JANUARY, years=years)
 
 
+def _mondays(anchor, **delta):
+    """The Mondays of a calendar length that starts on the anchor day."""
+    return sum((anchor + timedelta(days=d)).weekday() == 0
+               for d in range(_length(anchor, **delta).days))
+
+
 @pytest.mark.parametrize("lang, text, freq_days, delta", [
     ("en", "every day for a month", 1, {"months": 1}),
     ("pt", "todos os dias durante um mês", 1, {"months": 1}),
     ("en", "every week for 2 months", 7, {"months": 2}),
-    ("en", "gym every monday for 3 months", 7, {"months": 3}),
 ])
 def test_a_recurrence_counts_the_calendar_length_from_its_anchor(
         lang, text, freq_days, delta):
@@ -219,6 +224,14 @@ def test_a_recurrence_counts_the_calendar_length_from_its_anchor(
     got = extract_recurrence(text, lang, anchor=END_OF_JANUARY)
     length = _length(END_OF_JANUARY, **delta)
     assert got.recurrence.count == length.days // freq_days
+
+
+def test_a_weekday_rule_counts_its_days_in_the_calendar_length():
+    # 2 February to 27 April 2026
+    from chronologia import extract_recurrence
+    got = extract_recurrence("gym every monday for 3 months", "en",
+                             anchor=END_OF_JANUARY)
+    assert got.recurrence.count == _mondays(END_OF_JANUARY, months=3) == 13
 
 
 @pytest.mark.parametrize("lang, text", [
@@ -342,19 +355,18 @@ def test_a_recurrence_with_its_own_start_counts_no_calendar_length(
     assert "for a month" in got.remainder
 
 
-@pytest.mark.parametrize("text, freq_days, months", [
-    ("every day at 9 am for a month", 1, 1),
-    ("every monday at 6pm for 3 months", 7, 3),
+@pytest.mark.parametrize("text, count", [
+    # 30 January to 27 February, and 2 February to 27 April 2026
+    ("every day at 9 am for a month", 29),
+    ("every monday at 6pm for 3 months", 13),
 ])
-def test_a_clock_time_in_a_recurrence_names_no_other_start(
-        text, freq_days, months):
+def test_a_clock_time_in_a_recurrence_names_no_other_start(text, count):
     # a clock time names when in the day, so the length still counts from
     # the anchor
     from chronologia import extract_recurrence
     anchor = datetime(2026, 1, 30, 10, 0)
     got = extract_recurrence(text, "en", anchor=anchor)
-    assert got.recurrence.count == _length(anchor, months=months).days \
-        // freq_days
+    assert got.recurrence.count == count
     assert got.remainder == ""
 
 

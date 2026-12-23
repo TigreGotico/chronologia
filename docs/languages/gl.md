@@ -38,7 +38,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The locative `en`** is a genuine during-word here, so `en xaneiro` binds the month and leaves nothing over. The part-of-day frame `pola`/`polo` lives in its own day-frame vocabulary, separate from the during slot. It does not compete with `en` for it and the marker-prefixed month order comes through clean.
 
-**Relative offsets** are `hai` and `atrás` backward, `en` and `dentro` forward. After `dentro`, the contractions `dun` and `dunha` read as `de un` and `de unha`, so `dentro dunha hora` is one hour from now. The Dicionario da Real Academia Galega gives the contraction. Relative determiners follow their noun (`a semana pasada`, `o luns que vén`) so the locale sets `marker_position: post`.
+**Relative offsets** are `hai` and `atrás` backward, `en` and `dentro` forward. Between `dentro` and a unit of time, the contractions `dun` and `dunha` read as `de un` and `de unha`, so `dentro dunha hora` is one hour from now. Before any other noun they stay one word and give no reading: `dentro dun edificio`, `dentro dunha noite`. `dentro dunha hora e media` gives no reading either. The offset does not read the half, and one hour would be a wrong time ([#1967](https://github.com/TigreGotico/chronologia/issues/1967)). The Dicionario da Real Academia Galega gives the contraction. Relative determiners follow their noun (`a semana pasada`, `o luns que vén`) so the locale sets `marker_position: post`.
 
 **Ranges** are `de … a …`, `do … ao …`, `desde …`, `a partir de …`, `ata …` and `deica …`, with `entre … e …` as the other frame. Each preposition is cited to its own DRAG entry, and the `de`+`o` and `a`+`o` contractions to the RAG/ILG *Normas ortográficas e morfolóxicas do idioma galego*. The from-lead carries structural weight for the same reason it does in Portuguese: `a` is a hyper-common preposition. A bare `A a B` is trusted as a range only when a from-lead is present.
 
@@ -51,6 +51,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 **Fuzzy month parts, quarters, ISO weeks, decades and eras** all resolve: `mediados de xullo`, `o primeiro trimestre de 2020`, `semana 12`, `os anos 80` and `44 ac`. `a primeira metade de 2020` reads as the first half-year, with `metade` cited to DRAG. The singular `ano` names one year and the plural `anos` frames a decade. They are kept in separate vocabularies so that `o ano 1980` cannot reach the decade slot.
 
 **The Roman calendar anchors** ship in their Galician vernacular forms `calendas`, `nonas` and `idos`, cited to the Galician Wikipedia article *Calendario romano*. All three appear in that article with their definitions, which was checked.
+
+**Working days.** `día de labor` is not in the working-day vocabulary. `cada día de labor ás 9` gives `FREQ=DAILY;BYHOUR=9` and `de labor` left over. `día laborable`, `día hábil` and `día de traballo` read as Monday to Friday. The missing nouns are part of [#1310](https://github.com/TigreGotico/chronologia/issues/1310).
 
 ## Weaker provenance
 

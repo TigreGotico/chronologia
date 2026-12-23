@@ -46,7 +46,23 @@ The bare `morgen` is not a named day. en.wiktionary gives Danish `morgen` only a
 
 A minute count stacked on a half (`fem over halv ti`, ordinary Danish for 09:35) resolves to 09:30 with `fem over` in the remainder. That is a wrong time, not a refusal, and it is the sharpest edge in the locale after the two below.
 
-**`om mandagen` is every Monday.** Den Danske Ordbog gives `om mandagen` two senses: "hver mandag" (every Monday), and one certain Monday in a story. So `extract_recurrence` reads the definite weekday after `om` only when the text also has a clock time, or when the phrase is the whole text. `om mandagen kl 7` gives a weekly rule. `om mandagen, da de kom hjem` gives no rule. The indefinite form gives no rule either, because `fortæl om mandag` means "tell about Monday". The seven forms are in `habitual_weekday_<n>.voc`.
+**`om mandagen` is every Monday, or one Monday.** Den Danske Ordbog gives two senses: "hver mandag" (every Monday), and "en bestemt mandag" (one certain Monday). `extract_recurrence` gives a weekly rule when the clause also has a clock, or when the phrase is the whole text:
+
+| Phrase | Meaning | Reading |
+| :--- | :--- | :--- |
+| `om mandagen kl 7`, `kl 7 om mandagen` | on Mondays at 7 | weekly rule |
+| `om mandagen skal vi mødes kl 7` | on Mondays we shall meet at 7 | weekly rule |
+| `om mandagen kl 7 indtil 1. juni` | on Mondays at 7 until 1 June | weekly rule with an end |
+| `tænd lyset om mandagen` | turn on the light on Mondays | no rule: no clock |
+| `om mandagen, da de kom hjem kl 7` | on the Monday, when they came home at 7 | no rule: the clock is in another clause |
+| `om mandagen den 21. december kl 7` | on Monday 21 December at 7 | no rule: a date names one day |
+| `om mandagen kl 7 i denne uge` | on Monday at 7 this week | no rule: a week names one day |
+| `mødet om mandagen er flyttet til fredag kl 7` | the Monday meeting is moved to Friday at 7 | no rule: another day |
+| `fortæl om mandagen kl 7` | tell about Monday at 7 | no rule: `om` is "about" |
+
+A comma ends the clause, except directly before the clock (`om mandagen, kl 7`). A colon does not end it (`om mandagen: yoga kl 18`). Speech has no commas, so `om mandagen da de kom hjem kl 7` gives a weekly rule. An end that stands before the phrase takes the clock: `indtil 1. juni om mandagen kl 7` gives a rule with no hour ([#2001](https://github.com/TigreGotico/chronologia/issues/2001)).
+
+The verbs after which `om` is "about" are in `marker_about_verb.voc`. The verb can stand one word before `om`, so `jeg taler dansk om mandagen kl 7` (I speak Danish on Mondays at 7) gives no rule, which is a missed reading. A noun does not stop the rule: `mødet om mandagen kl 7 er aflyst` (the meeting on Monday at 7 is cancelled) gives a weekly rule, which is wrong ([#1980](https://github.com/TigreGotico/chronologia/issues/1980)). The indefinite form gives no rule, because `fortæl om mandag` means "tell about Monday". The seven definite forms are in `habitual_weekday_<n>.voc`.
 
 **A spoken hour binds to a following `om <daypart>` phrase as its meridiem.** `klokken otte om aftenen` is 20:00, `kvart over tre om eftermiddagen` 15:15, `klokken ni om formiddagen` 09:00. The definite surfaces `morgenen` and `formiddagen` hold the hour in the AM half and `eftermiddagen` and `aftenen` push it into the PM half, a flat twelve-hour move on the spoken 1-11 hour. `natten` is separate. It is a band that crosses midnight. `klokken tre om natten` is 03:00, `klokken elleve om natten` is 23:00 and `klokken tolv om natten` is midnight, with the AM ceiling following the CLDR `nat` band. The hours six to ten beside `om natten` name no time (`night_pm_floor` 11): a native speaker reports that `klokken seks om natten` is not said, because six is `om morgenen` or `om aftenen`, and that ten is `om aftenen`. Eleven `om natten` is heard, if rarely.
 
@@ -88,7 +104,7 @@ A bare toward-hour phrase for one o'clock names the half hour before one, 00:30 
 
 The named days carry a precise CLDR locator. But the solid spellings and the bare `går`/`forgårs`/`overmorgen` that ship beside them do not appear in that file and rest on nothing recorded.
 
-Den Danske Ordbog is the source named in the day-part and `sidste` vocabulary headers. `ordnet.dk` cannot be read by an automated client, so those citations are unchecked. The Danish Wiktionary entries agree with them: `formiddag` is glossed "Tidspunkt før middag, om morgenen", `eftermiddag` "Tidspunkt ca. mellem kl. 12 og 18", `middag` the point around twelve when the sun stands highest, and `sidste` "Modsat første". The day-part *boundaries* do not depend on the dictionary at all. They are the CLDR chart.
+Den Danske Ordbog is the source named in the day-part and `sidste` vocabulary headers. The dictionary glosses `formiddag` "ca. mellem kl. 9 og 12", `eftermiddag` "ca. mellem kl. 13 og 17", `aften` "fra kl. ca. 18 til kl. ca. 24" and `sidste` "som i tid kommer efter alt andet". The day-part *boundaries* do not depend on the dictionary at all. They are the CLDR chart.
 
 The clock words, the range markers, the seasons and the holiday vocabulary record no source. Most weekday and month names cite Unicode CLDR 47.
 
@@ -148,6 +164,8 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
+
+- A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `da`, anchor 2026-12-09 10:00): `lørdag morgen i januar` gives 2027-01-01 05:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
 
 - A part of the day with no day word answers the band that has already passed. Example (reader `extract_timespan`, lang `da`, anchor 2017-06-27 13:04): `Hvad tid på morgenen gryr dagen ovre i London?` gives 2017-06-27 05:00 to 2017-06-27 10:00 and `Hvad tid gryr dagen ovre i London` left over. [#997](https://github.com/TigreGotico/chronologia/issues/997)
 
