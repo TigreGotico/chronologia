@@ -417,6 +417,12 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     filler = articles | of_words
     n = len(tokens)
 
+    def _names_parts(count):
+        """Is ``count`` a number of parts ("otto quarti")? "Cinque e mezza" is a
+        number and a part."""
+        words = count.lower().split()
+        return not fracs.keys().isdisjoint(words) and and_words.isdisjoint(words)
+
     def _read_scale(k):
         """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``.
 
@@ -730,10 +736,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         while j < n and tokens[j].text in filler:
             j += 1
         # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
-        # is the hour. A fraction is no hour: it "a tre quarti di un'ora", "a otto quarti di un'ora".
-        if (count_tok is not None and counted.is_integer()
-                and fracs.keys().isdisjoint(
-                    text[count_tok.char_start:tokens[adjacent - 1].char_end].lower().split())
+        # is the hour. A number of quarters or thirds is no hour: it "a tre quarti di un'ora", "a otto quarti di un'ora".
+        if (count_tok is not None and not 0 < counted < 1
+                and not _names_parts(text[count_tok.char_start:tokens[adjacent - 1].char_end])
                 and any(t.text in indef for t in tokens[adjacent:j])
                 and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent

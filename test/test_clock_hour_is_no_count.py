@@ -64,6 +64,10 @@ def _span(text, lang):
     # "i" can stand before a length, and no "and" joins the half
     ("møde klokken 10 i fem en halv time", "da", 16, 50),
     ("møde klokken ti i fem en halv time", "da", 16, 50),
+    # no hour is above 24
+    ("möte klockan 25 i fem och en halv timme", "sv", 16, 35),
+    ("vergadering om 25 voor vijf en een half uur", "nl", 16, 35),
+    ("møde klokken 28 i fem en halv time", "da", 16, 32),
 ])
 def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     start = AstroDate(2026, 12, 9, hour, minute)
@@ -118,6 +122,7 @@ def test_a_length_with_no_clock(text, lang, minutes):
 
 @pytest.mark.parametrize("text,lang,minutes", [
     ("book mødelokale 10 i to en halv time", "da", 150),
+    ("book mødelokale 28 i to en halv time", "da", 150),
     ("a otto quarti di un'ora", "it", 120),
 ])
 def test_a_number_that_is_no_clock_hour(text, lang, minutes):
@@ -188,6 +193,18 @@ def test_nb_article_starts_a_count_of_its_own(text, start, length):
     start = AstroDate(2026, 12, *start, 0)
     assert _length(text, "nb") == length
     assert _event(text, "nb") == (start, start + length)
+
+
+@pytest.mark.parametrize("text,lang,start", [
+    ("riunione alle cinque e mezza un'ora", "it", (9, 17, 30)),
+    ("riunione alle dieci e un quarto un'ora", "it", (9, 10, 15)),
+    ("lunch at 12.30, an hour", "en", (9, 12, 30)),
+    ("meeting at 5.30 an hour", "en", (10, 5, 30)),
+])
+def test_an_article_after_a_clock_with_minutes(text, lang, start):
+    start = AstroDate(2026, 12, *start)
+    assert _length(text, lang) == 60 * MINUTE
+    assert _event(text, lang) == (start, start + 60 * MINUTE)
 
 
 # -- What stays as it is ---------------------------------------------------

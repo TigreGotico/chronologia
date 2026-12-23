@@ -727,7 +727,8 @@ def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: int,
     * Swedish "i", Dutch "voor", Bokmål "på" and Croatian "do" also stand
       before a length.  "Klockan 10 i två och en halv timme" is two and a half
       hours from ten o'clock.  Without the "and", a multiple of five is the
-      minutes: Danish "ti i fem en halv time".
+      minutes: Danish "ti i fem en halv time".  So is a number above 24 after a
+      clock word, because it is no hour.
     * "over" stands before no length after a clock word: "klokka 10 over fem og
       en halv time".  With no clock word, the minutes are a spelled multiple of
       five, and the word is no "in" (Dutch "kamer tien over twee en een half
@@ -757,8 +758,9 @@ def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: int,
     by_fives = float(value) in (5, 10, 20, 25)
     spelled = minutes.spelled or not minutes.raw.isdigit()
     if before in locale_words(lang, *_LENGTH_LEADS):
-        return (by_fives and (after_clock_word or spelled)
-                and not any(t.text in and_words for t in tokens[at + 1:unit]))
+        return after_clock_word and float(value) > 24 or (
+            by_fives and (after_clock_word or spelled)
+            and not any(t.text in and_words for t in tokens[at + 1:unit]))
     return after_clock_word or (
         by_fives and spelled
         and before not in locale_words(lang, "marker_future."))
