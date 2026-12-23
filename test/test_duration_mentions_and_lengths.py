@@ -414,3 +414,14 @@ def test_century_plurals(lang, text, years):
 ])
 def test_once_a_period_is_a_rate_1937(text, seconds):
     assert _seconds(text, "en") == seconds
+
+
+@pytest.mark.parametrize("lang,text,mention", [
+    ("en", "between 2000 and 3000 hours", "between 2000 and 3000 hours"),
+    ("es", "de 2000 a 3000 horas", "2000 a 3000 horas"),
+    ("pt", "de 2000 a 3000 horas", "2000 a 3000 horas"),
+])
+def test_a_range_from_a_year_like_count_is_one_mention(lang, text, mention):
+    got = extract_duration(text, lang)
+    assert [text[a:b] for a, b in got.spans] == [mention]
+    assert [m.text for m in extract_durations(text, lang)] == [mention]
