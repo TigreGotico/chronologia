@@ -220,3 +220,29 @@ def test_catalan_masculine_article_is_no_clock():
     span = extract_timespan("els 3 aquest matí", "ca", JUNE).span
     assert (span.start_datetime, span.end_datetime) == (
         datetime(2026, 6, 1, 6), datetime(2026, 6, 1, 12))
+
+
+# a range with a part of the day leaves no joining words behind
+@pytest.mark.parametrize("text,first,last,left", [
+    ("de les 2 a les 4 de la tarda", 14, 16, ""),
+    ("entre les 2 i les 4 de la tarda", 14, 16, ""),
+    ("des de les 2 fins a les 4 de la tarda", 14, 16, ""),
+    ("de les 9 a les 11 de la nit", 21, 23, ""),
+    ("de les 9 a les 11 del vespre", 21, 23, ""),
+    ("de les 2 hores a les 4 hores de la tarda", 14, 16, ""),
+    ("reunió de les 2 a les 4 de la tarda", 14, 16, "reunió"),
+    ("dilluns de les 9 a les 11 del matí", 9, 11, "dilluns"),
+])
+def test_catalan_range_span_and_remainder(text, first, last, left):
+    found = extract_timespan(text, "ca", JUNE)
+    assert (found.span.start_datetime, found.span.end_datetime,
+            found.remainder) == (datetime(2026, 6, 1, first),
+                                 datetime(2026, 6, 1, last, 1), left)
+
+
+# the range reads "demà" on no version: only the hours and the words are fixed
+def test_catalan_range_after_a_day_word_keeps_its_hours():
+    found = extract_timespan("demà de les 2 a les 4 de la tarda", "ca", JUNE)
+    start, end = found.span.start_datetime, found.span.end_datetime
+    assert (start.hour, end.hour, end.minute, found.remainder) == (
+        14, 16, 1, "demà")
