@@ -34,14 +34,12 @@ CLOCK_ROWS = (
         ("a las ocho veinte de la mañana", "es", (8, 20)),
         ("a les sis i deu de la tarda", "ca", (18, 10)),
         ("a les dues hores i cinquanta de la tarda", "ca", (14, 50)),
-    ]]
-    + _clock(1775, "minutes after a named hour lost", [
         ("à minuit cinq", "fr", (0, 5)),
         ("à midi vingt", "fr", (12, 20)),
         ("à midi quarante-cinq", "fr", (12, 45)),
         ("a mezzanotte e cinque", "it", (0, 5)),
         ("a mezzogiorno e venti", "it", (12, 20)),
-    ])
+    ]]
 )
 
 
