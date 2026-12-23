@@ -519,12 +519,13 @@ def _duration_core(text: str, engine, anchor: Optional[datetime] = None,
                                <= c2 * _DUR_UNIT_SECONDS[u2]) else (u2, c2)
         _add(low[0], -low[1])
         consumed.add(e1)
-    year_cues = set(spec.months) | year_forms | _words("in")
+    year_cues = set(spec.months) | set(spec.seasons) | year_forms | _words("in")
+    before_a_year = (of_words | definite) - year_cues  # it "nel" is an article and an "in" word
 
     def _year_of_a_date(at):
-        # "marzo de 2027 hasta 3000 horas", "en 2027, hasta 3000 horas"
+        # "marzo de 2027 hasta 3000 horas", "en el 2027 hasta 3000 horas"
         at -= 1
-        while at >= 0 and tokens[at].text in of_words:
+        while at >= 0 and tokens[at].text in before_a_year:
             at -= 1
         return at >= 0 and tokens[at].text in year_cues
 

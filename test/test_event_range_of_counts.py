@@ -98,6 +98,11 @@ def test_a_year_that_no_range_word_joins_to_the_length_is_the_date(
     ("pt", "em 2027 até 3000 horas de trabalho", (2027, 1, 1)),
     ("fr", "En 2027, jusqu'à 3000 heures de formation gratuite", (2027, 1, 1)),
     ("de", "im Jahr 2027 bis 3000 Stunden Arbeit", (2027, 1, 1)),
+    ("es", "en el 2027 hasta 3000 horas de uso", (2027, 1, 1)),
+    ("it", "nel 2027 a 3000 ore di volo", (2027, 1, 1)),
+    ("es", "en el verano de 2027 hasta 3000 horas de sol", (2027, 6, 1)),
+    ("pt", "verão de 2027 até 3000 horas de sol", (2027, 6, 1)),
+    ("fr", "été 2027 à 3000 heures", (2027, 6, 1)),
 ])
 def test_a_number_that_is_no_lower_bound_stays(lang, text, start):
     found = extract_event(text, lang, anchor=ANCHOR)
