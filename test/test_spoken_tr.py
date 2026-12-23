@@ -107,11 +107,15 @@ def test_refused(call):
         call()
 
 
-@pytest.mark.parametrize("hour,minute", [(0, 30), (0, 0), (0, 5)])
-def test_unsourced_digits_refused(hour, minute):
-    """No saved source names the hour 0 on the 24-hour clock."""
-    with pytest.raises(UnsupportedForm):
-        spoken_time("tr", hour, minute)
+@pytest.mark.parametrize("hour,minute,expected", [
+    (0, 0, "sıfır"),
+    (0, 5, "sıfır sıfır beş"),
+    (0, 30, "sıfır otuz"),
+])
+def test_hour_zero_on_the_24_hour_clock(hour, minute, expected):
+    """No printed source: the pattern of the other hours, and the words that
+    ovos-date-parser speaks after 'saat'."""
+    assert spoken_time("tr", hour, minute) == expected
 
 
 def test_midnight_on_the_12_hour_clock():

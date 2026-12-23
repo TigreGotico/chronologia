@@ -565,7 +565,7 @@ print(spoken_time("kab", 12, 0, clock="12h", period=True))                    # 
 
 ## Turkish
 
-A Turkish date reads the day and the year as cardinals, in the CLDR order: day, month, year, and the weekday last (`bir Mayıs iki bin yirmi altı`). The month and weekday names are those of CLDR. The digits style reads the hour and the minutes as cardinals (`on iki otuz`), a whole hour is the bare hour, and the minutes 1 to 9 take `sıfır` (`dokuz sıfır beş`). The phrase style on the 12-hour clock reads `çeyrek` after the hour at 15 (`beş çeyrek`) and `buçuk` after the hour at 30 (`beş buçuk`); the other minutes read as the digits style. The day period comes before the time (`sabah dokuz`), and the exact midnight and noon read `gece yarısı` and `öğle`. The forms with `geçe` and `kala` (`dokuzu beş geçe`, `yediye çeyrek kala`) need the hour in the accusative or the dative, which numtag does not spell, so the writer does not give them. The hour 0 on the 24-hour clock and the units style raise `UnsupportedForm`.
+A Turkish date reads the day and the year as cardinals, in the CLDR order: day, month, year, and the weekday last (`bir Mayıs iki bin yirmi altı`). The month and weekday names are those of CLDR. The digits style reads the hour and the minutes as cardinals (`on iki otuz`), a whole hour is the bare hour, and the minutes 1 to 9 take `sıfır` (`dokuz sıfır beş`). The phrase style on the 12-hour clock reads `çeyrek` after the hour at 15 (`beş çeyrek`) and `buçuk` after the hour at 30 (`beş buçuk`); the other minutes read as the digits style. The day period comes before the time (`sabah dokuz`), and the exact midnight and noon read `gece yarısı` and `öğle`. The forms with `geçe` and `kala` (`dokuzu beş geçe`, `yediye çeyrek kala`) need the hour in the accusative or the dative, which numtag does not spell, so the writer does not give them. The hour 0 on the 24-hour clock reads `sıfır` (`sıfır otuz`), a form with no printed source. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_year("tr", 2026))                                     # iki bin yirmi altı
@@ -577,6 +577,7 @@ print(spoken_time("tr", 12, 30))                                   # on iki otuz
 print(spoken_time("tr", 23, 59))                                   # yirmi üç elli dokuz
 print(spoken_time("tr", 17, 30, clock="12h"))                      # beş otuz
 print(spoken_time("tr", 9, 5))                                     # dokuz sıfır beş
+print(spoken_time("tr", 0, 30))                                    # sıfır otuz
 print(spoken_time("tr", 17, 30, clock="12h", style="phrase"))      # beş buçuk
 print(spoken_time("tr", 5, 15, clock="12h", style="phrase"))       # beş çeyrek
 print(spoken_time("tr", 9, 0, clock="12h", style="phrase", period=True))     # sabah dokuz
