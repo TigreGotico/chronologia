@@ -115,3 +115,26 @@ def test_three_rooms_booked_for_four():  # reads 15:15
 def test_a_temperature_after_midday():  # reads 11:50
     start = _start("meio-dia menos dez graus", "pt")
     assert (start.hour, start.minute) == (12, 0)
+
+
+# The day before a range that opens at one o'clock (#1943): the value is the
+# day, which a repair of the range must keep.
+@pytest.mark.parametrize("lang,text,day", [
+    ("pt", "reunião amanhã da uma às três da tarde", (6, 28)),
+    ("pt", "segunda da uma às três da tarde", (7, 3)),
+    ("pt", "almoço na sexta da uma às duas da tarde", (6, 30)),
+    ("pt", "dia 5 de julho da uma às três da tarde", (7, 5)),
+    ("it", "riunione lunedì dall'una alle tre del pomeriggio", (7, 3)),
+    ("it", "riunione domani dall'una alle tre di pomeriggio con Paolo", (6, 28)),
+    ("it", "il 5 luglio dall'una alle tre di pomeriggio", (7, 5)),
+])
+def test_the_day_before_a_range_from_one(lang, text, day):
+    start = _start(text, lang)
+    assert (start.month, start.day) == day
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1944")
+def test_a_range_lead_leaves_no_remainder_before_later_words():
+    got = extract_timespan("réunion du 10h au 12h avec Paul", "fr", ANCHOR)
+    assert got.remainder == "réunion avec Paul"

@@ -1347,9 +1347,6 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     def frame_head(i):
         if not (0 <= i < len(tokens)) or tokens[i].text not in heads:
             return False
-        # a meridiem spliced into a range endpoint is no written frame word
-        if tokens[i].char_start is None:
-            return False
         for j in (i - 1, i - 2):
             if j < 0:
                 return False

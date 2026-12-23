@@ -55,9 +55,6 @@ class DateWords:
     #: The prepositions after which the article-like word is the hour 1:
     #: it "alle una di notte".
     clock_prepositions: FrozenSet[str] = frozenset()
-    #: The article-like words that are the hour 1 when they stand alone, as
-    #: the left end of a range does: "dall'una alle tre".
-    hour_ones: FrozenSet[str] = frozenset()
     #: The clock words before which a definite article keeps the fraction,
     #: when the hour comes before them: "sièis oras mens lo quart".
     clock_to: FrozenSet[str] = frozenset()
@@ -149,8 +146,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         elif (words.articles_are_words and _alone(tok)
               and Reason.ARTICLE in tok.mention.reasons
               and not (prev is not None
-                       and prev.text in words.clock_prepositions)
-              and not (n == 1 and word in words.hour_ones)):
+                       and prev.text in words.clock_prepositions)):
             # the indefinite article: "un giorno", "une semaine"
             claimed.add(i)
         elif word in words.quarter_articles and nxt in words.fractions:

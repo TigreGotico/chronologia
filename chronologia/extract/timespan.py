@@ -1161,8 +1161,6 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
             continue
         p, sk = split
         left_tok, right_tok = tokens[i + k:p], tokens[p + sk:]
-        if _article_one(tokens, left_tok, p, sk, spec):
-            continue
         # two written clocks after "du" or a day name ("lundi de 10h à 11h")
         # are a range
         written = i and (
@@ -1281,8 +1279,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     else:
         lead_at, lead = 0, 0
     split = _first_to_split(tokens, lead_at + lead, to_surf, text, spec)
-    if split is not None and not _article_one(
-            tokens, tokens[lead_at + lead:split[0]], *split, spec):
+    if split is not None:
         p, k = split
         left_tok, right_tok = tokens[lead_at + lead:p], tokens[p + k:]
         # "reminder for 3 to 5 pm": a meridiem at the far end makes the 3 an
@@ -4795,25 +4792,6 @@ def reads_spoken_hours(fn):
         finally:
             _spoken_hours.reset(token)
     return wrapper
-
-
-def _article_one(tokens, left, p, sk, spec) -> bool:
-    """Whether a range that opens with the article-like hour one is prose:
-    "de uma página às três", "d'una a dues persones"."""
-    if not left or left[0].raw.lower() not in spec.connectors.get("hour_one", ()):
-        return False
-    if any(t.text not in spec.connectors.get("and_half", ()) for t in left[1:]):
-        return True
-    if " ".join(t.text for t in tokens[p:p + sk]) \
-            in spec.connectors.get("hour_range_to", ()):
-        return False
-    after = p + sk + 1
-    half = spec.connectors.get("and_half", ())
-    if len(tokens) > after + 1 and tokens[after].text in half \
-            and tokens[after + 1].text in half:
-        after += 2
-    return (after < len(tokens) and not tokens[after].break_before
-            and tokens[after].text not in spec.meridiems)
 
 
 _WRITTEN_CLOCK = re.compile(r"([01]?\d|2[0-3]):[0-5]\d")
