@@ -83,7 +83,7 @@ _CASES = [
     ('alle dodici in punto', AstroDate(2017, 6, 28, 12, 0)),
     ('le dodici del mattino', AstroDate(2017, 6, 28, 0, 0)),
     ('le dodici del pomeriggio', AstroDate(2017, 6, 28, 12, 0)),
-    ('le dodici di sera', AstroDate(2017, 6, 28, 12, 0)),
+    ('le dodici di sera', AstroDate(2017, 6, 28, 0, 0)),
     ('a mezzogiorno e un quarto', AstroDate(2017, 6, 28, 12, 15)),
     ('a mezzogiorno e mezza', AstroDate(2017, 6, 28, 12, 30)),
     ('a mezzanotte e un quarto', AstroDate(2017, 6, 28, 0, 15)),

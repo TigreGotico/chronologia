@@ -1369,10 +1369,26 @@ class ConstructionMatcher:
                     # never a noun ("room three twenty in the afternoon").
                     # A minute with its unit after a comma on an older order
                     # still reads ("um 3 Uhr, 20 Minuten").
+                    # "12 noon", "12 midnight": only twelve stands before the
+                    # name of its own instant
+                    if (name == "clock_time" and "LANDMARK" in slots
+                            and "HOUR" in slots and "CLOCKDIR" not in slots
+                            and slots["HOUR"].value != 12):
+                        continue
                     if name == "clock_time" and "MINUTE" in slots:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
                         if _m == _h + 1 and tokens[_m].break_before:
+                            continue
+                        # "um 8 Uhr 3 Stunden": a number with a unit of its
+                        # own counts that unit, not minutes past the hour
+                        # ("at 17 30 hours" is one clock: no clock word
+                        # stands between hour and minute)
+                        if (_m == end - 1 and end < len(tokens)
+                                and self.spec.units.get(tokens[end].text)
+                                not in ((None, "minute", "hour")
+                                        if _m == _h + 1
+                                        else (None, "minute"))):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
