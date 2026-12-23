@@ -366,6 +366,8 @@ class Conventions:
     # not said and 18:00-22:00 is "om aftenen", so da sets 11 and a spoken
     # hour from 6 up to the floor beside a night word names no time.
     night_pm_floor: int = 6
+    # the first spoken hour that a night word does not leave in the morning
+    night_am_until: int = 6
 
 
 @dataclass(frozen=True)
@@ -460,6 +462,11 @@ class LangSpec:
     # word decides nothing, and the hour reads as if it stood alone.  A
     # surface here is also present in ``meridiems`` with 12.
     noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Noon words of a band ("del mediodía"): the hour is the one nearest
+    # noon.  A surface here is also present in ``meridiems`` with 12.
+    around_noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Morning words after which twelve is noon, not midnight.
+    twelve_noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Words that start a contrasting clause ("but").  A day before one and a
     # clock after it belong to different clauses.
     contrast_words: FrozenSet[str] = field(default_factory=frozenset)
@@ -475,6 +482,17 @@ class LangSpec:
     # Singular articles after a clock preposition ("a la" in es, ca): they
     # time the hour one only, so a bare number above one behind them is no clock.
     singular_at: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that make a lone hour a clock only behind an article or a clock
+    # lead ("20 aquest matí" is a count and a day part).
+    clock_led: FrozenSet[str] = field(default_factory=frozenset)
+    clock_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles that open no clock with minutes: the clock article is another
+    # ("el 3 y el 10" are two days).
+    clock_not_article: FrozenSet[str] = field(default_factory=frozenset)
+    # Night words that need one of ``meridiem_of`` in front, or an at-word in
+    # the clock ("5 di notte", never "hotel 5 notte").
+    meridiem_needs_of: FrozenSet[str] = field(default_factory=frozenset)
+    meridiem_of: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").

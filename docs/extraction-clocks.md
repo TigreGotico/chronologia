@@ -40,6 +40,22 @@ assert extract_timespan("at 8:30", "en", anchor).span.start.datetime() == dateti
 assert extract_timespan("at 08:30", "en", anchor).span.start.datetime() == datetime(2017, 6, 28, 8, 30)
 ```
 
+## A noon word, and twelve in the morning
+
+Spanish "del mediodía" and Catalan "del migdia" after a clock give the hour that is nearest noon. "la una del mediodía" is 13:00 and "las once del mediodía" is 11:00. Spanish "doce de la mañana" is noon, as the Diccionario panhispánico de dudas writes it.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2026, 6, 1)
+
+assert extract_timespan("la una del mediodía", "es", anchor).span.start.datetime() == datetime(2026, 6, 1, 13, 0)
+assert extract_timespan("las doce de la mañana", "es", anchor).span.start.datetime() == datetime(2026, 6, 1, 12, 0)
+assert extract_timespan("a les una i deu del migdia", "ca", anchor).span.start.datetime() == datetime(2026, 6, 1, 13, 10)
+assert extract_timespan("a las tres cero cinco de la tarde", "es", anchor).span.start.datetime() == datetime(2026, 6, 1, 15, 5)
+```
+
 ### Time-of-day dayparts ("this morning", "yesterday morning", "tonight")
 
 A **daypart** names a conventional band *within* a day, morning, afternoon, evening, night, and `daypart_ref` resolves one against the anchor. The bands are the Unicode CLDR 47 day-period rules (locale `en`), the same source [`chronologia.dayparts`](../chronologia/dayparts.py) cites:
@@ -69,6 +85,14 @@ print(span.basis)                                    # reconstructed
 ```
 
 `noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
+
+A lone hour before "mediodía", "migdia", "aquest" or "di notte" is a clock only behind an article or a clock word, or when it opens its clause. So "el menú 3 del mediodía" and "hem venut 20 aquest matí" read no clock. A masculine article is no clock article, so "el 3 del mediodía" reads no clock. A range end that borrows its part of the day from the other end is not held to these rules.
+
+In Asturian, an hour and its minutes joined by "y" are a clock when they are the whole clause, or with a clock word ("a les 13 y 30") or a part of the day. So "13 y 30 euros" reads no clock. The words "el", "los", "del", "al" and "de" lead no hour and minutes.
+
+In Aragonese, an hour and its minutes need a lead ("a las tres e diez") or a part of the day. So "13 e 30 euros" reads no clock.
+
+In Italian, "notte" is a clock word after "di" or "della", or with an at-word. "Alle 6 di notte" and "alle 7 di notte" are in the morning, and "alle 10 di notte" is 22:00.
 
 ## Timezone-qualified clock times
 

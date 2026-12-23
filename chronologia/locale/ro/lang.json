@@ -81,7 +81,7 @@
         "HOUR article? MERIDIEM ZONE?",
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
+        "MINUTE CLOCKTO HOUR MERIDIEM? ZONE?"
       ],
       "prefer_future": true
     },

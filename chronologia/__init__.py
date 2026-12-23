@@ -115,9 +115,11 @@ if TYPE_CHECKING:
                                             coverage, holidays_for, is_civil_holiday,
                                             load_calendar, load_translations,
                                             parse_name_cell)
-    from chronologia.extract import (Candidate, DateSpanResult, DurationResult,
+    from chronologia.extract import (Candidate, DateSpanResult, DurationMention,
+                                     DurationResult,
                                      RecurrenceResult, TimeMention, explain,
                                      extract_candidates, extract_duration,
+                                     extract_durations,
                                      extract_recurrence, extract_timespan,
                                      extract_timespans, Reason)
     from chronologia.extract.confidence import REASON_CONFIDENCE
@@ -247,8 +249,9 @@ _EXPORTS = {
         "load_calendar", "load_translations", "parse_name_cell",
     ),
     "chronologia.extract": (
-        "Candidate", "DateSpanResult", "DurationResult", "RecurrenceResult",
-        "TimeMention", "explain", "extract_candidates", "extract_duration",
+        "Candidate", "DateSpanResult", "DurationMention", "DurationResult",
+        "RecurrenceResult",
+        "TimeMention", "explain", "extract_candidates", "extract_duration", "extract_durations",
         "extract_recurrence", "extract_timespan", "extract_timespans",
         "Reason",
     ),
