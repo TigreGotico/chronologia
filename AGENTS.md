@@ -56,7 +56,7 @@ Pull request titles follow [conventional commits](CONTRIBUTING.md). `.github/wor
 
 ## Before a push
 
-1. Run the tests for the code you touched.
+1. Run the tests for the code you touched, then the change gate `python scripts/gate.py` ([docs/transparency.md](docs/transparency.md#the-change-gate)). A changed reading in a language that the change does not target is a defect until you show that the new reading is right. Record a correct change with `python scripts/gate.py readings --write` and commit the files. Remove the mark of each xfail test that passes.
 2. Run `pytest test/test_docs_examples.py` after any change to a docs page or a public name.
 3. Run the `verify` command in the agent hint of each docs page you changed ([docs/index.md](docs/index.md)).
 4. After a change to an extractor, compare two trees with `python -m benchmark.crossview` ([docs/benchmarks.md](docs/benchmarks.md#comparing-two-trees)).
