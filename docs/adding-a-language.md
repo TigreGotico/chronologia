@@ -186,7 +186,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_morning.voc` | words for the morning band |
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
-| `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins`. The file has an effect only in a locale with a clock order that puts `MINUTE` after `HOUR` |
+| `marker_minute_article.voc` | (optional) article forms that are never a minute after the hour. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins`. The file has an effect only in a locale with a clock order that puts `MINUTE` after `HOUR` |
 | `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). The number after them is then no part of a length: `extract_duration` reads *klokken er fem en halv time* as 30 minutes, not five and a half hours. The file does not make the clock itself read |
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 
@@ -369,15 +369,15 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_recur_per.voc` | "per" (as in "twice per month") |
 | `marker_recur_for.voc` | "for" (as in "every Monday **for** 6 weeks", bounds the rule with a `COUNT`) |
 | `marker_until.voc` | "until" / "till" (as in "every Friday **until** June", bounds the rule with an `UNTIL`) |
-| `marker_weekday.voc` | the class noun "weekday(s)" (as in "every weekday", distinct from any one named weekday). An entry can have more than one word: Spanish `día laborable`, French `jour de semaine` |
-| `marker_weekday_rest.voc` | (optional) the words after that noun that name the other days, so that the rule is daily: Spanish `y festivos` |
-| `marker_weekday_or_not.voc` | (optional) "or not" after that noun, read where the phrase ends: Spanish `o no`, Italian `e non` |
+| `marker_weekday.voc` | the class noun "weekday(s)" (as in "every weekday", distinct from any one named weekday). An entry can have more than one word after an "every" word: Spanish `día laborable`, French `jour de semaine`. After a word of `marker_on.voc`, only a one-word entry reads. Accents are not folded, so a form without accents needs its own line |
+| `marker_weekday_rest.voc` | (optional) the words after that noun that name the other days, so that the rule is daily: Spanish `y festivos`. They must follow the noun directly, and each variant needs its own line: `y los festivos` |
+| `marker_weekday_or_not.voc` | (optional) "or not" after that noun: Spanish `o no`, Italian `e non`. Only the end, a clock ("or not at 7") or a bound ("or not until June") can follow |
 | `marker_weekday_count.voc` | the plural forms of the class noun that name a count ("5 weekdays of the month"), never an ordinal |
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
 | `marker_recur_habitual.voc` | (optional) a habitual preposition some languages use instead of "every" before a weekday, Portuguese marks it with `à` / `às` / `ao` / `aos` ("**à** segunda" = "on Mondays, habitually") |
-| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. With these files, the rule needs a clock in the clause of the phrase or a phrase that is the whole text. Write all seven files: with one file, the other six days give no rule |
-| `marker_about_verb.voc` | (optional) verbs after which that preposition means "about", as in Danish `fortæl om mandagen` |
+| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". Add these files if the preposition can also mean "about", or if the phrase can also name one day. `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. With these files, the rule needs a clock in the clause of the phrase or a phrase that is the whole text. Write all seven files: with one file, the other six days give no rule |
+| `marker_about_verb.voc` | (optional) verbs after which that preposition means "about", as in Danish `fortæl om mandagen`. The verb must stand at most one word before the preposition. The file has an effect only with `habitual_weekday_<n>.voc` |
 
 `special_weekend.voc` (Tier 3) and the weekday and month files (Tier 1) do double duty here. "Every weekend", "every Friday" and "the third Tuesday of November" all resolve through the weekday and month vocabulary that you already wrote. There is nothing to add for those.
 

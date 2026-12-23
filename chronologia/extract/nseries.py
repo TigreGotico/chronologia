@@ -1983,8 +1983,12 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if grounder is not _ground_count:
                 payload = [k not in consumed
                            for k in range(marker[1], len(tokens))]
+                # da "om mandagen går jeg til yoga kl 18": the same word is "to"
                 grounder = partial(ground_until, cut=(
-                    False in payload
+                    isinstance(rec, Recurrence) and rec.freq == "WEEKLY"
+                    and tokens[marker[0]].text
+                    in ctx.spec.connectors.get("to", ())
+                    or False in payload
                     and True in payload[payload.index(False):]))
             got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
                                  grounder)
@@ -2372,6 +2376,8 @@ class _RecurCtx:
     #: repeated-numeral interval idiom "de N em N <unit>" ("de quinze em
     #: quinze dias"). See :func:`_recur_repeated_numeral`.
     from_words: set = frozenset()
+    #: the text that ``tokens`` came from
+    text: str = ""
     lang: str = "en"
     anchor: Optional[datetime] = None
     #: the *pre-fold* token stream (numbers not yet merged across ``and``).
@@ -2401,6 +2407,7 @@ def _recur_ctx(text, lang, anchor):
     C = spec.connectors
     ctx = _RecurCtx(
         tokens=tokens,
+        text=text,
         every=set(C.get("every", ())),
         other=set(C.get("recur_other", ())),
         weekday_word=set(C.get("weekday", ())),
@@ -3095,12 +3102,20 @@ def _phrase_ends(ctx, k):
     first = k + _match_conn_at(t, k, markers)
     if first == k or first == len(t):
         return False
-    # "per 2 settimane" and "fino a giugno" are bounds; "da casa" and "per
-    # divertimento" are not
-    clause = " ".join(tok.raw for tok in t[k:])
-    got = (extract_duration(clause, ctx.lang, anchor=ctx.anchor)
-           or extract_timespan(clause, ctx.lang, anchor=ctx.anchor))
-    return got is not None and t[first].raw not in got.remainder.split()
+    # "hasta nuevo aviso" is a bound with no date
+    if any(t[k].text == surface.split()[0] for surface in ctx.until_words):
+        return True
+    while first < len(t) - 1 and t[first].text in ctx.articles:
+        first += 1
+    # "per 2 settimane" is a bound; "da casa" and "per divertimento" are not
+    clause = [tok.raw for tok in t[k:]]
+    got = (extract_duration(" ".join(clause), ctx.lang, anchor=ctx.anchor)
+           or extract_timespan(" ".join(clause), ctx.lang, anchor=ctx.anchor))
+    if got is None:
+        return False
+    # the reader can take the "da" of "da casa alle 9" and leave "casa"
+    unread, rest = clause[:first - k + 1], got.remainder.split()
+    return rest[:len(unread)] != unread and rest[:1] != unread[-1:]
 
 
 def _and_weekend(ctx, start):
@@ -3122,8 +3137,10 @@ def _other_days(ctx, start):
     t = ctx.tokens
     end = start + _match_conn_at(t, start, ctx.weekday_rest)
     if end > start:
-        # "y festivos no" leaves them out
-        return None if end < len(t) and t[end].text in _negations(ctx) else end
+        # "y festivos no" leaves them out, and "y festivos menos el domingo"
+        # does not
+        negations = {words[-1] for words in ctx.weekday_or_not}
+        return None if end < len(t) and t[end].text in negations else end
     end = start + _match_conn_at(t, start, ctx.weekday_or_not)
     return end if end > start and _phrase_ends(ctx, end) else None
 
@@ -3677,7 +3694,21 @@ def _recur_weekday_dayword_bare(ctx):
 _ONE_WEEK = timedelta(days=7)
 
 
-def _clocked_habit(ctx, start, end):
+def _new_clause(ctx, k):
+    """Whether a comma or a sentence end stands before token ``k``.
+
+    A colon, a bracket and the full stop of an abbreviation ("hr. Jensen") end
+    no clause.
+    """
+    t = ctx.tokens
+    if not (0 < k < len(t) and t[k].break_before):
+        return False
+    gap = ctx.text[t[k - 1].char_end:t[k].char_start]
+    return any(c in gap for c in ",;!?\n") or (
+        "." in gap and len(t[k - 1].text) > 2)
+
+
+def _clocked_habit(ctx, start, end, days):
     """Whether a clock in the clause of the weekdays ``start:end`` makes them a
     habit.
 
@@ -3697,8 +3728,9 @@ def _clocked_habit(ctx, start, end):
     # a comma ends the clause, but one can stand before the clock itself
     clock = next((
         (lo, hi) for lo, hi in clocks
-        if hi == start and not t[start].break_before
-        or lo >= end and not any(w.break_before for w in t[end:lo])), None)
+        if hi == start and not _new_clause(ctx, start)
+        or lo >= end and not any(_new_clause(ctx, k) for k in range(end, lo))),
+        None)
     if clock is None:
         return False
     lo, hi = min(start, clock[0]), max(end, clock[1])
@@ -3713,18 +3745,19 @@ def _clocked_habit(ctx, start, end):
         # "i dag, om mandagen kl 7", "indtil 1. juni om mandagen kl 7"
         led_by = t[first - 1].text if first else None
         if led_by in ctx.from_words or led_by in since or last == lo and (
-                t[lo].break_before or led_by in ctx.until_words):
-            continue
-        # "om mandagen kl 18, onsdag kl 19" and "om mandagen kl 18, i morgen
-        # skal jeg ..." start another clause; "..., den 21. december" does not
-        if first >= max(end, clock[1]) and last < len(t) and (
-                (last in {c[0] for c in clocks})
-                or t[first].break_before and not t[last].break_before):
+                _new_clause(ctx, lo) or led_by in ctx.until_words):
             continue
         res = engine.resolver.resolve(m, ctx.anchor or datetime.now())
-        if (res is not None
-                and res.value.end - res.value.start <= _ONE_WEEK):
-            return False
+        if res is None or res.value.end - res.value.start > _ONE_WEEK:
+            continue
+        # "om mandagen kl 18, i morgen ..." and "om mandagen kl 18 onsdag kl 19"
+        # start another clause; "om mandagen kl 18, den 21. december" does not
+        if first >= max(end, clock[1]) and (
+                _new_clause(ctx, first) or last in {c[0] for c in clocks}) and (
+                res.value.end - res.value.start > timedelta(days=1)
+                or res.value.start.weekday() not in days):
+            continue
+        return False
     return True
 
 
@@ -3755,7 +3788,7 @@ def _recur_habitual_weekday(ctx):
         if got is None:
             continue
         days, end = got
-        if definite and end - i < n and not _clocked_habit(ctx, i, end):
+        if definite and end - i < n and not _clocked_habit(ctx, i, end, days):
             continue
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))

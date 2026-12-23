@@ -74,6 +74,7 @@ def test_a_count_after_a_clock_does_not_take_the_clock(lang, text, start, rest):
     "om mandagen den 21. december kl 7",
     "om mandagen kl 7 den 21. december",
     "om mandagen kl 7, den 21. december",
+    "møde om mandagen kl 10, 4. januar i lokale 3",
     "om mandagen i denne uge kl 7",
     "om mandagen kl 7 i denne uge",
     # the clock belongs to another day or another clause
@@ -105,6 +106,10 @@ def test_da_event_beside_om_mandagen_keeps_its_date(text, start):
      "jeg går til yoga"),
     ("husk at tage til fodbold om lørdagen kl 10",
      "FREQ=WEEKLY;BYDAY=SA;BYHOUR=10", "husk at tage til fodbold"),
+    ("om søndagen ringer jeg til mor kl 10",
+     "FREQ=WEEKLY;BYDAY=SU;BYHOUR=10", "ringer jeg til mor"),
+    ("om mandagen går jeg til yoga kl 18",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "går jeg til yoga"),
 ])
 def test_da_til_before_an_activity_is_no_end(text, rule, rest):
     found = extract_recurrence(text, "da", ANCHOR)
@@ -175,6 +180,15 @@ def test_gl_dun_before_no_unit_is_no_date(text):
      "FREQ=DAILY;UNTIL=20270601T000000"),
     ("it", "tutti i giorni feriali e non dalle 8 alle 18",
      "FREQ=DAILY;BYHOUR=8"),
+    # a word of the bound stands again after it
+    ("it", "tutti i giorni feriali e non per 10 giorni prendere 10 gocce",
+     "FREQ=DAILY;COUNT=10"),
+    ("es", "todos los días laborables o no hasta nuevo aviso", "FREQ=DAILY"),
+    # the exception takes one day out of every day
+    ("es", "todos los días laborables y festivos menos los domingos a las 8",
+     "FREQ=DAILY;BYHOUR=8"),
+    ("fr", "tous les jours ouvrables et fériés sauf le dimanche à 8h",
+     "FREQ=DAILY;BYHOUR=8"),
 ])
 def test_working_days_and_the_other_days_are_every_day(lang, text, rule):
     assert extract_recurrence(text, lang, ANCHOR)[0].to_string() == rule
@@ -211,6 +225,19 @@ def test_a_weekday_range_after_a_length_limits_the_days():
     rule = extract_recurrence(
         "every weekday for 2 weeks from monday to wednesday", "en", ANCHOR)[0]
     assert [day for _, day in rule.byday] == [0, 1, 2]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2001")
+@pytest.mark.parametrize("text,hour,rest", [
+    ("daily for two weeks at 9", (9,), ""),
+    ("every weekday for 2 weeks at 7 call mom", (7,), "call mom"),
+    ("every monday until june call mom", (), "call mom"),
+    ("until june 1 every monday at 7", (7,), ""),
+])
+def test_a_bound_takes_only_its_own_words(text, hour, rest):
+    rule, remainder = extract_recurrence(text, "en", ANCHOR)
+    assert (rule.byhour, remainder) == (hour, rest)
 
 
 # -- controls ----------------------------------------------------------------
@@ -354,6 +381,10 @@ def test_gl_dentro_dunha_hora_e_media_does_not_lose_the_half():
      "onsdag kl 19"),
     ("yoga om mandagen kl 18, i morgen svømmer jeg",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "yoga i morgen svømmer jeg"),
+    # a colon or an abbreviation ends no clause
+    ("om mandagen: yoga kl 18", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "yoga"),
+    ("om mandagen underviser hr. Jensen kl 9",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "underviser hr. Jensen"),
     ("om mandagen præcis kl 7", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "præcis"),
     ("om mandagen kl 7 næste år", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "næste år"),
     ("om mandagen kl 7 til juni",
@@ -390,11 +421,12 @@ def test_da_om_mandagen_with_a_bound_is_still_a_habit(text, rule, rest):
     ("en", "every weekday and weekends off"),
     # "per" and "da" start no bound here
     ("it", "lavoro tutti i giorni feriali e non da casa"),
+    ("it", "lavoro tutti i giorni feriali e non da casa alle 9"),
     ("it", "lavoro tutti i giorni feriali e non per divertimento"),
     ("en", "every weekday and a weekend a month"),
 ])
 def test_working_days_and_not_the_others_is_monday_to_friday(lang, text):
-    assert _rule(text, lang)[0] == WORKWEEK
+    assert _rule(text, lang)[0].removesuffix(";BYHOUR=9") == WORKWEEK
 
 
 def test_every_other_weekday_and_weekend_is_not_every_second_day():
