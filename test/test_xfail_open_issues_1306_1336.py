@@ -360,10 +360,13 @@ def test_pt_clock_before_a_day_in_a_yearly_rule(text):
     assert span.remainder == ""
 
 
-@pytest.mark.parametrize("text,anchor,start,end", rows(1330, [
+@pytest.mark.parametrize("text,anchor,start,end", [
     ("from 1 february to 29 february", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
     ("from 28 january to 29 february", ANCHOR, datetime(2028, 1, 28), datetime(2028, 3, 1)),
     ("from 28 january to 29 february", datetime(2096, 3, 1, 9, 0), datetime(2104, 1, 28), datetime(2104, 3, 1)),
+] + rows(1330, [
+    ("february 1-29", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
+    ("february 1 to 29", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
 ]))
 def test_yearless_range_ending_on_29_february(text, anchor, start, end):
     result = extract_timespan(text, "en", anchor)

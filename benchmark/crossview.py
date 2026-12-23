@@ -303,7 +303,8 @@ def timing(rows: List[Row]) -> Dict[str, List[int]]:
     return per_view
 
 
-def diff(base: List[Row], head: List[Row], limit: int) -> int:
+def diff(base: List[Row], head: List[Row], limit: int,
+         heading=lambda key, cls: f"{key[2]} {key[3]} {cls}", timings: bool = True) -> int:
     """Print the comparison; return how many rows changed, are missing or are duplicated."""
     before = {row[:5]: row[5] for row in base}
     after = {row[:5]: row[5] for row in head}
@@ -311,6 +312,8 @@ def diff(base: List[Row], head: List[Row], limit: int) -> int:
     duplicates = (len(base) - len(before)) + (len(head) - len(after))
     if duplicates:
         print(f"{len(base) - len(before)} duplicate keys in base, {len(head) - len(after)} in head")
+        for key in sorted({k for rows in (base, head) for k, n in collections.Counter(r[:5] for r in rows).items() if n > 1}):
+            print(f"  duplicate {key}")
     only_base, only_head = sorted(before.keys() - after.keys()), sorted(after.keys() - before.keys())
     for name, keys in (("base", only_base), ("head", only_head)):
         if keys:
@@ -320,20 +323,20 @@ def diff(base: List[Row], head: List[Row], limit: int) -> int:
     changed = collections.defaultdict(list)
     for key in sorted(before.keys() & after.keys()):
         if before[key] != after[key]:
-            view = key[2]
-            changed[(view, key[3], change_class(view, before[key], after[key]))].append(key)
+            changed[heading(key, change_class(key[2], before[key], after[key]))].append(key)
     total = sum(map(len, changed.values()))
     print(f"{total} changed rows")
-    for (view, mode, cls), keys in sorted(changed.items()):
-        print(f"\n{view} {mode} {cls}: {len(keys)}")
+    for title, keys in sorted(changed.items()):
+        print(f"\n{title}: {len(keys)}")
         for key in keys[:limit or None]:
             print(f"  {key[0]}\t{key[1]}\t{key[4]}\n    base: {before[key]}\n    head: {after[key]}")
-    print("\nmicroseconds per call: median / p95")
-    base_times, head_times = timing(base), timing(head)
-    for view in VIEWS:
-        if view in base_times and view in head_times:
-            print(f"  {view:<11} base {statistics.median(base_times[view]):.0f} / {percentile(base_times[view], .95)}"
-                  f"   head {statistics.median(head_times[view]):.0f} / {percentile(head_times[view], .95)}")
+    if timings:
+        print("\nmicroseconds per call: median / p95")
+        base_times, head_times = timing(base), timing(head)
+        for view in VIEWS:
+            if view in base_times and view in head_times:
+                print(f"  {view:<11} base {statistics.median(base_times[view]):.0f} / {percentile(base_times[view], .95)}"
+                      f"   head {statistics.median(head_times[view]):.0f} / {percentile(head_times[view], .95)}")
     return total + len(only_base) + len(only_head) + duplicates
 
 

@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Zítra se muzeum otevírá v 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	se muzeum otevírá	
+Máme schůzku v 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Máme schůzku	
+K lékaři jdu 14.	none			wrong?
+Koncert je 3. března.	2018-03-03T00:00:00	2018-03-04T00:00:00	Koncert je	
+Přistěhoval se sem v roce 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Přistěhoval se sem v	
+Uvidíme se v pátek.	2017-06-30T00:00:00	2017-07-01T00:00:00	Uvidíme se	
+Obchod má otevřeno od pondělí do pátku.	2017-07-03T00:00:00	2017-07-08T00:00:00	Obchod má otevřeno	
+Cesta trvá tři dny.	none			
+Balík dorazí za 5 dní.	2017-07-02T13:04:00	2017-07-03T13:04:00	Balík dorazí	
+Zavolám ti zítra večer.	2017-06-28T18:00:00	2017-06-28T22:00:00	Zavolám ti	
+Budík jsem si dnes nastavila na půl osmé ráno, a stejně jsem málem zaspala.	2017-06-27T07:30:00	2017-06-27T07:31:00	Budík jsem si nastavila na a stejně jsem málem zaspala	
+Do kalendáře si zpětně zapíšu, že jsem dnes v půl osmé ráno nakrmil sousedovy kočky.	2017-06-27T07:30:00	2017-06-27T07:31:00	Do kalendáře si zpětně zapíšu, že jsem nakrmil sousedovy kočky	
+Prohlídku bytu s realitním makléřem jsem domluvila na dnes na tři čtvrtě na dvě odpoledne.	2017-06-27T13:45:00	2017-06-27T13:46:00	Prohlídku bytu s realitním makléřem jsem domluvila	
+Revizi kotle měl technik naplánovanou na dnešek na půl deváté ráno, jenže se vůbec neukázal.	2017-06-28T08:30:00	2017-06-28T08:31:00	Revizi kotle měl technik naplánovanou na dnešek na jenže se vůbec neukázal	wrong?
+Dnešní procházka po lese mi úplně vyčistila hlavu.	2017-06-27T00:00:00	2017-06-28T00:00:00	procházka po lese mi úplně vyčistila hlavu	
+Večer se u nás sejdou sousedé, aby probrali opravu střechy.	2017-06-27T18:00:00	2017-06-27T22:00:00	se u nás sejdou sousedé, aby probrali opravu střechy	
+Večer se u nás zastaví sestra s dětmi, tak jsem napekla buchty.	2017-06-27T18:00:00	2017-06-27T22:00:00	se u nás zastaví sestra s dětmi, tak jsem napekla buchty	
+Sraz u kina si dáme v osm večer, tak prosím nechoďte pozdě.	2017-06-27T20:00:00	2017-06-27T20:01:00	Sraz u kina si dáme tak prosím nechoďte pozdě	
+Ladiče klavíru jsem objednala na dnešek ve dvě odpoledne, tak prosím nezamykej obývák.	2017-06-27T14:00:00	2017-06-27T14:01:00	Ladiče klavíru jsem objednala na dnešek tak prosím nezamykej obývák	
+Moje sestra se 28. srpna konečně stěhuje do nového bytu v Brně.	2017-08-28T00:00:00	2017-08-29T00:00:00	Moje sestra se konečně stěhuje do nového bytu v Brně	
+Moje sestra se 2. srpna konečně stěhuje do nového bytu na okraji Brna.	2017-08-02T00:00:00	2017-08-03T00:00:00	Moje sestra se konečně stěhuje do nového bytu na okraji Brna	
+Hned tenhle pátek si konečně vezmu volno a pojedu s dětmi na chalupu.	2017-06-30T00:00:00	2017-07-01T00:00:00	Hned si konečně vezmu volno a pojedu s dětmi na chalupu	
+Příští týden v sobotu se konečně chystáme s dětmi na hrad, pokud nebude pršet.	2017-07-03T00:00:00	2017-07-10T00:00:00	v sobotu se konečně chystáme s dětmi na hrad, pokud nebude pršet	wrong?
+Hned tuhle neděli, co je teď před námi, pojedeme s dětmi na výlet k babičce do Beskyd.	2017-07-02T00:00:00	2017-07-03T00:00:00	Hned co je teď před námi, pojedeme s dětmi na výlet k babičce do Beskyd	
+Zkouška sboru v kostele potrvá dnes odpoledne od tří do pěti hodin.	2017-06-27T15:00:00	2017-06-27T17:01:00	Zkouška sboru v kostele potrvá hodin	
+Letní kurz keramiky pro začátečníky proběhne příští týden od čtvrtka do soboty.	2017-06-29T00:00:00	2017-07-02T00:00:00	Letní kurz keramiky pro začátečníky proběhne příští týden	wrong?
+Porada vedení potrvá dnes odpoledne od jedné do dvou, takže s obědem raději nepočítej.	2017-06-27T13:00:00	2017-06-27T14:01:00	Porada vedení potrvá takže s obědem raději nepočítej	
+Vajíčka stačí vařit jen dvě minuty, aby žloutek zůstal krásně tekutý.	none			
+Cesta z nádraží k nám domů pěšky trvá jen pět minut, takže na tebe klidně počkám venku.	none			
+Cesta vlakem z Prahy do Košic trvá zhruba osm hodin, takže si s sebou vezmi pořádnou knížku.	2017-06-27T20:00:00	2017-06-27T20:01:00	Cesta vlakem z Prahy do Košic trvá zhruba takže si s sebou vezmi pořádnou knížku	
+Náš sbor zkouší nové písně každé pondělí v deset hodin dopoledne.	2017-07-03T10:00:00	2017-07-03T10:01:00	Náš sbor zkouší nové písně každé	
+Naše malá pekárna na rohu peče čerstvé koláče každé úterý v osm hodin ráno.	2017-07-04T08:00:00	2017-07-04T08:01:00	Naše malá pekárna na rohu peče čerstvé koláče každé	
+Za šest dní konečně odjíždíme s dětmi k moři.	2017-07-03T13:04:00	2017-07-04T13:04:00	konečně odjíždíme s dětmi k moři	
+Naše nová pekárna na rohu otevře své dveře už za tři dny.	2017-06-30T13:04:00	2017-07-01T13:04:00	Naše nová pekárna na rohu otevře své dveře už	
+Babička přijede na návštěvu za dva dny, tak už jí chystám pokoj.	2017-06-29T13:04:00	2017-06-30T13:04:00	Babička přijede na návštěvu tak už jí chystám pokoj	
+Porada vedení začne ve 14:00 CET, takže prosím nechoďte pozdě.	2017-06-27T14:00:00+01:00	2017-06-27T14:01:00+01:00	Porada vedení začne takže prosím nechoďte pozdě	
+Naše babička nám pozítří upeče ten slavný švestkový koláč.	2017-06-29T00:00:00	2017-06-30T00:00:00	Naše babička nám upeče ten slavný švestkový koláč	
+Babička slíbila, že nám zítra upeče ten svůj slavný makový koláč.	2017-06-28T00:00:00	2017-06-29T00:00:00	Babička slíbila, že nám upeče ten svůj slavný makový koláč	
+Sraz u kina máme za dva dny v devět večer, tak nezapomeň lístky.	2017-06-29T21:00:00	2017-06-29T21:01:00	Sraz u kina máme tak nezapomeň lístky	
+Sraz před divadlem máme za tři dny v jedenáct večer, tak nezapomeň vzít lístky.	2017-06-30T23:00:00	2017-06-30T23:01:00	Sraz před divadlem máme tak nezapomeň vzít lístky	
+Tři dny před Božím hodem vánočním si s babičkou vyrazíme na trh vybrat kapra.	2017-06-24T13:04:00	2017-06-25T13:04:00	Božím hodem vánočním si s babičkou vyrazíme na trh vybrat kapra	wrong?
+Dva dny před Božím hodem vánočním pojedeme s dětmi vybrat stromeček na trh u radnice.	2017-06-25T13:04:00	2017-06-26T13:04:00	Božím hodem vánočním pojedeme s dětmi vybrat stromeček na trh u radnice	wrong?
+Na zahradě u babičky dozrály tři obrovské dýně, které se sotva vešly do kolečka.	none			
+Na stole v kuchyni ležely dvě zralé hrušky, které babička ráno přinesla ze zahrady.	2017-06-27T04:00:00	2017-06-27T12:00:00	Na stole v kuchyni ležely dvě zralé hrušky, které babička přinesla ze zahrady	wrong?
+Na zahradě nám letos vyrostly dvě obrovské dýně, které sousedé obdivují už od jara.	2017-03-01T00:00:00	2017-06-01T00:00:00	Na zahradě nám letos vyrostly dvě obrovské dýně, které sousedé obdivují už od	wrong?
+Babička nám na zahradě natrhala deset zralých meruněk, abychom si z nich upekli koláč.	none			
+Babička nám na zahradě natrhala pět zralých rajčat, ze kterých pak udělala výborný salát.	none			
+Na zahradě nám letos vyrostly tři obrovské dýně, takže sousedé už teď počítají s podzimní polévkou.	none			
+Jednoho mrazivého zimního rána jsem zjistil, že nám přes noc zamrzla studna.	none			
+Jednoho mrazivého zimního rána jsem před dveřmi našel zatoulané kotě, které se třáslo zimou.	none			
+Jednoho mlhavého rána jsem na zahradě našel ježka, který se schovával pod starým rezavým kbelíkem.	none			
+Babičko, není ti v té tenké bundě zima?	2017-12-01T00:00:00	2018-03-01T00:00:00	Babičko, není ti v té tenké bundě	wrong?
+Naše dcera chodí do sekundy na gymnáziu a nejvíc ji baví chemie.	none			
+Babiččina stará mosazná konvice po vyleštění na kredenci krásně září.	2017-09-01T00:00:00	2017-10-01T00:00:00	Babiččina stará mosazná konvice po vyleštění na kredenci krásně	wrong?
