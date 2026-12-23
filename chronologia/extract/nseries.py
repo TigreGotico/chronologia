@@ -722,7 +722,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if add is not None:
             # the number is a clock hour: "halv tre og en halv time"
             if (count_tok is not None and end < n and follows_clock_minutes(
-                    tokens, count_tok.index, tokens[end].text, spec.lang)):
+                    tokens, count_tok.index, end, spec.lang)):
                 i = j
                 continue
             count, j = count + add, end
@@ -730,8 +730,11 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         while j < n and tokens[j].text in filler:
             j += 1
         # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
-        # is the hour.
-        if (count_tok is not None and any(t.text in indef for t in tokens[adjacent:j])
+        # is the hour. A fraction is no hour: it "a tre quarti di un'ora", "a otto quarti di un'ora".
+        if (count_tok is not None and counted.is_integer()
+                and fracs.keys().isdisjoint(
+                    text[count_tok.char_start:tokens[adjacent - 1].char_end].lower().split())
+                and any(t.text in indef for t in tokens[adjacent:j])
                 and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent
             continue

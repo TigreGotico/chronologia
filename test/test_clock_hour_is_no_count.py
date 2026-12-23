@@ -53,11 +53,75 @@ def _span(text, lang):
     ("vergadering kwart over twee en een half uur pauze", "nl", 14, 15),
     ("puoli kolme ja puoli tuntia", "fi", 14, 30),
     ("pool kolm ja pool tundi", "et", 14, 30),
+    # "over" stands before no length after a clock word
+    ("møte klokka 10 over fem og en halv time", "nb", 17, 10),
+    ("møde klokken 10 over fem en halv time", "da", 17, 10),
+    ("møde klokken 10 over fem og en halv time", "da", 17, 10),
+    ("möte klockan 10 över fem och en halv timme", "sv", 17, 10),
+    ("vergadering om 10 over twee en een half uur", "nl", 14, 10),
+    ("kokous kello 10 yli viisi ja puoli tuntia", "fi", 17, 10),
+    ("kokous kello 10 vaille viisi ja puoli tuntia", "fi", 16, 50),
+    # "i" can stand before a length, and no "and" joins the half
+    ("møde klokken 10 i fem en halv time", "da", 16, 50),
+    ("møde klokken ti i fem en halv time", "da", 16, 50),
 ])
 def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     start = AstroDate(2026, 12, 9, hour, minute)
     assert _event(text, lang) == (start, start + 30 * MINUTE)
     assert _length(text, lang) == 30 * MINUTE
+
+
+@pytest.mark.parametrize("text,lang,hour,minutes", [
+    ("möte klockan 10 i två och en halv timme", "sv", 10, 150),
+    ("boka mötesrum klockan 13 i en och en halv timme", "sv", 13, 90),
+    ("møde klokken 14 i to og en halv time", "da", 14, 150),
+    ("tænd ovnen klokken 17 i en og en halv time", "da", 17, 90),
+    ("møde klokken fem i to og en halv time", "da", 17, 150),
+    ("møde klokken 14 i to en halv time", "da", 14, 150),
+    ("vergadering om 10 voor twee en een half uur", "nl", 10, 150),
+    ("møte klokka 10 på to og en halv time", "nb", 10, 150),
+    ("møte klokka 10 på to og ein halv time", "nn", 10, 150),
+    ("spotkanie o 10 za dwie i pół godziny", "pl", 10, 150),
+    ("v pět po dvou a půl hodinách", "cs", 17, 150),
+])
+def test_a_direction_word_opens_a_length(text, lang, hour, minutes):
+    """"At ten for two and a half hours": "i", "voor", "på", "za" and "po" are
+    direction words of a clock and also stand before a length."""
+    start = AstroDate(2026, 12, 9, hour, 0)
+    assert _length(text, lang) == minutes * MINUTE
+    assert _event(text, lang) == (start, start + minutes * MINUTE)
+
+
+@pytest.mark.parametrize("text,lang,minutes", [
+    # "from five to seven and a half hours" reads as its upper bound
+    ("spavam od pet do sedam i pola sati", "hr", 450),
+    ("put traje od deset do dvanaest i pola sati", "sr", 750),
+    ("put traje između pet i sedam i pola sati", "sr", 450),
+    ("spánek od pěti do sedmi a půl hodiny", "cs", 450),
+    ("pět před dvěma a půl hodinami", "cs", 150),
+    # a table for five, a temperature, a room and a group of five
+    ("reserveer een tafel voor vijf voor twee en een half uur", "nl", 150),
+    ("sätt värmen på tjugo i två och en halv timme", "sv", 150),
+    ("book lokale ti i to og en halv time", "da", 150),
+    ("vi var fem i to og en halv time", "da", 150),
+    ("vi løp ti på to og en halv time", "nb", 150),
+    ("vi sprang ti på to og ein halv time", "nn", 150),
+    # a fraction of an hour
+    ("il paese è a tre quarti di un'ora da Roma", "it", 45),
+    ("a due terzi di un'ora", "it", 40),
+    ("lo vilatge es a tres quarts d'una ora de Tolosa", "oc", 45),
+])
+def test_a_length_with_no_clock(text, lang, minutes):
+    assert _length(text, lang) == minutes * MINUTE
+    assert extract_event(text, lang, ANCHOR) is None
+
+
+@pytest.mark.parametrize("text,lang,minutes", [
+    ("book mødelokale 10 i to en halv time", "da", 150),
+    ("a otto quarti di un'ora", "it", 120),
+])
+def test_a_number_that_is_no_clock_hour(text, lang, minutes):
+    assert _length(text, lang) == minutes * MINUTE
 
 
 @pytest.mark.parametrize("text,lang", [
@@ -167,6 +231,8 @@ def test_en_lengths_keep_the_whole_count(text, length):
     ("klokka er to og en halv time foran i India", "nb", 2.5),
     ("zet de thermostaat op 20 over twee en een half uur", "nl", 2.5),
     ("bussi 12 yli kaksi ja puoli tuntia myöhässä", "fi", 2.5),
+    ("bussi 10 yli kaksi ja puoli tuntia myöhässä", "fi", 2.5),
+    ("bussi kaksitoista yli kaksi ja puoli tuntia myöhässä", "fi", 2.5),
     ("pociąg numer 5 za dwie i pół godziny", "pl", 2.5),
     ("quero um quarto para dois e meio dias", "pt", 60),
     ("alquilar un cuarto para tres y medio días", "es", 84),
