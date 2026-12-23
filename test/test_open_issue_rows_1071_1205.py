@@ -60,6 +60,8 @@ FIXED_SPANS = {
     "klokka 6:30 om kvelden",
     "klokka 8 i kveld",
     "klokka 6 om ettermiddagen",
+    "vandaag 's avonds om 8:00",
+    "vandaag 's avonds om 8 uur",
 }
 
 

@@ -59,6 +59,7 @@ from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               compose_date_clock,
                                               compose_date_daypart,
                                               compose_daypart_clock,
+                                              ends_named_day,
                                               daypart_follows_evening,
                                               _WEEK_START, _week_span)
 from chronologia.extract.tokenizer import (Tokenizer, _ISO, _NUMDATE_ANY,
@@ -160,8 +161,11 @@ class DateTimeEngine:
                  if m.construction in DATE_CONSTRUCTIONS]
         merged = second = None
         if len(clocks) == 1 and len(dates) == 1:
-            merged, second = compose_date_clock(dates[0][1], clocks[0][1]), \
-                clocks[0][0]
+            clk_match, clk_res = clocks[0]
+            merged = compose_date_clock(
+                dates[0][1], clk_res,
+                ends_named_day(self.spec, clk_match, clk_res))
+            second = clk_match
         elif len(dayparts) == 1 and len(dates) == 1 and not clocks:
             name = self.spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
             merged, second = compose_date_daypart(
@@ -1151,7 +1155,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     # junho a 12 de junho") does.
     clock_to = _conn_surfaces(spec, "to_clock", ()) + to_surf
     clock_words = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
-                   | set(spec.connectors.get("article", ())))
+                   | set(spec.connectors.get("article", ()))
+                   | set(spec.connectors.get("oclock", ())))
     for i in range(n - 2):
         k = _match_conn_at(tokens, i, from_surf)
         if not k:
@@ -1321,15 +1326,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                      previous, daily, since=since,
                                      following=following,
                                      holding=holding)
-            # A bare "to" joins the words beside it.  With a word that neither
-            # bound reads on each side of it, it is a preposition or an
-            # infinitive ("go to the beach", "remind me to call").
-            if got is not None and not led \
-                    and _unread_around(tokens, p, k, got[3], got[4], spec):
-                got = None
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
+                    and _names_hour(right_tok, spec, text) \
                     and _subtractive_clock_complete(
                         text, tokens[lead_at + lead:], engine, anchor):
                 return None
@@ -1848,7 +1848,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # a 24-hour bare hour counts only when both bounds are hours alone
     # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
     glue = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
-            | set(spec.connectors.get("article", ())))
+            | set(spec.connectors.get("article", ()))
+            | set(spec.connectors.get("oclock", ())))
     hours_only = all(t.is_number or t.text in glue
                      for t in (*left_tok, *right_tok))
     if all(_bare_hour_pos(side, spec) is None for side in (left_tok, right_tok)) \
@@ -1862,16 +1863,15 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     rights = _clock_candidates(text, right_tok, engine, anchor)
     if not lefts or not rights:
         return None
-    # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so the
-    # bare 12 before it is noon
-    pos = _bare_hour_pos(left_tok, spec, (12, 12))
-    if borrow is None and pos is not None and rights[0][0].start.hour >= 13:
-        noon = replace(left_tok[pos], text="12:00", raw="12:00",
-                       is_number=False, value=None)
-        v = _variant_endpoint(text, tuple(left_tok[:pos]) + (noon,)
-                              + tuple(left_tok[pos + 1:]), engine, anchor)
-        if v is not None:
-            lefts.insert(0, v)
+    # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so a bare
+    # 12 before it that reads as midnight is noon
+    if (borrow is None and rights[0][0].start.hour >= 13
+            and lefts[0][0].start.hour == 0
+            and _bare_hour_pos(left_tok, spec, (12, 12)) is not None):
+        span = lefts[0][0]
+        half = timedelta(hours=12)
+        lefts.insert(0, (replace(span, start=span.start + half,
+                                 end=span.end + half), *lefts[0][1:]))
     # the endpoint with no day of its own is the one that moves; when both are
     # dateless the right joins the left, matching the generic composition's
     # left-anchored reading ("from 9am to 5pm" and "from 9 to 5" agree).
@@ -2070,27 +2070,19 @@ def _trailing_week_scope(sub, spec):
     return ()
 
 
-def _unread_around(tokens, p, k, left, right, spec):
-    """True when the word before the connector ``tokens[p:p + k]`` and the word
-    after it, articles aside, both lie outside the readings of the two
-    bounds."""
-    articles = spec.connectors.get("article", frozenset())
-
-    def unread(indices, bound):
-        t = next((tokens[i] for i in indices
-                  if tokens[i].text not in articles), None)
-        return t is not None and t.char_start is not None and not any(
-            a <= t.char_start < b for a, b in bound.pieces or ())
-
-    return unread(range(p - 1, -1, -1), left) \
-        and unread(range(p + k, len(tokens)), right)
+def _names_hour(sub, spec, text):
+    """True for a slice that holds a number from 1 to 12."""
+    return any(t.is_number and t.value is not None and 1 <= t.value <= 12
+               for t in _cardinals_folded(sub, spec, text))
 
 
 def _minutes_bound(sub, spec, text):
-    """True for a slice that is one number past 12 and nothing else."""
+    """True for a slice that is one multiple of five past 12 and nothing
+    else."""
     folded = _cardinals_folded(sub, spec, text)
     return len(folded) == 1 and folded[0].is_number \
-        and folded[0].value is not None and 12 < folded[0].value < 60
+        and folded[0].value is not None and 12 < folded[0].value < 60 \
+        and folded[0].value % 5 == 0
 
 
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
@@ -4477,9 +4469,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
         _joined = compose_daypart_clock(clocks[0][1], dayparts[0][1], _name,
                                         False, False, anchor)
-        _clock_date_daypart = (_joined is not None
-                               and _hour_in_daypart(
-                                   _name, _joined.value.start.hour))
+        _clock_date_daypart = (
+            _joined is not None
+            and (_hour_in_daypart(_name, _joined.value.start.hour)
+                 or ends_named_day(spec, clocks[0][0], _joined, _name)))
     # "half past seven at night": a day part right after a clock that has no
     # am/pm of its own sets the half of the day and keeps the minutes.
     _clock_then_daypart = (
@@ -4538,8 +4531,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         glue_consumed = _composition_glue(dp_match, clk_match)
         if len(eff_dates) == 1 and _adjacent(eff_dates[0][0], dp_match):
             day_res = eff_dates[0][1]
-            if daypart_follows_evening(dp_name) \
-                    and eff_dates[0][0].construction in _NIGHT_AFTER_DAYS:
+            night_after_day = (daypart_follows_evening(dp_name)
+                               and eff_dates[0][0].construction
+                               in _NIGHT_AFTER_DAYS)
+            if night_after_day:
                 # the night after the named day's evening
                 day_res = compose_date_daypart(day_res, dp_res, dp_name,
                                                after_evening=True)
@@ -4556,6 +4551,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                     and day_res.value.start.datetime().date() == anchor.date()
                     and res.value.start.datetime() >= anchor.replace(tzinfo=None)):
                 # the small hours after the evening that the day names
+                res = compose_date_clock(day_res, merged_clock, True)
+            # "morgen Abend um 12": the midnight that ends the named day
+            if not night_after_day and ends_named_day(spec, clk_match,
+                                                      merged_clock, dp_name):
                 res = compose_date_clock(day_res, merged_clock, True)
             rep = eff_dates[0][0]
             glue_consumed |= _composition_glue(eff_dates[0][0], dp_match)
@@ -4579,7 +4578,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                        and meridiem.text in spec.night_meridiems
                        and meridiem.text in spec.daypart_today_words
                        and clk_res.value.start.hour < 6)
-        res = compose_date_clock(eff_dates[0][1], clk_res, night_after)
+        res = compose_date_clock(
+            eff_dates[0][1], clk_res,
+            night_after or ends_named_day(spec, clk_match, clk_res))
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], clk_match)
     elif (not _week and len(eff_dayparts) == 1 and len(eff_dates) == 1

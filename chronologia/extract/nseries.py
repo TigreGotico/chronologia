@@ -1601,6 +1601,11 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                 continue
             if any(k not in consumed for k in range(i + 1, n)):
                 continue  # "<N> times a day": a per-period rate, not a total
+            if any(t.text in ctx.every or t.text in ctx.freq
+                   or t.text in ctx.weekdays
+                   or ctx.units.get(t.text) not in (None, "hour", "minute")
+                   for t in tokens[i + 1:]):
+                continue  # "una vez cada semana": the count of each period
             cnt = int(tokens[p].value)
             if cnt < 1:
                 break  # "0 times": degenerate, no COUNT=0
