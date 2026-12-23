@@ -2170,7 +2170,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             and any(t.text in spec.months for t in right_tok)
             and not _definite_endpoint(left_tok, spec)
             and not _definite_endpoint(right_tok, spec)):
-        left = (_rebase(left[0], first.replace(year=last.year)),) + left[1:]
+        moved = _rebase(left[0], first.replace(year=last.year))
+        # A year in words, in two digits ("'27") or with an era passes the
+        # checks above.  Such a left end does not read as the moved date.
+        again = following(left_tok, AstroDate(last.year, 1, 1)) \
+            if following and not shared_left else None
+        if shared_left or (again and again[0].start == moved.start):
+            left = (moved,) + left[1:]
     left_bound = RangeBound(left[0], left[1], left[5])
     # one interval is read on one clock: a zone named on a single endpoint
     # governs both, so the two ends stay comparable (see _align_awareness).
