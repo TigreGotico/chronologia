@@ -60,6 +60,7 @@ from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               compose_date_daypart,
                                               compose_daypart_clock,
                                               ends_named_day,
+                                              evening_or_night_word,
                                               daypart_follows_evening,
                                               _WEEK_START, _week_span)
 from chronologia.extract.tokenizer import (Tokenizer, _ISO, _NUMDATE_ANY,
@@ -1831,7 +1832,7 @@ def _ends_day(text, sub, engine, anchor, span, dated=False):
     spec = engine.spec
     resolved, _ = _compose_core(fold_tokens(tuple(sub), spec, text), engine,
                                 anchor, text=text, endpoint=True)
-    parts = [spec.dayparts[m.slots["DAYPART"].text] for m, _r in resolved
+    parts = [m.slots["DAYPART"].text for m, _r in resolved
              if m.construction == "daypart_ref"]
     return (not dated or any(m.construction in DATE_CONSTRUCTIONS
                              for m, _r in resolved)) and any(
@@ -4543,13 +4544,14 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         and not tokens[eff_dates[0][0].span[0]].break_before
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_date_daypart:
-        _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
-        _joined = compose_daypart_clock(clocks[0][1], dayparts[0][1], _name,
-                                        False, False, anchor)
+        _word = dayparts[0][0].slots["DAYPART"].text
+        _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
+                                        _word, False, False, anchor)
         _clock_date_daypart = (
             _joined is not None
-            and (_hour_in_daypart(_name, _joined.value.start.hour)
-                 or ends_named_day(spec, clocks[0][0], _joined, _name)))
+            and (_hour_in_daypart(spec.dayparts[_word],
+                                  _joined.value.start.hour)
+                 or ends_named_day(spec, clocks[0][0], _joined, _word)))
     # "half past seven at night": a day part right after a clock that has no
     # am/pm of its own sets the half of the day and keeps the minutes.
     _clock_then_daypart = (
@@ -4564,9 +4566,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         and "REL_MARKER" not in dayparts[0][0].slots
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_then_daypart:
-        _name = spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
         _clock_then_daypart = compose_daypart_clock(
-            clocks[0][1], dayparts[0][1], _name, False, False,
+            spec, clocks[0][1], dayparts[0][1],
+            dayparts[0][0].slots["DAYPART"].text, False, False,
             anchor) is not None
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart or _clock_then_daypart
@@ -4585,7 +4587,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         # test_half_nine_at_night_unchanged) that this fix must not disturb.
         dp_match, dp_res = dayparts[0]
         clk_match, clk_res = clocks[0]
-        dp_name = engine.spec.dayparts[dp_match.slots["DAYPART"].text]
+        dp_word = dp_match.slots["DAYPART"].text
+        dp_name = spec.dayparts[dp_word]
         has_meridiem = clk_match.slots.get("MERIDIEM") is not None
         # EXPLICIT-today day-part ("this evening" -- REL_MARKER "this", or a
         # lexically-fused bare word like "tonight"/"vanavond") must anchor
@@ -4594,11 +4597,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         dp_rel_tok = dp_match.slots.get("REL_MARKER")
         dp_is_this = (dp_rel_tok is not None
                       and engine.spec.rel_markers.get(dp_rel_tok.text) == 0)
-        dp_is_today_word = (dp_match.slots["DAYPART"].text
+        dp_is_today_word = (dp_word
                             in engine.spec.daypart_today_words
                             | engine.spec.daypart_yesterday_words)
         force_today = dp_is_this or dp_is_today_word
-        merged_clock = compose_daypart_clock(clk_res, dp_res, dp_name,
+        merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,
                                              anchor)
         if merged_clock is None:
@@ -4621,17 +4624,20 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                      < dp_match.span[0])
                 and eff_dates[0][0].construction in _NIGHT_AFTER_DAYS
                 and not daypart_follows_evening(dp_name)
+                and evening_or_night_word(spec, dp_word)
                 and _small_night_hour(dp_name, merged_clock.value.start.hour))
             res = compose_date_clock(day_res, merged_clock)
-            if small_night_hour and not (
-                    not _daypart_wraps_midnight(dp_name)
-                    and day_res.value.start.datetime().date() == anchor.date()
-                    and res.value.start.datetime() >= anchor.replace(tzinfo=None)):
-                # the small hours after the evening that the day names
-                res = compose_date_clock(day_res, merged_clock, True)
-            # "morgen Abend um 12": the midnight that ends the named day
-            if not night_after_day and ends_named_day(spec, clk_match,
-                                                      merged_clock, dp_name):
+            still_running = (
+                _hour_in_daypart(dp_name, 0)
+                and not _daypart_wraps_midnight(dp_name)
+                and day_res.value.start.datetime().date() == anchor.date()
+                and res.value.start.datetime() >= anchor.replace(tzinfo=None))
+            # the small hours after the evening that the day names, and the
+            # midnight that ends it ("morgen Abend um 12")
+            if not still_running and (
+                    small_night_hour
+                    or not night_after_day and ends_named_day(
+                        spec, clk_match, merged_clock, dp_word)):
                 res = compose_date_clock(day_res, merged_clock, True)
             rep = eff_dates[0][0]
             glue_consumed |= _composition_glue(eff_dates[0][0], dp_match)

@@ -401,25 +401,31 @@ def _daypart_wraps_midnight(name: str) -> bool:
     return band.end.day != band.start.day
 
 
-def _evening_or_night(name: str) -> bool:
-    """Whether the day-part ``name`` is an evening or a night."""
-    band = _daypart_band(AstroDate(2000, 1, 1), name)
-    return band.start.hour >= 17 or _hour_in_daypart(name, 0)
+def evening_or_night_word(spec: LangSpec, word: str) -> bool:
+    """Whether the part-of-day ``word`` names an evening or a night, whose small
+    hours follow the named day.
 
-
-def _evening_meridiem(spec: LangSpec, word: str) -> bool:
-    """Whether the clock's part-of-day word names an evening or a night.
-
-    A word of the morning side names the hours that start a day ("de la
-    madrugada"), so it is neither.
+    The word decides, not its band: es "madrugada" and de "Nacht" both hold
+    00:00, but a word of the morning list names the hours that start a day.
     """
-    if (word in spec.connectors.get("meridiem_twelve_noon", ())
-            or spec.meridiems.get(word) == 0
+    if word in spec.night_meridiems:
+        return True
+    if (spec.meridiems.get(word) == 0
             and word not in spec.am_night_meridiems):
         return False
+    if word in spec.connectors.get("meridiem_evening", ()):
+        return True
     name = spec.dayparts.get(word)
-    return (word in spec.connectors.get("meridiem_evening", ())
-            or name is not None and _evening_or_night(name))
+    return name is not None and (
+        _daypart_band(AstroDate(2000, 1, 1), name).start.hour >= 17
+        or _hour_in_daypart(name, 0))
+
+
+def _twelve_is_midnight(spec: LangSpec, word: str) -> bool:
+    """Whether twelve beside the evening or night ``word`` is midnight; beside
+    the PM marker of ar it is noon."""
+    return (evening_or_night_word(spec, word)
+            and word not in spec.connectors.get("meridiem_twelve_noon", ()))
 
 
 def _night_word(spec: LangSpec, word: str) -> bool:
@@ -430,27 +436,26 @@ def _night_word(spec: LangSpec, word: str) -> bool:
 
 
 def ends_named_day(spec: LangSpec, match: Match, res: Resolution,
-                   dp_name: Optional[str] = None) -> bool:
+                   daypart: Optional[str] = None) -> bool:
     """Whether the clock ``res`` is the midnight that ends a day: a written
     hour other than 0, read as 00:xx beside an evening or night word
-    ("heute Abend um 12")."""
+    ("heute Abend um 12").  ``daypart`` is the word of a separate day-part."""
     hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
     if res.value.start.hour != 0 or not (
             hour and hour.value or clock and int(clock.text.split(":")[0])):
         return False
     meridiem = match.slots.get("MERIDIEM")
-    if meridiem is not None:
-        return (meridiem.text in spec.night_meridiems
-                or _evening_meridiem(spec, meridiem.text))
-    return dp_name is not None and _evening_or_night(dp_name)
+    word = daypart if meridiem is None else meridiem.text
+    return word is not None and evening_or_night_word(spec, word)
 
 
-def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
-                          name: str, has_explicit_meridiem: bool,
+def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
+                          daypart_res: Resolution, word: str,
+                          has_explicit_meridiem: bool,
                           force_today: bool = False,
                           anchor: Optional[datetime] = None
                           ) -> Optional[Resolution]:
-    """Apply a day-part word next to a clock as a meridiem hint: "evening at 9" is 21:00.
+    """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
     the day-part's side of noon; a clash ("morning at 9pm") returns ``None``, as a
     contradictory clock does (R57). A bare day-part ("evening at 3") keeps the clock's
@@ -458,6 +463,7 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     already inside the band keeps its value, and the shift applies only outside it ("3
     at night" is 03:00, "9 at night" is 21:00), whatever the order of the two words
     (ruling 40)."""
+    name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
     is_pm_daypart = _daypart_pm_side(name)
@@ -475,15 +481,16 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
         in_band = _hour_in_daypart(name, hour)
         new_hour = ((hour % 12) + 12
                     if is_pm_daypart and hour != 12 and not in_band else hour)
-        # noon is in no evening or night: "tonight at 12" and nl "vanavond
-        # om 12" are midnight
-        if hour == 12 and _evening_or_night(name):
+        # noon is in no evening, night or small hours: "tonight at 12" and nl
+        # "vanavond om 12" are midnight
+        if hour == 12 and (_hour_in_daypart(name, 0)
+                           or _twelve_is_midnight(spec, word)):
             new_hour = 0
     new_start = c.replace(hour=new_hour)
-    # twelve read as midnight ends the day, here the anchor's, or the one
-    # before it ("last night at 12")
-    ends_day = hour == 12 and new_hour == 0
-    if ends_day and anchor is not None and not force_today:
+    # twelve read as midnight is the next one after the anchor, or the one
+    # that ends the day before it ("last night at 12")
+    midnight = hour == 12 and new_hour == 0
+    if midnight and anchor is not None and not force_today:
         year, month, day = min((d.year, d.month, d.day)
                                for d in (daypart_res.value.start, anchor))
         new_start = new_start.replace(year=year, month=month, day=day)
@@ -495,13 +502,14 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
     if force_today:
         d = daypart_res.value.start
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
-        # the midnight that ends the named day; the other small hours move on
-        # only when they have passed
-        if new_hour == 0 or _small_night_hour(name, new_hour) and (
-                anchor is None
-                or new_start.datetime() < anchor.replace(tzinfo=None)):
+        # an evening is over at midnight; the small hours that a band holds
+        # move on only when they have passed
+        if (new_hour == 0 and not _hour_in_daypart(name, 0)
+                or _small_night_hour(name, new_hour) and (
+                    anchor is None
+                    or new_start.datetime() < anchor.replace(tzinfo=None))):
             new_start = new_start + timedelta(days=1)
-    elif (anchor is not None and not ends_day
+    elif (anchor is not None and not midnight
           and new_start.date() == anchor.date() + timedelta(days=1)):
         today = new_start.replace(year=anchor.year, month=anchor.month,
                                   day=anchor.day)
@@ -2987,7 +2995,8 @@ class Resolver:
                 # hold 11:00 ("in the afternoon").
                 if (dp_name is not None and spoken_hour == 12 and hour == 11
                         and (_hour_in_daypart(dp_name, 11)
-                             or _evening_or_night(dp_name))):
+                             or evening_or_night_word(
+                                 self.spec, meridiem.text))):
                     spoken_hour = hour
                 if bare_12h and not 1 <= spoken_hour <= 12:
                     if dp_name is not None and _hour_in_daypart(dp_name, hour):
@@ -3033,7 +3042,7 @@ class Resolver:
                 # are past midnight. A meridiem that the engine adds to a
                 # range bound (no extent in the text) says nothing
                 if (off == 12 and hour == 12 and meridiem.char_start is not None
-                        and _evening_meridiem(self.spec, meridiem.text)):
+                        and _twelve_is_midnight(self.spec, meridiem.text)):
                     hour = 0
         return hour, minute, second
 
