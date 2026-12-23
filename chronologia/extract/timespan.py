@@ -1870,9 +1870,10 @@ def _shared_day(left_tok, right_tok, right_span, endpoint, daily, spec):
     """Whether a day after the right clock of a range dates both clocks
     ("from 14:00 to 16:00 on the 14th").
 
-    ``right_span`` is the reading of the right clock.  A left end with any other word than a clock has a day or a sense of its own.  A
-    day before the right clock ("from 14:00 until christmas at 16:00") and a
-    day that moves with the anchor ("from 10pm to 6am tomorrow") are the day
+    ``right_span`` is the reading of the right clock.  A left end with any
+    other word than a clock has a day or a sense of its own.  A day before the
+    right clock ("from 14:00 until christmas at 16:00") and a day that moves
+    with the anchor ("from 10pm to 6am tomorrow") are the day
     of the right end only.
     """
     left_end, left_hour = _clock_head(left_tok, spec)
