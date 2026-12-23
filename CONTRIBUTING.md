@@ -36,7 +36,7 @@ pytest test/ --ignore-glob="test/nl_corpus_*"   # engine, calendars, packaging
 pytest test/test_docs_examples.py     # every code block in README and docs/
 ```
 
-The full suite takes roughly twenty minutes on a laptop. CI runs it on every pull request across Python 3.11 through 3.13, so you do not have to.
+The full suite takes roughly twenty minutes on a laptop. CI runs it on every pull request on Python 3.11 and 3.14, so you do not have to.
 
 ## How changes are expected to arrive
 
