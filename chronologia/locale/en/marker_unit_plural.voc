@@ -1,3 +1,7 @@
-# Plural unit words that the -s rule does not find: millennium, plural millennia
-# (Merriam-Webster, "millennium": plural "millennia or millenniums").
+# Century and millennium plurals that are no singular form, so they count after
+# any number ("19 siglos"). Sources: Unicode CLDR 47, cldr-units-full,
+# main/en/units.json, duration-century; Wiktionary, the entry of the word.
+# CLDR: centuries. Wiktionary: millennia, millenniums.
+centuries
 millennia
+millenniums

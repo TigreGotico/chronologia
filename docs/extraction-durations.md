@@ -123,11 +123,11 @@ assert [m.char_span for m in whole] == [(16, 44)]
 Each of these gives `None`:
 
 - the minutes of a clock time: "five minutes past five", "five past five in the evening". The hour must end the phrase, or have a daypart, a meridiem, "o'clock" or a day word after it.
-- a rate: "two days a year", "drei Tage pro Monat", "every year for three days". See below.
+- a rate: "two days a year", "drei Tage pro Monat". See below.
 - a length from an anchor: "a week from this month".
 - a day word: "the day after tomorrow".
 - a count with a minus sign: "-1 uur".
-- a century or millennium as an ordinal: "siglo 21".
+- a century or millennium as an ordinal: "siglo 21", "XXI століття", "19 века".
 - one article and a century or millennium with other words and no length marker: "a century egg". "for a century", "a century ago", "half a century" and "a century" alone are lengths.
 
 ```python
@@ -144,7 +144,7 @@ Where the comma is the decimal mark, a point before a unit word is also read as 
 
 A rate is not a length, but the other lengths of the sentence are. "exercise three times per week for 30 minutes" is 30 minutes. "20 minutes a week, then 3 hours" is 3 hours.
 
-A period that the next words date is one day or month, not a rate: "drei Tage im Monat Mai", "zwei Stunden am Tag der Abreise", "2 horas al día siguiente".
+Only a word that always states a rate makes one: en "per" and "a", de "pro" and "je", es, gl and pt "por", fr "par", ca, nb, nl and sv "per", da "pr". A word that also means "on the" does not. "zwei Stunden am Tag" and "2 horas al día" are 2 hours.
 
 ```python
 from datetime import timedelta
@@ -152,9 +152,13 @@ from chronologia import extract_duration
 
 result = extract_duration("meditate for 10 minutes twice per day", "en")
 assert result.duration == timedelta(minutes=10)
-result = extract_duration("zwei Stunden am Tag der Abreise", "de")
+result = extract_duration("zwei Stunden am Tag", "de")
 assert result.duration == timedelta(hours=2)
 ```
+
+## Centuries and millennia
+
+A count of centuries reads after any number only with a form that is a plural and no singular: "19 siglos", "5 веков". Another form reads as a count up to four: "2 века", "2 yüzyıl". With a larger number it names no length, because "19 века" is "of the 19th century". A Roman numeral or an ordinal is never a count.
 
 ## How many dates? `extract_timespans`
 
