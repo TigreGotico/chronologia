@@ -156,7 +156,7 @@ assert result.duration == timedelta(hours=2)
 
 ## Centuries and millennia
 
-Above one, a count of centuries reads only with a form that is a plural and no singular: "19 siglos", "5 веков". Another form is also how an ordinal is written, so "2 века", "2 yüzyıl" and "4 century" name no length. A plural that closes a list or a range ("19 и 20 веков", "18-19 веков") names no length. A Roman numeral or an ordinal is never a count.
+Above one, a count of centuries reads only with a form that is a plural and no singular: "19 siglos", "5 веков". Another form is also how an ordinal is written, so "2 века", "2 yüzyıl" and "4 century" name no length. A plural that closes a list or a range ("19 и 20 веков", "18-19 веков") names no length. A Roman numeral or an ordinal is never a count. A number with a slash is no count ("19/20 веков"). A fraction that is not a whole number reads with any form: "a century and a half", "anderhalve eeuw".
 
 ## How many dates? `extract_timespans`
 

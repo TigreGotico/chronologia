@@ -582,6 +582,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         written = text[number.char_start:number.char_end]
         before = text[:number.char_start]
         if (re.fullmatch(_ROMAN_ORDINAL, written)
+                # "19/20 веков" is two centuries named, not a fraction of one
+                or "/" in written or before.endswith("/")
+                or text[number.char_end:][:1] == "/"
                 or any(c.isdigit() for c in written)
                 and any(c.isalpha() for c in written)
                 or before.endswith("-") and before[-2:-1].isalpha()

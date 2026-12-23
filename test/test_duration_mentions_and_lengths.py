@@ -324,6 +324,7 @@ def test_a_length_from_an_anchor_1533_still_reads():
     ("ru", "искусство 15 и 16 веков"), ("sr", "umetnost 19 i 20 vekova"),
     ("en", "18 and 19 centuries"), ("fr", "les 19 et 20 siècles"),
     ("es", "los siglos 18 y 19"),
+    ("ru", "рубеж 19/20 веков"), ("ru", "1/2 века"),
     # Roman numerals and ordinals
     ("fr", "les XIXe et XXe siècles"), ("fr", "aux 19e et 20e siècles"),
     ("it", "i secoli XIX e XX"), ("en", "the 18th and 19th centuries"),
@@ -402,3 +403,14 @@ def test_a_schedule_length_beside_two_rates():
 ])
 def test_century_plurals(lang, text, years):
     assert _seconds(text, lang) == _century(years)
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1937")
+@pytest.mark.parametrize("text,seconds", [
+    ("bake for 40 minutes, once a week", 2400),
+    ("call me in 10 minutes once a day", 600),
+    ("once a year for 2 weeks", 14 * 86400),
+])
+def test_once_a_period_is_a_rate_1937(text, seconds):
+    assert _seconds(text, "en") == seconds
