@@ -209,6 +209,7 @@
     }
   },
   "conventions": {
+    "night_am_until": 8,
     "week_start": "monday",
     "dmy": true,
     "hemisphere": "north",

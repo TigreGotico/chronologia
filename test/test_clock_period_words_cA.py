@@ -103,3 +103,46 @@ def test_already_fixed_reading(lang, text, anchor, want):
 @pytest.mark.parametrize("text", ["tres ta cuatro personas"])
 def test_ta_is_no_clock_word(text):
     assert extract_timespan(text, "an", ANCHOR) is None
+
+
+# notte holds 6 and 7 in the morning (CLDR night1, 00:00-06:00); 10 and 11 are
+# the evening side of the night
+@pytest.mark.parametrize("text,hour", [
+    ("alle 6 di notte", 6), ("alle sei della notte", 6),
+    ("alle 7 di notte", 7), ("alle 2 di notte", 2),
+    ("alle 10 di notte", 22), ("alle 11 di notte", 23),
+])
+def test_italian_night_hour(text, hour):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert found.span.start_datetime.hour == hour
+
+
+def test_italian_night_shift_is_eight_hours():
+    found = extract_timespan("lavoro dalle 22 alle 6 di notte", "it", ANCHOR)
+    length = found.span.end_datetime - found.span.start_datetime
+    assert length.total_seconds() // 3600 == 8
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("it", "hotel 5 notte"), ("it", "camera 6 notte"),
+    ("it", "1 notte in hotel"), ("it", "erano in 10 di notte"),
+    ("es", "el menú 3 del mediodía"), ("es", "turno 2 del mediodía"),
+    ("es", "el tren 4 del mediodía"), ("ca", "vam ser 5 aquest vespre"),
+    ("ast", "13 y 30 euros"), ("ast", "los años 20 y 30"),
+    ("ca", "hem venut 20 aquest matí"), ("ca", "capítol 3 aquest matí"),
+    ("ca", "quedem 1 i 10 del migdia"), ("it", "siamo in 20 di notte"),
+])
+def test_a_count_before_a_day_part_is_no_clock(lang, text):
+    found = extract_timespan(text, lang, ANCHOR)
+    assert found is None or (found.span.end_datetime
+                             - found.span.start_datetime).total_seconds() > 60
+
+
+@pytest.mark.parametrize("text,day", [
+    ("el 3 y el 10 de marzu", 10), ("el 3 y 10 de marzu vamos a Uviéu", 10),
+    ("el 5 y 10 de marzu", 10), ("el cinco y quince de marzu", 15),
+])
+def test_asturian_days_in_a_list_are_no_clock(text, day):
+    found = extract_timespan(text, "ast", ANCHOR)
+    start = found.span.start_datetime
+    assert (start.month, start.day, start.hour) == (3, day, 0)

@@ -48,6 +48,8 @@ def _matches(expected, value):
 # Span rows that read right on dev: plain tests that keep the fix.
 FIXED_SPANS = {
     "a las 8 en la mañana",
+    "a las 9 d'o maitín",
+    "o 15 de chuliol de 2018 a las 9 d'o maitín",
     "23:00 gauean",
     "um 6 früh",
     "um sechs früh",

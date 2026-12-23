@@ -172,7 +172,7 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
     {"prefer_future", "group", "calendar", "calendar_year_range",
-     "lead_orders"})
+     "lead_orders", "alone_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
@@ -195,7 +195,7 @@ TOKENIZER_KEYS: FrozenSet[str] = frozenset({"split_contractions", "ordinal_dot",
 CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "week_start", "dmy", "hemisphere", "prefer_future", "bare_half_to",
     "bare_quarter_to", "toward_hour_12h", "bare_half_past",
-    "bare_quarter_past", "weekend_start", "night_pm_floor",
+    "bare_quarter_past", "weekend_start", "night_pm_floor", "night_am_until",
     "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
     "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
     "duration_count_follows_unit",
@@ -365,8 +365,9 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
-            elif key == "lead_orders" and not set(val) <= set(orders or ()):
-                errors.append(f"{where}: a lead order is not in 'orders'")
+            elif (key in ("lead_orders", "alone_orders")
+                  and not set(val) <= set(orders or ())):
+                errors.append(f"{where}: a {key} entry is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
                 errors.append(f"{where}: unknown construction group {val!r} "
                               f"(known: {sorted(KNOWN_GROUPS)})")

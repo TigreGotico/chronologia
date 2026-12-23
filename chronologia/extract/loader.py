@@ -94,6 +94,10 @@ _EXACT = {
     "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
     "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
+    "clause_clock_led": (("clock_led", _SET),),
+    "clause_clock_not_article": (("clock_not_article", _SET),),
+    "clause_needs_of": (("meridiem_needs_of", _SET),),
+    "clause_meridiem_of": (("meridiem_of", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
     "clock_meridiem_night": (("meridiems", 12), ("night_meridiems", _SET)),
@@ -397,7 +401,8 @@ def _conventions(conv: dict) -> Conventions:
         business_article_needs_lead=conv.get(
             "business_article_needs_lead", False),
         weekend_start=conv.get("weekend_start", 5),
-        night_pm_floor=conv.get("night_pm_floor", 6))
+        night_pm_floor=conv.get("night_pm_floor", 6),
+        night_am_until=conv.get("night_am_until", 6))
 
 
 def _tokenizer_modes(tok: dict) -> TokenizerModes:

@@ -92,6 +92,9 @@
         "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
         "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?"
       ],
+      "alone_orders": [
+        "HOUR CLOCKDIR MINUTE ZONE?"
+      ],
       "prefer_future": true
     },
     "military_time": {

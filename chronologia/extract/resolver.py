@@ -2874,13 +2874,14 @@ class Resolver:
                     return None
                 # Below the locale's night floor an evening hour is not the
                 # night either: Danish "klokken otte om natten" names no time.
-                if 6 <= spoken_hour < self.spec.conventions.night_pm_floor:
+                am_until = self.spec.conventions.night_am_until
+                if am_until <= spoken_hour < self.spec.conventions.night_pm_floor:
                     return None
                 if hour == 12:
                     hour = 0
-                elif 6 <= hour <= 11:
+                elif am_until <= hour <= 11:
                     hour += 12
-                # hours 1..5 keep their AM value unchanged
+                # hours below ``night_am_until`` keep their AM value
             elif meridiem.text in self.spec.noon_meridiems:
                 # "zwölf Uhr mittags" is noon; the noon word moves no hour.
                 pass

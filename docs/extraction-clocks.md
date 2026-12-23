@@ -86,6 +86,10 @@ print(span.basis)                                    # reconstructed
 
 `noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
 
+A lone hour before "mediodía", "migdia", "aquest" or "di notte" is a clock only behind an article or a clock word, or when it opens its clause. So "el menú 3 del mediodía" and "hem venut 20 aquest matí" read no clock.
+
+In Italian, "notte" is a clock word after "di" or "della", or with an at-word. "Alle 6 di notte" and "alle 7 di notte" are in the morning, and "alle 10 di notte" is 22:00.
+
 ## Timezone-qualified clock times
 
 A clock time trailed by `UTC` or `GMT` (optionally with a fixed signed offset) resolves to an **aware** span. Its `tzinfo` carries the offset. So the same wall time in two zones is two different instants. A city with a time cue ("New York time", "hora de Londres", "Londoner Zeit") resolves to the IANA zone of the city. The offset is the one on the target date, so DST applies. Each language lists its cities and cue patterns in `chronologia/locale/<lang>/zone_cities.json`. A city word with no time cue ("3pm Berlin", "I flew to New York at 3 pm") does not change the zone: the word stays in the remainder and the time stays naive.

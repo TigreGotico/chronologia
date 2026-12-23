@@ -124,7 +124,7 @@ SPANS = (
     + rows(1299, [
         ("es", "mañana tarde a las 5", ANCHOR, datetime(2026, 11, 23, 17, 0), None, ""),
     ])
-    + rows(1300, [
+    + [
         ("ca", "a les deu i quart del dia 14 de març", ANCHOR, datetime(2027, 3, 14, 10, 15), None, ""),
         ("ast", "a les diez y cuartu del día 14 de marzu", ANCHOR, datetime(2027, 3, 14, 10, 15), None, ""),
     ])
