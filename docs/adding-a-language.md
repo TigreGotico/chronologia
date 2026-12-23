@@ -224,12 +224,14 @@ The fix is to **license the day-part reading positionally**: leave the bare `DAY
 
 Bare "mañana" then keeps its tomorrow reading, and "mañana por la tarde" still reads as tomorrow afternoon.
 
-A second way is `marker_daypart_after_day.voc`. Use one way only: the second way needs the bare `DAYPART` order that the first way removes. List the word in two files: in the `daypart_*.voc` file of its band, which gives it the band, and in `marker_daypart_after_day.voc`, which limits the place where it names the band. The second file alone changes nothing. A band of your own, such as `daypart_morgen_nb.voc`, also needs its row in `chronologia/dayparts.py`. Without the row the file has no effect and no error shows.
+A second way is `marker_daypart_after_day.voc`. For one day-part word, use one way only: the second way needs the bare `DAYPART` order that the first way removes. List the day-part word in two files: in the `daypart_*.voc` file of its band, which gives it the band, and in `marker_daypart_after_day.voc`, which limits the place where it names the band. For a day-part word, the second file alone changes nothing. A band of your own, such as `daypart_morgen_nb.voc`, also needs its row in `chronologia/dayparts.py`. Without the row the file has no effect and no error shows.
 
 The word before it decides:
 
 - A word that is not in a `named_day_*.voc` file needs a word from such a file directly before it, such as *today* or *tomorrow*. Danish and Norwegian list *tidlig*, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. It does not read after a weekday or a date: *lørdag tidlig* is the whole Saturday, with *tidlig* in the remainder.
 - A word that is also in a `named_day_*.voc` file needs a weekday. Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
+
+The file can also hold a preposition that opens a day-part phrase. Such a word goes in this file only. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow.
 
 The second way does not read a word for tomorrow after *today*. German says *heute Morgen*, and that phrase is the whole day, with *Morgen* in the remainder. German lists *früh* in the two files, so *heute früh* is this morning, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
 

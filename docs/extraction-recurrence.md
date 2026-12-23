@@ -103,7 +103,7 @@ assert extract_recurrence("3 times a day", "en") is None
 assert extract_recurrence("twice a week", "en") is None
 ```
 
-**An interval that is not whole** gives no rule. RFC 5545 defines `INTERVAL` as a positive integer, and "every 2 days" is not what "every two and a half days" says. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`. For days and weeks, `extract_duration` still reads the length:
+**An interval that is not whole** gives no rule when its fraction stands before the unit. RFC 5545 defines `INTERVAL` as a positive integer, and "every 2 days" is not what "every two and a half days" says. "Every two and a half years" is 30 whole months, so it gives `MONTHLY;INTERVAL=30`. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`. For days and weeks, `extract_duration` still reads the length:
 
 ```python
 from datetime import timedelta
@@ -113,6 +113,11 @@ text = "every two and a half days"
 assert extract_recurrence(text, "en") is None
 assert extract_duration(text, "en").duration == timedelta(days=2, hours=12)
 ```
+
+Some phrases still give a rule that repeats too often, with the unread words in the remainder. Check the remainder before you use the rule:
+
+- A half after the unit: Spanish *cada dos días y medio* gives `DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
+- An interval before a plural English weekday, whole or not: "every 2.5 weeks on mondays" gives `WEEKLY;BYDAY=MO` and leaves "every 2.5 weeks" ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)).
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 
