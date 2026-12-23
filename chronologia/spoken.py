@@ -1,4 +1,4 @@
-"""The spoken form of a date, a clock time or a year.
+"""The spoken form of a date, a clock time, a year or a length of time.
 
 Each function takes a BCP 47 tag. A lect tag (``pt-PT-x-lisbon``) falls back
 to its base. A region that the data does not list falls back to the language
@@ -11,10 +11,11 @@ A value out of range or a date that does not exist raises ``ValueError``.
 """
 import calendar
 import json
+import math
 import os
-from datetime import date as Date
+from datetime import date as Date, timedelta
 from functools import lru_cache
-from typing import Optional
+from typing import Optional, Union
 
 from numtag import SpokenForm, spell
 
@@ -668,3 +669,81 @@ def spoken_year(tag: str, year: int, *, ordinal: bool = False,
             "default"], rules)
     _refuse(tag, "year", case=case, declension=declension)
     return _year(year, base, rules)
+
+
+def _plural_category(count: int, rules: dict) -> str:
+    """The CLDR plural category of a whole count.  ``plural`` lists
+    ``[category, condition]`` pairs; a count that meets no condition takes
+    ``other``.  A language without the list counts one and other.  With
+    ``million_of`` a whole number of millions is ``many``.
+    """
+    if (rules["duration"].get("million_of") and count
+            and count % 1000000 == 0):
+        return "many"
+    plural = rules["duration"].get("plural")
+    if plural is None:
+        one = count == 1 or (count == 0 and not rules.get("zero_is_plural", True))
+        return "one" if one else "other"
+    for category, test in plural:
+        value = count % test["mod"] if "mod" in test else count
+        if any(low <= value <= high for low, high in test["in"]) \
+                and count % 100 not in test.get("not_mod_100", ()) \
+                and count >= test.get("min", 0):
+            return category
+    return "other"
+
+
+def _length(count: int, unit: str, tag: str, rules: dict) -> str:
+    """One unit of a length: the CLDR unit pattern of the plural category, with
+    the number in the gender of the unit noun.  A category with no pattern is
+    a count whose wording has no source.
+    """
+    noun = rules["duration"]["units"][unit]
+    pattern = noun.get(_plural_category(count, rules))
+    if pattern is None:
+        raise UnsupportedForm(tag, "duration", f"{count} {unit}")
+    if "{0}" not in pattern:  # ar: the singular and the dual carry the count
+        return pattern
+    number = _number(count, tag, noun.get("gender"))
+    # ar "مئتان يوم": a dual before its noun drops the nun, which numtag keeps
+    if number.endswith(tuple(rules["duration"].get("refuse_ending", ()))):
+        raise UnsupportedForm(tag, "duration", f"{count} {unit}")
+    return pattern.replace("{0}", number)
+
+
+def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
+                    speech: bool = True) -> str:
+    """A length of time: "two minutes forty-three seconds", or "2:43" with
+    ``speech=False``.
+
+    The words give the size of the length only: the sentence around them says
+    its direction.  The display form of a negative length starts with "-".
+    """
+    if isinstance(seconds, timedelta):
+        seconds = seconds.total_seconds()
+    if not math.isfinite(seconds):
+        raise ValueError(f"not a length of time: {seconds}")
+    rules, base = _rules(tag, "duration")
+    if "duration" not in rules:
+        raise UnsupportedForm(tag, "duration", "this language")
+    whole = abs(seconds)
+    if rules["duration"].get("rounding") != "truncate":
+        whole += 0.5
+    whole = int(whole)
+    days, rest = divmod(whole, 86400)
+    hours, rest = divmod(rest, 3600)
+    minutes, secs = divmod(rest, 60)
+    if not speech:
+        sign = "-" if seconds < 0 and whole else ""
+        if days:
+            return f"{sign}{days}d {hours}:{minutes:02}:{secs:02}"
+        if hours:
+            return f"{sign}{hours}:{minutes:02}:{secs:02}"
+        return f"{sign}{minutes}:{secs:02}"
+    parts = [_length(count, unit, base, rules)
+             for count, unit in ((days, "day"), (hours, "hour"),
+                                 (minutes, "minute"), (secs, "second"))
+             if count]
+    if not parts:
+        parts = [_length(0, "second", base, rules)]
+    return rules["duration"].get("joiner", " ").join(parts)

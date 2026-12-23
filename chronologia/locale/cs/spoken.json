@@ -1,5 +1,6 @@
 {
  "source": [
+  "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for cs; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The preposition before a date or a time ('v', 've', 'o') is the caller's: CZECH ONLINE, 'Telling the time' (Papers: Languages/Slavic/Czech/czechonline_g11_hodiny_en.pdf), 'we use the preposition v/ve and the numeral in the accusative case', 'Přijdu v půl desáté. = Přijdu o půl desáté.'. The ÚJČ Internetová jazyková příručka pages 'Časové údaje' (id=820) and 'Kalendářní datum a místo původu' (id=810) are listed in the menu of the site, but the server did not return their text (it answered every request with its 'server is overloaded' page), so no ÚJČ page is quoted for the date or the time.",
   "Date: a Czech date with a day reads the genitive ordinal of the day and the genitive of the month ('pátého května'), and numtag.spell gives the genitive ordinal masculine. The day is read in the genitive as data: spoken_date gives 'prvního května' and 'dvacátého pátého prosince', and `writes('cs')` is true. A date with no day: the month alone is the nominative ('květen'), and the months with a day are the genitive ('května'), Unicode CLDR cs.xml read with Babel 2.19.0 (format wide months ledna ... prosince; stand-alone leden ... prosinec; weekdays pondělí, úterý, středa, čtvrtek, pátek, sobota, neděle). The year is one cardinal, as the old writer reads it ('dva tisíce dvacet šest'); numtag and the old writer give the same words for every year from 1 to 2999. The word 'roku' before a year is the caller's. The old writer has no date writer for Czech.",
   "The digits style, the 24-hour clock: CZECH ONLINE, 'Teď je 20.15. (read: dvacet patnáct)', 'Budík zvonil v 1.30. (read: v jednu třicet)', 'We do not add the word hodina/hodiny/hodin after the digital form', and 'To indicate the whole hour, we use the basic numeral in the feminine form': 'Je jedna (hodina).', 'Jsou dvě (hodiny).', 'Je pět (hodin).'. The hour is the feminine cardinal and has no leading zero; a whole hour is the bare hour ('Je pět'). The accusative after 'v' ('v jednu třicet', 've dvacet jednu') needs the accusative of 'jedna' ('jednu'); numtag spells it, but the writer gives the nominative ('jedna třicet'). The minutes 1 to 9 read 'nula' and the minute, as the old writer ('osm nula pět'); no saved source shows it. The minutes take the numtag default gender, as the old writer ('dvacet dva'); no saved source states it. The old writer reads a whole hour of the 24-hour clock as 'sto' ('čtrnáct sto'); no saved source shows it and it is left out. The elon.io page (Papers: elon_czech_telling_time.html, learner tier) shows 'čtrnáct třicet' and 'osmnáct čtyřicet dva'.",
@@ -186,5 +187,14 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} den", "few": "{0} dny", "other": "{0} dnů"},
+   "hour": {"gender": "feminine", "one": "{0} hodina", "few": "{0} hodiny", "other": "{0} hodin"},
+   "minute": {"gender": "feminine", "one": "{0} minuta", "few": "{0} minuty", "other": "{0} minut"},
+   "second": {"gender": "feminine", "one": "{0} sekunda", "few": "{0} sekundy", "other": "{0} sekund"}
+  },
+  "plural": [["one", {"in": [[1, 1]]}], ["few", {"in": [[2, 4]]}]]
  }
 }

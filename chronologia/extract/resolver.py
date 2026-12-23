@@ -2835,8 +2835,9 @@ class Resolver:
                 return None
             spoken_hour = hour
             hour -= 1
+            # "un quart d'una" counts from twelve, so twelve names the half
             if hour == 0:
-                hour = 12
+                hour = spoken_hour = 12
             minute = quarters * 15
         else:
             second = 0
@@ -2948,16 +2949,22 @@ class Resolver:
                     return None
                 # Below the locale's night floor an evening hour is not the
                 # night either: Danish "klokken otte om natten" names no time.
-                if 6 <= spoken_hour < self.spec.conventions.night_pm_floor:
+                am_until = self.spec.conventions.night_am_until
+                if am_until <= spoken_hour < self.spec.conventions.night_pm_floor:
                     return None
                 if hour == 12:
                     hour = 0
-                elif 6 <= hour <= 11:
+                elif am_until <= hour <= 11:
                     hour += 12
-                # hours 1..5 keep their AM value unchanged
+                # hours below ``night_am_until`` keep their AM value
             elif meridiem.text in self.spec.noon_meridiems:
                 # "zwölf Uhr mittags" is noon; the noon word moves no hour.
                 pass
+            elif meridiem.text in self.spec.around_noon_meridiems:
+                # the hour nearest noon: "la una del mediodía" is 13:00,
+                # "las once del mediodía" 11:00.
+                if hour < 6:
+                    hour += 12
             else:
                 # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN hour,
                 # 1..12. A bare spoken hour of 0 or >=13 combined with a meridiem is
@@ -3008,6 +3015,7 @@ class Resolver:
                     hour = (hour + 12) % 24
                 # "12 this morning" is noon, as "this morning at 12" is.
                 elif (off == 0 and spoken_hour == 12
+                      and meridiem.text not in self.spec.twelve_noon_meridiems
                       and match.construction != "clock_this_daypart"):
                     hour = (hour - 12) % 24
                 elif (off == 0 and hour < 12

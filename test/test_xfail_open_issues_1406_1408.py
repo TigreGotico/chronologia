@@ -27,14 +27,14 @@ def clocks(text, lang):
             for c in extract_candidates(text, lang, ANCHOR)]
 
 
-@pytest.mark.parametrize("lang,text,clock,wrong", rows(1406, [
+@pytest.mark.parametrize("lang,text,clock,wrong", [
     ("es", "tres y diez", "15:10", "10:03"),
     ("es", "las tres y diez", "15:10", "10:03"),
     ("it", "tre e dieci", "15:10", "10:03"),
     ("ro", "trei și zece", "15:10", "10:03"),
     ("ast", "tres y diez", "15:10", "10:03"),
     ("ast", "les tres y diez", "15:10", "10:03"),
-]) + rows(1407, [
+] + rows(1407, [
     ("pt-PT", "dez menos três", "21:57", "14:50"),
     ("pt-PT", "cinco menos dez", "16:50", "21:55"),
     ("pt-PT", "dez menos cinco", "21:55", "16:50"),

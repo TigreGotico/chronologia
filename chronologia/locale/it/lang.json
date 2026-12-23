@@ -89,7 +89,7 @@
         "at? LANDMARK CLOCKDIR article? FRACTION article? MERIDIEM? ZONE?",
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
+        "MINUTE CLOCKTO HOUR MERIDIEM? ZONE?"
       ],
       "prefer_future": true
     },
@@ -209,6 +209,7 @@
     }
   },
   "conventions": {
+    "night_am_until": 8,
     "week_start": "monday",
     "dmy": true,
     "hemisphere": "north",

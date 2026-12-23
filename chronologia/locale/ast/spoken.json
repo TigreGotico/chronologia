@@ -1,5 +1,6 @@
 {
  "source": [
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ast; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions of days is refused: no source here gives its wording. The numbers are numtag's. CLDR gives no gender for ast: hora is feminine (ALLA, Gramática de la llingua asturiana, 3rd ed. 2001: son les siete), día, minutu and segundu are masculine (en.wiktionary, Asturian entries).",
   "Clock phrases: Academia de la Llingua Asturiana, Gramática de la Llingua Asturiana, 3rd ed., 2001 (Papers: Languages/Iberian/Asturian/alla_gramatica_llingua_asturiana_3ed_2001.pdf) shows the hour with 'les' and a cardinal and no minutes: 'nun sé qué hora ye, pero guapamente son les siete' (adverbs of doubt), 'son les dos y por eso salgo del trabayu' (9.1), 'el vuestru tren sal a les cinco' (possessives), 'llegó a casa a les tantes de la nueche'. No grammar of the library gives 'y cuartu', 'y media' or 'menos cuartu'. The three forms are wiki tier: ast.wikipedia.org 'Asturianu' (oldid 4827354), '— ¿Qué hora ye? — Les dos y cuartu.'; 'Alfonso de Borbón' (oldid 4629614), 'A les ocho y media'; 'Mariana d'Austria' (oldid 4699769), 'a les doce menos cuartu de la nueche'; 'Suspensu' (oldid 4809522), 'ye la una menos cuartu'; 'Bombardéu de Gernika' (oldid 4803689), 'les siete menos cuartu' (Papers: astwiki_clock_attestations.md). The writer gives a phrase form only for the minutes 15 ('y cuartu'), 30 ('y media') and 45 ('menos cuartu'), and the whole hour as the bare hour ('son les siete'). Every other minute reads the digits style ('cinco veinte', 'cinco cero ocho'). The old writer's 'y diez', 'menos veinte' and 'en puntu' have no saved source and are left out.",
   "The article and the preposition before a time ('les', 'la', 'a les') are not the writer's: the old writer gives 'les cinco', 'la una'. The writer gives the number and the day period. The hour 1 is 'una', as in 'ye la una menos cuartu'.",
   "Day periods: 'de la mañana' ('a les cinco de la mañana', ast.wikipedia.org 'Carlos I d'España', oldid 4866303; 'a les dos de la mañana', 'Lluis XVI de Francia', oldid 4847905), 'de la tarde' ('a les siete de la tarde', 'BBC', oldid 4851556), 'de la nueche' (the grammar and 'Mariana d'Austria') and 'de la madrugada' ('les tantes de la madrugada', 'Malta', oldid 4705628). The four boundaries (0, 6, 12 and 21) have no saved source. No source gives a word for 12:00 with a period.",
@@ -115,5 +116,14 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} día", "other": "{0} díes"},
+   "hour": {"gender": "feminine", "one": "{0} hora", "other": "{0} hores"},
+   "minute": {"gender": "masculine", "one": "{0} minutu", "other": "{0} minutos"},
+   "second": {"gender": "masculine", "one": "{0} segundu", "other": "{0} segundos"}
+  },
+  "million_of": true
  }
 }
