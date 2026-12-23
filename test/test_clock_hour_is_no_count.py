@@ -174,6 +174,10 @@ def test_en_lengths_keep_the_whole_count(text, length):
     ("setiap minggu dua setengah jam olahraga", "id", 2.5),
     ("næste uge to en halv dag", "da", 60),
     ("hodina a půl dvě a půl hodiny", "cs", 4),
+    ("hver uge 2 en halv time træning", "da", 2.5),
+    ("book lokale tolv i to og en halv time", "da", 2.5),
+    ("kamer tien over twee en een half uur", "nl", 2.5),
+    ("møde ti over to og en halv uge", "da", 420),
 ])
 def test_a_length_after_a_direction_or_a_week_keeps_its_count(text, lang,
                                                               hours):
