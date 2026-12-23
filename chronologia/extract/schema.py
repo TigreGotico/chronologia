@@ -198,7 +198,7 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "bare_quarter_past", "weekend_start", "night_pm_floor",
     "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
     "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
-    "landmark_minute_closes",
+    "landmark_minute_closes", "landmark_dir_minute_closes",
     "duration_count_follows_unit",
     "clock_of_recurrence", "business_article_skips_word_classes",
     "business_article_needs_lead"})

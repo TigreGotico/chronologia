@@ -381,6 +381,8 @@ def _conventions(conv: dict) -> Conventions:
         lone_twelve_noon=conv.get("lone_twelve_noon", False),
         clock_word_24h=conv.get("clock_word_24h", False),
         landmark_minute_closes=conv.get("landmark_minute_closes", False),
+        landmark_dir_minute_closes=conv.get("landmark_dir_minute_closes",
+                                            False),
         bare_half_past=conv.get("bare_half_past", False),
         bare_quarter_past=conv.get("bare_quarter_past", False),
         since_directional=conv.get("since_directional", False),

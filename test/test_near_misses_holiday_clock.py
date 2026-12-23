@@ -82,3 +82,30 @@ def test_near_miss_clock(lang, text, expected):
 ])
 def test_the_holiday_marker_before_a_clause(text, expected):
     assert _start(text, "pt") == expected
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    # a word after the minutes keeps them
+    ("pt", "ao meio-dia e dez no café", (27, 12, 10)),
+    ("pt", "à meia-noite e vinte começa o filme", (28, 0, 20)),
+    ("pt", "ao meio-dia e trinta de amanhã", (28, 12, 30)),
+    ("pt", "ao meio-dia e dez pessoas vieram", (27, 12, 10)),
+    ("fr", "à midi moins dix devant la gare", (27, 11, 50)),
+    ("fr", "minuit moins cinq et je dors", (27, 23, 55)),
+    ("fr", "à midi et dix au café", (27, 12, 10)),
+    # a price or a comma separates the number from the hour
+    ("fr", "menu à midi 13€", (27, 12, 0)),
+    ("fr", "le menu à midi 15 €", (27, 12, 0)),
+    ("fr", "à midi, 20", (27, 12, 0)),
+    ("it", "a mezzogiorno e 5€", (27, 12, 0)),
+])
+def test_minutes_after_a_named_hour(lang, text, expected):
+    start = _start(text, lang)
+    assert (start.day, start.hour, start.minute) == expected
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1398")
+def test_three_rooms_booked_for_four():  # reads 15:15
+    start = _start("reservei três quartos para as quatro da tarde", "pt")
+    assert (start.hour, start.minute) == (16, 0)
