@@ -30,14 +30,16 @@
     "clock_time": {
       "orders": [
         "at? QUARTS quarters of HOUR of? article? MERIDIEM? ZONE?",
-        "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM? ZONE?",
+        "at? at? HOUR CLOCKDIR FRACTION ZONE?",
+        "at? at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM ZONE?",
         "at? at HOUR of? article? MERIDIEM? ZONE?",
         "at? at HOUR oclock of? article? MERIDIEM? ZONE?",
         "at? at? HOUR oclock? CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
         "at? at? HOUR oclock of? article? MERIDIEM ZONE?",
         "at? HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR MERIDIEM ZONE?",
-        "at? LANDMARK of? article? MERIDIEM? ZONE?",
+        "at? LANDMARK ZONE?",
+        "at? LANDMARK of? article? MERIDIEM ZONE?",
         "at? at CLOCK of? article? MERIDIEM ZONE?",
         "at? at CLOCK oclock of? article? MERIDIEM ZONE?",
         "at? CLOCK of? article? MERIDIEM ZONE?",

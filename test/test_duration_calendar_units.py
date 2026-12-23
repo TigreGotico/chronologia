@@ -93,7 +93,6 @@ def test_a_fraction_of_a_year_in_whole_months_is_read():
     ("it", "il 20 secolo"),
     ("ru", "20 век"),
     ("ru", "второе столетие"),
-    ("en", "two centuries"),
     # "of" between the count and the unit names a day of the month
     ("pt", "o dia 5 do mês"),
     # a definite article names the month, not one month

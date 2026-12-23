@@ -85,7 +85,9 @@ _EXACT = {
     "clock_meridiem_pm": (("meridiems", 12),),
     "clock_meridiem_pm_band": (("meridiems", 12), ("band_meridiems", _SET)),
     "clock_meridiem_noon": (("meridiems", 12), ("noon_meridiems", _SET)),
+    "clock_meridiem_around_noon": (("meridiems", 12), ("around_noon_meridiems", _SET)),
     "clock_meridiem_late": (("late_meridiems", _SET),),
+    "clock_meridiem_twelve_noon": (("twelve_noon_meridiems", _SET),),
     "clause_contrast": (("contrast_words", _SET),),
     "clause_subordinator": (("subordinators", _SET),),
     "clause_persistive_verb": (("persistive_verbs", _SET),),
@@ -96,6 +98,11 @@ _EXACT = {
     "clause_day_blocker": (("day_blockers", _SET),),
     "clause_day_follower": (("day_followers", _SET),),
     "clause_day_lead": (("day_leads", _SET),),
+    "clause_clock_led": (("clock_led", _SET),),
+    "clause_clock_article": (("clock_articles", _SET),),
+    "clause_clock_not_article": (("clock_not_article", _SET),),
+    "clause_needs_of": (("meridiem_needs_of", _SET),),
+    "clause_meridiem_of": (("meridiem_of", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
     "clock_meridiem_night": (("meridiems", 12), ("night_meridiems", _SET)),
@@ -399,7 +406,8 @@ def _conventions(conv: dict) -> Conventions:
         business_article_needs_lead=conv.get(
             "business_article_needs_lead", False),
         weekend_start=conv.get("weekend_start", 5),
-        night_pm_floor=conv.get("night_pm_floor", 6))
+        night_pm_floor=conv.get("night_pm_floor", 6),
+        night_am_until=conv.get("night_am_until", 6))
 
 
 def _tokenizer_modes(tok: dict) -> TokenizerModes:

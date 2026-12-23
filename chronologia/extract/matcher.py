@@ -318,6 +318,9 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
         return token.is_number and 0 <= (token.value or 0) <= 59
+    if name == "MINZERO":
+        # the zero said before a one-digit minute: "las tres cero cinco"
+        return token.is_number and token.value == 0
     if name == "QUARTS":
         # the quarter *count* of the Catalan sistema de campanar ("dos quarts de
         # deu"): how many quarters of the coming hour have already struck.
@@ -817,6 +820,8 @@ class ConstructionMatcher:
             "clock_time", {}).get("lead_orders", ()))
         self._closed_orders = frozenset(self.spec.construction_flags.get(
             "month_day_ref", {}).get("closed_orders", ()))
+        self._alone_orders = frozenset(self.spec.construction_flags.get(
+            "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
             *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
@@ -1372,6 +1377,9 @@ class ConstructionMatcher:
                     if name == "clock_time" and "MINUTE" in slots:
                         _h = slots["HOUR"].index if "HOUR" in slots else -1
                         _m = slots["MINUTE"].index
+                        if ("MINZERO" in slots
+                                and not 1 <= tokens[_m].value <= 9):
+                            continue
                         if _m == _h + 1 and tokens[_m].break_before:
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
@@ -1392,6 +1400,11 @@ class ConstructionMatcher:
                           and not self._clock_lead(tokens,
                                                    slots["HOUR"].index)):
                         continue
+                    if (name in ("clock_time", "clock_this_daypart")
+                            and "HOUR" in slots):
+                        if not self._clock_words_hold(tokens, start, end,
+                                                      order.raw, slots):
+                            continue
                     # A bare hour that is really a day-of-month is a date, not a
                     # clock: "June 15 in the morning" tokenises the day number "15" as
                     # a HOUR under the "at? HOUR in? article? MERIDIEM" order, whose
@@ -1485,6 +1498,40 @@ class ConstructionMatcher:
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
         return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
+
+    def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:
+        """The locale's word lists against a clock reading with an hour."""
+        hour = slots["HOUR"].index
+        words = [t.text for t in tokens[start:end]]
+        opens = start == 0 or tokens[start].break_before
+        closes = end == len(tokens) or tokens[end].break_before
+        if "MINUTE" in slots:
+            minute = slots["MINUTE"].index
+            if any(i >= 0 and tokens[i].text in self.spec.clock_not_article
+                   for i in (hour - 1, minute - 1)):
+                return False
+        if (raw in self._alone_orders and not (opens and closes)
+                and (opens or not self._clock_lead(tokens, hour))):
+            return False
+        night = slots.get("MERIDIEM")
+        # a range end borrows the period of the other end: it wrote no words
+        if night is not None and night.char_start is None:
+            return True
+        lone = not ({"MINUTE", "FRACTION", "CLOCK", "CLOCKDIR", "QUARTS"}
+                    & set(slots))
+        if (lone and self.spec.clock_led.intersection(words)
+                and not (hour == 0 or tokens[hour].break_before)
+                and tokens[hour - 1].text not in self._lead_words
+                and tokens[hour - 1].text not in self.spec.clock_articles
+                and tokens[hour - 1].text
+                not in self.spec.connectors.get("oclock", ())):
+            return False
+        if (night is not None and night.text in self.spec.meridiem_needs_of
+                and tokens[night.index - 1].text not in self.spec.meridiem_of
+                and not self.spec.connectors.get("at", frozenset())
+                .intersection(words)):
+            return False
+        return True
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the words before an hour open a clock phrase. An ordinal
@@ -1655,13 +1702,21 @@ class ConstructionMatcher:
         ``flag`` (match -> match) adds reasons first; ``veto`` (match -> bool)
         drops candidates before the overlap contest, so a shorter reading
         survives instead of losing to a winner the caller declines."""
-        cands = [c for c in self._candidates(tokens) if not c.match.doubt]
+        cands = [c for c in self._candidates(tokens) if not c.match.doubt
+                 and not self._counts_a_unit(c.match, tokens)]
         if flag is not None:
             cands = [c if (m := flag(c.match)) is c.match
                      else MatchCandidate(m, c.precedence) for c in cands]
         if veto is not None:
             cands = [c for c in cands if not veto(c.match)]
         return tuple(c.match for c in self._select(self._drop_weak(cands, tokens)))
+
+    def _counts_a_unit(self, m, tokens):
+        """A leading-zero hhmm before "minutes" or "seconds" is a count
+        ("0030 minutes"), not a military clock."""
+        if "MILTIMEZ" not in m.slots or m.span[1] >= len(tokens):
+            return False
+        return self.spec.units.get(tokens[m.span[1]].text) in ("minute", "second")
 
     def _drop_weak(self, cands, tokens):
         """Drop a reading of a ``marker_weak_day.voc`` phrase when another
