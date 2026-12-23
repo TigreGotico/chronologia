@@ -49,6 +49,7 @@ READINGS = [
     ("it", "tre e dieci", (1, 3, 10)),
     ("ro", "trei și zece", (1, 3, 10)),
     ("ast", "tres y diez", (1, 3, 10)),
+    ("ast", "a les 13 y 30", (1, 13, 30)),
     # Treccani, "notte"
     ("it", "le undici e venti di notte", (1, 23, 20)),
     ("it", "le nove di notte", (1, 21, 0)),
@@ -129,6 +130,7 @@ def test_italian_night_shift_is_eight_hours():
     ("es", "el menú 3 del mediodía"), ("es", "turno 2 del mediodía"),
     ("es", "el tren 4 del mediodía"), ("ca", "vam ser 5 aquest vespre"),
     ("ast", "13 y 30 euros"), ("ast", "los años 20 y 30"),
+    ("ast", "13 y 30 persones"),
     ("ca", "hem venut 20 aquest matí"), ("ca", "capítol 3 aquest matí"),
     ("ca", "quedem 1 i 10 del migdia"), ("it", "siamo in 20 di notte"),
 ])

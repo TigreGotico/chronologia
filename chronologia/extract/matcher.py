@@ -1472,7 +1472,7 @@ class ConstructionMatcher:
                    for i in (hour - 1, minute - 1)):
                 return False
         if (raw in self._alone_orders and not (opens and closes)
-                and not self._clock_lead(tokens, hour)):
+                and (opens or not self._clock_lead(tokens, hour))):
             return False
         lone = not ({"MINUTE", "FRACTION", "CLOCK", "CLOCKDIR", "QUARTS"}
                     & set(slots))

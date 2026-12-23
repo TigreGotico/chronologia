@@ -88,6 +88,8 @@ print(span.basis)                                    # reconstructed
 
 A lone hour before "mediodía", "migdia", "aquest" or "di notte" is a clock only behind an article or a clock word, or when it opens its clause. So "el menú 3 del mediodía" and "hem venut 20 aquest matí" read no clock.
 
+In Asturian, an hour and its minutes joined by "y" are a clock when they are the whole clause, or with a clock word ("a les 13 y 30") or a part of the day. So "13 y 30 euros" reads no clock.
+
 In Italian, "notte" is a clock word after "di" or "della", or with an at-word. "Alle 6 di notte" and "alle 7 di notte" are in the morning, and "alle 10 di notte" is 22:00.
 
 ## Timezone-qualified clock times
