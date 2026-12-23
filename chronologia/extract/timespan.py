@@ -998,7 +998,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
         # month it starts in
         now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         for back in range(1, 9):
-            if start.year - back < MINYEAR:
+            if not MINYEAR <= start.year - back <= MAXYEAR:
                 return None
             at = anchor.replace(year=start.year - back, month=1, day=1,
                                 hour=0, minute=0, second=0, microsecond=0)
@@ -2660,6 +2660,8 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
     must fall on that day, or the endpoint names no date.
     """
     weekdays = found[1]
+    if not 1 <= bound.year <= 9999:  # a year that a datetime cannot hold
+        return None
     first = anchor.replace(year=bound.year, month=bound.month, day=1, hour=0,
                            minute=0, second=0, microsecond=0)
     for _ in range(13):
@@ -2670,6 +2672,8 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
                 if weekdays and start.weekday() not in weekdays:
                     return None
                 return ep
+        if (first.year, first.month) == (1, 1):
+            return None
         first = (first.replace(month=first.month - 1) if first.month > 1
                  else first.replace(year=first.year - 1, month=12))
     return None
