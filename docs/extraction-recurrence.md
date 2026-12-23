@@ -45,14 +45,24 @@ for lang, phrase in [("en", "every weekday"), ("en", "every working day"),
                      ("gl", "cada día laborable"), ("fr", "tous les jours de semaine")]:
     assert extract_recurrence(phrase, lang)[0].to_string() == workweek
 
-# a count of a multi-word working-day noun steps over the weekend, and RFC 5545
-# has no part for that; the one-word class noun keeps its interval reading
+# a count of a multi-word working-day noun gives no rule; the one-word class
+# noun keeps its interval reading
 assert extract_recurrence("cada 3 días laborables", "es") is None
 assert extract_recurrence("every other weekday", "en")[0].to_string() == (
     "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR")
 ```
 
-The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
+The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). A count leaves its words in the remainder, and a later rule still reads: "every 2 working days and every monday" is every Monday.
+
+Two languages also count Saturday, and this reader does not. French labour law counts it as a `jour ouvrable`. Italian `feriale` has both uses: the opening days of an office are Monday to Friday, and a parking sign for `giorni feriali` includes Saturday ([LeGes 2019/3](https://leges.weblaw.ch/it/legesissues/2019/3/l-aggettivo--sabatal_9eeef47eaa.html)). Say "from Monday to Saturday" to include it.
+
+**Working days and the other days** are every day. "Working days and weekends" gives a daily rule. The words of `marker_weekday_rest.voc` ("and holidays", "or not") also give a daily rule in es, it, pt, fr, ca and gl, and they stay in the remainder. "And not" leaves the other days out, so the rule stays Monday to Friday:
+
+```python
+assert extract_recurrence("todos los días laborables y festivos", "es")[0].to_string() == "FREQ=DAILY"
+assert extract_recurrence("every weekday and weekend", "en")[0].to_string() == "FREQ=DAILY"
+assert extract_recurrence("todos los días laborables y no festivos", "es")[0].to_string() == workweek
+```
 
 **Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
 
@@ -74,9 +84,9 @@ assert extract_recurrence("every wednesday at 9:30", "en")[0].to_string() == (
     "FREQ=WEEKLY;BYDAY=WE;BYHOUR=9;BYMINUTE=30")
 ```
 
-**A trailing bound** folds onto the rule: an `until` marker plus a date sets `UNTIL` ("every friday until june"). A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule: "daily for two weeks" → `COUNT=14` and "every monday for 6 weeks" → `COUNT=6`. An interval steps through the duration from its first day: "every 2 days for 10 days" is days 0, 2, 4, 6 and 8, so `COUNT=5`.
+**A trailing bound** folds onto the rule: an `until` marker plus a date sets `UNTIL` ("every friday until june"). A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule: "daily for two weeks" → `COUNT=14` and "every monday for 6 weeks" → `COUNT=6`. An interval steps through the duration from its first day: "every 2 days for 10 days" is days 0, 2, 4, 6 and 8, so `COUNT=5`. A rule with weekdays counts each of them: "every weekday for 2 weeks" → `COUNT=10` and "every monday and friday for 2 weeks" → `COUNT=4`.
 
-A calendar length ("daily for a month") counts from `anchor`. When the text names another start day ("every day starting march 1 for a month"), that count would be wrong. So the bound stays in the remainder and the rule has no `COUNT`. Both markers may be **multi-word** and **postposed**, the marker following the date/duration rather than leading it, because languages express these bounds either way:
+A calendar length ("daily for a month") counts from `anchor`. So does a length that is no whole number of weeks, in a rule with weekdays: "every weekday for 10 days" is 6 to 8 dates, by the day it starts on. Without an `anchor`, such a length stays in the remainder. When the text names another start day ("every day starting march 1 for a month"), that count would be wrong. So the bound stays in the remainder and the rule has no `COUNT`. Both markers may be **multi-word** and **postposed**, the marker following the date/duration rather than leading it, because languages express these bounds either way:
 
 ```python
 # multi-word leading for-marker (Romanian "timp de", Russian "в течение")
@@ -149,7 +159,7 @@ assert extract_recurrence("toutes les deux semaines", "fr")[0].to_string() == (
 
 ## Bounded recurrence: UNTIL and COUNT
 
-[`extract_recurrence`](recurrence.md) folds a trailing bound onto the rule. An `until` / `till` marker plus a date sets `UNTIL`. A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule. 14 days of a daily rule is 14 hits, and 6 weeks of a weekly rule is 6:
+[`extract_recurrence`](recurrence.md) folds a trailing bound onto the rule. An `until` / `till` marker plus a date sets `UNTIL`. A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule. 14 days of a daily rule is 14 hits, 6 weeks of "every monday" is 6, and 6 weeks of "every weekday" is 30:
 
 ```python
 from datetime import datetime

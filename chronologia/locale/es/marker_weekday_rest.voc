@@ -1,0 +1,9 @@
+# Words after "días laborables" that add the other days, so the rule is daily.
+# RAE, Diccionario de la lengua española, https://dle.rae.es/laborable: "Dicho
+# de un período de tiempo, destinado oficialmente para trabajar, por oposición
+# a festivo."
+y festivo
+y festivos
+o festivo
+o festivos
+o no

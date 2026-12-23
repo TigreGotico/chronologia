@@ -170,5 +170,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day of the month after "every" reads as every day. Example (reader `extract_recurrence`, lang `ca-ES`, anchor 2026-11-22 09:00): `cada dia 15 a les 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `15` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
+- `dia hàbil` and `dia obrer` are not in the working-day vocabulary. `cada dia hàbil a les 9` gives `FREQ=DAILY;BYHOUR=9` and `hàbil` left over. `dia feiner`, `dia laborable` and `dia de feina` read as Monday to Friday.
+
 ---
 [← Bulgarian](bg.md) · [Home](../index.md) · [Chinese →](zh.md)

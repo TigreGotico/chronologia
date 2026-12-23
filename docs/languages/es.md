@@ -191,7 +191,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The event summary turns a spelled numeral into a digit. Example (reader `extract_event`, lang `es`, anchor 2026-11-22 09:00): `una reunión mañana` gives start 2026-11-23 00:00, length none, summary `1 reunión`. [#1297](https://github.com/TigreGotico/chronologia/issues/1297)
 
-- `día de trabajo` or a day of the month after `cada` reads as every day. Example (reader `extract_recurrence`, lang `es-ES`, anchor 2026-11-22 09:00): `cada día de trabajo a las 9` gives the rule `FREQ=DAILY;UNTIL=20261122T090000`. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
+- `día de trabajo` or a day of the month after `cada` does not read as a rule for those days. Example (reader `extract_recurrence`, lang `es-ES`, anchor 2026-11-22 09:00): `cada día de trabajo a las 9` gives the rule `FREQ=DAILY;UNTIL=20261122T090000`, which has one date, the anchor day. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
 ---
 [← Slovenian](sl.md) · [Home](../index.md) · [Swahili →](sw.md)

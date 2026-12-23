@@ -24,7 +24,20 @@ _WORDS = DateWords(
 #: Dicionario, https://academia.gal/dicionario/-/termo/dunha: "Contracción da
 #: preposición de co artigo indeterminado un, unha, uns, unhas."
 _DE_ARTICLE = frozenset({"dun", "dunha"})
-_OFFSET_LEADS = locale_words("gl", "marker_future")
+#: The units of an offset ("dentro dunha hora").
+_UNITS = locale_words("gl", "unit_")
+_HALF = locale_words("gl", "marker_half")
+
+
+def _starts_offset(tokens, i):
+    """Whether "dun" or "dunha" at ``i`` counts one unit after "dentro".
+
+    Not "dentro dun edificio", "dentro dunha noite" or "dentro dunha hora e
+    media", whose half the offset does not read (chronologia#1967)."""
+    words = [t.text for t in tokens[max(0, i - 1):i + 4]]
+    return (i > 0 and len(words) > 2 and words[0] == "dentro"
+            and words[2] in _UNITS
+            and not (len(words) > 4 and words[3] == "e" and words[4] in _HALF))
 
 
 def split_dun(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -33,8 +46,7 @@ def split_dun(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     it finds no numeral in "dunha"."""
     out = []
     for i, t in enumerate(tokens):
-        if (t.text not in _DE_ARTICLE or i == 0
-                or tokens[i - 1].text not in _OFFSET_LEADS):
+        if t.text not in _DE_ARTICLE or not _starts_offset(tokens, i):
             out.append(t)
             continue
         cut = t.char_start + 1

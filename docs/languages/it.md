@@ -160,5 +160,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day of the month after "every" reads as every day. Example (reader `extract_recurrence`, lang `it-IT`, anchor 2026-11-22 09:00): `ogni giorno 15 alle 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `15` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
+- `giorno di lavoro` is not in the working-day vocabulary. `ogni giorno di lavoro alle 9` gives `FREQ=DAILY;BYHOUR=9` and `di lavoro` left over. `giorno feriale` and `giorno lavorativo` read as Monday to Friday, without the Saturday that a parking sign includes.
+
 ---
 [← Irish](ga.md) · [Home](../index.md) · [Japanese →](ja.md)

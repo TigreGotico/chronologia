@@ -166,7 +166,7 @@ print(extract_timespan("even in summer", "en", anchor))                         
 print(extract_timespan("even this summer", "en", anchor).span.start_datetime.date()) # 2017-06-01
 ```
 
-**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. A language with `habitual_weekday_<n>.voc` limits the marker to those weekday forms (Danish "om mandagen"). `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
+**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. A language with `habitual_weekday_<n>.voc` limits the marker to those weekday forms (Danish "om mandagen"), and only with a clock beside the phrase or when the phrase is the whole text. `marker_about_verb.voc` holds the verbs after which the marker means "about". `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
 
 ```python
 from chronologia import Reason, extract_recurrence

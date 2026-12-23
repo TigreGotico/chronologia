@@ -1,0 +1,10 @@
+# Words after "dies feiners" that add the other days, so the rule is daily.
+# Diccionari de la llengua catalana (IEC, DIEC2),
+# https://dlc.iec.cat/Results?EntradaText=festiu, 1: "De festa. Un dia festiu.";
+# https://dlc.iec.cat/Results?DecEntradaText=dia, 4 9, "dia feiner": "Dia en què
+# es treballa, que no és de festa."
+i festiu
+i festius
+o festiu
+o festius
+o no

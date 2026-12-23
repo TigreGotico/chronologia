@@ -4414,6 +4414,17 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
+    # "friday at 10 in a day": a count after a day and its clock takes neither
+    pinned = [d for d, _r in dates if d.construction != "relative_offset"
+              and any(d.span[1] <= p.span[0] and _adjacent(d, p) for p in pins)]
+    if pinned:
+        dates = [(m, r) for m, r in dates
+                 if m.construction != "relative_offset"
+                 or not any(p.span[0] >= pinned[0].span[1]
+                            and p.span[1] <= m.span[0] for p in pins)]
+        non_weekday_dates = [(m, r) for m, r in dates
+                             if m.construction != "weekday_ref"]
+
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1
             and non_weekday_dates[0][0].construction
@@ -4718,7 +4729,8 @@ def _fold_count_weekday(resolved, spec, tokens, text):
 
     Only a bare weekday (no next/last marker) next to a day-or-coarser count
     folds, with nothing but link words between them ("in two weeks on
-    friday") and no sentence end.  Another date in the same text, a written
+    friday"), or the clock or day part of that weekday ("friday at 7 in two
+    weeks"), and no sentence end.  Another date in the same text, a written
     one ("sexta-feira daqui a uma semana, 30 de outubro"), a day word
     ("amanhã ou daqui a duas semanas sexta-feira") or a holiday, outranks
     the count wherever it stands, so the count is not folded and stays in
@@ -4745,10 +4757,21 @@ def _fold_count_weekday(resolved, spec, tokens, text):
               for s in spec.connectors.get(key, ())}
              - {s for key in _SEPARATOR_KEYS
                 for s in spec.connectors.get(key, ())})
-    between = range(lo[1], hi[0])
+    timed = {i for m, _r in resolved
+             if m.construction in ("clock_time", "daypart_ref")
+             for i in range(*m.span)}
+    gap = range(lo[1], hi[0])
+    between = [i for i in gap if i not in timed]
+    clocked = len(between) < len(gap)
+    if clocked:
+        links |= set(spec.connectors.get("at", ()))
     if any(tokens[i].text not in links for i in between):
         return resolved, set()
-    if text is not None and _sentence_boundary_between(
+    if clocked:
+        # "friday at 7, in two weeks we leave": the comma starts another clause
+        if any(tokens[i].break_before for i in range(lo[1], hi[0] + 1)):
+            return resolved, set()
+    elif text is not None and _sentence_boundary_between(
             text, tokens[lo[1] - 1].char_end, tokens[hi[0]].char_start):
         return resolved, set()
     if any(m.construction in _COMPOSABLE_DATES

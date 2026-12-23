@@ -1,0 +1,8 @@
+# Words after "días laborables" that add the other days, so the rule is daily.
+# Dicionario da Real Academia Galega, https://academia.gal/dicionario/-/termo/día:
+# "Día laborable": "Día de traballo día que non é festivo."
+e festivo
+e festivos
+ou festivo
+ou festivos
+ou non

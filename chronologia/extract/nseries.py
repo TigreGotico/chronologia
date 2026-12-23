@@ -1488,10 +1488,19 @@ def _read_recurrence(text, lang, anchor):
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
-            rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
-                                          range_words)
-            rec, consumed, start = _apply_range_bound(rec, consumed, ctx, lang,
+            head = consumed
+            rec, bounded = _apply_bounds(rec, consumed, ctx, lang, anchor,
+                                         range_words)
+            byday = rec.byday if isinstance(rec, Recurrence) else ()
+            rec, consumed, start = _apply_range_bound(rec, bounded, ctx, lang,
                                                       anchor, range_words)
+            if (isinstance(rec, Recurrence) and rec.count is not None
+                    and rec.byday != byday):
+                # "from monday to wednesday" changed the days that the length
+                # counts
+                rec = replace(rec, count=_apply_bounds(
+                    replace(rec, count=None), head | (consumed - bounded),
+                    ctx, lang, anchor, range_words)[0].count)
             if rec is _NEVER_OCCURS:
                 return _NEVER_OCCURS
             # a range bound may CLAIM its clause yet name no valid recurrence
@@ -1892,6 +1901,10 @@ def _ground_until(rec, text, ctx, lang, anchor):
     if got.kind == "span":
         span, rem = got.span, got.remainder
     else:
+        # da "til yoga hver onsdag kl 19": "til" is also "to", and the clock
+        # after an unread word is the time of the rule
+        if got.match.construction == "clock_time" and 0 not in got.claimed:
+            return None
         res = _point_result(stripped, got.tokens, got.span, got.claimed,
                             got.match, _timespan_engine(lang), anchor)
         if res is None:
@@ -1913,17 +1926,23 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
     tokens = ctx.tokens
     ground_until = partial(_ground_until, ctx=ctx, lang=lang, anchor=anchor)
 
-    def _calendar(text):
-        # a length with a month or a year counts only from an anchor
-        return extract_duration(text, lang) is None
+    def _counts_from_anchor(text):
+        # a length with a month or a year has no fixed number of days, and one
+        # that splits the cycle of a weekday rule depends on its first weekday
+        length = extract_duration(text, lang)
+        return length is None or bool(
+            isinstance(rec, Recurrence) and rec.byday
+            and length[0].days % (7 * rec.interval))
 
     def _another_start(text):
-        # a day other than the anchor's ("starting march 1"), from which a
-        # calendar length would count to a different number of days; a clock
+        # a day other than the anchor's ("starting march 1"), from which the
+        # length would count to a different number of days; a clock
         # time ("at 9 am") names when in the day, not the start
         got = extract_timespan(text, lang, anchor=anchor) if text else None
         if got is None:
             return False
+        if anchor is None:
+            return True
         start, end = got.span.start, got.span.end
         return (end - start >= timedelta(days=1)
                 and (start.year, start.month, start.day)
@@ -1934,13 +1953,13 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
         if rec.until is not None:
             return None
         dur = extract_duration(text, lang, anchor=anchor)
-        if dur is None or (dur.remainder and _calendar(text)
+        if dur is None or (dur.remainder and _counts_from_anchor(text)
                            and _another_start(dur.remainder)):
             return None
         if not isinstance(rec, Recurrence):
             # a holiday stream has no COUNT: the length ends at an UNTIL
             return _replace(rec, until=anchor + dur[0])
-        count = _count_from_duration(rec.freq, dur[0], rec.interval)
+        count = _count_from_duration(rec, dur[0], anchor)
         if count is None:
             return None
         return _replace(rec, count=count)
@@ -1959,10 +1978,10 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                 rest = " ".join(t.raw for t in tokens
                                 if t.index not in consumed | extra)
                 if (grounder is _ground_count
-                        and _calendar(" ".join(tokens[k].raw for k in
-                                               sorted(extra - consumed)))
+                        and _counts_from_anchor(" ".join(
+                            tokens[k].raw for k in sorted(extra - consumed)))
                         and _another_start(rest)):
-                    # the calendar length counted from the anchor, but the
+                    # the length counted from the anchor, but the
                     # text names another start, so the bound stays unread
                     break
                 rec, consumed = new_rec, consumed | extra
@@ -2218,17 +2237,31 @@ def _apply_year_scope(rec, consumed, ctx, lang, anchor):
     return rec, consumed | set(range(lo, hi))
 
 
-def _count_from_duration(freq, td, interval=1):
-    """Occurrence count a duration spans at ``freq`` and ``interval``.
+def _count_from_duration(rec, td, anchor):
+    """Occurrences of ``rec`` in a length that starts on the anchor day.
 
     DAILY counts day 0, so ``ceil(d / interval)``: "every 2 days for a year" is
-    183.  MONTHLY/YEARLY give ``None``: a length in days is no count of months.
+    183.  A rule with weekdays counts each of them: a whole number of weeks
+    holds each one once a week, and any other length depends on the anchor's
+    weekday, so it needs an anchor.  MONTHLY/YEARLY give ``None``: a length in
+    days is no count of months.
     """
-    if freq == "DAILY":
-        return -(-td.days // interval) or None
-    if freq == "WEEKLY":
-        return -(-(td.days // 7) // interval) or None
-    return None
+    if rec.freq == "DAILY" and not (rec.byday and rec.interval == 1):
+        return -(-td.days // rec.interval) or None
+    if rec.freq not in ("DAILY", "WEEKLY"):
+        return None
+    weeks, rest = divmod(td.days, 7)
+    weekdays = {day for _, day in rec.byday}
+    if not weekdays:
+        return -(-weeks // rec.interval) or None
+    if anchor is None:
+        return None if rest else -(-weeks // rec.interval) * len(weekdays)
+    cycle = 7 * rec.interval
+    today = (anchor.weekday() - rec.wkst) % 7
+    firsts = [((day - rec.wkst) % 7 - today) % cycle
+              for day in weekdays]
+    return sum(-(-(td.days - first) // cycle)
+               for first in firsts if first < td.days) or None
 
 
 @dataclass(frozen=True)
@@ -2240,6 +2273,10 @@ class _RecurCtx:
     #: the same class nouns as word lists, for the ones of several words (es
     #: "día laborable", fr "jour de semaine")
     weekday_surfaces: list
+    #: the words after that noun that add the other days ("y festivos", "o no")
+    weekday_rest: list
+    #: such words that count only at the end of the phrase (it "e non")
+    weekday_rest_final: list
     weekday_count_word: set
     business: set
     articles: set
@@ -2265,6 +2302,8 @@ class _RecurCtx:
     once_words: set = frozenset()
     per_words: set = frozenset()
     habitual_words: set = frozenset()
+    #: verbs after which the habitual preposition is "about" (da "fortælle om")
+    about_verbs: set = frozenset()
     and_words: set = frozenset()
     rate_words: set = frozenset()
     count_words: set = frozenset()
@@ -2342,6 +2381,8 @@ def _recur_ctx(text, lang, anchor):
         other=set(C.get("recur_other", ())),
         weekday_word=set(C.get("weekday", ())),
         weekday_surfaces=_conn_surfaces(spec, "weekday", ()),
+        weekday_rest=_conn_surfaces(spec, "weekday_rest", ()),
+        weekday_rest_final=_conn_surfaces(spec, "weekday_rest_final", ()),
         weekday_count_word=set(C.get("weekday_count", ())),
         business=set(C.get("business", ())),
         articles=_article_words(spec),
@@ -2362,6 +2403,7 @@ def _recur_ctx(text, lang, anchor):
         once_words=set(C.get("recur_once", ())),
         per_words=set(C.get("recur_per", ())),
         habitual_words=set(C.get("recur_habitual", ())),
+        about_verbs=set(C.get("about_verb", ())),
         and_words=set(C.get("and", ())),
         rate_words=set(C.get("recur_rate", ())),
         count_words=set(C.get("recur_count", ())),
@@ -3016,6 +3058,27 @@ def _recur_repeated_numeral(ctx):
     return None
 
 
+def _and_weekend(ctx, start):
+    """The end of "and [the] weekend(s)" at token ``start``, or ``None``."""
+    t = ctx.tokens
+    if not (start < len(t) and t[start].text in ctx.and_words):
+        return None
+    k = start + 1
+    while k < len(t) and t[k].text in ctx.articles:
+        k += 1
+    return k + 1 if k < len(t) and t[k].text in ctx.weekend_word else None
+
+
+def _adds_other_days(ctx, start):
+    """Whether the words at ``start`` add the days that are no working days."""
+    if _match_conn_at(ctx.tokens, start, ctx.weekday_rest):
+        return True
+    width = _match_conn_at(ctx.tokens, start, ctx.weekday_rest_final)
+    after = ctx.tokens[start + width:]
+    return bool(width) and (not after or after[0].break_before
+                            or after[0].text in ctx.at_words)
+
+
 def _recur_every(ctx):
     """``every [other|N] (<weekday> | <unit> | weekday-word)``, plus the **elliptical**
     nth-weekday / day-of-month readings that drop the "of the month" tail ("every
@@ -3168,14 +3231,20 @@ def _recur_every(ctx):
             # pt "todo o dia útil" is the whole of one day
             if saw_article and t[i].text in ctx.spec.season_quantifiers:
                 continue
-            # A count of a multi-word working-day noun steps over the
-            # weekend, which no RRULE says, and an ordinal with no period
-            # names no rule.  The pre-existing one-word class noun keeps its
-            # interval reading ("every other weekday").
+            # A count of a multi-word working-day noun gives no rule (ruling
+            # 41), and an ordinal with no period names none either.  A later
+            # "every" still reads.  The one-word class noun keeps its interval
+            # reading ("every other weekday").
             if width > 1 and (interval != 1 or num_val is not None):
-                return None, frozenset()
-            byday = tuple((None, k) for k in range(5))
-            return _build_every("weekly", byday=byday, **iv), set(range(i, j + width))
+                continue
+            end = j + width
+            weekend = _and_weekend(ctx, end) if interval == 1 else None
+            if weekend is not None:
+                return _build_every("daily"), set(range(i, weekend))
+            # "días laborables y festivos" is every day: the day noun reads below
+            if not _adds_other_days(ctx, end):
+                byday = tuple((None, k) for k in range(5))
+                return _build_every("weekly", byday=byday, **iv), set(range(i, end))
         # the sibling class noun: "every weekend" is the very same determiner
         # plus class-noun frame as "every weekday", and reads the same way.
         # The days come from the locale's own weekend convention, not from a
@@ -3522,13 +3591,54 @@ def _recur_weekday_dayword_bare(ctx):
     return None
 
 
+#: The longest span that names the one Monday of "om mandagen" (a week).
+_ONE_WEEK = timedelta(days=7)
+
+
+def _clocked_habit(ctx, start, end):
+    """Whether a clock beside the weekdays ``start:end`` makes them a habit.
+
+    da "om mandagen kl 7" is every Monday.  "om mandagen den 21. december kl 7",
+    "om mandagen kl 7 i denne uge" and "i morgen kl 9 om fredagen" name one day:
+    a day or a week that touches the phrase or its clock.  A bound ("fra 1.
+    januar") may touch it.  "fortæl om mandagen kl 7" is about Monday.
+    """
+    t = ctx.tokens
+    if any(tok.text in ctx.about_verbs for tok in t[max(0, start - 2):start]):
+        return False
+    engine = _timespan_engine(ctx.lang)
+    matches = [m for m in engine.matcher.match(t)
+               if m.span[1] <= start or m.span[0] >= end]
+    # "om mandagen fra kl 7 til kl 9"
+    after = end + (end < len(t) and t[end].text in ctx.from_words)
+    clock = next((m for m in matches if m.construction == "clock_time"
+                  and (m.span[0] == after and not t[end].break_before
+                       or m.span[1] == start and not t[start].break_before)),
+                 None)
+    if clock is None:
+        return False
+    lo, hi = min(start, clock.span[0]), max(end, clock.span[1])
+    # "om mandagen kl 7 i denne uge"
+    hi += hi < len(t) and t[hi].text in ctx.of_words | ctx.on_words
+    for m in matches:
+        if m.construction == "clock_time" or not (
+                m.span[1] == lo or m.span[0] <= hi < m.span[1]):
+            continue
+        res = engine.resolver.resolve(m, ctx.anchor or datetime.now())
+        if (res is not None and m.construction != "daypart_ref"
+                and res.value.end - res.value.start <= _ONE_WEEK):
+            return False
+    return True
+
+
 def _recur_habitual_weekday(ctx):
     """``<habitual preposition> <weekday>`` -> ``WEEKLY;BYDAY=<weekday>``.
 
     A locale with ``habitual_weekday_<n>.voc`` reads only those forms (da "om
     mandagen").  They also name one certain Monday in a story ("om mandagen, da
-    ..."), and the preposition also means "about", so the rule needs a clock in
-    the text or a phrase that is the whole text.
+    ..."), and the preposition also means "about", so the rule needs a clock
+    beside the phrase (:func:`_clocked_habit`) or a phrase that is the whole
+    text.
 
     Source: Ciberduvidas da Lingua Portuguesa, «A(s) segunda(s)-feira(s)», Eunice Marta, 1 June 2012,
     https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/as-segundas-feiras/31385
@@ -3540,8 +3650,6 @@ def _recur_habitual_weekday(ctx):
     definite = ctx.spec.habitual_weekdays
     if definite:
         ctx = replace(ctx, weekdays=definite)
-        clocked = any(m.construction == "clock_time"
-                      for m in _timespan_engine(ctx.lang).matcher.match(t))
     for i in range(n - 1):
         if t[i].text not in ctx.habitual_words:
             continue
@@ -3550,7 +3658,7 @@ def _recur_habitual_weekday(ctx):
         if got is None:
             continue
         days, end = got
-        if definite and not clocked and end - i < n:
+        if definite and end - i < n and not _clocked_habit(ctx, i, end):
             continue
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))
