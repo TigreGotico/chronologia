@@ -1161,7 +1161,15 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
             continue
         p, sk = split
         left_tok, right_tok = tokens[i + k:p], tokens[p + sk:]
-        if i:
+        # two written clocks after "du" or a day name ("lundi de 10h à 11h")
+        # are a range
+        written = i and (
+            tokens[i].text in spec.connectors.get("written_range_from", ())
+            or tokens[i - 1].text in spec.weekdays
+            or tokens[i - 1].text in spec.named_days) and all(
+            len(side) == 1 and _WRITTEN_CLOCK.fullmatch(side[0].text)
+            for side in (folded(left_tok), folded(right_tok)))
+        if i and not written:
             # mid-utterance, a bound is the hour and its article or meridiem
             # only, so "de choclo ... a mi mamá" never pairs two stray numbers
             if len(left_tok) > _CLOCK_BOUND_MAX \
@@ -1172,12 +1180,16 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
             if head is None or not folded((head,))[0].is_number:
                 continue
         left = folded(left_tok)
-        if i and not all(t.is_number or t.text in clock_words for t in left):
+        if i and not written \
+                and not all(t.is_number or t.text in clock_words for t in left):
             continue
         right = folded(right_tok)
-        if i and not all(t.is_number or t.text in clock_words for t in right):
+        if i and not written \
+                and not all(t.is_number or t.text in clock_words for t in right):
             continue
-        got = clock_range(left, right)
+        got = clock_range(left, right) if not written else _compose_range(
+            left_tok, right_tok, endpoint, borrowed, spec, bare_of, monthly,
+            previous, daily, following=following, holding=holding)
         if got is None:
             continue
         dated = on_day(i, got)
@@ -4806,6 +4818,7 @@ def reads_spoken_hours(fn):
     return wrapper
 
 
+_WRITTEN_CLOCK = re.compile(r"([01]?\d|2[0-3]):[0-5]\d")
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
 
