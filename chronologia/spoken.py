@@ -255,11 +255,6 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     if standalone and rules.get("refuse_standalone_date") \
             and (day is not None or month is not None or year is not None):
         raise UnsupportedForm(tag, "date", "a standalone date")
-    if now is not None and None not in (day, month, year):
-        away = (Date(year, month, day)
-                - Date(now.year, now.month, now.day)).days
-        if away in (-1, 0, 1):
-            return _day_word(tag, away)
     if weekday is not None and rules.get("weekday_alone") \
             and (day, month, year) != (None, None, None):
         raise UnsupportedForm(tag, "date", "a weekday with a date")
@@ -303,11 +298,16 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             if standalone and date else " "
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
+    if now is not None and None not in (day, month, year):
+        away = (Date(year, month, day)
+                - Date(now.year, now.month, now.day)).days
+        if away in (-1, 0, 1):
+            return _day_word(tag, away)
     return date
 
 
 def _day_word(tag: str, away: int) -> str:
-    """The first surface of the reader's ``named_day_<away>.voc``."""
+    """The first surface of the reader's ``named_day_<away>.voc``, which is the standard form."""
     path = os.path.join(_LOCALE_DIR, _base_tag(tag)[0],
                         f"named_day_{away}.voc")
     if not os.path.exists(path):

@@ -2660,6 +2660,8 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
     must fall on that day, or the endpoint names no date.
     """
     weekdays = found[1]
+    if not 1 <= bound.year <= 9999:  # a year that a datetime cannot hold
+        return None
     first = anchor.replace(year=bound.year, month=bound.month, day=1, hour=0,
                            minute=0, second=0, microsecond=0)
     for _ in range(13):
@@ -2670,6 +2672,8 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
                 if weekdays and start.weekday() not in weekdays:
                     return None
                 return ep
+        if (first.year, first.month) == (1, 1):
+            return None
         first = (first.replace(month=first.month - 1) if first.month > 1
                  else first.replace(year=first.year - 1, month=12))
     return None
