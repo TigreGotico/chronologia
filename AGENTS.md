@@ -32,7 +32,7 @@ pytest test/nl_corpus_pt                           # one language corpus
 pytest test/ --ignore-glob="test/nl_corpus_*"      # engine, calendars, holidays, packaging
 ```
 
-The full suite is large, so run the tests for the code you touched. CI runs all of it on Python 3.11, 3.12 and 3.13.
+The full suite is large, so run the tests for the code you touched. CI runs all of it, on Python 3.11 and 3.14 for a pull request and on every supported version once a day.
 
 ## Rules the repository enforces
 

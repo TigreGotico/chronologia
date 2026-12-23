@@ -3,6 +3,8 @@ name: Build Tests
 on:
   pull_request:
     branches: [dev, master]
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +15,8 @@ jobs:
   build:
     uses: OpenVoiceOS/gh-automations/.github/workflows/build-tests.yml@dev
     with:
-      python_versions: '["3.11", "3.12", "3.13", "3.14"]'
+      # The oldest and the newest version on a pull request, every version in the daily run.
+      python_versions: ${{ github.event_name == 'pull_request' && '["3.11", "3.14"]' || '["3.11", "3.12", "3.13", "3.14"]' }}
       install_extras: 'test'
       test_path: 'test'
       # The suite is six figures of tests. '-n auto' spreads it over every
