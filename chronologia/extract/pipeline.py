@@ -280,7 +280,13 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
                spec: LangSpec) -> bool:
     """Whether the words before the number at ``i`` take it as a date or a
     clock hour, so that the fraction after it is a count of its own: "march 24
-    1/2 day off", "dia 5 1/2 hora", "at 5 1/2 hour meeting".
+    1/2 day off", "at 5 1/2 hour meeting".
+
+    A bare unit word owns the number after it: "day 5", "in week 5", "year 5".  A
+    rate, "every", "this", an indefinite word or a count before the unit word
+    takes that away: "per day 1 1/2 hours", "this week 1 1/2 hours", "one day 1
+    1/2 hours".  Before a day word, "al" and "this" also open a date ("al día 5"),
+    and a plural after the fraction decides.
 
     A plural after a clock word counts the whole number: a fraction below one
     takes the singular ("a 1 1/2 horas de Madrid").
@@ -297,17 +303,19 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
             before -= 1
         return before < 0 or not tokens[before].is_number
     dated = tokens[before].text if before >= 0 else None
-    unit = None if _is_plural(word, spec) else spec.units.get(word)
-    if unit == "week" and (dated is None or tokens[i - 1].break_before):
-        return True  # "week 5 1/2 day off"
-    if unit == "day":
-        # "dia 5" names a day; "por dia 1 1/2 horas" and "one day" do not.
-        # "al" and "this" open both, and a plural after the fraction decides.
-        rates = ("rate_per", "every", "indef")
-        if _is_plural(counted, spec):
-            rates += ("day_rate", "this")
+    if not _is_plural(word, spec) and (
+            word in spec.units or word in spec.connectors.get("week_num", ())):
+        rates = ["rate_per", "every", "recur_other", "indef"]
+        # "this", "next", "last"; "o próximo dia 5" is a date
+        deictic = dated in spec.rel_markers
+        if spec.units.get(word) == "day":
+            deictic = spec.rel_markers.get(dated) == 0 and _is_plural(
+                counted, spec)
+        if spec.units.get(word) != "day" or _is_plural(counted, spec):
+            rates.append("unit_rate")
         return tokens[i - 1].break_before or not (
-            any(dated in spec.connectors.get(name, ()) for name in rates)
+            deictic
+            or any(dated in spec.connectors.get(name, ()) for name in rates)
             or dated is not None and tokens[before].is_number
             or spec.quantifiers.get(dated) == 1)
     if _is_plural(counted, spec):

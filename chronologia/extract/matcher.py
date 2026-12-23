@@ -867,6 +867,7 @@ class ConstructionMatcher:
 
     def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
         out: List[MatchCandidate] = []
+        refused = []
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
@@ -889,13 +890,7 @@ class ConstructionMatcher:
                 if end > start:
                     if ("NUM" in slots and name not in _FRACTION_COUNTS
                             and not float(slots["NUM"].value).is_integer()):
-                        continue
-                    # "les 2,5 dernières semaines" is no single last week
-                    if (name in ("rel_period", "weekend_ref") and start
-                            and tokens[start - 1].is_number and not float(
-                                tokens[start - 1].value).is_integer()
-                            and any(t.text in self._plural_periods
-                                    for t in tokens[start:end])):
+                        refused.append((start, end))
                         continue
                     # Three spoken numbers are a date only when they stand alone: a
                     # number just before the day makes a longer run (a phone or code),
@@ -1517,6 +1512,11 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
+        # "les 2,5 dernières semaines" is no single last week
+        out = [c for c in out
+               if c.match.construction not in ("rel_period", "weekend_ref")
+               or not any(lo <= c.match.span[0] and c.match.span[1] <= hi
+                          for lo, hi in refused)]
         return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
 
     def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:

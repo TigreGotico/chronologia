@@ -151,7 +151,10 @@ def test_a_minute_and_a_day_are_whole_numbers():
     ("de", "pro Woche 1 1/2 Stunden", "pro Woche"),
     ("de", "am Tag 1 1/2 Stunden", "am Tag"),
     ("it", "al giorno 1 1/2 ore", "al giorno"),
-    ("pt", "ao dia 1 1/2 horas", "ao dia"),
+    ("en", "next week 1 1/2 hours", "next week"),
+    ("en", "every other week 1 1/2 hours", "every other week"),
+    ("en", "last month 1 1/2 hours", "last month"),
+    ("es", "al mes 1 1/2 horas", "al mes"),
 ])
 def test_a_rate_or_a_period_owns_no_number(lang, text, remainder):
     assert _length(text, lang) == (timedelta(minutes=90), remainder)
@@ -179,6 +182,11 @@ def test_a_spelled_one_counts_the_day_1984(lang, text):
     # half a year: 2017-06-27 to 2017-12-27
     ("en", "q2 1/2 year results", timedelta(days=183)),
     ("en", "ad 500 1/2 year", timedelta(days=183)),
+    ("en", "minute 5 1/2 hour", timedelta(minutes=30)),
+    ("pt", "ao dia 5 1/2 horas", timedelta(minutes=30)),
+    ("en", "in month 5 1/2 day off", timedelta(hours=12)),
+    ("en", "in year 5 1/2 hour exam", timedelta(minutes=30)),
+    ("vi", "tháng 5 1/2 ngày", timedelta(hours=12)),
 ])
 def test_a_number_with_an_owner_keeps_apart(lang, text, length):
     assert _length(text, lang)[0] == length
@@ -190,7 +198,44 @@ def test_a_number_with_an_owner_keeps_apart(lang, text, length):
     ("pt", "reunião dia 5 1/2 hora", "2017-07-05T00:00",
      "reunião 1/2 hora"),
     # Monday of ISO week 5 of 2017
+    ("en", "in week 5 1/2 day off",
+     "2017-01-30T00:00", "in 1/2 day off"),
+    ("en", "holiday in week 5 1/2 day off",
+     "2017-01-30T00:00", "holiday in 1/2 day off"),
+    ("en", "exam week 5 1/2 day off",
+     "2017-01-30T00:00", "exam 1/2 day off"),
+    ("de", "KW 5 1/2 Tag frei",
+     "2017-01-30T00:00", "1/2 Tag frei"),
+    ("de", "Kalenderwoche 5 1/2 Tag frei",
+     "2017-01-30T00:00", "1/2 Tag frei"),
+    ("de", "in Woche 5 1/2 Tag frei",
+     "2017-01-30T00:00", "in 1/2 Tag frei"),
+    ("nl", "in week 5 1/2 dag vrij",
+     "2017-01-30T00:00", "in 1/2 dag vrij"),
+    ("da", "i uge 5 1/2 dag fri",
+     "2017-01-30T00:00", "i 1/2 dag fri"),
+    ("sv", "i vecka 5 1/2 dag ledig",
+     "2017-01-30T00:00", "i 1/2 dag ledig"),
+    ("nb", "i uke 5 1/2 dag fri",
+     "2017-01-30T00:00", "i 1/2 dag fri"),
+    ("fr", "en semaine 5 1/2 jour de congé",
+     "2017-01-30T00:00", "en 1/2 jour de congé"),
+    ("es", "en la semana 5 1/2 día libre",
+     "2017-01-30T00:00", "en la 1/2 día libre"),
+    ("pt", "na semana 5 1/2 dia livre",
+     "2017-01-30T00:00", "1/2 dia livre"),
+    ("it", "nella settimana 5 1/2 giorno libero",
+     "2017-01-30T00:00", "nella 1/2 giorno libero"),
     ("en", "week 5 1/2 day off", "2017-01-30T00:00", "1/2 day off"),
+    ("en", "in year 5 1/2 hour exam", "0005-01-01T00:00", "1/2 hour exam"),
+    ("en", "year 5 1/2 hour exam", "0005-01-01T00:00", "1/2 hour exam"),
+    ("en", "the year 200 1/2 day", "0200-01-01T00:00", "1/2 day"),
+    ("en", "the year 500 1/2 years ago", "0500-01-01T00:00",
+     "1/2 years ago"),
+    ("vi", "tháng 5 1/2 ngày", "2018-05-01T00:00", "1/2 ngày"),
+    ("pt", "ao dia 5 1/2 horas", "2017-07-05T00:00", "1/2 horas"),
+    ("en", "version 4.5 last weeks release", "2017-06-19T00:00",
+     "version 4.5 release"),
     ("en", "the last 2 1/2 days of march", "2018-03-01T00:00",
      "the last 2 1/2 days of"),
     ("en", "the last 2.5 days of march", "2018-03-01T00:00",
@@ -235,12 +280,55 @@ def test_a_monthly_rule_takes_a_whole_day(lang, text, days, remainder):
     ("en", "every year on may 2.5"), ("en", "every year on 2.5 may"),
     ("en", "every year on the 2.5 of may"), ("en", "every month on the 5.5"),
     ("en", "the 5.5 of every month"), ("en", "every quarter on the 5.5"),
+    ("en", "on the 5.5 every month"), ("en", "2.5 may every year"),
+    ("en", "every year on may 2.5 pay rent"), ("it", "il 5,5 di ogni mese"),
     ("es", "todos los años el 2,5 de mayo"), ("es", "el 5,5 de cada mes"),
     ("pt", "todos os meses no dia 5,5"), ("fr", "tous les mois le 5,5"),
     ("de", "jeden Monat am 5,5"), ("it", "ogni mese il 5,5"),
 ])
 def test_a_rule_with_a_fraction_for_its_day_is_no_rule(lang, text):
     assert extract_recurrence(text, lang, A) is None
+
+
+@pytest.mark.parametrize("lang,text,freq,month,day,remainder", [
+    ("en", "take the 2.5 mg pill every month on the 5th", "MONTHLY", (),
+     (5,), "take the 2.5 mg pill"),
+    ("en", "every month on the 5th pay the 2.5 percent fee", "MONTHLY", (),
+     (5,), "pay the 2.5 percent fee"),
+    ("en", "the 1.5 km race every month on the 5th", "MONTHLY", (), (5,),
+     "the 1.5 km race"),
+    ("en", "every year on christmas run the 5.5 km race", "YEARLY", (12,),
+     (25,), "run the 5.5 km race"),
+    ("en", "every year on may 2 the 3.5 mile run", "YEARLY", (5,), (2,),
+     "the 3.5 mile run"),
+    ("en", "every january the 3.5 mile run", "YEARLY", (1,), (1,),
+     "the 3.5 mile run"),
+    ("en", "every january 1.5 mile run", "YEARLY", (1,), (1,),
+     "1.5 mile run"),
+    ("en", "every year on may the 3.5 mile run", "YEARLY", (5,), (1,),
+     "the 3.5 mile run"),
+    ("en", "monthly pay the 2.5 percent fee", "MONTHLY", (), (),
+     "pay the 2.5 percent fee"),
+    ("en", "every quarter pay the 7.5 percent tax", "MONTHLY", (), (),
+     "pay the 7.5 percent tax"),
+    ("es", "todos los meses el día 5 pagar el 2,5 por ciento", "MONTHLY", (),
+     (5,), "pagar el 2,5 por ciento"),
+    ("de", "jeden Monat am 5. die 2,5 Prozent zahlen", "MONTHLY", (), (5,),
+     "die 2,5 Prozent zahlen"),
+    ("de", "jedes Jahr am 2. Mai der 5,5 km Lauf", "YEARLY", (5,), (2,),
+     "der 5,5 km Lauf"),
+    ("fr", "chaque mois le 5 payer les 2,5 euros", "MONTHLY", (), (5,),
+     "payer les 2,5 euros"),
+    ("it", "ogni mese il 5 pagare i 2,5 euro", "MONTHLY", (), (5,),
+     "pagare i 2,5 euro"),
+    ("nl", "elke maand op de 5e de 2,5 euro betalen", "MONTHLY", (), (5,),
+     "de 2,5 euro betalen"),
+])
+def test_a_fraction_elsewhere_leaves_the_rule(lang, text, freq, month, day,
+                                              remainder):
+    rule, rest = extract_recurrence(text, lang, A)
+    assert (rule.freq, rule.bymonth, rule.bymonthday, rest) == (
+        freq, month, day, remainder)
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -255,6 +343,18 @@ def test_a_spelled_fraction_gives_no_rule_1956(lang, text):
 @pytest.mark.xfail(strict=True, reason="#1997")
 def test_a_singular_after_a_rate_and_a_date_word_1997():
     assert _length("al giorno 1 1/2 ora", "it")[0] == timedelta(minutes=90)
+
+
+@pytest.mark.xfail(strict=True, reason="#2021")
+@pytest.mark.parametrize("lang,text", [
+    ("pl", "na dzień 1 1/2 godziny"), ("ro", "pe zi 1 1/2 ore"),
+    ("ru", "в день 1 1/2 часа"), ("bg", "на ден 1 1/2 часа"),
+    ("ast", "al día 1 1/2 hores"), ("an", "al día 1 1/2 horas"),
+    ("oc", "al jorn 1 1/2 oras"), ("mwl", "al die 1 1/2 horas"),
+    ("pt", "ao dia 1 1/2 horas"),
+])
+def test_a_rate_word_with_no_list_2021(lang, text):
+    assert _length(text, lang)[0] == timedelta(minutes=90)
 
 
 @pytest.mark.xfail(strict=True, reason="#1996")
