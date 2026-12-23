@@ -1,2 +1,8 @@
 ac
 aec
+# Unicode CLDR 47, locale ca, ca-gregorian.json, eraNames 0 and its variant.
+# "abans de la nostra era": https://ca.wikipedia.org/wiki/Era_comuna.
+abans de crist
+abans de l'era cristiana
+abans de l’era cristiana
+abans de la nostra era

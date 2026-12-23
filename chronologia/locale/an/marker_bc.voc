@@ -1,1 +1,4 @@
 ac
+# CLDR has no era name for an.  In running text: "chinero d'o 27 antes de Cristo"
+# (https://an.wikipedia.org/wiki/Imperio_Romano).
+antes de cristo

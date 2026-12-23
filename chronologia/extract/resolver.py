@@ -2114,7 +2114,10 @@ class Resolver:
         """"Nth SCOPE bc/bce": a scoped period on the *BC axis*."""
         from chronologia import resolve_era
         n = int(match.slots["ORD"].value)
-        kind = self._scope_kind(match.slots["SCOPE_UNIT"])
+        unit_tok = match.slots.get("SCOPE_UNIT") or match.slots["CMUNIT"]
+        if unit_tok.text in self.spec.plural_units:
+            return None         # "3 centuries before Christ" is a count
+        kind = self._scope_kind(unit_tok)
         length = self._SCOPE_YEARS[kind]
         start = self._as_astro(resolve_era("before_christ", length * n))
         end = self._as_astro(resolve_era("before_christ", length * (n - 1)))

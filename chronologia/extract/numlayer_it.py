@@ -29,7 +29,9 @@ _PROCLITICS = frozenset({"l", "un", "d", "dell", "all", "nell", "dall",
 _CLOCK_MARKERS = frozenset({"alle", "all", "alla", "a", "ad", "ore", "ora"})
 _PHRASES = [
     (["avanti", "cristo"], "ac"), (["dopo", "cristo"], "dc"),
-    (["avanti", "l", "era", "volgare"], "ac"), (["era", "volgare"], "dc"),
+    (["avanti", "l", "era", "volgare"], "ac"),
+    # "avanti Era Volgare": Unicode CLDR 47, it, ca-gregorian.json, eraNames.
+    (["avanti", "era", "volgare"], "ac"), (["era", "volgare"], "dc"),
     # the dotted abbreviations "a.e.v."/"e.v." of the areligious era formula
     # (https://it.wikipedia.org/wiki/Era_volgare) have no rows.  The tokenizer
     # shatters them on their dots and this table matches on token text alone,

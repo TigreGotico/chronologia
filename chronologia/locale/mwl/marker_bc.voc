@@ -1,1 +1,4 @@
 ac
+# CLDR has no locale mwl.  In running text: "ne l seclo VI antes de Cristo"
+# (https://mwl.wikipedia.org/wiki/Buda).
+antes de cristo

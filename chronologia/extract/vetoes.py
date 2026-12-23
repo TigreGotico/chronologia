@@ -1584,6 +1584,22 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
+def _era_mark_before_century_veto(tokens, match, spec) -> bool:
+    """True when the number after a BC mark counts a century in a case form the
+    vocabulary does not list: "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə".
+
+    The languages that write the mark first add their case endings to the noun,
+    so the noun is found by its stem; an ordinal suffix ("-ci") may stand
+    between the number and the noun.
+    """
+    e = match.span[1]
+    if match.construction != "era_bc" or not tokens[e - 1].is_number:
+        return False
+    centuries = tuple(s for s, kind in spec.scope_units.items()
+                      if kind in ("century", "millennium"))
+    return any(t.text.startswith(centuries) for t in tokens[e:e + 2])
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1602,6 +1618,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
             or _stray_year_zero_veto(tokens, match, spec)
+            or _era_mark_before_century_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)

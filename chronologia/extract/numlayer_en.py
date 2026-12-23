@@ -27,7 +27,8 @@ from ovos_spec_tools import expand, read_resource_file
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
-from chronologia.extract.numlayer import (CountWords, counts_things,
+from chronologia.extract.numlayer import (CountWords, collapse_phrase,
+                                          counts_things,
                                           fold_mentions, voc_file_words,
                                           mark_counts, mention_number,
                                           mentions, scale_factor,
@@ -120,6 +121,9 @@ _ERA_GLUE = {
     ("b", "c", "e"): "bce", ("b", "c"): "bc",
     ("c", "e"): "ce", ("a", "d"): "ad",
 }
+#: the era names written in words, folded to the same one token: the ``ERA``
+#: slot of a dated year ("15 March 44 before Christ") binds one token.
+_BC_NAMES = [name.split() for name in _voc("marker_bc.") if " " in name]
 
 
 def _dotted_run(run: Tuple[Token, ...]) -> bool:
@@ -154,6 +158,8 @@ def _glue_era(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         else:
             out.append(tokens[i])
             i += 1
+    for words in _BC_NAMES:
+        out = collapse_phrase(out, words, "bc")
     return reindex(out)
 
 

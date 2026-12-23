@@ -1,2 +1,7 @@
 ac
 aec
+# Unicode CLDR 47, locale pt, ca-gregorian.json, eraNames 0 and its variant.
+# "antes da nossa era" in running text: https://pt.wikipedia.org/wiki/Gabão.
+antes de cristo
+antes da era comum
+antes da nossa era

@@ -311,7 +311,7 @@ Then add the order to `clock_time` in `lang.json`, before the other clock orders
 When the basics are solid, chronologia can read much more, each backed by its own `.voc` files and construction orders. You don't need any of this to contribute something useful, but here's where to look:
 
 - **Seasons**: `season_spring.voc`, `season_summer.voc`, … (plus a `hemisphere` setting in `lang.json` for southern-hemisphere languages).
-- **Eras**: "44 BC", "1492 AD": `marker_bc.voc`, `marker_ad.voc`.
+- **Eras**: "44 BC", "1492 AD": `marker_bc.voc`, `marker_ad.voc`. List the short marks and the full words ("before Christ", "antes de Cristo"). The [Unicode CLDR](https://github.com/unicode-org/cldr-json) file `ca-gregorian.json` gives the era names of a language. The shared grammar reads the mark after the year ("in the year 44 BC") and after a century. If your language writes the mark first (Turkish `MÖ 44`), add the orders `bc NUM` and `bc ORD CMUNIT` to `lang.json`.
 - **Weekends**: `special_weekend.voc` (and the `weekend_start` setting for languages whose weekend is Friday-Saturday).
 - **Quarters, ISO weeks, decades, fuzzy periods** ("early 90s"), see the constructions in an existing full language like `en/lang.json`.
 - **Holidays**: you do **not** list these by hand. Holiday names come automatically from the shared holidays engine once your language code is known to it. See [civil-holidays.md](civil-holidays.md).

@@ -7,7 +7,7 @@
   "constructions": {
     "decade_bc": {
       "orders": [
-        "article? year_word NUM bc"
+        "article? year_plural NUM bc"
       ]
     },
     "relative_offset": {
