@@ -231,7 +231,7 @@ The word before it decides:
 - A word that is not in a `named_day_*.voc` file needs a word from such a file directly before it, such as *today* or *tomorrow*. Danish and Norwegian list *tidlig*, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. It does not read after a weekday or a date: *lørdag tidlig* is the whole Saturday, with *tidlig* in the remainder.
 - A word that is also in a `named_day_*.voc` file needs a weekday. Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
 
-The file can also hold a preposition that opens a day-part phrase. Such a word goes in this file only. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow.
+The file can also hold a preposition that opens a day-part phrase. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow. List such a word in `marker_of.voc` too, and keep the `of DAYPART` order of the first way. Do not put it in a `daypart_*.voc` file. It opens the day part only directly after a weekday or a word from a `named_day_*.voc` file, not after a date.
 
 The second way does not read a word for tomorrow after *today*. German says *heute Morgen*, and that phrase is the whole day, with *Morgen* in the remainder. German lists *früh* in the two files, so *heute früh* is this morning, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
 
