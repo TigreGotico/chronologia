@@ -1,7 +1,7 @@
 """The spoken form of a Turkish date, clock time and year.
 
 text2spoken has no tr.tsv, so there is no gold file. The expected values are
-worked out by hand from the TDK pages and the CLDR patterns that
+worked out by hand from the TDK pages, Yılmaz 2014 and the CLDR patterns that
 chronologia/locale/tr/spoken.json cites.
 
 The test marked xfail gives the 'geçe' and 'kala' forms of TDK, which need the
@@ -53,9 +53,9 @@ def test_digits(hour, minute, clock, expected):
     assert spoken_time("tr", hour, minute, clock=clock) == expected
 
 
-@pytest.mark.xfail(strict=True, reason="the phrase style needs the hour in "
+@pytest.mark.xfail(strict=True, reason="'geçe' and 'kala' need the hour in "
                    "the accusative ('dokuzu') or the dative ('yediye'); numtag "
-                   "1.8.0a2 has no case for tr")
+                   "spells no case for tr (TigreGotico/numtag#617)")
 @pytest.mark.parametrize("hour,minute,expected", [
     (9, 5, "dokuzu beş geçe"),
     (6, 45, "yediye çeyrek kala"),
@@ -67,8 +67,35 @@ def test_phrase_from_tdk(hour, minute, expected):
                        style="phrase") == expected
 
 
+@pytest.mark.parametrize("hour,minute,period,expected", [
+    # Yılmaz 2014 p. 215: 'Saat beş.', 'Saat beş buçuk[tur].',
+    # 'Saat beş çeyrek[tir].', 'Saat beş sıfır beş[tir].'
+    (5, 0, False, "beş"),
+    (5, 30, False, "beş buçuk"),
+    (5, 15, False, "beş çeyrek"),
+    (5, 5, False, "beş sıfır beş"),
+    # p. 221: 'Saat beş yirmi beşte', 'Saat dört kırk beşken'
+    (17, 25, False, "beş yirmi beş"),
+    (4, 45, False, "dört kırk beş"),
+    # Babbel: '8:30 — sekiz buçuk'; Omniglot: 'Saat on iki buçuk',
+    # 'Saat bir çeyrek'
+    (8, 30, False, "sekiz buçuk"),
+    (12, 30, False, "on iki buçuk"),
+    (13, 15, False, "bir çeyrek"),
+    # elon.io: 'sabah dokuz', 'akşam yedi'
+    (9, 0, True, "sabah dokuz"),
+    (19, 0, True, "akşam yedi"),
+    (6, 30, True, "sabah altı buçuk"),
+    (0, 0, True, "gece yarısı"),
+    (12, 0, True, "öğle"),
+])
+def test_phrase(hour, minute, period, expected):
+    assert spoken_time("tr", hour, minute, clock="12h", style="phrase",
+                       period=period) == expected
+
+
 @pytest.mark.parametrize("call", [
-    lambda: spoken_time("tr", 8, 30, clock="12h", style="phrase"),
+    lambda: spoken_time("tr", 8, 30, style="phrase"),
     lambda: spoken_time("tr", 8, 30, style="units"),
     lambda: spoken_time("tr", 8, 30, 15),
     lambda: spoken_time("tr", 8, 30, case="dative"),
