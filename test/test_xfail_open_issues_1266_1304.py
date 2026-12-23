@@ -127,7 +127,7 @@ SPANS = (
     + [
         ("ca", "a les deu i quart del dia 14 de març", ANCHOR, datetime(2027, 3, 14, 10, 15), None, ""),
         ("ast", "a les diez y cuartu del día 14 de marzu", ANCHOR, datetime(2027, 3, 14, 10, 15), None, ""),
-    ])
+    ]
     + rows(1301, [
         ("en", "at a quarter past ten on the 14th of march", ANCHOR, datetime(2027, 3, 14, 10, 15), None, ""),
     ])
