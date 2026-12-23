@@ -85,7 +85,7 @@ Cells: status, own test rows passed / own test rows.
 | [Aragonese](an.md) | an | an | numtag | yes 38/38 | yes 42/42 | yes 14/14 | yes 26/26 | yes 10/10 | yes 19/19 | no 0/0 | yes 74/74 | no |
 | [Armenian](hy.md) | hy | hy | numfold_armenian | yes 35/35 | yes 26/26 | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Asturian](ast.md) | ast | ast | numtag | yes 278/278 | yes 58/58 | yes 14/14 | yes 61/61 | yes 104/104 | yes 20/20 | no 0/0 | yes 80/80 | no |
-| [Azerbaijani](az.md) | az | az | numtag | yes 414/414 | yes 147/147 | yes 13/13 | yes 34/34 | yes 150/150 | yes 10/10 | yes 67/67 | no | no |
+| [Azerbaijani](az.md) | az | az | numtag | yes 414/414 | yes 147/147 | yes 13/13 | yes 34/34 | yes 150/150 | yes 10/10 | yes 67/67 | yes 100/100 | no |
 | [Basque](eu.md) | eu | eu | numtag | yes 643/643 | yes 29/29 | yes 16/16 | yes 129/129 | yes 4/4 | yes 6/6 | yes 33/33 | yes 33/37 | no |
 | [Belarusian](be.md) | be | be | numfold_be | yes 113/113 | yes 104/104 | partial 0/0 | yes 80/80 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Bulgarian](bg.md) | bg | bg | numtag | yes 170/170 | yes 20/20 | yes 13/13 | yes 46/46 | yes 238/238 | yes 19/19 | yes 168/168 | no | no |
@@ -102,7 +102,7 @@ Cells: status, own test rows passed / own test rows.
 | [Georgian](ka.md) | ka | ka | numfold_georgian | yes 42/42 | yes 38/38 | partial 0/0 | yes 42/42 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Greek](el.md) | el | el | numtag | yes 578/578 | yes 223/223 | yes 16/16 | yes 54/54 | yes 103/103 | yes 21/21 | yes 193/193 | no | no |
 | [Hausa](ha.md) | ha | ha | numfold_chadic | yes 64/64 | yes 35/35 | yes 2/2 | yes 44/44 | yes 17/17 | partial 0/0 | no 0/0 | no | not measured |
-| [Hebrew](he.md) | he | he | numtag | yes 327/327 | yes 45/45 | yes 19/19 | yes 92/92 | yes 81/82 | yes 49/49 | yes 16/16 | no | no |
+| [Hebrew](he.md) | he | he | numtag | yes 327/327 | yes 45/45 | yes 19/19 | yes 92/92 | yes 81/82 | yes 49/49 | yes 16/16 | yes 103/103 | no |
 | [Hungarian](hu.md) | hu | hu | numtag | yes 568/568 | yes 57/57 | yes 15/15 | yes 34/34 | yes 18/18 | yes 10/10 | yes 326/326 | no | no |
 | [Icelandic](is.md) | is | is | numfold_icelandic | yes 42/42 | yes 50/50 | partial 0/0 | yes 66/66 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Indonesian](id.md) | id | id | numtag | yes 769/769 | yes 40/40 | yes 18/18 | yes 33/33 | yes 213/213 | yes 38/38 | yes 106/106 | yes 67/67 | no |
@@ -118,7 +118,7 @@ Cells: status, own test rows passed / own test rows.
 | [Norwegian Bokmål](nb.md) | nb | nb | numtag | yes 311/311 | yes 55/55 | yes 13/13 | yes 30/30 | yes 269/269 | yes 19/19 | yes 441/441 | yes 74/74 | no |
 | [Norwegian Nynorsk](nn.md) | nn | nn | numtag | yes 770/770 | yes 53/53 | yes 13/13 | yes 27/27 | yes 29/29 | yes 19/19 | yes 71/71 | yes 61/61 | no |
 | [Occitan](oc.md) | oc | oc | numtag | yes 29/29 | yes 67/67 | yes 14/14 | yes 54/54 | yes 16/16 | yes 20/20 | no 0/0 | yes 81/81 | no |
-| [Persian](fa.md) | fa | fa | numtag | yes 30/30 | yes 54/57 | yes 13/13 | yes 59/59 | yes 147/147 | yes 18/18 | yes 25/25 | no | no |
+| [Persian](fa.md) | fa | fa | numtag | yes 30/30 | yes 54/57 | yes 13/13 | yes 59/59 | yes 147/147 | yes 18/18 | yes 25/25 | yes 109/109 | no |
 | [Polish](pl.md) | pl | pl | numtag | yes 50/50 | yes 20/20 | yes 18/18 | yes 53/53 | yes 319/319 | yes 20/20 | yes 261/261 | yes 38/38 | no |
 | [Romanian](ro.md) | ro | ro | numtag | yes 19/19 | yes 45/45 | yes 14/14 | yes 85/85 | yes 332/332 | yes 19/19 | yes 306/306 | yes 72/72 | no |
 | [Russian](ru.md) | ru | ru | numtag | yes 122/122 | yes 94/94 | yes 20/20 | yes 72/72 | yes 695/695 | yes 19/19 | yes 219/219 | yes 133/133 | yes |
@@ -133,7 +133,7 @@ Cells: status, own test rows passed / own test rows.
 | [Ukrainian](uk.md) | uk | uk | numtag | yes 1294/1294 | yes 91/91 | yes 13/13 | yes 46/46 | yes 199/199 | yes 19/19 | yes 244/244 | yes 39/39 | no |
 | [Vietnamese](vi.md) | vi | vi | numfold_vietnamese | yes 54/54 | yes 46/46 | partial 0/0 | yes 51/51 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
 | [Welsh](cy.md) | cy | cy | numfold_welsh | yes 45/45 | yes 59/59 | partial 0/0 | yes 73/73 | no 0/0 | yes 30/30 | no 0/0 | no | not measured |
-| [West Frisian](fy.md) | fy | fy | numtag | yes 29/29 | yes 54/54 | yes 13/13 | yes 27/27 | yes 29/29 | yes 18/18 | yes 17/17 | no | no |
+| [West Frisian](fy.md) | fy | fy | numtag | yes 29/29 | yes 54/54 | yes 13/13 | yes 27/27 | yes 29/29 | yes 18/18 | yes 17/17 | yes 98/98 | no |
 <!-- support-table:end -->
 
 ---

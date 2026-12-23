@@ -286,6 +286,8 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     if month is not None:
         months = rules.get("months_day", rules["months"]) \
             if day is not None else rules["months"]
+        if year is not None:
+            months = rules.get("months_year", months)
         fields["month"] = months[month - 1]
     if year is not None:
         fields["year"] = _ordinal_year(year, base, rules["year_ordinal"][
@@ -362,7 +364,10 @@ class _Words(dict):
         phrase = self.rules.get("phrase", {})
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
-        return _hour_number(value, self.tag, gender, self.rules)
+        words = _hour_number(value, self.tag, gender, self.rules)
+        case = self.entry.get("hour_case")
+        return _decline(words, phrase["hour_endings"][case]) if case \
+            else words
 
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
@@ -461,7 +466,9 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
     if period and not words.named:
         if words.names_next and rules.get("period_of") == "named_hour":
             hour, minute = (hour + 1) % 24, 0
-        speak += " " + _day_period(hour, minute, rules)
+        word = _day_period(hour, minute, rules)
+        speak = f"{word} {speak}" if rules.get("period_first") \
+            else f"{speak} {word}"
     held = "article" in words or "article_next" in words
     return speak, None if held else words.lead
 
