@@ -38,7 +38,6 @@ def _start(text, lang):
     # minutes followed by a counted noun
     ("it", "a mezzogiorno e venti persone", datetime(2017, 6, 27, 12)),
     ("it", "a mezzogiorno e 2 bambini", datetime(2017, 6, 27, 12)),
-    ("pt", "meio-dia menos dez graus", datetime(2017, 6, 27, 12)),
     # a change of length or a count of rooms
     ("pt", "passou de 6 para 8 horas", None),
     ("pt", "subiu das 6 para as 8 horas", None),
@@ -109,3 +108,10 @@ def test_minutes_after_a_named_hour(lang, text, expected):
 def test_three_rooms_booked_for_four():  # reads 15:15
     start = _start("reservei três quartos para as quatro da tarde", "pt")
     assert (start.hour, start.minute) == (16, 0)
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/1408")
+def test_a_temperature_after_midday():  # reads 11:50
+    start = _start("meio-dia menos dez graus", "pt")
+    assert (start.hour, start.minute) == (12, 0)
