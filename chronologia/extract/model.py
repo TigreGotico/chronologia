@@ -480,6 +480,7 @@ class LangSpec:
     # Words that make a lone hour a clock only behind an article or a clock
     # lead ("20 aquest matí" is a count and a day part).
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
+    clock_articles: FrozenSet[str] = field(default_factory=frozenset)
     # Articles that open no clock with minutes: the clock article is another
     # ("el 3 y el 10" are two days).
     clock_not_article: FrozenSet[str] = field(default_factory=frozenset)

@@ -148,3 +148,75 @@ def test_asturian_days_in_a_list_are_no_clock(text, day):
     found = extract_timespan(text, "ast", ANCHOR)
     start = found.span.start_datetime
     assert (start.month, start.day, start.hour) == (3, day, 0)
+
+
+JUNE = datetime(2026, 6, 1)
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    # the hour word "ore" leads a lone hour before "di notte"
+    ("it", "ore 3 di notte", datetime(2026, 6, 1, 3)),
+    ("it", "alle ore 3 di notte", datetime(2026, 6, 1, 3)),
+    ("it", "domani ore 3 di notte", datetime(2026, 6, 2, 3)),
+    ("it", "ore 23 di notte", datetime(2026, 6, 1, 23)),
+    ("ca", "a les 3 aquest matí", datetime(2026, 6, 1, 3)),
+    ("ca", "les 3 aquest matí", datetime(2026, 6, 1, 3)),
+    ("es", "las 2 del mediodía", datetime(2026, 6, 1, 14)),
+    ("es", "la 1 del mediodía", datetime(2026, 6, 1, 13)),
+    ("ast", "a les tres y diez", datetime(2026, 6, 1, 3, 10)),
+    ("ast", "les tres y diez", datetime(2026, 6, 1, 3, 10)),
+    ("ast", "a la una y diez", datetime(2026, 6, 1, 1, 10)),
+    ("ast", "a les tres y diez del día 14", datetime(2026, 6, 1, 3, 10)),
+    ("an", "a las tres e diez", datetime(2026, 6, 1, 3, 10)),
+    ("an", "a las 3 e 10", datetime(2026, 6, 1, 3, 10)),
+])
+def test_clock_start(lang, text, start):
+    assert extract_timespan(text, lang, JUNE).span.start_datetime == start
+
+
+@pytest.mark.parametrize("text", [
+    "dalle dieci alle due di notte", "dalle 10 alle 2 di notte",
+])
+def test_italian_range_borrows_the_night(text):
+    span = extract_timespan(text, "it", JUNE).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2026, 6, 1, 22), datetime(2026, 6, 2, 2, 1))
+
+
+@pytest.mark.parametrize("text,day", [
+    ("les fiestes del 3 y 10 de marzu", datetime(2027, 3, 10)),
+    ("al 5 y 10 de marzu", datetime(2027, 3, 10)),
+    ("la reunión del 5 y 12 de xunu", datetime(2026, 6, 12)),
+    ("xuntes del 5 y del 12 de xunu", datetime(2026, 6, 12)),
+])
+def test_asturian_day_list_is_a_date(text, day):
+    span = extract_timespan(text, "ast", JUNE).span
+    assert span.start_datetime == day
+    assert (span.end_datetime - span.start_datetime).days == 1
+
+
+def test_asturian_article_opens_no_minute():
+    found = extract_timespan("a les 3 y les 10", "ast", JUNE)
+    assert found.span.start_datetime == datetime(2026, 6, 1, 3)
+    assert found.remainder == "y les 10"
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ast", "ente les tres y les cinco"),
+    ("ast", "temperatura de 13 y 30 graos"),
+    ("ast", "más de 20 y 30 euros"),
+    ("an", "13 e 30 euros"), ("an", "tres e diez euros"),
+    ("an", "billets de 10 e 20 euros"), ("an", "capitols 3 e 10"),
+    ("an", "ganoron 3 e 2"), ("an", "dos e dos son quatro"),
+    ("an", "entre 3 e 10 personas"), ("an", "5 menos 3 euros"),
+    ("an", "as páxinas tres menos diez"), ("an", "tres e diez"),
+    ("es", "los 2 del mediodía"), ("es", "el 3 del mediodía"),
+])
+def test_no_clock(lang, text):
+    assert extract_timespan(text, lang, JUNE) is None
+
+
+def test_catalan_masculine_article_is_no_clock():
+    span = extract_timespan("els 3 aquest matí", "ca", JUNE).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2026, 6, 1, 6), datetime(2026, 6, 1, 12))

@@ -1474,15 +1474,19 @@ class ConstructionMatcher:
         if (raw in self._alone_orders and not (opens and closes)
                 and (opens or not self._clock_lead(tokens, hour))):
             return False
+        night = slots.get("MERIDIEM")
+        # a range end borrows the period of the other end: it wrote no words
+        if night is not None and night.char_start is None:
+            return True
         lone = not ({"MINUTE", "FRACTION", "CLOCK", "CLOCKDIR", "QUARTS"}
                     & set(slots))
         if (lone and self.spec.clock_led.intersection(words)
                 and not (hour == 0 or tokens[hour].break_before)
                 and tokens[hour - 1].text not in self._lead_words
+                and tokens[hour - 1].text not in self.spec.clock_articles
                 and tokens[hour - 1].text
-                not in self.spec.connectors.get("article", ())):
+                not in self.spec.connectors.get("oclock", ())):
             return False
-        night = slots.get("MERIDIEM")
         if (night is not None and night.text in self.spec.meridiem_needs_of
                 and tokens[night.index - 1].text not in self.spec.meridiem_of
                 and not self.spec.connectors.get("at", frozenset())

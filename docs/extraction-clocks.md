@@ -86,9 +86,11 @@ print(span.basis)                                    # reconstructed
 
 `noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
 
-A lone hour before "mediodía", "migdia", "aquest" or "di notte" is a clock only behind an article or a clock word, or when it opens its clause. So "el menú 3 del mediodía" and "hem venut 20 aquest matí" read no clock.
+A lone hour before "mediodía", "migdia", "aquest" or "di notte" is a clock only behind an article or a clock word, or when it opens its clause. So "el menú 3 del mediodía" and "hem venut 20 aquest matí" read no clock. A masculine article is no clock article, so "el 3 del mediodía" reads no clock. A range end that borrows its part of the day from the other end is not held to these rules.
 
-In Asturian, an hour and its minutes joined by "y" are a clock when they are the whole clause, or with a clock word ("a les 13 y 30") or a part of the day. So "13 y 30 euros" reads no clock.
+In Asturian, an hour and its minutes joined by "y" are a clock when they are the whole clause, or with a clock word ("a les 13 y 30") or a part of the day. So "13 y 30 euros" reads no clock. The words "el", "los", "del", "al" and "de" lead no hour and minutes.
+
+In Aragonese, an hour and its minutes need a lead ("a las tres e diez") or a part of the day. So "13 e 30 euros" reads no clock.
 
 In Italian, "notte" is a clock word after "di" or "della", or with an at-word. "Alle 6 di notte" and "alle 7 di notte" are in the morning, and "alle 10 di notte" is 22:00.
 

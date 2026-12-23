@@ -95,6 +95,7 @@ _EXACT = {
     "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
     "clause_clock_led": (("clock_led", _SET),),
+    "clause_clock_article": (("clock_articles", _SET),),
     "clause_clock_not_article": (("clock_not_article", _SET),),
     "clause_needs_of": (("meridiem_needs_of", _SET),),
     "clause_meridiem_of": (("meridiem_of", _SET),),
