@@ -169,6 +169,11 @@ def test_a_spelled_one_counts_the_day_1984(lang, text):
     ("en", "day 5 1/2 hours", timedelta(minutes=30)),
     ("pt", "dia 5 1/2 hora", timedelta(minutes=30)),
     ("pt", "reunião no dia 5 1/2 hora", timedelta(minutes=30)),
+    ("pt", "reunião dia 5 1/2 hora", timedelta(minutes=30)),
+    ("pt", "ao dia 5 1/2 hora", timedelta(minutes=30)),
+    ("it", "riunione giorno 5 1/2 ora", timedelta(minutes=30)),
+    ("de", "Treffen Tag 5 1/2 Stunde", timedelta(minutes=30)),
+    ("en", "meeting day 5 1/2 hours", timedelta(minutes=30)),
     ("pt", "até dia 5 1/2 hora", timedelta(minutes=30)),
     ("en", "week 5 1/2 day off", timedelta(hours=12)),
     # half a year: 2017-06-27 to 2017-12-27
@@ -182,6 +187,8 @@ def test_a_number_with_an_owner_keeps_apart(lang, text, length):
 @pytest.mark.parametrize("lang,text,start,remainder", [
     ("en", "q2 1/2 year results", "2017-04-01T00:00", "1/2 year results"),
     ("en", "ad 500 1/2 year", "0500-01-01T00:00", "1/2 year"),
+    ("pt", "reunião dia 5 1/2 hora", "2017-07-05T00:00",
+     "reunião 1/2 hora"),
     # Monday of ISO week 5 of 2017
     ("en", "week 5 1/2 day off", "2017-01-30T00:00", "1/2 day off"),
     ("en", "the last 2 1/2 days of march", "2018-03-01T00:00",
@@ -213,8 +220,8 @@ def test_a_run_of_periods_and_a_year_are_whole(lang, text):
     ("de", "jeden Monat am 5 1/2 Stunde Pause", (5,), "1/2 Stunde Pause"),
     ("pt", "todo mês no dia 5 1/2 hora de pausa", (5,),
      "1/2 hora de pausa"),
-    ("en", "every month on the 5.5", (), "on the 5.5"),
-    ("en", "the 5.5 of every month", (), "the 5.5 of"),
+    # the fraction counts a unit, and the text names no day
+    ("en", "every month on the 1.5 hour call", (), "on the 1.5 hour call"),
     ("en", "every month on the 5", (5,), ""),
 ])
 def test_a_monthly_rule_takes_a_whole_day(lang, text, days, remainder):
@@ -224,9 +231,16 @@ def test_a_monthly_rule_takes_a_whole_day(lang, text, days, remainder):
     assert got.remainder == remainder
 
 
-def test_a_yearly_rule_leaves_a_fraction_over():
-    assert extract_recurrence("every year on may 2.5", "en",
-                              A).remainder == "2.5"
+@pytest.mark.parametrize("lang,text", [
+    ("en", "every year on may 2.5"), ("en", "every year on 2.5 may"),
+    ("en", "every year on the 2.5 of may"), ("en", "every month on the 5.5"),
+    ("en", "the 5.5 of every month"), ("en", "every quarter on the 5.5"),
+    ("es", "todos los años el 2,5 de mayo"), ("es", "el 5,5 de cada mes"),
+    ("pt", "todos os meses no dia 5,5"), ("fr", "tous les mois le 5,5"),
+    ("de", "jeden Monat am 5,5"), ("it", "ogni mese il 5,5"),
+])
+def test_a_rule_with_a_fraction_for_its_day_is_no_rule(lang, text):
+    assert extract_recurrence(text, lang, A) is None
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -239,12 +253,8 @@ def test_a_spelled_fraction_gives_no_rule_1956(lang, text):
 
 
 @pytest.mark.xfail(strict=True, reason="#1997")
-@pytest.mark.parametrize("lang,text,length", [
-    ("pt", "reunião dia 5 1/2 hora", timedelta(minutes=30)),
-    ("it", "al giorno 1 1/2 ora", timedelta(minutes=90)),
-])
-def test_a_day_word_inside_a_phrase_1997(lang, text, length):
-    assert _length(text, lang)[0] == length
+def test_a_singular_after_a_rate_and_a_date_word_1997():
+    assert _length("al giorno 1 1/2 ora", "it")[0] == timedelta(minutes=90)
 
 
 @pytest.mark.xfail(strict=True, reason="#1996")
@@ -263,3 +273,22 @@ def test_a_range_of_hours_ago_1996(text, start):
 ])
 def test_a_count_of_named_days_is_whole_1998(text):
     assert extract_timespan(text, "en", A) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#1998")
+def test_a_repeated_fraction_is_no_interval_1998():
+    assert extract_recurrence("from 1.5 in 1.5 days", "en", A) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#1998")
+def test_an_unread_day_gives_no_rule_1998():
+    # the point is no decimal mark in Spanish, so "2.5" is not read at all
+    assert extract_recurrence("todos los años el 2.5 de mayo", "es",
+                              A) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#1998")
+def test_a_million_and_a_half_years_1998():
+    # 2017 - 1,500,000
+    got = extract_timespan("a million and a half years ago", "en", A)
+    assert got.span.start.year == -1497983

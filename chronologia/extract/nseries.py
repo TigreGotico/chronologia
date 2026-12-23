@@ -1470,7 +1470,7 @@ def _read_recurrence(text, lang, anchor):
             # impossible recurring date, "every 31st of april"): it returns a
             # None rule so the greedy catch-alls after it do not re-read the
             # same tokens into a wrong rule.  The claim is authoritative -- stop.
-            if rec is None:
+            if rec is None or _cut_day_number(rec, consumed, ctx):
                 return None
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
@@ -1889,6 +1889,27 @@ def _ground_until(rec, text, ctx, lang, anchor):
     if rem and _is_whole_duration(stripped, lang):
         return None
     return _replace(rec, until=span.start)
+
+
+def _cut_day_number(rec, consumed, ctx):
+    """Whether a monthly or yearly rule leaves over a number with a fraction
+    that stands where its day stands: "every month on the 5.5", "every year on
+    may 2.5".  The rule would recur on a day that the text does not name."""
+    t = ctx.tokens
+    if not isinstance(rec, Recurrence) or rec.freq not in ("MONTHLY", "YEARLY"):
+        return False
+    leads = ctx.on_words | ctx.articles | set(ctx.months) | {
+        word for word, unit in ctx.units.items() if unit == "day"}
+    for i, tok in enumerate(t):
+        if (i in consumed or not tok.is_number or tok.value < 1
+                or float(tok.value).is_integer()):
+            continue
+        after = [w.text for w in t[i + 1:i + 3]] + [None]
+        month = after[1] if after[0] in ctx.of_words else after[0]
+        if after[0] not in ctx.units and (
+                month in ctx.months or i and t[i - 1].text in leads):
+            return True
+    return False
 
 
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):

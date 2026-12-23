@@ -282,8 +282,8 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
     clock hour, so that the fraction after it is a count of its own: "march 24
     1/2 day off", "dia 5 1/2 hora", "at 5 1/2 hour meeting".
 
-    A plural after a clock word, or after a day word inside the phrase, counts
-    the whole number: a fraction below one takes the singular ("a 1 1/2 horas de Madrid").
+    A plural after a clock word counts the whole number: a fraction below one
+    takes the singular ("a 1 1/2 horas de Madrid").
     """
     if i == 0 or (tokens[i].break_before and not tokens[i - 1].trailing_dot):
         return False
@@ -296,17 +296,22 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
         if before >= 0 and tokens[before].text in spec.connectors.get("of", ()):
             before -= 1
         return before < 0 or not tokens[before].is_number
+    dated = tokens[before].text if before >= 0 else None
     unit = None if _is_plural(word, spec) else spec.units.get(word)
-    if unit in ("day", "week") and (before < 0 or tokens[i - 1].break_before):
-        return True  # "day 5 1/2 hours", "week 5 1/2 day off"
+    if unit == "week" and (dated is None or tokens[i - 1].break_before):
+        return True  # "week 5 1/2 day off"
+    if unit == "day":
+        # "dia 5" names a day; "por dia 1 1/2 horas" and "one day" do not.
+        # "al" and "this" open both, and a plural after the fraction decides.
+        rates = ("rate_per", "every", "indef")
+        if _is_plural(counted, spec):
+            rates += ("day_rate", "this")
+        return tokens[i - 1].break_before or not (
+            any(dated in spec.connectors.get(name, ()) for name in rates)
+            or dated is not None and tokens[before].is_number
+            or spec.quantifiers.get(dated) == 1)
     if _is_plural(counted, spec):
         return False
-    dated = tokens[before].text if before >= 0 else None
-    if unit == "day":
-        # "no dia 5", "até dia 5", but "per day 1 1/2 hour", "a day 1 1/2 hour"
-        return (dated in on or dated in spec.connectors.get("until", ())
-                or dated in articles
-                and dated not in spec.connectors.get("indef", ()))
     # a rule names its day: "every month on the 5 1/2 day off"
     every = spec.connectors.get("every", ())
     return word in spec.connectors.get("at", ()) or (
