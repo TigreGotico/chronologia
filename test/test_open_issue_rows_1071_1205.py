@@ -47,6 +47,7 @@ def _matches(expected, value):
 
 # Span rows that read right on dev: plain tests that keep the fix.
 FIXED_SPANS = {
+    "-1 uur",
     "a las 8 en la mañana",
     "23:00 gauean",
     "um 6 früh",
@@ -60,6 +61,24 @@ FIXED_SPANS = {
     "klokka 6:30 om kvelden",
     "klokka 8 i kveld",
     "klokka 6 om ettermiddagen",
+}
+
+FIXED_DURATIONS = {
+    "1 århundrede",
+    "1 årtusinde",
+    "1 século",
+    "1 milenio",
+    "1 siglo",
+    "5 siglos",
+    "5 milenios",
+    "1 milénio",
+    "1.5 saat",
+    "weck mich in 3 wochen, 497 tagen und 391.6 sekunden",
+    "7.5 segundos",
+    "7.5 ثانیه",
+    "1.5 horas",
+    "2.5 horas",
+    "0.1 segundo",
 }
 
 
@@ -194,7 +213,7 @@ DURATIONS = [
 
 @pytest.mark.parametrize(
     "lang,text,length,remainder",
-    [_case((), issue, lang, text, length, rem)
+    [_case(FIXED_DURATIONS, issue, lang, text, length, rem)
      for issue, lang, text, length, rem in DURATIONS])
 def test_duration_rows(lang, text, length, remainder):
     found = extract_duration(text, lang, anchor=ANCHOR)
