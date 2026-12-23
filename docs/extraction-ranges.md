@@ -36,6 +36,8 @@ A cross-year span like "from december 28 to january 3" simply rolls the *end* in
 
 **A day after two clocks dates both**. "from 14:00 to 16:00 on the 14th" starts and ends on the 14th, and "from 22:00 to 2:00 on the 14th" ends on the 15th. A day before the right clock ("from 14:00 until christmas at 16:00") and a day that moves with the anchor ("from 10pm to 6am tomorrow") date the right end only.
 
+**A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday".
+
 **The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
 
 The partner's slice is rebuilt with its numeral replaced. So the language's own glue ("de", "di") and word order come along without a per-locale spelling. Two bare numbers lend each other nothing. This is why "from 9 to 5" is still a working day and "quarter to five" is still a clock.

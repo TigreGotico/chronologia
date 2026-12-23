@@ -1,0 +1,6 @@
+# Galician clock-range terminators: close a range only when both bounds read
+# as clock hours.
+# "á", "ás": contraccion da preposicion "a" cos artigos "a", "as" (RAG-ILG,
+#   Normas ortograficas e morfoloxicas do idioma galego, cap. II).
+á
+ás
