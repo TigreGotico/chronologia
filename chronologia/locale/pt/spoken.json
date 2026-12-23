@@ -1,6 +1,6 @@
 {
  "source": [
-  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pt; the plural categories are those of CLDR plurals.json. The numbers are numtag's.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pt; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Ciberdúvidas da Língua Portuguesa, 'O de em «um milhão de carros»'). The numbers are numtag's.",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'quinta-feira, vinte e oito de março de dois mil e vinte e quatro'.",
   "Month and weekday names in lowercase: Acordo Ortográfico de 1990, Base XIX 1.º b), 'Nos nomes dos dias, meses, estações do ano: segunda-feira; outubro; primavera' (Papers: Languages/Portuguese/Orthography and Dictionaries/acordo-ortografico-1990-portal.md).",
   "Day 1 is the ordinal 'primeiro', every other day a cardinal: Ciberdúvidas answer 32700, citing Cunha & Cintra, Nova Gramática do Português Contemporâneo, p. 374, 'salvo na designação do primeiro dia, em que é de regra o uso do numeral ordinal'.",
@@ -54,10 +54,11 @@
  },
  "duration": {
   "units": {
-   "day": {"gender": "masculine", "one": "{0} dia", "other": "{0} dias"},
+   "day": {"gender": "masculine", "one": "{0} dia", "other": "{0} dias", "many": "{0} de dias"},
    "hour": {"gender": "feminine", "one": "{0} hora", "other": "{0} horas"},
    "minute": {"gender": "masculine", "one": "{0} minuto", "other": "{0} minutos"},
    "second": {"gender": "masculine", "one": "{0} segundo", "other": "{0} segundos"}
-  }
+  },
+  "million_of": true
  }
 }

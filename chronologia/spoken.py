@@ -657,8 +657,12 @@ def spoken_year(tag: str, year: int, *, ordinal: bool = False,
 def _plural_category(count: int, rules: dict) -> str:
     """The CLDR plural category of a whole count.  ``plural`` lists
     ``[category, condition]`` pairs; a count that meets no condition takes
-    ``other``.  A language without the list counts one and other.
+    ``other``.  A language without the list counts one and other.  With
+    ``million_of`` a whole number of millions is ``many``.
     """
+    if (rules["duration"].get("million_of") and count
+            and count % 1000000 == 0):
+        return "many"
     plural = rules["duration"].get("plural")
     if plural is None:
         one = count == 1 or (count == 0 and not rules.get("zero_is_plural", True))
@@ -666,20 +670,28 @@ def _plural_category(count: int, rules: dict) -> str:
     for category, test in plural:
         value = count % test["mod"] if "mod" in test else count
         if any(low <= value <= high for low, high in test["in"]) \
-                and count % 100 not in test.get("not_mod_100", ()):
+                and count % 100 not in test.get("not_mod_100", ()) \
+                and count >= test.get("min", 0):
             return category
     return "other"
 
 
 def _length(count: int, unit: str, tag: str, rules: dict) -> str:
     """One unit of a length: the CLDR unit pattern of the plural category, with
-    the number in the gender of the unit noun.
+    the number in the gender of the unit noun.  A category with no pattern is
+    a count whose wording has no source.
     """
     noun = rules["duration"]["units"][unit]
-    pattern = noun[_plural_category(count, rules)]
+    pattern = noun.get(_plural_category(count, rules))
+    if pattern is None:
+        raise UnsupportedForm(tag, "duration", f"{count} {unit}")
     if "{0}" not in pattern:  # ar: the singular and the dual carry the count
         return pattern
-    return pattern.replace("{0}", _number(count, tag, noun.get("gender")))
+    number = _number(count, tag, noun.get("gender"))
+    # ar "مئتان يوم": a dual before its noun drops the nun, which numtag keeps
+    if number.endswith(tuple(rules["duration"].get("refuse_ending", ()))):
+        raise UnsupportedForm(tag, "duration", f"{count} {unit}")
+    return pattern.replace("{0}", number)
 
 
 def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,

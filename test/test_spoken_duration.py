@@ -109,3 +109,106 @@ def test_no_length(value):
 
 def test_writes_does_not_ask_for_a_duration():
     assert spoken.writes("oc")
+
+
+DAY = 86400
+
+# 3 days; 2 hours (the hour nouns that are feminine show the gender)
+PLURALS = {
+    "ar": ("ثلاثة أيام", "ساعتان"),
+    "ast": ("tres díes", "dos hores"),
+    "ca": ("tres dies", "dues hores"),
+    "cs": ("tři dny", "dvě hodiny"),
+    "da": ("tre dage", "to timer"),
+    "de": ("drei Tage", "zwei Stunden"),
+    "en": ("three days", "two hours"),
+    "es": ("tres días", "dos horas"),
+    "eu": ("hiru egun", "bi ordu"),
+    "fr": ("trois jours", "deux heures"),
+    "gl": ("tres días", "dúas horas"),
+    "id": ("tiga hari", "dua jam"),
+    "it": ("tre giorni", "due ore"),
+    "ms": ("tiga hari", "dua jam"),
+    "nb": ("tre døgn", "to timer"),
+    "nl": ("drie dagen", "twee uur"),
+    "nn": ("tre døgn", "to timar"),
+    "pl": ("trzy dni", "dwie godziny"),
+    "pt": ("três dias", "duas horas"),
+    "ro": ("trei zile", "două ore"),
+    "ru": ("три дня", "два часа"),
+    "sv": ("tre dygn", "två timmar"),
+    "tr": ("üç gün", "iki saat"),
+    "uk": ("три дні", "дві години"),
+}
+
+
+def test_every_language_has_a_plural_row():
+    assert sorted(PLURALS) == sorted(GOLD)
+
+
+@pytest.mark.parametrize("tag", sorted(PLURALS))
+def test_plural_day_and_hour(tag):
+    got = spoken_duration(tag, 3 * DAY), spoken_duration(tag, 2 * 3600)
+    assert got == PLURALS[tag]
+
+
+@pytest.mark.parametrize("tag,seconds,expected", [
+    ("ru", 11 * DAY, "одиннадцать дней"),
+    ("ru", 14 * DAY, "четырнадцать дней"),
+    ("ru", 21 * DAY, "двадцать один день"),
+    ("ru", 22 * DAY, "двадцать два дня"),
+    ("ru", 12 * 3600, "двенадцать часов"),
+    ("uk", 11 * DAY, "одинадцять днів"),
+    ("uk", 14 * DAY, "чотирнадцять днів"),
+    ("uk", 21 * DAY, "двадцять один день"),
+    ("uk", 22 * DAY, "двадцять два дні"),
+    ("uk", 12 * 3600, "дванадцять годин"),
+    ("pl", 11 * DAY, "jedenaście dni"),
+    ("pl", 14 * DAY, "czternaście dni"),
+    ("pl", 21 * DAY, "dwadzieścia jeden dni"),
+    ("pl", 22 * DAY, "dwadzieścia dwa dni"),
+    ("pl", 12 * 3600, "dwanaście godzin"),
+    ("pl", 22 * 3600, "dwadzieścia dwie godziny"),
+    ("cs", 11 * DAY, "jedenáct dnů"),
+    ("cs", 14 * DAY, "čtrnáct dnů"),
+    # Internetová jazyková příručka: "dvacet jeden den" or "dvacet jedna dnů"
+    ("cs", 21 * DAY, "dvacet jedna dnů"),
+    ("cs", 22 * DAY, "dvacet dva dnů"),
+    ("ar", 0, "صفر ثانية"),
+    ("ar", 11 * DAY, "أحد عشر يومًا"),
+    ("ar", 100 * DAY, "مئة يوم"),
+    ("es", 10 ** 6 * DAY, "un millón de días"),
+    ("es", 2 * 10 ** 6 * DAY, "dos millones de días"),
+    ("fr", 10 ** 6 * DAY, "un million de jours"),
+    ("it", 10 ** 6 * DAY, "un milione di giorni"),
+    ("pt", 10 ** 6 * DAY, "um milhão de dias"),
+    ("ca", 10 ** 6 * DAY, "un milió de dies"),
+    ("en", 10 ** 6 * DAY, "one million days"),
+])
+def test_plural_categories(tag, seconds, expected):
+    assert spoken_duration(tag, seconds) == expected
+
+
+@pytest.mark.parametrize("tag,days", [
+    ("ar", 101), ("ar", 102), ("ar", 1001), ("ar", 200), ("ar", 2000),
+    ("ar", 2200), ("gl", 10 ** 6),
+    ("ast", 2 * 10 ** 6),
+])
+def test_a_count_with_no_sourced_wording_is_refused(tag, days):
+    with pytest.raises(UnsupportedForm):
+        spoken_duration(tag, days * DAY)
+
+
+@pytest.mark.parametrize("tag", sorted(GOLD))
+def test_no_count_crashes(tag):
+    lengths = [n * DAY for n in (*range(1101), 2000, 10 ** 6)]
+    lengths += [n * 3600 for n in range(24)] + [n * 60 for n in range(60)]
+    lengths += list(range(60))
+    said = 0
+    for seconds in lengths:
+        try:
+            assert spoken_duration(tag, seconds)
+            said += 1
+        except UnsupportedForm:
+            pass
+    assert said > 1100
