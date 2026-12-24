@@ -54,8 +54,10 @@ def test_digits(hour, minute, clock, expected):
 
 
 @pytest.mark.xfail(strict=True, reason="'geçe' and 'kala' need the hour in "
-                   "the accusative ('dokuzu') or the dative ('yediye'); numtag "
-                   "spells no case for tr (TigreGotico/numtag#617)")
+                   "the accusative ('dokuzu') or the dative ('yediye'). numtag "
+                   "spells no case for tr (TigreGotico/numtag#617). The data "
+                   "is a choice too: at these minutes the phrase table writes "
+                   "the clock phrase of Yılmaz 2014, which has no case")
 @pytest.mark.parametrize("hour,minute,expected", [
     (9, 5, "dokuzu beş geçe"),
     (6, 45, "yediye çeyrek kala"),
