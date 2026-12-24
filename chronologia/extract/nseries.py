@@ -21,7 +21,9 @@ from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
 from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
-from chronologia.extract.numlayer import NUMTAG_LANGS
+from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
+                                          follows_clock_minutes,
+                                          follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
 from chronologia.extract import reading
@@ -413,7 +415,16 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     indef = frozenset(spec.connectors.get("indef", ()))
     article_nouns = frozenset(spec.connectors.get("article_noun", ()))
     filler = articles | of_words
+    # the words between a fraction and its whole: nb "av", and not "i", which is also "for"
+    parts_words = of_words - locale_words(spec.lang, "marker_at.", *LENGTH_LEADS)
     n = len(tokens)
+
+    def _is_fraction(count):
+        """Is the written ``count`` a fraction: "5/4", "1.5", "quattro terzi"? The clocks
+        "17,30" and "cinque e mezza" are none."""
+        words = count.lower().split()
+        return (re.search(r"/|^\d+[.,]\d$", count) is not None
+                or len(words) > 1 and and_words.isdisjoint(words))
 
     def _read_scale(k):
         """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``.
@@ -716,12 +727,27 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             continue
         counted = count
         # "one and a half hours": the fraction precedes the unit.
-        add, j = _read_additive(j)
+        add, end = _read_additive(j)
         if add is not None:
-            count += add
+            # the number is a clock hour: "halv tre og en halv time"
+            if (count_tok is not None and end < n and follows_clock_minutes(
+                    tokens, count_tok.index, end, spec.lang)):
+                i = j
+                continue
+            count, j = count + add, end
         adjacent = j
         while j < n and tokens[j].text in filler:
             j += 1
+        # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
+        # is the hour, and so in it "alle 17 di un'ora". A fraction of the unit is no hour: "a 5/4 di un'ora".
+        between = {t.text for t in tokens[adjacent:j]}
+        if (count_tok is not None and not 0 < counted < 1
+                and between & indef
+                and not (between & parts_words and _is_fraction(
+                    text[count_tok.char_start:tokens[adjacent - 1].char_end]))
+                and follows_clock_word(tokens, count_tok.index, spec.lang)):
+            i = adjacent
+            continue
         # "at 9 the day before": the number is a clock and the rest a day word
         if (count_tok is not None and not frac_lead and j > adjacent
                 and tokens[adjacent].text in definite
@@ -1477,8 +1503,6 @@ def _read_recurrence(text, lang, anchor):
                                                    lang, anchor)
             rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
                                           range_words)
-            if rec is None:
-                return None
             rec, consumed, start = _apply_range_bound(rec, consumed, ctx, lang,
                                                       anchor, range_words)
             if rec is _NEVER_OCCURS:
@@ -1892,7 +1916,7 @@ def _ground_until(rec, text, ctx, lang, anchor):
 
 
 def _has_fraction(token):
-    return token.is_number and not float(token.value).is_integer()
+    return token.is_number and _whole(token) is None
 
 
 def _day_leads(ctx):
@@ -2029,11 +2053,9 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                 continue
             if any(k not in consumed for k in range(i + 1, n)):
                 continue  # "<N> times a day": a per-period rate, not a total
-            if not float(tokens[p].value).is_integer():
-                return None, frozenset()  # an RRULE count is whole
-            cnt = int(tokens[p].value)
-            if cnt < 1:
-                break  # "0 times": degenerate, no COUNT=0
+            cnt = _whole(tokens[p])
+            if cnt is None or cnt < 1:
+                break  # "0 times", "2.5 times": no COUNT
             rec = _replace(rec, count=cnt)
             consumed = consumed | {p, i}
             break
@@ -2657,8 +2679,7 @@ def _scoped_rule(ctx, m, scope, start):
                              or t[start - 1].text in ctx.every):
             start -= 1
     lead = t[start - 1] if start > 0 else None
-    if lead is not None and lead.is_number and (
-            not float(lead.value).is_integer()):
+    if lead is not None and _has_fraction(lead):
         lead = None  # no interval and no occurrence number
     numeric_last = (int(lead.value) if bare_last and lead is not None
                     and lead.is_number and lead.index == head.index - 2
@@ -2998,6 +3019,15 @@ def _recur_on_weekdays(ctx):
     return None
 
 
+def _whole(token):
+    """The value of a number token as an ``int``, or ``None`` when it is not whole.
+
+    RFC 5545 section 3.3.10 has only whole intervals and counts, so "every two and a
+    half days" is no rule.
+    """
+    return int(token.value) if token.value == int(token.value) else None
+
+
 def _preposed_monthday(ctx, t, i):
     """A preposed day-of-month sitting just before ``every`` at index ``i`` -- "the <N>
     of every 2 months", "the 15th of every quarter", "the last [day] of every
@@ -3040,14 +3070,12 @@ def _recur_repeated_numeral(ctx):
             continue
         if (i + 4 < n and t[i + 1].is_number and t[i + 2].text in ctx.in_words
                 and t[i + 3].is_number and t[i + 4].text in ctx.units):
-            v1, v2 = int(t[i + 1].value), int(t[i + 3].value)
+            v1, v2 = _whole(t[i + 1]), _whole(t[i + 3])
             unit = ctx.units[t[i + 4].text]
             freq = _UNIT_FREQ.get(unit)
             if freq is None:
                 continue
-            if v1 != v2:
-                return None
-            if v1 < 1:
+            if v1 is None or v1 != v2 or v1 < 1:
                 return None
             iv = {"interval": v1} if v1 != 1 else {}
             if unit == "fortnight":
@@ -3089,9 +3117,9 @@ def _recur_every(ctx):
             elif t[j].text in ctx.other:
                 interval, j = 2, j + 1
             elif t[j].is_number:
-                if not float(t[j].value).is_integer():
-                    return None  # an RRULE interval is whole: "every 2 1/2 days"
-                interval = num_val = int(t[j].value)
+                if _whole(t[j]) is None:
+                    break
+                interval = num_val = _whole(t[j])
                 num_idx, j = j, j + 1
             else:
                 break
@@ -3635,10 +3663,11 @@ def _recur_holiday(ctx):
         # before.
         interval = None
         if (j < n and t[j].is_number and j + 1 < n
-                and float(t[j].value).is_integer()
                 and t[j + 1].text in ctx.units
                 and ctx.units[t[j + 1].text] == "year"):
-            interval = int(t[j].value)
+            interval = _whole(t[j])
+            if interval is None:
+                continue
             j += 1
         # "other" is a word-form interval count, same INTERVAL=2 the bare
         # "every other year" reading already gives -- accepted through the
@@ -3835,10 +3864,11 @@ def _recur_date_anchored(ctx):
         # bound as an interval when a year unit immediately follows.
         interval = None
         if (j < n and t[j].is_number and j + 1 < n
-                and float(t[j].value).is_integer()
                 and t[j + 1].text in ctx.units
                 and ctx.units[t[j + 1].text] == "year"):
-            interval = int(t[j].value)
+            interval = _whole(t[j])
+            if interval is None:
+                continue
             j += 1
         # "other" is a word-form interval count -- same INTERVAL=2 the bare
         # "every other year" reading gives, accepted through the same

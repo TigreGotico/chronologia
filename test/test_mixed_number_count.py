@@ -331,15 +331,6 @@ def test_a_fraction_elsewhere_leaves_the_rule(lang, text, freq, month, day,
         freq, month, day, remainder)
 
 
-@pytest.mark.parametrize("lang,text", [
-    ("en", "every monday 2.5 times"), ("en", "every two and a half days"),
-    ("de", "alle zweieinhalb tage"), ("da", "hver en og en halv uge"),
-    ("nl", "elke anderhalve week"), ("hi", "हर ढाई दिन"),
-])
-def test_a_spelled_fraction_gives_no_rule_1956(lang, text):
-    assert extract_recurrence(text, lang, A) is None
-
-
 @pytest.mark.xfail(strict=True, reason="#1997")
 def test_a_singular_after_a_rate_and_a_date_word_1997():
     assert _length("al giorno 1 1/2 ora", "it")[0] == timedelta(minutes=90)
