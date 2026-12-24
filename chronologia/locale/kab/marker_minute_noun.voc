@@ -7,7 +7,8 @@
 # Tatoeba 8239869 "Yewweḍ-d ɣef lεacra u sebεa n ddqayeq." -- "He came at seven
 # minutes after ten."
 # "d" joins two counts too, Tatoeba 11866128 "Semmus d mraw n ddqayeq kan
-# yeɛya." -- fifteen minutes, so it makes a clock only after "ɣef" or "d".
+# yeɛya." -- fifteen minutes, so it makes a clock only after "ɣef" or with an
+# hour of marker_clock_hour.voc.  That clock is inferred too.
 ddqayeq
 # The same noun with one "d".  Tatoeba 12007743 "Mazal ɛecra n dqayeq." -- "Ten
 # minutes are left." counts a length; its use in a clock is inferred.

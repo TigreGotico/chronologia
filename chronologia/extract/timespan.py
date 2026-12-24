@@ -1841,7 +1841,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # remainder.  A unit anywhere in either endpoint slice vetoes the clock
     # reading, so the phrase falls through to ``None`` and defers to
     # :func:`extract_duration`.  A genuine clock range carries a duration unit
-    # only as the noun after its minutes, so this leaves every real range intact.
+    # only as the noun after its minutes.
     units = set(spec.units) | set(spec.singular_units)
     if any(t.text in units and not ends_clock_minutes(side, i, spec)
            for side in (left_tok, right_tok) for i, t in enumerate(side)):

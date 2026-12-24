@@ -38,8 +38,13 @@ _CLOCKS = [
     ("ɣef lxemsa u xemsa {}", (23, 17, 5), (23, 17, 5), ""),
     ("ɣef lxemsa u xemsa {} n tmeddit", (23, 17, 5), (23, 17, 5), ""),
     ("ɣef lxemsa ɣir xemsa {}", (23, 16, 55), (23, 16, 55), ""),
-    ("ɣef ttnac d mraw n {}", (23, 12, 10), (23, 12, 10), ""),
-    ("ɣef ttnac d mraw {}", (23, 12, 10), (23, 12, 10), ""),
+    ("ɣef 5 d 10 n {}", (23, 17, 10), (23, 17, 10), ""),
+    ("ɣef 5 d 10 {}", (23, 17, 10), (23, 17, 10), ""),
+    ("ttnac d mraw n {}", (23, 12, 10), (23, 12, 10), ""),
+    ("azekka ttnac d mraw n {}", (24, 12, 10), (24, 12, 10), ""),
+    ("seg lxemsa ar ssetta d ɛecra n {}", (24, 5, 0), (24, 6, 10), ""),
+    ("seg lxemsa d ɛecra n {} n tmeddit ar ssetta n tmeddit",
+     (23, 17, 10), (23, 18, 0), ""),
     ("Yewweḍ-d ɣef lεacra u sebεa n {}.",
      (23, 10, 7), (23, 10, 7), "Yewweḍ-d"),
 ]
@@ -64,6 +69,9 @@ def test_the_noun_belongs_to_the_clock(text, start, last, remainder, noun):
     ("xemsa u ɛecrin dqayeq", 25),
     ("seg 5 ar d 10 n dqayeq", 10),           # "d" with no hour before it
     ("yiwet n ssaɛa u xemsa n dqayeq", 65),   # an hour and five minutes
+    ("deg 2026 ɣir 10 n dqayeq", 10),         # in 2026 only 10 minutes
+    ("ɣir 10 n dqayeq i 5", 10),              # only 10 minutes for 5
+    ("5 u 90 n dqayeq", 90),
 ])
 def test_a_count_of_minutes_is_no_clock(text, minutes):
     assert extract_timespan(text, "kab", anchor=NOW) is None
@@ -77,6 +85,8 @@ def test_a_count_of_minutes_is_no_clock(text, minutes):
     "ger 5 d 10 n {}",                        # between 5 and 10 minutes
     "ger 5 d 10 {}",
     "seg sin ar semmus d mraw n {}",          # from 2 to 15 minutes
+    "d semmus d mraw n {}",                   # it is fifteen minutes
+    "5 d 10 n {} ɣef",
 ])
 def test_two_counts_joined_by_and_are_no_clock(text, noun):
     text = text.replace("{}", noun)
@@ -88,6 +98,7 @@ def test_two_counts_joined_by_and_are_no_clock(text, noun):
     ("timlilit seg lxemsa ar ssetta u ɛecra n {}", (24, 5, 0), (24, 6, 10)),
     ("timlilit seg lxemsa u ɛecra n {} ar ssetta", (24, 5, 10), (24, 6, 0)),
     ("timlilit azekka ɣef lxemsa u xemsa n {}", (24, 5, 5), (24, 5, 5)),
+    ("timlilit azekka ttnac d mraw n {}", (24, 12, 10), (24, 12, 10)),
 ])
 def test_the_minutes_of_a_clock_are_not_the_length_of_the_event(
         text, start, last, noun):

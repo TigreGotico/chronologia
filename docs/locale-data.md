@@ -189,14 +189,20 @@ print(extract_timespan("uzekka", "kab", anchor) is None)          # False
 print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 ```
 
-**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock, for a clock order that names `minute_noun`. The same word is often a length unit too, in `unit_minute.voc`. After an hour, a clock direction and a count, the word belongs to the clock. The span reader then keeps it in the clock, and `extract_duration` reads no length from it. A direction word that is also in `marker_and.voc` joins two counts as often, so it needs a word of `marker_at.voc` before the hour.
+**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock. It works with a `clock_time` order in `lang.json` that names it, such as the Kabyle `at? HOUR CLOCKDIR MINUTE of? minute_noun MERIDIEM? ZONE?`. `CLOCKDIR` is a word of `clock_dir_past.voc` or `clock_dir_to.voc`.
+
+The same noun is often a unit of length too, in `unit_minute.voc`. After an hour, a `CLOCKDIR` word and a number of minutes it belongs to the clock, and `extract_duration` reads no length from it.
+
+A `CLOCKDIR` word that is also in `marker_and.voc` can join two numbers: "five and ten minutes". With the minute noun, such a word makes a clock in two cases only. A word of `marker_at.voc` stands before the hour, or the hour is a word of `marker_clock_hour.voc`. That file holds the hour words that never count things.
 
 ```python
-print(sorted(spec.connectors["minute_noun"]))    # ['ddqayeq', 'dqayeq']
-span = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span
-print(span.start_datetime.time(), span.end_datetime.time())       # 05:00:00 06:11:00
-print(extract_timespan("semmus d mraw n dqayeq", "kab", anchor))  # None
+clock = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span
+print(clock.start_datetime.time(), clock.end_datetime.time())      # 05:00:00 06:11:00
+print(extract_timespan("semmus d mraw n dqayeq", "kab", anchor))   # None
+print("lxemsa" in spec.connectors["clock_hour"])                   # True
 ```
+
+The range ends at 6:10, and its last minute is part of it.
 
 ### How a veto reads the data
 

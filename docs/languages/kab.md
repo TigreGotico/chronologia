@@ -48,11 +48,22 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
-**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes): "ɣef lxemsa u xemsa n ddqayeq" is 5:05. The word belongs to the clock when an hour, "u" (past) or "ɣir" (to), and a count come before it. In all other places it counts minutes.
+**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). It belongs to the clock when three things come before it: an hour, a joining word and a number of minutes. "n" before the noun is optional. The joining word decides:
 
-"d" is also "and", so it joins two counts: "semmus d mraw n ddqayeq" is fifteen minutes. With this noun, "d" makes a clock only when "ɣef" (at) or "d" (it is) stands before the hour. "ɣef ttnac d mraw n ddqayeq" is 12:10. "lxemsa d mraw n ddqayeq", with no such word, gives no reading.
+| Joining word | The phrase is a clock | Example, read on 2017-06-27 at 13:04 |
+| :--- | :--- | :--- |
+| "u" (past), "ɣir" (to) | always | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
+| "d" (past, also "and") | after "ɣef" (at), or with an hour that has the article, such as "lxemsa" or "ttnac" | "ttnac d mraw n ddqayeq": 00:10 on the next day |
+| "d", in all other places | never | "semmus d mraw n ddqayeq" (fifteen minutes): no date |
 
-[kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) and [Tatoeba](https://tatoeba.org/en/sentences/show/8239869) write the clock with "u" and "n ddqayeq". Three forms are inferred, and no source has them in a clock. They are the noun without "n" (Dallet 1982, p. 150, has it in a length), the spelling "dqayeq" ([Tatoeba](https://tatoeba.org/en/sentences/show/12007743), also in a length), and the noun after "ɣir".
+A clock with no part of the day is the next one after the anchor. `extract_duration` reads no length from a clock. It does not read "semmus d mraw" as fifteen: "semmus d mraw n dqayeq" gives 10 minutes.
+
+The clock with "u" and "n ddqayeq" has sources: [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) ("ɣef lxemsa u xemsin n ddqayeq", 5:50) and [Tatoeba 8239869](https://tatoeba.org/en/sentences/show/8239869). [Tatoeba 11866128](https://tatoeba.org/en/sentences/show/11866128) has "semmus d mraw n ddqayeq" for fifteen minutes. Four forms of the clock are inferred, and no source for them was found:
+
+- the noun after "ɣir"
+- the noun after "d" and the minutes
+- the noun without "n", which Dallet's *Dictionnaire kabyle-français* (1982, p. 150) has in a length
+- the spelling "dqayeq", which [Tatoeba 12007743](https://tatoeba.org/en/sentences/show/12007743) has in a length
 
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
 

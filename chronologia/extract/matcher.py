@@ -92,19 +92,27 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     (Kabyle "ssetta u ɛecra n dqayeq", 6:10).
 
     A direction that is also the "and" of the language joins two counts as
-    often ("semmus d mraw n ddqayeq", fifteen minutes), so it needs a clock
-    marker before the hour ("ɣef ttnac d mraw n ddqayeq", 12:10).
+    often ("semmus d mraw n ddqayeq", fifteen minutes).  It makes a clock with
+    a noun that names only an hour ("ttnac d mraw n ddqayeq", 12:10) or after
+    another clock marker ("ɣef 5 d 10 n ddqayeq").
     """
     words = spec.connectors
     if tokens[i].text not in words.get("minute_noun", ()):
         return False
     if i and tokens[i - 1].text in words.get("of", ()):
         i -= 1
-    if (i < 3 or not tokens[i - 1].is_number or not tokens[i - 3].is_number
-            or tokens[i - 2].text not in spec.clock_dirs):
+    if i < 3:
         return False
-    return (tokens[i - 2].text not in words.get("and", ())
-            or i > 3 and tokens[i - 4].text in words.get("at", ()))
+    hour, direction, minutes = tokens[i - 3:i]
+    if not (hour.is_number and hour.value <= 24
+            and direction.text in spec.clock_dirs
+            and minutes.is_number and minutes.value < 60):
+        return False
+    and_words = words.get("and", frozenset())
+    return (direction.text not in and_words
+            or hour.spelled in words.get("clock_hour", ())
+            or i > 3 and tokens[i - 4].text in words.get(
+                "at", frozenset()) - and_words)
 
 
 def _is_era_marker(token: Token, spec: LangSpec) -> bool:

@@ -747,8 +747,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                     pass
                 while j < n and tokens[j].text in filler:
                     j += 1
-        # the minutes of a clock are no length: Kabyle "ssetta u ɛecra n
-        # dqayeq" is 6:10
+        # the minutes of a clock are no length: "ssetta u ɛecra n dqayeq", 6:10
         if j < n and ends_clock_minutes(tokens, j, spec):
             i = j + 1
             continue
