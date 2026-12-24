@@ -164,7 +164,8 @@
     "dmy": true,
     "hemisphere": null,
     "prefer_future": true,
-    "clock_word_24h": true
+    "clock_word_24h": true,
+    "clock_word_minutes_24h": true
   },
   "quantifiers": {
     "1": [

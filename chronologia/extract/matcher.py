@@ -683,8 +683,7 @@ def _minutes_close_clause(tokens: Tuple[Token, ...], end: int,
                           spec: LangSpec) -> bool:
     """Whether the words from ``end`` are a minute count, with or without the
     minute unit after it, and close the clause: "las tres treinta", "as tres
-    cero cinco".  A minute under ten has its zero; a lone number under ten
-    can end a range (fi "kello kolmesta seitsemään").  A number before any
+    cero cinco".  A minute under ten has its zero.  A number before any
     other word can count that word ("a las 3 20 personas")."""
     if end >= len(tokens) or tokens[end].break_before:
         return False
@@ -817,6 +816,9 @@ class ConstructionMatcher:
         self.spec = compiled.spec
         self._lead_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("lead_orders", ()))
+        # the locale reads "HOUR minutes" with no part of the day
+        self._bare_minutes = any("MERIDIEM" not in raw and "MINUTE" in raw
+                                 for raw in self._lead_orders)
         self._alone_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
@@ -1417,7 +1419,8 @@ class ConstructionMatcher:
                                        for t in tokens[_h + 1:_m + 1])
                                 or not self._clock_lead(tokens, _h)
                                 or ("MERIDIEM" not in slots
-                                    and self._minute_counts(tokens, end))):
+                                    and not self._bare_minute_holds(
+                                        tokens, start, end, slots))):
                             continue
                     elif (name == "clock_time" and self._lead_orders
                           and order.raw in self._lead_orders
@@ -1465,9 +1468,17 @@ class ConstructionMatcher:
                         if (_ai >= 0 and tokens[_ai].text
                                 in self.spec.conventions.bare_at_markers):
                             continue
+                    # "las 24 horas" is a length of time; "a las 24 horas"
+                    # is midnight.
+                    if (name == "clock_time" and "HOUR" in slots
+                            and slots["HOUR"].value == 24
+                            and self._counts_the_hours(
+                                tokens, slots["HOUR"].index)):
+                        continue
                     # A bare hour does not drop the minutes said after it
-                    # ("às três trinta" is not 03:00).
-                    if (name == "clock_time" and set(slots) == {"HOUR"}
+                    # ("vinieron las tres treinta" is not 03:00).
+                    if (name == "clock_time" and self._bare_minutes
+                            and set(slots) == {"HOUR"}
                             and all(t.text in self.spec.connectors.get(
                                         "oclock", ())
                                     for t in tokens[slots["HOUR"].index + 1:end])
@@ -1581,19 +1592,45 @@ class ConstructionMatcher:
                 or " ".join(t.text for t in tokens[i:hour])
                 in self.spec.connectors.get("hour_statement", frozenset()))
 
-    def _minute_counts(self, tokens: Tuple[Token, ...], end: int) -> bool:
-        """Whether the number that closes a clock before ``end`` counts the
-        noun or the unit after it, or is the day of a date: "a las tres
-        treinta personas", "a las tres veinte años", "a las 5 15 de mayo"."""
+    def _counts_the_hours(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether an hour has the clock word after it and only the article
+        before it, with no "at" word: "abierto las 24 horas"."""
+        words = self.spec.connectors
+        return (hour > 0 and hour + 1 < len(tokens)
+                and tokens[hour + 1].text in words.get("oclock", ())
+                and tokens[hour - 1].text in words.get("article", ())
+                and not (hour > 1
+                         and tokens[hour - 2].text in words.get("at", ())))
+
+    def _bare_minute_holds(self, tokens: Tuple[Token, ...], start: int,
+                           end: int, slots: Dict[str, Token]) -> bool:
+        """Whether the number after an hour is its minutes in a clock with no
+        part of the day, which ends before ``end``."""
+        words = self.spec.connectors
+        minute = slots["MINUTE"]
         after = tokens[end:end + 2]
-        if not after or after[0].break_before:
+        if after and after[0].break_before:
+            after = ()
+        if "CLOCKDIR" in slots:
+            # "entre les dues i tres" holds two hours
+            if (start > 0 and tokens[start - 1].text in words.get("between", ())
+                    and slots["CLOCKDIR"].text in words.get("and", ())
+                    and not (after and after[0].text in words.get("and", ()))):
+                return False
+        elif ("MINZERO" not in slots and minute.value < 10
+                and not minute.raw.startswith("0")):
+            # "las tres cinco": a minute under ten has its zero
             return False
-        if (after[0].text in self.spec.counted_noun
-                or self.spec.units.get(after[0].text) not in (None, "minute")):
+        if not after:
             return True
-        return (len(after) == 2 and not after[1].break_before
-                and after[0].text in self.spec.connectors.get("of", ())
-                and after[1].text in self.spec.months)
+        # "a las tres treinta personas", "a las tres veinte años"
+        if (after[0].text in self.spec.counted_noun
+                or after[0].text in self.spec.units):
+            return False
+        # "a las 5 15 de mayo"
+        return not (len(after) == 2 and not after[1].break_before
+                    and after[0].text in words.get("of", ())
+                    and after[1].text in self.spec.months)
 
     def _flag_place_names(self, tokens: Tuple[Token, ...],
                           cands: List[MatchCandidate]) -> List[MatchCandidate]:

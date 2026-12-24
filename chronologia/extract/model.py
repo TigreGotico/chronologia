@@ -272,6 +272,9 @@ class Conventions:
     # covers the written digit form only; spelled forms follow the benchmark
     # gold, and spoken German also uses "Uhr" with the 12-hour count.
     clock_word_24h: bool = False
+    # The same for a clock with the clock word and minutes added after it
+    # ("les vint hores i cinc minuts": IEC, Criteris lingüístics 5.1.2).
+    clock_word_minutes_24h: bool = False
     # Bare minutes after a named hour ("midi vingt") end the phrase: a word
     # after them makes the number a count ("midi deux amis").
     landmark_minute_closes: bool = False

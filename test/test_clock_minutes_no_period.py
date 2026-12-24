@@ -52,7 +52,8 @@ def test_writer_text_reads_back(lang, style, clock, period):
         for minute in MINUTES:
             # Ruling 17: a twelve with minutes and no day period is the next
             # of noon and midnight, so its 24-hour text has two readings.
-            if clock == "24h" and hour == 12 and minute:
+            # The Catalan text has the clock word, so it has one reading.
+            if clock == "24h" and hour == 12 and minute and lang != "ca":
                 continue
             text = said(lang, hour, minute, style, clock, period)
             got = read(text, lang)
@@ -104,6 +105,11 @@ def test_clock_reading(lang, text, want):
     ("gl", "ás dezaoito horas", datetime(2017, 6, 27, 18)),
     ("ca", "a les set hores", datetime(2017, 6, 28, 7)),
     ("ca", "a les 21 hores", datetime(2017, 6, 27, 21)),
+    ("es", "a las once treinta horas", datetime(2017, 6, 28, 11, 30)),
+    ("ca", "les vuit hores i cinc minuts", datetime(2017, 6, 28, 8, 5)),
+    # a fraction and a "to" offset keep the twelve-hour count
+    ("ca", "les vuit hores i mitja", datetime(2017, 6, 27, 20, 30)),
+    ("ca", "les vuit menys cinc", datetime(2017, 6, 27, 19, 55)),
     # with no hour word the hour takes the next of its two readings
     ("es", "a las ocho", datetime(2017, 6, 27, 20)),
     ("gl", "ás nove", datetime(2017, 6, 27, 21)),
@@ -132,6 +138,14 @@ def test_hour_word_is_the_24_hour_clock(lang, text, want):
     ("ca", "a les vuit i deu nens", (1, 8, 0), "i deu nens"),
     # the number is the day of the date
     ("es", "a las 5 15 de mayo", (15, 5, 0), ""),
+    # a minute under ten has its zero
+    ("es", "las tres cinco", (1, 3, 0), "cinco"),
+    ("es", "a las tres cinco", (1, 3, 0), "cinco"),
+    ("es", "las tres cero cinco", (1, 3, 5), ""),
+    # two hours, not an hour and its minutes
+    ("ca", "entre les dues i tres", (1, 2, 0), "entre i tres"),
+    # other locales keep the bare hour
+    ("it", "alle tre cinque", (1, 3, 0), "cinque"),
     # punctuation ends the clock
     ("es", "a las tres, veinte personas", (1, 3, 0), "veinte personas"),
 ])
@@ -156,9 +170,9 @@ def test_near_sentence_keeps_its_reading(lang, text, want, left):
     # no word before the article opens a clock: the minutes are not dropped
     ("es", "vinieron las tres treinta"),
     ("gl", "vin as tres trinta"),
-    # no order reads the minutes
-    ("pt", "às vinte e três trinta"),
-    ("ast", "a les dos trenta"),
+    ("es", "las 24 horas"),
+    ("gl", "as vinte e catro horas"),
+    ("es", "a las ocho treinta minutos"),
     # a quarter and a number of minutes that reaches the next quarter
     ("ca", "un quart de nou i vint minuts"),
 ])
@@ -166,13 +180,13 @@ def test_no_reading(lang, text):
     assert read(text, lang) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#1993: a twelve with the hour word "
-                   "and minutes after «i» keeps the 12-hour count, and ast "
-                   "reads no clock after the article alone")
-@pytest.mark.parametrize("lang,text,want", [
-    ("ca", "les dotze hores i trenta", (12, 30)),
-    ("ast", "les ventitrés trenta", (23, 30)),
-])
-def test_open_reading(lang, text, want):
-    got = read(text, lang)
-    assert got is not None and (got[0].hour, got[0].minute) == want
+def test_ca_range_of_hours_with_minutes():
+    found = extract_timespan("entre les vuit i deu i les nou", "ca", ANCHOR)
+    assert found.span.start_datetime == datetime(2026, 6, 1, 8, 10)
+
+
+@pytest.mark.xfail(strict=True, reason="#1993: ast reads no clock after the "
+                                       "article alone")
+def test_ast_article_opens_a_clock():
+    got = read("les ventitrés trenta", "ast")
+    assert got is not None and (got[0].hour, got[0].minute) == (23, 30)

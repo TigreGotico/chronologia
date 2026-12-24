@@ -387,6 +387,7 @@ def _conventions(conv: dict) -> Conventions:
         toward_hour_12h=conv.get("toward_hour_12h", False),
         lone_twelve_noon=conv.get("lone_twelve_noon", False),
         clock_word_24h=conv.get("clock_word_24h", False),
+        clock_word_minutes_24h=conv.get("clock_word_minutes_24h", False),
         landmark_minute_closes=conv.get("landmark_minute_closes", False),
         landmark_dir_minute_closes=conv.get("landmark_dir_minute_closes",
                                             False),
