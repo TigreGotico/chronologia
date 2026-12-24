@@ -1,5 +1,6 @@
 {
  "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for tr, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for tr; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The preposition or the case ending after a date or a time is the caller's. Month and weekday names: Unicode CLDR 47 ca-gregorian tr.json (Papers: Reference/Calendars/cldr47_ca_gregorian/tr.json), format wide months 'Ocak' ... 'Aralık', weekdays 'Pazartesi' ... 'Pazar'. The date order is that of CLDR: long 'd MMMM y', 'MMMMd' 'd MMMM', 'yMMMM' 'MMMM y', and full 'd MMMM y EEEE' with the weekday last. The day reads as the cardinal: TDK Yazım Kuralları 'Sayıların Yazılışı' (Papers: Languages/Turkic/Turkish/tdk_sayilarin_yazilisi.html) rule 9 marks an ordinal written in digits with a dot or a suffix ('15., 56., XX.; 15’inci, 56’ncı'), and the CLDR date patterns put no mark after the day. The year reads as one cardinal, as rule 2 of the same page writes numbers ('bin iki yüz elli bir'). numtag spells every number.",
   "The digits style: the hour and the minutes as cardinals. TDK Güncel Türkçe Sözlük 'yarım' (Papers: Languages/Turkic/Turkish/tdk_yarım.json), sense 4: 'Saatte on iki otuz'. A whole hour is the bare hour ('on bir'). The minutes 1 to 9 read 'sıfır' and the digit: Balyemez 2008, 'Türkiye Türkçesinde Dakikalı Saat İfadeleri ve Saat Grubu', Dil Araştırmaları Dergisi 2, p. 89 (Papers: Languages/Turkic/Turkish/balyemez2008_dakikali_saat_ifadeleri_dad2_dergipark.txt): 'saat dokuz sıfır beş'. The hour 0 on the 24-hour clock has no saved source and raises UnsupportedForm (digits.refuse_hours).",
@@ -38,6 +39,7 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "milattan önce {year}"},
  "year_gender": null,
  "digits": {
   "hour_word": "",
