@@ -79,6 +79,8 @@ A range whose end names the same month as its start, on an earlier day, is not r
 
 A night band that crosses midnight is cut at midnight before its middle hour is taken. With a 21:00 to 06:00 band, "tonight" said at 13:04 answers 22:30 on the anchor day. It does not answer 01:30 the next day. An hour said inside the band keeps its own reading (ruling 8: "3 часа ночи" is 03:00).
 
+Which words name the anchor's night is locale data: nl "vannacht", sv "i natt" and da "i nat" each need an entry there. de "heute Nacht" and fr "cette nuit" can also name the night that is running at the anchor. Beside twelve they read as en "tonight" does: the midnight that ends the anchor's day.
+
 **10a. A part of the day that holds the anchor answers the anchor once its middle has passed**. A part of the day named with no day of its own ("tonight", "noću", "dnes večer", "ráno") answers the middle of its band. When the anchor lies inside the band and the middle has passed, the answer is the anchor itself. For a night band, inside the band means inside the kept part between its start and midnight. Before the middle, the middle still answers.
 
 Ruling C decides both: a reading is never before the anchor, and an instant equal to the anchor is the anchor. Said at 23:30 with a 21:00 to 06:00 band, "tonight" answers 23:30. Said at 21:30 it answers 22:30. And cs "dnes večer" said at 21:00, inside the 18:00 to 22:00 evening band, answers 21:00, not 20:00.

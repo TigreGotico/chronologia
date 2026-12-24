@@ -93,6 +93,9 @@ def test_range(lang, text, start, end, rest):
 A2330 = datetime(2017, 6, 27, 23, 30)
 TEN_TO_TWO = dt(6, 27, 22), dt(6, 28, 2, 1)
 
+HALF_NINE_TO_ONE = (dt(6, 27, 21, 30), dt(6, 28, 1, 1))
+HALF_TEN_TO_TWO = (dt(6, 27, 22, 30), dt(6, 28, 2, 1))
+
 OVER_MIDNIGHT = [
     # the part of the day puts the start in the evening; an end of 1 to 3 is
     # after midnight, not 13:00 to 15:00
@@ -112,6 +115,24 @@ OVER_MIDNIGHT = [
     ("es", "de 10 a 2 de la noche", A2330, *TEN_TO_TWO, ""),
     ("it", "dalle 10 alle 2 di sera", A13, *TEN_TO_TWO, "di"),
     ("en", "from 12 to 2 at night", A13, dt(6, 28), dt(6, 28, 2, 1), "at night"),
+    # a start with minutes is a 12-hour clock too
+    ("en", "from 9:30 to 1 at night", A13, *HALF_NINE_TO_ONE, ""),
+    ("en", "from half past nine to one at night", A13, *HALF_NINE_TO_ONE, ""),
+    ("en", "party from 9:30 to 1 at night", A13, *HALF_NINE_TO_ONE, "party"),
+    ("en", "from 10:30 to 2 at night", A13, *HALF_TEN_TO_TWO, ""),
+    ("en", "tonight from 9:30 to 1", A13, *HALF_NINE_TO_ONE, ""),
+    ("en", "tonight from 10:30 to 2", A13, *HALF_TEN_TO_TWO, ""),
+    ("en", "from 9:30 to 1 tonight", A13, *HALF_NINE_TO_ONE, ""),
+    ("en", "from 10:30 to 2 tonight", A13, *HALF_TEN_TO_TWO, ""),
+    ("es", "de 9:30 a 1 de la noche", A13, *HALF_NINE_TO_ONE, ""),
+    ("es", "de 10:30 a 2 de la noche", A13, *HALF_TEN_TO_TWO, ""),
+    ("es", "esta noche de 9:30 a 1", A13, *HALF_NINE_TO_ONE, ""),
+    ("es", "esta noche de 10:30 a 2", A13, *HALF_TEN_TO_TWO, ""),
+    ("it", "stasera dalle 9:30 alle 1", A13, *HALF_NINE_TO_ONE, ""),
+    ("it", "stasera dalle 10:30 alle 2", A13, *HALF_TEN_TO_TWO, ""),
+    # an hour written past 12 stays as written
+    ("en", "tonight from 10 to 14:00", A13,
+     dt(6, 27, 10), dt(6, 27, 14, 1), "tonight"),
     # five is in the afternoon already
     ("es", "de 8 a 5 de la tarde", A13, dt(6, 27, 8), dt(6, 27, 17, 1), ""),
 ]
@@ -120,6 +141,19 @@ OVER_MIDNIGHT = [
 @pytest.mark.parametrize("lang, text, anchor, start, end, rest", OVER_MIDNIGHT)
 def test_range_over_midnight(lang, text, anchor, start, end, rest):
     assert read(lang, text, anchor) == (start, end, rest)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("et", "täna õhtul kell 19 CET", "2017-06-27T19:00+01:00"),
+    ("hu", "Ma este 21:00-kor UTC szerint", "2017-06-27T21:00+00:00"),
+    ("en", "tonight at 2 CET", "2017-06-28T02:00+01:00"),
+    ("en", "tonight at 12:30 UTC", "2017-06-28T00:30+00:00"),
+])
+def test_clock_with_a_time_zone(lang, text, start):
+    got = extract_timespan(text, lang, A13).span.start
+    assert (got.replace(tzinfo=None).datetime(), got.utcoffset()) == (
+        datetime.fromisoformat(start).replace(tzinfo=None),
+        datetime.fromisoformat(start).utcoffset())
 
 
 def test_range_with_a_title_and_a_day_after_it():
@@ -239,3 +273,9 @@ def test_de_the_range_word_after_a_title_is_read():
 ])
 def test_twelve_is_midnight_beside_a_small_hours_word(lang, text, start):
     assert read(lang, text, A00)[0] == start
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2041")
+def test_night_word_of_an_end_before_the_start():
+    assert read("en", "from 10 to 9 at night") == (
+        dt(6, 27, 10), dt(6, 27, 21, 1), "")

@@ -507,7 +507,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         if (new_hour == 0 and evening_or_night_word(spec, word)
                 or _small_night_hour(name, new_hour) and (
                     anchor is None
-                    or new_start.datetime() < anchor.replace(tzinfo=None))):
+                    or new_start.replace(tzinfo=None).datetime()
+                    < anchor.replace(tzinfo=None))):
             new_start = new_start + timedelta(days=1)
     elif (anchor is not None and not midnight
           and new_start.date() == anchor.date() + timedelta(days=1)):

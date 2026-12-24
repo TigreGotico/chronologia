@@ -776,6 +776,16 @@ _WEEK_PHRASE_WORDS = 4
 _TAIL_DATE_WORDS = 4
 
 
+def _on_24_hour_clock(sub, hour, spec):
+    """Whether the words of a clock bound that reads as ``hour`` pin its half
+    of the day: an am/pm word, or an hour written past 12 ("14:00", "halb
+    23")."""
+    return any(t.text in spec.meridiems or hour > 12 and (
+        int(t.text.split(":")[0]) if _CLOCK_LITERAL.fullmatch(t.text)
+        else t.value if t.is_number else None) in (hour, hour + 1)
+        for t in sub)
+
+
 def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     """``(span, read)``: the clock range of ``tokens`` moved into ``band``, whose
     word is right ``after`` the end or before the range."""
@@ -790,13 +800,13 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     end = _rebase(read[4].span, band.start).start
     if end.hour >= 13 and span.start != _rebase(read[0], band.start).start:
         folded = fold_tokens(tuple(tokens), engine.spec, text)
-        bare = all(_bare_hour_pos([t for t in folded if any(
-            a <= t.char_start and t.char_end <= b for a, b in bound.pieces)],
-            engine.spec) is not None for bound in read[3:5])
-        # an end written past 12 is on the 24-hour clock, and an end inside
-        # the band of its own word is in its half already ("de 8 a 5 de la
-        # tarde"): the band moves nothing
-        if not bare or after and band.start <= end <= band.end:
+        pinned = any(_on_24_hour_clock(
+            [t for t in folded if any(a <= t.char_start and t.char_end <= b
+                                      for a, b in bound.pieces)],
+            bound.span.start.hour, engine.spec) for bound in read[3:5])
+        # the band moves no pinned bound, and an end inside the band of its
+        # own word is in its half already ("de 8 a 5 de la tarde")
+        if pinned or after and band.start <= end <= band.end:
             return None
     return span, read
 
@@ -4678,7 +4688,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             still_running = (
                 not _daypart_wraps_midnight(dp_name)
                 and day_res.value.start.datetime().date() == anchor.date()
-                and res.value.start.datetime() >= anchor.replace(tzinfo=None))
+                and res.value.start.replace(tzinfo=None).datetime()
+                >= anchor.replace(tzinfo=None))
             # the small hours after the evening that the day names, and the
             # midnight that ends it ("morgen Abend um 12")
             if (small_night_hour and not still_running
