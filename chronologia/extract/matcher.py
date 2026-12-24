@@ -908,6 +908,17 @@ class ConstructionMatcher:
                     if name == "spoken_numeric_date" and not (
                             _stands_alone(tokens, start, end, self.spec)):
                         continue
+                    # "las 8 horas del lunes" is a clock time on Monday, not
+                    # an offset from it
+                    if (name == "weekday_offset" and start
+                            and self._hour_word_orders
+                            and tokens[start].is_number
+                            and tokens[start - 1].text in self.spec.hour_articles
+                            and tokens[start + 1].text in self.spec
+                                .connectors.get("oclock", ())
+                            and tokens[start + 2].text in self.spec
+                                .connectors.get("of", ())):
+                        continue
                     # The week idiom reads only where nothing after it may
                     # be the noun it counts: "jeudi en huit heures" counts
                     # hours, "en huit manches" may count rounds.
@@ -1612,23 +1623,36 @@ class ConstructionMatcher:
 
     def opens_range(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the hour with the clock word starts a range of clock
-        times, in a locale with ``hour_word_orders``: "de las 8 horas a las
-        17 horas"."""
+        times: "de las 8 horas a las 17 horas"."""
+        return self._range_end(tokens, hour) is not None
+
+    def closes_range(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the hour ends such a range."""
+        return any(t.is_number and self._range_end(tokens, i) == hour
+                   for i, t in enumerate(tokens[:hour]))
+
+    def _range_end(self, tokens: Tuple[Token, ...],
+                   hour: int) -> Optional[int]:
+        """The index of the hour that ends the range that ``hour`` starts, in
+        a locale with ``hour_word_orders``."""
         words = self.spec.connectors
         of = words.get("of", frozenset()) | words.get("from", frozenset())
-        if (not self._hour_word_orders
+        if (not self._hour_word_orders or hour + 1 >= len(tokens)
+                or tokens[hour + 1].text not in words.get("oclock", ())
                 or all(t.text not in of for t in tokens[max(hour - 2, 0):hour])):
-            return False
+            return None
         i = hour + 2
         while i < len(tokens) and (tokens[i].text in of
                                    or tokens[i].text in self.spec.weekdays):
             i += 1
         if i < len(tokens) and tokens[i].text not in self.spec.hour_articles:
             if tokens[i].text not in words.get("at", ()):
-                return False
+                return None
             i += 1
-        return (i + 1 < len(tokens) and tokens[i + 1].is_number
-                and tokens[i].text in self.spec.hour_articles)
+        if (i + 1 < len(tokens) and tokens[i + 1].is_number
+                and tokens[i].text in self.spec.hour_articles):
+            return i + 1
+        return None
 
     def _hour_word_holds(self, tokens: Tuple[Token, ...], start: int,
                          end: int, hour: Token) -> bool:
@@ -1642,8 +1666,7 @@ class ConstructionMatcher:
             return (start == 0 and hour.value != 24
                     and end + 2 * on_weekday == len(tokens))
         # "das 8 horas do luns ás 17 horas do martes" is no single time
-        if on_weekday and any(t.is_number and self.opens_range(tokens, t.index)
-                              for t in tokens[:start]):
+        if on_weekday and self.closes_range(tokens, hour.index):
             return False
         return self._clock_ends(tokens, end)
 

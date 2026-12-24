@@ -86,6 +86,7 @@ def test_writer_text_reads_back(lang, style, clock, period):
     ("es", "es la una treinta", (1, 30)),
     ("es", "nos vemos a las nueve treinta en el bar", (9, 30)),
     ("es", "a las ocho treinta del lunes", (8, 30)),
+    ("es", "las veinte horas del lunes", (20, 0)),
     ("es", "a las tres treinta y pico", (3, 30)),
     ("es", "a las tres treinta exactas", (3, 30)),
     ("es", "a las tres treinta aproximadamente", (3, 30)),
@@ -262,6 +263,8 @@ def test_article_alone_keeps_the_length(lang, text, want):
     ("gl", "ás dezaoito horas"),
     ("es", "de las 8 horas a las 17 horas"),
     ("gl", "das nove horas ás catorce horas"),
+    ("es", "de las 8 horas del lunes a las 17 horas del martes"),
+    ("gl", "das 8 horas do luns ás 17 horas do martes"),
 ])
 def test_clock_is_no_length(lang, text):
     assert extract_duration(text, lang) is None

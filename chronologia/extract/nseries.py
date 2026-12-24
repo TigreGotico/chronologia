@@ -574,6 +574,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 and not ("HOUR" in m.slots and engine.matcher.counts_hours(
                     tokens, m.slots["HOUR"].index))]
         return (engine.matcher.opens_range(tokens, count_at)
+                or engine.matcher.closes_range(tokens, count_at)
                 or any(start < count_at and unit_at < end
                        for start, end in clock_spans))
 
