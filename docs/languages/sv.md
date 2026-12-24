@@ -102,6 +102,8 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
+- A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `sv`, anchor 2026-12-09 10:00): `lördag morgon i januari` gives 2027-01-01 05:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
+
 - The unit word after `and a quarter` or `and a half` stays in the remainder. Example (reader `extract_duration`, lang `sv`, anchor 2017-06-27 13:04): `två timmar och en kvart` gives a length of 135 min and `kvart` left over. [#1240](https://github.com/TigreGotico/chronologia/issues/1240)
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `sv`, anchor 2026-09-25 12:00): `en kvart före jul` gives 2026-12-24 00:00 to 2026-12-25 00:00. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
