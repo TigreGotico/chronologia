@@ -750,7 +750,8 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                 and not name_joins(
                     tokens, ti, ti + consumed, ei == 0,
                     spec.connectors.get("at", frozenset())
-                    - spec.connectors.get("in", frozenset()))):
+                    - spec.connectors.get("in", frozenset()),
+                    spec.connectors.get("article", frozenset()))):
             consumed = 0
         # "Wake me at 7. This evening I go out": a today word in the next
         # sentence does not join the clock before it.

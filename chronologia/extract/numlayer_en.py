@@ -125,6 +125,7 @@ _ERA_GLUE = {
 #: slot of a dated year ("15 March 44 before Christ") binds one token.
 _BC_NAMES = frozenset(tuple(name.split()) for name in _voc("marker_bc_name."))
 _AT_WORDS = _voc("marker_at.")
+_ARTICLES = _voc("marker_article.")
 
 
 def _dotted_run(run: Tuple[Token, ...]) -> bool:
@@ -146,7 +147,8 @@ def _era_name(tokens: Tuple[Token, ...], i: int) -> int:
         for words in _BC_NAMES:
             end = i + len(words)
             if (tuple(t.text for t in tokens[i:end]) == words
-                    and name_joins(tokens, i, end, False, _AT_WORDS)):
+                    and name_joins(tokens, i, end, False, _AT_WORDS,
+                                   _ARTICLES)):
                 return len(words)
     return 0
 

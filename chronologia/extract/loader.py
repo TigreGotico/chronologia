@@ -351,14 +351,15 @@ def _plural_units(units: dict, scope_units: dict, singular_units: dict) -> froze
     is a count, "the second <unit> of June" an ordinal.  A locale that ships
     ``unit1_<kind>.voc`` states its singulars, and every other unit surface is
     plural.  Without them a surface is plural when another same-kind surface
-    plus ``s``/``es`` (or ``y`` -> ``ies``) spells it.
+    plus ``s``/``es`` (or ``y`` -> ``ies``, ``um`` -> ``a``) spells it.
     """
     all_units = {**units, **scope_units}
     if singular_units:
         return frozenset(s for s in all_units if s not in singular_units)
     return frozenset(
         s for s, kind in all_units.items()
-        if (s.endswith("s")
+        if all_units.get(s[:-1] + "um") == kind and s.endswith("a")
+        or (s.endswith("s")
             and ((s[:-1] in all_units and all_units[s[:-1]] == kind)
                  or (s.endswith("es") and s[:-2] in all_units
                      and all_units[s[:-2]] == kind)

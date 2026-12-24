@@ -29,8 +29,6 @@ _PHRASES = [
     (["avant", "jésus", "christ"], "avjc"),
     (["avant", "jesus", "christ"], "avjc"),
     (["avant", "notre", "ère"], "avjc"), (["avant", "notre", "ere"], "avjc"),
-    # "avant l’ère commune": Unicode CLDR 47, fr, ca-gregorian.json, eraNames.
-    (["avant", "l", "ère", "commune"], "avjc"),
     (["av", "j", "c"], "avjc"), (["av", "jc"], "avjc"),
     (["après", "jésus", "christ"], "apjc"),
     (["apres", "jesus", "christ"], "apjc"),

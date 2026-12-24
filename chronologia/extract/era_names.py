@@ -12,19 +12,23 @@ from chronologia.extract.model import Token
 
 
 def name_joins(tokens: Sequence[Token], first: int, end: int, leads: bool,
-               at_words: Collection[str]) -> bool:
+               at_words: Collection[str], articles: Collection[str]) -> bool:
     """Whether the era name ``tokens[first:end]`` dates the number beside it.
 
     ``leads`` tells that the name comes before its number ("Krisztus előtt
-    44").  ``at_words`` are the words that announce a clock time.
+    44").  ``at_words`` are the words that announce a clock time, ``articles``
+    the articles of the language.
     """
     if any(t.break_before for t in tokens[first + leads:end + leads]):
         return False
     if leads:
         return True
-    # "before Christ Church": the capital counts only in text that has
-    # lower-case words, the preposition of the name included
-    if (end < len(tokens) and tokens[end].cap and not tokens[end].break_before
+    # "before Christ Church", "before Christ the Redeemer": the capital counts
+    # only in text that has lower-case words, the preposition of the name included
+    after = tokens[end:end + 2]
+    if len(after) == 2 and after[0].text in articles and not after[0].break_before:
+        after = after[1:]
+    if (after and after[0].cap and not after[0].break_before
             and any(t.text.isalpha() and not t.cap
                     for t in tokens[:end - 1])):
         return False
