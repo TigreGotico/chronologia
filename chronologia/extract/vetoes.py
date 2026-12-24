@@ -1585,19 +1585,20 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
 
 
 def _era_mark_before_century_veto(tokens, match, spec) -> bool:
-    """True when the number after a BC mark counts a century in a case form the
-    vocabulary does not list: "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə".
+    """True when the number after a BC mark counts a century or a millennium:
+    "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə".
 
-    The languages that write the mark first add their case endings to the noun,
-    so the noun is found by its stem; an ordinal suffix ("-ci") may stand
-    between the number and the noun.
+    The case forms of the noun are in ``marker_century_case.voc``.
     """
     e = match.span[1]
     if match.construction != "era_bc" or not tokens[e - 1].is_number:
         return False
-    centuries = tuple(s for s, kind in spec.scope_units.items()
-                      if kind in ("century", "millennium"))
-    return any(t.text.startswith(centuries) for t in tokens[e:e + 2])
+    if e + 1 < len(tokens) and tokens[e - 1].trailing_hyphen:
+        e += 1                  # the ordinal suffix of "18-ci"
+    return (e < len(tokens)
+            and (tokens[e].text in spec.connectors.get("century_case", ())
+                 or spec.scope_units.get(tokens[e].text)
+                 in ("century", "millennium")))
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:

@@ -122,10 +122,30 @@ def test_the_singular_year_word_names_one_year(lang, text):
                                 "")
 
 
-def test_the_plural_year_word_names_a_decade():
+@pytest.mark.parametrize("lang,text,left", [
+    ("es", "los años 40 antes de Cristo", ""),
+    ("es", "en los años 40 a. C.", ""),
+    ("es", "en los años cuarenta a. C.", ""),
+    ("es", "en los años 40 antes de Cristo", ""),
+    ("es", "en años 40 a.C.", ""),
+    ("pt", "nos anos 40 a.C.", ""),
+    ("pt", "em anos 40 a.C.", ""),
+    ("pt", "nos anos 40 antes de Cristo", ""),
+    ("gl", "en anos 40 a.C.", ""),
+    ("gl", "nos anos 40 antes de Cristo", ""),
+    ("ca", "en els anys 40 aC", ""),
+    ("ca", "en els anys 40 abans de Crist", ""),
+    ("nl", "in de jaren 40 v.Chr.", ""),
+    ("nl", "in de jaren 40 voor Christus", ""),
+    ("it", "gli anni 40 a.C.", ""),
+    ("it", "negli anni 40 avanti Cristo", ""),
+    ("fr", "les années 40 av. J.-C.", ""),
+    ("fr", "dans les années 40 avant Jésus-Christ", ""),
+])
+def test_the_plural_year_word_names_a_decade(lang, text, left):
     # the BC years 49 to 40
-    assert read("los años 40 antes de Cristo", "es") == (
-        (AstroDate(-48, 1, 1), AstroDate(-38, 1, 1)), "")
+    assert read(text, lang) == (
+        (AstroDate(-48, 1, 1), AstroDate(-38, 1, 1)), left)
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -138,6 +158,10 @@ def test_the_plural_year_word_names_a_decade():
     ("id", "abad ke-3 sebelum Masehi"),
     ("ru", "III век до нашей эры"),
     ("tr", "milattan önce 3. yüzyıl"),
+    ("tr", "MÖ III. yüzyıl"),
+    ("az", "eramızdan əvvəl III əsr"),
+    ("hu", "Krisztus előtt 3. század"),
+    ("uk", "3 століття до н. е."),
     ("eu", "Kristo aurretik III. mendea"),
 ])
 def test_the_third_century_bc(lang, text):
@@ -153,9 +177,102 @@ def test_an_english_date_takes_the_full_words(text):
                                 "")
 
 
-def test_a_range_of_bc_years():
-    assert read("entre 100 y 44 antes de Cristo", "es") == (
+@pytest.mark.parametrize("lang,text", [
+    ("es", "entre 100 y 44 antes de Cristo"),
+    ("es", "entre el año 100 y el año 44 antes de Cristo"),
+    ("ru", "с 100 по 44 год до нашей эры"),
+    ("ru", "с 100 года по 44 год до н. э."),
+    ("ru", "с 100 года до н. э. по 44 год до н. э."),
+    ("uk", "з 100 року по 44 рік до н. е."),
+])
+def test_a_range_of_bc_years(lang, text):
+    assert read(text, lang) == (
         (AstroDate(-99, 1, 1), AstroDate(-42, 1, 1)), "")
+
+
+def _year(number):
+    return AstroDate(number, 1, 1), AstroDate(number + 1, 1, 1)
+
+
+@pytest.mark.parametrize("lang,text,year,left", [
+    ("en", "In 2019, before Christ Church Cathedral reopened, we visited "
+           "Dublin", 2019,
+     "before Christ Church Cathedral reopened, we visited Dublin"),
+    ("en", "Construction began in 1922, before Christ the Redeemer was "
+           "finished", 1922,
+     "Construction began before Christ the Redeemer was finished"),
+    ("en", "He was ordained in 1998 before Christ Church closed", 1998,
+     "He was ordained before Christ Church closed"),
+    ("es", "En 1926, antes de Cristo Rey, la fiesta no existía", 1926,
+     "antes de Cristo Rey, la fiesta no existía"),
+    ("es", "en 1931 antes de Cristo Redentor", 1931,
+     "antes de Cristo Redentor"),
+    ("pt", "em 1931 antes de Cristo Redentor ser inaugurado", 1931,
+     "antes de Cristo Redentor ser inaugurado"),
+    ("ca", "el 1931 abans de Crist Rei", 1931, "abans de Crist Rei"),
+    ("gl", "en 1931 antes de Cristo Rei", 1931, "antes de Cristo Rei"),
+])
+def test_a_name_that_starts_with_christ_is_no_era(lang, text, year, left):
+    assert read(text, lang) == (_year(year), left)
+
+
+@pytest.mark.parametrize("lang,text,hour,left", [
+    ("en", "meet me at 5 before Christ Church", 17,
+     "meet me before Christ Church"),
+    ("en", "call me at 5 before Christ comes home", 17,
+     "call me before Christ comes home"),
+    ("es", "nos vemos a las 5 antes de Cristo Rey", 17,
+     "nos vemos antes de Cristo Rey"),
+    ("es", "a las 3 antes de Cristo", 15, "antes de Cristo"),
+    ("pt", "vemo-nos às 5 antes de Cristo Rei", 17,
+     "vemo-nos antes de Cristo Rei"),
+])
+def test_a_clock_hour_is_no_year(lang, text, hour, left):
+    # the next 5 o'clock after noon is 17:00
+    found = extract_timespan(text, lang, ANCHOR)
+    assert found.span.start_datetime == datetime(2026, 12, 31, hour)
+    assert found.remainder == left
+
+
+def test_a_day_before_a_name_that_starts_with_christ():
+    assert read("on June 5 before Christ Church opens", "en") == (
+        (AstroDate(2027, 6, 5), AstroDate(2027, 6, 6)),
+        "before Christ Church opens")
+
+
+def test_a_new_sentence_after_the_era_name():
+    assert read("in 44 before Christ. Rome mourned", "en") == (
+        YEAR_44_BC, "Rome mourned")
+
+
+def test_capitals_throughout_show_no_name():
+    assert read("IN 44 BEFORE CHRIST ROME WEPT", "en") == (
+        YEAR_44_BC, "ROME WEPT")
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2023")
+def test_a_clause_about_christ_is_no_era():
+    assert read("we have until 2030 before Christ returns", "en")[0] == (
+        _year(2030))
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2022")
+def test_a_first_name_that_is_a_month():
+    assert read("Julio César murió en el año 44 antes de Cristo", "es") == (
+        YEAR_44_BC, "Julio César murió")
+
+
+@pytest.mark.parametrize("lang,text,year,left", [
+    ("eu", "K.a. 27an Mendebaldeko Erromatar Inperioa", -26,
+     "Mendebaldeko Erromatar Inperioa"),
+    ("eu", "K.a. 753 mendeku bat", -752, "mendeku bat"),
+    ("hu", "Kr. e. 44 százados", -43, "százados"),
+    ("tr", "MÖ 44 yüzyıllık", -43, "yüzyıllık"),
+    ("et", "eKr 44 sajandivahetus", -43, "sajandivahetus"),
+    ("fi", "eKr. 44 vuosisatainen", -43, "vuosisatainen"),
+])
+def test_a_word_that_only_starts_like_a_century(lang, text, year, left):
+    assert read(text, lang) == (_year(year), left)
 
 
 def test_two_days_before_christmas():
@@ -166,7 +283,11 @@ def test_two_days_before_christmas():
 @pytest.mark.parametrize("lang,text", [
     ("en", "44 days before"),
     ("en", "3 centuries before Christ"),
+    ("en", "2 millennia before Christ"),
     ("es", "2 siglos antes de Cristo"),
+    ("uk", "три століття до нашої ери"),
+    ("tr", "milattan önce 3 yüzyıl"),
+    ("az", "eramızdan əvvəl 3 əsr"),
     # the century in a case form that is not read must not give the year 3
     ("tr", "milattan önce 3. yüzyılda"),
     ("tr", "MÖ 3. yüzyılda"),
@@ -175,6 +296,7 @@ def test_two_days_before_christmas():
     ("az", "eramızdan əvvəl 18-ci əsrdə"),
     ("en", "two days before Christ Church"),
     ("en", "44 before Christ's birth"),
+    ("en", "He scored 44. Before Christ came on, the game was dull"),
     ("es", "antes de Cristina"),
     ("es", "44 antes de Cristina"),
     ("es", "antes de 44"),

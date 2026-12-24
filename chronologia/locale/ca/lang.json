@@ -106,7 +106,7 @@
     },
     "decade_bc": {
       "orders": [
-        "article? year_plural NUM bc"
+        "in? article? year_plural NUM bc"
       ]
     },
     "quarter_ref": {

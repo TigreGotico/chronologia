@@ -40,6 +40,7 @@ from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
+                                         _connector_span,
                                          alarm_marker_span, follows_place_noun,
                                          is_date_part,
                                          is_alarm_bare_range,
@@ -544,6 +545,9 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         # number: Danish "klokken to" is two o'clock
         if k == 1 and tokens[p].text not in own \
                 and fold_tokens((tokens[p],), spec, text)[0].is_number:
+            k = 0
+        # the "до" of "до н. э." is part of the era mark
+        if k and _connector_span("bc", tokens, p, spec):
             k = 0
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
@@ -2060,6 +2064,25 @@ def _trailing_week_scope(sub, spec):
     return ()
 
 
+def _lend_era(bare, donor, spec):
+    """``bare``'s slice with the BC mark that ends ``donor``, when ``bare`` is a
+    year word and a number and nothing else: "с 100 года по 44 год до н. э."
+
+    The lent tokens belong to the other endpoint, so they have no extent.
+    """
+    glue = (spec.connectors.get("year_word", frozenset())
+            | spec.connectors.get("article", frozenset()))
+    if (sum(t.is_number for t in bare) != 1
+            or not all(t.is_number or t.text in glue for t in bare)):
+        return None
+    for i in range(1, len(donor)):
+        if i + _connector_span("bc", donor, i, spec) == len(donor):
+            return tuple(bare) + tuple(
+                Token(text=t.text, raw=t.raw, index=-1 - k)
+                for k, t in enumerate(donor[i:]))
+    return None
+
+
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None):
@@ -2093,6 +2116,9 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     June runs from this January to this Friday."""
     left = endpoint(left_tok)
     right = endpoint(right_tok)
+    if left is None and right is not None:
+        era = _lend_era(left_tok, right_tok, spec)
+        left = borrowed(era) if era is not None else None
     # one endpoint written as a bare number against a partner that names a
     # month is that month's day, and nothing else -- there is no second
     # reading of "del 5 al 12 de junio" in which the 5 is not the fifth of

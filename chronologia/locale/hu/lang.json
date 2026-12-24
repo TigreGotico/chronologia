@@ -141,6 +141,7 @@
     ]
   },
   "guards": {
+    "bare_number_counts_centuries": true,
     "bare_year_min_digits": 4
   },
   "hook": "chronologia.extract.numlayer_agglutinative:fold_hu",

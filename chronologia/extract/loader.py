@@ -335,6 +335,11 @@ def _load_vocabulary(lang: str, surfaces_by_file: Dict[str, List[str]]) -> dict:
             else:
                 if base.startswith("marker_"):
                     tables["connectors"][base[len("marker_"):]] = frozenset(surfaces)
+    # an era name in running words is a BC mark that joins a number under the
+    # rules of :func:`chronologia.extract.era_names.name_joins`
+    names = tables["connectors"].get("bc_name")
+    if names:
+        tables["connectors"]["bc"] = names | tables["connectors"].get("bc", frozenset())
     return {name: frozenset(t) if isinstance(t, set) else t
             for name, t in tables.items()}
 

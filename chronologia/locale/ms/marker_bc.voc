@@ -1,5 +1,1 @@
 sm
-s.m.
-# CLDR 47 has only the short mark S.M. for ms.  The full words are the first
-# sentence of https://ms.wikipedia.org/wiki/Tahun_Masihi: "Sebelum Masihi (SM)".
-sebelum masihi

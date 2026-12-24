@@ -9,7 +9,7 @@
   "constructions": {
     "decade_bc": {
       "orders": [
-        "article? year_plural NUM bc"
+        "in? article? year_plural NUM bc"
       ]
     },
     "decade_ref": {

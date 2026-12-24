@@ -54,6 +54,7 @@
     },
     "disable": [
       "daypart_ref",
+      "era_bc",
       "half_period",
       "holiday_ref",
       "iso_date",
@@ -68,6 +69,7 @@
       "rel_span",
       "rel_span_quarter",
       "rel_span_weekend",
+      "scoped_bc",
       "scoped_ordinal",
       "season_fuzzy",
       "season_ref",
