@@ -570,8 +570,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if clock_spans is None:
             clock_spans = [m.span for m in engine.matcher.match(tokens, None)
                            if m.construction == "clock_time"]
-        return any(start < count_at and unit_at < end
-                   for start, end in clock_spans)
+        return (any(start < count_at and unit_at < end
+                    for start, end in clock_spans)
+                and not engine.matcher.counts_hours(tokens, count_at))
 
     plurals = spec.connectors.get("unit_plural", frozenset())
     list_words = and_words | {"-", "\u2013"} | {

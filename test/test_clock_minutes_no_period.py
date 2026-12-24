@@ -4,11 +4,11 @@ The texts of the grid come from ``spoken_time``, and each expected value is
 the hour and the minute that the writer got.  Every other expected value is
 clock arithmetic on the words.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_duration, extract_timespan
 from chronologia.spoken import spoken_time
 
 ANCHOR = datetime(2026, 6, 1)
@@ -85,6 +85,9 @@ def test_writer_text_reads_back(lang, style, clock, period):
     ("es", "son las doce horas", (12, 0)),
     ("es", "es la una treinta", (1, 30)),
     ("es", "nos vemos a las nueve treinta en el bar", (9, 30)),
+    ("es", "a las ocho treinta del lunes", (8, 30)),
+    ("es", "a las tres treinta y pico", (3, 30)),
+    ("es", "pon una alarma para las siete treinta", (7, 30)),
     ("es", "el lunes a las veinte treinta", (20, 30)),
     ("es", "a las ocho cuarenta y cinco", (8, 45)),
     # DPD, "hora", 5.4: "a las 11:30 horas (leído las once treinta horas)"
@@ -138,8 +141,15 @@ def test_hour_word_is_the_24_hour_clock(lang, text, want):
     ("ca", "a les vuit i deu nens", (1, 8, 0), "i deu nens"),
     # the number is the day of the date
     ("es", "a las 5 15 de mayo", (15, 5, 0), ""),
-    ("es", "las tres treinta coches", (1, 3, 0), "treinta coches"),
-    ("ca", "les vuit i cinc euros", (1, 8, 0), "i cinc euros"),
+    ("es", "a las tres veinte estudiantes salieron", (1, 3, 0),
+     "veinte estudiantes salieron"),
+    ("es", "a las 8 30 dólares", (1, 8, 0), "30 dólares"),
+    ("es", "a las cinco 30%", (1, 5, 0), "30"),
+    ("es", "a las tres treinta o cuarenta personas", (1, 3, 0),
+     "treinta o cuarenta personas"),
+    ("ca", "a les vuit i vint estudiants", (1, 8, 0), "i vint estudiants"),
+    ("ca", "les quatre i cinc estrelles", (1, 4, 0), "i cinc estrelles"),
+    ("gl", "ás tres vinte estudantes", (1, 3, 0), "vinte estudantes"),
     ("es", "a las ocho treinta minutos", (1, 8, 0), "treinta minutos"),
     # no clock lead before the article: the hours stay in the remainder
     ("es", "trabajé las ocho horas", (1, 8, 0), "trabajé horas"),
@@ -176,12 +186,45 @@ def test_near_sentence_keeps_its_reading(lang, text, want, left):
     ("es", "vinieron las tres treinta"),
     ("gl", "vin as tres trinta"),
     ("es", "las 24 horas"),
+    # the article alone, not as the whole text
+    ("es", "las tres horas y veinte minutos"),
+    # another word that the number counts, or a day of the month
+    ("es", "las veintitrés treinta y dos páginas"),
+    ("es", "a las 5 15 de este mes"),
+    # a range
+    ("es", "de tres a cinco treinta"),
+    ("es", "de 9 a 10 30"),
     ("gl", "as vinte e catro horas"),
     # a quarter and a number of minutes that reaches the next quarter
     ("ca", "un quart de nou i vint minuts"),
 ])
 def test_no_reading(lang, text):
     assert read(text, lang) is None
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("es", "las dos horas", timedelta(hours=2)),
+    ("es", "las 9 horas", timedelta(hours=9)),
+    ("es", "las dos horas de clase", timedelta(hours=2)),
+    ("es", "las dos horas y media de clase", timedelta(hours=2, minutes=30)),
+    ("es", "las tres horas y veinte minutos", timedelta(hours=3, minutes=20)),
+    ("es", "las ocho horas de sueño", timedelta(hours=8)),
+    ("es", "la jornada de las 8 horas", timedelta(hours=8)),
+    ("es", "ponme un temporizador de las dos horas", timedelta(hours=2)),
+    ("es", "a las dos horas de empezar", timedelta(hours=2)),
+    ("gl", "as dúas horas de clase", timedelta(hours=2)),
+    ("gl", "as oito horas de sono", timedelta(hours=8)),
+])
+def test_article_alone_keeps_the_length(lang, text, want):
+    assert extract_duration(text, lang).duration == want
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "a las ocho horas"), ("es", "son las doce horas"),
+    ("gl", "ás dezaoito horas"),
+])
+def test_clock_is_no_length(lang, text):
+    assert extract_duration(text, lang) is None
 
 
 @pytest.mark.xfail(strict=True, reason="#1993: ast reads no clock after the "

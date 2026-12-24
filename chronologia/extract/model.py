@@ -99,6 +99,8 @@ class Token:
     # The tokenizer drops the symbol, so this flag is the only record that a
     # currency measures the number.
     trailing_currency: bool = False
+    # The same for a percent sign ("30%", "20 %").
+    trailing_percent: bool = False
     # Whether the token was written in capitals ("USD") in an utterance that
     # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
     # this flag is the only record that a three letter word is an ISO 4217

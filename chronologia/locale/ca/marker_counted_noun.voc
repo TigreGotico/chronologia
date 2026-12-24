@@ -17,8 +17,6 @@
 # taules: Noun. "plural of taula"
 # entrades: Noun. "plural of entrada"
 # habitacions: Noun. "plural of habitació"
-# euros: Noun. "plural of euro"
-# cotxes: Noun. "plural of cotxe"
 persona
 persones
 convidats
@@ -34,5 +32,3 @@ seients
 taules
 entrades
 habitacions
-euros
-cotxes

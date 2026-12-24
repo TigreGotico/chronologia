@@ -56,7 +56,9 @@
         "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
         "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
         "at HOUR MINUTE oclock? ZONE?",
-        "at HOUR MINZERO MINUTE oclock? ZONE?",
+        "at HOUR MINZERO MINUTE oclock? ZONE?"
+      ],
+      "hour_word_orders": [
         "at HOUR oclock ZONE?",
         "at HOUR oclock of? article? MERIDIEM ZONE?"
       ],
