@@ -117,9 +117,11 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     if i < 3:
         return False
     hour, direction, minutes = tokens[i - 3:i]
-    if not (hour.is_number and hour.value < 24
-            and direction.text in spec.clock_dirs
+    if not (hour.is_number and direction.text in spec.clock_dirs
             and minutes.is_number and minutes.value < 60):
+        return False
+    # "24 ɣir 10 n ddqayeq" is 23:50, and "24 u 10" is no clock
+    if hour.value > (24 if spec.clock_dirs[direction.text] < 0 else 23):
         return False
     # "yennayer 12, ɣir 10 n dqayeq": 12 January, only 10 minutes
     if any(t.break_before for t in tokens[i - 2:end]):

@@ -40,6 +40,13 @@ _CLOCKS = [
     ("ɣef lxemsa u xemsa {}", (23, 17, 5), (23, 17, 5), ""),
     ("ɣef lxemsa u xemsa {} n tmeddit", (23, 17, 5), (23, 17, 5), ""),
     ("ɣef lxemsa ɣir xemsa {}", (23, 16, 55), (23, 16, 55), ""),
+    ("ɣef 23 u 10 n {}", (23, 23, 10), (23, 23, 10), ""),
+    # ten to midnight
+    ("ɣef 24 ɣir 10 n {}", (23, 23, 50), (23, 23, 50), ""),
+    ("azekka ɣef 24 ɣir 10 n {}", (24, 23, 50), (24, 23, 50), ""),
+    ("seg 22:00 ar 24 ɣir 5 n {}", (23, 22, 0), (23, 23, 55), ""),
+    ("seg lxemsa n tmeddit ar 24 ɣir 10 n {}",
+     (23, 17, 0), (23, 23, 50), ""),
     ("ɣef 5 d 10 n {}", (23, 17, 10), (23, 17, 10), ""),
     ("ɣef 5 d 10 {}", (23, 17, 10), (23, 17, 10), ""),
     ("ttnac d mraw n {}", (23, 12, 10), (23, 12, 10), ""),
@@ -125,6 +132,7 @@ def test_an_article_hour_makes_a_clock_with_and(word, hour):
     "Timlilit ɣef lxemsa! D ɛecra n dqayeq kan.",
     "timlilit ass n 12, ɣir 10 n dqayeq",     # on the 12th
     "Timlilit ɣef 5 u. 10 n dqayeq.",
+    "5 u 10, n dqayeq",
 ])
 def test_a_clock_has_no_punctuation_inside(text):
     assert extract_timespan(text, "kab", anchor=NOW) is None

@@ -7,9 +7,10 @@
 #
 # Writers type the Greek "ε" for "ɛ" or leave out the dots below, and the
 # number fold reads both.  The Kabyle sentences of Tatoeba have, among others,
-# "lεacra", "ssebεa", "ttesεa", "lɛecra", "rrebɛa" and "ṭṭnac".  The list has every
-# spelling of those sentences and of lang.json, each with "ɛ" and "ε".  A mix that
-# no sentence has, such as "ṛrebɛa" with one dot, is not listed.
+# "lεacra", "ssebεa", "ttesεa", "lɛecra", "rrebɛa" and "ṭṭnac".  A mix
+# that no sentence has, such as "ṛrebɛa" with one dot, is not listed.  "ttmenya"
+# (eight, Tatoeba 7080546 "Ɣef ttmenya n ṣṣbeḥ") and "lwaḥda" (one) are not listed
+# either, because the number reader does not know them.
 lweḥda
 lwehda
 ssaɛtin
