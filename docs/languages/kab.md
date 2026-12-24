@@ -48,29 +48,32 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
-**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). It belongs to the clock when three things come before it in the same sentence: an hour, a joining word and a number of minutes. "n" before the noun is optional. The joining word decides:
+**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). It belongs to the clock when three things come before it: an hour, a joining word and a number of minutes. Punctuation inside the phrase ends it: "timlilit yennayer 12, ɣir 10 n dqayeq" is a meeting of 10 minutes on 12 January. "n" before the noun is optional. The joining word decides:
 
 | Joining word | The phrase is a clock | Example, read on 2017-06-27 at 13:04 |
 | :--- | :--- | :--- |
-| "u" (past), "ɣir" (to) | yes | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
+| "u" (past), "ɣir" (to) | yes, but see the merged numbers below | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
 | "d" (past, also "and") | when "ɣef" (at) is directly before the hour | "ɣef 5 d 10 n ddqayeq": 17:10 |
-| "d" | when the hour has the article, such as "lxemsa" or "ttnac" | "ttnac d mraw n ddqayeq": 00:10 on the next day |
-| "d" | when a part of the day follows the noun | "5 d 10 n ddqayeq n tmeddit": 17:10 |
+| "d" | when the hour has the article, such as "lxemsa" or "ttnac". Words such as "tlata" and "tnac" do not have it | "ttnac d mraw n ddqayeq": 00:10 on the next day |
+| "d" | when a part of the day is directly after the noun | "5 d 10 n ddqayeq n tmeddit": 17:10 |
 | "d", in all other places | no | "semmus d mraw n ddqayeq" (fifteen minutes): no date |
 
-One group of clocks gives no reading. With "u" or "d", a plain hour from one to nine and the minutes twenty, thirty, forty or fifty make one number: "tlata u ɛecrin n ddqayeq" is 23 minutes and not 3:20. The hour with the article reads: "lxemsa u ɛecrin n ddqayeq" is 17:20.
+**Merged numbers.** Some hours and minutes also make one number, and then there is no clock. "tlata u ɛecrin" is 23, so "tlata u ɛecrin n ddqayeq" is not 3:20. "mraw d semmus" is 15, so "ɣef mraw d semmus n ddqayeq" is not 10:05. This occurs with most plain numbers from one to nine before "u" or "d" and twenty, thirty, forty or fifty. It also occurs with "mraw d" (ten and) before a Berber number from one to nine, such as "yiwen" or "semmus". Digits and an hour with the article read as a clock: "3 u 20 n ddqayeq" is 15:20 and "lxemsa u ɛecrin n ddqayeq" is 17:20.
 
-The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so the range gives no reading. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading is wrong: it goes from 17:00 on the day before to the anchor. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10.
+An hour above twelve with a part of the day gives no reading: "ɣef 20 u 10 n ddqayeq n tmeddit", and also "ɣef 20 n tmeddit". Without the part of the day, "ɣef 20 u 10 n ddqayeq" is 20:10.
+
+The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so the range gives no reading. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading is wrong: it goes from 17:00 on 2017-06-26 to 13:04 on 2017-06-27. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10.
 
 A single clock with no part of the day is the next one after the anchor. A range with no part of the day can take the morning hours of the next day: "seg lxemsa ar ssetta u ɛecra n ddqayeq" starts on 2017-06-28 at 05:00.
 
-`extract_duration` reads no length from a clock. It does not read "semmus d mraw" as fifteen: "semmus d mraw n dqayeq" gives 10 minutes.
+`extract_duration` reads no length from a clock with this noun. It does not read "semmus d mraw" as fifteen: "semmus d mraw n dqayeq" gives 10 minutes.
 
-The clock with "u" and "n ddqayeq" has sources: [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) ("ɣef lxemsa u xemsin n ddqayeq", 5:50) and [Tatoeba 8239869](https://tatoeba.org/en/sentences/show/8239869). [Tatoeba 11866128](https://tatoeba.org/en/sentences/show/11866128) has "semmus d mraw n ddqayeq" for fifteen minutes. Four forms of the clock are inferred:
+The clock with "u" and "n ddqayeq" has sources: [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) ("ɣef lxemsa u xemsin n ddqayeq", 5:50) and [Tatoeba 8239869](https://tatoeba.org/en/sentences/show/8239869) ("ɣef lεacra u sebεa n ddqayeq", 10:07). The hour has the article in both. [Tatoeba 11866128](https://tatoeba.org/en/sentences/show/11866128) has "semmus d mraw n ddqayeq" for fifteen minutes. Five forms of the clock are inferred:
 
+- a plain hour or digits before "u" and the minutes
 - the noun after "ɣir"
-- the noun after "d" and the minutes. [Tatoeba 13663812](https://tatoeba.org/en/sentences/show/13663812) has "ɣef tnac d mraw n tesdatin" (at ten past twelve), with "tesdatin", another word for the minutes. The reader takes "tesdatin" for a length only
-- the noun without "n", which Dallet's *Dictionnaire kabyle-français* (1982, p. 150) has in a length
+- "d", the minutes and "ddqayeq", such as "ɣef 5 d 10 n ddqayeq". [Tatoeba 13663812](https://tatoeba.org/en/sentences/show/13663812) has "ɣef tnac d mraw n tesdatin" (at ten past twelve), with "tesdatin", another word for the minutes. The reader finds that clock and leaves "n tesdatin" unread
+- the noun without "n", which Dallet's *Dictionnaire kabyle-français* (1982, p. 150) and [Tatoeba 7217026](https://tatoeba.org/en/sentences/show/7217026) have in a length ("xemsa ddqayeq")
 - the spelling "dqayeq", which [Tatoeba 12007743](https://tatoeba.org/en/sentences/show/12007743) has in a length
 
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.

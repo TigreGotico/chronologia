@@ -86,9 +86,9 @@ def _is_bare_hour(match: Match) -> bool:
 
 
 def _day_part_at(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> bool:
-    """Whether a day part, with or without an "of", goes on the sentence at
-    ``tokens[i]`` ("n tmeddit", "n tameddit", "tameddit-a")."""
-    if i < len(tokens) and tokens[i].sentence_break_before:
+    """Whether a day part stands at ``tokens[i]``, with or without an "of" and
+    with no punctuation before it ("n tmeddit", "n tameddit", "tameddit-a")."""
+    if i < len(tokens) and tokens[i].break_before:
         return False
     if i < len(tokens) and tokens[i].text in spec.connectors.get("of", ()):
         i += 1
@@ -100,7 +100,7 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
                        spec: LangSpec) -> bool:
     """Whether ``tokens[i]`` is the noun after the minutes of a clock: an hour,
     a clock direction, a count and the noun, with or without an "of" before it
-    (Kabyle "ssetta u ɛecra n dqayeq", 6:10), all in one sentence.
+    (Kabyle "ssetta u ɛecra n dqayeq", 6:10), with no punctuation inside.
 
     A direction that is also the "and" of the language joins two counts as
     often ("semmus d mraw n ddqayeq", fifteen minutes).  It makes a clock with
@@ -117,11 +117,12 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     if i < 3:
         return False
     hour, direction, minutes = tokens[i - 3:i]
-    if not (hour.is_number and hour.value <= 24
+    if not (hour.is_number and hour.value < 24
             and direction.text in spec.clock_dirs
             and minutes.is_number and minutes.value < 60):
         return False
-    if any(t.sentence_break_before for t in tokens[i - 2:end]):
+    # "yennayer 12, ɣir 10 n dqayeq": 12 January, only 10 minutes
+    if any(t.break_before for t in tokens[i - 2:end]):
         return False
     and_words = words.get("and", frozenset())
     return (direction.text not in and_words

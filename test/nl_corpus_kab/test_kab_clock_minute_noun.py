@@ -50,6 +50,12 @@ _CLOCKS = [
     ("Yewweḍ-d ɣef lεacra u sebεa n {}.",
      (23, 10, 7), (23, 10, 7), "Yewweḍ-d"),
     ("azekka ttesεa d mraw n {}", (24, 9, 10), (24, 9, 10), ""),
+    # an hour after a day and its month
+    ("25 n dujembeṛ 5 u 10 n {}", (25, 5, 10), (25, 5, 10), ""),
+    ("dujembeṛ 25 5 u 10 n {}", (25, 5, 10), (25, 5, 10), ""),
+    ("25 dujembeṛ lxemsa d ɛecra n {}", (25, 5, 10), (25, 5, 10), ""),
+    # a sentence end before the hour is outside the clock
+    ("Azul. 5 u 10 n {}", (23, 17, 10), (23, 17, 10), "Azul"),
     # a day part after the noun: a clock, also with a plain hour
     ("5 d 10 n {} n tmeddit", (23, 17, 10), (23, 17, 10), ""),
     ("5 d 10 n {} tmeddit", (23, 17, 10), (23, 17, 10), ""),
@@ -112,27 +118,22 @@ def test_an_article_hour_makes_a_clock_with_and(word, hour):
         datetime(2026, 12, 23, hour, 10), "")
 
 
-@pytest.mark.parametrize("text, start", [
-    # "Meeting at 5. Only 10 minutes."
-    ("Timlilit ɣef 5. Ɣir 10 n dqayeq.", None),
-    ("Timlilit ɣef lxemsa. U ɛecra n dqayeq.", None),
-    ("Timlilit ɣef lxemsa! D ɛecra n dqayeq kan.", None),
-    # a comma is no sentence end
-    ("Timlilit ɣef lxemsa, ɣir ɛecra n dqayeq.",
-     datetime(2026, 12, 23, 16, 50)),
+@pytest.mark.parametrize("text", [
+    "Timlilit ɣef 5. Ɣir 10 n dqayeq.",       # Meeting at 5. Only 10 minutes.
+    "Timlilit ɣef lxemsa, ɣir ɛecra n dqayeq.",
+    "Timlilit ɣef lxemsa. U ɛecra n dqayeq.",
+    "Timlilit ɣef lxemsa! D ɛecra n dqayeq kan.",
+    "timlilit ass n 12, ɣir 10 n dqayeq",     # on the 12th
+    "Timlilit ɣef 5 u. 10 n dqayeq.",
 ])
-def test_a_clock_ends_with_its_sentence(text, start):
-    got = extract_timespan(text, "kab", anchor=NOW)
-    length = extract_duration(text, "kab")
-    if start is None:
-        assert got is None and extract_event(text, "kab", anchor=NOW) is None
-        assert length.duration == timedelta(minutes=10)
-    else:
-        assert got.span.start.datetime() == start and length is None
+def test_a_clock_has_no_punctuation_inside(text):
+    assert extract_timespan(text, "kab", anchor=NOW) is None
+    assert extract_event(text, "kab", anchor=NOW) is None
+    assert extract_duration(text, "kab").duration == timedelta(minutes=10)
 
 
 @pytest.mark.parametrize("text, minutes", [
-    ("25 u 10 n dqayeq", 10),                 # no hour 25
+    ("24 u 10 n dqayeq", 10),                 # no clock 24:10
     ("5 u 60 n dqayeq", 60),                  # no minute 60
     ("seg ɛecra n dqayeq ar xemsa", 10),      # the unit is on the left side
     ("seg 5 ar 6 n dqayeq", 6),               # from 5 to 6 minutes
@@ -156,6 +157,7 @@ def test_a_count_of_minutes_is_no_clock(text, minutes):
 @pytest.mark.parametrize("text", [
     "Semmus d mraw n {} kan yeɛya.",          # fifteen minutes
     "Semmus d mraw n {}. Tameddit ad nruḥ.",  # the day part is in a new sentence
+    "Semmus d mraw n {}, tameddit ad nruḥ.",
     "ger 5 d 10 n {}",                        # between 5 and 10 minutes
     "ger 5 d 10 {}",
     "seg sin ar semmus d mraw n {}",          # from 2 to 15 minutes
@@ -190,6 +192,23 @@ def test_an_event_has_a_clock_and_a_length():
                         "kab", anchor=NOW)
     assert got.span.start.datetime() == datetime(2026, 12, 23, 17, 5)
     assert got.duration == timedelta(minutes=10)
+
+
+@pytest.mark.parametrize("text, day", [
+    # "meeting 12 January, only 10 minutes"
+    ("timlilit yennayer 12, ɣir 10 n dqayeq", datetime(2027, 1, 12)),
+    ("timlilit letnayen 11, ɣir 10 n dqayeq", datetime(2026, 12, 28)),
+])
+def test_a_day_before_a_comma_is_no_hour(text, day):
+    got = extract_event(text, "kab", anchor=NOW)
+    assert got.span.start.datetime() == day
+    assert got.duration == timedelta(minutes=10)
+
+
+def test_the_length_after_another_minute_noun_stays():
+    # "tesdatin" is a length unit and no word of marker_minute_noun.voc
+    assert extract_duration("ɣef 5 u 10 n tesdatin",
+                            "kab").duration == timedelta(minutes=10)
 
 
 def test_minutes_with_no_number_are_no_clock():

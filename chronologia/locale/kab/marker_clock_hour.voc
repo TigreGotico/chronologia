@@ -5,10 +5,11 @@
 # and its variants, and "eḥdac" (Dallet 1982, p. 305, "eḥḍac bbussan", eleven
 # days).
 #
-# Many writers type the Greek "ε" for "ɛ" or leave out the dots below, and the
-# number fold reads both, so each word is listed in each of these spellings.  The
-# Kabyle sentences of Tatoeba have, among others, "lεacra", "ssebεa", "ttesεa",
-# "lɛecra", "rrebɛa" and "ṭṭnac".
+# Writers type the Greek "ε" for "ɛ" or leave out the dots below, and the
+# number fold reads both.  The Kabyle sentences of Tatoeba have, among others,
+# "lεacra", "ssebεa", "ttesεa", "lɛecra", "rrebɛa" and "ṭṭnac".  The list has every
+# spelling of those sentences and of lang.json, each with "ɛ" and "ε".  A mix that
+# no sentence has, such as "ṛrebɛa" with one dot, is not listed.
 lweḥda
 lwehda
 ssaɛtin
