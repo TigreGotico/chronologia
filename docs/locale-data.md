@@ -20,6 +20,7 @@ Each file has one job. A change to a file changes only what that file drives.
 | `lang.json` | `locale/<code>/` | Tokenizer options, the constructions that the language enables and their orders, calendar conventions and the number fold. |
 | `zone_cities.json` | `locale/<code>/` | The cities and the time cues that make a clock time zone-qualified. |
 | `spoken.json` | `locale/<code>/` | The writer data of [`chronologia.spoken`](spoken.md). |
+| `written.json` | `locale/<code>/` | The formats of [`chronologia.written`](written.md). `tools/written_data.py` builds it from Unicode CLDR. |
 | `<code>.tab` | `holiday_data/` | The holiday rules of one jurisdiction, with their source. See [civil holidays](civil-holidays.md). |
 | `*.tab` | `calendar_data/` | Calendar tables, such as the Umm al-Qura months and the Attic archons. |
 | `zone_codes.tab` | `data/` | The international zone codes (`CET`, `EST`, `JST` and others) that every language reads after a clock time, with the offset of each. |

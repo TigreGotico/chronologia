@@ -766,4 +766,4 @@ except UnsupportedForm as err:
 `revision()` returns the version string of the writer data.
 
 ---
-[← Troubleshooting: why did I get None or a wrong date](troubleshooting.md) · [Home](index.md) · [How the extraction pipeline works →](architecture.md)
+[← Troubleshooting: why did I get None or a wrong date](troubleshooting.md) · [Home](index.md) · [Dates and times for a screen →](written.md)

@@ -1,0 +1,170 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} dia",
+  "{0} dias"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{day:02}/{month:02}/{year}",
+ "long_dmy": "{day} de {long_month} de {year}",
+ "long_wdmy": "{long_weekday}, {day} de {long_month} de {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday}, {day}",
+ "short_dm": "{day:02}/{month:02}",
+ "short_my": "{month:02}/{year}",
+ "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+ "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday}, {day}",
+ "abbreviated_dm": "{day} de {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} de {year}",
+ "abbreviated_dmy": "{day} de {abbreviated_month} de {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} de {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} de {abbreviated_month} de {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday}, {day}",
+ "long_dm": "{day} de {long_month}",
+ "long_my": "{long_month} de {year}",
+ "long_wdm": "{long_weekday}, {day} de {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro"
+ ],
+ "long_weekday": [
+  "segunda-feira",
+  "terça-feira",
+  "quarta-feira",
+  "quinta-feira",
+  "sexta-feira",
+  "sábado",
+  "domingo"
+ ],
+ "abbreviated_month": [
+  "jan.",
+  "fev.",
+  "mar.",
+  "abr.",
+  "mai.",
+  "jun.",
+  "jul.",
+  "ago.",
+  "set.",
+  "out.",
+  "nov.",
+  "dez."
+ ],
+ "abbreviated_weekday": [
+  "seg.",
+  "ter.",
+  "qua.",
+  "qui.",
+  "sex.",
+  "sáb.",
+  "dom."
+ ],
+ "regions": {
+  "AO": {
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "abbreviated_dm": "{day}/{month:02}",
+   "abbreviated_my": "{month:02}/{year}",
+   "abbreviated_dmy": "{day}/{month:02}/{year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day}/{month:02}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day}/{month:02}/{year}",
+   "abbreviated_weekday": [
+    "segunda",
+    "terça",
+    "quarta",
+    "quinta",
+    "sexta",
+    "sábado",
+    "domingo"
+   ]
+  },
+  "CH": "AO",
+  "CV": "AO",
+  "GQ": "AO",
+  "GW": "AO",
+  "LU": "AO",
+  "MO": {
+   "clock": "12h",
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "abbreviated_dm": "{day}/{month:02}",
+   "abbreviated_my": "{month:02}/{year}",
+   "abbreviated_dmy": "{day}/{month:02}/{year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day}/{month:02}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day}/{month:02}/{year}",
+   "abbreviated_weekday": [
+    "segunda",
+    "terça",
+    "quarta",
+    "quinta",
+    "sexta",
+    "sábado",
+    "domingo"
+   ]
+  },
+  "MZ": "AO",
+  "PT": "AO",
+  "ST": "AO",
+  "TL": "AO"
+ }
+}

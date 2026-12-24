@@ -1,0 +1,135 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} d",
+  "{0} d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}",
+  "{hour}:{minute:02}",
+  "{hour}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "a. m."
+  ],
+  [
+   12,
+   "p. m."
+  ]
+ ],
+ "short_dmy": "{day}/{month}/{year}",
+ "long_dmy": "{day} {long_month} del {year}",
+ "long_wdmy": "{long_weekday}, {day} {long_month} del {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday} {day}/{month}",
+ "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month_alone} del {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} del {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month_alone} del {year}",
+ "long_wdm": "{long_weekday}, {day} {long_month}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month_alone}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "de gener",
+  "de febrer",
+  "de març",
+  "d’abril",
+  "de maig",
+  "de juny",
+  "de juliol",
+  "d’agost",
+  "de setembre",
+  "d’octubre",
+  "de novembre",
+  "de desembre"
+ ],
+ "long_month_alone": [
+  "gener",
+  "febrer",
+  "març",
+  "abril",
+  "maig",
+  "juny",
+  "juliol",
+  "agost",
+  "setembre",
+  "octubre",
+  "novembre",
+  "desembre"
+ ],
+ "long_weekday": [
+  "dilluns",
+  "dimarts",
+  "dimecres",
+  "dijous",
+  "divendres",
+  "dissabte",
+  "diumenge"
+ ],
+ "abbreviated_month": [
+  "de gen.",
+  "de febr.",
+  "de març",
+  "d’abr.",
+  "de maig",
+  "de juny",
+  "de jul.",
+  "d’ag.",
+  "de set.",
+  "d’oct.",
+  "de nov.",
+  "de des."
+ ],
+ "abbreviated_month_alone": [
+  "gen.",
+  "febr.",
+  "març",
+  "abr.",
+  "maig",
+  "juny",
+  "jul.",
+  "ag.",
+  "set.",
+  "oct.",
+  "nov.",
+  "des."
+ ],
+ "abbreviated_weekday": [
+  "dl.",
+  "dt.",
+  "dc.",
+  "dj.",
+  "dv.",
+  "ds.",
+  "dg."
+ ],
+ "regions": {}
+}
