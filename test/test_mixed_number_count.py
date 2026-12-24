@@ -366,8 +366,7 @@ def test_a_count_of_named_days_is_whole_1998(text):
     assert extract_timespan(text, "en", A) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#1998")
-def test_a_repeated_fraction_is_no_interval_1998():
+def test_a_repeated_fraction_is_no_interval():
     assert extract_recurrence("from 1.5 in 1.5 days", "en", A) is None
 
 
