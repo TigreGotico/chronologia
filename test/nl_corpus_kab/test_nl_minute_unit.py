@@ -27,6 +27,7 @@ _LENGTHS = [
     ("snat n sswayeɛ xemsa n ddqayeq", 2 * 3600 + 5 * 60),
     ("yiwet n ssaɛa ṛebɛin n ddqayeq", 3600 + 40 * 60),
     ("snat n ddqayeq tlata u ṛebɛin n tsinin", 2 * 60 + 43),
+    ("yiwet n ssaɛa d xemsa n ddqayeq", 3600 + 5 * 60),   # "d" is "and"
     # "tlata" is 3 and the hour 3, so this text is also the clock 3:20
     ("tlata u ɛecrin n ddqayeq", 23 * 60),
 ]
@@ -76,6 +77,10 @@ _CLOCKS = [
     ("tlata u xemsa u ɛecrin n ddqayeq", (2017, 6, 27, 15, 25)),
     ("ɣef ttmanya u ɛecrin n ddqayeq n tmeddit", (2017, 6, 27, 20, 20)),
     ("ssetta u ɛecra n ddqayeq n tṣebḥit", (2017, 6, 28, 6, 10)),
+    # Dallet prints the count with no "n"
+    ("lxemsa u xemsa ddqayeq", (2017, 6, 27, 17, 5)),
+    ("ɣef lxemsa u ɛecra ddqayeq", (2017, 6, 27, 17, 10)),
+    ("ɣef ttmanya u ɛecrin ddqayeq n tmeddit", (2017, 6, 27, 20, 20)),
 ]
 
 
@@ -97,3 +102,19 @@ def test_clock_range_that_ends_with_the_minute_noun():
     assert res.remainder == ""
     assert res[0].start == ad(datetime(2017, 6, 28, 5, 0))
     assert res[0].end == ad(datetime(2017, 6, 28, 5, 11))
+
+
+@pytest.mark.parametrize("text", [
+    "ɣef tlata u ɛecrin n ddqayeq",       # at 3:20
+    "d tlata u ɛecrin n ddqayeq",         # it is 3:20
+    "tlata u ɛecrin n ddqayeq n tmeddit",  # 3:20 in the evening
+])
+def test_hour_that_is_also_a_number_is_no_length(text):
+    assert extract_duration(text, LANG) is None
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2040: an hour with no "
+                   "numeral before the minutes is dropped")
+def test_hour_with_no_numeral():
+    got = extract_duration("ssaɛa u xemsa n ddqayeq", LANG)
+    assert (got[0], got[1]) == (timedelta(minutes=65), "")

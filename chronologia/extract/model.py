@@ -351,7 +351,7 @@ class Conventions:
     clock_of_recurrence: bool = False
     # The singular word for the second is also the ordinal ("un segundo puesto",
     # "a second place"), so it is the unit only after one and at the end of the
-    # phrase or before a direction word.
+    # phrase or before a word of ``marker_postposed_direction.voc``.
     second_ends_phrase: bool = False
     # A word from a noun or adjective connector file (``*_noun.voc``,
     # ``*_adjective.voc``) right before an indefinite business-day count does

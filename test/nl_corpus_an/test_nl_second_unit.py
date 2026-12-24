@@ -44,6 +44,7 @@ _OFFSETS = [
     ("en 1 segundo", 1),
     ("fa 30 segundos", -30),
     ("fa dos segundos", -2),
+    ("un segundo fa", -1),
 ]
 
 
@@ -91,6 +92,36 @@ def test_ordinal_before_a_noun_is_no_length(text):
 
 def test_ordinal_before_a_noun_is_no_offset():
     assert parse("en un segundo momento") is None
+
+
+# "en" and "dentro" stand before their count, so the count here is no offset.
+@pytest.mark.parametrize("text,first,last,rest", [
+    ("dos segundos en marzo", (2019, 3, 1), (2019, 4, 1), "dos segundos"),
+    ("un segundo en 2018", (2018, 1, 1), (2019, 1, 1), "un segundo"),
+])
+def test_preposition_after_the_count_belongs_to_the_date(text, first, last, rest):
+    res = parse(text)
+    assert res is not None
+    assert res[0].start == ad(datetime(*first))
+    assert res[0].end == ad(datetime(*last))
+    assert res.remainder == rest
+
+
+@pytest.mark.parametrize("text", [
+    "cinco segundos en a cursa",       # five seconds in the race
+    "un segundo en a cursa",
+    "dos segundos dentro d'o coche",   # two seconds inside the car
+])
+def test_preposition_after_the_count_gives_no_offset(text):
+    assert parse(text) is None
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2039: the seconds after a "
+                   "clock hour are dropped")
+def test_seconds_after_a_clock_hour():
+    res = parse("a las 10 y 5 segundos")
+    assert res[0].start == ad(datetime(2018, 6, 5, 22, 0, 5))
+    assert extract_duration("a las 10 y 5 segundos", LANG) is None
 
 
 @pytest.mark.xfail(strict=True, reason="chronologia#2034: the plural ordinal "

@@ -289,17 +289,18 @@ def _fold_around_counted_seconds(tokens: Tuple[Token, ...], hook,
     # word it is the ordinal adjective ("a second chance").
     nouns = set(spec.units) | set(spec.weekdays) | set(spec.months)
     trailers = set(spec.directions)
+    postposed = spec.connectors.get("postposed_direction", frozenset())
 
     def unit_here(i):
         prev = tokens[i - 1]
         nxt = tokens[i + 1].text if i + 1 < len(tokens) else None
-        ends = nxt is None or nxt in trailers
         if spec.conventions.second_ends_phrase:
-            return ends and hook((prev,))[0].value == 1
+            return ((nxt is None or nxt in postposed)
+                    and hook((prev,))[0].value == 1)
         if _is_a_numeral_one(prev, hook):
             return nxt not in nouns
         if spec.quantifiers.get(prev.text) == 1.0:
-            return ends
+            return nxt is None or nxt in trailers
         return False
 
     out = []
