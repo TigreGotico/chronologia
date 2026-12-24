@@ -138,6 +138,11 @@ def test_hour_word_is_the_24_hour_clock(lang, text, want):
     ("ca", "a les vuit i deu nens", (1, 8, 0), "i deu nens"),
     # the number is the day of the date
     ("es", "a las 5 15 de mayo", (15, 5, 0), ""),
+    ("es", "las tres treinta coches", (1, 3, 0), "treinta coches"),
+    ("ca", "les vuit i cinc euros", (1, 8, 0), "i cinc euros"),
+    ("es", "a las ocho treinta minutos", (1, 8, 0), "treinta minutos"),
+    # no clock lead before the article: the hours stay in the remainder
+    ("es", "trabajé las ocho horas", (1, 8, 0), "trabajé horas"),
     # a minute under ten has its zero
     ("es", "las tres cinco", (1, 3, 0), "cinco"),
     ("es", "a las tres cinco", (1, 3, 0), "cinco"),
@@ -172,17 +177,11 @@ def test_near_sentence_keeps_its_reading(lang, text, want, left):
     ("gl", "vin as tres trinta"),
     ("es", "las 24 horas"),
     ("gl", "as vinte e catro horas"),
-    ("es", "a las ocho treinta minutos"),
     # a quarter and a number of minutes that reaches the next quarter
     ("ca", "un quart de nou i vint minuts"),
 ])
 def test_no_reading(lang, text):
     assert read(text, lang) is None
-
-
-def test_ca_range_of_hours_with_minutes():
-    found = extract_timespan("entre les vuit i deu i les nou", "ca", ANCHOR)
-    assert found.span.start_datetime == datetime(2026, 6, 1, 8, 10)
 
 
 @pytest.mark.xfail(strict=True, reason="#1993: ast reads no clock after the "

@@ -31,6 +31,7 @@
 # gatos: Noun. "plural of gato"
 # gatas: Noun. "plural of gata"
 # euros: Noun. "plural of euro"
+# coches: Noun. "plural of coche"
 persona
 personas
 invitados
@@ -60,3 +61,4 @@ primas
 gatos
 gatas
 euros
+coches

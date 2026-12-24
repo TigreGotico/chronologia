@@ -679,12 +679,11 @@ def _alarm_hour_goes_on(tokens: Tuple[Token, ...], end: int,
                 and second[1].text in spec.units))
 
 
-def _minutes_close_clause(tokens: Tuple[Token, ...], end: int,
-                          spec: LangSpec) -> bool:
-    """Whether the words from ``end`` are a minute count, with or without the
-    minute unit after it, and close the clause: "las tres treinta", "as tres
-    cero cinco".  A minute under ten has its zero.  A number before any
-    other word can count that word ("a las 3 20 personas")."""
+def _minutes_close_clause(tokens: Tuple[Token, ...], end: int) -> bool:
+    """Whether the words from ``end`` are the minutes of a clock and close
+    the clause: "las tres treinta", "as tres cero cinco".  A minute under ten
+    has its zero.  A number before another word can count that word ("a las
+    3 20 personas")."""
     if end >= len(tokens) or tokens[end].break_before:
         return False
     zero = (tokens[end].is_number and tokens[end].value == 0
@@ -694,10 +693,7 @@ def _minutes_close_clause(tokens: Tuple[Token, ...], end: int,
     if (not minute.is_number or minute.ordinal
             or minute.value not in (range(1, 10) if zero else range(10, 60))):
         return False
-    after = tokens[end + 1:end + 3]
-    if after and spec.units.get(after[0].text) == "minute":
-        after = after[1:]
-    return not after or after[0].break_before
+    return end + 1 == len(tokens) or tokens[end + 1].break_before
 
 
 def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
@@ -1424,8 +1420,16 @@ class ConstructionMatcher:
                             continue
                     elif (name == "clock_time" and self._lead_orders
                           and order.raw in self._lead_orders
-                          and not self._clock_lead(tokens,
-                                                   slots["HOUR"].index)):
+                          # "las 24 horas" and "las ocho horas treinta
+                          # minutos" are lengths of time
+                          and (slots["HOUR"].value == 24
+                               or (end + 1 < len(tokens)
+                                   and tokens[end].is_number
+                                   and not tokens[end].break_before
+                                   and self.spec.units.get(
+                                       tokens[end + 1].text) == "minute")
+                               or not self._clock_lead(
+                                   tokens, slots["HOUR"].index))):
                         continue
                     if (name in ("clock_time", "clock_this_daypart")
                             and "HOUR" in slots):
@@ -1468,13 +1472,6 @@ class ConstructionMatcher:
                         if (_ai >= 0 and tokens[_ai].text
                                 in self.spec.conventions.bare_at_markers):
                             continue
-                    # "las 24 horas" is a length of time; "a las 24 horas"
-                    # is midnight.
-                    if (name == "clock_time" and "HOUR" in slots
-                            and slots["HOUR"].value == 24
-                            and self._counts_the_hours(
-                                tokens, slots["HOUR"].index)):
-                        continue
                     # A bare hour does not drop the minutes said after it
                     # ("vinieron las tres treinta" is not 03:00).
                     if (name == "clock_time" and self._bare_minutes
@@ -1482,7 +1479,7 @@ class ConstructionMatcher:
                             and all(t.text in self.spec.connectors.get(
                                         "oclock", ())
                                     for t in tokens[slots["HOUR"].index + 1:end])
-                            and _minutes_close_clause(tokens, end, self.spec)):
+                            and _minutes_close_clause(tokens, end)):
                         continue
                     # "alarm for 10" is a clock, "alarm for 10 minutes" is a
                     # length, and "alarm for 7 e meia" has minutes that the
@@ -1592,16 +1589,6 @@ class ConstructionMatcher:
                 or " ".join(t.text for t in tokens[i:hour])
                 in self.spec.connectors.get("hour_statement", frozenset()))
 
-    def _counts_the_hours(self, tokens: Tuple[Token, ...], hour: int) -> bool:
-        """Whether an hour has the clock word after it and only the article
-        before it, with no "at" word: "abierto las 24 horas"."""
-        words = self.spec.connectors
-        return (hour > 0 and hour + 1 < len(tokens)
-                and tokens[hour + 1].text in words.get("oclock", ())
-                and tokens[hour - 1].text in words.get("article", ())
-                and not (hour > 1
-                         and tokens[hour - 2].text in words.get("at", ())))
-
     def _bare_minute_holds(self, tokens: Tuple[Token, ...], start: int,
                            end: int, slots: Dict[str, Token]) -> bool:
         """Whether the number after an hour is its minutes in a clock with no
@@ -1614,8 +1601,7 @@ class ConstructionMatcher:
         if "CLOCKDIR" in slots:
             # "entre les dues i tres" holds two hours
             if (start > 0 and tokens[start - 1].text in words.get("between", ())
-                    and slots["CLOCKDIR"].text in words.get("and", ())
-                    and not (after and after[0].text in words.get("and", ()))):
+                    and slots["CLOCKDIR"].text in words.get("and", ())):
                 return False
         elif ("MINZERO" not in slots and minute.value < 10
                 and not minute.raw.startswith("0")):
