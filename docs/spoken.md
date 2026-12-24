@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`, but some of them have [the names alone](#names-with-no-writer).
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -55,6 +55,17 @@ except ValueError as err:
 | `spoken_date("en", day=16, month=12, year=2026, now=today)` | tomorrow |
 | `spoken_date("pt-PT", day=15, month=12, year=2026, now=today)` | hoje |
 | `spoken_date("en", day=20, month=12, year=2026, now=today)` | December twentieth twenty twenty-six |
+
+## Names with no writer
+
+Azerbaijani, Bulgarian, Persian, West Frisian, Hebrew, Croatian, Slovak and Slovenian have the names of the months and the weekdays, and no writer. `spoken_date` gives a month alone, a weekday alone, and the words for yesterday, today and tomorrow. Every other call raises `UnsupportedForm`, and `writes` is false.
+
+```python
+print(spoken_date("az", month=3))     # mart
+print(spoken_date("az", weekday=0))   # bazar ertəsi
+```
+
+The names are the stand-alone names of Unicode CLDR, in `chronologia/locale/<lang>/names.json`. A language has `names.json` or `spoken.json`, never both.
 
 ## Lengths of time
 
@@ -697,6 +708,15 @@ A phrase that holds its own article (`veinte para las siete`) takes no other art
 print(spoken_year("pt", 2000))   # dois mil
 ```
 
+`era="bc"` adds the name of the era before Christ. The language decides which side of the year it stands on:
+
+```python
+print(spoken_year("pt", 44, era="bc"))   # quarenta e quatro antes de Cristo
+print(spoken_year("eu", 44, era="bc"))   # Kristo aurretik berrogeita lau
+```
+
+The writer has no era name for Aragonese, Kabyle, Malay and Mirandese, and raises `UnsupportedForm`.
+
 ## The writer data
 
 Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day periods and the sources of one language. These optional keys change how the writer reads a form. A key that is absent leaves the default reading.
@@ -706,6 +726,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `date_order` | The order of the date fields, a list of `day`, `month` and `year`. The default is `day`, `month`, `year`. English en-US says `May first twenty twenty-six`. |
 | `day_words` | A map from a day number to the word that the writer says for that day: Romanian says `întâi` for day 1. |
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
+| `year_era` | The reading of a year with its era: `bc` is a template in which `{year}` is the year (Turkish `milattan önce {year}`). Without this key, `era` raises `UnsupportedForm`. |
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `pair_low` drops the hundreds word when the rest is that number or more, and writes the hundreds and the rest as two words (`negentien vierentachtig`). `one` is optional. |
 | `day_case` | `gender`, `default` (the case), `default_declension`, `standalone_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `standalone_declension` is the declension of a standalone date when the caller gives no case and no declension. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `day_endings` | A list of `[old, new]` endings. The day takes the first entry that fits its last word: Hungarian `harmadik` gives `harmadika`. It applies to a day with no `day_case`. |
