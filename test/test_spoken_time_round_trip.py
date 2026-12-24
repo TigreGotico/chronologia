@@ -27,9 +27,7 @@ ANCHOR = datetime(2026, 6, 1)
 MINUTES = (0, 5, 15, 20, 30, 45)
 # The 12-hour forms carry the day period: with no period they are ambiguous.
 FORMS = (("digits", "12h", True), ("phrase", "12h", True))
-# The 24-hour form reads with the article of the hour, so only a language
-# whose writer gives that article has it here.
-FORMS_24H = {"es": (("digits", "24h", False),)}
+FORMS_24H = dict.fromkeys(("es", "ca", "gl"), (("digits", "24h", False),))
 
 TAGS = sorted({tag
                for path in glob.glob(os.path.join(
@@ -100,19 +98,12 @@ def test_stored_tags_are_written():
     assert set(_stored()) <= set(TAGS)
 
 
-ISSUE = "https://github.com/TigreGotico/chronologia/issues/1993"
-#: The standalone 24-hour digits forms that read back, by language.
-READ_24H = {"ca": {(0, 0), (1, 0), (13, 0), (23, 0)},
-            "gl": {(0, 0), (1, 0)}}
 CLOCKS_24H = [(hour, minute) for hour in (0, 1, 13, 23)
               for minute in (0, 5, 30, 45)]
 
 
-@pytest.mark.parametrize("language,clock", [
-    pytest.param(language, clock, marks=() if clock in reads else
-                 pytest.mark.xfail(strict=True, raises=AssertionError,
-                                   reason=ISSUE))
-    for language, reads in READ_24H.items() for clock in CLOCKS_24H])
+@pytest.mark.parametrize("clock", CLOCKS_24H)
+@pytest.mark.parametrize("language", ["ca", "gl"])
 def test_standalone_24h_reads_back(language, clock):
     text = spoken_time(language, *clock, standalone=True)
     assert _read(text, language) == clock
