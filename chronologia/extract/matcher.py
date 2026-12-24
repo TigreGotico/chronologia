@@ -679,6 +679,28 @@ def _alarm_hour_goes_on(tokens: Tuple[Token, ...], end: int,
                 and second[1].text in spec.units))
 
 
+def _minutes_close_clause(tokens: Tuple[Token, ...], end: int,
+                          spec: LangSpec) -> bool:
+    """Whether the words from ``end`` are a minute count, with or without the
+    minute unit after it, and close the clause: "las tres treinta", "as tres
+    cero cinco".  A minute under ten has its zero; a lone number under ten
+    can end a range (fi "kello kolmesta seitsemään").  A number before any
+    other word can count that word ("a las 3 20 personas")."""
+    if end >= len(tokens) or tokens[end].break_before:
+        return False
+    zero = (tokens[end].is_number and tokens[end].value == 0
+            and end + 1 < len(tokens) and not tokens[end + 1].break_before)
+    end += zero
+    minute = tokens[end]
+    if (not minute.is_number or minute.ordinal
+            or minute.value not in (range(1, 10) if zero else range(10, 60))):
+        return False
+    after = tokens[end + 1:end + 3]
+    if after and spec.units.get(after[0].text) == "minute":
+        after = after[1:]
+    return not after or after[0].break_before
+
+
 def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
                     spec: LangSpec) -> bool:
     """Whether the part-of-day word at ``ti`` can set a clock's meridiem."""
@@ -1354,7 +1376,9 @@ class ConstructionMatcher:
                                 tokens[_m].ordinal
                                 or any(t.break_before
                                        for t in tokens[_h + 1:_m + 1])
-                                or not self._clock_lead(tokens, _h)):
+                                or not self._clock_lead(tokens, _h)
+                                or ("MERIDIEM" not in slots
+                                    and self._minute_counts(tokens, end))):
                             continue
                     elif (name == "clock_time" and self._lead_orders
                           and order.raw in self._lead_orders
@@ -1402,6 +1426,14 @@ class ConstructionMatcher:
                         if (_ai >= 0 and tokens[_ai].text
                                 in self.spec.conventions.bare_at_markers):
                             continue
+                    # A bare hour does not drop the minutes said after it
+                    # ("às três trinta" is not 03:00).
+                    if (name == "clock_time" and set(slots) == {"HOUR"}
+                            and all(t.text in self.spec.connectors.get(
+                                        "oclock", ())
+                                    for t in tokens[slots["HOUR"].index + 1:end])
+                            and _minutes_close_clause(tokens, end, self.spec)):
+                        continue
                     # "alarm for 10" is a clock, "alarm for 10 minutes" is a
                     # length, and "alarm for 7 e meia" has minutes that the
                     # bare hour would drop (``marker_alarm_at.voc``).
@@ -1505,7 +1537,24 @@ class ConstructionMatcher:
             i -= 1
         if i < 0 or tokens[i + 1].break_before:
             return True
-        return tokens[i].text in self._lead_words
+        # the verb that states the hour, with its article: "son las"
+        return (tokens[i].text in self._lead_words
+                or " ".join(t.text for t in tokens[i:hour])
+                in self.spec.connectors.get("hour_statement", frozenset()))
+
+    def _minute_counts(self, tokens: Tuple[Token, ...], end: int) -> bool:
+        """Whether the number that closes a clock before ``end`` counts the
+        noun or the unit after it, or is the day of a date: "a las tres
+        treinta personas", "a las tres veinte años", "a las 5 15 de mayo"."""
+        after = tokens[end:end + 2]
+        if not after or after[0].break_before:
+            return False
+        if (after[0].text in self.spec.counted_noun
+                or self.spec.units.get(after[0].text) not in (None, "minute")):
+            return True
+        return (len(after) == 2 and not after[1].break_before
+                and after[0].text in self.spec.connectors.get("of", ())
+                and after[1].text in self.spec.months)
 
     def _flag_place_names(self, tokens: Tuple[Token, ...],
                           cands: List[MatchCandidate]) -> List[MatchCandidate]:

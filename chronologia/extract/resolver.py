@@ -2773,6 +2773,14 @@ class Resolver:
             if hour == 0:
                 hour = spoken_hour = 12
             minute = quarters * 15
+            # minutes after the quarter, fewer than the next quarter: "un
+            # quart de nou del vespre i cinc minuts" is 20.20 (IEC, Criteris
+            # lingüístics 5.1.2, taula 2)
+            past = match.slots.get("MINUTE")
+            if past is not None:
+                if not 1 <= past.value <= 14:
+                    return None
+                minute += int(past.value)
         else:
             second = 0
             # base hour/minute: a landmark ("midnight" 0, "noon" 720) or a

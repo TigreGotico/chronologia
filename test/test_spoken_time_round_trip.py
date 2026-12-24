@@ -27,6 +27,9 @@ ANCHOR = datetime(2026, 6, 1)
 MINUTES = (0, 5, 15, 20, 30, 45)
 # The 12-hour forms carry the day period: with no period they are ambiguous.
 FORMS = (("digits", "12h", True), ("phrase", "12h", True))
+# The 24-hour form reads with the article of the hour, so only a language
+# whose writer gives that article has it here.
+FORMS_24H = {"es": (("digits", "24h", False),)}
 
 TAGS = sorted({tag
                for path in glob.glob(os.path.join(
@@ -47,9 +50,13 @@ def _read(text: str, language: str):
 def grid(tag: str):
     """(key, text, reading) for each clock time that the tag writes."""
     language = tag.split("-")[0]
-    for style, clock, period in FORMS:
+    for style, clock, period in FORMS + FORMS_24H.get(language, ()):
         for hour in range(24):
             for minute in MINUTES:
+                # Ruling 17: a twelve with minutes and no day period is the
+                # next of noon and midnight, so the text has two readings.
+                if clock == "24h" and hour == 12 and minute:
+                    continue
                 try:
                     text = spoken_time(tag, hour, minute, clock=clock,
                                        style=style, period=period,
