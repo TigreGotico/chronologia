@@ -91,11 +91,9 @@ def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     ("koncert klokken 19, over to og en halv time", "da", 19, 150),
     ("konsert klokka 19, over to og en halv time", "nb", 19, 150),
     ("elokuva alkaa kello 18, yli kaksi ja puoli tuntia", "fi", 18, 150),
-    ("spotkanie o 10 za dwie i pół godziny", "pl", 10, 150),
-    ("v pět po dvou a půl hodinách", "cs", 17, 150),
 ])
 def test_a_direction_word_opens_a_length(text, lang, hour, minutes):
-    """"At ten for two and a half hours": "i", "voor", "på", "za" and "po" are
+    """"At ten for two and a half hours": "i", "voor" and "på" are
     direction words of a clock and also stand before a length."""
     start = AstroDate(2026, 12, 9, hour, 0)
     assert _length(text, lang) == minutes * MINUTE
@@ -130,8 +128,10 @@ def test_24_after_a_clock_word_is_an_hour():
     ("il paese è a sei terzi di un'ora da Roma", "it", 120),
     ("a 5/4 di un'ora", "it", 75),
     ("a cinque quarti di un'ora", "it", 75),
+    ("a 8/4 di un'ora", "it", 120),
     ("the town is at 5/4 of an hour from Rome", "en", 75),
     ("at 3/2 of an hour", "en", 90),
+    ("at 1.5 of an hour", "en", 90),
     ("at 3/4 an hour", "en", 45),
     ("a quatre tèrces d'una ora", "oc", 80),
 ])
@@ -206,6 +206,7 @@ def test_kab_today_is_no_unit_of_a_count():
     ("møte klokka 17 et kvarter", (9, 17), 15 * MINUTE),
     ("møte klokka 1 et kvarter", (9, 13), 15 * MINUTE),
     ("møte klokka to i et kvarter", (9, 14), 15 * MINUTE),
+    ("møte klokka tjue to i et kvarter", (9, 22), 15 * MINUTE),
     ("møte i morgen klokka 14 i et kvarter", (10, 14), 15 * MINUTE),
     ("møte klokka to i et minutt", (9, 14), MINUTE),
     ("møte klokka 17 et døgn", (9, 17), 24 * 60 * MINUTE),
@@ -219,10 +220,14 @@ def test_nb_article_starts_a_count_of_its_own(text, start, length):
 @pytest.mark.parametrize("text,lang,start", [
     ("riunione alle cinque e mezza un'ora", "it", (9, 17, 30)),
     ("riunione alle dieci e un quarto un'ora", "it", (9, 10, 15)),
+    ("riunione alle 17 di un'ora", "it", (9, 17, 0)),
+    ("riunione alle 17, di un'ora", "it", (9, 17, 0)),
+    ("riunione alle cinque e mezza di un'ora", "it", (9, 17, 30)),
+    ("gearkomste om 5 fan in oere", "fy", (9, 17, 0)),
     ("lunch at 12.30, an hour", "en", (9, 12, 30)),
     ("meeting at 5.30 an hour", "en", (10, 5, 30)),
 ])
-def test_an_article_after_a_clock_with_minutes(text, lang, start):
+def test_an_article_after_a_clock(text, lang, start):
     start = AstroDate(2026, 12, *start)
     assert _length(text, lang) == 60 * MINUTE
     assert _event(text, lang) == (start, start + 60 * MINUTE)
@@ -281,6 +286,8 @@ def test_en_lengths_keep_the_whole_count(text, length):
     ("hver uge 2 en halv time træning", "da", 2.5),
     ("book lokale tolv i to og en halv time", "da", 2.5),
     ("kamer tien over twee en een half uur", "nl", 2.5),
+    ("spotkanie o 10 za dwie i pół godziny", "pl", 2.5),
+    ("v pět po dvou a půl hodinách", "cs", 2.5),
     ("møde ti over to og en halv uge", "da", 420),
 ])
 def test_a_length_after_a_direction_or_a_week_keeps_its_count(text, lang,

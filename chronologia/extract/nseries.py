@@ -419,6 +419,13 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     parts_words = of_words - locale_words(spec.lang, "marker_at.", *LENGTH_LEADS)
     n = len(tokens)
 
+    def _is_fraction(count, written):
+        """Is ``count`` a fraction: "5/4", "quattro terzi", "sei terzi"? The hour and its
+        part "cinque e mezza" is none."""
+        words = written.lower().split()
+        return (not count.is_integer() or "/" in written
+                or len(words) > 1 and and_words.isdisjoint(words))
+
     def _read_scale(k):
         """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``.
 
@@ -732,10 +739,12 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         while j < n and tokens[j].text in filler:
             j += 1
         # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
-        # is the hour. A count before an "of" is no hour: it "a tre quarti di un'ora", "a 5/4 di un'ora".
+        # is the hour, and so in it "alle 17 di un'ora". A fraction of the unit is no hour: "a 5/4 di un'ora".
         between = {t.text for t in tokens[adjacent:j]}
         if (count_tok is not None and not 0 < counted < 1
-                and between & indef and not between & parts_words
+                and between & indef
+                and not (between & parts_words and _is_fraction(
+                    counted, text[count_tok.char_start:tokens[adjacent - 1].char_end]))
                 and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent
             continue
