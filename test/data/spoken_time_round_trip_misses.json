@@ -862,8 +862,6 @@
   "23:45 phrase 12h"
  ],
  "it": [
-  "00:05 phrase 12h",
-  "00:20 phrase 12h",
   "00:45 phrase 12h",
   "01:00 digits 12h",
   "01:00 phrase 12h",
@@ -874,8 +872,6 @@
   "01:20 phrase 12h",
   "01:30 digits 12h",
   "01:45 digits 12h",
-  "12:05 phrase 12h",
-  "12:20 phrase 12h",
   "12:45 phrase 12h",
   "13:00 digits 12h",
   "13:00 phrase 12h",
