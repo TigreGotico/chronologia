@@ -1633,9 +1633,18 @@ class ConstructionMatcher:
     def _hour_word_holds(self, tokens: Tuple[Token, ...], start: int,
                          end: int, hour: Token) -> bool:
         """Whether an hour with the clock word is a clock.  After the bare
-        article it is one only as the whole text."""
+        article it is one only as the whole text, which can name its
+        weekday: "las 8 horas del lunes"."""
+        of = self.spec.connectors.get("of", ())
+        on_weekday = (end + 1 < len(tokens) and tokens[end].text in of
+                      and tokens[end + 1].text in self.spec.weekdays)
         if self.counts_hours(tokens, hour.index):
-            return start == 0 and end == len(tokens) and hour.value != 24
+            return (start == 0 and hour.value != 24
+                    and end + 2 * on_weekday == len(tokens))
+        # "das 8 horas do luns ás 17 horas do martes" is no single time
+        if on_weekday and any(t.is_number and self.opens_range(tokens, t.index)
+                              for t in tokens[:start]):
+            return False
         return self._clock_ends(tokens, end)
 
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
@@ -1652,13 +1661,18 @@ class ConstructionMatcher:
             # "a las ocho treinta del lunes"
             return bool(after) and (after[0].text in self.spec.weekdays
                                     or after[0].text in self.spec.dayparts)
+        if (end + 1 < len(tokens)
+                and tokens[end + 1].raw.lower() in self.spec.count_tails):
+            # "20 por ciento", "treinta y pico invitados"; "a las tres
+            # treinta y pico" is a time
+            return (text in self.spec.number_joins
+                    and self._clock_ends(tokens, end + 2))
         if text in self.spec.number_joins and after and (
                 tokens[end + 1].is_number
                 or after[0].text in self.spec.clock_fractions):
             # "a las tres treinta o cuarenta personas"
             return False
         return (text in self.spec.clock_follow
-                or text in words.get("oclock", ())
                 or text in self.spec.weekdays or text in self.spec.named_days)
 
     def _bare_minute_holds(self, tokens: Tuple[Token, ...], end: int,
@@ -1687,11 +1701,6 @@ class ConstructionMatcher:
         elif ("MINZERO" not in slots and minute.value < 10
                 and not minute.raw.startswith("0")):
             # "las tres cinco": a minute under ten has its zero
-            return False
-        # "de 9 a las 10 30" is a range, not one time
-        if (lead > 0 and tokens[lead].is_number
-                and any(tokens[lead - 1].text in words.get(key, ())
-                        for key in ("from", "of"))):
             return False
         return self._clock_ends(tokens, end)
 

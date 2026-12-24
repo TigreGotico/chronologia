@@ -99,6 +99,7 @@ _EXACT = {
     "clause_hour_article": (("hour_articles", _SET),),
     "clause_clock_follow": (("clock_follow", _SET),),
     "clause_number_join": (("number_joins", _SET),),
+    "clause_count_tail": (("count_tails", _SET),),
     "clause_clock_not_article": (("clock_not_article", _SET),),
     "clause_needs_of": (("meridiem_needs_of", _SET),),
     "clause_meridiem_of": (("meridiem_of", _SET),),

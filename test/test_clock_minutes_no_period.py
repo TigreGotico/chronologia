@@ -87,6 +87,8 @@ def test_writer_text_reads_back(lang, style, clock, period):
     ("es", "nos vemos a las nueve treinta en el bar", (9, 30)),
     ("es", "a las ocho treinta del lunes", (8, 30)),
     ("es", "a las tres treinta y pico", (3, 30)),
+    ("es", "a las tres treinta exactas", (3, 30)),
+    ("es", "a las tres treinta aproximadamente", (3, 30)),
     ("es", "pon una alarma para las siete treinta", (7, 30)),
     ("es", "el lunes a las veinte treinta", (20, 30)),
     ("es", "a las ocho cuarenta y cinco", (8, 45)),
@@ -147,6 +149,18 @@ def test_hour_word_is_the_24_hour_clock(lang, text, want):
     ("es", "a las cinco 30%", (1, 5, 0), "30"),
     ("es", "a las tres treinta o cuarenta personas", (1, 3, 0),
      "treinta o cuarenta personas"),
+    ("es", "a las 8 15 al 20 de mayo", (1, 8, 0), "15 al 20 de mayo"),
+    ("es", "a las 5 20 por ciento de descuento", (1, 5, 0),
+     "20 por ciento de descuento"),
+    ("es", "a las 9 treinta y pico invitados", (1, 9, 0),
+     "treinta y pico invitados"),
+    ("es", "a las 8 20 o más personas llegaron", (1, 8, 0),
+     "20 o más personas llegaron"),
+    ("ca", "a les vuit i vint per cent", (1, 8, 0), "i vint per cent"),
+    ("gl", "ás oito vinte por cento", (1, 8, 0), "vinte por cento"),
+    # "hores" after the minutes has the number, not the clock
+    ("ca", "a les vuit i cinc hores després", (1, 8, 0),
+     "i cinc hores després"),
     ("ca", "a les vuit i vint estudiants", (1, 8, 0), "i vint estudiants"),
     ("ca", "les quatre i cinc estrelles", (1, 4, 0), "i cinc estrelles"),
     ("ca", "a les 5 i 15 de maig", (1, 5, 0), "i 15 de maig"),
@@ -170,6 +184,29 @@ def test_near_sentence_keeps_its_reading(lang, text, want, left):
     assert got is not None, text
     assert (got[0].day, got[0].hour, got[0].minute) == want
     assert got[1] == left
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("es", "el 5 de mayo de 2027 a las 10 30", datetime(2027, 5, 5, 10, 30)),
+    ("es", "el lunes 7 de junio de 2027 a las 18 45",
+     datetime(2027, 6, 7, 18, 45)),
+    ("ca", "el 5 de maig de 2027 a les 10 i 30",
+     datetime(2027, 5, 5, 10, 30)),
+    ("gl", "o 5 de maio de 2027 ás 10 30", datetime(2027, 5, 5, 10, 30)),
+])
+def test_year_before_the_clock(lang, text, want):
+    assert read(text, lang) == (want, "")
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("de 9 a las 10 30", (1, 9, 0), (1, 10, 31)),
+    ("de las 8 horas del lunes a las 17 horas del martes",
+     (1, 8, 0), (2, 17, 1)),
+])
+def test_range_of_clocks(text, start, end):
+    span = extract_timespan(text, "es", ANCHOR).span
+    assert [(t.day, t.hour, t.minute)
+            for t in (span.start_datetime, span.end_datetime)] == [start, end]
 
 
 @pytest.mark.parametrize("lang,text", [

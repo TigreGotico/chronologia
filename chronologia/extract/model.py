@@ -499,6 +499,9 @@ class LangSpec:
     # Words that join two numbers which count the same thing ("treinta o
     # cuarenta personas")
     number_joins: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that end a count after a joining word ("20 por ciento", "treinta y
+    # pico invitados")
+    count_tails: FrozenSet[str] = field(default_factory=frozenset)
     # Articles that open no clock with minutes: the clock article is another
     # ("el 3 y el 10" are two days).
     clock_not_article: FrozenSet[str] = field(default_factory=frozenset)
