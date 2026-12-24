@@ -730,10 +730,10 @@ def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: int,
       minutes: Danish "ti i fem en halv time".  So is a number above 24 after a
       clock word, because it is no hour.
     * "over" also means "more than", but after a clock word the clock wins:
-      "klokka 10 over fem og en halv time" is 17:10.  A comma ends the clock:
-      "klokka 19, over to og en halv time".  With no clock word, the minutes
-      are a spelled multiple of five, and the word is no "in" (Dutch "kamer
-      tien over twee en een half uur").
+      "klokka 10 over fem og en halv time" is 17:10.  A comma or a full stop
+      ends the clock: "klokka 19, over to og en halv time".  With no clock
+      word, the minutes are a spelled multiple of five, and the word is no
+      "in" (Dutch "kamer tien over twee en een half uur").
     """
     if (at == 0 or tokens[at].break_before or not half_before_hour(lang)
             or tokens[unit].text not in locale_words(
@@ -746,6 +746,7 @@ def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: int,
         # Czech "hodina a půl" is an hour and a half
         return at == 1 or tokens[at - 2].text not in and_words
     if (at == 1 or tokens[at - 1].break_before
+            or tokens[at - 1].sentence_break_before
             or before not in locale_words(lang, "clock_dir_")):
         return False
     minutes = tokens[at - 2]

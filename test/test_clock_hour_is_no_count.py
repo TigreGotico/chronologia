@@ -86,11 +86,16 @@ def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     ("vergadering om 10 voor twee en een half uur", "nl", 10, 150),
     ("møte klokka 10 på to og en halv time", "nb", 10, 150),
     ("møte klokka 10 på to og ein halv time", "nn", 10, 150),
-    # after a comma, "over" is "more than"
+    # after a comma or a full stop, "over" is "more than"
     ("konsert klockan 19, över två och en halv timme", "sv", 19, 150),
     ("koncert klokken 19, over to og en halv time", "da", 19, 150),
     ("konsert klokka 19, over to og en halv time", "nb", 19, 150),
     ("elokuva alkaa kello 18, yli kaksi ja puoli tuntia", "fi", 18, 150),
+    ("Konsert klokka 19. Over to og en halv time.", "nb", 19, 150),
+    ("Konsert klokka 19. Over to og ein halv time.", "nn", 19, 150),
+    ("Koncert kl. 19. Over to og en halv time.", "da", 19, 150),
+    ("Elokuva klo 18. Yli kaksi ja puoli tuntia.", "fi", 18, 150),
+    ("Film algab kell 18. Läbi kaks ja pool tundi.", "et", 18, 150),
 ])
 def test_a_direction_word_opens_a_length(text, lang, hour, minutes):
     """"At ten for two and a half hours": "i", "voor" and "på" are
@@ -132,6 +137,7 @@ def test_24_after_a_clock_word_is_an_hour():
     ("the town is at 5/4 of an hour from Rome", "en", 75),
     ("at 3/2 of an hour", "en", 90),
     ("at 1.5 of an hour", "en", 90),
+    ("il paese è a 1,5 di un'ora da Roma", "it", 90),
     ("at 3/4 an hour", "en", 45),
     ("a quatre tèrces d'una ora", "oc", 80),
 ])
@@ -222,7 +228,9 @@ def test_nb_article_starts_a_count_of_its_own(text, start, length):
     ("riunione alle dieci e un quarto un'ora", "it", (9, 10, 15)),
     ("riunione alle 17 di un'ora", "it", (9, 17, 0)),
     ("riunione alle 17, di un'ora", "it", (9, 17, 0)),
-    ("riunione alle 17,30 di un'ora", "it", (9, 17, 0)),
+    pytest.param("riunione alle 17,30 di un'ora", "it", (9, 17, 30),
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                                         reason="chronologia#2028")),
     ("riunione alle cinque e mezza di un'ora", "it", (9, 17, 30)),
     ("gearkomste om 5 fan in oere", "fy", (9, 17, 0)),
     ("lunch at 12.30, an hour", "en", (9, 12, 30)),
@@ -232,6 +240,10 @@ def test_an_article_after_a_clock(text, lang, start):
     start = AstroDate(2026, 12, *start)
     assert _length(text, lang) == 60 * MINUTE
     assert _event(text, lang) == (start, start + 60 * MINUTE)
+
+
+def test_a_clock_with_a_comma_is_no_count():
+    assert _length("riunione alle 17,30 di un'ora", "it") == 60 * MINUTE
 
 
 # -- What stays as it is ---------------------------------------------------
