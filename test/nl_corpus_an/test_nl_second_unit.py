@@ -74,3 +74,27 @@ def test_ordinal_reading_stays(text, first, last):
     assert res[0].start == ad(datetime(*first))
     assert res[0].end == ad(datetime(*last))
     assert extract_duration(text, LANG) is None
+
+
+@pytest.mark.parametrize("text", [
+    "un segundo puesto",                    # a second place
+    "un segundo libro",                     # a second book
+    "en un segundo momento",                # at a second moment
+    "un segundo luns",                      # a second Monday
+    "cinco segundo puesto",
+    "a las 5 segundo piso",                 # at 5, second floor
+    "en chunyo de 2018 segundo clasificau",  # in June 2018, the runner-up
+])
+def test_ordinal_before_a_noun_is_no_length(text):
+    assert extract_duration(text, LANG) is None
+
+
+def test_ordinal_before_a_noun_is_no_offset():
+    assert parse("en un segundo momento") is None
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2034: the plural ordinal "
+                   "before a noun reads as a length")
+def test_plural_ordinal_before_a_noun_is_no_length():
+    # two second prizes
+    assert extract_duration("dos segundos premios", LANG) is None

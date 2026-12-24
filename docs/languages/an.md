@@ -34,6 +34,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Relative offsets.** The past marker is `fa`, preposed: `fa tres diyas`, `fa un anyo`. The future is `en` or `dentro`, also preposed: `en tres diyas`, `dentro de tres diyas`. Both take the count-one quantifiers `un`, `una` and `uno`, so `fa un anyo` reads without a digit.
 
+**The second.** `segundo` is the unit of time and the ordinal. It is the unit only after one and at the end of the phrase: `en un segundo` is one second ahead, and `un segundo puesto` (a second place) holds no length. The plural `segundos` is always the unit, so `fa 30 segundos` is 30 seconds back.
+
 **The clock.** Minutes are added with `e` and subtracted with `menos`, the ordinary Ibero-Romance pattern: `as tres e meya` is 03:30, `as tres menos quarto` is 02:45. The half is `meya` or `meyo`, the quarter `quarto`. Noon is `meydia`, `meydiya` or `mediodía`, midnight is `meyanueyt` or `meyanuei`.
 
 **The night band.** `de nueyt` is not a uniform twelve-hour shift. It is a band that crosses midnight: hours one through five stay in the small hours, hours six through eleven move to the evening, and twelve is midnight: `a la una de nueyt` is 01:00, `a las seis de nueyt` is 18:00, `a las once de nueyt` is 23:00, `a las doce de nueyt` is 00:00. The 5|6 cut is not from an Aragonese source. It is inherited from the sibling Ibero-Romance locales, whose boundary comes from the Spanish, Catalan and Portuguese reference dictionaries, and the locale file says so.

@@ -1853,7 +1853,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # reading, so the phrase falls through to ``None`` and defers to
     # :func:`extract_duration`.  A genuine clock range never carries a duration
     # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
-    units = set(spec.units) | set(spec.singular_units)
+    # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
+    units = ((set(spec.units) | set(spec.singular_units))
+             - spec.connectors.get("minute_noun", frozenset()))
     if any(t.text in units for t in left_tok) \
             or any(t.text in units for t in right_tok):
         return None

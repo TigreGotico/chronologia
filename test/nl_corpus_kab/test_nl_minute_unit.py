@@ -87,3 +87,13 @@ def test_clock_minutes_are_no_length(text, start):
     assert res[0].start == ad(datetime(*start))
     assert res[0].end == ad(datetime(*start) + timedelta(minutes=1))
     assert extract_duration(text, LANG) is None
+
+
+def test_clock_range_that_ends_with_the_minute_noun():
+    """"seg ... ar ..." is "from ... to ...".  The next five o'clock that starts
+    the range is 5:00 on the 28th, and 5:10 is the last minute of it."""
+    res = parse("seg lxemsa ar lxemsa u ɛecra n ddqayeq")
+    assert res is not None
+    assert res.remainder == ""
+    assert res[0].start == ad(datetime(2017, 6, 28, 5, 0))
+    assert res[0].end == ad(datetime(2017, 6, 28, 5, 11))

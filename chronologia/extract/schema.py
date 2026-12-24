@@ -200,8 +200,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
     "landmark_minute_closes", "landmark_dir_minute_closes",
     "duration_count_follows_unit",
-    "clock_of_recurrence", "business_article_skips_word_classes",
-    "business_article_needs_lead"})
+    "clock_of_recurrence", "second_ends_phrase",
+    "business_article_skips_word_classes", "business_article_needs_lead"})
 #: convention keys a region subtag may override (``region_conventions``).
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",

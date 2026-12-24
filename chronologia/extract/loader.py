@@ -400,6 +400,7 @@ def _conventions(conv: dict) -> Conventions:
         bare_daypart_initial=conv.get("bare_daypart_initial", False),
         bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
+        second_ends_phrase=conv.get("second_ends_phrase", False),
         business_article_skips_word_classes=conv.get(
             "business_article_skips_word_classes", False),
         business_article_needs_lead=conv.get(

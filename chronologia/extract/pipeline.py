@@ -293,10 +293,13 @@ def _fold_around_counted_seconds(tokens: Tuple[Token, ...], hook,
     def unit_here(i):
         prev = tokens[i - 1]
         nxt = tokens[i + 1].text if i + 1 < len(tokens) else None
+        ends = nxt is None or nxt in trailers
+        if spec.conventions.second_ends_phrase:
+            return ends and hook((prev,))[0].value == 1
         if _is_a_numeral_one(prev, hook):
             return nxt not in nouns
         if spec.quantifiers.get(prev.text) == 1.0:
-            return nxt is None or nxt in trailers
+            return ends
         return False
 
     out = []
