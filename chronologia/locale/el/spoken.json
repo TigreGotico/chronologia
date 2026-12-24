@@ -1,0 +1,46 @@
+{
+ "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for el.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for el (Papers: Reference/Standards/cldr47_units_el.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
+  "Date: the day is the feminine cardinal, except the day 1, which is the feminine ordinal, and the month is the genitive. elon.io, 'Days, Months, and Dates' (Papers: Languages/Greek/elon_greek_dates.html; learner tier): 'In dates, the day is normally cardinal and the month is genitive', 'στις τρεις Ιουνίου', 'Την πρώτη Μαΐου is common', 'δεκαπέντε Μαρτίου δύο χιλιάδες είκοσι έξι'; greekpod101.com (Papers: greekpod101_dates.html; learner tier): 'είκοσι τέσσερις Ιανουαρίου χίλια εννιακόσια ενενήντα εννιά', 'πρώτη Μαΐου του δύο χιλιάδες ένα'. The second page shows the year with and without 'του'; the writer gives no 'του'. The year is the neuter cardinal. The article and the preposition ('στις', 'την') are the caller's, and a case for the day raises UnsupportedForm.",
+  "Month and weekday names: Unicode CLDR 47 ca-gregorian el.json (Papers: Reference/Calendars/cldr47_ca_gregorian/el.json), format wide months 'Ιανουαρίου' ... 'Δεκεμβρίου' beside a day, stand-alone wide months 'Ιανουάριος' ... 'Δεκέμβριος', weekdays 'Δευτέρα' ... 'Κυριακή'. A comma follows the weekday of a standalone date: 'τη Δευτέρα, δεκαπέντε Μαρτίου' (elon.io).",
+  "The hour is feminine: Triantafyllidis, Λεξικό της κοινής νεοελληνικής, 'μισός' (Papers: Languages/Greek/triantafyllides_μισός.html), 'H ώρα είναι μία / δύο / τρεις και μισή'. The minutes are neuter, as 'λεπτό' is (CLDR gender of duration-minute).",
+  "The digits style: the hour, 'και' and the minutes: greekpod101.com, 'Telling time' (Papers: greekpod101_telling_time.html; learner tier), 'Είναι τρεις και δεκαοκτώ (03:18 / 15:18)'. The page gives the 12-hour number for both clock times; the writer reads the hours 13 to 23 of the 24-hour clock with their own number, and the hour 0 with numtag's 'μηδέν', and no printed source of these readings was found. A whole hour is the bare number. The minutes 1 to 9 take no zero: the form 'και μηδέν πέντε' of ovos-date-parser has no saved source.",
+  "The phrase style: the same dictionary, 'τέταρτο' (Papers: triantafyllides_τέταρτο.html), 'H ώρα είναι μία και / παρά ~'; 'παρά' (Papers: triantafyllides_παρά.html), 'στις τέσσερις ~ δέκα'; 'ακριβώς' (Papers: triantafyllides_ακριβώς.html), 'H ώρα είναι δώδεκα ~'. 'παρά' counts back from the next hour: 'Είναι δύο παρά εικοσιπέντε (01:35 / 13:35)' (greekpod101.com). The writer says 'παρά' from the minute 35, as ovos-date-parser does, and 'και' up to 34; no source shows the minutes 31 to 34.",
+  "Day periods: the words are the format wide day periods of Unicode CLDR 47 ca-gregorian el.json ('το πρωί', 'το μεσημέρι', 'το απόγευμα', 'το βράδυ'). The hours follow the examples of the Triantafyllidis dictionary (Papers: Languages/Greek/triantafyllides_<word>.html). 'πρωί': 'Στις δύο / τρεις / οκτώ το ~, προ μεσημβρίας (π.μ.)', and 'πρωινός': 'H πρώτη / δεύτερη κτλ. πρωινή, 1 π.μ., 2 π.μ.', so 'το πρωί' starts at 01:00. 'μεσημέρι': 'η στιγμή της ημέρας κατά την οποία η ώρα είναι δώδεκα', and 'το χρονικό διάστημα δύο ως τριών ωρών που ακολουθεί'; Greek Wiktionary, 'μεσημέρι' (Papers: wiktionary_el_μεσημέρι.html; wiki tier): 'Συνήθως αναφέρεται στο διάστημα 12-3 μ.μ.' 'απόγευμα': 'Στις τέσσερις το ~'; greekpod101.com: 'Στις τρεις (η ώρα) το απόγευμα'. So 'το απόγευμα' starts at 15:00. The other limits are those of the Unicode CLDR supplemental dayPeriods, locale el (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml): 'το βράδυ' from 20:00, also at 00:00 to 00:59. CLDR differs for the other two limits: morning1 from 04:00 and evening1 from 17:00. The period follows the time: 'Στις έξι (η ώρα) το πρωί' (greekpod101.com). A phrase that names the next hour takes the period of the clock time; no source states the rule. Midnight and noon with a day period read 'μεσάνυχτα' and 'μεσημέρι': the same dictionary, 'μεσάνυχτα', 'η στιγμή της νύχτας κατά την οποία η ώρα είναι δώδεκα'. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": ["el", "el-GR", "el-CY"],
+ "months": ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"],
+ "months_day": ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"],
+ "weekdays": ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο", "Κυριακή"],
+ "weekday_separator": ", ",
+ "day_ordinal": [1],
+ "day_case": {"gender": "feminine", "default": null, "default_declension": "standard", "declensions": {"standard": "standard"}},
+ "date_joiner": "",
+ "hour_gender": "feminine",
+ "count_gender": "neuter",
+ "year_era": {"bc": "{year} προ Χριστού"},
+ "year_gender": "neuter",
+ "digits": {"hour_word": "", "hour_word_clocks": [], "hour_word_minutes": true, "bare_hours": [], "minute_zero": "", "minute_and": "και"},
+ "exact_periods": {"0": "μεσάνυχτα", "12": "μεσημέρι"},
+ "day_periods": [[0, "το βράδυ"], [1, "το πρωί"], [12, "το μεσημέρι"], [15, "το απόγευμα"], [20, "το βράδυ"]],
+ "phrase": {
+  "on_the_hour": "ακριβώς",
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [15], "text": "{hour} και τέταρτο"},
+   {"at": [30], "text": "{hour} και μισή"},
+   {"at": [45], "text": "{next} παρά τέταρτο"},
+   {"from": 1, "to": 34, "n": [1, 0], "text": "{hour} και {n}"},
+   {"from": 35, "to": 59, "n": [-1, 60], "text": "{next} παρά {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "feminine", "one": "{0} ημέρα", "other": "{0} ημέρες"},
+   "hour": {"gender": "feminine", "one": "{0} ώρα", "other": "{0} ώρες"},
+   "minute": {"gender": "neuter", "one": "{0} λεπτό", "other": "{0} λεπτά"},
+   "second": {"gender": "neuter", "one": "{0} δευτερόλεπτο", "other": "{0} δευτερόλεπτα"}
+  }
+ }
+}

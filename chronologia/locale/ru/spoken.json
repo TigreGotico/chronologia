@@ -1,5 +1,7 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ru.",
+  "Era: the name is the alternative form of eraNames 0 in Unicode CLDR 47 ca-gregorian.json for ru, 'до нашей эры', whose abbreviation 'до н. э.' is the default one of CLDR. The pattern Gy puts it after the year and the noun of the year.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ru; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
   "The article and the preposition before a date or a time are the caller's ('до первого мая', 'к двенадцатому марта', 'в четырнадцать тридцать'). The caller passes `case` to spoken_date, to spoken_year and to the digits style of spoken_time, as text2spoken does for German; the case of a gold row is the one that the word before the date asks for ('До' the genitive, 'К' the dative, 'В' the locative, 'На' and 'Сегодня' the nominative or the accusative of the neuter day).",
   "Date: day, month, year, with no word between the fields, as in the text2spoken rows (tests/data/ru.tsv on origin/dev: 'двенадцатого марта две тысячи двадцать четвёртого года', 'девятое мая тысяча девятьсот сорок пятого года'). The day is the ordinal of the neuter noun 'число' ('первое мая' nominative, 'первого мая' genitive, 'к двенадцатому марта' dative); numtag.spell declines it. The month is the genitive when a day is given and the nominative alone ('май'), the year in a date is the genitive ordinal masculine followed by 'года'. The months and weekdays are Unicode CLDR ru.xml, read with Babel 2.19.0 (format wide months in the genitive: января ... декабря; stand-alone wide months: январь ... декабрь; weekdays понедельник ... воскресенье).",
@@ -93,6 +95,8 @@
  "date_joiner": "",
  "hour_gender": "masculine",
  "count_gender": "feminine",
+ "year_era": {"bc": "{year} до нашей эры"},
+ "weekday_separator": ", ",
  "year_gender": "masculine",
  "year_ordinal": {
   "gender": "masculine",
