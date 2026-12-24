@@ -54,13 +54,13 @@ The same review refuses two forms, and the locale does not read them: "deffir si
 | :--- | :--- | :--- |
 | "u" (past), "ɣir" (to) | yes, but see the merged numbers below | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
 | "d" (past, also "and") | when "ɣef" (at) is directly before the hour | "ɣef 5 d 10 n ddqayeq": 17:10 |
-| "d" | when the hour has the article, such as "lxemsa" or "ttnac". Words such as "tlata" and "tnac" do not have it | "ttnac d mraw n ddqayeq": 00:10 on the next day |
+| "d" | when the hour is one of the forms with the article in `marker_clock_hour.voc`, such as "lxemsa" or "ttnac". Words such as "tlata" and "tnac" do not have the article | "ttnac d mraw n ddqayeq": 00:10 on the next day |
 | "d" | when a part of the day is directly after the noun | "5 d 10 n ddqayeq n tmeddit": 17:10 |
 | "d", in all other places | no | "semmus d mraw n ddqayeq" (fifteen minutes): no date |
 
 **Merged numbers.** Some hours and minutes also make one number, and then there is no clock. "tlata u ɛecrin" is 23, so "tlata u ɛecrin n ddqayeq" is not 3:20. "mraw d semmus" is 15, so "ɣef mraw d semmus n ddqayeq" is not 10:05. This occurs with most plain numbers from one to nine before "u" or "d" and twenty, thirty, forty or fifty. It also occurs with "mraw d" (ten and) before most Berber numbers from one to nine, such as "yiwen" or "semmus". Digits and an hour with the article read as a clock: "3 u 20 n ddqayeq" is 15:20 and "lxemsa u ɛecrin n ddqayeq" is 17:20.
 
-An hour above twelve with "n tmeddit" gives no reading: "ɣef 20 u 10 n ddqayeq n tmeddit", and also "ɣef 20 n tmeddit". Without "n tmeddit", "ɣef 20 u 10 n ddqayeq" is 20:10.
+With this noun, an hour above twelve and "n tmeddit" give no reading: "ɣef 20 u 10 n ddqayeq n tmeddit". Without "n tmeddit" it is 20:10. The hour alone does the same: "ɣef 20 n tmeddit" gives no reading.
 
 The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so the range gives no reading. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading is wrong: it goes from 17:00 on 2017-06-26 to 13:04 on 2017-06-27. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10.
 

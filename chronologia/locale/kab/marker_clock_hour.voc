@@ -6,11 +6,13 @@
 # days).
 #
 # Writers type the Greek "ε" for "ɛ" or leave out the dots below, and the
-# number fold reads both.  The Kabyle sentences of Tatoeba have, among others,
-# "lεacra", "ssebεa", "ttesεa", "lɛecra", "rrebɛa" and "ṭṭnac".  A mix
-# that no sentence has, such as "ṛrebɛa" with one dot, is not listed.  "ttmenya"
-# (eight, Tatoeba 7080546 "Ɣef ttmenya n ṣṣbeḥ") and "lwaḥda" (one) are not listed
-# either, because the number reader does not know them.
+# number fold reads both, but not "ε" in "essebɛa" and "elɛecṛa".  The Kabyle
+# sentences of Tatoeba have, among others, "lεacra", "ssebεa", "ttesεa",
+# "lɛecra", "rrebɛa" and "ṭṭnac".  A mix that no sentence has, such as "ṛrebɛa"
+# with one dot, is not listed.  "ttmenya" (eight, Tatoeba 7080546 "Ɣef ttmenya n
+# ṣṣbeḥ"), "ttlata" (three, 11292522 "Yusa-d ɣef ttlata n tmeddit.") and "lwaḥda"
+# (one, 12174393) are not listed either, because the number reader does not know
+# them.
 lweḥda
 lwehda
 ssaɛtin
