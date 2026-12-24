@@ -26,6 +26,7 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
+from chronologia.extract.matcher import ends_clock_minutes
 from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
@@ -772,6 +773,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                     pass
                 while j < n and tokens[j].text in filler:
                     j += 1
+        # the minutes of a clock are no length: "ssetta u ɛecra n dqayeq", 6:10
+        if j < n and ends_clock_minutes(tokens, j, spec):
+            i = j + 1
+            continue
         if j < n and _unit_of(tokens[j]) is not None:
             unit = _unit_of(tokens[j])
             end = j + 1

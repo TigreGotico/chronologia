@@ -40,7 +40,8 @@ from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
-                                         alarm_marker_span, follows_place_noun,
+                                         alarm_marker_span, ends_clock_minutes,
+                                         follows_place_noun,
                                          is_date_part,
                                          is_alarm_bare_range,
                                          week_idiom_state)
@@ -1851,11 +1852,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # ("cook for 6 to 8 hours" -> 07:54) and stranded the unit in the
     # remainder.  A unit anywhere in either endpoint slice vetoes the clock
     # reading, so the phrase falls through to ``None`` and defers to
-    # :func:`extract_duration`.  A genuine clock range never carries a duration
-    # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
+    # :func:`extract_duration`.  A genuine clock range carries a duration unit
+    # only as the noun after its minutes.
     units = set(spec.units) | set(spec.singular_units)
-    if any(t.text in units for t in left_tok) \
-            or any(t.text in units for t in right_tok):
+    if any(t.text in units and not ends_clock_minutes(side, i, spec)
+           for side in (left_tok, right_tok) for i, t in enumerate(side)):
         return None
     # a 24-hour bare hour counts only when both bounds are hours alone
     # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
