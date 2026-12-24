@@ -21,9 +21,9 @@ from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
 from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
-from chronologia.extract.numlayer import (NUMTAG_LANGS,
+from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
-                                          follows_clock_word)
+                                          follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
 from chronologia.extract import reading
@@ -415,13 +415,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     indef = frozenset(spec.connectors.get("indef", ()))
     article_nouns = frozenset(spec.connectors.get("article_noun", ()))
     filler = articles | of_words
+    # the words between a fraction and its whole: nb "av", and not "i", which is also "for"
+    parts_words = of_words - locale_words(spec.lang, "marker_at.", *LENGTH_LEADS)
     n = len(tokens)
-
-    def _names_parts(count):
-        """Is ``count`` a number of parts ("otto quarti")? "Cinque e mezza" is a
-        number and a part."""
-        words = count.lower().split()
-        return not fracs.keys().isdisjoint(words) and and_words.isdisjoint(words)
 
     def _read_scale(k):
         """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``.
@@ -736,10 +732,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         while j < n and tokens[j].text in filler:
             j += 1
         # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
-        # is the hour. A number of quarters or thirds is no hour: it "a tre quarti di un'ora", "a otto quarti di un'ora".
+        # is the hour. A count before an "of" is no hour: it "a tre quarti di un'ora", "a 5/4 di un'ora".
+        between = {t.text for t in tokens[adjacent:j]}
         if (count_tok is not None and not 0 < counted < 1
-                and not _names_parts(text[count_tok.char_start:tokens[adjacent - 1].char_end])
-                and any(t.text in indef for t in tokens[adjacent:j])
+                and between & indef and not between & parts_words
                 and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent
             continue

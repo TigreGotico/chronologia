@@ -53,7 +53,7 @@ def _span(text, lang):
     ("vergadering kwart over twee en een half uur pauze", "nl", 14, 15),
     ("puoli kolme ja puoli tuntia", "fi", 14, 30),
     ("pool kolm ja pool tundi", "et", 14, 30),
-    # "over" stands before no length after a clock word
+    # "over" also means "more than"; after a clock word the clock wins
     ("møte klokka 10 over fem og en halv time", "nb", 17, 10),
     ("møde klokken 10 over fem en halv time", "da", 17, 10),
     ("møde klokken 10 over fem og en halv time", "da", 17, 10),
@@ -68,6 +68,7 @@ def _span(text, lang):
     ("möte klockan 25 i fem och en halv timme", "sv", 16, 35),
     ("vergadering om 25 voor vijf en een half uur", "nl", 16, 35),
     ("møde klokken 28 i fem en halv time", "da", 16, 32),
+    ("møde fem i to en halv time", "da", 13, 55),
 ])
 def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     start = AstroDate(2026, 12, 9, hour, minute)
@@ -85,6 +86,11 @@ def test_half_an_hour_after_a_clock(text, lang, hour, minute):
     ("vergadering om 10 voor twee en een half uur", "nl", 10, 150),
     ("møte klokka 10 på to og en halv time", "nb", 10, 150),
     ("møte klokka 10 på to og ein halv time", "nn", 10, 150),
+    # after a comma, "over" is "more than"
+    ("konsert klockan 19, över två och en halv timme", "sv", 19, 150),
+    ("koncert klokken 19, over to og en halv time", "da", 19, 150),
+    ("konsert klokka 19, over to og en halv time", "nb", 19, 150),
+    ("elokuva alkaa kello 18, yli kaksi ja puoli tuntia", "fi", 18, 150),
     ("spotkanie o 10 za dwie i pół godziny", "pl", 10, 150),
     ("v pět po dvou a půl hodinách", "cs", 17, 150),
 ])
@@ -94,6 +100,12 @@ def test_a_direction_word_opens_a_length(text, lang, hour, minutes):
     start = AstroDate(2026, 12, 9, hour, 0)
     assert _length(text, lang) == minutes * MINUTE
     assert _event(text, lang) == (start, start + minutes * MINUTE)
+
+
+def test_24_after_a_clock_word_is_an_hour():
+    start = AstroDate(2026, 12, 10, 0, 0)
+    assert _event("møde klokken 24 i to en halv time", "da") == (
+        start, start + 150 * MINUTE)
 
 
 @pytest.mark.parametrize("text,lang,minutes", [
@@ -114,6 +126,14 @@ def test_a_direction_word_opens_a_length(text, lang, hour, minutes):
     ("il paese è a tre quarti di un'ora da Roma", "it", 45),
     ("a due terzi di un'ora", "it", 40),
     ("lo vilatge es a tres quarts d'una ora de Tolosa", "oc", 45),
+    ("a quattro terzi di un'ora", "it", 80),
+    ("il paese è a sei terzi di un'ora da Roma", "it", 120),
+    ("a 5/4 di un'ora", "it", 75),
+    ("a cinque quarti di un'ora", "it", 75),
+    ("the town is at 5/4 of an hour from Rome", "en", 75),
+    ("at 3/2 of an hour", "en", 90),
+    ("at 3/4 an hour", "en", 45),
+    ("a quatre tèrces d'una ora", "oc", 80),
 ])
 def test_a_length_with_no_clock(text, lang, minutes):
     assert _length(text, lang) == minutes * MINUTE
@@ -184,6 +204,7 @@ def test_kab_today_is_no_unit_of_a_count():
 
 @pytest.mark.parametrize("text,start,length", [
     ("møte klokka 17 et kvarter", (9, 17), 15 * MINUTE),
+    ("møte klokka 1 et kvarter", (9, 13), 15 * MINUTE),
     ("møte klokka to i et kvarter", (9, 14), 15 * MINUTE),
     ("møte i morgen klokka 14 i et kvarter", (10, 14), 15 * MINUTE),
     ("møte klokka to i et minutt", (9, 14), MINUTE),
