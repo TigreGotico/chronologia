@@ -130,7 +130,8 @@ def test_an_unknown_era_is_an_error():
         spoken_year("en", 44, era="ad")
 
 
-# The mark after the weekday is that of dateFormats full in CLDR 47.
+# The mark after the weekday is that of dateFormats full in CLDR 47. CLDR has none for el: the
+# comma is that of elon.io, which locale/el/spoken.json quotes.
 @pytest.mark.parametrize("tag,mark", [
     ("ar", "،"), ("ast", ","), ("ca", ","), ("de", ","), ("el", ","), ("en", ","), ("es", ","), ("et", ","), ("gl", ","),
     ("id", ","), ("ms", ","), ("pl", ","), ("pt", ","), ("ro", ","), ("ru", ","), ("uk", ","),
