@@ -229,6 +229,8 @@ def test_a_closed_range_never_runs_to_the_anchor(lang, text):
     ("en", "since 44 before Christ", -43, ""),
     ("en", "since 2019 through thick and thin", 2019,
      "through thick and thin"),
+    ("en", "since 2019 until I left", 2019, "until I left"),
+    ("en", "since 2015 until 3 of them left", 2015, "until 3 of them left"),
 ])
 def test_an_open_range_stays_open(lang, text, start, left):
     assert read(text, lang) == (
@@ -317,6 +319,12 @@ def test_a_count_beside_the_era_name_is_no_year(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
 
 
+@pytest.mark.xfail(strict=True, reason="chronologia#2042")
+def test_a_range_from_bc_to_ad():
+    assert read("с 27 года до н. э. по 14 год н. э.", "ru") == (
+        (AstroDate(-26, 1, 1), AstroDate(15, 1, 1)), "")
+
+
 @pytest.mark.xfail(strict=True, reason="chronologia#2038")
 def test_a_weekday_of_a_month_of_this_year():
     # 1 May 2026 is a Friday, so the first Monday is 4 May
@@ -337,6 +345,9 @@ def test_a_first_name_that_is_a_month():
     ("hu", "Kr. e. 44 százados", -43, "százados"),
     ("tr", "MÖ 44 yüzyıllık", -43, "yüzyıllık"),
     ("hu", "Krisztus előtt 44 évvel", -43, "évvel"),
+    ("eu", "Julio Zesar K.a. 44an hil zen", -43, "Julio Zesar hil zen"),
+    ("eu", "K.a. 323an hil zen Alexandro Handia", -322,
+     "hil zen Alexandro Handia"),
     ("et", "eKr 44 sajandivahetus", -43, "sajandivahetus"),
     ("fi", "eKr. 44 vuosisatainen", -43, "vuosisatainen"),
 ])

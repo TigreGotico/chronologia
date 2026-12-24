@@ -1589,7 +1589,8 @@ def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
     "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
 
     The case forms of the century and millennium nouns are in
-    ``marker_century_case.voc``.
+    ``marker_century_case.voc``.  A month word is no sign of a count, because
+    it has other senses: eu "hil" is "died", tr "ay" is "moon".
     """
     e = match.span[1]
     if match.construction != "era_bc" or not tokens[e - 1].is_number:
@@ -1602,7 +1603,8 @@ def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
     return (noun.text in spec.connectors.get("century_case", ())
             or spec.scope_units.get(noun.text) in ("century", "millennium")
             or (not noun.break_before
-                and spec.units.get(noun.text, "year") != "year"))
+                and spec.units.get(noun.text, "year")
+                not in ("year", "month")))
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:

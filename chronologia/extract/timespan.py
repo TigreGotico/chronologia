@@ -2116,13 +2116,21 @@ def _closed_by_number(sub, ep, to_surf, spec, text):
     "с 27 года до н. э. по 14 год н. э.", "desde el año 100 hasta el año 44".
 
     Only year and century words, articles and era marks may stand beside the
-    numbers, so "since I moved to 3 schools" is no range.  A "to" word that the
+    numbers, and the second number must end the text or stand before one of
+    them: "since 2015 until 3 of them left" is no range.  A "to" word that the
     endpoint ``ep`` reads itself ("since ten to five") joins nothing.
     """
     tokens = fold_tokens(tuple(sub), spec, text)
+    centuries = {word for word, unit in spec.scope_units.items()
+                 if unit in ("century", "millennium")}
     glue = (spec.connectors.get("year_word", frozenset())
-            | spec.connectors.get("article", frozenset())
-            | spec.scope_units.keys())
+            | spec.connectors.get("article", frozenset()) | centuries)
+    # the "III" of "с III по I век" stands away from its century word
+    roman = any(t.text in centuries for t in tokens)
+
+    def is_number(tok):
+        return tok.is_number or (
+            roman and _candidate_value(tok, text) is not None)
 
     def number_ends(i):
         # the end of the year or century that starts at ``i``, or None
@@ -2130,8 +2138,7 @@ def _closed_by_number(sub, ep, to_surf, spec, text):
         while i < len(tokens):
             era = max(_connector_span("bc", tokens, i, spec),
                       _connector_span("ad", tokens, i, spec))
-            if (tokens[i].is_number
-                    or _candidate_value(tokens[i], text) is not None):
+            if is_number(tokens[i]):
                 found = True
             elif not (tokens[i].text in glue or era):
                 break
@@ -2145,7 +2152,9 @@ def _closed_by_number(sub, ep, to_surf, spec, text):
     after = split
     while after < len(tokens) and _match_conn_at(tokens, after, to_surf):
         after += _match_conn_at(tokens, after, to_surf)
-    return after > split and number_ends(after) is not None
+    end = number_ends(after) if after > split else None
+    return end is not None and (
+        end == len(tokens) or not is_number(tokens[end - 1]))
 
 
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
