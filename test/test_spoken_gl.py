@@ -80,6 +80,34 @@ def test_phrase_with_period(clock, expected):
                        period=True) == expected
 
 
+@pytest.mark.parametrize("clock,fields,expected", [
+    # RAG "hora": "Son as catro", "Son as cinco da tarde"
+    ((4, 0), dict(clock="12h"), "as catro"),
+    ((17, 0), dict(clock="12h", period=True), "as cinco da tarde"),
+    # Universidade de Vigo: "Son as dez e cuarto"
+    ((10, 15), dict(clock="12h", style="phrase"), "as dez e cuarto"),
+    # IES Salvador de Madariaga: "As sete e media da tarde", "as dezanove horas"
+    ((19, 30), dict(clock="12h", style="phrase", period=True),
+     "as sete e media da tarde"),
+    ((19, 0), {}, "as dezanove horas"),
+    # IES Salvador de Madariaga: "a unha, dúas, tres, catro da tarde"
+    ((13, 0), dict(clock="12h", period=True), "a unha da tarde"),
+    ((14, 0), dict(clock="12h", period=True), "as dúas da tarde"),
+    ((1, 0), dict(clock="12h", style="phrase", period=True),
+     "a unha da madrugada"),
+    # RAG "punto": "Chegou ás sete en punto", ás = a + as
+    ((7, 0), dict(clock="12h", style="phrase"), "as sete en punto"),
+    # the rule of the article on the other readings
+    ((1, 0), {}, "a unha"), ((1, 5), {}, "a unha cero cinco"),
+    ((13, 0), {}, "as trece horas"), ((21, 0), {}, "as vinte e unha horas"),
+    ((0, 0), {}, "as cero horas"),
+    ((13, 30), dict(clock="12h", style="phrase"), "a unha e media"),
+    ((12, 45), dict(clock="12h", style="phrase"), "as doce corenta e cinco"),
+])
+def test_standalone(clock, fields, expected):
+    assert spoken_time("gl", *clock, standalone=True, **fields) == expected
+
+
 @pytest.mark.parametrize("call", [
     lambda: spoken_time("gl", 14, 30, style="units"),
     lambda: spoken_time("gl", 14, 30, style="phrase"),

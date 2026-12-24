@@ -109,7 +109,7 @@ def test_the_era_stands_on_its_side_of_the_year(tag, words):
     assert spoken_year(tag, 44, era="bc") == words
 
 
-NOT_READ = {"ca", "el", "en", "es-CO", "eu", "fi", "gl", "hu", "id", "pt-BR", "ru", "tr", "uk"}
+NOT_READ = {"bg", "ca", "el", "en", "es-CO", "eu", "fi", "gl", "hu", "id", "pt-BR", "ru", "sl", "tr", "uk"}
 
 
 @pytest.mark.parametrize("tag", [
