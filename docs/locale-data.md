@@ -189,11 +189,15 @@ print(extract_timespan("uzekka", "kab", anchor) is None)          # False
 print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 ```
 
-**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock. It works with a `clock_time` order in `lang.json` that names it, such as the Kabyle `at? HOUR CLOCKDIR MINUTE of? minute_noun MERIDIEM? ZONE?`. `CLOCKDIR` is a word of `clock_dir_past.voc` or `clock_dir_to.voc`.
+**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock. It works with a `clock_time` order in `lang.json` that names it and has the hour before the minutes, such as the Kabyle `at? HOUR CLOCKDIR MINUTE of? minute_noun MERIDIEM? ZONE?`. An order with the minutes first ("ten minutes past five") never matches with this file. `CLOCKDIR` is a word of `clock_dir_past.voc` or `clock_dir_to.voc`.
 
-The same noun is often a unit of length too, in `unit_minute.voc`. After an hour, a `CLOCKDIR` word and a number of minutes it belongs to the clock, and `extract_duration` reads no length from it.
+The same noun is often a unit of length too, in `unit_minute.voc`. After an hour, a `CLOCKDIR` word and a number of minutes in the same sentence it belongs to the clock, and `extract_duration` reads no length from it.
 
-A `CLOCKDIR` word that is also in `marker_and.voc` can join two numbers: "five and ten minutes". With the minute noun, such a word makes a clock in two cases only. A word of `marker_at.voc` stands before the hour, or the hour is a word of `marker_clock_hour.voc`. That file holds the hour words that never count things.
+A `CLOCKDIR` word that is also in `marker_and.voc` can join two numbers: "five and ten minutes". With the minute noun, such a word makes a clock in three cases only:
+
+- A word of `marker_at.voc` stands before the hour. A word that is also in `marker_and.voc`, such as the Kabyle "d", does not count here.
+- The hour is a word of `marker_clock_hour.voc`. That file holds the hour words that are no plain count alone. List each spelling that the number words of the locale accept.
+- A part of the day follows the noun: a word of a `clock_meridiem_*.voc` or `daypart_*.voc` file, with or without a word of `marker_of.voc` before it.
 
 ```python
 clock = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span

@@ -85,20 +85,33 @@ def _is_bare_hour(match: Match) -> bool:
             and match.span[0] < hour.index == match.span[1] - 1)
 
 
+def _day_part_at(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> bool:
+    """Whether a day part, with or without an "of", goes on the sentence at
+    ``tokens[i]`` ("n tmeddit", "n tameddit", "tameddit-a")."""
+    if i < len(tokens) and tokens[i].sentence_break_before:
+        return False
+    if i < len(tokens) and tokens[i].text in spec.connectors.get("of", ()):
+        i += 1
+    return i < len(tokens) and (tokens[i].text in spec.meridiems
+                                or tokens[i].text in spec.dayparts)
+
+
 def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
                        spec: LangSpec) -> bool:
     """Whether ``tokens[i]`` is the noun after the minutes of a clock: an hour,
     a clock direction, a count and the noun, with or without an "of" before it
-    (Kabyle "ssetta u ɛecra n dqayeq", 6:10).
+    (Kabyle "ssetta u ɛecra n dqayeq", 6:10), all in one sentence.
 
     A direction that is also the "and" of the language joins two counts as
     often ("semmus d mraw n ddqayeq", fifteen minutes).  It makes a clock with
-    a noun that names only an hour ("ttnac d mraw n ddqayeq", 12:10) or after
-    another clock marker ("ɣef 5 d 10 n ddqayeq").
+    a noun that names only an hour ("ttnac d mraw n ddqayeq", 12:10), after
+    another clock marker ("ɣef 5 d 10 n ddqayeq") or before a day part ("5 d 10
+    n ddqayeq n tmeddit").
     """
     words = spec.connectors
     if tokens[i].text not in words.get("minute_noun", ()):
         return False
+    end = i + 1
     if i and tokens[i - 1].text in words.get("of", ()):
         i -= 1
     if i < 3:
@@ -108,9 +121,12 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
             and direction.text in spec.clock_dirs
             and minutes.is_number and minutes.value < 60):
         return False
+    if any(t.sentence_break_before for t in tokens[i - 2:end]):
+        return False
     and_words = words.get("and", frozenset())
     return (direction.text not in and_words
             or hour.spelled in words.get("clock_hour", ())
+            or _day_part_at(tokens, end, spec)
             or i > 3 and tokens[i - 4].text in words.get(
                 "at", frozenset()) - and_words)
 

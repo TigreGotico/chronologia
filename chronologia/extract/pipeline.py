@@ -18,6 +18,7 @@ exists to prevent.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import replace
 from typing import List, Optional, Tuple
 
@@ -361,7 +362,8 @@ def _mark_spelled(tokens: Tuple[Token, ...], text: str) -> Tuple[Token, ...]:
     out = []
     for t in tokens:
         if t.is_number and t.char_start is not None:
-            word = text[t.char_start:t.char_end].lower()
+            word = unicodedata.normalize(
+                "NFC", text[t.char_start:t.char_end]).lower()
             if word.isalpha():
                 t = replace(t, spelled=word)
         out.append(t)

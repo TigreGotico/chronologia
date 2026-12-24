@@ -1,22 +1,43 @@
-# The hour nouns with the article, which name a clock hour and no plain count:
-# "lxemsa" is five o'clock, "xemsa" is five.  The sources of each word are in
-# lang.json, number_fold, word_numbers.  Not here, because they count too: "tlata"
-# (three), "jjuǧ" (two, native answer on chronologia#846) and its variants, and
-# "eḥdac" (Dallet 1982, p. 305, "eḥḍac bbussan", eleven days).
+# The hour nouns with the article, which name a clock hour and are no plain count
+# alone: "lxemsa" is five o'clock, "xemsa" is five.  The sources of the words are
+# in lang.json, number_fold, word_numbers.  Not here, because they count too:
+# "tlata" (three), "sett" (six), "jjuǧ" (two, native answer on chronologia#846)
+# and its variants, and "eḥdac" (Dallet 1982, p. 305, "eḥḍac bbussan", eleven
+# days).
+#
+# Many writers type the Greek "ε" for "ɛ" or leave out the dots below, and the
+# number fold reads both, so each word is listed in each of these spellings.  The
+# Kabyle sentences of Tatoeba have, among others, "lεacra", "ssebεa", "ttesεa",
+# "lɛecra", "rrebɛa" and "ṭṭnac".
 lweḥda
+lwehda
 ssaɛtin
+ssaεtin
 ṛṛebɛa
+ṛṛebεa
+rrebɛa
+rrebεa
 lxemsa
 ssetta
 ssebɛa
+ssebεa
 ssebɛ
+ssebε
 ttmanya
 ttesɛa
+ttesεa
 lɛecṛa
+lεecṛa
+lɛecra
+lεecra
 lɛacra
+lεacra
 leḥdac
 leḥḍac
+lehdac
 ttnac
+ṭṭnac
+eṭṭnac
 elxemsa
 essebɛa
 elɛecṛa
