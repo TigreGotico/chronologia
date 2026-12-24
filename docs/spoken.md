@@ -58,11 +58,11 @@ except ValueError as err:
 
 ## Names with no writer
 
-Azerbaijani, Bulgarian, Greek, Estonian, Persian, Finnish, West Frisian, Hebrew, Croatian, Hungarian, Slovak and Slovenian have the names of the months and the weekdays, and no writer. `spoken_date` gives a month alone, a weekday alone, and the words for yesterday, today and tomorrow. Every other call raises `UnsupportedForm`, and `writes` is false.
+Azerbaijani, Bulgarian, Persian, West Frisian, Hebrew, Croatian, Slovak and Slovenian have the names of the months and the weekdays, and no writer. `spoken_date` gives a month alone, a weekday alone, and the words for yesterday, today and tomorrow. Every other call raises `UnsupportedForm`, and `writes` is false.
 
 ```python
-print(spoken_date("fi", month=3))     # maaliskuu
-print(spoken_date("fi", weekday=0))   # maanantai
+print(spoken_date("az", month=3))     # mart
+print(spoken_date("az", weekday=0))   # bazar ertəsi
 ```
 
 The names are the stand-alone names of Unicode CLDR, in `chronologia/locale/<lang>/names.json`. A language has `names.json` or `spoken.json`, never both.

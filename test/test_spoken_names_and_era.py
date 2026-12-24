@@ -1,4 +1,4 @@
-"""The names and day words of a language with no writer, and the era of a year."""
+"""The names and day words, the names of a language with no writer, and the era of a year."""
 from datetime import date, datetime
 
 import pytest
@@ -28,13 +28,13 @@ NOW = date(2026, 12, 31)
     ("sk-SK", ("marec", "december", "pondelok", "nedeľa"), ("včera", "dnes", "zajtra")),
     ("sl-SI", ("marec", "december", "ponedeljek", "nedelja"), ("včeraj", "danes", "jutri")),
 ])
-def test_names_and_day_words_with_no_writer(tag, names, days):
+def test_names_and_day_words(tag, names, days):
     assert (spoken_date(tag, month=3), spoken_date(tag, month=12),
             spoken_date(tag, weekday=0), spoken_date(tag, weekday=6)) == names
     around = (date(2026, 12, 30), date(2026, 12, 31), date(2027, 1, 1))
     assert tuple(spoken_date(tag, day=d.day, month=d.month, year=d.year,
                              weekday=d.weekday(), now=NOW) for d in around) == days
-    assert not writes(tag)
+    assert writes(tag) != (tag[:2] in locales("names.json"))
 
 
 @pytest.mark.parametrize("fields", [
@@ -44,7 +44,7 @@ def test_names_and_day_words_with_no_writer(tag, names, days):
 ])
 def test_the_rest_of_a_date_needs_a_writer(fields):
     with pytest.raises(UnsupportedForm):
-        spoken_date("fi", **fields)
+        spoken_date("az", **fields)
 
 
 def test_a_language_has_names_or_a_writer():
@@ -75,11 +75,15 @@ ERA = [
     ("cs", "čtyřicet čtyři před naším letopočtem"),
     ("da", "fireogfyrre før Kristus"),
     ("de", "vierundvierzig vor Christus"),
+    ("el", "σαράντα τέσσερα προ Χριστού"),
     ("en", "forty-four before Christ"),
     ("es-CO", "cuarenta y cuatro antes de Cristo"),
+    ("et", "nelikümmend neli enne Kristust"),
     ("eu", "Kristo aurretik berrogeita lau"),
+    ("fi", "neljäkymmentäneljä ennen Kristuksen syntymää"),
     ("fr", "quarante-quatre avant Jésus-Christ"),
     ("gl", "corenta e catro antes de Cristo"),
+    ("hu", "Krisztus előtt negyvennégy"),
     ("id", "empat puluh empat sebelum Masehi"),
     ("it", "quarantaquattro avanti Cristo"),
     ("nb", "førtifire før Kristus"),
@@ -101,7 +105,7 @@ def test_the_era_stands_on_its_side_of_the_year(tag, words):
     assert spoken_year(tag, 44, era="bc") == words
 
 
-NOT_READ = {"ca", "en", "es-CO", "eu", "gl", "id", "pt-BR", "ru", "tr", "uk"}
+NOT_READ = {"ca", "el", "en", "es-CO", "eu", "fi", "gl", "hu", "id", "pt-BR", "ru", "tr", "uk"}
 
 
 @pytest.mark.parametrize("tag", [
@@ -128,9 +132,9 @@ def test_an_unknown_era_is_an_error():
 
 # The mark after the weekday is that of dateFormats full in CLDR 47.
 @pytest.mark.parametrize("tag,mark", [
-    ("ar", "،"), ("ast", ","), ("ca", ","), ("de", ","), ("en", ","), ("es", ","), ("gl", ","),
+    ("ar", "،"), ("ast", ","), ("ca", ","), ("de", ","), ("el", ","), ("en", ","), ("es", ","), ("et", ","), ("gl", ","),
     ("id", ","), ("ms", ","), ("pl", ","), ("pt", ","), ("ro", ","), ("ru", ","), ("uk", ","),
-    ("cs", ""), ("fr", ""), ("kab", ""), ("nb", ""), ("nn", ""), ("sv", ""),
+    ("cs", ""), ("fi", ""), ("fr", ""), ("kab", ""), ("nb", ""), ("nn", ""), ("sv", ""),
 ])
 def test_the_mark_after_the_weekday_of_a_standalone_date(tag, mark):
     fields = dict(day=10, month=4, year=2025, weekday=3)
