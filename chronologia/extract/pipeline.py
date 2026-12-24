@@ -27,7 +27,8 @@ from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
-from chronologia.extract.numlayer import attach
+from chronologia.extract.numlayer import (attach, follows_clock_minutes,
+                                          follows_clock_word)
 from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
 
 _WS = re.compile(r"\s+")
@@ -320,6 +321,12 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
             or spec.quantifiers.get(dated) == 1)
     if _is_plural(counted, spec):
         return False
+    # the hour of a clock: "kvart over 5", "at ten past 5", "halv 3"
+    if (word in spec.clock_dirs and not tokens[i - 1].break_before
+            and (dated in spec.clock_fractions
+                 or follows_clock_word(tokens, before, spec.lang))
+            or follows_clock_minutes(tokens, i, i + 2, spec.lang)):
+        return True
     # a rule names its day: "every month on the 5 1/2 day off"
     every = spec.connectors.get("every", ())
     return word in spec.connectors.get("at", ()) or (
@@ -355,7 +362,9 @@ def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
         else:
             counted = _counted_word(tokens, i + 1, spec)
             joined = counted is not None and not (
-                gap and _has_owner(tokens, i - 1, counted, spec))
+                gap and _has_owner(
+                    attach(tokens, text, spec.number_lang or spec.lang),
+                    i - 1, counted, spec))
         if joined:
             # one decimal in ``raw``: no hour slot takes it, and two would be
             # the clock "7.25"
