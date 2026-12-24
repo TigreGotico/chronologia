@@ -189,6 +189,15 @@ print(extract_timespan("uzekka", "kab", anchor) is None)          # False
 print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 ```
 
+**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock, for a clock order that names `minute_noun`. The same word is often a length unit too, in `unit_minute.voc`. After an hour, a clock direction and a count it belongs to the clock, so a clock range keeps its reading.
+
+```python
+print(sorted(spec.connectors["minute_noun"]))    # ['ddqayeq', 'dqayeq']
+span = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span
+print(span.start_datetime.time(), span.end_datetime.time())       # 05:00:00 06:11:00
+print(extract_timespan("seg 5 ar 6 n dqayeq", "kab", anchor))     # None
+```
+
 ### How a veto reads the data
 
 A veto is a short function of the matcher. It never holds a word of any language. It asks the loaded spec for a connector set and tests the tokens against it. The concessive veto asks for `spec.connectors["concessive"]`, looks at the words before the season and refuses the match when one of them is in the set. So a language gains or loses a veto by gaining or losing a word in a `.voc` file. To keep a veto from firing on a phrase, remove the word from the file. To add the veto for a language, create the file with a cited word.

@@ -39,17 +39,8 @@ _CLOCKS = [
 ]
 
 
-def _rows():
-    for text, *want in _CLOCKS:
-        for noun in ("ddqayeq", "dqayeq"):
-            lost = noun == "dqayeq" or "n {}" not in text
-            marks = [pytest.mark.xfail(
-                strict=True, raises=AssertionError,
-                reason="chronologia#2026")] if lost else []
-            yield pytest.param(text, *want, noun, marks=marks)
-
-
-@pytest.mark.parametrize("text, start, last, remainder, noun", _rows())
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, start, last, remainder", _CLOCKS)
 def test_the_noun_belongs_to_the_clock(text, start, last, remainder, noun):
     got = extract_timespan(text.replace("{}", noun), "kab", anchor=NOW)
     assert got is not None
@@ -65,8 +56,15 @@ def test_the_noun_belongs_to_the_clock(text, start, last, remainder, noun):
     # 25: the "u" is inside the number
     ("seg xemsa ar xemsa u ɛecrin n dqayeq", 25),
     ("xemsa u ɛecrin dqayeq", 25),
+    ("seg 5 ar d 10 n dqayeq", 10),           # "d" with no hour before it
 ])
 def test_a_count_of_minutes_is_no_clock(text, minutes):
     assert extract_timespan(text, "kab", anchor=NOW) is None
     got = extract_duration(text, "kab")
     assert got is not None and got.duration == timedelta(minutes=minutes)
+
+
+def test_minutes_with_no_number_are_no_clock():
+    # "kra n dqayeq", some minutes: the range would drop them
+    assert extract_timespan("seg 5 ar ssetta u kra n dqayeq", "kab",
+                            anchor=NOW) is None

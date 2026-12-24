@@ -1809,6 +1809,18 @@ def _cardinals_folded(sub, spec, text):
     return tuple(sub) if any(t.ordinal for t in folded) else folded
 
 
+def _ends_clock_minutes(sub, i, spec):
+    """Whether ``sub[i]`` is the noun after the minutes of a clock: an hour, a
+    clock direction, a count and the noun, with or without an "of" before it
+    (Kabyle "ssetta u ɛecra n dqayeq", 6:10)."""
+    if sub[i].text not in spec.connectors.get("minute_noun", ()):
+        return False
+    if i and sub[i - 1].text in spec.connectors.get("of", ()):
+        i -= 1
+    return (i >= 3 and sub[i - 1].is_number and sub[i - 3].is_number
+            and sub[i - 2].text in spec.clock_dirs)
+
+
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
 
@@ -1839,11 +1851,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # ("cook for 6 to 8 hours" -> 07:54) and stranded the unit in the
     # remainder.  A unit anywhere in either endpoint slice vetoes the clock
     # reading, so the phrase falls through to ``None`` and defers to
-    # :func:`extract_duration`.  A genuine clock range never carries a duration
-    # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
+    # :func:`extract_duration`.  A genuine clock range carries a duration unit
+    # only as the noun after its minutes, so this leaves every real range intact.
     units = set(spec.units) | set(spec.singular_units)
-    if any(t.text in units for t in left_tok) \
-            or any(t.text in units for t in right_tok):
+    if any(t.text in units and not _ends_clock_minutes(side, i, spec)
+           for side in (left_tok, right_tok) for i, t in enumerate(side)):
         return None
     # a 24-hour bare hour counts only when both bounds are hours alone
     # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range

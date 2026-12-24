@@ -48,6 +48,8 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
+**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). "ɣef lxemsa u xemsa n ddqayeq" is 5:05. The word belongs to the clock when an hour, a direction word ("u", "d", "ɣir") and a count come before it. In a range without these, such as "seg 5 ar 6 n dqayeq" (from 5 to 6 minutes), it is a unit of length, so the phrase gives no clock. [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) writes the clock with "n ddqayeq". Dallet's dictionary (1982, p. 150) and [Tatoeba](https://tatoeba.org/en/sentences/show/12007743) give the count without "n" and the spelling "dqayeq" for a length. Their use in a clock is inferred.
+
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
 
 ## What this page cannot tell you

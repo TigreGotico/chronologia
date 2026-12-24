@@ -1,4 +1,10 @@
-# The noun that follows a clock minute count, after "n".  kab.wikipedia,
-# Tafsut n Yimaziɣen (revision 116328):
+# The noun that follows a clock minute count, with or without "n".
+# kab.wikipedia, Tafsut n Yimaziɣen (revision 116328):
 #   "ɣef lxemsa u xemsin n ddqayeq, anebdad (préfet) n yibulisen n Paris"  (5:50)
+# Dallet, Dictionnaire kabyle-français (SELAF 1982), p. 150, root DQ, prints the
+# count without "n": "xemsa ddqayeq", five minutes.  A clock without "n" is
+# inferred from these two.
 ddqayeq
+# The same noun with one "d".  Tatoeba 12007743 "Mazal ɛecra n dqayeq." -- "Ten
+# minutes are left." counts a length; its use in a clock is inferred.
+dqayeq
