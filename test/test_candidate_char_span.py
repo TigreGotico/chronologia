@@ -126,14 +126,18 @@ def test_range_naming_the_month_once_leaves_unrelated_words_out(
 
 
 def test_range_lead_is_in_the_span_only_when_the_reading_consumes_it():
-    # "du" opens the range at the start of the text.  After another word the
-    # reading leaves it unconsumed, so it is in the remainder and out of the span.
+    # "du" opens a range of written clocks, at the start of the text or after
+    # another word.  Before a single clock the reading leaves it unconsumed, so
+    # it is in the remainder and out of the span.
     lead = extract_candidates("du 10h au 12h", "fr", ANCHOR)[0]
     assert lead.char_span == (0, 13)
     assert lead.remainder == ""
     after = extract_candidates("xx du 10h au 12h", "fr", ANCHOR)[0]
-    assert after.char_span == (6, 16)
-    assert after.remainder == "xx du"
+    assert after.char_span == (3, 16)
+    assert after.remainder == "xx"
+    single = extract_candidates("xx du 10h", "fr", ANCHOR)[0]
+    assert single.char_span == (6, 9)
+    assert single.remainder == "xx du"
 
 
 def test_unconsumed_words_between_the_ends_stay_inside_the_span():

@@ -1,5 +1,6 @@
 {
  "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for sk.",
   "The words before a date or a time ('o', 'od', 'do', 'je') are the caller's. The numbers are numtag's. numtag has no case for sk, so 'day_endings' and the 'endings' of the phrase entries hold the case endings that the sources below print.",
   "Date: Pravidlá slovenského pravopisu (JÚĽŠ SAV 2000; Papers: Languages/Slavic/psp2000_pravidla_slovenskeho_pravopisu.pdf), on the full stop, item 5: '1. januára 1993 (prvého januára 1993)': the day and the month are genitives. Both parts of a day from 21 are declined (the same rule, '22. (dvadsiaty druhý)', and Dvonč et al., Morfológia slovenského jazyka, 1966, Papers: dvonc_et_al1966_morfologia_slovenskeho_jazyka_lq.pdf, 'roku tisíc deväťsto šesťdesiateho prvého'). Its genitives '3. januára', 'tretieho januára', 'siedmeho mája', 'desiateho roku' give the endings -ého, -ieho, -eho. Months (genitive beside a day, nominative alone) and weekdays are those of Unicode CLDR 47 ca-gregorian.json for sk.",
   "Year: Dvonč et al. 1966, 'V letopočte sa používa zvyčajne základná číslovka; zriedkavejšie tu býva radová číslovka.': the year is the cardinal. The word 'roku' is the caller's.",
@@ -20,6 +21,7 @@
  "hour_gender": "feminine",
  "count_gender": null,
  "year_gender": "masculine",
+ "year_era": {"bc": "{year} pred Kristom"},
  "digits": {
   "hour_word": {"one": "hodina", "few": "hodiny", "other": "hodín"},
   "table": [

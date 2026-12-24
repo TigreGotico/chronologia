@@ -1,5 +1,7 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ca.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for ca, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ca; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Institut d'Estudis Catalans, style guide: milió links to its noun through the preposition de). The numbers are numtag's.",
   "Clock phrases: Institut d'Estudis Catalans, Criteris lingüístics 5.1.2 'Les notacions horàries en els textos de l'IEC' (versió 1, 2015; Papers: Languages/Iberian/Catalan/iec_criteria_5_1_2_notacions_horaries.txt), taula 2 and section 4. The writer gives the 'sistema de quarts o sistema de campanar' ('els quarts es refereixen a l'hora següent', 'són dos quarts de nou del vespre') because the document says of it 'té un gran abast al Principat de Catalunya' and 'sempre s'ha ensenyat aquesta notació i és la que hem de continuar recomanant'. The standard of the document for the other territories (the 'notació general formal', 'són les vuit i cinc minuts') is left out except for the minutes before the first quarter. The quarter forms are those of the table for 20.15, 20.20, 20.30, 20.40, 20.45, 20.50 and 20.55: 'és un quart de nou del vespre', 'és un quart de nou del vespre i cinc minuts', 'són dos quarts de nou del vespre', 'són dos quarts de nou del vespre i deu minuts', 'són tres quarts de nou del vespre', 'són tres quarts de nou del vespre i cinc minuts', 'són tres quarts de nou del vespre i deu minuts'. The minutes 20, 40, 50 and 55 keep the minutes after the quarters, and the other minutes after 14 read as the digits style ('vuit hores i setze'). The minutes 1 to 14 name the hour: table 1, 'les 5.14 h són les cinc i catorze de la matinada', 'les 5.07 h i les 5.08 són, respectivament, les cinc i set i les cinc i vuit', and table 2, 'són les vuit i cinc minuts / són les vuit i cinc', 'són les vuit i deu'. The writer omits the word 'minuts' there, as the gold row ca-122 and the table 1 text do.",
   "The article before a time ('són les', 'és la', 'a les') is not the writer's. The text of the document, section 5.3, adds 'a' or 'quan' to the time, and its footnote 5 says that 'l'article definit femení singular no s'apostrofa davant el mot una quan designa l'hora'. The preposition 'de' of a quarter is part of the phrase and takes the elided form before 'una' and 'onze': 'un quart d'una de la matinada', 'tres quarts d'onze de la nit' (table 1).",
@@ -46,6 +48,8 @@
  "and": "i",
  "hour_gender": "feminine",
  "count_gender": null,
+ "year_era": {"bc": "{year} abans de Crist"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "year_final": {"un": "u", "vint-i-un": "vint-i-u", "trenta-un": "trenta-u", "quaranta-un": "quaranta-u", "cinquanta-un": "cinquanta-u", "seixanta-un": "seixanta-u", "setanta-un": "setanta-u", "vuitanta-un": "vuitanta-u", "noranta-un": "noranta-u"},
  "zero_is_plural": true,
