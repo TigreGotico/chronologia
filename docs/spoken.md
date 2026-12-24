@@ -216,7 +216,7 @@ print(spoken_time("da", 12, 0, clock="12h", period=True))                    # m
 
 ## Catalan
 
-Catalan dates join the day, the month and the year with `de`, and `d'` stands before a month that starts with a vowel: `u d'abril de dos mil vint-i-sis`. The day is a cardinal, and the days 1, 21 and 31 end in `u`, as does a year such as 2001 (`dos mil u`). The article (`el`) belongs to the text around the date. The phrase style is the quarter system, in which the quarters count toward the next hour: `un quart de nou` is 8:15, `dos quarts de nou` is 8:30 and `tres quarts de nou` is 8:45. The minutes 20, 40, 50 and 55 keep the minutes after the quarters (`dos quarts de nou i deu minuts`), the minutes 1 to 14 name the hour (`vuit i cinc`), and every other minute reads as the digits style (`vuit hores i setze`). The article before a time (`les`, `la`) belongs to the text around the time. The day period depends on the minute and follows the IEC table: 5:14 is `de la matinada` and 5:15 is `del matí`. The `units` style gives the international notation, `vint hores i cinc minuts`. The Valencian and Balearic forms (`les vuit i mitja`, `les nou menys quart`) are not written.
+Catalan dates join the day, the month and the year with `de`, and `d'` stands before a month that starts with a vowel: `u d'abril de dos mil vint-i-sis`. The day is a cardinal, and the days 1, 21 and 31 end in `u`, as does a year such as 2001 (`dos mil u`). The article (`el`) belongs to the text around the date. The phrase style is the quarter system, in which the quarters count toward the next hour: `un quart de nou` is 8:15, `dos quarts de nou` is 8:30 and `tres quarts de nou` is 8:45. The minutes 20, 40, 50 and 55 keep the minutes after the quarters (`dos quarts de nou i deu minuts`), the minutes 1 to 14 name the hour (`vuit i cinc`), and every other minute reads as the digits style (`vuit hores i setze`). The article before a time (`les`, `la`) belongs to the text around the time, except in the standalone form (`les vuit i cinc`, `la una`). A reading that a quarter leads takes no article there: `un quart de nou`. The day period depends on the minute and follows the IEC table: 5:14 is `de la matinada` and 5:15 is `del matí`. The `units` style gives the international notation, `vint hores i cinc minuts`. The Valencian and Balearic forms (`les vuit i mitja`, `les nou menys quart`) are not written.
 
 ```python
 print(spoken_date("ca", day=1, month=4, year=2026))                          # u d'abril de dos mil vint-i-sis
@@ -230,11 +230,13 @@ print(spoken_time("ca", 5, 15, clock="12h", style="phrase", period=True))    # u
 print(spoken_time("ca", 22, 45, clock="12h", style="phrase", period=True))   # tres quarts d'onze de la nit
 print(spoken_time("ca", 5, 14, clock="12h", style="phrase", period=True))    # cinc i catorze de la matinada
 print(spoken_time("ca", 0, 15, clock="12h", style="phrase", period=True))    # un quart d'una de la matinada
+print(spoken_time("ca", 20, 5, clock="12h", style="phrase", standalone=True))    # les vuit i cinc
+print(spoken_time("ca", 20, 15, clock="12h", style="phrase", standalone=True))   # un quart de nou
 ```
 
 ## Galician
 
-Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has three forms that a source shows: `en punto` after a whole hour (`dez en punto`), `e cuarto` for the minute 15 and `e media` for the minute 30. `E media` has a learner-tier source only. With a day period the whole hour has no `en punto` (`dez da mañá`). Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `menos cuarto` and `menos vinte e cinco` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
+Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`), and only the standalone form gives its article (`as dez e cuarto`, `a unha`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has three forms that a source shows: `en punto` after a whole hour (`dez en punto`), `e cuarto` for the minute 15 and `e media` for the minute 30. `E media` has a learner-tier source only. With a day period the whole hour has no `en punto` (`dez da mañá`). Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `menos cuarto` and `menos vinte e cinco` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("gl", day=1, month=5, year=2026))                          # un de maio de dous mil vinte e seis
@@ -247,6 +249,7 @@ print(spoken_time("gl", 10, 15, clock="12h", style="phrase"))                # d
 print(spoken_time("gl", 14, 30, clock="12h", style="phrase", period=True))   # dúas e media da tarde
 print(spoken_time("gl", 10, 0, clock="12h", style="phrase", period=True))    # dez da mañá
 print(spoken_time("gl", 8, 25, clock="12h", style="phrase"))                 # oito vinte e cinco
+print(spoken_time("gl", 10, 15, clock="12h", style="phrase", standalone=True))   # as dez e cuarto
 ```
 
 ## Swedish
@@ -358,7 +361,7 @@ print(spoken_time("an", 14, 30, clock="12h", style="phrase", period=True))   # m
 
 ## Asturian
 
-Asturian dates join the day, the month and the year with `de`, and `d'` stands before a month or a year that starts with a, e, i or o: `un d'abril`. The day is a cardinal, and day 1 is `un`. The article before a date or a time (`les`, `la`) belongs to the text around it. The writer has no units style. The phrase style gives a form for the minutes 15 (`y cuartu`), 30 (`y media`) and 45 (`menos cuartu`, with the next hour), and the bare hour for a whole hour. The other minutes read the hour and the minutes, with `cero` before 1 to 9. On the 24-hour clock a whole hour takes `hores`, and the hour 1 stays `una`. The day period follows the hour: `de la madrugada`, `de la mañana`, `de la tarde` and `de la nueche`. The clock forms rest on wiki-tier sources, listed in `chronologia/locale/ast/spoken.json`.
+Asturian dates join the day, the month and the year with `de`, and `d'` stands before a month or a year that starts with a, e, i or o: `un d'abril`. The day is a cardinal, and day 1 is `un`. The article before a date or a time (`les`, `la`) belongs to the text around it, except in the standalone time, which gives it (`les siete`, `la una menos cuartu`). The writer has no units style. The phrase style gives a form for the minutes 15 (`y cuartu`), 30 (`y media`) and 45 (`menos cuartu`, with the next hour), and the bare hour for a whole hour. The other minutes read the hour and the minutes, with `cero` before 1 to 9. On the 24-hour clock a whole hour takes `hores`, and the hour 1 stays `una`. The day period follows the hour: `de la madrugada`, `de la mañana`, `de la tarde` and `de la nueche`. The clock forms rest on wiki-tier sources, listed in `chronologia/locale/ast/spoken.json`.
 
 ```python
 print(spoken_date("ast", day=1, month=5, year=2026))                          # un de mayu de dos mil ventiséis
@@ -375,6 +378,7 @@ print(spoken_time("ast", 12, 45, clock="12h", style="phrase"))                # 
 print(spoken_time("ast", 2, 10, clock="12h", style="phrase"))                 # dos diez
 print(spoken_time("ast", 19, 0, clock="12h", style="phrase", period=True))    # siete de la tarde
 print(spoken_time("ast", 23, 45, clock="12h", style="phrase", period=True))   # doce menos cuartu de la nueche
+print(spoken_time("ast", 12, 45, clock="12h", style="phrase", standalone=True))   # la una menos cuartu
 ```
 
 ## Occitan
@@ -684,7 +688,7 @@ print(writes("mwl"))                                                   # False
 
 ## The form that stands alone
 
-The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
+The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, Catalan, Galician, Asturian and Mirandese, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
 
 ```python
 print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))      # las siete y cinco
@@ -698,7 +702,7 @@ print(spoken_time("mwl", 18, 30, clock="12h", standalone=True))                 
 print(spoken_time("mwl", 12, 0, standalone=True))                                   # meidie
 ```
 
-A phrase that holds its own article (`veinte para las siete`) takes no other article. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading. In Mirandese the standalone time takes the article (`las seis i meia`, `la ũa`), except a reading led by `meidie` or `meia nuite`; a standalone date that names a day, a month or a year raises `UnsupportedForm`, and a weekday alone reads (`demingo`).
+A phrase that holds its own article (`veinte para las siete`) takes no other article, and a Catalan phrase that a quarter leads (`un quart de nou`) takes none. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading. In Mirandese the standalone time takes the article (`las seis i meia`, `la ũa`), except a reading led by `meidie` or `meia nuite`; a standalone date that names a day, a month or a year raises `UnsupportedForm`, and a weekday alone reads (`demingo`).
 
 ## A year
 
@@ -754,7 +758,8 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
-| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. A key can also be a whole reading: Finnish `keskiyö` has an empty article. |
+| `duration` | The words of `spoken_duration`. `units` maps `day`, `hour`, `minute` and `second` to the `gender` of the noun and to one pattern for each plural category (`zero`, `one`, `two`, `few`, `many`, `other`), where `{0}` is the number: `{0} hora`. A pattern with no `{0}` holds the count itself. `plural` is a list of `[category, condition]` pairs, and the first condition that a count meets gives the category. In a condition, `in` lists the ranges of the count, or of its remainder by `mod`; `not_mod_100` lists the remainders by 100 that do not meet it; `min` is the lowest count. A count that meets no condition takes `other`. With no `plural`, the count 1 takes `one`. `million_of` gives a whole number of millions the category `many`. `joiner` goes between the parts (default: a space). `rounding` `truncate` drops the fraction of a second. `refuse_ending` lists the endings of a number word that raise `UnsupportedForm`. A category with no pattern raises it too, so a category name outside CLDR refuses a set of counts: Arabic `tail_1_2` holds the counts above 100 that end in 01 or 02. A language with no `duration` key also raises it. |
+| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`, Galician `a unha`, `as sete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. A key can also be a whole reading: Finnish `keskiyö` has an empty article. |
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
