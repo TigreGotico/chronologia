@@ -1663,6 +1663,18 @@ def _roll_after(span, start, step):
     return DateSpan(span.start + n * step, span.end + n * step)
 
 
+def _weekdays_read(sub, pieces, spec):
+    """The weekdays that a range end read in ``sub``, where ``pieces`` holds the
+    offsets of the words it used.  A weekday after a comma or a full stop is
+    not one: "from monday 10pm to 6am, friday off"."""
+    ends = next((k for k, t in enumerate(sub) if k and t.break_before),
+                len(sub))
+    sub = sub[:ends]
+    return {spec.weekdays[t.text] for t in sub if t.text in spec.weekdays
+            and t.char_start is not None
+            and any(lo <= t.char_start < hi for lo, hi in pieces)}
+
+
 def _dateless_clock(sub, spec):
     """True when the slice names *only* an hour (plus its meridiem).
 
@@ -1874,8 +1886,14 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
             ls, rs = (_rebase(ls, rs.start), rs) if move_left \
                 else (ls, _rebase(rs, ls.start))
             if ls.start < rs.end <= ls.start + day:
+                # two weekdays are the ends of a range of days: "from monday
+                # at 9 to friday at 10" ends four days later
+                starts = _weekdays_read(left_tok, lpieces, spec)
+                ends = _weekdays_read(right_tok, rpieces, spec)
+                apart = ((min(ends) - min(starts)) % 7 * day
+                         if starts and ends else timedelta(0))
                 rem = " ".join(p for p in (lrem, rrem) if p).strip()
-                return (DateSpan(ls.start, rs.end), rem,
+                return (DateSpan(ls.start, rs.end + apart), rem,
                         join_extents(lext, rext),
                         RangeBound(lspan, lrem, lpieces),
                         RangeBound(rspan, rrem, rpieces))
@@ -2228,7 +2246,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             start = earlier[0].start
             left = (earlier[0], earlier[1]) + left[2:]
     if right[2] == "clock":
-        end = _roll_after(right_span, start, timedelta(days=1)).end
+        # a clock or a day part on another weekday than the start recurs each
+        # week: "from monday 9am to friday 10am" ends on the friday
+        ends_on = _weekdays_read(right_tok, right[5], spec)
+        weekly = (ends_on and not left_bare_clock
+                  and not ends_on & _weekdays_read(left_tok, left[5], spec))
+        end = _roll_after(right_span, start,
+                          timedelta(days=7 if weekly else 1)).end
     elif right[2] == "weekday" and (monthly is None
                                     or monthly(right_tok) is None):
         end = _roll_after(right_span, start, timedelta(days=7)).end
