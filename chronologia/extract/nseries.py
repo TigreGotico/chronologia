@@ -419,11 +419,11 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     parts_words = of_words - locale_words(spec.lang, "marker_at.", *LENGTH_LEADS)
     n = len(tokens)
 
-    def _is_fraction(count, written):
-        """Is ``count`` a fraction: "5/4", "quattro terzi", "sei terzi"? The hour and its
-        part "cinque e mezza" is none."""
-        words = written.lower().split()
-        return (not count.is_integer() or "/" in written
+    def _is_fraction(count):
+        """Is the written ``count`` a fraction: "5/4", "1.5", "quattro terzi"? The clocks
+        "17,30" and "cinque e mezza" are none."""
+        words = count.lower().split()
+        return (re.search(r"/|^\d+[.,]\d$", count) is not None
                 or len(words) > 1 and and_words.isdisjoint(words))
 
     def _read_scale(k):
@@ -744,7 +744,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if (count_tok is not None and not 0 < counted < 1
                 and between & indef
                 and not (between & parts_words and _is_fraction(
-                    counted, text[count_tok.char_start:tokens[adjacent - 1].char_end]))
+                    text[count_tok.char_start:tokens[adjacent - 1].char_end]))
                 and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent
             continue

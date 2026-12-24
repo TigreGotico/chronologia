@@ -222,6 +222,7 @@ def test_nb_article_starts_a_count_of_its_own(text, start, length):
     ("riunione alle dieci e un quarto un'ora", "it", (9, 10, 15)),
     ("riunione alle 17 di un'ora", "it", (9, 17, 0)),
     ("riunione alle 17, di un'ora", "it", (9, 17, 0)),
+    ("riunione alle 17,30 di un'ora", "it", (9, 17, 0)),
     ("riunione alle cinque e mezza di un'ora", "it", (9, 17, 30)),
     ("gearkomste om 5 fan in oere", "fy", (9, 17, 0)),
     ("lunch at 12.30, an hour", "en", (9, 12, 30)),
