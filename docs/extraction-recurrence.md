@@ -116,10 +116,12 @@ assert extract_duration(text, "en").duration == timedelta(days=2, hours=12)
 
 "Every two and a half years" in words is 30 whole months, so it gives `FREQ=MONTHLY;INTERVAL=30`. "Every 2.5 years" gives no rule. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`.
 
-Some phrases still give a wrong rule, with the unread words in the remainder. Do not use a rule when its remainder holds a fraction, an interval or a weekday. Other words, such as the title of an event, do no harm.
+Some phrases still give a wrong rule. Do not use a rule when its remainder holds a time word: a date, a weekday, an interval, a fraction or a length. "Every day starting march 1 for a month" gives `FREQ=DAILY`, which has no end, and leaves "starting march 1 for a month". "Every 2 weeks on the 5th" leaves "on the 5th".
+
+An empty remainder does not prove that the rule is right. Dutch *om de twee weken op maandag* (every two weeks on Monday) gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves nothing. Show the rule to the user before you save an event.
 
 - A half after the unit, in several languages: Spanish *cada dos días y medio* gives `FREQ=DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
-- An interval with a weekday can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves "every 2 weeks". Spanish *cada dos semanas los lunes* gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*.
+- An interval with a weekday can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves "every 2 weeks". Spanish *cada dos semanas los lunes* gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*. Dutch *om de twee weken op maandag* and Portuguese *de duas em duas semanas à segunda* lose the interval and leave nothing.
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 
