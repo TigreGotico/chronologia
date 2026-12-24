@@ -1,5 +1,7 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for pl.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pl, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
   "The preposition before a date or a time ('o', 'do', 'od') is the caller's. A Polish date with a day reads the genitive ordinal of the day and of the year ('pierwszego maja', 'dwa tysiące dwudziestego szóstego roku'), and numtag spells the genitive ordinal; `writes('pl')` is true. The data holds the genitive for the day (the day is the masculine ordinal, as the old date parser lists 'pierwszego', 'piętnastego') and for the year, with 'roku' after it. The months with a day are the genitive ('maja'), the month alone is the nominative ('maj'): Unicode CLDR pl.xml read with Babel 2.19.0 (format wide months stycznia ... grudnia; stand-alone styczeń ... grudzień; weekdays poniedziałek, wtorek, środa, czwartek, piątek, sobota, niedziela). The old writer has no date writer for Polish.",
   "The year alone is the nominative ordinal masculine, as the old writer ('dwa tysiące dwudziesty szósty'); the old writer's source comment names CLDR RBNF pl %spellout-ordinal-masculine. numtag spells it.",
@@ -92,6 +94,8 @@
  "date_joiner": "",
  "hour_gender": "feminine",
  "count_gender": null,
+ "year_era": {"bc": "{year} przed naszą erą"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "hour_form": "ordinal",
  "year_ordinal": {

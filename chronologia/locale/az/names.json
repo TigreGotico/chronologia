@@ -1,0 +1,26 @@
+{
+ "source": "Unicode CLDR 47 ca-gregorian.json for az: the stand-alone wide month and day names.",
+ "months": [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avqust",
+  "sentyabr",
+  "oktyabr",
+  "noyabr",
+  "dekabr"
+ ],
+ "weekdays": [
+  "bazar ertəsi",
+  "çərşənbə axşamı",
+  "çərşənbə",
+  "cümə axşamı",
+  "cümə",
+  "şənbə",
+  "bazar"
+ ]
+}

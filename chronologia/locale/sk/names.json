@@ -1,0 +1,26 @@
+{
+ "source": "Unicode CLDR 47 ca-gregorian.json for sk: the stand-alone wide month and day names.",
+ "months": [
+  "január",
+  "február",
+  "marec",
+  "apríl",
+  "máj",
+  "jún",
+  "júl",
+  "august",
+  "september",
+  "október",
+  "november",
+  "december"
+ ],
+ "weekdays": [
+  "pondelok",
+  "utorok",
+  "streda",
+  "štvrtok",
+  "piatok",
+  "sobota",
+  "nedeľa"
+ ]
+}

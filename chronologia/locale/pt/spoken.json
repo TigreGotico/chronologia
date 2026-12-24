@@ -1,5 +1,6 @@
 {
  "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pt, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pt; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Ciberdúvidas da Língua Portuguesa, 'O de em «um milhão de carros»'). The numbers are numtag's.",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'quinta-feira, vinte e oito de março de dois mil e vinte e quatro'.",
   "Month and weekday names in lowercase: Acordo Ortográfico de 1990, Base XIX 1.º b), 'Nos nomes dos dias, meses, estações do ano: segunda-feira; outubro; primavera' (Papers: Languages/Portuguese/Orthography and Dictionaries/acordo-ortografico-1990-portal.md).",
@@ -23,6 +24,7 @@
  "and": "e",
  "hour_gender": "feminine",
  "count_gender": "masculine",
+ "year_era": {"bc": "{year} antes de Cristo"},
  "year_gender": "masculine",
  "zero_is_plural": true,
  "hour_noun": true,
