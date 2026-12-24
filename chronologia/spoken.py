@@ -19,7 +19,7 @@ from typing import Optional, Union
 
 from numtag import SpokenForm, spell
 
-from chronologia.langtag import resolve_tag
+from chronologia.langtag import locales, resolve_tag
 from chronologia.version import VERSION_STR
 
 _LOCALE_DIR = os.path.join(os.path.dirname(__file__), "locale")
@@ -74,6 +74,17 @@ def _rules(tag: str, form: str) -> tuple:
     if rules is None:
         raise UnsupportedForm(tag, form, "this language")
     return rules, key
+
+
+@lru_cache(maxsize=256)
+def _names(tag: str) -> Optional[tuple]:
+    """(locale, names) of a language with ``names.json``, which has no writer."""
+    language = resolve_tag(tag, "names.json").partition("-")[0]
+    if language not in locales("names.json"):
+        return None
+    path = os.path.join(_LOCALE_DIR, language, "names.json")
+    with open(path, encoding="utf-8") as fh:
+        return language, json.load(fh)
 
 
 def writes(tag: str) -> bool:
@@ -258,7 +269,14 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     before it: "Mittwoch, vierter März".
     With ``now``, a full date that is the day before, the day of or the day
     after ``now`` gives that day word alone: "tomorrow".
+    A language with names and no writer has the day words, a month alone and
+    a weekday alone.
     """
+    named = _names(tag)
+    if named is not None:
+        _check_date(day, month, year, weekday)
+        _refuse(tag, "date", case=case, declension=declension)
+        return _named_date(tag, *named, day, month, year, weekday, now)
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
     if standalone and rules.get("refuse_standalone_date") \
@@ -309,20 +327,32 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             if standalone and date else " "
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
-    if now is not None and None not in (day, month, year):
-        away = (Date(year, month, day)
-                - Date(now.year, now.month, now.day)).days
-        if away in (-1, 0, 1):
-            return _day_word(tag, away)
-    return date
+    return _day_word(_base_tag(tag)[0], day, month, year, now) or date
 
 
-def _day_word(tag: str, away: int) -> str:
-    """The first surface of the reader's ``named_day_<away>.voc``, which is the standard form."""
-    path = os.path.join(_LOCALE_DIR, _base_tag(tag)[0],
-                        f"named_day_{away}.voc")
-    if not os.path.exists(path):
-        raise UnsupportedForm(tag, "date", "a relative day")
+def _named_date(tag: str, language: str, names: dict, day: Optional[int],
+                month: Optional[int], year: Optional[int],
+                weekday: Optional[int], now: Optional[Date]) -> str:
+    """The day word, the month alone or the weekday alone."""
+    word = _day_word(language, day, month, year, now)
+    if word is not None:
+        return word
+    if day is not None or year is not None:
+        raise UnsupportedForm(tag, "date", "a day or a year")
+    return names["weekdays"][weekday] if month is None \
+        else names["months"][month - 1]
+
+
+def _day_word(language: str, day: Optional[int], month: Optional[int],
+              year: Optional[int], now: Optional[Date]) -> Optional[str]:
+    """The word for the day before, of or after ``now``: the first surface of
+    the reader's ``named_day_<away>.voc``, which is the standard form."""
+    if now is None or None in (day, month, year):
+        return None
+    away = (Date(year, month, day) - Date(now.year, now.month, now.day)).days
+    if away not in (-1, 0, 1):
+        return None
+    path = os.path.join(_LOCALE_DIR, language, f"named_day_{away}.voc")
     with open(path, encoding="utf-8") as fh:
         return next(line.strip() for line in fh
                     if line.strip() and not line.startswith("#"))
@@ -673,10 +703,21 @@ def _time(tag: str, hour: int, minute: int, second: Optional[int],
 
 def spoken_year(tag: str, year: int, *, ordinal: bool = False,
                 case: Optional[str] = None,
-                declension: Optional[str] = None) -> str:
-    """The spoken form of a year from 1 to 9999."""
+                declension: Optional[str] = None,
+                era: Optional[str] = None) -> str:
+    """The spoken form of a year from 1 to 9999.
+
+    ``era`` "bc" adds the name of the era before Christ, on its side of the year.
+    """
     rules, base = _rules(tag, "year")
     _check_year(year)
+    if era is not None:
+        if era != "bc":
+            raise ValueError(f"unknown era {era!r}")
+        if "year_era" not in rules:
+            raise UnsupportedForm(tag, "year", f"the era {era!r}")
+        return rules["year_era"][era].format(year=spoken_year(
+            tag, year, ordinal=ordinal, case=case, declension=declension))
     if ordinal:
         raise UnsupportedForm(tag, "year", "an ordinal year")
     if "year_ordinal" in rules:

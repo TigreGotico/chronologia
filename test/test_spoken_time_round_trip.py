@@ -1,8 +1,8 @@
 """Read each clock time that ``spoken_time`` writes again with ``extract_timespan``.
 
-A reading passes when the start of the span has the hour and the minute that
-the writer got. The known misses are in
-test/data/spoken_time_round_trip_misses.json. A new miss fails
+The grid holds the 12-hour clock with a day period. A reading passes when the
+start of the span has the hour and the minute that the writer got. The known
+misses are in test/data/spoken_time_round_trip_misses.json. A new miss fails
 ``test_no_new_miss``; a stored miss that reads right fails
 ``test_no_stale_miss``. Regenerate the file with:
 
@@ -98,6 +98,29 @@ def test_no_stale_miss(tag):
 
 def test_stored_tags_are_written():
     assert set(_stored()) <= set(TAGS)
+
+
+ISSUE = "https://github.com/TigreGotico/chronologia/issues/1993"
+#: The standalone 24-hour digits forms that read back, by language.
+READ_24H = {"ca": {(0, 0), (1, 0), (13, 0), (23, 0)},
+            "gl": {(0, 0), (1, 0)}}
+CLOCKS_24H = [(hour, minute) for hour in (0, 1, 13, 23)
+              for minute in (0, 5, 30, 45)]
+
+
+@pytest.mark.parametrize("language,clock", [
+    pytest.param(language, clock, marks=() if clock in reads else
+                 pytest.mark.xfail(strict=True, raises=AssertionError,
+                                   reason=ISSUE))
+    for language, reads in READ_24H.items() for clock in CLOCKS_24H])
+def test_standalone_24h_reads_back(language, clock):
+    text = spoken_time(language, *clock, standalone=True)
+    assert _read(text, language) == clock
+
+
+@pytest.mark.parametrize("clock", CLOCKS_24H)
+def test_standalone_24h_has_no_asturian_reading(clock):
+    assert _read(spoken_time("ast", *clock, standalone=True), "ast") is None
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--update"]:
