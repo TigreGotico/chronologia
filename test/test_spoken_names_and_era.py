@@ -105,14 +105,7 @@ def test_the_era_stands_on_its_side_of_the_year(tag, words):
     assert spoken_year(tag, 44, era="bc") == words
 
 
-NOT_READ = {"ca", "el", "en", "es-CO", "eu", "fi", "gl", "hu", "id", "pt-BR", "ru", "tr", "uk"}
-
-
-@pytest.mark.parametrize("tag", [
-    pytest.param(tag, marks=pytest.mark.xfail(strict=True, reason="#1989: the reader has no full era name"))
-    if tag in NOT_READ else tag
-    for tag, _ in ERA
-])
+@pytest.mark.parametrize("tag", [tag for tag, _ in ERA])
 def test_the_reader_reads_the_era_back(tag):
     found = extract_timespan(spoken_year(tag, 44, era="bc"), tag, datetime(2026, 12, 31, 12))
     assert found is not None and found.span.start.year == -43

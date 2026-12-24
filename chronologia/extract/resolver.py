@@ -2119,11 +2119,10 @@ class Resolver:
         https://esu.com.ua/article-14754); the ``bare_number_counts_centuries``
         guard names the languages that write the mark ("MÖ 3. yüzyıl").
         """
-        if unit.text in self.spec.plural_units:
-            return True
+        # an ordinal names the last of a pair too: "the 5th and 4th centuries"
         if number.index > unit.index or number.ordinal or number.trailing_dot:
             return False
-        if number.mention is not None:
+        if unit.text in self.spec.plural_units or number.mention is not None:
             return True
         # a Roman numeral keeps its capital, and a written suffix ("3-cü")
         # stands between the number and the unit

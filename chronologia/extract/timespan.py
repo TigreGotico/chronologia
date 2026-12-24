@@ -47,6 +47,7 @@ from chronologia.extract.matcher import (ConstructionMatcher,
                                          week_idiom_state)
 from chronologia.extract.model import (LangSpec, Reason, Resolution, Token)
 from chronologia.extract.normaliser import TemporalNormaliser
+from chronologia.extract.numfold_roman import _candidate_value
 from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           fold_tokens, join_extents,
                                           prematch_tokens, render_remainder,
@@ -546,8 +547,9 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k == 1 and tokens[p].text not in own \
                 and fold_tokens((tokens[p],), spec, text)[0].is_number:
             k = 0
-        # the "до" of "до н. э." is part of the era mark
-        if k and _connector_span("bc", tokens, p, spec):
+        # the "до" of "до н. э." and the "a" of "a. C." are parts of the mark
+        if k and (_connector_span("bc", tokens, p, spec)
+                  or (len(tokens[p].text) == 1 and tokens[p].trailing_dot)):
             k = 0
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
@@ -2093,12 +2095,57 @@ def _lend_era(bare, donor, spec):
     if (sum(t.is_number for t in bare) != 1
             or not all(t.is_number or t.text in glue for t in bare)):
         return None
+    if sum(t.is_number for t in donor) != 1:
+        return None             # "del 5 al 12 de marzo del 44 a. C."
     for i in range(1, len(donor)):
-        if i + _connector_span("bc", donor, i, spec) == len(donor):
-            return tuple(bare) + tuple(
-                Token(text=t.text, raw=t.raw, index=-1 - k)
-                for k, t in enumerate(donor[i:]))
+        mark = " ".join(t.text for t in donor[i:])
+        # the letters of "a. C." are not joined before the number fold
+        glued = mark.replace(" ", "")
+        if glued in spec.connectors.get("bc", ()):
+            mark = glued
+        elif i + _connector_span("bc", donor, i, spec) != len(donor):
+            continue
+        return tuple(bare) + tuple(
+            Token(text=w, raw=w, index=-1 - k)
+            for k, w in enumerate(mark.split()))
     return None
+
+
+def _closed_by_number(sub, ep, to_surf, spec, text):
+    """Whether a "to" word joins two numbers in the words after "since":
+    "с 27 года до н. э. по 14 год н. э.", "desde el año 100 hasta el año 44".
+
+    Only year and century words, articles and era marks may stand beside the
+    numbers, so "since I moved to 3 schools" is no range.  A "to" word that the
+    endpoint ``ep`` reads itself ("since ten to five") joins nothing.
+    """
+    tokens = fold_tokens(tuple(sub), spec, text)
+    glue = (spec.connectors.get("year_word", frozenset())
+            | spec.connectors.get("article", frozenset())
+            | spec.scope_units.keys())
+
+    def number_ends(i):
+        # the end of the year or century that starts at ``i``, or None
+        found = False
+        while i < len(tokens):
+            era = max(_connector_span("bc", tokens, i, spec),
+                      _connector_span("ad", tokens, i, spec))
+            if (tokens[i].is_number
+                    or _candidate_value(tokens[i], text) is not None):
+                found = True
+            elif not (tokens[i].text in glue or era):
+                break
+            i += era or 1
+        return i if found else None
+
+    split = number_ends(0)
+    if split is None or split == len(tokens) or any(
+            cs <= tokens[split].char_start < ce for cs, ce in ep[3]):
+        return False
+    after = split
+    while after < len(tokens) and _match_conn_at(tokens, after, to_surf):
+        after += _match_conn_at(tokens, after, to_surf)
+    return after > split and number_ends(after) is not None
 
 
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
@@ -3110,6 +3157,8 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
     until_surf = _conn_surfaces(spec, "until", _RANGE_UNTIL)
     since_surf = _conn_surfaces(spec, "since", _RANGE_SINCE)
     from_surf = _conn_surfaces(spec, "from", _RANGE_FROM)
+    to_surf = _conn_surfaces(
+        spec, "to", _RANGE_TO + tuple(spec.connectors.get("until", ())))
 
     def endpoint(sub):
         return (_resolve_endpoint(text, sub, engine, anchor, scale_mode=scale_mode)
@@ -3204,6 +3253,9 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         ep = (since_endpoint if build is since_span else endpoint)(tokens[k:])
         if clause_break(ep, tokens[k:]):
             return None
+        if (ep is not None and build is since_span
+                and _closed_by_number(tokens[k:], ep, to_surf, spec, text)):
+            return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
 
@@ -3286,8 +3338,6 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         # owns ("from quarter to five"); half of it must never be rebuilt as an
         # open span.  The marker's own tokens are exempt: the Iberian "a partir
         # de" contains the very "a" that is the "to" word.
-        to_surf = _conn_surfaces(
-            spec, "to", _RANGE_TO + tuple(spec.connectors.get("until", ())))
 
         def guarded(ep, sub):
             if any(_match_conn_at(sub, i, to_surf) for i in range(len(sub))):

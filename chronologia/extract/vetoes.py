@@ -1584,21 +1584,25 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
-def _era_mark_before_century_veto(tokens, match, spec) -> bool:
-    """True when the number after a BC mark counts a century or a millennium:
-    "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə".
+def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
+    """True when the number after a BC mark counts another unit than the year:
+    "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
 
-    The case forms of the noun are in ``marker_century_case.voc``.
+    The case forms of the century and millennium nouns are in
+    ``marker_century_case.voc``.
     """
     e = match.span[1]
     if match.construction != "era_bc" or not tokens[e - 1].is_number:
         return False
     if e + 1 < len(tokens) and tokens[e - 1].trailing_hyphen:
         e += 1                  # the ordinal suffix of "18-ci"
-    return (e < len(tokens)
-            and (tokens[e].text in spec.connectors.get("century_case", ())
-                 or spec.scope_units.get(tokens[e].text)
-                 in ("century", "millennium")))
+    if e >= len(tokens):
+        return False
+    noun = tokens[e]
+    return (noun.text in spec.connectors.get("century_case", ())
+            or spec.scope_units.get(noun.text) in ("century", "millennium")
+            or (not noun.break_before
+                and spec.units.get(noun.text, "year") != "year"))
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
@@ -1619,7 +1623,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
             or _stray_year_zero_veto(tokens, match, spec)
-            or _era_mark_before_century_veto(tokens, match, spec)
+            or _era_mark_before_unit_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)

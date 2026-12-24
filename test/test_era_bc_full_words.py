@@ -56,6 +56,7 @@ def read(text, lang):
     ("uk", "44 до нової ери"),
     ("tr", "milattan önce 44"),
     ("tr", "milattan önce 44 yılı"),
+    ("tr", "milattan önce 44 yıl"),
     ("tr", "İsa'dan önce 44"),
     ("an", "44 antes de Cristo"),
     ("mwl", "44 antes de Cristo"),
@@ -85,6 +86,8 @@ def read(text, lang):
     ("nl", "44 vóór gewone jaartelling"),
     ("ro", "44 înaintea erei noastre"),
     ("sl", "44 pred Kristusom"),
+    ("sl", "štiriinštirideset pred Kristusom"),
+    ("bg", "четиресет и четвърта година преди Христа"),
     ("sv", "44 före vår tideräkning"),
     ("vi", "44 trước Chúa Giáng Sinh"),
 ])
@@ -188,10 +191,48 @@ def test_an_english_date_takes_the_full_words(text):
     ("ru", "с 100 года по 44 год до н. э."),
     ("ru", "с 100 года до н. э. по 44 год до н. э."),
     ("uk", "з 100 року по 44 рік до н. е."),
+    ("es", "desde el año 100 hasta el año 44 a. C."),
+    ("es", "del año 100 a. C. al año 44 a. C."),
+    ("pt", "desde o ano 100 até o ano 44 a.C."),
+    ("gl", "desde o ano 100 ata o ano 44 a.C."),
 ])
 def test_a_range_of_bc_years(lang, text):
     assert read(text, lang) == (
         (AstroDate(-99, 1, 1), AstroDate(-42, 1, 1)), "")
+
+
+@pytest.mark.parametrize("text,first,last,left", [
+    # the Nth century BC runs from 1 - 100 N to 1 - 100 (N - 1)
+    ("between the 5th and 3rd centuries BC", -499, -199, ""),
+    ("from the 6th to the 4th centuries BC", -599, -299, ""),
+    ("from the 3rd to the 1st millennia BC", -2999, 1, ""),
+    ("the 5th and 4th centuries BC", -399, -299, "the 5th and"),
+])
+def test_an_ordinal_before_a_plural_century(text, first, last, left):
+    assert read(text, "en") == (
+        (AstroDate(first, 1, 1), AstroDate(last, 1, 1)), left)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "с 27 года до н. э. по 14 год н. э."),
+    ("ru", "с III по I век до н. э."),
+    ("ru", "со 100 года по 44 год до н. э."),
+    ("uk", "з 27 року до н. е. по 14 рік н. е."),
+    ("nl", "sinds het jaar 100 tot het jaar 44 v.Chr."),
+])
+def test_a_closed_range_never_runs_to_the_anchor(lang, text):
+    found = extract_timespan(text, lang, ANCHOR)
+    assert found is None or found.span.end != AstroDate.from_datetime(ANCHOR)
+
+
+@pytest.mark.parametrize("lang,text,start,left", [
+    ("en", "since 44 before Christ", -43, ""),
+    ("en", "since 2019 through thick and thin", 2019,
+     "through thick and thin"),
+])
+def test_an_open_range_stays_open(lang, text, start, left):
+    assert read(text, lang) == (
+        (AstroDate(start, 1, 1), AstroDate.from_datetime(ANCHOR)), left)
 
 
 def _year(number):
@@ -264,6 +305,25 @@ def test_a_clause_about_christ_is_no_era():
         _year(2030))
 
 
+@pytest.mark.xfail(strict=True, reason="chronologia#2023")
+@pytest.mark.parametrize("lang,text", [
+    ("en", "page 44 before Christ appears"),
+    ("en", "There were 12 before Christ chose them"),
+    ("es", "eran 12 antes de Cristo"),
+    ("tr", "İsa'dan önce 12 kişi"),
+    ("hu", "Krisztus előtt 12 ember"),
+])
+def test_a_count_beside_the_era_name_is_no_year(lang, text):
+    assert extract_timespan(text, lang, ANCHOR) is None
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2038")
+def test_a_weekday_of_a_month_of_this_year():
+    # 1 May 2026 is a Friday, so the first Monday is 4 May
+    assert read("перший понеділок травня в цьому році", "uk") == (
+        (AstroDate(2026, 5, 4), AstroDate(2026, 5, 5)), "")
+
+
 @pytest.mark.xfail(strict=True, reason="chronologia#2022")
 def test_a_first_name_that_is_a_month():
     assert read("Julio César murió en el año 44 antes de Cristo", "es") == (
@@ -276,6 +336,7 @@ def test_a_first_name_that_is_a_month():
     ("eu", "K.a. 753 mendeku bat", -752, "mendeku bat"),
     ("hu", "Kr. e. 44 százados", -43, "százados"),
     ("tr", "MÖ 44 yüzyıllık", -43, "yüzyıllık"),
+    ("hu", "Krisztus előtt 44 évvel", -43, "évvel"),
     ("et", "eKr 44 sajandivahetus", -43, "sajandivahetus"),
     ("fi", "eKr. 44 vuosisatainen", -43, "vuosisatainen"),
 ])
@@ -291,7 +352,14 @@ def test_two_days_before_christmas():
 @pytest.mark.parametrize("lang,text", [
     ("en", "44 days before"),
     ("en", "3 centuries before Christ"),
+    ("en", "3 centuries BC"),
     ("en", "2 millennia before Christ"),
+    ("tr", "İsa'dan önce 3 gün"),
+    ("tr", "milattan önce 3 hafta"),
+    ("hu", "Krisztus előtt 3 nappal"),
+    ("hu", "Krisztus előtt 3 órával"),
+    ("eu", "Kristo aurretik 3 egun"),
+    ("az", "eramızdan əvvəl 3 gün"),
     ("es", "2 siglos antes de Cristo"),
     ("uk", "три століття до нашої ери"),
     ("tr", "milattan önce 3 yüzyıl"),
