@@ -568,11 +568,14 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         # the unit noun: "om 8 uur", "à 8 heures"
         nonlocal clock_spans
         if clock_spans is None:
-            clock_spans = [m.span for m in engine.matcher.match(tokens, None)
-                           if m.construction == "clock_time"]
-        return (any(start < count_at and unit_at < end
-                    for start, end in clock_spans)
-                and not engine.matcher.counts_hours(tokens, count_at))
+            clock_spans = [
+                m.span for m in engine.matcher.match(tokens, None)
+                if m.construction == "clock_time"
+                and not ("HOUR" in m.slots and engine.matcher.counts_hours(
+                    tokens, m.slots["HOUR"].index))]
+        return (engine.matcher.opens_range(tokens, count_at)
+                or any(start < count_at and unit_at < end
+                       for start, end in clock_spans))
 
     plurals = spec.connectors.get("unit_plural", frozenset())
     list_words = and_words | {"-", "\u2013"} | {

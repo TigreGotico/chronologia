@@ -149,6 +149,7 @@ def test_hour_word_is_the_24_hour_clock(lang, text, want):
      "treinta o cuarenta personas"),
     ("ca", "a les vuit i vint estudiants", (1, 8, 0), "i vint estudiants"),
     ("ca", "les quatre i cinc estrelles", (1, 4, 0), "i cinc estrelles"),
+    ("ca", "a les 5 i 15 de maig", (1, 5, 0), "i 15 de maig"),
     ("gl", "ás tres vinte estudantes", (1, 3, 0), "vinte estudantes"),
     ("es", "a las ocho treinta minutos", (1, 8, 0), "treinta minutos"),
     # no clock lead before the article: the hours stay in the remainder
@@ -222,6 +223,8 @@ def test_article_alone_keeps_the_length(lang, text, want):
 @pytest.mark.parametrize("lang,text", [
     ("es", "a las ocho horas"), ("es", "son las doce horas"),
     ("gl", "ás dezaoito horas"),
+    ("es", "de las 8 horas a las 17 horas"),
+    ("gl", "das nove horas ás catorce horas"),
 ])
 def test_clock_is_no_length(lang, text):
     assert extract_duration(text, lang) is None

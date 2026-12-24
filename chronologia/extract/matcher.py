@@ -691,6 +691,7 @@ def _minutes_close_clause(tokens: Tuple[Token, ...], end: int) -> bool:
     end += zero
     minute = tokens[end]
     if (not minute.is_number or minute.ordinal
+            or minute.trailing_currency or minute.trailing_percent
             or minute.value not in (range(1, 10) if zero else range(10, 60))):
         return False
     return end + 1 == len(tokens) or tokens[end + 1].break_before
@@ -1606,7 +1607,28 @@ class ConstructionMatcher:
                 and tokens[hour - 1].text in words.get("article", ())
                 and not (hour > 1
                          and tokens[hour - 2].text in words.get("at", ()))
-                and not self._states_hour(tokens, hour))
+                and not self._states_hour(tokens, hour)
+                and not self.opens_range(tokens, hour))
+
+    def opens_range(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the hour with the clock word starts a range of clock
+        times, in a locale with ``hour_word_orders``: "de las 8 horas a las
+        17 horas"."""
+        words = self.spec.connectors
+        of = words.get("of", frozenset()) | words.get("from", frozenset())
+        if (not self._hour_word_orders
+                or all(t.text not in of for t in tokens[max(hour - 2, 0):hour])):
+            return False
+        i = hour + 2
+        while i < len(tokens) and (tokens[i].text in of
+                                   or tokens[i].text in self.spec.weekdays):
+            i += 1
+        if i < len(tokens) and tokens[i].text not in self.spec.hour_articles:
+            if tokens[i].text not in words.get("at", ()):
+                return False
+            i += 1
+        return (i + 1 < len(tokens) and tokens[i + 1].is_number
+                and tokens[i].text in self.spec.hour_articles)
 
     def _hour_word_holds(self, tokens: Tuple[Token, ...], start: int,
                          end: int, hour: Token) -> bool:
@@ -1619,7 +1641,7 @@ class ConstructionMatcher:
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to
         the clock: the clause ends, or a word follows that no number counts
-        (``marker_clock_follow.voc``)."""
+        (``clause_clock_follow.voc``)."""
         if end == len(tokens) or tokens[end].break_before:
             return True
         words = self.spec.connectors
@@ -1630,12 +1652,12 @@ class ConstructionMatcher:
             # "a las ocho treinta del lunes"
             return bool(after) and (after[0].text in self.spec.weekdays
                                     or after[0].text in self.spec.dayparts)
-        if (after and tokens[end + 1].is_number
-                and any(text in words.get(key, ())
-                        for key in ("and", "or", "to"))):
+        if text in self.spec.number_joins and after and (
+                tokens[end + 1].is_number
+                or after[0].text in self.spec.clock_fractions):
             # "a las tres treinta o cuarenta personas"
             return False
-        return (text in words.get("clock_follow", ())
+        return (text in self.spec.clock_follow
                 or text in words.get("oclock", ())
                 or text in self.spec.weekdays or text in self.spec.named_days)
 
@@ -1652,7 +1674,7 @@ class ConstructionMatcher:
         article = tokens[hour - 1].text
         if (article in self.spec.conventions.bare_at_markers
                 or (tokens[hour].value != 1
-                    and article not in words.get("hour_article", ()))):
+                    and article not in self.spec.hour_articles)):
             return False
         lead = hour - 2
         if lead >= 0 and tokens[lead].text in words.get("at", ()):

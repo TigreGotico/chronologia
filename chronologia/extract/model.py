@@ -491,6 +491,14 @@ class LangSpec:
     # lead ("20 aquest matí" is a count and a day part).
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The article of an hour above one, alone or joined to its preposition
+    # (gl "as", "ás")
+    hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that can follow a clock time with minutes and that no number counts
+    clock_follow: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that join two numbers which count the same thing ("treinta o
+    # cuarenta personas")
+    number_joins: FrozenSet[str] = field(default_factory=frozenset)
     # Articles that open no clock with minutes: the clock article is another
     # ("el 3 y el 10" are two days).
     clock_not_article: FrozenSet[str] = field(default_factory=frozenset)
