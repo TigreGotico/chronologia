@@ -776,8 +776,9 @@ _WEEK_PHRASE_WORDS = 4
 _TAIL_DATE_WORDS = 4
 
 
-def _read_framed(text, tokens, engine, anchor, scale_mode, band):
-    """``(span, read)``: the clock range of ``tokens`` moved into ``band``."""
+def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
+    """``(span, read)``: the clock range of ``tokens`` moved into ``band``, whose
+    word is right ``after`` the end or before the range."""
     read = _extract_plain_range(text, tokens, engine, anchor, scale_mode)
     if read is None or not all(
             b is not None and b.span.end - b.span.start < timedelta(days=1)
@@ -793,9 +794,9 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band):
             a <= t.char_start and t.char_end <= b for a, b in bound.pieces)],
             engine.spec) is not None for bound in read[3:5])
         # an end written past 12 is on the 24-hour clock, and an end inside
-        # the band is in its half already ("de 8 a 5 de la tarde"): the band
-        # moves nothing
-        if not bare or band.start <= end <= band.end:
+        # the band of its own word is in its half already ("de 8 a 5 de la
+        # tarde"): the band moves nothing
+        if not bare or after and band.start <= end <= band.end:
             return None
     return span, read
 
@@ -837,7 +838,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             got = stop = None
             if after:
                 got = _read_framed(text, tokens[i:lo], engine, anchor,
-                                   scale_mode, band)
+                                   scale_mode, band, after=True)
                 stop = hi
             else:
                 # a daypart before the lead: the range is the shortest slice
@@ -1924,8 +1925,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     if not lefts:
         return None
     # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so a bare
-    # 12 before it that reads as midnight is noon
+    # 12 before it that reads as midnight is noon; the end of "from 12 to 2 at
+    # night" is not past 12
     if (borrow is None and rights[0][0].start.hour >= 13
+            and _bare_hour_pos(right_tok, spec) is None
             and lefts[0][0].start.hour == 0
             and _bare_hour_pos(left_tok, spec, (12, 12)) is not None):
         span = lefts[0][0]

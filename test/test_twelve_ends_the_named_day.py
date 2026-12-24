@@ -90,6 +90,38 @@ def test_range(lang, text, start, end, rest):
     assert read(lang, text) == (start, end, rest)
 
 
+A2330 = datetime(2017, 6, 27, 23, 30)
+TEN_TO_TWO = dt(6, 27, 22), dt(6, 28, 2, 1)
+
+OVER_MIDNIGHT = [
+    # the part of the day puts the start in the evening; an end of 1 to 3 is
+    # after midnight, not 13:00 to 15:00
+    ("en", "from 10 to 2 at night", A13, *TEN_TO_TWO, ""),
+    ("en", "from ten to two at night", A13, *TEN_TO_TWO, ""),
+    ("en", "between 10 and 2 at night", A13, *TEN_TO_TWO, ""),
+    ("en", "party from 10 to 2 at night", A13, *TEN_TO_TWO, "party"),
+    ("en", "from 11 to 1 at night", A13, dt(6, 27, 23), dt(6, 28, 1, 1), ""),
+    ("en", "from 10 to 1 at night", A13, dt(6, 27, 22), dt(6, 28, 1, 1), ""),
+    ("en", "from 9 to 3 at night", A13, dt(6, 27, 21), dt(6, 28, 3, 1), ""),
+    ("en", "from 10 to 2 at night tomorrow", A13,
+     dt(6, 28, 22), dt(6, 29, 2, 1), ""),
+    ("en", "tonight from 10 to 2", A13, *TEN_TO_TWO, ""),
+    ("en", "at night from 10 to 2", A13, *TEN_TO_TWO, ""),
+    ("es", "esta noche de 10 a 2", A13, *TEN_TO_TWO, ""),
+    ("es", "fiesta de 10 a 2 de la noche", A13, *TEN_TO_TWO, "fiesta"),
+    ("es", "de 10 a 2 de la noche", A2330, *TEN_TO_TWO, ""),
+    ("it", "dalle 10 alle 2 di sera", A13, *TEN_TO_TWO, "di"),
+    ("en", "from 12 to 2 at night", A13, dt(6, 28), dt(6, 28, 2, 1), "at night"),
+    # five is in the afternoon already
+    ("es", "de 8 a 5 de la tarde", A13, dt(6, 27, 8), dt(6, 27, 17, 1), ""),
+]
+
+
+@pytest.mark.parametrize("lang, text, anchor, start, end, rest", OVER_MIDNIGHT)
+def test_range_over_midnight(lang, text, anchor, start, end, rest):
+    assert read(lang, text, anchor) == (start, end, rest)
+
+
 def test_range_with_a_title_and_a_day_after_it():
     assert read("de", "Party von 20 Uhr bis 12 Uhr nachts am Freitag")[:2] \
         == FRIDAY_NIGHT
@@ -137,8 +169,17 @@ CLOCKS = [
     ("ms", "jumaat pagi pukul 12", A13, dt(6, 30)),
     # an evening or night word before the clock
     ("es", "el viernes por la noche a las doce", A13, dt(7, 1)),
-    ("de", "heute Nacht um 12:30", A00, dt(6, 27, 0, 30)),
-    ("en", "tonight at 0:30", A00, dt(6, 27, 0, 30)),
+    # just after midnight, the word names the night of the anchor's own day
+    # (ruling 10), in both orders
+    ("en", "tonight at 12:30", A00, dt(6, 28, 0, 30)),
+    ("en", "at 12:30 tonight", A00, dt(6, 28, 0, 30)),
+    ("en", "tonight at 0:30", A00, dt(6, 28, 0, 30)),
+    ("en", "at 0:30 tonight", A00, dt(6, 28, 0, 30)),
+    ("de", "heute Nacht um 12:30", A00, dt(6, 28, 0, 30)),
+    ("de", "um 12:30 Uhr heute Nacht", A00, dt(6, 28, 0, 30)),
+    ("fr", "cette nuit à 12:30", A00, dt(6, 28, 0, 30)),
+    ("it", "oggi di notte alle 12:30", A00, dt(6, 28, 0, 30)),
+    ("sv", "idag på natten klockan 12:30", A00, dt(6, 28, 0, 30)),
     ("de", "heute Abend um 12:30", A00, dt(6, 28, 0, 30)),
     ("en", "this evening at 12", A13, dt(6, 28)),
     # ruling 40: twelve beside this word is noon, on both sides of the clock
@@ -187,3 +228,14 @@ def test_da_both_hours_are_in_the_evening():
 def test_de_the_range_word_after_a_title_is_read():
     assert read("de", "Party von 20 Uhr bis 12 Uhr nachts am Freitag") == (
         *FRIDAY_NIGHT, "Party")
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2019")
+@pytest.mark.parametrize("lang, text, start", [
+    ("es", "a las 12:30 esta madrugada", dt(6, 27, 0, 30)),
+    ("pt", "às 12:30 esta madrugada", dt(6, 27, 0, 30)),
+    ("es", "el viernes de madrugada a las doce menos cuarto",
+     dt(6, 30, 23, 45)),
+])
+def test_twelve_is_midnight_beside_a_small_hours_word(lang, text, start):
+    assert read(lang, text, A00)[0] == start
