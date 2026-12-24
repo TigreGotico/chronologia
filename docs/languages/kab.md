@@ -48,7 +48,11 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
-**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). "ɣef lxemsa u xemsa n ddqayeq" is 5:05. The word belongs to the clock when an hour, a direction word ("u", "d", "ɣir") and a count come before it. In a range without these, such as "seg 5 ar 6 n dqayeq" (from 5 to 6 minutes), it is a unit of length, so the phrase gives no clock. [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) writes the clock with "n ddqayeq". Dallet's dictionary (1982, p. 150) and [Tatoeba](https://tatoeba.org/en/sentences/show/12007743) give the count without "n" and the spelling "dqayeq" for a length. Their use in a clock is inferred.
+**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes): "ɣef lxemsa u xemsa n ddqayeq" is 5:05. The word belongs to the clock when an hour, "u" (past) or "ɣir" (to), and a count come before it. In all other places it counts minutes.
+
+"d" is also "and", so it joins two counts: "semmus d mraw n ddqayeq" is fifteen minutes. With this noun, "d" makes a clock only when "ɣef" (at) or "d" (it is) stands before the hour. "ɣef ttnac d mraw n ddqayeq" is 12:10. "lxemsa d mraw n ddqayeq", with no such word, gives no reading.
+
+[kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) and [Tatoeba](https://tatoeba.org/en/sentences/show/8239869) write the clock with "u" and "n ddqayeq". Three forms are inferred, and no source has them in a clock. They are the noun without "n" (Dallet 1982, p. 150, has it in a length), the spelling "dqayeq" ([Tatoeba](https://tatoeba.org/en/sentences/show/12007743), also in a length), and the noun after "ɣir".
 
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
 

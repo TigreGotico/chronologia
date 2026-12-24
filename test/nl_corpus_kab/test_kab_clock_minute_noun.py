@@ -5,7 +5,9 @@ Sources: kab.wikipedia, Tafsut n Yimaziɣen (revision 116328), writes "ɣef
 lxemsa u xemsin n ddqayeq" (5:50).  Dallet, Dictionnaire kabyle-français (SELAF
 1982), p. 150, writes a count of minutes without "n": "xemsa ddqayeq".
 Tatoeba 12007743 writes the noun with one "d": "Mazal ɛecra n dqayeq."  The
-sources give the words; the sentences here are built from them.
+sources give the words; the sentences here are built from them.  Two sentences
+are quoted: Tatoeba 8239869 ("He came at seven minutes after ten.") and Tatoeba
+11866128 ("Il s'est lassé après quinze minutes.").
 
 Anchor Wednesday 2026-12-23 10:00.  Gold is worked out by hand from the anchor:
 a range of two hours with no day part starts at the next 5:00, and a lone clock
@@ -14,7 +16,7 @@ takes the next twelve-hour reading (ruling 17).
 from datetime import datetime, timedelta
 
 import pytest
-from chronologia import extract_duration, extract_timespan
+from chronologia import extract_duration, extract_event, extract_timespan
 
 NOW = datetime(2026, 12, 23, 10, 0)
 
@@ -36,6 +38,10 @@ _CLOCKS = [
     ("ɣef lxemsa u xemsa {}", (23, 17, 5), (23, 17, 5), ""),
     ("ɣef lxemsa u xemsa {} n tmeddit", (23, 17, 5), (23, 17, 5), ""),
     ("ɣef lxemsa ɣir xemsa {}", (23, 16, 55), (23, 16, 55), ""),
+    ("ɣef ttnac d mraw n {}", (23, 12, 10), (23, 12, 10), ""),
+    ("ɣef ttnac d mraw {}", (23, 12, 10), (23, 12, 10), ""),
+    ("Yewweḍ-d ɣef lεacra u sebεa n {}.",
+     (23, 10, 7), (23, 10, 7), "Yewweḍ-d"),
 ]
 
 
@@ -57,11 +63,48 @@ def test_the_noun_belongs_to_the_clock(text, start, last, remainder, noun):
     ("seg xemsa ar xemsa u ɛecrin n dqayeq", 25),
     ("xemsa u ɛecrin dqayeq", 25),
     ("seg 5 ar d 10 n dqayeq", 10),           # "d" with no hour before it
+    ("yiwet n ssaɛa u xemsa n dqayeq", 65),   # an hour and five minutes
 ])
 def test_a_count_of_minutes_is_no_clock(text, minutes):
     assert extract_timespan(text, "kab", anchor=NOW) is None
     got = extract_duration(text, "kab")
     assert got is not None and got.duration == timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text", [
+    "Semmus d mraw n {} kan yeɛya.",          # fifteen minutes
+    "ger 5 d 10 n {}",                        # between 5 and 10 minutes
+    "ger 5 d 10 {}",
+    "seg sin ar semmus d mraw n {}",          # from 2 to 15 minutes
+])
+def test_two_counts_joined_by_and_are_no_clock(text, noun):
+    text = text.replace("{}", noun)
+    assert extract_timespan(text, "kab", anchor=NOW) is None
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, start, last", [
+    ("timlilit seg lxemsa ar ssetta u ɛecra n {}", (24, 5, 0), (24, 6, 10)),
+    ("timlilit seg lxemsa u ɛecra n {} ar ssetta", (24, 5, 10), (24, 6, 0)),
+    ("timlilit azekka ɣef lxemsa u xemsa n {}", (24, 5, 5), (24, 5, 5)),
+])
+def test_the_minutes_of_a_clock_are_not_the_length_of_the_event(
+        text, start, last, noun):
+    text = text.replace("{}", noun)
+    got = extract_event(text, "kab", anchor=NOW)
+    assert (got.span.start.datetime(), got.span.end.datetime(),
+            got.duration, got.summary) == (
+        datetime(2026, 12, *start),
+        datetime(2026, 12, *last) + timedelta(minutes=1), None, "timlilit")
+    assert extract_duration(text, "kab") is None
+
+
+def test_an_event_has_a_clock_and_a_length():
+    got = extract_event("timlilit ɣef lxemsa u xemsa n dqayeq i ɛecra n dqayeq",
+                        "kab", anchor=NOW)
+    assert got.span.start.datetime() == datetime(2026, 12, 23, 17, 5)
+    assert got.duration == timedelta(minutes=10)
 
 
 def test_minutes_with_no_number_are_no_clock():

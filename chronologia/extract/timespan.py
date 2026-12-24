@@ -40,7 +40,8 @@ from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
-                                         alarm_marker_span, follows_place_noun,
+                                         alarm_marker_span, ends_clock_minutes,
+                                         follows_place_noun,
                                          is_date_part,
                                          is_alarm_bare_range,
                                          week_idiom_state)
@@ -1809,18 +1810,6 @@ def _cardinals_folded(sub, spec, text):
     return tuple(sub) if any(t.ordinal for t in folded) else folded
 
 
-def _ends_clock_minutes(sub, i, spec):
-    """Whether ``sub[i]`` is the noun after the minutes of a clock: an hour, a
-    clock direction, a count and the noun, with or without an "of" before it
-    (Kabyle "ssetta u ɛecra n dqayeq", 6:10)."""
-    if sub[i].text not in spec.connectors.get("minute_noun", ()):
-        return False
-    if i and sub[i - 1].text in spec.connectors.get("of", ()):
-        i -= 1
-    return (i >= 3 and sub[i - 1].is_number and sub[i - 3].is_number
-            and sub[i - 2].text in spec.clock_dirs)
-
-
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
 
@@ -1854,7 +1843,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor):
     # :func:`extract_duration`.  A genuine clock range carries a duration unit
     # only as the noun after its minutes, so this leaves every real range intact.
     units = set(spec.units) | set(spec.singular_units)
-    if any(t.text in units and not _ends_clock_minutes(side, i, spec)
+    if any(t.text in units and not ends_clock_minutes(side, i, spec)
            for side in (left_tok, right_tok) for i, t in enumerate(side)):
         return None
     # a 24-hour bare hour counts only when both bounds are hours alone

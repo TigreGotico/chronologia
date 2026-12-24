@@ -189,13 +189,13 @@ print(extract_timespan("uzekka", "kab", anchor) is None)          # False
 print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 ```
 
-**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock, for a clock order that names `minute_noun`. The same word is often a length unit too, in `unit_minute.voc`. After an hour, a clock direction and a count it belongs to the clock, so a clock range keeps its reading.
+**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock, for a clock order that names `minute_noun`. The same word is often a length unit too, in `unit_minute.voc`. After an hour, a clock direction and a count, the word belongs to the clock. The span reader then keeps it in the clock, and `extract_duration` reads no length from it. A direction word that is also in `marker_and.voc` joins two counts as often, so it needs a word of `marker_at.voc` before the hour.
 
 ```python
 print(sorted(spec.connectors["minute_noun"]))    # ['ddqayeq', 'dqayeq']
 span = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span
 print(span.start_datetime.time(), span.end_datetime.time())       # 05:00:00 06:11:00
-print(extract_timespan("seg 5 ar 6 n dqayeq", "kab", anchor))     # None
+print(extract_timespan("semmus d mraw n dqayeq", "kab", anchor))  # None
 ```
 
 ### How a veto reads the data
