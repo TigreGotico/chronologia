@@ -35,7 +35,6 @@ def test_fr_quarter_past_four_in_the_afternoon():
     assert span.start == datetime(2017, 6, 27, 16, 15)
 
 
-@pytest.mark.xfail(strict=True, reason="#1714 en 'twenty to nine in the evening' reads a range, not 20:40")
 def test_en_twenty_to_nine_in_the_evening_is_2040():
     span = _span("twenty to nine in the evening", "en")
     assert span is not None

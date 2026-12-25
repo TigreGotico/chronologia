@@ -18,7 +18,8 @@ READINGS = [
     ("es", "las doce de la mañana", (1, 12, 0)),
     ("es", "las doce menos cuarto de la mañana", (1, 11, 45)),
     ("es", "las doce menos cuarto de la noche", (1, 23, 45)),
-    ("es", "las doce de la noche", (1, 0, 0)),
+    # the midnight that ends the anchor's day (ruling 40)
+    ("es", "las doce de la noche", (2, 0, 0)),
     ("es", "las doce de la madrugada", (1, 0, 0)),
     ("es", "las doce y media del mediodía", (1, 12, 30)),
     ("es", "la una del mediodía", (1, 13, 0)),

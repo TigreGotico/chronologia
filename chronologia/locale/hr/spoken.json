@@ -1,0 +1,62 @@
+{
+ "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for hr.",
+  "The words before a date or a time ('u', 'od', 'do', 'sada je') are the caller's. The numbers are numtag's. numtag has no case for hr, so 'day_endings' and 'year_ordinal.endings' hold the genitive endings: Hrvatski jezični portal, s.v. 'prvi' (Papers: Languages/Slavic/Serbo-Croatian/hjp_croatian_numeral_entries.txt), masculine 'G prvog / prvoga', feminine 'G prve'; Školski rječnik hrvatskoga jezika, s.v. 'treći' (ihjj_skolski_rjecnik_treci.html), 'G trȅćēg(a)'.",
+  "Date: Milan Moguš, 'Kako se čitaju datumi', Jezik, p. 120 (mogus_kako_se_citaju_datumi_jezik.pdf): the day is the genitive of the masculine ordinal, the month a genitive and the year the genitive of the feminine ordinal, and the words 'dan', 'mjesec' and 'godina' are left out: 'izričaj glasi eliptično: prvog svibnja tisuću devet stotina sedamdeset osme'. Only the last word of a number is declined: elon.io (elon_croatian_time_and_dates.html, learner tier), 'dvadeset trećeg ožujka'. The year alone is the nominative of the same ordinal. The ordinal of a counted thousand is one word: 'Dvijetisućite', an episode title beside 'Devedesete' (hrwiki_search_dvijetisucite.html, wiki tier). numtag spells two words, and 'join_thousands' joins them. Months (genitive beside a day, nominative alone) and weekdays are those of Unicode CLDR 47 ca-gregorian.json for hr. The comma after the weekday of a standalone date is that of dateFormats full in the same file.",
+  "The digits style: the hour is the masculine cardinal, 'i' and the minutes: elon.io, '14:30 = četrnaest i trideset', 'u dvadeset sati'; Let's Learn (letslearn_time_in_croatian.html, learner tier), 'tri (sata) i petnaest (minuta)', 'Igor će doći u deset i pet'. A whole hour takes 'sat', 'sata' or 'sati', the forms of Unicode CLDR 47 units.json by the plural category: Let's Learn, 'jedan sat', 'dvadeset dva sata', 'petnaest sati'. The minutes that end in the numeral 1 or 2 keep the noun, which shows their gender: Let's Learn, 'šest sati i dvadeset dvije minute'. The hour 0 ('nula sati') follows the same pattern; no saved source shows it.",
+  "The phrase style on the 12-hour clock: Omniglot (omniglot_croatian_time.html, learner tier), 'jedan i petnaest', 'pola dva' (1:30), 'petnaest do dva' (1:45), 'pola jedan' (12:30), 'petnaest do jedan' (12:45); Let's Learn, 'deset do devet' (8:50); Školski rječnik, s.v. 'minuta' (ihjj_skolski_rjecnik_minuta.html), prints 'pet minuta prije (do) dvanaest', an idiom for the last moment and not a clock reading, which has 'do' with the same bare hour. 'Pola' and the next hour is the form of the north; Let's Learn gives 'devet i pol', 'devet i kvarat' and 'devet manje petnaest' for the south, and the writer does not write them. The other minutes read as the digits style.",
+  "Day periods: the words 'noću', 'ujutro', 'popodne' and 'navečer' and the hours 4, 12 and 18 are those of Unicode CLDR 47 dayPeriods.json for hr. CLDR starts 'noću' at 21:00; the writer keeps 'navečer' until midnight: Let's Learn, '22:16 → deset (sati) i šesnaest (minuta) (navečer)', 'Bit ću kući u devet i deset navečer'. Midnight and noon with a day period read 'ponoć' and 'podne' (CLDR, Omniglot). The units style has no data and raises UnsupportedForm.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for hr; the plural categories of whole numbers are those of CLDR 47 plurals.json. numtag names no inanimate gender, so 'dan' and 'sat' take the masculine numeral. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them."
+ ],
+ "tags": ["hr", "hr-HR"],
+ "months": ["siječanj", "veljača", "ožujak", "travanj", "svibanj", "lipanj", "srpanj", "kolovoz", "rujan", "listopad", "studeni", "prosinac"],
+ "months_day": ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"],
+ "weekdays": ["ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja"],
+ "day_ordinal": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],
+ "day_endings": [["ći", "ćeg"], ["i", "og"]],
+ "date_joiner": "",
+ "weekday_separator": ", ",
+ "hour_gender": "masculine",
+ "count_gender": null,
+ "year_gender": "masculine",
+ "year_ordinal": {
+  "gender": "feminine",
+  "join_thousands": true,
+  "default": null,
+  "date_case": "genitive",
+  "nouns": {},
+  "endings": {"genitive": [["a", "e"]]}
+ },
+ "year_era": {"bc": "{year} prije Krista"},
+ "digits": {
+  "hour_word": {"one": "sat", "few": "sata", "other": "sati"},
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [1, 21, 31, 41, 51], "n": [1, 0], "n_gender": "feminine", "text": "{hour} i {n} minuta"},
+   {"at": [2, 22, 32, 42, 52], "n": [1, 0], "n_gender": "feminine", "text": "{hour} i {n} minute"},
+   {"n": [1, 0], "text": "{hour} i {n}"}
+  ]
+ },
+ "exact_periods": {"0": "ponoć", "12": "podne"},
+ "day_periods": [[0, "noću"], [4, "ujutro"], [12, "popodne"], [18, "navečer"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [30], "text": "pola {next}"},
+   {"at": [45, 50, 55], "n": [-1, 60], "text": "{n} do {next}"},
+   {"at": [1, 21, 31, 41, 51], "n": [1, 0], "n_gender": "feminine", "text": "{hour} i {n} minuta"},
+   {"at": [2, 22, 32, 42, 52], "n": [1, 0], "n_gender": "feminine", "text": "{hour} i {n} minute"},
+   {"n": [1, 0], "text": "{hour} i {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dan", "few": "{0} dana", "other": "{0} dana"},
+   "hour": {"gender": "masculine", "one": "{0} sat", "few": "{0} sata", "other": "{0} sati"},
+   "minute": {"gender": "feminine", "one": "{0} minuta", "few": "{0} minute", "other": "{0} minuta"},
+   "second": {"gender": "feminine", "one": "{0} sekunda", "few": "{0} sekunde", "other": "{0} sekundi"}
+  },
+  "plural": [["one", {"mod": 10, "in": [[1, 1]], "not_mod_100": [11]}], ["few", {"mod": 10, "in": [[2, 4]], "not_mod_100": [12, 13, 14]}]]
+ }
+}
