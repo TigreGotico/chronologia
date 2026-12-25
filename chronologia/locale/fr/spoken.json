@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: TLFi, 'à' (Papers: Languages/Romance/French/tlfi_a.html), 'Se lever à six heures. Dîner à midi'; TLFi and Académie française, 'La réunion aura lieu à neuf heures', 'À minuit juste', 'à minuit et demi', 'à neuf heures moins deux'.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for fr, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fr; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Larousse, 'milliard', Construction: 'Le nom complément de million ou de milliard se construit toujours avec de'). The numbers are numtag's.",
   "The article before a date is not the writer's: the date is preceded by 'le' in letters and running text and has none in a programme: OQLF, Banque de dépannage linguistique (BDL), 'Écriture des dates et des heures dans les textes courants' (Papers: Languages/Romance/French/oqlf_bdl_21242_dates_heures_textes_courants.html), 'La date est précédée du déterminant défini le dans la correspondance et les textes suivis', 'Dans les programmes d’activités, on omet généralement le déterminant devant la date'. The writer gives the fields only, as the Italian, Spanish and Portuguese writers do.",
@@ -46,6 +47,9 @@
    {"at": [35, 40, 50, 55], "n": [-1, 60], "text": "{next_hours} moins {n}"},
    {"n": [1, 0], "text": "{hours} {n}"}
   ]
+ },
+ "at_form": {
+  "templates": {"default": "à {}"}
  },
  "duration": {
   "units": {

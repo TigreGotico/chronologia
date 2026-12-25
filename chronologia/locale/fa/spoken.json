@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: 'ساعت' stands before the time with no preposition: Tatoeba 8553002, 'درب‌های مدرسه ساعت هشت باز می‌شوند', and 8553003, 'مرا ساعت هشت بیدار کن!'. Mace 2003, p. 177, has '(ساعت) سه و نیم' and '(ساعت) پنج و ده دقیقه', and no 'ساعت' before 'یک ربع به هفت'. The phrases with 'به', midnight and noon have no source for the at form.",
   "Length of time: the unit nouns are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fa; the plural categories of whole numbers are those of CLDR 47 plurals.json. The numbers are numtag's. Parts are joined by 'و', as 'نه و بیست و سه دقیقه و چهار ثانیّه' joins them: University of Texas at Austin, Persian Online, 'To Tell the Time' (Papers: Languages/Iranian/Persian/utaustin_persian_online_to_tell_the_time.html).",
   "The word 'ساعت' before a time and the word 'روز' before a weekday are the caller's: Mace 2003, Persian Grammar, p. 177 (Papers: Languages/Iranian/Persian/mace2003_persian-grammar-reference-revision.pdf, PDF p. 186), 'For time on the hour, the word ساعت must be used. Everywhere else it can be dropped.'",
   "Date: the weekday, the day as an ordinal, the month and the year: Mace 2003 p. 180 (PDF p. 189), 'We express dates with the ordinal numbers', '(روز) جمعه سی و یکم دسامبر سال هزار و نه صد و نود و نه میلادی'. The words 'سال' and 'میلادی' around the year are left out, as the CLDR fa date 'EEEE d MMMM y' has only the year. The ezafe after the ordinal is spoken and not written ('دهمِ آوریل'). Day 1 is 'اول', the first ordinal of numtag: Mace p. 172, 'روز اول ruze avval the first day'; ovos-date-parser writes 'یکم'.",
@@ -33,6 +34,13 @@
    {"from": 1, "to": 29, "n": [1, 0], "text": "{hour} و {n} دقیقه"},
    {"from": 31, "to": 59, "n": [-1, 60], "text": "{n} دقیقه به {next}"}
   ]
+ },
+ "at_form": {
+  "templates": {"نیمه‌شب": null, "ظهر": null, "default": "ساعت {}"},
+  "entries": {
+   "یک ربع به {next}": {"text": null},
+   "{n} دقیقه به {next}": {"text": null}
+  }
  },
  "duration": {
   "units": {

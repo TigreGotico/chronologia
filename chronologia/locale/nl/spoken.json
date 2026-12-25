@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: inburgering.org (Papers: Languages/Germanic/Dutch/inburgering_org_telling_the_time.html; learner tier), 'De winkel gaat om negen uur open', 'De bus vertrekt om kwart over zeven', 'De les begint om half drie', 'om twintig uur vijfenveertig'; 'om middernacht' in the native corpus spoken-date-time/opensubtitles2024_nl_clock_day-part.txt.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for nl, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for nl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'donderdag, achtentwintig maart tweeduizend vierentwintig'.",
@@ -47,6 +48,9 @@
    {"from": 31, "to": 44, "n": [1, -30], "text": "{n} over {half}"},
    {"from": 46, "to": 59, "n": [-1, 60], "text": "{n} voor {next}"}
   ]
+ },
+ "at_form": {
+  "templates": {"default": "om {}"}
  },
  "duration": {
   "units": {

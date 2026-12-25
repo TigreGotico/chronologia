@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: 'klokken' stands before the time with no preposition: Den Danske Ordbog, 'morgen' (Papers: Languages/Germanic/Danish/wayback_ddo_morgen.html), 'i morgen tidlig klokken syv', and 'klokke', 'klokken 12 middag'; 'klokken halv otte (7.30)' in dansk_til_kursister.pdf.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for da, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for da; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Clock phrases: Studieskolen, 'Hvad er klokken?' (Papers: Languages/Germanic/Danish/studieskolen_hvad_er_klokken.html): 'We say \"half 8\", meaning halfway between 7 and 8'; '8:05 is \"five minutes past eight\". And 8:20 is \"twenty minutes past eight\"'; '8:25 is \"five minutes to half nine\"'; '8:30 ... \"halv ni\"'; '8:31 is \"one minute past half nine\"'; '8:40, which is \"twenty minutes to nine\"'; 'we mostly say \"quarter\", as in \"a quarter past eight\" or \"a quarter to nine\"'. The quiz on the page writes 'Kvart over 12', '20 over 7', '5 over halv 12', '5 minutter i 12'. The writer gives 'fem over', 'tyve over', 'fem i halv', 'fem over halv', 'tyve i', 'fem i', 'kvart over', 'kvart i' and 'halv' for the minutes 5, 20, 25, 35, 40, 55, 15, 45 and 30. Every other minute reads as the digits style. The Danish government course book 'Lær dansk til kursister' (Papers: Languages/Germanic/Danish/nyidanmark_laer_dansk_til_kursister.pdf) writes the full form: 'Klokken er 10 minutter over 12', 'Klokken er 10 minutter i 12', 'klokken halv otte (7.30)'. The writer keeps the bare forms of the Studieskolen quiz. The form with 'minutter' and the minutes 21 and 31 of the page ('nine minutes to half nine') are left out. Den Danske Ordbog, 'halv' sense 1.c (wayback_ddo_halv.html): '30 minutter før et givet helt klokkeslæt', 'klokken var halv fire'.",
@@ -202,6 +203,9 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_form": {
+  "templates": {"middag": "klokken tolv {}", "default": "klokken {}"}
  },
  "duration": {
   "units": {

@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: 'в' and the accusative: a native corpus (Papers: Languages/Slavic/Russian/opensubtitles2018_ru_clock_day-part.txt), 'в 9 утра, в полдень и в пять вечера', 'в час ночи', 'в полночь', 'Где вы были в четверть одиннадцатого утра?', 'Завтра в половине девятого вечера' and 'Они пришли без десяти шесть вечера', with no 'в' before 'без'. No source shows 'в' with the counted minutes of the next hour ('пять минут десятого') or with a last digit 1 ('в шесть ноль одну' is in the corpus against the nominative of the writer), so these have no at form.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ru.",
   "Era: the name is the alternative form of eraNames 0 in Unicode CLDR 47 ca-gregorian.json for ru, 'до нашей эры', whose abbreviation 'до н. э.' is the default one of CLDR. The pattern Gy puts it after the year and the noun of the year.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ru; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
@@ -244,6 +245,16 @@
     }
    }
   ]
+ },
+ "at_form": {
+  "templates": {"без": "{}", "default": "в {}"},
+  "digits": {"refuse_minutes": [1, 21, 31, 41, 51]},
+  "entries": {
+   "половина {next_ord}": {"text": "половине {next_ord}"},
+   "{n} минута {next_ord}": {"text": null},
+   "{n} минуты {next_ord}": {"text": null},
+   "{n} минут {next_ord}": {"text": null}
+  }
  },
  "duration": {
   "units": {

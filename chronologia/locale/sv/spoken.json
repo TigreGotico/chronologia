@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: 'klockan' stands before the time with no preposition, and a quarter has no word before it: elon.io, 'Telling the time' (Papers: Languages/Germanic/Swedish/elon_sv_telling_the_time.html; learner tier), 'Vi börjar klockan nio', 'Avgång klockan fjorton och fyrtio', 'Vi ses kvart över tre utanför biblioteket', 'Bussen går kvart i fem'; 'Han äter frukost klockan halv åtta'. Midnight: Tatoeba 5265556, 'Tom kom inte hem förrän vid midnatt'. No source shows the phrases with counted minutes ('fem över nio'), so they have no at form.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for sv, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for sv; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Quarter and half hour (wiki tier, no primary source readable): Wiktionary sv 'halv' rev 3725217 (Papers: Languages/Germanic/Swedish/wiktionary_sv_halv_3725217.html), adjective sense 2: '30 minuter före kommande hela timme', 'Klockan 18:30 är halv sju på kvällen.' So 'halv' names the next hour. English Wikipedia 'Date and time notation in Sweden' rev 1342753065 (wikipedia_en_date_time_notation_sweden_1342753065.html): 'Quarter past nine (kvart över nio) [9:15 am or pm]', 'Quarter to eleven (kvart i elva) [10:45 am or pm]'. The writer gives 'kvart över', 'halv' and 'kvart i' for the minutes 15, 30 and 45 and the plain hour for minute 0. Wiktionary sv 'kvart över' rev 3870185 (wiktionary_sv_kvart_over_3870185.html) is the same wiki tier. The SAOL and SO entries 'halv' and 'kvart' could not be read.",
@@ -230,6 +231,17 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_form": {
+  "templates": {"midnatt": "vid {}", "kvart": "{}", "default": "klockan {}"},
+  "entries": {
+   "{n} över {hour}": {"text": null},
+   "{n} i halv {next}": {"text": null},
+   "{n} över halv {next}": {"text": null},
+   "{n} i {next}": {"text": null},
+   "{n} minuter över {hour}": {"text": null},
+   "{n} minuter i {next}": {"text": null}
+  }
  },
  "duration": {
   "units": {

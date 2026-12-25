@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: 'o' and the locative of the ordinal: PWN Poradnia Językowa (Papers: Languages/Slavic/Polish/pwn_poradnia_ordinals_dates/pwn_poradnia_19038.html), 'wstanę o ósmej'; 'spotkać się o wpół do czwartej' (jagodzinski-liczebniki.md). The phrases with 'po' and 'za' have no 'o': elon.io (elon_polish_telling_exact_time.html; learner tier), 'Pociąg z Warszawy przyjeżdża kwadrans po trzeciej', 'You just say za dziesięć ósma directly'.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for pl.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pl, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
@@ -192,6 +193,14 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_form": {
+  "templates": {"dziesięć": "{}", "kwadrans": "{}", "za": "{}", "default": "o {}"},
+  "digits": {"hour_case": "locative"},
+  "entries": {
+   "{hour}": {"hour_case": "locative"},
+   "{hour} {n}": {"hour_case": "locative"}
+  }
  },
  "duration": {
   "units": {
