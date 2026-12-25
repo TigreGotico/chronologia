@@ -313,6 +313,7 @@ def test_a_clause_about_christ_is_no_era():
     ("en", "There were 12 before Christ chose them"),
     ("es", "eran 12 antes de Cristo"),
     ("tr", "İsa'dan önce 12 kişi"),
+    ("tr", "İsa'dan önce 3 ay"),
     ("hu", "Krisztus előtt 12 ember"),
 ])
 def test_a_count_beside_the_era_name_is_no_year(lang, text):

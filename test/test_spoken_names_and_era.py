@@ -71,6 +71,7 @@ def test_a_language_with_neither_is_refused():
 ERA = [
     ("ar", "أربعة وأربعون قبل الميلاد"),
     ("ast", "cuarenta y cuatro enantes de Cristu"),
+    ("bg", "четиресет и четвърта година преди Христа"),
     ("ca", "quaranta-quatre abans de Crist"),
     ("cs", "čtyřicet čtyři před naším letopočtem"),
     ("da", "fireogfyrre før Kristus"),
@@ -83,6 +84,7 @@ ERA = [
     ("fi", "neljäkymmentäneljä ennen Kristuksen syntymää"),
     ("fr", "quarante-quatre avant Jésus-Christ"),
     ("gl", "corenta e catro antes de Cristo"),
+    ("hr", "četrdeset četvrta prije Krista"),
     ("hu", "Krisztus előtt negyvennégy"),
     ("id", "empat puluh empat sebelum Masehi"),
     ("it", "quarantaquattro avanti Cristo"),
@@ -94,6 +96,8 @@ ERA = [
     ("pt-BR", "quarenta e quatro antes de Cristo"),
     ("ro", "patruzeci și patru înainte de Hristos"),
     ("ru", "сорок четвёртый год до нашей эры"),
+    ("sk", "štyridsaťštyri pred Kristom"),
+    ("sl", "štiriinštirideset pred Kristusom"),
     ("sv", "fyrtiofyra före Kristus"),
     ("tr", "milattan önce kırk dört"),
     ("uk", "сорок четвертого року до нашої ери"),
@@ -126,9 +130,9 @@ def test_an_unknown_era_is_an_error():
 # The mark after the weekday is that of dateFormats full in CLDR 47. CLDR has none for el: the
 # comma is that of elon.io, which locale/el/spoken.json quotes.
 @pytest.mark.parametrize("tag,mark", [
-    ("ar", "،"), ("ast", ","), ("ca", ","), ("de", ","), ("el", ","), ("en", ","), ("es", ","), ("et", ","), ("gl", ","),
-    ("id", ","), ("ms", ","), ("pl", ","), ("pt", ","), ("ro", ","), ("ru", ","), ("uk", ","),
-    ("cs", ""), ("fi", ""), ("fr", ""), ("kab", ""), ("nb", ""), ("nn", ""), ("sv", ""),
+    ("ar", "،"), ("ast", ","), ("bg", ","), ("ca", ","), ("de", ","), ("el", ","), ("en", ","), ("es", ","), ("et", ","), ("gl", ","),
+    ("hr", ","), ("id", ","), ("ms", ","), ("pl", ","), ("pt", ","), ("ro", ","), ("ru", ","), ("sl", ","), ("uk", ","),
+    ("cs", ""), ("fi", ""), ("fr", ""), ("kab", ""), ("nb", ""), ("nn", ""), ("sk", ""), ("sv", ""),
 ])
 def test_the_mark_after_the_weekday_of_a_standalone_date(tag, mark):
     fields = dict(day=10, month=4, year=2025, weekday=3)
