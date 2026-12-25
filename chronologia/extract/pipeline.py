@@ -23,12 +23,15 @@ from dataclasses import replace
 from fractions import Fraction
 from typing import List, Optional, Tuple
 
+from numtag import Kind
+
+from chronologia.extract.matcher import _bind
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
-from chronologia.extract.numlayer import (attach, follows_clock_minutes,
-                                          follows_clock_word)
+from chronologia.extract.numlayer import (LENGTH_LEADS, attach,
+                                          follows_clock_word, locale_words)
 from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
 
 _WS = re.compile(r"\s+")
@@ -277,6 +280,60 @@ def _is_plural(word: str, spec: LangSpec) -> bool:
             and word not in spec.singular_units)
 
 
+#: The slots of a clock order that stand for minutes.
+_CLOCK_PARTS = frozenset({"FRACTION", "HALF", "QUARTS", "CLOCKMIN", "MINUTE"})
+
+
+def _names_a_clock_hour(tokens: Tuple[Token, ...], i: int, plural: bool,
+                        spec: LangSpec) -> bool:
+    """Whether the number at ``i`` is the hour of a whole clock phrase, by the
+    clock orders of the locale: "quarter past 5", "za kwadrans 5", "dos quarts
+    de 5", "halv 3".
+
+    Minutes need a clock word before them, or are a spelled multiple of five.  A
+    joining word that also opens a length or a range leaves a plural to the
+    number: "klockan 10 i 2 1/2 timmar", "five to 10 1/2 hours".
+    """
+    for order in spec.orders.get("clock_time", ()):
+        names = [e.name for e in order.elements]
+        lead = names[:names.index("HOUR")] if "HOUR" in names else ()
+        first = next((n for n, name in enumerate(lead) if name.isupper()), None)
+        if first is None or not _CLOCK_PARTS.intersection(lead):
+            continue
+        k, bare = i, False
+        for element in reversed(order.elements[first:len(lead)]):
+            t = tokens[k - 1] if k else None
+            if t is not None and (k == i or not tokens[k].break_before) and (
+                    _bind(element, t, spec) or t.mention is not None and (
+                        element.name == "QUARTS" or element.name == "MINUTE"
+                        and t.mention.kind is Kind.CARDINAL)):
+                k -= 1
+            elif element.optional:
+                # es "10 para las 5", but "a las 10 para 2 1/2 horas" is "for"
+                bare = bare or element.name == "article"
+            else:
+                break
+        else:
+            part, link = tokens[k], tokens[i - 1].text
+            if lead[first] != "MINUTE":
+                # "quarter 5" names an hour in some locales only
+                if (k < i - 1 or spec.clock_fractions[part.text] == 30
+                        or spec.conventions.bare_quarter_to
+                        or spec.conventions.bare_quarter_past):
+                    return True
+                continue
+            value = part.value if part.is_number else float(part.mention.value)
+            timed = follows_clock_word(tokens, k, spec.lang)
+            leads = (("marker_recur_for.", "marker_after.") if timed
+                     else LENGTH_LEADS)
+            if (timed or value in (5, 10, 20, 25) and not part.raw.isdigit()
+                    and link not in locale_words(spec.lang, "marker_future.")
+                    ) and not (plural and (bare or link in locale_words(
+                        spec.lang, *leads))):
+                return True
+    return False
+
+
 def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
                spec: LangSpec) -> bool:
     """Whether the words before the number at ``i`` take it as a date or a
@@ -289,8 +346,10 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
     1/2 hours".  Before a day word, "al" and "this" also open a date ("al día 5"),
     and a plural after the fraction decides.
 
-    A plural after a clock word counts the whole number: a fraction below one
-    takes the singular ("a 1 1/2 horas de Madrid").
+    So does the hour of a whole clock phrase: "quarter past 5".  After a clock
+    word alone, a plural counts the whole number ("a 1 1/2 horas de Madrid").
+    Slavic writes the genitive singular after a fraction with the letters of a
+    plural, so "o 5 1/2 godziny" has two readings and takes the same one.
     """
     if i == 0 or (tokens[i].break_before and not tokens[i - 1].trailing_dot):
         return False
@@ -303,6 +362,8 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
         if before >= 0 and tokens[before].text in spec.connectors.get("of", ()):
             before -= 1
         return before < 0 or not tokens[before].is_number
+    if _names_a_clock_hour(tokens, i, _is_plural(counted, spec), spec):
+        return True
     dated = tokens[before].text if before >= 0 else None
     if not _is_plural(word, spec) and (
             word in spec.units or word in spec.connectors.get("week_num", ())):
@@ -321,12 +382,6 @@ def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
             or spec.quantifiers.get(dated) == 1)
     if _is_plural(counted, spec):
         return False
-    # the hour of a clock: "kvart over 5", "at ten past 5", "halv 3"
-    if (word in spec.clock_dirs and not tokens[i - 1].break_before
-            and (dated in spec.clock_fractions
-                 or follows_clock_word(tokens, before, spec.lang))
-            or follows_clock_minutes(tokens, i, i + 2, spec.lang)):
-        return True
     # a rule names its day: "every month on the 5 1/2 day off"
     every = spec.connectors.get("every", ())
     return word in spec.connectors.get("at", ()) or (

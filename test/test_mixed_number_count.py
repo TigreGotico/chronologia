@@ -99,6 +99,7 @@ def test_an_event_lasts_the_mixed_number():
     ("de", "Meeting halb 3 1/2 Stunde", timedelta(minutes=30)),
     ("en", "quarter past 5 1/2 hour meeting", timedelta(minutes=30)),
     ("en", "call at ten past 5 1/2 hour", timedelta(minutes=30)),
+    ("es", "a las 5 1/2 hora", timedelta(minutes=30)),
     ("en", "day 5 1/2 hour session", timedelta(minutes=30)),
     ("en", "1, 1/2 hour", timedelta(minutes=30)),
     ("pt", "dia 5 1/2 hora de reunião", timedelta(minutes=30)),
@@ -306,6 +307,62 @@ def test_a_monthly_rule_takes_a_whole_day(lang, text, days, remainder):
 ])
 def test_a_rule_with_a_fraction_for_its_day_is_no_rule(lang, text):
     assert extract_recurrence(text, lang, A) is None
+
+
+@pytest.mark.parametrize("lang,text,clock,remainder", [
+    ("en", "at quarter past 5 1/2 hours of rest", "17:15", "1/2 hours of rest"),
+    ("en", "at half past 5 1/2 hours", "17:30", "1/2 hours"),
+    ("en", "at quarter past 1 1/2 hours", "13:15", "1/2 hours"),
+    ("en", "ten past 5 1/2 hour meeting", "17:10", "1/2 hour meeting"),
+    ("en", "ten past 5 1/2 hours", "17:10", "1/2 hours"),
+    ("en", "ten to 5 1/2 hour call", "16:50", "1/2 hour call"),
+    ("en", "half 5 1/2 hour call", "17:30", "1/2 hour call"),
+    ("de", "Viertel nach 5 1/2 Stunden", "17:15", "1/2 Stunden"),
+    ("de", "halb 3 1/2 Stunden", "14:30", "1/2 Stunden"),
+    ("de", "zehn vor halb 5 1/2 Stunde", "16:20", "1/2 Stunde"),
+    ("sv", "kvart över 5 1/2 timmar", "17:15", "1/2 timmar"),
+    ("da", "kvart over 5 1/2 timer", "17:15", "1/2 timer"),
+    ("nl", "kwart over 5 1/2 uren", "17:15", "1/2 uren"),
+    ("pl", "kwadrans po 5 1/2 godziny", "17:15", "1/2 godziny"),
+    ("pl", "wpół do 3 1/2 godziny", "14:30", "1/2 godziny"),
+    ("pl", "za kwadrans 5 1/2 godziny", "16:45", "1/2 godziny"),
+    ("cs", "čtvrt po 5 1/2 hodiny", "17:15", "1/2 hodiny"),
+    ("cs", "v půl 3 1/2 hodiny", "14:30", "1/2 hodiny"),
+    ("cs", "čtvrt na 5 1/2 hodiny", "16:15", "1/2 hodiny"),
+    ("sk", "štvrť na 5 1/2 hodiny", "16:15", "1/2 hodiny"),
+    ("uk", "чверть на 5 1/2 години", "16:15", "1/2 години"),
+    ("ru", "без четверти 5 1/2 часа", "16:45", "1/2 часа"),
+    ("hr", "četvrt do 5 1/2 sata", "16:45", "1/2 sata"),
+    ("hr", "pola 3 1/2 sata", "14:30", "1/2 sata"),
+    ("sl", "ob pol 3 1/2 ure", "14:30", "1/2 ure"),
+    ("ca", "dos quarts de 5 1/2 hora", "16:30", "1/2 hora"),
+    ("ca", "un quart de 5 1/2 hora", "16:15", "1/2 hora"),
+    ("ca", "tres quarts de 5 1/2 hora", "16:45", "1/2 hora"),
+])
+def test_a_whole_clock_phrase_owns_its_hour(lang, text, clock, remainder):
+    assert _span(text, lang) == (f"2017-06-27T{clock}", remainder)
+    assert _length(text, lang)[0] == timedelta(minutes=30)
+
+
+@pytest.mark.parametrize("lang,text,length", [
+    ("en", "from five to 10 1/2 hours", timedelta(hours=10, minutes=30)),
+    ("de", "um 5 nach 1 1/2 Stunden", timedelta(minutes=90)),
+    ("es", "a las 10 para 2 1/2 horas", timedelta(hours=2, minutes=30)),
+    ("pl", "spotkanie o 5 1/2 godziny", timedelta(hours=5, minutes=30)),
+    ("ru", "в 5 1/2 часа", timedelta(hours=5, minutes=30)),
+])
+def test_a_plural_after_an_open_joining_word_counts_the_number(lang, text,
+                                                               length):
+    assert _length(text, lang)[0] == length
+
+
+@pytest.mark.xfail(strict=True, reason="#2045")
+@pytest.mark.parametrize("lang,text,clock", [
+    ("de", "um 5 nach 1 1/2 Stunden", "13:05"),
+    ("it", "un quarto alle 5 1/2 ore", "16:45"),
+])
+def test_a_clock_with_an_open_joining_word_2045(lang, text, clock):
+    assert _span(text, lang)[0] == f"2017-06-27T{clock}"
 
 
 @pytest.mark.parametrize("lang,text,freq,month,day,remainder", [
