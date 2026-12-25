@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: Universitat de Barcelona, Llibre d'estil, criterion 2800, 'El dimecres 29 d'octubre de 2013 es va constituir el Tribunal', 'Proposta aprovada el dia 7 d'abril de 2003', and no article with a near weekday; criterion 1347, 'Al juny es va presentar l'informe', 'Les classes comencen a l'octubre'. AVL, Gramàtica normativa valenciana, 'Divendres anirem al cine', 'Vaig nàixer l'any 1962'. No source shows the month with a year. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1}, 'a' 'les' {0}.",
   "at: Institut d'Estudis Catalans, Criteris lingüístics 5.1.2 (Papers: Languages/Iberian/Catalan/iec_criteria_5_1_2_notacions_horaries.txt), 'a les vint hores i cinc minuts', 'A un quart i mig de nou del vespre'; manual_estil_xii_quantificadors.txt, 'Hi vaig anar a les dues', 'Vine a tres quarts de tres'. The hour 1 has the article 'la' of 'Era la una del migdia', and 'a' does not contract with it.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ca.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for ca, in lower case inside a sentence.",
@@ -203,6 +204,17 @@
  "at_form": {
   "templates": {"una": "a la {}", "phrase": "a {}", "default": "a les {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "el {weekday} {date}",
+   "day": "el dia {date}",
+   "day month": "el dia {date}",
+   "month": {"4": "a l'{date}", "8": "a l'{date}", "10": "a l'{date}", "default": "al {date}"},
+   "year": "l'any {date}"
+  }
+ },
+ "date_time": {"day": ", ", "day month": ", ", "weekday day month": ", "},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} dia", "other": "{0} dies", "many": "{0} de dies"},

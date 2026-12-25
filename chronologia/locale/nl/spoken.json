@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: Algemeen Nederlands Woordenboek, 'vrijdag', 'nog op vrijdag 11 oktober', 'op vrijdag'; 'mei', 'op 5 mei', 'in mei'; 'jaar', 'in 1999'. ANS, 7.1.1.1.2, 'geraadpleegd in mei 2023'. No source shows the day with no month. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1} 'om' {0}.",
   "at: inburgering.org (Papers: Languages/Germanic/Dutch/inburgering_org_telling_the_time.html; learner tier), 'De winkel gaat om negen uur open', 'De bus vertrekt om kwart over zeven', 'De les begint om half drie', 'om twintig uur vijfenveertig'; 'om middernacht' in the native corpus spoken-date-time/opensubtitles2024_nl_clock_day-part.txt.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for nl, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for nl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
@@ -52,6 +53,17 @@
  "at_form": {
   "templates": {"default": "om {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "op {weekday}",
+   "weekday day month": "op {weekday} {date}",
+   "day month": "op {date}",
+   "month": "in {date}",
+   "month year": "in {date}",
+   "year": "in {date}"
+  }
+ },
+ "date_time": {},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} dag", "other": "{0} dagen"},
