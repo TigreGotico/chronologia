@@ -12,7 +12,7 @@ This page records where each construction of the Norwegian Nynorsk (`nn`) locale
 
 The half hour names the coming hour: `halv to` is 01:30, not 02:30. `bare_half_to` is set for that. The quarter takes its direction from the word beside it, `over` counting up from the named hour and `på` counting down toward it. `kvart over to` is 02:15 and `kvart på tre` is 02:45.
 
-The fact that shapes everything else is a pair of collisions in the day vocabulary. `i morgon` is tomorrow and `morgon` is the morning. `i går` is yesterday while `går` is what the verb *å gå* does in the present tense. This locale ships the bare halves of both pairs as day names, and both collisions fire.
+The fact that shapes everything else is a pair of collisions in the day vocabulary. `i morgon` is tomorrow and `morgon` is the morning. `i går` is yesterday while `går` is what the verb *å gå* does in the present tense. This locale ships the bare `morgon` as a day name, and that collision fires. The bare `går` is no day name.
 
 Nynorsk shares its written month names, most of its clock words and its numeral system with Bokmål. A locale assembled carelessly reads as Bokmål with a few words changed. This one does not: the weekdays are `måndag`, `laurdag` and `sundag` rather than the Bokmål `mandag`, `lørdag` and `søndag`. The units are `månad`, `veke` and `time`.
 
@@ -32,7 +32,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Weekdays and months** ship wide and abbreviated. The vocabulary cites Unicode CLDR 47 for most of them.
 
-**The named days** cite CLDR 47 `dateFields.json` for `nn`. The citation holds exactly: the day rows there read `i førgår`, `i går`, `i dag`, `i morgon` and `i overmorgon`. All five of those surfaces ship and resolve cleanly. What CLDR does not carry is the nine additional surfaces shipped beside them: `idag`, `igår`, `går`, `imorgon`, `morgon`, `forgårs`, `iforgårs`, `overmorgon` and `iovermorgon`. Those are uncited, and two of them cause the defects listed below.
+**The named days** cite CLDR 47 `dateFields.json` for `nn`. The citation holds exactly: the day rows there read `i førgår`, `i går`, `i dag`, `i morgon` and `i overmorgon`. All five of those surfaces ship and resolve cleanly. What CLDR does not carry is the eight additional surfaces shipped beside them: `idag`, `igår`, `imorgon`, `morgon`, `forgårs`, `iforgårs`, `overmorgon` and `iovermorgon`. Those are uncited, and one of them causes a defect listed below. `i heile går` cites the entry "går" of Nynorskordboka.
 
 **The date line** is little-endian and Nynorsk writes the dotted civil date. `15.06.2020` reads, as do `15-06-2020` and the ISO `2020-06-15`. `ordinal_dot` is on and the dotted ordinal day is the ordinary written form: `15. juni 2020`. Spelled ordinals read too (`fyrste juni`, `andre juni`, `tjueandre juni`) and the locale supplies its own `calendar_date` orders rather than the shared ones.
 
@@ -90,8 +90,6 @@ A bare toward-hour phrase for one o'clock names the half hour before one, 00:30 
 
 Each returns a wrong or partial answer rather than nothing.
 
-`eg går til butikken` ("I walk to the shop") → 26 June, yesterday, with remainder `eg til butikken`. The bare `går` ships as a yesterday surface, and it is also the present tense of *å gå*, one of the commonest verbs in the language. CLDR gives `i går` and only `i går`.
-
 `god morgon` → 28 June, tomorrow, with remainder `god`. `måndag morgon` returns Monday and strands `morgon`. The bare `morgon` ships as a tomorrow surface. In Nynorsk it is also, and more basically, the morning. CLDR gives `i morgon`.
 
 `tolv om natta` → the night band 00:00 to 06:00 of the anchor day, with remainder `tolv om`. The hour is dropped and a six-hour band is returned in place of a point in time.
@@ -108,7 +106,7 @@ Each returns a wrong or partial answer rather than nothing.
 
 1. Said in the middle of the afternoon, does `halv eitt` mean 00:30 or 12:30, and is one of the two clearly the ordinary reading?
 2. What is the connector that binds a day part to a spoken hour, and which day-part forms take it?
-3. Should the bare `går` and `morgon` be day names at all, given the verb and the noun they collide with?
+3. Should the bare `morgon` be a day name at all, given the noun it collides with?
 4. What are the ordinary surfaces for the morning band, and does the 10:00 boundary with `føremiddag` match how the words are used?
 5. Is `helgi` current beside `helga`, and is `weekend` written in Nynorsk?
 6. Which of `fjerdedel` and `kvart` is the ordinary quarter-of-an-hour word?
@@ -164,7 +162,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A common word that is no time word reads as a time word. Example (reader `extract_timespan`, lang `nn`, anchor 2017-06-27 13:04): `hei korleis går det` gives 2017-06-26 00:00 to 2017-06-27 00:00 and `hei korleis det` left over. [#990](https://github.com/TigreGotico/chronologia/issues/990)
 
 - A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `nn`, anchor 2026-12-09 10:00): `laurdag kveld i januar` gives 2027-01-01 18:00 to 2027-01-02 00:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
 

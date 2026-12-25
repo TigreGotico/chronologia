@@ -755,17 +755,18 @@ def _subtractive_clock_complete(text, sub, engine, anchor):
                for t in folded if t.char_start is not None)
 
 
-def _frame_band(text, frame, engine, anchor):
+def _frame_band(text, frame, engine, anchor, after):
     """The band a slice names when it is a whole daypart reference, else None.
 
-    A slice with a number, a month or a weekday names a date, not a daypart.
+    A slice with a number or a month names a date, not a daypart, and so does a
+    weekday right ``after`` the range.
 
     "heute Nachmittag", "esta tarde", "this afternoon": the slice resolves in
     full to a span of two hours or more and less than one day.
     """
     spec = engine.spec
-    if any(t.is_number or t.text in spec.months or t.text in spec.weekdays
-           for t in frame):
+    if any(t.is_number or t.text in spec.months
+           or after and t.text in spec.weekdays for t in frame):
         return None
     got = _range_endpoint(text, frame, engine, anchor)
     if got is None or got[1]:
@@ -819,15 +820,29 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
             b is not None and b.span.end - b.span.start < timedelta(days=1)
             for b in read[3:5]):
         return None
+    folded = fold_tokens(tuple(tokens), engine.spec, text)
+    # "la tarde | del viernes de 4 a 6": the range has a day of its own
+    if _names_day([t for t in folded if t.char_end <= read[2][1]],
+                  engine.spec):
+        return None
     # "tonight from 9:30 to 1 CET": the band is on the clock of the range
     bounds, band = _align_awareness(read[0], band)
     span = _fit_band(bounds, band)
+    last = _align_awareness(read[4].span, band)[0]
+    left = [t for t in folded if any(a <= t.char_start and t.char_end <= b
+                                     for a, b in read[3].pieces)]
+    if _hour_24(folded, last, read[4].pieces) \
+            and _bare_hour_pos(left, engine.spec) is not None:
+        # "friday evening from 8 to 24:00": the end is the midnight that ends
+        # the day of the band
+        first = _fit_band(_align_awareness(read[3].span, band)[0], band)
+        return None if first is None else (DateSpan(
+            first.start, _rebase(last, first.start + timedelta(days=1)).end),
+            read)
     if span is None:
         return None
-    last = _align_awareness(read[4].span, band)[0]
     end = _rebase(last, band.start).start
     if end.hour >= 13 and span.start != _rebase(bounds, band.start).start:
-        folded = fold_tokens(tuple(tokens), engine.spec, text)
         pinned = any(_on_24_hour_clock(
             [t for t in folded if any(a <= t.char_start and t.char_end <= b
                                       for a, b in bound.pieces)],
@@ -861,7 +876,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     for i in range(n):
         if not _match_conn_at(tokens, i, leads):
             continue
-        frames = [(j, j + k) for k in (4, 3, 2, 1) for j in (i - k,) if j >= 0]
+        frames = [(i - k, i) for k in (5, 4, 3, 2, 1) if i >= k]
         frames += [(j, j + k) for j in range(i + 2, n) for k in (4, 3, 2, 1)
                    if j + k <= n]
         for lo, hi in frames:
@@ -869,7 +884,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 continue
             if (lo, hi) not in bands:
                 bands[lo, hi] = _frame_band(text, tokens[lo:hi], engine,
-                                            anchor)
+                                            anchor, lo > i)
             band = bands[lo, hi]
             if band is None:
                 continue
@@ -943,34 +958,60 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     """The range of ``tokens``, on the day that frames it."""
     # the undated reading comes first: the first refusal names the impossible
     # date of the sentence
-    undated = _extract_undated_range(text, tokens, engine, anchor, scale_mode)
-    return (_extract_dated_range(text, tokens, engine, anchor, scale_mode)
-            or undated)
+    memo = {}
+    undated = _extract_undated_range(text, tokens, engine, anchor, scale_mode,
+                                     memo)
+    return (_extract_dated_range(text, tokens, engine, anchor, scale_mode,
+                                 undated, memo) or undated)
 
 
-def _extract_dated_range(text, tokens, engine, anchor, scale_mode):
+def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
+                         memo):
     """A range of two clocks right after the day it is on, or ``None``:
-    "monday between 10 and 11 am", "tomorrow from 2 to 4 in the afternoon"."""
+    "monday between 10 and 11 am", "tomorrow from 2 to 4 in the afternoon".
+
+    ``undated`` is the range that the whole of ``tokens`` reads, and ``memo``
+    holds the readings of its slices."""
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+    joints = _conn_surfaces(spec, "to", _RANGE_TO) \
+        + _conn_surfaces(spec, "until", ()) \
+        + _conn_surfaces(spec, "to_clock", ()) \
+        + _conn_surfaces(spec, "and", _RANGE_AND)
     for i in range(1, len(tokens)):
+        # the first range of the text is the one that is dated
+        if undated is not None and tokens[i].char_start >= undated[2][1]:
+            break
         k = _match_conn_at(tokens, i, leads)
         # a lead such as "de" is common in prose, and the day before it is
-        # costly to read: a clock must follow
-        if not k or not any(
-                t.is_number or t.text in spec.clock_landmarks
-                or any(c.isdigit() for c in t.text)
-                for t in fold_tokens(
-                    tuple(tokens[i + k:i + k + _CLOCK_LEAD_WORDS]),
-                    spec, text)):
+        # costly to read: a clock and a joint must follow
+        if not k or i + k >= len(tokens):
+            continue
+        last = min(i + _MAX_RANGE_WORDS, len(tokens))
+        if not (any(_match_conn_at(tokens, j, joints)
+                    for j in range(i + k + 1, last))
+                or _TIGHT_DASH.search(text, tokens[i + k].char_start,
+                                      tokens[last - 1].char_end)):
+            continue
+        if not any(t.is_number or t.text in spec.clock_landmarks
+                   or any(c.isdigit() for c in t.text)
+                   for t in fold_tokens(
+                       tuple(tokens[i + k:i + k + _CLOCK_LEAD_WORDS]),
+                       spec, text)):
             continue
         day = _day_before_range(text, tokens[:i], engine, anchor)
         if day is None:
             continue
         start, used, rest = day
+        alone = None
+        if undated is not None and undated[2][0] == tokens[i].char_start:
+            head = render_remainder(text, list(tokens[:i]))
+            if undated[1].startswith(head):
+                alone = (undated[0], undated[1][len(head):].strip(),
+                         *undated[2:])
         got = _range_on_day(text, tokens[i:], engine, anchor, start,
-                            scale_mode)
+                            scale_mode, alone, memo)
         if got is not None and _is_clock_pair(text, tokens[i:], got, spec):
             span, rem, ext, left, right = got
             before = render_remainder(text, list(rest))
@@ -1003,14 +1044,30 @@ def _is_clock_pair(text, tokens, got, spec):
             or any(not t.is_number and t.text not in joints for t in inside))
 
 
-def _range_on_day(text, tokens, engine, anchor, start, scale_mode):
+def _range_on_day(text, tokens, engine, anchor, start, scale_mode, alone=None,
+                  memo=None):
     """The range that opens ``tokens`` read on the day that begins at
-    ``start``, or ``None`` when an end has a day of its own."""
-    alone = _extract_undated_range(text, tokens, engine, anchor, scale_mode)
+    ``start``, or ``None`` when an end has a day of its own.  ``alone`` is its
+    reading on the anchor's day, when known."""
+    alone = alone or _extract_undated_range(text, tokens, engine, anchor,
+                                            scale_mode, memo)
     if alone is None or alone[2][0] != tokens[0].char_start:
         return None
+    spec = engine.spec
+    read = [t for t in fold_tokens(tuple(tokens), spec, text)
+            if t.char_end <= alone[2][1]]
+    # "this afternoon" moves with the anchor and still means today, and a clock
+    # range can drop the weekday of its end
+    own_day = _names_day(read, spec) or any(
+        p in spec.rel_markers and p not in spec.clock_dirs
+        for p in _phrases(read))
     clocks = _is_sub_day(alone[3].span) and _is_sub_day(alone[4].span)
-    again = _extract_undated_range(text, tokens, engine, start, scale_mode)
+    if clocks and not own_day and alone[0].start.hour \
+            and _pins_clocks(read, alone, spec):
+        # the anchor chooses only the day of these clocks
+        return _on_day(alone, start)
+    again = _extract_undated_range(text, tokens, engine, start, scale_mode,
+                                   memo)
     if again is None:
         return None
     s, e = again[0].start_datetime, again[0].end_datetime
@@ -1019,19 +1076,39 @@ def _range_on_day(text, tokens, engine, anchor, start, scale_mode):
         return None
     # wall clock: an end may carry a zone ("to 3:30 utc+2"), the day not
     s, e, s0, e0 = (x.replace(tzinfo=None) for x in (s, e, s0, e0))
-    # an end that does not move with the anchor ("from now", "on friday")
-    # is on a day of its own
-    if (not start <= s < start + timedelta(days=1) or e - e0 != s - s0
+    # an end that does not move with the anchor ("from now", "on friday") is on
+    # a day of its own; "saturday from 24:00" starts on the midnight that ends
+    # the day
+    if (not start <= s <= start + timedelta(days=1) or e - e0 != s - s0
             or (s - s0) % timedelta(days=1)):
         return None
     # a range of dates keeps its own: "friday from june 5 to june 12"
     if not clocks and s != s0:
         return None
-    # "this afternoon" moves with the anchor and still means today, and a clock
-    # range can drop the weekday of its end
-    if s != s0 and _names_day(tokens, alone[2], engine.spec):
-        return None
-    return again
+    return None if own_day and s != s0 else again
+
+
+def _pins_clocks(read, got, spec):
+    """Whether the words ``read`` of the clock range ``got`` say which half of
+    the day each clock is in: a part of the day that leaves no word unread, or
+    a 24-hour clock or an am/pm word on both."""
+    if not got[1] and any(t.text in spec.dayparts for t in read):
+        return True
+    return all(_on_24_hour_clock(
+        [t for t in read if any(a <= t.char_start and t.char_end <= b
+                                for a, b in bound.pieces)],
+        bound.span.start.hour, spec) for bound in got[3:5])
+
+
+def _on_day(got, day):
+    """The range ``got`` moved so that it starts on ``day``."""
+    first = got[0].start
+    shift = timedelta(days=(day - datetime(first.year, first.month,
+                                           first.day)).days)
+    span, left, right = (DateSpan(s.start + shift, s.end + shift)
+                         for s in (got[0], got[3].span, got[4].span))
+    return (span, *got[1:3], got[3]._replace(span=left),
+            got[4]._replace(span=right))
 
 
 def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
@@ -1065,22 +1142,30 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
     return None
 
 
-def _names_day(tokens, extent, spec):
-    """Whether the words inside ``extent`` name a day: "saturday", "this
-    afternoon". A word that is also a part of the day (es "de la mañana") is
-    read as that part."""
-    words = [t.text for t in tokens if t.char_end <= extent[1]]
-    phrases = {" ".join(words[i:j]) for i in range(len(words))
-               for j in range(i + 1, min(i + 3, len(words)) + 1)}
+def _names_day(tokens, spec):
+    """Whether ``tokens`` name a day: "saturday", "tomorrow", "in 3 hours".  A
+    word that is also a part of the day (es "de la mañana") is read as that
+    part."""
+    counts = set(spec.connectors.get("in", ())) - {
+        w for key in ("at", "article") for w in spec.connectors.get(key, ())}
     days = set(spec.named_days) - set(spec.meridiems)
-    return any(p in spec.rel_markers or p in spec.weekdays
-               or p in spec.months or p in days for p in phrases)
+    return (any(t.text in spec.weekdays or t.text in spec.months
+                or i and t.text.isdigit() and tokens[i - 1].text in counts
+                for i, t in enumerate(tokens))
+            or any(p in days for p in _phrases(tokens)))
 
 
-def _extract_undated_range(text, tokens, engine, anchor, scale_mode):
+def _phrases(tokens):
+    """The word sequences of ``tokens`` up to three words long."""
+    words = [t.text for t in tokens]
+    return {" ".join(words[i:j]) for i in range(len(words))
+            for j in range(i + 1, min(i + 3, len(words)) + 1)}
+
+
+def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
-    plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode)
+    plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
         return plain
@@ -1089,7 +1174,8 @@ def _extract_undated_range(text, tokens, engine, anchor, scale_mode):
     return min(plain, got, key=lambda read: len(read[1]))
 
 
-def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
+def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
+                         memo=None):
     """A "from A to B" / "between A and B" span, endpoints from two sub-parses.
 
     Token-native: the connector is found on the *pre-fold* token stream (so the
@@ -1105,22 +1191,22 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     read as a range)."""
     spec = engine.spec
     n = len(tokens)
-    # the from-lead scan below and the lead branches fold and compose the
-    # same slices more than once
-    folded_memo, clock_memo = {}, {}
+    # the from-lead scan below, the lead branches and the reading on a named
+    # day fold and compose the same slices more than once
+    memo = {} if memo is None else memo
 
     def folded(sub):
         sub = tuple(sub)
-        if sub not in folded_memo:
-            folded_memo[sub] = _cardinals_folded(sub, spec, text)
-        return folded_memo[sub]
+        if sub not in memo:
+            memo[sub] = _cardinals_folded(sub, spec, text)
+        return memo[sub]
 
     def clock_range(left_tok, right_tok):
-        key = (tuple(left_tok), tuple(right_tok))
-        if key not in clock_memo:
-            clock_memo[key] = _compose_clock_range(text, left_tok, right_tok,
-                                                   engine, anchor, shared_day)
-        return clock_memo[key]
+        key = (anchor, tuple(left_tok), tuple(right_tok))
+        if key not in memo:
+            memo[key] = _compose_clock_range(text, left_tok, right_tok,
+                                             engine, anchor, shared_day)
+        return memo[key]
 
     if n < 2:
         return None
@@ -1187,7 +1273,11 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                              | set(spec.connectors.get("quarter_word", ())))
 
     def endpoint(sub):
-        return _range_endpoint(text, sub, engine, anchor, scale_mode=scale_mode)
+        key = (anchor, tuple(sub))
+        if key not in memo:
+            memo[key] = _range_endpoint(text, sub, engine, anchor,
+                                        scale_mode=scale_mode)
+        return memo[key]
 
     def previous(sub, start, bound):
         return _latest_reading(
@@ -1246,6 +1336,18 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
 
     def ends_day(sub, span):
         return _ends_day(text, sub, engine, anchor, span, dated=True)
+
+    def dates_end_only(sub, kind, pieces):
+        return _dates_end_only(folded(sub), kind, pieces, spec)
+
+    def hour_24(sub, bound):
+        return _hour_24(folded(sub), bound.span, bound.pieces)
+
+    def after_daypart(lead_at, left_tok, right_tok, got):
+        # "friday evening from 8 to 24:00": the 8 belongs to the evening
+        return (lead_at > 0 and tokens[lead_at - 1].text in spec.dayparts
+                and _bare_hour_pos(folded(left_tok), spec) is not None
+                and hour_24(right_tok, got[4]))
 
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
@@ -1325,7 +1427,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                          following=following,
                                          holding=holding,
                                          shared_day=shared_day,
-                                         ends_day=ends_day)
+                                         ends_day=ends_day,
+                                         hour_24=hour_24,
+                                         dates_end_only=dates_end_only)
                 if got is not None:
                     span, rem, ext, left, right = got
                     rem = (rem + " " + suffix).strip() if suffix else rem
@@ -1353,6 +1457,15 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
             continue
         p, sk = split
         left_tok, right_tok = tokens[i + k:p], tokens[p + sk:]
+        # "de comer unha mazá e ás cinco": a terminator that only joins hours
+        # needs one right after the lead
+        if sk and not _match_bound_at(tokens, p, to_surf, spec):
+            first = next((t for t in folded(left_tok)
+                          if t.is_number or t.text not in clock_words), None)
+            if first is None or not (
+                    first.is_number or first.text[0].isdigit()
+                    or first.text in spec.clock_landmarks):
+                continue
         # two written clocks after "du" or a day name ("lundi de 10h à 11h")
         # are a range
         written = i and (
@@ -1389,7 +1502,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                  bare_of, monthly, previous, daily,
                                  following=following, holding=holding,
                                  shared_day=shared_day,
-                                 ends_day=ends_day)
+                                 ends_day=ends_day, hour_24=hour_24,
+                                 dates_end_only=dates_end_only)
         if got is None:
             continue
         # words before the lead that read as a date the range cannot sit
@@ -1531,7 +1645,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                      following=following,
                                      holding=holding,
                                      shared_day=shared_day,
-                                     ends_day=ends_day)
+                                     ends_day=ends_day,
+                                     hour_24=hour_24,
+                                     dates_end_only=dates_end_only)
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
@@ -1591,7 +1707,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                 and t.text not in spec.units for t in gap)
                         and _is_sub_day(got[4].span)):
                     got = None
-            if got is not None:
+            if got is not None and not after_daypart(lead_at, left_tok,
+                                                     right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
 
     # -- between A and B ---------------------------------------------------
@@ -1609,8 +1726,11 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                      previous, daily, following=following,
                                      holding=holding,
                                      shared_day=shared_day,
-                                     ends_day=ends_day)
-            if got is not None:
+                                     ends_day=ends_day,
+                                     hour_24=hour_24,
+                                     dates_end_only=dates_end_only)
+            if got is not None and not after_daypart(lead_at, left_tok,
+                                                     right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
 
     # -- A <and> B <between> (postposed) ------------------------------------
@@ -1644,7 +1764,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                          following=following,
                                      holding=holding,
                                      shared_day=shared_day,
-                                     ends_day=ends_day)
+                                     ends_day=ends_day,
+                                     hour_24=hour_24,
+                                     dates_end_only=dates_end_only)
                 if got is not None:
                     span, rem, ext, left, right = got
                     rem = (rem + " " + suffix).strip() if suffix else rem
@@ -2048,9 +2170,10 @@ def _clock_head(sub, spec):
     for i, t in enumerate(sub):
         linked = i > 0 and sub[i - 1].text in links
         if t.is_number or _CLOCK_LITERAL.fullmatch(t.text):
-            # "el 3 a las 14:00": the first number is a day; "in 3 hours"
-            # counts
+            # "el 3 a las 14:00": the first number is a day, and so is the
+            # second one of "2:00 5 july"; "in 3 hours" counts
             if (t.ordinal or (end and not hour) or (hour and linked)
+                    or (hour and _CLOCK_LITERAL.fullmatch(sub[i - 1].text))
                     or (i and sub[i - 1].text in counts)):
                 break
             end, hour = i + 1, True
@@ -2076,8 +2199,8 @@ def _clock_head(sub, spec):
 
 def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
                 endpoint, spec):
-    """The start of the day named after the right clock of a range ("from 2pm
-    to 4pm tomorrow"), or ``None``.
+    """Whether a day after the right clock of a range dates both clocks
+    ("from 2pm to 4pm tomorrow").
 
     ``left_pieces`` are the words that the left clock reads, and
     ``right_span`` and ``pieces`` are the reading of the right clock.  A left
@@ -2090,24 +2213,45 @@ def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
     timed = [i for i, t in enumerate(left_tok) if t.text in parts
              or any(a <= t.char_start < b for a, b in left_pieces)]
     if not timed:
-        return None
+        return False
     left_end, left_hour = _clock_head(left_tok[timed[0]:], spec)
     if timed[0] + left_end <= timed[-1]:
-        return None
+        return False
     end, hour = _clock_head(right_tok, spec)
     if not end or (hour and not left_hour):
-        return None
+        return False
     # only the words that the right clock reads: the sentence may be long
     stop = max((p[1] for p in pieces), default=0)
     named = tuple(t for t in right_tok[end:] if t.char_start < stop)
     day = endpoint(named) if named else None
     if day is None or day[0].end - day[0].start < timedelta(days=1):
-        return None
+        return False
     start = day[0].start.replace(tzinfo=right_span.start.tzinfo)
     # the midnight that ends the day is on the next date
     last = start + timedelta(days=right_span.start.hour == 0)
-    return start if start <= right_span.start < last + timedelta(days=1) \
-        else None
+    return start <= right_span.start < last + timedelta(days=1)
+
+
+def _dates_end_only(sub, kind, pieces, spec):
+    """Whether the weekday or month of the right end ``sub`` stands before its
+    clock ("until friday at 4pm") or has no clock ("to friday").
+
+    ``kind`` and ``pieces`` are the reading of the end.  An hour beside the
+    day that the end does not read ("to 16 on friday") is still a clock.
+    """
+    def says_hour(t):
+        return (t.is_number or t.text[0].isdigit()
+                or t.text in spec.clock_landmarks or t.text in spec.dayparts)
+
+    if kind == "clock":
+        day = next(i for i, t in enumerate(sub)
+                   if t.text in spec.weekdays or t.text in spec.months)
+        return not any(says_hour(t) for t in sub[:day])
+    read = [i for i, t in enumerate(sub)
+            if any(a <= t.char_start < b for a, b in pieces)]
+    after = sub[read[-1] + 1:read[-1] + 2]
+    return not any(says_hour(t) for t in sub[:read[0]]) and not any(
+        says_hour(t) and not t.break_before for t in after)
 
 
 def _ends_day(text, sub, engine, anchor, span, dated=False):
@@ -2125,6 +2269,16 @@ def _ends_day(text, sub, engine, anchor, span, dated=False):
                              for m, _r in resolved)) and any(
         ends_named_day(spec, m, Resolution(span, ()), *parts[:1])
         for m, _r in resolved if m.construction == "clock_time")
+
+
+def _hour_24(sub, span, pieces):
+    """Whether the clock ``span`` of a folded bound is written as 24:00.
+    ``pieces`` are the offsets of the words that the clock reads."""
+    read = {p[0] for p in pieces}
+    return span.start.hour == span.start.minute == 0 and any(
+        t.value == 24 if t.is_number
+        else re.fullmatch(r"24:00(:00)?", t.text)
+        for t in sub if t.char_start in read)
 
 
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
@@ -2200,10 +2354,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                               borrow.text if borrow is not None else None)
     if not lefts:
         return None
+    to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
     # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so a bare
     # 12 before it that reads as midnight is noon; the end of "from 12 to 2 at
     # night" is not past 12
-    if (borrow is None and rights[0][0].start.hour >= 13
+    if (borrow is None and (rights[0][0].start.hour >= 13 or to_24)
             and _bare_hour_pos(right_tok, spec) is None
             and lefts[0][0].start.hour == 0
             and _bare_hour_pos(left_tok, spec, (12, 12)) is not None):
@@ -2226,14 +2381,20 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
         if not move_left and _ends_day(text, right_tok, engine, anchor,
                                        rights[0][0], dated=True):
             return None
-        # "from 10 to 12 in the evening" starts in the later half of the day
-        lefts.sort(key=lambda left: (not left[1], left[0].start.hour),
-                   reverse=True)
+        # "from 10 to 12 in the evening" starts in the later half of the day,
+        # "from 10 to 24:00" does not
+        if borrow is not None or not to_24:
+            lefts.sort(key=lambda left: (not left[1], left[0].start.hour),
+                       reverse=True)
     for lspan, lrem, lext, lpieces in lefts:
         for rspan, rrem, rext, rpieces in rights:
             ls, rs = _align_awareness(lspan, rspan)
             ls, rs = (_rebase(ls, rs.start - ended), rs) if move_left \
                 else (ls, _rebase(rs, ls.start + ended))
+            if move_left and _hour_24(left_tok, lspan, lpieces):
+                # "von 24 bis 2 Uhr am Freitag": the night after the Friday
+                ls, rs = (DateSpan(s.start + day, s.end + day)
+                          for s in (ls, rs))
             if ls.start < rs.end <= ls.start + day:
                 # two weekdays are the ends of a range of days: "from monday
                 # at 9 to friday at 10" ends four days later
@@ -2241,6 +2402,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 ends = _weekdays_read(right_tok, rpieces, spec)
                 apart = ((min(ends) - min(starts)) % 7 * day
                          if starts and ends else timedelta(0))
+                # "ab Montag, 24 Uhr" already stands on Tuesday
+                if apart and _hour_24(left_tok, lspan, lpieces):
+                    apart -= day
                 rem = " ".join(p for p in (lrem, rrem) if p).strip()
                 return (DateSpan(ls.start, rs.end + apart), rem,
                         join_extents(lext, rext),
@@ -2518,7 +2682,8 @@ def _minutes_bound(sub, spec, text):
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
-                   shared_day=None, ends_day=None):
+                   shared_day=None, ends_day=None, hour_24=None,
+                   dates_end_only=None):
     """Resolve two endpoint sub-slices into ``(span, remainder, extent, left,
     right)``, or ``None``; ``left`` and ``right`` are its two
     :class:`RangeBound` readings.
@@ -2541,10 +2706,12 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     ``bound`` of an endpoint read at ``start``, in the shape of
     ``endpoint(sub)``, or ``None`` (see :func:`_latest_reading`); the year pull
     uses it.  ``daily(sub)`` is true for an endpoint that recurs each day.
-    ``shared_day`` gives the day named after both clocks (see
-    :func:`_shared_day`).
+    ``shared_day`` tells whether the day after the right clock dates both
+    clocks (see :func:`_shared_day`), and ``dates_end_only`` whether the day of
+    the right end is its own (see :func:`_dates_end_only`).
     ``ends_day(sub, span)`` is true for a right end that names a day and is
-    the midnight that ends it (see :func:`_ends_day`).
+    the midnight that ends it (see :func:`_ends_day`).  ``hour_24(sub, bound)``
+    is true for a clock written as 24:00.
 
     ``since`` marks a left month that follows a "since" marker.  That month
     has begun, so when the right end, a weekday or a clock, comes before the
@@ -2663,28 +2830,28 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     right_dated = any(t.text in spec.weekdays for t in right_tok) \
         or any(t.text in spec.months for t in right_tok)
     left_bare_clock = left[2] == "clock" \
-        and not any(t.text in spec.weekdays for t in left_tok) \
-        and not any(t.text in spec.months for t in left_tok) \
+        and not _names_day(left_tok, spec) \
         and not any(t.text in spec.daypart_today_words for t in left_tok) \
         and not any(_NUMERIC_DATE.fullmatch(t.text) for t in left_tok)
-    named = shared_day(left_tok, left[5], right_tok, right_span, right[5]) \
-        if left[2] == right[2] == "clock" and shared_day else None
+    ended = timedelta(left_bare_clock and ends_day is not None
+                      and ends_day(right_tok, right_span))
     start = left_span.start
-    if named is not None:
-        shared = _rebase(left_span, named).start
-        if shared < right_span.start or not daily(right_tok):
-            start = shared
-    elif (left_bare_clock and ends_day is not None
-            and ends_day(right_tok, right_span) and daily(left_tok)
-            and not _definite_endpoint(left_tok, spec)):
-        # "from 20:00 until christmas at 12 at night"
-        start = _rebase(left_span, right_span.start - timedelta(days=1)).start
-    elif left_bare_clock and right_dated and (
-            right_span.end <= start or right_tok[0].text.isdigit()
-            and right_tok[0].char_start < min(p[0] for p in right[5])):
-        # "from 9am until last friday at 5pm"; "from 14:00 to 16 on friday",
-        # where the right end does not read its hour
-        start = _rebase(left_span, right_span.start).start
+    # a day before the right clock, or with no clock ("from 9am to friday"),
+    # is the day of the end only
+    if left_bare_clock and (
+            right_dated and not (start < right_span.end
+                                 and dates_end_only(right_tok, right[2],
+                                                    right[5]))
+            or ended and daily(left_tok)
+            and not _definite_endpoint(left_tok, spec)
+            or shared_day is not None and right[2] == "clock"
+            and shared_day(left_tok, left[5], right_tok, right_span,
+                           right[5])):
+        shared = _rebase(left_span, right_span.start - ended).start
+        after = hour_24 is not None and hour_24(left_tok, left_bound)
+        # "from 10pm to 2am tomorrow" starts today
+        if not daily(right_tok) or shared < right_span.start and not after:
+            start = shared + timedelta(days=after)
     # roll a cyclic right endpoint forward into the same cycle as the start; a
     # dated endpoint already carries its year, so it is left untouched.  The
     # roll is arithmetic (see _roll_after): the cycle count is chosen by the
@@ -2705,8 +2872,14 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         ends_on = _weekdays_read(right_tok, right[5], spec)
         weekly = (ends_on and not left_bare_clock
                   and not ends_on & _weekdays_read(left_tok, left[5], spec))
-        end = _roll_after(right_span, start,
-                          timedelta(days=7 if weekly else 1)).end
+        rolled = _roll_after(right_span, start,
+                             timedelta(days=7 if weekly else 1))
+        end = rolled.end
+        # "tomorrow until 24:00": the midnight that ends the day of the start
+        if (rolled.start == start and hour_24 is not None
+                and hour_24(right_tok, RangeBound(*right[:2], right[5]))
+                and daily(right_tok)):
+            end += timedelta(days=1)
     elif right[2] == "weekday" and (monthly is None
                                     or monthly(right_tok) is None):
         end = _roll_after(right_span, start, timedelta(days=7)).end

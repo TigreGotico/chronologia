@@ -284,6 +284,7 @@ def test_monday_from_one_to_three(lang, text):
 @pytest.mark.parametrize("lang, text", [
     ("sv", "i natt klockan 12:30"),
     ("da", "i nat klokken 12:30"),
+    ("nl", "vannacht om 12:30"),
 ])
 def test_tonight_at_half_past_twelve_is_the_coming_night(lang, text):
     start, _, _ = _read(lang, text, dt(2017, 6, 27, 0, 20))
@@ -301,12 +302,15 @@ def test_a_title_after_the_range_stays(lang, text, title):
         dt(2017, 6, 27, 19), dt(2017, 6, 27, 21, 1), title)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1969")
 @pytest.mark.parametrize("lang, text", [
     ("es", "la tarde del viernes de 4 a 6"),
+    ("es", "el viernes por la tarde de 4 a 6"),
     ("pt", "a tarde de sexta das 4 às 6"),
     ("gl", "a tarde do venres das 4 ás 6"),
+    ("gl", "o venres pola tarde das 4 ás 6"),
+    ("en", "friday afternoon from 4 to 6"),
+    ("en", "the afternoon of friday from 4 to 6"),
+    ("de", "Freitag Nachmittag von 4 bis 6 Uhr"),
 ])
 def test_the_afternoon_of_friday_from_four_to_six(lang, text):
     assert _read(lang, text) == (dt(2017, 6, 30, 16), dt(2017, 6, 30, 18, 1), "")
@@ -320,11 +324,6 @@ def test_the_afternoon_of_friday_from_four_to_six(lang, text):
 ])
 def test_the_half_of_the_day_of_each_clock(lang, text, start, end):
     assert _read(lang, text) == (start, end, "")
-
-
-def test_nl_vannacht_is_the_coming_night():
-    start, _, _ = _read("nl", "vannacht om 12:30", dt(2017, 6, 27, 0, 20))
-    assert start == dt(2017, 6, 28, 0, 30)
 
 
 def test_sv_ikvall_is_this_evening():
@@ -399,3 +398,121 @@ def test_an_end_in_the_past_dates_the_start():
 ])
 def test_a_day_word_and_a_weekday_each_with_a_clock(lang, text, start):
     assert _read(lang, text) == (start, dt(2017, 6, 30, 17, 1), "")
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "from 10pm to 2am 5 july"),
+    ("en", "from 22:00 to 2:00 july 5"),
+    ("pl", "od 22:00 do 2:00 5 lipca"),
+    ("ru", "с 22:00 до 2:00 5 июля"),
+    ("uk", "з 22:00 до 2:00 5 липня"),
+    ("fr", "de 22:00 à 2:00 5 juillet"),
+    ("es", "de 22:00 a 2:00 5 de julio"),
+    ("it", "dalle 22:00 alle 2:00 5 luglio"),
+    ("ro", "de la 22:00 la 2:00 5 iulie"),
+    ("nl", "van 22:00 tot 2:00 5 juli"),
+    ("sv", "från 22:00 till 2:00 5 juli"),
+    ("ca", "de les 22:00 a les 2:00 5 de juliol"),
+    ("tr", "22:00 - 2:00 5 temmuz"),
+])
+def test_a_date_with_no_preposition_after_a_night_range(lang, text):
+    assert _read(lang, text) == (dt(2017, 7, 5, 22), dt(2017, 7, 6, 2, 1), "")
+
+
+def test_a_date_with_no_preposition_after_a_range_inside_a_day():
+    assert _read("tr", "14:00 - 16:00 5 temmuz") == (
+        dt(2017, 7, 5, 14), dt(2017, 7, 5, 16, 1), "")
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("fr", "de 14:00 à 16:00 le 5 juillet"),
+    ("fr", "entre 14:00 et 16:00 le 5 juillet"),
+    ("ca", "de les 14:00 a les 16 el 5 de juliol"),
+])
+def test_a_start_is_on_the_day_beside_an_unread_end_hour(lang, text):
+    assert _read(lang, text)[0] == dt(2017, 7, 5, 14)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("gl", "o luns pola mañá das 9 ás 11"),
+    ("gl", "a mañá do luns das 9 ás 11"),
+])
+def test_monday_morning_from_nine_to_eleven(lang, text):
+    assert _read(lang, text) == (dt(2017, 7, 3, 9), dt(2017, 7, 3, 11, 1), "")
+
+
+@pytest.mark.parametrize("anchor", [
+    dt(2017, 6, 27), dt(2017, 6, 27, 2, 10), TUESDAY])
+@pytest.mark.parametrize("text, day", [
+    ("tomorrow from half past two to quarter to four", 28),
+    ("friday from half past two to quarter to four", 30),
+])
+def test_a_day_before_two_spoken_clocks(text, day, anchor):
+    assert _read("en", text, anchor) == (
+        dt(2017, 6, day, 2, 30), dt(2017, 6, day, 3, 46), "")
+
+
+@pytest.mark.parametrize("lang, text, title", [
+    ("nb", "toget går fra 14:00 til 16:00", "toget går"),
+    ("nn", "toget går frå 14:00 til 16:00", "toget går"),
+])
+def test_the_verb_gaar_is_not_yesterday(lang, text, title):
+    assert _read(lang, text) == (
+        dt(2017, 6, 27, 14), dt(2017, 6, 27, 16, 1), title)
+
+
+@pytest.mark.parametrize("lang, text, remainder", [
+    ("nb", "i går", ""),
+    ("nb", "i hele går", ""),
+    ("nn", "eg låg i heile går", "eg låg"),
+])
+def test_yesterday_with_its_preposition(lang, text, remainder):
+    assert _read(lang, text) == (dt(2017, 6, 26), dt(2017, 6, 27), remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("gl", "de comer imos dar unha volta e ás cinco da tarde collemos o bus", 17),
+    ("pt", "depois de comer as duas maçãs e às cinco da tarde vamos", 17),
+])
+def test_a_clock_far_from_a_common_word_ends_no_range(lang, text, start):
+    assert _read(lang, text) == (
+        dt(2017, 6, 27, start), dt(2017, 6, 27, start, 1),
+        text.replace(" ás cinco da tarde", "").replace(" às cinco da tarde", ""))
+
+
+@pytest.mark.parametrize("hour", [6, 7, 8])
+def test_nl_vannacht_is_not_in_the_past(hour):
+    assert _read("nl", f"vannacht om {hour} uur")[0] == dt(2017, 6, 28, hour)
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/2070")
+def test_nl_vannacht_at_eleven_is_in_the_night():
+    assert _read("nl", "vannacht om 11 uur")[0] == dt(2017, 6, 27, 23)
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("en", "tomorrow from 22:00 to 24:00",
+     dt(2017, 6, 28, 22), dt(2017, 6, 29, 0, 1)),
+    ("de", "morgen von 20 bis 24 Uhr",
+     dt(2017, 6, 28, 20), dt(2017, 6, 29, 0, 1)),
+    ("fr", "demain de 20h à 24h", dt(2017, 6, 28, 20), dt(2017, 6, 29, 0, 1)),
+    ("es", "el viernes de 20:00 a 24:00",
+     dt(2017, 6, 30, 20), dt(2017, 7, 1, 0, 1)),
+    ("en", "from 22:00 to 24:00 tomorrow",
+     dt(2017, 6, 28, 22), dt(2017, 6, 29, 0, 1)),
+    ("de", "von 20 bis 24 Uhr morgen",
+     dt(2017, 6, 28, 20), dt(2017, 6, 29, 0, 1)),
+    ("en", "from 22:00 to 24:00 on friday",
+     dt(2017, 6, 30, 22), dt(2017, 7, 1, 0, 1)),
+    ("en", "from 22:00 to 24:00 5 july",
+     dt(2017, 7, 5, 22), dt(2017, 7, 6, 0, 1)),
+    ("de", "von 20:00 bis 24:00 am 5. Juli",
+     dt(2017, 7, 5, 20), dt(2017, 7, 6, 0, 1)),
+    ("en", "tomorrow from 24:00 to 2:00",
+     dt(2017, 6, 29), dt(2017, 6, 29, 2, 1)),
+    ("en", "from 24:00 to 2:00 on friday",
+     dt(2017, 7, 1), dt(2017, 7, 1, 2, 1)),
+])
+def test_hour_24_with_a_day_before_or_after(lang, text, start, end):
+    assert _read(lang, text) == (start, end, "")
