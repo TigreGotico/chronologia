@@ -19,6 +19,7 @@ on:
     branches: [dev]
     paths:
       - '.github/workflows/consumers.yml'
+      - '.github/failed_tests.py'
       - 'chronologia/**'
 
 permissions:
@@ -41,8 +42,9 @@ jobs:
           - repo: OpenVoiceOS/ovos-date-parser
             test_path: test
             system_deps: ''
+          # the spoken dates and times: the whole suite takes 13 minutes
           - repo: TigreGotico/text2spoken
-            test_path: tests
+            test_path: tests/test_date_writers.py tests/test_say_as_dates.py tests/test_lang_pt.py tests/test_nofile_numtag.py tests/test_revision.py tests/test_public_contract.py tests/test_properties.py
             system_deps: ''
           - repo: TigreGotico/simple_NER
             test_path: test
@@ -81,55 +83,48 @@ jobs:
       - name: Install the consumer, then chronologia from this checkout
         run: |
           uv venv
-          uv pip install --prerelease=allow "./consumer[test]" pytest  # the parsers have no test extra
+          uv pip install --prerelease=allow "./consumer[test]" pytest  # ovos-date-parser has no test extra
           uv pip install --no-deps ./chronologia
           uv pip show chronologia
       - name: Run the consumer suite
         id: suite
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         working-directory: consumer
-        run: ../.venv/bin/python -m pytest --junitxml=../head.xml ${{ matrix.test_path }}
+        env:
+          FAILED_TESTS: ${{ github.workspace }}/head.log
+          PYTHONPATH: ${{ github.workspace }}/chronologia/.github
+        run: |
+          code=0
+          ../.venv/bin/python -m pytest -p failed_tests ${{ matrix.test_path }} || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
       - name: Compare a failed suite with chronologia dev
         if: github.event_name == 'pull_request' && steps.suite.outcome == 'failure'
         shell: bash  # with pipefail
         env:
+          FAILED_TESTS: ${{ github.workspace }}/base.log
+          PYTHONPATH: ${{ github.workspace }}/chronologia/.github
+          HEAD_CODE: ${{ steps.suite.outputs.code }}
           GH_TOKEN: ${{ github.token }}
           LABELS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
           REPO: ${{ matrix.repo }}
         run: |
           version="$(uv pip show "${REPO##*/}" | sed -n 's/^Version: //p') ($(git -C consumer rev-parse --short HEAD))"
-          # <junit file> <broken or repaired>: a line for each failure, numbered in a test with
-          # subtests, because junit does not name a subtest. No line when pytest wrote no file.
-          # "repaired" is a strict xfail that passes: junit holds it as a failure with this text alone.
-          failures() {
-            if [ -f "$1" ]; then .venv/bin/python -c '
-          import sys
-          from collections import Counter
-          from xml.etree import ElementTree
-          count = Counter()
-          for case in ElementTree.parse(sys.argv[1]).iter("testcase"):
-              name = "::".join(filter(None, [case.get("classname"), " ".join(case.get("name").split())]))
-              for part in case:
-                  text = (part.text or "").strip()
-                  repaired = text.startswith("[XPASS(strict)]") or text == "Unexpected success"
-                  if part.tag in ("failure", "error") and repaired == (sys.argv[2] == "repaired"):
-                      count[name] += 1
-                      print(name + (f" (failure {count[name]})" if count[name] > 1 else ""))
-          ' "$1" "$2" | LC_ALL=C sort; fi
-          }
           report() {  # <error or warning> <text> [<file with the tests>]
             echo "::$1 title=$REPO::$2"
             { echo "### $REPO $version"; echo; echo "$2"; } >> "$GITHUB_STEP_SUMMARY"
             if [ -n "${3:-}" ]; then { echo; echo '```'; cat "$3"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"; fi
           }
-          failures head.xml repaired > repaired.txt
+          touch head.log base.log
+          grep '^repaired ' head.log | LC_ALL=C sort -u > repaired.txt || true
+          grep -v '^repaired ' head.log | LC_ALL=C sort -u > head.txt || true
           if [ -s repaired.txt ]; then
             report warning "$(wc -l < repaired.txt) strict xfails pass, repaired: remove the xfail in $REPO" repaired.txt
+            if [ "$HEAD_CODE" = 1 ] && [ ! -s head.txt ]; then exit 0; fi
           fi
-          failures head.xml broken > head.txt
-          if [ ! -s head.txt ]; then
-            if [ -s repaired.txt ]; then exit 0; fi
-            report error "the suite stops with this pull request before it names a failed test"
+          # pytest ends with 1 when tests failed. With a higher code it left tests out: a collection error runs none.
+          if [ "$HEAD_CODE" != 1 ] || [ ! -s head.txt ]; then
+            report error "no comparison: the run with this pull request stops with code $HEAD_CODE. The failed tests that it names" head.txt
             exit 1
           fi
           if ! { git -C chronologia worktree add ../base HEAD^1 && uv pip install --no-deps --reinstall ./base; }; then
@@ -137,13 +132,12 @@ jobs:
             exit 1
           fi
           code=0
-          (cd consumer && ../.venv/bin/python -m pytest --junitxml=../base.xml ${{ matrix.test_path }}) > base.log 2>&1 || code=$?
-          tail -n 3 base.log
-          failures base.xml broken > base.txt
-          # pytest: 1 is a failed test, 2 a collection error, and from 3 the run did not finish
-          if [ "$code" -ge 3 ] || { [ "$code" != 0 ] && [ -z "$(cat base.txt; failures base.xml repaired)" ]; }; then
-            tail -n 50 base.log
-            report error "no comparison: the run with chronologia dev did not finish (code $code). These tests fail with this pull request" head.txt
+          (cd consumer && ../.venv/bin/python -m pytest -p failed_tests ${{ matrix.test_path }}) > base.out 2>&1 || code=$?
+          tail -n 3 base.out
+          grep -v '^repaired ' base.log | LC_ALL=C sort -u > base.txt || true
+          if [ "$code" -gt 1 ] || { [ "$code" = 1 ] && [ ! -s base.log ]; }; then
+            tail -n 50 base.out
+            report error "no comparison: the run with chronologia dev stops with code $code. These tests fail with this pull request" head.txt
             exit 1
           fi
           LC_ALL=C comm -12 head.txt base.txt > shared.txt
