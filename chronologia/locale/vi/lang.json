@@ -74,6 +74,9 @@
   },
   "hook": "chronologia.extract.numfold_vietnamese:fold_vi",
   "base_grammar": {
+    "override": {
+      "scoped_bc": ["CMUNIT ordinal_prefix? ORD bc"]
+    },
     "marker_position": "post",
     "extend": {
       "scoped_ordinal": [

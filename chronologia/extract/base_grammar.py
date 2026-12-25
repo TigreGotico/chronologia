@@ -68,6 +68,17 @@ from typing import Dict, List, Mapping, Sequence
 # would need more overrides than the DRY win is worth.
 # ---------------------------------------------------------------------------
 BASE_GRAMMAR: Dict[str, List[str]] = {
+    # "en el año 44 antes de Cristo", "im Jahr 44 v. Chr.": the year words lead
+    # the number and the era mark ends it.
+    "era_bc": [
+        "in? article? year_word? NUM bc",
+    ],
+    # "the 3rd century BC", "siglo III a. C.": without this order the numeral
+    # beside the mark reads as a year ("III a. C.") and strands the century.
+    "scoped_bc": [
+        "article? PART? ORD CMUNIT bc",
+        "article? PART? CMUNIT ORD bc",
+    ],
     "scoped_ordinal": [
         "article? ORD SEL_UNIT of article? SORD SCOPE_UNIT",
         "article? ordlast SEL_UNIT of article? SORD SCOPE_UNIT",

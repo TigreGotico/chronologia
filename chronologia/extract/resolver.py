@@ -28,7 +28,7 @@ from chronologia.extract.compiler import UNIMPLEMENTED
 from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN, spoken_value,
                                          week_idiom_weeks)
 from chronologia.extract.model import (Conventions, LangSpec, Match,
-                                           Resolution)
+                                           Resolution, Token)
 from chronologia.extract.pipeline import consumed_extent
 from chronologia.extract.ranges import (_ABSOLUTE, _UNIT_OF_CENTURY,
                                         _UNIT_OF_MILLENNIUM, _UNIT_OF_MONTH,
@@ -2178,11 +2178,34 @@ class Resolver:
                          snap="year")
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
+    def _counts_centuries(self, number: Token, unit: Token) -> bool:
+        """Whether the number before a century word counts: "3 centuries
+        before Christ", "три століття до нашої ери".
+
+        A digit with no ordinal mark is the usual written ordinal in some
+        languages ("12 ст. до н. е.",
+        https://esu.com.ua/article-14754); the ``bare_number_counts_centuries``
+        guard names the languages that write the mark ("MÖ 3. yüzyıl").
+        """
+        # an ordinal names the last of a pair too: "the 5th and 4th centuries"
+        if number.index > unit.index or number.ordinal or number.trailing_dot:
+            return False
+        if unit.text in self.spec.plural_units or number.mention is not None:
+            return True
+        # a Roman numeral keeps its capital, and a written suffix ("3-cü")
+        # stands between the number and the unit
+        return (bool(self.spec.guards.get("bare_number_counts_centuries"))
+                and not number.cap and unit.index == number.index + 1)
+
     def _resolve_scoped_bc(self, match, anchor):
         """"Nth SCOPE bc/bce": a scoped period on the *BC axis*."""
         from chronologia import resolve_era
-        n = int(match.slots["ORD"].value)
-        kind = self._scope_kind(match.slots["SCOPE_UNIT"])
+        number = match.slots["ORD"]
+        n = int(number.value)
+        unit_tok = match.slots.get("SCOPE_UNIT") or match.slots["CMUNIT"]
+        if self._counts_centuries(number, unit_tok):
+            return None
+        kind = self._scope_kind(unit_tok)
         length = self._SCOPE_YEARS[kind]
         start = self._as_astro(resolve_era("before_christ", length * n))
         end = self._as_astro(resolve_era("before_christ", length * (n - 1)))
