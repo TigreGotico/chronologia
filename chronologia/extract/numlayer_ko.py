@@ -1,0 +1,167 @@
+"""Korean date words over the numtag number layer.
+
+numtag holds the two Korean numeral series: the native one (하나, 둘; before a
+counter 한, 두) and the Sino-Korean one (일, 이).  This module holds what only
+a date phrase decides:
+
+* The counter chooses the series.  The native series counts the hour of the
+  clock (시), a span of hours (시간) and the native month (달).  The
+  Sino-Korean series counts the minutes, the seconds and the calendar fields.
+  A numeral of the other series, or a numeral with no counter, stays a word:
+  numtag reads "이천" as 2000, and the word is also the name of a city.
+* A lone digit is a number only before its counter.  numtag gives no number
+  for "세" or "이", because each is also a common word.
+* A numeral, its counter and a particle are often one written word:
+  "열두시반에".  Such a word is cut only when numerals and their counters
+  cover it to the end, so 시일 and 일요일 stay whole.
+
+Sources: Wikipedia, "Korean numerals"
+(https://en.wikipedia.org/wiki/Korean_numerals), for the series of the hours,
+the dates and the minutes; 표준국어대사전 (https://stdict.korean.go.kr), "두
+시간" and "한 달"; Unicode CLDR 47, ko ``dateFields``, for the other counters.
+"""
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+from typing import Dict, List, Optional, Tuple
+
+from numtag import Form, spell, tag_numbers
+
+from chronologia.extract.model import Token
+from chronologia.extract.numfold_engine import numeric, reindex
+from chronologia.extract.numlayer import covers, number_token
+
+_NATIVE_COUNTERS = frozenset({"시", "시간", "달"})
+_SINO_COUNTERS = frozenset({"분", "초", "년", "월", "일", "개월", "주",
+                            "주일"})
+_COUNTERS = _NATIVE_COUNTERS | _SINO_COUNTERS
+_HALF = "반"
+#: at, from, until, every: written onto the noun before them.
+_PARTICLES = ("부터", "까지", "마다", "에")
+#: A period word and the determiner and unit that it stands for.
+_PERIODS = {"작년": ("지난", "해"), "올해": ("이번", "해"),
+            "내년": ("다음", "해")}
+_PERIOD = re.compile("(지난|이번|다음)(주일|주|달|해)")
+#: "만일" is "if" and "일일" is "daily".
+_WORDS = frozenset({"만일", "일일"})
+
+
+@lru_cache(maxsize=None)
+def _native() -> Dict[str, int]:
+    """Each native numeral, alone and before a counter: 스물, 스무."""
+    return {s.text: n for n in range(1, 100)
+            for form in ({"variant": "native"}, {"case": "attributive"})
+            for s in spell(str(n), "ko", first=True, **form)}
+
+
+@lru_cache(maxsize=None)
+def _digits() -> Dict[str, int]:
+    return {spell(str(n), "ko", first=True)[0].text: n for n in range(1, 10)}
+
+
+@lru_cache(maxsize=4096)
+def _value(word: str, counter: str) -> Optional[int]:
+    """The value of the numeral ``word`` in the series of ``counter``."""
+    native = _native().get(word)
+    if counter in _NATIVE_COUNTERS or native is not None:
+        return native if counter in _NATIVE_COUNTERS else None
+    if word in _digits():
+        return _digits()[word]
+    found = tag_numbers(word, "ko")
+    if len(found) == 1 and found[0].text == word and found[0].value.isdigit():
+        return int(found[0].value)
+    return None
+
+
+@lru_cache(maxsize=None)
+def _groups() -> re.Pattern:
+    """A numeral and its counter, or 반 after the hour."""
+    native = "|".join(sorted(_native(), key=len, reverse=True))
+    sino = "".join(_digits()) + "십백천만억조"
+    counters = "|".join(sorted(_SINO_COUNTERS, key=len, reverse=True))
+    return re.compile(f"(?:({native})(시간|시|달)|([{sino}]+)({counters})"
+                      f"|(?<=시)({_HALF}))")
+
+
+def _cut(word: str) -> Tuple[str, ...]:
+    """The parts of a written word: its numerals and counters, or the word."""
+    if word in _PERIODS:
+        return _PERIODS[word]
+    period = _PERIOD.fullmatch(word)
+    if period:
+        return period.groups()
+    if word in _WORDS or word in _native() or _value(word, "분") is not None:
+        return (word,)
+    parts: List[str] = []
+    at = 0
+    while at < len(word):
+        group = _groups().match(word, at)
+        if group is None:
+            return (word,)
+        found = [g for g in group.groups() if g]
+        if len(found) == 2 and _value(*found) is None:
+            return (word,)
+        parts += found
+        at = group.end()
+    return tuple(parts)
+
+
+def _split(tokens: Tuple[Token, ...]) -> List[Token]:
+    out = []
+    for tok in tokens:
+        if tok.is_number:
+            out.append(tok)
+            continue
+        particle = next((p for p in _PARTICLES if tok.text.endswith(p)
+                         and len(tok.text) > len(p)), "")
+        stem = tok.text[:len(tok.text) - len(particle)]
+        parts = _cut(stem) + ((particle,) if particle else ())
+        if len(parts) == 1:
+            out.append(tok)
+            continue
+        at = tok.char_start
+        for part in parts:
+            start, end = at, None if at is None else at + len(part)
+            if stem in _PERIODS and part != particle and at is not None:
+                # 작년 is no written "지난 해", so both words span it
+                start, end = tok.char_start, tok.char_start + len(stem)
+                at = end if part == parts[1] else at
+            else:
+                at = end
+            out.append(Token(text=part, raw=part, index=0, char_start=start,
+                             char_end=end))
+    return out
+
+
+def _number(run: List[Token], counter: str) -> Tuple[int, Optional[Token]]:
+    """The number that ends ``run`` before ``counter``, and where it starts."""
+    end = len(run)
+    m = run[-1].mention
+    if m is not None and m.form is Form.MIXED:
+        start = end
+        while start and run[start - 1].mention is m:
+            start -= 1
+        if counter in _SINO_COUNTERS and covers(tuple(run[start:]), m):
+            return start, number_token(m, run[start], run[-1])
+        return end, None
+    for start in range(max(0, end - 4), end):
+        if any(t.is_number for t in run[start:]):
+            continue
+        value = _value("".join(t.text for t in run[start:]), counter)
+        if value is not None:
+            return start, numeric(run[start], value, run[-1])
+    return end, None
+
+
+def fold_ko(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """The Korean number fold."""
+    out: List[Token] = []
+    for tok in _split(tokens):
+        if tok.text in _COUNTERS and out and (
+                not out[-1].is_number or out[-1].mention is not None):
+            start, number = _number(out, tok.text)
+            if number is not None:
+                out[start:] = [number]
+        out.append(tok)
+    return reindex(out)

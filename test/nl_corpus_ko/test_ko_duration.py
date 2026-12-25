@@ -30,10 +30,15 @@ def test_the_month_label_makes_no_duration(text):
     assert dur(text) is None
 
 
-@pytest.mark.parametrize("text", ["세 시간", "다섯 시간", "삼 시간"])
-def test_a_spelled_hour_count_is_not_read(text):
-    """The sources consulted state the native/Sino split for telling the
-    TIME -- the hour, minute and second of a clock -- and for the calendar
-    fields.  Neither states which series counts a span of 시간 hours, so
-    neither is folded there and only the digit form is read."""
-    assert dur(text) is None
+@pytest.mark.parametrize("text,seconds", [
+    ("세 시간", 3 * 3600), ("다섯 시간", 5 * 3600),
+    ("세 시간 삼십 분", 3 * 3600 + 30 * 60),
+])
+def test_a_spelled_hour_count_takes_the_native_series(text, seconds):
+    """Wikipedia, "Korean numerals": the native series counts hours."""
+    r = dur(text)
+    assert (r[0].total_seconds(), r[1]) == (seconds, "")
+
+
+def test_a_sino_hour_count_is_not_read():
+    assert dur("삼 시간") is None
