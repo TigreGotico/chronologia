@@ -65,6 +65,7 @@
         "at? at? CLOCK MERIDIEM? ZONE?",
         "at? at? CLOCK dayframe article MERIDIEM ZONE?",
         "FRACTION CLOCKDIR article? HOUR MERIDIEM? ZONE?",
+        "FRACTION CLOCKDIR article? HOUR of article? MERIDIEM ZONE?",
         "MINUTE CLOCKTO article? HOUR MERIDIEM? ZONE?"
       ],
       "lead_orders": [
