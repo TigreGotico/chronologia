@@ -30,7 +30,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Weekdays and months** ship wide and abbreviated, cited to Unicode CLDR 47.
 
-**The named days** come from Unicode CLDR 47, `cldr-dates-full/main/nb/dateFields.json`, whose five day relative-type entries are `i forgårs`, `i går`, `i dag`, `i morgen` and `i overmorgen`. Each ships beside a solid-spelled twin (`iforgårs`, `igår`, `idag`, `imorgen`, `iovermorgen`) and the bare `går`, `morgen`, `forgårs` and `overmorgen` ship as well. Those extra forms are not in the cited file.
+**The named days** come from Unicode CLDR 47, `cldr-dates-full/main/nb/dateFields.json`, whose five day relative-type entries are `i forgårs`, `i går`, `i dag`, `i morgen` and `i overmorgen`. Each ships beside a solid-spelled twin (`iforgårs`, `igår`, `idag`, `imorgen`, `iovermorgen`) and the bare `morgen`, `forgårs` and `overmorgen` ship as well. Those extra forms are not in the cited file. `i hele går` cites the entry "går" of Bokmålsordboka, and the bare `går` is only the verb *å gå*.
 
 The bare `morgen` costs something. It is registered as tomorrow, which is what `i morgen` means once the `i` is dropped. But `morgen` alone is also the ordinary word for the morning. A bare `morgen` resolves to tomorrow's whole day, and only a weekday before it makes it the morning (see the day parts below).
 
@@ -80,7 +80,7 @@ A bare toward-hour phrase for one o'clock names the half hour before one, 00:30 
 
 ## Weaker provenance
 
-The named days carry a precise CLDR locator. But the solid spellings and the bare `går`/`morgen`/`forgårs`/`overmorgen` beside them do not appear in that file and rest on nothing recorded.
+The named days carry a precise CLDR locator. But the solid spellings and the bare `morgen`/`forgårs`/`overmorgen` beside them do not appear in that file and rest on nothing recorded.
 
 The day-part *boundaries* are the CLDR chart, matching the transcription, but taken from the Norwegian rows rather than the Bokmål ones, which are empty. The gloss quoted in the vocabulary headers was checked against Bokmålsordboka and matches.
 
@@ -170,7 +170,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A common word that is no time word reads as a time word. Example (reader `extract_timespan`, lang `nb`, anchor 2017-06-27 13:04): `hei hvordan går det` gives 2017-06-26 00:00 to 2017-06-27 00:00 and `hei hvordan det` left over. [#990](https://github.com/TigreGotico/chronologia/issues/990)
 
 - A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `nb`, anchor 2026-12-09 10:00): `lørdag morgen i januar` gives 2027-01-01 06:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
 
