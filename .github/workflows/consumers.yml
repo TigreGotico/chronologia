@@ -83,7 +83,7 @@ jobs:
       - name: Install system packages
         if: matrix.system_deps != ''
         run: sudo apt-get update && sudo apt-get install -y ${{ matrix.system_deps }}
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - name: Install the consumer, then chronologia from this checkout
