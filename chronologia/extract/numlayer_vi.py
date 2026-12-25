@@ -12,6 +12,12 @@ decides:
 * An amount with a scale word that counts no unit of time stays words.
   "ngày" and "tháng" also start a date, so "trả hai triệu ngày mai" is
   tomorrow.
+* A round amount of 10,000 or more counts no unit of time that a direction word
+  closes: "trả hai triệu tuần trước" is last week.  Only before "năm trước"
+  it counts: "hai triệu năm trước" is two million years ago.
+* A digit after a scale word is a short form: "hai triệu ba" is 2,300,000.
+  Before a unit of time that it can count, the digit belongs to the unit:
+  "chuyển hai triệu ba giờ trước" is three hours ago.
 * "năm" is five and also "year".  numtag gives no number for a lone "năm".
   Right before a unit of time it counts that unit: "năm ngày" is five days
   and "năm năm" five years.
@@ -29,11 +35,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Tuple
 
+from numtag import spell
+
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex, run_extent
 from chronologia.extract.numlayer import (Claims, DateWords, count_words, fold,
                                           is_count, locale_words, mention_end,
-                                          names_a_day)
+                                          mention_number, names_a_day)
 
 _WORDS = DateWords(lang="vi", fractions=locale_words("vi", "clock_fraction_"),
                    counts=replace(count_words("vi"), scales=frozenset(
@@ -47,6 +55,13 @@ _ORDINAL, _YEAR, _MONTH, _DAY = "thứ", "năm", "tháng", "ngày"
 _HOUR, _MINUTE = "giờ", "phút"
 #: The words between "ngày" and one of the first ten days of a month.
 _EARLY_DAY = frozenset({"mùng", "mồng"})
+_DIGITS = frozenset(spell(str(n), "vi")[0].text for n in range(1, 10))
+#: The words before the digit of a short form.
+_SCALES = _WORDS.counts.scales | {"trăm"}
+#: The words after a unit that make it a relative period.
+_RELATIVE = locale_words("vi", "marker_past.", "marker_last.",
+                         "marker_future.", "marker_next.") | {
+    "này", "nay", "tới", "qua"}
 
 
 def _counts(tokens: Tuple[Token, ...], i: int) -> bool:
@@ -60,6 +75,19 @@ def _counts(tokens: Tuple[Token, ...], i: int) -> bool:
         or tokens[i].text == _DAY and (nxt.is_number or nxt.text in _EARLY_DAY
                                        or nxt.mention is not None)
         or names_a_day(tokens, i, "vi"))
+
+
+def _dated_amount(tokens: Tuple[Token, ...], end: int) -> bool:
+    """Is the mention before ``end`` an amount beside a relative period:
+    "hai triệu" in "hai triệu tuần trước", "ba tỷ" in "ba tỷ năm năm trước"?"""
+    if end + 1 == len(tokens):
+        return False
+    unit, nxt = tokens[end].text, tokens[end + 1].text
+    if unit == _YEAR and nxt in _UNITS:
+        return True
+    value = mention_number(tokens[end - 1].mention)
+    return (nxt in _RELATIVE and (unit, nxt) != (_YEAR, "trước")
+            and value >= 10000 and value % 1000 == 0)
 
 
 def _names(tokens: Tuple[Token, ...]) -> Claims:
@@ -76,6 +104,13 @@ def _names(tokens: Tuple[Token, ...]) -> Claims:
         # the mention of an ordinal starts at "thứ"
         first = start + (tokens[start].text == _ORDINAL)
         head = tokens[first - 1].text if first else None
+        if (end - first > 2 and end < n and head != _YEAR
+                and tokens[end - 1].text in _DIGITS
+                and tokens[end - 2].text in _SCALES
+                and _counts(tokens, end)):
+            claimed.update(range(start, end - 1))
+            start = end
+            continue
         if end - first == 1 and head in (_ORDINAL, _MONTH):
             named = first < 2 or tokens[first - 2].text not in _SCOPES
         else:
@@ -83,7 +118,8 @@ def _names(tokens: Tuple[Token, ...]) -> Claims:
                      and (tokens[end].mention is None
                           or tokens[end].text == _ORDINAL)
                      and is_count(tokens, end, _WORDS.counts)
-                     and not _counts(tokens, end))
+                     and (not _counts(tokens, end)
+                          or _dated_amount(tokens, end)))
         if named:
             claimed.update(range(start, end))
         start = end

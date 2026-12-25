@@ -62,7 +62,7 @@ A test pins every refusal.
 
 **"This <unit>".** No source consulted gave a worked example of a `tuần này` or `năm nay` deictic, so none is invented. The unit noun alone names no span.
 
-**Millions of years.** numtag reads `triệu` (million) and `tỷ` (billion), so an amount of money keeps its words beside a date: `trả hai triệu ngày mai` is tomorrow, with `trả hai triệu` in the remainder. The locale has no deep-time grammar, so `một triệu năm trước` returns nothing.
+**Millions of years.** numtag reads `triệu` (million) and `tỷ` (billion), so an amount of money keeps its words beside a date: `trả hai triệu ngày mai` is tomorrow, with `trả hai triệu` in the remainder, and `trả hai triệu tuần trước` is last week. A digit after an amount counts the unit after it: `chuyển hai triệu ba giờ trước` is three hours ago. The locale has no deep-time grammar, so `một triệu năm trước` returns nothing. `doanh thu năm tỷ năm trước` returns nothing too, because the same words can say "five billion years ago" and "five billion, last year".
 
 ## Open questions for a native speaker
 

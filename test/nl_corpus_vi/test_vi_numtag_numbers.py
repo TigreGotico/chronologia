@@ -81,8 +81,43 @@ def test_an_amount_beside_a_date_stays_in_the_remainder(text, date, rest):
     assert remainder(text) == rest
 
 
-@pytest.mark.parametrize("text", ["một triệu năm trước", "sáu mươi sáu triệu năm trước", "một tỷ năm trước"])
-def test_a_million_years_ago_is_not_last_year(text):
+@pytest.mark.parametrize("text,date,rest", [
+    ("mượn hai triệu tuần trước", (2017, 6, 19), "mượn hai triệu"),
+    ("trả 2 triệu tháng trước", (2017, 5, 1), "trả 2 triệu"),
+    ("trả ba triệu tháng sau", (2017, 7, 1), "trả ba triệu"),
+    ("một triệu rưỡi tháng trước", (2017, 5, 1), "một triệu rưỡi"),
+    ("trả ba triệu năm sau", (2018, 1, 1), "trả ba triệu"),
+    ("chuyển năm trăm nghìn tuần trước", (2017, 6, 19), "chuyển năm trăm nghìn"),
+])
+def test_an_amount_counts_no_relative_period(text, date, rest):
+    assert first(text) == date
+    assert remainder(text) == rest
+
+
+@pytest.mark.parametrize("text,when,rest", [
+    ("mua nhà ba tỷ hai năm trước", (2015, 6, 27, 13), "mua nhà ba tỷ"),
+    ("mua nhà ba tỷ năm năm trước", (2012, 6, 27, 13), "mua nhà ba tỷ"),
+    ("chuyển hai triệu ba giờ trước", (2017, 6, 27, 10), "chuyển hai triệu"),
+    ("chuyển hai triệu ba giờ chiều nay", (2017, 6, 27, 15), "chuyển hai triệu nay"),
+    ("chuyển năm trăm nghìn hai ngày trước", (2017, 6, 25, 13), "chuyển năm trăm nghìn"),
+    ("mất năm trăm hai ngày trước", (2017, 6, 25, 13), "mất năm trăm"),
+])
+def test_the_digit_after_an_amount_counts_the_unit(text, when, rest):
+    """"hai triệu ba" alone is 2,300,000.  Before a unit the last digit counts
+    that unit, and the amount stays words."""
+    s = start(text)
+    assert (s.year, s.month, s.day, s.hour) == when
+    assert remainder(text) == rest
+
+
+@pytest.mark.parametrize("text", [
+    "một triệu năm trước", "hai triệu năm trước", "sáu mươi sáu triệu năm trước",
+    "một tỷ năm trước", "doanh thu năm tỷ năm trước",
+])
+def test_an_amount_before_years_ago_reads_nothing(text):
+    """"hai triệu năm trước" is two million years ago, and "doanh thu năm tỷ
+    năm trước" can be a revenue of last year.  The words are the same, so a
+    date would be a guess."""
     assert parse(text) is None
 
 
