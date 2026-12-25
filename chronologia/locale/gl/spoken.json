@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: RAG, Dicionario, 'venres', 'Saímos o venres pola tarde e chegamos o domingo'; 'en', 'Caso en agosto'. EGAP, Calidade da redacción administrativa, 'Expresión das datas', 'o día 24 de novembro de 2002'. Universidade de Santiago de Compostela, Manual de estilo, 'sucedeu en 2000'. Xunta de Galicia, Linguaxe administrativa, 'O martes 01.10.2011, ás 20.00 h', which also gives the comma before the time. No source shows the month with a year.",
   "at: RAG, Dicionario (Papers: Languages/Iberian/Galician/rag_dicionario_madrugada.html, rag_dicionario_punto.html), 'Chegou á unha da madrugada', 'Chegou ás sete en punto'; EGAP, 'a sesión abriuse ás dezaoito horas'.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for gl.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for gl, in lower case inside a sentence.",
@@ -116,6 +117,17 @@
  "at_form": {
   "templates": {"unha": "á {}", "default": "ás {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "o {weekday}",
+   "weekday day month": "o {weekday} {date}",
+   "day": "o día {date}",
+   "day month": "o día {date}",
+   "month": "en {date}",
+   "year": "en {date}"
+  }
+ },
+ "date_time": {"day": ", ", "day month": ", ", "weekday day month": ", "},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} día", "other": "{0} días"},
