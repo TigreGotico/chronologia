@@ -873,6 +873,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     n = len(tokens)
     days = set(spec.named_days) - set(spec.meridiems)
     bands = {}      # a frame's band does not depend on the lead
+    by_words = {}   # and the same words read the same at each place
     for i in range(n):
         if not _match_conn_at(tokens, i, leads):
             continue
@@ -882,13 +883,17 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         for lo, hi in frames:
             if not any(lo <= m < hi for m in marks):
                 continue
+            after = lo > i
             if (lo, hi) not in bands:
-                bands[lo, hi] = _frame_band(text, tokens[lo:hi], engine,
-                                            anchor, lo > i)
+                words = (text[tokens[lo].char_start:tokens[hi - 1].char_end],
+                         after)
+                if words not in by_words:
+                    by_words[words] = _frame_band(
+                        text, tokens[lo:hi], engine, anchor, after)
+                bands[lo, hi] = by_words[words]
             band = bands[lo, hi]
             if band is None:
                 continue
-            after = lo > i
             # "at night tomorrow": the day after the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days

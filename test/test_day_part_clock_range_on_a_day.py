@@ -12,6 +12,7 @@ from chronologia import extract_timespan
 from chronologia.events import extract_event
 from chronologia.extract import timespan
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
+from chronologia.extract.matcher import ConstructionMatcher
 
 #: Tuesday 27 June 2017, 13:04
 TUESDAY = dt(2017, 6, 27, 13, 4)
@@ -539,6 +540,30 @@ def test_the_work_grows_with_the_length_of_the_text(lang, pair, monkeypatch):
         _read(lang, pair * pairs)
         work.append(sum(words))
     assert work[1] < 5 * work[0]
+
+
+@pytest.mark.parametrize("lang, joint, clause", [
+    ("es", " y ", "reunión el {} de junio a las 9"),
+    ("es", " y ", "el viernes {} de junio de 9 a 11"),
+    ("ca", " i ", "reunió el {} de juny a les 9"),
+    ("pt", " e ", "reunião no dia {} de junho às 9"),
+])
+def test_the_matcher_passes_grow_with_the_number_of_clauses(
+        lang, joint, clause, monkeypatch):
+    find, passes = ConstructionMatcher._candidates, []
+
+    def counted(self, tokens):
+        passes.append(len(tokens))
+        return find(self, tokens)
+
+    monkeypatch.setattr(ConstructionMatcher, "_candidates", counted)
+    counts = []
+    for clauses in (5, 20):
+        passes.clear()
+        _read(lang, joint.join(clause.format(day + 1)
+                               for day in range(clauses)))
+        counts.append(len(passes))
+    assert counts[1] < 5 * counts[0]
 
 
 def test_the_words_far_after_a_range_stay():
