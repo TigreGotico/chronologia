@@ -93,6 +93,10 @@ def _out_of_range(n: int) -> str:
     return f"the {ordinal(n)} business day is outside the dates a calendar holds"
 
 
+_REFERENCE_OUT_OF_RANGE = ("the date that the business days count from is "
+                           "outside the dates a calendar holds")
+
+
 def _is_day_unit(tok: Token, spec: LangSpec) -> bool:
     return spec.units.get(tok.text) == "day"
 
@@ -369,7 +373,8 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
         kept = [(m, r) for m, r in resolved
                 if not (set(range(*m.span)) & claimed)]
         if value is None:
-            decline(_out_of_range(count), consumed_extent(tokens, claimed))
+            decline(_REFERENCE_OUT_OF_RANGE if base is None
+                    else _out_of_range(count), consumed_extent(tokens, claimed))
             return kept
         kept.append((Match("business_days", (start, end), {}),
                      Resolution(_day_span(value), tuple(sorted(claimed)))))
