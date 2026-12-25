@@ -501,10 +501,12 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         year, month, day = min((d.year, d.month, d.day)
                                for d in (daypart_res.value.start, anchor))
         new_start = new_start.replace(year=year, month=month, day=day)
-        # said at 00:20, "12:30 at night" is in the night still running
+        # said at 00:20 or 00:30, "12:30 at night" is in the night still
+        # running; twelve itself is the midnight that ends the day (ruling 40)
+        now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
+        said = new_start.replace(tzinfo=None)
         if not (_hour_in_daypart(name, 0)
-                and new_start.replace(tzinfo=None)
-                > AstroDate.from_datetime(anchor.replace(tzinfo=None))):
+                and (said > now or said == now and said.minute)):
             new_start = new_start + timedelta(days=1)
     if force_today:
         d = daypart_res.value.start
@@ -2748,10 +2750,11 @@ class Resolver:
             dt = dt + timedelta(days=1)
         start = AstroDate.from_datetime(dt)
         # "12 abends": the midnight that ends the anchor's day, or yesterday's.
-        # Said at 00:20, "halb eins nachts" is 00:30 of the night still running
+        # Said at 00:20 or 00:30, "halb eins nachts" is 00:30 of the night
+        # still running
         coming_night = (meridiem is not None and not today_word
                         and _night_word(self.spec, meridiem.text)
-                        and dt > anchor)
+                        and (dt > anchor or dt == anchor and minute))
         if not coming_night and ends_named_day(
                 self.spec, match,
                 Resolution(DateSpan(start, start + width), ())):

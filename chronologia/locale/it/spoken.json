@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: Treccani, Vocabolario, 'lunedì', 'tornerò lunedì prossimo'; 'in', 'nel 1925', 'in settembre'; 'settembre', 'costituita nel settembre 1970'; 'otto', 'la riunione è stata fissata per l'otto del mese'. Accademia della Crusca, consulenza 86, 'il 20 settembre 1870', 'chiusa il 7'; notice of the library, 'sarà chiusa al pubblico mercoledì 9 dicembre 2026 dalle ore 15.30'. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1} 'alle' 'ore' {0}.",
   "at: Accademia della Crusca, consulenza 236 'Alle una o all'una?' (Papers: Languages/Romance/Italian/crusca_alle_una_all_una_236.html), which prefers 'all'una'; Treccani Vocabolario, 'mattina', 'alle otto, alle dieci della (o di) m.'; Crusca consulenza 2968 (dates-times/crusca_2968.html), 'a mezzogiorno e trenta', 'a mezzanotte e trenta', 'alle zero e trenta'.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for it, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for it; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'di' before the noun, as milione is a noun (Treccani, Vocabolario, 'milione': 'la città ha superato i quattro milioni di abitanti'). The numbers are numtag's. One hour is 'un'ora', the article elided before the vowel (Treccani, Enciclopedia dell'Italiano, 'elisione').",
@@ -44,6 +45,18 @@
  "at_form": {
   "templates": {"una": "all'{}", "mezzogiorno": "a {}", "mezzanotte": "a {}", "default": "alle {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "{weekday} {date}",
+   "day": {"8": "l'{date}", "11": "l'{date}", "default": "il {date}"},
+   "day month": {"8": "l'{date}", "11": "l'{date}", "default": "il {date}"},
+   "month": "in {date}",
+   "month year": "nel {date}",
+   "year": "nel {date}"
+  }
+ },
+ "date_time": {},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} giorno", "other": "{0} giorni", "many": "{0} di giorni"},

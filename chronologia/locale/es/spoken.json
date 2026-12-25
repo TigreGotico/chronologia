@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: RAE and ASALE, Diccionario panhispánico de dudas, 'fecha' (Papers: Languages/Iberian/Spanish/spoken-date-time/rae_dpd_fecha.txt), 'la indicación del día va sin preposición y precedida de artículo: Te llamaré el lunes; Comienzo mis vacaciones el 20 de junio', 'La preposición en antecede a la indicación del mes', 'Nació en 1978'; Ortografía, 'La reunión se celebrará el martes 30 de septiembre'. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1}, {0}.",
   "at: RAE and ASALE, Diccionario panhispánico de dudas, 'hora' (Papers: Languages/Iberian/Spanish/rae_dpd_hora.html), 'A las nueve de la mañana', 'a la una de la tarde', and for a phrase that holds its article 'El sol sale a un cuarto para las seis', 'a diez para las seis'.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for es, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for es; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun, as millón is a noun (RAE, Diccionario panhispánico de dudas, 'cardinales' (Papers: Languages/Iberian/Spanish/number-words/rae_dpd_cardinales.txt), 'un millón de personas', and with no 'de' before another number, 'un millón doscientas mil personas'). The numbers are numtag's.",
@@ -103,6 +104,18 @@
  "at_form": {
   "templates": {"una": "a la {}", "phrase": "a {}", "default": "a las {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "el {weekday}",
+   "weekday day month": "el {weekday} {date}",
+   "day": "el {date}",
+   "day month": "el {date}",
+   "month": "en {date}",
+   "month year": "en {date}",
+   "year": "en {date}"
+  }
+ },
+ "date_time": {"day": ", ", "day month": ", ", "weekday day month": ", "},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} día", "other": "{0} días", "many": "{0} de días"},

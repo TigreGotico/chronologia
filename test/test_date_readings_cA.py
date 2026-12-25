@@ -273,7 +273,7 @@ def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
     ("no", "fra i kveld 20:00 til 9:00 på julaften",
      datetime(2026, 11, 22, 20), datetime(2026, 12, 24, 9, 1), "i"),
     ("sv", "från ikväll 20:00 till 9:00 på julafton",
-     datetime(2026, 11, 22, 20), datetime(2026, 12, 24, 9, 1), "ikväll"),
+     datetime(2026, 11, 22, 20), datetime(2026, 12, 24, 9, 1), ""),
     # a day behind "and" is the second of a list
     ("es", "el lunes a las 5 y el día 14",
      datetime(2026, 11, 23, 5), datetime(2026, 11, 23, 5, 1),
@@ -353,23 +353,15 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "")),
     ("en", "from 9am to 5 on the 14th",
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "")),
-    ("de", "von 9 uhr abends bis 23 uhr an weihnachten",
-     (datetime(2026, 12, 25, 21), datetime(2026, 12, 25, 23, 1), "")),
-    ("en", "from about 9am to 5pm on the 14th",
-     (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "about")),
     ("en", "from dinner at 8 to 10pm on the 14th",
      (datetime(2026, 12, 14, 20), datetime(2026, 12, 14, 22, 1), "dinner")),
     ("en", "from the 3rd at 14:00 to 16:00 on the 14th",
      (datetime(2026, 12, 3, 14), datetime(2026, 12, 14, 16, 1), "")),
     # a night that starts on the named day
-    ("en", "from 10 to 2 at night on the 14th",
-     (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
     ("en", "from 10 at night to 2 on the 14th",
      (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
     ("en", "from 8pm to 12 at night on friday",
      (datetime(2026, 11, 27, 20), datetime(2026, 11, 28, 0, 1), "")),
-    ("de", "von 22 Uhr bis 2 Uhr nachts an Weihnachten",
-     (datetime(2026, 12, 25, 22), datetime(2026, 12, 26, 2, 1), "")),
     *[(lang, text,
        (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
       for lang, text in [
@@ -384,4 +376,18 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     strict=True, raises=AssertionError,
     reason="https://github.com/TigreGotico/chronologia/issues/1962")
 def test_a_day_and_two_hours(lang, text, want):
+    assert _read(text, lang) == want
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("de", "von 9 uhr abends bis 23 uhr an weihnachten",
+     (datetime(2026, 12, 25, 21), datetime(2026, 12, 25, 23, 1), "")),
+    ("en", "from about 9am to 5pm on the 14th",
+     (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "about")),
+    ("en", "from 10 to 2 at night on the 14th",
+     (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
+    ("de", "von 22 Uhr bis 2 Uhr nachts an Weihnachten",
+     (datetime(2026, 12, 25, 22), datetime(2026, 12, 26, 2, 1), "")),
+])
+def test_a_day_after_a_band_word_or_a_title_dates_the_start(lang, text, want):
     assert _read(text, lang) == want

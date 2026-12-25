@@ -1,6 +1,7 @@
 {
  "source": [
   "at: The suffix '-kor' does not change the word before it: A magyar helyesírás szabályai, 12th ed. (Papers: Languages/Uralic/Hungarian/akh12_magyar_helyesiras_szabalyai.html), 'éjfélkor, hatkor, szürkületkor, tíz órakor', 'negyed kilenckor', '10 óra 25 perckor'. Noon is 'délben', 'Csüt. délben érkezünk'.",
+  "at date: A magyar helyesírás szabályai, 12th edition, rules 295 to 298 (Papers: Languages/Uralic/mta2015_akh12_magyar_helyesiras_szabalyai.html), '2014. 02. 28-án', 'elsején'; Tatoeba 4766652, 'Ötödikén lejár az útlevelem', 6159065, 'Pénteken találkozunk', and 2174404, 'Júniusban sokat esik'; Hungarian Wiktionary, 'június', 'júniusban'; Hungarian Wikipedia, 'június 5-én, pénteken tartották'. 'vasárnap' takes no suffix. No source shows the month or the year alone with a year in words.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for hu.",
   "Length of time: the unit nouns are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for hu (Papers: Reference/Standards/cldr47_units_hu.json); the one and the other pattern have the same noun ('{0} perc', '{0} óra', '{0} nap'). Singer 1882, p. 8 (Papers: Languages/Uralic/Hungarian/singer_1882_simplified_grammar_hungarian.pdf): 'Nouns are used in the singular only, if preceded by a numeral or any other word expressing quantity; as két ember, two men'. So 'öt perc' and not 'öt percek', which ovos-date-parser writes. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The number 2 is 'két' before a noun and 'kettő' alone: Singer 1882, p. 29, footnote (Papers: Languages/Uralic/Hungarian/singer_1882_simplified_grammar_hungarian.pdf), 'Kettő if standing by itself, and két if followed by a substantive'. numtag spells only the form that stands alone, so before_noun turns the ending of the number into the form before 'óra', 'perc' and the units of a length.",
@@ -44,6 +45,18 @@
    {"n": [1, 0], "text": "{hours} {n} perc"}
   ]
  },
+ "at_date": {
+  "weekdays": ["hétfőn", "kedden", "szerdán", "csütörtökön", "pénteken", "szombaton", "vasárnap"],
+  "day_endings": [["ső", "sején"], ["adik", "adikán"], ["odik", "odikán"], ["edik", "edikén"], ["ödik", "ödikén"]],
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "{date}, {weekday}",
+   "day": "{date}",
+   "day month": "{date}",
+   "month": {"9": "{date}ben", "10": "{date}ben", "11": "{date}ben", "12": "{date}ben", "default": "{date}ban"}
+  }
+ },
+ "date_time": {},
  "at_form": {
   "templates": {"dél": "délben", "default": "{}kor"}
  },

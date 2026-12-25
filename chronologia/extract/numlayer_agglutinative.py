@@ -189,10 +189,9 @@ def _hu_day_ordinal(word: str) -> Optional[int]:
 def _hu_day_ordinals(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     out = []
     for t in tokens:
-        day = (None if t.is_number or t.mention is not None
-               else _hu_day_ordinal(t.text))
+        day = None if t.is_number else _hu_day_ordinal(t.text)
         out.append(t if day is None else replace(
-            t, text=str(day), is_number=True, value=day, ordinal=True))
+            t, text=str(day), is_number=True, value=day))
     return reindex(tuple(out))
 
 
@@ -360,6 +359,10 @@ _EU_NUM_SUFFIX = frozenset({
 _EU_WORDS = _words("eu")
 
 
+#: "3garren", the third; the other endings are cases of the plain number
+_EU_ORDINAL_SUFFIX = frozenset(("garren", "garrena", "garrenean"))
+
+
 def _eu_digit_suffix(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     merged = []
     i = 0
@@ -379,7 +382,9 @@ def _eu_digit_suffix(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
                 i += 2
                 continue
             if nxt.text in _EU_NUM_SUFFIX:
-                merged.append(replace(t, raw=t.raw + nxt.raw, char_end=end))
+                merged.append(replace(
+                    t, raw=t.raw + nxt.raw, char_end=end,
+                    ordinal=t.ordinal or nxt.text in _EU_ORDINAL_SUFFIX))
                 i += 2
                 continue
         merged.append(t)

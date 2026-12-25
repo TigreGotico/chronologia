@@ -1,6 +1,7 @@
 {
  "source": [
   "at: 'v' or 've' and the accusative: SSJČ, 'hodina' (Papers: Languages/Slavic/Czech/ssjc_hodina.html), 'vstávat v pět hodin', 'vlak přijede ve dvacet hodin dvacet dvě minuty'; Masaryk University, mluvtecesky (mluvtecesky_cjv_muni_expressing_time.txt), 've čtvrt na jednu', 'v půl jedné', 've tři čtvrtě na jednu', 'The preposition v/ve in the time context is used with the accusative', 'v poledne'; CZECH ONLINE (czechonline_g11_hodiny_en.pdf), 'v jednu třicet', 'Obědvám ve dvě, tři, čtyři (hodiny)'; ÚJČ (ujc_pred.html) for 've' before a group of consonants; 'o půlnoci' in ÚJČ, Internetová jazyková příručka. The accusative of 1 to 4 differs from the nominative only in 'jednu'. No source reads the hour 0 with 'v', and numtag spells no accusative of 21, 31, 41 or 51, so these have no at form.",
+  "at date: The genitive of the day and the month, after a weekday in the accusative: Wikibooks, 'Tschechisch: Datum', 'Vyučování začíná v pondělí 2. září 2013. (druhého září dva tisíce třináct)'; Czech Wikipedia, 'se uskutečnily v pátek 5. června', 've středu 5. června'; Tatoeba 1499199, 'Uvidíme se v pátek', and 7342620, 'Přijedu dvacátého října'. ÚJČ, Internetová jazyková příručka, 'pátek', 'v pátek jako ve svátek'. The month and the year: Tatoeba 11257283, 'V červnu často prší', and 11091095, 'Mozart zemřel v roce 1791'; Czech Wikipedia, 'skončil v červnu 2009', 'botanická zahrada v roce 2009'. No source shows the day with no month.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for cs, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for cs; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The preposition before a date or a time ('v', 've', 'o') is the caller's: CZECH ONLINE, 'Telling the time' (Papers: Languages/Slavic/Czech/czechonline_g11_hodiny_en.pdf), 'we use the preposition v/ve and the numeral in the accusative case', 'Přijdu v půl desáté. = Přijdu o půl desáté.'. The ÚJČ Internetová jazyková příručka pages 'Časové údaje' (id=820) and 'Kalendářní datum a místo původu' (id=810) are listed in the menu of the site, but the server did not return their text (it answered every request with its 'server is overloaded' page), so no ÚJČ page is quoted for the date or the time.",
@@ -191,6 +192,19 @@
    }
   ]
  },
+ "at_date": {
+  "weekdays": ["v pondělí", "v úterý", "ve středu", "ve čtvrtek", "v pátek", "v sobotu", "v neděli"],
+  "months": ["lednu", "únoru", "březnu", "dubnu", "květnu", "červnu", "červenci", "srpnu", "září", "říjnu", "listopadu", "prosinci"],
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "{weekday} {date}",
+   "day month": "{date}",
+   "month": "v {date}",
+   "month year": "v {date}",
+   "year": "v roce {date}"
+  }
+ },
+ "date_time": {},
  "at_form": {
   "templates": {
    "půlnoc": "o půlnoci", "poledne": "v {}",

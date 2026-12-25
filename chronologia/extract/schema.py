@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from string import Formatter
 from typing import Dict, FrozenSet, List, Tuple
 
 from chronologia.extract.base_grammar import (BASE_GRAMMAR,
@@ -399,14 +400,54 @@ SPOKEN_PHRASE_KEYS: FrozenSet[str] = frozenset({
 SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
     "at", "from", "to", "text", "named", "n", "n_case", "n_gender",
     "hour_case", "hour_texts", "ord_case", "refuse_hour", "refuse_next"})
+#: The keys of ``digits`` in ``spoken.json``.
+SPOKEN_DIGITS_KEYS: FrozenSet[str] = frozenset({
+    "bare_hours", "hour_case", "hour_prefix", "hour_word", "hour_word_24h",
+    "hour_word_clocks", "hour_word_minutes", "hour_zero_24h", "minute_and",
+    "minute_noun", "minute_zero", "refuse_hours", "refuse_minutes", "table",
+    "whole_hour"})
 #: The keys of ``at_form`` in ``spoken.json``.
 SPOKEN_AT_KEYS: FrozenSet[str] = frozenset({
     "templates", "hour_words", "digits", "entries", "refuse_minutes"})
+#: The keys of ``at_date`` in ``spoken.json``.
+SPOKEN_AT_DATE_KEYS: FrozenSet[str] = frozenset({
+    "templates", "case", "weekdays", "months", "day_endings"})
+#: The fields that a template of ``at_date`` can name.
+SPOKEN_DATE_FIELDS: FrozenSet[str] = frozenset({"date", "Date", "weekday"})
+#: The fields that a date can have, as ``at_date`` and ``date_time`` name them.
+SPOKEN_DATE_SHAPES: FrozenSet[str] = frozenset({
+    "weekday", "weekday day", "weekday day month", "day",
+    "day month", "month", "month year", "year"})
+
+
+def _at_date_errors(at_date: dict) -> List[str]:
+    """The errors in one ``at_date`` block."""
+    errors = [f"unknown at_date key {key!r}"
+              for key in at_date if key not in SPOKEN_AT_DATE_KEYS]
+    if "templates" not in at_date:
+        errors.append("at_date has no templates")
+    errors.extend(f"at_date.{key} has {len(at_date[key])} names, not {count}"
+                  for key, count in (("weekdays", 7), ("months", 12))
+                  if key in at_date and len(at_date[key]) != count)
+    for shape, template in at_date.get("templates", {}).items():
+        where = f"at_date.templates {shape!r}"
+        if shape not in SPOKEN_DATE_SHAPES:
+            errors.append(f"at_date.templates has unknown shape {shape!r}")
+        forms = template if isinstance(template, dict) else {"default": template}
+        if "default" not in forms:
+            errors.append(f"{where} has no 'default'")
+        errors.extend(f"{where} key {key!r} is not a number"
+                      for key in forms if key != "default" and not key.isdecimal())
+        errors.extend(f"{where} has unknown field {field!r}"
+                      for text in forms.values()
+                      for _, field, _, _ in Formatter().parse(text)
+                      if field is not None and field not in SPOKEN_DATE_FIELDS)
+    return errors
 
 
 def validate_spoken(rules: dict, lang: str) -> List[str]:
-    """The errors in the ``phrase``, ``at_form`` and table keys of one
-    ``spoken.json``."""
+    """The errors in the phrase, table, ``at_form``, ``at_date`` and ``date_time``
+    keys of one ``spoken.json``."""
     errors: List[str] = []
     # A region with the data of another region holds its tag, not a block.
     regions = {tag: region for tag, region in rules.get("regions", {}).items()
@@ -417,6 +458,10 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
         at_form = block.get("at_form", {})
         errors.extend(f"{ctx} unknown phrase key {key!r}"
                       for key in phrase if key not in SPOKEN_PHRASE_KEYS)
+        for where, digits in (("digits", block.get("digits", {})),
+                              ("at_form.digits", at_form.get("digits", {}))):
+            errors.extend(f"{ctx} unknown {where} key {key!r}"
+                          for key in digits if key not in SPOKEN_DIGITS_KEYS)
         errors.extend(f"{ctx} unknown at_form key {key!r}"
                       for key in at_form if key not in SPOKEN_AT_KEYS)
         if "at_form" in block and "default" not in at_form.get("templates", {}):
@@ -428,6 +473,14 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
                 errors.append(f"{ctx} at_form entry {text!r} is not in phrase.table")
             errors.extend(f"{ctx} at_form entry {text!r} has unknown key {key!r}"
                           for key in changes if key not in SPOKEN_ENTRY_KEYS)
+            errors.extend(f"{ctx} at_form entry {text!r} hour_texts {hour!r} is null"
+                          for hour, form in changes.get("hour_texts", {}).items()
+                          if form is None)
+        if "at_date" in block:
+            errors.extend(f"{ctx} {error}" for error in _at_date_errors(block["at_date"]))
+        errors.extend(f"{ctx} date_time has unknown shape {shape!r}"
+                      for shape in block.get("date_time", {})
+                      if shape not in SPOKEN_DATE_SHAPES | {"day word"})
         for style, table in (("phrase", phrase.get("table", ())),
                              ("digits", block.get("digits", {}).get("table", ())),
                              ("at_form.digits",
@@ -435,6 +488,10 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
             errors.extend(f"{ctx} {style}.table entry {n} has unknown key {key!r}"
                           for n, entry in enumerate(table) for key in entry
                           if key not in SPOKEN_ENTRY_KEYS)
+            errors.extend(f"{ctx} {style}.table entry {n} hour_texts {hour!r} is null"
+                          for n, entry in enumerate(table)
+                          for hour, form in entry.get("hour_texts", {}).items()
+                          if form is None)
     return errors
 
 
