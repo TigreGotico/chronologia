@@ -54,7 +54,7 @@ def test_other_dates_read_in_full(fields):
 
 @pytest.mark.parametrize("tag,hour,style", [
     ("nl", 0, "units"), ("en", 12, "units"),
-    ("tr", 0, "phrase"), ("tr", 12, "phrase"),
+    ("tr", 0, "units"), ("tr", 12, "units"),
 ])
 def test_an_exact_period_keeps_the_style_refusal_1842(tag, hour, style):
     with pytest.raises(UnsupportedForm):
