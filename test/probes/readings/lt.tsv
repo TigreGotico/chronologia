@@ -2,7 +2,7 @@ text	start	end	remainder	note
 Turime susitikimą 9 valandą.	none			wrong?
 Rytoj muziejus atsidaro 10 valandą.	2017-06-28T00:00:00	2017-06-29T00:00:00	muziejus atsidaro 10 valandą	wrong?
 14 dieną einu pas gydytoją.	none			wrong?
-Koncertas yra kovo 3 dieną.	none			wrong?
+Koncertas yra kovo 3 dieną.	2018-03-03T00:00:00	2018-03-04T00:00:00	Koncertas yra	
 Jis čia atsikraustė 1998 metais.	none			wrong?
 Pasimatysime penktadienį.	2017-06-30T00:00:00	2017-07-01T00:00:00	Pasimatysime	
 Parduotuvė dirba nuo pirmadienio iki penktadienio.	2017-07-03T00:00:00	2017-07-08T00:00:00	Parduotuvė dirba	

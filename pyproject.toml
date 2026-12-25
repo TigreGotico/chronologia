@@ -32,7 +32,7 @@ classifiers = [
 # (dates, spans, calendars, eras) runs on the standard library alone.
 dependencies = [
     "linguatag>=7.5.1a1",
-    "numtag>=4.34.1a1",
+    "numtag>=4.41.1a3",
     "ovos-spec-tools>=1.5.0a1",
 ]
 

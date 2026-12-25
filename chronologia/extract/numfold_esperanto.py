@@ -9,8 +9,7 @@ magnitude-descending words left to right as SEPARATE tokens ("dek du" = 12,
 "dudek du" = 22, "dek du mil" = 12000).  Ordinals are the regular adjectival
 suffix ``-a`` on the cardinal stem ("tri" -> "tria"), and a compound ordinal
 inflects only its LAST element ("dudek tri" -> "dudek tria" = 23rd), the
-tens staying the bare cardinal -- mirroring the Baltic day-of-month shape in
-:mod:`chronologia.extract.numfold_baltic`, minus any declension table.
+tens staying the bare cardinal.
 Source: en.wikipedia.org, "Esperanto grammar" (cardinal numerals, the
 compounding rule, the ``-a`` ordinal suffix).
 

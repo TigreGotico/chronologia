@@ -64,5 +64,5 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_baltic:fold_lt"
+ "hook": "chronologia.extract.numlayer_lt:fold_lt"
 }
