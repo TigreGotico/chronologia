@@ -632,3 +632,27 @@ def test_an_unread_night_beside_the_start_keeps_the_day_of_the_end():
 ])
 def test_a_day_before_an_evening_range_in_oclock(text, start, end):
     assert _read("en", text) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang, text, start, end, remainder", [
+    # each "de" of the date can open a range, and the date grows at the next
+    ("es", "el 5 de julio de 2018 de 9 a 11",
+     dt(2018, 7, 5, 9), dt(2018, 7, 5, 11, 1), ""),
+    # the clocks after the second lead are not on the first day
+    ("en", "friday we rest and we go from 9 to 11",
+     dt(2017, 6, 28, 9), dt(2017, 6, 28, 11, 1), "friday we rest and we go"),
+    # the range ends before a clause mark and before the next lead
+    ("en", "friday from 9 to 11, from the bar we walk, all of us",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1),
+     "from the bar we walk, all of us"),
+    ("en", "friday from 9 to 11 from the bar, all of us",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1),
+     "from the bar, all of us"),
+    ("en", "friday from 9 to 11 in the bar, all of us",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1), "in the bar, all of us"),
+    # the end that is not read is left over once
+    ("da", "fredag fra 22 til 2", dt(2017, 6, 30, 22), dt(2017, 7, 1), "2"),
+])
+def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
+                                                    remainder):
+    assert _read(lang, text) == (start, end, remainder)
