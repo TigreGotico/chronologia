@@ -4878,11 +4878,20 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                                   _joined.value.start.hour)
                  or ends_named_day(spec, clocks[0][0], _joined, _word)))
     # "half past seven at night": a day part right after a clock that has no
-    # am/pm of its own sets the half of the day and keeps the minutes.
+    # am/pm of its own sets the half of the day and keeps the minutes.  A day
+    # stands before the clock or right after the part of the day ("at 11 at
+    # night tomorrow"), with one meaning.
     _clock_then_daypart = (
         len(clocks) == 1 and len(dayparts) == 1
-        and all(d[0].span[1] <= clocks[0][0].span[0] for d in eff_dates)
         and len(eff_dates) <= 1
+        and all(d.span[1] <= clocks[0][0].span[0]
+                or dayparts[0][0].span[1] <= d.span[0]
+                and _adjacent(dayparts[0][0], d)
+                and not tokens[d.span[0]].break_before
+                # "in der Nacht auf Samstag" is the night before saturday
+                and tokens[d.span[0] - 1].text not in spec.connectors.get(
+                    "at_with_unit", ())
+                for d, _ in eff_dates)
         and clocks[0][0].slots.get("MERIDIEM") is None
         and clocks[0][0].span[1] <= dayparts[0][0].span[0]
         and (_clock_time_marked(clocks[0][0])
@@ -4896,11 +4905,14 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _word = dayparts[0][0].slots["DAYPART"].text
         _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
                                         _word, False, False, anchor)
-        # "twelve o'clock at night": an hour word with no "at" can count hours
-        # too, so the part of the day has to hold the hour
+        # "acht uur in de nacht": an hour word that is also a unit of length
+        # can count hours, so the part of the day has to hold the hour.
+        # "O'clock" and "Uhr" are no units
         _clock_then_daypart = (
             _joined is not None
             and (_clock_time_marked(clocks[0][0])
+                 or any(t.text in _hour_words and t.text not in spec.units
+                        for t in tokens[slice(*clocks[0][0].span)])
                  or _hour_in_daypart(spec.dayparts[_word],
                                      _joined.value.start.hour)
                  or ends_named_day(spec, clocks[0][0], _joined, _word)))
@@ -4952,10 +4964,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 # the night after the named day's evening
                 day_res = compose_date_daypart(day_res, dp_res, dp_name,
                                                after_evening=True)
-            # "tomorrow at 2 at night" puts the clock on the day itself
+            # "tomorrow at 2 at night" and "at 2 at night tomorrow" put the
+            # clock on the day itself
             small_night_hour = (
-                not (eff_dates[0][0].span[1] <= clk_match.span[0]
-                     < dp_match.span[0])
+                not _clock_then_daypart
                 and eff_dates[0][0].construction in _NIGHT_AFTER_DAYS
                 and not daypart_follows_evening(dp_name)
                 and evening_or_night_word(spec, dp_word)
@@ -5378,8 +5390,13 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     if meridiem_words and (
             not all(spec.meridiems[w] == 12 for w in meridiem_words)
             or any(w in spec.night_meridiems for w in meridiem_words)):
-        # an am word, a night word, or a mix keeps the written hour
-        return res
+        # an am word, a night word with a small hour, or a mix keeps the
+        # written hour
+        if not (spec.night_meridiems.issuperset(meridiem_words)
+                and max(spec.conventions.night_am_until,
+                        spec.conventions.night_pm_floor)
+                <= res.value.start.hour < 12):
+            return res
     pm = bool(meridiem_words)
     if zoned and not pm:
         # a zoned lone hour keeps its written reading; only a pm word decides

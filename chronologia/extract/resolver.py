@@ -423,6 +423,17 @@ def evening_or_night_word(spec: LangSpec, word: str) -> bool:
         or _hour_in_daypart(name, 0))
 
 
+def late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
+    """Whether the written ``hour`` beside the night ``word`` is 9, 10 or 11 of the
+    evening, which a band that starts at midnight leaves out (de "Nacht", nl
+    "nacht"): "um elf Uhr in der Nacht" is 23:00, as "elf Uhr nachts" (ruling 40)."""
+    name = spec.dayparts[word]
+    return (hour < 12 and _hour_in_daypart("night", hour + 12)
+            and evening_or_night_word(spec, word)
+            and _hour_in_daypart(name, 0)
+            and not _hour_in_daypart(name, 23))
+
+
 def _twelve_is_midnight(spec: LangSpec, word: str) -> bool:
     """Whether twelve beside the evening or night ``word`` is midnight; beside
     the PM marker of ar it is noon."""
@@ -487,7 +498,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         # the AM/PM side.
         in_band = _hour_in_daypart(name, hour)
         new_hour = ((hour % 12) + 12
-                    if is_pm_daypart and hour != 12 and not in_band else hour)
+                    if is_pm_daypart and hour != 12 and not in_band
+                    or late_night_hour(spec, word, hour) else hour)
         # noon is in no evening, night or small hours: "tonight at 12" and nl
         # "vanavond om 12" are midnight
         if hour == 12 and (_hour_in_daypart(name, 0)
