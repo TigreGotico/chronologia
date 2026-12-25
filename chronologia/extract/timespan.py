@@ -970,8 +970,59 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     return None
 
 
+def _event_after_range(text, tokens, spec):
+    """The index of the conjunction that ends a clock range and opens an event
+    with a day of its own, or ``None``: the "and" of "from 10 to 12 and a
+    concert on june 5".
+
+    Only a whole clock stands between the joint and the conjunction, and no
+    more of a clock follows it ("12 and a half", "to 12 and from 14")."""
+    words = spec.connectors
+    joints = _conn_surfaces(spec, "to", _RANGE_TO) \
+        + _conn_surfaces(spec, "until", ()) \
+        + _conn_surfaces(spec, "to_clock", ()) \
+        + _conn_surfaces(spec, "and", _RANGE_AND)
+    leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
+        + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+    glue = {w for key in ("at", "article", "of", "clock_of", "in", "oclock")
+            for w in words.get(key, ())} \
+        | set(spec.meridiems) | set(spec.dayparts)
+
+    def hour(t):
+        return (t.text[0].isdigit() or t.text in spec.clock_landmarks
+                or fold_tokens((t,), spec, text)[0].is_number)
+
+    for i in range(3, len(tokens) - 1):
+        if tokens[i].text not in words.get("and", ()) \
+                or not _names_day(tokens[i + 1:], spec):
+            continue
+        event = next((t for t in tokens[i + 1:]
+                      if t.text not in words.get("article", ())), None)
+        if (event is None or hour(event) or event.text in spec.clock_fractions
+                or _match_conn_at(tokens, i + 1, leads)):
+            continue
+        # back over the clock to the joint before it
+        read = False
+        for j in range(i - 1, 0, -1):
+            read = read or hour(tokens[j])
+            if read and _match_conn_at(tokens, j, joints):
+                return i
+            if not hour(tokens[j]) and tokens[j].text not in glue:
+                break
+    return None
+
+
 def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
-    """The range of ``tokens``, on the day that frames it."""
+    """The range of ``tokens``, on the day that frames it.  A day after a
+    conjunction is of another event and dates no clock range before it."""
+    cut = _event_after_range(text, tokens, engine.spec)
+    if cut is not None:
+        got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
+        # the range reads the whole clock before the event
+        if got is not None and got[2][1] == tokens[cut - 1].char_end:
+            span, rem, *rest = got
+            event = render_remainder(text, list(tokens[cut:]))
+            return (span, f"{rem} {event}".strip(), *rest)
     # the undated reading comes first: the first refusal names the impossible
     # date of the sentence
     memo = {}
@@ -2198,7 +2249,8 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None):
                                   engine, anchor)
             if v is not None:
                 out.append(v)
-    pos = _bare_hour_pos(sub, spec, _BARE_HOUR_24)
+    # 12 too: not every language says noon as "12 pm" (pt "das 10 às 12")
+    pos = _bare_hour_pos(sub, spec, (12, _BARE_HOUR_24[1]))
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
         # "das 14 às 16": the hour reads as the clock literal "14:00"
         hour = f"{int(sub[pos].value)}:00"
