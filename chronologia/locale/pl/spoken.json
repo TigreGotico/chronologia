@@ -1,6 +1,7 @@
 {
  "source": [
   "at: 'o' and the locative of the ordinal: PWN Poradnia Językowa (Papers: Languages/Slavic/Polish/pwn_poradnia_ordinals_dates/pwn_poradnia_19038.html), 'wstanę o ósmej'; answer 5932, 'Przyszedłem o wpół do dziewiątej', which it accepts with and with no 'o'. No reference work shows the phrases with 'po' and 'za' as the time of an event, so they have no at form.",
+  "at date: The genitive answers 'kiedy?': Narodowe Centrum Kultury, 'Dziesiąty grudnia czy dziesiątego grudnia', 'Dziesiątego grudnia (mamy spotkanie)'. The weekday: Tatoeba 4136617, 'Przyjdę w piątek'; Polish Wiktionary, 'wtorek', 'Spotkajmy się we wtorek po południu'; Polish Wikipedia, 'W piątek 5 czerwca 2026 roku wystąpili'. The month: Polish Wiktionary, 'czerwiec', 'W czerwcu kończy się rok szkolny', and 'wrzesień', 'poprawnie: we wrześniu'; Tatoeba 582907, 'W czerwcu dużo pada'. No source shows the day with no month, and the year alone needs a locative that the writer does not give.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for pl.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pl, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
@@ -194,6 +195,18 @@
    }
   ]
  },
+ "at_date": {
+  "weekdays": ["w poniedziałek", "we wtorek", "w środę", "w czwartek", "w piątek", "w sobotę", "w niedzielę"],
+  "months": ["w styczniu", "w lutym", "w marcu", "w kwietniu", "w maju", "w czerwcu", "w lipcu", "w sierpniu", "we wrześniu", "w październiku", "w listopadzie", "w grudniu"],
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "{weekday} {date}",
+   "day month": "{date}",
+   "month": "{date}",
+   "month year": "{date}"
+  }
+ },
+ "date_time": {},
  "at_form": {
   "templates": {"default": "o {}"},
   "digits": {"hour_case": "locative"},

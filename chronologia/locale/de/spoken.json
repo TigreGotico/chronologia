@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: Duden, 'Datum' (Papers: Languages/Germanic/German/duden_rechtschreibregeln_datum.html), 'Anna kommt am Montag, dem 5. April, um/gegen 19 Uhr vorbei', 'Anna kommt am Montag um/gegen 19 Uhr vorbei', with the dative or the accusative of the day; the writer gives the dative. DWDS, 'am', 'am ersten April'; 'Mai', 'erst im Mai fünfundvierzig'; 'im', 'im Jahr 2007'. The day with no month is a noun: Duden, 'achte', 'am Achten [des Monats]'.",
   "at: Duden 'Uhr' (Papers: Languages/Germanic/German/duden_Uhr_rechtschreibung.html), 'ich komme um 20 Uhr', 'der Zug fährt um halb acht [Uhr] abends'; Duden 'Mitternacht' (spoken-date-time/duden_Mitternacht.txt), 'um Mitternacht'; Gottschewski, Uhrzeiten, '(um) zwanzig [Minuten] vor zwölf [Uhr]', '(um) zehn [Minuten] nach drei [Uhr]'.",
   "Era: CLDR 47 ca-gregorian.json for de has the abbreviation 'v. Chr.' after the year (pattern Gy). de.wiktionary.org, 'v. Chr.', gives its full form as 'vor Christus'.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for de; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
@@ -64,6 +65,19 @@
  "at_form": {
   "templates": {"default": "um {}"}
  },
+ "at_date": {
+  "case": "dative",
+  "templates": {
+   "weekday": "am {weekday}",
+   "weekday day month": "am {weekday}, dem {date}",
+   "day": "am {Date}",
+   "day month": "am {date}",
+   "month": "im {date}",
+   "month year": "im {date}",
+   "year": "im Jahr {date}"
+  }
+ },
+ "date_time": {"weekday day month": ", "},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} Tag", "other": "{0} Tage"},
