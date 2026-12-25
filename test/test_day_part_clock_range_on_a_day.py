@@ -4,11 +4,13 @@
 The end of a range takes in its last minute: "from 2 to 4" ends at 16:01.
 """
 from datetime import datetime as dt
+from pathlib import Path
 
 import pytest
 
 from chronologia import extract_timespan
 from chronologia.events import extract_event
+from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 
 #: Tuesday 27 June 2017, 13:04
 TUESDAY = dt(2017, 6, 27, 13, 4)
@@ -516,3 +518,90 @@ def test_nl_vannacht_at_eleven_is_in_the_night():
 ])
 def test_hour_24_with_a_day_before_or_after(lang, text, start, end):
     assert _read(lang, text) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("fr", "de 14:00 à 16:00 le 14 juillet",
+     dt(2017, 7, 14, 14), dt(2017, 7, 14, 16, 1)),
+    ("fr", "de 14:00 à 16:00 le 8 mai",
+     dt(2018, 5, 8, 14), dt(2018, 5, 8, 16, 1)),
+    ("fr", "de 22h à 2h le 14 juillet",
+     dt(2017, 7, 14, 22), dt(2017, 7, 15, 2, 1)),
+    ("es", "de las 14:00 a las 16:00 el 1 de mayo",
+     dt(2018, 5, 1, 14), dt(2018, 5, 1, 16, 1)),
+    ("nb", "fra 14:00 til 16:00 17. mai",
+     dt(2018, 5, 17, 14), dt(2018, 5, 17, 16, 1)),
+    ("el", "από τις 14:00 μέχρι τις 16:00 στις 25 Μαρτίου",
+     dt(2018, 3, 25, 14), dt(2018, 3, 25, 16, 1)),
+    ("pt", "das 14:00 às 16:00 no 25 de abril",
+     dt(2018, 4, 25, 14), dt(2018, 4, 25, 16, 1)),
+])
+def test_a_clock_range_before_a_date_that_is_a_holiday(lang, text, start, end):
+    assert _read(lang, text)[:2] == (start, end)
+
+
+def _holidays_with_a_month():
+    """The lead and the joint of a range, and each holiday whose name holds a
+    month, for the locales that have all three."""
+    for lang in sorted(p.parent.name for p in Path(LOCALE_DIR).glob("*/lang.json")):
+        spec = load_lang_spec(lang)
+        leads, joints = (sorted(spec.connectors.get(k, ()))
+                         for k in ("from", "to"))
+        for name in sorted(spec.holidays):
+            if leads and joints and any(w in spec.months
+                                        for w in name.split()):
+                yield pytest.param(lang, leads[0], joints[0], name,
+                                   id=f"{lang}-{name}")
+
+
+@pytest.mark.parametrize("lang, lead, joint, name", _holidays_with_a_month())
+def test_a_clock_range_on_each_holiday_named_by_its_date(lang, lead, joint,
+                                                         name):
+    day = _read(lang, name)[0]
+    assert day.hour == 0
+    assert _read(lang, f"{lead} 14:00 {joint} 16:00 {name}")[:2] == (
+        day.replace(hour=14), day.replace(hour=16, minute=1))
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    # tonight at 2 is on wednesday
+    ("nl", "van 2 uur vannacht tot 9:00 met Kerstmis",
+     dt(2017, 6, 28, 2), dt(2017, 12, 25, 9, 1)),
+    ("nl", "van 8 uur vannacht tot 9:00 op vrijdag",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+    ("en", "from 8 tonight until 9am on friday",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+    ("en", "from 8 this evening until 9am on december 14",
+     dt(2017, 6, 27, 20), dt(2017, 12, 14, 9, 1)),
+    ("de", "von 8 Uhr heute Abend bis 9 Uhr am Freitag",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+    ("fr", "de 8 heures ce soir à 9h vendredi",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+    ("es", "de las 8 esta noche a las 9 del viernes",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+    ("pt", "das 8 esta noite às 9:00 de sexta-feira",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+    ("sv", "från 8 i kväll till 9:00 på julafton",
+     dt(2017, 6, 27, 20), dt(2017, 12, 24, 9, 1)),
+    ("da", "fra klokken 8 i aften til 9:00 juleaften",
+     dt(2017, 6, 27, 20), dt(2017, 12, 24, 9, 1)),
+    ("nb", "fra klokka 8 i kveld til 9:00 på fredag",
+     dt(2017, 6, 27, 20), dt(2017, 6, 30, 9, 1)),
+])
+def test_a_range_from_a_part_of_today_to_a_later_day(lang, text, start, end):
+    assert _read(lang, text) == (start, end, "")
+
+
+def test_an_unread_night_beside_the_start_keeps_the_day_of_the_end():
+    assert _read("en", "from 2 at night until 9:00 on christmas")[:2] == (
+        dt(2017, 12, 25, 2), dt(2017, 12, 25, 9, 1))
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("tomorrow from 9 o'clock to 11 o'clock at night",
+     dt(2017, 6, 28, 21), dt(2017, 6, 28, 23, 1)),
+    ("friday from 9 o'clock to 12 o'clock at night",
+     dt(2017, 6, 30, 21), dt(2017, 7, 1, 0, 1)),
+])
+def test_a_day_before_an_evening_range_in_oclock(text, start, end):
+    assert _read("en", text) == (start, end, "")
