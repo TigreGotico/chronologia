@@ -1,0 +1,180 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Arab",
+ "region_scripts": {},
+ "days": [
+  "{0} روز",
+  "{0} روز"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}",
+  "{hour}:{minute:02}",
+  "{hour}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "ق.ظ."
+  ],
+  [
+   12,
+   "ب.ظ."
+  ]
+ ],
+ "short_dmy": "{year}/{month}/{day}",
+ "long_dmy": "{day} {long_month} {year}",
+ "long_wdmy": "{long_weekday} {day} {long_month} {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{month}/{day}",
+ "short_my": "{year}/{month}",
+ "short_wdm": "{abbreviated_weekday} {month}/{day}",
+ "short_wdmy": "{abbreviated_weekday} {year}/{month}/{day}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday} {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday} {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} {long_month_alone}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday} {day} {long_month}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "ژانویهٔ",
+  "فوریهٔ",
+  "مارس",
+  "آوریل",
+  "مهٔ",
+  "ژوئن",
+  "ژوئیهٔ",
+  "اوت",
+  "سپتامبر",
+  "اکتبر",
+  "نوامبر",
+  "دسامبر"
+ ],
+ "long_month_alone": [
+  "ژانویه",
+  "فوریه",
+  "مارس",
+  "آوریل",
+  "مه",
+  "ژوئن",
+  "ژوئیه",
+  "اوت",
+  "سپتامبر",
+  "اکتبر",
+  "نوامبر",
+  "دسامبر"
+ ],
+ "long_weekday": [
+  "دوشنبه",
+  "سه‌شنبه",
+  "چهارشنبه",
+  "پنجشنبه",
+  "جمعه",
+  "شنبه",
+  "یکشنبه"
+ ],
+ "abbreviated_month": [
+  "ژانویه",
+  "فوریه",
+  "مارس",
+  "آوریل",
+  "مه",
+  "ژوئن",
+  "ژوئیه",
+  "اوت",
+  "سپتامبر",
+  "اکتبر",
+  "نوامبر",
+  "دسامبر"
+ ],
+ "abbreviated_weekday": [
+  "دوشنبه",
+  "سه‌شنبه",
+  "چهارشنبه",
+  "پنجشنبه",
+  "جمعه",
+  "شنبه",
+  "یکشنبه"
+ ],
+ "regions": {
+  "AF": {
+   "24h": [
+    "{hour:02}",
+    "{hour}:{minute:02}",
+    "{hour}:{minute:02}:{second:02}"
+   ],
+   "short_wd": "{day} {abbreviated_weekday}",
+   "short_my": "{month}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {month}/{day}",
+   "short_wdmy": "{abbreviated_weekday}, {month}/{day}/{year}",
+   "abbreviated_wd": "{day} {abbreviated_weekday}",
+   "long_wd": "{day} {long_weekday}",
+   "long_dm": "{day} {long_month}",
+   "long_m": "{long_month}",
+   "abbreviated_m": "{abbreviated_month_alone}",
+   "long_month": [
+    "جنوری",
+    "فبروری",
+    "مارچ",
+    "اپریل",
+    "می",
+    "جون",
+    "جولای",
+    "اگست",
+    "سپتمبر",
+    "اکتوبر",
+    "نومبر",
+    "دسمبر"
+   ],
+   "abbreviated_month": [
+    "جنو",
+    "فبروری",
+    "مارچ",
+    "اپریل",
+    "می",
+    "جون",
+    "جول",
+    "اگست",
+    "سپتمبر",
+    "اکتوبر",
+    "نومبر",
+    "دسم"
+   ],
+   "abbreviated_month_alone": [
+    "جنوری",
+    "فبروری",
+    "مارچ",
+    "اپریل",
+    "می",
+    "جون",
+    "جولای",
+    "اگست",
+    "سپتمبر",
+    "اکتوبر",
+    "نومبر",
+    "دسمبر"
+   ]
+  }
+ }
+}

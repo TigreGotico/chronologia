@@ -1,0 +1,111 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Taml",
+ "region_scripts": {},
+ "days": [
+  "{0} நா",
+  "{0} நா"
+ ],
+ "clock": "12h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{day}/{month}/{year}",
+ "long_dmy": "{day} {long_month}, {year}",
+ "long_wdmy": "{long_weekday}, {day} {long_month}, {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day} {abbreviated_weekday}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{day:02}-{month:02}, {abbreviated_weekday}",
+ "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day} {abbreviated_weekday}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month}, {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month}, {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day} {long_weekday}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday}, {day} {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "ஜனவரி",
+  "பிப்ரவரி",
+  "மார்ச்",
+  "ஏப்ரல்",
+  "மே",
+  "ஜூன்",
+  "ஜூலை",
+  "ஆகஸ்ட்",
+  "செப்டம்பர்",
+  "அக்டோபர்",
+  "நவம்பர்",
+  "டிசம்பர்"
+ ],
+ "long_weekday": [
+  "திங்கள்",
+  "செவ்வாய்",
+  "புதன்",
+  "வியாழன்",
+  "வெள்ளி",
+  "சனி",
+  "ஞாயிறு"
+ ],
+ "abbreviated_month": [
+  "ஜன.",
+  "பிப்.",
+  "மார்.",
+  "ஏப்.",
+  "மே",
+  "ஜூன்",
+  "ஜூலை",
+  "ஆக.",
+  "செப்.",
+  "அக்.",
+  "நவ.",
+  "டிச."
+ ],
+ "abbreviated_weekday": [
+  "திங்.",
+  "செவ்.",
+  "புத.",
+  "வியா.",
+  "வெள்.",
+  "சனி",
+  "ஞாயி."
+ ],
+ "regions": {
+  "LK": {
+   "clock": "24h"
+  }
+ }
+}

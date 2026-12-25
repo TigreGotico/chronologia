@@ -94,6 +94,10 @@ _EXACT = {
     "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
     "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
+    "clause_first_try": (("first_try", _SET),),
+    "clause_day_blocker": (("day_blockers", _SET),),
+    "clause_day_follower": (("day_followers", _SET),),
+    "clause_day_lead": (("day_leads", _SET),),
     "clause_clock_led": (("clock_led", _SET),),
     "clause_clock_article": (("clock_articles", _SET),),
     "clause_hour_article": (("hour_articles", _SET),),
@@ -411,6 +415,7 @@ def _conventions(conv: dict) -> Conventions:
         bare_daypart_initial=conv.get("bare_daypart_initial", False),
         bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
+        second_ends_phrase=conv.get("second_ends_phrase", False),
         business_article_skips_word_classes=conv.get(
             "business_article_skips_word_classes", False),
         business_article_needs_lead=conv.get(

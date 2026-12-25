@@ -1,0 +1,121 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} d.",
+  "{0} d."
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}",
+  "{hour}:{minute:02}",
+  "{hour}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "dop."
+  ],
+  [
+   12,
+   "odp."
+  ]
+ ],
+ "short_dmy": "{day:02}.{month:02}.{year}",
+ "long_dmy": "{day}. {long_month} {year}",
+ "long_wdmy": "{long_weekday} {day}. {long_month} {year}",
+ "short_d": "{day}.",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}.",
+ "short_dm": "{day}. {month}.",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday} {day}. {month}.",
+ "short_wdmy": "{abbreviated_weekday} {day}. {month}. {year}",
+ "abbreviated_d": "{day}.",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}.",
+ "abbreviated_dm": "{day}. {month}.",
+ "abbreviated_my": "{long_month_alone} {year}",
+ "abbreviated_dmy": "{day}. {month}. {year}",
+ "abbreviated_wdm": "{abbreviated_weekday} {day}. {month}.",
+ "abbreviated_wdmy": "{abbreviated_weekday} {day}. {month}. {year}",
+ "long_d": "{day}.",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}.",
+ "long_dm": "{day}. {long_month}",
+ "long_my": "{long_month_alone} {year}",
+ "long_wdm": "{long_weekday} {day}. {long_month}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "ledna",
+  "února",
+  "března",
+  "dubna",
+  "května",
+  "června",
+  "července",
+  "srpna",
+  "září",
+  "října",
+  "listopadu",
+  "prosince"
+ ],
+ "long_month_alone": [
+  "leden",
+  "únor",
+  "březen",
+  "duben",
+  "květen",
+  "červen",
+  "červenec",
+  "srpen",
+  "září",
+  "říjen",
+  "listopad",
+  "prosinec"
+ ],
+ "long_weekday": [
+  "pondělí",
+  "úterý",
+  "středa",
+  "čtvrtek",
+  "pátek",
+  "sobota",
+  "neděle"
+ ],
+ "abbreviated_month": [
+  "led",
+  "úno",
+  "bře",
+  "dub",
+  "kvě",
+  "čvn",
+  "čvc",
+  "srp",
+  "zář",
+  "říj",
+  "lis",
+  "pro"
+ ],
+ "abbreviated_weekday": [
+  "po",
+  "út",
+  "st",
+  "čt",
+  "pá",
+  "so",
+  "ne"
+ ],
+ "regions": {}
+}

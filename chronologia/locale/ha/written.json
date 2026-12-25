@@ -1,0 +1,161 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {
+  "CM": "Arab",
+  "SD": "Arab"
+ },
+ "days": [
+  "r{0}",
+  "r{0}"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "SF"
+  ],
+  [
+   12,
+   "YM"
+  ]
+ ],
+ "short_dmy": "{day}/{month}/{year}",
+ "long_dmy": "{day} {long_month}, {year}",
+ "long_wdmy": "{long_weekday} {day} {long_month}, {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday}, {day}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday} {day}/{month}",
+ "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday}, {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month}, {year}",
+ "abbreviated_wdm": "{abbreviated_weekday} {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday} {day} {abbreviated_month}, {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday}, {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday} {day} {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "Janairu",
+  "Faburairu",
+  "Maris",
+  "Afirilu",
+  "Mayu",
+  "Yuni",
+  "Yuli",
+  "Agusta",
+  "Satumba",
+  "Oktoba",
+  "Nuwamba",
+  "Disamba"
+ ],
+ "long_weekday": [
+  "Litinin",
+  "Talata",
+  "Laraba",
+  "Alhamis",
+  "Jummaʼa",
+  "Asabar",
+  "Lahadi"
+ ],
+ "abbreviated_month": [
+  "Jan",
+  "Fab",
+  "Mar",
+  "Afi",
+  "May",
+  "Yun",
+  "Yul",
+  "Agu",
+  "Sat",
+  "Okt",
+  "Nuw",
+  "Dis"
+ ],
+ "abbreviated_weekday": [
+  "Lit",
+  "Tal",
+  "Lar",
+  "Alh",
+  "Jum",
+  "Asa",
+  "Lah"
+ ],
+ "regions": {
+  "GH": {
+   "clock": "12h"
+  },
+  "Arab": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "periods": [
+    [
+     0,
+     "AM"
+    ],
+    [
+     12,
+     "PM"
+    ]
+   ],
+   "short_dmy": null,
+   "long_dmy": null,
+   "long_wdmy": null,
+   "short_d": null,
+   "short_m": null,
+   "short_y": null,
+   "short_wd": null,
+   "short_dm": null,
+   "short_my": null,
+   "short_wdm": null,
+   "short_wdmy": null,
+   "abbreviated_d": null,
+   "abbreviated_y": null,
+   "abbreviated_wd": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_d": null,
+   "long_y": null,
+   "long_wd": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null,
+   "long_m": null,
+   "long_w": null,
+   "abbreviated_m": null,
+   "abbreviated_w": null,
+   "short_w": null
+  },
+  "Arab-SD": "Arab"
+ }
+}

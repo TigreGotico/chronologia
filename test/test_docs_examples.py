@@ -63,7 +63,7 @@ def test_doc_examples_execute(path):
 
 
 _PRINT_COMMENT = re.compile(r"^\s*print\(.*\)\s+# (.+)$")
-_COMPARED_PAGES = ["troubleshooting.md", "locale-data.md"]
+_COMPARED_PAGES = ["troubleshooting.md", "locale-data.md", "written.md"]
 
 
 def _printed_pairs(path):

@@ -34,13 +34,13 @@ def date_of(astro):
     return None if astro is None else astro.datetime().date()
 
 
-@pytest.mark.parametrize("lang,text", rows(1306, [
+@pytest.mark.parametrize("lang,text", [
     ("es", "un día de marzo"),
     ("pt", "um dia de março"),
     ("de", "ein Tag im März"),
     ("nl", "een dag van maart"),
     ("ca", "un dia de març"),
-]))
+])
 def test_indefinite_article_names_no_day(lang, text):
     result = extract_timespan(text, lang, ANCHOR)
     if result is not None:
