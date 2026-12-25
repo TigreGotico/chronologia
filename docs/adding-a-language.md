@@ -191,6 +191,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
 | `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
+| `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. Italian `alle` in `il 5 giugno alle 9` |
 | `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). The number after them is then no part of a length: `extract_duration` reads *klokken er fem en halv time* as 30 minutes, not five and a half hours. The file does not make the clock itself read |
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 

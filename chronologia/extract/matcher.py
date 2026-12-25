@@ -1537,16 +1537,24 @@ class ConstructionMatcher:
                     # HOUR right after a MONTH (one article may stand between).  Only
                     # the bare reading: Catalan "les" is both "at" and the article,
                     # so with CLOCKDIR/FRACTION ("les nou i quart") the veto would
-                    # drop a real clock.
+                    # drop a real clock.  A month that has its day takes no second one:
+                    # after an "at" of clause_dated_at.voc the number is the hour
+                    # ("il 5 giugno alle 9").  An ordinal is no hour ("alle prime ore").
                     if (name == "clock_time" and "HOUR" in slots
                             and "CLOCKDIR" not in slots
                             and "FRACTION" not in slots):
                         _hi = slots["HOUR"].index - 1
                         _art = self.spec.connectors.get(
                             "article", frozenset())
+                        _dated_at = False
                         if _hi >= 0 and tokens[_hi].text in _art:
+                            _dated_at = (
+                                tokens[_hi].text in self.spec.dated_at
+                                and not slots["HOUR"].ordinal
+                                and self._day_before(tokens, _hi - 1))
                             _hi -= 1
-                        if _hi >= 0 and tokens[_hi].text in self.spec.months:
+                        if (_hi >= 0 and tokens[_hi].text in self.spec.months
+                                and not _dated_at):
                             continue
                     # A bare-hour clock immediately after an article-less "at" is not
                     # a licensed clock time in a language that always names the hour
@@ -1670,6 +1678,14 @@ class ConstructionMatcher:
                 .intersection(words)):
             return False
         return True
+
+    def _day_before(self, tokens: Tuple[Token, ...], month: int) -> bool:
+        """Whether a day of the month leads ``tokens[month]``: "5 giugno",
+        "5 di giugno"."""
+        i = month - 1
+        if i >= 0 and tokens[i].text in self.spec.connectors.get("of", ()):
+            i -= 1
+        return i >= 0 and tokens[i].is_number and 1 <= tokens[i].value <= 31
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the words before an hour open a clock phrase. An ordinal
