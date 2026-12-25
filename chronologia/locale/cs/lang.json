@@ -121,6 +121,7 @@
     ]
   },
   "guards": {
+    "bare_number_counts_centuries": true,
     "bare_year_min_digits": 4
   },
   "base_grammar": {

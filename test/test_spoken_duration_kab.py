@@ -80,15 +80,7 @@ def test_no_count_is_refused():
     assert all(spoken_duration("kab", seconds) for seconds in lengths)
 
 
-#: the reader has no plural «ddqayeq»: TigreGotico/chronologia#2004
-UNREAD = {2 * MINUTE, 3 * MINUTE, 5 * MINUTE, 11 * MINUTE, 21 * MINUTE,
-          100 * MINUTE, 163, 2 * HOUR + 5 * MINUTE}
-
-
-@pytest.mark.parametrize("seconds,text", [
-    pytest.param(seconds, text, marks=pytest.mark.xfail(
-        strict=True, reason="TigreGotico/chronologia#2004: «ddqayeq» is not read"))
-    if seconds in UNREAD else (seconds, text) for seconds, text in GOLD])
+@pytest.mark.parametrize("seconds,text", GOLD)
 def test_round_trip(seconds, text):
     result = extract_duration(text, "kab")
     assert result is not None

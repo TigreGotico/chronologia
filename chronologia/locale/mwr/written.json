@@ -1,0 +1,31 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Deva",
+ "region_scripts": {},
+ "days": [
+  "{0} d",
+  "{0} d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "regions": {}
+}

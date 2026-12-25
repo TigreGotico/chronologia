@@ -568,12 +568,30 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         # the unit noun: "om 8 uur", "à 8 heures"
         nonlocal clock_spans
         if clock_spans is None:
-            clock_spans = [m.span for m in engine.matcher.match(tokens, None)
-                           if m.construction == "clock_time"]
-        return any(start < count_at and unit_at < end
-                   for start, end in clock_spans)
+            clock_spans = [
+                m.span for m in engine.matcher.match(tokens, None)
+                if m.construction == "clock_time"
+                and not ("HOUR" in m.slots and engine.matcher.counts_hours(
+                    tokens, m.slots["HOUR"].index))]
+        return (engine.matcher.opens_range(tokens, count_at)
+                or engine.matcher.closes_range(tokens, count_at)
+                or any(start < count_at and unit_at < end
+                       for start, end in clock_spans))
 
     plurals = spec.connectors.get("unit_plural", frozenset())
+    minute_nouns = spec.connectors.get("minute_noun", frozenset())
+    at_words = _words("at")
+    day_parts = set(spec.meridiems) | set(spec.dayparts)
+
+    def _clock_minutes(count_at, unit_at):
+        # kab "lweḥda u xemsa n ddqayeq" is 1:05.  "tlata" is the number 3 and the hour 3, so "tlata u ɛecrin n
+        # ddqayeq" is 23 minutes, and 3:20 after an "at" word or before a part of the day.  "d" is "it is" at the
+        # start of the text and "and" after a length.
+        before = tokens[count_at - 1].text if count_at else None
+        return (_clock_reads(count_at, unit_at)
+                or before in at_words and (count_at == 1 or before not in and_words)
+                or unit_at + 1 < n and tokens[unit_at + 1].text in day_parts)
+
     list_words = and_words | {"-", "\u2013"} | {
         words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
         if len(words) == 1}
@@ -594,7 +612,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         before = text[:number.char_start]
         if (re.fullmatch(_ROMAN_ORDINAL, written)
                 # "19/20 веков" is two centuries named, not a fraction of one
-                or "/" in written or before.endswith("/")
+                or re.fullmatch(r"\d+/\d+", written) or before.endswith("/")
                 or text[number.char_end:][:1] == "/"
                 or any(c.isdigit() for c in written)
                 and any(c.isalpha() for c in written)
@@ -803,6 +821,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 continue
             if unit == "hour" and count_tok is not None and _clock_reads(
                     count_tok.index, j):
+                i += 1
+                continue
+            if tokens[j].text in minute_nouns and _clock_minutes(i, j):
                 i += 1
                 continue
             if article_one in definite:
@@ -1498,7 +1519,7 @@ def _read_recurrence(text, lang, anchor):
             # impossible recurring date, "every 31st of april"): it returns a
             # None rule so the greedy catch-alls after it do not re-read the
             # same tokens into a wrong rule.  The claim is authoritative -- stop.
-            if rec is None:
+            if rec is None or _recurs_on_a_cut_day(rec, consumed, ctx):
                 return None
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
@@ -1915,6 +1936,60 @@ def _ground_until(rec, text, ctx, lang, anchor):
     if rem and _is_whole_duration(stripped, lang):
         return None
     return _replace(rec, until=span.start)
+
+
+def _has_fraction(token):
+    return token.is_number and _whole(token) is None
+
+
+def _day_leads(ctx):
+    """The words that name a day before its number: "on", "day"."""
+    return ctx.on_words | {w for w, unit in ctx.units.items() if unit == "day"}
+
+
+def _day_is_cut(ctx, end):
+    """Whether the day slot after ``end`` holds a number with a fraction: "on the
+    5.5", "may 2.5".  In "on the 2.5 hour call" and "january 1.5 mile run" the
+    number counts the word after it."""
+    t = ctx.tokens
+    leads = _day_leads(ctx)
+    gap = leads | ctx.articles | ctx.in_words | set(ctx.months)
+    k = end
+    while k < len(t) and t[k].text in gap:
+        k += 1
+    if k == len(t) or not _has_fraction(t[k]):
+        return False
+    follow = t[k + 1].text if k + 1 < len(t) else None
+    return follow not in ctx.units and (
+        follow is None or follow in ctx.months or follow in ctx.of_words
+        or any(tok.text in leads for tok in t[end:k])
+        or k == end > 1 and t[k - 1].text in ctx.months
+        and t[k - 2].text in leads)
+
+
+def _recurs_on_a_cut_day(rec, consumed, ctx):
+    """Whether a monthly or yearly rule that names no day stands beside a day slot
+    with a fraction: "every month on the 5.5", "the 5.5 of every month"."""
+    if (not isinstance(rec, Recurrence)
+            or rec.freq not in ("MONTHLY", "YEARLY")
+            or rec.bymonthday or rec.byday):
+        return False
+    t = ctx.tokens
+    k = start = min(consumed)
+    while k and (t[k - 1].text in ctx.of_words or t[k - 1].text in ctx.articles
+                 or t[k - 1].text in ctx.months):
+        k -= 1
+    if k and _has_fraction(t[k - 1]):
+        if k < start and (t[k].text in ctx.of_words
+                          or t[k].text in ctx.months):
+            return True  # "the 5.5 of", "2.5 may"
+        lead = k - 2
+        leads = _day_leads(ctx) | set(ctx.months)
+        while lead > 0 and t[lead].text in ctx.articles - leads:
+            lead -= 1
+        if lead >= 0 and t[lead].text in leads:
+            return True  # "on the 5.5 every month"
+    return _day_is_cut(ctx, max(consumed) + 1)
 
 
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
@@ -2627,6 +2702,8 @@ def _scoped_rule(ctx, m, scope, start):
                              or t[start - 1].text in ctx.every):
             start -= 1
     lead = t[start - 1] if start > 0 else None
+    if lead is not None and _has_fraction(lead):
+        lead = None  # no interval and no occurrence number
     numeric_last = (int(lead.value) if bare_last and lead is not None
                     and lead.is_number and lead.index == head.index - 2
                     else None)
@@ -2985,7 +3062,7 @@ def _preposed_monthday(ctx, t, i):
                           and ctx.units[t[k].text] == "day")):
         k -= 1
     day_val = None
-    if k >= 0 and t[k].is_number and 1 <= int(t[k].value) <= 31:
+    if k >= 0 and t[k].is_number and t[k].value in _MONTH_DAYS:
         day_val = int(t[k].value)
     elif (k >= 0 and t[k].text in ctx.rel_markers
           and ctx.rel_markers[t[k].text] == -1):
@@ -3029,6 +3106,10 @@ def _recur_repeated_numeral(ctx):
                 freq = "WEEKLY"
             return _build_every(freq, **iv), set(range(i, i + 5))
     return None
+
+
+#: The day numbers of a month; "5.5" is none of them.
+_MONTH_DAYS = range(1, 32)
 
 
 def _recur_every(ctx):
@@ -3169,7 +3250,7 @@ def _recur_every(ctx):
         if (saw_article and num_val is None
                 and j + 1 < n and t[j].text in ctx.units
                 and ctx.units[t[j].text] == "day"
-                and t[j + 1].is_number and 1 <= int(t[j + 1].value) <= 31):
+                and t[j + 1].is_number and t[j + 1].value in _MONTH_DAYS):
             return (_build_every("monthly", bymonthday=int(t[j + 1].value)),
                     set(range(i, _of_month_tail(ctx, j + 2))))
 
@@ -3221,7 +3302,7 @@ def _recur_every(ctx):
                 k = j + 2
                 while k < n and t[k].text in ctx.articles:
                     k += 1
-                if k < n and t[k].is_number and 1 <= int(t[k].value) <= 31:
+                if k < n and t[k].is_number and t[k].value in _MONTH_DAYS:
                     kw["bymonthday"] = int(t[k].value)
                     end = _of_month_tail(ctx, k + 1)
             if "bymonthday" not in kw:
@@ -3332,21 +3413,21 @@ def _monthly_bymonthday_qualifier(ctx, idx):
     k = idx + 1
     while k < n and t[k].text in ctx.articles:
         k += 1
-    if k < n and t[k].is_number and 1 <= int(t[k].value) <= 31:
+    if k < n and t[k].is_number and t[k].value in _MONTH_DAYS:
         return int(t[k].value), _of_month_tail(ctx, k + 1)
     return None
 
 
 def _month_day_from_date_match(engine, m):
-    """Read ``(month, day)`` off a ``calendar_date`` match's MONTH/DAY slots, defaulting
-    the day to 1 when the match names a month only (a bare "in june" carries no day).
+    """Read ``(month, day)`` off a ``calendar_date`` match's MONTH/DAY slots; the
+    day is ``None`` when the match names a month only ("in june").
     """
     month_tok = m.slots.get("MONTH")
     if month_tok is None or month_tok.text not in engine.spec.months:
         return None
     month = engine.spec.months[month_tok.text]
     day_tok = m.slots.get("DAY")
-    day = int(day_tok.value) if day_tok else 1
+    day = int(day_tok.value) if day_tok else None
     return month, day
 
 
@@ -3400,7 +3481,13 @@ def _yearly_recur_qualifiers(ctx, engine, date_matches, idx):
         break
     if month is None:
         return None
-    return month, (day if day is not None else day_default), end
+    if day is None:
+        day = day_default
+    if day is None:
+        if _day_is_cut(ctx, end):
+            return None
+        day = 1
+    return month, day, end
 
 
 def _skip_clock_at(ctx, lang, idx):
@@ -3751,7 +3838,7 @@ def _recur_date_anchored(ctx):
                               and ctx.units[t[k].text] == "day")):
             k -= 1
         day_val = None
-        if k >= 0 and t[k].is_number and 1 <= int(t[k].value) <= 31:
+        if k >= 0 and t[k].is_number and t[k].value in _MONTH_DAYS:
             day_val = int(t[k].value)
         elif (k >= 0 and t[k].text in ctx.rel_markers
               and ctx.rel_markers[t[k].text] == -1):
@@ -3777,7 +3864,7 @@ def _recur_date_anchored(ctx):
         while r < n and not t[r].is_number and steps < 3:
             r += 1
             steps += 1
-        if (r < n and t[r].is_number and 1 <= int(t[r].value) <= 31
+        if (r < n and t[r].is_number and t[r].value in _MONTH_DAYS
                 and not (r + 1 < n and t[r + 1].text in ctx.count_words)):
             return (_build_every("monthly", bymonthday=int(t[r].value)),
                     set(range(i, r + 1)))
@@ -3867,6 +3954,10 @@ def _recur_date_anchored(ctx):
             got_post = _monthly_bymonthday_qualifier(ctx, dm.span[1])
             if got_post is not None:
                 day, end = got_post
+            elif day is None:
+                if _day_is_cut(ctx, end):
+                    return None, frozenset()
+                day = 1
         try:
             kw = {"interval": interval} if interval is not None else {}
             rule = _build_every("yearly", bymonth=month, bymonthday=day, **kw)

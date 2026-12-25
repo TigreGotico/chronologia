@@ -99,6 +99,11 @@ class Token:
     # The tokenizer drops the symbol, so this flag is the only record that a
     # currency measures the number.
     trailing_currency: bool = False
+    # Whether a percent, degree, slash, star or dash followed this token with
+    # only spaces between ("5 %", "5 -10").
+    trailing_symbol: bool = False
+    # Whether a percent sign followed this token ("30%", "20 %").
+    trailing_percent: bool = False
     # Whether the token was written in capitals ("USD") in an utterance that
     # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
     # this flag is the only record that a three letter word is an ISO 4217
@@ -272,6 +277,9 @@ class Conventions:
     # covers the written digit form only; spelled forms follow the benchmark
     # gold, and spoken German also uses "Uhr" with the 12-hour count.
     clock_word_24h: bool = False
+    # The same for a clock with the clock word and minutes added after it
+    # ("les vint hores i cinc minuts": IEC, Criteris lingüístics 5.1.2).
+    clock_word_minutes_24h: bool = False
     # Bare minutes after a named hour ("midi vingt") end the phrase: a word
     # after them makes the number a count ("midi deux amis").
     landmark_minute_closes: bool = False
@@ -349,6 +357,10 @@ class Conventions:
     # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
     # the words before the clock unless the recurrence ends the text.
     clock_of_recurrence: bool = False
+    # The singular word for the second is also the ordinal ("un segundo puesto",
+    # "a second place"), so it is the unit only after one and at the end of the
+    # phrase or before a word of ``marker_postposed_direction.voc``.
+    second_ends_phrase: bool = False
     # A word from a noun or adjective connector file (``*_noun.voc``,
     # ``*_adjective.voc``) right before an indefinite business-day count does
     # not make it a count: "com tanto sol, um dia útil custa mais".
@@ -482,10 +494,29 @@ class LangSpec:
     # Singular articles after a clock preposition ("a la" in es, ca): they
     # time the hour one only, so a bare number above one behind them is no clock.
     singular_at: FrozenSet[str] = field(default_factory=frozenset)
+    # phrases that end like a clock and mean "at the first try"
+    first_try: FrozenSet[str] = field(default_factory=frozenset)
+    # for a labelled day with no month (``closed_orders``): the words that
+    # refuse it in front, the phrases that may follow it, and the phrases that
+    # may follow it only before a number
+    day_blockers: FrozenSet[str] = field(default_factory=frozenset)
+    day_followers: FrozenSet[str] = field(default_factory=frozenset)
+    day_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that make a lone hour a clock only behind an article or a clock
     # lead ("20 aquest matí" is a count and a day part).
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The article of an hour above one, alone or joined to its preposition
+    # (gl "as", "ás")
+    hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that can follow a clock time with minutes and that no number counts
+    clock_follow: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that join two numbers which count the same thing ("treinta o
+    # cuarenta personas")
+    number_joins: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that end a count after a joining word ("20 por ciento", "treinta y
+    # pico invitados")
+    count_tails: FrozenSet[str] = field(default_factory=frozenset)
     # Articles that open no clock with minutes: the clock article is another
     # ("el 3 y el 10" are two days).
     clock_not_article: FrozenSet[str] = field(default_factory=frozenset)

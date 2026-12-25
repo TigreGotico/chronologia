@@ -94,8 +94,16 @@ _EXACT = {
     "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
     "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
+    "clause_first_try": (("first_try", _SET),),
+    "clause_day_blocker": (("day_blockers", _SET),),
+    "clause_day_follower": (("day_followers", _SET),),
+    "clause_day_lead": (("day_leads", _SET),),
     "clause_clock_led": (("clock_led", _SET),),
     "clause_clock_article": (("clock_articles", _SET),),
+    "clause_hour_article": (("hour_articles", _SET),),
+    "clause_clock_follow": (("clock_follow", _SET),),
+    "clause_number_join": (("number_joins", _SET),),
+    "clause_count_tail": (("count_tails", _SET),),
     "clause_clock_not_article": (("clock_not_article", _SET),),
     "clause_needs_of": (("meridiem_needs_of", _SET),),
     "clause_meridiem_of": (("meridiem_of", _SET),),
@@ -335,6 +343,11 @@ def _load_vocabulary(lang: str, surfaces_by_file: Dict[str, List[str]]) -> dict:
             else:
                 if base.startswith("marker_"):
                     tables["connectors"][base[len("marker_"):]] = frozenset(surfaces)
+    # an era name in running words is a BC mark that joins a number under the
+    # rules of :func:`chronologia.extract.era_names.name_joins`
+    names = tables["connectors"].get("bc_name")
+    if names:
+        tables["connectors"]["bc"] = names | tables["connectors"].get("bc", frozenset())
     return {name: frozenset(t) if isinstance(t, set) else t
             for name, t in tables.items()}
 
@@ -346,14 +359,15 @@ def _plural_units(units: dict, scope_units: dict, singular_units: dict) -> froze
     is a count, "the second <unit> of June" an ordinal.  A locale that ships
     ``unit1_<kind>.voc`` states its singulars, and every other unit surface is
     plural.  Without them a surface is plural when another same-kind surface
-    plus ``s``/``es`` (or ``y`` -> ``ies``) spells it.
+    plus ``s``/``es`` (or ``y`` -> ``ies``, ``um`` -> ``a``) spells it.
     """
     all_units = {**units, **scope_units}
     if singular_units:
         return frozenset(s for s in all_units if s not in singular_units)
     return frozenset(
         s for s, kind in all_units.items()
-        if (s.endswith("s")
+        if all_units.get(s[:-1] + "um") == kind and s.endswith("a")
+        or (s.endswith("s")
             and ((s[:-1] in all_units and all_units[s[:-1]] == kind)
                  or (s.endswith("es") and s[:-2] in all_units
                      and all_units[s[:-2]] == kind)
@@ -387,6 +401,7 @@ def _conventions(conv: dict) -> Conventions:
         toward_hour_12h=conv.get("toward_hour_12h", False),
         lone_twelve_noon=conv.get("lone_twelve_noon", False),
         clock_word_24h=conv.get("clock_word_24h", False),
+        clock_word_minutes_24h=conv.get("clock_word_minutes_24h", False),
         landmark_minute_closes=conv.get("landmark_minute_closes", False),
         landmark_dir_minute_closes=conv.get("landmark_dir_minute_closes",
                                             False),
@@ -400,6 +415,7 @@ def _conventions(conv: dict) -> Conventions:
         bare_daypart_initial=conv.get("bare_daypart_initial", False),
         bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
         clock_of_recurrence=conv.get("clock_of_recurrence", False),
+        second_ends_phrase=conv.get("second_ends_phrase", False),
         business_article_skips_word_classes=conv.get(
             "business_article_skips_word_classes", False),
         business_article_needs_lead=conv.get(

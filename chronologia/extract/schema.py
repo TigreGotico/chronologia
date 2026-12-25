@@ -172,7 +172,7 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
     {"prefer_future", "group", "calendar", "calendar_year_range",
-     "lead_orders", "alone_orders"})
+     "lead_orders", "closed_orders", "alone_orders", "hour_word_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
@@ -198,14 +198,16 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "bare_quarter_past", "weekend_start", "night_pm_floor", "night_am_until",
     "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
     "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
+    "clock_word_minutes_24h",
     "landmark_minute_closes", "landmark_dir_minute_closes",
     "duration_count_follows_unit",
-    "clock_of_recurrence", "business_article_skips_word_classes",
-    "business_article_needs_lead"})
+    "clock_of_recurrence", "second_ends_phrase",
+    "business_article_skips_word_classes", "business_article_needs_lead"})
 #: convention keys a region subtag may override (``region_conventions``).
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
-                                        "day_and_clock_apart"})
+                                        "day_and_clock_apart",
+                                        "bare_number_counts_centuries"})
 
 
 def _configured_orders(cfg: dict, ctx: str):
@@ -366,7 +368,8 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
-            elif (key in ("lead_orders", "alone_orders")
+            elif (key in ("lead_orders", "closed_orders", "alone_orders",
+                          "hour_word_orders")
                   and not set(val) <= set(orders or ())):
                 errors.append(f"{where}: a {key} entry is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:

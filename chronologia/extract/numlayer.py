@@ -270,7 +270,9 @@ def number_token(mention: NumberMention, first: Token, last: Token,
                  sentence_break_before=first.sentence_break_before,
                  ordinal=mention.kind is Kind.ORDINAL, mention=mention,
                  before=first.before, after=first.after,
-                 trailing_currency=last.trailing_currency)
+                 trailing_currency=last.trailing_currency,
+                 trailing_symbol=last.trailing_symbol,
+                 trailing_percent=last.trailing_percent)
 
 
 def covers(run: Tuple[Token, ...], mention: NumberMention) -> bool:

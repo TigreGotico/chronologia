@@ -11,6 +11,7 @@ from numtag import Kind, Reason as NumberReason
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
 from chronologia.extract.compiler import CompiledSpec
+from chronologia.extract.era_names import name_joins
 from chronologia.extract.model import (LangSpec, Match, Reason, SlotElement,
                                            Token)
 
@@ -161,7 +162,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return any(token.text in months
                    for months in spec.calendar_months.values())
     if name == "DAY":
-        return token.is_number and 1 <= (token.value or 0) <= 31
+        return (token.is_number and 1 <= (token.value or 0) <= 31
+                and float(token.value).is_integer())
     if name == "ERA":
         # an era marker trailing a bare YEAR ("500 BC", "44 AD") so a construction
         # that grounds on a year -- calendar_date, weekend_of_month, quarter_ref --
@@ -317,7 +319,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return (token.is_number and not re.search(r"\.\d", token.raw)
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
-        return token.is_number and 0 <= (token.value or 0) <= 59
+        return (token.is_number and 0 <= (token.value or 0) <= 59
+                and float(token.value or 0).is_integer())
     if name == "MINZERO":
         # the zero said before a one-digit minute: "las tres cero cinco"
         return token.is_number and token.value == 0
@@ -370,6 +373,7 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # carries its ordinal suffix, so ``raw`` is not all-digits.
         raw = token.raw.rstrip(".")
         return (token.is_number and 1 <= (token.value or 0) <= 31
+                and float(token.value).is_integer()
                 and raw[:1].isdigit() and not raw.isdigit())
     if name == "WORDORD":
         # a day-of-month ordinal spoken as a declined word ("двадцатого") --
@@ -522,6 +526,13 @@ def week_idiom_weeks(token: Token, spec: LangSpec) -> Optional[int]:
     said = (token.mention.text if token.mention is not None
             else token.text).lower()
     return spec.week_idioms.get(said) if said.isalpha() else None
+
+
+#: The constructions whose number is a length, which a fraction can count.  Every
+#: other one numbers a year, a week, a quarter or a run of whole periods.
+_FRACTION_COUNTS = frozenset({
+    "relative_offset", "named_day_offset_from", "named_day_span_idiom",
+    "unit_ago_weekday", "deep_time"})
 
 
 def _digit_week_numeral(token: Token, spec: LangSpec) -> bool:
@@ -679,6 +690,24 @@ def _alarm_hour_goes_on(tokens: Tuple[Token, ...], end: int,
                 and second[1].text in spec.units))
 
 
+def _minutes_close_clause(tokens: Tuple[Token, ...], end: int) -> bool:
+    """Whether the words from ``end`` are the minutes of a clock and close
+    the clause: "las tres treinta", "as tres cero cinco".  A minute under ten
+    has its zero.  A number before another word can count that word ("a las
+    3 20 personas")."""
+    if end >= len(tokens) or tokens[end].break_before:
+        return False
+    zero = (tokens[end].is_number and tokens[end].value == 0
+            and end + 1 < len(tokens) and not tokens[end + 1].break_before)
+    end += zero
+    minute = tokens[end]
+    if (not minute.is_number or minute.ordinal
+            or minute.trailing_currency or minute.trailing_percent
+            or minute.value not in (range(1, 10) if zero else range(10, 60))):
+        return False
+    return end + 1 == len(tokens) or tokens[end + 1].break_before
+
+
 def _meridiem_binds(tokens: Tuple[Token, ...], ti: int,
                     spec: LangSpec) -> bool:
     """Whether the part-of-day word at ``ti`` can set a clock's meridiem."""
@@ -744,6 +773,14 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                 consider(_walk(elements, tokens, ei + 1, ti + 2, spec, bound))
     else:
         consumed = _connector_span(el.name, tokens, ti, spec)
+        if (consumed and el.name == "bc"
+                and _connector_span("bc_name", tokens, ti, spec) == consumed
+                and not name_joins(
+                    tokens, ti, ti + consumed, ei == 0,
+                    spec.connectors.get("at", frozenset())
+                    - spec.connectors.get("in", frozenset()),
+                    spec.connectors.get("article", frozenset()))):
+            consumed = 0
         # "Wake me at 7. This evening I go out": a today word in the next
         # sentence does not join the clock before it.
         if consumed and not (el.name == "thisdeixis"
@@ -790,11 +827,42 @@ def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
 class ConstructionMatcher:
     """Runs a compiled table over a token stream."""
 
+    def _closed_day(self, tokens, start, end, num) -> bool:
+        """Whether a labelled day with no month ("el día 14") is a date and
+        not a count, a score or a day of something else."""
+        if num.break_before or num.trailing_symbol or num.trailing_currency:
+            return False
+        if (start > 0 and not tokens[start].break_before
+                and tokens[start - 1].text in self.spec.day_blockers):
+            return False
+        if end >= len(tokens) or tokens[end].break_before:
+            return True
+
+        def at(phrase):
+            words = phrase.split()
+            got = [t.text for t in tokens[end:end + len(words)]]
+            return end + len(words) if got == words else None
+
+        if any(at(p) is not None for p in self.spec.day_followers):
+            return True
+        return any(
+            (i := at(p)) is not None and i < len(tokens)
+            and tokens[i].is_number
+            for p in self.spec.day_leads)
+
     def __init__(self, compiled: CompiledSpec):
         self.compiled = compiled
         self.spec = compiled.spec
         self._lead_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("lead_orders", ()))
+        self._closed_orders = frozenset(self.spec.construction_flags.get(
+            "month_day_ref", {}).get("closed_orders", ()))
+        # the locale reads "HOUR minutes" with no part of the day
+        self._bare_minutes = any("MERIDIEM" not in raw and "MINUTE" in raw
+                                 for raw in self._lead_orders)
+        self._hour_word_orders = frozenset(
+            self.spec.construction_flags.get("clock_time", {}).get(
+                "hour_word_orders", ()))
         self._alone_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
@@ -857,6 +925,7 @@ class ConstructionMatcher:
 
     def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
         out: List[MatchCandidate] = []
+        refused = []
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
@@ -877,12 +946,29 @@ class ConstructionMatcher:
                     continue
                 end, slots = best
                 if end > start:
+                    if ("NUM" in slots and name not in _FRACTION_COUNTS
+                            and not float(slots["NUM"].value).is_integer()):
+                        refused.append((start, end))
+                        continue
                     # Three spoken numbers are a date only when they stand alone: a
                     # number just before the day makes a longer run (a phone or code),
                     # and what follows the year must be a break, a function word or
                     # the end, never a counted noun ("cinque tre duemila euro").
                     if name == "spoken_numeric_date" and not (
                             _stands_alone(tokens, start, end, self.spec)):
+                        continue
+                    # "las 8 horas del lunes" is a clock time on Monday, not
+                    # an offset from it
+                    if (name == "weekday_offset" and start
+                            and self._hour_word_orders
+                            and tokens[start].is_number
+                            and tokens[start - 1].text in self.spec.hour_articles
+                            and tokens[start + 1].text in self.spec
+                                .connectors.get("oclock", ())
+                            and tokens[start + 2].text in self.spec
+                                .connectors.get("of", ())
+                            and self._hour_word_holds(
+                                tokens, start - 1, start + 2, tokens[start])):
                         continue
                     # The week idiom reads only where nothing after it may
                     # be the noun it counts: "jeudi en huit heures" counts
@@ -1367,6 +1453,20 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
+                    # "3 mar 2019" is a date: an abbreviation that names a month
+                    # and a weekday is the month between a cardinal and a year
+                    if (name == "scoped_ordinal" and "GYEAR" in slots
+                            and "WEEKDAY" in slots and "ORD" in slots
+                            and slots["WEEKDAY"].text in self.spec.months
+                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
+                            and slots["GYEAR"].index
+                            == slots["WEEKDAY"].index + 1
+                            and not slots["ORD"].ordinal):
+                        continue
+                    if (name == "month_day_ref" and order.raw in self._closed_orders
+                            and not self._closed_day(tokens, start, end,
+                                                     slots["ORD"])):
+                        continue
                     # No punctuation between an hour and the minute right
                     # after it ("he scored three, twenty"); a lead order
                     # (``lead_orders``) also refuses punctuation anywhere
@@ -1409,12 +1509,20 @@ class ConstructionMatcher:
                                 tokens[_m].ordinal
                                 or any(t.break_before
                                        for t in tokens[_h + 1:_m + 1])
-                                or not self._clock_lead(tokens, _h)):
+                                or not self._clock_lead(tokens, _h)
+                                or ("MERIDIEM" not in slots
+                                    and not self._bare_minute_holds(
+                                        tokens, end, slots))):
                             continue
                     elif (name == "clock_time" and self._lead_orders
                           and order.raw in self._lead_orders
                           and not self._clock_lead(tokens,
                                                    slots["HOUR"].index)):
+                        continue
+                    elif (name == "clock_time"
+                          and order.raw in self._hour_word_orders
+                          and not self._hour_word_holds(
+                              tokens, start, end, slots["HOUR"])):
                         continue
                     if (name in ("clock_time", "clock_this_daypart")
                             and "HOUR" in slots):
@@ -1457,6 +1565,15 @@ class ConstructionMatcher:
                         if (_ai >= 0 and tokens[_ai].text
                                 in self.spec.conventions.bare_at_markers):
                             continue
+                    # A bare hour does not drop the minutes said after it
+                    # ("vinieron las tres treinta" is not 03:00).
+                    if (name == "clock_time" and self._bare_minutes
+                            and set(slots) == {"HOUR"}
+                            and all(t.text in self.spec.connectors.get(
+                                        "oclock", ())
+                                    for t in tokens[slots["HOUR"].index + 1:end])
+                            and _minutes_close_clause(tokens, end)):
+                        continue
                     # "alarm for 10" is a clock, "alarm for 10 minutes" is a
                     # length, and "alarm for 7 e meia" has minutes that the
                     # bare hour would drop (``marker_alarm_at.voc``).
@@ -1513,6 +1630,11 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
+        # "les 2,5 dernières semaines" is no single last week
+        out = [c for c in out
+               if c.match.construction not in ("rel_period", "weekend_ref")
+               or not any(lo <= c.match.span[0] and c.match.span[1] <= hi
+                          for lo, hi in refused)]
         return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
 
     def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:
@@ -1560,7 +1682,137 @@ class ConstructionMatcher:
             i -= 1
         if i < 0 or tokens[i + 1].break_before:
             return True
-        return tokens[i].text in self._lead_words
+        # "alarma para las siete treinta"
+        if i and f"{tokens[i - 1].text} {tokens[i].text}" in (
+                self.spec.connectors.get("alarm_at", ())):
+            return True
+        return tokens[i].text in self._lead_words or self._states_hour(
+            tokens, hour)
+
+    def _states_hour(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the verb that states the hour, with its article, stands
+        before it: "son las doce"."""
+        return (hour > 1 and f"{tokens[hour - 2].text} {tokens[hour - 1].text}"
+                in self.spec.connectors.get("hour_statement", ()))
+
+    def counts_hours(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the hour has only its article before it, with no "at"
+        word, in a locale with ``hour_word_orders``: "las dos horas" is also
+        a length of time, "a las dos horas" is not."""
+        words = self.spec.connectors
+        return (bool(self._hour_word_orders) and hour > 0
+                and tokens[hour - 1].text in words.get("article", ())
+                and not (hour > 1
+                         and tokens[hour - 2].text in words.get("at", ()))
+                and not self._states_hour(tokens, hour)
+                and not self.opens_range(tokens, hour))
+
+    def opens_range(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the hour with the clock word starts a range of clock
+        times: "de las 8 horas a las 17 horas"."""
+        return self._range_end(tokens, hour) is not None
+
+    def closes_range(self, tokens: Tuple[Token, ...], hour: int) -> bool:
+        """Whether the hour ends such a range."""
+        return any(t.is_number and self._range_end(tokens, i) == hour
+                   for i, t in enumerate(tokens[:hour]))
+
+    def _range_end(self, tokens: Tuple[Token, ...],
+                   hour: int) -> Optional[int]:
+        """The index of the hour that ends the range that ``hour`` starts, in
+        a locale with ``hour_word_orders``."""
+        words = self.spec.connectors
+        of = words.get("of", frozenset()) | words.get("from", frozenset())
+        if (not self._hour_word_orders or hour + 1 >= len(tokens)
+                or tokens[hour + 1].text not in words.get("oclock", ())
+                or all(t.text not in of for t in tokens[max(hour - 2, 0):hour])):
+            return None
+        i = hour + 2
+        while i < len(tokens) and (tokens[i].text in of
+                                   or tokens[i].text in self.spec.weekdays):
+            i += 1
+        if i < len(tokens) and tokens[i].text not in self.spec.hour_articles:
+            if tokens[i].text not in words.get("at", ()):
+                return None
+            i += 1
+        if (i + 1 < len(tokens) and tokens[i + 1].is_number
+                and tokens[i].text in self.spec.hour_articles):
+            return i + 1
+        return None
+
+    def _hour_word_holds(self, tokens: Tuple[Token, ...], start: int,
+                         end: int, hour: Token) -> bool:
+        """Whether an hour with the clock word is a clock.  After the bare
+        article it is one only as the whole text, which can name its
+        weekday: "las 8 horas del lunes"."""
+        of = self.spec.connectors.get("of", ())
+        on_weekday = (end + 1 < len(tokens) and tokens[end].text in of
+                      and tokens[end + 1].text in self.spec.weekdays)
+        if self.counts_hours(tokens, hour.index):
+            return (start == 0 and hour.value != 24
+                    and end + 2 * on_weekday == len(tokens))
+        # "das 8 horas do luns ás 17 horas do martes" is no single time
+        if on_weekday and (self.opens_range(tokens, hour.index)
+                           or self.closes_range(tokens, hour.index)):
+            return False
+        return self._clock_ends(tokens, end)
+
+    def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
+        """Whether the words from ``end`` leave the number before them to
+        the clock: the clause ends, or a word follows that no number counts
+        (``clause_clock_follow.voc``)."""
+        if end == len(tokens) or tokens[end].break_before:
+            return True
+        words = self.spec.connectors
+        text = tokens[end].text
+        after = [t for t in tokens[end + 1:end + 3]
+                 if t.text not in words.get("article", ())]
+        if text in words.get("of", ()):
+            # "a las ocho treinta del lunes"
+            return bool(after) and (after[0].text in self.spec.weekdays
+                                    or after[0].text in self.spec.dayparts)
+        if (end + 1 < len(tokens)
+                and tokens[end + 1].raw.lower() in self.spec.count_tails):
+            # "20 por ciento", "treinta y pico invitados"; "a las tres
+            # treinta y pico" is a time
+            return (text in self.spec.number_joins
+                    and self._clock_ends(tokens, end + 2))
+        if text in self.spec.number_joins and after and (
+                tokens[end + 1].is_number
+                or after[0].text in self.spec.clock_fractions):
+            # "a las tres treinta o cuarenta personas"
+            return False
+        return (text in self.spec.clock_follow
+                or text in self.spec.weekdays or text in self.spec.named_days)
+
+    def _bare_minute_holds(self, tokens: Tuple[Token, ...], end: int,
+                           slots: Dict[str, Token]) -> bool:
+        """Whether the number after an hour is its minutes in a clock with no
+        part of the day, which ends before ``end``."""
+        words = self.spec.connectors
+        hour, minute = slots["HOUR"].index, slots["MINUTE"]
+        if (not hour or minute.trailing_currency or minute.trailing_percent):
+            return False
+        # "la 3 20" and "a cinco treinta" are no hours: above one the
+        # article is plural
+        article = tokens[hour - 1].text
+        if (article in self.spec.conventions.bare_at_markers
+                or (tokens[hour].value != 1
+                    and article not in self.spec.hour_articles)):
+            return False
+        lead = hour - 2
+        if lead >= 0 and tokens[lead].text in words.get("at", ()):
+            lead -= 1
+        if "CLOCKDIR" in slots:
+            # "entre les dues i tres" holds two hours
+            if (lead >= 0 and tokens[lead].text in words.get("between", ())
+                    and slots["CLOCKDIR"].text in words.get("and", ())):
+                return False
+        elif ("MINZERO" not in slots and minute.value < 10
+                and not minute.raw.startswith("0")):
+            # "las tres cinco": a minute under ten has its zero
+            return False
+        return self._clock_ends(tokens, end)
 
     def _flag_place_names(self, tokens: Tuple[Token, ...],
                           cands: List[MatchCandidate]) -> List[MatchCandidate]:

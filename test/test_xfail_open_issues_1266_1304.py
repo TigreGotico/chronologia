@@ -131,9 +131,11 @@ SPANS = (
     + rows(1301, [
         ("en", "at a quarter past ten on the 14th of march", ANCHOR, datetime(2027, 3, 14, 10, 15), None, ""),
     ])
-    + rows(1302, [
+    + [
         ("es", "el día 14", ANCHOR, datetime(2026, 12, 14), None, None),
         ("gl", "no día 14", ANCHOR, datetime(2026, 12, 14), None, None),
+    ]
+    + rows(1302, [
         ("gl", "no día 14 de marzo", ANCHOR, datetime(2027, 3, 14), None, ""),
     ])
     + rows(1303, [

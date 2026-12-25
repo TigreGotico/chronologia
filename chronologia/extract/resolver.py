@@ -12,6 +12,8 @@ from decimal import Decimal
 from datetime import date, datetime, timedelta
 from typing import Optional
 
+from numtag import Reason as NumberReason
+
 from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
                                    _days_in_month, civil_add)
 from chronologia.extract.impossible import (bad_day, decline, no_such, ordinal,
@@ -28,7 +30,7 @@ from chronologia.extract.compiler import UNIMPLEMENTED
 from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN, spoken_value,
                                          week_idiom_weeks)
 from chronologia.extract.model import (Conventions, LangSpec, Match,
-                                           Resolution)
+                                           Resolution, Token)
 from chronologia.extract.pipeline import consumed_extent
 from chronologia.extract.ranges import (_ABSOLUTE, _UNIT_OF_CENTURY,
                                         _UNIT_OF_MILLENNIUM, _UNIT_OF_MONTH,
@@ -1945,6 +1947,16 @@ class Resolver:
         if match.slots.get("BDAY") is not None:
             return self._scoped_business_day(match, anchor, n, jurisdiction)
 
+        # "un día de marzo": an article before "day" is no ordinal
+        ord_tok = match.slots.get("ORD")
+        unit_tok = match.slots.get("UNIT") or match.slots.get("SEL_UNIT")
+        if (ord_tok is not None and not ord_tok.ordinal
+                and unit_tok is not None
+                and self.spec.units.get(unit_tok.text) == "day"
+                and ord_tok.mention is not None
+                and NumberReason.ARTICLE in ord_tok.mention.reasons):
+            return None
+
         wd_tok = match.slots.get("WEEKDAY")
         if wd_tok is not None:                      # nth weekday of a month
             target = self.spec.weekdays[wd_tok.text]
@@ -2178,11 +2190,34 @@ class Resolver:
                          snap="year")
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
+    def _counts_centuries(self, number: Token, unit: Token) -> bool:
+        """Whether the number before a century word counts: "3 centuries
+        before Christ", "три століття до нашої ери".
+
+        A digit with no ordinal mark is the usual written ordinal in some
+        languages ("12 ст. до н. е.",
+        https://esu.com.ua/article-14754); the ``bare_number_counts_centuries``
+        guard names the languages that write the mark ("MÖ 3. yüzyıl").
+        """
+        # an ordinal names the last of a pair too: "the 5th and 4th centuries"
+        if number.index > unit.index or number.ordinal or number.trailing_dot:
+            return False
+        if unit.text in self.spec.plural_units or number.mention is not None:
+            return True
+        # a Roman numeral keeps its capital, and a written suffix ("3-cü")
+        # stands between the number and the unit
+        return (bool(self.spec.guards.get("bare_number_counts_centuries"))
+                and not number.cap and unit.index == number.index + 1)
+
     def _resolve_scoped_bc(self, match, anchor):
         """"Nth SCOPE bc/bce": a scoped period on the *BC axis*."""
         from chronologia import resolve_era
-        n = int(match.slots["ORD"].value)
-        kind = self._scope_kind(match.slots["SCOPE_UNIT"])
+        number = match.slots["ORD"]
+        n = int(number.value)
+        unit_tok = match.slots.get("SCOPE_UNIT") or match.slots["CMUNIT"]
+        if self._counts_centuries(number, unit_tok):
+            return None
+        kind = self._scope_kind(unit_tok)
         length = self._SCOPE_YEARS[kind]
         start = self._as_astro(resolve_era("before_christ", length * n))
         end = self._as_astro(resolve_era("before_christ", length * (n - 1)))
@@ -2854,6 +2889,14 @@ class Resolver:
             if hour == 0:
                 hour = spoken_hour = 12
             minute = quarters * 15
+            # minutes after the quarter, fewer than the next quarter: "un
+            # quart de nou del vespre i cinc minuts" is 20.20 (IEC, Criteris
+            # lingüístics 5.1.2, taula 2)
+            past = match.slots.get("MINUTE")
+            if past is not None:
+                if not 1 <= past.value <= 14:
+                    return None
+                minute += int(past.value)
         else:
             second = 0
             # base hour/minute: a landmark ("midnight" 0, "noon" 720) or a

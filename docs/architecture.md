@@ -182,7 +182,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 
 | rank | constructions |
 |------|---------------|
-| 0 | `era_date`, `named_period`, `deep_time` |
+| 0 | `era_date`, `named_period`, `deep_time`, `decade_bc` |
 | 1 | `era_bc`, `era_ad`, `era_bp`, `scoped_bc`, `scoped_ad`, `regnal_date`, `roman_date`, `military_time`, `hebrew_new_year` |
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
@@ -271,4 +271,4 @@ The pipeline runs in two halves, split so a range can reuse it:
 The engine then renders the **remainder** from the tokens that no construction claimed. `render_remainder` slices each run of consecutive unconsumed tokens out of the original text. Punctuation *inside* a run survives. It also collapses whitespace. It is the single source of every leftover string the public edges return, `extract_timespan`, `extract_candidates`, `extract_duration`, `extract_recurrence` all route through it. Because the remainder is sliced from recorded extents rather than re-joined from token surfaces, there is no raw-string range regex left to re-scan the input. No offset ever has to be recovered by searching.
 
 ---
-[← Speaking dates, times and years](spoken.md) · [Home](index.md) · [Locale data files →](locale-data.md)
+[← Dates and times for a screen](written.md) · [Home](index.md) · [Locale data files →](locale-data.md)

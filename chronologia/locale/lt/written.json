@@ -1,0 +1,121 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} d.",
+  "{0} d."
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12:02} {period}",
+  "{hour12:02}:{minute:02} {period}",
+  "{hour12:02}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "priešpiet"
+  ],
+  [
+   12,
+   "popiet"
+  ]
+ ],
+ "short_dmy": "{year}-{month:02}-{day:02}",
+ "long_dmy": "{year} m. {long_month} {day} d.",
+ "long_wdmy": "{year} m. {long_month} {day} d., {long_weekday}",
+ "short_d": "{day:02}",
+ "short_m": "{month:02}",
+ "short_y": "{year}",
+ "short_wd": "{day}, {abbreviated_weekday}",
+ "short_dm": "{month:02}-{day}",
+ "short_my": "{year}-{month:02}",
+ "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
+ "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
+ "abbreviated_d": "{day:02}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day}, {abbreviated_weekday}",
+ "abbreviated_dm": "{month:02}-{day:02}",
+ "abbreviated_my": "{year}-{month:02}",
+ "abbreviated_dmy": "{year}-{month:02}-{day:02}",
+ "abbreviated_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
+ "abbreviated_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
+ "long_d": "{day:02}",
+ "long_y": "{year}",
+ "long_wd": "{day}, {long_weekday}",
+ "long_dm": "{long_month} {day} d.",
+ "long_my": "{year} m. {long_month_alone}",
+ "long_wdm": "{long_month} {day} d., {long_weekday}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "sausio",
+  "vasario",
+  "kovo",
+  "balandžio",
+  "gegužės",
+  "birželio",
+  "liepos",
+  "rugpjūčio",
+  "rugsėjo",
+  "spalio",
+  "lapkričio",
+  "gruodžio"
+ ],
+ "long_month_alone": [
+  "sausis",
+  "vasaris",
+  "kovas",
+  "balandis",
+  "gegužė",
+  "birželis",
+  "liepa",
+  "rugpjūtis",
+  "rugsėjis",
+  "spalis",
+  "lapkritis",
+  "gruodis"
+ ],
+ "long_weekday": [
+  "pirmadienis",
+  "antradienis",
+  "trečiadienis",
+  "ketvirtadienis",
+  "penktadienis",
+  "šeštadienis",
+  "sekmadienis"
+ ],
+ "abbreviated_month": [
+  "saus.",
+  "vas.",
+  "kov.",
+  "bal.",
+  "geg.",
+  "birž.",
+  "liep.",
+  "rugp.",
+  "rugs.",
+  "spal.",
+  "lapkr.",
+  "gruod."
+ ],
+ "abbreviated_weekday": [
+  "pr",
+  "an",
+  "tr",
+  "kt",
+  "pn",
+  "št",
+  "sk"
+ ],
+ "regions": {}
+}
