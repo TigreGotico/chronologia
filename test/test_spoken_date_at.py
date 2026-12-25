@@ -196,8 +196,9 @@ def test_a_date_with_a_time(tag, plain, with_at, day_word):
     ("gl", "o venres cinco de xuño, ás dezanove horas"),
     ("da", "fredag den femte juni klokken nitten"),
     ("it", "venerdì cinque giugno alle diciannove"),
-    ("pt", "na sexta-feira, dia cinco de junho às dezanove horas"),
-    ("ru", "в пятницу, пятого июня в девятнадцать ноль-ноль"),
+    ("pt", "na sexta-feira, dia cinco de junho, às dezanove horas"),
+    ("ru", "в пятницу, пятого июня, в девятнадцать ноль-ноль"),
+    ("en-GB", "on Friday, the fifth of June at nineteen hundred"),
     ("hu", "június ötödikén, pénteken tizenkilenc órakor"),
 ])
 def test_the_text_between_a_full_date_and_a_time(tag, expected):
@@ -263,3 +264,29 @@ def test_the_reader_reads_the_form_back(tag, name):
     start = found.span.start_datetime
     assert (start.month, start.day, start.hour)[:len(expected)] == expected, \
         text
+
+
+def test_a_comma_closes_a_day_after_the_weekday():
+    assert spoken_date_time("pt", 9, weekday=4, day=5, at=True, **MORNING) \
+        == "na sexta-feira, dia cinco, às nove da manhã"
+
+
+@pytest.mark.parametrize("tag", ["en-GB", "en-IE", "en-AU", "en-NZ", "en-ZA",
+                                 "en-IN"])
+def test_the_day_first_english_tags_take_the_article(tag):
+    # Cambridge, "Dates": "It's the first of June"
+    assert [spoken_date(tag, day=1, month=5, at=True),
+            spoken_date(tag, day=5, month=6, weekday=4, at=True),
+            spoken_date(tag, day=5, at=True),
+            spoken_date(tag, weekday=4, at=True),
+            spoken_date(tag, month=6, at=True),
+            spoken_date(tag, month=6, year=2026, at=True),
+            spoken_date(tag, year=2026, at=True),
+            spoken_date_time(tag, 9, day=9, month=11, at=True, **MORNING),
+            spoken_date_time(tag, 9, day=5, month=6, weekday=4, at=True,
+                             **MORNING)] == [
+        "on the first of May", "on Friday, the fifth of June", "on the fifth",
+        "on Friday", "in June", "in June twenty twenty-six",
+        "in twenty twenty-six",
+        "on the ninth of November at nine o'clock in the morning",
+        "on Friday, the fifth of June at nine o'clock in the morning"]

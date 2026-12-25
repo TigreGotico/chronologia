@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from string import Formatter
 from typing import Dict, FrozenSet, List, Tuple
 
 from chronologia.extract.base_grammar import (BASE_GRAMMAR,
@@ -411,10 +412,37 @@ SPOKEN_AT_KEYS: FrozenSet[str] = frozenset({
 #: The keys of ``at_date`` in ``spoken.json``.
 SPOKEN_AT_DATE_KEYS: FrozenSet[str] = frozenset({
     "templates", "case", "weekdays", "months", "day_endings"})
+#: The fields that a template of ``at_date`` can name.
+SPOKEN_DATE_FIELDS: FrozenSet[str] = frozenset({"date", "Date", "weekday"})
 #: The fields that a date can have, as ``at_date`` and ``date_time`` name them.
 SPOKEN_DATE_SHAPES: FrozenSet[str] = frozenset({
-    "weekday", "weekday day", "weekday day month", "weekday month", "day",
+    "weekday", "weekday day", "weekday day month", "day",
     "day month", "month", "month year", "year"})
+
+
+def _at_date_errors(at_date: dict) -> List[str]:
+    """The errors in one ``at_date`` block."""
+    errors = [f"unknown at_date key {key!r}"
+              for key in at_date if key not in SPOKEN_AT_DATE_KEYS]
+    if "templates" not in at_date:
+        errors.append("at_date has no templates")
+    errors.extend(f"at_date.{key} has {len(at_date[key])} names, not {count}"
+                  for key, count in (("weekdays", 7), ("months", 12))
+                  if key in at_date and len(at_date[key]) != count)
+    for shape, template in at_date.get("templates", {}).items():
+        where = f"at_date.templates {shape!r}"
+        if shape not in SPOKEN_DATE_SHAPES:
+            errors.append(f"at_date.templates has unknown shape {shape!r}")
+        forms = template if isinstance(template, dict) else {"default": template}
+        if "default" not in forms:
+            errors.append(f"{where} has no 'default'")
+        errors.extend(f"{where} key {key!r} is not a number"
+                      for key in forms if key != "default" and not key.isdecimal())
+        errors.extend(f"{where} has unknown field {field!r}"
+                      for text in forms.values()
+                      for _, field, _, _ in Formatter().parse(text)
+                      if field is not None and field not in SPOKEN_DATE_FIELDS)
+    return errors
 
 
 def validate_spoken(rules: dict, lang: str) -> List[str]:
@@ -445,14 +473,11 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
                 errors.append(f"{ctx} at_form entry {text!r} is not in phrase.table")
             errors.extend(f"{ctx} at_form entry {text!r} has unknown key {key!r}"
                           for key in changes if key not in SPOKEN_ENTRY_KEYS)
-        at_date = block.get("at_date", {})
-        errors.extend(f"{ctx} unknown at_date key {key!r}"
-                      for key in at_date if key not in SPOKEN_AT_DATE_KEYS)
-        for shape, template in at_date.get("templates", {}).items():
-            if shape not in SPOKEN_DATE_SHAPES:
-                errors.append(f"{ctx} at_date.templates has unknown shape {shape!r}")
-            if isinstance(template, dict) and "default" not in template:
-                errors.append(f"{ctx} at_date.templates {shape!r} has no 'default'")
+            errors.extend(f"{ctx} at_form entry {text!r} hour_texts {hour!r} is null"
+                          for hour, form in changes.get("hour_texts", {}).items()
+                          if form is None)
+        if "at_date" in block:
+            errors.extend(f"{ctx} {error}" for error in _at_date_errors(block["at_date"]))
         errors.extend(f"{ctx} date_time has unknown shape {shape!r}"
                       for shape in block.get("date_time", {})
                       if shape not in SPOKEN_DATE_SHAPES | {"day word"})
@@ -463,6 +488,10 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
             errors.extend(f"{ctx} {style}.table entry {n} has unknown key {key!r}"
                           for n, entry in enumerate(table) for key in entry
                           if key not in SPOKEN_ENTRY_KEYS)
+            errors.extend(f"{ctx} {style}.table entry {n} hour_texts {hour!r} is null"
+                          for n, entry in enumerate(table)
+                          for hour, form in entry.get("hour_texts", {}).items()
+                          if form is None)
     return errors
 
 
