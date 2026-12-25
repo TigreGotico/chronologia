@@ -19,7 +19,8 @@ str.format template. Five rules change what CLDR has:
   other clock takes the "available format" of that clock. A 12-hour pattern
   with no part of the day (fr-CM) is that of the language.
 - In az, de, ru and uk the 12-hour clock names the part of the day ("6:30
-  abends"), with the CLDR pattern for it.
+  abends"), with the CLDR pattern for it. The Russian evening goes on until
+  midnight, as in the spoken forms; CLDR starts the night at 22:00.
 - A language with no data (an, mwl, mwr) has the times of the CLDR root and no
   dates. Occitan has the root order in its full date, so it has no date with a
   month name beside another part.
@@ -249,8 +250,8 @@ def periods(calendar: dict, flexible: bool, rules: dict) -> list:
         return [[0, texts["am"]], [12, texts["pm"]]]
     parts = sorted([int(rule["_from"][:2]), texts[name]]
                    for name, rule in rules.items() if "_from" in rule)
-    # ru: the night from 22:00 goes on after midnight
-    return parts if parts[0][0] == 0 else [[0, parts[-1][1]]] + parts
+    # ru: the night starts at midnight, not at 22:00
+    return parts if parts[0][0] == 0 else [[0, parts[-1][1]]] + parts[:-1]
 
 
 def plain_spaces(value):

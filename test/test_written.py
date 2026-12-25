@@ -63,21 +63,23 @@ def test_given_clock(tag, clock, expected):
             for h, m in ((0, 5), (9, 7), (18, 30))] == expected
 
 
-# CLDR Bhm and Bh patterns, dayPeriodRules and abbreviated dayPeriods.
+# CLDR Bhm and Bh patterns, dayPeriodRules and abbreviated dayPeriods. The
+# Russian evening ends at midnight, as in spoken.json; CLDR ends it at 22:00.
 @pytest.mark.parametrize("tag,expected", [
     ("de-DE", ["12:05 nachts", "3:00 nachts", "6:30 morgens", "9:07 morgens",
-               "12:05 mittags", "6:30 abends"]),
+               "12:05 mittags", "6:30 abends", "10:30 abends"]),
     ("ru-RU", ["12:05 ночи", "3:00 ночи", "6:30 утра", "9:07 утра",
-               "12:05 дня", "6:30 вечера"]),
+               "12:05 дня", "6:30 вечера", "10:30 вечера"]),
     ("uk-UA", ["12:05 ночі", "3:00 ночі", "6:30 ранку", "9:07 ранку",
-               "12:05 дня", "6:30 вечора"]),
+               "12:05 дня", "6:30 вечора", "10:30 вечора"]),
     ("az", ["gecə 12:05", "gecə 3:00", "səhər 6:30", "səhər 9:07",
-            "gündüz 12:05", "axşamüstü 6:30"]),
+            "gündüz 12:05", "axşamüstü 6:30", "axşam 10:30"]),
     ("az-Cyrl", ["12:05 ҝеҹә", "3:00 ҝеҹә", "6:30 сәһәр", "9:07 сәһәр",
-                 "12:05 ҝүндүз", "6:30 ахшамүстү"]),
+                 "12:05 ҝүндүз", "6:30 ахшамүстү", "10:30 ахшам"]),
 ])
 def test_part_of_the_day(tag, expected):
-    times = ((0, 5), (3, 0), (6, 30), (9, 7), (12, 5), (18, 30))
+    times = ((0, 5), (3, 0), (6, 30), (9, 7), (12, 5), (18, 30),
+             (22, 30))
     assert [written_time(tag, h, m, clock="12h") for h, m in times] == expected
     for (h, m), text in zip(times, expected):
         assert written_day_period(tag, h, m) in text

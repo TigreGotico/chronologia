@@ -43,6 +43,8 @@ print(written_time("ru", 12, 5, clock="12h"))       # 12:05 дня
 print(written_time("az", 9, 7, clock="12h"))        # səhər 9:07
 ```
 
+One hour is not that of CLDR 47: the Russian night (`ночи`) starts there at 22:00. Here the evening (`вечера`) goes on until midnight, as in `chronologia.spoken`, so 22:30 is `10:30 вечера`.
+
 The time in Taiwan (`zh-TW`) has such words too. Every other language has its texts for AM and PM.
 
 With no minute, the function gives the hour alone, with the mark that the language puts there:
