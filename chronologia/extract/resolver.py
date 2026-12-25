@@ -15,7 +15,7 @@ from typing import Optional
 from numtag import Reason as NumberReason
 
 from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
-                                   _days_in_month, civil_add)
+                                   _days_in_month, civil_add, is_leap_year)
 from chronologia.extract.impossible import (bad_day, decline, no_such, ordinal,
                                           ordinal_cap, recorded, scope_name)
 from chronologia.civil_holidays import is_civil_holiday
@@ -533,12 +533,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
 def _astro_add_years(start: AstroDate, years: int) -> AstroDate:
     """``start`` advanced by whole years (day/month preserved, Feb 29 clamped)."""
     day = 28 if (start.month == 2 and start.day == 29
-                 and not _astro_is_leap(start.year + years)) else start.day
+                 and not is_leap_year(start.year + years)) else start.day
     return start.replace(year=start.year + years, day=day)
-
-
-def _astro_is_leap(year: int) -> bool:
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
 def _unit_end(start: AstroDate, kind: str) -> AstroDate:
