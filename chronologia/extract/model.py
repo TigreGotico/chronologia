@@ -99,6 +99,8 @@ class Token:
     # The tokenizer drops the symbol, so this flag is the only record that a
     # currency measures the number.
     trailing_currency: bool = False
+    # The same for a percent sign ("30%", "20 %").
+    trailing_percent: bool = False
     # Whether the token was written in capitals ("USD") in an utterance that
     # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
     # this flag is the only record that a three letter word is an ISO 4217
@@ -272,6 +274,9 @@ class Conventions:
     # covers the written digit form only; spelled forms follow the benchmark
     # gold, and spoken German also uses "Uhr" with the 12-hour count.
     clock_word_24h: bool = False
+    # The same for a clock with the clock word and minutes added after it
+    # ("les vint hores i cinc minuts": IEC, Criteris lingüístics 5.1.2).
+    clock_word_minutes_24h: bool = False
     # Bare minutes after a named hour ("midi vingt") end the phrase: a word
     # after them makes the number a count ("midi deux amis").
     landmark_minute_closes: bool = False
@@ -486,6 +491,17 @@ class LangSpec:
     # lead ("20 aquest matí" is a count and a day part).
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The article of an hour above one, alone or joined to its preposition
+    # (gl "as", "ás")
+    hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that can follow a clock time with minutes and that no number counts
+    clock_follow: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that join two numbers which count the same thing ("treinta o
+    # cuarenta personas")
+    number_joins: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that end a count after a joining word ("20 por ciento", "treinta y
+    # pico invitados")
+    count_tails: FrozenSet[str] = field(default_factory=frozenset)
     # Articles that open no clock with minutes: the clock article is another
     # ("el 3 y el 10" are two days).
     clock_not_article: FrozenSet[str] = field(default_factory=frozenset)

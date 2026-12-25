@@ -1,0 +1,279 @@
+"""A spoken clock time with minutes and no day period in es, ca and gl.
+
+The texts of the grid come from ``spoken_time``, and each expected value is
+the hour and the minute that the writer got.  Every other expected value is
+clock arithmetic on the words.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_duration, extract_timespan
+from chronologia.spoken import spoken_time
+
+ANCHOR = datetime(2026, 6, 1)
+AFTERNOON = datetime(2017, 6, 27, 13, 4)
+MINUTES = (0, 1, 5, 15, 16, 20, 30, 45, 50)
+# The article of the hour 1, the article of the other hours, the hour 1.
+ARTICLES = {"ca": ("la", "les", "una"), "gl": ("a", "as", "unha")}
+FORMS = [
+    ("es", "digits", "24h", False), ("es", "digits", "12h", False),
+    ("gl", "digits", "24h", False), ("gl", "digits", "12h", False),
+    ("gl", "phrase", "12h", False),
+    ("ca", "digits", "24h", False), ("ca", "digits", "12h", False),
+    ("ca", "units", "24h", False), ("ca", "units", "12h", False),
+    ("ca", "units", "12h", True), ("ca", "phrase", "12h", False),
+]
+
+
+def said(lang, hour, minute, style, clock, period):
+    """The writer's text as a statement of the hour says it: with the
+    article, unless the phrase holds its own ("un quart de nou")."""
+    form = dict(style=style, clock=clock, period=period)
+    if lang == "es":
+        return spoken_time(lang, hour, minute, standalone=True, **form)
+    text = spoken_time(lang, hour, minute, **form)
+    if any(word.startswith("quart") for word in text.split()):
+        return text
+    one, many, first = ARTICLES[lang]
+    return f"{one if text.split()[0] == first else many} {text}"
+
+
+def read(text, lang, anchor=ANCHOR):
+    found = extract_timespan(text, lang, anchor)
+    return None if found is None else (found.span.start_datetime,
+                                       found.remainder)
+
+
+@pytest.mark.parametrize("lang,style,clock,period", FORMS)
+def test_writer_text_reads_back(lang, style, clock, period):
+    wrong = []
+    for hour in range(24):
+        for minute in MINUTES:
+            # Ruling 17: a twelve with minutes and no day period is the next
+            # of noon and midnight, so its 24-hour text has two readings.
+            # The Catalan text has the clock word, so it has one reading.
+            if clock == "24h" and hour == 12 and minute and lang != "ca":
+                continue
+            text = said(lang, hour, minute, style, clock, period)
+            got = read(text, lang)
+            # With no day period the 12-hour text names two times.
+            half = 24 if clock == "24h" or period else 12
+            if got is None or got[0].minute != minute \
+                    or got[0].hour % half != hour % half:
+                wrong.append((text, got and got[0].strftime("%H:%M")))
+    assert not wrong, f"{len(wrong)} texts, first {wrong[:5]}"
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("ca", "les vint-i-tres hores i quaranta-cinc", (23, 45)),
+    ("ca", "són les vint hores i cinc minuts", (20, 5)),
+    ("ca", "a les vint hores i cinc minuts", (20, 5)),
+    ("ca", "les dotze hores", (12, 0)),
+    ("ca", "les vuit i cinc", (8, 5)),
+    ("ca", "són les vuit i cinc minuts", (8, 5)),
+    # IEC, Criteris lingüístics 5.1.2, taula 2: 20.20, 20.40 and 20.55
+    ("ca", "és un quart de nou del vespre i cinc minuts", (20, 20)),
+    ("ca", "són dos quarts de nou del vespre i deu minuts", (20, 40)),
+    ("ca", "tres quarts de nou i deu minuts", (8, 55)),
+    ("gl", "as vinte e tres trinta", (23, 30)),
+    ("gl", "son as vinte e tres trinta", (23, 30)),
+    ("gl", "ás oito corenta e cinco", (8, 45)),
+    ("gl", "a sesión abriuse ás dezaoito horas", (18, 0)),
+    ("es", "las veintitrés treinta", (23, 30)),
+    ("es", "son las veintitrés treinta", (23, 30)),
+    ("es", "son las doce horas", (12, 0)),
+    ("es", "es la una treinta", (1, 30)),
+    ("es", "nos vemos a las nueve treinta en el bar", (9, 30)),
+    ("es", "a las ocho treinta del lunes", (8, 30)),
+    ("es", "las veinte horas del lunes", (20, 0)),
+    ("es", "a las tres treinta y pico", (3, 30)),
+    ("es", "a las tres treinta exactas", (3, 30)),
+    ("es", "a las tres treinta aproximadamente", (3, 30)),
+    ("es", "pon una alarma para las siete treinta", (7, 30)),
+    ("es", "el lunes a las veinte treinta", (20, 30)),
+    ("es", "a las ocho cuarenta y cinco", (8, 45)),
+    # DPD, "hora", 5.4: "a las 11:30 horas (leído las once treinta horas)"
+    ("es", "a las once treinta horas", (11, 30)),
+    ("es", "a las 8 horas de la tarde", (20, 0)),
+])
+def test_clock_reading(lang, text, want):
+    got = read(text, lang)
+    assert got is not None, text
+    assert (got[0].day, got[0].hour, got[0].minute) == (1, *want)
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("es", "a las ocho horas", datetime(2017, 6, 28, 8)),
+    ("es", "a las veinte horas", datetime(2017, 6, 27, 20)),
+    ("es", "a las doce horas", datetime(2017, 6, 28, 12)),
+    ("gl", "ás nove horas", datetime(2017, 6, 28, 9)),
+    ("gl", "ás dezaoito horas", datetime(2017, 6, 27, 18)),
+    ("ca", "a les set hores", datetime(2017, 6, 28, 7)),
+    ("ca", "a les 21 hores", datetime(2017, 6, 27, 21)),
+    ("es", "a las once treinta horas", datetime(2017, 6, 28, 11, 30)),
+    ("ca", "les vuit hores i cinc minuts", datetime(2017, 6, 28, 8, 5)),
+    # a fraction and a "to" offset keep the twelve-hour count
+    ("ca", "les vuit hores i mitja", datetime(2017, 6, 27, 20, 30)),
+    ("ca", "les vuit menys cinc", datetime(2017, 6, 27, 19, 55)),
+    # with no hour word the hour takes the next of its two readings
+    ("es", "a las ocho", datetime(2017, 6, 27, 20)),
+    ("gl", "ás nove", datetime(2017, 6, 27, 21)),
+    ("ca", "a les set", datetime(2017, 6, 27, 19)),
+])
+def test_hour_word_is_the_24_hour_clock(lang, text, want):
+    assert read(text, lang, AFTERNOON) == (want, "")
+
+
+@pytest.mark.parametrize("lang,text,want,left", [
+    ("es", "las tres y diez", (1, 3, 10), ""),
+    ("es", "a las 20 y 30", (1, 20, 30), ""),
+    ("es", "las doce menos cuarto", (1, 11, 45), ""),
+    ("es", "de 3 a 5", (1, 3, 0), ""),
+    ("es", "a las ocho treinta de la mañana", (1, 8, 30), ""),
+    ("gl", "as tres e dez", (1, 3, 10), ""),
+    ("ca", "les vuit i mitja", (1, 8, 30), ""),
+    ("ca", "les vuit i cinc del vespre", (1, 20, 5), ""),
+    # the number counts the noun after it
+    ("es", "a las tres treinta personas", (1, 3, 0), "treinta personas"),
+    ("es", "a las 3 20 personas", (1, 3, 0), "20 personas"),
+    # the number counts the unit after it
+    ("es", "a las tres veinte años después", (1, 3, 0), "veinte años después"),
+    ("gl", "ás tres trinta persoas", (1, 3, 0), "trinta persoas"),
+    ("ca", "les vuit i cinc persones", (1, 8, 0), "i cinc persones"),
+    ("ca", "a les vuit i deu nens", (1, 8, 0), "i deu nens"),
+    # the number is the day of the date
+    ("es", "a las 5 15 de mayo", (15, 5, 0), ""),
+    ("es", "a las tres veinte estudiantes salieron", (1, 3, 0),
+     "veinte estudiantes salieron"),
+    ("es", "a las 8 30 dólares", (1, 8, 0), "30 dólares"),
+    ("es", "a las cinco 30%", (1, 5, 0), "30"),
+    ("es", "a las tres treinta o cuarenta personas", (1, 3, 0),
+     "treinta o cuarenta personas"),
+    ("es", "a las 8 15 al 20 de mayo", (1, 8, 0), "15 al 20 de mayo"),
+    ("es", "a las 5 20 por ciento de descuento", (1, 5, 0),
+     "20 por ciento de descuento"),
+    ("es", "a las 9 treinta y pico invitados", (1, 9, 0),
+     "treinta y pico invitados"),
+    ("es", "a las 8 20 o más personas llegaron", (1, 8, 0),
+     "20 o más personas llegaron"),
+    ("ca", "a les vuit i vint per cent", (1, 8, 0), "i vint per cent"),
+    ("gl", "ás oito vinte por cento", (1, 8, 0), "vinte por cento"),
+    # "hores" after the minutes has the number, not the clock
+    ("ca", "a les vuit i cinc hores després", (1, 8, 0),
+     "i cinc hores després"),
+    ("ca", "a les vuit i vint estudiants", (1, 8, 0), "i vint estudiants"),
+    ("ca", "les quatre i cinc estrelles", (1, 4, 0), "i cinc estrelles"),
+    ("ca", "a les 5 i 15 de maig", (1, 5, 0), "i 15 de maig"),
+    ("gl", "ás tres vinte estudantes", (1, 3, 0), "vinte estudantes"),
+    ("es", "a las ocho treinta minutos", (1, 8, 0), "treinta minutos"),
+    # no clock lead before the article: the hours stay in the remainder
+    ("es", "trabajé las ocho horas", (1, 8, 0), "trabajé horas"),
+    # a minute under ten has its zero
+    ("es", "las tres cinco", (1, 3, 0), "cinco"),
+    ("es", "a las tres cinco", (1, 3, 0), "cinco"),
+    ("es", "las tres cero cinco", (1, 3, 5), ""),
+    # two hours, not an hour and its minutes
+    ("ca", "entre les dues i tres", (1, 2, 0), "entre i tres"),
+    # other locales keep the bare hour
+    ("it", "alle tre cinque", (1, 3, 0), "cinque"),
+    # punctuation ends the clock
+    ("es", "a las tres, veinte personas", (1, 3, 0), "veinte personas"),
+])
+def test_near_sentence_keeps_its_reading(lang, text, want, left):
+    got = read(text, lang)
+    assert got is not None, text
+    assert (got[0].day, got[0].hour, got[0].minute) == want
+    assert got[1] == left
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("es", "el 5 de mayo de 2027 a las 10 30", datetime(2027, 5, 5, 10, 30)),
+    ("es", "el lunes 7 de junio de 2027 a las 18 45",
+     datetime(2027, 6, 7, 18, 45)),
+    ("ca", "el 5 de maig de 2027 a les 10 i 30",
+     datetime(2027, 5, 5, 10, 30)),
+    ("gl", "o 5 de maio de 2027 ás 10 30", datetime(2027, 5, 5, 10, 30)),
+])
+def test_year_before_the_clock(lang, text, want):
+    assert read(text, lang) == (want, "")
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("de 9 a las 10 30", (1, 9, 0), (1, 10, 31)),
+    ("de las 8 horas del lunes a las 17 horas del martes",
+     (1, 8, 0), (2, 17, 1)),
+])
+def test_range_of_clocks(text, start, end):
+    span = extract_timespan(text, "es", ANCHOR).span
+    assert [(t.day, t.hour, t.minute)
+            for t in (span.start_datetime, span.end_datetime)] == [start, end]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "23 30 personas"),
+    ("es", "a las 20 personas"),
+    ("es", "tres treinta"),
+    ("gl", "23 30 persoas"),
+    # a length of time
+    ("ca", "vuit hores i cinc minuts"),
+    ("ca", "durant les dues hores"),
+    ("es", "durante las dos horas"),
+    ("gl", "durante as dúas horas"),
+    ("es", "las ocho horas treinta minutos"),
+    # no word before the article opens a clock: the minutes are not dropped
+    ("es", "vinieron las tres treinta"),
+    ("gl", "vin as tres trinta"),
+    ("es", "las 24 horas"),
+    ("es", "trabajé las ocho horas del lunes"),
+    ("gl", "das 8 horas do luns ás 17 horas do martes"),
+    # the article alone, not as the whole text
+    ("es", "las tres horas y veinte minutos"),
+    # another word that the number counts, or a day of the month
+    ("es", "las veintitrés treinta y dos páginas"),
+    ("es", "a las 5 15 de este mes"),
+    # a range
+    ("es", "de tres a cinco treinta"),
+    ("es", "de 9 a 10 30"),
+    ("gl", "as vinte e catro horas"),
+    # a quarter and a number of minutes that reaches the next quarter
+    ("ca", "un quart de nou i vint minuts"),
+])
+def test_no_reading(lang, text):
+    assert read(text, lang) is None
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("es", "las dos horas", timedelta(hours=2)),
+    ("es", "las 9 horas", timedelta(hours=9)),
+    ("es", "las dos horas de clase", timedelta(hours=2)),
+    ("es", "las dos horas y media de clase", timedelta(hours=2, minutes=30)),
+    ("es", "las tres horas y veinte minutos", timedelta(hours=3, minutes=20)),
+    ("es", "las ocho horas de sueño", timedelta(hours=8)),
+    ("es", "la jornada de las 8 horas", timedelta(hours=8)),
+    ("es", "ponme un temporizador de las dos horas", timedelta(hours=2)),
+    ("es", "a las dos horas de empezar", timedelta(hours=2)),
+    ("gl", "as dúas horas de clase", timedelta(hours=2)),
+    ("gl", "as oito horas de sono", timedelta(hours=8)),
+])
+def test_article_alone_keeps_the_length(lang, text, want):
+    assert extract_duration(text, lang).duration == want
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "a las ocho horas"), ("es", "son las doce horas"),
+    ("gl", "ás dezaoito horas"),
+    ("es", "de las 8 horas a las 17 horas"),
+    ("gl", "das nove horas ás catorce horas"),
+    ("es", "de las 8 horas del lunes a las 17 horas del martes"),
+    ("gl", "das 8 horas do luns ás 17 horas do martes"),
+])
+def test_clock_is_no_length(lang, text):
+    assert extract_duration(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#1993: ast reads no clock after the "
+                                       "article alone")
+def test_ast_article_opens_a_clock():
+    got = read("les ventitrés trenta", "ast")
+    assert got is not None and (got[0].hour, got[0].minute) == (23, 30)
