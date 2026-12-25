@@ -82,3 +82,55 @@ def test_an_end_before_the_start_makes_no_range():
     # the start is read alone, as in "from june 12 to june 5"
     assert _read("from june 12 to june 5 at 18:00", "en") == (
         datetime(2026, 6, 12), datetime(2026, 6, 13))
+
+
+def _june(day, hour, minute=0):
+    return datetime(2026, 6, day, hour, minute)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    # the lead or the joint holds the article of the hour
+    ("it", "dalle 9 del 5 giugno alle 11", _june(5, 9), _june(5, 11, 1)),
+    ("it", "dalle ore 9 del 5 giugno alle 11", _june(5, 9), _june(5, 11, 1)),
+    ("it", "dalle ore 9 alle ore 11 del 5 giugno", _june(5, 9), _june(5, 11, 1)),
+    ("it", "dalle 9 di venerdì 5 giugno alle 11", _june(5, 9), _june(5, 11, 1)),
+    ("it", "dalle nove del cinque giugno alle undici", _june(5, 9), _june(5, 11, 1)),
+    ("it", "dalle 22 del 5 giugno alle 6", _june(5, 22), _june(6, 6, 1)),
+    ("it", "dalle 9 alle 11 del 5 giugno", _june(5, 9), _june(5, 11, 1)),
+    ("it", "dalle 9 alle 11 e 30 del 5 giugno", _june(5, 9), _june(5, 11, 31)),
+    ("it", "dalle 22 del 5 giugno alle 6 del 6 giugno", _june(5, 22), _june(6, 6, 1)),
+    ("it", "strada chiusa dall'una del 5 giugno alle 6", _june(5, 1), _june(5, 6, 1)),
+    ("it", "dalle 9 del 5 giugno all'una del 6 giugno", _june(5, 9), _june(6, 1, 1)),
+    ("it", "dalla mezzanotte del 5 giugno alle 6", _june(5, 0), _june(5, 6, 1)),
+    ("it", "negozio aperto dalle 9 del 5 giugno alle 18 del 7 giugno",
+     _june(5, 9), _june(7, 18, 1)),
+    ("pt", "das 9 de 5 de junho às 11", _june(5, 9), _june(5, 11, 1)),
+    ("pt", "das 9 às 11 de 5 de junho", _june(5, 9), _june(5, 11, 1)),
+    ("pt", "das nove às onze de 5 de junho", _june(5, 9), _june(5, 11, 1)),
+    ("gl", "das 9 do 5 de xuño ás 11", _june(5, 9), _june(5, 11, 1)),
+    # the article is a word of its own, or the hour has its own word
+    ("es", "de las 9 del 5 de junio a las 11", _june(5, 9), _june(5, 11, 1)),
+    ("ca", "de les 9 del 5 de juny a les 11", _june(5, 9), _june(5, 11, 1)),
+    ("de", "von 9 uhr am 5. juni bis 11 uhr", _june(5, 9), _june(5, 11, 1)),
+    ("nl", "van 9 uur op 5 juni tot 11 uur", _june(5, 9), _june(5, 11, 1)),
+    ("en", "from 9am on june 5 to 11am", _june(5, 9), _june(5, 11, 1)),
+    ("fr", "de 9h le 5 juin à 11h", _june(5, 9), _june(5, 11, 1)),
+    ("fr", "de 9h à 11h le 5 juin", _june(5, 9), _june(5, 11, 1)),
+    ("fr", "de 9h30 à 11h30 le 5 juin", _june(5, 9, 30), _june(5, 11, 31)),
+])
+def test_a_date_beside_either_clock_of_a_range(lang, text, start, end):
+    assert _read(text, lang) == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,hour,minute", [
+    ("fr", "à 11h le 5 juin", 11, 0),
+    ("fr", "réunion à 11h30 le 5 juin", 11, 30),
+    ("fr", "à 9 heures et quart le 5 juin", 9, 15),
+    ("it", "alle 9 e mezza il 5 giugno", 9, 30),
+])
+def test_the_article_after_a_clock_opens_the_date(lang, text, hour, minute):
+    assert _read(text, lang) == (_june(5, hour, minute), _june(5, hour, minute + 1))
+
+
+def test_the_short_form_before_a_day_is_no_hour():
+    assert _read("consegna dall'8 giugno", "it") == (_june(8, 0), _june(9, 0))

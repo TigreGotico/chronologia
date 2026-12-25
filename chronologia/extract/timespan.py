@@ -699,6 +699,17 @@ def _with_lead(got, prefix, lead_tok):
     return span, rem, join_extents(ext, consumed_extent(lead_tok)), left, right
 
 
+def _with_hour_lead(lead, sub, spec):
+    """The range end ``sub`` behind an "at" word, when ``lead``, the word
+    before it, holds the article of its hour: "dalle 9 del 5 giugno" starts at
+    "alle 9 del 5 giugno".  With no such word the number beside the date is no
+    clock."""
+    if not {lead.text, f"{lead.text} {sub[0].text}"} & spec.hour_leads:
+        return sub
+    at = min(spec.hour_leads & spec.connectors["at"])
+    return (replace(lead, text=at, raw=at), *sub)
+
+
 def _day_before_range(text, prefix_tok, engine, anchor):
     """The day that the words right before a range's lead name.
 
@@ -1315,8 +1326,29 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
     # the period-fraction markers ("half"/"quarter") that name a HALF/QUARTER
     # OF A MONTH construction (``half_period``'s MONTH order, ``quarter_of_
     # month``) -- see the veto below.
+    # "dall'una" is a lead and "all'una" a joint: the short form is one only
+    # before its hour
+    for word, _hour in (p.split() for p in spec.hour_leads
+                        & {f"{a.text} {b.text}" for a, b in zip(tokens, tokens[1:])}):
+        if word in at_words:
+            to_surf.append([word])
+            lead_required.add(word)
+        else:
+            from_surf.append([word])
     fraction_marker_words = (set(spec.connectors.get("half", ()))
                              | set(spec.connectors.get("quarter_word", ())))
+
+    def hour_led(lead_at, lead, p, k):
+        # the two ends around the lead and the joint at ``p``; only an end with
+        # a date needs its "at" word, and the other end then stands beside it
+        left, right = tokens[lead_at + lead:p], tokens[p + k:]
+        dated = [any(t.text in spec.months for t in side)
+                 for side in (left, right)]
+        if lead and dated[0]:
+            left = _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
+        if dated[1] or len(left) > p - lead_at - lead:
+            right = _with_hour_lead(tokens[p + k - 1], right, spec)
+        return left, right
 
     def endpoint(sub):
         key = (anchor, tuple(sub))
@@ -1502,7 +1534,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         if split is None:
             continue
         p, sk = split
-        left_tok, right_tok = tokens[i + k:p], tokens[p + sk:]
+        left_tok, right_tok = hour_led(i, k, p, sk)
         # "de comer unha mazá e ás cinco": a terminator that only joins hours
         # needs one right after the lead
         if sk and not _match_bound_at(tokens, p, to_surf, spec):
@@ -1638,7 +1670,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
     split = _first_to_split(tokens, lead_at + lead, to_surf, text, spec)
     if split is not None:
         p, k = split
-        left_tok, right_tok = tokens[lead_at + lead:p], tokens[p + k:]
+        left_tok, right_tok = hour_led(lead_at, lead, p, k)
         # "reminder for 3 to 5 pm": a meridiem at the far end makes the 3 an
         # hour of the range, so the alarm noun and "for" stay out of the
         # endpoint reading and go to the remainder
@@ -2238,7 +2270,8 @@ def _clock_head(sub, spec):
             if end and not linked:
                 break
             end = i + 1
-        elif t.text not in links and t.text not in spec.clock_dirs:
+        elif not (t.text in links or t.text in hours
+                  or t.text in spec.clock_dirs):
             break
     return end, hour
 
@@ -2379,9 +2412,13 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
     units = ((set(spec.units) | set(spec.singular_units))
              - spec.connectors.get("minute_noun", frozenset()))
-    if any(t.text in units for t in left_tok) \
-            or any(t.text in units for t in right_tok):
-        return None
+    # The hour word before the number opens a clock: it "dalle ore 9".
+    hours = spec.connectors.get("oclock", ())
+    for side in (left_tok, right_tok):
+        before_number = [*(t.is_number for t in side[1:]), False]
+        if any(t.text in units and not (t.text in hours and counted)
+               for t, counted in zip(side, before_number)):
+            return None
     # the number behind a day label ("el día 3") is a day, never an hour
     day_labels = spec.connectors.get("day_label", ())
     for side in (left_tok, right_tok):
