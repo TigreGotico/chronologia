@@ -5125,9 +5125,16 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     if clock_match.construction != "clock_time":
         return res
     zoned = "ZONE" in clock_match.slots
-    # A fraction or a to/past offset keeps the twelve-hour spoken count.
+    # A fraction or a to/past offset keeps the twelve-hour spoken count,
+    # unless the locale adds minutes after the clock word in the 24-hour count.
+    direction = clock_match.slots.get("CLOCKDIR")
+    adds_minutes = (spec.conventions.clock_word_minutes_24h
+                    and direction is not None
+                    and "MINUTE" in clock_match.slots
+                    and spec.clock_dirs[direction.text] > 0)
     if (spec.conventions.clock_word_24h
-            and not {"FRACTION", "CLOCKDIR"} & clock_match.slots.keys()
+            and "FRACTION" not in clock_match.slots
+            and (direction is None or adds_minutes)
             and any(
             tokens[i].text in spec.connectors.get("oclock", ())
             for i in range(clock_match.span[0],
