@@ -170,7 +170,7 @@ def _decline(words: str, endings: list) -> str:
 
 def _before_noun(words: str, rules: dict) -> str:
     """The number as it stands before the noun that it counts: hu "kettő" to
-    "két"."""
+    "két", sk "dvadsaťjedna" to "dvadsaťjeden"."""
     endings = rules.get("before_noun")
     return _decline(words, endings) if endings else words
 
@@ -189,6 +189,8 @@ def _ordinal_year(year: int, tag: str, case: Optional[str],
                             case)
     except ValueError:
         raise UnsupportedForm(tag, "year", f"case {case!r}") from None
+    if spec.get("join_thousands") and year % 1000 == 0:
+        words = words.replace(" ", "")
     noun = spec["nouns"].get(case)
     return f"{words} {noun}" if noun else words
 
@@ -211,8 +213,11 @@ def _named_hour(hour: int, rules: dict) -> Optional[str]:
     return rules.get("hour_names", {}).get(str(hour))
 
 
-def _hour_noun(value: int, noun) -> str:
-    """The noun after an hour: a string, or [singular, plural]."""
+def _hour_noun(value: int, noun, rules: dict) -> str:
+    """The noun after an hour: a string, [singular, plural], or a map from
+    the plural category of the hour."""
+    if isinstance(noun, dict):
+        return noun[_plural_category(value, rules)]
     if isinstance(noun, list):
         return noun[0] if value == 1 else noun[1]
     return noun
@@ -301,7 +306,11 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         elif day_case is None:
             fields["day"] = _number(day, base, rules["year_gender"], form)
             if "day_endings" in rules:
-                fields["day"] = _decline(fields["day"], rules["day_endings"])
+                # sk declines the ten too: "dvadsiateho prvého"
+                parts = fields["day"].split() \
+                    if rules.get("day_endings_each") else [fields["day"]]
+                fields["day"] = " ".join(
+                    _decline(part, rules["day_endings"]) for part in parts)
         else:
             try:
                 reason = day_case["declensions"][
@@ -398,16 +407,25 @@ class _Words(dict):
         self.lead = None
         self.names_next = False
 
+    def _ending(self, words: str) -> str:
+        """The named hour in the case that the entry asks for."""
+        endings = self.entry.get("endings")
+        return _decline(words, endings) if endings else words
+
     def _hour(self, value: int) -> str:
         phrase = self.rules.get("phrase", {})
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
-        return _hour_number(value, self.tag, gender, self.rules)
+        return self._ending(_hour_number(value, self.tag, gender, self.rules))
 
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
-        return _number(value, self.tag, spec["gender"], SpokenForm.ORDINAL,
-                       self.entry.get("ord_case", spec["case"]))
+        # sk "pol jednej": the hour 1 is a cardinal among the ordinals
+        form = SpokenForm.CARDINAL if value in spec.get("cardinal_hours", ()) \
+            else SpokenForm.ORDINAL
+        return self._ending(_number(
+            value, self.tag, spec["gender"], form,
+            self.entry.get("ord_case", spec["case"])))
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""
@@ -415,7 +433,8 @@ class _Words(dict):
         if named:
             self.named = True
             return named
-        noun = _hour_noun(shown, self.rules["digits"]["hour_word"])
+        noun = _hour_noun(shown, self.rules["digits"]["hour_word"],
+                          self.rules)
         number = _number(shown, self.tag, self.rules["hour_gender"])
         return f"{_before_noun(number, self.rules)} {noun}"
 
@@ -561,6 +580,8 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
         entry = _table_entry(minute, digits["table"])
         template = entry["named"] if "named" in entry \
             and _named_hour(hour, rules) else entry["text"]
+        if shown == 0:
+            template = entry.get("zero", template)
         return template.format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
@@ -578,7 +599,7 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                 and (minute == 0 or digits["hour_word_minutes"]):
             noun = digits["hour_word_24h"] if clock == "24h" \
                 and "hour_word_24h" in digits else digits["hour_word"]
-            speak += " " + _hour_noun(shown, noun)
+            speak += " " + _hour_noun(shown, noun, rules)
         prefix = digits.get("hour_prefix", "")
         if isinstance(prefix, dict):
             prefix = prefix.get(str(shown), "")
