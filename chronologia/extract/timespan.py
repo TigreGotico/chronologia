@@ -1167,10 +1167,17 @@ def _names_day(tokens, spec):
     counts = set(spec.connectors.get("in", ())) - {
         w for key in ("at", "article") for w in spec.connectors.get(key, ())}
     days = set(spec.named_days) - set(spec.meridiems)
-    return (any(t.text in spec.weekdays or t.text in spec.months
+    return (any(_is_day_word(t, spec)
                 or i and t.text.isdigit() and tokens[i - 1].text in counts
                 for i, t in enumerate(tokens))
             or any(p in days for p in _phrases(tokens)))
+
+
+def _is_day_word(token, spec):
+    """Whether ``token`` holds a weekday or a month.  A folded holiday is one
+    token of more words: "14 juillet"."""
+    return any(w in spec.weekdays or w in spec.months
+               for w in token.text.split())
 
 
 def _phrases(tokens):
@@ -2215,6 +2222,18 @@ def _clock_head(sub, spec):
     return end, hour
 
 
+def _names_part_of_today(tokens, spec):
+    """Whether ``tokens`` name a part of today: "tonight", "this evening", sv
+    "i kväll"."""
+    today = spec.daypart_today_words | set(spec.connectors.get("tonight", ()))
+    # the "i" of "i dag"
+    openers = {d.split()[0] for d in spec.named_days if len(d.split()) == 2} \
+        | {w for w, shift in spec.rel_markers.items() if shift == 0}
+    return any(t.text in today or i and t.text in spec.dayparts
+               and tokens[i - 1].text in openers
+               for i, t in enumerate(tokens))
+
+
 def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
                 endpoint, spec):
     """Whether a day after the right clock of a range dates both clocks
@@ -2226,9 +2245,11 @@ def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
     title or "sharp" beside the clock has none.  A day before the right clock
     ("from 14:00 until christmas at 16:00") is the day of the right end only.
     """
-    parts = {*spec.meridiems, *spec.dayparts, *spec.named_days,
-             *spec.daypart_today_words}
-    timed = [i for i, t in enumerate(left_tok) if t.text in parts
+    if _names_part_of_today(left_tok, spec):
+        return False
+    parts = {*spec.meridiems, *spec.dayparts, *spec.named_days}
+    timed = [i for i, t in enumerate(left_tok) if t.is_number
+             or t.text in parts
              or any(a <= t.char_start < b for a, b in left_pieces)]
     if not timed:
         return False
@@ -2262,9 +2283,11 @@ def _dates_end_only(sub, kind, pieces, spec):
                 or t.text in spec.clock_landmarks or t.text in spec.dayparts)
 
     if kind == "clock":
-        day = next(i for i, t in enumerate(sub)
-                   if t.text in spec.weekdays or t.text in spec.months)
-        return not any(says_hour(t) for t in sub[:day])
+        for t in sub:
+            if _is_day_word(t, spec):
+                return True
+            if says_hour(t):
+                return False
     read = [i for i, t in enumerate(sub)
             if any(a <= t.char_start < b for a, b in pieces)]
     after = sub[read[-1] + 1:read[-1] + 2]
@@ -2849,7 +2872,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         or any(t.text in spec.months for t in right_tok)
     left_bare_clock = left[2] == "clock" \
         and not _names_day(left_tok, spec) \
-        and not any(t.text in spec.daypart_today_words for t in left_tok) \
+        and not _names_part_of_today(left_tok, spec) \
         and not any(_NUMERIC_DATE.fullmatch(t.text) for t in left_tok)
     ended = timedelta(left_bare_clock and ends_day is not None
                       and ends_day(right_tok, right_span))
@@ -4978,6 +5001,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     _clock_at = (spec.connectors.get("at", frozenset())
                  | spec.connectors.get("at_with_unit", frozenset()))
 
+    _hour_words = spec.connectors.get("oclock", frozenset())
+
     def _clock_time_marked(clk):
         # "à 21 heures", "um 9 Uhr", "at 10 am", "huit heures et quart": a
         # bare "8 heures" is also a length ("je dors 8 heures"), and a clock
@@ -5166,16 +5191,25 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         and len(eff_dates) <= 1
         and clocks[0][0].slots.get("MERIDIEM") is None
         and clocks[0][0].span[1] <= dayparts[0][0].span[0]
-        and _clock_time_marked(clocks[0][0])
+        and (_clock_time_marked(clocks[0][0])
+             or not _hour_words.isdisjoint(
+                 t.text for t in tokens[slice(*clocks[0][0].span)]))
         and _adjacent(clocks[0][0], dayparts[0][0])
         and _same_sentence(clocks[0][0], dayparts[0][0])
         and "REL_MARKER" not in dayparts[0][0].slots
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_then_daypart:
-        _clock_then_daypart = compose_daypart_clock(
-            spec, clocks[0][1], dayparts[0][1],
-            dayparts[0][0].slots["DAYPART"].text, False, False,
-            anchor) is not None
+        _word = dayparts[0][0].slots["DAYPART"].text
+        _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
+                                        _word, False, False, anchor)
+        # "twelve o'clock at night": an hour word with no "at" can count hours
+        # too, so the part of the day has to hold the hour
+        _clock_then_daypart = (
+            _joined is not None
+            and (_clock_time_marked(clocks[0][0])
+                 or _hour_in_daypart(spec.dayparts[_word],
+                                     _joined.value.start.hour)
+                 or ends_named_day(spec, clocks[0][0], _joined, _word)))
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]

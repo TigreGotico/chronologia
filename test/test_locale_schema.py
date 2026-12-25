@@ -321,3 +321,46 @@ def test_deduped_era_year_ref_surface_retained():
                 (Path(LOCALE_DIR) / "fr" / "era_year_ref.voc")
                 .read_text(encoding="utf-8").splitlines() if ln.strip()}
     assert "l'an" in surfaces
+
+
+def test_a_misspelt_digits_key_is_flagged():
+    rules = {"digits": {"minute_zeros": "nula"},
+             "at_form": {"templates": {"default": "v {}"},
+                         "digits": {"refuse_hour": [0, 21]}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown digits key 'minute_zeros'",
+        "[xx] unknown at_form.digits key 'refuse_hour'"]
+
+
+def test_unknown_names_of_the_date_forms_are_flagged():
+    rules = {"at_date": {"template": {}, "templates": {
+                 "day month": "il {date}", "month day": "il {date}",
+                 "day": {"8": "l'{date}"}}},
+             "date_time": {"day word": " ", "weekday": ", ", "date": ", "}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown at_date key 'template'",
+        "[xx] at_date.templates has unknown shape 'month day'",
+        "[xx] at_date.templates 'day' has no 'default'",
+        "[xx] date_time has unknown shape 'date'"]
+
+
+def test_wrong_values_of_the_date_forms_are_flagged():
+    rules = {
+        "phrase": {"table": [{"text": "{hour}", "hour_texts": {"1": None}}]},
+        "at_form": {"templates": {"default": "at {}"},
+                    "entries": {"{hour}": {"hour_texts": {"12": None}}}},
+        "at_date": {"weekdays": ["on Monday"], "months": ["May"], "templates": {
+            "day": "on {dat}", "weekday month": "in {date}",
+            "weekday": {"5": "no {weekday}", "sat": "no {day}",
+                        "default": "na {weekday}"}}},
+        "regions": {"xx-YY": {"at_date": {"case": "genitive"}}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] at_form entry '{hour}' hour_texts '12' is null",
+        "[xx] at_date.weekdays has 1 names, not 7",
+        "[xx] at_date.months has 1 names, not 12",
+        "[xx] at_date.templates 'day' has unknown field 'dat'",
+        "[xx] at_date.templates has unknown shape 'weekday month'",
+        "[xx] at_date.templates 'weekday' key 'sat' is not a number",
+        "[xx] at_date.templates 'weekday' has unknown field 'day'",
+        "[xx] phrase.table entry 0 hour_texts '1' is null",
+        "[xx-YY] at_date has no templates"]
