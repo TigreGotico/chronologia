@@ -11,6 +11,7 @@ from numtag import Kind, Reason as NumberReason
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
 from chronologia.extract.compiler import CompiledSpec
+from chronologia.extract.era_names import name_joins
 from chronologia.extract.model import (LangSpec, Match, Reason, SlotElement,
                                            Token)
 
@@ -161,7 +162,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return any(token.text in months
                    for months in spec.calendar_months.values())
     if name == "DAY":
-        return token.is_number and 1 <= (token.value or 0) <= 31
+        return (token.is_number and 1 <= (token.value or 0) <= 31
+                and float(token.value).is_integer())
     if name == "ERA":
         # an era marker trailing a bare YEAR ("500 BC", "44 AD") so a construction
         # that grounds on a year -- calendar_date, weekend_of_month, quarter_ref --
@@ -317,7 +319,8 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         return (token.is_number and not re.search(r"\.\d", token.raw)
                 and 0 <= (token.value or 0) <= 24)
     if name == "MINUTE":
-        return token.is_number and 0 <= (token.value or 0) <= 59
+        return (token.is_number and 0 <= (token.value or 0) <= 59
+                and float(token.value or 0).is_integer())
     if name == "MINZERO":
         # the zero said before a one-digit minute: "las tres cero cinco"
         return token.is_number and token.value == 0
@@ -370,6 +373,7 @@ def _bind(element: SlotElement, token: Token, spec: LangSpec,
         # carries its ordinal suffix, so ``raw`` is not all-digits.
         raw = token.raw.rstrip(".")
         return (token.is_number and 1 <= (token.value or 0) <= 31
+                and float(token.value).is_integer()
                 and raw[:1].isdigit() and not raw.isdigit())
     if name == "WORDORD":
         # a day-of-month ordinal spoken as a declined word ("двадцатого") --
@@ -522,6 +526,13 @@ def week_idiom_weeks(token: Token, spec: LangSpec) -> Optional[int]:
     said = (token.mention.text if token.mention is not None
             else token.text).lower()
     return spec.week_idioms.get(said) if said.isalpha() else None
+
+
+#: The constructions whose number is a length, which a fraction can count.  Every
+#: other one numbers a year, a week, a quarter or a run of whole periods.
+_FRACTION_COUNTS = frozenset({
+    "relative_offset", "named_day_offset_from", "named_day_span_idiom",
+    "unit_ago_weekday", "deep_time"})
 
 
 def _digit_week_numeral(token: Token, spec: LangSpec) -> bool:
@@ -762,6 +773,14 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                 consider(_walk(elements, tokens, ei + 1, ti + 2, spec, bound))
     else:
         consumed = _connector_span(el.name, tokens, ti, spec)
+        if (consumed and el.name == "bc"
+                and _connector_span("bc_name", tokens, ti, spec) == consumed
+                and not name_joins(
+                    tokens, ti, ti + consumed, ei == 0,
+                    spec.connectors.get("at", frozenset())
+                    - spec.connectors.get("in", frozenset()),
+                    spec.connectors.get("article", frozenset()))):
+            consumed = 0
         # "Wake me at 7. This evening I go out": a today word in the next
         # sentence does not join the clock before it.
         if consumed and not (el.name == "thisdeixis"
@@ -906,6 +925,7 @@ class ConstructionMatcher:
 
     def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
         out: List[MatchCandidate] = []
+        refused = []
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
@@ -926,6 +946,10 @@ class ConstructionMatcher:
                     continue
                 end, slots = best
                 if end > start:
+                    if ("NUM" in slots and name not in _FRACTION_COUNTS
+                            and not float(slots["NUM"].value).is_integer()):
+                        refused.append((start, end))
+                        continue
                     # Three spoken numbers are a date only when they stand alone: a
                     # number just before the day makes a longer run (a phone or code),
                     # and what follows the year must be a break, a function word or
@@ -1606,6 +1630,11 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
+        # "les 2,5 dernières semaines" is no single last week
+        out = [c for c in out
+               if c.match.construction not in ("rel_period", "weekend_ref")
+               or not any(lo <= c.match.span[0] and c.match.span[1] <= hi
+                          for lo, hi in refused)]
         return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
 
     def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:

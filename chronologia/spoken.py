@@ -416,7 +416,8 @@ class _Words(dict):
         phrase = self.rules.get("phrase", {})
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
-        return self._ending(_hour_number(value, self.tag, gender, self.rules))
+        return self._ending(_hour_number(
+            value, self.tag, gender, self.rules, self.entry.get("hour_case")))
 
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
@@ -515,6 +516,7 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
                                   f"{minute:02}, which names the hour {value}")
     template = entry["named"] if "named" in entry \
         and _named_hour(hour, rules) else entry["text"]
+    template = entry.get("hour_texts", {}).get(str(shown), template)
     words = _Words(hour, minute, entry, tag, rules)
     speak = template.format_map(words)
     if minute == 0 and not period:

@@ -107,6 +107,7 @@
   "base_grammar": {
     "marker_position": "post",
     "override": {
+      "scoped_bc": ["CMUNIT ordinal_prefix? ORD bc"],
       "rel_period": []
     },
     "extend": {

@@ -206,7 +206,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
 #: convention keys a region subtag may override (``region_conventions``).
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
-                                        "day_and_clock_apart"})
+                                        "day_and_clock_apart",
+                                        "bare_number_counts_centuries"})
 
 
 def _configured_orders(cfg: dict, ctx: str):
