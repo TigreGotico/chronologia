@@ -49,7 +49,7 @@
       ]
     }
   },
-  "hook": "chronologia.extract.numfold_bantu:fold_sw",
+  "hook": "chronologia.extract.numlayer_sw:fold_sw",
   "quantifiers": {
     "0.5": [
       "nusu"
