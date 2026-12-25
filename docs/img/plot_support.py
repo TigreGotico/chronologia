@@ -2,27 +2,49 @@
 
     python docs/img/plot_support.py
 
-The numbers come from docs/languages/support.json. The script writes
-docs/img/support_rows.json and docs/img/support_rows.png.
+The script runs the test files of the leader locales and counts the rows that
+pass. It writes docs/img/support_rows.json and docs/img/support_rows.png.
 """
-import json
 import os
+import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from language_support import COLUMNS as FEATURES, test_files  # noqa: E402
 from plot_style import save  # noqa: E402
 
 #: leader locales in leader order, as the language coverage page lists them
 LEADERS = ["pt", "es", "fr", "it", "de", "nl", "da", "kab", "hi", "bn", "mwr"]
-FEATURES = ["dates", "clock", "durations", "relative days", "ranges", "recurrence", "holidays", "spoken"]
+
+
+def passed(paths):
+    """{test file name: rows that pass} from one pytest run of the files."""
+    counts = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = os.path.join(tmp, "junit.xml")
+        subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                        f"--junitxml={xml}", *paths],
+                       cwd=ROOT, stdout=subprocess.DEVNULL, check=False)
+        for case in ET.parse(xml).iter("testcase"):
+            name = next(m for m in case.get("classname").split(".") if m.startswith("test_"))
+            failed = any(c.tag in ("failure", "error", "skipped") for c in case)
+            counts[name + ".py"] = counts.get(name + ".py", 0) + (not failed)
+    return counts
 
 
 def rows():
-    with open(os.path.join(ROOT, "docs", "languages", "support.json"), encoding="utf-8") as f:
-        support = json.load(f)
-    return [{"locale": code, **{feature: support[code][feature][0] for feature in FEATURES}}
-            for code in LEADERS]
+    out = []
+    for code in LEADERS:
+        files = test_files(code)
+        counts = passed(sorted({p for ps in files.values() for p in ps}))
+        out.append({"locale": code, **{
+            feature: sum(counts.get(os.path.basename(p), 0) for p in files[feature])
+            for feature in FEATURES}})
+    return out
 
 
 def draw(fig, theme, data):
