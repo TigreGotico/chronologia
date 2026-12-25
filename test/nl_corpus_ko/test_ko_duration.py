@@ -42,3 +42,29 @@ def test_a_spelled_hour_count_takes_the_native_series(text, seconds):
 
 def test_a_sino_hour_count_is_not_read():
     assert dur("삼 시간") is None
+
+
+@pytest.mark.parametrize("text,seconds,rest", [
+    ("한 시간 반", 5400, ""), ("한시간 반", 5400, ""), ("세시간반", 12600, ""),
+    ("1시간 반", 5400, ""), ("2시간 반 타이머", 9000, "타이머"),
+    ("한 시간 반 알람 맞춰 줘", 5400, "알람 맞춰 줘"),
+    ("한 시간 반짜리 알람", 5400, "짜리 알람"),
+    ("두 시간 반 동안", 9000, "동안"),
+    ("이 주 반", 17.5 * 86400, ""),
+    ("한 시간", 3600, ""), ("한 시간 삼십 분", 5400, ""),
+])
+def test_ban_adds_half_of_the_unit_before_it(text, seconds, rest):
+    r = dur(text)
+    assert (r[0].total_seconds(), r[1]) == (seconds, rest)
+
+
+@pytest.mark.parametrize("text,seconds,rest", [
+    ("한 시간 반 친구 만나", 3600, "반 친구 만나"),
+    ("두 시간 반 아이들", 7200, "반 아이들"),
+    ("한 시간 반장 회의", 3600, "반장 회의"),
+    ("한 시간 반바지", 3600, "반바지"),
+])
+def test_ban_of_another_word_adds_nothing(text, seconds, rest):
+    """반(班) is a school class, and 반장 and 반바지 are other words."""
+    r = dur(text)
+    assert (r[0].total_seconds(), r[1]) == (seconds, rest)

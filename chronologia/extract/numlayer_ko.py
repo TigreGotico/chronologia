@@ -14,15 +14,23 @@ a date phrase decides:
 * A numeral, its counter and a particle are often one written word:
   "열두시반에".  Such a word is cut only when numerals and their counters
   cover it to the end, so 시일 and 일요일 stay whole.
+* A numeral can stand in more than one written word: "이 천 이 십 육 년".
+  All the numeral words before the counter are one number, or none.
+* 반 after a length is the half of its unit: "한 시간 반" is 90 minutes.
+  반 is also a school class, so it stays a word before a person: "반 친구".
 
 Sources: Wikipedia, "Korean numerals"
 (https://en.wikipedia.org/wiki/Korean_numerals), for the series of the hours,
 the dates and the minutes; 표준국어대사전 (https://stdict.korean.go.kr), "두
-시간" and "한 달"; Unicode CLDR 47, ko ``dateFields``, for the other counters.
+시간", "한 달", 반(半) ("둘로 똑같이 나눈 것의 한 부분") and 반(班);
+Unicode CLDR 47, ko ``dateFields``, for the other counters; ko.wikipedia, "교향곡
+8번 (드보르자크)": "두 달 반 동안", from 26 August to 8 November, and "매리너 4호":
+"7개월 반 동안", from 28 November to 14 July.
 """
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 
@@ -36,7 +44,15 @@ _NATIVE_COUNTERS = frozenset({"시", "시간", "달"})
 _SINO_COUNTERS = frozenset({"분", "초", "년", "월", "일", "개월", "주",
                             "주일"})
 _COUNTERS = _NATIVE_COUNTERS | _SINO_COUNTERS
+#: The powers of ten of the Sino-Korean series.
+_POWERS = "십백천만억조"
 _HALF = "반"
+#: The units of a length that 반 halves.  No source gives "일주일 반".
+_LENGTHS = frozenset({"시간", "달", "개월", "주", "년"})
+#: 반 with a suffix or a particle written onto it: "한 시간 반짜리 알람".
+_HALF_WORD = re.compile("반(짜리|쯤|정도|동안|만|간|이나|에|을|이|은|의)?")
+#: The persons of a school class: "반 친구" is a classmate.
+_CLASS_NOUNS = ("친구", "아이", "애들", "학생", "대표", "담임")
 #: at, from, until, every: written onto the noun before them.
 _PARTICLES = ("부터", "까지", "마다", "에")
 #: A period word and the determiner and unit that it stands for.
@@ -74,14 +90,20 @@ def _value(word: str, counter: str) -> Optional[int]:
     return None
 
 
+@lru_cache(maxsize=4096)
+def _is_numeral(word: str) -> bool:
+    """Is ``word`` a numeral, or a part of a Sino-Korean one: "천", "구"?"""
+    return word in _native() or not word.strip("".join(_digits()) + _POWERS)
+
+
 @lru_cache(maxsize=None)
 def _groups() -> re.Pattern:
     """A numeral and its counter, or 반 after the hour."""
     native = "|".join(sorted(_native(), key=len, reverse=True))
-    sino = "".join(_digits()) + "십백천만억조"
+    sino = "".join(_digits()) + _POWERS
     counters = "|".join(sorted(_SINO_COUNTERS, key=len, reverse=True))
     return re.compile(f"(?:({native})(시간|시|달)|([{sino}]+)({counters})"
-                      f"|(?<=시)({_HALF}))")
+                      f"|(?<=[간달월주년시])({_HALF}))")
 
 
 def _cut(word: str) -> Tuple[str, ...]:
@@ -145,13 +167,44 @@ def _number(run: List[Token], counter: str) -> Tuple[int, Optional[Token]]:
         if counter in _SINO_COUNTERS and covers(tuple(run[start:]), m):
             return start, number_token(m, run[start], run[-1])
         return end, None
-    for start in range(max(0, end - 4), end):
-        if any(t.is_number for t in run[start:]):
-            continue
-        value = _value("".join(t.text for t in run[start:]), counter)
+    start = end
+    while start and not run[start - 1].is_number and _is_numeral(
+            run[start - 1].text):
+        start -= 1
+    for first in range(start, end):
+        value = _value("".join(t.text for t in run[first:]), counter)
         if value is not None:
-            return start, numeric(run[start], value, run[-1])
+            return first, numeric(run[first], value, run[-1])
     return end, None
+
+
+def _halves(tokens: Tuple[Token, ...], i: int) -> bool:
+    """Is ``tokens[i]`` the half of the unit before it?"""
+    return (_HALF_WORD.fullmatch(tokens[i].text) is not None
+            and not (i + 1 < len(tokens)
+                     and tokens[i + 1].text.startswith(_CLASS_NOUNS)))
+
+
+def _add_halves(tokens: List[Token]) -> List[Token]:
+    """Add the half to the number before its unit: "한 시간 반" counts 1.5."""
+    out: List[Token] = []
+    for i, tok in enumerate(tokens):
+        if (len(out) > 1 and out[-1].text in _LENGTHS and out[-2].is_number
+                and out[-2].value is not None and out[-2].value % 1 == 0
+                and _halves(tokens, i)):
+            value = out[-2].value + 0.5
+            out[-2] = replace(out[-2], text=str(value), raw=str(value),
+                              value=value)
+            end = tok.char_end
+            if end is not None:
+                end -= len(tok.text) - len(_HALF)
+            out[-1] = replace(out[-1], char_end=end)
+            if tok.text != _HALF:
+                rest = tok.text[len(_HALF):]
+                out.append(replace(tok, text=rest, raw=rest, char_start=end))
+            continue
+        out.append(tok)
+    return out
 
 
 def fold_ko(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -164,4 +217,4 @@ def fold_ko(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
             if number is not None:
                 out[start:] = [number]
         out.append(tok)
-    return reindex(out)
+    return reindex(_add_halves(out))

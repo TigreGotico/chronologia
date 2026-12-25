@@ -105,3 +105,18 @@ def test_a_native_numeral_names_no_minute(text):
 @pytest.mark.parametrize("text", ["세 초", "두 초", "네 년", "세 일"])
 def test_a_native_numeral_counts_no_second_or_calendar_field(text):
     nomatch(text)
+
+
+@pytest.mark.parametrize("text,year,month", [
+    ("이 천 이 십 육 년 삼 월", 2026, 3),
+    ("이 천 이십 육 년 삼 월", 2026, 3),
+    ("이천 이 십 육 년 삼월", 2026, 3),
+    ("천 구백 구 십 오 년 삼월", 1995, 3),
+    ("일 천 구 백 구 십 오 년 삼월", 1995, 3),
+    ("일 천 구백 구십 오 년 삼월", 1995, 3),
+    ("천 구백 팔십 팔 년 구월", 1988, 9),
+])
+def test_a_year_in_any_number_of_written_words(text, year, month):
+    """All the numeral words before 년 are one number."""
+    (span, rest) = extract_timespan(text, "ko", ANCHOR)
+    assert (span.start.year, span.start.month, rest) == (year, month, "")
