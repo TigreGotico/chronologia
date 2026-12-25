@@ -1,5 +1,6 @@
 {
  "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for fi.",
   "Length of time: the unit nouns and their plural forms are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fi (Papers: Reference/Standards/cldr47_units_fi.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Date: the day is the nominative ordinal and the month the partitive. Terho Itkonen, 'Yhdenmukaisuutta päiväyksiin', Virittäjä, p. 98 (Papers: Languages/Uralic/Finnish/itkonen_virittaja_yhdenmukaisuutta_paivayksiin.pdf): '4. kesäkuuta 1961 (voidaan lukea joko »neljäntenä kesäkuuta» tai arkisemmassa tyylissä »neljäs kesäkuuta»)'. Kotus, Kielitoimiston ohjepankki, 'Ajanilmaukset: päiväys ja vuosiluku' (Papers: kotus_ajanilmaukset_paivays_ja_vuosiluku.html): '24.12. (luetaan asussa ”kahdeskymmenesneljäs kahdettatoista”', 'Suomenkielisissä teksteissä päiväykseen merkitään ensin päivä, sitten kuukausi ja vuosi'. The day takes the case that the caller gives, when numtag spells it, and the month stays in the partitive: the same Kotus page, '30:nteen (kolmanteenkymmenenteen) syyskuuta asti'. The year is one cardinal.",
   "Month and weekday names: Unicode CLDR 47 ca-gregorian fi.json (Papers: Reference/Calendars/cldr47_ca_gregorian/fi.json), format wide months 'tammikuuta' ... 'joulukuuta' beside a day, stand-alone wide months 'tammikuu' ... 'joulukuu', stand-alone weekdays 'maanantai' ... 'sunnuntai' (the full pattern is 'cccc d. MMMM y').",
@@ -17,6 +18,7 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "{year} ennen Kristuksen syntymää"},
  "year_gender": null,
  "digits": {"hour_word": "", "hour_word_clocks": [], "hour_word_minutes": true, "bare_hours": [], "minute_zero": "nolla"},
  "time_article": {"default": "kello", "keskiyö": "", "keskipäivä": ""},
