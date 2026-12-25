@@ -1,6 +1,7 @@
 {
  "source": [
-  "at: 'klockan' stands before the time with no preposition: SAOB, 'klocka' (Papers: Languages/Germanic/Swedish/saob_klocka.html), 'Han reste klockan 4 em.', 'från klockan 0 till klockan 24'. The half hour: Tatoeba 10601273, 'Jag brukar gå upp ur sängen klockan halv sju', and Wikibooks (wikibooks_de_schwedisch_uhrzeit_721858.html), 'Han äter frukost klockan halv åtta'. A quarter has no word before it: Tatoeba 1138577, 'Jag äter kvällsmat kvart över sju', and elon.io (elon_sv_telling_the_time.html), 'Bussen går kvart i fem'. Midnight: Tatoeba 5265556, 'Tom kom inte hem förrän vid midnatt', and the Bible of 1917, Exodus 11:4, 'Vid midnatt skall jag gå fram genom Egypten'. For the phrases with counted minutes, one Wikibooks text shows 'Klockan fem i åtta rusar han till tunnelbanan'; no second source agrees, so they have no at form.",
+  "at: 'klockan' stands before the time with no preposition: SAOB, 'klocka' (Papers: Languages/Germanic/Swedish/saob_klocka.html), 'Han reste klockan 4 em.', 'från klockan 0 till klockan 24'. The half hour: Tatoeba 10601273, 'Jag brukar gå upp ur sängen klockan halv sju', and Wikibooks (wikibooks_de_schwedisch_uhrzeit_721858.html), 'Han äter frukost klockan halv åtta'. A quarter has no word before it: Tatoeba 1138577, 'Jag äter kvällsmat kvart över sju', and elon.io (elon_sv_telling_the_time.html), 'Bussen går kvart i fem'; Swedish Wikipedia, 'Prins Karl Gustav, hertig av Småland', 'Karl Gustav dog kvart i sju på morgonen'. Midnight: Tatoeba 5265556, 'Tom kom inte hem förrän vid midnatt', and the Bible of 1917, Exodus 11:4, 'Vid midnatt skall jag gå fram genom Egypten'. For the phrases with counted minutes, one Wikibooks text shows 'Klockan fem i åtta rusar han till tunnelbanan'; no second source agrees, so they have no at form.",
+  "at date: Svensk ordbok, 'måndag', 'på måndag börjar den nya terminen'; 'månad', 'alltså den 15 juni'; 'pingst', 'den helg i maj eller juni'. The weekday with a date has the definite ending: elon.io (elon_sv_dates_and_days.html), 'måndagen den femte maj'; Tatoeba 5874239, 'Fredagen den trettonde anses vara en otursdag'; Swedish Wikipedia, 'ägde rum fredagen den 5 juni 2009', 'I juni 2009 var webbplatsen'. No source of this kind shows the day with no month or the year alone.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for sv, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for sv; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Quarter and half hour (wiki tier, no primary source readable): Wiktionary sv 'halv' rev 3725217 (Papers: Languages/Germanic/Swedish/wiktionary_sv_halv_3725217.html), adjective sense 2: '30 minuter före kommande hela timme', 'Klockan 18:30 är halv sju på kvällen.' So 'halv' names the next hour. English Wikipedia 'Date and time notation in Sweden' rev 1342753065 (wikipedia_en_date_time_notation_sweden_1342753065.html): 'Quarter past nine (kvart över nio) [9:15 am or pm]', 'Quarter to eleven (kvart i elva) [10:45 am or pm]'. The writer gives 'kvart över', 'halv' and 'kvart i' for the minutes 15, 30 and 45 and the plain hour for minute 0. Wiktionary sv 'kvart över' rev 3870185 (wiktionary_sv_kvart_over_3870185.html) is the same wiki tier. The SAOL and SO entries 'halv' and 'kvart' could not be read.",
@@ -232,6 +233,16 @@
    }
   ]
  },
+ "at_date": {
+  "templates": {
+   "weekday": "på {weekday}",
+   "weekday day month": "{weekday}en den {date}",
+   "day month": "den {date}",
+   "month": "i {date}",
+   "month year": "i {date}"
+  }
+ },
+ "date_time": {},
  "at_form": {
   "templates": {"midnatt": "vid {}", "kvart": "{}", "default": "klockan {}"},
   "entries": {

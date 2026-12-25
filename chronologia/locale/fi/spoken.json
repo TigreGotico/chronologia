@@ -1,6 +1,7 @@
 {
  "source": [
   "at: Kotus, Kielitoimiston ohjepankki, 'Ajanilmaukset: kellonajat' (Papers: Languages/Uralic/Finnish/kotus_kellonajat_merkinta_ja_taivutus.html), 'Kokous alkoi kello 9.15 ja loppui kello 11.15', 'Lähteekö viimeinen juna kello 0.05'. It gives the ablative for a whole and a half hour, 'kuudelta', 'puoli kahdeksalta', and refuses it for counted phrases ('viisitoista yli viideltä'). The writer has no ablative, because numtag spells none, and no reference work shows 'kello' with a phrase as the time of an event, so the phrases have no at form. Midnight and noon: Tatoeba 7106949, 'Tomi teloitetaan keskiyöllä', and 9669517, 'Hän tulee keskipäivällä'; Finnish Wikipedia, 'Keskiyö', 'osoittavat keskiyöllä ylöspäin', and 'Angelus', 'jota rukoillaan kuudelta aamulla, keskipäivällä ja kuudelta illalla'.",
+  "at date: Itkonen, Virittäjä, 'Yhdenmukaisuutta päiväyksiin' (Papers: Languages/Uralic/Finnish/itkonen_virittaja_yhdenmukaisuutta_paivayksiin.pdf), 'Puolustusvoimain lippujuhlaa vietetään 4. kesäkuuta', read 'neljäntenä kesäkuuta' or, in a more everyday style, 'neljäs kesäkuuta'. The writer gives the second reading, because numtag spells no essive. The weekday has the essive and the month the inessive: Tatoeba 10630474, 'Minulla on treffit perjantaina', and 8563308, 'Menemme vihille kesäkuussa'; Finnish Wikipedia, 'Irlanti perjantaina 5. kesäkuuta', 'julkaistiin kesäkuussa 2009', 'perusti vuonna 2009'; Tatoeba 10606088, 'Valmistuin vuonna 2013'. No source shows the nominative of a day with no month.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for fi.",
   "Length of time: the unit nouns and their plural forms are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fi (Papers: Reference/Standards/cldr47_units_fi.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Date: the day is the nominative ordinal and the month the partitive. Terho Itkonen, 'Yhdenmukaisuutta päiväyksiin', Virittäjä, p. 98 (Papers: Languages/Uralic/Finnish/itkonen_virittaja_yhdenmukaisuutta_paivayksiin.pdf): '4. kesäkuuta 1961 (voidaan lukea joko »neljäntenä kesäkuuta» tai arkisemmassa tyylissä »neljäs kesäkuuta»)'. Kotus, Kielitoimiston ohjepankki, 'Ajanilmaukset: päiväys ja vuosiluku' (Papers: kotus_ajanilmaukset_paivays_ja_vuosiluku.html): '24.12. (luetaan asussa ”kahdeskymmenesneljäs kahdettatoista”', 'Suomenkielisissä teksteissä päiväykseen merkitään ensin päivä, sitten kuukausi ja vuosi'. The day takes the case that the caller gives, when numtag spells it, and the month stays in the partitive: the same Kotus page, '30:nteen (kolmanteenkymmenenteen) syyskuuta asti'. The year is one cardinal.",
@@ -36,6 +37,18 @@
    {"from": 31, "to": 59, "n": [-1, 60], "text": "{n} vaille {next}"}
   ]
  },
+ "at_date": {
+  "months": ["tammikuussa", "helmikuussa", "maaliskuussa", "huhtikuussa", "toukokuussa", "kesäkuussa", "heinäkuussa", "elokuussa", "syyskuussa", "lokakuussa", "marraskuussa", "joulukuussa"],
+  "templates": {
+   "weekday": "{weekday}na",
+   "weekday day month": "{weekday}na {date}",
+   "day month": "{date}",
+   "month": "{date}",
+   "month year": "{date}",
+   "year": "vuonna {date}"
+  }
+ },
+ "date_time": {},
  "at_form": {
   "templates": {"keskiyö": "keskiyöllä", "keskipäivä": "keskipäivällä", "default": "kello {}"},
   "entries": {

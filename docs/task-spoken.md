@@ -20,7 +20,7 @@ print(spoken_date("de-DE", day=4, month=3, year=2026, weekday=2, standalone=True
 print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))         # las siete y cinco
 ```
 
-By default, the words leave out what the sentence around them gives, such as the article of the hour in Spanish. Pass `standalone=True` when the words fill a slot with no word before them, as in `Son {time}`. Pass `at=True` to `spoken_time` when the words say when something happens: `às nove horas`, `um neun Uhr`. A language with no writer data raises `UnsupportedForm`.
+By default, the words leave out what the sentence around them gives, such as the article of the hour in Spanish. Pass `standalone=True` when the words fill a slot with no word before them, as in `Son {time}`. Pass `at=True` to `spoken_time` when the words say when something happens: `às nove horas`, `um neun Uhr`. `spoken_date` takes `at=True` too, and `spoken_date_time` joins a date and a time: `na sexta-feira às nove da manhã`. A language with no writer data raises `UnsupportedForm`.
 
 [spoken](spoken.md) gives the full detail.
 
