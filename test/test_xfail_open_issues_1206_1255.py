@@ -110,12 +110,14 @@ SPANS = (
     + span_rows(1228, [
         ("fy", "om 8 te begjinnen", A_2026, datetime(2026, 1, 30, 20, 0), None, "te begjinnen"),
     ])
-    + span_rows(1229, [
+    + [
         ("es", "desde el día 3 hasta las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
-        ("es", "desde día 3 hasta las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
         ("es", "entre el día 3 y las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
         ("es", "desde el día 10 hasta las 8 de la noche", A_2026, datetime(2026, 2, 10), None, None),
         ("gl", "desde o día 10 ata as 8 da noite", A_2026, datetime(2026, 2, 10), None, None),
+    ]
+    + span_rows(1229, [
+        ("es", "desde día 3 hasta las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
         ("it", "tra il giorno 10 e le 8 di sera", A_2026, datetime(2026, 2, 10), None, None),
         ("ca", "entre el dia 10 i les 8 del vespre", A_2026, datetime(2026, 2, 10), None, None),
     ])

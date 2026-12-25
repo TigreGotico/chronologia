@@ -1,7 +1,7 @@
 text	start	end	remainder	note
 Temos unha reunión ás 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Temos unha reunión	
 Mañá o museo abre ás 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	o museo abre	
-Vou ao médico o día 14.	none			#1302
+Vou ao médico o día 14.	2017-07-14T00:00:00	2017-07-15T00:00:00	Vou ao médico	#1302
 O concerto é o 3 de marzo.	2018-03-03T00:00:00	2018-03-04T00:00:00	O concerto é	
 Mudouse aquí en 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Mudouse aquí	
 Vémonos o venres.	2017-06-30T00:00:00	2017-07-01T00:00:00	Vémonos	

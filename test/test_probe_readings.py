@@ -28,7 +28,7 @@ def run_gate(*options):
 
 def test_each_locale_has_a_probe_file():
     locales = {p.name for p in (ROOT / "chronologia" / "locale").iterdir()
-               if p.is_dir() and p.name != "__pycache__"}
+               if (p / "lang.json").exists()}
     assert probe_gaps(PROBES, locales) == []
 
 

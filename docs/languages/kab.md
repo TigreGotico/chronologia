@@ -99,6 +99,8 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
+- An hour with no numeral before the minutes is dropped. Example (reader `extract_duration`, lang `kab`, anchor 2017-06-27 13:04): `ssaɛa u xemsa n ddqayeq` gives a length of 5 min and `ssaɛa u` left over. [#2040](https://github.com/TigreGotico/chronologia/issues/2040)
+
 - A weekday range followed by a clock gives a span that ends on the first day. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `seg letnayen ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` gives 2017-07-03 00:00 to 2017-07-03 09:01 and `smektay-iyi ad ẓreɣ imaylen-iw` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
 
 - A half past the hour loses the half. [#1021](https://github.com/TigreGotico/chronologia/issues/1021)

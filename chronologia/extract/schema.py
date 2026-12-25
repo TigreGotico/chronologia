@@ -172,7 +172,7 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
     {"prefer_future", "group", "calendar", "calendar_year_range",
-     "lead_orders", "alone_orders", "hour_word_orders"})
+     "lead_orders", "closed_orders", "alone_orders", "hour_word_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
@@ -201,8 +201,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset({
     "clock_word_minutes_24h",
     "landmark_minute_closes", "landmark_dir_minute_closes",
     "duration_count_follows_unit",
-    "clock_of_recurrence", "business_article_skips_word_classes",
-    "business_article_needs_lead"})
+    "clock_of_recurrence", "second_ends_phrase",
+    "business_article_skips_word_classes", "business_article_needs_lead"})
 #: convention keys a region subtag may override (``region_conventions``).
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
@@ -368,7 +368,8 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
-            elif (key in ("lead_orders", "alone_orders", "hour_word_orders")
+            elif (key in ("lead_orders", "closed_orders", "alone_orders",
+                          "hour_word_orders")
                   and not set(val) <= set(orders or ())):
                 errors.append(f"{where}: a {key} entry is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
@@ -386,6 +387,36 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
         if not isinstance(forms, list):
             errors.append(f"{ctx} quantifier {key!r} value must be a list")
 
+    return errors
+
+
+#: The keys of ``phrase`` in ``spoken.json``.
+SPOKEN_PHRASE_KEYS: FrozenSet[str] = frozenset({
+    "articles", "before", "before_minutes", "fractions", "half",
+    "hour_endings", "hour_gender", "noon_fractions", "on_the_hour",
+    "ordinal", "table"})
+#: The keys of an entry of ``phrase.table`` and ``digits.table``.
+SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
+    "at", "from", "to", "text", "named", "n", "n_case", "n_gender",
+    "hour_case", "hour_texts", "ord_case", "refuse_hour", "refuse_next"})
+
+
+def validate_spoken(rules: dict, lang: str) -> List[str]:
+    """The errors in the ``phrase`` and table keys of one ``spoken.json``."""
+    errors: List[str] = []
+    # A region with the data of another region holds its tag, not a block.
+    regions = {tag: region for tag, region in rules.get("regions", {}).items()
+               if isinstance(region, dict)}
+    for tag, block in {lang: rules, **regions}.items():
+        ctx = f"[{tag}]"
+        phrase = block.get("phrase", {})
+        errors.extend(f"{ctx} unknown phrase key {key!r}"
+                      for key in phrase if key not in SPOKEN_PHRASE_KEYS)
+        for style, table in (("phrase", phrase.get("table", ())),
+                             ("digits", block.get("digits", {}).get("table", ()))):
+            errors.extend(f"{ctx} {style}.table entry {n} has unknown key {key!r}"
+                          for n, entry in enumerate(table) for key in entry
+                          if key not in SPOKEN_ENTRY_KEYS)
     return errors
 
 
