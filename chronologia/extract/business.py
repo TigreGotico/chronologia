@@ -49,6 +49,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import List, Optional, Set, Tuple
 
+from chronologia.astrodate import AstroDate
 from chronologia.extract.anchored import _gap_words, _offset_base
 from chronologia.extract.impossible import decline, ordinal
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
@@ -144,12 +145,13 @@ def _has_dir_marker(tokens, hi: int, spec: LangSpec, gap) -> bool:
 
 def _date_ref(tokens, hi: int, resolved: List[Pair], spec: LangSpec,
               gap, anchor: datetime, resolve_ref=None
-              ) -> Optional[Tuple[datetime, int, int, Set[int]]]:
+              ) -> Optional[Tuple[Optional[datetime], int, int, Set[int]]]:
     """A ``after``/``before`` reference sitting just past the business unit.
 
     Returns ``(base_datetime, sign, end_index, consumed_ids)`` when a
     directional marker at ``hi`` (modulo an article/of gap) is followed by a
-    date-resolving submatch; otherwise ``None``.
+    date-resolving submatch; otherwise ``None``.  ``base_datetime`` is ``None``
+    for a reference outside the range ``datetime`` holds.
 
     The flat scan of ``resolved`` only sees matcher-native references.  When it
     finds none at the reference position, ``resolve_ref`` (when threaded) is the
@@ -188,14 +190,14 @@ def _date_ref(tokens, hi: int, resolved: List[Pair], spec: LangSpec,
                     rec_end = max(got[1]) + 1
                     if flat is None or rec_end > flat[0].span[1]:
                         ref_start, consumed = got
-                        base = datetime(ref_start.year, ref_start.month,
-                                        ref_start.day)
+                        base = AstroDate(ref_start.year, ref_start.month,
+                                         ref_start.day).datetime()
                         ids = set(consumed) | set(range(hi, p))
                         return base, sign, rec_end, ids
             if flat is not None:
                 m, r = flat
                 s = _offset_base(r.value, sign, "day")
-                base = datetime(s.year, s.month, s.day)
+                base = AstroDate(s.year, s.month, s.day).datetime()
                 ids = set(range(m.span[0], m.span[1])) | set(range(hi, p))
                 return base, sign, m.span[1], ids
             # last-resort: a bare day-of-month reference ("after the 1st") that
@@ -362,8 +364,8 @@ def apply_business_days(tokens, resolved: List[Pair], spec: LangSpec,
         else:
             base, sign, end = anchor, 1, hi
             claimed = set(range(start, hi))
-        value = _nth_business_day(base, count, sign, weekend_start,
-                                  jurisdiction)
+        value = None if base is None else _nth_business_day(
+            base, count, sign, weekend_start, jurisdiction)
         kept = [(m, r) for m, r in resolved
                 if not (set(range(*m.span)) & claimed)]
         if value is None:

@@ -1454,8 +1454,10 @@ def extract_recurrence(
     :class:`~chronologia.recurrence.HolidayRecurrence`, which has no RRULE.
     ``impossible="raise"`` raises :class:`~chronologia.ImpossibleDateError` for a
     date the calendar rejects.  A non-``str`` ``text`` raises :class:`TypeError`.
+    An ``anchor`` with a time zone counts as its wall clock, as it does in
+    :func:`extract_timespan`.
     """
-    got = _read_recurrence(text, lang, anchor)
+    got = _read_recurrence(text, lang, _naive(anchor))
     return None if got in (None, _NEVER_OCCURS) else got[0]
 
 
@@ -3721,8 +3723,6 @@ def _recur_date_anchored(ctx):
     n = len(t)
     engine = _timespan_engine(ctx.lang)
     anchor = ctx.anchor or datetime.now()
-    if isinstance(anchor, datetime):
-        anchor = anchor.replace(tzinfo=None)
     date_matches = [m for m in engine.matcher.match(t)
                     if m.construction == "calendar_date"]
 
