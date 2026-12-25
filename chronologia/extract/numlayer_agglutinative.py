@@ -359,6 +359,10 @@ _EU_NUM_SUFFIX = frozenset({
 _EU_WORDS = _words("eu")
 
 
+#: "3garren", the third; the other endings are cases of the plain number
+_EU_ORDINAL_SUFFIX = frozenset(("garren", "garrena", "garrenean"))
+
+
 def _eu_digit_suffix(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     merged = []
     i = 0
@@ -378,7 +382,9 @@ def _eu_digit_suffix(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
                 i += 2
                 continue
             if nxt.text in _EU_NUM_SUFFIX:
-                merged.append(replace(t, raw=t.raw + nxt.raw, char_end=end))
+                merged.append(replace(
+                    t, raw=t.raw + nxt.raw, char_end=end,
+                    ordinal=t.ordinal or nxt.text in _EU_ORDINAL_SUFFIX))
                 i += 2
                 continue
         merged.append(t)

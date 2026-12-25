@@ -52,6 +52,9 @@ def test_a_time_after_the_weekday(lang, text, day, hour):
     ("hu", "június első péntekje", 5),
     ("eu", "ekainaren hirugarren asteazkena", 17),
     ("eu", "ekainaren 3. asteazkena", 17),
+    ("eu", "ekainaren 3garren asteazkena", 17),
+    ("eu", "ekainaren 2garren ostirala", 12),
+    ("eu", "ekainaren 3garrena", 3),
     ("fi", "kesäkuun kolmas keskiviikko", 17),
 ])
 def test_an_ordinal_counts_the_weekdays(lang, text, day):
