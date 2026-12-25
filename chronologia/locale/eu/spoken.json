@@ -1,6 +1,6 @@
 {
  "source": [
-  "at: The inessive, by the decision of Euskaltzaindia, araua 35 (Papers: Languages/Iberian/Basque/spoken-time-date/euskaltzaindia_araua35_orduak_nola_esan.pdf): 'ordu batean, bietan / ordu bietan, hiruretan', 'Hiru eta erdietan', 'hiru(rak) eta laurdenetan', 'Bostak laurden gutxitan', 'Seiak eta bostean', 'Hamabostak eta hogeita hamarrean', 'Zero orduan'. 203. araua, 'Zenbakizko adierazpenak', reads '(13:00etan) hamahiruetan'; Jagonet, answer 438, agrees; and Euskararen Batasuna, 'lau eta hiru zenbakiak', gives 'hogeita hiru' no '-r-' in its cases (Papers: Languages/Iberian/Basque). It gives no form for 21:00, 'hogeita bat', so that hour has no at form.",
+  "at: The inessive, by the decision of Euskaltzaindia, araua 35 (Papers: Languages/Iberian/Basque/spoken-time-date/euskaltzaindia_araua35_orduak_nola_esan.pdf): 'ordu batean, bietan / ordu bietan, hiruretan', 'Hiru eta erdietan', 'hiru(rak) eta laurdenetan', 'Bostak laurden gutxitan', 'Seiak eta bostean', 'Hamabostak eta hogeita hamarrean', 'Zero orduan'. 203. araua, 'Zenbakizko adierazpenak', reads '(13:00etan) hamahiruetan'; Jagonet, answer 438, agrees; and Euskararen Batasuna, 'lau eta hiru zenbakiak', gives 'hogeita hiru' no '-r-' in its cases (Papers: Languages/Iberian/Basque). It reads 21:00 as the plural 'hogeita batak'; the inessive 'hogeita batetan' follows the pattern of 'hamabiak', 'hamabietan', and no source prints it.",
   "at date: The inessive: Euskaltzaindia, araua 37 (Papers: Languages/Iberian/Basque/euskaltzaindia_araua37_data_nola_adierazi.pdf), 'Hilaren 20an eta 27an', 'Datorren otsailaren 14an', 'Datorren ostegunean', 'martxoaren 7an, ostegunean'; 203. araua, '1940ko ekainean'. Tatoeba 6122403, '2017zko ekainaren 2an goizeko 10etan idazten ari naiz', has no comma before the time. No source shows the year alone in words.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for eu, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for eu; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. The numeral bat follows its noun ('ordu bat'), where CLDR writes the pattern '{0} ordu' : 'Ordu bata' (Papers: Languages/Iberian/Basque/euskaltzaindia_ebe_orduak_nola_esan.md, a summary of Euskaltzaindia araua 35).",
@@ -131,7 +131,7 @@
  "at_form": {
   "templates": {"default": "{}"},
   "digits": {"table": [
-   {"at": [0], "text": "{article}{hour}", "hour_case": "inessive-plural", "hour_texts": {"0": "zero orduan", "21": null}},
+   {"at": [0], "text": "{article}{hour}", "hour_case": "inessive-plural", "hour_texts": {"0": "zero orduan"}},
    {"n": [1, 0], "text": "{article}{hour} eta {n}", "hour_case": "absolutive-plural", "n_case": "inessive"}
   ]},
   "entries": {

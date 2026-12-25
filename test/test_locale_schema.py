@@ -321,3 +321,12 @@ def test_deduped_era_year_ref_surface_retained():
                 (Path(LOCALE_DIR) / "fr" / "era_year_ref.voc")
                 .read_text(encoding="utf-8").splitlines() if ln.strip()}
     assert "l'an" in surfaces
+
+
+def test_a_misspelt_digits_key_is_flagged():
+    rules = {"digits": {"minute_zeros": "nula"},
+             "at_form": {"templates": {"default": "v {}"},
+                         "digits": {"refuse_hour": [0, 21]}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown digits key 'minute_zeros'",
+        "[xx] unknown at_form.digits key 'refuse_hour'"]

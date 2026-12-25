@@ -399,6 +399,12 @@ SPOKEN_PHRASE_KEYS: FrozenSet[str] = frozenset({
 SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
     "at", "from", "to", "text", "named", "n", "n_case", "n_gender",
     "hour_case", "hour_texts", "ord_case", "refuse_hour", "refuse_next"})
+#: The keys of ``digits`` in ``spoken.json``.
+SPOKEN_DIGITS_KEYS: FrozenSet[str] = frozenset({
+    "bare_hours", "hour_case", "hour_prefix", "hour_word", "hour_word_24h",
+    "hour_word_clocks", "hour_word_minutes", "hour_zero_24h", "minute_and",
+    "minute_noun", "minute_zero", "refuse_hours", "refuse_minutes", "table",
+    "whole_hour"})
 #: The keys of ``at_form`` in ``spoken.json``.
 SPOKEN_AT_KEYS: FrozenSet[str] = frozenset({
     "templates", "hour_words", "digits", "entries", "refuse_minutes"})
@@ -424,6 +430,10 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
         at_form = block.get("at_form", {})
         errors.extend(f"{ctx} unknown phrase key {key!r}"
                       for key in phrase if key not in SPOKEN_PHRASE_KEYS)
+        for where, digits in (("digits", block.get("digits", {})),
+                              ("at_form.digits", at_form.get("digits", {}))):
+            errors.extend(f"{ctx} unknown {where} key {key!r}"
+                          for key in digits if key not in SPOKEN_DIGITS_KEYS)
         errors.extend(f"{ctx} unknown at_form key {key!r}"
                       for key in at_form if key not in SPOKEN_AT_KEYS)
         if "at_form" in block and "default" not in at_form.get("templates", {}):
