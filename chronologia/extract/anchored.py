@@ -18,7 +18,8 @@ from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, _WEEK_START,
                                               _astro_is_leap,
-                                              _day_span, _midnight, _week_span)
+                                              _day_span, _midnight, _week_span,
+                                              ends_named_day)
 
 Pair = Tuple[Match, Resolution]
 
@@ -273,6 +274,8 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             c = cr.value.start
             instant = AstroDate(s.year, s.month, s.day, c.hour, c.minute,
                                 c.second, c.microsecond)
+            if ends_named_day(spec, cm, cr):    # "monday at 24:00"
+                instant += timedelta(days=1)
             value = _shift(instant, pre["unit"], sign * pre["qty"])
             span = DateSpan(value, value + timedelta(minutes=1))
             start = pre["start"]

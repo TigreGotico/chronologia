@@ -365,6 +365,23 @@ def test_a_clock_with_an_open_joining_word_2045(lang, text, clock):
     assert _span(text, lang)[0] == f"2017-06-27T{clock}"
 
 
+@pytest.mark.xfail(strict=True, reason="#2045")
+@pytest.mark.parametrize("lang,text,clock", [
+    # the clock words are two tokens
+    ("ga", "cruinniú ag ceathrú tar éis 5 1/2 uair", "17:15"),
+    ("cy", "cyfarfod am hanner awr wedi 5 1/2 awr", "17:30"),
+    # no clock word before the minutes
+    ("en", "10 past 5 1/2 hour meeting", "17:10"),
+    ("en", "meeting 20 to 5 1/2 hour long", "16:40"),
+    ("hr", "petnaest do 5 1/2 sata", "16:45"),
+])
+def test_a_clock_with_minutes_owns_its_hour_2045(lang, text, clock):
+    got = extract_timespan(text, lang, A)
+    assert got is not None
+    assert str(got.span.start)[:16] == f"2017-06-27T{clock}"
+    assert _length(text, lang)[0] == timedelta(minutes=30)
+
+
 @pytest.mark.parametrize("lang,text,freq,month,day,remainder", [
     ("en", "take the 2.5 mg pill every month on the 5th", "MONTHLY", (),
      (5,), "take the 2.5 mg pill"),

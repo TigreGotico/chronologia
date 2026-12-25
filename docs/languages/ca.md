@@ -138,6 +138,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A second hour after `i` can read as minutes. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `les vuit i dues` gives 2017-06-27 20:02 to 2017-06-27 20:03. [#2057](https://github.com/TigreGotico/chronologia/issues/2057)
+
 - A plural, adverbial or recurring part of the day is not read, so the hour reads in the wrong half. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `recorda'm que vagi a la feina els matins a les 8` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `recorda'm que vagi a la feina els matins` left over. [#1009](https://github.com/TigreGotico/chronologia/issues/1009)
 
 - An approximate clock such as `about nine` leaves its marker in the remainder. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `avisa'm de dilluns a divendres al matí cap a les 7` gives 2017-06-28 07:00 to 2017-06-28 07:01 and `avisa'm de dilluns a divendres al cap` left over. [#1011](https://github.com/TigreGotico/chronologia/issues/1011)
