@@ -1453,6 +1453,18 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
+                    # "június 5-én, pénteken" is a date and its weekday; "június
+                    # első péntekje" counts Fridays.  The number is the day after a
+                    # comma, when it is no ordinal, and above the five weeks that a
+                    # month can hold.
+                    if (name == "scoped_ordinal" and "MONTH" in slots
+                            and "WEEKDAY" in slots and "ORD" in slots
+                            and slots["MONTH"].index == slots["ORD"].index - 1
+                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
+                            and (slots["WEEKDAY"].break_before
+                                 or not slots["ORD"].ordinal
+                                 or slots["ORD"].value > 5)):
+                        continue
                     # "3 mar 2019" is a date: an abbreviation that names a month
                     # and a weekday is the month between a cardinal and a year
                     if (name == "scoped_ordinal" and "GYEAR" in slots
@@ -1693,16 +1705,23 @@ class ConstructionMatcher:
         return None
 
     def _hour_leads(self, tokens: Tuple[Token, ...], day: int) -> bool:
-        """Whether a clock time stands before the date at ``day``: "ore 9 del
-        5 giugno", "dalle 9 di venerdì 5 giugno".  A bare "delle 9" names a
-        thing ("la riunione delle 9 del 5 giugno")."""
-        starts = self.spec.connectors.get("from", ())
-        if any(tokens[i].text in starts and tokens[i + 1].is_number
-               and tokens[i + 2].text not in self.spec.units
-               for i in range(day - 2)):
-            return True
-        return any(m.construction == "clock_time"
-                   for m in self.match(tokens[:day]))
+        """Whether an hour owns the date at ``day``: "dalle 9 del 5 giugno",
+        "dall'una di venerdì 5 giugno".  A bare "delle 9" names a thing ("la
+        riunione delle 9 del 5 giugno")."""
+        spec = self.spec
+        of = spec.connectors.get("of", ())
+        i = day - 1
+        while i > 0 and (tokens[i].text in spec.weekdays or tokens[i].text
+                         in spec.connectors.get("day_label", ())):
+            i -= 1
+        if i < 1 or tokens[i].text not in of:
+            return False
+        hour = tokens[i - 1]
+        if hour.is_number and i > 1 and tokens[i - 2].text in of:
+            return False
+        return (spoken_value(hour) is not None or hour.text[0].isdigit()
+                or hour.text in spec.clock_landmarks
+                or hour.text in spec.clock_fractions)
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the words before an hour open a clock phrase. An ordinal
