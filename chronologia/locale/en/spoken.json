@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: Cambridge Dictionary, English Grammar Today, 'At, on and in (time)' (https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-time), 'on 25 October 1987', 'go to London on Friday', 'in July or August', 'built in 1835'; 'Dates', 'on June 1st'; 'fifth', 'The meeting is on the fifth'. In the day-first regions the date has its article: 'At, on and in (time)', 'on the morning of the ninth of November'; 'Dates', 'It's the first of June'. Macalester College Style Guide, 'Her party is on Friday, June 10, 2022'. Google developer documentation style guide, 'She was hired in January 2017'. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1} 'at' {0}.",
   "at: Oxford Advanced Learner's Dictionary (Papers: Languages/Germanic/English/oald_past_preposition.html, oald_midnight_1.html, oald_noon_1.html), 'We arrived at two o'clock and left at ten past', 'They had to leave at midnight', 'at noon'; Cambridge Dictionary, 'half', 'meet you at half past nine'.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for en.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for en, in lower case inside a sentence.",
@@ -259,6 +260,17 @@
    ],
    "date_joiner": {
     "day month": "of"
+   },
+   "at_date": {
+    "templates": {
+     "weekday": "on {weekday}",
+     "weekday day month": "on {weekday}, the {date}",
+     "day": "on the {date}",
+     "day month": "on the {date}",
+     "month": "in {date}",
+     "month year": "in {date}",
+     "year": "in {date}"
+    }
    }
   },
   "en-AU": {
@@ -269,6 +281,17 @@
    ],
    "date_joiner": {
     "day month": "of"
+   },
+   "at_date": {
+    "templates": {
+     "weekday": "on {weekday}",
+     "weekday day month": "on {weekday}, the {date}",
+     "day": "on the {date}",
+     "day month": "on the {date}",
+     "month": "in {date}",
+     "month year": "in {date}",
+     "year": "in {date}"
+    }
    },
    "exact_periods": {
     "0": "midnight",
@@ -283,12 +306,35 @@
    ],
    "date_joiner": {
     "day month": "of"
+   },
+   "at_date": {
+    "templates": {
+     "weekday": "on {weekday}",
+     "weekday day month": "on {weekday}, the {date}",
+     "day": "on the {date}",
+     "day month": "on the {date}",
+     "month": "in {date}",
+     "month year": "in {date}",
+     "year": "in {date}"
+    }
    }
   }
  },
  "at_form": {
   "templates": {"default": "at {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "on {weekday}",
+   "weekday day month": "on {weekday}, {date}",
+   "day": "on the {date}",
+   "day month": "on {date}",
+   "month": "in {date}",
+   "month year": "in {date}",
+   "year": "in {date}"
+  }
+ },
+ "date_time": {},
  "duration": {
   "units": {
    "day": {"one": "{0} day", "other": "{0} days"},
