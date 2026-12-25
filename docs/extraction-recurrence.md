@@ -116,7 +116,7 @@ assert extract_duration(text, "en").duration == timedelta(days=2, hours=12)
 
 A number of years in words can be a whole number of months: "every two and a half years" is 30 months, so it gives `FREQ=MONTHLY;INTERVAL=30`. "Every 2.5 years" gives no rule. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`.
 
-**A rule can be wrong.** Always pass the anchor, because an end after "until" needs one ([#2020](https://github.com/TigreGotico/chronologia/issues/2020)). Do three checks before you save an event:
+**A rule can be wrong.** Pass the anchor when the text was not said now: an end after "until" and a calendar length count from it, and it defaults to the current time. Do three checks before you save an event:
 
 1. Look for time words in the remainder. If there is one, do not use the rule, because it does not hold all of the request. A time word is a date, a weekday, a part of the day, an interval, a length, a unit such as "hour", a fraction or a number, and also a word such as "starting", "except" or "not". "Every day starting march 1 for a month" gives `FREQ=DAILY`, which has no end, and leaves "starting march 1 for a month". "Every monday evening" leaves "evening". The other words in the remainder, such as a title, do no harm: "remind me every friday to take out the trash" leaves "remind me to take out the trash".
 2. Do not trust an empty remainder. Dutch *om de twee weken op maandag* (every two weeks on Monday) gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves nothing.
