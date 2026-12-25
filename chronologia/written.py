@@ -43,6 +43,7 @@ def _language_data(language: str) -> dict:
 @lru_cache(maxsize=None)
 def _data(tag: str, form: str) -> dict:
     """The language data with the block of the script and region over it."""
+    tag = tag.strip()
     language, _, region = resolve_tag(tag, "written.json").partition("-")
     if language not in locales("written.json"):
         raise UnsupportedForm(tag, form, "this language")
@@ -66,6 +67,8 @@ def _data(tag: str, form: str) -> dict:
 def _check_time(hour: int, minute: Optional[int], second: Optional[int]):
     if second is not None and minute is None:
         raise ValueError("a second needs a minute")
+    if not all(isinstance(v, int) for v in (hour, minute or 0, second or 0)):
+        raise ValueError("a clock time has whole numbers")
     if not 0 <= hour <= 23 or not 0 <= (minute or 0) <= 59 \
             or not 0 <= (second or 0) <= 59:
         raise ValueError(f"{hour}:{minute}:{second} is not a clock time")
@@ -98,27 +101,41 @@ def written_time(tag: str, hour: int, minute: Optional[int] = None,
 
 
 def written_day_period(tag: str, hour: int, minute: int = 0) -> str:
-    """The text that a 12-hour time has for its half of the day: "PM"."""
+    """The text that a 12-hour time has for the part of the day: "PM",
+    "abends"."""
     data = _data(tag, "written day period")
     _check_time(hour, minute, None)
     return _period(data, hour)
 
 
-def _in_order(template: str, order: str, width: str, tag: str) -> str:
-    """The template with its fields in the order. The marks between the
+def _keeps(template: str, order: str) -> bool:
+    fields = [field[1] for field in _DATE_FIELD.finditer(template)]
+    return fields == [field for field in _ORDERS[order] if field in fields]
+
+
+def _in_order(template: str, order: str) -> str:
+    """The template with its digits in the order. The marks between the
     fields keep their places."""
+    if _keeps(template, order):
+        return template
     found = {field[1]: field[0] for field in _DATE_FIELD.finditer(template)}
     wanted = [field for field in _ORDERS[order] if field in found]
-    if wanted == list(found):
-        return template
-    if width != "short":
-        raise UnsupportedForm(tag, "written date",
-                              f"the width {width!r} in the order {order}")
     # bg "d.MM.y г.": the word stays only behind the year
     if wanted[-1] != "year":
         template = re.sub(r" \w+\.$", "", template)
     fields = iter(wanted)
     return _DATE_FIELD.sub(lambda _: found[next(fields)], template)
+
+
+def _template_in_order(tag: str, key: str, order: str) -> Optional[str]:
+    """The first template with the order: of the tag, of the language, then of
+    the language in the world (en-001)."""
+    language = resolve_tag(tag, "written.json").partition("-")[0]
+    for source in (tag, language, f"{language}-001"):
+        template = _data(source, "written date")[key]
+        if _keeps(template, order):
+            return template
+    return None
 
 
 def written_date(tag: str, *, day: Optional[int] = None,
@@ -130,8 +147,9 @@ def written_date(tag: str, *, day: Optional[int] = None,
     ``width`` is "short" (digits, "24.12.2026"), "abbreviated" (short names,
     "24. Dez. 2026") or "long" (full names, "24. Dezember 2026").
     ``order`` is "DMY", "MDY", "YMD", "YDM" or None for the order of the
-    locale. Only the short width takes another order than the locale; it
-    keeps the separator and the zero padding.
+    locale. The short width takes each order, with the separator and the zero
+    padding of the locale. The other widths take an order that the language
+    has: English has "December 24" and "24 December".
     """
     data = _data(tag, "written date")
     _check_date(day, month, year, weekday)
@@ -142,9 +160,17 @@ def written_date(tag: str, *, day: Optional[int] = None,
     form = "".join(letter for letter, value in
                    (("w", weekday), ("d", day), ("m", month), ("y", year))
                    if value is not None)
-    template = data[f"{width}_{form}"]
-    if order is not None:
-        template = _in_order(template, order, width, tag)
+    key = f"{width}_{form}"
+    template = data.get(key)
+    if template is None:
+        raise UnsupportedForm(tag, "written date", f"the width {width!r}")
+    if order is not None and width == "short":
+        template = _in_order(template, order)
+    elif order is not None:
+        template = _template_in_order(tag, key, order)
+        if template is None:
+            raise UnsupportedForm(tag, "written date",
+                                  f"the width {width!r} in the order {order}")
     names = {}
     if month is not None:
         names = {key: data[key][month - 1] for key in _MONTHS if key in data}

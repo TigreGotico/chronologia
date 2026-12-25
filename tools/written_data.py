@@ -8,7 +8,7 @@ They are downloaded once into ~/.cache/chronologia.
 
 CLDR holds a pattern for each combination of fields. The builder selects one
 pattern for each form that chronologia.written writes, and turns it into a
-str.format template. Three rules change what CLDR has:
+str.format template. Five rules change what CLDR has:
 
 - The year has four digits, and each space is U+0020 (CLDR has U+202F and
   U+00A0 in some patterns).
@@ -16,7 +16,13 @@ str.format template. Three rules change what CLDR has:
   puts the month before the day. Where the full date of the language has
   the day first, the template comes from the full date.
 - The time pattern of the locale's own clock is its short time format. The
-  other clock takes the "available format" of that clock.
+  other clock takes the "available format" of that clock. A 12-hour pattern
+  with no part of the day (fr-CM) is that of the language.
+- In az, de, ru and uk the 12-hour clock names the part of the day ("6:30
+  abends"), with the CLDR pattern for it.
+- A language with no data (an, mwl, mwr) has the times of the CLDR root and no
+  dates. Occitan has the root order in its full date, so it has no date with a
+  month name beside another part.
 """
 import hashlib
 import io
@@ -40,6 +46,10 @@ PACKAGES = {
     "cldr-core":
         "8b3d2bbb904668097370e63d0e673cbed4724400b645f085a9bfdc8cd7efab94",
 }
+#: a language with written forms and no reader
+WRITTEN_ONLY = {"bs"}
+#: the languages whose 12-hour clock names the part of the day
+DAY_PERIODS = {"az", "de", "ru", "uk"}
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 WIDTHS = {3: "abbreviated", 4: "long"}
 #: form -> the CLDR skeletons, for the widths "short" and "abbreviated"
@@ -53,21 +63,29 @@ SKELETONS = {
 }
 
 
+def cache_path(name: str) -> str:
+    return os.path.join(CACHE, f"{name}-{VERSION}.tgz")
+
+
 def package(name: str) -> tarfile.TarFile:
     """The npm package from the cache, downloaded when it is not there."""
-    path = os.path.join(CACHE, f"{name}-{VERSION}.tgz")
-    if not os.path.exists(path):
+    path = cache_path(name)
+    cached = os.path.exists(path)
+    if cached:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    else:
         url = f"https://registry.npmjs.org/{name}/-/{name}-{VERSION}.tgz"
         with urllib.request.urlopen(url, timeout=60) as response:
             data = response.read()
+    if hashlib.sha256(data).hexdigest() != PACKAGES[name]:
+        raise ValueError(f"{path if cached else url} is not the file that"
+                         " this script reads")
+    if not cached:
         os.makedirs(CACHE, exist_ok=True)
         with open(f"{path}.{os.getpid()}", "wb") as fh:
             fh.write(data)
         os.replace(f"{path}.{os.getpid()}", path)
-    with open(path, "rb") as fh:
-        data = fh.read()
-    if hashlib.sha256(data).hexdigest() != PACKAGES[name]:
-        raise ValueError(f"{path} is not the file that this script reads")
     return tarfile.open(fileobj=io.BytesIO(data))
 
 
@@ -101,6 +119,18 @@ def without_year(parts: list) -> list:
     if after and after[0][0] is None and len(after) == 1:
         after = []
     return before[:-1] + after
+
+
+def without_weekday(full: list) -> list:
+    """The full date with no weekday at its start: "la 24-a de Decembro"."""
+    text = full[1][1].lstrip(" ,")
+    return ([[None, text]] if text else []) + full[2:]
+
+
+def month_and_year(date: list) -> list:
+    """The part of a date from the month to the year."""
+    letters = [p[0] for p in date]
+    return date[letters.index("M"):letters.index("y") + 1]
 
 
 def with_width(parts: list, letter: str, width: int) -> list:
@@ -137,18 +167,31 @@ def date_patterns(calendar: dict) -> dict:
     found["long", "wdm"] = tokens(available["MMMMEEEEd"]) \
         if "MMMMEEEEd" in available else without_year(full)
     found["long", "wd"] = with_width(found["long", "wd"], "E", 4)
+    # eo: the long date has digits in the order of a file name
+    text = without_weekday(full) if order(long_)[0] == "y" != order(full)[0] \
+        else long_
     for (width, form), pattern in found.items():
-        whole = short if width == "short" else long_
-        if order(whole)[0] == "y" or \
-                order(pattern, "dM") in ("", "d", "M", order(whole, "dM")):
+        whole = short if width == "short" else text
+        if order(whole)[0] == "y" or pattern in (short, long_):
             continue
-        parts = whole if "w" not in form else \
-            weekday_beside(full, short) if width == "short" else full
+        if form == "my":
+            if order(full)[0] == "y" or order(pattern) == order(whole, "My"):
+                continue
+            parts = month_and_year(whole)
+        elif order(pattern, "dM") in ("", "d", "M", order(whole, "dM")):
+            continue
+        elif "w" not in form:
+            parts = whole
+        else:
+            parts = weekday_beside(full, short) if width == "short" else full
         if "y" not in form:
             parts = without_year(parts)
         if width == "abbreviated":
             parts = with_width(with_width(parts, "M", 3), "E", 3)
         found[width, form] = parts
+    if formats["long"] == "y MMMM d":  # the CLDR root
+        return {key: parts for key, parts in found.items()
+                if key[0] == "short" or not {"m"} < set(key[1])}
     return found
 
 
@@ -199,13 +242,15 @@ def name_lists(calendar: dict) -> dict:
 
 
 def periods(calendar: dict, flexible: bool, rules: dict) -> list:
-    """[first hour, text] pairs: AM and PM, or the parts of the day of a
-    locale whose time pattern names them (zh-Hant)."""
+    """[first hour, text] pairs: AM and PM, or the parts of the day for a time
+    pattern that names them."""
     texts = calendar["dayPeriods"]["format"]["abbreviated"]
     if not flexible:
         return [[0, texts["am"]], [12, texts["pm"]]]
-    return sorted([int(rule["_from"][:2]), texts[name]]
-                  for name, rule in rules.items() if "_from" in rule)
+    parts = sorted([int(rule["_from"][:2]), texts[name]]
+                   for name, rule in rules.items() if "_from" in rule)
+    # ru: the night from 22:00 goes on after midnight
+    return parts if parts[0][0] == 0 else [[0, parts[-1][1]]] + parts
 
 
 def plain_spaces(value):
@@ -216,9 +261,10 @@ def plain_spaces(value):
     return value
 
 
-def locale_data(calendar: dict, day: dict, day_period_rules: dict) -> dict:
-    """The flat data of one CLDR locale."""
-    names = name_lists(calendar)
+def locale_data(calendar: dict, day: dict, day_period_rules: dict,
+                name_the_period: bool) -> dict:
+    """The flat data of one CLDR locale, with no dates when its months have
+    the names of the CLDR root."""
     # In each language whose two patterns differ, "one" is the count 1 only,
     # with the exception of fil, and "few" and "many" are as "other".
     other = day["unitPattern-count-other"]
@@ -228,11 +274,17 @@ def locale_data(calendar: dict, day: dict, day_period_rules: dict) -> dict:
     data["clock"] = "24h" if "H" in times["short"] else "12h"
     patterns = {"24h": [available[k] for k in ("H", "Hm", "Hms")],
                 "12h": [available[k] for k in ("h", "hm", "hms")]}
+    if name_the_period and "night1" in calendar["dayPeriods"]["format"][
+            "abbreviated"]:
+        patterns["12h"] = [available[k] for k in ("Bh", "Bhm", "Bhms")]
     patterns[data["clock"]][1:] = times["short"], times["medium"]
     for clock, three in patterns.items():
         data[clock] = [time_template(p) for p in three]
     data["periods"] = periods(calendar, "B" in patterns["12h"][1],
                               day_period_rules)
+    if calendar["months"]["format"]["wide"]["12"] == "M12":
+        return {key: plain_spaces(value) for key, value in data.items()}
+    names = name_lists(calendar)
     for (width, form), parts in date_patterns(calendar).items():
         data[f"{width}_{form}"] = date_template(parts, names)
     for width in ("long", "abbreviated"):
@@ -256,33 +308,40 @@ def build() -> dict:
 
     likely = supplemental("likelySubtags")["likelySubtags"]
     rules = supplemental("dayPeriods")["dayPeriodRuleSet"]
-    found = {language: {} for language in sorted(os.listdir(LOCALE))}
-    for member in dates.getmembers():
+    found = {language: {} for language in
+             sorted(WRITTEN_ONLY.union(os.listdir(LOCALE))) if language in likely}
+
+    def read(tag: str, language: str) -> dict:
+        calendar, units_of_tag = (
+            json.load(archive.extractfile(f"package/main/{tag}/{name}.json"))[
+                "main"][tag]
+            for archive, name in ((dates, "ca-gregorian"), (units, "units")))
+        return locale_data(
+            calendar["dates"]["calendars"]["gregorian"],
+            units_of_tag["units"]["narrow"]["duration-day"],
+            rules.get(language, {}), language in DAY_PERIODS)
+
+    for name in dates.getnames():
         match = re.fullmatch(
             r"package/main/(([a-z]+)(?:-([A-Z][a-z]{3}))?"
-            r"(?:-([A-Z]{2}|\d{3}))?)/ca-gregorian\.json", member.name)
-        if match is None or match[2] not in found:
-            continue
-        tag, language, script, region = match.groups()
-        calendar = json.load(dates.extractfile(member))["main"][tag][
-            "dates"]["calendars"]["gregorian"]
-        # The CLDR root has "M12" for December: the locale has no data.
-        if calendar["months"]["format"]["wide"]["12"] != "M12":
-            day = json.load(units.extractfile(
-                f"package/main/{tag}/units.json"))["main"][tag]["units"][
-                "narrow"]["duration-day"]
-            found[language][script, region] = locale_data(
-                calendar, day, rules.get(language, {}))
+            r"(?:-([A-Z]{2}|\d{3}))?)/ca-gregorian\.json", name)
+        if match and match[2] in found:
+            tag, language, script, region = match.groups()
+            found[language][script, region] = read(tag, language)
+    for language, locales in found.items():
+        if not locales:
+            locales[None, None] = read("und", language)
     # CLDR plurals of fil: "other" is a whole number that ends in 4, 6 or 9.
-    found["fil"][None, None]["days_other_endings"] = [4, 6, 9]
+    for data in found["fil"].values():
+        data["days_other_endings"] = [4, 6, 9]
     return {language: written(language, locales, likely)
-            for language, locales in found.items() if locales}
+            for language, locales in found.items()}
 
 
 def written(language: str, locales: dict, likely: dict) -> dict:
     """The data of the language, with a block per region of what differs. A
     region of another script has the key "Hant-HK", the script the key
-    "Hant"."""
+    "Hant". A date that only the language has is null in the block."""
     base = locales[None, None]
     default = likely[language].split("-")[1]
     region_scripts = {}
@@ -292,8 +351,13 @@ def written(language: str, locales: dict, likely: dict) -> dict:
             region_scripts[match[1]] = full.split("-")[1]
     regions, keys = {}, {}
     for script, region in sorted(locales, key=lambda k: (k[0] or "", k[1] or "")):
-        block = {key: value for key, value in locales[script, region].items()
+        data = locales[script, region]
+        data["12h"] = [own if "{period}" in own else template for
+                       own, template in zip(data["12h"], base["12h"])]
+        block = {key: value for key, value in data.items()
                  if base.get(key) != value}
+        block |= {key: None for key, value in base.items()
+                  if isinstance(value, str) and key not in data}
         if script in (None, default):
             if not block:
                 continue
@@ -321,8 +385,8 @@ def texts() -> dict:
 def differences() -> list:
     """The files that differ from a fresh build, in either direction."""
     fresh = texts()
-    present = {os.path.join(LOCALE, language, "written.json")
-               for language in os.listdir(LOCALE)}
+    present = [os.path.join(LOCALE, language, "written.json")
+               for language in os.listdir(LOCALE)]
     stored = {}
     for path in filter(os.path.exists, present):
         with open(path, encoding="utf-8") as fh:
@@ -335,6 +399,7 @@ def differences() -> list:
 def main(command: str) -> int:
     if command == "write":
         for path, text in texts().items():
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(text)
         return 0

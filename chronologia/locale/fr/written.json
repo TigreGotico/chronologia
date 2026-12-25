@@ -158,11 +158,6 @@
    "long_wdm": "{long_weekday}, {day} {long_month}"
   },
   "CM": {
-   "12h": [
-    "{hour12}",
-    "{hour12}:{minute:02}",
-    "{hour12}:{minute:02}:{second:02}"
-   ],
    "periods": [
     [
      0,

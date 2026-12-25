@@ -125,6 +125,53 @@
    "short_dmy": "{day:02}/{month:02}/{year}",
    "long_wdmy": "{long_weekday}, {day:02} {long_month} {year}",
    "long_wdm": "{long_weekday}, {day:02} {long_month}"
-  }
+  },
+  "Arab": {
+   "days": [
+    "{0} هاري",
+    "{0} هاري"
+   ],
+   "periods": [
+    [
+     0,
+     "AM"
+    ],
+    [
+     12,
+     "PM"
+    ]
+   ],
+   "short_dmy": null,
+   "long_dmy": null,
+   "long_wdmy": null,
+   "short_d": null,
+   "short_m": null,
+   "short_y": null,
+   "short_wd": null,
+   "short_dm": null,
+   "short_my": null,
+   "short_wdm": null,
+   "short_wdmy": null,
+   "abbreviated_d": null,
+   "abbreviated_y": null,
+   "abbreviated_wd": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_d": null,
+   "long_y": null,
+   "long_wd": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null,
+   "long_m": null,
+   "long_w": null,
+   "abbreviated_m": null,
+   "abbreviated_w": null,
+   "short_w": null
+  },
+  "Arab-BN": "Arab"
  }
 }

@@ -13,18 +13,34 @@
   "{hour:02}:{minute:02}:{second:02}"
  ],
  "12h": [
-  "{hour12} Uhr {period}",
+  "{hour12} {period}",
   "{hour12}:{minute:02} {period}",
   "{hour12}:{minute:02}:{second:02} {period}"
  ],
  "periods": [
   [
    0,
-   "AM"
+   "nachts"
+  ],
+  [
+   5,
+   "morgens"
+  ],
+  [
+   10,
+   "vorm."
   ],
   [
    12,
-   "PM"
+   "mittags"
+  ],
+  [
+   13,
+   "nachm."
+  ],
+  [
+   18,
+   "abends"
   ]
  ],
  "short_dmy": "{day:02}.{month:02}.{year}",
@@ -171,13 +187,6 @@
     "Dez"
    ]
   },
-  "IT": "AT",
-  "LU": {
-   "12h": [
-    "{hour12} {period}",
-    "{hour12}:{minute:02} {period}",
-    "{hour12}:{minute:02}:{second:02} {period}"
-   ]
-  }
+  "IT": "AT"
  }
 }

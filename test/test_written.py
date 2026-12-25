@@ -6,14 +6,14 @@ the tag), with a four-digit year and U+0020 for each space.
 """
 import os
 import sys
-import urllib.error
 from datetime import timedelta
 
 import pytest
 
+from chronologia.langtag import locales
 from chronologia.spoken import UnsupportedForm
-from chronologia.written import (written_date, written_day_period,
-                                 written_duration, written_time)
+from chronologia.written import (_language_data, written_date, written_day_period, written_duration,
+                                 written_time)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RLM = "\u200f"
@@ -49,7 +49,9 @@ def test_clock_of_the_locale(tag, expected):
 @pytest.mark.parametrize("tag,clock,expected", [
     ("en-US", "24h", ["00:05", "09:07", "18:30"]),
     ("pt-PT", "12h", ["12:05 a.m.", "9:07 a.m.", "6:30 p.m."]),
-    ("de-DE", "12h", ["12:05 AM", "9:07 AM", "6:30 PM"]),
+    ("nl-NL", "12h", ["12:05 a.m.", "9:07 a.m.", "6:30 p.m."]),
+    # The 12-hour pattern of fr-CM has no part of the day in CLDR.
+    ("fr-CM", "12h", ["12:05 mat.", "9:07 mat.", "6:30 soir"]),
     ("hu", "12h", ["de. 12:05", "de. 9:07", "du. 6:30"]),
     ("ja", "12h", ["午前0:05", "午前9:07", "午後6:30"]),
     ("kab", "24h", ["00:05", "09:07", "18:30"]),
@@ -61,6 +63,41 @@ def test_given_clock(tag, clock, expected):
             for h, m in ((0, 5), (9, 7), (18, 30))] == expected
 
 
+# CLDR Bhm and Bh patterns, dayPeriodRules and abbreviated dayPeriods.
+@pytest.mark.parametrize("tag,expected", [
+    ("de-DE", ["12:05 nachts", "3:00 nachts", "6:30 morgens", "9:07 morgens",
+               "12:05 mittags", "6:30 abends"]),
+    ("ru-RU", ["12:05 ночи", "3:00 ночи", "6:30 утра", "9:07 утра",
+               "12:05 дня", "6:30 вечера"]),
+    ("uk-UA", ["12:05 ночі", "3:00 ночі", "6:30 ранку", "9:07 ранку",
+               "12:05 дня", "6:30 вечора"]),
+    ("az", ["gecə 12:05", "gecə 3:00", "səhər 6:30", "səhər 9:07",
+            "gündüz 12:05", "axşamüstü 6:30"]),
+    ("az-Cyrl", ["12:05 ҝеҹә", "3:00 ҝеҹә", "6:30 сәһәр", "9:07 сәһәр",
+                 "12:05 ҝүндүз", "6:30 ахшамүстү"]),
+])
+def test_part_of_the_day(tag, expected):
+    times = ((0, 5), (3, 0), (6, 30), (9, 7), (12, 5), (18, 30))
+    assert [written_time(tag, h, m, clock="12h") for h, m in times] == expected
+    for (h, m), text in zip(times, expected):
+        assert written_day_period(tag, h, m) in text
+
+
+def test_each_minute_of_a_day_has_its_own_12_hour_text():
+    tags = []
+    for language in locales("written.json"):
+        data = _language_data(language)
+        tags.append(language)
+        tags += [f"{language}-{key}" if key[1].islower() else
+                 f"{language}-{data['script']}-{key}"
+                 for key in data["regions"]]
+    assert len(tags) > 250
+    for tag in tags:
+        texts = {written_time(tag, h, m, clock="12h")
+                 for h in range(24) for m in range(60)}
+        assert len(texts) == 1440, tag
+
+
 def test_noon_and_midnight():
     assert written_time("en-US", 0, 0) == "12:00 AM"
     assert written_time("en-US", 12, 0) == "12:00 PM"
@@ -69,7 +106,7 @@ def test_noon_and_midnight():
 
 @pytest.mark.parametrize("tag,clock,expected", [
     ("en-US", None, "9 AM"), ("en-US", "24h", "09"),
-    ("de-DE", None, "09 Uhr"), ("de-DE", "12h", "9 Uhr AM"),
+    ("de-DE", None, "09 Uhr"), ("de-DE", "12h", "9 morgens"),
     ("fr-FR", None, "09 h"), ("hu", None, "9"), ("ja", None, "9時"),
     ("zh-TW", None, "上午9時"),
 ])
@@ -80,7 +117,7 @@ def test_hour_alone(tag, clock, expected):
 def test_no_period():
     assert written_time("en-US", 18, 30, period=False) == "6:30"
     assert written_time("hu", 18, 30, clock="12h", period=False) == "6:30"
-    assert written_time("de", 18, clock="12h", period=False) == "6 Uhr"
+    assert written_time("de", 18, clock="12h", period=False) == "6"
     assert written_time("de", 18, 30, period=False) == "18:30"
 
 
@@ -201,14 +238,45 @@ def test_given_order_of_a_partial_date():
                         order="DMY") == "Thu, 24/12/2026"
 
 
-def test_only_the_short_width_takes_another_order():
-    assert written_date("en-US", **XMAS, width="long",
-                        order="MDY") == "December 24, 2026"
-    with pytest.raises(UnsupportedForm):
-        written_date("en-US", **XMAS, width="long", order="DMY")
-    # Digits with words: 2026年12月24日.
-    with pytest.raises(UnsupportedForm):
-        written_date("ja", **XMAS, width="abbreviated", order="DMY")
+@pytest.mark.parametrize("tag,order,width,expected", [
+    ("en-US", "MDY", "long", "Thursday, December 24"),
+    ("en-US", "DMY", "long", "Thursday, 24 December"),
+    ("en-US", "DMY", "abbreviated", "Thu, 24 Dec"),
+    ("en-GB", "MDY", "long", "Thursday, December 24"),
+    ("en-AU", "MDY", "abbreviated", "Thu, Dec 24"),
+])
+def test_english_has_two_orders_with_a_month_name(tag, order, width, expected):
+    assert written_date(tag, day=24, month=12, weekday=3, width=width,
+                        order=order) == expected
+
+
+def test_an_order_that_the_language_does_not_have():
+    assert written_date("de", **XMAS, width="long",
+                        order="DMY") == "24. Dezember 2026"
+    # ja has digits with words: 2026年12月24日.
+    for tag, order in (("de", "MDY"), ("en-US", "YMD"), ("ja", "DMY")):
+        with pytest.raises(UnsupportedForm):
+            written_date(tag, **XMAS, width="abbreviated", order=order)
+
+
+# The root patterns "y MMMM" and "y-MM", against a full date with the day first.
+@pytest.mark.parametrize("tag,values,expected", [
+    ("mt", dict(month=3, year=2026), "03/2026"),
+    ("az-Cyrl", dict(month=3, year=2026, width="long"), "март 2026"),
+    ("eo", dict(month=3, year=2026, width="long"), "Marto 2026"),
+    ("eo", dict(day=24, month=12, width="long"), "la 24-a de Decembro"),
+])
+def test_month_and_year_have_the_order_of_the_full_date(tag, values, expected):
+    assert written_date(tag, **values) == expected
+
+
+def test_occitan_has_no_date_with_a_month_name():
+    assert written_date("oc", **XMAS) == "2026-12-24"
+    assert written_date("oc", month=12, width="long") == "de decembre"
+    for width in ("abbreviated", "long"):
+        for parts in (XMAS, dict(day=24, month=12), dict(month=12, year=2026)):
+            with pytest.raises(UnsupportedForm):
+                written_date("oc", **parts, width=width)
 
 
 @pytest.mark.parametrize("tag,values,expected", [
@@ -237,9 +305,26 @@ def test_a_region_with_no_data_reads_the_language():
     assert written_date("de-BR", **XMAS) == "24.12.2026"
     assert written_date("pt-PT-x-lisbon", **XMAS) == "24/12/2026"
     assert written_time("en_GB", 18, 30) == "18:30"
+    assert written_date(" zh-Hant", weekday=3) == "週四"
 
 
-@pytest.mark.parametrize("tag", ["an", "mwl", "mwr", "bs", "az-Arab", "az-IR"])
+# The patterns of the CLDR root: HH:mm, h:mm a and "{0} d".
+@pytest.mark.parametrize("tag", ["an", "mwl", "mwr", "az-IR"])
+def test_root_times_for_a_language_with_no_data(tag):
+    assert written_time(tag, 18, 30) == "18:30"
+    assert written_time(tag, 18, 30, clock="12h") == "6:30 PM"
+    assert written_day_period(tag, 9, 7) == "AM"
+    assert written_duration(tag, 26 * 3600) == "1 d 2:00:00"
+    with pytest.raises(UnsupportedForm):
+        written_date(tag, **XMAS)
+
+
+def test_bosnian_has_written_forms():
+    assert written_time("bs", 18, 30) == "18:30"
+    assert written_date("bs", **XMAS, width="long") == "24. decembar 2026."
+
+
+@pytest.mark.parametrize("tag", ["lb", "ltg", "gsw", "de-Cyrl"])
 def test_no_data(tag):
     with pytest.raises(UnsupportedForm):
         written_time(tag, 9, 7)
@@ -247,12 +332,16 @@ def test_no_data(tag):
         written_date(tag, **XMAS)
     with pytest.raises(UnsupportedForm):
         written_day_period(tag, 9, 7)
+    assert written_duration(tag, 90) == "1:30"
+    with pytest.raises(UnsupportedForm):
+        written_duration(tag, 86400)
 
 
 @pytest.mark.parametrize("call", [
     lambda: written_time("en", 24, 0),
     lambda: written_time("en", 9, 60),
     lambda: written_time("en", 9, second=5),
+    lambda: written_time("en", 9, 7, 5.6),
     lambda: written_time("en", 9, 7, clock="12"),
     lambda: written_date("en"),
     lambda: written_date("en", day=31, month=2),
@@ -306,19 +395,14 @@ def test_refused_durations():
     for seconds in (float("nan"), float("inf"), float("-inf")):
         with pytest.raises(ValueError):
             written_duration("en", seconds)
-    with pytest.raises(UnsupportedForm):
-        written_duration("mwl", 86400)
 
 
 def test_data_equals_a_fresh_build():
-    """The first run downloads the CLDR packages, 12 MB. With no network
-    the test skips, but not in CI."""
+    """The workflow "Written Data Check" runs this check with a download."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import written_data
-    try:
-        differs = written_data.differences()
-    except urllib.error.URLError:
-        if os.environ.get("CI"):
-            raise
-        pytest.skip("no network and no CLDR package in the cache")
-    assert differs == [], "run python tools/written_data.py write"
+    if not all(map(os.path.exists,
+                   map(written_data.cache_path, written_data.PACKAGES))):
+        pytest.skip("the CLDR packages are not in the cache")
+    assert written_data.differences() == [], \
+        "run python tools/written_data.py write"

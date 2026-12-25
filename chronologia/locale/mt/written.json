@@ -35,7 +35,7 @@
  "short_y": "{year}",
  "short_wd": "{day}, {abbreviated_weekday}",
  "short_dm": "{day:02}/{month:02}",
- "short_my": "{year}-{month:02}",
+ "short_my": "{month:02}/{year}",
  "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
  "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
  "abbreviated_d": "{day}",

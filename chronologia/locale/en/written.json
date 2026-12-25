@@ -1086,21 +1086,13 @@
     ]
    ],
    "short_dmy": "{year}-{month:02}-{day:02}",
-   "long_dmy": "{year} {long_month} {day}",
-   "long_wdmy": "{year} {long_month} {day}, {long_weekday}",
    "short_wd": "{day}, {abbreviated_weekday}",
    "short_dm": "{month:02}-{day:02}",
    "short_my": "{year}-{month:02}",
    "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
    "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
    "abbreviated_wd": "{day}, {abbreviated_weekday}",
-   "abbreviated_my": "{year} {abbreviated_month}",
-   "abbreviated_dmy": "{year} {abbreviated_month} {day}",
-   "abbreviated_wdm": "{abbreviated_month} {day}, {abbreviated_weekday}",
-   "abbreviated_wdmy": "{year} {abbreviated_month} {day}, {abbreviated_weekday}",
    "long_wd": "{day}, {long_weekday}",
-   "long_my": "{year} {long_month}",
-   "long_wdm": "{long_month} {day}, {long_weekday}",
    "long_month": [
     "𐐖𐐰𐑌𐐷𐐭𐐯𐑉𐐨",
     "𐐙𐐯𐐺𐑉𐐭𐐯𐑉𐐨",
@@ -1146,7 +1138,17 @@
     "𐐙𐑉𐐴",
     "𐐝𐐰𐐻",
     "𐐝𐐲𐑌"
-   ]
+   ],
+   "long_dmy": null,
+   "long_wdmy": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null
   },
   "Shaw": {
    "days": [
@@ -1165,21 +1167,13 @@
     ]
    ],
    "short_dmy": "{year}-{month:02}-{day:02}",
-   "long_dmy": "{year} {long_month} {day}",
-   "long_wdmy": "{year} {long_month} {day}, {long_weekday}",
    "short_wd": "{day}, {abbreviated_weekday}",
    "short_dm": "{month:02}-{day:02}",
    "short_my": "{year}-{month:02}",
    "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
    "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
    "abbreviated_wd": "{day}, {abbreviated_weekday}",
-   "abbreviated_my": "{year} {abbreviated_month}",
-   "abbreviated_dmy": "{year} {abbreviated_month} {day}",
-   "abbreviated_wdm": "{abbreviated_month} {day}, {abbreviated_weekday}",
-   "abbreviated_wdmy": "{year} {abbreviated_month} {day}, {abbreviated_weekday}",
    "long_wd": "{day}, {long_weekday}",
-   "long_my": "{year} {long_month}",
-   "long_wdm": "{long_month} {day}, {long_weekday}",
    "long_month": [
     "·𐑡𐑨𐑙𐑘𐑭𐑢𐑺𐑰",
     "·𐑓𐑧𐑚𐑘𐑵𐑢𐑺𐑰",
@@ -1225,7 +1219,17 @@
     "·𐑓𐑮",
     "·𐑕𐑨",
     "·𐑕𐑭"
-   ]
+   ],
+   "long_dmy": null,
+   "long_wdmy": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null
   }
  }
 }

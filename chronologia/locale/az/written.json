@@ -17,18 +17,34 @@
   "{hour:02}:{minute:02}:{second:02}"
  ],
  "12h": [
-  "{hour12} {period}",
-  "{hour12}:{minute:02} {period}",
-  "{hour12}:{minute:02}:{second:02} {period}"
+  "{period} {hour12}",
+  "{period} {hour12}:{minute:02}",
+  "{period} {hour12}:{minute:02}:{second:02}"
  ],
  "periods": [
   [
    0,
-   "AM"
+   "gecə"
+  ],
+  [
+   4,
+   "sübh"
+  ],
+  [
+   6,
+   "səhər"
   ],
   [
    12,
-   "PM"
+   "gündüz"
+  ],
+  [
+   17,
+   "axşamüstü"
+  ],
+  [
+   19,
+   "axşam"
   ]
  ],
  "short_dmy": "{day:02}.{month:02}.{year}",
@@ -117,23 +133,96 @@
   "B."
  ],
  "regions": {
+  "Arab": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}:{minute:02} {period}",
+    "{hour12}:{minute:02}:{second:02} {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "AM"
+    ],
+    [
+     12,
+     "PM"
+    ]
+   ],
+   "short_dmy": null,
+   "long_dmy": null,
+   "long_wdmy": null,
+   "short_d": null,
+   "short_m": null,
+   "short_y": null,
+   "short_wd": null,
+   "short_dm": null,
+   "short_my": null,
+   "short_wdm": null,
+   "short_wdmy": null,
+   "abbreviated_d": null,
+   "abbreviated_y": null,
+   "abbreviated_wd": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_d": null,
+   "long_y": null,
+   "long_wd": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null,
+   "long_m": null,
+   "long_w": null,
+   "abbreviated_m": null,
+   "abbreviated_w": null,
+   "short_w": null
+  },
+  "Arab-IQ": "Arab",
+  "Arab-TR": "Arab",
   "Cyrl": {
    "days": [
     "{0} d",
     "{0} d"
    ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}:{minute:02} {period}",
+    "{hour12}:{minute:02}:{second:02} {period}"
+   ],
    "periods": [
     [
      0,
-     "АМ"
+     "ҝеҹә"
+    ],
+    [
+     4,
+     "сүбһ"
+    ],
+    [
+     6,
+     "сәһәр"
     ],
     [
      12,
-     "ПМ"
+     "ҝүндүз"
+    ],
+    [
+     17,
+     "ахшамүстү"
+    ],
+    [
+     19,
+     "ахшам"
     ]
    ],
    "abbreviated_my": "{abbreviated_month}, {year}",
-   "long_my": "{year} {long_month}",
    "long_m": "{long_month_alone}",
    "abbreviated_w": "{abbreviated_weekday}",
    "short_w": "{abbreviated_weekday}",

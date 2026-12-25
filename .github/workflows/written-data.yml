@@ -1,0 +1,31 @@
+name: Written Data Check
+
+# The written.json files equal a fresh build from Unicode CLDR. The build
+# downloads the CLDR packages, so only a change of the files or the builder
+# starts it.
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'chronologia/locale/*/written.json'
+      - 'tools/written_data.py'
+      - '.github/workflows/written-data.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  written_data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/written_data.py check

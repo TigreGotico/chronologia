@@ -30,9 +30,20 @@ print(written_date("hu-HU", day=24, month=12, year=2026))   # 2026. 12. 24.
 
 ```python
 print(written_time("en-US", 9, 7, clock="24h"))   # 09:07
-print(written_time("de-DE", 9, 7, clock="12h"))   # 9:07 AM
+print(written_time("nl-NL", 9, 7, clock="12h"))   # 9:07 a.m.
 print(written_time("en-US", 9, 7, 5))             # 9:07:05 AM
 ```
+
+In Azerbaijani, German, Russian and Ukrainian, the 12-hour clock names the part of the day. CLDR has the words and the hours at which each one starts:
+
+```python
+print(written_time("de-DE", 18, 30, clock="12h"))   # 6:30 abends
+print(written_time("ru", 0, 5, clock="12h"))        # 12:05 ночи
+print(written_time("ru", 12, 5, clock="12h"))       # 12:05 дня
+print(written_time("az", 9, 7, clock="12h"))        # səhər 9:07
+```
+
+The time in Taiwan (`zh-TW`) has such words too. Every other language has its texts for AM and PM.
 
 With no minute, the function gives the hour alone, with the mark that the language puts there:
 
@@ -83,7 +94,14 @@ print(written_date("en-US", day=4, month=3, year=2026, order="DMY"))   # 4/3/202
 print(written_date("de-DE", day=4, month=3, year=2026, order="YMD"))   # 2026.03.04
 ```
 
-The other two widths have only the order of the language, because CLDR has no other form of them. Another order raises `UnsupportedForm`. Leave `order` out when `width` is not `"short"`.
+The other two widths take an order that the language has for a month name. English has two: the function takes the format of the tag, then the format of `en`, then the format of `en-001`, the English of the world.
+
+```python
+print(written_date("en-US", day=24, month=12, weekday=3, width="long", order="DMY"))   # Thursday, 24 December
+print(written_date("en-GB", day=24, month=12, weekday=3, width="long", order="MDY"))   # Thursday, December 24
+```
+
+Each other language has one order for a month name. An order that the language does not have raises `UnsupportedForm`.
 
 ## A length of time
 
@@ -100,13 +118,15 @@ print(written_duration("en", 26 * 3600))   # 1d 2:00:00
 print(written_duration("de", 26 * 3600))   # 1 T 2:00:00
 ```
 
-The sign for the days is the narrow unit of CLDR. It is the only part that depends on the language, so a language with no data also has each length below one day.
+The sign for the days is the narrow unit of CLDR. It is the only part that depends on the language, so each tag has the lengths below one day.
 
 ## Languages and regions
 
-The data covers each language that chronologia has a locale for, except three: CLDR has no data for Mirandese (`mwl`) and Marwari (`mwr`), and for Aragonese (`an`) it has only the values of the CLDR root. These languages raise `UnsupportedForm` for a date, a clock time and a length of one day or more.
+The data covers each language that chronologia reads, and Bosnian. CLDR has no data for Mirandese (`mwl`) and Marwari (`mwr`), and for Aragonese (`an`) and Azerbaijani in Arabic letters (`az-IR`) it has only the values of the CLDR root. These have the neutral formats of the root: `18:30`, `6:30 PM` and `1 d 2:00:00`, with the 24-hour clock by default. `written_date` raises `UnsupportedForm` for them. Occitan has the root order in its full date, so it has no date with a month name beside a day or a year. Its dates in digits and its names alone work.
 
-A region has its own format where CLDR has one: `en-GB`, `pt-BR`, `es-MX`, `fr-CA`. Another region reads as the language. A tag can name a script. The region gives the script when the tag does not: `zh-TW` reads as Traditional Chinese, and `sr-ME` reads as Serbian in Latin letters. A script that CLDR has no data for raises `UnsupportedForm`.
+A language that chronologia does not read, such as Luxembourgish (`lb`), raises `UnsupportedForm`.
+
+A region has its own format where CLDR has one: `en-GB`, `pt-BR`, `es-MX`, `fr-CA`. Another region reads as the language. A tag can name a script. The region gives the script when the tag does not: `zh-TW` reads as Traditional Chinese, and `sr-ME` reads as Serbian in Latin letters. A script that CLDR does not have for the language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import UnsupportedForm
@@ -115,16 +135,17 @@ print(written_date("sr", day=24, month=12, width="long"))        # 24. деце�
 print(written_date("sr-Latn", day=24, month=12, width="long"))   # 24. decembar
 
 try:
-    written_time("mwl", 9, 7)
+    written_time("lb", 9, 7)
 except UnsupportedForm as err:
-    print(err)   # mwl: no written time reading for this language
+    print(err)   # lb: no written time reading for this language
 ```
 
 ## Digits, spaces and direction marks
 
 - The digits are always 0 to 9, also where a country uses other digits, such as Egypt or Iran. To show other digits, translate the result: `text.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))`.
 - Each space is the usual space (U+0020). CLDR has a narrow no-break space (U+202F) before AM and PM, which some screen fonts do not have.
-- An Arabic date in digits has a right-to-left mark (U+200F) after the day and after the month. The mark makes the day stand on the right. It is not visible, but it counts in the length of the string.
+- An Arabic date in digits has a right-to-left mark (U+200F) after the day and after the month. The mark makes the day stand on the right. It is not visible, but it counts in the length of the string. A Hebrew hour alone on the 12-hour clock starts with the same mark.
+- In Arabic, Persian and Hebrew, show the text in a right-to-left paragraph. In a left-to-right paragraph, a part of the day or a weekday can stand on the wrong side of the digits.
 - The year has all its digits. CLDR has a two-digit year in the short format of many locales.
 - The calendar is the Gregorian calendar in every locale.
 
@@ -137,9 +158,9 @@ python tools/written_data.py write   # write the files
 python tools/written_data.py check   # exit 1 when a file differs from CLDR
 ```
 
-Do not edit the files by hand: a test compares them with a fresh build.
+Do not edit the files by hand. A workflow compares them with a fresh build when a pull request changes them.
 
-A short date is the short date format of CLDR with a full year. A date with fewer parts is the CLDR format for those parts. Where CLDR did not fill a format for a language, it gives the format of its root, which puts the month before the day. Hausa has `24/12/2026` for the full date and `12/24` for the day and the month. In that case the builder takes the full date and removes the year, so the day and the month have one order in a language.
+A short date is the short date format of CLDR with a full year. A date with fewer parts is the CLDR format for those parts. Where CLDR did not fill a format for a language, it gives the format of its root, which puts the month before the day. Hausa has `24/12/2026` for the full date and `12/24` for the day and the month. In that case the builder makes the format from the full date, so the day and the month have one order in a language.
 
 The clock of a locale is the clock of its short time format. Kabyle has the 12-hour clock in CLDR.
 
