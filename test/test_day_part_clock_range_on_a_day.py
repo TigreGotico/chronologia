@@ -11,8 +11,6 @@ import pytest
 from chronologia import extract_timespan
 from chronologia.events import extract_event
 from chronologia.extract import timespan
-
-
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 
 #: Tuesday 27 June 2017, 13:04
@@ -108,7 +106,6 @@ def test_friday_from_ten_to_the_midnight_that_ends_it(lang, text):
 ])
 def test_the_day_and_the_range(lang, text, start, end, remainder):
     assert _read(lang, text) == (start, end, remainder)
-
 
 
 @pytest.mark.parametrize("lang, text", [
