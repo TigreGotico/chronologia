@@ -2448,7 +2448,7 @@ def _recur_ctx(text, lang, anchor):
         rel_markers=spec.rel_markers,
         until_words=set(C.get("until", ())),
         before_words=set(C.get("before", ())),
-        infinitive_words=set(C.get("infinitive", ())),
+        infinitive_words=spec.infinitive_words,
         for_words=set(C.get("recur_for", ())),
         at_words=set(C.get("at", ())),
         weekend_word=set(C.get("weekend", ())),

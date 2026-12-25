@@ -2228,7 +2228,7 @@ def _clock_head(sub, spec):
 def _names_part_of_today(tokens, spec):
     """Whether ``tokens`` name a part of today: "tonight", "this evening", sv
     "i kväll"."""
-    today = spec.daypart_today_words | set(spec.connectors.get("tonight", ()))
+    today = spec.daypart_today_words | spec.tonight_words
     # the "i" of "i dag"
     openers = {d.split()[0] for d in spec.named_days if len(d.split()) == 2} \
         | {w for w, shift in spec.rel_markers.items() if shift == 0}
