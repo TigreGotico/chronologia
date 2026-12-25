@@ -225,6 +225,9 @@ def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
     # a day before the right clock dates the right end only
     ("pt", "desde as 14:00 até ao dia 14 às 16:00",
      datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), ""),
+    # but the midnight that ends the day gives it to the start
+    ("en", "from 20:00 until christmas at 12 at night",
+     datetime(2026, 12, 25, 20), datetime(2026, 12, 26, 0, 1), ""),
     ("en", "from 14:00 until christmas at 16:00",
      datetime(2026, 11, 22, 14), datetime(2026, 12, 25, 16, 1), ""),
     # so does a day that moves with the anchor
@@ -358,6 +361,15 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
      (datetime(2026, 12, 14, 20), datetime(2026, 12, 14, 22, 1), "dinner")),
     ("en", "from the 3rd at 14:00 to 16:00 on the 14th",
      (datetime(2026, 12, 3, 14), datetime(2026, 12, 14, 16, 1), "")),
+    # a night that starts on the named day
+    ("en", "from 10 to 2 at night on the 14th",
+     (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
+    ("en", "from 10 at night to 2 on the 14th",
+     (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
+    ("en", "from 8pm to 12 at night on friday",
+     (datetime(2026, 11, 27, 20), datetime(2026, 11, 28, 0, 1), "")),
+    ("de", "von 22 Uhr bis 2 Uhr nachts an Weihnachten",
+     (datetime(2026, 12, 25, 22), datetime(2026, 12, 26, 2, 1), "")),
     *[(lang, text,
        (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
       for lang, text in [

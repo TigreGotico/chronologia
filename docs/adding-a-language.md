@@ -187,6 +187,10 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
+| `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
+| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
+| `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
+| `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
 | `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). The number after them is then no part of a length: `extract_duration` reads *klokken er fem en halv time* as 30 minutes, not five and a half hours. The file does not make the clock itself read |
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 
@@ -258,7 +262,8 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `bare_half_to` | "half nine" means **8:30** (German/Dutch/Scandinavian: the half *before* nine, "halb neun") |
 | `bare_quarter_to` | a bare quarter counts *toward* the coming hour (Hungarian/Estonian: "quarter nine" = 8:15) |
 | `lone_twelve_noon` | a lone spoken twelve with no am/pm word and no part of the day is noon, not the next of noon and midnight (ruling 17). German sets it: "um 12 Uhr" is 12:00. A night word still gives midnight ("um zwölf Uhr nachts") |
-| `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German and French set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
+| `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German, French, Spanish, Catalan and Galician set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
+| `clock_word_minutes_24h` | the 24-hour count of `clock_word_24h` also covers minutes with a "past" word after the clock word. Catalan sets it: "les vuit hores i cinc minuts" is 08:05 |
 | `landmark_minute_closes` | minutes with no direction word after a named hour are read only at the end of a phrase. French sets it: "à midi deux amis" names noon |
 | `landmark_dir_minute_closes` | the same for minutes with a direction word. Italian sets it: "a mezzogiorno e venti persone" names noon |
 | `toward_hour_12h` | in a toward-the-hour system, renames the hour before one as *twelve* on the toward-hour path. A bare "half toward one" still resolves to the next of 00:30 and 12:30, whichever comes first after the anchor (ruling 17). The locales Slovenian, Russian, Polish and Czech set it |

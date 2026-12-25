@@ -718,6 +718,10 @@ class Tokenizer:
                            trailing_symbol=(
                                t.char_end is not None
                                and low[t.char_end:].lstrip(" ")[:1] in _SYMBOLS),
+                           trailing_percent=(
+                               t.char_end is not None
+                               and low[t.char_end:t.char_end + 3]
+                               .lstrip().startswith("%")),
                            upper=(mixed_case and t.char_end is not None
                                   and text[t.char_start:t.char_end].isupper()))
                      for i, t in enumerate(tokens))
