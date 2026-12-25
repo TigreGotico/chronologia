@@ -315,13 +315,93 @@ def test_hour_24_of_a_rule_ends_the_day_2057():
     assert (rule.byday, rule.byhour) == (((None, 1),), (0,))
 
 
-@pytest.mark.xfail(strict=True, reason="#2057: said at 13:04, both ends are "
-                                       "the next midnight")
-def test_range_of_a_whole_day_2057():
-    # the next 00:00 to the end of that day, as "de 8 a 17" is the next day
-    span = extract_timespan("de 00:00 a 24:00", "es", AFTERNOON).span
+@pytest.mark.parametrize("lang,text,start,end", [
+    # said on Tuesday 2017-06-27 at 13:04; 24:00 is the end of the named day
+    ("en", "saturday from 24:00 to 2:00", (2017, 7, 2, 0), (2017, 7, 2, 2, 1)),
+    ("en", "june 5 from 24:00 to 6:00", (2018, 6, 6, 0), (2018, 6, 6, 6, 1)),
+    ("en", "friday between 24:00 and 2:00",
+     (2017, 7, 1, 0), (2017, 7, 1, 2, 1)),
+    ("de", "Freitag zwischen 24 und 2 Uhr",
+     (2017, 7, 1, 0), (2017, 7, 1, 2, 1)),
+    ("en", "monday from 24:00 to 6:00", (2017, 7, 4, 0), (2017, 7, 4, 6, 1)),
+    # the day after the two clocks dates the first one, as in "from 22:00 to
+    # 06:00 on monday"
+    ("en", "from 24:00 to 06:00 on monday",
+     (2017, 7, 4, 0), (2017, 7, 4, 6, 1)),
+    ("de", "von 24 bis 2 Uhr am Freitag",
+     (2017, 7, 1, 0), (2017, 7, 1, 2, 1)),
+    # an end at 24:00 is on the 24-hour clock, so the start is too
+    ("en", "today from 9 to 24:00", (2017, 6, 27, 9), (2017, 6, 28, 0, 1)),
+    ("en", "friday from 8 to 24:00", (2017, 6, 30, 8), (2017, 7, 1, 0, 1)),
+    ("en", "from 9 to 24:00", (2017, 6, 27, 9), (2017, 6, 28, 0, 1)),
+    ("en", "from 9 to 24:00 on friday", (2017, 6, 30, 9), (2017, 7, 1, 0, 1)),
+    ("en", "from 10 to 24:00", (2017, 6, 27, 10), (2017, 6, 28, 0, 1)),
+    ("en", "between 9 and 24:00", (2017, 6, 27, 9), (2017, 6, 28, 0, 1)),
+    ("en", "from 6 to 24:00 on june 5", (2018, 6, 5, 6), (2018, 6, 6, 0, 1)),
+    ("es", "de 9 a 24:00", (2017, 6, 27, 9), (2017, 6, 28, 0, 1)),
+    ("de", "von 12 bis 24 Uhr", (2017, 6, 27, 12), (2017, 6, 28, 0, 1)),
+    ("de", "Montag von 9 bis 24 Uhr", (2017, 7, 3, 9), (2017, 7, 4, 0, 1)),
+    ("en", "from 10 to 12 in the evening",
+     (2017, 6, 27, 22), (2017, 6, 28, 0, 1)),
+    # a day until its own end
+    ("de", "morgen bis 24 Uhr", (2017, 6, 28, 0), (2017, 6, 29, 0, 1)),
+    ("nl", "maandag tot 24:00", (2017, 7, 3, 0), (2017, 7, 4, 0, 1)),
+    ("fr", "lundi jusqu'à 24h", (2017, 7, 3, 0), (2017, 7, 4, 0, 1)),
+    ("es", "de 00:00 a 24:00", (2017, 6, 28, 0), (2017, 6, 29, 0, 1)),
+    ("en", "from monday 24:00 to friday 6:00",
+     (2017, 7, 4, 0), (2017, 7, 7, 6, 1)),
+])
+def test_hour_24_in_a_range(lang, text, start, end):
+    got = extract_timespan(text, lang, AFTERNOON)
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        datetime(*start), datetime(*end), "")
+
+
+def test_hour_24_before_a_range_end_on_the_next_day():
+    got = extract_timespan("Sperrung ab Montag, 24 Uhr, bis Dienstag, 6 Uhr",
+                           "de", AFTERNOON)
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        datetime(2017, 7, 4), datetime(2017, 7, 4, 6, 1), "Sperrung")
+
+
+@pytest.mark.parametrize("anchor", [ANCHOR, AFTERNOON])
+@pytest.mark.parametrize("lang,text", [
+    ("da", "i aften klokken 24"), ("sv", "i kväll klockan 24"),
+    ("nb", "i kveld klokken 24"), ("nn", "i kveld klokka 24"),
+])
+def test_hour_24_after_this_evening(lang, text, anchor):
+    midnight = anchor.replace(hour=0, minute=0) + timedelta(days=1)
+    assert read(text, lang, anchor)[0] == midnight
+
+
+def test_hours_after_the_end_of_a_day():
+    # Monday 2017-07-03 at 24:00 and two hours
+    assert read("2 hours after monday at 24:00", "en", AFTERNOON) == (
+        datetime(2017, 7, 4, 2), "")
+
+
+@pytest.mark.xfail(strict=True, reason="#2057: a part of the day before a "
+                                       "range does not reach its hours")
+@pytest.mark.parametrize("text,end", [
+    ("tonight from 8 to 23:00", datetime(2017, 6, 27, 23, 1)),
+    ("tonight from 8 to 24:00", datetime(2017, 6, 28, 0, 1)),
+])
+def test_part_of_the_day_before_a_range_2057(text, end):
+    span = extract_timespan(text, "en", AFTERNOON).span
     assert (span.start_datetime, span.end_datetime) == (
-        datetime(2017, 6, 28), datetime(2017, 6, 29, 0, 1))
+        datetime(2017, 6, 27, 20), end)
+
+
+@pytest.mark.xfail(strict=True, reason="#2057: the day after two clocks does "
+                                       "not reach the first one")
+@pytest.mark.parametrize("text,end", [
+    ("das 20 às 23 horas de segunda-feira", datetime(2017, 7, 3, 23, 1)),
+    ("das 20 às 24 horas de segunda-feira", datetime(2017, 7, 4, 0, 1)),
+])
+def test_portuguese_range_with_the_day_after_it_2057(text, end):
+    span = extract_timespan(text, "pt", AFTERNOON).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2017, 7, 3, 20), end)
 
 
 @pytest.mark.xfail(strict=True, reason="#2057")

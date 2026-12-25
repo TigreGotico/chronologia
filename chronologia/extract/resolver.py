@@ -517,7 +517,7 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                     or new_start.replace(tzinfo=None).datetime()
                     < anchor.replace(tzinfo=None))):
             new_start = new_start + timedelta(days=1)
-    elif (anchor is not None and not midnight
+    elif (anchor is not None and new_hour
           and new_start.date() == anchor.date() + timedelta(days=1)):
         today = new_start.replace(year=anchor.year, month=anchor.month,
                                   day=anchor.day)
