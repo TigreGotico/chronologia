@@ -11,6 +11,7 @@ from numtag import Kind, Reason as NumberReason
 from chronologia.extract import tokenizer
 from chronologia.calendars import CALENDARS
 from chronologia.extract.compiler import CompiledSpec
+from chronologia.extract.era_names import name_joins
 from chronologia.extract.model import (LangSpec, Match, Reason, SlotElement,
                                            Token)
 
@@ -744,6 +745,14 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
                 consider(_walk(elements, tokens, ei + 1, ti + 2, spec, bound))
     else:
         consumed = _connector_span(el.name, tokens, ti, spec)
+        if (consumed and el.name == "bc"
+                and _connector_span("bc_name", tokens, ti, spec) == consumed
+                and not name_joins(
+                    tokens, ti, ti + consumed, ei == 0,
+                    spec.connectors.get("at", frozenset())
+                    - spec.connectors.get("in", frozenset()),
+                    spec.connectors.get("article", frozenset()))):
+            consumed = 0
         # "Wake me at 7. This evening I go out": a today word in the next
         # sentence does not join the clock before it.
         if consumed and not (el.name == "thisdeixis"
