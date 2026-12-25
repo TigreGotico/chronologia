@@ -569,11 +569,16 @@ def _table_entry(minute: int, table: list) -> dict:
     raise ValueError(f"no phrase entry for minute {minute}")
 
 
-def _entry_text(entry: dict, hour: int, shown: int, rules: dict) -> str:
+def _entry_text(entry: dict, hour: int, shown: int, rules: dict,
+                tag: str) -> str:
     """The template of a table entry at the hour."""
     text = entry["named"] if "named" in entry \
         and _named_hour(hour, rules) else entry["text"]
-    return entry.get("hour_texts", {}).get(str(shown), text)
+    text = entry.get("hour_texts", {}).get(str(shown), text)
+    if text is None:
+        raise UnsupportedForm(tag, "time", f"at=True and the hour {shown} in"
+                              f" the entry {entry}")
+    return text
 
 
 def _on_the_hour(speak: str, phrase: dict, tag: str) -> str:
@@ -596,11 +601,8 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
         if value in entry.get(key, ()):
             raise UnsupportedForm(tag, "time", f"the phrase style at {hour}:"
                                   f"{minute:02}, which names the hour {value}")
-    if entry["text"] is None:
-        raise UnsupportedForm(tag, "time", f"at=True and the phrase style at"
-                              f" {hour}:{minute:02}")
     words = _Words(hour, minute, entry, tag, rules)
-    speak = _entry_text(entry, hour, shown, rules).format_map(words)
+    speak = _entry_text(entry, hour, shown, rules, tag).format_map(words)
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and not words.named:
@@ -610,7 +612,8 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
         speak = f"{word} {speak}" if rules.get("period_first") \
             else f"{speak} {word}"
     held = "article" in words or "article_next" in words
-    return speak, None if held else words.lead
+    # A text of "hour_texts" can name its hour with no field.
+    return speak, None if held else words.lead or shown
 
 
 def _phrase(hour: int, minute: int, period: bool, tag: str,
@@ -662,7 +665,7 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
-        return _entry_text(entry, hour, shown, rules).format_map(
+        return _entry_text(entry, hour, shown, rules, tag).format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
     if speak is None:

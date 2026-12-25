@@ -119,6 +119,27 @@ def test_unknown_spoken_keys_are_flagged():
         "[xx-YY] unknown phrase key 'endings'"]
 
 
+def test_unknown_keys_of_the_at_form_are_flagged():
+    phrase = {"table": [{"at": [0], "text": "{hour}"}]}
+    rules = {
+        "phrase": phrase,
+        "at_form": {"templates": {"noon": "at {}"}, "refuse_minute": [1],
+                    "entries": {"{hour}": {"case": "locative"},
+                                "half {next}": {"text": None}},
+                    "digits": {"table": [{"at": [0], "txt": "{hour}"}]}},
+        "regions": {"xx-YY": {"at_form": {"template": {"default": "at {}"}}},
+                    "xx-ZZ": {"at_form": {"templates": {"default": "at {}"},
+                                          "entries": {"{hour}": {}}}}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown at_form key 'refuse_minute'",
+        "[xx] at_form.templates has no 'default'",
+        "[xx] at_form entry '{hour}' has unknown key 'case'",
+        "[xx] at_form entry 'half {next}' is not in phrase.table",
+        "[xx] at_form.digits.table entry 0 has unknown key 'txt'",
+        "[xx-YY] unknown at_form key 'template'",
+        "[xx-YY] at_form.templates has no 'default'"]
+
+
 @pytest.mark.parametrize("path", sorted(Path(LOCALE_DIR).glob("*/spoken.json")),
                          ids=lambda path: path.parent.name)
 def test_every_spoken_file_has_known_keys(path):
