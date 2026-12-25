@@ -35,7 +35,7 @@ clock grammar has nowhere to bind them -- a MINUTE slot only ever reaches the
 resolver alongside a CLOCKDIR, which this construction does not have.  The
 minute run is fused into the hour here instead, into one ``HH:MM`` clock
 literal the grammar reads verbatim, mirroring the Vietnamese additive-minute
-fold (:mod:`chronologia.extract.numfold_vietnamese`) for the same reason: the
+fold (:mod:`chronologia.extract.numlayer_vi`) for the same reason: the
 alternative is a minute count silently dropped from the answer.
 
 Sources: en.wiktionary.org, Category:Tagalog cardinal numbers (each cardinal
