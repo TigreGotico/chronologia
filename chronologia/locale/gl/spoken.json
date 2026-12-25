@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: RAG, Dicionario (Papers: Languages/Iberian/Galician/rag_dicionario_madrugada.html, rag_dicionario_punto.html), 'Chegou á unha da madrugada', 'Chegou ás sete en punto'; EGAP, 'a sesión abriuse ás dezaoito horas'.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for gl.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for gl, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for gl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions of days is refused: no source here gives its wording. The numbers are numtag's. CLDR gives no gender for gl: día, minuto and segundo are masculine and hora is feminine (en.wiktionary, Galician entries).",
@@ -111,6 +112,9 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_form": {
+  "templates": {"unha": "á {}", "default": "ás {}"}
  },
  "duration": {
   "units": {

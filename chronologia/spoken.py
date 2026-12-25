@@ -76,6 +76,38 @@ def _rules(tag: str, form: str) -> tuple:
     return rules, key
 
 
+@lru_cache(maxsize=None)
+def _at_rules(tag: str) -> dict:
+    """The writer data with the changes of "at_form" over it: the hour that a
+    preposition governs, and the phrases that change with it."""
+    rules, _ = _rules(tag, "time")
+    if "at_form" not in rules:
+        raise UnsupportedForm(tag, "time", "at=True")
+    form = rules["at_form"]
+    rules = {**rules, "hour_words": {**rules.get("hour_words", {}),
+                                     **form.get("hour_words", {})}}
+    if "digits" in form:
+        rules["digits"] = {**rules["digits"], **form["digits"]}
+    if "entries" in form:
+        table = [{**entry, **form["entries"].get(entry["text"], {})}
+                 for entry in rules["phrase"]["table"]]
+        rules["phrase"] = {**rules["phrase"], "table": table}
+    return rules
+
+
+def _with_preposition(tag: str, speak: str, lead: Optional[int],
+                      templates: dict) -> str:
+    """The reading in the template of the whole reading, of a phrase that no
+    hour leads ("un cuarto para las diez"), of its first word, or "default"."""
+    first = speak.partition(" ")[0]
+    keys = (speak, first, "default") if lead is not None \
+        else (speak, "phrase", "default")
+    template = next(templates[key] for key in keys if key in templates)
+    if template is None:
+        raise UnsupportedForm(tag, "time", f"at=True with {speak!r}")
+    return template.format(speak)
+
+
 def writes(tag: str) -> bool:
     """True when chronologia has a date, a time and a year writer for the tag."""
     try:
@@ -469,11 +501,16 @@ def _table_entry(minute: int, table: list) -> dict:
     raise ValueError(f"no phrase entry for minute {minute}")
 
 
-def _entry_text(entry: dict, hour: int, shown: int, rules: dict) -> str:
+def _entry_text(entry: dict, hour: int, shown: int, rules: dict,
+                tag: str) -> str:
     """The template of a table entry at the hour."""
     text = entry["named"] if "named" in entry \
         and _named_hour(hour, rules) else entry["text"]
-    return entry.get("hour_texts", {}).get(str(shown), text)
+    text = entry.get("hour_texts", {}).get(str(shown), text)
+    if text is None:
+        raise UnsupportedForm(tag, "time", f"at=True and the hour {shown} in"
+                              f" the entry {entry}")
+    return text
 
 
 def _on_the_hour(speak: str, phrase: dict, tag: str) -> str:
@@ -497,7 +534,7 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
             raise UnsupportedForm(tag, "time", f"the phrase style at {hour}:"
                                   f"{minute:02}, which names the hour {value}")
     words = _Words(hour, minute, entry, tag, rules)
-    speak = _entry_text(entry, hour, shown, rules).format_map(words)
+    speak = _entry_text(entry, hour, shown, rules, tag).format_map(words)
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and not words.named:
@@ -507,7 +544,8 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
         speak = f"{word} {speak}" if rules.get("period_first") \
             else f"{speak} {word}"
     held = "article" in words or "article_next" in words
-    return speak, None if held else words.lead
+    # A text of "hour_texts" can name its hour with no field.
+    return speak, None if held else words.lead or shown
 
 
 def _phrase(hour: int, minute: int, period: bool, tag: str,
@@ -559,7 +597,7 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
-        return _entry_text(entry, hour, shown, rules).format_map(
+        return _entry_text(entry, hour, shown, rules, tag).format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
     if speak is None:
@@ -598,7 +636,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
                 second: Optional[int] = None, *, clock: str = "24h",
                 style: str = "digits", period: bool = False,
                 case: Optional[str] = None,
-                standalone: bool = False) -> str:
+                standalone: bool = False, at: bool = False) -> str:
     """The spoken form of a clock time.
 
     ``style`` is "digits" (the clock as numbers), "units" (where the language has it, with the words
@@ -606,9 +644,20 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
     reading). ``period`` says the part of the day on the 12h clock.
     ``standalone`` gives the form that fills a sentence slot with no word
     before it: "las siete y cinco".
+    ``at`` gives the form that says when something happens, with its
+    preposition or its case: "a las siete y cinco", "hét órakor". It takes no
+    ``standalone`` and no ``case``.
     """
+    if at and (standalone or case is not None):
+        raise ValueError("at takes no standalone and no case")
     speak, lead, rules = _time(tag, hour, minute, second, clock, style,
-                               period, case)
+                               period, case, at)
+    if at:
+        if minute in rules["at_form"].get("refuse_minutes", ()):
+            raise UnsupportedForm(tag, "time", f"at=True with the minute"
+                                  f" {minute}")
+        return _with_preposition(tag, speak, lead,
+                                 rules["at_form"]["templates"])
     articles = rules.get("time_article")
     # hour_names is keyed by the 24-hour number, as hour is. A reading led
     # by a named hour takes no article: Mirandese meidie, meia nuite.
@@ -621,9 +670,12 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
 
 
 def _time(tag: str, hour: int, minute: int, second: Optional[int],
-          clock: str, style: str, period: bool, case: Optional[str]) -> tuple:
+          clock: str, style: str, period: bool, case: Optional[str],
+          at: bool) -> tuple:
     """The reading, the hour number that leads it, and the rules."""
     rules, base = _rules(tag, "time")
+    if at:
+        rules = _at_rules(tag)
     if not 0 <= hour <= 23 or not 0 <= minute <= 59 \
             or (second is not None and not 0 <= second <= 59):
         shown = f"{hour}:{minute:02}" + (

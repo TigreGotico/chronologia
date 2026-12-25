@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: Oxford Advanced Learner's Dictionary (Papers: Languages/Germanic/English/oald_past_preposition.html, oald_midnight_1.html, oald_noon_1.html), 'We arrived at two o'clock and left at ten past', 'They had to leave at midnight', 'at noon'; Cambridge Dictionary, 'half', 'meet you at half past nine'.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for en.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for en, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for en; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
@@ -284,6 +285,9 @@
     "day month": "of"
    }
   }
+ },
+ "at_form": {
+  "templates": {"default": "at {}"}
  },
  "duration": {
   "units": {

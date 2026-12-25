@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: Ciberdúvidas answer 38623 (Papers: Languages/Portuguese/Orthography and Dictionaries/ciberduvidas-minutos-para-a-hora-a-um-quarto-para-38623.html), «à uma hora / às duas horas / ao meio-dia / à meia-noite»; answer 30136, «Cheguei a casa à meia-noite e vinte»; FLiP DID 1881, 'às zero horas' in Portugal and 'à zero hora' in Brazil.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pt, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pt; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Ciberdúvidas da Língua Portuguesa, 'O de em «um milhão de carros»'). The numbers are numtag's.",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'quinta-feira, vinte e oito de março de dois mil e vinte e quatro'.",
@@ -53,8 +54,14 @@
     "fractions": {"30": "e meia"},
     "noon_fractions": {"30": "e meio"},
     "on_the_hour": "em ponto"
+   },
+   "at_form": {
+    "templates": {"uma": "à {}", "zero": "à {}", "meia-noite": "à {}", "meio-dia": "ao {}", "default": "às {}"}
    }
   }
+ },
+ "at_form": {
+  "templates": {"uma": "à {}", "meia-noite": "à {}", "meio-dia": "ao {}", "default": "às {}"}
  },
  "duration": {
   "units": {

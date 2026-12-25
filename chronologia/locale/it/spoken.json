@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: Accademia della Crusca, consulenza 236 'Alle una o all'una?' (Papers: Languages/Romance/Italian/crusca_alle_una_all_una_236.html), which prefers 'all'una'; Treccani Vocabolario, 'mattina', 'alle otto, alle dieci della (o di) m.'; Crusca consulenza 2968 (dates-times/crusca_2968.html), 'a mezzogiorno e trenta', 'a mezzanotte e trenta', 'alle zero e trenta'.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for it, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for it; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'di' before the noun, as milione is a noun (Treccani, Vocabolario, 'milione': 'la città ha superato i quattro milioni di abitanti'). The numbers are numtag's. One hour is 'un'ora', the article elided before the vowel (Treccani, Enciclopedia dell'Italiano, 'elisione').",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'giovedì, ventotto marzo duemilaventiquattro'.",
@@ -39,6 +40,9 @@
   "before_minutes": [45],
   "fractions": {"15": "e un quarto", "30": "e mezza", "-15": "meno un quarto"},
   "on_the_hour": ""
+ },
+ "at_form": {
+  "templates": {"una": "all'{}", "mezzogiorno": "a {}", "mezzanotte": "a {}", "default": "alle {}"}
  },
  "duration": {
   "units": {
