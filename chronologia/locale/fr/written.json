@@ -1,0 +1,198 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0}j",
+  "{0}j"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02} h",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{day:02}/{month:02}/{year}",
+ "long_dmy": "{day} {long_month} {year}",
+ "long_wdmy": "{long_weekday} {day} {long_month} {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{day:02}/{month:02}",
+ "short_my": "{month:02}/{year}",
+ "short_wdm": "{abbreviated_weekday} {day:02}/{month:02}",
+ "short_wdmy": "{abbreviated_weekday} {day:02}/{month:02}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday} {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday} {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday} {day} {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre"
+ ],
+ "long_weekday": [
+  "lundi",
+  "mardi",
+  "mercredi",
+  "jeudi",
+  "vendredi",
+  "samedi",
+  "dimanche"
+ ],
+ "abbreviated_month": [
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc."
+ ],
+ "abbreviated_weekday": [
+  "lun.",
+  "mar.",
+  "mer.",
+  "jeu.",
+  "ven.",
+  "sam.",
+  "dim."
+ ],
+ "regions": {
+  "BE": {
+   "short_dmy": "{day}/{month:02}/{year}"
+  },
+  "CA": {
+   "24h": [
+    "{hour:02} h",
+    "{hour:02} h {minute:02}",
+    "{hour:02} h {minute:02} min {second:02} s"
+   ],
+   "12h": [
+    "{hour12} h {period}",
+    "{hour12} h {minute:02} {period}",
+    "{hour12} h {minute:02} min {second:02} s {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "short_dmy": "{year}-{month:02}-{day:02}",
+   "short_dm": "{month:02}-{day:02}",
+   "short_my": "{year}-{month:02}",
+   "short_wdm": "{abbreviated_weekday} {month:02}-{day:02}",
+   "short_wdmy": "{abbreviated_weekday} {year}-{month:02}-{day:02}",
+   "abbreviated_month": [
+    "janv.",
+    "févr.",
+    "mars",
+    "avr.",
+    "mai",
+    "juin",
+    "juill.",
+    "août",
+    "sept.",
+    "oct.",
+    "nov.",
+    "déc."
+   ]
+  },
+  "CH": {
+   "short_dmy": "{day:02}.{month:02}.{year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_dm": "{day:02}.{month:02}.",
+   "short_my": "{month:02}.{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}.{month:02}.",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}.{month:02}.{year}",
+   "long_wdm": "{long_weekday}, {day} {long_month}"
+  },
+  "CM": {
+   "periods": [
+    [
+     0,
+     "mat."
+    ],
+    [
+     12,
+     "soir"
+    ]
+   ]
+  },
+  "DJ": {
+   "clock": "12h"
+  },
+  "DZ": "DJ",
+  "MA": {
+   "abbreviated_month": [
+    "jan.",
+    "fév.",
+    "mar.",
+    "avr.",
+    "mai",
+    "jui.",
+    "juil.",
+    "août",
+    "sept.",
+    "oct.",
+    "nov.",
+    "déc."
+   ]
+  },
+  "MR": "DJ",
+  "SY": "DJ",
+  "TD": "DJ",
+  "TN": "DJ",
+  "VU": "DJ"
+ }
+}

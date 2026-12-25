@@ -34,6 +34,14 @@ Both endpoints resolve in the **same** frame: the future preference is applied t
 
 A cross-year span like "from december 28 to january 3" simply rolls the *end* into the following year so it never inverts. Any endpoint that resolves to a date works. Bare dates, dates with years and holidays ("from christmas to new year's day") all compose, in dash form too ("july 20 - july 25").
 
+**A day after two clocks dates both**. "from 14:00 to 16:00 on the 14th" starts and ends on the 14th, and "from 22:00 to 2:00 on the 14th" ends on the 15th. The day dates the right end only in three cases:
+
+- The day is before the right clock: "from 14:00 until christmas at 16:00". When that clock is the midnight that ends the day, the range starts on the day too: "from 20:00 until christmas at 12 at night".
+- The day moves with the anchor: "from 10pm to 6am tomorrow". A range that ends at midnight still starts on that day: "from 10 to 12 in the evening tomorrow".
+- The left end has a day of its own: "from tonight at 8 to 4pm on the 14th" starts today.
+
+A left end with another word beside its clock ("from about 9am to 5pm on the 14th") does not take the day ([#1962](https://github.com/TigreGotico/chronologia/issues/1962)).
+
 Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name. A clock is one minute wide, so "10am" ends at 10:01:
 
 ```python

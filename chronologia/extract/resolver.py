@@ -12,6 +12,8 @@ from decimal import Decimal
 from datetime import date, datetime, timedelta
 from typing import Optional
 
+from numtag import Reason as NumberReason
+
 from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
                                    _days_in_month, civil_add)
 from chronologia.extract.impossible import (bad_day, decline, no_such, ordinal,
@@ -1949,6 +1951,16 @@ class Resolver:
 
         if match.slots.get("BDAY") is not None:
             return self._scoped_business_day(match, anchor, n, jurisdiction)
+
+        # "un día de marzo": an article before "day" is no ordinal
+        ord_tok = match.slots.get("ORD")
+        unit_tok = match.slots.get("UNIT") or match.slots.get("SEL_UNIT")
+        if (ord_tok is not None and not ord_tok.ordinal
+                and unit_tok is not None
+                and self.spec.units.get(unit_tok.text) == "day"
+                and ord_tok.mention is not None
+                and NumberReason.ARTICLE in ord_tok.mention.reasons):
+            return None
 
         wd_tok = match.slots.get("WEEKDAY")
         if wd_tok is not None:                      # nth weekday of a month

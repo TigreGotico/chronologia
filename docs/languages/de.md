@@ -171,13 +171,13 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 00:00): `am 0. januar` gives 2018-01-01 00:00 to 2018-02-01 00:00 and `am 0.` left over. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `ein Tag im März` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
-
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `am 14. und 15. Mai` gives 2027-05-15 00:00 to 2027-05-16 00:00 and `am 14. und` left over. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
 - A range with a shared month or unit drops the unrelated words from the remainder. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `xx 3. bis 10. Juli` gives 2017-07-03 00:00 to 2017-07-11 00:00. [#1351](https://github.com/TigreGotico/chronologia/issues/1351)
 
 - A range reading crosses a full stop. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `Wir treffen uns am Montag. Der Bericht ist bis Freitag fällig.` gives 2017-07-03 00:00 to 2017-07-08 00:00 and `Wir treffen uns Der Bericht ist fällig` left over. [#1352](https://github.com/TigreGotico/chronologia/issues/1352)
+
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `von 14:00 bis 16:00 am 14.` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `am 14.` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

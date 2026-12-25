@@ -1,0 +1,135 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0}día",
+  "{0}díes"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{day}/{month}/{year}",
+ "long_dmy": "{day} {long_month} de {year}",
+ "long_wdmy": "{long_weekday}, {day} {long_month} de {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+ "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month_alone} de {year}",
+ "long_wdm": "{long_weekday}, {day} {long_month}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month_alone}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "de xineru",
+  "de febreru",
+  "de marzu",
+  "d’abril",
+  "de mayu",
+  "de xunu",
+  "de xunetu",
+  "d’agostu",
+  "de setiembre",
+  "d’ochobre",
+  "de payares",
+  "d’avientu"
+ ],
+ "long_month_alone": [
+  "xineru",
+  "febreru",
+  "marzu",
+  "abril",
+  "mayu",
+  "xunu",
+  "xunetu",
+  "agostu",
+  "setiembre",
+  "ochobre",
+  "payares",
+  "avientu"
+ ],
+ "long_weekday": [
+  "llunes",
+  "martes",
+  "miércoles",
+  "xueves",
+  "vienres",
+  "sábadu",
+  "domingu"
+ ],
+ "abbreviated_month": [
+  "xin",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "xun",
+  "xnt",
+  "ago",
+  "set",
+  "och",
+  "pay",
+  "avi"
+ ],
+ "abbreviated_month_alone": [
+  "Xin",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Xun",
+  "Xnt",
+  "Ago",
+  "Set",
+  "Och",
+  "Pay",
+  "Avi"
+ ],
+ "abbreviated_weekday": [
+  "llu",
+  "mar",
+  "mié",
+  "xue",
+  "vie",
+  "sáb",
+  "dom"
+ ],
+ "regions": {}
+}
