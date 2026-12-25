@@ -148,6 +148,7 @@ class DateTimeEngine:
         return prematch_tokens(text, self.spec)
 
     def resolve(self, text: str, anchor: datetime) -> List[Resolution]:
+        anchor = anchor.replace(tzinfo=None)
         matches = self.matcher.match(self.tokenize(text))
         pairs = [(m, self.resolver.resolve(m, anchor)) for m in matches]
         pairs = [(m, r) for m, r in pairs if r is not None]

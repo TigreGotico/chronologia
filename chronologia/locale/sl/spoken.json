@@ -1,7 +1,7 @@
 {
  "source": [
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for sl.",
-  "The words before a date or a time ('ob', 'od', 'do', 'ura je') are the caller's. The numbers are numtag's. numtag has no case for sl, so 'day_endings' and the 'endings' of the phrase entries hold the case endings that the sources below print. SSKJ² and SP are the Fran entries saved as Papers: Languages/Slavic/Slovene/clock/fran_<word>.txt, or .html for 'dan' and 'dvajset'.",
+  "The words before a date or a time ('ob', 'od', 'do', 'ura je') are the caller's. The numbers are numtag's. numtag has no case for sl, so 'day_endings' and 'phrase.hour_endings' hold the case endings that the sources below print. SSKJ² and SP are the Fran entries saved as Papers: Languages/Slavic/Slovene/clock/fran_<word>.txt, or .html for 'dan' and 'dvajset'.",
   "Date: the day is the genitive of the masculine ordinal and the month a genitive: SSKJ², s.v. 'januar', 'pouk traja do dvajsetega januarja'; 'osmega februarja', 'petega marca', 'desetega aprila', 'prvega oktobra', 'dvanajstega novembra' in the entries of the months. Unicode CLDR 47 ca-gregorian.json for sl has the nominative of the months only, and gives the weekdays. The comma after the weekday of a standalone date is that of dateFormats full in the same file.",
   "Year: the year is the cardinal: Lektorsko društvo Slovenije, 'Količine in števniki', 2014 (Papers: Languages/Slavic/Slovene/numerals/lektorsko_drustvo2014_kolicine_in_stevniki.txt), of 2002, 'samo kot [dva tisoč dve]'. The word 'leta' is the caller's. 'year_gender' is feminine for this cardinal, and 'day_endings' changes the feminine ordinal of numtag (prva) to the genitive masculine (prvega).",
   "The digits style: SSKJ², s.v. 'nič', 'ura je sedem nič pet 7 05'; Lektorsko društvo, 'Ko je ura 14.30 ... štirinajstih trideset', 'izražanje ure s preprostim nizanjem ur in minut'; SSKJ², s.v. 'dvajset', 'ura je dvajset'. The hour and the minutes are feminine: Lektorsko društvo, 'so števke ženskega spola, zato zborno pravilno štejemo: nič, ena, dve, tri'. A whole hour is the bare hour. The time 0:00 reads 'nič nič', which agrees with 'nič nič pet' for 0:05; no printed source was found for the hour 0. An album title on sl.wikipedia (slwiki_search_nic_nic.html, wiki tier), '20:00 (izg. dvajset nič nič)', puts 'nič nič' after the hour, a form that the writer does not give.",
@@ -24,7 +24,7 @@
  "year_era": {"bc": "{year} pred Kristusom"},
  "digits": {
   "table": [
-   {"at": [0], "n": [1, 0], "text": "{hour}", "zero": "{hour} {n}"},
+   {"at": [0], "n": [1, 0], "text": "{hour}", "hour_texts": {"0": "{hour} {n}"}},
    {"from": 1, "to": 9, "n": [1, 0], "text": "{hour} nič {n}"},
    {"n": [1, 0], "text": "{hour} {n}"}
   ]
@@ -33,14 +33,18 @@
  "day_periods": [[0, "ponoči"], [4, "zjutraj"], [10, "dopoldne"], [12, "popoldne"], [18, "zvečer"]],
  "phrase": {
   "on_the_hour": "",
+  "hour_endings": {
+   "accusative": [["a", "o"], ["", ""]],
+   "genitive": [["em", "mih"], ["t", "tih"], ["iri", "irih"], ["ri", "reh"], ["e", "eh"], ["a", "ih"]]
+  },
   "table": [
    {"at": [0], "text": "{hour}"},
-   {"at": [5, 10, 20], "n": [1, 0], "text": "{n} čez {hour}", "endings": [["a", "o"], ["", ""]]},
-   {"at": [15], "text": "četrt čez {hour}", "endings": [["a", "o"], ["", ""]]},
-   {"at": [25], "n": [-1, 30], "text": "{n} do pol {next}", "endings": [["em", "mih"], ["t", "tih"], ["iri", "irih"], ["ri", "reh"], ["e", "eh"], ["a", "ih"]]},
-   {"at": [30], "text": "pol {next}", "endings": [["em", "mih"], ["t", "tih"], ["iri", "irih"], ["ri", "reh"], ["e", "eh"], ["a", "ih"]]},
-   {"at": [45], "text": "četrt do {next}", "endings": [["em", "mih"], ["t", "tih"], ["iri", "irih"], ["ri", "reh"], ["e", "eh"], ["a", "ih"]]},
-   {"at": [40, 50, 55], "n": [-1, 60], "text": "{n} do {next}", "endings": [["em", "mih"], ["t", "tih"], ["iri", "irih"], ["ri", "reh"], ["e", "eh"], ["a", "ih"]]},
+   {"at": [5, 10, 20], "n": [1, 0], "text": "{n} čez {hour}", "hour_case": "accusative"},
+   {"at": [15], "text": "četrt čez {hour}", "hour_case": "accusative"},
+   {"at": [25], "n": [-1, 30], "text": "{n} do pol {next}", "hour_case": "genitive"},
+   {"at": [30], "text": "pol {next}", "hour_case": "genitive"},
+   {"at": [45], "text": "četrt do {next}", "hour_case": "genitive"},
+   {"at": [40, 50, 55], "n": [-1, 60], "text": "{n} do {next}", "hour_case": "genitive"},
    {"from": 1, "to": 9, "n": [1, 0], "text": "{hour} nič {n}"},
    {"n": [1, 0], "text": "{hour} {n}"}
   ]
