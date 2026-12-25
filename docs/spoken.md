@@ -828,6 +828,47 @@ print(spoken_time("mwl", 12, 0, standalone=True))                               
 
 A phrase that holds its own article (`veinte para las siete`) takes no other article, and a Catalan phrase that a quarter leads (`un quart de nou`) takes none. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading. In Mirandese the standalone time takes the article (`las seis i meia`, `la ũa`), except a reading led by `meidie` or `meia nuite`; a standalone date that names a day, a month or a year raises `UnsupportedForm`, and a weekday alone reads (`demingo`).
 
+## The form that says when
+
+A sentence such as "the alarm rings {time}" needs the time with its preposition, its contraction or its case. The caller passes `at=True` and writes no preposition before the slot.
+
+```python
+print(spoken_time("pt-PT", 1, 0, clock="12h", style="phrase", period=True, at=True))   # à uma da madrugada
+print(spoken_time("pt-PT", 12, 0, clock="12h", period=True, at=True))                  # ao meio-dia
+print(spoken_time("it", 13, 0, clock="12h", period=True, at=True))                     # all'una del pomeriggio
+print(spoken_time("es-MX", 5, 45, clock="12h", style="phrase", at=True))               # a un cuarto para las seis
+print(spoken_time("ru", 9, 30, clock="12h", style="phrase", at=True))                  # в половине десятого
+print(spoken_time("eu", 15, 30, clock="12h", style="phrase", at=True))                 # hiru eta erdietan
+```
+
+`at=True` works with each clock and style, with or without a day period. It gives the article itself and it governs the case, so `at` with `standalone` or `case` raises `ValueError`. A time for which no source shows the form raises `UnsupportedForm`. The table names what each language gives; the 09:30 column is the phrase style, and the other columns are the digits style on the 24-hour clock.
+
+| Language | 01:00 | 09:00 | 09:30, phrase | Midnight, noon | No at form |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `pt` | à uma hora | às nove horas | às nove e meia | à meia-noite, ao meio-dia | |
+| `it` | all'una | alle nove | alle nove e mezza | a mezzanotte, a mezzogiorno | |
+| `es` | a la una | a las nueve horas | a las nueve y media | a las doce de la noche, a las doce del mediodía | |
+| `ca` | a la una hora | a les nou hores | a dos quarts de deu | a les dotze hores de la nit, a les dotze hores del migdia | |
+| `gl` | á unha | ás nove horas | ás nove e media | ás doce da madrugada, ás doce da tarde | |
+| `fr` | à une heure | à neuf heures | à neuf heures et demie | à minuit, à midi | |
+| `de` | um ein Uhr | um neun Uhr | um halb zehn | um Mitternacht, um zwölf Uhr mittags | |
+| `nl` | om één uur | om negen uur | om halftien | om middernacht, om twaalf uur 's middags | |
+| `en` | at zero one hundred | at zero nine hundred | at half past nine | at midnight, at noon | |
+| `da` | klokken et | klokken ni | klokken halv ti | klokken tolv om natten, klokken tolv middag | |
+| `nb` | klokka ett | klokka ni | klokka halv ti | ved midnatt, klokka tolv på ettermiddagen | |
+| `nn` | klokka eitt | klokka ni | klokka halv ti | ved midnatt, klokka tolv på ettermiddagen | |
+| `sv` | klockan ett | klockan nio | klockan halv tio | vid midnatt, klockan tolv på eftermiddagen | the phrases with counted minutes (`fem över nio`) |
+| `fi` | kello yksi | kello yhdeksän | none | keskiyöllä, keskipäivällä | the phrases with a half, a quarter or counted minutes |
+| `cs` | v jednu | v devět | v půl desáté | o půlnoci, v poledne | the hours 0 and 21, and the minutes 1, 21, 31, 41 and 51 |
+| `pl` | o pierwszej | o dziewiątej | o wpół do dziesiątej | o dwunastej w nocy, o dwunastej w południe | |
+| `ru` | в один ноль-ноль | в девять ноль-ноль | в половине десятого | в полночь, в полдень | the minutes of the next hour (`пять минут десятого`), and the digits style at the minutes 1, 21, 31, 41 and 51 |
+| `hu` | egy órakor | kilenc órakor | fél tízkor | éjfélkor, délben | |
+| `eu` | ordu batean | bederatzietan | bederatzi eta erdietan | gaueko hamabietan, eguerdiko hamabietan | |
+| `fa` | ساعت یک | ساعت نه | ساعت نه و نیم | none | midnight, noon and the phrases with `به` |
+| `kab` | ɣef lweḥda | ɣef ttesɛa | ɣef ttesɛa d wezgen | ɣef ttnac n yiḍ, ɣef ttnac n uzal | the hour 0 |
+
+Some forms have no preposition, because the sources show none: Danish `klokken`, Norwegian `klokka`, Swedish `kvart över tre`, Polish `kwadrans po trzeciej`, Russian `без четверти девять`. Finnish gives `kello viisi`; the ablative `viideltä` needs a case that numtag does not spell. Each `spoken.json` quotes the sources in the line that starts with `at:`. The other languages of the writer raise `UnsupportedForm` for every time. The missing forms are in [issue 2063](https://github.com/TigreGotico/chronologia/issues/2063).
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -887,6 +928,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `duration` | The words of `spoken_duration`. `units` maps `day`, `hour`, `minute` and `second` to the `gender` of the noun and to one pattern for each plural category (`zero`, `one`, `two`, `few`, `many`, `other`), where `{0}` is the number: `{0} hora`. A pattern with no `{0}` holds the count itself. `plural` is a list of `[category, condition]` pairs, and the first condition that a count meets gives the category. In a condition, `in` lists the ranges of the count, or of its remainder by `mod`; `not_mod_100` lists the remainders by 100 that do not meet it; `min` is the lowest count. A count that meets no condition takes `other`. With no `plural`, the count 1 takes `one`. `million_of` gives a whole number of millions the category `many`. `joiner` goes between the parts (default: a space). `rounding` `truncate` drops the fraction of a second. `refuse_ending` lists the endings of a number word that raise `UnsupportedForm`. A category with no pattern raises it too, so a category name outside CLDR refuses a set of counts: Arabic `tail_1_2` holds the counts above 100 that end in 01 or 02. A language with no `duration` key also raises it. |
 | `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`, Galician `a unha`, `as sete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. A key can also be a whole reading: Finnish `keskiyö` has an empty article. |
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
+| `at_form` | The form for `at=True`. `templates` maps a reading to a template, where `{}` is the reading: Italian `"una": "all'{}"`. The writer takes the first key that it finds: the whole reading, then its first word (or `phrase` when the phrase holds its own article: Spanish `un cuarto para las seis`), then `default`. A `null` template raises `UnsupportedForm`. `hour_words` and `digits` hold keys that replace those of the language. `entries` maps the `text` of a `phrase.table` entry to the keys that replace those of the entry, and `"text": null` raises `UnsupportedForm`. `refuse_minutes` lists the minutes that raise it in every style. A language with no `at_form` raises it for every time. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
 | `refuse_standalone_date` | When true, a standalone date (`standalone=True`) that names a day, a month or a year raises `UnsupportedForm`; a weekday alone still reads. The Mirandese sources lead a date with different words («l purmeiro», «Die 17»), and no source gives the bare standalone form. |
