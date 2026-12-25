@@ -984,7 +984,7 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                 if undated is not None and t.char_start >= undated[2][1]
                 and (t.break_before or _match_conn_at(tokens, j, leads))),
                len(tokens))
-    dated = None
+    dated = known = None
     for i in range(1, end):
         # the first range of the text is the one that is dated
         if undated is not None and tokens[i].char_start >= undated[2][1]:
@@ -1009,14 +1009,17 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         day, date_end = _day_before_range(text, tokens[:i], engine, anchor)
         # the first date of the text is the one that is read, and it is
         # complete when the words up to one more lead add nothing to it
-        if date_end is not None and date_end == dated:
+        if date_end is not None and date_end == known:
             break
-        dated = date_end
+        known = date_end
         if day is None:
             continue
         start, used, rest = day
         got = _range_on_day(text, tokens[i:end], engine, anchor, start,
                             scale_mode, memo)
+        # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
+        # lead word in the name of its day
+        dated = None
         if got is not None and _is_clock_pair(text, tokens[i:], got, spec):
             span, rem, ext, left, right = got
             before = render_remainder(text, list(rest))
@@ -1026,9 +1029,9 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                 unread = rem.endswith(text[a.char_start:a.char_end])
                 rem += (text[a.char_end:b.char_start] if unread else " ") \
                     + render_remainder(text, list(tokens[end:]))
-            return (span, f"{before} {rem.strip()}".strip(),
-                    join_extents(ext, consumed_extent(used)), left, right)
-    return None
+            dated = (span, f"{before} {rem.strip()}".strip(),
+                     join_extents(ext, consumed_extent(used)), left, right)
+    return dated
 
 
 def _is_clock_pair(text, tokens, got, spec):
