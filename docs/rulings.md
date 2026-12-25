@@ -79,6 +79,8 @@ A range whose end names the same month as its start, on an earlier day, is not r
 
 A night band that crosses midnight is cut at midnight before its middle hour is taken. With a 21:00 to 06:00 band, "tonight" said at 13:04 answers 22:30 on the anchor day. It does not answer 01:30 the next day. An hour said inside the band keeps its own reading (ruling 8: "3 часа ночи" is 03:00).
 
+Which words name the anchor's night is locale data: nl "vannacht", sv "i natt" and da "i nat" each need an entry there. de "heute Nacht" and fr "cette nuit" can also name the night that is running at the anchor. Beside twelve they read as en "tonight" does: the midnight that ends the anchor's day.
+
 **10a. A part of the day that holds the anchor answers the anchor once its middle has passed**. A part of the day named with no day of its own ("tonight", "noću", "dnes večer", "ráno") answers the middle of its band. When the anchor lies inside the band and the middle has passed, the answer is the anchor itself. For a night band, inside the band means inside the kept part between its start and midnight. Before the middle, the middle still answers.
 
 Ruling C decides both: a reading is never before the anchor, and an instant equal to the anchor is the anchor. Said at 23:30 with a 21:00 to 06:00 band, "tonight" answers 23:30. Said at 21:30 it answers 22:30. And cs "dnes večer" said at 21:00, inside the 18:00 to 22:00 evening band, answers 21:00, not 20:00.
@@ -137,7 +139,7 @@ The sense is that of the spelled numeral in everyday use. A count of days in law
 
 **20. A clock contradicted by its part of the day**. Hour 0 with a pm-side word refuses in every locale ("00:30 da tarde"). A morning word over hour 13 or later refuses in every locale ("15:00 da manhã"). A night word refuses only an hour from 13 to 17, the CLDR afternoon band. From 18 to 23 it keeps its reading where no source rules it out. de cites Duden and DWDS "Nacht" 1. No source was found for ru.
 
-A CLDR day-period band is a formatting label, not a usage limit. So an evening or afternoon word over a 24-hour hour outside its band refuses only in a locale whose resource file cites a usage source for the band. pt cites one, so "22h da tarde" refuses. Every other locale keeps the reading ("21:30 wieczorem" is 21:30, "22:30 evening" is 22:30, ko "오후 19:30" is 19:30). "12:xx" with an evening word stays as read.
+A CLDR day-period band is a formatting label, not a usage limit. So an evening or afternoon word over a 24-hour hour outside its band refuses only in a locale whose resource file cites a usage source for the band. pt cites one, so "22h da tarde" refuses. Every other locale keeps the reading ("21:30 wieczorem" is 21:30, "22:30 evening" is 22:30, ko "오후 19:30" is 19:30). Twelve with an evening or night word is never noon (ruling 40).
 
 **21. A spelled number after a range or since word is a year, unless a unit or currency word follows it**. In en, "since", "until", "till", "from", "between", "before" and "after" mark a spelled number as a year. "Since two thousand and ten I have lived here" is the span from 2010 up to the anchor.
 
@@ -221,7 +223,7 @@ A named month with no year, and "the month" with no marker, name the next month 
 
 A night word names the night that begins on the evening of the named day, so a day word keeps the same rule in every word order. "at 2 tomorrow night", "tomorrow night at 2" and "tomorrow night we leave at 2" are 02:00 on the day after tomorrow, and "at 12 tomorrow night" is 00:00 on that day. "at 2 friday night" and "friday night at 2" are 02:00 on Saturday.
 
-An hour from 6 to 11 with a night word is the evening hour: "tonight at 9" is 21:00. The hour 12 with a night word is midnight, 00:00 at the end of that evening: de "heute Nacht um 12 Uhr" is 00:00 of the next day.
+An hour from 6 to 11 with a night word is the evening hour: "tonight at 9" is 21:00. The hour 12 with an evening or night word is the midnight that ends the named day, and "12:30" is half an hour after it: de "heute Nacht um 12 Uhr" and "heute Abend um 12 Uhr" are 00:00 of the next day, and es "mañana a las 12 de la noche" is 00:00 of the day after tomorrow. With no day word it is the midnight that ends the anchor's day. "12:30 at night" said at 00:20 is 00:30 of the night that is still running. A word for the small hours names the hours that start a day, so twelve beside it is 00:00 of the named day: es "el viernes a las doce de la madrugada" is 00:00 on Friday, one hour before "el viernes a la una de la madrugada". An afternoon word keeps noon. ar "مساءً" is the PM marker (Unicode CLDR 47, locale ar, dayPeriods), so twelve beside it is noon.
 
 No speaker says "tonight at 2" for two in the afternoon. The night band is not a PM hint. It holds the hours that the band data lists, and a bare hour that the band holds on the AM side only (03:00, never 15:00) keeps its value. A night band that starts after midnight (de "Nacht", fr "nuit") names the small hours of the coming night once the small hours of today have passed. An evening band (fr "soir", pt "noite", es "noche") holds no hour from 1 to 5, so it keeps the PM reading: fr "ce soir à 2 heures" is 14:00.
 

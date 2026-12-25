@@ -57,7 +57,7 @@ def test_pm_explicit_today_daypart_stays_on_anchor_day(daypart, h):
     r = _p(text)
     assert r is not None, f"{text!r} did not parse"
     s = r.span.start
-    if (daypart, h) == ("tonight", 12):
+    if h == 12 and daypart != "this afternoon":
         # the midnight that ends the day (chronologia issue 1002)
         assert (s.year, s.month, s.day, s.hour) == (2026, 8, TODAY + 1, 0)
     elif daypart == "tonight" and h <= 5:
