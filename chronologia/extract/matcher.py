@@ -1548,10 +1548,12 @@ class ConstructionMatcher:
                             "article", frozenset())
                         _dated_at = False
                         if _hi >= 0 and tokens[_hi].text in _art:
+                            _day = self._day_before(tokens, _hi - 1)
                             _dated_at = (
                                 tokens[_hi].text in self.spec.dated_at
                                 and not slots["HOUR"].ordinal
-                                and self._day_before(tokens, _hi - 1))
+                                and _day is not None
+                                and not self._hour_leads(tokens, _day))
                             _hi -= 1
                         if (_hi >= 0 and tokens[_hi].text in self.spec.months
                                 and not _dated_at):
@@ -1679,13 +1681,28 @@ class ConstructionMatcher:
             return False
         return True
 
-    def _day_before(self, tokens: Tuple[Token, ...], month: int) -> bool:
-        """Whether a day of the month leads ``tokens[month]``: "5 giugno",
-        "5 di giugno"."""
+    def _day_before(self, tokens: Tuple[Token, ...],
+                    month: int) -> Optional[int]:
+        """The index of the day of the month that leads ``tokens[month]``:
+        "5 giugno", "5 di giugno"."""
         i = month - 1
         if i >= 0 and tokens[i].text in self.spec.connectors.get("of", ()):
             i -= 1
-        return i >= 0 and tokens[i].is_number and 1 <= tokens[i].value <= 31
+        if i >= 0 and tokens[i].is_number and 1 <= tokens[i].value <= 31:
+            return i
+        return None
+
+    def _hour_leads(self, tokens: Tuple[Token, ...], day: int) -> bool:
+        """Whether a clock time stands before the date at ``day``: "ore 9 del
+        5 giugno", "dalle 9 di venerdì 5 giugno".  A bare "delle 9" names a
+        thing ("la riunione delle 9 del 5 giugno")."""
+        starts = self.spec.connectors.get("from", ())
+        if any(tokens[i].text in starts and tokens[i + 1].is_number
+               and tokens[i + 2].text not in self.spec.units
+               for i in range(day - 2)):
+            return True
+        return any(m.construction == "clock_time"
+                   for m in self.match(tokens[:day]))
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the words before an hour open a clock phrase. An ordinal

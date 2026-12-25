@@ -25,6 +25,7 @@ ANCHOR = datetime(2026, 6, 1)
     ("venerdì 5 giugno, alle 9", 6, 5, 9),
     ("l'otto settembre alle sei di sera", 9, 8, 18),
     ("la sera del 5 giugno alle 9", 6, 5, 21),
+    ("il 3 novembre alle 5", 11, 3, 5),
 ])
 def test_a_date_and_an_hour(text, month, day, hour):
     found = extract_timespan(text, "it", ANCHOR)
@@ -33,10 +34,64 @@ def test_a_date_and_an_hour(text, month, day, hour):
     assert found.remainder == ""
 
 
-def test_the_words_around_stay():
-    found = extract_timespan("riunione il 5 giugno alle 9 con Anna", "it", ANCHOR)
-    assert found.span.start_datetime == datetime(2026, 6, 5, 9)
-    assert found.remainder == "riunione con Anna"
+@pytest.mark.parametrize("text,day,hour,rest", [
+    ("riunione il 5 giugno alle 9 con Anna", 5, 9, "riunione con Anna"),
+    ("la riunione del 5 giugno alle 9", 5, 9, "la riunione"),
+    ("appuntamento il 15 giugno alle tre", 15, 3, "appuntamento"),
+    # "delle 9" names the meeting, and the new time comes last
+    ("sposta la riunione delle 9 del 5 giugno alle 10", 5, 10,
+     "sposta la riunione delle 9"),
+])
+def test_the_words_around_stay(text, day, hour, rest):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert found.span.start_datetime == datetime(2026, 6, day, hour)
+    assert found.remainder == rest
+
+
+@pytest.mark.parametrize("text,hour,minute", [
+    ("alle 9 del 5 giugno alle 11", 9, 0),
+    ("dalle ore 9 del 5 giugno alle 11", 9, 0),
+    ("dalle ore 22 di venerdì 5 giugno alle 6", 22, 0),
+    ("sposta la riunione delle 9:30 del 5 giugno alle 10", 9, 30),
+    ("sposta la riunione delle 9 e mezza del 5 giugno alle 10", 9, 30),
+    ("il treno delle ore 9 il 5 giugno alle 10", 9, 0),
+    ("la riunione delle ore 9 è il 5 giugno alle 10", 9, 0),
+])
+def test_an_hour_before_the_date_keeps_it(text, hour, minute):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert found.span.start_datetime == datetime(2026, 6, 5, hour, minute)
+
+
+@pytest.mark.xfail(strict=True, reason="#2082")
+@pytest.mark.parametrize("text,first,last", [
+    ("dalle 9 del 5 giugno alle 11",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11, 1)),
+    ("dalle ore 9 del 5 giugno alle 11",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11, 1)),
+    ("dalle 9 di venerdì 5 giugno alle 11",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11, 1)),
+    ("dalle 22 venerdì 5 giugno alle 6",
+     datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
+    ("dalle 22 del 5 giugno alle 6",
+     datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
+    ("dalle 9 alle 11 del 5 giugno",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11, 1)),
+])
+def test_a_range_with_the_date_inside(text, first, last):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert found is not None
+    assert (found.span.start_datetime, found.span.end_datetime) == (first, last)
+
+
+@pytest.mark.xfail(strict=True, reason="#2083")
+@pytest.mark.parametrize("text,day", [
+    ("il 5 giugno alle 20 famiglie danno i pacchi", 5),
+    ("domani alle 20 famiglie danno i pacchi", 2),
+])
+def test_a_count_after_alle_is_no_hour(text, day):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert (found.span.start_datetime, found.span.end_datetime) == (
+        datetime(2026, 6, day), datetime(2026, 6, day + 1))
 
 
 def test_a_length_after_the_hour():

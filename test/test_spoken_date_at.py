@@ -240,8 +240,6 @@ READ_BACK = {
 }
 #: The forms that the reader misses, with the issue that holds each one.
 MISSES = {
-    **dict.fromkeys((("it", "weekday, day, time"), ("it", "day, morning"),
-                     ("it", "day, evening")), "#2066"),
     **dict.fromkeys((("hu", "weekday, day"), ("hu", "weekday, day, time")),
                     "#2067"),
     **dict.fromkeys((("eu", "weekday, day"), ("eu", "weekday, day, time"),
