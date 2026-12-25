@@ -402,11 +402,18 @@ SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
 #: The keys of ``at_form`` in ``spoken.json``.
 SPOKEN_AT_KEYS: FrozenSet[str] = frozenset({
     "templates", "hour_words", "digits", "entries", "refuse_minutes"})
+#: The keys of ``at_date`` in ``spoken.json``.
+SPOKEN_AT_DATE_KEYS: FrozenSet[str] = frozenset({
+    "templates", "case", "weekdays", "months", "day_endings"})
+#: The fields that a date can have, as ``at_date`` and ``date_time`` name them.
+SPOKEN_DATE_SHAPES: FrozenSet[str] = frozenset({
+    "weekday", "weekday day", "weekday day month", "weekday month", "day",
+    "day month", "month", "month year", "year"})
 
 
 def validate_spoken(rules: dict, lang: str) -> List[str]:
-    """The errors in the ``phrase``, ``at_form`` and table keys of one
-    ``spoken.json``."""
+    """The errors in the phrase, table, ``at_form``, ``at_date`` and ``date_time``
+    keys of one ``spoken.json``."""
     errors: List[str] = []
     # A region with the data of another region holds its tag, not a block.
     regions = {tag: region for tag, region in rules.get("regions", {}).items()
@@ -428,6 +435,17 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
                 errors.append(f"{ctx} at_form entry {text!r} is not in phrase.table")
             errors.extend(f"{ctx} at_form entry {text!r} has unknown key {key!r}"
                           for key in changes if key not in SPOKEN_ENTRY_KEYS)
+        at_date = block.get("at_date", {})
+        errors.extend(f"{ctx} unknown at_date key {key!r}"
+                      for key in at_date if key not in SPOKEN_AT_DATE_KEYS)
+        for shape, template in at_date.get("templates", {}).items():
+            if shape not in SPOKEN_DATE_SHAPES:
+                errors.append(f"{ctx} at_date.templates has unknown shape {shape!r}")
+            if isinstance(template, dict) and "default" not in template:
+                errors.append(f"{ctx} at_date.templates {shape!r} has no 'default'")
+        errors.extend(f"{ctx} date_time has unknown shape {shape!r}"
+                      for shape in block.get("date_time", {})
+                      if shape not in SPOKEN_DATE_SHAPES | {"day word"})
         for style, table in (("phrase", phrase.get("table", ())),
                              ("digits", block.get("digits", {}).get("table", ())),
                              ("at_form.digits",

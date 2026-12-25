@@ -306,7 +306,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             raise ValueError("at takes no standalone, case and declension")
         if "at_date" not in rules:
             raise UnsupportedForm(tag, "date", "at=True")
-        case = rules["at_date"].get("case")
+        # Its other keys replace those of the language: the weekdays in a case.
+        rules = {**rules, **rules["at_date"]}
+        case = rules.get("case")
     if standalone and rules.get("refuse_standalone_date") \
             and (day is not None or month is not None or year is not None):
         raise UnsupportedForm(tag, "date", "a standalone date")
@@ -362,10 +364,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         shape = _date_shape(day, month, year, weekday)
         lead = next(value for value in (weekday, day, month, year)
                     if value is not None)
-        return _date_template(tag, rules["at_date"]["templates"], shape,
-                              lead).format(
-            date=date, weekday=weekday is not None
-            and rules["weekdays"][weekday])
+        return _date_template(tag, rules["templates"], shape, lead).format(
+            date=date, Date=date[:1].upper() + date[1:],
+            weekday=weekday is not None and rules["weekdays"][weekday])
     if weekday is not None:
         name = rules["weekdays"][weekday]
         separator = rules.get("weekday_separator", " ") \
