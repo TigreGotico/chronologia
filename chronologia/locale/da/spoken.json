@@ -1,5 +1,6 @@
 {
  "source": [
+  "at date: Allan, Holmes and Lundskær-Nielsen 2000, Danish: An Essential Grammar (Papers: Languages/Germanic/Danish), 'Han skal til Falster på søndag', 'den 1./første juli', 'Han ankom torsdag den 1. april', 'Det skete i april/i 1998', 'i maj 1956'. 'på' and a weekday is the next such day (Den Danske Ordbog, 'fredag', 'den førstkommende fredag'). The day with no month: Den Danske Ordbog, 'måne', 'indtræffer den 19. og nymåne den 25. oktober'; Tatoeba 5428905, 'Tom betaler husleje hver den første'. Between the date and the time: 'fredag den 19. januar kl. 14.30' (Papers: Languages/Germanic/Danish/spoken-date-time/dansklex_kommareglerne_bick.html); Unicode CLDR 47, dateTimeFormats-atTime, {1} 'kl'. {0}.",
   "at: 'klokken' stands before the time with no preposition: Den Danske Ordbog, 'morgen' (Papers: Languages/Germanic/Danish/wayback_ddo_morgen.html), 'i morgen tidlig klokken syv', and 'klokke', 'klokken 12 middag'; 'klokken halv otte (7.30)' in dansk_til_kursister.pdf.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for da, in lower case inside a sentence.",
   "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for da; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
@@ -207,6 +208,18 @@
  "at_form": {
   "templates": {"middag": "klokken tolv {}", "default": "klokken {}"}
  },
+ "at_date": {
+  "templates": {
+   "weekday": "på {weekday}",
+   "weekday day month": "{weekday} den {date}",
+   "day": "den {date}",
+   "day month": "den {date}",
+   "month": "i {date}",
+   "month year": "i {date}",
+   "year": "i {date}"
+  }
+ },
+ "date_time": {},
  "duration": {
   "units": {
    "day": {"gender": "masculine", "one": "{0} dag", "other": "{0} dage"},

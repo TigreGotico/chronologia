@@ -165,6 +165,7 @@ def test_the_24_hour_clock(tag):
     ("hu", 10, 25, {}, "tíz óra huszonöt perckor"),
     ("hu", 4, 0, HALF_DAY, "hajnali négy órakor"),
     ("eu", 13, 0, {}, "hamahiruetan"),
+    ("eu", 21, 0, {}, "hogeita batetan"),
     ("eu", 23, 0, {}, "hogeita hiruetan"),
     ("eu", 21, 0, HALF_DAY, "gaueko bederatzietan"),
     ("eu", 15, 0, HALF_DAY, "arratsaldeko hiruretan"),
@@ -182,7 +183,6 @@ def test_the_forms_of_the_sources(tag, hour, minute, options, expected):
 
 @pytest.mark.parametrize("tag,hour,minute,options", [
     ("cs", 0, 0, {}), ("cs", 21, 0, {}), ("cs", 8, 21, {}),
-    ("eu", 21, 0, {}),
     ("pl", 15, 15, PHRASE), ("pl", 15, 45, PHRASE), ("pl", 15, 10, PHRASE),
     ("pl", 15, 55, PHRASE),
     ("fi", 9, 30, PHRASE), ("fi", 9, 5, PHRASE),
@@ -208,3 +208,8 @@ def test_a_language_with_no_source(tag):
 def test_at_excludes_the_article_and_the_case(options):
     with pytest.raises(ValueError, match="at takes no"):
         spoken_time("ru", 9, at=True, **options)
+
+
+def test_the_refusal_of_a_phrase_names_the_time():
+    with pytest.raises(UnsupportedForm, match="15:45, which no source shows"):
+        spoken_time("pl", 15, 45, at=True, **PHRASE)
