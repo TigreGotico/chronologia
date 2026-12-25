@@ -822,8 +822,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         return None
     folded = fold_tokens(tuple(tokens), engine.spec, text)
     # "la tarde | del viernes de 4 a 6": the range has a day of its own
-    if _names_day([t for t in folded if t.char_end <= read[2][1]],
-                  engine.spec):
+    if _names_day(_read_words(folded, read), engine.spec):
         return None
     # "tonight from 9:30 to 1 CET": the band is on the clock of the range
     bounds, band = _align_awareness(read[0], band)
@@ -1054,28 +1053,33 @@ def _range_on_day(text, tokens, engine, anchor, start, scale_mode, alone=None,
     if alone is None or alone[2][0] != tokens[0].char_start:
         return None
     spec = engine.spec
-    read = [t for t in fold_tokens(tuple(tokens), spec, text)
-            if t.char_end <= alone[2][1]]
+    read = _read_words(fold_tokens(tuple(tokens), spec, text), alone)
     # "this afternoon" moves with the anchor and still means today, and a clock
     # range can drop the weekday of its end
     own_day = _names_day(read, spec) or any(
         p in spec.rel_markers and p not in spec.clock_dirs
         for p in _phrases(read))
     clocks = _is_sub_day(alone[3].span) and _is_sub_day(alone[4].span)
-    if clocks and not own_day and alone[0].start.hour \
-            and _pins_clocks(read, alone, spec):
+    s0, e0 = alone[0].start_datetime, alone[0].end_datetime
+    if s0 is None or e0 is None:
+        return None
+    # wall clock: an end may carry a zone ("to 3:30 utc+2"), the day not
+    s0, e0 = s0.replace(tzinfo=None), e0.replace(tzinfo=None)
+    today = anchor.replace(hour=0, minute=0, second=0, microsecond=0,
+                           tzinfo=None)
+    if (clocks and not own_day and s0.hour
+            and timedelta(0) <= s0 - today < timedelta(days=2)
+            and _pins_clocks(read, alone, spec)):
         # the anchor chooses only the day of these clocks
-        return _on_day(alone, start)
+        return _moved(alone, start - today - timedelta(days=(s0 - today).days))
     again = _extract_undated_range(text, tokens, engine, start, scale_mode,
                                    memo)
     if again is None:
         return None
     s, e = again[0].start_datetime, again[0].end_datetime
-    s0, e0 = alone[0].start_datetime, alone[0].end_datetime
-    if None in (s, e, s0, e0):
+    if s is None or e is None:
         return None
-    # wall clock: an end may carry a zone ("to 3:30 utc+2"), the day not
-    s, e, s0, e0 = (x.replace(tzinfo=None) for x in (s, e, s0, e0))
+    s, e = s.replace(tzinfo=None), e.replace(tzinfo=None)
     # an end that does not move with the anchor ("from now", "on friday") is on
     # a day of its own; "saturday from 24:00" starts on the midnight that ends
     # the day
@@ -1100,11 +1104,8 @@ def _pins_clocks(read, got, spec):
         bound.span.start.hour, spec) for bound in got[3:5])
 
 
-def _on_day(got, day):
-    """The range ``got`` moved so that it starts on ``day``."""
-    first = got[0].start
-    shift = timedelta(days=(day - datetime(first.year, first.month,
-                                           first.day)).days)
+def _moved(got, shift):
+    """The range ``got`` moved by ``shift``, a number of whole days."""
     span, left, right = (DateSpan(s.start + shift, s.end + shift)
                          for s in (got[0], got[3].span, got[4].span))
     return (span, *got[1:3], got[3]._replace(span=left),
@@ -1140,6 +1141,13 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
             render_remainder(text, list(tokens[end:]))) if p)
         return span, rem, join_extents(ext, day[4]), left, right
     return None
+
+
+def _read_words(folded, got):
+    """The words of the range ``got`` after its lead: the first word of ca "des
+    de" is also short for "desembre"."""
+    return [t for t in folded
+            if got[3].pieces[0][0] <= t.char_start and t.char_end <= got[2][1]]
 
 
 def _names_day(tokens, spec):
