@@ -2922,6 +2922,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     # not rolled by weeks: a week roll lands on a day that is no such weekday
     # of any month.
     end = right_span.end
+    on_date = right[2] == "dated"
     if since and right[2] in ("clock", "weekday") and not left[3] \
             and previous is not None and right_span.end <= start:
         earlier = previous(left_tok, start, right_span.start)
@@ -2934,8 +2935,17 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         ends_on = _weekdays_read(right_tok, right[5], spec)
         weekly = (ends_on and not left_bare_clock
                   and not ends_on & _weekdays_read(left_tok, left[5], spec))
-        rolled = _roll_after(right_span, start,
-                             timedelta(days=7 if weekly else 1))
+        # "from may 3 to june 5 at 18:00": a clock on a date does not recur
+        # each day, and the year repair of a dated end below applies.  A day
+        # after a comma is not the date: "from monday 10pm to 6am, friday off"
+        said = right_tok[:next((k for k, t in enumerate(right_tok)
+                                if k and t.break_before), None)]
+        on_date = (right_span.end <= start and not left_bare_clock
+                   and (any(t.text in spec.months for t in said)
+                        or not any(t.text in spec.weekdays for t in said)
+                        and daily is not None and not daily(said)))
+        rolled = right_span if on_date else _roll_after(
+            right_span, start, timedelta(days=7 if weekly else 1))
         end = rolled.end
         # "tomorrow until 24:00": the midnight that ends the day of the start
         if (rolled.start == start and hour_24 is not None
@@ -3035,7 +3045,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     # december to 10 january" said on 20 december): the range is read from the
     # start's previous occurrence when that range holds the anchor
     if (end <= start and holding is not None and not left[3] and not right[3]
-            and left[2] == "dated" and right[2] == "dated"
+            and left[2] == "dated" and on_date
             and not shared_left and not left_lent and not right_lent
             and not _definite_endpoint(left_tok, spec)):
         earlier_start = holding(left_tok, start, end, nearer_end)
