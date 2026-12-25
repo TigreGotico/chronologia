@@ -978,6 +978,7 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         + _conn_surfaces(spec, "until", ()) \
         + _conn_surfaces(spec, "to_clock", ()) \
         + _conn_surfaces(spec, "and", _RANGE_AND)
+    dated = None
     for i in range(1, len(tokens)):
         # the first range of the text is the one that is dated
         if undated is not None and tokens[i].char_start >= undated[2][1]:
@@ -1011,12 +1012,15 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                          *undated[2:])
         got = _range_on_day(text, tokens[i:], engine, anchor, start,
                             scale_mode, alone, memo)
+        # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
+        # lead word in the name of its day
+        dated = None
         if got is not None and _is_clock_pair(text, tokens[i:], got, spec):
             span, rem, ext, left, right = got
             before = render_remainder(text, list(rest))
-            return (span, (before + " " + rem).strip(),
-                    join_extents(ext, consumed_extent(used)), left, right)
-    return None
+            dated = (span, (before + " " + rem).strip(),
+                     join_extents(ext, consumed_extent(used)), left, right)
+    return dated
 
 
 def _is_clock_pair(text, tokens, got, spec):

@@ -605,3 +605,51 @@ def test_an_unread_night_beside_the_start_keeps_the_day_of_the_end():
 ])
 def test_a_day_before_an_evening_range_in_oclock(text, start, end):
     assert _read("en", text) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang, text, day", [
+    ("es", "domingo de ramos de 9 a 11", dt(2018, 3, 25)),
+    ("es", "domingo de ramos de 9:00 a 11:00", dt(2018, 3, 25)),
+    ("es", "el domingo de resurrección de las 9 a las 11", dt(2018, 4, 1)),
+    ("es", "miércoles de ceniza de 9 a 11", dt(2018, 2, 14)),
+    ("es", "tercer jueves de cada mes de 9:00 a 11:00", dt(2017, 7, 20)),
+    ("ca", "el diumenge de rams de les 9 a les 11", dt(2018, 3, 25)),
+    ("pt", "domingo de ramos de 9:00 a 11:00", dt(2018, 3, 25)),
+    ("gl", "domingo de ramos de 9:00 a 11:00", dt(2018, 3, 25)),
+])
+def test_a_day_whose_name_holds_the_lead_word(lang, text, day):
+    assert _read(lang, text) == (
+        day.replace(hour=9), day.replace(hour=11, minute=1), "")
+
+
+#: the lead and the joint of a range with an article before each clock
+ARTICLE_RANGES = {"es": ("de las", "a las"), "ca": ("de les", "a les"),
+                  "pt": ("das", "às"), "gl": ("das", "ás")}
+
+
+def _holidays_with_a_lead_word():
+    """Each holiday whose name holds a word that opens a range, with the
+    shapes of a range after it."""
+    for lang in sorted(p.parent.name
+                       for p in Path(LOCALE_DIR).glob("*/lang.json")):
+        spec = load_lang_spec(lang)
+        leads = spec.connectors.get("from", ())
+        joints = sorted(spec.connectors.get("to", ()), key=lambda w: (len(w), w))
+        for name in sorted(spec.holidays):
+            lead = next((w for w in name.split() if w in leads), None)
+            if lead is None or not joints:
+                continue
+            shapes = [f"{lead} 9 {joints[0]} 11",
+                      f"{lead} 9:00 {joints[0]} 11:00"]
+            if lang in ARTICLE_RANGES:
+                shapes.append("{} 9 {} 11".format(*ARTICLE_RANGES[lang]))
+            yield pytest.param(lang, name, shapes, id=f"{lang}-{name}")
+
+
+@pytest.mark.parametrize("lang, name, shapes", _holidays_with_a_lead_word())
+def test_a_clock_range_after_each_holiday_with_a_lead_word(lang, name, shapes):
+    day = _read(lang, name)[0]
+    assert day.hour == 0
+    want = day.replace(hour=9), day.replace(hour=11, minute=1), ""
+    assert {shape: _read(lang, f"{name} {shape}") for shape in shapes} \
+        == dict.fromkeys(shapes, want)
