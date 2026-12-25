@@ -1099,8 +1099,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
     def ends_day(sub, span):
         return _ends_day(text, sub, engine, anchor, span, dated=True)
 
-    def hour_24(sub, span):
-        return _hour_24(folded(sub), span)
+    def hour_24(sub, bound):
+        return _hour_24(folded(sub), bound.span, bound.pieces)
+
+    def after_daypart(lead_at, left_tok, right_tok, got):
+        # "friday evening from 8 to 24:00": the 8 belongs to the evening
+        return (lead_at > 0 and tokens[lead_at - 1].text in spec.dayparts
+                and _bare_hour_pos(folded(left_tok), spec) is not None
+                and hour_24(right_tok, got[4]))
 
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
@@ -1473,7 +1479,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                 and t.text not in spec.units for t in gap)
                         and _is_sub_day(got[4].span)):
                     got = None
-            if got is not None:
+            if got is not None and not after_daypart(lead_at, left_tok,
+                                                     right_tok, got):
                 return (on_day(lead_at, got)
                         or _with_lead(got, prefix,
                                       tokens[lead_at:lead_at + lead]))
@@ -1495,7 +1502,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short"):
                                      shared_day=shared_day,
                                      ends_day=ends_day,
                                      hour_24=hour_24)
-            if got is not None:
+            if got is not None and not after_daypart(lead_at, left_tok,
+                                                     right_tok, got):
                 return (on_day(lead_at, got)
                         or _with_lead(got, prefix,
                                       tokens[lead_at:lead_at + lead]))
@@ -1999,11 +2007,14 @@ def _ends_day(text, sub, engine, anchor, span, dated=False):
         for m, _r in resolved if m.construction == "clock_time")
 
 
-def _hour_24(sub, span):
-    """Whether the clock ``span`` of a folded bound is written as 24:00."""
+def _hour_24(sub, span, pieces):
+    """Whether the clock ``span`` of a folded bound is written as 24:00.
+    ``pieces`` are the offsets of the words that the clock reads."""
+    read = {p[0] for p in pieces}
     return span.start.hour == span.start.minute == 0 and any(
         t.value == 24 if t.is_number
-        else re.fullmatch(r"24:00(:00)?", t.text) for t in sub)
+        else re.fullmatch(r"24:00(:00)?", t.text)
+        for t in sub if t.char_start in read)
 
 
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
@@ -2079,7 +2090,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                               borrow.text if borrow is not None else None)
     if not lefts:
         return None
-    to_24 = _hour_24(right_tok, rights[0][0])
+    to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
     # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so a bare
     # 12 before it that reads as midnight is noon; the end of "from 12 to 2 at
     # night" is not past 12
@@ -2116,7 +2127,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
             ls, rs = _align_awareness(lspan, rspan)
             ls, rs = (_rebase(ls, rs.start - ended), rs) if move_left \
                 else (ls, _rebase(rs, ls.start + ended))
-            if move_left and _hour_24(left_tok, lspan):
+            if move_left and _hour_24(left_tok, lspan, lpieces):
                 # "von 24 bis 2 Uhr am Freitag": the night after the Friday
                 ls, rs = (DateSpan(s.start + day, s.end + day)
                           for s in (ls, rs))
@@ -2128,7 +2139,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 apart = ((min(ends) - min(starts)) % 7 * day
                          if starts and ends else timedelta(0))
                 # "ab Montag, 24 Uhr" already stands on Tuesday
-                if apart and _hour_24(left_tok, lspan):
+                if apart and _hour_24(left_tok, lspan, lpieces):
                     apart -= day
                 rem = " ".join(p for p in (lrem, rrem) if p).strip()
                 return (DateSpan(ls.start, rs.end + apart), rem,
@@ -2431,7 +2442,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     ``endpoint(sub)``, or ``None`` (see :func:`_latest_reading`); the year pull
     uses it.  ``daily(sub)`` is true for an endpoint that recurs each day.
     ``ends_day(sub, span)`` is true for a right end that names a day and is
-    the midnight that ends it (see :func:`_ends_day`).  ``hour_24(sub, span)``
+    the midnight that ends it (see :func:`_ends_day`).  ``hour_24(sub, bound)``
     is true for a clock written as 24:00.
 
     ``since`` marks a left month that follows a "since" marker.  That month
@@ -2572,7 +2583,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         rs, ls = right_span.start - ended, left_span.start
         start = AstroDate(rs.year, rs.month, rs.day, ls.hour, ls.minute,
                           ls.second, ls.microsecond, ls.tzinfo)
-        if hour_24 is not None and hour_24(left_tok, left_span):
+        if hour_24 is not None and hour_24(left_tok, left_bound):
             start += timedelta(days=1)
     else:
         start = left_span.start
@@ -2601,7 +2612,8 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         end = rolled.end
         # "tomorrow until 24:00": the midnight that ends the day of the start
         if (rolled.start == start and hour_24 is not None
-                and hour_24(right_tok, right_span) and daily(right_tok)):
+                and hour_24(right_tok, RangeBound(*right[:2], right[5]))
+                and daily(right_tok)):
             end += timedelta(days=1)
     elif right[2] == "weekday" and (monthly is None
                                     or monthly(right_tok) is None):

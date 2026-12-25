@@ -357,6 +357,30 @@ def test_hour_24_in_a_range(lang, text, start, end):
         datetime(*start), datetime(*end), "")
 
 
+@pytest.mark.parametrize("lang,text,start,left", [
+    # the day that the text names stays, and the unread range is left over
+    ("en", "friday evening from 8 to 24:00", (2017, 6, 30),
+     "evening from 8 to 24:00"),
+    ("en", "friday evening between 8 and 24:00", (2017, 6, 30),
+     "evening between 8 and 24:00"),
+    ("en", "tomorrow night from 9 to 24:00", (2017, 6, 28),
+     "night from 9 to 24:00"),
+    # night is 21:00 to 06:00 in the CLDR bands of en
+    ("en", "tonight from 8 to 24:00", (2017, 6, 27, 21), "from 8 to 24:00"),
+    ("it", "venerdì sera dalle 8 alle 24:00", (2017, 6, 30),
+     "sera dalle 8 alle 24:00"),
+])
+def test_range_to_24_after_a_part_of_the_day_keeps_the_day(lang, text, start,
+                                                           left):
+    assert read(text, lang, AFTERNOON) == (datetime(*start), left)
+
+
+def test_a_count_of_24_is_no_hour():
+    got = extract_timespan("monday until midnight for 24 guests", "en",
+                           AFTERNOON)
+    assert got.span.end_datetime == datetime(2017, 7, 3, 0, 1)
+
+
 def test_hour_24_before_a_range_end_on_the_next_day():
     got = extract_timespan("Sperrung ab Montag, 24 Uhr, bis Dienstag, 6 Uhr",
                            "de", AFTERNOON)
@@ -382,14 +406,16 @@ def test_hours_after_the_end_of_a_day():
 
 @pytest.mark.xfail(strict=True, reason="#2057: a part of the day before a "
                                        "range does not reach its hours")
-@pytest.mark.parametrize("text,end", [
-    ("tonight from 8 to 23:00", datetime(2017, 6, 27, 23, 1)),
-    ("tonight from 8 to 24:00", datetime(2017, 6, 28, 0, 1)),
-])
-def test_part_of_the_day_before_a_range_2057(text, end):
-    span = extract_timespan(text, "en", AFTERNOON).span
+@pytest.mark.parametrize("text,day", [("tonight", 27),
+                                      ("friday evening", 30)])
+@pytest.mark.parametrize("hour", [23, 24])
+def test_part_of_the_day_before_a_range_2057(text, day, hour):
+    span = extract_timespan(f"{text} from 8 to {hour}:00", "en",
+                            AFTERNOON).span
+    evening = datetime(2017, 6, day)
     assert (span.start_datetime, span.end_datetime) == (
-        datetime(2017, 6, 27, 20), end)
+        evening + timedelta(hours=20),
+        evening + timedelta(hours=hour, minutes=1))
 
 
 @pytest.mark.xfail(strict=True, reason="#2057: the day after two clocks does "
