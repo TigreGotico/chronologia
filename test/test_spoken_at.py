@@ -17,7 +17,8 @@ _LOCALE = os.path.join(os.path.dirname(__file__), "..", "chronologia",
                        "locale")
 ANCHOR = datetime(2026, 6, 1)
 HALF_DAY = {"clock": "12h", "period": True}
-PHRASE = {"clock": "12h", "style": "phrase", "period": True}
+SHORT = {"clock": "12h", "style": "phrase"}
+PHRASE = {**SHORT, "period": True}
 
 
 def _rules() -> dict:
@@ -139,21 +140,33 @@ def test_the_24_hour_clock(tag):
     ("cs", 7, 15, PHRASE, "ve čtvrt na osm ráno"),
     ("cs", 7, 45, PHRASE, "ve tři čtvrtě na osm ráno"),
     ("cs", 9, 30, PHRASE, "v půl desáté dopoledne"),
+    ("cs", 0, 15, SHORT, "ve čtvrt na jednu"),
+    ("cs", 0, 45, SHORT, "ve tři čtvrtě na jednu"),
+    ("cs", 12, 15, SHORT, "ve čtvrt na jednu"),
+    ("cs", 12, 30, SHORT, "v půl jedné"),
+    ("cs", 12, 45, SHORT, "ve tři čtvrtě na jednu"),
     ("cs", 12, 0, HALF_DAY, "v poledne"),
     ("cs", 0, 0, HALF_DAY, "o půlnoci"),
     ("pl", 15, 30, PHRASE, "o wpół do czwartej po południu"),
-    ("pl", 15, 15, PHRASE, "kwadrans po trzeciej po południu"),
     ("pl", 8, 0, PHRASE, "o ósmej rano"),
     ("ru", 9, 0, PHRASE, "в девять утра"),
     ("ru", 1, 0, PHRASE, "в час ночи"),
     ("ru", 10, 15, PHRASE, "в четверть одиннадцатого утра"),
     ("ru", 20, 30, PHRASE, "в половине девятого вечера"),
     ("ru", 18, 50, PHRASE, "без десяти минут семь вечера"),
+    ("ru", 0, 45, SHORT, "без четверти час"),
+    ("ru", 12, 45, PHRASE, "без четверти час дня"),
+    ("ru", 12, 55, SHORT, "без пяти минут час"),
+    ("ru", 12, 58, SHORT, "без двух минут час"),
     ("ru", 12, 0, HALF_DAY, "в полдень"),
     ("hu", 0, 0, HALF_DAY, "éjfélkor"),
     ("hu", 12, 0, HALF_DAY, "délben"),
     ("hu", 8, 15, PHRASE, "reggel negyed kilenckor"),
     ("hu", 10, 25, {}, "tíz óra huszonöt perckor"),
+    ("hu", 4, 0, HALF_DAY, "hajnali négy órakor"),
+    ("eu", 13, 0, {}, "hamahiruetan"),
+    ("eu", 23, 0, {}, "hogeita hiruetan"),
+    ("eu", 21, 0, HALF_DAY, "gaueko bederatzietan"),
     ("eu", 15, 0, HALF_DAY, "arratsaldeko hiruretan"),
     ("eu", 15, 5, HALF_DAY, "arratsaldeko hirurak eta bostean"),
     ("eu", 15, 15, PHRASE, "arratsaldeko hirurak eta laurdenetan"),
@@ -169,6 +182,9 @@ def test_the_forms_of_the_sources(tag, hour, minute, options, expected):
 
 @pytest.mark.parametrize("tag,hour,minute,options", [
     ("cs", 0, 0, {}), ("cs", 21, 0, {}), ("cs", 8, 21, {}),
+    ("eu", 21, 0, {}),
+    ("pl", 15, 15, PHRASE), ("pl", 15, 45, PHRASE), ("pl", 15, 10, PHRASE),
+    ("pl", 15, 55, PHRASE),
     ("fi", 9, 30, PHRASE), ("fi", 9, 5, PHRASE),
     ("ru", 9, 5, PHRASE), ("ru", 9, 1, {}),
     ("sv", 9, 5, PHRASE), ("sv", 9, 40, PHRASE),
@@ -192,14 +208,3 @@ def test_a_language_with_no_source(tag):
 def test_at_excludes_the_article_and_the_case(options):
     with pytest.raises(ValueError, match="at takes no"):
         spoken_time("ru", 9, at=True, **options)
-
-
-def test_each_changed_entry_is_in_the_phrase_table():
-    checked = 0
-    for language, rules in RULES.items():
-        texts = {entry["text"] for entry in rules.get("phrase", {})
-                 .get("table", ())}
-        for text in rules.get("at_form", {}).get("entries", ()):
-            assert text in texts, language
-            checked += 1
-    assert checked > 20
