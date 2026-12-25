@@ -827,11 +827,36 @@ def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
 class ConstructionMatcher:
     """Runs a compiled table over a token stream."""
 
+    def _closed_day(self, tokens, start, end, num) -> bool:
+        """Whether a labelled day with no month ("el día 14") is a date and
+        not a count, a score or a day of something else."""
+        if num.break_before or num.trailing_symbol or num.trailing_currency:
+            return False
+        if (start > 0 and not tokens[start].break_before
+                and tokens[start - 1].text in self.spec.day_blockers):
+            return False
+        if end >= len(tokens) or tokens[end].break_before:
+            return True
+
+        def at(phrase):
+            words = phrase.split()
+            got = [t.text for t in tokens[end:end + len(words)]]
+            return end + len(words) if got == words else None
+
+        if any(at(p) is not None for p in self.spec.day_followers):
+            return True
+        return any(
+            (i := at(p)) is not None and i < len(tokens)
+            and tokens[i].is_number
+            for p in self.spec.day_leads)
+
     def __init__(self, compiled: CompiledSpec):
         self.compiled = compiled
         self.spec = compiled.spec
         self._lead_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("lead_orders", ()))
+        self._closed_orders = frozenset(self.spec.construction_flags.get(
+            "month_day_ref", {}).get("closed_orders", ()))
         # the locale reads "HOUR minutes" with no part of the day
         self._bare_minutes = any("MERIDIEM" not in raw and "MINUTE" in raw
                                  for raw in self._lead_orders)
@@ -1427,6 +1452,20 @@ class ConstructionMatcher:
                     # ordinal day-of-month the ORD slot read.
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
+                        continue
+                    # "3 mar 2019" is a date: an abbreviation that names a month
+                    # and a weekday is the month between a cardinal and a year
+                    if (name == "scoped_ordinal" and "GYEAR" in slots
+                            and "WEEKDAY" in slots and "ORD" in slots
+                            and slots["WEEKDAY"].text in self.spec.months
+                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
+                            and slots["GYEAR"].index
+                            == slots["WEEKDAY"].index + 1
+                            and not slots["ORD"].ordinal):
+                        continue
+                    if (name == "month_day_ref" and order.raw in self._closed_orders
+                            and not self._closed_day(tokens, start, end,
+                                                     slots["ORD"])):
                         continue
                     # No punctuation between an hour and the minute right
                     # after it ("he scored three, twenty"); a lead order

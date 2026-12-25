@@ -179,8 +179,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day range with a relative-month end reads as the whole month. Example (reader `extract_timespan`, lang `pt`, anchor 2026-01-30 10:00): `desde o dia 3 até ao 5 do mês que vem` gives 2026-02-01 00:00 to 2026-03-01 00:00 and `3 5 do` left over. [#1230](https://github.com/TigreGotico/chronologia/issues/1230)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `pt`, anchor 2026-11-22 09:00): `um dia de março` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
-
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `pt`, anchor 2026-11-22 09:00): `no dia 14 e 15 de maio` gives 2026-12-14 00:00 to 2026-12-15 00:00 and `e 15 de maio` left over. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
 - A year range after `o ano de` reads one end. Example (reader `extract_timespan`, lang `pt`, anchor 2026-11-22 09:00): `o ano de 2000 a 2005` gives 2000-01-01 00:00 to 2001-01-01 00:00 and `a 2005` left over. [#1327](https://github.com/TigreGotico/chronologia/issues/1327)

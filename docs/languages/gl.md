@@ -151,8 +151,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A count later in the sentence drops the clock. Example (reader `extract_timespan`, lang `gl-es`, anchor 2026-09-25 12:00): `mañá ás 3 da tarde compra as 3 cousas` gives 2026-09-26 00:00 to 2026-09-27 00:00 and `ás 3 da tarde compra as 3 cousas` left over. [#1199](https://github.com/TigreGotico/chronologia/issues/1199)
 
-- A day-labelled range start next to a clock with a day part reads as an hour. Example (reader `extract_timespan`, lang `gl`, anchor 2026-01-30 10:00): `desde o día 10 ata as 8 da noite` gives 2026-01-30 22:00 to 2026-01-31 20:01. [#1229](https://github.com/TigreGotico/chronologia/issues/1229)
-
 **Dates, ranges and weeks**
 
 - A weekday mention drops its preposition or article, where a month keeps it. [#996](https://github.com/TigreGotico/chronologia/issues/996)
@@ -163,7 +161,9 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day range with a relative-month end reads as the whole month. Example (reader `extract_timespan`, lang `gl`, anchor 2026-01-30 10:00): `entre o día 3 e o 5 do mes que vén` gives 2026-02-01 00:00 to 2026-03-01 00:00 and `3 o 5 do` left over. [#1230](https://github.com/TigreGotico/chronologia/issues/1230)
 
-- A day number with no month reads nothing. Example (reader `extract_timespan`, lang `gl`, anchor 2026-11-22 09:00): `no día 14` gives no reading. [#1302](https://github.com/TigreGotico/chronologia/issues/1302)
+- A labelled day in a price reads as a date. Example (reader `extract_timespan`, lang `gl`, anchor 2026-11-22 09:00): `custa o día 30` gives 2026-11-30 00:00 to 2026-12-01 00:00 and `custa` left over. [#1952](https://github.com/TigreGotico/chronologia/issues/1952)
+
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `gl`, anchor 2026-11-22 09:00): `desde as 14:00 ata o día 14 ás 16:00` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `o día 14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 
