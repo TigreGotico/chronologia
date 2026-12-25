@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   consumer:
-    name: ${{ matrix.repo }} (${{ matrix.case }})
+    name: ${{ matrix.repo }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -41,30 +41,35 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - repo: OpenVoiceOS/ovos-skill-weather
-            test_path: test/unittests
-            pr_test_path: test/unittests
+          - repo: OpenVoiceOS/ovos-date-parser
+            test_path: test
             system_deps: ''
-            case: the files of a pull request
-            head: true
-          - repo: OpenVoiceOS/ovos-skill-alerts
-            test_path: test test/end2end/test_spoken_numbers.py --ignore=test/end2end --ignore=test/test_scheduler_adoption.py
-            pr_test_path: test test/end2end/test_spoken_numbers.py --ignore=test/end2end --ignore=test/test_scheduler_adoption.py
+          # the spoken dates and times: the whole suite takes 13 minutes
+          - repo: TigreGotico/text2spoken
+            test_path: tests/test_date_writers.py tests/test_say_as_dates.py tests/test_lang_pt.py tests/test_nofile_numtag.py tests/test_revision.py tests/test_public_contract.py tests/test_properties.py
             system_deps: ''
-            case: the files of a pull request
-            head: true
-          - repo: OpenVoiceOS/ovos-skill-weather
-            test_path: test/unittests
-            pr_test_path: test/unittests
+          - repo: TigreGotico/simple_NER
+            test_path: test
             system_deps: ''
-            case: a hang
-            head: printf 'import time, pytest\n@pytest.mark.timeout(5)\ndef test_hang():\n    time.sleep(60)\n' > consumer/test/unittests/test_a_hang.py
+          - repo: OpenVoiceOS/ovos-typed-slots-transformer
+            test_path: tests
+            system_deps: ''
           - repo: OpenVoiceOS/ovos-skill-date-time
             test_path: test/unittests
+            system_deps: ''
+          # the whole suite takes 18 minutes: a pull request runs one of its end-to-end files
+          - repo: OpenVoiceOS/ovos-skill-alerts
+            test_path: test
+            pr_test_path: test/test_*.py test/unittests test/end2end/test_spoken_numbers.py --deselect test/test_scheduler_adoption.py
+            system_deps: ''
+          # the whole suite takes 17 minutes
+          - repo: OpenVoiceOS/ovos-skill-weather
+            test_path: test
             pr_test_path: test/unittests
             system_deps: ''
-            case: a new failure
-            head: echo 'spoken_time = str' >> chronologia/chronologia/spoken.py
+          - repo: OpenVoiceOS/ovos-skill-days-in-history
+            test_path: test
+            system_deps: swig libfann-dev
     steps:
       - uses: actions/checkout@v7
         with:
@@ -85,7 +90,6 @@ jobs:
         run: |
           uv venv
           uv pip install --prerelease=allow "./consumer[test]" pytest  # ovos-date-parser has no test extra
-          ${{ matrix.head }}
           uv pip install --no-deps ./chronologia
           uv pip show chronologia
       - name: Run the consumer suite
