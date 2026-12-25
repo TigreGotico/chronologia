@@ -15,6 +15,8 @@ GOLD = {
             "un día una hora un minutu un segundu"),
     "az": ("iki dəqiqə qırx üç saniyə", "bir dəqiqə",
            "bir gün bir saat bir dəqiqə bir saniyə"),
+    "bg": ("две минути четиресет и три секунди", "една минута",
+           "един ден един час една минута една секунда"),
     "ca": ("dos minuts quaranta-tres segons", "un minut",
            "un dia una hora un minut un segon"),
     "cs": ("dvě minuty čtyřicet tři sekund", "jedna minuta",
@@ -25,12 +27,18 @@ GOLD = {
            "ein Tag eine Stunde eine Minute eine Sekunde"),
     "en": ("two minutes forty-three seconds", "one minute",
            "one day one hour one minute one second"),
+    "el": ("δύο λεπτά σαράντα τρία δευτερόλεπτα", "ένα λεπτό",
+           "μία ημέρα μία ώρα ένα λεπτό ένα δευτερόλεπτο"),
     "es": ("dos minutos cuarenta y tres segundos", "un minuto",
            "un día una hora un minuto un segundo"),
+    "et": ("kaks minutit nelikümmend kolm sekundit", "üks minut",
+           "üks ööpäev üks tund üks minut üks sekund"),
     "eu": ("bi minutu berrogeita hiru segundo", "minutu bat",
            "egun bat ordu bat minutu bat segundo bat"),
     "fa": ("دو دقیقه و چهل و سه ثانیه", "یک دقیقه",
            "یک روز و یک ساعت و یک دقیقه و یک ثانیه"),
+    "fi": ("kaksi minuuttia neljäkymmentäkolme sekuntia", "yksi minuutti",
+           "yksi päivä yksi tunti yksi minuutti yksi sekunti"),
     "fr": ("deux minutes quarante-trois secondes", "une minute",
            "un jour une heure une minute une seconde"),
     "fy": ("twa minuten trijeenfjirtich sekonden", "ien minút",
@@ -39,6 +47,10 @@ GOLD = {
            "un día unha hora un minuto un segundo"),
     "he": ("שתי דקות ארבעים ושלוש שניות", "דקה אחת",
            "יום אחד שעה אחת דקה אחת שניה אחת"),
+    "hr": ("dvije minute četrdeset tri sekunde", "jedna minuta",
+           "jedan dan jedan sat jedna minuta jedna sekunda"),
+    "hu": ("két perc negyvenhárom másodperc", "egy perc",
+           "egy nap egy óra egy perc egy másodperc"),
     "id": ("dua menit empat puluh tiga detik", "satu menit",
            "satu hari satu jam satu menit satu detik"),
     "it": ("due minuti quarantatré secondi", "un minuto",
@@ -59,6 +71,10 @@ GOLD = {
            "o zi o oră un minut o secundă"),
     "ru": ("две минуты сорок три секунды", "одна минута",
            "один день один час одна минута одна секунда"),
+    "sk": ("dve minúty štyridsaťtri sekúnd", "jedna minúta",
+           "jeden deň jedna hodina jedna minúta jedna sekunda"),
+    "sl": ("dve minuti triinštirideset sekund", "ena minuta",
+           "en dan ena ura ena minuta ena sekunda"),
     "sv": ("två minuter fyrtiotre sekunder", "en minut",
            "ett dygn en timme en minut en sekund"),
     "tr": ("iki dakika kırk üç saniye", "bir dakika",
@@ -102,7 +118,7 @@ def test_display(seconds, expected):
     assert spoken_duration("en", seconds, speech=False) == expected
 
 
-@pytest.mark.parametrize("tag", ["an", "kab", "mwl", "oc", "xx"])
+@pytest.mark.parametrize("tag", ["mwl", "xx"])
 def test_a_locale_with_no_data_raises(tag):
     for speech in (True, False):
         with pytest.raises(UnsupportedForm):
@@ -115,7 +131,19 @@ def test_no_length(value):
         spoken_duration("en", value)
 
 
-def test_writes_does_not_ask_for_a_duration():
+@pytest.fixture
+def occitan_with_no_duration(monkeypatch):
+    rules = {key: value for key, value in spoken._rules_for("oc").items()
+             if key != "duration"}
+    monkeypatch.setattr(spoken, "_rules_for", lambda language: rules)
+    spoken._tag_rules.cache_clear()
+    yield
+    spoken._tag_rules.cache_clear()
+
+
+def test_writes_does_not_ask_for_a_duration(occitan_with_no_duration):
+    with pytest.raises(UnsupportedForm):
+        spoken_duration("oc", 60)
     assert spoken.writes("oc")
 
 
@@ -126,18 +154,24 @@ PLURALS = {
     "ar": ("ثلاثة أيام", "ساعتان"),
     "ast": ("tres díes", "dos hores"),
     "az": ("üç gün", "iki saat"),
+    "bg": ("три дни", "два часа"),
     "ca": ("tres dies", "dues hores"),
     "cs": ("tři dny", "dvě hodiny"),
     "da": ("tre dage", "to timer"),
     "de": ("drei Tage", "zwei Stunden"),
     "en": ("three days", "two hours"),
+    "el": ("τρεις ημέρες", "δύο ώρες"),
     "es": ("tres días", "dos horas"),
+    "et": ("kolm ööpäeva", "kaks tundi"),
     "eu": ("hiru egun", "bi ordu"),
     "fa": ("سه روز", "دو ساعت"),
+    "fi": ("kolme päivää", "kaksi tuntia"),
     "fr": ("trois jours", "deux heures"),
     "fy": ("trije deien", "twa oere"),
     "gl": ("tres días", "dúas horas"),
     "he": ("שלושה ימים", "שעתיים"),
+    "hr": ("tri dana", "dva sata"),
+    "hu": ("három nap", "két óra"),
     "id": ("tiga hari", "dua jam"),
     "it": ("tre giorni", "due ore"),
     "ms": ("tiga hari", "dua jam"),
@@ -148,6 +182,8 @@ PLURALS = {
     "pt": ("três dias", "duas horas"),
     "ro": ("trei zile", "două ore"),
     "ru": ("три дня", "два часа"),
+    "sk": ("tri dni", "dve hodiny"),
+    "sl": ("tri dni", "dve uri"),
     "sv": ("tre dygn", "två timmar"),
     "tr": ("üç gün", "iki saat"),
     "uk": ("три дні", "дві години"),
@@ -186,6 +222,19 @@ def test_plural_day_and_hour(tag):
     # Internetová jazyková příručka: "dvacet jeden žák" or "dvacet jedna žáků"; the noun here is "den"
     ("cs", 21 * DAY, "dvacet jedna dnů"),
     ("cs", 22 * DAY, "dvacet dva dnů"),
+    ("bg", 21 * DAY, "двайсет и един дни"),
+    ("hr", 11 * 3600, "jedanaest sati"),
+    ("hr", 21 * 3600, "dvadeset jedan sat"),
+    ("hr", 22 * 60, "dvadeset dvije minute"),
+    # Morfológia slovenského jazyka (1966): "dvadsaťjeden" for each gender
+    ("sk", 21 * 3600, "dvadsaťjeden hodín"),
+    ("sk", 52 * 60, "päťdesiatdva minút"),
+    ("sk", 5 * DAY, "päť dní"),
+    ("sl", 2 * DAY, "dva dneva"),
+    ("sl", 4 * DAY, "štiri dni"),
+    ("sl", 4 * 3600, "štiri ure"),
+    ("sl", 21 * 3600, "enaindvajset ur"),
+    ("sl", 101 * DAY, "sto en dan"),
     ("ar", 0, "صفر ثانية"),
     ("ar", 11 * DAY, "أحد عشر يومًا"),
     ("ar", 100 * DAY, "مئة يوم"),

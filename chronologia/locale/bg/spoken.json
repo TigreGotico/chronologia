@@ -1,0 +1,58 @@
+{
+ "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for bg; the pattern y 'г'. G names the year noun.",
+  "The words before a date or a time ('на', 'в', 'часът е') are the caller's. The numbers are numtag's, in the short forms that ИБЕ recommends ('двайсет', 'единайсет').",
+  "Date: Речник на българския език (rechnik.chitanka.info; Papers: Languages/Slavic/Bulgarian/chitanka_rechnik_godina.html), 'Нова година. — Първи януари, приет като начало на календарната година.': the day is the masculine ordinal with no article. Months and weekdays are those of Unicode CLDR 47 ca-gregorian.json for bg. Its long date pattern is \"d MMMM y 'г'.\", so the word 'година' ends a date with a year. The comma after the weekday of a standalone date is that of dateFormats full in the same file.",
+  "Year: en.wikibooks 'Bulgarian/Time' (Papers: Languages/Slavic/Bulgarian/wikibooks_bulgarian_time.html, wiki tier), 'Хиляда деветстотин ... деветдесет и трета (1993)', 'и деветдесета (1990)', 'Две хиляди ... и двайста (2020)', 'двайсет и първа (2021)': the year is the feminine ordinal, which agrees with 'година'. The ordinal of a counted thousand is one word: en.wikibooks, 'Двехилядната' (2000); Речник на българския език, the entries 'двехиляден' and 'петхиляден' (chitanka_rechnik_dvehilyaden.html, chitanka_rechnik_pethilyaden.html). numtag spells two words, and 'join_thousands' joins them.",
+  "The digits style: the hour is the masculine cardinal, 'и' and the minutes. en.wikibooks, 'Седем и тринайсет' (7:13), 'Деветнайсет и трийсет и пет' (19:35); bulgaro.io (Papers: bulgaroio_date_time.html, learner tier), 'Часът е осем и двадесет и три'. The minutes are feminine: ИБЕ, 'Не една и две грешки' (https://ibl.bas.bg/pishi_pravilno/ne-edna-i-dve-greshki/), a number whose noun is only meant agrees with that noun, here 'минута'. A whole hour takes 'часа': Речник на българския език, s.v. 'час' (chitanka_rechnik_chas.html), 'Ще се върна в пет часа следобед'; en.wikibooks reads 21:00 as 'dváyset i edin chasə́', so 'часа' also follows a number that ends in 'един'. The hour 1 is 'един часа': bg.wikipedia, 'той умира в един часа следобед' (bgwiki_search_edin_chasa_sledobed.html), and the film title 'В един часа след полунощ' (bgwiki_search_edin_chasa_sled_polunosht.html). The hour 0 is 'нула часа': the titles 'Състезанието приключи в нула часа' and 'Между нула часа и полунощ' (bgwiki_search_nula_chasa.html, wiki tier). 'Нула и пет' follows the pattern of the other hours.",
+  "The phrase style on the 12-hour clock: Речник на българския език, s.v. 'четвърт' (chitanka_rechnik_chetvart.html), 'Часът е осем и четвърт.'; Omniglot (omniglot_bulgarian_time.html, learner tier), 'Часът е един и половина', 'Часът е два без петнайсет', 'Часът е един без петнайсет' (12:45); en.wikibooks, 'Осем без пет' (7:55); bulgaro.io, 'Седем без двайсет' (6:40), with the rule that 'без' names the minutes to the next hour. The minutes 35, 40, 45, 50 and 55 read with 'без'. The other minutes read as the digits style.",
+  "Day periods: the bands of Unicode CLDR 47 dayPeriods.json for bg and its words 'през нощта', 'сутринта', 'на обяд', 'следобед', 'вечерта', except the hour 11: bulgaro.io, '7 часа сутринта', '11 часа преди обед', '12 часа на обяд', '2 часа следобед', '8 часа вечерта'. Midnight and noon with a day period read 'полунощ' (CLDR) and 'обед' (Речник на българския език, s.v. 'обед' (chitanka_rechnik_obed.html): 'пладне. Около обед ще те чакам'). The units style has no data and raises UnsupportedForm.",
+  "Length of time: the unit nouns and their plural forms are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for bg; the plural categories are those of CLDR 47 plurals.json. CLDR gives no gender for bg: 'ден' and 'час' are masculine and 'минута' and 'секунда' feminine in Речник на българския език. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them."
+ ],
+ "tags": ["bg", "bg-BG"],
+ "months": ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"],
+ "weekdays": ["понеделник", "вторник", "сряда", "четвъртък", "петък", "събота", "неделя"],
+ "day_ordinal": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],
+ "date_joiner": "",
+ "weekday_separator": ", ",
+ "hour_gender": "masculine",
+ "count_gender": "feminine",
+ "year_gender": "masculine",
+ "year_ordinal": {
+  "gender": "feminine",
+  "join_thousands": true,
+  "default": null,
+  "date_case": "nominative",
+  "nouns": {"nominative": "година"},
+  "endings": {"nominative": [["", ""]]}
+ },
+ "year_era": {"bc": "{year} година преди Христа"},
+ "digits": {
+  "hour_word": "часа",
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"n": [1, 0], "text": "{hour} и {n}"}
+  ]
+ },
+ "exact_periods": {"0": "полунощ", "12": "обед"},
+ "day_periods": [[0, "през нощта"], [4, "сутринта"], [11, "преди обед"], [12, "на обяд"], [14, "следобед"], [18, "вечерта"], [22, "през нощта"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [15], "text": "{hour} и четвърт"},
+   {"at": [30], "text": "{hour} и половина"},
+   {"at": [35, 40, 45, 50, 55], "n": [-1, 60], "text": "{next} без {n}"},
+   {"n": [1, 0], "text": "{hour} и {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} ден", "other": "{0} дни"},
+   "hour": {"gender": "masculine", "one": "{0} час", "other": "{0} часа"},
+   "minute": {"gender": "feminine", "one": "{0} минута", "other": "{0} минути"},
+   "second": {"gender": "feminine", "one": "{0} секунда", "other": "{0} секунди"}
+  },
+  "plural": [["one", {"in": [[1, 1]]}]]
+ }
+}

@@ -12,8 +12,6 @@ from chronologia.extract import extract_timespan
 ANCHOR = datetime(2026, 12, 4, 10, 0)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='#1743 "at 12 noon" leaves "noon" in the remainder')
 def test_en_at_12_noon_remainder():
     r = extract_timespan("meet me at 12 noon", "en", ANCHOR)
     assert r.span.start == datetime(2026, 12, 4, 12, 0)

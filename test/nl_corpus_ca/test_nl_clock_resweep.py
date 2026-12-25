@@ -86,7 +86,7 @@ def _nit(h):
 _PERIODS = [
     ("del matí", lambda h: h % 12),
     ("de la tarda", lambda h: h if h == 12 else h + 12),
-    ("del vespre", lambda h: h if h == 12 else h + 12),
+    ("del vespre", lambda h: 0 if h == 12 else h + 12),
     ("de la nit", _nit),
 ]
 
