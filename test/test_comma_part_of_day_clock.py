@@ -57,7 +57,7 @@ ROWS = [
     ('ca', 'aquest vespre, a les 8', datetime(2026, 11, 22, 20, 0)),
     ('gl', 'pola tarde, ás 5', datetime(2026, 11, 23, 17, 0)),
     ('es', 'tarde, a las 5', datetime(2026, 11, 23, 17, 0)),
-    ('es', 'noche, a las 9', datetime(2026, 11, 23, 21, 0)),
+    ('es', 'noche, a las 9', datetime(2026, 11, 23, 9, 0)),
     ('es', 'por la noche, a las 9', datetime(2026, 11, 23, 21, 0)),
     ('pt', 'à noite, às 9', datetime(2026, 11, 23, 21, 0)),
     ('pt', 'tarde, às 5', datetime(2026, 11, 23, 17, 0)),

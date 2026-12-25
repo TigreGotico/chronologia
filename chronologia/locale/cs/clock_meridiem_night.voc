@@ -1,5 +1,0 @@
-# The night phrase beside a clock. Source: CZECH ONLINE, the table of the parts of the day: "noc" 23.00-5.00, when:
-# "v noci" (quoted in spoken.json); Unicode CLDR 47 day periods for cs.
-# Small hours 1..5 stay AM, evening hours 6..11 are PM, twelve is midnight (the
-# band-split lives in the resolver _clock_hms).
-v noci

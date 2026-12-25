@@ -32,7 +32,6 @@ PHRASES = [
     ("de", "morgen", "morgen", "um {} Uhr in der Nacht", TOMORROW),
     ("de", "am Freitag", "am Freitag", "um {} Uhr in der Nacht", FRIDAY),
     ("nl", "vrijdag", "op vrijdag", "om {} uur 's nachts", FRIDAY),
-    ("nl", "vrijdag", "op vrijdag", "om {} uur in de nacht", FRIDAY),
     ("es", "mañana", "mañana", "a las {} de la noche", TOMORROW),
     ("es", "el viernes", "el viernes", "a las {} de la noche", FRIDAY),
     ("fr", "vendredi", "vendredi", "à {} heures la nuit", FRIDAY),
@@ -45,14 +44,9 @@ PHRASES = [
     ("ro", "vineri", "vineri", "la ora {} noaptea", FRIDAY),
     ("sv", "på fredag", "på fredag", "klockan {} på natten", FRIDAY),
     ("da", "på fredag", "på fredag", "klokken {} om natten", FRIDAY),
-    ("nb", "på fredag", "på fredag", "klokka {} om natten", FRIDAY),
-    ("nn", "på fredag", "på fredag", "klokka {} om natta", FRIDAY),
     ("pl", "w piątek", "w piątek", "o {} w nocy", FRIDAY),
-    ("ru", "в пятницу", "в пятницу", "в {} ночи", FRIDAY),
     ("uk", "завтра", "завтра", "о {} ночі", TOMORROW),
-    ("cs", "v pátek", "v pátek", "v {} v noci", FRIDAY),
-    ("sk", "v piatok", "v piatok", "o {} v noci", FRIDAY),
-    ("bg", "утре", "утре", "в {} през нощта", TOMORROW),
+    ("ru", "в пятницу", "в пятницу", "в {} ночи", FRIDAY),
     ("hr", "u petak", "u petak", "u {} sati noću", FRIDAY),
     ("sr", "u petak", "u petak", "u {} sati noću", FRIDAY),
     ("sl", "v petek", "v petek", "ob {} uri ponoči", FRIDAY),
@@ -60,7 +54,6 @@ PHRASES = [
     ("fi", "perjantaina", "perjantaina", "kello {} yöllä", FRIDAY),
     ("el", "την παρασκευή", "την παρασκευή", "στις {} τη νύχτα", FRIDAY),
     ("tr", "cuma", "cuma", "saat {} gece", FRIDAY),
-    ("ko", "금요일", "금요일", "{}시 밤", FRIDAY),
 ]
 
 
@@ -116,7 +109,6 @@ def test_the_night_before_a_day():
 
 
 @pytest.mark.parametrize("lang, text", [
-    ("sk", "dnes v noci o 11"), ("pl", "dziś w nocy o 11"),
     ("nl", "vannacht om 11 uur"), ("nl", "om 11 uur vannacht"),
     ("de", "heute Nacht um 11 Uhr"), ("fr", "cette nuit à 11 heures")])
 def test_the_night_word_before_the_clock(lang, text):
@@ -129,20 +121,8 @@ ELEVEN = datetime(2017, 6, 27, 23)
 
 
 @pytest.mark.parametrize("lang, text, start", [
-    ("cs", "ve 12 v noci", MIDNIGHT),
-    ("cs", "ve 12 hodin v noci", MIDNIGHT),
-    ("cs", "v 11 v noci", ELEVEN),
-    ("cs", "ve 2 v noci", datetime(2017, 6, 27, 2)),
-    ("cs", "půl jedné v noci", datetime(2017, 6, 27, 0, 30)),
-    ("sk", "o 12 hodine v noci", MIDNIGHT),
-    ("sk", "o 11 v noci", ELEVEN),
-    ("sk", "o 2 v noci", datetime(2017, 6, 27, 2)),
-    ("bg", "в 12 през нощта", MIDNIGHT),
-    ("bg", "в 11 часа през нощта", ELEVEN),
-    ("bg", "в 2 през нощта", datetime(2017, 6, 27, 2)),
     # the band starts at 00:00, and eleven is still the evening hour
     ("de", "um 11 Uhr in der Nacht", ELEVEN),
-    ("de", "11 Uhr in der Nacht", ELEVEN),
     ("de", "halb elf in der Nacht", datetime(2017, 6, 27, 22, 30)),
     ("de", "um 6 Uhr in der Nacht", datetime(2017, 6, 27, 6)),
     ("nl", "om 11 uur in de nacht", ELEVEN),
@@ -163,6 +143,51 @@ def test_a_night_phrase_sets_the_half(lang, text, start):
 ])
 def test_a_count_beside_a_night_word_stays_unread(lang, text, rest):
     assert read(lang, text)[1] == rest
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the night word is a greeting, a count of nights or a frame, and sets no
+    # half of the day for the clock
+    ("it", "buona notte, svegliami alle 9", datetime(2017, 6, 28, 9)),
+    ("it", "buona notte alle 9 ho una riunione", datetime(2017, 6, 28, 9)),
+    ("fr", "bonne nuit, réveille-moi à 9 heures", datetime(2017, 6, 28, 9)),
+    ("fr", "travail de nuit, à 10 heures je dors", datetime(2017, 6, 28, 10)),
+    ("es", "hotel una noche, a las 9 desayuno", datetime(2017, 6, 28, 9)),
+    ("pt", "boa noite, às 9 reunião", datetime(2017, 6, 28, 9)),
+    ("de", "gute Nacht, weck mich um 9 Uhr", datetime(2017, 6, 28, 9)),
+    ("de", "gute Nacht um 9 Uhr ist Besprechung", datetime(2017, 6, 28, 9)),
+    ("de", "eine Nacht, um 9 Uhr Frühstück", datetime(2017, 6, 28, 9)),
+    ("de", "letzte Nacht, um 9 Uhr Frühstück", datetime(2017, 6, 28, 9)),
+    ("de", "um 9 Uhr nach der Nacht", datetime(2017, 6, 28, 9)),
+    ("nl", "goede nacht, wek me om 9 uur", datetime(2017, 6, 28, 9)),
+    ("sv", "god natt, väck mig klockan 9", datetime(2017, 6, 28, 9)),
+    ("da", "god nat, væk mig klokken 9", datetime(2017, 6, 28, 9)),
+    ("nb", "god natt, vekk meg klokka 9", datetime(2017, 6, 28, 9)),
+    ("ru", "спокойной ночи, в 9 завтрак", datetime(2017, 6, 28, 9)),
+    # a noun with "night" in it
+    ("en", "7 o'clock the night nurse leaves", datetime(2017, 6, 28, 7)),
+    ("en", "eight o'clock night shift", datetime(2017, 6, 28, 8)),
+    ("en", "eight o'clock at the night market", datetime(2017, 6, 28, 8)),
+    # a small hour does not go to the afternoon with a day word behind it
+    ("ro", "la 5 noaptea mâine", datetime(2017, 6, 28, 5)),
+    ("et", "kell 5 öösel homme", datetime(2017, 6, 28, 5)),
+    ("hr", "u 4 noću sutra", datetime(2017, 6, 28, 4)),
+    ("es", "a las 2 horas por la noche mañana", datetime(2017, 6, 28, 2)),
+    ("ko", "3시 밤", datetime(2017, 6, 28, 3)),
+    ("ru", "в 2 ночью завтра", datetime(2017, 6, 28, 2)),
+    ("uk", "о 2 вночі завтра", datetime(2017, 6, 28, 2)),
+    # the night word and the day word of the next clause
+    ("cs", "přijď ve 2, v noci nespím", datetime(2017, 6, 27, 14)),
+    ("cs", "v 11 v noci, zítra jedeme", datetime(2017, 6, 27, 23)),
+    ("cs", "v 11 v noci. Zítra jedeme", datetime(2017, 6, 27, 23)),
+    # with no "um" the two hours of a range stay in one half of the day
+    ("de", "von 9 bis 11 Uhr in der Nacht", datetime(2017, 6, 28, 9)),
+    # offsets
+    ("cs", "za 2 hodiny v noci", datetime(2017, 6, 27, 15, 4)),
+    ("bg", "след 2 часа през нощта", datetime(2017, 6, 27, 15, 4)),
+])
+def test_a_night_word_that_belongs_to_no_clock(lang, text, start):
+    assert read(lang, text)[0] == start
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2080")

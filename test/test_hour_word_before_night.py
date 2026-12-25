@@ -126,6 +126,9 @@ URL = "https://github.com/TigreGotico/chronologia/issues/"
 
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2073")
 @pytest.mark.parametrize("lang, text, start", [
+    ("cs", "ve 12 v noci", dt(6, 28)),
+    ("sk", "o 12 hodine v noci", dt(6, 28)),
+    ("bg", "в 12 през нощта", dt(6, 28)),
     ("cy", "deuddeg o'r gloch y nos", dt(6, 28)),
     ("ga", "12 a chlog san oíche", dt(6, 28)),
     ("is", "klukkan 12 að nóttu", dt(6, 28)),

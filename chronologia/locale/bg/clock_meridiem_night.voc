@@ -1,5 +1,0 @@
-# The night phrase beside a clock. Source: Unicode CLDR 47 dayPeriods.json for bg: "през нощта" (quoted in
-# spoken.json).
-# Small hours 1..5 stay AM, evening hours 6..11 are PM, twelve is midnight (the
-# band-split lives in the resolver _clock_hms).
-през нощта
