@@ -364,3 +364,38 @@ def test_a_day_before_a_range_that_ends_on_a_second_day():
 def test_one_in_the_morning_is_not_13():
     assert _read("en", "from 10 to 1 in the morning tomorrow") == (
         dt(2017, 6, 27, 22), dt(2017, 6, 28, 1, 1), "")
+
+
+@pytest.mark.parametrize("lang, text, end", [
+    ("en", "friday from june 5 to june 12", dt(2026, 6, 13)),
+    ("es", "viernes del 5 al 12 de junio", dt(2026, 6, 13)),
+])
+def test_a_weekday_before_a_range_of_dates(lang, text, end):
+    assert _read(lang, text, dt(2026, 6, 1)) == (dt(2026, 6, 5), end, "")
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "from 14:00 to 16 on friday"),
+    ("it", "dalle 14:00 alle 16 venerdì"),
+])
+def test_a_bare_end_hour_leaves_the_start_on_its_day(lang, text):
+    start, _, _ = _read(lang, text)
+    assert start == dt(2017, 6, 30, 14)
+
+
+def test_an_end_in_the_past_dates_the_start():
+    assert _read("en", "from 9am until last friday at 5pm") == (
+        dt(2017, 6, 23, 9), dt(2017, 6, 23, 17, 1), "")
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "from tomorrow 9am to friday 5pm", dt(2017, 6, 28, 9)),
+    ("en", "from today 9am to friday 5pm", dt(2017, 6, 27, 9)),
+    pytest.param(
+        "da", "fra i morgen kl. 9 til fredag kl. 17", dt(2017, 6, 28, 9),
+        marks=pytest.mark.xfail(
+            raises=AssertionError, strict=True,
+            reason="https://github.com/TigreGotico/chronologia/issues/1970")),
+])
+def test_a_day_word_and_a_weekday_each_with_a_clock(lang, text, start):
+    assert _read(lang, text) == (start, dt(2017, 6, 30, 17, 1), "")

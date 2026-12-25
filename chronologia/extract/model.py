@@ -102,6 +102,8 @@ class Token:
     # Whether a percent, degree, slash, star or dash followed this token with
     # only spaces between ("5 %", "5 -10").
     trailing_symbol: bool = False
+    # Whether a percent sign followed this token ("30%", "20 %").
+    trailing_percent: bool = False
     # Whether the token was written in capitals ("USD") in an utterance that
     # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
     # this flag is the only record that a three letter word is an ISO 4217
@@ -275,6 +277,14 @@ class Conventions:
     # covers the written digit form only; spelled forms follow the benchmark
     # gold, and spoken German also uses "Uhr" with the 12-hour count.
     clock_word_24h: bool = False
+    # The same for a clock with the clock word and minutes added after it
+    # ("les vint hores i cinc minuts": IEC, Criteris lingüístics 5.1.2).
+    clock_word_minutes_24h: bool = False
+    # Bare minutes after a named hour ("midi vingt") end the phrase: a word
+    # after them makes the number a count ("midi deux amis").
+    landmark_minute_closes: bool = False
+    # The same for minutes with a direction word ("mezzogiorno e venti").
+    landmark_dir_minute_closes: bool = False
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
@@ -347,6 +357,10 @@ class Conventions:
     # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
     # the words before the clock unless the recurrence ends the text.
     clock_of_recurrence: bool = False
+    # The singular word for the second is also the ordinal ("un segundo puesto",
+    # "a second place"), so it is the unit only after one and at the end of the
+    # phrase or before a word of ``marker_postposed_direction.voc``.
+    second_ends_phrase: bool = False
     # A word from a noun or adjective connector file (``*_noun.voc``,
     # ``*_adjective.voc``) right before an indefinite business-day count does
     # not make it a count: "com tanto sol, um dia útil custa mais".
@@ -364,6 +378,8 @@ class Conventions:
     # not said and 18:00-22:00 is "om aftenen", so da sets 11 and a spoken
     # hour from 6 up to the floor beside a night word names no time.
     night_pm_floor: int = 6
+    # the first spoken hour that a night word does not leave in the morning
+    night_am_until: int = 6
 
 
 @dataclass(frozen=True)
@@ -458,6 +474,11 @@ class LangSpec:
     # word decides nothing, and the hour reads as if it stood alone.  A
     # surface here is also present in ``meridiems`` with 12.
     noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Noon words of a band ("del mediodía"): the hour is the one nearest
+    # noon.  A surface here is also present in ``meridiems`` with 12.
+    around_noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # Morning words after which twelve is noon, not midnight.
+    twelve_noon_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Words that start a contrasting clause ("but").  A day before one and a
     # clock after it belong to different clauses.
     contrast_words: FrozenSet[str] = field(default_factory=frozenset)
@@ -481,6 +502,28 @@ class LangSpec:
     day_blockers: FrozenSet[str] = field(default_factory=frozenset)
     day_followers: FrozenSet[str] = field(default_factory=frozenset)
     day_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that make a lone hour a clock only behind an article or a clock
+    # lead ("20 aquest matí" is a count and a day part).
+    clock_led: FrozenSet[str] = field(default_factory=frozenset)
+    clock_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The article of an hour above one, alone or joined to its preposition
+    # (gl "as", "ás")
+    hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that can follow a clock time with minutes and that no number counts
+    clock_follow: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that join two numbers which count the same thing ("treinta o
+    # cuarenta personas")
+    number_joins: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that end a count after a joining word ("20 por ciento", "treinta y
+    # pico invitados")
+    count_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles that open no clock with minutes: the clock article is another
+    # ("el 3 y el 10" are two days).
+    clock_not_article: FrozenSet[str] = field(default_factory=frozenset)
+    # Night words that need one of ``meridiem_of`` in front, or an at-word in
+    # the clock ("5 di notte", never "hotel 5 notte").
+    meridiem_needs_of: FrozenSet[str] = field(default_factory=frozenset)
+    meridiem_of: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").

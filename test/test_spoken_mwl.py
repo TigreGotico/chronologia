@@ -85,14 +85,14 @@ def test_a_standalone_weekday_reads():
     (1999, "mil nuobecientos i nobenta i nuobe"),
     # Ferreira, numarales: «mil duzientos i trinta i trés»
     (1233, "mil duzientos i trinta i trés"),
-    # TigreGotico/numtag#930: numtag writes 'mil duzientos' and 'uitocientos'
-    pytest.param(1200, "mil i duzientos", marks=pytest.mark.xfail(
-        strict=True, reason="numtag#930; Ferreira, numarales: "
-        "«mil i duzientos»")),
-    pytest.param(1892, "mil uitecientos i nobenta i dous",
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="numtag#930; Ferreira, numarales: "
-                     "«uitecientos / uito cientos»")),
+    # Ferreira, numarales: «mil i duzientos»
+    (1200, "mil i duzientos"),
+    # Convenção Ortográfica (1999), Numerais: «Uito ciêntos», «Cinco ciêntos»;
+    # Ferreira, numarales: the two words name a round number of hundreds
+    (800, "uito cientos"),
+    (1500, "mil i cinco cientos"),
+    # Ferreira, numarales: «uitecientos / uito cientos»
+    (1892, "mil uitecientos i nobenta i dous"),
 ])
 def test_years(year, expected):
     assert spoken_year("mwl", year) == expected

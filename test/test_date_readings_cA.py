@@ -192,6 +192,17 @@ def _read(text, lang):
      (14, 12, 0), (15, 0, 1), ""),
     ("es", "desde sobre las 9:00 hasta las 11:00 el día 14",
      (14, 9, 0), (14, 11, 1), "sobre"),
+    # one night: the day is that of the start
+    ("en", "from 10pm to 2am on the 14th",
+     (14, 22, 0), (15, 2, 1), ""),
+    ("es", "de 20:00 a 12 de la noche el día 14",
+     (14, 20, 0), (15, 0, 1), ""),
+    ("es", "de las 10 de la noche a las 2 de la madrugada el día 14",
+     (14, 22, 0), (15, 2, 1), ""),
+    ("gl", "de 20:00 a 12 da noite o día 14",
+     (14, 20, 0), (15, 0, 1), ""),
+    ("de", "von 20 Uhr bis 12 Uhr nachts an Weihnachten",
+     (25, 20, 0), (26, 0, 1), ""),
     ("nl", "van 9 uur 's ochtends tot 17 uur met Kerstmis",
      (25, 9, 0), (25, 17, 1), ""),
     ("da", "fra 9 om morgenen til 14:00 juleaften",
@@ -200,8 +211,6 @@ def _read(text, lang):
      (24, 9, 0), (24, 16, 1), ""),
     ("fr", "de 9 heures du matin à 16 heures à noël",
      (25, 9, 0), (25, 16, 1), ""),
-    ("de", "von 9 uhr abends bis 23 uhr an weihnachten",
-     (25, 21, 0), (25, 23, 1), ""),
 ])
 def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
                                                    rest):
@@ -216,6 +225,9 @@ def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
     # a day before the right clock dates the right end only
     ("pt", "desde as 14:00 até ao dia 14 às 16:00",
      datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), ""),
+    # but the midnight that ends the day gives it to the start
+    ("en", "from 20:00 until christmas at 12 at night",
+     datetime(2026, 12, 25, 20), datetime(2026, 12, 26, 0, 1), ""),
     ("en", "from 14:00 until christmas at 16:00",
      datetime(2026, 11, 22, 14), datetime(2026, 12, 25, 16, 1), ""),
     # so does a day that moves with the anchor
@@ -244,6 +256,8 @@ def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
      datetime(2026, 11, 22, 12), datetime(2026, 12, 14, 17, 1), ""),
     ("nl", "van vanavond 20:00 tot 9:00 met Kerstmis",
      datetime(2026, 11, 22, 20), datetime(2026, 12, 25, 9, 1), ""),
+    ("nl", "van vanavond 20:00 tot 12 uur 's nachts met Kerstmis",
+     datetime(2026, 11, 22, 20), datetime(2026, 12, 26, 0, 1), ""),
     ("nl", "van vanmiddag tot 9:00 met Kerstmis",
      datetime(2026, 11, 22, 12), datetime(2026, 12, 25, 9, 1), ""),
     ("nl", "van 2 uur vannacht tot 9:00 met Kerstmis",
@@ -339,6 +353,15 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "")),
     ("en", "from 9am to 5 on the 14th",
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "")),
+    ("en", "from dinner at 8 to 10pm on the 14th",
+     (datetime(2026, 12, 14, 20), datetime(2026, 12, 14, 22, 1), "dinner")),
+    ("en", "from the 3rd at 14:00 to 16:00 on the 14th",
+     (datetime(2026, 12, 3, 14), datetime(2026, 12, 14, 16, 1), "")),
+    # a night that starts on the named day
+    ("en", "from 10 at night to 2 on the 14th",
+     (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
+    ("en", "from 8pm to 12 at night on friday",
+     (datetime(2026, 11, 27, 20), datetime(2026, 11, 28, 0, 1), "")),
     *[(lang, text,
        (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
       for lang, text in [
@@ -353,4 +376,18 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     strict=True, raises=AssertionError,
     reason="https://github.com/TigreGotico/chronologia/issues/1962")
 def test_a_day_and_two_hours(lang, text, want):
+    assert _read(text, lang) == want
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("de", "von 9 uhr abends bis 23 uhr an weihnachten",
+     (datetime(2026, 12, 25, 21), datetime(2026, 12, 25, 23, 1), "")),
+    ("en", "from about 9am to 5pm on the 14th",
+     (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "about")),
+    ("en", "from 10 to 2 at night on the 14th",
+     (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
+    ("de", "von 22 Uhr bis 2 Uhr nachts an Weihnachten",
+     (datetime(2026, 12, 25, 22), datetime(2026, 12, 26, 2, 1), "")),
+])
+def test_a_day_after_a_band_word_or_a_title_dates_the_start(lang, text, want):
     assert _read(text, lang) == want

@@ -33,8 +33,10 @@ PRECEDENCE: Dict[str, int] = {
     "scoped_ad": 1,
     # a base-number decade carrying a BC marker ("the 300s bc") is an era
     # construction: it must outrank the bare decade/year reading and consume
-    # the marker so it never strands in the remainder
-    "decade_bc": 1,
+    # the marker so it never strands in the remainder.  The plural year word
+    # that frames a decade ("los años 80 a. C.") is a year word too, so the
+    # decade also wins the same-span tie with era_bc.
+    "decade_bc": 0,
     # regnal / roman constructions carry the most specific vocabulary, so
     # they win over the generic scoped/calendar families
     "regnal_date": 1,

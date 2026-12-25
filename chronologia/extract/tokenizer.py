@@ -229,6 +229,9 @@ _NUMDATE_ANY = f"(?:{_NUMDATE})|(?:{_DOTDATE})"
 # (see ``_year_inside_a_broken_date``): the whole run must split into its
 # three bare numerals, not two of them plus a stray "fraction".
 _SLASHFRAC = r"\d{1,2}/\d{1,2}(?!\d)(?!/\d)"
+# one fraction character, "½", "¾" (Unicode Number Forms and Latin-1): a token of
+# its own, because ``\w`` matches it and "1½h" would hold the word "½h".
+VULGAR_FRACTION = "[\u00bc-\u00be\u2150-\u215e]"
 _CLOCK = r"\d{1,2}:\d{2}(?::\d{2})?(?!\d)"
 # the same wall clock written with a dot, "9.15" / "15.30" -- the standard
 # Finnish separator (Kielikello: "kellonajan tunnit ja minuutit erotetaan
@@ -492,7 +495,7 @@ class Tokenizer:
         self._decimal_comma = modes.decimal_comma
         self._dotted_clock = modes.dotted_clock
         self._dotted_clock_cued = modes.dotted_clock_cued
-        parts += [num, word]
+        parts += [num, VULGAR_FRACTION, word]
         self._re = re.compile("|".join(parts), re.UNICODE)
         # Arabic-script native decimal/thousands separators (U+066B/U+066C)
         # map to this locale's Latin decimal/grouping char respectively --
@@ -718,6 +721,10 @@ class Tokenizer:
                            trailing_symbol=(
                                t.char_end is not None
                                and low[t.char_end:].lstrip(" ")[:1] in _SYMBOLS),
+                           trailing_percent=(
+                               t.char_end is not None
+                               and low[t.char_end:t.char_end + 3]
+                               .lstrip().startswith("%")),
                            upper=(mixed_case and t.char_end is not None
                                   and text[t.char_start:t.char_end].isupper()))
                      for i, t in enumerate(tokens))

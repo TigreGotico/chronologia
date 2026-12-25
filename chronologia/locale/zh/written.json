@@ -1,0 +1,378 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Hans",
+ "region_scripts": {
+  "AU": "Hant",
+  "BN": "Hant",
+  "GB": "Hant",
+  "GF": "Hant",
+  "HK": "Hant",
+  "ID": "Hant",
+  "MO": "Hant",
+  "PA": "Hant",
+  "PF": "Hant",
+  "PH": "Hant",
+  "SR": "Hant",
+  "TH": "Hant",
+  "TW": "Hant",
+  "US": "Hant",
+  "VN": "Hant"
+ },
+ "days": [
+  "{0}天",
+  "{0}天"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}时",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{period}{hour12}时",
+  "{period}{hour12}:{minute:02}",
+  "{period}{hour12}:{minute:02}:{second:02}"
+ ],
+ "periods": [
+  [
+   0,
+   "上午"
+  ],
+  [
+   12,
+   "下午"
+  ]
+ ],
+ "short_dmy": "{year}/{month}/{day}",
+ "long_dmy": "{year}年{month}月{day}日",
+ "long_wdmy": "{year}年{month}月{day}日{long_weekday}",
+ "short_d": "{day}日",
+ "short_m": "{month}月",
+ "short_y": "{year}年",
+ "short_wd": "{day}日{abbreviated_weekday}",
+ "short_dm": "{month}/{day}",
+ "short_my": "{year}/{month}",
+ "short_wdm": "{month}/{day}{abbreviated_weekday}",
+ "short_wdmy": "{year}/{month}/{day}{abbreviated_weekday}",
+ "abbreviated_d": "{day}日",
+ "abbreviated_y": "{year}年",
+ "abbreviated_wd": "{day}日{abbreviated_weekday}",
+ "abbreviated_dm": "{month}月{day}日",
+ "abbreviated_my": "{year}年{month}月",
+ "abbreviated_dmy": "{year}年{month}月{day}日",
+ "abbreviated_wdm": "{month}月{day}日{abbreviated_weekday}",
+ "abbreviated_wdmy": "{year}年{month}月{day}日{abbreviated_weekday}",
+ "long_d": "{day}日",
+ "long_y": "{year}年",
+ "long_wd": "{day}日{long_weekday}",
+ "long_dm": "{month}月{day}日",
+ "long_my": "{year}年{month}月",
+ "long_wdm": "{month}月{day}日{long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "一月",
+  "二月",
+  "三月",
+  "四月",
+  "五月",
+  "六月",
+  "七月",
+  "八月",
+  "九月",
+  "十月",
+  "十一月",
+  "十二月"
+ ],
+ "long_weekday": [
+  "星期一",
+  "星期二",
+  "星期三",
+  "星期四",
+  "星期五",
+  "星期六",
+  "星期日"
+ ],
+ "abbreviated_month": [
+  "1月",
+  "2月",
+  "3月",
+  "4月",
+  "5月",
+  "6月",
+  "7月",
+  "8月",
+  "9月",
+  "10月",
+  "11月",
+  "12月"
+ ],
+ "abbreviated_weekday": [
+  "周一",
+  "周二",
+  "周三",
+  "周四",
+  "周五",
+  "周六",
+  "周日"
+ ],
+ "regions": {
+  "HK": {
+   "clock": "12h",
+   "short_dmy": "{day}/{month}/{year}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+   "short_wdmy": "{day}/{month}/{year}（{abbreviated_weekday}）"
+  },
+  "MO": {
+   "clock": "12h",
+   "short_dmy": "{day}/{month}/{year}",
+   "short_dm": "{day}/{month}",
+   "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+   "short_wdmy": "{day}/{month}/{year}{abbreviated_weekday}"
+  },
+  "MY": {
+   "clock": "12h"
+  },
+  "SG": {
+   "clock": "12h",
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_wdm": "{day:02}/{month:02}{abbreviated_weekday}",
+   "short_wdmy": "{day:02}/{month:02}/{year}{abbreviated_weekday}"
+  },
+  "Hant": {
+   "days": [
+    "{0} 天",
+    "{0} 天"
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour}時",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "12h": [
+    "{period}{hour12}時",
+    "{period}{hour12}:{minute:02}",
+    "{period}{hour12}:{minute:02}:{second:02}"
+   ],
+   "periods": [
+    [
+     0,
+     "凌晨"
+    ],
+    [
+     5,
+     "清晨"
+    ],
+    [
+     8,
+     "上午"
+    ],
+    [
+     12,
+     "中午"
+    ],
+    [
+     13,
+     "下午"
+    ],
+    [
+     19,
+     "晚上"
+    ]
+   ],
+   "long_wdmy": "{year}年{month}月{day}日 {long_weekday}",
+   "short_wd": "{day} {abbreviated_weekday}",
+   "short_wdm": "{month}/{day}（{abbreviated_weekday}）",
+   "short_wdmy": "{year}/{month}/{day}（{abbreviated_weekday}）",
+   "abbreviated_wd": "{day} {abbreviated_weekday}",
+   "abbreviated_wdm": "{month}月{day}日 {abbreviated_weekday}",
+   "abbreviated_wdmy": "{year}年{month}月{day}日 {abbreviated_weekday}",
+   "long_wd": "{day} {long_weekday}",
+   "long_wdm": "{month}月{day}日 {long_weekday}",
+   "long_month": [
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+    "8月",
+    "9月",
+    "10月",
+    "11月",
+    "12月"
+   ],
+   "abbreviated_weekday": [
+    "週一",
+    "週二",
+    "週三",
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ]
+  },
+  "Hant-HK": {
+   "days": [
+    "{0}日",
+    "{0}日"
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour}時",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "12h": [
+    "{period}{hour12}時",
+    "{period}{hour12}:{minute:02}",
+    "{period}{hour12}:{minute:02}:{second:02}"
+   ],
+   "short_dmy": "{day}/{month}/{year}",
+   "short_wd": "{day} {abbreviated_weekday}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month}/{year}",
+   "short_wdm": "{day}/{month}（{abbreviated_weekday}）",
+   "short_wdmy": "{day}/{month}/{year}（{abbreviated_weekday}）",
+   "abbreviated_wd": "{day} {abbreviated_weekday}",
+   "long_wd": "{day} {long_weekday}",
+   "long_month": [
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+    "8月",
+    "9月",
+    "10月",
+    "11月",
+    "12月"
+   ],
+   "abbreviated_weekday": [
+    "週一",
+    "週二",
+    "週三",
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ]
+  },
+  "Hant-MO": "Hant-HK",
+  "Hant-MY": {
+   "days": [
+    "{0} 天",
+    "{0} 天"
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour}時",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "12h": [
+    "{period}{hour12}時",
+    "{period}{hour12}:{minute:02}",
+    "{period}{hour12}:{minute:02}:{second:02}"
+   ],
+   "long_wdmy": "{year}年{month}月{day}日 {long_weekday}",
+   "short_wd": "{day} {abbreviated_weekday}",
+   "short_wdm": "{month}/{day}（{abbreviated_weekday}）",
+   "short_wdmy": "{year}/{month}/{day}（{abbreviated_weekday}）",
+   "abbreviated_wd": "{day} {abbreviated_weekday}",
+   "abbreviated_wdm": "{month}月{day}日 {abbreviated_weekday}",
+   "abbreviated_wdmy": "{year}年{month}月{day}日 {abbreviated_weekday}",
+   "long_wd": "{day} {long_weekday}",
+   "long_wdm": "{month}月{day}日 {long_weekday}",
+   "long_month": [
+    "1月",
+    "2月",
+    "3月",
+    "4月",
+    "5月",
+    "6月",
+    "7月",
+    "8月",
+    "9月",
+    "10月",
+    "11月",
+    "12月"
+   ],
+   "abbreviated_weekday": [
+    "週一",
+    "週二",
+    "週三",
+    "週四",
+    "週五",
+    "週六",
+    "週日"
+   ]
+  },
+  "Latn": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}:{minute:02} {period}",
+    "{hour12}:{minute:02}:{second:02} {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "AM"
+    ],
+    [
+     12,
+     "PM"
+    ]
+   ],
+   "short_dmy": null,
+   "long_dmy": null,
+   "long_wdmy": null,
+   "short_d": null,
+   "short_m": null,
+   "short_y": null,
+   "short_wd": null,
+   "short_dm": null,
+   "short_my": null,
+   "short_wdm": null,
+   "short_wdmy": null,
+   "abbreviated_d": null,
+   "abbreviated_y": null,
+   "abbreviated_wd": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_d": null,
+   "long_y": null,
+   "long_wd": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null,
+   "long_m": null,
+   "long_w": null,
+   "abbreviated_m": null,
+   "abbreviated_w": null,
+   "short_w": null
+  }
+ }
+}

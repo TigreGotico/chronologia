@@ -1,0 +1,121 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Armn",
+ "region_scripts": {},
+ "days": [
+  "{0} օ",
+  "{0} օ"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{day:02}.{month:02}.{year}",
+ "long_dmy": "{day:02} {long_month}, {year} թ.",
+ "long_wdmy": "{year} թ. {long_month} {day}, {long_weekday}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day}, {abbreviated_weekday}",
+ "short_dm": "{day:02}.{month:02}",
+ "short_my": "{month:02}.{year}",
+ "short_wdm": "{day:02}.{month:02}, {abbreviated_weekday}",
+ "short_wdmy": "{day}.{month:02}.{year} թ., {abbreviated_weekday}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day}, {abbreviated_weekday}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{year} թ. {abbreviated_month}",
+ "abbreviated_dmy": "{day} {abbreviated_month}, {year} թ.",
+ "abbreviated_wdm": "{day} {abbreviated_month}, {abbreviated_weekday}",
+ "abbreviated_wdmy": "{year} թ. {abbreviated_month} {day}, {abbreviated_weekday}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day}, {long_weekday}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{year} թ․ {long_month_alone}",
+ "long_wdm": "{long_month} {day}, {long_weekday}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "հունվարի",
+  "փետրվարի",
+  "մարտի",
+  "ապրիլի",
+  "մայիսի",
+  "հունիսի",
+  "հուլիսի",
+  "օգոստոսի",
+  "սեպտեմբերի",
+  "հոկտեմբերի",
+  "նոյեմբերի",
+  "դեկտեմբերի"
+ ],
+ "long_month_alone": [
+  "հունվար",
+  "փետրվար",
+  "մարտ",
+  "ապրիլ",
+  "մայիս",
+  "հունիս",
+  "հուլիս",
+  "օգոստոս",
+  "սեպտեմբեր",
+  "հոկտեմբեր",
+  "նոյեմբեր",
+  "դեկտեմբեր"
+ ],
+ "long_weekday": [
+  "երկուշաբթի",
+  "երեքշաբթի",
+  "չորեքշաբթի",
+  "հինգշաբթի",
+  "ուրբաթ",
+  "շաբաթ",
+  "կիրակի"
+ ],
+ "abbreviated_month": [
+  "հնվ",
+  "փտվ",
+  "մրտ",
+  "ապր",
+  "մյս",
+  "հնս",
+  "հլս",
+  "օգս",
+  "սեպ",
+  "հոկ",
+  "նոյ",
+  "դեկ"
+ ],
+ "abbreviated_weekday": [
+  "երկ",
+  "երք",
+  "չրք",
+  "հնգ",
+  "ուր",
+  "շբթ",
+  "կիր"
+ ],
+ "regions": {}
+}

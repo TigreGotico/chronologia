@@ -1,8 +1,8 @@
 """Read each clock time that ``spoken_time`` writes again with ``extract_timespan``.
 
-A reading passes when the start of the span has the hour and the minute that
-the writer got. The known misses are in
-test/data/spoken_time_round_trip_misses.json. A new miss fails
+The grid holds the 12-hour clock with a day period. A reading passes when the
+start of the span has the hour and the minute that the writer got. The known
+misses are in test/data/spoken_time_round_trip_misses.json. A new miss fails
 ``test_no_new_miss``; a stored miss that reads right fails
 ``test_no_stale_miss``. Regenerate the file with:
 
@@ -27,6 +27,7 @@ ANCHOR = datetime(2026, 6, 1)
 MINUTES = (0, 5, 15, 20, 30, 45)
 # The 12-hour forms carry the day period: with no period they are ambiguous.
 FORMS = (("digits", "12h", True), ("phrase", "12h", True))
+FORMS_24H = dict.fromkeys(("es", "ca", "gl"), (("digits", "24h", False),))
 
 TAGS = sorted({tag
                for path in glob.glob(os.path.join(
@@ -47,9 +48,13 @@ def _read(text: str, language: str):
 def grid(tag: str):
     """(key, text, reading) for each clock time that the tag writes."""
     language = tag.split("-")[0]
-    for style, clock, period in FORMS:
+    for style, clock, period in FORMS + FORMS_24H.get(language, ()):
         for hour in range(24):
             for minute in MINUTES:
+                # Ruling 17: a twelve with minutes and no day period is the
+                # next of noon and midnight, so the text has two readings.
+                if clock == "24h" and hour == 12 and minute:
+                    continue
                 try:
                     text = spoken_time(tag, hour, minute, clock=clock,
                                        style=style, period=period,
@@ -91,6 +96,22 @@ def test_no_stale_miss(tag):
 
 def test_stored_tags_are_written():
     assert set(_stored()) <= set(TAGS)
+
+
+CLOCKS_24H = [(hour, minute) for hour in (0, 1, 13, 23)
+              for minute in (0, 5, 30, 45)]
+
+
+@pytest.mark.parametrize("clock", CLOCKS_24H)
+@pytest.mark.parametrize("language", ["ca", "gl"])
+def test_standalone_24h_reads_back(language, clock):
+    text = spoken_time(language, *clock, standalone=True)
+    assert _read(text, language) == clock
+
+
+@pytest.mark.parametrize("clock", CLOCKS_24H)
+def test_standalone_24h_has_no_asturian_reading(clock):
+    assert _read(spoken_time("ast", *clock, standalone=True), "ast") is None
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--update"]:

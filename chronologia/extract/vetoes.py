@@ -1584,6 +1584,29 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
+def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
+    """True when the number after a BC mark counts another unit than the year:
+    "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
+
+    The case forms of the century and millennium nouns are in
+    ``marker_century_case.voc``.  A month word is no sign of a count, because
+    it has other senses: eu "hil" is "died", tr "ay" is "moon".
+    """
+    e = match.span[1]
+    if match.construction != "era_bc" or not tokens[e - 1].is_number:
+        return False
+    if e + 1 < len(tokens) and tokens[e - 1].trailing_hyphen:
+        e += 1                  # the ordinal suffix of "18-ci"
+    if e >= len(tokens):
+        return False
+    noun = tokens[e]
+    return (noun.text in spec.connectors.get("century_case", ())
+            or spec.scope_units.get(noun.text) in ("century", "millennium")
+            or (not noun.break_before
+                and spec.units.get(noun.text, "year")
+                not in ("year", "month")))
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1602,6 +1625,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
             or _stray_year_zero_veto(tokens, match, spec)
+            or _era_mark_before_unit_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)
@@ -1691,6 +1715,29 @@ def _generic_predicate(tokens, i, cues, spec) -> bool:
             and pred not in spec.connectors.get("time_adverb", ()))
 
 
+def _dated_by_predicate(tokens, match, spec) -> bool:
+    """Whether a copula of ``marker_date_copula.voc`` and a named day follow
+    the holiday: "a consoada é amanhã" dates the dinner tomorrow, so the
+    holiday is the subject and names no date.  A name after a plain time
+    preposition ("no Natal é hoje ...") keeps its reading.
+    """
+    i = match.slots["HOLIDAY"].index - 1
+    if i >= 0 and tokens[i].text in (spec.connectors.get("on", frozenset())
+                                     | spec.connectors.get("in", frozenset())):
+        return False
+    k = match.span[1]
+    if not (k < len(tokens) and not tokens[k].break_before
+            and tokens[k].text in spec.connectors.get("date_copula", ())):
+        return False
+    if not (k + 1 < len(tokens) and tokens[k + 1].text in spec.named_days):
+        return False
+    # the day ends the clause or takes a time: "é hoje uma festa" does not
+    after = k + 2
+    return (after >= len(tokens) or tokens[after].break_before
+            or (tokens[after].text in spec.connectors.get("at", ())
+                and after + 1 < len(tokens) and tokens[after + 1].is_number))
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -1718,6 +1765,8 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     if _holiday_weekday_question(tokens, match, spec):
         return False
+    if _dated_by_predicate(tokens, match, spec):
+        return True
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]
     i = match.slots["HOLIDAY"].index - 1

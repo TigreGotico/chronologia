@@ -27,14 +27,14 @@ def clocks(text, lang):
             for c in extract_candidates(text, lang, ANCHOR)]
 
 
-@pytest.mark.parametrize("lang,text,clock,wrong", rows(1406, [
+@pytest.mark.parametrize("lang,text,clock,wrong", [
     ("es", "tres y diez", "15:10", "10:03"),
     ("es", "las tres y diez", "15:10", "10:03"),
     ("it", "tre e dieci", "15:10", "10:03"),
     ("ro", "trei și zece", "15:10", "10:03"),
     ("ast", "tres y diez", "15:10", "10:03"),
     ("ast", "les tres y diez", "15:10", "10:03"),
-]) + rows(1407, [
+] + rows(1407, [
     ("pt-PT", "dez menos três", "21:57", "14:50"),
     ("pt-PT", "cinco menos dez", "16:50", "21:55"),
     ("pt-PT", "dez menos cinco", "21:55", "16:50"),
@@ -59,13 +59,14 @@ def test_a_fraction_before_e_names_no_clock(lang, text, wrong):
     assert wrong not in [start for start, _ in clocks(text, lang)]
 
 
-@pytest.mark.parametrize("lang,text,start", rows(1408, [
+@pytest.mark.parametrize("lang,text,start", [
     ("pt-PT", "dez para a meia-noite", datetime(2026, 11, 25, 23, 50)),
     ("pt-PT", "um quarto para a meia-noite", datetime(2026, 11, 25, 23, 45)),
     ("pt-PT", "dez para o meio-dia", datetime(2026, 11, 25, 11, 50)),
     ("pt-PT", "meio-dia menos dez", datetime(2026, 11, 25, 11, 50)),
     ("pt-PT", "dez para as três horas", datetime(2026, 11, 25, 14, 50)),
     ("pt-PT", "vinte para as oito horas da noite", datetime(2026, 11, 25, 19, 40)),
+] + rows(1408, [
     ("pt-BR", "dez pras três", datetime(2026, 11, 25, 14, 50)),
     ("pt-BR", "cinco pra uma", datetime(2026, 11, 25, 12, 55)),
 ]))

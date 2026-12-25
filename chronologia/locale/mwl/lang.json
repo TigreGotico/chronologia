@@ -5,6 +5,11 @@
     "ordinal_dot": true
   },
   "constructions": {
+    "decade_bc": {
+      "orders": [
+        "in? article? year_plural NUM bc"
+      ]
+    },
     "relative_offset": {
       "orders": [
         "MARKER of? NUM UNIT",
