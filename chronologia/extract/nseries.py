@@ -1475,8 +1475,10 @@ def extract_recurrence(
     :class:`~chronologia.recurrence.HolidayRecurrence`, which has no RRULE.
     ``impossible="raise"`` raises :class:`~chronologia.ImpossibleDateError` for a
     date the calendar rejects.  A non-``str`` ``text`` raises :class:`TypeError`.
+    ``anchor`` defaults to now, and one with a time zone counts as its wall
+    clock, as in :func:`extract_timespan`.
     """
-    got = _read_recurrence(text, lang, anchor)
+    got = _read_recurrence(text, lang, _naive(anchor or datetime.now()))
     return None if got in (None, _NEVER_OCCURS) else got[0]
 
 
@@ -1757,7 +1759,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
     if matches and rec.byhour:
         return None, consumed
     for idx, m in enumerate(matches):
-        res = engine.resolver.resolve(m, anchor or datetime.now())
+        res = engine.resolver.resolve(m, anchor)
         if res is None:
             continue
         c = res.value.start
@@ -1772,7 +1774,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                     or tokens[k].text in ctx.at_words
                     for k in range(hi, nxt.span[0])):
                 break
-            nres = engine.resolver.resolve(nxt, anchor or datetime.now())
+            nres = engine.resolver.resolve(nxt, anchor)
             if nres is None:
                 break
             nc = nres.value.start
@@ -3807,9 +3809,7 @@ def _recur_date_anchored(ctx):
     t = ctx.tokens
     n = len(t)
     engine = _timespan_engine(ctx.lang)
-    anchor = ctx.anchor or datetime.now()
-    if isinstance(anchor, datetime):
-        anchor = anchor.replace(tzinfo=None)
+    anchor = ctx.anchor
     date_matches = [m for m in engine.matcher.match(t)
                     if m.construction == "calendar_date"]
 
