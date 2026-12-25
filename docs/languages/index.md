@@ -111,7 +111,7 @@ Cells: status, own test rows passed / own test rows.
 | [Irish](ga.md) | ga | ga | numfold_irish | yes 60/60 | yes 70/70 | partial 0/0 | yes 74/74 | yes 2/2 | partial 0/0 | no 0/0 | no | not measured |
 | [Japanese](ja.md) | ja | ja | numtag | partial 0/0 | partial 0/0 | partial 0/0 | partial 0/0 | no 0/0 | no 0/0 | no 0/0 | no | no |
 | [Korean](ko.md) | ko | ko | numfold_korean | yes 34/34 | yes 42/42 | yes 11/11 | yes 38/38 | no 0/0 | no 0/0 | no 0/0 | no | not measured |
-| [Latvian](lv.md) | lv | lv | numfold_latvian | yes 57/57 | yes 37/37 | partial 0/0 | yes 56/56 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
+| [Latvian](lv.md) | lv | lv | numtag | yes 57/57 | yes 37/37 | partial 0/0 | yes 56/56 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Lithuanian](lt.md) | lt | lt | numfold_baltic | yes 34/34 | yes 28/28 | partial 0/0 | yes 68/68 | yes 23/23 | partial 0/0 | no 0/0 | no | no |
 | [Macedonian](mk.md) | mk | mk | numfold_macedonian | yes 59/59 | yes 64/64 | partial 0/0 | yes 55/55 | partial 0/0 | partial 0/0 | no 0/0 | no | not measured |
 | [Malay](ms.md) | ms | ms | numtag | yes 38/38 | yes 36/36 | yes 14/14 | yes 29/29 | yes 15/15 | yes 36/36 | yes 22/22 | yes 64/64 | no |

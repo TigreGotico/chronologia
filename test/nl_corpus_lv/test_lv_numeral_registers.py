@@ -22,117 +22,53 @@ from datetime import timedelta
 
 import pytest
 
-from chronologia.extract.numfold_latvian import (DATIVE_PLURAL,
-                                                 GENITIVE_PLURAL,
-                                                 GENITIVE_SINGULAR, NOMINATIVE,
-                                                 UNIT_FORMS, counting_registers,
-                                                 governed_form, read_run,
-                                                 unit_surface)
+from chronologia import extract_duration
 
 from ._corpus import ANCHOR, ad, nomatch, start
 
-#: the form a duration marker imposes, per numeral, written out independently
-#: of the implementation.
-GOVERNED = {
-    1: GENITIVE_SINGULAR, 2: DATIVE_PLURAL, 3: DATIVE_PLURAL,
-    9: DATIVE_PLURAL, 10: DATIVE_PLURAL, 11: DATIVE_PLURAL,
-    12: DATIVE_PLURAL, 19: DATIVE_PLURAL, 20: DATIVE_PLURAL,
-    21: GENITIVE_SINGULAR, 22: DATIVE_PLURAL, 30: DATIVE_PLURAL,
-    31: GENITIVE_SINGULAR, 100: DATIVE_PLURAL, 101: GENITIVE_SINGULAR,
-    111: DATIVE_PLURAL, 121: GENITIVE_SINGULAR,
-}
+# -- government -------------------------------------------------------------
+# The forms: en.wiktionary.org, declension tables of diena, nedēļa, minūte and
+# stunda.
+
+@pytest.mark.parametrize("n,noun", [
+    (1, "dienas"), (2, "dienām"), (3, "dienām"), (9, "dienām"),
+    (10, "dienām"), (11, "dienām"), (12, "dienām"), (19, "dienām"),
+    (20, "dienām"), (21, "dienas"), (22, "dienām"), (30, "dienām"),
+    (31, "dienas"),
+])
+def test_days_across_the_government(n, noun):
+    assert start(f"pirms {n} {noun}") == ad(ANCHOR - timedelta(days=n))
+    assert start(f"pēc {n} {noun}") == ad(ANCHOR + timedelta(days=n))
 
 
-@pytest.mark.parametrize("n,expected", sorted(GOVERNED.items()))
-def test_governed_form(n, expected):
-    assert governed_form(n) == expected
+@pytest.mark.parametrize("n,noun", [
+    (1, "nedēļas"), (2, "nedēļām"), (5, "nedēļām"), (11, "nedēļām"),
+    (20, "nedēļām"), (21, "nedēļas"),
+])
+def test_weeks_ago_across_the_government(n, noun):
+    assert start(f"pirms {n} {noun}") == ad(ANCHOR - timedelta(weeks=n))
 
 
-@pytest.mark.parametrize("n", [11, 111, 211])
-def test_eleven_is_the_exception_to_the_final_one_rule(n):
-    assert governed_form(n) == DATIVE_PLURAL
-
-
-@pytest.mark.parametrize("n", [1, 21, 31, 41, 101, 121, 1001])
-def test_final_one_takes_the_genitive_singular(n):
-    assert governed_form(n) == GENITIVE_SINGULAR
-
-
-@pytest.mark.parametrize("kind", sorted(UNIT_FORMS))
-def test_every_unit_carries_every_form(kind):
-    forms = UNIT_FORMS[kind]
-    assert {"nom", "nom_sg", "gen_sg", "gen_pl", "dat_pl", "acc_sg",
-            "loc_sg"} <= set(forms)
-    assert all(forms[k] for k in forms)
-
-
-@pytest.mark.parametrize("kind", sorted(UNIT_FORMS))
-def test_dative_plural_differs_from_genitive_plural(kind):
-    """The distinction the CLDR patterns turn on: "pirms 11 gadiem" is the
-    dative, and "gadu" -- the genitive plural -- is a different word."""
-    forms = UNIT_FORMS[kind]
-    assert forms["dat_pl"] != forms["gen_pl"]
-
-
-# -- government, end to end -------------------------------------------------
-
-@pytest.mark.parametrize("n", [1, 2, 3, 9, 10, 11, 12, 19, 20, 21, 22, 30, 31])
-def test_days_ago_across_the_government(n):
-    phrase = f"pirms {n} {unit_surface(n, 'day', governed_form(n))}"
-    assert start(phrase) == ad(ANCHOR - timedelta(days=n))
-
-
-@pytest.mark.parametrize("n", [1, 2, 5, 11, 20, 21])
-def test_weeks_ago_across_the_government(n):
-    phrase = f"pirms {n} {unit_surface(n, 'week', governed_form(n))}"
-    assert start(phrase) == ad(ANCHOR - timedelta(weeks=n))
-
-
-@pytest.mark.parametrize("n", [2, 3, 11, 20, 25, 45])
-def test_minutes_ago_across_the_government(n):
-    phrase = f"pirms {n} {unit_surface(n, 'minute', governed_form(n))}"
-    assert start(phrase) == ad(ANCHOR - timedelta(minutes=n))
-
-
-@pytest.mark.parametrize("n", [1, 2, 3, 11, 20, 21])
-def test_days_ahead_across_the_government(n):
-    phrase = f"pēc {n} {unit_surface(n, 'day', governed_form(n))}"
-    assert start(phrase) == ad(ANCHOR + timedelta(days=n))
+@pytest.mark.parametrize("n,noun", [
+    (2, "minūtēm"), (3, "minūtēm"), (11, "minūtēm"), (20, "minūtēm"),
+    (21, "minūtes"), (45, "minūtēm"),
+])
+def test_minutes_ago_across_the_government(n, noun):
+    assert start(f"pirms {n} {noun}") == ad(ANCHOR - timedelta(minutes=n))
 
 
 @pytest.mark.parametrize("n", [2, 3, 12, 30])
 def test_hours_ahead_across_the_government(n):
-    phrase = f"pēc {n} {unit_surface(n, 'hour', governed_form(n))}"
-    assert start(phrase) == ad(ANCHOR + timedelta(hours=n))
-
-
-@pytest.mark.parametrize("n,form", [
-    (1, "dienas"), (2, "dienām"), (11, "dienām"), (21, "dienas"),
-    (30, "dienām"),
-])
-def test_governed_surface_matches_the_rule(n, form):
-    assert unit_surface(n, "day", governed_form(n)) == form
+    assert start(f"pēc {n} stundām") == ad(ANCHOR + timedelta(hours=n))
 
 
 # -- the register split -----------------------------------------------------
 
-@pytest.mark.parametrize("n", [11, 12, 19, 10, 20, 30, 100, 111, 119])
-def test_the_split_range_admits_both_registers(n):
-    assert counting_registers(n) == (NOMINATIVE, GENITIVE_PLURAL)
-
-
-@pytest.mark.parametrize("n", [1, 2, 3, 9, 21, 22, 25, 99, 101])
-def test_outside_the_split_range_only_the_nominative(n):
-    assert counting_registers(n) == (NOMINATIVE,)
-
-
 @pytest.mark.parametrize("n", [11, 12, 19, 20, 30])
 def test_both_registers_read_the_same_offset(n):
-    """Formal "pirms vienpadsmit gadu" and the governed "pirms 11 gadiem"
-    name the same moment; the parser accepts both and prefers neither."""
-    formal = f"pirms {n} {UNIT_FORMS['year']['gen_pl']}"
-    governed = f"pirms {n} {unit_surface(n, 'year', governed_form(n))}"
-    assert start(formal) == start(governed)
+    """The genitive plural "gadu" and the dative plural "gadiem" name the same
+    moment."""
+    assert start(f"pirms {n} gadu") == start(f"pirms {n} gadiem")
 
 
 @pytest.mark.parametrize("phrase,n", [
@@ -156,30 +92,19 @@ def test_spelled_dative_numeral_governs_its_noun(phrase, n):
     assert start(phrase) == ad(ANCHOR - timedelta(days=n))
 
 
-# -- the run reader, on its own ---------------------------------------------
+# -- composition ------------------------------------------------------------
 
 @pytest.mark.parametrize("text,value", [
     ("viens", 1), ("divi", 2), ("desmit", 10), ("vienpadsmit", 11),
     ("deviņpadsmit", 19), ("divdesmit", 20), ("divdesmit pieci", 25),
     ("deviņdesmit deviņi", 99), ("simts", 100), ("simts divdesmit pieci", 125),
+    ("divi simti", 200), ("trīs simti", 300),
     ("tūkstotis", 1000), ("divi tūkstoši", 2000),
     ("divi tūkstoši divdesmit pieci", 2025),
 ])
-def test_read_run(text, value):
-    assert read_run(text) == value
-
-
-@pytest.mark.parametrize("text", ["divi simti", "trīs simti"])
-def test_the_plural_of_the_hundred_is_not_read(text):
-    """"simts" ships in the nominative and its attested synonym "simt" only:
-    no dictionary consulted declines it, so a multiplied hundred is refused
-    rather than spelled from a guessed paradigm."""
-    assert read_run(text) is None
-
-
-@pytest.mark.parametrize("text", ["gads", "maijs", "pirms", ""])
-def test_read_run_refuses_a_non_numeral(text):
-    assert read_run(text) is None
+def test_a_spelled_count(text, value):
+    length, rest = extract_duration(f"{text} minūtes", "lv")
+    assert (length.total_seconds(), rest) == (value * 60, "")
 
 
 def test_a_teen_never_continues_a_run():

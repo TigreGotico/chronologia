@@ -111,12 +111,17 @@ def test_the_last_determiner_ships_only_in_the_locative():
     assert r is None or "pagājušais" in r[1]
 
 
-def test_the_year_word_alone_does_not_make_a_year():
-    """"2019. gadā" needs the year word to bind the bare year, and the shape
-    it would have to take collides with the scoped-ordinal reading of the
-    same two tokens; rather than force it, the bare year is what ships."""
-    assert parse("2019. gadā") is None
-    assert parse("2019") is not None
+@pytest.mark.parametrize("text,year", [
+    ("2019. gadā", 2019), ("2019", 2019),
+    ("divi tūkstoši divdesmit septītais gads", 2027),
+    ("divi tūkstoši divdesmit septītajā gadā", 2027),
+    ("tūkstoš deviņi simti astoņpadsmitajā gadā", 1918),
+])
+def test_the_ordinal_before_the_year_word_is_the_year(text, year):
+    """Kalnača and Lokmane, Latvian Grammar (2021): "1214. gadā"."""
+    span, rest = parse(text)
+    assert (span.start.year, span.start.month, span.start.day) == (year, 1, 1)
+    assert (span.end.year, rest) == (year + 1, "")
 
 
 @pytest.mark.parametrize("text", ["katru nedēļu", "katru pirmdienu"])
