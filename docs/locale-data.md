@@ -121,6 +121,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
 | `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
+| `second_ends_phrase` | the singular word for the second is also the ordinal, so it is a unit only after one and at the end of the phrase or before a word of `marker_postposed_direction.voc`. Aragonese "en un segundo" is one second, and "un segundo puesto" is a second place |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
 | `night_pm_floor` (default 6) | holds a value, not a flag: the lowest spoken hour a night word moves into the evening. A spoken hour from 6 up to it beside a night word names no time. Danish sets 11, because "klokken otte om natten" is not said |
 
