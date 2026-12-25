@@ -9,6 +9,7 @@ from datetime import datetime
 import pytest
 
 from chronologia import extract_timespan
+from chronologia.extract.matcher import ConstructionMatcher
 
 ANCHOR = datetime(2026, 6, 1)
 
@@ -38,9 +39,11 @@ def test_a_date_and_an_hour(text, month, day, hour):
     ("riunione il 5 giugno alle 9 con Anna", 5, 9, "riunione con Anna"),
     ("la riunione del 5 giugno alle 9", 5, 9, "la riunione"),
     ("appuntamento il 15 giugno alle tre", 15, 3, "appuntamento"),
+    ("dall'8 giugno alle 18", 8, 18, "dall"),
     # "delle 9" names the meeting, and the new time comes last
     ("sposta la riunione delle 9 del 5 giugno alle 10", 5, 10,
      "sposta la riunione delle 9"),
+    ("2 biglietti per il 5 giugno alle 21", 5, 21, "2 biglietti per"),
 ])
 def test_the_words_around_stay(text, day, hour, rest):
     found = extract_timespan(text, "it", ANCHOR)
@@ -50,8 +53,6 @@ def test_the_words_around_stay(text, day, hour, rest):
 
 @pytest.mark.parametrize("text,hour,minute", [
     ("alle 9 del 5 giugno alle 11", 9, 0),
-    ("dalle ore 9 del 5 giugno alle 11", 9, 0),
-    ("dalle ore 22 di venerdì 5 giugno alle 6", 22, 0),
     ("sposta la riunione delle 9:30 del 5 giugno alle 10", 9, 30),
     ("sposta la riunione delle 9 e mezza del 5 giugno alle 10", 9, 30),
     ("il treno delle ore 9 il 5 giugno alle 10", 9, 0),
@@ -62,7 +63,6 @@ def test_an_hour_before_the_date_keeps_it(text, hour, minute):
     assert found.span.start_datetime == datetime(2026, 6, 5, hour, minute)
 
 
-@pytest.mark.xfail(strict=True, reason="#2082")
 @pytest.mark.parametrize("text,first,last", [
     ("dalle 9 del 5 giugno alle 11",
      datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11, 1)),
@@ -74,6 +74,10 @@ def test_an_hour_before_the_date_keeps_it(text, hour, minute):
      datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
     ("dalle 22 del 5 giugno alle 6",
      datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
+    ("dalle ore 22 di venerdì 5 giugno alle 6",
+     datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
+    ("dal 3 maggio al 5 giugno alle 18",
+     datetime(2026, 5, 3), datetime(2026, 6, 5, 18, 1)),
     ("dalle 9 alle 11 del 5 giugno",
      datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11, 1)),
 ])
@@ -113,3 +117,18 @@ def test_a_length_after_the_hour():
 def test_no_hour(text, first, last):
     found = extract_timespan(text, "it", ANCHOR)
     assert (found.span.start_datetime, found.span.end_datetime) == (first, last)
+
+
+def test_one_more_date_costs_no_more_matcher_passes(monkeypatch):
+    passes = []
+    candidates = ConstructionMatcher._candidates
+    monkeypatch.setattr(ConstructionMatcher, "_candidates", lambda self, tokens: (
+        passes.append(len(tokens)), candidates(self, tokens))[1])
+
+    def count(clauses):
+        passes.clear()
+        extract_timespan(", ".join(f"riunione il {day} giugno alle 9"
+                                   for day in range(1, clauses + 1)), "it", ANCHOR)
+        return len(passes)
+
+    assert count(20) == count(5)

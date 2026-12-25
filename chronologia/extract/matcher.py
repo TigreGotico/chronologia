@@ -1705,21 +1705,32 @@ class ConstructionMatcher:
         return None
 
     def _hour_leads(self, tokens: Tuple[Token, ...], day: int) -> bool:
-        """Whether an hour owns the date at ``day``: "dalle 9 del 5 giugno",
-        "dall'una di venerdì 5 giugno".  A bare "delle 9" names a thing ("la
-        riunione delle 9 del 5 giugno")."""
+        """Whether the date at ``day`` has an hour before it: a clock that is
+        marked as one ("ore 9", "9:30"), or a number that owns the date ("dalle
+        9 del 5 giugno").  A bare "delle 9" names a thing ("la riunione delle 9
+        del 5 giugno").  This reads tokens only: a match started here would
+        start one more for each date before it."""
         spec = self.spec
         of = spec.connectors.get("of", ())
+        marks = spec.dated_at | spec.connectors.get("oclock", frozenset())
+        if any(_CLOCK.fullmatch(t.text) or t.text in marks
+               and spoken_value(after) is not None
+               for t, after in zip(tokens[:day], tokens[1:day + 1])):
+            return True
+        labels = {*spec.weekdays, *spec.connectors.get("day_label", ())}
         i = day - 1
-        while i > 0 and (tokens[i].text in spec.weekdays or tokens[i].text
-                         in spec.connectors.get("day_label", ())):
+        while i > 0 and tokens[i].text in labels:
             i -= 1
-        if i < 1 or tokens[i].text not in of:
+        if tokens[i].text in of:
+            i -= 1
+        elif i == day - 1:
             return False
-        hour = tokens[i - 1]
-        if hour.is_number and i > 1 and tokens[i - 2].text in of:
-            return False
-        return (spoken_value(hour) is not None or hour.text[0].isdigit()
+        if i > 0 and spec.units.get(tokens[i].text) == "hour":
+            i -= 1
+        hour = tokens[max(i, 0)]
+        if hour.is_number:
+            return not (i > 0 and tokens[i - 1].text in of)
+        return (spoken_value(hour) is not None
                 or hour.text in spec.clock_landmarks
                 or hour.text in spec.clock_fractions)
 
