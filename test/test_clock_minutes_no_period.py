@@ -225,6 +225,8 @@ def test_range_of_clocks(text, start, end):
     ("es", "vinieron las tres treinta"),
     ("gl", "vin as tres trinta"),
     ("es", "las 24 horas"),
+    ("es", "trabajé las ocho horas del lunes"),
+    ("gl", "das 8 horas do luns ás 17 horas do martes"),
     # the article alone, not as the whole text
     ("es", "las tres horas y veinte minutos"),
     # another word that the number counts, or a day of the month

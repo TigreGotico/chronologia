@@ -917,7 +917,9 @@ class ConstructionMatcher:
                             and tokens[start + 1].text in self.spec
                                 .connectors.get("oclock", ())
                             and tokens[start + 2].text in self.spec
-                                .connectors.get("of", ())):
+                                .connectors.get("of", ())
+                            and self._hour_word_holds(
+                                tokens, start - 1, start + 2, tokens[start])):
                         continue
                     # The week idiom reads only where nothing after it may
                     # be the noun it counts: "jeudi en huit heures" counts
@@ -1666,7 +1668,8 @@ class ConstructionMatcher:
             return (start == 0 and hour.value != 24
                     and end + 2 * on_weekday == len(tokens))
         # "das 8 horas do luns ás 17 horas do martes" is no single time
-        if on_weekday and self.closes_range(tokens, hour.index):
+        if on_weekday and (self.opens_range(tokens, hour.index)
+                           or self.closes_range(tokens, hour.index)):
             return False
         return self._clock_ends(tokens, end)
 
