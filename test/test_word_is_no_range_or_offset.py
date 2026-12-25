@@ -218,8 +218,6 @@ def test_a_24_hour_end_is_not_moved_by_the_evening():
     assert got.remainder == "12 14 Euro"
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1943")
 def test_nl_a_day_before_a_range_that_ends_at_midnight():
     got = extract_timespan("vrijdag van 10 tot 12 uur 's avonds", "nl", A13)
     assert (got.span.start.datetime(), got.span.end.datetime()) == (

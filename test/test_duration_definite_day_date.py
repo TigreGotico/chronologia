@@ -129,7 +129,7 @@ _PARTNERS = [
     (
         "es",
         "desde las 10 hasta el día 5 de marzo",
-        datetime(2026, 3, 5, 10),
+        _RANGE_ANCHOR,
         datetime(2026, 3, 5) + timedelta(days=1),
     ),
 ]

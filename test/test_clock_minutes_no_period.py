@@ -358,21 +358,26 @@ def test_hour_24_in_a_range(lang, text, start, end):
 
 
 @pytest.mark.parametrize("lang,text,start,left", [
-    # the day that the text names stays, and the unread range is left over
-    ("en", "friday evening from 8 to 24:00", (2017, 6, 30),
-     "evening from 8 to 24:00"),
-    ("en", "friday evening between 8 and 24:00", (2017, 6, 30),
-     "evening between 8 and 24:00"),
-    ("en", "tomorrow night from 9 to 24:00", (2017, 6, 28),
-     "night from 9 to 24:00"),
-    # night is 21:00 to 06:00 in the CLDR bands of en
+    # night is 21:00 to 06:00 in the CLDR bands of en, so 8 is not in it, and
+    # the unread range is left over
     ("en", "tonight from 8 to 24:00", (2017, 6, 27, 21), "from 8 to 24:00"),
-    ("it", "venerdì sera dalle 8 alle 24:00", (2017, 6, 30),
-     "sera dalle 8 alle 24:00"),
 ])
 def test_range_to_24_after_a_part_of_the_day_keeps_the_day(lang, text, start,
                                                            left):
     assert read(text, lang, AFTERNOON) == (datetime(*start), left)
+
+
+@pytest.mark.parametrize("lang,text,day,hour", [
+    ("en", "friday evening from 8 to 24:00", 30, 20),
+    ("en", "friday evening between 8 and 24:00", 30, 20),
+    ("en", "tomorrow night from 9 to 24:00", 28, 21),
+    ("it", "venerdì sera dalle 8 alle 24:00", 30, 20),
+])
+def test_range_to_24_in_a_part_of_a_day(lang, text, day, hour):
+    got = extract_timespan(text, lang, AFTERNOON)
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        datetime(2017, 6, day, hour),
+        datetime(2017, 6, day) + timedelta(days=1, minutes=1), "")
 
 
 def test_a_count_of_24_is_no_hour():
@@ -406,9 +411,8 @@ def test_hours_after_the_end_of_a_day():
 
 @pytest.mark.xfail(strict=True, reason="#2057: a part of the day before a "
                                        "range does not reach its hours")
-@pytest.mark.parametrize("text,day", [("tonight", 27),
-                                      ("friday evening", 30)])
-@pytest.mark.parametrize("hour", [23, 24])
+@pytest.mark.parametrize("text,day,hour", [
+    ("tonight", 27, 23), ("tonight", 27, 24), ("friday evening", 30, 23)])
 def test_part_of_the_day_before_a_range_2057(text, day, hour):
     span = extract_timespan(f"{text} from 8 to {hour}:00", "en",
                             AFTERNOON).span

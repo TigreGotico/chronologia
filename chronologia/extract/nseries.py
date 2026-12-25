@@ -2042,6 +2042,10 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
         for marker in _marker_runs(tokens, surfaces, consumed):
             if surfaces is ctx.until_words and marker[0] in range_words:
                 continue
+            # nb "for å høre" is "in order to hear", not "before"
+            if (surfaces is ctx.before_words and marker[1] < len(tokens)
+                    and tokens[marker[1]].text in ctx.infinitive_words):
+                continue
             got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
                                  grounder)
             if got is not None:
@@ -2346,6 +2350,7 @@ class _RecurCtx:
     #: <holiday>" is also an open range ending at the holiday).  See
     #: :func:`_apply_bounds`.
     before_words: set = frozenset()
+    infinitive_words: set = frozenset()
     for_words: set = frozenset()
     at_words: set = frozenset()
     weekend_word: set = frozenset()
@@ -2443,6 +2448,7 @@ def _recur_ctx(text, lang, anchor):
         rel_markers=spec.rel_markers,
         until_words=set(C.get("until", ())),
         before_words=set(C.get("before", ())),
+        infinitive_words=set(C.get("infinitive", ())),
         for_words=set(C.get("recur_for", ())),
         at_words=set(C.get("at", ())),
         weekend_word=set(C.get("weekend", ())),

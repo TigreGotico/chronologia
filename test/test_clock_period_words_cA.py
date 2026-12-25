@@ -232,7 +232,7 @@ def test_catalan_masculine_article_is_no_clock():
     ("de les 9 a les 11 del vespre", 21, 23, ""),
     ("de les 2 hores a les 4 hores de la tarda", 14, 16, ""),
     ("reunió de les 2 a les 4 de la tarda", 14, 16, "reunió"),
-    ("dilluns de les 9 a les 11 del matí", 9, 11, "dilluns"),
+    ("dilluns de les 9 a les 11 del matí", 9, 11, ""),
 ])
 def test_catalan_range_span_and_remainder(text, first, last, left):
     found = extract_timespan(text, "ca", JUNE)
@@ -241,9 +241,8 @@ def test_catalan_range_span_and_remainder(text, first, last, left):
                                  datetime(2026, 6, 1, last, 1), left)
 
 
-# the range reads "demà" on no version: only the hours and the words are fixed
-def test_catalan_range_after_a_day_word_keeps_its_hours():
+def test_catalan_range_after_a_day_word_is_on_that_day():
     found = extract_timespan("demà de les 2 a les 4 de la tarda", "ca", JUNE)
-    start, end = found.span.start_datetime, found.span.end_datetime
-    assert (start.hour, end.hour, end.minute, found.remainder) == (
-        14, 16, 1, "demà")
+    assert (found.span.start_datetime, found.span.end_datetime,
+            found.remainder) == (datetime(2026, 6, 2, 14),
+                                 datetime(2026, 6, 2, 16, 1), "")
