@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: Duden 'Uhr' (Papers: Languages/Germanic/German/duden_Uhr_rechtschreibung.html), 'ich komme um 20 Uhr', 'der Zug fährt um halb acht [Uhr] abends'; Duden 'Mitternacht' (spoken-date-time/duden_Mitternacht.txt), 'um Mitternacht'; Gottschewski, Uhrzeiten, '(um) zwanzig [Minuten] vor zwölf [Uhr]', '(um) zehn [Minuten] nach drei [Uhr]'.",
   "Era: CLDR 47 ca-gregorian.json for de has the abbreviation 'v. Chr.' after the year (pattern Gy). de.wiktionary.org, 'v. Chr.', gives its full form as 'vor Christus'.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for de; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "standalone (spoken_date): the weekday takes a comma and the day the strong ordinal, the form with no article before it: Amtliches Regelwerk der deutschen Rechtschreibung 2024 (Papers: Languages/Germanic/German/spoken-date-time/rechtschreibrat2024_p80_pdf83.txt) § 54 (3), 'Donnerstag, 16. Februar 2023'. An explicit case or declension wins over the strong default.",
@@ -59,6 +60,9 @@
  },
  "regions": {
   "de-AT": {"months": ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]}
+ },
+ "at_form": {
+  "templates": {"default": "um {}"}
  },
  "duration": {
   "units": {

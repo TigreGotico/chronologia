@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: Institut d'Estudis Catalans, Criteris lingüístics 5.1.2 (Papers: Languages/Iberian/Catalan/iec_criteria_5_1_2_notacions_horaries.txt), 'a les vint hores i cinc minuts', 'A un quart i mig de nou del vespre'; manual_estil_xii_quantificadors.txt, 'Hi vaig anar a les dues', 'Vine a tres quarts de tres'. The hour 1 has the article 'la' of 'Era la una del migdia', and 'a' does not contract with it.",
   "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ca.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for ca, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ca; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Institut d'Estudis Catalans, style guide: milió links to its noun through the preposition de). The numbers are numtag's.",
@@ -198,6 +199,9 @@
     "text": "{hours} i {n}"
    }
   ]
+ },
+ "at_form": {
+  "templates": {"una": "a la {}", "phrase": "a {}", "default": "a les {}"}
  },
  "duration": {
   "units": {

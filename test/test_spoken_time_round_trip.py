@@ -1,10 +1,12 @@
 """Read each clock time that ``spoken_time`` writes again with ``extract_timespan``.
 
-The grid holds the 12-hour clock with a day period. A reading passes when the
+The grid holds the 12-hour clock with a day period, in the standalone form and
+in the at form (the keys that end in "at"). A reading passes when the
 start of the span has the hour and the minute that the writer got. The known
 misses are in test/data/spoken_time_round_trip_misses.json. A new miss fails
 ``test_no_new_miss``; a stored miss that reads right fails
-``test_no_stale_miss``. Regenerate the file with:
+``test_no_stale_miss``. The issues #1983, #1991, #2009 and #2062 hold most of
+the misses of the at form. Regenerate the file with:
 
     python test/test_spoken_time_round_trip.py --update
 """
@@ -14,6 +16,7 @@ import os
 import sys
 from datetime import datetime
 from functools import lru_cache
+from itertools import product
 
 import pytest
 
@@ -48,21 +51,20 @@ def _read(text: str, language: str):
 def grid(tag: str):
     """(key, text, reading) for each clock time that the tag writes."""
     language = tag.split("-")[0]
-    for style, clock, period in FORMS + FORMS_24H.get(language, ()):
-        for hour in range(24):
-            for minute in MINUTES:
-                # Ruling 17: a twelve with minutes and no day period is the
-                # next of noon and midnight, so the text has two readings.
-                if clock == "24h" and hour == 12 and minute:
-                    continue
-                try:
-                    text = spoken_time(tag, hour, minute, clock=clock,
-                                       style=style, period=period,
-                                       standalone=True)
-                except UnsupportedForm:
-                    continue
-                key = f"{hour:02d}:{minute:02d} {style} {clock}"
-                yield key, text, _read(text, language), (hour, minute)
+    forms = FORMS + FORMS_24H.get(language, ())
+    for (style, clock, period), at, hour, minute in product(
+            forms, (False, True), range(24), MINUTES):
+        # Ruling 17: a twelve with minutes and no day period is the
+        # next of noon and midnight, so the text has two readings.
+        if clock == "24h" and hour == 12 and minute:
+            continue
+        try:
+            text = spoken_time(tag, hour, minute, clock=clock, style=style,
+                               period=period, at=at, standalone=not at)
+        except UnsupportedForm:
+            continue
+        key = f"{hour:02d}:{minute:02d} {style} {clock}" + " at" * at
+        yield key, text, _read(text, language), (hour, minute)
 
 
 @lru_cache(maxsize=None)

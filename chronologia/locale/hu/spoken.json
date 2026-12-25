@@ -1,5 +1,6 @@
 {
  "source": [
+  "at: The suffix '-kor' does not change the word before it: A magyar helyesírás szabályai, 12th ed. (Papers: Languages/Uralic/Hungarian/akh12_magyar_helyesiras_szabalyai.html), 'éjfélkor, hatkor, szürkületkor, tíz órakor', 'negyed kilenckor', '10 óra 25 perckor'. Noon is 'délben', 'Csüt. délben érkezünk'.",
   "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for hu.",
   "Length of time: the unit nouns are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for hu (Papers: Reference/Standards/cldr47_units_hu.json); the one and the other pattern have the same noun ('{0} perc', '{0} óra', '{0} nap'). Singer 1882, p. 8 (Papers: Languages/Uralic/Hungarian/singer_1882_simplified_grammar_hungarian.pdf): 'Nouns are used in the singular only, if preceded by a numeral or any other word expressing quantity; as két ember, two men'. So 'öt perc' and not 'öt percek', which ovos-date-parser writes. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The number 2 is 'két' before a noun and 'kettő' alone: Singer 1882, p. 29, footnote (Papers: Languages/Uralic/Hungarian/singer_1882_simplified_grammar_hungarian.pdf), 'Kettő if standing by itself, and két if followed by a substantive'. numtag spells only the form that stands alone, so before_noun turns the ending of the number into the form before 'óra', 'perc' and the units of a length.",
@@ -7,7 +8,7 @@
   "Month and weekday names: Unicode CLDR 47 ca-gregorian hu.json (Papers: Reference/Calendars/cldr47_ca_gregorian/hu.json); the full pattern is 'y. MMMM d., EEEE', with the weekday last.",
   "The digits style: the hour and 'óra', then the minutes and 'perc'. A magyar helyesírás szabályai point 300: 'Az óra és a perc szót folyó szövegben gyakran kiírjuk, például: 10 óra 25 perckor'; hungarianreference.com, 'Telling the time' (Papers: hungarianreference_telling_the_time.html; learner tier): 9:23 'kilenc óra huszonhárom perc', 'hét óra tíz perc'. English Wikipedia, 'Date and time notation in Hungary' (Papers: wikipedia_en_date_time_notation_hungary.html), gives the same form for the 24-hour clock: 'hh óra mm perc'. The hour 0 also takes 'óra': Hungarian Wikipedia, 'Éjfél' (Papers: wikipedia_hu_ejfel.html), '0 órakor'; the reading 'nulla' of the digit is numtag's.",
   "The phrase style: 'negyed', 'fél' and 'háromnegyed' name the next hour. A magyar helyesírás szabályai point 293: 'negyed kilenckor, fél tizenkettőig, háromnegyed négyre'; hungarianreference.com: 5:15 'negyed hat (óra)', 'fél kettő', 'háromnegyed tizenegy'. The other minutes read as the digits style: the forms with 'múlt' and 'múlva' ('két óra múlt öt perccel', 'öt perc múlva kilenc') are not written, because the first needs the instrumental and the second is a sentence with 'lesz'.",
-  "Day periods: English Wikipedia, 'Date and time notation in Hungary', 'Words for times of day' (Papers: Languages/Uralic/Hungarian/wikipedia_en_date_time_notation_hungary.html; wiki tier): 'commonly accepted divisions of the day that can be said before the time: hajnal (dawn) – 1–5 a.m., reggel (morning) – 6–9 a.m., délelőtt (before noon) – 10–11 a.m., délután (afternoon) – 1–5 p.m., este (evening) – 6–10 p.m., éjjel (night) – 11 p.m.-1 a.m.' The page gives the hour 1 a.m. to two words, and the data takes 'hajnal'. It gives no word for the hour 12, which takes 'délután' from the Unicode CLDR supplemental dayPeriods, locale hu (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml). The CLDR rules differ from the page: night2 'hajnal' from 04:00, morning2 'délelőtt' from 09:00 and night1 'éjjel' from 21:00 to 04:00. The period comes before the time: the page above, the CLDR pattern Bhm 'B h:mm', and hungarianreference.com, 'reggel 8 óra'. A phrase that names the next hour takes the period of the clock time; no source states the rule. Midnight and noon with a day period read 'éjfél' and 'dél' (CLDR). The units style has no source of its own and raises UnsupportedForm."
+  "Day periods: English Wikipedia, 'Date and time notation in Hungary', 'Words for times of day' (Papers: Languages/Uralic/Hungarian/wikipedia_en_date_time_notation_hungary.html; wiki tier): 'commonly accepted divisions of the day that can be said before the time: hajnal (dawn) – 1–5 a.m., reggel (morning) – 6–9 a.m., délelőtt (before noon) – 10–11 a.m., délután (afternoon) – 1–5 p.m., este (evening) – 6–10 p.m., éjjel (night) – 11 p.m.-1 a.m.' The page gives the hour 1 a.m. to two words, and the data takes 'hajnal'. It gives no word for the hour 12, which takes 'délután' from the Unicode CLDR supplemental dayPeriods, locale hu (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml). The CLDR rules differ from the page: night2 'hajnal' from 04:00, morning2 'délelőtt' from 09:00 and night1 'éjjel' from 21:00 to 04:00. The period comes before the time: the page above, the CLDR pattern Bhm 'B h:mm', and hungarianreference.com, 'reggel 8 óra'. A phrase that names the next hour takes the period of the clock time; no source states the rule. Midnight and noon with a day period read 'éjfél' and 'dél' (CLDR). The units style has no source of its own and raises UnsupportedForm. Before an hour the word is the adjective 'hajnali': Magyar Nyelvi Szolgáltató Iroda (https://e-nyelv.hu/2011-08-17/fonevi-igenev-hatarozokent/), 'hajnali ötkor kelni'; Tatoeba 4820795, 'Hajnali két óra van', and 4259569, 'Hajnali négy órakor útnak indultak a férfiak'."
  ],
  "tags": ["hu", "hu-HU"],
  "months": ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"],
@@ -32,7 +33,7 @@
  },
  "period_first": true,
  "exact_periods": {"0": "éjfél", "12": "dél"},
- "day_periods": [[0, "éjjel"], [1, "hajnal"], [6, "reggel"], [10, "délelőtt"], [12, "délután"], [18, "este"], [23, "éjjel"]],
+ "day_periods": [[0, "éjjel"], [1, "hajnali"], [6, "reggel"], [10, "délelőtt"], [12, "délután"], [18, "este"], [23, "éjjel"]],
  "phrase": {
   "on_the_hour": "",
   "table": [
@@ -42,6 +43,9 @@
    {"at": [45], "text": "háromnegyed {next}"},
    {"n": [1, 0], "text": "{hours} {n} perc"}
   ]
+ },
+ "at_form": {
+  "templates": {"dél": "délben", "default": "{}kor"}
  },
  "duration": {
   "units": {

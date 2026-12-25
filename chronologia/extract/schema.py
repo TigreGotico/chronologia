@@ -399,10 +399,14 @@ SPOKEN_PHRASE_KEYS: FrozenSet[str] = frozenset({
 SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
     "at", "from", "to", "text", "named", "n", "n_case", "n_gender",
     "hour_case", "hour_texts", "ord_case", "refuse_hour", "refuse_next"})
+#: The keys of ``at_form`` in ``spoken.json``.
+SPOKEN_AT_KEYS: FrozenSet[str] = frozenset({
+    "templates", "hour_words", "digits", "entries", "refuse_minutes"})
 
 
 def validate_spoken(rules: dict, lang: str) -> List[str]:
-    """The errors in the ``phrase`` and table keys of one ``spoken.json``."""
+    """The errors in the ``phrase``, ``at_form`` and table keys of one
+    ``spoken.json``."""
     errors: List[str] = []
     # A region with the data of another region holds its tag, not a block.
     regions = {tag: region for tag, region in rules.get("regions", {}).items()
@@ -410,10 +414,24 @@ def validate_spoken(rules: dict, lang: str) -> List[str]:
     for tag, block in {lang: rules, **regions}.items():
         ctx = f"[{tag}]"
         phrase = block.get("phrase", {})
+        at_form = block.get("at_form", {})
         errors.extend(f"{ctx} unknown phrase key {key!r}"
                       for key in phrase if key not in SPOKEN_PHRASE_KEYS)
+        errors.extend(f"{ctx} unknown at_form key {key!r}"
+                      for key in at_form if key not in SPOKEN_AT_KEYS)
+        if "at_form" in block and "default" not in at_form.get("templates", {}):
+            errors.append(f"{ctx} at_form.templates has no 'default'")
+        texts = {entry["text"]
+                 for entry in {**rules, **block}.get("phrase", {}).get("table", ())}
+        for text, changes in at_form.get("entries", {}).items():
+            if text not in texts:
+                errors.append(f"{ctx} at_form entry {text!r} is not in phrase.table")
+            errors.extend(f"{ctx} at_form entry {text!r} has unknown key {key!r}"
+                          for key in changes if key not in SPOKEN_ENTRY_KEYS)
         for style, table in (("phrase", phrase.get("table", ())),
-                             ("digits", block.get("digits", {}).get("table", ()))):
+                             ("digits", block.get("digits", {}).get("table", ())),
+                             ("at_form.digits",
+                              at_form.get("digits", {}).get("table", ()))):
             errors.extend(f"{ctx} {style}.table entry {n} has unknown key {key!r}"
                           for n, entry in enumerate(table) for key in entry
                           if key not in SPOKEN_ENTRY_KEYS)
