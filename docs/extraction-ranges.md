@@ -37,8 +37,20 @@ A cross-year span like "from december 28 to january 3" simply rolls the *end* in
 **A day after two clocks dates both**. "from 14:00 to 16:00 on the 14th" starts and ends on the 14th, and "from 22:00 to 2:00 on the 14th" ends on the 15th. The day dates the right end only in three cases:
 
 - The day is before the right clock: "from 14:00 until christmas at 16:00".
-- The day moves with the anchor: "from 10pm to 6am tomorrow".
-- The left end has a day or a word of its own: "from tonight at 8 to 4pm on the 14th" starts today.
+- The day moves with the anchor: "from 10pm to 6am tomorrow". A range that ends at midnight still starts on that day: "from 10 to 12 in the evening tomorrow".
+- The left end has a day of its own: "from tonight at 8 to 4pm on the 14th" starts today.
+
+A left end with another word beside its clock ("from about 9am to 5pm on the 14th") does not take the day ([#1962](https://github.com/TigreGotico/chronologia/issues/1962)).
+
+Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name. A clock is one minute wide, so "10am" ends at 10:01:
+
+```python
+span, _ = extract_timespan("from monday 9am to friday 10am", "en",
+                           datetime(2026, 12, 9, 10))
+print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
+```
+
+Give each weekday its own clock. "monday to friday 9 to 5" does not read as the hours of five days. With "today" or "tomorrow" at one end and a clock at both, one end loses its day ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
 
 **The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
 

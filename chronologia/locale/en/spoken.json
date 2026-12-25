@@ -1,5 +1,7 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for en.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for en, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for en; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The article and the preposition before a date or a time are not the writer's: 'on the first of May', 'at half past eight'. The writer gives the fields only, as the other writers do. Words and numbers come from numtag.spell; the ordinals of the day (first, second ... thirty-first) and the cardinals of the hour and the minutes are numtag's.",
   "Date order and 'of': English Wikipedia 'Calendar date' revision 1387902369 (Papers: Languages/Germanic/English/wikipedia_en_calendar_date_1387902369.wikitext), section 'Expressing dates in spoken English': 'English-language outside North America ... full dates are written as 7 December 1941 ... and spoken as \"the seventh of December, nineteen forty-one\" (exceedingly common usage of \"the\" and \"of\")'; 'In Canada and the United States, the usual written form is December 7, 1941, spoken as \"December seventh, nineteen forty-one\"'; '[The] 25th [of] March 1995 - The and of are often spoken but generally omitted in all but the most formal writing'. English Wikipedia 'Date and time notation in the United Kingdom' revision 1381840153 (wikipedia_en_date_time_notation_uk_1381840153.wikitext): 'it is usually pronounced using \"the\", then the ordinal number of the day first, then the preposition \"of\", then the month (for example \"the thirty-first of December\")'; the month-first form 'December the third' is also spoken. So en-GB, en-AU and en-IN read day, 'of', month, year ('first of May twenty twenty-six'); en-US, en-CA and en read month, day, year ('May first twenty twenty-six'). The order of the regions follows Unicode CLDR 49.0.0 dateFormats (cldr49_en_ca-gregorian.json and the en-GB, en-AU, en-CA, en-IN files, commit a4b67247b446fd51b475991017a2481911210c60): en and en-CA 'MMMM d, y'; en-GB, en-AU and en-IN 'd MMMM y'. The day-first form with 'of' is attested for the United Kingdom and, in Calendar date, for 'some countries in Australasia'; no saved page reads en-IN dates aloud, so en-IN follows CLDR. The month-first reading with 'the' ('December the seventh'), the cardinal day ('December seven') and the UK month-first form are left out. The month and weekday names are those of CLDR en, capitalised; the five regions have the same names.",
@@ -85,6 +87,8 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "{year} before Christ"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "year_hundreds": {
   "from": 200,

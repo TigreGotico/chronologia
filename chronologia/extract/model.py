@@ -275,6 +275,11 @@ class Conventions:
     # covers the written digit form only; spelled forms follow the benchmark
     # gold, and spoken German also uses "Uhr" with the 12-hour count.
     clock_word_24h: bool = False
+    # Bare minutes after a named hour ("midi vingt") end the phrase: a word
+    # after them makes the number a count ("midi deux amis").
+    landmark_minute_closes: bool = False
+    # The same for minutes with a direction word ("mezzogiorno e venti").
+    landmark_dir_minute_closes: bool = False
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
