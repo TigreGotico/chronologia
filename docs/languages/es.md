@@ -181,7 +181,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Recurrence**
 
-- A clock range in a recurrence reads the end hour or a wrong minute. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `cada lunes de 9 a 17 horas` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9`. [#1315](https://github.com/TigreGotico/chronologia/issues/1315)
+- A clock range in a recurrence reads the end hour or a wrong minute. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `todos los lunes a las 9 a 17` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9` and `a 17` left over. [#1315](https://github.com/TigreGotico/chronologia/issues/1315)
 
 - A repeat count is not read. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `cada lunes 10 veces` gives the rule `FREQ=WEEKLY;BYDAY=MO` and `10 veces` left over. [#1322](https://github.com/TigreGotico/chronologia/issues/1322)
 
