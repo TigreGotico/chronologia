@@ -4695,6 +4695,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     _clock_at = (spec.connectors.get("at", frozenset())
                  | spec.connectors.get("at_with_unit", frozenset()))
 
+    _hour_words = spec.connectors.get("oclock", frozenset())
+
     def _clock_time_marked(clk):
         # "à 21 heures", "um 9 Uhr", "at 10 am", "huit heures et quart": a
         # bare "8 heures" is also a length ("je dors 8 heures"), and a clock
@@ -4883,16 +4885,25 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         and len(eff_dates) <= 1
         and clocks[0][0].slots.get("MERIDIEM") is None
         and clocks[0][0].span[1] <= dayparts[0][0].span[0]
-        and _clock_time_marked(clocks[0][0])
+        and (_clock_time_marked(clocks[0][0])
+             or not _hour_words.isdisjoint(
+                 t.text for t in tokens[slice(*clocks[0][0].span)]))
         and _adjacent(clocks[0][0], dayparts[0][0])
         and _same_sentence(clocks[0][0], dayparts[0][0])
         and "REL_MARKER" not in dayparts[0][0].slots
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_then_daypart:
-        _clock_then_daypart = compose_daypart_clock(
-            spec, clocks[0][1], dayparts[0][1],
-            dayparts[0][0].slots["DAYPART"].text, False, False,
-            anchor) is not None
+        _word = dayparts[0][0].slots["DAYPART"].text
+        _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
+                                        _word, False, False, anchor)
+        # "twelve o'clock at night": an hour word with no "at" can count hours
+        # too, so the part of the day has to hold the hour
+        _clock_then_daypart = (
+            _joined is not None
+            and (_clock_time_marked(clocks[0][0])
+                 or _hour_in_daypart(spec.dayparts[_word],
+                                     _joined.value.start.hour)
+                 or ends_named_day(spec, clocks[0][0], _joined, _word)))
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
             and (_clock_date_daypart or _clock_then_daypart
                  or (dayparts[0][0].span[1] <= clocks[0][0].span[0]
