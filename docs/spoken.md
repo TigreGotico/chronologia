@@ -871,16 +871,13 @@ Some forms have no preposition, because the sources show none: Danish `klokken`,
 
 ### A date
 
-`spoken_date` takes `at=True` too. It gives the preposition, the article or the case of the date. A day word (`now=`) has none, so it stays as it is.
+`spoken_date` takes `at=True` too. It gives the preposition, the article or the case of the date. A day word has none, so it stays as it is: with `now=date(2026, 6, 4)`, the 5th of June 2026 is `amanhã` in Portuguese, and `spoken_date_time` gives `amanhã às nove da manhã`.
 
 ```python
-from datetime import date
-
 print(spoken_date("en", weekday=4, at=True))                    # on Friday
 print(spoken_date("pt", weekday=4, day=5, month=6, at=True))    # na sexta-feira, dia cinco de junho
 print(spoken_date("de", weekday=4, day=5, month=6, at=True))    # am Freitag, dem fünften Juni
 print(spoken_date("cs", weekday=2, at=True))                    # ve středu
-print(spoken_date("pt", day=5, month=6, year=2026, now=date(2026, 6, 4), at=True))   # amanhã
 ```
 
 `at` with `standalone`, `case` or `declension` raises `ValueError`. A set of fields for which no source shows the form raises `UnsupportedForm`; the table marks it "none". A date with a day can also carry its year.
@@ -928,7 +925,6 @@ print(spoken_date_time("en", 9, weekday=4, **morning))              # Friday at 
 print(spoken_date_time("en", 9, weekday=4, at=True, **morning))     # on Friday at nine o'clock in the morning
 print(spoken_date_time("pt", 9, weekday=4, at=True, **morning))     # na sexta-feira às nove da manhã
 print(spoken_date_time("fr", 19, weekday=4, day=5, month=6, at=True))   # le vendredi cinq juin, à dix-neuf heures
-print(spoken_date_time("pt", 9, day=5, month=6, year=2026, now=date(2026, 6, 4), **morning))   # amanhã às nove da manhã
 ```
 
 The other options are those of `spoken_date` and `spoken_time`. A date with no weekday and no day raises `ValueError`. A language that is not in the table of the dates raises `UnsupportedForm`.
