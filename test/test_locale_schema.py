@@ -24,7 +24,8 @@ from ovos_spec_tools import LocaleResources, expand, read_resource_file
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.schema import (KNOWN_GROUPS, SLOT_ALPHABET,
                                         LocaleSchemaError, validate,
-                                        validate_config, validate_reachability)
+                                        validate_config, validate_reachability,
+                                        validate_spoken)
 
 LOCALES = sorted(os.path.basename(os.path.dirname(f))
                  for f in glob.glob(os.path.join(LOCALE_DIR, "*", "lang.json")))
@@ -102,6 +103,27 @@ def test_number_fold_row_takes_a_source():
 def test_number_fold_with_hook_is_flagged():
     cfg = {"number_fold": {}, "hook": "a.b:c"}
     assert any("replaces 'hook'" in e for e in validate_config(cfg, "xx"))
+
+
+def test_unknown_spoken_keys_are_flagged():
+    rules = {
+        "phrase": {"tabel": [], "table": [{"at": [0], "text": "{hour}"},
+                                          {"at": [30], "text": "pol {next}",
+                                           "endings": [["ť", "tej"]]}]},
+        "digits": {"table": [{"zero": "nula", "text": "{hour}"}]},
+        "regions": {"xx-YY": {"phrase": {"endings": []}}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown phrase key 'tabel'",
+        "[xx] phrase.table entry 1 has unknown key 'endings'",
+        "[xx] digits.table entry 0 has unknown key 'zero'",
+        "[xx-YY] unknown phrase key 'endings'"]
+
+
+@pytest.mark.parametrize("path", sorted(Path(LOCALE_DIR).glob("*/spoken.json")),
+                         ids=lambda path: path.parent.name)
+def test_every_spoken_file_has_known_keys(path):
+    rules = json.loads(path.read_text(encoding="utf-8"))
+    assert validate_spoken(rules, path.parent.name) == []
 
 
 def test_unknown_construction_group_is_flagged():

@@ -1,0 +1,44 @@
+{
+ "source": [
+  "Length of time: the unit nouns are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for az; the plural categories of whole numbers are those of CLDR 47 plurals.json. The numbers are numtag's. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them.",
+  "The word 'saat' before a time and the case ending after a date or a time are the caller's. Month and weekday names in lowercase: Unicode CLDR 47 ca-gregorian az.json (Papers: Reference/Calendars/cldr47_ca_gregorian/az.json), format wide 'yanvar' ... 'dekabr', 'bazar ertəsi' ... 'bazar'.",
+  "Date: day, month, year, all cardinals with no word between them: Yoshimura and Guliyeva 2022, Azerbaijani Grammar Textbook, ILCAA (Papers: Languages/Turkic/Azerbaijani/aa-ken_ilc2022_azerbaijani_grammar_textbook.pdf), p. 29, 'iyirmi beş sentyabr iki min on yeddi'; CLDR has the same order, 'd MMMM y'. The weekday comes last: CLDR full date 'd MMMM y, EEEE'. ovos-date-parser writes the month in the genitive and the day with a possessive ('yanvarın otuz biri'), a second form that this writer does not give.",
+  "The digits style: the hour and the minutes as cardinals: Talkpal, 'How do you tell time in Azerbaijani?' (Papers: Languages/Turkic/Azerbaijani/talkpal_how_do_you_tell_time_in_azerbaijani.html, learner tier), 'Saat beş iyirmi-dir. – It is 5:20', 'Saat on bir qırx beş-dir. – It is 11:45'. A whole hour is the bare hour: the textbook, p. 27, 'Saat birdir', 'Saat ondur'. No printed source of the 24-hour clock was found; the hours 13 to 23 are the same cardinals. No printed source of the next two forms was found, and they are the readings of ovos-date-parser: 'sıfır' before the minutes 1 to 9 ('on iki sıfır beş', digits.minute_zero), and 'sıfır sıfır' for the hour 0 on the 24-hour clock ('sıfır sıfır otuz', digits.hour_prefix).",
+  "The phrase style counts toward the next hour: the textbook, pp. 100-101. Half: the next hour in the genitive and 'yarısı', 'Saat dördün yarısıdır' (3:30), 'Saat yeddinin yarısıdır' (6:30). Minutes 1 to 29: the next hour in the dative, the minutes and 'dəqiqə işləyib', 'İkiyə on beş dəqiqə işləyib' (1:15), 'Altıya iyirmi dəqiqə işləyib' (5:20). Minutes 31 to 59: the next hour in the dative, the minutes that are left and 'dəqiqə qalıb', 'Dördə iyirmi dəqiqə qalıb (qalır)' (3:40), 'Səkkizə on dəqiqə qalıb (qalır)' (7:50). numtag has no case for az, so phrase.hour_endings adds the genitive ending -(n)ın/-(n)in/-(n)un/-(n)ün and the dative ending -(y)a/-(y)ə to its cardinal.",
+  "Day periods: Unicode CLDR 47 dayPeriods.json and Unicode CLDR 47 ca-gregorian az.json (Papers: Reference/Calendars/cldr47_ca_gregorian/az.json), az: midnight 00:00 'gecəyarı', noon 12:00 'günorta', night2 00:00-04:00 'gecə', morning1 04:00-06:00 'sübh', morning2 06:00-12:00 'səhər', afternoon1 12:00-17:00 'gündüz', evening1 17:00-19:00 'axşamüstü', night1 19:00-24:00 'axşam'. The period comes before the time: CLDR 'B h:mm', and the textbook, p. 101, 'Gündüz saat dördə beş dəqiqə işləyib' (15:05). The textbook says 'gecə' at 23:30 and 'axşam' at 17:45, where CLDR has 'axşam' and 'axşamüstü'; the writer follows CLDR.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for az, in lower case inside a sentence.",
+  "The writer has no units style."
+ ],
+ "tags": ["az", "az-AZ"],
+ "months": ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+ "weekdays": ["bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə", "bazar"],
+ "weekday_last": true,
+ "day_ordinal": [],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_gender": null,
+ "year_era": {"bc": "eramızdan əvvəl {year}"},
+ "digits": {"hour_word": "", "hour_word_clocks": [], "hour_word_minutes": true, "bare_hours": [], "minute_zero": "sıfır", "hour_prefix": {"0": "sıfır "}},
+ "period_first": true,
+ "exact_periods": {"0": "gecəyarı", "12": "günorta"},
+ "day_periods": [[0, "gecə"], [4, "sübh"], [6, "səhər"], [12, "gündüz"], [17, "axşamüstü"], [19, "axşam"]],
+ "phrase": {
+  "on_the_hour": "",
+  "hour_endings": {"genitive": [["i", "inin"], ["ı", "ının"], ["on", "onun"], ["uz", "uzun"], ["iz", "izin"], ["ir", "irin"], ["eş", "eşin"], ["üç", "üçün"], ["rd", "rdün"]], "dative": [["i", "iyə"], ["ı", "ıya"], ["on", "ona"], ["uz", "uza"], ["iz", "izə"], ["ir", "irə"], ["eş", "eşə"], ["üç", "üçə"], ["rd", "rdə"]]},
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [30], "hour_case": "genitive", "text": "{next} yarısı"},
+   {"from": 1, "to": 29, "hour_case": "dative", "n": [1, 0], "text": "{next} {n} dəqiqə işləyib"},
+   {"from": 31, "to": 59, "hour_case": "dative", "n": [-1, 60], "text": "{next} {n} dəqiqə qalıb"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"one": "{0} gün", "other": "{0} gün"},
+   "hour": {"one": "{0} saat", "other": "{0} saat"},
+   "minute": {"one": "{0} dəqiqə", "other": "{0} dəqiqə"},
+   "second": {"one": "{0} saniyə", "other": "{0} saniyə"}
+  }
+ }
+}

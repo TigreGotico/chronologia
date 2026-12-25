@@ -81,8 +81,10 @@ def _reason(cand: MatchCandidate, winners) -> str:
 
 def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     """Trace of the parse of ``text``, which must be a ``str`` as it is for
-    every public extractor; anything else raises :class:`TypeError`."""
+    every public extractor; anything else raises :class:`TypeError`.  An
+    ``anchor`` with a time zone counts as its wall clock."""
     require_text(text, "explain")
+    anchor = anchor.replace(tzinfo=None)
     compiled = _COMPILER.compile(spec)
     # the identical pre-match pipeline extract_timespan runs (normalise +
     # language hook + multiword merge), so the trace reflects the real parse

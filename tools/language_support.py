@@ -4,6 +4,7 @@ The table comes from two sources: the locale data in chronologia/locale/ and
 the test results in docs/languages/support.json.
 
     python tools/language_support.py measure   # run the test rows, write support.json
+    python tools/language_support.py spoken    # run the spoken test rows only, write their counts
     python tools/language_support.py write     # write the ready flags and the table
     python tools/language_support.py check     # exit 1 when the index differs
 """
@@ -127,29 +128,44 @@ def number_reader(code, tag):
     return f"numtag ({lexicon} lexicon)" if lexicon else "numtag"
 
 
+def outcomes(paths):
+    """{test file name: [passed, rows]} from one pytest run of the files."""
+    outcome = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = os.path.join(tmp, "junit.xml")
+        subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                        f"--junitxml={xml}", *paths],
+                       cwd=ROOT, stdout=subprocess.DEVNULL, check=False)
+        for case in ET.parse(xml).iter("testcase"):
+            module = case.get("classname", "").split(".")
+            name = next(m for m in module if m.startswith("test_")) + ".py"
+            passed = not any(c.tag in ("failure", "error", "skipped") for c in case)
+            p, n = outcome.get(name, (0, 0))
+            outcome[name] = (p + passed, n + 1)
+    return outcome
+
+
+def total(paths, outcome):
+    """[passed, rows] of the files together."""
+    counts = [outcome.get(os.path.basename(p), (0, 0)) for p in paths]
+    return [sum(c[0] for c in counts), sum(c[1] for c in counts)]
+
+
+def spoken_counts():
+    """{code: [passed, rows]} of the spoken test files of every locale."""
+    files = {code: test_files(code)[SPOKEN] for code in locales()}
+    outcome = outcomes(sorted({p for ps in files.values() for p in ps}))
+    return {code: total(ps, outcome) for code, ps in files.items()}
+
+
 def measure():
     """Run every mapped test file and write the pass counts to support.json."""
     results = {}
     for code in locales():
         files = test_files(code)
         paths = sorted({p for ps in files.values() for p in ps})
-        outcome = {}
-        if paths:
-            with tempfile.TemporaryDirectory() as tmp:
-                xml = os.path.join(tmp, "junit.xml")
-                subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                                f"--junitxml={xml}", *paths],
-                               cwd=ROOT, stdout=subprocess.DEVNULL, check=False)
-                for case in ET.parse(xml).iter("testcase"):
-                    module = case.get("classname", "").split(".")
-                    name = next(m for m in module if m.startswith("test_")) + ".py"
-                    passed = not any(c.tag in ("failure", "error", "skipped") for c in case)
-                    p, n = outcome.get(name, (0, 0))
-                    outcome[name] = (p + passed, n + 1)
-        results[code] = {}
-        for feature, ps in files.items():
-            counts = [outcome.get(os.path.basename(p), (0, 0)) for p in ps]
-            results[code][feature] = [sum(c[0] for c in counts), sum(c[1] for c in counts)]
+        outcome = outcomes(paths) if paths else {}
+        results[code] = {feature: total(ps, outcome) for feature, ps in files.items()}
         print(code, results[code], file=sys.stderr)
     write_ready(results)
     save(results)
@@ -232,6 +248,11 @@ if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "check"
     if command == "measure":
         measure()
+    elif command == "spoken":
+        results = json.load(open(RESULTS, encoding="utf-8"))
+        for code, counts in spoken_counts().items():
+            results[code][SPOKEN] = counts
+        save(results)
     elif command == "write":
         results = json.load(open(RESULTS, encoding="utf-8"))
         write_ready(results)
