@@ -1453,6 +1453,18 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
+                    # "június 5-én, pénteken" is a date and its weekday; "június
+                    # első péntekje" counts Fridays.  The number is the day after a
+                    # comma, when it is no ordinal, and above the five weeks that a
+                    # month can hold.
+                    if (name == "scoped_ordinal" and "MONTH" in slots
+                            and "WEEKDAY" in slots and "ORD" in slots
+                            and slots["MONTH"].index == slots["ORD"].index - 1
+                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
+                            and (slots["WEEKDAY"].break_before
+                                 or not slots["ORD"].ordinal
+                                 or slots["ORD"].value > 5)):
+                        continue
                     # "3 mar 2019" is a date: an abbreviation that names a month
                     # and a weekday is the month between a cardinal and a year
                     if (name == "scoped_ordinal" and "GYEAR" in slots
