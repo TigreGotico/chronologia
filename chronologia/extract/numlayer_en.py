@@ -27,6 +27,7 @@ from ovos_spec_tools import expand, read_resource_file
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
+from chronologia.extract.era_names import name_joins
 from chronologia.extract.numlayer import (CountWords, counts_things,
                                           fold_mentions, voc_file_words,
                                           mark_counts, mention_number,
@@ -120,6 +121,11 @@ _ERA_GLUE = {
     ("b", "c", "e"): "bce", ("b", "c"): "bc",
     ("c", "e"): "ce", ("a", "d"): "ad",
 }
+#: the era names written in words, folded to the same one token: the ``ERA``
+#: slot of a dated year ("15 March 44 before Christ") binds one token.
+_BC_NAMES = frozenset(tuple(name.split()) for name in _voc("marker_bc_name."))
+_AT_WORDS = _voc("marker_at.")
+_ARTICLES = _voc("marker_article.")
 
 
 def _dotted_run(run: Tuple[Token, ...]) -> bool:
@@ -133,6 +139,18 @@ def _dotted_run(run: Tuple[Token, ...]) -> bool:
     return all(a.trailing_dot and a.char_end is not None
                and b.char_start == a.char_end + 1
                for a, b in zip(run, run[1:]))
+
+
+def _era_name(tokens: Tuple[Token, ...], i: int) -> int:
+    """The length of the BC era name at ``i`` that dates the number before it."""
+    if i and tokens[i].text == "before":
+        for words in _BC_NAMES:
+            end = i + len(words)
+            if (tuple(t.text for t in tokens[i:end]) == words
+                    and name_joins(tokens, i, end, False, _AT_WORDS,
+                                   _ARTICLES)):
+                return len(words)
+    return 0
 
 
 def _glue_era(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -152,8 +170,15 @@ def _glue_era(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
                 i += k
                 break
         else:
-            out.append(tokens[i])
-            i += 1
+            k = _era_name(tokens, i)
+            if k:
+                run = tokens[i:i + k]
+                out.append(Token(text="bc", raw=" ".join(t.raw for t in run),
+                                 index=0, char_start=run[0].char_start,
+                                 char_end=run[-1].char_end))
+            else:
+                out.append(tokens[i])
+            i += k or 1
     return reindex(out)
 
 

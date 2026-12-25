@@ -182,7 +182,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 
 | rank | constructions |
 |------|---------------|
-| 0 | `era_date`, `named_period`, `deep_time` |
+| 0 | `era_date`, `named_period`, `deep_time`, `decade_bc` |
 | 1 | `era_bc`, `era_ad`, `era_bp`, `scoped_bc`, `scoped_ad`, `regnal_date`, `roman_date`, `military_time`, `hebrew_new_year` |
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
