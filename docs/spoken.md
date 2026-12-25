@@ -847,7 +847,7 @@ The writer has no era name for Aragonese, Kabyle, Malay and Mirandese, and raise
 
 ## The writer data
 
-Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day periods and the sources of one language. These optional keys change how the writer reads a form. A key that is absent leaves the default reading.
+Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day periods and the sources of one language. These optional keys change how the writer reads a form. A key that is absent leaves the default reading. `test/test_locale_schema.py` refuses an unknown key of `phrase` or of a table entry.
 
 | Key | Effect |
 | :--- | :--- |

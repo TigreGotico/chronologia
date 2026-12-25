@@ -390,6 +390,36 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
     return errors
 
 
+#: The keys of ``phrase`` in ``spoken.json``.
+SPOKEN_PHRASE_KEYS: FrozenSet[str] = frozenset({
+    "articles", "before", "before_minutes", "fractions", "half",
+    "hour_endings", "hour_gender", "noon_fractions", "on_the_hour",
+    "ordinal", "table"})
+#: The keys of an entry of ``phrase.table`` and ``digits.table``.
+SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
+    "at", "from", "to", "text", "named", "n", "n_case", "n_gender",
+    "hour_case", "hour_texts", "ord_case", "refuse_hour", "refuse_next"})
+
+
+def validate_spoken(rules: dict, lang: str) -> List[str]:
+    """The errors in the ``phrase`` and table keys of one ``spoken.json``."""
+    errors: List[str] = []
+    # A region with the data of another region holds its tag, not a block.
+    regions = {tag: region for tag, region in rules.get("regions", {}).items()
+               if isinstance(region, dict)}
+    for tag, block in {lang: rules, **regions}.items():
+        ctx = f"[{tag}]"
+        phrase = block.get("phrase", {})
+        errors.extend(f"{ctx} unknown phrase key {key!r}"
+                      for key in phrase if key not in SPOKEN_PHRASE_KEYS)
+        for style, table in (("phrase", phrase.get("table", ())),
+                             ("digits", block.get("digits", {}).get("table", ()))):
+            errors.extend(f"{ctx} {style}.table entry {n} has unknown key {key!r}"
+                          for n, entry in enumerate(table) for key in entry
+                          if key not in SPOKEN_ENTRY_KEYS)
+    return errors
+
+
 def _slot_reachable(name: str, spec) -> bool:
     """Whether a required slot / connector name has backing vocabulary in *spec*."""
     if name.isupper():
