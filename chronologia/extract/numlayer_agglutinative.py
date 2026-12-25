@@ -189,10 +189,9 @@ def _hu_day_ordinal(word: str) -> Optional[int]:
 def _hu_day_ordinals(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     out = []
     for t in tokens:
-        day = (None if t.is_number or t.mention is not None
-               else _hu_day_ordinal(t.text))
+        day = None if t.is_number else _hu_day_ordinal(t.text)
         out.append(t if day is None else replace(
-            t, text=str(day), is_number=True, value=day, ordinal=True))
+            t, text=str(day), is_number=True, value=day))
     return reindex(tuple(out))
 
 
