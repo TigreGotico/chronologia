@@ -1,0 +1,147 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Cyrl",
+ "region_scripts": {},
+ "days": [
+  "{0} д.",
+  "{0} д."
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "ночи"
+  ],
+  [
+   4,
+   "утра"
+  ],
+  [
+   12,
+   "дня"
+  ],
+  [
+   18,
+   "вечера"
+  ]
+ ],
+ "short_dmy": "{day:02}.{month:02}.{year}",
+ "long_dmy": "{day} {long_month} {year} г.",
+ "long_wdmy": "{long_weekday}, {day} {long_month} {year} г.",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday}, {day}",
+ "short_dm": "{day:02}.{month:02}",
+ "short_my": "{month:02}.{year}",
+ "short_wdm": "{abbreviated_weekday}, {day:02}.{month:02}",
+ "short_wdmy": "{abbreviated_weekday}, {day:02}.{month:02}.{year} г.",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday}, {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month_alone} {year} г.",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year} г.",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year} г.",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday}, {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month_alone} {year} г.",
+ "long_wdm": "{long_weekday}, {day} {long_month}",
+ "long_m": "{long_month_alone}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month_alone}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "января",
+  "февраля",
+  "марта",
+  "апреля",
+  "мая",
+  "июня",
+  "июля",
+  "августа",
+  "сентября",
+  "октября",
+  "ноября",
+  "декабря"
+ ],
+ "long_month_alone": [
+  "январь",
+  "февраль",
+  "март",
+  "апрель",
+  "май",
+  "июнь",
+  "июль",
+  "август",
+  "сентябрь",
+  "октябрь",
+  "ноябрь",
+  "декабрь"
+ ],
+ "long_weekday": [
+  "понедельник",
+  "вторник",
+  "среда",
+  "четверг",
+  "пятница",
+  "суббота",
+  "воскресенье"
+ ],
+ "abbreviated_month": [
+  "янв.",
+  "февр.",
+  "мар.",
+  "апр.",
+  "мая",
+  "июн.",
+  "июл.",
+  "авг.",
+  "сент.",
+  "окт.",
+  "нояб.",
+  "дек."
+ ],
+ "abbreviated_month_alone": [
+  "янв.",
+  "февр.",
+  "март",
+  "апр.",
+  "май",
+  "июнь",
+  "июль",
+  "авг.",
+  "сент.",
+  "окт.",
+  "нояб.",
+  "дек."
+ ],
+ "abbreviated_weekday": [
+  "пн",
+  "вт",
+  "ср",
+  "чт",
+  "пт",
+  "сб",
+  "вс"
+ ],
+ "regions": {
+  "UA": {
+   "short_wdmy": "{abbreviated_weekday}, {day}.{month:02}.{year}"
+  }
+ }
+}

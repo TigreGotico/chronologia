@@ -1,0 +1,107 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} nap",
+  "{0} nap"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}",
+  "{hour}:{minute:02}",
+  "{hour}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{period} {hour12}",
+  "{period} {hour12}:{minute:02}",
+  "{period} {hour12}:{minute:02}:{second:02}"
+ ],
+ "periods": [
+  [
+   0,
+   "de."
+  ],
+  [
+   12,
+   "du."
+  ]
+ ],
+ "short_dmy": "{year}. {month:02}. {day:02}.",
+ "long_dmy": "{year}. {long_month} {day}.",
+ "long_wdmy": "{year}. {long_month} {day}., {long_weekday}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}.",
+ "short_wd": "{day}., {abbreviated_weekday}",
+ "short_dm": "{month}. {day}.",
+ "short_my": "{year}. {month}.",
+ "short_wdm": "{month}. {day}., {abbreviated_weekday}",
+ "short_wdmy": "{year}. {month:02}. {day:02}., {abbreviated_weekday}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}.",
+ "abbreviated_wd": "{day}., {abbreviated_weekday}",
+ "abbreviated_dm": "{abbreviated_month} {day}.",
+ "abbreviated_my": "{year}. {abbreviated_month}",
+ "abbreviated_dmy": "{year}. {abbreviated_month} {day}.",
+ "abbreviated_wdm": "{abbreviated_month} {day}., {abbreviated_weekday}",
+ "abbreviated_wdmy": "{year}. {abbreviated_month} {day}., {abbreviated_weekday}",
+ "long_d": "{day}",
+ "long_y": "{year}.",
+ "long_wd": "{day}., {long_weekday}",
+ "long_dm": "{long_month} {day}.",
+ "long_my": "{year}. {long_month}",
+ "long_wdm": "{long_month} {day}., {long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "január",
+  "február",
+  "március",
+  "április",
+  "május",
+  "június",
+  "július",
+  "augusztus",
+  "szeptember",
+  "október",
+  "november",
+  "december"
+ ],
+ "long_weekday": [
+  "hétfő",
+  "kedd",
+  "szerda",
+  "csütörtök",
+  "péntek",
+  "szombat",
+  "vasárnap"
+ ],
+ "abbreviated_month": [
+  "jan.",
+  "febr.",
+  "márc.",
+  "ápr.",
+  "máj.",
+  "jún.",
+  "júl.",
+  "aug.",
+  "szept.",
+  "okt.",
+  "nov.",
+  "dec."
+ ],
+ "abbreviated_weekday": [
+  "H",
+  "K",
+  "Sze",
+  "Cs",
+  "P",
+  "Szo",
+  "V"
+ ],
+ "regions": {}
+}

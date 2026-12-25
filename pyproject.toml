@@ -7,7 +7,8 @@ name = "chronologia"
 dynamic = ["version"]
 description = "General-purpose calendrical and chronological core: unbounded datetime-compatible dates, half-open time spans, and a JDN calendar/era/regnal/cycle registry."
 readme = "README.md"
-license = { text = "Apache-2.0" }
+# Apache-2.0 for the code, Unicode-3.0 for the CLDR data of written.json
+license = { text = "Apache-2.0 AND Unicode-3.0" }
 requires-python = ">=3.11"
 authors = [{ name = "TigreGotico" }]
 keywords = ["calendar", "datetime", "julian-day", "eras", "chronology", "astronomical-year"]

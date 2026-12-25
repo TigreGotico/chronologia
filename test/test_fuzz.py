@@ -43,7 +43,7 @@ _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 #: hardcoded, so a new locale package is covered automatically.
 LANGS = sorted(
     d for d in os.listdir(_LOCALE_DIR)
-    if os.path.isdir(os.path.join(_LOCALE_DIR, d)))
+    if os.path.exists(os.path.join(_LOCALE_DIR, d, "lang.json")))
 
 FUNCS = (
     ("extract_timespan", lambda t, l: extract_timespan(t, l)),
