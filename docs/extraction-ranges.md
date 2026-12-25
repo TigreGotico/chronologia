@@ -38,7 +38,7 @@ A cross-year span like "from december 28 to january 3" simply rolls the *end* in
 
 - The day is before the right clock: "from 14:00 until christmas at 16:00". When that clock is the midnight that ends the day, the range starts on the day too: "from 20:00 until christmas at 12 at night".
 - The left end has a day or a word of its own: "from tonight at 8 to 4pm on the 14th" starts today.
-- The left end has no clock: "from now until 4pm tomorrow".
+- The left end has no clock of its own, as a word for the present moment.
 - The day moves with the anchor, and the start clock is not before the end clock: "from 10pm to 6am tomorrow" starts today. A night word after the clocks makes it the day of the start: "from 10 to 2 at night tomorrow" starts tomorrow. A range that ends at midnight starts on that day too: "from 10 to 12 in the evening tomorrow".
 
 **A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday".
