@@ -19,7 +19,7 @@ from typing import Optional, Union
 
 from numtag import SpokenForm, spell
 
-from chronologia.langtag import locales, resolve_tag
+from chronologia.langtag import resolve_tag
 from chronologia.version import VERSION_STR
 
 _LOCALE_DIR = os.path.join(os.path.dirname(__file__), "locale")
@@ -74,17 +74,6 @@ def _rules(tag: str, form: str) -> tuple:
     if rules is None:
         raise UnsupportedForm(tag, form, "this language")
     return rules, key
-
-
-@lru_cache(maxsize=256)
-def _names(tag: str) -> Optional[tuple]:
-    """(locale, names) of a language with ``names.json``, which has no writer."""
-    language = resolve_tag(tag, "names.json").partition("-")[0]
-    if language not in locales("names.json"):
-        return None
-    path = os.path.join(_LOCALE_DIR, language, "names.json")
-    with open(path, encoding="utf-8") as fh:
-        return language, json.load(fh)
 
 
 def writes(tag: str) -> bool:
@@ -274,14 +263,7 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     before it: "Mittwoch, vierter März".
     With ``now``, a full date that is the day before, the day of or the day
     after ``now`` gives that day word alone: "tomorrow".
-    A language with names and no writer has the day words, a month alone and
-    a weekday alone.
     """
-    named = _names(tag)
-    if named is not None:
-        _check_date(day, month, year, weekday)
-        _refuse(tag, "date", case=case, declension=declension)
-        return _named_date(tag, *named, day, month, year, weekday, now)
     rules, base = _rules(tag, "date")
     _check_date(day, month, year, weekday)
     if standalone and rules.get("refuse_standalone_date") \
@@ -341,19 +323,6 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
     return _day_word(_base_tag(tag)[0], day, month, year, now) or date
 
 
-def _named_date(tag: str, language: str, names: dict, day: Optional[int],
-                month: Optional[int], year: Optional[int],
-                weekday: Optional[int], now: Optional[Date]) -> str:
-    """The day word, the month alone or the weekday alone."""
-    word = _day_word(language, day, month, year, now)
-    if word is not None:
-        return word
-    if day is not None or year is not None:
-        raise UnsupportedForm(tag, "date", "a day or a year")
-    return names["weekdays"][weekday] if month is None \
-        else names["months"][month - 1]
-
-
 def _day_word(language: str, day: Optional[int], month: Optional[int],
               year: Optional[int], now: Optional[Date]) -> Optional[str]:
     """The word for the day before, of or after ``now``: the first surface of
@@ -409,25 +378,30 @@ class _Words(dict):
         self.lead = None
         self.names_next = False
 
-    def _ending(self, words: str) -> str:
-        """The named hour in the case that the entry asks for."""
-        endings = self.entry.get("endings")
-        return _decline(words, endings) if endings else words
+    def _in_case(self, case: Optional[str], spell_in) -> str:
+        """The hour in the case: numtag spells it, or the endings of the data
+        change the plain number."""
+        endings = self.rules.get("phrase", {}).get("hour_endings", {}).get(case)
+        return _decline(spell_in(None), endings) if endings \
+            else spell_in(case)
 
     def _hour(self, value: int) -> str:
         phrase = self.rules.get("phrase", {})
         gender = phrase["hour_gender"] if "hour_gender" in phrase \
             else self.rules["hour_gender"]
-        return self._ending(_hour_number(value, self.tag, gender, self.rules))
+        return self._in_case(
+            self.entry.get("hour_case"),
+            lambda case: _hour_number(value, self.tag, gender, self.rules,
+                                      case))
 
     def _ordinal(self, value: int) -> str:
         spec = self.rules["phrase"]["ordinal"]
         # sk "pol jednej": the hour 1 is a cardinal among the ordinals
         form = SpokenForm.CARDINAL if value in spec.get("cardinal_hours", ()) \
             else SpokenForm.ORDINAL
-        return self._ending(_number(
-            value, self.tag, spec["gender"], form,
-            self.entry.get("ord_case", spec["case"])))
+        return self._in_case(
+            self.entry.get("ord_case", spec["case"]),
+            lambda case: _number(value, self.tag, spec["gender"], form, case))
 
     def _hours(self, hour: int, shown: int) -> str:
         """The named hour, or the number and the noun."""
@@ -495,6 +469,13 @@ def _table_entry(minute: int, table: list) -> dict:
     raise ValueError(f"no phrase entry for minute {minute}")
 
 
+def _entry_text(entry: dict, hour: int, shown: int, rules: dict) -> str:
+    """The template of a table entry at the hour."""
+    text = entry["named"] if "named" in entry \
+        and _named_hour(hour, rules) else entry["text"]
+    return entry.get("hour_texts", {}).get(str(shown), text)
+
+
 def _on_the_hour(speak: str, phrase: dict, tag: str) -> str:
     if "on_the_hour" not in phrase:
         raise UnsupportedForm(tag, "time", "the whole hour in the phrase"
@@ -515,10 +496,8 @@ def _phrase_table(hour: int, minute: int, period: bool, tag: str,
         if value in entry.get(key, ()):
             raise UnsupportedForm(tag, "time", f"the phrase style at {hour}:"
                                   f"{minute:02}, which names the hour {value}")
-    template = entry["named"] if "named" in entry \
-        and _named_hour(hour, rules) else entry["text"]
     words = _Words(hour, minute, entry, tag, rules)
-    speak = template.format_map(words)
+    speak = _entry_text(entry, hour, shown, rules).format_map(words)
     if minute == 0 and not period:
         speak = _on_the_hour(speak, phrase, tag)
     if period and not words.named:
@@ -580,11 +559,7 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
-        template = entry["named"] if "named" in entry \
-            and _named_hour(hour, rules) else entry["text"]
-        if shown == 0:
-            template = entry.get("zero", template)
-        return template.format_map(
+        return _entry_text(entry, hour, shown, rules).format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
     if speak is None:

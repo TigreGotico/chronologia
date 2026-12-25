@@ -8,6 +8,7 @@
   "The hour is a feminine cardinal: Elon.io, 'Telling the Time' (Papers: Languages/Semitic/Hebrew/elon_hebrew_telling_time.html, learner tier), 'שעה is feminine'. The digits style reads the hour and the minutes: Omniglot, 'Telling the time in Hebrew' (Papers: Languages/Semitic/Hebrew/omniglot_telling_time_hebrew.html, learner tier), 'אחת ארבעים וחמש', 'שתים ארבעים וחמש'. No source reads the minutes 1 to 9 so; they take 'ו' and the noun: Talkpal, 'Telling Time in Hebrew' (Papers: Languages/Semitic/Hebrew/talkpal_telling_time_hebrew.html, learner tier), 'השעה שלוש ו עשר דקות', 'השעה שתיים ו דקה'. ovos-date-parser puts 'אפס' before them. The hour 0 on the 24-hour clock is 'אפס' ('אפס שלושים'), the reading of ovos-date-parser; no printed source of it was found.",
   "The phrase style: quarter past 'ורבע', half 'וחצי', quarter to 'רבע ל' and the next hour (Omniglot, 'אחת ורבע', 'אחת וחצי', 'רבע לשתים'). The minutes 1 to 29 follow the hour with 'ו' and the minutes 31 to 59 count to the next hour with 'ל'. Elon.io: 'חמישה לחמש, שתיים ועשרה' without the noun and 'חמש דקות לחמש' with it, 'These are two correct register choices'. The writer gives the form with 'דקות', which the Academy prefers for careful language (summary of the Academy's article in Papers: Languages/Semitic/Hebrew/penamacorrespondent_take_a_number_hebrew_clock_gender.html).",
   "Day periods: Unicode CLDR 47 dayPeriods.json and he.json, format wide: midnight 00:00 'חצות', night1 22:00-03:00 'בלילה', night2 03:00-06:00 'לפנות בוקר', morning1 06:00-12:00 'בבוקר', afternoon1 12:00-16:00 'בצהריים', afternoon2 16:00-18:00 'אחר הצהריים', evening1 18:00-22:00 'בערב'. They follow the time (CLDR 'h:mm B').",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for he, in lower case inside a sentence.",
   "The writer has no units style. The Hebrew calendar is not written."
  ],
  "tags": ["he", "he-IL"],
@@ -21,6 +22,7 @@
  "hour_gender": "feminine",
  "count_gender": "feminine",
  "year_gender": "feminine",
+ "year_era": {"bc": "{year} לפני הספירה"},
  "digits": {
   "table": [
    {"at": [0], "text": "{hour}"},

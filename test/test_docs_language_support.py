@@ -26,6 +26,13 @@ def test_results_cover_every_locale_and_feature():
         assert sorted(features) == sorted(language_support.COLUMNS + ["ready"]), code
 
 
+def test_spoken_counts_match_a_run_of_the_spoken_tests():
+    with open(language_support.RESULTS, encoding="utf-8") as f:
+        stored = {code: row["spoken"] for code, row in json.load(f).items()}
+    assert language_support.spoken_counts() == stored, (
+        "run python tools/language_support.py spoken, then write")
+
+
 def test_ready_flags_match_the_benchmark():
     with open(language_support.RESULTS, encoding="utf-8") as f:
         results = json.load(f)

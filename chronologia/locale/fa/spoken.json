@@ -7,6 +7,7 @@
   "The clock: Mace 2003 p. 177: '(ساعت) سه و نیم', '(ساعت) چهار و ربع', '(ساعت) پنج و ده دقیقه', '(ساعت) شش و دوازده دقیقه', 'یک ربع به هفت', 'بیست دقیقه به هشت'; 'The word دقیقه is always present other than on the full hour, the half and the quarters'; 'For time from the hour to half-past there is only one common formula. For time from the half-hour to the next hour, there are two formulæ'. The phrase style takes the formula with 'به'; the other one is 'هشت بیست دقیقه کم'.",
   "The digits style reads the hour, 'و', the minutes and 'دقیقه' for every minute: University of Texas at Austin, Persian Online, 'To Tell the Time' (Papers: Languages/Iranian/Persian/utaustin_persian_online_to_tell_the_time.html), 'ساعت دوازده و سی دقیقه است', 'ساعت ده و پانزده دقیقه است'. The same page: 'The 24-hour set is used in the Army and the media news broadcast'. The hour 0 is 'صفر': fa.wikipedia 'نیمه‌شب', 'ساعت صفر بامداد' (wiki tier).",
   "Day periods follow the time, linked by a spoken ezafe that is not written: the UT Austin page, 'ساعت ششِ صبح است'. Unicode CLDR 47 dayPeriods.json and fa.json: night2 00:00-01:00 'نیمه‌شب', morning1 01:00-04:00 'بامداد', morning2 04:00-12:00 'صبح', afternoon1 12:00-13:00 'بعدازظهر', afternoon2 13:00-19:00 'عصر', night1 19:00-24:00 'شب'. CLDR says 'عصر' from 13:00; the UT Austin page says 'بعد از ظهر' runs from noon to 'four or five P.M.' and 'عصر' comes after it, and has 'ساعت چهارِ بعد از ظهر است'. So the writer starts 'عصر' at 17:00. Exact midnight and noon read 'نیمه‌شب' and 'ظهر': the same page, 'the word for “midnight” ... نیمه شب', 'The word for ‘noon’ is ظهر'.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for fa, in lower case inside a sentence.",
   "The writer has no units style. The Solar Hijri calendar is not written."
  ],
  "tags": ["fa", "fa-IR"],
@@ -18,6 +19,7 @@
  "hour_gender": null,
  "count_gender": null,
  "year_gender": null,
+ "year_era": {"bc": "{year} قبل از میلاد"},
  "digits": {"hour_word": "", "hour_word_clocks": [], "hour_word_minutes": true, "bare_hours": [], "minute_zero": "", "minute_and": "و", "minute_noun": "دقیقه"},
  "exact_periods": {"0": "نیمه‌شب", "12": "ظهر"},
  "day_periods": [[0, "نیمه‌شب"], [1, "بامداد"], [4, "صبح"], [12, "بعدازظهر"], [17, "عصر"], [19, "شب"]],

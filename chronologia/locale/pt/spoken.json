@@ -13,7 +13,8 @@
   "These quotes are the ones in ovos-date-parser ovos_date_parser/dates_pt.py; this file gives the same readings.",
   "pt-BR: the rules above for day 1, months, weekdays, cardinal hours and years hold for Brazil too: Cunha & Cintra, Nova Gramática do Português Contemporâneo, 7.ª ed. (Lexikon, 2017), p. 388, 'Nas referências aos dias do mês, usam-se os CARDINAIS, salvo na designação do primeiro dia, em que é de regra o ORDINAL. Também na indicação dos anos e das horas empregam-se os CARDINAIS'. Number words such as 'dezesseis' come from numtag for pt-BR; p. 386, 'Em Portugal empregam-se normalmente dezasseis, dezassete e dezanove, variantes desusadas no Brasil'.",
   "pt-BR zero takes the singular, 'zero hora': FLiP Dúvidas Linguísticas DID 1881, 'No Brasil, tal uso é mais raro, sendo geralmente considerado agramatical e preterido em favor do singular (ex.: zero grau, zero ponto, à zero hora, etc.)'.",
-  "pt-BR half hour: Cunha & Cintra 2017, p. 385, 'Meio concorda em gênero com o designativo da quantidade de que é fração', which gives 'e meia' after an hour, and 'No Brasil, em lugar de meio-dia e meia (hora), diz-se normalmente meio-dia e meio'. The pt-BR phrase style has no source for the quarter hours, the minutes before the hour or 'em ponto', so these readings are not in the pt-BR block."
+  "pt-BR half hour: Cunha & Cintra 2017, p. 385, 'Meio concorda em gênero com o designativo da quantidade de que é fração', which gives 'e meia' after an hour, and 'No Brasil, em lugar de meio-dia e meia (hora), diz-se normalmente meio-dia e meio'. The pt-BR phrase style has no source for the quarter hours or the minutes before the hour, so these readings are not in the pt-BR block.",
+  "pt-BR whole hour in the phrase style: 'em ponto' after the hour. Dicionário Caldas Aulete digital, 'ponto' (Papers: Languages/Portuguese/Orthography and Dictionaries/aulete_ponto.html): 'Em ponto 1 Exatamente (ref. a hora): Chegou às dez horas em ponto.', and 'Era meia-noite em ponto'; M. Said Ali, Gramática Elementar da Língua Portuguêsa, 9.ª ed. (São Paulo: Melhoramentos, 1966), p. 125 (Papers: Languages/Portuguese/Brazil/said_ali1966_gramatica_elementar_9ed.pdf, PDF page 127): 'São quatro horas em ponto.'. The two quotes with a number have the noun 'horas' before 'em ponto'; the phrase style names no noun ('nove em ponto'), as the pt block does."
  ],
  "tags": ["pt", "pt-PT", "pt-BR"],
  "weekday_separator": ", ",
@@ -50,7 +51,8 @@
     "before": "menos",
     "before_minutes": [],
     "fractions": {"30": "e meia"},
-    "noon_fractions": {"30": "e meio"}
+    "noon_fractions": {"30": "e meio"},
+    "on_the_hour": "em ponto"
    }
   }
  },

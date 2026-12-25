@@ -3,8 +3,11 @@
 The expected values are worked out by hand from the clock and date pages, Meir
 2013 and the CLDR 47 names that chronologia/locale/he/spoken.json cites.
 """
+from datetime import datetime
+
 import pytest
 
+from chronologia import extract_timespan
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_duration,
                                 spoken_time, spoken_year, writes)
 
@@ -93,6 +96,18 @@ def test_standalone_weekday_has_a_comma():
     assert spoken_date("he", day=5, month=6, year=2018, weekday=1,
                        standalone=True) \
         == "יום שלישי, חמישה ביוני אלפיים ושמונה עשרה"
+
+
+@pytest.mark.parametrize("standalone", [
+    True,
+    pytest.param(False, marks=pytest.mark.xfail(
+        strict=True, reason="#2053: «יום שני עשרה» reads as the day 12")),
+])
+def test_monday_the_tenth_reads_back(standalone):
+    text = spoken_date("he", day=10, month=8, weekday=0,
+                       standalone=standalone)
+    found = extract_timespan(text, "he", datetime(2026, 6, 1))
+    assert found.span.start_datetime == datetime(2026, 8, 10)
 
 
 def test_weekdays():
