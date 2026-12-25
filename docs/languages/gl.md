@@ -147,6 +147,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A range of hours that each have a weekday gives no time. Example (reader `extract_timespan`, lang `gl`, anchor 2017-06-27 13:04): `das 8 horas do luns ás 17 horas do martes` gives no reading. [#2057](https://github.com/TigreGotico/chronologia/issues/2057)
+
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `gl`, anchor 2026-09-25 12:00): `ás 8.30` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 - A count later in the sentence drops the clock. Example (reader `extract_timespan`, lang `gl-es`, anchor 2026-09-25 12:00): `mañá ás 3 da tarde compra as 3 cousas` gives 2026-09-26 00:00 to 2026-09-27 00:00 and `ás 3 da tarde compra as 3 cousas` left over. [#1199](https://github.com/TigreGotico/chronologia/issues/1199)
@@ -168,10 +170,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `gl`, anchor 2026-09-25 12:00): `un cuarto de hora antes do nadal` gives 2026-12-24 00:00 to 2026-12-25 00:00 and `un cuarto` left over. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
-
-- `century` and `millennium` give no length. Example (reader `extract_duration`, lang `gl`, anchor 2017-06-27 13:04): `1 século` gives no length. [#1203](https://github.com/TigreGotico/chronologia/issues/1203)
-
-- A decimal count is dropped from the length. Example (reader `extract_duration`, lang `gl`, anchor 2017-06-27 13:04): `1.5 horas` gives no length. [#1204](https://github.com/TigreGotico/chronologia/issues/1204)
 
 **Recurrence**
 

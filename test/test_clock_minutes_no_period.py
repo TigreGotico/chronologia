@@ -8,7 +8,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_duration, extract_timespan
+from chronologia import (extract_duration, extract_recurrence,
+                         extract_timespan)
 from chronologia.spoken import spoken_time
 
 ANCHOR = datetime(2026, 6, 1)
@@ -226,7 +227,6 @@ def test_range_of_clocks(text, start, end):
     ("gl", "vin as tres trinta"),
     ("es", "las 24 horas"),
     ("es", "trabajé las ocho horas del lunes"),
-    ("gl", "das 8 horas do luns ás 17 horas do martes"),
     # the article alone, not as the whole text
     ("es", "las tres horas y veinte minutos"),
     # another word that the number counts, or a day of the month
@@ -277,3 +277,89 @@ def test_clock_is_no_length(lang, text):
 def test_ast_article_opens_a_clock():
     got = read("les ventitrés trenta", "ast")
     assert got is not None and (got[0].hour, got[0].minute) == (23, 30)
+
+
+@pytest.mark.parametrize("lang,text,june,july", [
+    # DPD, "hora", 2.2: "24:00 h (como final del día presente)".  The Mondays
+    # are 2026-06-01 and 2017-07-03.
+    ("es", "a las 24 horas del lunes", (6, 2), (7, 4)),
+    ("es", "a las veinticuatro horas del lunes", (6, 2), (7, 4)),
+    ("es", "el lunes a las 24:00", (6, 2), (7, 4)),
+    ("ca", "a les 24 hores de dilluns", (6, 2), (7, 4)),
+    ("ca", "dilluns a les 24:00", (6, 2), (7, 4)),
+    ("gl", "ás 24 horas do luns", (6, 2), (7, 4)),
+    ("gl", "luns ás 24:00", (6, 2), (7, 4)),
+    ("en", "monday at 24:00", (6, 2), (7, 4)),
+    ("de", "am Montag um 24 Uhr", (6, 2), (7, 4)),
+    ("es", "hoy a las 24 horas", (6, 2), (6, 28)),
+    ("es", "a las 24 horas", (6, 2), (6, 28)),
+    ("es", "mañana a las 24:00", (6, 3), (6, 29)),
+    ("es", "a las 24 horas del 31 de diciembre", (1, 1), (1, 1)),
+    # the hour 0 starts the day
+    ("es", "a las 0 horas del lunes", (6, 1), (7, 3)),
+    ("en", "monday at 00:00", (6, 1), (7, 3)),
+])
+def test_hour_24_ends_the_day(lang, text, june, july):
+    for anchor, want in ((ANCHOR, june), (AFTERNOON, july)):
+        start, left = read(text, lang, anchor)
+        assert (start.month, start.day, start.hour, start.minute, left) == (
+            *want, 0, 0, "")
+
+
+@pytest.mark.xfail(strict=True, reason="#2057: a rule keeps the named day "
+                                       "with the hour 24")
+def test_hour_24_of_a_rule_ends_the_day_2057():
+    rule = extract_recurrence("todos los lunes a las 24 horas", "es",
+                              ANCHOR).recurrence
+    # Tuesday at 00:00
+    assert (rule.byday, rule.byhour) == (((None, 1),), (0,))
+
+
+@pytest.mark.xfail(strict=True, reason="#2057: said at 13:04, both ends are "
+                                       "the next midnight")
+def test_range_of_a_whole_day_2057():
+    # the next 00:00 to the end of that day, as "de 8 a 17" is the next day
+    span = extract_timespan("de 00:00 a 24:00", "es", AFTERNOON).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2017, 6, 28), datetime(2017, 6, 29, 0, 1))
+
+
+@pytest.mark.xfail(strict=True, reason="#2057")
+@pytest.mark.parametrize("anchor,half", [(ANCHOR, 0), (AFTERNOON, 12)])
+@pytest.mark.parametrize("lang,text,hour,left", [
+    # two hours, and the writer gives the first text for 02:03 too
+    ("ca", "les dues i tres", 2, "i tres"),
+    ("ca", "a les 9 i 11", 9, "i 11"),
+    # the minutes are masculine: "dos"
+    ("ca", "les vuit i dues", 8, "i dues"),
+    ("es", "a las ocho veinte por persona", 8, "veinte por persona"),
+    ("es", "a las ocho veinte en total", 8, "veinte en total"),
+])
+def test_number_after_the_hour_is_no_minutes_2057(lang, text, hour, left,
+                                                  anchor, half):
+    start, rest = read(text, lang, anchor)
+    assert (start.hour, start.minute, rest) == (hour + half, 0, left)
+
+
+@pytest.mark.xfail(strict=True, reason="#2057")
+@pytest.mark.parametrize("anchor,half", [(ANCHOR, 0), (AFTERNOON, 12)])
+@pytest.mark.parametrize("text,hour", [
+    ("hacia las tres treinta", 3),
+    ("recuérdame para las siete treinta", 7),
+])
+def test_minutes_after_another_lead_2057(text, hour, anchor, half):
+    got = read(text, "es", anchor)
+    assert got is not None and (got[0].hour, got[0].minute) == (
+        hour + half, 30)
+
+
+@pytest.mark.xfail(strict=True, reason="#2057")
+@pytest.mark.parametrize("anchor,monday", [
+    (ANCHOR, datetime(2026, 6, 1)), (AFTERNOON, datetime(2017, 7, 3))])
+def test_galician_range_of_hours_with_weekdays_2057(anchor, monday):
+    got = extract_timespan("das 8 horas do luns ás 17 horas do martes", "gl",
+                           anchor)
+    assert got is not None
+    assert got.span.start_datetime == monday + timedelta(hours=8)
+    assert got.span.end_datetime == monday + timedelta(days=1, hours=17,
+                                                       minutes=1)

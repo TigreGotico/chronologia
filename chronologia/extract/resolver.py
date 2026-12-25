@@ -438,12 +438,17 @@ def _night_word(spec: LangSpec, word: str) -> bool:
 def ends_named_day(spec: LangSpec, match: Match, res: Resolution,
                    daypart: Optional[str] = None) -> bool:
     """Whether the clock ``res`` is the midnight that ends a day: a written
-    hour other than 0, read as 00:xx beside an evening or night word
-    ("heute Abend um 12").  ``daypart`` is the word of a separate day-part."""
+    hour 24, or another written hour than 0 read as 00:xx beside an evening or
+    night word ("heute Abend um 12").  ``daypart`` is the word of a separate
+    day-part."""
     hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
-    if res.value.start.hour != 0 or not (
-            hour and hour.value or clock and int(clock.text.split(":")[0])):
+    written = (int(clock.text.split(":")[0]) if clock
+               else hour.value if hour else 0)
+    if res.value.start.hour != 0 or not written:
         return False
+    # DPD, "hora", 2.2: "24:00 h (como final del día presente)"
+    if written == 24:
+        return True
     meridiem = match.slots.get("MERIDIEM")
     word = daypart if meridiem is None else meridiem.text
     return word is not None and evening_or_night_word(spec, word)
@@ -2738,7 +2743,7 @@ class Resolver:
         if not coming_night and ends_named_day(
                 self.spec, match,
                 Resolution(DateSpan(start, start + width), ())):
-            day = base - timedelta(days=meridiem.text
+            day = base - timedelta(days=meridiem is not None and meridiem.text
                                    in self.spec.daypart_yesterday_words)
             start = AstroDate.from_datetime(day.replace(minute=minute,
                                                         second=second)
