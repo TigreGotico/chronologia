@@ -35,6 +35,8 @@ jobs:
     name: ${{ matrix.repo }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      TESTS: ${{ github.event_name == 'pull_request' && matrix.pr_test_path || matrix.test_path }}
     strategy:
       fail-fast: false
       matrix:
@@ -55,11 +57,15 @@ jobs:
           - repo: OpenVoiceOS/ovos-skill-date-time
             test_path: test/unittests
             system_deps: ''
+          # the whole suite takes 18 minutes: a pull request runs one of its end-to-end files
           - repo: OpenVoiceOS/ovos-skill-alerts
             test_path: test
+            pr_test_path: test test/end2end/test_spoken_numbers.py --ignore=test/end2end --ignore=test/test_scheduler_adoption.py
             system_deps: ''
+          # the whole suite takes 17 minutes
           - repo: OpenVoiceOS/ovos-skill-weather
             test_path: test
+            pr_test_path: test/unittests
             system_deps: ''
           - repo: OpenVoiceOS/ovos-skill-days-in-history
             test_path: test
@@ -95,7 +101,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/chronologia/.github
         run: |
           code=0
-          ../.venv/bin/python -m pytest -p failed_tests ${{ matrix.test_path }} || code=$?
+          ../.venv/bin/python -m pytest -p failed_tests ${{ env.TESTS }} || code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
       - name: Compare a failed suite with chronologia dev
@@ -115,16 +121,20 @@ jobs:
             { echo "### $REPO $version"; echo; echo "$2"; } >> "$GITHUB_STEP_SUMMARY"
             if [ -n "${3:-}" ]; then { echo; echo '```'; cat "$3"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"; fi
           }
+          # pytest ends with 1 when tests failed. With a higher code, or with no line "finished", it left tests out.
           touch head.log base.log
-          grep '^repaired ' head.log | LC_ALL=C sort -u > repaired.txt || true
-          grep -v '^repaired ' head.log | LC_ALL=C sort -u > head.txt || true
+          grep -vE '^(repaired .*|finished)$' head.log | LC_ALL=C sort > head.txt || true
+          if [ "$HEAD_CODE" != 1 ] || ! grep -qx finished head.log; then
+            report error "no comparison: the run with this pull request left tests out (code $HEAD_CODE). The failed tests that it names" head.txt
+            exit 1
+          fi
+          grep '^repaired ' head.log | LC_ALL=C sort > repaired.txt || true
           if [ -s repaired.txt ]; then
             report warning "$(wc -l < repaired.txt) strict xfails pass, repaired: remove the xfail in $REPO" repaired.txt
-            if [ "$HEAD_CODE" = 1 ] && [ ! -s head.txt ]; then exit 0; fi
+            if [ ! -s head.txt ]; then exit 0; fi
           fi
-          # pytest ends with 1 when tests failed. With a higher code it left tests out: a collection error runs none.
-          if [ "$HEAD_CODE" != 1 ] || [ ! -s head.txt ]; then
-            report error "no comparison: the run with this pull request stops with code $HEAD_CODE. The failed tests that it names" head.txt
+          if [ ! -s head.txt ]; then
+            report error "no comparison: the run with this pull request names no failed test"
             exit 1
           fi
           if ! { git -C chronologia worktree add ../base HEAD^1 && uv pip install --no-deps --reinstall ./base; }; then
@@ -132,12 +142,12 @@ jobs:
             exit 1
           fi
           code=0
-          (cd consumer && ../.venv/bin/python -m pytest -p failed_tests ${{ matrix.test_path }}) > base.out 2>&1 || code=$?
+          (cd consumer && ../.venv/bin/python -m pytest -p failed_tests ${{ env.TESTS }}) > base.out 2>&1 || code=$?
           tail -n 3 base.out
-          grep -v '^repaired ' base.log | LC_ALL=C sort -u > base.txt || true
-          if [ "$code" -gt 1 ] || { [ "$code" = 1 ] && [ ! -s base.log ]; }; then
+          grep -vE '^(repaired .*|finished)$' base.log | LC_ALL=C sort > base.txt || true
+          if [ "$code" -gt 1 ] || ! grep -qx finished base.log; then
             tail -n 50 base.out
-            report error "no comparison: the run with chronologia dev stops with code $code. These tests fail with this pull request" head.txt
+            report error "no comparison: the run with chronologia dev left tests out (code $code). These tests fail with this pull request" head.txt
             exit 1
           fi
           LC_ALL=C comm -12 head.txt base.txt > shared.txt
