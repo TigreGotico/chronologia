@@ -32,7 +32,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Dates** start with the day noun `ngày` and the month noun `tháng`: `ngày 5 tháng 3`. `năm` introduces a Gregorian year.
 
-**Relative offsets** work from either side, again as a property of the word. `trước` means both "before" and "ago" and trails the duration it counts back over: `ba ngày trước`. `cách đây` is the dedicated "ago" adverb and precedes the duration: `cách đây ba ngày`. Both orders are declared. `sau` is the mirror for the future. The same pair doubles as the last/next period markers postposed to a unit noun: `tuần trước` is last week, `tuần sau` next week.
+**Relative offsets** work from either side, again as a property of the word. `trước` means both "before" and "ago" and trails the duration it counts back over: `ba ngày trước`. `cách đây` is the dedicated "ago" adverb and precedes the duration: `cách đây ba ngày`. Both orders are declared. `sau` is the mirror for the future. The same pair doubles as the last/next period markers postposed to a unit noun: `tuần trước` is last week, `tuần sau` and `tuần tới` are next week. `này` names the current one, and `nay` does after `năm`: `tuần này`, `tháng này`, `năm nay` (Unicode CLDR 47).
 
 **Day parts** come from CLDR's `vi` calendar data. Three of them shift an hour past midday (`chiều` (12:00-18:00), `tối` (18:00-21:00) and the noon point `trưa`) and one does not: `đêm` runs from 21:00 round to 04:00 and crosses midnight. It is not a flat twelve-hour shift. `một giờ đêm` is 01:00, not 13:00.
 
@@ -60,17 +60,14 @@ A test pins every refusal.
 
 **Recurrence.** `hàng` appears only as a bound compounding prefix in the sources consulted, with no evidence that it stands free. `hàng ngày`, `hàng tuần` and `hàng tháng` do not resolve.
 
-**"This <unit>".** No source consulted gave a worked example of a `tuần này` or `năm nay` deictic, so none is invented. The unit noun alone names no span.
-
-**Millions of years.** numtag reads `triệu` (million) and `tỷ` (billion), so an amount of money keeps its words beside a date: `trả hai triệu ngày mai` is tomorrow, with `trả hai triệu` in the remainder, and `trả hai triệu tuần trước` is last week. A digit after an amount counts the unit after it: `chuyển hai triệu ba giờ trước` is three hours ago. The locale has no deep-time grammar, so `một triệu năm trước` returns nothing. `doanh thu năm tỷ năm trước` returns nothing too, because the same words can say "five billion years ago" and "five billion, last year".
+**Amounts.** A spelled number counts only when the word beside it takes a number: a unit, a month or the year word. An amount of money keeps its words beside a date: `trả hai triệu ngày mai` is tomorrow, with `trả hai triệu` in the remainder, and `trả hai triệu tuần trước` is last week. Beside `trước`, `sau`, `tới` or `này`, a number of 1,000 or more counts no weeks or months, and a number of 10,000 or more counts no days or hours: `một nghìn tuần trước` is last week. A digit after an amount counts the unit after it: `chuyển hai triệu ba giờ trước` is three hours ago. After the year word the digit is a unit digit: `năm hai nghìn ba` is 2003. The locale has no deep-time grammar, so `một triệu năm trước` returns nothing. `doanh thu năm tỷ năm trước` returns nothing too, because the same words can say "five billion years ago" and "five billion, last year".
 
 ## Open questions for a native speaker
 
 1. What are the ordinary "since" and "until" constructions, with worked examples?
 2. What marks a from-to range and a between range?
 3. Does `hàng` stand free, or only as a bound prefix, and what is the ordinary way to say "every week"?
-4. What is the "this week" / "this year" deictic, and is `năm nay` it?
-5. Is the additive clock ever written without `phút` in a way that could be read unambiguously?
+4. Is the additive clock ever written without `phút` in a way that could be read unambiguously?
 
 ## Checked examples
 

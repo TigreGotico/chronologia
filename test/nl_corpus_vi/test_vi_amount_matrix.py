@@ -1,0 +1,137 @@
+"""An amount beside a date, in each shape of the amount, at each place and
+beside each shape of the date.
+
+The amount is no part of the date, so each cell has the date of its phrase
+and the amount in the remainder.  The dates are worked out by hand from the
+anchor, Tuesday 27 June 2017, 13:04.
+"""
+import pytest
+
+from ._corpus import parse, remainder, start
+
+AMOUNTS = ("hai triệu", "hai triệu rưỡi", "hai triệu tư", "hai triệu mốt", "1,5 triệu", "2 triệu", "800 nghìn",
+           "tám trăm nghìn", "hai triệu ba trăm nghìn", "hai triệu ba", "ba trăm")
+DATES = {
+    "hôm qua": (2017, 6, 26, 0),
+    "ngày mai": (2017, 6, 28, 0),
+    "thứ hai": (2017, 7, 3, 0),
+    "tuần trước": (2017, 6, 19, 0),
+    "tháng trước": (2017, 5, 1, 0),
+    "năm sau": (2018, 1, 1, 0),
+    "ba ngày trước": (2017, 6, 24, 13),
+    "hai giờ trước": (2017, 6, 27, 11),
+    "hai giờ chiều": (2017, 6, 27, 14),
+    "tháng chín": (2017, 9, 1, 0),
+}
+#: "ba tuần trước" is three weeks ago and "ba trăm tuần trước" 300 weeks ago:
+#: these amounts end in a count of the unit.
+COUNTS = {(a, d) for a in ("hai triệu ba", "ba trăm")
+          for d in ("tuần trước", "tháng trước", "năm sau")}
+
+
+def when(text):
+    s = start(text)
+    return s.year, s.month, s.day, s.hour
+
+
+ORDERS = ("trả {a} {d}", "{d} trả {a}", "trả {d} {a}", "{d} {a}")
+CELLS = [(o, a, d) for o in ORDERS for a in AMOUNTS for d in DATES
+         if o != ORDERS[0] or (a, d) not in COUNTS]
+
+
+@pytest.mark.parametrize("order,amount,phrase", CELLS)
+def test_an_amount_leaves_the_date_beside_it(order, amount, phrase):
+    text = order.format(a=amount, d=phrase)
+    assert when(text) == DATES[phrase]
+    assert remainder(text) == order.replace("{d}", "").strip().replace("  ", " ").format(a=amount)
+
+
+@pytest.mark.parametrize("text,date", [
+    ("chín trăm chín mươi chín tuần trước", (1998, 5, 5, 13)),
+    ("một nghìn tuần trước", (2017, 6, 19, 0)),
+    ("chín trăm chín mươi chín tháng trước", (1934, 3, 27, 13)),
+    ("một nghìn tháng trước", (2017, 5, 1, 0)),
+    ("chín nghìn ngày trước", (1992, 11, 5, 13)),
+])
+def test_the_largest_count_of_a_relative_period(text, date):
+    """999 weeks are 6993 days, and 999 months are 83 years and 3 months.
+    1000 weeks or months are an amount beside last week or last month."""
+    assert when(text) == date
+
+
+def test_ten_thousand_days_are_an_amount():
+    """"ngày trước" is the day before.  No period "giờ trước" exists."""
+    assert when("mười nghìn ngày trước") == (2017, 6, 26, 0)
+    assert remainder("mười nghìn ngày trước") == "mười nghìn"
+    assert parse("mười nghìn giờ trước") is None
+
+
+@pytest.mark.parametrize("text,year", [
+    ("sinh năm hai nghìn ba", 2003), ("năm hai nghìn tám", 2008), ("năm hai nghìn một", 2001),
+    ("năm hai nghìn năm", 2005), ("năm hai ngàn hai", 2002), ("năm hai nghìn mốt", 2001),
+    ("năm một nghìn chín", 1009), ("năm hai nghìn hai lăm", 2025), ("năm hai nghìn mười", 2010),
+    ("năm hai nghìn không trăm linh ba", 2003), ("năm một nghìn chín trăm", 1900),
+])
+def test_a_year_has_no_short_form(text, year):
+    """"hai nghìn ba" is 2,300 as a price and 2003 as a year."""
+    s = start(text)
+    assert (s.year, s.month, s.day) == (year, 1, 1)
+
+
+def test_a_short_year_closes_a_date():
+    assert when("ngày hai tháng ba năm hai nghìn ba") == (2003, 3, 2, 0)
+    assert when("tháng ba năm hai nghìn tám") == (2008, 3, 1, 0)
+
+
+@pytest.mark.parametrize("text,date,rest", [
+    ("phòng ba trăm hai hai giờ chiều", (2017, 6, 27, 14), "phòng ba trăm hai"),
+    ("trả năm trăm ngày ba tháng năm", (2018, 5, 3, 0), "trả năm trăm"),
+    ("trả hai triệu năm 2015", (2015, 1, 1, 0), "trả hai triệu"),
+    ("trả hai triệu tháng 9", (2017, 9, 1, 0), "trả hai triệu"),
+])
+def test_a_number_before_a_date_of_its_own(text, date, rest):
+    assert when(text) == date
+    assert remainder(text) == rest
+
+
+@pytest.mark.parametrize("text,date,rest", [
+    ("tuần này", (2017, 6, 26, 0), ""),
+    ("tháng này", (2017, 6, 1, 0), ""),
+    ("năm nay", (2017, 1, 1, 0), ""),
+    ("tuần tới", (2017, 7, 3, 0), ""),
+    ("trả ba triệu tuần này", (2017, 6, 26, 0), "trả ba triệu"),
+    ("trả ba triệu tháng tới", (2017, 7, 1, 0), "trả ba triệu"),
+    ("trả ba triệu năm nay", (2017, 1, 1, 0), "trả ba triệu"),
+])
+def test_the_current_and_the_next_period(text, date, rest):
+    """Unicode CLDR 47, vi ``fields``: "tuần này", "tháng này", "năm nay"."""
+    assert when(text) == date
+    assert remainder(text) == rest
+
+
+@pytest.mark.parametrize("text,date", [
+    ("một nghìn rưỡi năm trước", (517, 6, 27, 13)),
+    ("một trăm rưỡi ngày trước", (2017, 1, 28, 13)),
+])
+def test_a_half_after_a_scale_word_counts_years_and_days(text, date):
+    """1500 years and 150 days before the anchor."""
+    assert when(text) == date
+
+
+@pytest.mark.parametrize("text,year", [
+    ("hai nghìn trước công nguyên", 2000), ("năm trăm trước công nguyên", 500), ("ba trăm tcn", 300),
+])
+def test_a_spelled_year_before_christ(text, year):
+    """Astronomical year numbers: 1 BC is the year 0."""
+    span, rest = parse(text)
+    assert (span.start.year, rest) == (1 - year, "")
+
+
+def test_nay_beside_a_part_of_the_day_keeps_the_clock():
+    assert when("chiều nay ba giờ") == (2017, 6, 27, 15)
+
+
+def test_a_clock_minute_with_no_minute_word_is_left_over():
+    """The hour stays when "phút" is missing (#2086)."""
+    span, rest = parse("hai giờ bốn lăm")
+    assert (span.start.hour, rest) == (14, "bốn lăm")

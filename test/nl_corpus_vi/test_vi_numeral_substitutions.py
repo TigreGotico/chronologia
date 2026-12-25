@@ -162,7 +162,7 @@ def test_hundreds_and_the_regional_zero_filler(phrase, value):
     ("hai nghìn", 2000),
     ("hai nghìn không trăm hai mươi tư", 2024),
     ("hai ngàn không trăm hai mươi tư", 2024),
-    ("mười nghìn không trăm năm mươi lăm", 10055),
+    ("chín nghìn không trăm năm mươi lăm", 9055),
     ("một nghìn không trăm linh một", 1001),
 ])
 def test_thousands_north_and_south(phrase, value):

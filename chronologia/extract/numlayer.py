@@ -368,6 +368,121 @@ def withhold_split_counts(tokens: Tuple[Token, ...], units: Collection[str],
     return tuple(out)
 
 
+#: No limit: the word takes every number.
+ANY = float("inf")
+#: Nobody dates a thing by 1,000 weeks or months, or by 10,000 smaller units,
+#: so a larger number beside "last week" is an amount: "hai triệu tuần trước".
+PERIOD_LIMIT, UNIT_LIMIT = 1000, 10000
+#: A unit word that also opens a date ("ngày ba", the third) counts fewer than
+#: 100 when a number follows it: "hai ngày ba giờ" is a length, and "năm trăm
+#: ngày ba tháng năm" is an amount and a date.
+OPENING_LIMIT = 100
+#: The largest number beside a month name: its last day, or a year.
+LAST_DAY, LAST_YEAR = 31, 9999
+
+
+@dataclass(frozen=True)
+class Takers:
+    """The words of a language that take a spelled number, for
+    :func:`numbers_in_place`.  A key is one word or a phrase of two, and its
+    value is the largest number that it takes."""
+
+    #: The words that stand before their number: "năm" (the year), "lúc".
+    before: Mapping[str, float]
+    #: The words that stand after their number: "ngày" in "ba ngày".
+    after: Mapping[str, float]
+    #: The month names.  A day stands on either side, and a year behind.
+    months: Collection[str]
+    #: For a word of ``after``, its limit when a direction word follows it.
+    dated: Mapping[str, float] = field(default_factory=dict)
+    #: The direction words: "trước", "sau".
+    directions: Collection[str] = frozenset()
+    #: The words of ``after`` that a number can also follow: "ngày ba".
+    openers: Collection[str] = frozenset()
+
+
+def _limit_after(tokens: Tuple[Token, ...], end: int, takers: Takers) -> float:
+    """The largest number that the words at ``end`` take, or -1."""
+    if end == len(tokens):
+        return -1
+    word = tokens[end].text
+    nxt = tokens[end + 1] if end + 1 < len(tokens) else None
+    if nxt is not None:
+        phrase = f"{word} {nxt.text}"
+        if phrase in takers.months:
+            return LAST_DAY
+        if phrase in takers.after:
+            return takers.after[phrase]
+    if word in takers.months:
+        return LAST_DAY
+    limit = takers.after.get(word, -1)
+    if nxt is not None and limit > 0:
+        if nxt.text in takers.directions:
+            return min(limit, takers.dated.get(word, limit))
+        if (word in takers.openers
+                and (nxt.is_number or nxt.mention is not None
+                     or nxt.text in takers.before)):
+            return min(limit, OPENING_LIMIT - 1)
+    return limit
+
+
+def one_word(run: Tuple[Token, ...]) -> Token:
+    """One word token over ``run``, which binds no slot."""
+    last = run[-1]
+    return replace(run[0], text=" ".join(t.text for t in run),
+                   raw=" ".join(t.raw for t in run), is_number=False,
+                   value=None, mention=None, char_end=last.char_end,
+                   trailing_currency=last.trailing_currency,
+                   trailing_symbol=last.trailing_symbol,
+                   trailing_percent=last.trailing_percent)
+
+
+def numbers_in_place(tokens: Tuple[Token, ...], takers: Takers
+                     ) -> Tuple[Token, ...]:
+    """Keep the mentions that a word beside them takes, and make every other
+    mention one word.
+
+    A numeral is words until the word beside it takes a number: a unit, a
+    month, the year word.  The one word binds no slot, so no part of an amount
+    counts the unit after it: "trả một triệu rưỡi | ba ngày trước".  A number
+    that is the whole text stays one.  A number that ends the text can be a
+    year, and a round thousand there is an amount.  A run of digits is no
+    mention, so it stays as the tokenizer read it.
+    """
+    out = []
+    i, n = 0, len(tokens)
+    while i < n:
+        m = tokens[i].mention
+        if m is None:
+            out.append(tokens[i])
+            i += 1
+            continue
+        end = mention_end(tokens, i)
+        run, value = tokens[i:end], mention_number(m)
+        before = run[0].before
+        if before is None:
+            before = tuple(t.text for t in tokens[max(0, i - 2):i])
+        if m.kind is Kind.ORDINAL and run[0].text in takers.before:
+            # the mention of an ordinal holds its marker: "thứ hai"
+            limit = takers.before[run[0].text]
+        else:
+            words = (before[-1], " ".join(before[-2:])) if before else ()
+            limit = max((takers.before.get(w, -1) for w in words), default=-1)
+            if any(w in takers.months for w in words):
+                limit = max(limit, LAST_DAY if value < 1000 else LAST_YEAR)
+        limit = max(limit, _limit_after(tokens, end, takers))
+        if end - i > 1:
+            # the word can be in the mention: the half of "hai rưỡi", 2:30
+            limit = max(limit, takers.after.get(run[-1].text, -1))
+        year = end == n and 1000 <= value <= 2999 and value % 1000
+        if value <= limit or year or not i and end == n:
+            out.extend(run)
+        else:
+            out.append(one_word(run))
+        i = end
+    return reindex(tuple(out))
+
+
 @dataclass(frozen=True)
 class CountWords:
     """The words of a language that tell a count from a year."""

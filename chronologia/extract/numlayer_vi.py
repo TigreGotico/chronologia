@@ -9,15 +9,13 @@ decides:
   March.  A one-word numeral after "thứ" or "tháng" stays a word, because the
   ``weekday_`` and ``month_`` files name the whole phrase.  After a century
   word "thứ hai" is the ordinal: "thế kỷ thứ hai" is the second century.
-* An amount with a scale word that counts no unit of time stays words.
-  "ngày" and "tháng" also start a date, so "trả hai triệu ngày mai" is
-  tomorrow.
-* A round amount of 10,000 or more counts no unit of time that a direction word
-  closes: "trả hai triệu tuần trước" is last week.  Only before "năm trước"
-  it counts: "hai triệu năm trước" is two million years ago.
+* A number needs a word beside it that takes it, from :data:`_TAKERS`.  All
+  other numbers are one word each, so "trả một triệu rưỡi hôm qua" is
+  yesterday and "phòng ba trăm hai hai giờ chiều" is two o'clock.
 * A digit after a scale word is a short form: "hai triệu ba" is 2,300,000.
-  Before a unit of time that it can count, the digit belongs to the unit:
-  "chuyển hai triệu ba giờ trước" is three hours ago.
+  Before a unit of time the digit counts that unit: "chuyển hai triệu ba giờ
+  trước" is three hours ago.  In a year the digit is a unit digit: "năm hai
+  nghìn ba" is 2003.
 * "năm" is five and also "year".  numtag gives no number for a lone "năm".
   Right before a unit of time it counts that unit: "năm ngày" is five days
   and "năm năm" five years.
@@ -38,10 +36,13 @@ from typing import Tuple
 from numtag import spell
 
 from chronologia.extract.model import Token
-from chronologia.extract.numfold_engine import reindex, run_extent
-from chronologia.extract.numlayer import (Claims, DateWords, count_words, fold,
-                                          is_count, locale_words, mention_end,
-                                          mention_number, names_a_day)
+from chronologia.extract.numfold_engine import numeric, reindex, run_extent
+from chronologia.extract.numlayer import (ANY, LAST_DAY, LAST_YEAR,
+                                          PERIOD_LIMIT, UNIT_LIMIT, Claims,
+                                          DateWords, Takers, count_words, fold,
+                                          locale_words, mention_end,
+                                          mention_number, numbers_in_place,
+                                          one_word)
 
 _WORDS = DateWords(lang="vi", fractions=locale_words("vi", "clock_fraction_"),
                    counts=replace(count_words("vi"), scales=frozenset(
@@ -52,89 +53,143 @@ _SCOPES = frozenset(w.split()[-1] for w in locale_words("vi", "scope_unit_"))
 #: The first word of each unit noun: "thế" of "thế kỷ".
 _UNITS = frozenset(w.split()[0] for w in locale_words("vi", "unit_"))
 _ORDINAL, _YEAR, _MONTH, _DAY = "thứ", "năm", "tháng", "ngày"
-_HOUR, _MINUTE = "giờ", "phút"
-#: The words between "ngày" and one of the first ten days of a month.
-_EARLY_DAY = frozenset({"mùng", "mồng"})
-_DIGITS = frozenset(spell(str(n), "vi")[0].text for n in range(1, 10))
+_HOUR, _MINUTE, _WEEK = "giờ", "phút", "tuần"
+_DIRECTIONS = locale_words("vi", "marker_past.", "marker_last.",
+                           "marker_future.", "marker_next.", "marker_this.")
+#: The units that a direction word makes one period: "tuần trước", last week.
+_PERIODS = frozenset({_WEEK, _MONTH, _YEAR})
+#: The start of "trước công nguyên" (before Christ), and its short form.
+_BC = ("trước công", "tcn")
+_THOUSANDS = frozenset({"nghìn", "ngàn"})
+_DIGITS = {spell(str(n), "vi")[0].text: n for n in range(1, 10)}
+#: The other digits of a short form: "hai nghìn mốt".
+_YEAR_DIGITS = {"mốt": 1, "tư": 4}
+#: After a scale word these end a price, and no count of a period: "ba trăm
+#: rưỡi tuần trước".
+_PRICE_ENDS = frozenset({"mốt", "tư", "rưỡi"})
 #: The words before the digit of a short form.
 _SCALES = _WORDS.counts.scales | {"trăm"}
-#: The words after a unit that make it a relative period.
-_RELATIVE = locale_words("vi", "marker_past.", "marker_last.",
-                         "marker_future.", "marker_next.") | {
-    "này", "nay", "tới", "qua"}
+
+_TAKERS = Takers(
+    before={
+        _ORDINAL: ANY, **dict.fromkeys(_SCOPES, ANY),   # thứ hai, thế kỷ hai
+        _DAY: LAST_DAY, "mùng": 10, "mồng": 10,               # ngày ba, mùng ba
+        _MONTH: 12, _YEAR: LAST_YEAR,                   # tháng ba, năm hai nghìn
+        "lúc": 24,                                      # lúc ba rưỡi
+        **dict.fromkeys(locale_words("vi", "clock_dir_"), 59),  # kém mười
+    },
+    after={
+        **dict.fromkeys(_UNITS, ANY),                   # ba ngày
+        **dict.fromkeys(locale_words("vi", "named_day_"), -1),  # ngày mai
+        **dict.fromkeys(_WORDS.fractions, 24),          # hai rưỡi
+        **dict.fromkeys(_BC, LAST_YEAR),                # trước công nguyên
+        f"{_YEAR} trước": ANY,                          # hai triệu năm trước
+    },
+    months=_MONTHS,
+    dated={
+        **dict.fromkeys(_UNITS, UNIT_LIMIT - 1),
+        _WEEK: PERIOD_LIMIT - 1, _MONTH: PERIOD_LIMIT - 1,
+    },
+    directions=_DIRECTIONS,
+    openers=frozenset({_DAY, _MONTH, _YEAR}))
 
 
-def _counts(tokens: Tuple[Token, ...], i: int) -> bool:
-    """Do the words at ``i`` name the unit that the number before them counts,
-    and no day or month: "ngày mai", "ngày ba", "tháng ba"?"""
-    if tokens[i].text not in _UNITS:
+def _counted(tokens: Tuple[Token, ...], i: int) -> bool:
+    """Do the words at ``i`` name a unit, and no day or month: "ngày mai",
+    "tháng ba"?"""
+    if i >= len(tokens) or tokens[i].text not in _UNITS:
         return False
-    nxt = tokens[i + 1] if i + 1 < len(tokens) else None
-    return nxt is None or not (
-        f"{tokens[i].text} {nxt.text}" in _MONTHS
-        or tokens[i].text == _DAY and (nxt.is_number or nxt.text in _EARLY_DAY
-                                       or nxt.mention is not None)
-        or names_a_day(tokens, i, "vi"))
-
-
-def _dated_amount(tokens: Tuple[Token, ...], end: int) -> bool:
-    """Is the mention before ``end`` an amount beside a relative period:
-    "hai triệu" in "hai triệu tuần trước", "ba tỷ" in "ba tỷ năm năm trước"?"""
-    if end + 1 == len(tokens):
-        return False
-    unit, nxt = tokens[end].text, tokens[end + 1].text
-    if unit == _YEAR and nxt in _UNITS:
+    if i + 1 == len(tokens):
         return True
-    value = mention_number(tokens[end - 1].mention)
-    return (nxt in _RELATIVE and (unit, nxt) != (_YEAR, "trước")
-            and value >= 10000 and value % 1000 == 0)
+    nxt = tokens[i + 1]
+    phrase = f"{tokens[i].text} {nxt.text}"
+    return (phrase not in _MONTHS and _TAKERS.after.get(phrase, ANY) == ANY
+            and not (tokens[i].text in _TAKERS.openers
+                     and (nxt.is_number or nxt.mention is not None
+                          or nxt.text in _TAKERS.before)))
+
+
+def _short_forms(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Read the digit after a scale word: a unit digit in a year, and the
+    count of a unit of time that follows it."""
+    out = []
+    i, n = 0, len(tokens)
+    while i < n:
+        m = tokens[i].mention
+        if m is None:
+            out.append(tokens[i])
+            i += 1
+            continue
+        start, i = i, mention_end(tokens, i)
+        run, last = tokens[start:i], tokens[i - 1]
+        scale = tokens[i - 2].text if len(run) > 1 else None
+        head = tokens[start - 1].text if start else None
+        if head == _YEAR or start > 1 and (
+                f"{tokens[start - 2].text} {head}" in _MONTHS):
+            digit = _DIGITS.get(last.text) or _YEAR_DIGITS.get(last.text)
+            follows = _DIGITS.get(tokens[i].text) if i < n else None
+            if scale in _THOUSANDS and digit:
+                # numtag reads the digit as hundreds
+                year = mention_number(m) - 99 * digit
+                out.append(numeric(run[0], year, last))
+            elif (last.text in _THOUSANDS and follows
+                  and mention_end(tokens, i) == i + 1
+                  and not _counted(tokens, i + 1)
+                  and not (i + 1 < n and tokens[i + 1].text in _DIRECTIONS)):
+                out.append(numeric(run[0], mention_number(m) + follows,
+                                   tokens[i]))
+                i += 1
+            else:
+                out.extend(run)
+        elif (scale in _SCALES and last.text in _DIGITS
+              and _counted(tokens, i)):
+            out += [one_word(run[:-1]),
+                    numeric(last, _DIGITS[last.text])]
+        elif (scale in _SCALES and last.text in _PRICE_ENDS
+              and i + 1 < n and tokens[i].text in _PERIODS
+              and tokens[i + 1].text in _DIRECTIONS
+              and (tokens[i].text, tokens[i + 1].text) != (_YEAR, "trước")):
+            out.append(one_word(run))
+        else:
+            out.extend(run)
+    return reindex(tuple(out))
+
+
+def _before_christ(tokens: Tuple[Token, ...], i: int) -> bool:
+    """Do the words at ``i`` start "trước công nguyên", or its short form?"""
+    return " ".join(t.text for t in tokens[i:i + 2]) == _BC[0] or (
+        i < len(tokens) and tokens[i].text == _BC[1])
 
 
 def _names(tokens: Tuple[Token, ...]) -> Claims:
-    """Claim the numeral of a weekday or a month name, and an amount that
-    counts no unit of time."""
-    claimed = set()
-    n = len(tokens)
-    start = 0
-    while start < n:
-        if tokens[start].mention is None:
-            start += 1
+    """Claim the numeral of a weekday or a month name, and keep the year
+    before Christ a number."""
+    claimed, kept = set(), set()
+    for i, t in enumerate(tokens):
+        if t.mention is None or i and tokens[i - 1].mention is t.mention:
             continue
-        end = mention_end(tokens, start)
+        end = mention_end(tokens, i)
         # the mention of an ordinal starts at "thứ"
-        first = start + (tokens[start].text == _ORDINAL)
-        head = tokens[first - 1].text if first else None
-        if (end - first > 2 and end < n and head != _YEAR
-                and tokens[end - 1].text in _DIGITS
-                and tokens[end - 2].text in _SCALES
-                and _counts(tokens, end)):
-            claimed.update(range(start, end - 1))
-            start = end
-            continue
-        if end - first == 1 and head in (_ORDINAL, _MONTH):
-            named = first < 2 or tokens[first - 2].text not in _SCOPES
-        else:
-            named = (end < n and head != _YEAR
-                     and (tokens[end].mention is None
-                          or tokens[end].text == _ORDINAL)
-                     and is_count(tokens, end, _WORDS.counts)
-                     and (not _counts(tokens, end)
-                          or _dated_amount(tokens, end)))
-        if named:
-            claimed.update(range(start, end))
-        start = end
-    return claimed, set(), {}
+        first = i + (t.text == _ORDINAL)
+        if (end - first == 1 and first
+                and tokens[first - 1].text in (_ORDINAL, _MONTH)
+                and (first < 2 or tokens[first - 2].text not in _SCOPES)):
+            claimed.update(range(i, end))
+        if _before_christ(tokens, end):
+            kept.update(range(i, end))
+    return claimed, kept, {}
 
 
 def _lone_words(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Read "năm" before a unit of time as 5 and "không" before "giờ" as 0.
-    A number after the year word is no count: "năm hai nghìn tháng ba"."""
+    A year is no count: "năm hai nghìn tháng ba", "hai nghìn trước công
+    nguyên"."""
     out = []
     for i, t in enumerate(tokens):
         nxt = tokens[i + 1].text if i + 1 < len(tokens) else None
         head = tokens[i - 1].text if i else None
         value = None
-        if t.count and head == _YEAR:
+        if t.count and (head == _YEAR or _before_christ(tokens, i + 1)):
             t = replace(t, count=False)
         if (t.text == _YEAR and nxt in _UNITS
                 and head not in (_ORDINAL, _MONTH)):
@@ -144,6 +199,13 @@ def _lone_words(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         out.append(t if value is None else replace(
             t, text=str(value), raw=str(value), is_number=True, value=value))
     return tuple(out)
+
+
+def _this_year(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """"năm nay" is this year.  Elsewhere "nay" is today: "chiều nay"."""
+    return tuple(
+        replace(t, text="này") if t.text == "nay" and i
+        and tokens[i - 1].text == _YEAR else t for i, t in enumerate(tokens))
 
 
 def _clock(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -171,4 +233,5 @@ def _clock(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 
 def fold_vi(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The Vietnamese number fold."""
+    tokens = numbers_in_place(_short_forms(_this_year(tokens)), _TAKERS)
     return _clock(_lone_words(fold(tokens, _WORDS, extra=_names)))
