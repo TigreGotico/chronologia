@@ -98,7 +98,6 @@ def test_day_part_sets_the_half_of_a_bare_start_hour(lang, text):
     assert _bounds(text, lang) == (_march(18, 22), _march(19, 2, 31))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2051")
 def test_zone_before_a_night_word_keeps_the_half_of_the_day():
     assert _bounds("dalle 10 alle 10:30 UTC di notte", "it") == (
         _march(18, 22, 0, UTC), _march(18, 22, 31, UTC))
