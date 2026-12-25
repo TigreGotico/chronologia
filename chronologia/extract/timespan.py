@@ -694,7 +694,7 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     if not prefix_tok:
         return None
     folded = fold_tokens(tuple(prefix_tok), engine.spec, text)
-    core = _resolve_core(folded, engine, anchor)
+    core = _resolve_core(folded, engine, anchor, text)
     if core is None:
         return None
     span, consumed = core
@@ -728,7 +728,7 @@ def _subtractive_clock_complete(text, sub, engine, anchor):
     two range endpoints.  Used only to veto a clock-*range* that descended into
     a cross-midnight band (see :func:`_extract_range`)."""
     folded = fold_tokens(tuple(sub), engine.spec, text)
-    core = _resolve_core(folded, engine, anchor)
+    core = _resolve_core(folded, engine, anchor, text)
     if core is None:
         return False
     span, consumed = core
@@ -800,11 +800,14 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
             b is not None and b.span.end - b.span.start < timedelta(days=1)
             for b in read[3:5]):
         return None
-    span = _fit_band(read[0], band)
+    # "tonight from 9:30 to 1 CET": the band is on the clock of the range
+    bounds, band = _align_awareness(read[0], band)
+    span = _fit_band(bounds, band)
     if span is None:
         return None
-    end = _rebase(read[4].span, band.start).start
-    if end.hour >= 13 and span.start != _rebase(read[0], band.start).start:
+    last = _align_awareness(read[4].span, band)[0]
+    end = _rebase(last, band.start).start
+    if end.hour >= 13 and span.start != _rebase(bounds, band.start).start:
         folded = fold_tokens(tuple(tokens), engine.spec, text)
         pinned = any(_on_24_hour_clock(
             [t for t in folded if any(a <= t.char_start and t.char_end <= b
@@ -858,15 +861,17 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 stop = hi
             else:
                 # a daypart before the lead: the range is the shortest slice
-                # that reads, grown while it reads the same and leaves
-                # no word.
+                # that reads, grown while it reads the same clocks and leaves
+                # no word; a zone after the end belongs to the range.
                 for end in range(i + 3, min(n, i + _MAX_RANGE_WORDS) + 1):
                     read = _read_framed(text, tokens[i:end], engine, anchor,
                                         scale_mode, band)
-                    if got is not None and (
-                            read is None or read[0] != got[0]
-                            or read[1][1] != got[1][1]):
-                        break
+                    if got is not None:
+                        if read is None or read[1][1] != got[1][1]:
+                            break
+                        longer, shorter = _align_awareness(read[0], got[0])
+                        if longer != shorter:
+                            break
                     if read is not None:
                         got, stop = read, end
             if got is None:
@@ -1783,7 +1788,7 @@ def _variant_endpoint(text, sub, engine, anchor, scale_mode="short"):
     utterance and must never surface as leftover text.
     """
     folded = fold_tokens(tuple(sub), engine.spec, text)
-    core = _resolve_core(folded, engine, anchor, text=text,
+    core = _resolve_core(folded, engine, anchor, text,
                          scale_mode=scale_mode, endpoint=True)
     if core is None:
         return None
@@ -1808,7 +1813,7 @@ def _numeral_is_free(text, sub, engine, anchor, pos):
     the hour reading stands.
     """
     folded = fold_tokens(tuple(sub), engine.spec, text)
-    core = _resolve_core(folded, engine, anchor)
+    core = _resolve_core(folded, engine, anchor, text)
     if core is None:                # nothing read it at all -- it is free
         return True
     _, consumed = core
@@ -2644,7 +2649,7 @@ def _resolve_endpoint(text, sub, engine, anchor, scale_mode="short"):
     if not sub:
         return None
     folded = fold_tokens(tuple(sub), engine.spec, text)
-    core = _resolve_core(folded, engine, anchor, text=text,
+    core = _resolve_core(folded, engine, anchor, text,
                          scale_mode=scale_mode, endpoint=True)
     if core is None:
         return None
@@ -3150,7 +3155,7 @@ def _reads_day_word(text, sub, engine, anchor, scale_mode="short"):
     """Whether the reading of ``sub`` consumes a day word ("today",
     "tomorrow"), not only holds one among its leftover words."""
     folded = fold_tokens(tuple(sub), engine.spec, text)
-    core = _resolve_core(folded, engine, anchor, scale_mode=scale_mode)
+    core = _resolve_core(folded, engine, anchor, text, scale_mode=scale_mode)
     return core is not None and any(
         t.index in core[1] and t.text in engine.spec.named_days for t in folded)
 
@@ -4286,7 +4291,7 @@ def _make_resolve_ref(tokens, engine, anchor, enable, jurisdiction, text,
         if not sub:
             return None
         folded = fold_tokens(sub, engine.spec, text)
-        core = _resolve_core(folded, engine, anchor, enable, jurisdiction, text,
+        core = _resolve_core(folded, engine, anchor, text, enable, jurisdiction,
                              scale_mode)
         if core is None:
             return None
@@ -5219,8 +5224,8 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
         res.value.end - res.value.start), res.value.basis))
 
 
-def _resolve_core(tokens, engine, anchor, enable=(), jurisdiction=None,
-                  text=None, scale_mode="short", endpoint=False):
+def _resolve_core(tokens, engine, anchor, text, enable=(),
+                  jurisdiction=None, scale_mode="short", endpoint=False):
     """The single-span resolution over an already-tokenized stream.
 
     :func:`_compose_core` and then :func:`_core_veto`, returning ``(span,
@@ -5326,7 +5331,8 @@ def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
         claimed = set(range(*count[0].span))
         resolved = [(m, r) for m, r in resolved
                     if not any(i in claimed for i in range(*m.span))]
-        resolved.append(count)
+        if count[1] is not None:
+            resolved.append(count)
     if not resolved:
         return resolved, None
     # widen a date carrying the locale's "week of" marker to its whole week
