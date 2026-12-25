@@ -330,3 +330,15 @@ def test_a_misspelt_digits_key_is_flagged():
     assert validate_spoken(rules, "xx") == [
         "[xx] unknown digits key 'minute_zeros'",
         "[xx] unknown at_form.digits key 'refuse_hour'"]
+
+
+def test_unknown_names_of_the_date_forms_are_flagged():
+    rules = {"at_date": {"template": {}, "templates": {
+                 "day month": "il {date}", "month day": "il {date}",
+                 "day": {"8": "l'{date}"}}},
+             "date_time": {"day word": " ", "weekday": ", ", "date": ", "}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown at_date key 'template'",
+        "[xx] at_date.templates has unknown shape 'month day'",
+        "[xx] at_date.templates 'day' has no 'default'",
+        "[xx] date_time has unknown shape 'date'"]

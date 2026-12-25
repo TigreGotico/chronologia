@@ -869,6 +869,70 @@ print(spoken_time("eu", 15, 30, clock="12h", style="phrase", at=True))          
 
 Some forms have no preposition, because the sources show none: Danish `klokken`, Norwegian `klokka`, Swedish `kvart över tre`, Russian `без четверти девять`. Finnish gives `kello viisi`; the ablative `viideltä` needs a case that numtag does not spell. Each `spoken.json` quotes the sources in the line that starts with `at:`. The other languages of the writer raise `UnsupportedForm` for every time. The missing forms are in [issue 2063](https://github.com/TigreGotico/chronologia/issues/2063).
 
+### A date
+
+`spoken_date` takes `at=True` too. It gives the preposition, the article or the case of the date. A day word (`now=`) has none, so it stays as it is.
+
+```python
+from datetime import date
+
+print(spoken_date("en", weekday=4, at=True))                    # on Friday
+print(spoken_date("pt", weekday=4, day=5, month=6, at=True))    # na sexta-feira, dia cinco de junho
+print(spoken_date("de", weekday=4, day=5, month=6, at=True))    # am Freitag, dem fünften Juni
+print(spoken_date("cs", weekday=2, at=True))                    # ve středu
+print(spoken_date("pt", day=5, month=6, year=2026, now=date(2026, 6, 4), at=True))   # amanhã
+```
+
+`at` with `standalone`, `case` or `declension` raises `ValueError`. A set of fields for which no source shows the form raises `UnsupportedForm`; the table marks it "none". A date with a day can also carry its year.
+
+| Language | A weekday | A weekday, a day and a month | A day | A day and a month | A month | A year |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `pt` | na sexta-feira | na sexta-feira, dia cinco de junho | no dia cinco | no dia cinco de junho | em junho | em dois mil e vinte e seis |
+| `it` | venerdì | venerdì cinque giugno | il cinque | il cinque giugno | in giugno | nel duemilaventisei |
+| `es` | el viernes | el viernes cinco de junio | el cinco | el cinco de junio | en junio | en dos mil veintiséis |
+| `ca` | divendres | el divendres cinc de juny | el dia cinc | el dia cinc de juny | al juny | l'any dos mil vint-i-sis |
+| `gl` | o venres | o venres cinco de xuño | o día cinco | o día cinco de xuño | en xuño | en dous mil vinte e seis |
+| `fr` | vendredi | le vendredi cinq juin | le cinq | le cinq juin | en juin | en deux mille vingt-six |
+| `de` | am Freitag | am Freitag, dem fünften Juni | am Fünften | am fünften Juni | im Juni | im Jahr zweitausendsechsundzwanzig |
+| `nl` | op vrijdag | op vrijdag vijf juni | none | op vijf juni | in juni | in tweeduizend zesentwintig |
+| `en` | on Friday | on Friday, June fifth | on the fifth | on June fifth | in June | in twenty twenty-six |
+| `da` | på fredag | fredag den femte juni | den femte | den femte juni | i juni | i to tusind og seksogtyve |
+| `nb` | på fredag | fredag den femte juni | den femte | den femte juni | i juni | i to tusen og tjueseks |
+| `nn` | på fredag | fredag den femte juni | none | den femte juni | i juni | i to tusen og tjueseks |
+| `sv` | på fredag | fredagen den femte juni | none | den femte juni | i juni | none |
+| `fi` | perjantaina | perjantaina viides kesäkuuta | none | viides kesäkuuta | kesäkuussa | vuonna kaksituhatta kaksikymmentäkuusi |
+| `cs` | v pátek | v pátek pátého června | none | pátého června | v červnu | v roce dva tisíce dvacet šest |
+| `pl` | w piątek | w piątek piątego czerwca | none | piątego czerwca | w czerwcu | none |
+| `ru` | в пятницу | в пятницу, пятого июня | none | пятого июня | в июне | none |
+| `hu` | pénteken | június ötödikén, pénteken | ötödikén | június ötödikén | júniusban | none |
+| `eu` | ostiralean | ekainaren bostean, ostiralean | hilaren bostean | ekainaren bostean | ekainean | none |
+
+When a set raises, give fewer or more fields:
+
+- A day alone: add the month. Every language in the table has the form of a day with its month.
+- A weekday with a day and no month: add the month, or drop the day. Portuguese alone has this form (`na sexta-feira, dia cinco`).
+- A month with a year, in Catalan, Galician and Hungarian: drop the year.
+- A year alone: no other set of fields says the same.
+
+The languages of the writer that are not in the table raise `UnsupportedForm` for every date. The missing forms are in [issue 2063](https://github.com/TigreGotico/chronologia/issues/2063).
+
+### A date with a time
+
+`spoken_date_time` writes a date and a clock time in one text. The time has its preposition always. `at=True` gives the date its preposition too.
+
+```python
+from chronologia.spoken import spoken_date_time
+
+morning = {"clock": "12h", "style": "phrase", "period": True}
+print(spoken_date_time("en", 9, weekday=4, **morning))              # Friday at nine o'clock in the morning
+print(spoken_date_time("en", 9, weekday=4, at=True, **morning))     # on Friday at nine o'clock in the morning
+print(spoken_date_time("pt", 9, weekday=4, at=True, **morning))     # na sexta-feira às nove da manhã
+print(spoken_date_time("fr", 19, weekday=4, day=5, month=6, at=True))   # le vendredi cinq juin, à dix-neuf heures
+print(spoken_date_time("pt", 9, day=5, month=6, year=2026, now=date(2026, 6, 4), **morning))   # amanhã às nove da manhã
+```
+
+The other options are those of `spoken_date` and `spoken_time`. A date with no weekday and no day raises `ValueError`. A language that is not in the table of the dates raises `UnsupportedForm`.
+
 ## A year
 
 `spoken_year` reads the years 1 to 9999:
@@ -928,6 +992,8 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `duration` | The words of `spoken_duration`. `units` maps `day`, `hour`, `minute` and `second` to the `gender` of the noun and to one pattern for each plural category (`zero`, `one`, `two`, `few`, `many`, `other`), where `{0}` is the number: `{0} hora`. A pattern with no `{0}` holds the count itself. `plural` is a list of `[category, condition]` pairs, and the first condition that a count meets gives the category. In a condition, `in` lists the ranges of the count, or of its remainder by `mod`; `not_mod_100` lists the remainders by 100 that do not meet it; `min` is the lowest count. A count that meets no condition takes `other`. With no `plural`, the count 1 takes `one`. `million_of` gives a whole number of millions the category `many`. `joiner` goes between the parts (default: a space). `rounding` `truncate` drops the fraction of a second. `refuse_ending` lists the endings of a number word that raise `UnsupportedForm`. A category with no pattern raises it too, so a category name outside CLDR refuses a set of counts: Arabic `tail_1_2` holds the counts above 100 that end in 01 or 02. A language with no `duration` key also raises it. |
 | `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`, Galician `a unha`, `as sete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. A key can also be a whole reading: Finnish `keskiyö` has an empty article. |
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
+| `at_date` | The form of a date for `at=True`. `templates` maps the fields of the date (`weekday`, `weekday day month`, `day`, `month year`) to a template. `{date}` is the date with no weekday, `{Date}` the same with a capital, and `{weekday}` the weekday. A map in place of a template is keyed by the number of the first field, with a `default`: Portuguese `"5": "no {weekday}"`. A set of fields that is absent raises `UnsupportedForm`. The year is not named when there is a day. `case` is the case of the day. `weekdays`, `months` and `day_endings` replace those of the language: Czech `ve středu`, Hungarian `ötödikén`. |
+| `date_time` | A map from the fields of a date, or `day word`, to the text between the date and the time. The default is one space. A language with no `date_time` raises `UnsupportedForm` in `spoken_date_time`. |
 | `at_form` | The form for `at=True`. `templates` maps a reading to a template, where `{}` is the reading: Italian `"una": "all'{}"`. The writer takes the first key that it finds: the whole reading, then its first word (or `phrase` when the phrase holds its own article: Spanish `un cuarto para las seis`), then `default`. A `null` template raises `UnsupportedForm`. `hour_words` and `digits` hold keys that replace those of the language. `entries` maps the `text` of a `phrase.table` entry to the keys that replace those of the entry, and `"text": null` raises `UnsupportedForm`. `refuse_minutes` lists the minutes that raise it in every style. A language with no `at_form` raises it for every time. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
