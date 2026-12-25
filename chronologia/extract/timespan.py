@@ -700,32 +700,34 @@ def _with_lead(got, prefix, lead_tok):
 
 
 def _day_before_range(text, prefix_tok, engine, anchor):
-    """The day that the words right before a range's lead name, or ``None``.
+    """The day that the words right before a range's lead name.
 
     "monday between 10 and 11 am", "demain entre 10h et 11h": the words before
     the lead read as one whole calendar day that ends right at the lead.  The
-    result is ``(midnight of that day, the tokens that name it, the tokens
-    before them)``.  The words that open the day fold as they do for any
-    date (:func:`_fold_date_article`): "on monday" takes its "on", and the "on"
-    of "turn the lights on tomorrow" stays with the verb."""
-    if not prefix_tok:
-        return None
+    result is ``(day, gap)``: ``day`` is ``None`` or ``(midnight of that day,
+    the tokens that name it, the tokens before them)``, and ``gap`` counts the
+    words between the first reading of ``prefix_tok`` and the lead.  The words
+    that open the day fold as they do for any date
+    (:func:`_fold_date_article`): "on monday" takes its "on", and the "on" of
+    "turn the lights on tomorrow" stays with the verb."""
     folded = fold_tokens(tuple(prefix_tok), engine.spec, text)
     core = _resolve_core(folded, engine, anchor, text)
     if core is None:
-        return None
+        return None, 0
     span, consumed = core
+    last = max(consumed)
+    gap = sum(t.index > last for t in folded)
     start, end = span.start_datetime, span.end_datetime
     if (start is None or end is None or end - start != timedelta(days=1)
             or (start.hour, start.minute, start.second) != (0, 0, 0)):
-        return None
+        return None, gap
     consumed = _fold_day_label(folded, consumed, engine.spec)
     consumed = _fold_date_article(folded, consumed, engine.spec, span)
     claimed = [p for p, t in enumerate(folded) if t.index in consumed]
     # the day ends at the lead, and no other word sits inside it
     if not claimed or claimed != list(range(claimed[0], len(folded))):
-        return None
-    return start, folded[claimed[0]:], folded[:claimed[0]]
+        return None, gap
+    return (start, folded[claimed[0]:], folded[:claimed[0]]), gap
 
 
 def _crosses_midnight(span):
@@ -999,7 +1001,11 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                        tuple(tokens[i + k:i + k + _CLOCK_LEAD_WORDS]),
                        spec, text)):
             continue
-        day = _day_before_range(text, tokens[:i], engine, anchor)
+        day, gap = _day_before_range(text, tokens[:i], engine, anchor)
+        # the first date of the text is the one that is read, and only a few
+        # words can still belong to it
+        if gap > _TAIL_DATE_WORDS:
+            break
         if day is None:
             continue
         start, used, rest = day
@@ -1009,12 +1015,16 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             if undated[1].startswith(head):
                 alone = (undated[0], undated[1][len(head):].strip(),
                          *undated[2:])
-        got = _range_on_day(text, tokens[i:], engine, anchor, start,
-                            scale_mode, alone, memo)
+        # a range with no reading yet needs no more of a long text than the
+        # words near it
+        near = tokens[i:] if alone else tokens[i:i + 2 * _MAX_RANGE_WORDS]
+        got = _range_on_day(text, near, engine, anchor, start, scale_mode,
+                            alone, memo)
         if got is not None and _is_clock_pair(text, tokens[i:], got, spec):
             span, rem, ext, left, right = got
             before = render_remainder(text, list(rest))
-            return (span, (before + " " + rem).strip(),
+            after = text[near[-1].char_end:tokens[-1].char_end]
+            return (span, " ".join(f"{before} {rem}{after}".split()),
                     join_extents(ext, consumed_extent(used)), left, right)
     return None
 

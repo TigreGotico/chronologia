@@ -63,6 +63,10 @@ def test_the_until_day_itself_is_included():
      "FREQ=WEEKLY;BYDAY=SU;BYHOUR=8", "ringer meg for å høre"),
     ("nn", "ringjer meg kvar torsdag klokka åtte om morgonen for å høyre",
      "FREQ=WEEKLY;BYDAY=TH;BYHOUR=8", "ringjer meg for å høyre"),
+    ("da", "ringer mig hver søndag klokken otte om morgenen for at høre",
+     "FREQ=WEEKLY;BYDAY=SU;BYHOUR=8", "ringer mig for at høre"),
+    ("sv", "ringer mig varje söndag klockan åtta för att höra",
+     "FREQ=WEEKLY;BYDAY=SU;BYHOUR=8", "ringer mig för att höra"),
     ("nb", "hver mandag for jul",
      "FREQ=WEEKLY;UNTIL=20171225T000000;BYDAY=MO", ""),
 ])

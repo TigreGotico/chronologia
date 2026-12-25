@@ -9,6 +9,7 @@ import pytest
 
 from chronologia import extract_timespan
 from chronologia.events import extract_event
+from chronologia.extract import timespan
 
 #: Tuesday 27 June 2017, 13:04
 TUESDAY = dt(2017, 6, 27, 13, 4)
@@ -516,3 +517,30 @@ def test_nl_vannacht_at_eleven_is_in_the_night():
 ])
 def test_hour_24_with_a_day_before_or_after(lang, text, start, end):
     assert _read(lang, text) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang, pair", [
+    ("es", "el viernes de 9 a 11 y el sábado de 10 a 12 "),
+    ("en", "friday from 9 to 11 and saturday from 10 to 12 "),
+])
+def test_the_work_grows_with_the_length_of_the_text(lang, pair, monkeypatch):
+    # #2014: the words before each range are not read again and again
+    resolve, words = timespan._resolve_core, []
+
+    def counted(tokens, *args, **kwargs):
+        words.append(len(tokens))
+        return resolve(tokens, *args, **kwargs)
+
+    monkeypatch.setattr(timespan, "_resolve_core", counted)
+    work = []
+    for pairs in (6, 24):
+        words.clear()
+        _read(lang, pair * pairs)
+        work.append(sum(words))
+    assert work[1] < 5 * work[0]
+
+
+def test_the_words_far_after_a_range_stay():
+    rest = "we meet, " * 15 + "then we go home; all of us."
+    assert _read("de", "am Freitag von 14 bis 16 Uhr, " + rest) == (
+        dt(2017, 6, 30, 14), dt(2017, 6, 30, 16, 1), rest[:-1])
