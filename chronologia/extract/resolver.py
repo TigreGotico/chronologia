@@ -423,6 +423,19 @@ def evening_or_night_word(spec: LangSpec, word: str) -> bool:
         or _hour_in_daypart(name, 0))
 
 
+def _late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
+    """Whether the written ``hour`` beside the night ``word`` is 9, 10 or 11 of the
+    evening, which a band that starts at midnight leaves out (de "Nacht", nl
+    "nacht"): "um elf Uhr in der Nacht" is 23:00, as "elf Uhr nachts" (ruling 40).
+    A night named from the day before it (ru "ночью") is on another date, and stays out."""
+    name = spec.dayparts[word]
+    return (not daypart_follows_evening(name) and hour < 12
+            and _hour_in_daypart("night", hour + 12)
+            and evening_or_night_word(spec, word)
+            and _hour_in_daypart(name, 0)
+            and not _hour_in_daypart(name, 23))
+
+
 def _twelve_is_midnight(spec: LangSpec, word: str) -> bool:
     """Whether twelve beside the evening or night ``word`` is midnight; beside
     the PM marker of ar it is noon."""
@@ -460,7 +473,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                           daypart_res: Resolution, word: str,
                           has_explicit_meridiem: bool,
                           force_today: bool = False,
-                          anchor: Optional[datetime] = None
+                          anchor: Optional[datetime] = None,
+                          own_night: bool = False
                           ) -> Optional[Resolution]:
     """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
@@ -469,7 +483,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     roll only when the shifted hour has passed at ``anchor`` too (R117). A bare hour
     already inside the band keeps its value, and the shift applies only outside it ("3
     at night" is 03:00, "9 at night" is 21:00), whatever the order of the two words
-    (ruling 40)."""
+    (ruling 40).  ``own_night`` says that the night word belongs to the clock, so
+    that 9, 10 and 11 are in the evening also where the band starts at midnight."""
     name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
@@ -487,7 +502,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         # the AM/PM side.
         in_band = _hour_in_daypart(name, hour)
         new_hour = ((hour % 12) + 12
-                    if is_pm_daypart and hour != 12 and not in_band else hour)
+                    if is_pm_daypart and hour != 12 and not in_band
+                    or own_night and _late_night_hour(spec, word, hour)
+                    else hour)
         # noon is in no evening, night or small hours: "tonight at 12" and nl
         # "vanavond om 12" are midnight
         if hour == 12 and (_hour_in_daypart(name, 0)
