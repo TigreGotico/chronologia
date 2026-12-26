@@ -1062,7 +1062,9 @@ def _is_clock_pair(text, tokens, got, spec):
     folded = fold_tokens(tuple(tokens), spec, text)
     inside = [t for t in folded if t.char_end <= got[2][1]]
     pieces = got[3].pieces + got[4].pieces
-    if any(t.is_number and not any(a <= t.char_start and t.char_end <= b
+    # with a start that has no words, the numbers of both bounds are left over
+    if got[3].pieces and any(
+            t.is_number and not any(a <= t.char_start and t.char_end <= b
                                    for a, b in pieces) for t in inside):
         return False
     after = folded[len(inside):]
@@ -1173,8 +1175,10 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
 def _read_words(folded, got):
     """The words of the range ``got`` after its lead: the first word of ca "des
     de" is also short for "desembre"."""
+    # a start that reads only the "vanmiddag" lent by the end has no words
+    first = got[3].pieces[0][0] if got[3].pieces else got[2][0]
     return [t for t in folded
-            if got[3].pieces[0][0] <= t.char_start and t.char_end <= got[2][1]]
+            if first <= t.char_start and t.char_end <= got[2][1]]
 
 
 def _names_day(tokens, spec):
