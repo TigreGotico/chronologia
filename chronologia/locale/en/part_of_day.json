@@ -1,0 +1,12 @@
+{
+ "night": [
+  {
+   "words": [
+    "night"
+   ],
+   "start": "18:00",
+   "end": "06:00",
+   "source": "Cambridge Dictionary, s.v. night: \"the part of every 24-hour period when it is dark because there is very little light from the sun\", and \"the period of time between the late afternoon and going to bed; the evening\". Sunset and sunrise are 18:00 and 06:00, their hours at the equinox. CLDR 47 (night1, 21:00 to 24:00) ends the word at midnight, and the hours 1 to 5 take it too (ruling 40)."
+  }
+ ]
+}

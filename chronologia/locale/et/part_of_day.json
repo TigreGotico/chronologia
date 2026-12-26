@@ -1,0 +1,12 @@
+{
+ "night": [
+  {
+   "words": [
+    "öösel"
+   ],
+   "start": "23:00",
+   "end": "05:00",
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, et, night1: from 23:00 before 05:00"
+  }
+ ]
+}

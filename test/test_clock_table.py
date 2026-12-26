@@ -7,22 +7,25 @@
 - ``part``: ``night``, ``evening`` or ``afternoon``, the part of the day that
   the text names;
 - ``day``: the days from the anchor to the day that the text names, or empty;
-- ``open``: the hours that no ruling settles.  They have no test.  For 6 to 8
-  beside a night word, ruling 36 gives the morning and ruling 40 the evening;
+- ``open``: the hours that no ruling settles.  They have no test.  Ruling 42
+  names the reason for each group;
 - ``wrong``: the hours that read wrong, as ``<issue>:<hours>`` with a space
   between two issues.  Each is a strict xfail, so the run is red when a change
   repairs the reading, and that change takes the hour out of the row.
 
-The expected time comes from the rulings in ``docs/rulings.md`` and not from
-this library.
+The expected time comes from the rulings in ``docs/rulings.md`` and from the
+night bands in ``part_of_day.json`` of each locale, which quote their source.  It
+does not come from a reading of this library.
 """
 import csv
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from chronologia import extract_recurrence, extract_timespan
+from chronologia.extract.timespan import LOCALE_DIR
 
 URL = "https://github.com/TigreGotico/chronologia/issues/"
 #: the issue of the frames and sentences that have no issue of their own
@@ -35,17 +38,47 @@ HOURS = {"night": range(1, 13), "evening": range(5, 13),
          "afternoon": [*range(1, 9), 12]}
 
 
-def expected(hour, part, day, anchor):
-    """Rulings 36 and 40: a night word keeps 1 to 5, each other hour is in the
-    second half of the day, and twelve is noon beside a word for the afternoon
-    and the midnight that ends the day beside the others.  Ruling C: with no
-    day word, the time is the next one after the anchor."""
+#: language -> the night bands of its words
+BANDS = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))["night"]
+         for path in Path(LOCALE_DIR).glob("*/part_of_day.json")}
+
+
+def night_half(hour, band):
+    """Ruling 42: 0 when the morning reading of ``hour`` is in the band or nearer
+    to it, 12 when the evening reading is, and None when both are equally near."""
+    start, end = (int(band[key][:2]) for key in ("start", "end"))
+    length = (end - start) % 24
+
+    def key(clock):
+        passed = (clock - start) % 24
+        return passed >= length, min(abs(passed - length), 24 - passed)
+
+    morning, evening = key(hour), key(hour + 12)
+    return None if morning == evening else 0 if morning < evening else 12
+
+
+def expected(hour, part, day, anchor, half=12):
+    """The hour is in the second half of the day, but beside a night word 1 to 5
+    are small hours (ruling 40) and the band picks the ``half`` for 6 to 8
+    (ruling 42).  Twelve is noon beside a word for the afternoon and the midnight
+    that ends the day beside the others.  Ruling C: with no day word, the time is
+    the next one after the anchor."""
     if hour == 12:
         hour = 12 if part == "afternoon" else 24
-    elif part != "night" or hour > 5:
+    elif part != "night" or hour > 8:
         hour += 12
+    elif hour > 5:
+        hour += half
     start = anchor.replace(hour=0, minute=0) + timedelta(days=int(day or 0), hours=hour)
     return start if day or start > anchor else start + timedelta(days=1)
+
+
+def night_band(row):
+    """The band of the night word in the row, or None for a locale with no band."""
+    text = row["text"].replace("'", " ").split()
+    found = [band for band in BANDS.get(row["lang"], []) if set(band["words"]) & set(text)]
+    assert len(found) == (row["lang"] in BANDS), row
+    return found[0] if found else None
 
 
 def wrong_hours(row):
@@ -56,12 +89,14 @@ def wrong_hours(row):
 
 def misread(row, hours):
     anchor = datetime.fromisoformat(row["anchor"])
+    band = night_band(row) if row["part"] == "night" else None
     out = []
     for hour in hours:
         text = row["text"].format(h=hour)
         found = extract_timespan(text, row["lang"], anchor)
         got = found and found.span.start.datetime()
-        want = expected(hour, row["part"], row["day"], anchor)
+        half = night_half(hour, band) if band and hour < 12 else 12
+        want = expected(hour, row["part"], row["day"], anchor, half)
         if got != want:
             out.append((text, str(got), str(want)))
     return out
@@ -83,6 +118,26 @@ def test_clock_beside_a_part_of_the_day(row):
     for row in ROWS for hour, issue in wrong_hours(row).items()])
 def test_clock_beside_a_part_of_the_day_reads_wrong(row, hour):
     assert misread(row, [hour]) == []
+
+
+@pytest.mark.parametrize("lang,band", [
+    pytest.param(lang, band, id=f"{lang}-{band['words'][0]}")
+    for lang, bands in sorted(BANDS.items()) for band in bands])
+def test_a_night_band_agrees_with_the_older_rulings(lang, band):
+    """Ruling 40 gives the small hours for 1 to 5, and ruling 36 the evening for
+    9 to 11.  21:00 and 09:00 are equally near to a band of 00:00 to 06:00."""
+    assert band["source"]
+    assert [night_half(hour, band) for hour in range(1, 6)] == [0] * 5
+    assert [night_half(hour, band) for hour in (10, 11)] == [12, 12]
+    assert night_half(9, band) in ((None,) if (band["start"], band["end"]) == ("00:00", "06:00") else (12,))
+
+
+@pytest.mark.parametrize("lang,hours", [
+    ("de", [0, 0, 0]), ("nl", [0, 0, 0]), ("fr", [0, 0, None]), ("en", [12, 12, 12]),
+    ("es", [12, 12, 12]), ("ru", [0, None, 12]), ("pl", [0, 0, 12]), ("hr", [0, 12, 12]),
+])
+def test_the_band_picks_the_half_of_six_seven_and_eight(lang, hours):
+    assert [night_half(hour, BANDS[lang][0]) for hour in (6, 7, 8)] == hours
 
 
 NOON = datetime(2017, 6, 27, 13, 4)

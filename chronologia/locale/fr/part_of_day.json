@@ -1,0 +1,12 @@
+{
+ "night": [
+  {
+   "words": [
+    "nuit"
+   ],
+   "start": "00:00",
+   "end": "04:00",
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, fr, night1: from 00:00 before 04:00"
+  }
+ ]
+}

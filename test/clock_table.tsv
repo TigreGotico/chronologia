@@ -53,18 +53,18 @@ en	tomorrow at {h} o'clock in the evening	evening	1	2017-06-27T13:04
 en	at {h} o'clock in the evening tomorrow	evening	1	2017-06-27T13:04		
 en	friday at {h} o'clock in the evening	evening	3	2017-06-27T13:04		
 en	at {h} o'clock in the evening on friday	evening	3	2017-06-27T13:04		
-de	um {h} Uhr nachts	night		2017-06-27T13:04	6,7,8	
-de	um {h} Uhr nachts	night		2017-06-27T00:20	6,7,8	
-de	morgen um {h} Uhr nachts	night	1	2017-06-27T13:04	6,7,8	
-de	um {h} Uhr nachts morgen	night	1	2017-06-27T13:04	6,7,8	
-de	am Freitag um {h} Uhr nachts	night	3	2017-06-27T13:04	6,7,8	
-de	um {h} Uhr nachts am Freitag	night	3	2017-06-27T13:04	6,7,8	
-de	um {h} Uhr in der Nacht	night		2017-06-27T13:04	6,7,8	
-de	um {h} Uhr in der Nacht	night		2017-06-27T00:20	6,7,8	
-de	morgen um {h} Uhr in der Nacht	night	1	2017-06-27T13:04	6,7,8	
-de	um {h} Uhr in der Nacht morgen	night	1	2017-06-27T13:04	6,7,8	
-de	am Freitag um {h} Uhr in der Nacht	night	3	2017-06-27T13:04	6,7,8	
-de	um {h} Uhr in der Nacht am Freitag	night	3	2017-06-27T13:04	6,7,8	
+de	um {h} Uhr nachts	night		2017-06-27T13:04		
+de	um {h} Uhr nachts	night		2017-06-27T00:20		
+de	morgen um {h} Uhr nachts	night	1	2017-06-27T13:04		
+de	um {h} Uhr nachts morgen	night	1	2017-06-27T13:04		
+de	am Freitag um {h} Uhr nachts	night	3	2017-06-27T13:04		
+de	um {h} Uhr nachts am Freitag	night	3	2017-06-27T13:04		
+de	um {h} Uhr in der Nacht	night		2017-06-27T13:04		
+de	um {h} Uhr in der Nacht	night		2017-06-27T00:20		
+de	morgen um {h} Uhr in der Nacht	night	1	2017-06-27T13:04		
+de	um {h} Uhr in der Nacht morgen	night	1	2017-06-27T13:04		
+de	am Freitag um {h} Uhr in der Nacht	night	3	2017-06-27T13:04		
+de	um {h} Uhr in der Nacht am Freitag	night	3	2017-06-27T13:04		
 de	um {h} Uhr abends	evening		2017-06-27T13:04		
 de	um {h} Uhr abends	evening		2017-06-27T00:20		
 de	morgen um {h} Uhr abends	evening	1	2017-06-27T13:04		
@@ -77,18 +77,18 @@ de	morgen um {h} Uhr am Abend	evening	1	2017-06-27T13:04
 de	um {h} Uhr am Abend morgen	evening	1	2017-06-27T13:04		2108:5
 de	am Freitag um {h} Uhr am Abend	evening	3	2017-06-27T13:04		
 de	um {h} Uhr am Abend am Freitag	evening	3	2017-06-27T13:04		2108:5
-de	{h} Uhr nachts	night		2017-06-27T13:04	6,7,8	
-de	{h} Uhr nachts	night		2017-06-27T00:20	6,7,8	
-de	morgen {h} Uhr nachts	night	1	2017-06-27T13:04	6,7,8	
-de	{h} Uhr nachts morgen	night	1	2017-06-27T13:04	6,7,8	
-de	am Freitag {h} Uhr nachts	night	3	2017-06-27T13:04	6,7,8	
-de	{h} Uhr nachts am Freitag	night	3	2017-06-27T13:04	6,7,8	
-de	{h} Uhr in der Nacht	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-de	{h} Uhr in der Nacht	night		2017-06-27T00:20	6,7,8	2108:9,10,11
-de	morgen {h} Uhr in der Nacht	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11
-de	{h} Uhr in der Nacht morgen	night	1	2017-06-27T13:04	6,7,8	
-de	am Freitag {h} Uhr in der Nacht	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11
-de	{h} Uhr in der Nacht am Freitag	night	3	2017-06-27T13:04	6,7,8	
+de	{h} Uhr nachts	night		2017-06-27T13:04		
+de	{h} Uhr nachts	night		2017-06-27T00:20		
+de	morgen {h} Uhr nachts	night	1	2017-06-27T13:04		
+de	{h} Uhr nachts morgen	night	1	2017-06-27T13:04		
+de	am Freitag {h} Uhr nachts	night	3	2017-06-27T13:04		
+de	{h} Uhr nachts am Freitag	night	3	2017-06-27T13:04		
+de	{h} Uhr in der Nacht	night		2017-06-27T13:04		2108:9,10,11
+de	{h} Uhr in der Nacht	night		2017-06-27T00:20		2108:9,10,11
+de	morgen {h} Uhr in der Nacht	night	1	2017-06-27T13:04		2108:9,10,11
+de	{h} Uhr in der Nacht morgen	night	1	2017-06-27T13:04		
+de	am Freitag {h} Uhr in der Nacht	night	3	2017-06-27T13:04		2108:9,10,11
+de	{h} Uhr in der Nacht am Freitag	night	3	2017-06-27T13:04		
 de	{h} Uhr abends	evening		2017-06-27T13:04		
 de	{h} Uhr abends	evening		2017-06-27T00:20		
 de	morgen {h} Uhr abends	evening	1	2017-06-27T13:04		
@@ -101,18 +101,18 @@ de	morgen {h} Uhr am Abend	evening	1	2017-06-27T13:04		2108:5
 de	{h} Uhr am Abend morgen	evening	1	2017-06-27T13:04		2108:5
 de	am Freitag {h} Uhr am Abend	evening	3	2017-06-27T13:04		2108:5
 de	{h} Uhr am Abend am Freitag	evening	3	2017-06-27T13:04		2108:5
-de	um {h} nachts	night		2017-06-27T13:04	6,7,8	
-de	um {h} nachts	night		2017-06-27T00:20	6,7,8	
-de	morgen um {h} nachts	night	1	2017-06-27T13:04	6,7,8	
-de	um {h} nachts morgen	night	1	2017-06-27T13:04	6,7,8	
-de	am Freitag um {h} nachts	night	3	2017-06-27T13:04	6,7,8	
-de	um {h} nachts am Freitag	night	3	2017-06-27T13:04	6,7,8	
-de	um {h} in der Nacht	night		2017-06-27T13:04	6,7,8	
-de	um {h} in der Nacht	night		2017-06-27T00:20	6,7,8	
-de	morgen um {h} in der Nacht	night	1	2017-06-27T13:04	6,7,8	
-de	um {h} in der Nacht morgen	night	1	2017-06-27T13:04	6,7,8	
-de	am Freitag um {h} in der Nacht	night	3	2017-06-27T13:04	6,7,8	
-de	um {h} in der Nacht am Freitag	night	3	2017-06-27T13:04	6,7,8	
+de	um {h} nachts	night		2017-06-27T13:04		
+de	um {h} nachts	night		2017-06-27T00:20		
+de	morgen um {h} nachts	night	1	2017-06-27T13:04		
+de	um {h} nachts morgen	night	1	2017-06-27T13:04		
+de	am Freitag um {h} nachts	night	3	2017-06-27T13:04		
+de	um {h} nachts am Freitag	night	3	2017-06-27T13:04		
+de	um {h} in der Nacht	night		2017-06-27T13:04		
+de	um {h} in der Nacht	night		2017-06-27T00:20		
+de	morgen um {h} in der Nacht	night	1	2017-06-27T13:04		
+de	um {h} in der Nacht morgen	night	1	2017-06-27T13:04		
+de	am Freitag um {h} in der Nacht	night	3	2017-06-27T13:04		
+de	um {h} in der Nacht am Freitag	night	3	2017-06-27T13:04		
 de	um {h} abends	evening		2017-06-27T13:04		
 de	um {h} abends	evening		2017-06-27T00:20		
 de	morgen um {h} abends	evening	1	2017-06-27T13:04		
@@ -125,18 +125,18 @@ de	morgen um {h} am Abend	evening	1	2017-06-27T13:04
 de	um {h} am Abend morgen	evening	1	2017-06-27T13:04		2108:5
 de	am Freitag um {h} am Abend	evening	3	2017-06-27T13:04		
 de	um {h} am Abend am Freitag	evening	3	2017-06-27T13:04		2108:5
-nl	om {h} uur 's nachts	night		2017-06-27T13:04	6,7,8	
-nl	om {h} uur 's nachts	night		2017-06-27T00:20	6,7,8	
-nl	morgen om {h} uur 's nachts	night	1	2017-06-27T13:04	6,7,8	
-nl	om {h} uur 's nachts morgen	night	1	2017-06-27T13:04	6,7,8	
-nl	vrijdag om {h} uur 's nachts	night	3	2017-06-27T13:04	6,7,8	
-nl	om {h} uur 's nachts op vrijdag	night	3	2017-06-27T13:04	6,7,8	
-nl	om {h} uur in de nacht	night		2017-06-27T13:04	6,7,8	
-nl	om {h} uur in de nacht	night		2017-06-27T00:20	6,7,8	
-nl	morgen om {h} uur in de nacht	night	1	2017-06-27T13:04	6,7,8	
-nl	om {h} uur in de nacht morgen	night	1	2017-06-27T13:04	6,7,8	
-nl	vrijdag om {h} uur in de nacht	night	3	2017-06-27T13:04	6,7,8	
-nl	om {h} uur in de nacht op vrijdag	night	3	2017-06-27T13:04	6,7,8	
+nl	om {h} uur 's nachts	night		2017-06-27T13:04		2108:6,7,8
+nl	om {h} uur 's nachts	night		2017-06-27T00:20		2108:6,7,8
+nl	morgen om {h} uur 's nachts	night	1	2017-06-27T13:04		2108:6,7,8
+nl	om {h} uur 's nachts morgen	night	1	2017-06-27T13:04		2108:6,7,8
+nl	vrijdag om {h} uur 's nachts	night	3	2017-06-27T13:04		2108:6,7,8
+nl	om {h} uur 's nachts op vrijdag	night	3	2017-06-27T13:04		2108:6,7,8
+nl	om {h} uur in de nacht	night		2017-06-27T13:04		
+nl	om {h} uur in de nacht	night		2017-06-27T00:20		
+nl	morgen om {h} uur in de nacht	night	1	2017-06-27T13:04		
+nl	om {h} uur in de nacht morgen	night	1	2017-06-27T13:04		
+nl	vrijdag om {h} uur in de nacht	night	3	2017-06-27T13:04		
+nl	om {h} uur in de nacht op vrijdag	night	3	2017-06-27T13:04		
 nl	om {h} uur 's avonds	evening		2017-06-27T13:04		
 nl	om {h} uur 's avonds	evening		2017-06-27T00:20		
 nl	morgen om {h} uur 's avonds	evening	1	2017-06-27T13:04		
@@ -149,18 +149,18 @@ nl	morgen om {h} uur in de avond	evening	1	2017-06-27T13:04
 nl	om {h} uur in de avond morgen	evening	1	2017-06-27T13:04		2108:5
 nl	vrijdag om {h} uur in de avond	evening	3	2017-06-27T13:04		
 nl	om {h} uur in de avond op vrijdag	evening	3	2017-06-27T13:04		2108:5
-nl	{h} uur 's nachts	night		2017-06-27T13:04	6,7,8	
-nl	{h} uur 's nachts	night		2017-06-27T00:20	6,7,8	
-nl	morgen {h} uur 's nachts	night	1	2017-06-27T13:04	6,7,8	
-nl	{h} uur 's nachts morgen	night	1	2017-06-27T13:04	6,7,8	
-nl	vrijdag {h} uur 's nachts	night	3	2017-06-27T13:04	6,7,8	
-nl	{h} uur 's nachts op vrijdag	night	3	2017-06-27T13:04	6,7,8	
-nl	{h} uur in de nacht	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-nl	{h} uur in de nacht	night		2017-06-27T00:20	6,7,8	2108:9,10,11
-nl	morgen {h} uur in de nacht	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11
-nl	{h} uur in de nacht morgen	night	1	2017-06-27T13:04	6,7,8	
-nl	vrijdag {h} uur in de nacht	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11
-nl	{h} uur in de nacht op vrijdag	night	3	2017-06-27T13:04	6,7,8	
+nl	{h} uur 's nachts	night		2017-06-27T13:04		2108:6,7,8
+nl	{h} uur 's nachts	night		2017-06-27T00:20		2108:6,7,8
+nl	morgen {h} uur 's nachts	night	1	2017-06-27T13:04		2108:6,7,8
+nl	{h} uur 's nachts morgen	night	1	2017-06-27T13:04		2108:6,7,8
+nl	vrijdag {h} uur 's nachts	night	3	2017-06-27T13:04		2108:6,7,8
+nl	{h} uur 's nachts op vrijdag	night	3	2017-06-27T13:04		2108:6,7,8
+nl	{h} uur in de nacht	night		2017-06-27T13:04		2108:9,10,11
+nl	{h} uur in de nacht	night		2017-06-27T00:20		2108:9,10,11
+nl	morgen {h} uur in de nacht	night	1	2017-06-27T13:04		2108:9,10,11
+nl	{h} uur in de nacht morgen	night	1	2017-06-27T13:04		
+nl	vrijdag {h} uur in de nacht	night	3	2017-06-27T13:04		2108:9,10,11
+nl	{h} uur in de nacht op vrijdag	night	3	2017-06-27T13:04		
 nl	{h} uur 's avonds	evening		2017-06-27T13:04		
 nl	{h} uur 's avonds	evening		2017-06-27T00:20		
 nl	morgen {h} uur 's avonds	evening	1	2017-06-27T13:04		
@@ -173,18 +173,18 @@ nl	morgen {h} uur in de avond	evening	1	2017-06-27T13:04		2108:5
 nl	{h} uur in de avond morgen	evening	1	2017-06-27T13:04		2108:5
 nl	vrijdag {h} uur in de avond	evening	3	2017-06-27T13:04		2108:5
 nl	{h} uur in de avond op vrijdag	evening	3	2017-06-27T13:04		2108:5
-nl	om {h} 's nachts	night		2017-06-27T13:04	6,7,8	
-nl	om {h} 's nachts	night		2017-06-27T00:20	6,7,8	
-nl	morgen om {h} 's nachts	night	1	2017-06-27T13:04	6,7,8	
-nl	om {h} 's nachts morgen	night	1	2017-06-27T13:04	6,7,8	
-nl	vrijdag om {h} 's nachts	night	3	2017-06-27T13:04	6,7,8	
-nl	om {h} 's nachts op vrijdag	night	3	2017-06-27T13:04	6,7,8	
-nl	om {h} in de nacht	night		2017-06-27T13:04	6,7,8	
-nl	om {h} in de nacht	night		2017-06-27T00:20	6,7,8	
-nl	morgen om {h} in de nacht	night	1	2017-06-27T13:04	6,7,8	
-nl	om {h} in de nacht morgen	night	1	2017-06-27T13:04	6,7,8	
-nl	vrijdag om {h} in de nacht	night	3	2017-06-27T13:04	6,7,8	
-nl	om {h} in de nacht op vrijdag	night	3	2017-06-27T13:04	6,7,8	
+nl	om {h} 's nachts	night		2017-06-27T13:04		2108:6,7,8
+nl	om {h} 's nachts	night		2017-06-27T00:20		2108:6,7,8
+nl	morgen om {h} 's nachts	night	1	2017-06-27T13:04		2108:6,7,8
+nl	om {h} 's nachts morgen	night	1	2017-06-27T13:04		2108:6,7,8
+nl	vrijdag om {h} 's nachts	night	3	2017-06-27T13:04		2108:6,7,8
+nl	om {h} 's nachts op vrijdag	night	3	2017-06-27T13:04		2108:6,7,8
+nl	om {h} in de nacht	night		2017-06-27T13:04		
+nl	om {h} in de nacht	night		2017-06-27T00:20		
+nl	morgen om {h} in de nacht	night	1	2017-06-27T13:04		
+nl	om {h} in de nacht morgen	night	1	2017-06-27T13:04		
+nl	vrijdag om {h} in de nacht	night	3	2017-06-27T13:04		
+nl	om {h} in de nacht op vrijdag	night	3	2017-06-27T13:04		
 nl	om {h} 's avonds	evening		2017-06-27T13:04		
 nl	om {h} 's avonds	evening		2017-06-27T00:20		
 nl	morgen om {h} 's avonds	evening	1	2017-06-27T13:04		
@@ -203,12 +203,12 @@ es	mañana a las {h} de la noche	night	1	2017-06-27T13:04
 es	a las {h} de la noche mañana	night	1	2017-06-27T13:04		
 es	el viernes a las {h} de la noche	night	3	2017-06-27T13:04		
 es	a las {h} de la noche el viernes	night	3	2017-06-27T13:04		
-es	a las {h} por la noche	night		2017-06-27T13:04	1,2,3,4,5	
-es	a las {h} por la noche	night		2017-06-27T00:20	1,2,3,4,5	
-es	mañana a las {h} por la noche	night	1	2017-06-27T13:04	1,2,3,4,5	
-es	a las {h} por la noche mañana	night	1	2017-06-27T13:04	1,2,3,4,5	
-es	el viernes a las {h} por la noche	night	3	2017-06-27T13:04	1,2,3,4,5	
-es	a las {h} por la noche el viernes	night	3	2017-06-27T13:04	1,2,3,4,5	
+es	a las {h} por la noche	night		2017-06-27T13:04	4,5	
+es	a las {h} por la noche	night		2017-06-27T00:20	4,5	
+es	mañana a las {h} por la noche	night	1	2017-06-27T13:04	4,5	
+es	a las {h} por la noche mañana	night	1	2017-06-27T13:04	4,5	
+es	el viernes a las {h} por la noche	night	3	2017-06-27T13:04	4,5	
+es	a las {h} por la noche el viernes	night	3	2017-06-27T13:04	4,5	
 es	a las {h} de noche	night		2017-06-27T13:04		
 es	a las {h} de noche	night		2017-06-27T00:20		
 es	mañana a las {h} de noche	night	1	2017-06-27T13:04		
@@ -227,12 +227,12 @@ es	mañana a las {h} horas de la noche	night	1	2017-06-27T13:04
 es	a las {h} horas de la noche mañana	night	1	2017-06-27T13:04		
 es	el viernes a las {h} horas de la noche	night	3	2017-06-27T13:04		
 es	a las {h} horas de la noche el viernes	night	3	2017-06-27T13:04		
-es	a las {h} horas por la noche	night		2017-06-27T13:04	1,2,3,4,5	
-es	a las {h} horas por la noche	night		2017-06-27T00:20	1,2,3,4,5	
-es	mañana a las {h} horas por la noche	night	1	2017-06-27T13:04	1,2,3,4,5	
-es	a las {h} horas por la noche mañana	night	1	2017-06-27T13:04	1,2,3,4,5	
-es	el viernes a las {h} horas por la noche	night	3	2017-06-27T13:04	1,2,3,4,5	
-es	a las {h} horas por la noche el viernes	night	3	2017-06-27T13:04	1,2,3,4,5	
+es	a las {h} horas por la noche	night		2017-06-27T13:04	4,5	2108:1,2,3
+es	a las {h} horas por la noche	night		2017-06-27T00:20	4,5	2108:1,2,3
+es	mañana a las {h} horas por la noche	night	1	2017-06-27T13:04	4,5	2108:1,2,3
+es	a las {h} horas por la noche mañana	night	1	2017-06-27T13:04	4,5	
+es	el viernes a las {h} horas por la noche	night	3	2017-06-27T13:04	4,5	2108:1,2,3
+es	a las {h} horas por la noche el viernes	night	3	2017-06-27T13:04	4,5	
 es	a las {h} horas de noche	night		2017-06-27T13:04		
 es	a las {h} horas de noche	night		2017-06-27T00:20		
 es	mañana a las {h} horas de noche	night	1	2017-06-27T13:04		
@@ -245,18 +245,18 @@ es	mañana a las {h} horas de la tarde	afternoon	1	2017-06-27T13:04
 es	a las {h} horas de la tarde mañana	afternoon	1	2017-06-27T13:04		
 es	el viernes a las {h} horas de la tarde	afternoon	3	2017-06-27T13:04		
 es	a las {h} horas de la tarde el viernes	afternoon	3	2017-06-27T13:04		
-fr	à {h} heures de la nuit	night		2017-06-27T13:04	6,7,8	
-fr	à {h} heures de la nuit	night		2017-06-27T00:20	6,7,8	
-fr	demain à {h} heures de la nuit	night	1	2017-06-27T13:04	6,7,8	
-fr	à {h} heures de la nuit demain	night	1	2017-06-27T13:04	6,7,8	
-fr	vendredi à {h} heures de la nuit	night	3	2017-06-27T13:04	6,7,8	
-fr	à {h} heures de la nuit vendredi	night	3	2017-06-27T13:04	6,7,8	
-fr	à {h} heures la nuit	night		2017-06-27T13:04	6,7,8	
-fr	à {h} heures la nuit	night		2017-06-27T00:20	6,7,8	
-fr	demain à {h} heures la nuit	night	1	2017-06-27T13:04	6,7,8	
-fr	à {h} heures la nuit demain	night	1	2017-06-27T13:04	6,7,8	
-fr	vendredi à {h} heures la nuit	night	3	2017-06-27T13:04	6,7,8	
-fr	à {h} heures la nuit vendredi	night	3	2017-06-27T13:04	6,7,8	
+fr	à {h} heures de la nuit	night		2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures de la nuit	night		2017-06-27T00:20	8	2108:6,7
+fr	demain à {h} heures de la nuit	night	1	2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures de la nuit demain	night	1	2017-06-27T13:04	8	2108:6,7
+fr	vendredi à {h} heures de la nuit	night	3	2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures de la nuit vendredi	night	3	2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures la nuit	night		2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures la nuit	night		2017-06-27T00:20	8	2108:6,7
+fr	demain à {h} heures la nuit	night	1	2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures la nuit demain	night	1	2017-06-27T13:04	8	2108:6,7
+fr	vendredi à {h} heures la nuit	night	3	2017-06-27T13:04	8	2108:6,7
+fr	à {h} heures la nuit vendredi	night	3	2017-06-27T13:04	8	2108:6,7
 fr	à {h} heures du soir	evening		2017-06-27T13:04		
 fr	à {h} heures du soir	evening		2017-06-27T00:20		
 fr	demain à {h} heures du soir	evening	1	2017-06-27T13:04		
@@ -269,18 +269,18 @@ fr	demain à {h} heures le soir	evening	1	2017-06-27T13:04
 fr	à {h} heures le soir demain	evening	1	2017-06-27T13:04		
 fr	vendredi à {h} heures le soir	evening	3	2017-06-27T13:04		
 fr	à {h} heures le soir vendredi	evening	3	2017-06-27T13:04		
-fr	à {h}h de la nuit	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-fr	à {h}h de la nuit	night		2017-06-27T00:20	6,7,8	2108:9,10,11
-fr	demain à {h}h de la nuit	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11
-fr	à {h}h de la nuit demain	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11
-fr	vendredi à {h}h de la nuit	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11
-fr	à {h}h de la nuit vendredi	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11
-fr	à {h}h la nuit	night		2017-06-27T13:04	6,7,8	
-fr	à {h}h la nuit	night		2017-06-27T00:20	6,7,8	
-fr	demain à {h}h la nuit	night	1	2017-06-27T13:04	6,7,8	
-fr	à {h}h la nuit demain	night	1	2017-06-27T13:04	6,7,8	
-fr	vendredi à {h}h la nuit	night	3	2017-06-27T13:04	6,7,8	
-fr	à {h}h la nuit vendredi	night	3	2017-06-27T13:04	6,7,8	
+fr	à {h}h de la nuit	night		2017-06-27T13:04	8	2108:9,10,11
+fr	à {h}h de la nuit	night		2017-06-27T00:20	8	2108:9,10,11
+fr	demain à {h}h de la nuit	night	1	2017-06-27T13:04	8	2108:9,10,11
+fr	à {h}h de la nuit demain	night	1	2017-06-27T13:04	8	2108:9,10,11
+fr	vendredi à {h}h de la nuit	night	3	2017-06-27T13:04	8	2108:9,10,11
+fr	à {h}h de la nuit vendredi	night	3	2017-06-27T13:04	8	2108:9,10,11
+fr	à {h}h la nuit	night		2017-06-27T13:04	8	2108:6,7
+fr	à {h}h la nuit	night		2017-06-27T00:20	8	2108:6,7
+fr	demain à {h}h la nuit	night	1	2017-06-27T13:04	8	2108:6,7
+fr	à {h}h la nuit demain	night	1	2017-06-27T13:04	8	2108:6,7
+fr	vendredi à {h}h la nuit	night	3	2017-06-27T13:04	8	2108:6,7
+fr	à {h}h la nuit vendredi	night	3	2017-06-27T13:04	8	2108:6,7
 fr	à {h}h du soir	evening		2017-06-27T13:04		
 fr	à {h}h du soir	evening		2017-06-27T00:20		
 fr	demain à {h}h du soir	evening	1	2017-06-27T13:04		
@@ -293,12 +293,12 @@ fr	demain à {h}h le soir	evening	1	2017-06-27T13:04
 fr	à {h}h le soir demain	evening	1	2017-06-27T13:04		
 fr	vendredi à {h}h le soir	evening	3	2017-06-27T13:04		
 fr	à {h}h le soir vendredi	evening	3	2017-06-27T13:04		
-it	alle {h} di notte	night		2017-06-27T13:04	6,7,8	
-it	alle {h} di notte	night		2017-06-27T00:20	6,7,8	
-it	domani alle {h} di notte	night	1	2017-06-27T13:04	6,7,8	
-it	alle {h} di notte domani	night	1	2017-06-27T13:04	6,7,8	
-it	venerdì alle {h} di notte	night	3	2017-06-27T13:04	6,7,8	
-it	alle {h} di notte venerdì	night	3	2017-06-27T13:04	6,7,8	
+it	alle {h} di notte	night		2017-06-27T13:04		2108:8
+it	alle {h} di notte	night		2017-06-27T00:20		2108:8
+it	domani alle {h} di notte	night	1	2017-06-27T13:04		2108:8
+it	alle {h} di notte domani	night	1	2017-06-27T13:04		2108:8
+it	venerdì alle {h} di notte	night	3	2017-06-27T13:04		2108:8
+it	alle {h} di notte venerdì	night	3	2017-06-27T13:04		2108:8
 it	alle {h} di sera	evening		2017-06-27T13:04		
 it	alle {h} di sera	evening		2017-06-27T00:20		
 it	domani alle {h} di sera	evening	1	2017-06-27T13:04		
@@ -311,12 +311,12 @@ it	domani alle {h} della sera	evening	1	2017-06-27T13:04
 it	alle {h} della sera domani	evening	1	2017-06-27T13:04		
 it	venerdì alle {h} della sera	evening	3	2017-06-27T13:04		
 it	alle {h} della sera venerdì	evening	3	2017-06-27T13:04		
-it	alle ore {h} di notte	night		2017-06-27T13:04	6,7,8	
-it	alle ore {h} di notte	night		2017-06-27T00:20	6,7,8	
-it	domani alle ore {h} di notte	night	1	2017-06-27T13:04	6,7,8	
-it	alle ore {h} di notte domani	night	1	2017-06-27T13:04	6,7,8	
-it	venerdì alle ore {h} di notte	night	3	2017-06-27T13:04	6,7,8	
-it	alle ore {h} di notte venerdì	night	3	2017-06-27T13:04	6,7,8	
+it	alle ore {h} di notte	night		2017-06-27T13:04		2108:8
+it	alle ore {h} di notte	night		2017-06-27T00:20		2108:8
+it	domani alle ore {h} di notte	night	1	2017-06-27T13:04		2108:8
+it	alle ore {h} di notte domani	night	1	2017-06-27T13:04		2108:8
+it	venerdì alle ore {h} di notte	night	3	2017-06-27T13:04		2108:8
+it	alle ore {h} di notte venerdì	night	3	2017-06-27T13:04		2108:8
 it	alle ore {h} di sera	evening		2017-06-27T13:04		
 it	alle ore {h} di sera	evening		2017-06-27T00:20		
 it	domani alle ore {h} di sera	evening	1	2017-06-27T13:04		
@@ -431,162 +431,162 @@ oc	deman a {h} oras del ser	evening	1	2017-06-27T13:04		2108:12
 oc	a {h} oras del ser deman	evening	1	2017-06-27T13:04		2108:12
 oc	divendres a {h} oras del ser	evening	3	2017-06-27T13:04		2108:12
 oc	a {h} oras del ser divendres	evening	3	2017-06-27T13:04		2108:12
-ro	la ora {h} noaptea	night		2017-06-27T13:04	6,7,8	2108:5
-ro	la ora {h} noaptea	night		2017-06-27T00:20	6,7,8	2108:5
-ro	mâine la ora {h} noaptea	night	1	2017-06-27T13:04	6,7,8	2108:5
-ro	la ora {h} noaptea mâine	night	1	2017-06-27T13:04	6,7,8	
-ro	vineri la ora {h} noaptea	night	3	2017-06-27T13:04	6,7,8	2108:5
-ro	la ora {h} noaptea vineri	night	3	2017-06-27T13:04	6,7,8	
+ro	la ora {h} noaptea	night		2017-06-27T13:04		2108:5,6,7
+ro	la ora {h} noaptea	night		2017-06-27T00:20		2108:5,6,7
+ro	mâine la ora {h} noaptea	night	1	2017-06-27T13:04		2108:5,6,7
+ro	la ora {h} noaptea mâine	night	1	2017-06-27T13:04		2108:6,7
+ro	vineri la ora {h} noaptea	night	3	2017-06-27T13:04		2108:5,6,7
+ro	la ora {h} noaptea vineri	night	3	2017-06-27T13:04		2108:6,7
 ro	la ora {h} seara	evening		2017-06-27T13:04		
 ro	la ora {h} seara	evening		2017-06-27T00:20		
 ro	mâine la ora {h} seara	evening	1	2017-06-27T13:04		
 ro	la ora {h} seara mâine	evening	1	2017-06-27T13:04		
 ro	vineri la ora {h} seara	evening	3	2017-06-27T13:04		
 ro	la ora {h} seara vineri	evening	3	2017-06-27T13:04		
-ro	ora {h} noaptea	night		2017-06-27T13:04	6,7,8	2108:9
-ro	ora {h} noaptea	night		2017-06-27T00:20	6,7,8	2108:9
-ro	mâine ora {h} noaptea	night	1	2017-06-27T13:04	6,7,8	2108:9
-ro	ora {h} noaptea mâine	night	1	2017-06-27T13:04	6,7,8	
-ro	vineri ora {h} noaptea	night	3	2017-06-27T13:04	6,7,8	2108:9
-ro	ora {h} noaptea vineri	night	3	2017-06-27T13:04	6,7,8	
+ro	ora {h} noaptea	night		2017-06-27T13:04		2108:8,9
+ro	ora {h} noaptea	night		2017-06-27T00:20		2108:8,9
+ro	mâine ora {h} noaptea	night	1	2017-06-27T13:04		2108:8,9
+ro	ora {h} noaptea mâine	night	1	2017-06-27T13:04		2108:6,7
+ro	vineri ora {h} noaptea	night	3	2017-06-27T13:04		2108:8,9
+ro	ora {h} noaptea vineri	night	3	2017-06-27T13:04		2108:6,7
 ro	ora {h} seara	evening		2017-06-27T13:04		
 ro	ora {h} seara	evening		2017-06-27T00:20		
 ro	mâine ora {h} seara	evening	1	2017-06-27T13:04		
 ro	ora {h} seara mâine	evening	1	2017-06-27T13:04		
 ro	vineri ora {h} seara	evening	3	2017-06-27T13:04		
 ro	ora {h} seara vineri	evening	3	2017-06-27T13:04		
-ro	la {h} noaptea	night		2017-06-27T13:04	6,7,8	2108:5
-ro	la {h} noaptea	night		2017-06-27T00:20	6,7,8	2108:5
-ro	mâine la {h} noaptea	night	1	2017-06-27T13:04	6,7,8	2108:5
-ro	la {h} noaptea mâine	night	1	2017-06-27T13:04	6,7,8	
-ro	vineri la {h} noaptea	night	3	2017-06-27T13:04	6,7,8	2108:5
-ro	la {h} noaptea vineri	night	3	2017-06-27T13:04	6,7,8	
+ro	la {h} noaptea	night		2017-06-27T13:04		2108:5,6,7
+ro	la {h} noaptea	night		2017-06-27T00:20		2108:5,6,7
+ro	mâine la {h} noaptea	night	1	2017-06-27T13:04		2108:5,6,7
+ro	la {h} noaptea mâine	night	1	2017-06-27T13:04		2108:6,7
+ro	vineri la {h} noaptea	night	3	2017-06-27T13:04		2108:5,6,7
+ro	la {h} noaptea vineri	night	3	2017-06-27T13:04		2108:6,7
 ro	la {h} seara	evening		2017-06-27T13:04		
 ro	la {h} seara	evening		2017-06-27T00:20		
 ro	mâine la {h} seara	evening	1	2017-06-27T13:04		
 ro	la {h} seara mâine	evening	1	2017-06-27T13:04		
 ro	vineri la {h} seara	evening	3	2017-06-27T13:04		
 ro	la {h} seara vineri	evening	3	2017-06-27T13:04		
-sv	klockan {h} på natten	night		2017-06-27T13:04	6,7,8	
-sv	klockan {h} på natten	night		2017-06-27T00:20	6,7,8	
-sv	i morgon klockan {h} på natten	night	1	2017-06-27T13:04	6,7,8	
-sv	klockan {h} på natten i morgon	night	1	2017-06-27T13:04	6,7,8	
-sv	på fredag klockan {h} på natten	night	3	2017-06-27T13:04	6,7,8	
-sv	klockan {h} på natten på fredag	night	3	2017-06-27T13:04	6,7,8	
+sv	klockan {h} på natten	night		2017-06-27T13:04		2108:6,7,8
+sv	klockan {h} på natten	night		2017-06-27T00:20		2108:6,7,8
+sv	i morgon klockan {h} på natten	night	1	2017-06-27T13:04		2108:6,7,8
+sv	klockan {h} på natten i morgon	night	1	2017-06-27T13:04		2108:6,7,8
+sv	på fredag klockan {h} på natten	night	3	2017-06-27T13:04		2108:6,7,8
+sv	klockan {h} på natten på fredag	night	3	2017-06-27T13:04		2108:6,7,8
 sv	klockan {h} på kvällen	evening		2017-06-27T13:04		
 sv	klockan {h} på kvällen	evening		2017-06-27T00:20		
 sv	i morgon klockan {h} på kvällen	evening	1	2017-06-27T13:04		
 sv	klockan {h} på kvällen i morgon	evening	1	2017-06-27T13:04		
 sv	på fredag klockan {h} på kvällen	evening	3	2017-06-27T13:04		
 sv	klockan {h} på kvällen på fredag	evening	3	2017-06-27T13:04		
-sv	kl {h} på natten	night		2017-06-27T13:04	6,7,8	
-sv	kl {h} på natten	night		2017-06-27T00:20	6,7,8	
-sv	i morgon kl {h} på natten	night	1	2017-06-27T13:04	6,7,8	
-sv	kl {h} på natten i morgon	night	1	2017-06-27T13:04	6,7,8	
-sv	på fredag kl {h} på natten	night	3	2017-06-27T13:04	6,7,8	
-sv	kl {h} på natten på fredag	night	3	2017-06-27T13:04	6,7,8	
+sv	kl {h} på natten	night		2017-06-27T13:04		2108:6,7,8
+sv	kl {h} på natten	night		2017-06-27T00:20		2108:6,7,8
+sv	i morgon kl {h} på natten	night	1	2017-06-27T13:04		2108:6,7,8
+sv	kl {h} på natten i morgon	night	1	2017-06-27T13:04		2108:6,7,8
+sv	på fredag kl {h} på natten	night	3	2017-06-27T13:04		2108:6,7,8
+sv	kl {h} på natten på fredag	night	3	2017-06-27T13:04		2108:6,7,8
 sv	kl {h} på kvällen	evening		2017-06-27T13:04		
 sv	kl {h} på kvällen	evening		2017-06-27T00:20		
 sv	i morgon kl {h} på kvällen	evening	1	2017-06-27T13:04		
 sv	kl {h} på kvällen i morgon	evening	1	2017-06-27T13:04		
 sv	på fredag kl {h} på kvällen	evening	3	2017-06-27T13:04		
 sv	kl {h} på kvällen på fredag	evening	3	2017-06-27T13:04		
-da	klokken {h} om natten	night		2017-06-27T13:04	6,7,8	2108:9,10
-da	klokken {h} om natten	night		2017-06-27T00:20	6,7,8	2108:9,10
-da	i morgen klokken {h} om natten	night	1	2017-06-27T13:04	6,7,8	2108:9,10
-da	klokken {h} om natten i morgen	night	1	2017-06-27T13:04	6,7,8	2108:9,10
-da	på fredag klokken {h} om natten	night	3	2017-06-27T13:04	6,7,8	2108:9,10
-da	klokken {h} om natten på fredag	night	3	2017-06-27T13:04	6,7,8	2108:9,10
+da	klokken {h} om natten	night		2017-06-27T13:04		2108:6,7,8,9,10
+da	klokken {h} om natten	night		2017-06-27T00:20		2108:6,7,8,9,10
+da	i morgen klokken {h} om natten	night	1	2017-06-27T13:04		2108:6,7,8,9,10
+da	klokken {h} om natten i morgen	night	1	2017-06-27T13:04		2108:6,7,8,9,10
+da	på fredag klokken {h} om natten	night	3	2017-06-27T13:04		2108:6,7,8,9,10
+da	klokken {h} om natten på fredag	night	3	2017-06-27T13:04		2108:6,7,8,9,10
 da	klokken {h} om aftenen	evening		2017-06-27T13:04		
 da	klokken {h} om aftenen	evening		2017-06-27T00:20		
 da	i morgen klokken {h} om aftenen	evening	1	2017-06-27T13:04		
 da	klokken {h} om aftenen i morgen	evening	1	2017-06-27T13:04		
 da	på fredag klokken {h} om aftenen	evening	3	2017-06-27T13:04		
 da	klokken {h} om aftenen på fredag	evening	3	2017-06-27T13:04		
-da	kl. {h} om natten	night		2017-06-27T13:04	6,7,8	2108:9,10
-da	kl. {h} om natten	night		2017-06-27T00:20	6,7,8	2108:9,10
-da	i morgen kl. {h} om natten	night	1	2017-06-27T13:04	6,7,8	2108:9,10
-da	kl. {h} om natten i morgen	night	1	2017-06-27T13:04	6,7,8	2108:9,10
-da	på fredag kl. {h} om natten	night	3	2017-06-27T13:04	6,7,8	2108:9,10
-da	kl. {h} om natten på fredag	night	3	2017-06-27T13:04	6,7,8	2108:9,10
+da	kl. {h} om natten	night		2017-06-27T13:04		2108:6,7,8,9,10
+da	kl. {h} om natten	night		2017-06-27T00:20		2108:6,7,8,9,10
+da	i morgen kl. {h} om natten	night	1	2017-06-27T13:04		2108:6,7,8,9,10
+da	kl. {h} om natten i morgen	night	1	2017-06-27T13:04		2108:6,7,8,9,10
+da	på fredag kl. {h} om natten	night	3	2017-06-27T13:04		2108:6,7,8,9,10
+da	kl. {h} om natten på fredag	night	3	2017-06-27T13:04		2108:6,7,8,9,10
 da	kl. {h} om aftenen	evening		2017-06-27T13:04		
 da	kl. {h} om aftenen	evening		2017-06-27T00:20		
 da	i morgen kl. {h} om aftenen	evening	1	2017-06-27T13:04		
 da	kl. {h} om aftenen i morgen	evening	1	2017-06-27T13:04		
 da	på fredag kl. {h} om aftenen	evening	3	2017-06-27T13:04		
 da	kl. {h} om aftenen på fredag	evening	3	2017-06-27T13:04		
-nb	klokka {h} om natten	night		2017-06-27T13:04	6,7,8	
-nb	klokka {h} om natten	night		2017-06-27T00:20	6,7,8	
-nb	i morgen klokka {h} om natten	night	1	2017-06-27T13:04	6,7,8	
-nb	klokka {h} om natten i morgen	night	1	2017-06-27T13:04	6,7,8	
-nb	på fredag klokka {h} om natten	night	3	2017-06-27T13:04	6,7,8	
-nb	klokka {h} om natten på fredag	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
+nb	klokka {h} om natten	night		2017-06-27T13:04		
+nb	klokka {h} om natten	night		2017-06-27T00:20		
+nb	i morgen klokka {h} om natten	night	1	2017-06-27T13:04		
+nb	klokka {h} om natten i morgen	night	1	2017-06-27T13:04		
+nb	på fredag klokka {h} om natten	night	3	2017-06-27T13:04		
+nb	klokka {h} om natten på fredag	night	3	2017-06-27T13:04		2108:9,10,11,12
 nb	klokka {h} om kvelden	evening		2017-06-27T13:04		
 nb	klokka {h} om kvelden	evening		2017-06-27T00:20		
 nb	i morgen klokka {h} om kvelden	evening	1	2017-06-27T13:04		
 nb	klokka {h} om kvelden i morgen	evening	1	2017-06-27T13:04		
 nb	på fredag klokka {h} om kvelden	evening	3	2017-06-27T13:04		
 nb	klokka {h} om kvelden på fredag	evening	3	2017-06-27T13:04		
-nb	kl. {h} om natten	night		2017-06-27T13:04	6,7,8	
-nb	kl. {h} om natten	night		2017-06-27T00:20	6,7,8	
-nb	i morgen kl. {h} om natten	night	1	2017-06-27T13:04	6,7,8	
-nb	kl. {h} om natten i morgen	night	1	2017-06-27T13:04	6,7,8	
-nb	på fredag kl. {h} om natten	night	3	2017-06-27T13:04	6,7,8	
-nb	kl. {h} om natten på fredag	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
+nb	kl. {h} om natten	night		2017-06-27T13:04		
+nb	kl. {h} om natten	night		2017-06-27T00:20		
+nb	i morgen kl. {h} om natten	night	1	2017-06-27T13:04		
+nb	kl. {h} om natten i morgen	night	1	2017-06-27T13:04		
+nb	på fredag kl. {h} om natten	night	3	2017-06-27T13:04		
+nb	kl. {h} om natten på fredag	night	3	2017-06-27T13:04		2108:9,10,11,12
 nb	kl. {h} om kvelden	evening		2017-06-27T13:04		
 nb	kl. {h} om kvelden	evening		2017-06-27T00:20		
 nb	i morgen kl. {h} om kvelden	evening	1	2017-06-27T13:04		
 nb	kl. {h} om kvelden i morgen	evening	1	2017-06-27T13:04		
 nb	på fredag kl. {h} om kvelden	evening	3	2017-06-27T13:04		
 nb	kl. {h} om kvelden på fredag	evening	3	2017-06-27T13:04		
-nn	klokka {h} om natta	night		2017-06-27T13:04	6,7,8	
-nn	klokka {h} om natta	night		2017-06-27T00:20	6,7,8	
-nn	i morgon klokka {h} om natta	night	1	2017-06-27T13:04	6,7,8	
-nn	klokka {h} om natta i morgon	night	1	2017-06-27T13:04	6,7,8	
-nn	på fredag klokka {h} om natta	night	3	2017-06-27T13:04	6,7,8	
-nn	klokka {h} om natta på fredag	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
+nn	klokka {h} om natta	night		2017-06-27T13:04		
+nn	klokka {h} om natta	night		2017-06-27T00:20		
+nn	i morgon klokka {h} om natta	night	1	2017-06-27T13:04		
+nn	klokka {h} om natta i morgon	night	1	2017-06-27T13:04		
+nn	på fredag klokka {h} om natta	night	3	2017-06-27T13:04		
+nn	klokka {h} om natta på fredag	night	3	2017-06-27T13:04		2108:9,10,11,12
 nn	klokka {h} om kvelden	evening		2017-06-27T13:04		
 nn	klokka {h} om kvelden	evening		2017-06-27T00:20		
 nn	i morgon klokka {h} om kvelden	evening	1	2017-06-27T13:04		
 nn	klokka {h} om kvelden i morgon	evening	1	2017-06-27T13:04		
 nn	på fredag klokka {h} om kvelden	evening	3	2017-06-27T13:04		
 nn	klokka {h} om kvelden på fredag	evening	3	2017-06-27T13:04		
-pl	o {h} w nocy	night		2017-06-27T13:04	6,7,8	
-pl	o {h} w nocy	night		2017-06-27T00:20	6,7,8	
-pl	jutro o {h} w nocy	night	1	2017-06-27T13:04	6,7,8	
-pl	o {h} w nocy jutro	night	1	2017-06-27T13:04	6,7,8	
-pl	w piątek o {h} w nocy	night	3	2017-06-27T13:04	6,7,8	
-pl	o {h} w nocy w piątek	night	3	2017-06-27T13:04	6,7,8	
+pl	o {h} w nocy	night		2017-06-27T13:04		2108:6,7
+pl	o {h} w nocy	night		2017-06-27T00:20		2108:6,7
+pl	jutro o {h} w nocy	night	1	2017-06-27T13:04		2108:6,7
+pl	o {h} w nocy jutro	night	1	2017-06-27T13:04		2108:6,7
+pl	w piątek o {h} w nocy	night	3	2017-06-27T13:04		2108:6,7
+pl	o {h} w nocy w piątek	night	3	2017-06-27T13:04		2108:6,7
 pl	o {h} wieczorem	evening		2017-06-27T13:04		
 pl	o {h} wieczorem	evening		2017-06-27T00:20		
 pl	jutro o {h} wieczorem	evening	1	2017-06-27T13:04		
 pl	o {h} wieczorem jutro	evening	1	2017-06-27T13:04		
 pl	w piątek o {h} wieczorem	evening	3	2017-06-27T13:04		
 pl	o {h} wieczorem w piątek	evening	3	2017-06-27T13:04		
-pl	o godzinie {h} w nocy	night		2017-06-27T13:04	6,7,8	
-pl	o godzinie {h} w nocy	night		2017-06-27T00:20	6,7,8	
-pl	jutro o godzinie {h} w nocy	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-pl	o godzinie {h} w nocy jutro	night	1	2017-06-27T13:04	6,7,8	
-pl	w piątek o godzinie {h} w nocy	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-pl	o godzinie {h} w nocy w piątek	night	3	2017-06-27T13:04	6,7,8	
+pl	o godzinie {h} w nocy	night		2017-06-27T13:04		2108:6,7
+pl	o godzinie {h} w nocy	night		2017-06-27T00:20		2108:6,7
+pl	jutro o godzinie {h} w nocy	night	1	2017-06-27T13:04		2108:1,2,3,4,5,6,7,8,9,10,11,12
+pl	o godzinie {h} w nocy jutro	night	1	2017-06-27T13:04		2108:6,7
+pl	w piątek o godzinie {h} w nocy	night	3	2017-06-27T13:04		2108:1,2,3,4,5,6,7,8,9,10,11,12
+pl	o godzinie {h} w nocy w piątek	night	3	2017-06-27T13:04		2108:6,7
 pl	o godzinie {h} wieczorem	evening		2017-06-27T13:04		
 pl	o godzinie {h} wieczorem	evening		2017-06-27T00:20		
 pl	jutro o godzinie {h} wieczorem	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 pl	o godzinie {h} wieczorem jutro	evening	1	2017-06-27T13:04		
 pl	w piątek o godzinie {h} wieczorem	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 pl	o godzinie {h} wieczorem w piątek	evening	3	2017-06-27T13:04		
-ru	в {h} ночи	night		2017-06-27T13:04	6,7,8	
-ru	в {h} ночи	night		2017-06-27T00:20	6,7,8	
-ru	завтра в {h} ночи	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в {h} ночи завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в пятницу в {h} ночи	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в {h} ночи в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в {h} ночью	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-ru	в {h} ночью	night		2017-06-27T00:20	6,7,8	2108:9,10,11
-ru	завтра в {h} ночью	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
-ru	в {h} ночью завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
-ru	в пятницу в {h} ночью	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
-ru	в {h} ночью в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
+ru	в {h} ночи	night		2017-06-27T13:04	7	2108:6
+ru	в {h} ночи	night		2017-06-27T00:20	7	2108:6
+ru	завтра в {h} ночи	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в {h} ночи завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в пятницу в {h} ночи	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в {h} ночи в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в {h} ночью	night		2017-06-27T13:04	7	2108:8,9,10,11
+ru	в {h} ночью	night		2017-06-27T00:20	7	2108:8,9,10,11
+ru	завтра в {h} ночью	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11
+ru	в {h} ночью завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11,12
+ru	в пятницу в {h} ночью	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11
+ru	в {h} ночью в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11,12
 ru	в {h} вечера	evening		2017-06-27T13:04		
 ru	в {h} вечера	evening		2017-06-27T00:20		
 ru	завтра в {h} вечера	evening	1	2017-06-27T13:04		
@@ -599,18 +599,18 @@ ru	завтра в {h} вечером	evening	1	2017-06-27T13:04
 ru	в {h} вечером завтра	evening	1	2017-06-27T13:04		2108:5
 ru	в пятницу в {h} вечером	evening	3	2017-06-27T13:04		
 ru	в {h} вечером в пятницу	evening	3	2017-06-27T13:04		2108:5
-ru	в {h} часов ночи	night		2017-06-27T13:04	6,7,8	
-ru	в {h} часов ночи	night		2017-06-27T00:20	6,7,8	
-ru	завтра в {h} часов ночи	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в {h} часов ночи завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в пятницу в {h} часов ночи	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в {h} часов ночи в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в {h} часов ночью	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-ru	в {h} часов ночью	night		2017-06-27T00:20	6,7,8	2108:9,10,11
-ru	завтра в {h} часов ночью	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
-ru	в {h} часов ночью завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
-ru	в пятницу в {h} часов ночью	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
-ru	в {h} часов ночью в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
+ru	в {h} часов ночи	night		2017-06-27T13:04	7	2108:6
+ru	в {h} часов ночи	night		2017-06-27T00:20	7	2108:6
+ru	завтра в {h} часов ночи	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в {h} часов ночи завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в пятницу в {h} часов ночи	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в {h} часов ночи в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в {h} часов ночью	night		2017-06-27T13:04	7	2108:8,9,10,11
+ru	в {h} часов ночью	night		2017-06-27T00:20	7	2108:8,9,10,11
+ru	завтра в {h} часов ночью	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11
+ru	в {h} часов ночью завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11,12
+ru	в пятницу в {h} часов ночью	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11
+ru	в {h} часов ночью в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11,12
 ru	в {h} часов вечера	evening		2017-06-27T13:04		
 ru	в {h} часов вечера	evening		2017-06-27T00:20		
 ru	завтра в {h} часов вечера	evening	1	2017-06-27T13:04		
@@ -623,18 +623,18 @@ ru	завтра в {h} часов вечером	evening	1	2017-06-27T13:04
 ru	в {h} часов вечером завтра	evening	1	2017-06-27T13:04		2108:5
 ru	в пятницу в {h} часов вечером	evening	3	2017-06-27T13:04		
 ru	в {h} часов вечером в пятницу	evening	3	2017-06-27T13:04		2108:5
-ru	{h} часов ночи	night		2017-06-27T13:04	6,7,8	
-ru	{h} часов ночи	night		2017-06-27T00:20	6,7,8	
-ru	завтра {h} часов ночи	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	{h} часов ночи завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	в пятницу {h} часов ночи	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	{h} часов ночи в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-ru	{h} часов ночью	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-ru	{h} часов ночью	night		2017-06-27T00:20	6,7,8	2108:9,10,11
-ru	завтра {h} часов ночью	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
-ru	{h} часов ночью завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
-ru	в пятницу {h} часов ночью	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
-ru	{h} часов ночью в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
+ru	{h} часов ночи	night		2017-06-27T13:04	7	2108:6
+ru	{h} часов ночи	night		2017-06-27T00:20	7	2108:6
+ru	завтра {h} часов ночи	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	{h} часов ночи завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	в пятницу {h} часов ночи	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	{h} часов ночи в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	
+ru	{h} часов ночью	night		2017-06-27T13:04	7	2108:8,9,10,11
+ru	{h} часов ночью	night		2017-06-27T00:20	7	2108:8,9,10,11
+ru	завтра {h} часов ночью	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11
+ru	{h} часов ночью завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11,12
+ru	в пятницу {h} часов ночью	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11
+ru	{h} часов ночью в пятницу	night	3	2017-06-27T13:04	1,2,3,4,5,6,7	2108:8,9,10,11,12
 ru	{h} часов вечера	evening		2017-06-27T13:04		
 ru	{h} часов вечера	evening		2017-06-27T00:20		
 ru	завтра {h} часов вечера	evening	1	2017-06-27T13:04		
@@ -647,14 +647,14 @@ ru	завтра {h} часов вечером	evening	1	2017-06-27T13:04		2108:5
 ru	{h} часов вечером завтра	evening	1	2017-06-27T13:04		2108:5
 ru	в пятницу {h} часов вечером	evening	3	2017-06-27T13:04		2108:5
 ru	{h} часов вечером в пятницу	evening	3	2017-06-27T13:04		2108:5
-uk	о {h} ночі	night		2017-06-27T13:04	6,7,8	
-uk	о {h} ночі	night		2017-06-27T00:20	6,7,8	
+uk	о {h} ночі	night		2017-06-27T13:04	8	2108:6,7
+uk	о {h} ночі	night		2017-06-27T00:20	8	2108:6,7
 uk	завтра о {h} ночі	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
 uk	о {h} ночі завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
 uk	у п'ятницю о {h} ночі	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
 uk	о {h} ночі у п'ятницю	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-uk	о {h} вночі	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-uk	о {h} вночі	night		2017-06-27T00:20	6,7,8	2108:9,10,11
+uk	о {h} вночі	night		2017-06-27T13:04	8	2108:9,10,11
+uk	о {h} вночі	night		2017-06-27T00:20	8	2108:9,10,11
 uk	завтра о {h} вночі	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
 uk	о {h} вночі завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
 uk	у п'ятницю о {h} вночі	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
@@ -671,14 +671,14 @@ uk	завтра о {h} ввечері	evening	1	2017-06-27T13:04
 uk	о {h} ввечері завтра	evening	1	2017-06-27T13:04		2108:5
 uk	у п'ятницю о {h} ввечері	evening	3	2017-06-27T13:04		
 uk	о {h} ввечері у п'ятницю	evening	3	2017-06-27T13:04		2108:5
-uk	о {h} годині ночі	night		2017-06-27T13:04	6,7,8	
-uk	о {h} годині ночі	night		2017-06-27T00:20	6,7,8	
+uk	о {h} годині ночі	night		2017-06-27T13:04	8	2108:6,7
+uk	о {h} годині ночі	night		2017-06-27T00:20	8	2108:6,7
 uk	завтра о {h} годині ночі	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
 uk	о {h} годині ночі завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	
 uk	у п'ятницю о {h} годині ночі	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
 uk	о {h} годині ночі у п'ятницю	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	
-uk	о {h} годині вночі	night		2017-06-27T13:04	6,7,8	2108:9,10,11
-uk	о {h} годині вночі	night		2017-06-27T00:20	6,7,8	2108:9,10,11
+uk	о {h} годині вночі	night		2017-06-27T13:04	8	2108:9,10,11
+uk	о {h} годині вночі	night		2017-06-27T00:20	8	2108:9,10,11
 uk	завтра о {h} годині вночі	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
 uk	о {h} годині вночі завтра	night	1	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11,12
 uk	у п'ятницю о {h} годині вночі	night	3	2017-06-27T13:04	1,2,3,4,5,6,7,8	2108:9,10,11
@@ -695,96 +695,96 @@ uk	завтра о {h} годині ввечері	evening	1	2017-06-27T13:04
 uk	о {h} годині ввечері завтра	evening	1	2017-06-27T13:04		2108:5
 uk	у п'ятницю о {h} годині ввечері	evening	3	2017-06-27T13:04		
 uk	о {h} годині ввечері у п'ятницю	evening	3	2017-06-27T13:04		2108:5
-cs	v {h} v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-cs	v {h} v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-cs	zítra v {h} v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	v {h} v noci zítra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-cs	v pátek v {h} v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	v {h} v noci v pátek	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+cs	v {h} v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+cs	v {h} v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+cs	zítra v {h} v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	v {h} v noci zítra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+cs	v pátek v {h} v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	v {h} v noci v pátek	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 cs	v {h} večer	evening		2017-06-27T13:04		
 cs	v {h} večer	evening		2017-06-27T00:20		
 cs	zítra v {h} večer	evening	1	2017-06-27T13:04		
 cs	v {h} večer zítra	evening	1	2017-06-27T13:04		
 cs	v pátek v {h} večer	evening	3	2017-06-27T13:04		
 cs	v {h} večer v pátek	evening	3	2017-06-27T13:04		
-cs	ve {h} v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-cs	ve {h} v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-cs	zítra ve {h} v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	ve {h} v noci zítra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-cs	v pátek ve {h} v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	ve {h} v noci v pátek	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+cs	ve {h} v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+cs	ve {h} v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+cs	zítra ve {h} v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	ve {h} v noci zítra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+cs	v pátek ve {h} v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	ve {h} v noci v pátek	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 cs	ve {h} večer	evening		2017-06-27T13:04		
 cs	ve {h} večer	evening		2017-06-27T00:20		
 cs	zítra ve {h} večer	evening	1	2017-06-27T13:04		
 cs	ve {h} večer zítra	evening	1	2017-06-27T13:04		
 cs	v pátek ve {h} večer	evening	3	2017-06-27T13:04		
 cs	ve {h} večer v pátek	evening	3	2017-06-27T13:04		
-cs	v {h} hodin v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-cs	v {h} hodin v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-cs	zítra v {h} hodin v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	v {h} hodin v noci zítra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-cs	v pátek v {h} hodin v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	v {h} hodin v noci v pátek	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+cs	v {h} hodin v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+cs	v {h} hodin v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+cs	zítra v {h} hodin v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	v {h} hodin v noci zítra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+cs	v pátek v {h} hodin v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	v {h} hodin v noci v pátek	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 cs	v {h} hodin večer	evening		2017-06-27T13:04		
 cs	v {h} hodin večer	evening		2017-06-27T00:20		
 cs	zítra v {h} hodin večer	evening	1	2017-06-27T13:04		
 cs	v {h} hodin večer zítra	evening	1	2017-06-27T13:04		
 cs	v pátek v {h} hodin večer	evening	3	2017-06-27T13:04		
 cs	v {h} hodin večer v pátek	evening	3	2017-06-27T13:04		
-cs	{h} hodin v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-cs	{h} hodin v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-cs	zítra {h} hodin v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	{h} hodin v noci zítra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-cs	v pátek {h} hodin v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-cs	{h} hodin v noci v pátek	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+cs	{h} hodin v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+cs	{h} hodin v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+cs	zítra {h} hodin v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	{h} hodin v noci zítra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+cs	v pátek {h} hodin v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+cs	{h} hodin v noci v pátek	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 cs	{h} hodin večer	evening		2017-06-27T13:04		
 cs	{h} hodin večer	evening		2017-06-27T00:20		
 cs	zítra {h} hodin večer	evening	1	2017-06-27T13:04		
 cs	{h} hodin večer zítra	evening	1	2017-06-27T13:04		
 cs	v pátek {h} hodin večer	evening	3	2017-06-27T13:04		
 cs	{h} hodin večer v pátek	evening	3	2017-06-27T13:04		
-sk	o {h} v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-sk	o {h} v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-sk	zajtra o {h} v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-sk	o {h} v noci zajtra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-sk	v piatok o {h} v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-sk	o {h} v noci v piatok	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+sk	o {h} v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+sk	o {h} v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+sk	zajtra o {h} v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+sk	o {h} v noci zajtra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+sk	v piatok o {h} v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+sk	o {h} v noci v piatok	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 sk	o {h} večer	evening		2017-06-27T13:04		
 sk	o {h} večer	evening		2017-06-27T00:20		
 sk	zajtra o {h} večer	evening	1	2017-06-27T13:04		
 sk	o {h} večer zajtra	evening	1	2017-06-27T13:04		
 sk	v piatok o {h} večer	evening	3	2017-06-27T13:04		
 sk	o {h} večer v piatok	evening	3	2017-06-27T13:04		
-sk	o {h} hodine v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-sk	o {h} hodine v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-sk	zajtra o {h} hodine v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-sk	o {h} hodine v noci zajtra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-sk	v piatok o {h} hodine v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-sk	o {h} hodine v noci v piatok	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+sk	o {h} hodine v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+sk	o {h} hodine v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+sk	zajtra o {h} hodine v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+sk	o {h} hodine v noci zajtra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+sk	v piatok o {h} hodine v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+sk	o {h} hodine v noci v piatok	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 sk	o {h} hodine večer	evening		2017-06-27T13:04		
 sk	o {h} hodine večer	evening		2017-06-27T00:20		
 sk	zajtra o {h} hodine večer	evening	1	2017-06-27T13:04		
 sk	o {h} hodine večer zajtra	evening	1	2017-06-27T13:04		
 sk	v piatok o {h} hodine večer	evening	3	2017-06-27T13:04		
 sk	o {h} hodine večer v piatok	evening	3	2017-06-27T13:04		
-sk	{h} hodín v noci	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-sk	{h} hodín v noci	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-sk	zajtra {h} hodín v noci	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-sk	{h} hodín v noci zajtra	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-sk	v piatok {h} hodín v noci	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-sk	{h} hodín v noci v piatok	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+sk	{h} hodín v noci	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+sk	{h} hodín v noci	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+sk	zajtra {h} hodín v noci	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+sk	{h} hodín v noci zajtra	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+sk	v piatok {h} hodín v noci	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+sk	{h} hodín v noci v piatok	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 sk	{h} hodín večer	evening		2017-06-27T13:04		
 sk	{h} hodín večer	evening		2017-06-27T00:20		
 sk	zajtra {h} hodín večer	evening	1	2017-06-27T13:04		
 sk	{h} hodín večer zajtra	evening	1	2017-06-27T13:04		
 sk	v piatok {h} hodín večer	evening	3	2017-06-27T13:04		
 sk	{h} hodín večer v piatok	evening	3	2017-06-27T13:04		
-bg	в {h} през нощта	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-bg	в {h} през нощта	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-bg	утре в {h} през нощта	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-bg	в {h} през нощта утре	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-bg	в петък в {h} през нощта	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-bg	в {h} през нощта в петък	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+bg	в {h} през нощта	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+bg	в {h} през нощта	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+bg	утре в {h} през нощта	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+bg	в {h} през нощта утре	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+bg	в петък в {h} през нощта	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+bg	в {h} през нощта в петък	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 bg	в {h} вечерта	evening		2017-06-27T13:04		
 bg	в {h} вечерта	evening		2017-06-27T00:20		
 bg	утре в {h} вечерта	evening	1	2017-06-27T13:04		
@@ -797,12 +797,12 @@ bg	утре в {h} вечер	evening	1	2017-06-27T13:04
 bg	в {h} вечер утре	evening	1	2017-06-27T13:04		2108:5
 bg	в петък в {h} вечер	evening	3	2017-06-27T13:04		
 bg	в {h} вечер в петък	evening	3	2017-06-27T13:04		2108:5
-bg	в {h} часа през нощта	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-bg	в {h} часа през нощта	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-bg	утре в {h} часа през нощта	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-bg	в {h} часа през нощта утре	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-bg	в петък в {h} часа през нощта	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-bg	в {h} часа през нощта в петък	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+bg	в {h} часа през нощта	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+bg	в {h} часа през нощта	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+bg	утре в {h} часа през нощта	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+bg	в {h} часа през нощта утре	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+bg	в петък в {h} часа през нощта	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+bg	в {h} часа през нощта в петък	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 bg	в {h} часа вечерта	evening		2017-06-27T13:04		
 bg	в {h} часа вечерта	evening		2017-06-27T00:20		
 bg	утре в {h} часа вечерта	evening	1	2017-06-27T13:04		
@@ -815,12 +815,12 @@ bg	утре в {h} часа вечер	evening	1	2017-06-27T13:04
 bg	в {h} часа вечер утре	evening	1	2017-06-27T13:04		2108:5
 bg	в петък в {h} часа вечер	evening	3	2017-06-27T13:04		
 bg	в {h} часа вечер в петък	evening	3	2017-06-27T13:04		2108:5
-bg	{h} часа през нощта	night		2017-06-27T13:04	6,7,8	2073:2,3,4,5
-bg	{h} часа през нощта	night		2017-06-27T00:20	6,7,8	2073:9,10,11,12
-bg	утре {h} часа през нощта	night	1	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-bg	{h} часа през нощта утре	night	1	2017-06-27T13:04	6,7,8	2073:2,3,4,5,9,10,11,12
-bg	в петък {h} часа през нощта	night	3	2017-06-27T13:04	6,7,8	2073:9,10,11,12
-bg	{h} часа през нощта в петък	night	3	2017-06-27T13:04	6,7,8	2073:1,2,3,4,5,9,10,11,12
+bg	{h} часа през нощта	night		2017-06-27T13:04	7	2073:2,3,4,5,6
+bg	{h} часа през нощта	night		2017-06-27T00:20	7	2073:8,9,10,11,12
+bg	утре {h} часа през нощта	night	1	2017-06-27T13:04	7	2073:8,9,10,11,12
+bg	{h} часа през нощта утре	night	1	2017-06-27T13:04	7	2073:2,3,4,5,6,8,9,10,11,12
+bg	в петък {h} часа през нощта	night	3	2017-06-27T13:04	7	2073:8,9,10,11,12
+bg	{h} часа през нощта в петък	night	3	2017-06-27T13:04	7	2073:1,2,3,4,5,6,8,9,10,11,12
 bg	{h} часа вечерта	evening		2017-06-27T13:04		
 bg	{h} часа вечерта	evening		2017-06-27T00:20		
 bg	утре {h} часа вечерта	evening	1	2017-06-27T13:04		
@@ -833,72 +833,72 @@ bg	утре {h} часа вечер	evening	1	2017-06-27T13:04		2108:5,10,11
 bg	{h} часа вечер утре	evening	1	2017-06-27T13:04		2108:5
 bg	в петък {h} часа вечер	evening	3	2017-06-27T13:04		2108:5,10,11
 bg	{h} часа вечер в петък	evening	3	2017-06-27T13:04		2108:5
-hr	u {h} noću	night		2017-06-27T13:04	6,7,8	2108:4,5
-hr	u {h} noću	night		2017-06-27T00:20	6,7,8	2108:4,5
-hr	sutra u {h} noću	night	1	2017-06-27T13:04	6,7,8	2108:4,5
-hr	u {h} noću sutra	night	1	2017-06-27T13:04	6,7,8	
-hr	u petak u {h} noću	night	3	2017-06-27T13:04	6,7,8	2108:4,5
-hr	u {h} noću u petak	night	3	2017-06-27T13:04	6,7,8	
+hr	u {h} noću	night		2017-06-27T13:04		2108:4,5,6
+hr	u {h} noću	night		2017-06-27T00:20		2108:4,5,6
+hr	sutra u {h} noću	night	1	2017-06-27T13:04		2108:4,5,6
+hr	u {h} noću sutra	night	1	2017-06-27T13:04		2108:6
+hr	u petak u {h} noću	night	3	2017-06-27T13:04		2108:4,5,6
+hr	u {h} noću u petak	night	3	2017-06-27T13:04		2108:6
 hr	u {h} navečer	evening		2017-06-27T13:04		
 hr	u {h} navečer	evening		2017-06-27T00:20		
 hr	sutra u {h} navečer	evening	1	2017-06-27T13:04		
 hr	u {h} navečer sutra	evening	1	2017-06-27T13:04		
 hr	u petak u {h} navečer	evening	3	2017-06-27T13:04		
 hr	u {h} navečer u petak	evening	3	2017-06-27T13:04		
-hr	u {h} sati noću	night		2017-06-27T13:04	6,7,8	2108:4,5
-hr	u {h} sati noću	night		2017-06-27T00:20	6,7,8	2108:4,5
-hr	sutra u {h} sati noću	night	1	2017-06-27T13:04	6,7,8	2108:4,5
-hr	u {h} sati noću sutra	night	1	2017-06-27T13:04	6,7,8	
-hr	u petak u {h} sati noću	night	3	2017-06-27T13:04	6,7,8	2108:4,5
-hr	u {h} sati noću u petak	night	3	2017-06-27T13:04	6,7,8	
+hr	u {h} sati noću	night		2017-06-27T13:04		2108:4,5,6
+hr	u {h} sati noću	night		2017-06-27T00:20		2108:4,5,6
+hr	sutra u {h} sati noću	night	1	2017-06-27T13:04		2108:4,5,6
+hr	u {h} sati noću sutra	night	1	2017-06-27T13:04		2108:6
+hr	u petak u {h} sati noću	night	3	2017-06-27T13:04		2108:4,5,6
+hr	u {h} sati noću u petak	night	3	2017-06-27T13:04		2108:6
 hr	u {h} sati navečer	evening		2017-06-27T13:04		
 hr	u {h} sati navečer	evening		2017-06-27T00:20		
 hr	sutra u {h} sati navečer	evening	1	2017-06-27T13:04		
 hr	u {h} sati navečer sutra	evening	1	2017-06-27T13:04		
 hr	u petak u {h} sati navečer	evening	3	2017-06-27T13:04		
 hr	u {h} sati navečer u petak	evening	3	2017-06-27T13:04		
-hr	{h} sati noću	night		2017-06-27T13:04	6,7,8	
-hr	{h} sati noću	night		2017-06-27T00:20	6,7,8	
-hr	sutra {h} sati noću	night	1	2017-06-27T13:04	6,7,8	
-hr	{h} sati noću sutra	night	1	2017-06-27T13:04	6,7,8	
-hr	u petak {h} sati noću	night	3	2017-06-27T13:04	6,7,8	
-hr	{h} sati noću u petak	night	3	2017-06-27T13:04	6,7,8	
+hr	{h} sati noću	night		2017-06-27T13:04		2108:7,8
+hr	{h} sati noću	night		2017-06-27T00:20		2108:7,8
+hr	sutra {h} sati noću	night	1	2017-06-27T13:04		2108:7,8
+hr	{h} sati noću sutra	night	1	2017-06-27T13:04		2108:6
+hr	u petak {h} sati noću	night	3	2017-06-27T13:04		2108:7,8
+hr	{h} sati noću u petak	night	3	2017-06-27T13:04		2108:6
 hr	{h} sati navečer	evening		2017-06-27T13:04		
 hr	{h} sati navečer	evening		2017-06-27T00:20		
 hr	sutra {h} sati navečer	evening	1	2017-06-27T13:04		
 hr	{h} sati navečer sutra	evening	1	2017-06-27T13:04		
 hr	u petak {h} sati navečer	evening	3	2017-06-27T13:04		
 hr	{h} sati navečer u petak	evening	3	2017-06-27T13:04		
-sr	u {h} noću	night		2017-06-27T13:04	6,7,8	
-sr	u {h} noću	night		2017-06-27T00:20	6,7,8	
-sr	sutra u {h} noću	night	1	2017-06-27T13:04	6,7,8	
-sr	u {h} noću sutra	night	1	2017-06-27T13:04	6,7,8	
-sr	u petak u {h} noću	night	3	2017-06-27T13:04	6,7,8	
-sr	u {h} noću u petak	night	3	2017-06-27T13:04	6,7,8	
+sr	u {h} noću	night		2017-06-27T13:04		2108:6,7
+sr	u {h} noću	night		2017-06-27T00:20		2108:6,7
+sr	sutra u {h} noću	night	1	2017-06-27T13:04		2108:6,7
+sr	u {h} noću sutra	night	1	2017-06-27T13:04		2108:6,7
+sr	u petak u {h} noću	night	3	2017-06-27T13:04		2108:6,7
+sr	u {h} noću u petak	night	3	2017-06-27T13:04		2108:6,7
 sr	u {h} uveče	evening		2017-06-27T13:04		
 sr	u {h} uveče	evening		2017-06-27T00:20		
 sr	sutra u {h} uveče	evening	1	2017-06-27T13:04		
 sr	u {h} uveče sutra	evening	1	2017-06-27T13:04		
 sr	u petak u {h} uveče	evening	3	2017-06-27T13:04		
 sr	u {h} uveče u petak	evening	3	2017-06-27T13:04		
-sr	u {h} sati noću	night		2017-06-27T13:04	6,7,8	
-sr	u {h} sati noću	night		2017-06-27T00:20	6,7,8	
-sr	sutra u {h} sati noću	night	1	2017-06-27T13:04	6,7,8	
-sr	u {h} sati noću sutra	night	1	2017-06-27T13:04	6,7,8	
-sr	u petak u {h} sati noću	night	3	2017-06-27T13:04	6,7,8	
-sr	u {h} sati noću u petak	night	3	2017-06-27T13:04	6,7,8	
+sr	u {h} sati noću	night		2017-06-27T13:04		2108:6,7
+sr	u {h} sati noću	night		2017-06-27T00:20		2108:6,7
+sr	sutra u {h} sati noću	night	1	2017-06-27T13:04		2108:6,7
+sr	u {h} sati noću sutra	night	1	2017-06-27T13:04		2108:6,7
+sr	u petak u {h} sati noću	night	3	2017-06-27T13:04		2108:6,7
+sr	u {h} sati noću u petak	night	3	2017-06-27T13:04		2108:6,7
 sr	u {h} sati uveče	evening		2017-06-27T13:04		
 sr	u {h} sati uveče	evening		2017-06-27T00:20		
 sr	sutra u {h} sati uveče	evening	1	2017-06-27T13:04		
 sr	u {h} sati uveče sutra	evening	1	2017-06-27T13:04		
 sr	u petak u {h} sati uveče	evening	3	2017-06-27T13:04		
 sr	u {h} sati uveče u petak	evening	3	2017-06-27T13:04		
-sr	{h} sati noću	night		2017-06-27T13:04	6,7,8	
-sr	{h} sati noću	night		2017-06-27T00:20	6,7,8	
-sr	sutra {h} sati noću	night	1	2017-06-27T13:04	6,7,8	
-sr	{h} sati noću sutra	night	1	2017-06-27T13:04	6,7,8	
-sr	u petak {h} sati noću	night	3	2017-06-27T13:04	6,7,8	
-sr	{h} sati noću u petak	night	3	2017-06-27T13:04	6,7,8	
+sr	{h} sati noću	night		2017-06-27T13:04		2108:8
+sr	{h} sati noću	night		2017-06-27T00:20		2108:8
+sr	sutra {h} sati noću	night	1	2017-06-27T13:04		2108:8
+sr	{h} sati noću sutra	night	1	2017-06-27T13:04		2108:6,7
+sr	u petak {h} sati noću	night	3	2017-06-27T13:04		2108:8
+sr	{h} sati noću u petak	night	3	2017-06-27T13:04		2108:6,7
 sr	{h} sati uveče	evening		2017-06-27T13:04		
 sr	{h} sati uveče	evening		2017-06-27T00:20		
 sr	sutra {h} sati uveče	evening	1	2017-06-27T13:04		
@@ -929,114 +929,114 @@ mk	утре во {h} часот вечер	evening	1	2017-06-27T13:04
 mk	во {h} часот вечер утре	evening	1	2017-06-27T13:04		2108:5
 mk	во петок во {h} часот вечер	evening	3	2017-06-27T13:04		
 mk	во {h} часот вечер во петок	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sl	ob {h} ponoči	night		2017-06-27T13:04	6,7,8	
-sl	ob {h} ponoči	night		2017-06-27T00:20	6,7,8	
-sl	jutri ob {h} ponoči	night	1	2017-06-27T13:04	6,7,8	
-sl	ob {h} ponoči jutri	night	1	2017-06-27T13:04	6,7,8	
-sl	v petek ob {h} ponoči	night	3	2017-06-27T13:04	6,7,8	
-sl	ob {h} ponoči v petek	night	3	2017-06-27T13:04	6,7,8	
+sl	ob {h} ponoči	night		2017-06-27T13:04	8	2108:6,7
+sl	ob {h} ponoči	night		2017-06-27T00:20	8	2108:6,7
+sl	jutri ob {h} ponoči	night	1	2017-06-27T13:04	8	2108:6,7
+sl	ob {h} ponoči jutri	night	1	2017-06-27T13:04	8	2108:6,7
+sl	v petek ob {h} ponoči	night	3	2017-06-27T13:04	8	2108:6,7
+sl	ob {h} ponoči v petek	night	3	2017-06-27T13:04	8	2108:6,7
 sl	ob {h} zvečer	evening		2017-06-27T13:04		
 sl	ob {h} zvečer	evening		2017-06-27T00:20		
 sl	jutri ob {h} zvečer	evening	1	2017-06-27T13:04		
 sl	ob {h} zvečer jutri	evening	1	2017-06-27T13:04		
 sl	v petek ob {h} zvečer	evening	3	2017-06-27T13:04		
 sl	ob {h} zvečer v petek	evening	3	2017-06-27T13:04		
-sl	ob {h} uri ponoči	night		2017-06-27T13:04	6,7,8	
-sl	ob {h} uri ponoči	night		2017-06-27T00:20	6,7,8	
-sl	jutri ob {h} uri ponoči	night	1	2017-06-27T13:04	6,7,8	
-sl	ob {h} uri ponoči jutri	night	1	2017-06-27T13:04	6,7,8	
-sl	v petek ob {h} uri ponoči	night	3	2017-06-27T13:04	6,7,8	
-sl	ob {h} uri ponoči v petek	night	3	2017-06-27T13:04	6,7,8	
+sl	ob {h} uri ponoči	night		2017-06-27T13:04	8	2108:6,7
+sl	ob {h} uri ponoči	night		2017-06-27T00:20	8	2108:6,7
+sl	jutri ob {h} uri ponoči	night	1	2017-06-27T13:04	8	2108:6,7
+sl	ob {h} uri ponoči jutri	night	1	2017-06-27T13:04	8	2108:6,7
+sl	v petek ob {h} uri ponoči	night	3	2017-06-27T13:04	8	2108:6,7
+sl	ob {h} uri ponoči v petek	night	3	2017-06-27T13:04	8	2108:6,7
 sl	ob {h} uri zvečer	evening		2017-06-27T13:04		
 sl	ob {h} uri zvečer	evening		2017-06-27T00:20		
 sl	jutri ob {h} uri zvečer	evening	1	2017-06-27T13:04		
 sl	ob {h} uri zvečer jutri	evening	1	2017-06-27T13:04		
 sl	v petek ob {h} uri zvečer	evening	3	2017-06-27T13:04		
 sl	ob {h} uri zvečer v petek	evening	3	2017-06-27T13:04		
-et	kell {h} öösel	night		2017-06-27T13:04	6,7,8	2108:5
-et	kell {h} öösel	night		2017-06-27T00:20	6,7,8	2108:5
-et	homme kell {h} öösel	night	1	2017-06-27T13:04	6,7,8	2108:5
-et	kell {h} öösel homme	night	1	2017-06-27T13:04	6,7,8	
-et	reedel kell {h} öösel	night	3	2017-06-27T13:04	6,7,8	2108:5
-et	kell {h} öösel reedel	night	3	2017-06-27T13:04	6,7,8	
+et	kell {h} öösel	night		2017-06-27T13:04	8	2108:5,6,7
+et	kell {h} öösel	night		2017-06-27T00:20	8	2108:5,6,7
+et	homme kell {h} öösel	night	1	2017-06-27T13:04	8	2108:5,6,7
+et	kell {h} öösel homme	night	1	2017-06-27T13:04	8	2108:6,7
+et	reedel kell {h} öösel	night	3	2017-06-27T13:04	8	2108:5,6,7
+et	kell {h} öösel reedel	night	3	2017-06-27T13:04	8	2108:6,7
 et	kell {h} õhtul	evening		2017-06-27T13:04		
 et	kell {h} õhtul	evening		2017-06-27T00:20		
 et	homme kell {h} õhtul	evening	1	2017-06-27T13:04		
 et	kell {h} õhtul homme	evening	1	2017-06-27T13:04		2108:5
 et	reedel kell {h} õhtul	evening	3	2017-06-27T13:04		
 et	kell {h} õhtul reedel	evening	3	2017-06-27T13:04		2108:5
-fi	kello {h} yöllä	night		2017-06-27T13:04	6,7,8	
-fi	kello {h} yöllä	night		2017-06-27T00:20	6,7,8	
-fi	huomenna kello {h} yöllä	night	1	2017-06-27T13:04	6,7,8	
-fi	kello {h} yöllä huomenna	night	1	2017-06-27T13:04	6,7,8	
-fi	perjantaina kello {h} yöllä	night	3	2017-06-27T13:04	6,7,8	
-fi	kello {h} yöllä perjantaina	night	3	2017-06-27T13:04	6,7,8	
+fi	kello {h} yöllä	night		2017-06-27T13:04	8	2108:6,7
+fi	kello {h} yöllä	night		2017-06-27T00:20	8	2108:6,7
+fi	huomenna kello {h} yöllä	night	1	2017-06-27T13:04	8	2108:6,7
+fi	kello {h} yöllä huomenna	night	1	2017-06-27T13:04	8	2108:6,7
+fi	perjantaina kello {h} yöllä	night	3	2017-06-27T13:04	8	2108:6,7
+fi	kello {h} yöllä perjantaina	night	3	2017-06-27T13:04	8	2108:6,7
 fi	kello {h} illalla	evening		2017-06-27T13:04		
 fi	kello {h} illalla	evening		2017-06-27T00:20		
 fi	huomenna kello {h} illalla	evening	1	2017-06-27T13:04		
 fi	kello {h} illalla huomenna	evening	1	2017-06-27T13:04		
 fi	perjantaina kello {h} illalla	evening	3	2017-06-27T13:04		
 fi	kello {h} illalla perjantaina	evening	3	2017-06-27T13:04		
-fi	klo {h} yöllä	night		2017-06-27T13:04	6,7,8	
-fi	klo {h} yöllä	night		2017-06-27T00:20	6,7,8	
-fi	huomenna klo {h} yöllä	night	1	2017-06-27T13:04	6,7,8	
-fi	klo {h} yöllä huomenna	night	1	2017-06-27T13:04	6,7,8	
-fi	perjantaina klo {h} yöllä	night	3	2017-06-27T13:04	6,7,8	
-fi	klo {h} yöllä perjantaina	night	3	2017-06-27T13:04	6,7,8	
+fi	klo {h} yöllä	night		2017-06-27T13:04	8	2108:6,7
+fi	klo {h} yöllä	night		2017-06-27T00:20	8	2108:6,7
+fi	huomenna klo {h} yöllä	night	1	2017-06-27T13:04	8	2108:6,7
+fi	klo {h} yöllä huomenna	night	1	2017-06-27T13:04	8	2108:6,7
+fi	perjantaina klo {h} yöllä	night	3	2017-06-27T13:04	8	2108:6,7
+fi	klo {h} yöllä perjantaina	night	3	2017-06-27T13:04	8	2108:6,7
 fi	klo {h} illalla	evening		2017-06-27T13:04		
 fi	klo {h} illalla	evening		2017-06-27T00:20		
 fi	huomenna klo {h} illalla	evening	1	2017-06-27T13:04		
 fi	klo {h} illalla huomenna	evening	1	2017-06-27T13:04		
 fi	perjantaina klo {h} illalla	evening	3	2017-06-27T13:04		
 fi	klo {h} illalla perjantaina	evening	3	2017-06-27T13:04		
-el	στις {h} τη νύχτα	night		2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} τη νύχτα	night		2017-06-27T00:20	1,2,3,4,5	
-el	αύριο στις {h} τη νύχτα	night	1	2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} τη νύχτα αύριο	night	1	2017-06-27T13:04	1,2,3,4,5	
-el	την παρασκευή στις {h} τη νύχτα	night	3	2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} τη νύχτα την παρασκευή	night	3	2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} το βράδυ	night		2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} το βράδυ	night		2017-06-27T00:20	1,2,3,4,5	
-el	αύριο στις {h} το βράδυ	night	1	2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} το βράδυ αύριο	night	1	2017-06-27T13:04	1,2,3,4,5	
-el	την παρασκευή στις {h} το βράδυ	night	3	2017-06-27T13:04	1,2,3,4,5	
-el	στις {h} το βράδυ την παρασκευή	night	3	2017-06-27T13:04	1,2,3,4,5	
-tr	saat {h} gece	night		2017-06-27T13:04	6,7,8	
-tr	saat {h} gece	night		2017-06-27T00:20	6,7,8	
-tr	yarın saat {h} gece	night	1	2017-06-27T13:04	6,7,8	
-tr	saat {h} gece yarın	night	1	2017-06-27T13:04	6,7,8	
-tr	cuma saat {h} gece	night	3	2017-06-27T13:04	6,7,8	
-tr	saat {h} gece cuma	night	3	2017-06-27T13:04	6,7,8	
+el	στις {h} τη νύχτα	night		2017-06-27T13:04		
+el	στις {h} τη νύχτα	night		2017-06-27T00:20		
+el	αύριο στις {h} τη νύχτα	night	1	2017-06-27T13:04		
+el	στις {h} τη νύχτα αύριο	night	1	2017-06-27T13:04		
+el	την παρασκευή στις {h} τη νύχτα	night	3	2017-06-27T13:04		
+el	στις {h} τη νύχτα την παρασκευή	night	3	2017-06-27T13:04		
+el	στις {h} το βράδυ	night		2017-06-27T13:04	6	2108:1,2,3,4,5
+el	στις {h} το βράδυ	night		2017-06-27T00:20	6	2108:1,2,3,4,5
+el	αύριο στις {h} το βράδυ	night	1	2017-06-27T13:04	6	2108:1,2,3,4,5
+el	στις {h} το βράδυ αύριο	night	1	2017-06-27T13:04	6	2108:1,2,3,4,5
+el	την παρασκευή στις {h} το βράδυ	night	3	2017-06-27T13:04	6	2108:1,2,3,4,5
+el	στις {h} το βράδυ την παρασκευή	night	3	2017-06-27T13:04	6	2108:1,2,3,4,5
+tr	saat {h} gece	night		2017-06-27T13:04		2108:6,7
+tr	saat {h} gece	night		2017-06-27T00:20		2108:6,7
+tr	yarın saat {h} gece	night	1	2017-06-27T13:04		2108:6,7
+tr	saat {h} gece yarın	night	1	2017-06-27T13:04		2108:6,7
+tr	cuma saat {h} gece	night	3	2017-06-27T13:04		2108:6,7
+tr	saat {h} gece cuma	night	3	2017-06-27T13:04		2108:6,7
 tr	saat {h} akşam	evening		2017-06-27T13:04		
 tr	saat {h} akşam	evening		2017-06-27T00:20		
 tr	yarın saat {h} akşam	evening	1	2017-06-27T13:04		
 tr	saat {h} akşam yarın	evening	1	2017-06-27T13:04		
 tr	cuma saat {h} akşam	evening	3	2017-06-27T13:04		
 tr	saat {h} akşam cuma	evening	3	2017-06-27T13:04		
-ko	{h}시 밤	night		2017-06-27T13:04	6,7,8	
-ko	{h}시 밤	night		2017-06-27T00:20	6,7,8	
-ko	내일 {h}시 밤	night	1	2017-06-27T13:04	6,7,8	
-ko	{h}시 밤 내일	night	1	2017-06-27T13:04	6,7,8	
-ko	금요일 {h}시 밤	night	3	2017-06-27T13:04	6,7,8	
-ko	{h}시 밤 금요일	night	3	2017-06-27T13:04	6,7,8	
+ko	{h}시 밤	night		2017-06-27T13:04	6	2108:7,8
+ko	{h}시 밤	night		2017-06-27T00:20	6	2108:7,8
+ko	내일 {h}시 밤	night	1	2017-06-27T13:04	6	2108:7,8
+ko	{h}시 밤 내일	night	1	2017-06-27T13:04	6	
+ko	금요일 {h}시 밤	night	3	2017-06-27T13:04	6	2108:7,8
+ko	{h}시 밤 금요일	night	3	2017-06-27T13:04	6	
 ko	{h}시 저녁	evening		2017-06-27T13:04		2108:5,9,10,11
 ko	{h}시 저녁	evening		2017-06-27T00:20		2108:5,9,10,11
 ko	내일 {h}시 저녁	evening	1	2017-06-27T13:04		2108:5,9,10,11
 ko	{h}시 저녁 내일	evening	1	2017-06-27T13:04		2108:5
 ko	금요일 {h}시 저녁	evening	3	2017-06-27T13:04		2108:5,9,10,11
 ko	{h}시 저녁 금요일	evening	3	2017-06-27T13:04		2108:5
-sq	në {h} të natës	night		2017-06-27T13:04	6,7,8	2108:2,3,4,5
-sq	në {h} të natës	night		2017-06-27T00:20	6,7,8	2108:9,10,11,12
-sq	nesër në {h} të natës	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11,12
-sq	në {h} të natës nesër	night	1	2017-06-27T13:04	6,7,8	2108:2,3,4,5,9,10,11,12
-sq	të premten në {h} të natës	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
-sq	në {h} të natës të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në {h} natën	night		2017-06-27T13:04	6,7,8	2108:2,3,4,5
-sq	në {h} natën	night		2017-06-27T00:20	6,7,8	2108:9,10,11,12
-sq	nesër në {h} natën	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11,12
-sq	në {h} natën nesër	night	1	2017-06-27T13:04	6,7,8	2108:2,3,4,5,9,10,11,12
-sq	të premten në {h} natën	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
-sq	në {h} natën të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
+sq	në {h} të natës	night		2017-06-27T13:04	8	2108:2,3,4,5,6,7
+sq	në {h} të natës	night		2017-06-27T00:20	8	2108:9,10,11,12
+sq	nesër në {h} të natës	night	1	2017-06-27T13:04	8	2108:9,10,11,12
+sq	në {h} të natës nesër	night	1	2017-06-27T13:04	8	2108:2,3,4,5,6,7,9,10,11,12
+sq	të premten në {h} të natës	night	3	2017-06-27T13:04	8	2108:9,10,11,12
+sq	në {h} të natës të premten	night	3	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në {h} natën	night		2017-06-27T13:04	8	2108:2,3,4,5,6,7
+sq	në {h} natën	night		2017-06-27T00:20	8	2108:9,10,11,12
+sq	nesër në {h} natën	night	1	2017-06-27T13:04	8	2108:9,10,11,12
+sq	në {h} natën nesër	night	1	2017-06-27T13:04	8	2108:2,3,4,5,6,7,9,10,11,12
+sq	të premten në {h} natën	night	3	2017-06-27T13:04	8	2108:9,10,11,12
+sq	në {h} natën të premten	night	3	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
 sq	në {h} të mbrëmjes	evening		2017-06-27T13:04		
 sq	në {h} të mbrëmjes	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
 sq	nesër në {h} të mbrëmjes	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
@@ -1049,18 +1049,18 @@ sq	nesër në {h} në mbrëmje	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,
 sq	në {h} në mbrëmje nesër	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 sq	të premten në {h} në mbrëmje	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 sq	në {h} në mbrëmje të premten	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} të natës	night		2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të natës	night		2017-06-27T00:20	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	nesër në orën {h} të natës	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të natës nesër	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	të premten në orën {h} të natës	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të natës të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën	night		2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën	night		2017-06-27T00:20	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	nesër në orën {h} natën	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën nesër	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	të premten në orën {h} natën	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
+sq	në orën {h} të natës	night		2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} të natës	night		2017-06-27T00:20	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	nesër në orën {h} të natës	night	1	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} të natës nesër	night	1	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	të premten në orën {h} të natës	night	3	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} të natës të premten	night	3	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} natën	night		2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} natën	night		2017-06-27T00:20	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	nesër në orën {h} natën	night	1	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} natën nesër	night	1	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	të premten në orën {h} natën	night	3	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
+sq	në orën {h} natën të premten	night	3	2017-06-27T13:04	8	2108:1,2,3,4,5,6,7,9,10,11,12
 sq	në orën {h} të mbrëmjes	evening		2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 sq	në orën {h} të mbrëmjes	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
 sq	nesër në orën {h} të mbrëmjes	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
@@ -1073,24 +1073,24 @@ sq	nesër në orën {h} në mbrëmje	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,
 sq	në orën {h} në mbrëmje nesër	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 sq	të premten në orën {h} në mbrëmje	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 sq	në orën {h} në mbrëmje të premten	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-hu	{h} órakor éjjel	night		2017-06-27T13:04	6,7,8	
-hu	{h} órakor éjjel	night		2017-06-27T00:20	6,7,8	
-hu	holnap {h} órakor éjjel	night	1	2017-06-27T13:04	6,7,8	
-hu	{h} órakor éjjel holnap	night	1	2017-06-27T13:04	6,7,8	
-hu	pénteken {h} órakor éjjel	night	3	2017-06-27T13:04	6,7,8	
-hu	{h} órakor éjjel pénteken	night	3	2017-06-27T13:04	6,7,8	
+hu	{h} órakor éjjel	night		2017-06-27T13:04		2108:6
+hu	{h} órakor éjjel	night		2017-06-27T00:20		2108:6
+hu	holnap {h} órakor éjjel	night	1	2017-06-27T13:04		2108:6
+hu	{h} órakor éjjel holnap	night	1	2017-06-27T13:04		2108:6
+hu	pénteken {h} órakor éjjel	night	3	2017-06-27T13:04		2108:6
+hu	{h} órakor éjjel pénteken	night	3	2017-06-27T13:04		2108:6
 hu	{h} órakor este	evening		2017-06-27T13:04		
 hu	{h} órakor este	evening		2017-06-27T00:20		
 hu	holnap {h} órakor este	evening	1	2017-06-27T13:04		
 hu	{h} órakor este holnap	evening	1	2017-06-27T13:04		
 hu	pénteken {h} órakor este	evening	3	2017-06-27T13:04		
 hu	{h} órakor este pénteken	evening	3	2017-06-27T13:04		
-hu	{h} óra éjjel	night		2017-06-27T13:04	6,7,8	
-hu	{h} óra éjjel	night		2017-06-27T00:20	6,7,8	
-hu	holnap {h} óra éjjel	night	1	2017-06-27T13:04	6,7,8	
-hu	{h} óra éjjel holnap	night	1	2017-06-27T13:04	6,7,8	
-hu	pénteken {h} óra éjjel	night	3	2017-06-27T13:04	6,7,8	
-hu	{h} óra éjjel pénteken	night	3	2017-06-27T13:04	6,7,8	
+hu	{h} óra éjjel	night		2017-06-27T13:04		2108:6
+hu	{h} óra éjjel	night		2017-06-27T00:20		2108:6
+hu	holnap {h} óra éjjel	night	1	2017-06-27T13:04		2108:6
+hu	{h} óra éjjel holnap	night	1	2017-06-27T13:04		2108:6
+hu	pénteken {h} óra éjjel	night	3	2017-06-27T13:04		2108:6
+hu	{h} óra éjjel pénteken	night	3	2017-06-27T13:04		2108:6
 hu	{h} óra este	evening		2017-06-27T13:04		
 hu	{h} óra este	evening		2017-06-27T00:20		
 hu	holnap {h} óra este	evening	1	2017-06-27T13:04		
