@@ -207,6 +207,17 @@ def _is_second_number(tokens: Tuple[Token, ...], second: int,
                 or before in words.get("between", ()))
 
 
+def _has_other_clock(tokens: Tuple[Token, ...], hour: int,
+                     spec: LangSpec) -> bool:
+    """Whether the text has another "at" and an hour, or an "and" and an hour
+    directly behind the clock at ``hour``."""
+    words = spec.connectors
+    return any(i != hour and _hour_said(token) is not None
+               and (before.text in words.get("at", ())
+                    or i == hour + 2 and before.text in words.get("and", ()))
+               for i, (before, token) in enumerate(zip(tokens, tokens[1:]), 1))
+
+
 def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
                   spec: LangSpec) -> bool:
     """Whether the night phrase ``tokens[start:end]`` stands directly behind a
@@ -216,9 +227,10 @@ def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
     A count is no clock (cs "za 2 hodiny v noci", "jednou v noci",
     bg "преди 2 часа през нощта"), a phrase
     that opens the next clause belongs to it (cs "přijď ve 2, v noci nespím"),
-    two numbers are two clocks or a clock with minutes (cs "v 9 a 11 v noci",
-    bg "в 10 без 5 през нощта"), and the ordinal behind a weekday is a date
-    (sk "v piatok piateho v noci")."""
+    a phrase before one of two clocks sets neither
+    (cs "v noci ve 2 a v 6 ráno"), two numbers are two clocks or a clock with minutes (cs "v 9 a 11 v noci",
+    bg "в 10 без 5 през нощта"), and a number behind a month or an ordinal
+    behind a weekday is a date (sk "v piatok piateho v noci")."""
     if tokens[start].char_start is None:  # lent by the other end of a range
         return True
     words = spec.connectors
@@ -231,12 +243,8 @@ def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
         first += 1
     if end < first < len(tokens) and not tokens[end].break_before \
             and _hour_said(tokens[first]) is not None:
-        hour = start - 2  # "v 9 a v noci v 11" is two clocks
-        if hour > 0 and tokens[hour].text in words.get("oclock", ()):
-            hour -= 1
-        second = (hour >= 0 and tokens[start - 1].text in words.get("and", ())
-                  and _hour_said(tokens[hour]) is not None)
-        return _hour_said(tokens[first]) in hours and not second
+        return (_hour_said(tokens[first]) in hours
+                and not _has_other_clock(tokens, first, spec))
     hour = start - 1
     if hour > 0 and tokens[hour].text in words.get("oclock", ()):
         hour -= 1
@@ -249,8 +257,9 @@ def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
             hour -= 2  # bg "десет и половина през нощта"
     return (hour >= 0 and not counted
             and not _is_second_number(tokens, hour, spec)
-            and not (hour and tokens[hour].ordinal
-                     and tokens[hour - 1].text in spec.weekdays)
+            and not (hour and (tokens[hour - 1].text in spec.months
+                               or tokens[hour].ordinal
+                               and tokens[hour - 1].text in spec.weekdays))
             and _hour_said(tokens[hour]) in hours
             and not opens_clause(tokens, start, end))
 
@@ -557,6 +566,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
                                  text, spec)
+    if any(t.text in spec.zone_words for t in tokens):
+        tokens = tuple(replace(t, zone_said=True) for t in tokens)
     return attach(tokens, text, spec.number_lang or spec.lang)
 
 
