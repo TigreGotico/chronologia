@@ -37,9 +37,10 @@ from numtag import spell
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex, run_extent
-from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, COUNT, DAY, MONTH,
-                                          PERIOD_LIMIT, UNIT_LIMIT, VETO, YEAR,
-                                          YEARS, Claims, DateWords, Takers,
+from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, CLOCK_UNIT_COUNT, COUNT,
+                                          DAY, MONTH, PERIOD_LIMIT, UNIT_LIMIT,
+                                          VETO, YEAR, YEARS, Claims, DateWords,
+                                          Takers,
                                           count_words, fold, limit_after,
                                           locale_words, mention_end,
                                           mention_number, numbers_in_place,
@@ -54,7 +55,7 @@ _SCOPES = frozenset(w.split()[-1] for w in locale_words("vi", "scope_unit_"))
 #: The first word of each unit noun: "thế" of "thế kỷ".
 _UNITS = frozenset(w.split()[0] for w in locale_words("vi", "unit_"))
 _ORDINAL, _YEAR, _MONTH, _DAY = "thứ", "năm", "tháng", "ngày"
-_HOUR, _MINUTE, _WEEK = "giờ", "phút", "tuần"
+_HOUR, _MINUTE, _SECOND, _WEEK = "giờ", "phút", "giây", "tuần"
 _DIRECTIONS = locale_words("vi", "marker_past.", "marker_last.",
                            "marker_future.", "marker_next.")
 #: The units that a direction word makes one period: "tuần trước", last week.
@@ -81,6 +82,7 @@ _TAKERS = Takers(
     },
     after={
         **dict.fromkeys(_UNITS, BIG_COUNT),              # một nghìn tuần
+        **dict.fromkeys((_HOUR, _MINUTE, _SECOND), CLOCK_UNIT_COUNT),
         _YEAR: COUNT,                                    # hai triệu năm
         **dict.fromkeys(locale_words("vi", "named_day_"), VETO),  # ngày mai
         **dict.fromkeys(_WORDS.fractions, CLOCK),        # hai rưỡi
@@ -88,6 +90,9 @@ _TAKERS = Takers(
         f"{_YEAR} trước": COUNT,                         # hai triệu năm trước
         # "năm giờ" is five hours: "trả hai triệu năm giờ chiều"
         **{f"{_YEAR} {unit}": UNIT_LIMIT - 1 for unit in _UNITS},
+        # "ngày hôm qua" is yesterday, "tuần này" this week
+        f"{_DAY} hôm": PERIOD_LIMIT - 1,
+        **{f"{unit} này": PERIOD_LIMIT - 1 for unit in _UNITS},
     },
     months=_MONTHS,
     before_direction={
@@ -121,8 +126,8 @@ def _tens_after_scale(tokens: Tuple[Token, ...], start: int, end: int
 
     A zero in the hundreds is spoken "không trăm": 10,055 is "mười nghìn không
     trăm năm mươi lăm" (Wikipedia, "Vietnamese numerals").  So tens straight
-    after "nghìn" or "triệu" are a number of their own.  Only a year drops the
-    zero: "hai nghìn mười"."""
+    after "nghìn" or "triệu" are a number of their own.  A year drops the
+    zero: "hai nghìn mười", "ba nghìn mười trước công nguyên"."""
     half = tokens[end - 1].text in _WORDS.fractions
     texts = [t.text for t in tokens[start:end - half]]
     tens = max((k + 1 for k, text in enumerate(texts)
@@ -130,6 +135,7 @@ def _tens_after_scale(tokens: Tuple[Token, ...], start: int, end: int
     value = int(mention_number(tokens[start].mention))
     if (not 0 < tens < len(texts) or "trăm" in texts[tens:]
             or value % 1000 not in range(10, 100) or value in YEARS
+            or _before_christ(tokens, end)
             or limit_after(tokens, end - half, _TAKERS) <= 0):
         return ()
     first = start + tens
