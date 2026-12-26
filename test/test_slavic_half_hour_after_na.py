@@ -52,10 +52,18 @@ def test_half_hour(lang, text, start, rest):
     ("ru", "созвон на половину девятого утра по Киеву"),
     ("ru", "созвон на половину девятого по Киеву"),
     ("ru", "по московскому времени на половину девятого утра"),
+    ("ru", "созвон на половину седьмого вечера мск"),
+    ("be", "а палове восьмай раніцы па мінскім часе"),
     ("uk", "пів сьомого класу"),
 ])
 def test_half_of_a_thing_is_no_clock(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
+
+
+@pytest.mark.parametrize("text", ["у палове мая", "у першай палове мая"])
+def test_the_half_of_a_month_is_no_clock(text):
+    r = extract_timespan(text, "be", ANCHOR)
+    assert (r.span.start.month, r.span.start.day, r.span.start.hour) == (5, 1, 0)
 
 
 def test_a_day_of_the_month_after_na():

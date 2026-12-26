@@ -1,6 +1,10 @@
-# The words of a time zone up to three words behind one of
-# clause_zone_lead.voc: "па мінскім часе", "у часавым поясе Мінска".
+# The preposition and the words that can name a time zone: "па Маскве",
+# "мінскага часу", "у часавым поясе Мінска".  The zone is not read, so an hour
+# after "на" gives no clock beside them.
+па
+час
+часу
 часе
+пояс
+пояса
 поясе
-мінску
-грынвічы

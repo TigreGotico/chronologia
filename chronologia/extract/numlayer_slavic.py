@@ -198,30 +198,16 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
 _RU_HALF_UNITS = frozenset({"часа", "минуты", "дня", "недели"})
 
 
-# The words that no hour stands before, and the words of a time zone.  "дня"
-# after the hour is the afternoon: "на половину третьего дня" is 14:30.
+# The words that no hour stands before.  "дня" after the hour is the afternoon:
+# "на половину третьего дня" is 14:30.
 _RU_NOT_AFTER_HALF = locale_words("ru", "unit_", "month_") - {"дня"}
-_RU_ZONE_LEADS = locale_words("ru", "clause_zone_lead")
-_RU_ZONE_WORDS = locale_words("ru", "clause_zone_word")
-_RU_DAY_PARTS = locale_words("ru", "clock_meridiem_")
-
-
-def _ru_zone_near(tokens: Tuple[Token, ...], start: int, end: int) -> bool:
-    """Whether a zone in words stands near ``tokens[start:end]``: "по Киеву"
-    right behind it, or "по московскому времени" on either side."""
-    end += end < len(tokens) and tokens[end].text in _RU_DAY_PARTS
-    near = tokens[max(0, start - 5):end + 6]
-    return (end < len(tokens) and tokens[end].text in _RU_ZONE_LEADS
-            or any(t.text in _RU_ZONE_LEADS
-                   and any(w.text in _RU_ZONE_WORDS for w in near[i + 1:i + 4])
-                   for i, t in enumerate(near)))
 
 
 def _ru_half_after_na(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Read the accusative "половину" as the clock fraction "половина" between
     "на" and an ordinal hour: "на половину седьмого" is 6:30.  Anywhere else
-    it is the half of a thing or a length: "половину дня" is 12 hours.  An
-    hour next to a zone in words stays unread, because the zone is not read."""
+    it is the half of a thing or a length: "половину дня" is 12 hours.  A
+    zone in words is not read, so a text that can name one keeps its words."""
     for i in range(1, len(tokens) - 1):
         t, hour = tokens[i], tokens[i + 1]
         if (t.text != "половину" or tokens[i - 1].text != "на"
@@ -232,7 +218,7 @@ def _ru_half_after_na(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         if (read is None or not read.ordinal or not 1 <= read.value <= 12
                 or i + 2 < len(tokens) and not tokens[i + 2].break_before
                 and tokens[i + 2].text in _RU_NOT_AFTER_HALF
-                or _ru_zone_near(tokens, i - 1, i + 2)):
+                or t.zone_said):
             continue
         half = replace(t, text="половина", mention=None)
         return tokens[:i] + (half,) + tokens[i + 1:]

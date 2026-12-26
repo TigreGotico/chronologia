@@ -1669,6 +1669,11 @@ class ConstructionMatcher:
         if (raw in self._alone_orders and not (opens and closes)
                 and (opens or not self._clock_lead(tokens, hour))):
             return False
+        # A zone in words is not read, and the clock without it is wrong:
+        # "на 6 вечера по Киеву".
+        if ((raw in _PART_OF_DAY_ORDERS or raw == "na HOUR")
+                and tokens[start].zone_said):
+            return False
         if (raw in _PART_OF_DAY_ORDERS
                 and not self._part_of_day_hour(tokens, start, end, hour,
                                                slots["MERIDIEM"])):
@@ -1708,15 +1713,6 @@ class ConstructionMatcher:
         # "дзесяць хвілін на восьмую раніцы" has minutes before the hour
         if start and (tokens[start - 1].text in spec.clock_fractions
                       or spec.units.get(tokens[start - 1].text) == "minute"):
-            return False
-        # a zone in words is not read, and the clock without it is wrong:
-        # "на 6 утра по Киеву", "по московскому времени на 6 утра"
-        near = tokens[max(0, start - 5):end + 6]
-        if (end < len(tokens) and tokens[end].text in spec.zone_leads
-                or any(t.text in spec.zone_leads
-                       and any(w.text in spec.zone_words
-                               for w in near[i + 1:i + 4])
-                       for i, t in enumerate(near))):
             return False
         # "дев'яту" is two tokens, so only its mention has the word
         said = token.spelled or (token.mention.text if token.mention else "")

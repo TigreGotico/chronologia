@@ -21,6 +21,7 @@ Three passes compose, in the order the Slavic family established:
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Callable, Dict, Tuple
 
 from chronologia.extract.model import Token
@@ -220,7 +221,16 @@ def _compose(*passes: Callable) -> Callable:
     return run
 
 
-fold_be = _compose(_year_adverb_split,
+def _half_after_a(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Read the locative "палове" as the clock fraction "палова": "А палове
+    восьмай раніцы ў нашым аддзеле міліцыі мы бачым дакументы" (Tatoeba).  A
+    zone in words is not read, so a text that can name one keeps its words."""
+    return tuple(replace(t, text="палова") if t.text == "палове"
+                 and not t.zone_said else t for t in tokens)
+
+
+fold_be = _compose(_half_after_a,
+                   _year_adverb_split,
                    _day_rewrite(_DAY_BE, _TENS_BE),
                    _rewrite(_ORD_BE),
                    _make_fold_be(),
