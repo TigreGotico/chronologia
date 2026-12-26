@@ -5382,8 +5382,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "concert at 9pm on june 5 and june 6": the one clock joins the date that
-    # touches it, and the other dates are left over.  A range word anywhere in
+    # "concert at 9pm on june 5 and june 6": the one clock joins the one date
+    # that it touches, and the other dates are left over.  A clock that touches
+    # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
     # the sentence leaves the clock to the range readers
     if len(clocks) == 1 and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
@@ -5400,13 +5401,16 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                            key=lambda part: part[0].span)
             group = parts[:1]
             for prev, part in zip(parts, parts[1:]):
-                if (_part_kind(part) in map(_part_kind, group)
-                        or not _adjacent(prev[0], part[0])
+                if (not _adjacent(prev[0], part[0])
                         or not _same_sentence(prev[0], part[0])
                         # "friday, at 9pm on june 6"
                         or "clock_time" in (_part_kind(prev), _part_kind(part))
                         and any(tokens[i].break_before for i in range(
                             prev[0].span[1], part[0].span[0] + 1))):
+                    break
+                if _part_kind(part) in map(_part_kind, group):
+                    if _part_kind(prev) in ("clock_time", "daypart_ref"):
+                        group = []
                     break
                 group.append(part)
             kinds = set(map(_part_kind, group))

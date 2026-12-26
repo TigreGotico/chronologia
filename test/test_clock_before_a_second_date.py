@@ -113,6 +113,17 @@ def test_the_day_of_the_second_date_is_no_minute(lang, text, day):
     _is_day(extract_timespan(text, lang, ANCHOR), day)
 
 
+@pytest.mark.parametrize("text,day,left_over", [
+    ("today at 5 tomorrow", _june(1), "at 5 tomorrow"),
+    ("june 5 at 9pm june 6", _june(5), "at 9pm june 6"),
+    ("good friday at 9am tomorrow", datetime(2027, 3, 26), "at 9am tomorrow"),
+])
+def test_a_clock_that_touches_two_dates_joins_none(text, day, left_over):
+    got = extract_timespan(text, "en", ANCHOR)
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        day, day + timedelta(days=1), left_over)
+
+
 def test_a_year_belongs_to_its_date():
     _is_clock(extract_timespan("at 9pm on june 5, 2027 and june 6, 2028", "en", ANCHOR),
               datetime(2027, 6, 5, 21))
