@@ -1903,7 +1903,7 @@ def _range_words(rec, consumed, ctx, text, lang, anchor):
         if t.index in held:
             rest[t.char_start:t.char_end] = " " * (t.char_end - t.char_start)
     rest = "".join(rest)
-    got = read(rest, lang, anchor, first=True)
+    got = read(rest, lang, anchor or datetime.now(), first=True)
     if not got or got[0].kind != "span" or None in (got[0].left, got[0].right):
         return frozenset(), frozenset(), None
     span = got[0]
@@ -1947,6 +1947,8 @@ def _ground_until(rec, text, ctx, lang, anchor):
             stripped = " ".join(text.split()[k:])
             break
     # the until word is the cue that keeps a homograph date word ("bis August")
+    # no anchor means now, as in extract_timespan
+    anchor = anchor or datetime.now()
     readings = reading.read(stripped, lang, anchor, first=True, endpoint=True)
     if not readings:
         return None
