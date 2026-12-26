@@ -465,7 +465,7 @@ Turning "three" into `3` is a separate, specialised job. Two kinds of number fol
 
 Most languages read their numbers through [numtag](https://github.com/TigreGotico/numtag). numtag keeps one lexicon file per language, with the source of every rule inside the file. A language reads through numtag when it has an entry in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. A numtag lexicon alone is not enough.
 
-The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `ko`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
+The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `is`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
 
 **To read your language through numtag:** first make sure numtag ships a lexicon for it. Adding one is described in numtag's [adding-a-language guide](https://github.com/TigreGotico/numtag/blob/dev/docs/adding-a-language.md). Then add the language to `NUMTAG_LANGS` and add a `number_fold` object to its `lang.json` (compare `locale/ms/lang.json`).
 

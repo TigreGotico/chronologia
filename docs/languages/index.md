@@ -107,7 +107,7 @@ python tools/language_support.py write
 | [Indonesian](id.md) | id | id | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Irish](ga.md) | ga | ga | numfold_irish | yes | yes | partial | yes | yes | partial | no | no | not measured |
 | [Japanese](ja.md) | ja | ja | numtag | partial | partial | partial | partial | no | no | no | no | no |
-| [Korean](ko.md) | ko | ko | numfold_korean | yes | yes | yes | yes | no | no | no | no | not measured |
+| [Korean](ko.md) | ko | ko | numtag | yes | yes | yes | yes | no | no | no | no | not measured |
 | [Latvian](lv.md) | lv | lv | numfold_latvian | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Lithuanian](lt.md) | lt | lt | numfold_baltic | yes | yes | partial | yes | yes | partial | no | no | no |
 | [Macedonian](mk.md) | mk | mk | numfold_macedonian | yes | yes | partial | yes | partial | partial | no | no | not measured |
