@@ -3,5 +3,4 @@
 # "good evening" and "good night".
 # The tokenizer writes "après-midi" with a space.
 bon après midi
-bon matin
 bonne nuit
