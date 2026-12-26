@@ -2,6 +2,8 @@
 # "київського часу", "у часовому поясі Києва".  The zone is not read, so an hour
 # after "на" or "близько" gives no clock beside them.
 за
+мск
+msk
 час
 часу
 часом

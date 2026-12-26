@@ -1643,6 +1643,15 @@ def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
                 not in ("year", "month")))
 
 
+def part_of_day_clock(tokens, match, spec) -> bool:
+    """A clock after "на", "к" or "около": "на 6 вечера"."""
+    leads = frozenset().union(*(spec.connectors.get(k, ())
+                                for k in ("na", "by", "hour_approx")))
+    return (bool(spec.counted_meridiems)
+            and match.construction == "clock_time"
+            and tokens[match.span[0]].text in leads)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1676,6 +1685,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _persistive_today_veto(tokens, match, spec)
             or _persistive_until_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
+            # "с понедельника до пятницы на 7 утра" does not end at 7
+            or (endpoint and part_of_day_clock(tokens, match, spec))
             or _interjection_weekday_veto(tokens, match, spec)
             or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
