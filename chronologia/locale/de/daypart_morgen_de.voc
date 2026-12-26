@@ -11,3 +11,7 @@ früh
 # (Papers: spoken-date-time/dwds_morgens.txt, 04/2026).
 in der früh
 in der frühe
+# The whole phrase, because "morgen" alone is the day after today: Duden,
+# "morgens": "zur Zeit des Morgens; am Morgen", "um sieben Uhr morgens"
+# (https://www.duden.de/rechtschreibung/morgens).
+am morgen

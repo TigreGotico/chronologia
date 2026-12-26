@@ -25,7 +25,8 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
-from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
+from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
+                                          pretokens, require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
@@ -614,6 +615,24 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         return (hour.index > 1 and tokens[hour.index - 1].text in spec.clock_dirs
                 and tokens[hour.index - 2].text in spec.clock_fractions)
 
+    # "cuartos" beside the "cuarto" of a clock
+    clock_values = {v for word, v in fracs.items() if word in spec.clock_fractions}
+    plural_fractions = {word for word, v in fracs.items()
+                        if v in clock_values and word not in spec.clock_fractions}
+
+    def _hour_before_fraction(number, fraction):
+        # "a las cinco, media hora" and "a las cinco media hora" are half an
+        # hour.  With no comma, a plural of the fraction or of its unit makes
+        # the number a count ("a tres cuartos de hora", "à trois demi-heures"),
+        # and so does a part of the unit ("klockan tre kvart timme").
+        unit = tokens[fraction.index + 1].text if fraction.index + 1 < n else None
+        return fraction.break_before or (
+            fraction.text not in plural_fractions
+            and unit not in plurals
+            and number.value * fracs[fraction.text] >= 1
+            and number.index > 0
+            and tokens[number.index - 1].text in at_words)
+
     list_words = and_words | {"-", "\u2013"} | {
         words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
         if len(words) == 1}
@@ -751,6 +770,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 # a fraction word right after the count multiplies it: "three
                 # quarters (of an hour)", "eine viertel stunde" (a quarter hour)
                 if count is not None and j < n and tokens[j].text in fracs:
+                    if _hour_before_fraction(count_tok, tokens[j]):
+                        i = j
+                        continue
                     count, j = count * fracs[tokens[j].text], j + 1
             elif tokens[j].text in fracs:
                 if _of_a_clock(j):
@@ -1436,6 +1458,8 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
             # looks adjacent: check the char gap for a literal "." first (see ``_sentence_period_between``).
             if _sentence_period_between(tokens, lo_span[1] - 1, hi_span[0], text):
                 adjacent = False
+        if opens_after_night(prev[0], nxt[0], tokens, spec):
+            adjacent = False
         if adjacent:
             # Cap the cluster to what _compose can fuse: at most one of each role (clock/daypart/weekday/date).
             # Two unrelated date references ("friday next week") would silently lose one, so keep them separate.
