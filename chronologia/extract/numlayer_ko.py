@@ -18,6 +18,7 @@ a date phrase decides:
   All the numeral words before the counter are one number, or none.
 * 반 after a length is the half of its unit: "한 시간 반" is 90 minutes.
   반 is also a school class, so it stays a word before a person: "반 친구".
+  A spelled count of 시간 or 달 before another word with 반 is not read.
 
 Sources: Wikipedia, "Korean numerals"
 (https://en.wikipedia.org/wiki/Korean_numerals), for the series of the hours,
@@ -32,7 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from numtag import Form, spell, tag_numbers
 
@@ -49,10 +50,17 @@ _POWERS = "십백천만억조"
 _HALF = "반"
 #: The units of a length that 반 halves.  No source gives "일주일 반".
 _LENGTHS = frozenset({"시간", "달", "개월", "주", "년"})
-#: 반 with a suffix, a particle or the copula written onto it: "한 시간
-#: 반짜리 알람", "한 시간 반이면 돼".
-_HALF_WORD = re.compile("반(짜리|쯤|정도|가량|동안|만|간|씩|째|을|은|의|도"
-                        "|으로|이\\w*|인데|입니다|였\\w*)?")
+#: 반 with the endings written onto it: a suffix, then a particle or the copula
+#: ("반짜리를", "반쯤이면", "반보다", "반인데요").  The particles of
+#: :data:`_PARTICLES` are cut off before.
+_HALF_WORD = re.compile(
+    "반(?:(?:짜리|쯤|정도|가량|동안|만|간|씩|째)"
+    r"(?:[을를은는이가의도만에면야]|이\w+|인\w*|입니\w*|으?로\w?)?"
+    "|[을은의도요과]|하고|보다|처럼|만큼|에서|(?:까지|부터|밖에|에|으로)[는도]|으로"
+    r"|이\w*|인|인데\w*|인가\w*|인지\w*|일까\w*|입니\w*|였\w*)?")
+#: The spelled lengths that are read only when a word with 반 after them is the
+#: half.  "한 시간 반복" and an ending that is not above leave no wrong hour.
+_STRICT_LENGTHS = frozenset({"시간", "달"})
 #: The persons of a school class: "반 친구" is a classmate.
 _CLASS_NOUNS = ("친구", "아이", "애들", "학생", "대표", "담임")
 #: at, from, until, every, only: written onto the noun before them.
@@ -180,10 +188,10 @@ def _number(run: List[Token], counter: str) -> Tuple[int, Optional[Token]]:
     return end, None
 
 
-def _halves(tokens: Tuple[Token, ...], i: int) -> bool:
+def _halves(tokens: Sequence[Token], i: int) -> bool:
     """Is ``tokens[i]`` the half of the unit before it?"""
     return (_HALF_WORD.fullmatch(tokens[i].text) is not None
-            and not (i + 1 < len(tokens)
+            and not (tokens[i].text == _HALF and i + 1 < len(tokens)
                      and tokens[i + 1].text.startswith(_CLASS_NOUNS)))
 
 
@@ -212,8 +220,12 @@ def _add_halves(tokens: List[Token]) -> List[Token]:
 def fold_ko(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The Korean number fold."""
     out: List[Token] = []
-    for tok in _split(tokens):
-        if tok.text in _COUNTERS and out and (
+    words = _split(tokens)
+    for i, tok in enumerate(words):
+        other = (tok.text in _STRICT_LENGTHS and i + 1 < len(words)
+                 and words[i + 1].text.startswith(_HALF)
+                 and not _halves(words, i + 1))
+        if tok.text in _COUNTERS and not other and out and (
                 not out[-1].is_number or out[-1].mention is not None):
             start, number = _number(out, tok.text)
             if number is not None:

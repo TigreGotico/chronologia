@@ -1,11 +1,16 @@
 """Durations, and the words that are counters rather than calendar labels."""
+from datetime import datetime
+
 import pytest
 
 from chronologia import extract_duration
 
+#: No leap day falls in the year after it.
+ANCHOR = datetime(2026, 11, 22, 9)
 
-def dur(text):
-    return extract_duration(text, "ko")
+
+def dur(text, anchor=None):
+    return extract_duration(text, "ko", anchor=anchor)
 
 
 @pytest.mark.parametrize("text,seconds", [
@@ -61,6 +66,7 @@ def test_ban_adds_half_of_the_unit_before_it(text, seconds, rest):
 @pytest.mark.parametrize("ending", [
     "짜리", "쯤", "정도", "가량", "동안", "만", "만에", "간", "씩", "째", "을", "은", "의", "도", "으로", "에", "까지",
     "부터", "밖에", "이", "이나", "이야", "이면", "이라서", "이었어", "이에요", "인데", "입니다", "였어",
+    "쯤이면", "쯤은", "쯤이에요", "정도면", "짜리를", "짜리로", "동안은", "인데요", "인", "인가요", "보다", "요", "까지는", "에서",
 ])
 def test_ban_takes_a_suffix_a_particle_or_the_copula(ending):
     """The half counts, and the ending stays in the remainder."""
@@ -69,14 +75,22 @@ def test_ban_takes_a_suffix_a_particle_or_the_copula(ending):
     assert r[1].replace(" ", "") == f"{ending}돼"
 
 
-@pytest.mark.parametrize("text,seconds,rest", [
-    ("한 시간 반 친구 만나", 3600, "반 친구 만나"),
-    ("두 시간 반 아이들", 7200, "반 아이들"),
-    ("한 시간 반장 회의", 3600, "반장 회의"),
-    ("한 시간 반바지", 3600, "반바지"),
-    *((f"한 시간 {w}", 3600, w) for w in ("반복", "반대", "반대로", "반납", "반찬", "반장", "반장이 말했어", "반팔")),
-])
-def test_ban_of_another_word_adds_nothing(text, seconds, rest):
-    """반(班) is a school class, and 반장, 반복 and 반찬 are other words."""
-    r = dur(text)
-    assert (r[0].total_seconds(), r[1]) == (seconds, rest)
+@pytest.mark.parametrize("word", [
+    "반 친구 만나", "반 아이들", "반장 회의", "반바지", "반복", "반복해", "반대", "반대로", "반납",
+    "반찬", "반장", "반장이 말했어", "반팔"])
+def test_a_spelled_length_before_another_word_with_ban_is_not_read(word):
+    """반(班) is a school class, and 반장, 반복 and 반찬 are other words.  No
+    length is safer than an hour for an ending of the half that is not known."""
+    assert dur(f"한 시간 {word}") is None
+    assert dur(f"두 달 {word}", ANCHOR) is None
+
+
+def test_half_with_an_ending_before_a_person():
+    """Only bare 반 can be the school class of the person after it."""
+    assert dur("한 시간 반쯤 친구 만났어")[0].total_seconds() == 5400
+
+
+def test_other_lengths_before_another_word_with_ban():
+    """The digit forms and 년 keep their length."""
+    assert dur("1시간 반복")[0].total_seconds() == 3600
+    assert dur("일 년 반복", ANCHOR)[0].days == 365
