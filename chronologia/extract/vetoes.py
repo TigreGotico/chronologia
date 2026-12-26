@@ -1590,6 +1590,36 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
+def _greeting_veto(tokens, match, spec) -> bool:
+    """True for a reading that takes a word of a greeting or a farewell of
+    ``marker_greeting.voc``: "good night, tomorrow at 9" names no night.
+
+    The phrase greets at the start of the text or after a break, and at the
+    end of a clause directly behind a reading ("tomorrow at 9 good night").
+    Everywhere else it names the part of the day ("a good night at 9").
+    """
+    b, e = match.span
+    words = [t.text for t in tokens]
+    for phrase in spec.connectors.get("greeting", ()):
+        size = phrase.count(" ") + 1
+        for i in range(max(0, b - size + 1), e):
+            # one token can hold two words (fr "après midi")
+            stop = next((j for j in range(i + 1, i + size + 1)
+                         if " ".join(words[i:j]) == phrase), 0)
+            if stop > b and (i == 0 or tokens[i].break_before
+                             or (stop == len(tokens) or tokens[stop].break_before)
+                             and _reading_ends(tokens[:i], spec)):
+                return True
+    return False
+
+
+def _reading_ends(tokens, spec) -> bool:
+    """Whether a reading ends with the last of ``tokens``."""
+    from chronologia.extract.timespan import _timespan_engine
+    return any(m.span[1] == len(tokens)
+               for m in _timespan_engine(spec.lang).matcher.match(tokens))
+
+
 def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
     """True when the number after a BC mark counts another unit than the year:
     "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
@@ -1647,6 +1677,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _persistive_until_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _interjection_weekday_veto(tokens, match, spec)
+            or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
             or _stranded_year_veto(tokens, match, spec)
