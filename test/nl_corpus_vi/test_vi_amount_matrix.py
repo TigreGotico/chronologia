@@ -192,3 +192,27 @@ def test_a_thousand_and_ten_has_its_zero_hundred():
 
 def test_a_spelled_year_keeps_its_tens():
     assert start("hai nghìn mười").year == 2010
+
+
+def test_tens_after_a_thousand_are_a_year_before_christ():
+    span, rest = parse("ba nghìn mười trước công nguyên")
+    assert (span.start.year, rest) == (1 - 3010, "")
+
+
+@pytest.mark.parametrize("text", [
+    "trả năm nghìn ngày hôm qua", "vé năm nghìn tuần này", "trả hai nghìn tháng này"])
+def test_thousands_count_no_named_period(text):
+    assert extract_duration(text, "vi", anchor=ANCHOR) is None
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("tuổi thọ một trăm nghìn giờ", 100000 * 3600), ("chín trăm nghìn phút", 900000 * 60),
+    ("chín trăm nghìn giây", 900000)])
+def test_hundreds_of_thousands_of_hours_are_a_length(text, seconds):
+    assert extract_duration(text, "vi", anchor=ANCHOR).duration.total_seconds() == seconds
+
+
+def test_ten_after_three_thousand_is_a_number_of_its_own():
+    """3010 days are "ba nghìn không trăm mười ngày"."""
+    assert extract_duration("ba nghìn mười ngày", "vi", anchor=ANCHOR).duration.days == 10
+    assert extract_duration("ba nghìn không trăm mười ngày", "vi", anchor=ANCHOR).duration.days == 3010

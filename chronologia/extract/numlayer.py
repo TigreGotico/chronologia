@@ -374,9 +374,10 @@ def withhold_split_counts(tokens: Tuple[Token, ...], units: Collection[str],
 #: A count or a rank: "ba ngày", "thứ hai".
 COUNT = float("inf")
 YEAR, MONTH, DAY, CLOCK = 9999, 12, 31, 59
-#: A count of a unit other than years.  Nobody counts 100,000 of them, so
-#: "hai triệu tuần này" is an amount and this week.
-BIG_COUNT = 99_999
+#: A count of days, weeks, months or centuries, and a count of hours, minutes
+#: or seconds.  Nobody counts more of them, so "hai triệu tuần này" is an amount
+#: and this week, but a lamp lasts "một trăm nghìn giờ".
+BIG_COUNT, CLOCK_UNIT_COUNT = 99_999, 999_999
 #: No slot: the "ngày" of "ngày mai" (tomorrow) counts nothing.
 VETO = -1
 #: No slot, but the range of the years.  After a month a larger number is an

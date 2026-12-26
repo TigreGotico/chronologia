@@ -35,7 +35,7 @@ assert extract_recurrence("next friday", "en") is None
 
 The return is a `RecurrenceResult`, a named 2-tuple. Unpack it as `recurrence, remainder`, index it (`[0]`/`[1]`), or read `result.recurrence` / `result.remainder`.
 
-**Every working day** is a weekly rule for Monday to Friday. The words come from `marker_weekday.voc`, and an entry can have more than one word:
+**Every working day** is a weekly rule for the days outside the weekend of the locale: Monday to Friday in most locales, Sunday to Thursday in Hebrew and Arabic, Saturday to Wednesday in Persian. The words come from `marker_weekday.voc`, and an entry can have more than one word:
 
 ```python
 workweek = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
@@ -45,6 +45,11 @@ for lang, phrase in [("en", "every weekday"), ("en", "every working day"),
                      ("gl", "cada día laborable"), ("fr", "tous les jours de semaine")]:
     assert extract_recurrence(phrase, lang)[0].to_string() == workweek
 
+assert extract_recurrence("כל יום עבודה", "he")[0].to_string() == (
+    "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,SU")
+assert extract_recurrence("هر روز کاری", "fa")[0].to_string() == (
+    "FREQ=WEEKLY;BYDAY=MO,TU,WE,SA,SU")
+
 # a count of a multi-word working-day noun steps over the weekend, and RFC 5545
 # has no part for that; the one-word class noun keeps its interval reading
 assert extract_recurrence("cada 3 días laborables", "es") is None
@@ -52,7 +57,7 @@ assert extract_recurrence("every other weekday", "en")[0].to_string() == (
     "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR")
 ```
 
-The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
+The dictionaries define a working day as a day of work that is not a holiday. The business day of this library is a day outside the weekend ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
 
 **Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
 

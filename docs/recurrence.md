@@ -90,6 +90,8 @@ except ValueError as exc:
 print(message)  # BYMONTH=(2,) with BYMONTHDAY=(30,) can never occur (e.g. 30 February); the rule matches no date
 ```
 
+Not every such rule shows it in its text. The expansion of `FREQ=YEARLY;BYSETPOS=300;BYDAY=MO`, the 300th Monday of a year, raises `RuleNeverOccursError`, a `ValueError`. The Gregorian calendar repeats after 400 years, so a rule with no day in that time never has one.
+
 A spoken phrase takes the same road. `extract_recurrence("every 30th of february", "en")` returns `None`. With `impossible="raise"` it raises `ImpossibleDateError`, a `ValueError`, whose `reason` is "February has no 30th". [Impossible dates and out-of-range ordinals](extraction-refusals.md#impossible-dates-and-out-of-range-ordinals) lists every refusal.
 
 ```python

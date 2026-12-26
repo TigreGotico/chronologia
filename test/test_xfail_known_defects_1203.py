@@ -80,6 +80,5 @@ def test_en_verb_march_is_not_a_date():
     assert _span("march forward", "en") is None
 
 
-@pytest.mark.xfail(strict=True, reason="#1718 en greeting 'good morning' reads 06:00-12:00; expected no date")
 def test_en_good_morning_is_not_a_date():
     assert _span("good morning", "en") is None
