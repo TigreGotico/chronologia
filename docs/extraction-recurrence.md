@@ -59,6 +59,22 @@ assert extract_recurrence("every other weekday", "en")[0].to_string() == (
 
 The dictionaries define a working day as a day of work that is not a holiday. The business day of this library is a day outside the weekend ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule ([ruling 41](rulings.md)). French labour law also counts Saturday as a `jour ouvrable`, and this reader does not.
 
+**A phrase with no "every" word** is a weekly rule in the languages that have a fixed form for it. Russian uses "по" with the dative plural, and Ukrainian and Belarusian also have one word for each weekday. The word lists are `habitual_weekday_<n>.voc`, `freq_weekday_<n>.voc`, `marker_freq_workdays.voc` and `marker_freq_weekends.voc`:
+
+```python
+for lang, phrase, rule in [
+        ("ru", "по вторникам и четвергам", "FREQ=WEEKLY;BYDAY=TU,TH"),
+        ("uk", "щовівторка", "FREQ=WEEKLY;BYDAY=TU"),
+        ("be", "па аўторках", "FREQ=WEEKLY;BYDAY=TU"),
+        ("ru", "по будням", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+        ("uk", "щовихідних", "FREQ=WEEKLY;BYDAY=SA,SU")]:
+    assert extract_recurrence(phrase, lang)[0].to_string() == rule
+
+# "until Tuesday", "Monday to Friday" and "this weekend" are no rules
+for phrase in ("по вторник", "с понедельника по пятницу", "в выходные"):
+    assert extract_recurrence(phrase, "ru") is None
+```
+
 **Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
 
 ```python
