@@ -27,8 +27,6 @@ def _read(text, lang):
     ("from 9 to 5 on the 14th", _june(14), _june(15), "from 9 to 5"),
     ("from monday to friday from 9 to 18", _june(1), _june(6), "from 9 to 18"),
     ("from monday to friday from 9 to 5", _june(1), _june(6), "from 9 to 5"),
-    ("friday from 9 to 18 and saturday from 10 to 13", _june(5), _june(6),
-     "from 9 to 18 and saturday from 10 to 13"),
 ])
 def test_a_range_beside_its_day_is_no_clock(text, start, end, remainder):
     # the hours on that day are #1962
@@ -76,3 +74,43 @@ def test_a_range_of_hours_stays(lang, text, start, end):
 ])
 def test_a_clock_with_no_range_word_before_its_minutes_stays(lang, text, start):
     assert _read(text, lang)[:2] == (start, start + timedelta(minutes=1))
+
+
+@pytest.mark.parametrize("lang,text,start,end,remainder", [
+    ("en", "friday from 9 to 18 and saturday from 10 to 13",
+     _june(5, 9), _june(5, 18, 1), "and saturday from 10 to 13"),
+    ("en", "tomorrow from 14:00 to 16:00 friday from 9 to 11",
+     _june(2, 14), _june(2, 16, 1), "friday from 9 to 11"),
+    ("en", "tomorrow from two to four friday from nine to eleven",
+     _june(2, 2), _june(2, 4, 1), "friday from nine to eleven"),
+    ("en", "from 14:00 to 16:00 tomorrow from 9 to 11",
+     _june(1, 14), _june(1, 16, 1), "tomorrow from 9 to 11"),
+    ("en", "from 9 to 11 friday from 2 to 4",
+     _june(1, 9), _june(1, 11, 1), "friday from 2 to 4"),
+    ("hr", "sutra od 14:00 do 16:00 petak od 9 do 11",
+     _june(2, 14), _june(2, 16, 1), "petak od 9 do 11"),
+    ("de", "morgen von 14:00 bis 16:00 freitag von 9 bis 11",
+     _june(2, 14), _june(2, 16, 1), "freitag von 9 bis 11"),
+    ("nl", "morgen van 14:00 tot 16:00 vrijdag van 9 tot 11",
+     _june(2, 14), _june(2, 16, 1), "vrijdag van 9 tot 11"),
+    ("es", "mañana de 14:00 a 16:00 viernes de 9 a 11",
+     _june(2, 14), _june(2, 16, 1), "viernes de 9 a 11"),
+])
+def test_a_day_before_a_second_range_belongs_to_that_range(
+        lang, text, start, end, remainder):
+    assert _read(text, lang) == (start, end, remainder)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    # the day is the end of a range of days
+    ("en", "from june 5 to june 6 from 9 to 5", _june(5), _june(7)),
+    # no second range follows
+    ("en", "from 14:00 to 16:00 on friday from the office",
+     _june(5, 14), _june(5, 16, 1)),
+    ("es", "de 9:00 a 11:00 el viernes de Madrid a Lisboa",
+     _june(5, 9), _june(5, 11, 1)),
+    ("es", "de 9:00 a 11:00 el viernes de 2 personas",
+     _june(5, 9), _june(5, 11, 1)),
+])
+def test_a_day_with_no_second_range_dates_the_first(lang, text, start, end):
+    assert _read(text, lang)[:2] == (start, end)
