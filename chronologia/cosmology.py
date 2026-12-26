@@ -30,12 +30,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Dict, Union
 
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.eras import (EraCounting, HEAT_DEATH_YEAR, _BP_UNITS,
-                              _astrodate_years_before_present)
+                              _astrodate_years_before_present, _decimal)
 from chronologia.periods import NamedPeriod
 
 __all__ = [
@@ -146,15 +146,7 @@ def resolve_cosmic(years_since_big_bang: Union[int, float, str, Decimal],
     if unit not in _BP_UNITS:
         raise ValueError(f"unknown cosmic unit {unit!r}; expected one of "
                          f"{sorted(_BP_UNITS)}")
-    try:
-        dval = Decimal(str(years_since_big_bang))
-    except InvalidOperation as exc:
-        raise ValueError(
-            f"invalid cosmic value {years_since_big_bang!r}: not a number"
-        ) from exc
-    if not dval.is_finite():
-        raise ValueError(
-            f"invalid cosmic value {years_since_big_bang!r}: must be finite")
+    dval = _decimal(years_since_big_bang, "cosmic")
     if dval < 0:
         # "years since the Big Bang" starts at t = 0; a negative value would
         # place the date before the Big Bang itself.  Reject it, mirroring the
@@ -347,7 +339,7 @@ def lookback_time(z: Union[int, float, str, Decimal],
 
     :raises ValueError: ``z`` is negative, or ``cosmology`` is unknown.
     """
-    dz = Decimal(str(z))
+    dz = _decimal(z, "redshift")
     zf = float(dz)
     cosmo = _get_cosmology(cosmology)
     lb = lookback_gyr(zf, cosmo)

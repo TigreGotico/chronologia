@@ -114,6 +114,8 @@ est = parse_edtf("1950S2").span
 print(est.start.year, est.end.year)  # 1900 2000
 ```
 
+A year has at most 4000 digits. A longer one, such as `Y1E99999999`, raises `EdtfParseError`, so a short text from outside cannot make the program build a huge integer.
+
 ## Writing EDTF back out
 
 `format_edtf` emits the tightest EDTF string a span allows: a year-wide span becomes `1985`, a decade becomes `156X`, an arbitrary interval becomes `start/end`.
