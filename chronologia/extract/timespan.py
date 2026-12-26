@@ -985,24 +985,24 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         + _conn_surfaces(spec, "to_clock", ()) \
         + _conn_surfaces(spec, "and", _RANGE_AND)
     # the words near the first range: up to the next lead or clause mark
-    end = next((j for j, t in enumerate(tokens)
-                if undated is not None and t.char_start >= undated[2][1]
-                and (t.break_before or _match_conn_at(tokens, j, leads))),
-               len(tokens))
-    # a day right before that lead is the day of the next range
-    past = next((j for j, t in enumerate(tokens[:end])
+    past = next((j for j, t in enumerate(tokens)
                  if undated is not None and t.char_start >= undated[2][1]),
-                end)
-    if past < end < len(tokens) and not tokens[end].break_before:
-        day = _day_before_range(text, tokens[past:end], engine, anchor)[0]
-        if day is not None:
+                len(tokens))
+    end = next((j for j in range(past, len(tokens))
+                if tokens[j].break_before or _match_conn_at(tokens, j, leads)),
+               len(tokens))
+    # a date after the range is not part of it: the whole text reads it so
+    if past < end < len(tokens):
+        near = fold_tokens(tuple(tokens[past:end]), spec, text)
+        date = _resolve_core(near, engine, anchor, text)
+        if date is not None:
+            used = _fold_date_article(near, date[1], spec, date[0])
+            first = min(t.char_start for t in near if t.index in used)
             end = next(j for j, t in enumerate(tokens)
-                       if t.char_start >= day[1][0].char_start)
+                       if t.char_end > first)
     dated = known = None
-    for i in range(1, end):
-        # the first range of the text is the one that is dated
-        if undated is not None and tokens[i].char_start >= undated[2][1]:
-            break
+    # the first range of the text is the one that is dated
+    for i in range(1, past):
         k = _match_conn_at(tokens, i, leads)
         # a lead such as "de" is common in prose, and the day before it is
         # costly to read: a clock and a joint must follow

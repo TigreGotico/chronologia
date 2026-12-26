@@ -681,6 +681,52 @@ def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
     assert _read(lang, text) == (start, end, remainder)
 
 
+@pytest.mark.parametrize("lang, text, start, end, remainder", [
+    ("en", "tomorrow from 14:00 to 16:00 friday from 9 to 11",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "friday from 9 to 11"),
+    ("en", "friday from 9 to 11 tomorrow from 14:00 to 16:00",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1),
+     "tomorrow from 14:00 to 16:00"),
+    ("en", "monday from 10:00 to 12:00 friday from 9 to 11 tomorrow between "
+           "2 and 4 pm",
+     dt(2017, 7, 3, 10), dt(2017, 7, 3, 12, 1),
+     "friday from 9 to 11 tomorrow between 2 and 4 pm"),
+    ("en", "meeting monday from 2pm to 4pm tuesday from 9am to 11am",
+     dt(2017, 7, 3, 14), dt(2017, 7, 3, 16, 1),
+     "meeting tuesday from 9am to 11am"),
+    ("it", "domani dalle 14:00 alle 16:00 venerdì dalle 9 alle 11",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "venerdì dalle 9 alle 11"),
+    ("it", "domani dalle 14:00 alle 16:00 e domani dalle 14:00 alle 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "e domani dalle 14:00 alle 16:00"),
+    ("pl", "w piątek od 9 do 11. jutro od 14:00 do 16:00",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1), "jutro od 14:00 do 16:00"),
+    ("pl", "jutro od 14:00 do 16:00 jutro od 14:00 do 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "jutro od 14:00 do 16:00"),
+    ("de", "montag von 9 bis 17 uhr dienstag von 10 bis 16 uhr",
+     dt(2017, 7, 3, 9), dt(2017, 7, 3, 17, 1), "dienstag von 10 bis 16 uhr"),
+    ("sv", "på måndag från 10:00 till 12:00 på fredag från 9:00 till 11:00",
+     dt(2017, 7, 3, 10), dt(2017, 7, 3, 12, 1),
+     "på fredag från 9:00 till 11:00"),
+    ("nb", "i morgen fra 14:00 til 16:00 i morgen fra 14:00 til 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "i morgen fra 14:00 til 16:00"),
+    ("nn", "i morgon frå 14:00 til 16:00 i morgon frå 14:00 til 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "i morgon frå 14:00 til 16:00"),
+    ("ru", "завтра с 14:00 до 16:00 завтра с 14:00 до 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "завтра с 14:00 до 16:00"),
+    # a word stands between the second day and its range
+    ("gl", "sábado desde as 2:00 ata as 5:30 o mércores e desde as 4:00 ata "
+           "as 4:30",
+     dt(2017, 7, 1, 2), dt(2017, 7, 1, 5, 31),
+     "o mércores e desde as 4:00 ata as 4:30"),
+])
+def test_a_second_day_with_a_range_does_not_take_the_first(
+        lang, text, start, end, remainder):
+    assert _read(lang, text) == (start, end, remainder)
+
+
 @pytest.mark.parametrize("lang, text, day", [
     ("es", "domingo de ramos de 9 a 11", dt(2018, 3, 25)),
     ("es", "domingo de ramos de 9:00 a 11:00", dt(2018, 3, 25)),
