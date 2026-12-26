@@ -5109,6 +5109,14 @@ def _is_this_day(match, spec) -> bool:
             and spec.rel_markers[match.slots["REL_MARKER"].text] == 0)
 
 
+def _part_kind(part):
+    """What a match of :func:`_compose` names: a weekday beside a date is the
+    label of that date, so it is a kind of its own."""
+    name = part[0].construction
+    return (name if name in ("clock_time", "daypart_ref", "weekday_ref")
+            else "date")
+
+
 def _compose(resolved, engine, tokens, anchor=None, text=None):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
@@ -5373,6 +5381,39 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         named = {spec.weekdays[t.text] for t in tokens[lo:hi]
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
+
+    # "concert at 9pm on june 5 and june 6": the one clock joins the date that
+    # touches it, and the other dates are left over.  A range word anywhere in
+    # the sentence leaves the clock to the range readers
+    if len(clocks) == 1 and len(dates) > 1 and text is not None:
+        at_words = spec.connectors.get("at", frozenset()) | _of
+        range_words = {w for key in ("from", "to", "until", "between")
+                       for w in spec.connectors.get(key, ())
+                       if w not in at_words}
+        said = set(re.findall(r"[\w'’]+", text.lower()))
+        lo, hi = clocks[0][0].span
+        # fr "à 21h et le 6 juin": the clock read the 6 as its minutes
+        took_day = (hi < len(tokens) and tokens[hi].text in spec.months
+                    and sum(t.is_number for t in tokens[lo:hi]) > 1)
+        if not (took_day or said & range_words):
+            parts = sorted((*clocks, *dates, *dayparts),
+                           key=lambda part: part[0].span)
+            group = parts[:1]
+            for prev, part in zip(parts, parts[1:]):
+                if (_part_kind(part) in map(_part_kind, group)
+                        or not _adjacent(prev[0], part[0])
+                        or not _same_sentence(prev[0], part[0])
+                        # "friday, at 9pm on june 6"
+                        or "clock_time" in (_part_kind(prev), _part_kind(part))
+                        and any(tokens[i].break_before for i in range(
+                            prev[0].span[1], part[0].span[0] + 1))):
+                    break
+                group.append(part)
+            kinds = set(map(_part_kind, group))
+            if "clock_time" in kinds and kinds & {"date", "weekday_ref"}:
+                dates, dayparts, weekdays, non_weekday_dates = (
+                    [part for part in found if part in group] for found in
+                    (dates, dayparts, weekdays, non_weekday_dates))
 
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1
