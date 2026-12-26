@@ -9,7 +9,7 @@ lang	time	part	word	issue	sentence	author	text
 de	07:00	morning	morgens				wecken am donnerstag sieben uhr morgens
 de	06:00	morning	am morgen				stelle einen wecker für sechs uhr am morgen
 de	08:00	morning	morgens				einen wecker für mich um acht uhr morgens stellen
-de	09:00	morning	morgens	2145			schalte einen wecker für neun uhr morgens ein
+de	09:00	morning	morgens				schalte einen wecker für neun uhr morgens ein
 de	18:00	evening	abends				spiele das lied von gestern abend um sechs uhr abends
 de	08:00	morning	morgens				alarm um acht uhr morgens gestellt
 de	05:00	morning	morgens				stell den wecker auf fünf uhr morgens
@@ -23,8 +23,8 @@ de	08:00	morning	morgens				stell einen wecker um acht uhr morgens nächsten die
 de	05:00	morning	morgens	2145			wecker für den sechsten juni zweitausendundsiebzehn um fünf uhr morgens einstellen
 de	08:00	morning	morgens				ich brauche einen wecker für sonntag um acht uhr morgens kannst du mir bitte einen stellen
 de	20:00	evening	abends				bitte stell den wecker auf mittwoch abend um acht uhr abends
-de	07:00	morning	morgens	2145			ist mein wecker für sieben uhr morgens eingestellt
-de	08:00	morning	morgens	2145			bitte stell einen wecker für acht uhr morgens
+de	07:00	morning	morgens				ist mein wecker für sieben uhr morgens eingestellt
+de	08:00	morning	morgens				bitte stell einen wecker für acht uhr morgens
 de	10:00	morning	morgens				was ist zehn uhr morgens in eastern
 de	10:00	morning	morgens				deaktiviere den wecker um zehn uhr morgens
 de	19:00	evening	abends				stell einen wecker für donnerstag um sieben uhr abends ein
