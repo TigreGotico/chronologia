@@ -284,6 +284,7 @@ In some languages the word before a clock hour also introduces a counted group: 
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
 | `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
+| `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). It does not need the two files above |
 | `marker_participle_aux.voc` | forms of the auxiliary that a word with a season reading follows as a past participle (fr "avoir" before "été") |
 
 A bare hour behind one of those prepositions and directly before one of those nouns is read as a count. Any other word after the hour, a verb included, leaves the clock as it is ("a las 8 llegamos" is 08:00). Cite a dictionary entry that shows the class of each noun in the file header, and keep the fetched page with your audit.

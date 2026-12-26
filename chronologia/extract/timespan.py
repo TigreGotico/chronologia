@@ -1301,7 +1301,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
             memo[sub] = _cardinals_folded(sub, spec, text)
         return memo[sub]
 
+    days_to = spec.connectors.get("day_range_to", ())
+
     def clock_range(left_tok, right_tok):
+        # fr "du 10 au 12": days of the month, never hours
+        if _is_bare_pair(left_tok, right_tok, spec) and any(
+                t.text in days_to and t.char_end <= right_tok[0].char_start
+                and t.char_start >= left_tok[-1].char_end for t in tokens):
+            return None
         key = (anchor, tuple(left_tok), tuple(right_tok))
         if key not in memo:
             memo[key] = _compose_clock_range(text, left_tok, right_tok,
@@ -2198,6 +2205,14 @@ def _is_bare_pair(left, right, spec):
                for side in (left, right))
 
 
+def _end_is_count(right, spec):
+    """Whether the bare number of a range end counts the noun behind it: "from
+    10 to 12 people"."""
+    after = right[_bare_hour_pos(right, spec, (1, 24)) + 1:]
+    return bool(after) and not after[0].break_before \
+        and after[0].text in spec.counted_noun
+
+
 def _meridiem_surfaces(spec):
     """The shortest ``(am, pm)`` surface the language spells a half-day with.
 
@@ -2591,6 +2606,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
         return None
     borrow = _borrowable_meridiem(right_tok, spec)
     bare = _is_bare_pair(left_tok, right_tok, spec)
+    if bare and _end_is_count(right_tok, spec):
+        return None
     rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare)
     if not rights:
         return None
