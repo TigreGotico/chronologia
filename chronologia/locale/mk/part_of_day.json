@@ -1,0 +1,13 @@
+{
+ "night": [
+  {
+   "words": [
+    "ноќе",
+    "ноќ"
+   ],
+   "start": "00:00",
+   "end": "04:00",
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, mk, night1: from 00:00 before 04:00. common/main/mk.xml names the period \"ноќе\" and \"ноќ\"."
+  }
+ ]
+}

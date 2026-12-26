@@ -6,7 +6,7 @@
    ],
    "start": "18:00",
    "end": "06:00",
-   "source": "Priberam, s.v. noite, 1: \"Tempo compreendido entre o crepúsculo vespertino e o matutino.\" Sunset and sunrise are 18:00 and 06:00, their hours at the equinox. CLDR 47 (evening1, 19:00 to 24:00) ends the word at midnight, and the hours 1 to 5 take it too (ruling 40)."
+   "source": "Priberam, s.v. noite, 1: \"Tempo compreendido entre o crepúsculo vespertino e o matutino.\" The twilights are put at 18:00 and 06:00, the hours of sunset and sunrise at the equinox. CLDR 47 (evening1, 19:00 to 24:00) ends the word at midnight, and the hours 1 to 5 take it too (ruling 40)."
   }
  ]
 }

@@ -7,15 +7,18 @@
 - ``part``: ``night``, ``evening`` or ``afternoon``, the part of the day that
   the text names;
 - ``day``: the days from the anchor to the day that the text names, or empty;
-- ``open``: the hours that no ruling settles.  They have no test.  Ruling 43
-  names the reason for each group;
+- ``open``: the hours that no ruling settles, as ``<hour>=<reading>`` with a
+  space between two hours, and ``none`` for no reading.  The reading is the one
+  that must not change without a ruling, not a right one.  Ruling 43 names the
+  reason for each group;
 - ``wrong``: the hours that read wrong, as ``<issue>:<hours>`` with a space
   between two issues.  Each is a strict xfail, so the run is red when a change
   repairs the reading, and that change takes the hour out of the row.
 
-The expected time comes from the rulings in ``docs/rulings.md`` and from the
-night bands in ``part_of_day.json`` of each locale, which quote their source.  It
-does not come from a reading of this library.
+The expected time of every other hour comes from the rulings in
+``docs/rulings.md`` and from the night bands in ``part_of_day.json`` of each
+locale, which quote their source.  It does not come from a reading of this
+library.
 """
 import csv
 import json
@@ -90,6 +93,17 @@ def wrong_hours(row):
             for hour in hours.split(",")}
 
 
+def open_hours(row):
+    return {int(hour): reading for hour, reading in
+            (entry.split("=") for entry in row["open"].split())}
+
+
+def reading(row, hour):
+    found = extract_timespan(row["text"].format(h=hour), row["lang"],
+                             datetime.fromisoformat(row["anchor"]))
+    return found.span.start.datetime().strftime("%m-%dT%H:%M") if found else "none"
+
+
 def misread(row, hours):
     anchor = datetime.fromisoformat(row["anchor"])
     band = night_band(row) if row["part"] == "night" else None
@@ -111,8 +125,14 @@ def name(row):
 
 @pytest.mark.parametrize("row", [pytest.param(r, id=name(r)) for r in ROWS])
 def test_clock_beside_a_part_of_the_day(row):
-    skipped = {*wrong_hours(row), *map(int, filter(None, row["open"].split(",")))}
+    skipped = {*wrong_hours(row), *open_hours(row)}
     assert misread(row, [h for h in HOURS[row["part"]] if h not in skipped]) == []
+
+
+@pytest.mark.parametrize("row", [pytest.param(r, id=name(r)) for r in ROWS if r["open"]])
+def test_an_open_hour_keeps_its_reading(row):
+    """Ruling 43: a change of one of these needs a ruling first."""
+    assert {hour: reading(row, hour) for hour in open_hours(row)} == open_hours(row)
 
 
 @pytest.mark.parametrize("row,hour", [
@@ -137,7 +157,8 @@ def test_a_night_band_agrees_with_the_older_rulings(lang, band):
 
 @pytest.mark.parametrize("lang,hours", [
     ("de", [0, 0, 0]), ("nl", [0, 0, 0]), ("fr", [0, 0, 12]), ("en", [12, 12, 12]),
-    ("es", [12, 12, 12]), ("ru", [0, 12, 12]), ("sk", [0, None, 12]), ("ko", [12, 12, 12]), ("pl", [0, 0, 12]), ("hr", [0, 12, 12]),
+    ("es", [12, 12, 12]), ("ru", [0, 12, 12]), ("sk", [0, None, 12]), ("ko", [None, 12, 12]),
+    ("mk", [0, 0, None]), ("pl", [0, 0, 12]), ("hr", [0, 12, 12]),
 ])
 def test_the_band_picks_the_half_of_six_seven_and_eight(lang, hours):
     assert [night_half(hour, BANDS[lang][0]) for hour in (6, 7, 8)] == hours
