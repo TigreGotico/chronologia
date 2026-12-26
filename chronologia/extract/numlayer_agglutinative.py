@@ -16,7 +16,7 @@ import re
 from dataclasses import replace
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from numtag import Kind, tag_numbers
+from numtag import Kind, spell, tag_numbers
 
 from chronologia.extract.model import Token
 from chronologia.extract.numlayer import (DateWords, count_words, fold,
@@ -392,8 +392,40 @@ def _eu_digit_suffix(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return reindex(tuple(merged))
 
 
+# The day in words has the case that the digits have in "martxoaren 7a" and
+# "otsailaren 14an" (Euskaltzaindia, araua 37, "Data nola adierazi"): the
+# absolutive "zazpia" and the inessive "hamalauan", singular.  An hour is
+# plural ("zazpiak", "zazpietan").
+_EU_DAYS = {
+    tuple(spell(day, "eu", case=case)[0].text.split()): day
+    for day in range(1, 32) for case in ("absolutive", "inessive")}
+_EU_MONTH_GENITIVES = frozenset(
+    w for w in locale_words("eu", "month_") if w.endswith("ren"))
+
+
+def _eu_day_words(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Fold the day words after a month in the genitive: "irailaren zortzian",
+    "ekainaren hogeita bian"."""
+    out = list(tokens[:1])
+    i = 1
+    while i < len(tokens):
+        for size in (2, 1):
+            words = tokens[i:i + size]
+            day = _EU_DAYS.get(tuple(t.text for t in words))
+            if day is not None and tokens[i - 1].text in _EU_MONTH_GENITIVES:
+                out.append(replace(
+                    words[0], text=str(day), raw=" ".join(t.raw for t in words),
+                    is_number=True, value=day, char_end=words[-1].char_end))
+                i += size
+                break
+        else:
+            out.append(tokens[i])
+            i += 1
+    return reindex(tuple(out))
+
+
 def _fold_eu(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    return fold(_eu_digit_suffix(tokens), _EU_WORDS, table=_EU_HOUR_FORMS)
+    return fold(_eu_day_words(_eu_digit_suffix(tokens)), _EU_WORDS, table=_EU_HOUR_FORMS)
 
 
 fold_eu = _with_bare_case_hour(_fold_eu, _EU_INESSIVE_HOURS, "etan")

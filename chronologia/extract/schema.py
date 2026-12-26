@@ -40,6 +40,7 @@ context.  The loader calls it on load.
 from __future__ import annotations
 
 import re
+from dataclasses import fields
 from pathlib import Path
 from string import Formatter
 from typing import Dict, FrozenSet, List, Tuple
@@ -49,6 +50,7 @@ from chronologia.extract.base_grammar import (BASE_GRAMMAR,
                                               MONTH_PART_POSTFIX_ORDERS,
                                               SEASON_YEAR_FIRST_ORDERS)
 from chronologia.extract.compiler import PRECEDENCE, UNIMPLEMENTED
+from chronologia.extract.model import Conventions, TokenizerModes
 from chronologia.extract.numlayer import NUMBER_FOLD_KEYS, NUMBER_FOLD_ROWS
 
 #: bump when the checker's accepted shape changes.
@@ -177,7 +179,7 @@ CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
-    "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "suffix_strip", "day_subdivision",
+    "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "day_subdivision",
     "positions", "base_grammar", "region_conventions"})
 
 #: marker roles whose POSITIONALITY may be declared -- the open-range and
@@ -189,21 +191,9 @@ KNOWN_POSITION_ROLES: FrozenSet[str] = frozenset({"until", "since", "for", "from
 #: ``post`` trails it as a separate bound word, ``affix`` is a suffix fused onto
 #: the date's final surface token.
 KNOWN_POSITIONS: FrozenSet[str] = frozenset({"pre", "post", "affix"})
-TOKENIZER_KEYS: FrozenSet[str] = frozenset({"split_contractions", "ordinal_dot",
-                                          "ordinal_dot_max_digits",
-                                          "dotted_date", "decimal_comma",
-                                          "dotted_clock", "dotted_clock_cued"})
-CONVENTION_KEYS: FrozenSet[str] = frozenset({
-    "week_start", "dmy", "hemisphere", "prefer_future", "bare_half_to",
-    "bare_quarter_to", "toward_hour_12h", "bare_half_past",
-    "bare_quarter_past", "weekend_start", "night_pm_floor", "night_am_until",
-    "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
-    "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
-    "clock_word_minutes_24h",
-    "landmark_minute_closes", "landmark_dir_minute_closes",
-    "duration_count_follows_unit",
-    "clock_of_recurrence", "second_ends_phrase",
-    "business_article_skips_word_classes", "business_article_needs_lead"})
+TOKENIZER_KEYS: FrozenSet[str] = frozenset(
+    f.name for f in fields(TokenizerModes))
+CONVENTION_KEYS: FrozenSet[str] = frozenset(f.name for f in fields(Conventions))
 #: convention keys a region subtag may override (``region_conventions``).
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",

@@ -7,8 +7,7 @@ arithmetic for those cases:
 
 * :class:`AstroDate` — a frozen, date-like value using **astronomical year
   numbering** and an unbounded year.
-* :func:`astro_year_range` — decade/century/millennium ranges for any year,
-  the out-of-range counterpart of ``get_decade_range`` and friends.
+* :func:`astro_year_range` — decade/century/millennium ranges for any year.
 * :class:`Era` / :data:`ERAS` / :func:`resolve_era` — a language-agnostic
   registry of calendar eras and epochs ("anno domini", "before present",
   "unix time", "julian day", ...) and the conversion of a count in an era
@@ -59,11 +58,9 @@ def astro_year_range(year: int, resolution: DateTimeResolution
                      ) -> Tuple[AstroDate, AstroDate]:
     """Decade/century/millennium containing ``year``, for any year.
 
-    Out-of-range counterpart of ``get_decade_range``/``get_century_range``/
-    ``get_millennium_range``; matches their convention that a period is the
-    floor-division bucket (the 1980s are 1980..1989).  Astronomical numbering
-    makes this exact for BC years with no special case: the century containing
-    2999 BC (year -2998) is -3000..-2901.
+    A period is the floor-division bucket (the 1980s are 1980..1989).
+    Astronomical numbering makes this exact for BC years with no special case:
+    the century containing 2999 BC (year -2998) is -3000..-2901.
     """
     span = {DateTimeResolution.YEAR: 1,
             DateTimeResolution.DECADE: 10,
@@ -323,26 +320,23 @@ ERAS = {
 }
 
 
-#: **Deliberately NOT registered — lunisolar / sidereal eras whose year drifts
-#: against the Gregorian year.**  Each would need its own calendar in
-#: :mod:`chronologia.calendars` to resolve exactly; a fixed-date integer offset
-#: would be false precision (the same defect that keeps the Yazdegerd wandering
-#: era out).  Recorded here so the omission is explicit, not forgotten:
-#:
-#: * ``vikrama`` (Vikram Samvat) — Hindu lunisolar; the year drifts.
-#: * ``kali_yuga`` — Hindu lunisolar / traditional; the year drifts.
-#: * ``seleucid`` (Anno Graecorum) — classically Babylonian/Hebrew lunisolar;
-#:   its epoch (spring 311 BC vs autumn 312 BC) and calendar are ambiguous.
-#: * ``bengali_san`` — traditional Bengali lunisolar-derived; drifts.
-#: * ``burmese`` — Burmese lunisolar (Thingyan new year drifts).
-#: * ``kollam`` (Malayalam) — sidereal-solar; precession drags its new year
-#:   against the tropical/Gregorian year (~1 day per ~70 yr).
-#: * ``nepal_sambat`` — lunisolar; drifts.
-#: * ``yazdegerd`` — Zoroastrian 365-day wandering year (no leap); drifts a full
-#:   day every four years.
-_DRIFTING_ERAS_NEEDING_CALENDARS = (
-    "vikrama", "kali_yuga", "seleucid", "bengali_san", "burmese", "kollam",
-    "nepal_sambat", "yazdegerd")
+# **Deliberately NOT registered — lunisolar / sidereal eras whose year drifts
+# against the Gregorian year.**  Each would need its own calendar in
+# :mod:`chronologia.calendars` to resolve exactly; a fixed-date integer offset
+# would be false precision (the same defect that keeps the Yazdegerd wandering
+# era out):
+#
+# * ``vikrama`` (Vikram Samvat) — Hindu lunisolar; the year drifts.
+# * ``kali_yuga`` — Hindu lunisolar / traditional; the year drifts.
+# * ``seleucid`` (Anno Graecorum) — classically Babylonian/Hebrew lunisolar;
+#   its epoch (spring 311 BC vs autumn 312 BC) and calendar are ambiguous.
+# * ``bengali_san`` — traditional Bengali lunisolar-derived; drifts.
+# * ``burmese`` — Burmese lunisolar (Thingyan new year drifts).
+# * ``kollam`` (Malayalam) — sidereal-solar; precession drags its new year
+#   against the tropical/Gregorian year (~1 day per ~70 yr).
+# * ``nepal_sambat`` — lunisolar; drifts.
+# * ``yazdegerd`` — Zoroastrian 365-day wandering year (no leap); drifts a full
+#   day every four years.
 
 
 #: Surface-name aliases that resolve to an existing epoch instead of a new

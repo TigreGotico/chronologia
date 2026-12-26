@@ -488,8 +488,6 @@ def test_nl_vannacht_is_not_in_the_past(hour):
     assert _read("nl", f"vannacht om {hour} uur")[0] == dt(2017, 6, 28, hour)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/2070")
 def test_nl_vannacht_at_eleven_is_in_the_night():
     assert _read("nl", "vannacht om 11 uur")[0] == dt(2017, 6, 27, 23)
 

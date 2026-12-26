@@ -28,7 +28,7 @@ filename                meaning
 ======================  ===========================================
 
 ``lang.json`` states facts only: tokenizer switches, construction orders
-and per-construction flags, conventions, lemma/suffix tables, guards, and
+and per-construction flags, conventions, the lemma table, guards, and
 optional dotted bindings (``numbers``, ``hook``) and the ``number_fold``
 knobs of the generic number layer.
 """
@@ -44,7 +44,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ovos_spec_tools import LocaleResources, expand, read_resource_file
 
-from dataclasses import replace
+from dataclasses import fields, replace
 
 from chronologia.calendars import CALENDARS
 from chronologia.civil_holidays import well_known_source, well_known_surfaces
@@ -392,50 +392,16 @@ def _load_constructions(cfg: dict) -> Tuple[dict, dict]:
     return orders, flags
 
 
+def _settings(cls, block: dict):
+    """The settings dataclass ``cls`` from its ``lang.json`` block.  A key that
+    is no field is left out here, and the schema check names it."""
+    return cls(**{f.name: block[f.name] for f in fields(cls)
+                  if f.name in block})
+
+
 def _conventions(conv: dict) -> Conventions:
-    return Conventions(
-        week_start=conv.get("week_start", "monday"),
-        dmy=conv.get("dmy", True),
-        hemisphere=conv.get("hemisphere"),
-        prefer_future=conv.get("prefer_future", True),
-        bare_half_to=conv.get("bare_half_to", False),
-        bare_quarter_to=conv.get("bare_quarter_to", False),
-        toward_hour_12h=conv.get("toward_hour_12h", False),
-        lone_twelve_noon=conv.get("lone_twelve_noon", False),
-        clock_word_24h=conv.get("clock_word_24h", False),
-        clock_word_minutes_24h=conv.get("clock_word_minutes_24h", False),
-        landmark_minute_closes=conv.get("landmark_minute_closes", False),
-        landmark_dir_minute_closes=conv.get("landmark_dir_minute_closes",
-                                            False),
-        bare_half_past=conv.get("bare_half_past", False),
-        bare_quarter_past=conv.get("bare_quarter_past", False),
-        since_directional=conv.get("since_directional", False),
-        duration_count_follows_unit=conv.get(
-            "duration_count_follows_unit", False),
-        daypart_proper_noun_guard=conv.get(
-            "daypart_proper_noun_guard", False),
-        bare_daypart_initial=conv.get("bare_daypart_initial", False),
-        bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
-        clock_of_recurrence=conv.get("clock_of_recurrence", False),
-        second_ends_phrase=conv.get("second_ends_phrase", False),
-        business_article_skips_word_classes=conv.get(
-            "business_article_skips_word_classes", False),
-        business_article_needs_lead=conv.get(
-            "business_article_needs_lead", False),
-        weekend_start=conv.get("weekend_start", 5),
-        night_pm_floor=conv.get("night_pm_floor", 6),
-        night_am_until=conv.get("night_am_until", 6))
-
-
-def _tokenizer_modes(tok: dict) -> TokenizerModes:
-    return TokenizerModes(
-        split_contractions=tok.get("split_contractions", False),
-        ordinal_dot=tok.get("ordinal_dot", False),
-        ordinal_dot_max_digits=tok.get("ordinal_dot_max_digits"),
-        dotted_date=tok.get("dotted_date", False),
-        decimal_comma=tok.get("decimal_comma", False),
-        dotted_clock=tok.get("dotted_clock", False),
-        dotted_clock_cued=tok.get("dotted_clock_cued", False))
+    markers = frozenset(conv.get("bare_at_markers", ()))
+    return replace(_settings(Conventions, conv), bare_at_markers=markers)
 
 
 def _load_holidays(spec: LangSpec) -> Tuple[Dict[str, str], Dict[str, str]]:
@@ -481,7 +447,7 @@ def _load_zone_cities(lang_dir: str, cfg: dict) -> Dict[str, str]:
         return {}
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
-    tokenizer = Tokenizer(_tokenizer_modes(cfg.get("tokenizer", {})))
+    tokenizer = Tokenizer(_settings(TokenizerModes, cfg.get("tokenizer", {})))
     out = {}
     for zone, names in data["cities"].items():
         for name in names:
@@ -515,10 +481,9 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
                                    vocabulary.get("scope_units", {}),
                                    vocabulary.get("singular_units", {})),
         lemmas=cfg.get("lemmas", {}),
-        suffix_strip=tuple(tuple(pair) for pair in cfg.get("suffix_strip", [])),
         orders=orders, construction_flags=flags,
         conventions=_conventions(cfg.get("conventions", {})),
-        tokenizer=_tokenizer_modes(cfg.get("tokenizer", {})),
+        tokenizer=_settings(TokenizerModes, cfg.get("tokenizer", {})),
         guards=cfg.get("guards", {}),
         hook=hook,
         pre_hook=pre_hook,
