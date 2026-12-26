@@ -3025,14 +3025,19 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         weekly = (ends_on and not left_bare_clock
                   and not ends_on & _weekdays_read(left_tok, left[5], spec))
         # "from may 3 to june 5 at 18:00": a clock on a date does not recur
-        # each day, and the year repair of a dated end below applies.  A day
-        # after a comma is not the date: "from monday 10pm to 6am, friday off"
-        said = right_tok[:next((k for k, t in enumerate(right_tok)
-                                if k and t.break_before), None)]
+        # each day, and the year repair of a dated end below applies.  Only a
+        # word that the end read, before a comma, names its date: "to 6am,
+        # friday off", "to my parents, with a dinner in the evening"
+        ends = next((k for k, t in enumerate(right_tok)
+                     if k and t.break_before), len(right_tok))
+        read = [k for k, t in enumerate(right_tok[:ends])
+                if t.char_start is not None
+                and any(lo <= t.char_start < hi for lo, hi in right[5])]
+        said = right_tok[read[0]:read[-1] + 1] if read else ()
+        names_date = any(t.text in spec.months for t in said) or (
+            said and not ends_on and daily is not None and not daily(said))
         on_date = (right_span.end <= start and not left_bare_clock
-                   and (any(t.text in spec.months for t in said)
-                        or not any(t.text in spec.weekdays for t in said)
-                        and daily is not None and not daily(said)))
+                   and names_date)
         rolled = right_span if on_date else _roll_after(
             right_span, start, timedelta(days=7 if weekly else 1))
         end = rolled.end

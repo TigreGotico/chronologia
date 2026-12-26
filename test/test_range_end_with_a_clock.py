@@ -183,3 +183,23 @@ def test_the_rest_of_a_clock_after_a_conjunction_stays_in_the_range(lang, text, 
 ])
 def test_a_date_at_both_ends_with_a_clock(lang, text, start, end):
     assert _read(text, lang) == (start, end)
+
+
+def test_a_clock_that_leaves_the_next_date_unread_keeps_its_day():
+    # the whole range is #2112; the end 9:30 names no date
+    got = extract_timespan("dal 5 giugno alle 9:30 al 6 giugno alle 12:30", "it", INSIDE)
+    assert got.span.start_datetime == _june(5, 0)
+    assert got.span.end_datetime == _june(5, 9, 31)
+
+
+@pytest.mark.parametrize("lang, text, day", [
+    ("cs", "Letos na Štědrý den chceme s celou rodinou vyrazit na chalupu do Krkonoš, "
+           "kde budeme péct vánočku a večer zdobit stromek.", datetime(2017, 12, 24)),
+    ("nn", "Vi har tenkt å feire nyttårsaftan på hytta til besteforeldra mine i år, "
+           "med raketter over fjorden og fiskesuppe til middag.", datetime(2017, 12, 31)),
+    ("uk", "На Великдень ми всією родиною поїдемо до бабусі в село, щоб зранку разом "
+           "посвятити паску в старенькій церкві.", datetime(2018, 4, 8)),
+])
+def test_a_place_before_a_comma_is_no_date_of_the_end(lang, text, day):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert got.span.start_datetime == day
