@@ -239,10 +239,7 @@ READ_BACK = {
     "month": ({"month": 8}, None, (8, 1)),
 }
 #: The forms that the reader misses, with the issue that holds each one.
-MISSES = {
-    **dict.fromkeys((("it", "weekday, day, time"), ("it", "day, morning"),
-                     ("it", "day, evening")), "#2066"),
-}
+MISSES = {}
 
 
 @pytest.mark.parametrize("tag,name", [

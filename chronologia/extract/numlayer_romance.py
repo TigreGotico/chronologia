@@ -55,6 +55,9 @@ class DateWords:
     #: The prepositions after which the article-like word is the hour 1:
     #: it "alle una di notte".
     clock_prepositions: FrozenSet[str] = frozenset()
+    #: The articles after which it is the hour 1 only when the rest of a time
+    #: follows: it "l'una di notte", "l'una e venti", not "l'una di loro".
+    clock_articles: FrozenSet[str] = frozenset()
     #: The clock words before which a definite article keeps the fraction,
     #: when the hour comes before them: "sièis oras mens lo quart".
     clock_to: FrozenSet[str] = frozenset()
@@ -108,6 +111,24 @@ def _claim_mention(tokens: Tuple[Token, ...], i: int, claimed: Set[int]):
         k -= 1
 
 
+def _rest_of_clock(tokens: Tuple[Token, ...], start: int, lang: str) -> bool:
+    """Whether the words from ``start`` to the end of the text are the rest of
+    a clock time after its hour: minutes ("e venti"), a part of the day ("del
+    pomeriggio") or both.  More text can count the pronoun: "l'una di mattina
+    e l'altra di sera", "l'una e trenta persone"."""
+    joiners = locale_words(lang, "clock_dir_")
+    end = start
+    # the hour word is no minute: "l'una e una" are two things
+    while end < len(tokens) and tokens[end].text != tokens[start - 1].text and (
+            tokens[end].mention is not None or tokens[end].text in joiners):
+        end += 1
+    if (end + 1 < len(tokens)
+            and tokens[end].text in locale_words(lang, "marker_of")
+            and tokens[end + 1].text in locale_words(lang, "clock_meridiem_")):
+        end += 2
+    return start < end == len(tokens)
+
+
 def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
     """The number words the date grammar reads as words, and the deep-time
     scale words with their factors."""
@@ -146,7 +167,10 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
         elif (words.articles_are_words and _alone(tok)
               and Reason.ARTICLE in tok.mention.reasons
               and not (prev is not None
-                       and prev.text in words.clock_prepositions)):
+                       and (prev.text in words.clock_prepositions
+                            or (prev.text in words.clock_articles
+                                and _rest_of_clock(tokens, i + 1,
+                                                   words.lang))))):
             # the indefinite article: "un giorno", "une semaine"
             claimed.add(i)
         elif word in words.quarter_articles and nxt in words.fractions:

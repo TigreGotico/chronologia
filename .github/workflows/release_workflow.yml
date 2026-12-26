@@ -33,5 +33,7 @@ jobs:
       # accumulates pull requests nobody acts on.
       propose_release: false
       changelog_max_issues: 50
+      # the entries up to 0.55.14a1, which the generator does not read again
+      changelog_base: HISTORY.md
       publish_pypi: true
       notify_matrix: true
