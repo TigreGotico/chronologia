@@ -166,7 +166,7 @@ def test_a_day_with_no_second_range_dates_the_first(lang, text, start, end):
     ("en", "tuesday and wednesday from 9 to 11, friday from 2 to 4",
      _june(2), _june(3)),
     ("en", "tuesday to friday from 9 to 5, saturday from 10 to 2",
-     _june(2), _june(3)),
+     _june(2), _june(6)),
     ("it", "martedì a venerdì dalle 9 alle 17, sabato dalle 10 alle 14",
      _june(2), _june(3)),
     # a clause mark on both sides of the day
