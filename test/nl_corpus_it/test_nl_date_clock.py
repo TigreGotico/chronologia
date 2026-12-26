@@ -79,6 +79,8 @@ def test_an_hour_before_the_date_keeps_it(text, hour, minute):
      datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
     ("dalle 22 del 5 giugno alle 6",
      datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
+    ("dalle ore 22 del 5 giugno alle 6",
+     datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
     ("dalle ore 22 di venerdì 5 giugno alle 6",
      datetime(2026, 6, 5, 22), datetime(2026, 6, 6, 6, 1)),
     ("dal 3 maggio al 5 giugno alle 18",
