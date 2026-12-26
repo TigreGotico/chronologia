@@ -172,6 +172,117 @@ def _num_unit_preamble(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> boo
     return unit_tok.text in spec.units and num_tok.is_number
 
 
+#: Hours that a night word can name; ruling 40 leaves 6, 7 and 8 open.
+_NIGHT_HOURS = {0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 21, 22, 23, 24}
+_CLOCK_HOUR = re.compile(r"(\d{1,2}):\d\d")
+
+
+def _hour_said(token: Token):
+    """The hour of a number from 0 to 24 or of a clock ("6:30"), else ``None``."""
+    clock = _CLOCK_HOUR.fullmatch(token.text)
+    if clock:
+        return int(clock[1])
+    return token.value if token.is_number and 0 <= token.value <= 24 else None
+
+
+def _is_second_number(tokens: Tuple[Token, ...], second: int,
+                      spec: LangSpec) -> bool:
+    """Whether one word joins an hour to the number at ``second`` (cs "v 9 a
+    11", "v 10 nebo v 11", bg "в 10 без 5"), other than the word of a range, a
+    unit or a month."""
+    words = spec.connectors
+    at = words.get("at", ())
+    joint = second - 1
+    if joint > 0 and tokens[joint].text in at:
+        joint -= 1
+    if joint < 1 or _hour_said(tokens[joint - 1]) is None:
+        return False
+    before = tokens[joint - 2].text if joint > 1 else ""
+    if joint < second - 1 and before not in at:
+        return False
+    word = tokens[joint].text
+    return not (tokens[joint].is_number or word in at
+                or word in words.get("to", ()) or word in spec.units
+                or word in spec.months or word in words.get("oclock", ())
+                or before in words.get("between", ()))
+
+
+def _has_other_clock(tokens: Tuple[Token, ...], hour: int,
+                     spec: LangSpec) -> bool:
+    """Whether the text has another "at" and an hour, or an "and" and an hour
+    directly behind the clock at ``hour``."""
+    words = spec.connectors
+    return any(i != hour and _hour_said(token) is not None
+               and (before.text in words.get("at", ())
+                    or i == hour + 2 and before.text in words.get("and", ()))
+               for i, (before, token) in enumerate(zip(tokens, tokens[1:]), 1))
+
+
+def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
+                  spec: LangSpec) -> bool:
+    """Whether the night phrase ``tokens[start:end]`` stands directly behind a
+    clock (cs "ve 2 hodiny v noci") or before "at" and a clock ("v noci ve 2").
+    Elsewhere its words stay unread.
+
+    A count is no clock (cs "za 2 hodiny v noci", "jednou v noci",
+    bg "преди 2 часа през нощта"), a phrase
+    that opens the next clause belongs to it (cs "přijď ve 2, v noci nespím"),
+    a phrase before one of two clocks sets neither
+    (cs "v noci ve 2 a v 6 ráno"), two numbers are two clocks or a clock with minutes (cs "v 9 a 11 v noci",
+    bg "в 10 без 5 през нощта"), and a number behind a month or an ordinal
+    behind a weekday is a date (sk "v piatok piateho v noci")."""
+    if tokens[start].char_start is None:  # lent by the other end of a range
+        return True
+    words = spec.connectors
+    hours = _NIGHT_HOURS
+    phrase = " ".join(t.text for t in tokens[start:end])
+    if spec.dayparts.get(phrase, "").startswith("evening"):
+        hours = hours - {4, 5}  # open in ruling 40 (el "το βράδυ")
+    first = end
+    while first < len(tokens) and tokens[first].text in words.get("at", ()):
+        first += 1
+    if end < first < len(tokens) and not tokens[end].break_before \
+            and _hour_said(tokens[first]) is not None:
+        return (_hour_said(tokens[first]) in hours
+                and not _has_other_clock(tokens, first, spec))
+    hour = start - 1
+    if hour > 0 and tokens[hour].text in words.get("oclock", ()):
+        hour -= 1
+        counted = (hour and tokens[hour - 1].text in spec.directions
+                   and tokens[hour - 1].text not in words.get("at", ()))
+    else:
+        counted = hour >= 0 and tokens[hour].spelled in words.get("once", ())
+        if (hour > 1 and tokens[hour - 1].text in words.get("and", ())
+                and tokens[hour].text in spec.clock_fractions):
+            hour -= 2  # bg "десет и половина през нощта"
+    return (hour >= 0 and not counted
+            and not _is_second_number(tokens, hour, spec)
+            and not (hour and (tokens[hour - 1].text in spec.months
+                               or tokens[hour].ordinal
+                               and tokens[hour - 1].text in spec.weekdays))
+            and _hour_said(tokens[hour]) in hours
+            and not opens_clause(tokens, start, end))
+
+
+def opens_clause(tokens: Tuple[Token, ...], start: int, end: int) -> bool:
+    """Whether ``tokens[start:end]`` follow a comma or a stop, with more words
+    of their clause after them."""
+    return (tokens[start].break_before and end < len(tokens)
+            and not tokens[end].break_before)
+
+
+def opens_after_night(clock, match, tokens: Tuple[Token, ...],
+                      spec: LangSpec) -> bool:
+    """Whether ``match`` is in the clause after a ``clock`` with a night phrase
+    (cs "v 11 v noci, zítra jedeme")."""
+    end = clock.span[1]
+    return (clock.construction == "clock_time" and "MERIDIEM" in clock.slots
+            and clock.slots["MERIDIEM"].text
+            in spec.connectors.get("night_phrase", ())
+            and end <= match.span[0]
+            and opens_clause(tokens, end, match.span[1]))
+
+
 def merge_multiword(tokens: Tuple[Token, ...],
                     surfaces: Tuple[str, ...],
                     spec: "LangSpec | None" = None) -> Tuple[Token, ...]:
@@ -198,6 +309,8 @@ def merge_multiword(tokens: Tuple[Token, ...],
         if spec is not None else frozenset()
     named_days = spec.named_days if spec is not None else {}
     compounds = spec.spaced_compounds if spec is not None else frozenset()
+    night_phrases = (spec.connectors.get("night_phrase", frozenset())
+                     if spec is not None else frozenset())
     phrases = [(s.split(), s) for s in surfaces]
     out: List[Token] = []
     i = 0
@@ -212,6 +325,9 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 run = tokens[i:i + n]
                 if surface in compounds and any(t.break_before
                                                 for t in run[1:]):
+                    continue
+                if surface in night_phrases and not _beside_clock(
+                        tokens, i, i + n, spec):
                     continue
                 raw = " ".join(t.raw for t in run)
                 # the merged token spans the whole surface run: its extent runs
@@ -597,7 +713,8 @@ def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     # spec-aware fold (it reads the language's own century/year vocabulary), so
     # it runs here rather than in the per-language hook.
     tokens = fold_roman_numerals(tokens, spec, text)
-    tokens = merge_multiword(tokens, multiword_surfaces(spec), spec)
+    tokens = merge_multiword(_mark_spelled(tokens, text),
+                             multiword_surfaces(spec), spec)
     return _mark_spelled(_open_clock_before_fraction(tokens, spec), text)
 
 
