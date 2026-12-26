@@ -69,6 +69,9 @@ def test_a_range_of_hours_stays(lang, text, start, end):
     ("en", "the train from london at 5 to 9", _june(1, 8, 55)),
     ("en", "quarter to 5", _june(1, 4, 45)),
     ("en", "meeting from quarter to 9", _june(1, 8, 45)),
+    ("en", "open from twenty to nine", _june(1, 8, 40)),
+    ("en", "breakfast from twenty-five to eight", _june(1, 7, 35)),
+    ("en", "meeting from twenty-five to nine tomorrow", _june(2, 8, 35)),
     ("ga", "deich go dtí a naoi", _june(1, 8, 50)),
     ("hr", "deset do devet", _june(1, 8, 50)),
 ])
@@ -83,10 +86,12 @@ def test_a_clock_with_no_range_word_before_its_minutes_stays(lang, text, start):
      _june(2, 14), _june(2, 16, 1), "friday from 9 to 11"),
     ("en", "tomorrow from two to four friday from nine to eleven",
      _june(2, 2), _june(2, 4, 1), "friday from nine to eleven"),
-    ("en", "from 14:00 to 16:00 tomorrow from 9 to 11",
-     _june(1, 14), _june(1, 16, 1), "tomorrow from 9 to 11"),
-    ("en", "from 9 to 11 friday from 2 to 4",
-     _june(1, 9), _june(1, 11, 1), "friday from 2 to 4"),
+    ("en", "monday from 9 to 11, tuesday from 2 to 4",
+     _june(1, 9), _june(1, 11, 1), "tuesday from 2 to 4"),
+    ("en", "monday from 9 to 11. tuesday from 2 to 4",
+     _june(1, 9), _june(1, 11, 1), "tuesday from 2 to 4"),
+    ("es", "de 9 a 11 de la mañana. mañana de 3 a 5",
+     _june(1, 9), _june(1, 11, 1), "mañana de 3 a 5"),
     ("hr", "sutra od 14:00 do 16:00 petak od 9 do 11",
      _june(2, 14), _june(2, 16, 1), "petak od 9 do 11"),
     ("de", "morgen von 14:00 bis 16:00 freitag von 9 bis 11",
@@ -98,6 +103,40 @@ def test_a_clock_with_no_range_word_before_its_minutes_stays(lang, text, start):
 ])
 def test_a_day_before_a_second_range_belongs_to_that_range(
         lang, text, start, end, remainder):
+    assert _read(text, lang) == (start, end, remainder)
+
+
+@pytest.mark.parametrize("lang,text,start,end,remainder", [
+    ("en", "from 14:00 to 16:00 tomorrow from 9 to 11",
+     _june(2, 14), _june(2, 16, 1), "from 9 to 11"),
+    ("de", "von 14:00 bis 16:00 morgen von 9 bis 11",
+     _june(2, 14), _june(2, 16, 1), "von 9 bis 11"),
+    ("en", "from 9 to 5 on friday, from 10 to 4 on saturday",
+     _june(5), _june(6), "from 9 to 5 from 10 to 4 on saturday"),
+    ("es", "de 9 a 11 el lunes, de 2 a 4 el martes",
+     _june(1), _june(2), "de 9 a 11 de 2 a 4 el martes"),
+    ("pt", "de 9 a 11 na segunda, de 2 a 4 na terça",
+     _june(1), _june(2), "de 9 a 11 de 2 a 4 na terça"),
+    ("es", "reserva de 9 a 11 el viernes de 2 a 4 personas",
+     _june(5), _june(6), "reserva de 9 a 11 de 2 a 4 personas"),
+])
+def test_a_day_between_two_ranges_dates_the_first(
+        lang, text, start, end, remainder):
+    # it can belong to either range when the first has no day of its own
+    assert _read(text, lang) == (start, end, remainder)
+
+
+@pytest.mark.parametrize("lang,text,start,end,remainder", [
+    ("es", "de 9 a 11 de la mañana, de 3 a 5 de la tarde",
+     _june(1, 9), _june(1, 11, 1), "de 3 a 5 de la tarde"),
+    ("es", "el martes de 9 a 11 de la mañana, de 3 a 5 de la tarde",
+     _june(2, 9), _june(2, 11, 1), "de 3 a 5 de la tarde"),
+    ("gl", "de 9 a 11 da mañá, de 3 a 5 da tarde",
+     _june(1, 9), _june(1, 11, 1), "de 3 a 5 da tarde"),
+    ("es", "de 9 a 11 de la mañana de 2 a 4 personas",
+     _june(1, 9), _june(1, 11, 1), "de 2 a 4 personas"),
+])
+def test_the_morning_of_a_range_is_no_tomorrow(lang, text, start, end, remainder):
     assert _read(text, lang) == (start, end, remainder)
 
 

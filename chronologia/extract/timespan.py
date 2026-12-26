@@ -970,8 +970,45 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     return None
 
 
+def _second_range(text, tokens, engine, anchor):
+    """Where the day of a second range starts: "tomorrow from 14:00 to 16:00 |
+    friday from 9 to 11".  The first range has a day of its own, or a clause
+    mark stands before this one; if not, the day can belong to either range and
+    the answer is ``None``."""
+    spec = engine.spec
+    leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
+        + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+    joints = _conn_surfaces(spec, "to", _RANGE_TO) \
+        + _conn_surfaces(spec, "until", ())
+    openers = [(j, k) for j in range(len(tokens))
+               if (k := _match_conn_at(tokens, j, leads))]
+    own_day = None
+    for j, k in openers[1:]:
+        numbers = _cardinals_folded(tokens[j + k:j + k + 3], spec, text)
+        if not (numbers and numbers[0].is_number
+                and _match_conn_at(numbers, 1, joints)):
+            continue
+        if own_day is None:
+            own_day = _day_before_range(text, tokens[:openers[0][0]], engine,
+                                        anchor)[0] is not None
+        for i in range(max(openers[0][0] + 1, j - _TAIL_DATE_WORDS), j):
+            if not (own_day or tokens[i].break_before):
+                continue
+            day = _range_endpoint(text, tokens[i:j], engine, anchor)
+            if (day is not None and not day[1]
+                    and day[0].end - day[0].start == timedelta(days=1)):
+                return i
+    return None
+
+
 def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     """The range of ``tokens``, on the day that frames it."""
+    cut = _second_range(text, tokens, engine, anchor)
+    if cut is not None:
+        got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
+        if got is not None:
+            rest = render_remainder(text, list(tokens[cut:]))
+            return got[0], f"{got[1]} {rest}".strip(), *got[2:]
     # the undated reading comes first: the first refusal names the impossible
     # date of the sentence
     memo = {}
@@ -1219,43 +1256,9 @@ def _phrases(tokens):
             for j in range(i + 1, min(i + 3, len(words)) + 1)}
 
 
-def _second_range(text, tokens, engine, anchor):
-    """Where the day of a second range starts: "from 14:00 to 16:00 | friday
-    from 9 to 11".  ``None`` when there is no such day."""
-    spec = engine.spec
-    leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
-        + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
-    joints = _conn_surfaces(spec, "to", _RANGE_TO) \
-        + _conn_surfaces(spec, "until", ())
-    openers = [(j, k) for j in range(len(tokens))
-               if (k := _match_conn_at(tokens, j, leads))]
-    for j, k in openers[1:]:
-        numbers = _cardinals_folded(tokens[j + k:j + k + 3], spec, text)
-        if not (numbers and numbers[0].is_number
-                and _match_conn_at(numbers, 1, joints)):
-            continue
-        for i in range(max(openers[0][0] + 1, j - _TAIL_DATE_WORDS), j):
-            day = _range_endpoint(text, tokens[i:j], engine, anchor)
-            if (day is not None and not day[1]
-                    and day[0].end - day[0].start == timedelta(days=1)):
-                # "from june 5 to june 6 from 9 to 11": the end of a range
-                if any(_match_conn_at(tokens, i - len(words), [words])
-                       for words in joints if len(words) <= i):
-                    break
-                return i
-    return None
-
-
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
-    cut = _second_range(text, tokens, engine, anchor)
-    if cut is not None:
-        got = _extract_undated_range(text, tokens[:cut], engine, anchor,
-                                     scale_mode)
-        if got is not None:
-            rest = render_remainder(text, list(tokens[cut:]))
-            return got[0], f"{got[1]} {rest}".strip(), *got[2:]
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:

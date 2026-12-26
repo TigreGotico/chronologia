@@ -2006,13 +2006,19 @@ class ConstructionMatcher:
     def _led_range(self, tokens, slots, start, end):
         """Whether "9 to 5" behind "from" is a range and no nine minutes to
         five.  A second range word makes it the start of one: "from ten to
-        nine until noon"."""
+        nine until noon".  "twenty to nine" in words, and a count above 24, are
+        minutes."""
         words = self.spec.connectors
         joints = words.get("to", frozenset()) | words.get("until", frozenset())
-        return ("CLOCKDIR" in slots and "MINUTE" in slots
-                and slots["CLOCKDIR"].text in joints
-                and start == slots["MINUTE"].index > 0
+        if ("CLOCKDIR" not in slots or "MINUTE" not in slots
+                or slots["CLOCKDIR"].text not in joints):
+            return False
+        minute = slots["MINUTE"]
+        in_words = minute.char_end - minute.char_start != len(minute.raw)
+        return (start == minute.index > 0
                 and tokens[start - 1].text in words.get("from", ())
+                and minute.value < 25
+                and not (in_words and minute.value == 20)
                 and not (end < len(tokens) and tokens[end].text in joints))
 
     def _no_to_clock(self, tokens, slots, end):
