@@ -5842,15 +5842,17 @@ def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
             and any(part_of_day_clock(tokens, m, engine.spec)
                     for m, _r in resolved)
             and not _clock_has_its_day(tokens, resolved, winner,
-                                       engine.spec)):
+                                       engine.spec, text)):
         return run(part_of_day_clocks=False)
     return resolved, winner
 
 
-def _clock_has_its_day(tokens, resolved, winner, spec) -> bool:
+def _clock_has_its_day(tokens, resolved, winner, spec, text) -> bool:
     """Whether the reading with a clock such as "на 6 вечера" takes every
-    word for a day.  "на 6 вечера с понедельника", "05.07 на 6 вечера" and "к
-    среде на 6 вечера" are not today at 18:00."""
+    word for a day.  "на 6 вечера с понедельника", "5-го на 6 вечера" and "к
+    среде на 6 вечера" are not today at 18:00.  Any digit that stays out can
+    be a date, so "с 5 друзьями" hides the clock too; only the old hour of a
+    move, "с 5 на 6 вечера", is none."""
     if winner is None:
         return False
     consumed = winner[1]
@@ -5861,9 +5863,19 @@ def _clock_has_its_day(tokens, resolved, winner, spec) -> bool:
     for i, t in enumerate(tokens):
         if t.index in consumed:
             continue
-        if (t.day_ordinal or t.text in spec.unread_days
-                or spec.units.get(t.text) in ("day", "week", "month", "year")
-                or not t.is_number and t.text[0].isdigit()):
+        after = i + 1
+        while after < len(tokens) and tokens[after].text in spec.meridiems \
+                and tokens[after].index not in consumed:
+            after += 1
+        if (t.is_number and i and tokens[i - 1].text in bounds
+                and after < len(tokens) and tokens[after].index in consumed):
+            continue
+        # a folded number has its digits in ``text``, its word in the source
+        said = (text[t.char_start:t.char_end].lower()
+                if t.char_start is not None else t.raw)
+        if (t.day_ordinal or any(c.isdigit() for c in said)
+                or not spec.unread_days.isdisjoint((t.text, *said.split()))
+                or spec.units.get(t.text) in ("day", "week", "month", "year")):
             return False
         # "до завтра на 7 утра"
         if (t.text in bounds and i + 1 < len(tokens)
