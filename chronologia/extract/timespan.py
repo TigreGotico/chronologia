@@ -81,6 +81,7 @@ from chronologia.extract.vetoes import (
     _marks,
     _refused,
     _sentence_boundary_between,
+    part_of_day_clock,
     persistive_until_today)
 
 
@@ -3964,6 +3965,14 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         return (got[0], got[1], join_extents(got[2], consumed_extent(marker)),
                 got[3], got[4])
 
+    def moved(sub):
+        # "с пяти на шесть вечера" moves a thing to 18:00: the clock behind
+        # "на" is the new time, not the start of a span
+        sub = fold_tokens(tuple(sub), spec, text)
+        return bool(spec.counted_meridiems) and sub[0].is_number and any(
+            m.span[0] == 1 and part_of_day_clock(sub, m, spec)
+            for m in engine.matcher.match(sub))
+
     def lead(surf, build):
         # the marker leads; its tokens are dropped, the endpoint keeps its own
         # leftover (the framing word is never part of the remainder)
@@ -3982,6 +3991,8 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         if (ep is not None and build is since_span
                 and _closed_by_number(tokens[k:], ep, to_surf, spec, text)):
+            return None
+        if ep is not None and build is since_span and moved(tokens[k:]):
             return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
@@ -5928,6 +5939,65 @@ WHOLE_REFUSAL = _WholeRefusal()
 def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
                   text=None, scale_mode="short", whole=False,
                   endpoint=False):
+    """:func:`_compose_with`, and once more without the clocks after "на"
+    when their day is not read (:func:`_clock_has_its_day`)."""
+    def run(**kept):
+        return _compose_with(tokens, engine, anchor, enable, jurisdiction,
+                             text, scale_mode, whole, endpoint, **kept)
+
+    resolved, winner = run()
+    if (engine.spec.counted_meridiems
+            and any(part_of_day_clock(tokens, m, engine.spec)
+                    for m, _r in resolved)
+            and not _clock_has_its_day(tokens, resolved, winner,
+                                       engine.spec, text)):
+        return run(part_of_day_clocks=False)
+    return resolved, winner
+
+
+def _clock_has_its_day(tokens, resolved, winner, spec, text) -> bool:
+    """Whether the reading with a clock such as "на 6 вечера" takes every
+    word for a day.  "на 6 вечера с понедельника", "5-го на 6 вечера" and "к
+    среде на 6 вечера" are not today at 18:00.  Any digit that stays out can
+    be a date, so "с 5 друзьями" hides the clock too, and so does a number
+    above 24 in words; only the old hour of a move, "с 5 на 6 вечера", is
+    none."""
+    if winner is None:
+        return False
+    consumed = winner[1]
+    if any(consumed.isdisjoint(range(*m.span)) for m, _r in resolved):
+        return False
+    bounds = frozenset().union(*(spec.connectors.get(k, ()) for k in (
+        "from", "since", "until", "to", "before", "after", "between")))
+    for i, t in enumerate(tokens):
+        if t.index in consumed:
+            continue
+        after = i + 1
+        while after < len(tokens) and tokens[after].text in spec.meridiems \
+                and tokens[after].index not in consumed:
+            after += 1
+        # a folded number has its digits in ``text``, its word in the source
+        said = (text[t.char_start:t.char_end].lower()
+                if t.char_start is not None else t.raw)
+        date = (not spec.unread_days.isdisjoint((t.text, *said.split()))
+                or t.day_ordinal
+                and not said.endswith(tuple(spec.hour_endings))
+                or t.is_number and t.value > 24)
+        if (not date and t.is_number and i and tokens[i - 1].text in bounds
+                and after < len(tokens) and tokens[after].index in consumed):
+            continue
+        if (date or t.day_ordinal or any(c.isdigit() for c in said)
+                or spec.units.get(t.text) in ("day", "week", "month", "year")):
+            return False
+        # "до завтра на 7 утра"
+        if (t.text in bounds and i + 1 < len(tokens)
+                and tokens[i + 1].index in consumed):
+            return False
+    return True
+
+
+def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
+                  scale_mode, whole, endpoint, part_of_day_clocks=True):
     """Match, resolve and post-pass ``tokens``, then compose the winner.
 
     Returns ``(resolved, winner)``: the post-passed ``(match, resolution)``
@@ -5940,7 +6010,9 @@ def _compose_core(tokens, engine, anchor, enable=(), jurisdiction=None,
     """
     resolved = []
     refused = []
-    veto = lambda m: _candidate_veto(tokens, m, engine.spec, endpoint)   # noqa: E731
+    veto = lambda m: (   # noqa: E731
+        _candidate_veto(tokens, m, engine.spec, endpoint)
+        or not part_of_day_clocks and part_of_day_clock(tokens, m, engine.spec))
     flag = _reason_flag(tokens, engine.spec)
     for match in engine.matcher.match(tokens, veto, flag):
         # construction-group gate: a construction tagged ``"group": <g>`` in
