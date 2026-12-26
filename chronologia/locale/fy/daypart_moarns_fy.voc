@@ -5,3 +5,8 @@
 # NOTE: the bare noun 'moarn' is NOT listed -- it means "tomorrow" (named_day_1),
 # so only the adverbial 'moarns' names the daypart.
 moarns
+# The whole phrase, because "moarn" alone is the day after today: "oant ien oere
+# yn 'e moarn (1.00 oere)" (fy.wikipedia.org, "Midsnacht"); "om fiif foar
+# seizen yn de moarn" (fy.wikipedia.org, "Amelân Fleanfjild Ballum").
+yn 'e moarn
+yn de moarn
