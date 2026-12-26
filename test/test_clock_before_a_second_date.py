@@ -174,7 +174,8 @@ def test_a_refused_clock_is_not_read(lang, text):
      _june(5, 9), _june(5, 17, 1)),
     ("ca", "divendres de les 9 a les 18 i dissabte de les 10 a les 13",
      _june(5, 9), _june(5, 18, 1)),
-    ("es", "mañana de 14:00 a 16:00 viernes de 9 a 11", _june(2), _june(3)),
+    ("es", "mañana de 14:00 a 16:00 viernes de 9 a 11",
+     _june(2, 14), _june(2, 16, 1)),
 ])
 def test_two_clocks_or_a_range_word_leave_the_reading(lang, text, start, end):
     got = extract_timespan(text, lang, ANCHOR)
