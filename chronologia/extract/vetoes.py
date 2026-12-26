@@ -1584,6 +1584,26 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
+def _greeting_veto(tokens, match, spec) -> bool:
+    """True for a reading that takes a word of a greeting or a farewell of
+    ``marker_greeting.voc``: "good night, tomorrow at 9" names no night.
+
+    An article or "this" before the phrase makes it a noun with an adjective
+    ("a good night"), which names the part of the day.
+    """
+    c = spec.connectors
+    b, e = match.span
+    for phrase in c.get("greeting", ()):
+        words = phrase.split()
+        for i in range(max(0, b - len(words) + 1), e):
+            if ([t.text for t in tokens[i:i + len(words)]] == words
+                    and (i == 0 or tokens[i].break_before
+                         or not any(tokens[i - 1].text in c.get(k, ())
+                                    for k in ("article", "indef", "this")))):
+                return True
+    return False
+
+
 def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
     """True when the number after a BC mark counts another unit than the year:
     "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
@@ -1641,6 +1661,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _persistive_until_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
             or _interjection_weekday_veto(tokens, match, spec)
+            or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
             or _stranded_year_veto(tokens, match, spec)
