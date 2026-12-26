@@ -37,10 +37,10 @@ from numtag import spell
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex, run_extent
-from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, CLOCK_UNIT_COUNT, COUNT,
-                                          DAY, MONTH, PERIOD_LIMIT, UNIT_LIMIT,
-                                          VETO, YEAR, YEARS, Claims, DateWords,
-                                          Takers,
+from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, CLOCK_UNIT_COUNT,
+                                          COUNT, DAY, MONTH, PERIOD_LIMIT,
+                                          UNIT_LIMIT, VETO, YEAR, YEARS,
+                                          Claims, DateWords, Takers,
                                           count_words, fold, limit_after,
                                           locale_words, mention_end,
                                           mention_number, numbers_in_place,
