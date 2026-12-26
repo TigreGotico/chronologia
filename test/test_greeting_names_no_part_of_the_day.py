@@ -38,6 +38,27 @@ def test_a_greeting_leaves_the_clock_alone(lang, text, remainder):
     assert found.remainder == remainder
 
 
+# A lone nine takes its next twelve-hour reading (ruling 17), as with no greeting.
+@pytest.mark.parametrize("anchor,start", [
+    (datetime(2017, 6, 27, 13, 4), datetime(2017, 6, 27, 21)),
+    (datetime(2017, 6, 27, 22, 4), datetime(2017, 6, 28, 9)),
+])
+@pytest.mark.parametrize("lang,greeting,rest", [
+    ("en", "good night", "wake me at 9"),
+    ("it", "buona notte", "svegliami alle 9"),
+    ("sv", "god natt", "väck mig klockan 9"),
+    ("da", "god nat", "væk mig klokken 9"),
+    ("nb", "god natt", "vekk meg klokka 9"),
+    ("ca", "bona nit", "desperta'm a les 9"),
+    ("pl", "dobrej nocy", "obudź mnie o 9"),
+])
+def test_a_greeting_leaves_a_lone_hour_its_next_reading(lang, greeting, rest, anchor, start):
+    assert extract_timespan(rest, lang, anchor).span.start.datetime() == start
+    found = extract_timespan(f"{greeting}, {rest}", lang, anchor)
+    assert found.span.start.datetime() == start
+    assert found.remainder.startswith(greeting)
+
+
 def test_de_guten_morgen_is_not_tomorrow():
     found = extract_timespan("guten Morgen, um 15:30 zum Arzt", "de", ANCHOR)
     assert found.span.start.datetime() == datetime(2017, 6, 27, 15, 30)
