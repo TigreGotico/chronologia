@@ -130,7 +130,7 @@ python tools/language_support.py write
 | [Thai](th.md) | th | th | numfold_thai | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Turkish](tr.md) | tr | tr | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Ukrainian](uk.md) | uk | uk | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Vietnamese](vi.md) | vi | vi | numfold_vietnamese | yes | yes | partial | yes | no | no | no | no | not measured |
+| [Vietnamese](vi.md) | vi | vi | numtag | yes | yes | partial | yes | no | no | no | no | not measured |
 | [Welsh](cy.md) | cy | cy | numfold_welsh | yes | yes | partial | yes | no | yes | no | no | not measured |
 | [West Frisian](fy.md) | fy | fy | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 <!-- support-table:end -->
