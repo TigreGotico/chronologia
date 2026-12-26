@@ -137,21 +137,15 @@ def test_the_short_form_before_a_day_is_no_hour():
 @pytest.mark.parametrize("lang,text,start,end", [
     pytest.param("en", "from 3 to 5 june at 18:00", _june(3, 0), _june(5, 18, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2111")),
-    pytest.param("es", "del 5 de junio a las 9 al 6 de junio a las 12",
-                 _june(5, 9), _june(6, 12, 1),
-                 marks=pytest.mark.xfail(strict=True, reason="#2112")),
+    ("es", "del 5 de junio a las 9 al 6 de junio a las 12",
+     _june(5, 9), _june(6, 12, 1)),
+    ("it", "dal 5 giugno alle 9:30 al 6 giugno alle 12:30",
+     _june(5, 9, 30), _june(6, 12, 31)),
     ("de", "vom 5. juni um 9 uhr bis 6. juni um 12 uhr",
      _june(5, 9), _june(6, 12, 1)),
 ])
 def test_a_date_at_both_ends_with_a_clock(lang, text, start, end):
     assert _read(text, lang) == (start, end)
-
-
-def test_a_clock_that_leaves_the_next_date_unread_keeps_its_day():
-    # the whole range is #2112; the end 9:30 names no date
-    got = extract_timespan("dal 5 giugno alle 9:30 al 6 giugno alle 12:30", "it", INSIDE)
-    assert got.span.start_datetime == _june(5, 0)
-    assert got.span.end_datetime == _june(5, 9, 31)
 
 
 @pytest.mark.parametrize("lang, text, day", [

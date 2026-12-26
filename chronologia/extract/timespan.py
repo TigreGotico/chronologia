@@ -574,12 +574,44 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k and (_connector_span("bc", tokens, p, spec)
                   or (len(tokens[p].text) == 1 and tokens[p].trailing_dot)):
             k = 0
+        if k == 1 and _is_start_clock(tokens, left_start, p, to_surf, spec):
+            k = 0
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
                 return p, k
         if _dash_between(tokens, p, text):        # dash gap, right is tokens[p:]
             return p, 0
     return None
+
+
+def _is_start_clock(tokens, left_start, p, to_surf, spec):
+    """Whether the "to" word at ``p`` is the "at" of the start: "du 5 juin à 9h
+    jusqu'au 6 juin".  A day with no hour stands before it, and only the words
+    of a clock stand between it and the next "to" word."""
+    words = spec.connectors
+    start = tokens[left_start:p]
+    day = next((i for i, t in enumerate(start) if _is_day_word(t, spec)
+                or t.text in spec.named_days), None)
+    if tokens[p].text not in words.get("at", ()) or day is None:
+        return False
+    # "dalle 9 di sabato alle 18 fino a giugno": the start has its hour
+    numbers = sum(t.is_number or t.text[:1].isdigit() for t in start[:day])
+    if numbers > any(w in spec.months for w in start[day].text.split()):
+        return False
+    of_clock = frozenset().union(
+        spec.clock_landmarks, spec.clock_fractions, spec.meridiems,
+        *(words.get(name, ()) for name in ("article", "oclock", "of", "and")))
+    hour = False
+    for i in range(p + 1, len(tokens) - 1):
+        t = tokens[i]
+        if hour and _match_bound_at(tokens, i, to_surf, spec):
+            return True
+        if (t.is_number or t.mention is not None or t.text[:1].isdigit()
+                or t.text in spec.clock_landmarks):
+            hour = True
+        elif t.text not in of_clock:
+            return False
+    return False
 
 
 def _find_conn(tokens, surfaces):
@@ -1238,14 +1270,15 @@ def _read_words(folded, got):
 def _names_day(tokens, spec):
     """Whether ``tokens`` name a day: "saturday", "tomorrow", "in 3 hours".  A
     word that is also a part of the day (es "de la mañana") is read as that
-    part."""
+    part, except as the first word (es "mañana a las 9")."""
     counts = set(spec.connectors.get("in", ())) - {
         w for key in ("at", "article") for w in spec.connectors.get(key, ())}
     days = set(spec.named_days) - set(spec.meridiems)
     return (any(_is_day_word(t, spec)
                 or i and t.text.isdigit() and tokens[i - 1].text in counts
                 for i, t in enumerate(tokens))
-            or any(p in days for p in _phrases(tokens)))
+            or any(p in days for p in _phrases(tokens))
+            or any(t.text in spec.named_days for t in tokens[:1]))
 
 
 def _is_day_word(token, spec):
