@@ -35,6 +35,8 @@ NO_DATE = [
     ("ro", "Vara mea Ioana a deschis o mică brutărie lângă gară."),
     ("ro", "Mai e timp."),
     ("sq", "Gjyshi im bën verë të kuqe shumë të shijshme."),
+    ("sq", "me muzikë popullore dhe verë të re"),
+    ("pt-PT", "Os vizinhos chegarão e verão a horta."),
     ("de", "Onkel August hat den alten Gartenzaun ganz allein repariert."),
     ("de", "Im Zirkus brachte der dumme August alle Kinder zum Lachen."),
     ("da", "Min nabo August har bygget et fuglehus af gamle brædder."),

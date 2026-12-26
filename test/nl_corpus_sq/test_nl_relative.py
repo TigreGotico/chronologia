@@ -1,5 +1,5 @@
 """Anchor-relative Albanian: named days, offsets, determiners and seasons."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -191,10 +191,9 @@ def test_dayparts_follow_the_cldr_bands(text, band):
     assert (e.hour or 24) == band[1]
 
 
-def test_tonight_is_todays_night_band():
+def test_tonight_is_the_night_to_come():
     s, e = start_end("sonte")
-    assert date(s.year, s.month, s.day) == ANCHOR.date()
-    assert (s.hour, e.hour) == (0, 4)
+    assert (s.datetime(), e.datetime()) == (datetime(2017, 6, 27, 18), datetime(2017, 6, 28, 4))
 
 
 def test_a_bare_preposition_is_not_a_date():
