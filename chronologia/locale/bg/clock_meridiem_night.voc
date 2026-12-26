@@ -1,0 +1,5 @@
+# The NIGHT daypart is a BAND that crosses midnight: 1 to 5 are small hours,
+# 9 to 11 are in the evening and twelve is midnight (docs/rulings.md, rulings
+# 36 and 40).
+# Surface: Unicode CLDR 47, common/main/bg.xml, dayPeriod night1 "през нощта".
+през нощта

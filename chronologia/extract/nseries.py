@@ -25,7 +25,8 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
-from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
+from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
+                                          pretokens, require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
@@ -1457,6 +1458,8 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
             # looks adjacent: check the char gap for a literal "." first (see ``_sentence_period_between``).
             if _sentence_period_between(tokens, lo_span[1] - 1, hi_span[0], text):
                 adjacent = False
+        if opens_after_night(prev[0], nxt[0], tokens, spec):
+            adjacent = False
         if adjacent:
             # Cap the cluster to what _compose can fuse: at most one of each role (clock/daypart/weekday/date).
             # Two unrelated date references ("friday next week") would silently lose one, so keep them separate.
