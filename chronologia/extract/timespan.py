@@ -117,13 +117,6 @@ class DateSpanResult(_SpanAndRemainder):
         return f"{text[:-1]}, reasons={set(self.reasons)!r})"
 
 
-#: Deprecated former name of :class:`DateSpanResult`, kept as an alias through
-#: the 1.x line. The wrapped payload is a ``DateSpan``, so the "DateSpan" name
-#: is the coherent one; ``TimeSpanResult`` still imports and ``isinstance``-checks
-#: identically (same type). Prefer :class:`DateSpanResult`.
-TimeSpanResult = DateSpanResult
-
-
 class DateTimeEngine:
     """Convenience facade wiring the stages for one language.
 

@@ -110,19 +110,10 @@ def test_counts(tag, seconds, expected):
     assert spoken_duration(tag, seconds) == expected
 
 
-@pytest.mark.parametrize("seconds,expected", [
-    (163, "2:43"), (3600, "1:00:00"), (90061, "1d 1:01:01"),
-    (-163, "-2:43"), (0, "0:00"), (timedelta(seconds=605), "10:05"),
-])
-def test_display(seconds, expected):
-    assert spoken_duration("en", seconds, speech=False) == expected
-
-
 @pytest.mark.parametrize("tag", ["mwl", "xx"])
 def test_a_locale_with_no_data_raises(tag):
-    for speech in (True, False):
-        with pytest.raises(UnsupportedForm):
-            spoken_duration(tag, 60, speech=speech)
+    with pytest.raises(UnsupportedForm):
+        spoken_duration(tag, 60)
 
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf")])
