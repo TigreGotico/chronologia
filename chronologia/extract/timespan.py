@@ -5303,9 +5303,17 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                             in engine.spec.daypart_today_words
                             | engine.spec.daypart_yesterday_words)
         force_today = dp_is_this or dp_is_today_word
+        # the small hours of a past or a dated night have no day here: "last
+        # night at 2 am", "the night of june 3 at 1 am"
+        past_night = (dp_word in spec.daypart_yesterday_words
+                      or dp_rel_tok is not None
+                      and spec.rel_markers.get(dp_rel_tok.text, 0) < 0)
+        small_hours = (
+            not past_night
+            and all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates))
         merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,
-                                             anchor, _own_night)
+                                             anchor, _own_night, small_hours)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
