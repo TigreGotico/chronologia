@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.3a1](https://github.com/TigreGotico/chronologia/tree/0.84.3a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.2a1...0.84.3a1)
+
+**Merged pull requests:**
+
+- fix: read "from 9 to 11" as a range and no nine minutes to eleven [\#2166](https://github.com/TigreGotico/chronologia/pull/2166) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.2a1](https://github.com/TigreGotico/chronologia/tree/0.84.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.1a1...0.84.2a1)
@@ -718,10 +726,6 @@
 ## [0.62.12a1](https://github.com/TigreGotico/chronologia/tree/0.62.12a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.11a1...0.62.12a1)
-
-**Merged pull requests:**
-
-- fix: «¡Miércoles!» at the head of an exclamation is an interjection [\#1870](https://github.com/TigreGotico/chronologia/pull/1870) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.11a1](https://github.com/TigreGotico/chronologia/tree/0.62.11a1) (2026-12-11)
 
