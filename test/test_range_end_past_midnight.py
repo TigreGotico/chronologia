@@ -150,6 +150,7 @@ def test_one_sign_of_a_clock_is_enough(lang, text):
     ("en", "from last friday night to 6", (20, 21), (21, 6)),
     ("en", "from november 5 2026 11 pm to 6", (5, 23), (6, 6)),
     ("en", "from friday 11 pm to 6", (27, 23), (28, 6)),
+    ("en", "from 11 pm to 6 last friday", (20, 23), (21, 6)),
     ("de", "von gestern 11 Uhr abends bis 6", (21, 23), (22, 6)),
     ("sv", "från igår klockan 11 på kvällen till 6", (21, 23), (22, 6)),
     ("da", "fra i går klokken 11 om aftenen til 6", (21, 23), (22, 6)),
@@ -160,6 +161,12 @@ def test_a_start_in_the_past_ends_the_morning_after_it(lang, text, start, end):
     span = extract_timespan(text, lang, datetime(2026, 11, 22, 9)).span
     assert span.start.datetime() == datetime(2026, 11, *start)
     assert span.end.datetime() == datetime(2026, 11, *end) + MINUTE
+
+
+def test_a_past_day_behind_the_end_is_not_moved():
+    span = extract_timespan("from 11 pm to 6 yesterday", "en",
+                            datetime(2026, 11, 22, 9)).span
+    assert span.start.datetime() == datetime(2026, 11, 21, 23)
 
 
 @pytest.mark.parametrize("lang,text", [

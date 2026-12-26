@@ -1311,17 +1311,23 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
 
     def past_midnight(left_tok, right_tok):
         start, end = endpoint(left_tok), borrowed(right_tok)
-        if start is not None and daily(right_tok):
+        dated = _names_day(right_tok, spec)
+        if start is not None and not dated:
             # "from yesterday 11 pm to 6": the hour of the day of the start
             end = following(right_tok, start[0].start, _variant_endpoint) or end
 
         def bound(sub):
             return end if sub is right_tok else endpoint(sub)
-        return _compose_range(left_tok, right_tok, bound, borrowed, spec,
-                              lambda sub: None, monthly, previous, daily,
-                              following=following, holding=holding,
-                              shared_day=shared_day, ends_day=ends_day,
-                              hour_24=hour_24, dates_end_only=dates_end_only)
+        got = _compose_range(left_tok, right_tok, bound, borrowed, spec,
+                             lambda sub: None, monthly, previous, daily,
+                             following=following, holding=holding,
+                             shared_day=shared_day, ends_day=ends_day,
+                             hour_24=hour_24, dates_end_only=dates_end_only)
+        # "from 11 pm to 6 yesterday" starts today at 11 pm: no such range
+        if got is not None and dated \
+                and got[0].start - end[0].start > timedelta(days=1):
+            return None
+        return got
 
     if n < 2:
         return None
