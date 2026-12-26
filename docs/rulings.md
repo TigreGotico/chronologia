@@ -233,7 +233,5 @@ No speaker says "tonight at 2" for two in the afternoon. The night band is not a
 
 **41. A count before a multi-word working-day noun gives no rule**. "cada 3 días laborables", "a cada 3 dias úteis" and "every other working day" step over the weekend, and no RFC 5545 rule part expresses that step, so `extract_recurrence` returns None. An ordinal with no period names no rule either: "every first business day" and "cada primer día laborable" return None. The one-word class noun keeps the interval reading it had before the multi-word nouns existed: "every other weekday" is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR`, and "every first weekday" is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`.
 
-**42. The first complete reading of a sentence wins**. A clock range ends at a conjunction that opens an event with a day of its own. So "visite dalle 10 alle 12 e concerto il 5 giugno alle 21" said on 1 June is 1 June from 10:00 to 12:01, and the remainder holds "e concerto il 5 giugno alle 21". The day of the second event does not date the range before the conjunction. This is one rule for all languages. A day with no conjunction before it still dates the range: "dalle 10 alle 12 del 5 giugno" is on 5 June. A number, a fraction or a range word after the conjunction belongs to the clock: "dalle 10 alle 12 e mezza del 5 giugno" ends at 12:30.
-
 ---
 [← EDTF: how archives write dates they're not sure about](edtf.md) · [Home](index.md) · [Calendars →](calendars.md)

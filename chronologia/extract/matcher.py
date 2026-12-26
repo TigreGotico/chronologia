@@ -931,7 +931,6 @@ class ConstructionMatcher:
         has_month = any(t.text in self.spec.months for t in tokens)
         has_clock = any(_CLOCK.fullmatch(t.text) for t in tokens)
         n_numbers = sum(spoken_value(t) is not None for t in tokens)
-        articles = self.spec.connectors.get("article", frozenset())
         for (precedence, name, order), (heads, needs_month, needs_clock,
                          needs_numbers) in zip(
                 self.compiled.table, self._needs):
@@ -946,11 +945,6 @@ class ConstructionMatcher:
                 if best is None:
                     continue
                 end, slots = best
-                # "à 11h le 5 juin": the article before the day opens the date
-                if (name == "clock_time" and tokens[end - 1].text in articles
-                        and tokens[end - 1] not in slots.values()
-                        and any(t.is_number for t in tokens[end:end + 1])):
-                    end -= 1
                 if end > start:
                     if ("NUM" in slots and name not in _FRACTION_COUNTS
                             and not float(slots["NUM"].value).is_integer()):

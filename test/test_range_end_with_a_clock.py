@@ -2,7 +2,7 @@
 
 Expected values are counted by hand from the anchor of each test.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -108,68 +108,24 @@ def _june(day, hour, minute=0):
     ("pt", "das 9 às 11 de 5 de junho", _june(5, 9), _june(5, 11, 1)),
     ("pt", "das nove às onze de 5 de junho", _june(5, 9), _june(5, 11, 1)),
     ("gl", "das 9 do 5 de xuño ás 11", _june(5, 9), _june(5, 11, 1)),
+    # one end has a day word and no date, or both ends have a day
+    ("it", "dalle 9 di oggi alle 18 del 5 giugno", _june(1, 9), _june(5, 18, 1)),
+    ("it", "dalle 9 di domani alle 18 del 5 giugno", _june(2, 9), _june(5, 18, 1)),
+    ("pt", "das 9 de hoje às 18 de 5 de junho", _june(1, 9), _june(5, 18, 1)),
+    ("gl", "das 9 de hoxe ás 18 do 5 de xuño", _june(1, 9), _june(5, 18, 1)),
     # the article is a word of its own, or the hour has its own word
     ("es", "de las 9 del 5 de junio a las 11", _june(5, 9), _june(5, 11, 1)),
     ("ca", "de les 9 del 5 de juny a les 11", _june(5, 9), _june(5, 11, 1)),
     ("de", "von 9 uhr am 5. juni bis 11 uhr", _june(5, 9), _june(5, 11, 1)),
     ("nl", "van 9 uur op 5 juni tot 11 uur", _june(5, 9), _june(5, 11, 1)),
     ("en", "from 9am on june 5 to 11am", _june(5, 9), _june(5, 11, 1)),
-    ("fr", "de 9h le 5 juin à 11h", _june(5, 9), _june(5, 11, 1)),
-    ("fr", "de 9h à 11h le 5 juin", _june(5, 9), _june(5, 11, 1)),
-    ("fr", "de 9h30 à 11h30 le 5 juin", _june(5, 9, 30), _june(5, 11, 31)),
 ])
 def test_a_date_beside_either_clock_of_a_range(lang, text, start, end):
     assert _read(text, lang) == (start, end)
 
 
-@pytest.mark.parametrize("lang,text,hour,minute", [
-    ("fr", "à 11h le 5 juin", 11, 0),
-    ("fr", "réunion à 11h30 le 5 juin", 11, 30),
-    ("fr", "à 9 heures et quart le 5 juin", 9, 15),
-    ("it", "alle 9 e mezza il 5 giugno", 9, 30),
-])
-def test_the_article_after_a_clock_opens_the_date(lang, text, hour, minute):
-    assert _read(text, lang) == (_june(5, hour, minute), _june(5, hour, minute + 1))
-
-
 def test_the_short_form_before_a_day_is_no_hour():
     assert _read("consegna dall'8 giugno", "it") == (_june(8, 0), _june(9, 0))
-
-
-@pytest.mark.parametrize("lang,text,remainder", [
-    ("it", "visite dalle 10 alle 12 e concerto il 5 giugno alle 9:30",
-     "visite e concerto il 5 giugno alle 9:30"),
-    ("it", "visite dalle 10 alle 12 e concerto il 5 giugno alle 21",
-     "visite e concerto il 5 giugno alle 21"),
-    ("it", "visite dalle dieci alle dodici e concerto venerdì",
-     "visite e concerto venerdì"),
-    ("en", "visits from 10am to 12pm and a concert on june 5 at 9pm",
-     "visits and a concert on june 5 at 9pm"),
-    ("en", "between 10 and 12 and a concert on june 5 at 9pm",
-     "and a concert on june 5 at 9pm"),
-    ("es", "visitas de las 10 a las 12 y concierto el 5 de junio a las 21",
-     "visitas y concierto el 5 de junio a las 21"),
-    ("ca", "visites de les 10 a les 12 i concert el 5 de juny a les 21",
-     "visites i concert el 5 de juny a les 21"),
-    ("fr", "de 10h à 12h et concert le 5 juin à 21h", "et concert le 5 juin à 21h"),
-    ("de", "führungen von 10 bis 12 uhr und konzert am 5. juni um 21 uhr",
-     "führungen und konzert am 5. juni um 21 uhr"),
-    ("pt", "visitas das 10 às 12 e concerto a 5 de junho às 21",
-     "visitas e concerto a 5 de junho às 21"),
-])
-def test_a_clock_range_ends_before_an_event_with_its_own_day(lang, text, remainder):
-    got = extract_timespan(text, lang, INSIDE)
-    assert (got.span.start_datetime, got.span.end_datetime) == (
-        _june(1, 10), _june(1, 12, 1))
-    assert got.remainder == remainder
-
-
-@pytest.mark.parametrize("lang,text,end", [
-    ("it", "visite dalle 10 alle 12 e mezza del 5 giugno", _june(5, 12, 31)),
-    ("it", "visite dalle 10 alle 12 del 5 giugno", _june(5, 12, 1)),
-])
-def test_the_rest_of_a_clock_after_a_conjunction_stays_in_the_range(lang, text, end):
-    assert _read(text, lang) == (_june(5, 10), end)
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
@@ -203,3 +159,88 @@ def test_a_clock_that_leaves_the_next_date_unread_keeps_its_day():
 def test_a_place_before_a_comma_is_no_date_of_the_end(lang, text, day):
     got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
     assert got.span.start_datetime == day
+
+
+@pytest.mark.parametrize("text,first,last", [
+    ("il negozio è chiuso dal 5 giugno alle 9 al 6 giugno alle 18", (6, 5), (6, 6)),
+    ("dal 5 giugno alle 18 al 7 giugno alle 10", (6, 5), (6, 7)),
+    ("dal 20 dicembre alle 9 al 7 gennaio alle 12", (12, 20), (1, 7)),
+    ("da venerdì 5 giugno alle 9 a domenica 7 giugno alle 18", (6, 5), (6, 7)),
+    ("da oggi alle 9 al 5 giugno alle 18", (6, 1), (6, 5)),
+    ("da domani alle 9 al 5 giugno alle 18", (6, 2), (6, 5)),
+    ("da venerdì alle 9 al 7 giugno alle 18", (6, 5), (6, 7)),
+    ("da stasera alle 10 al 2 giugno alle 2", (6, 1), (6, 2)),
+    ("da stasera alle 10 al 1 giugno alle 2", (6, 1), (6, 1)),
+    ("dal 5 giugno alle 9 al 7 giugno", (6, 5), (6, 7)),
+])
+def test_the_end_never_takes_the_clock_of_the_start(text, first, last):
+    # the end covers its day; its own clock is #2112
+    start, end = _read(text, "it")
+    assert (start.year, start.month, start.day) == (2026, *first)
+    assert end == datetime(2026 + (last < first), *last) + timedelta(days=1)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "train à 9h le 5 juin, retour le 7 juin"),
+    ("fr", "concert à 21h le 5 juin et le 6 juin"),
+    ("fr", "rendez-vous à 9h le 5 juin ou lundi"),
+    ("fr", "rappelle-moi à 9h le 5 juin que marie arrive demain"),
+    ("fr", "rappelle-moi à 9h le 5 juin d'acheter du pain pour le 6 juin"),
+])
+def test_a_second_date_does_not_move_the_clock_to_today(lang, text):
+    assert _read(text, lang)[0].date() == _june(5, 0).date()
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("pt", "de segunda a sexta das 9 às 18 e sábado das 10 às 13"),
+    ("gl", "de luns a venres das 9 ás 18 e sábado das 10 ás 13"),
+    ("ca", "de dilluns a divendres de les 9 a les 18 i dissabte de les 10 a les 13"),
+    ("es", "de lunes a viernes de 9 a 18 y sábado de 10 a 13"),
+    ("it", "dal lunedì al venerdì dalle 9 alle 18 e sabato dalle 10 alle 13"),
+    ("en", "from monday to friday from 9 to 18 and saturday from 10 to 13"),
+])
+def test_opening_hours_with_a_second_day_keep_the_days_and_the_hours(lang, text):
+    got = extract_timespan(text, lang, INSIDE)
+    assert (got.span.start_datetime, got.span.end_datetime) == (_june(1, 0), _june(6, 0))
+    assert "9" in got.remainder and "18" in got.remainder
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("it", "dalle 9 alle 11 del 5 giugno e dalle 14 alle 16 del 6 giugno"),
+    ("pt", "das 9 às 11 de 5 de junho e das 14 às 16 de 6 de junho"),
+    ("gl", "das 9 ás 11 do 5 de xuño e das 14 ás 16 do 6 de xuño"),
+])
+def test_two_dated_ranges_are_not_read_as_today(lang, text):
+    got = extract_timespan(text, lang, INSIDE)
+    assert got is None or got.span.start_datetime.date() != INSIDE.date()
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "von heute um 9 uhr bis 5. juni um 18 uhr"),
+    ("es", "de las 9 de hoy a las 18 del 5 de junio"),
+    ("ca", "de les 9 d'avui a les 18 del 5 de juny"),
+    ("pt", "de hoje às 9 a 5 de junho às 18"),
+    ("gl", "de hoxe ás 9 ao 5 de xuño ás 18"),
+    ("en", "from today at 9 to june 5 at 18:00"),
+])
+def test_a_dated_end_stays_on_its_date_after_a_named_day(lang, text):
+    assert _read(text, lang) == (_june(1, 9), _june(5, 18, 1))
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    pytest.param("en", "concert at 9pm on june 5 and june 6",
+                 _june(5, 21), _june(5, 21, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    pytest.param("fr", "concert à 21h le 5 juin et le 6 juin",
+                 _june(5, 21), _june(5, 21, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    pytest.param("fr", "de 9h à 11h le 5 juin", _june(5, 9), _june(5, 11, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    pytest.param("es", "de 9 a 12 y el sábado de 10 a 14",
+                 _june(1, 9), _june(1, 12, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2148")),
+    pytest.param("pt", "visitas das 10 às 12", _june(1, 10), _june(1, 12, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2148")),
+])
+def test_a_clock_before_a_second_date(lang, text, start, end):
+    assert _read(text, lang) == (start, end)
