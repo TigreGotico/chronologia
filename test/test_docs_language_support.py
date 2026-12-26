@@ -26,6 +26,7 @@ def test_each_tested_feature_has_a_row_that_must_pass(request):
     config = request.config
     whole = {ROOT, os.path.join(ROOT, "test")} & {os.path.abspath(arg) for arg in config.args}
     if not whole or config.getoption("keyword"):
+        assert "CI" not in os.environ, "the CI command leaves tests out, so no job makes this check"
         pytest.skip("needs the items of the whole suite")
     files = {code: language_support.test_files(code) for code in language_support.locales()}
     live = {str(item.path) for item in request.session.items
