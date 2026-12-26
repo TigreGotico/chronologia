@@ -27,10 +27,10 @@
     },
     "clock_time": {
       "orders": [
-        "at? HOUR CLOCKDIR FRACTION ZONE?",
-        "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM ZONE?",
+        "at? at? HOUR CLOCKDIR FRACTION ZONE?",
+        "at? at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM ZONE?",
         "at? at HOUR CLOCKDIR MINUTE ZONE?",
-        "at? HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
         "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
         "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
         "at? at? HOUR oclock of? article? MERIDIEM ZONE?",
