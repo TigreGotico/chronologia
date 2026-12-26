@@ -1,6 +1,13 @@
-# The words of a time zone up to three words behind one of
-# clause_zone_lead.voc: "за київським часом", "у часовому поясі Києва".
+# The preposition and the words that can name a time zone: "за Лондоном",
+# "київського часу", "у часовому поясі Києва".  The zone is not read, so an hour
+# after "на" or "близько" gives no clock beside them.
+за
+час
+часу
 часом
+пояс
+поясу
 поясі
-києвом
-гринвічем
+# "по" ends a range of days: in "з понеділка по п'ятницю на 7 ранку" the hour
+# is no end of the range.
+по

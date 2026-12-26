@@ -1,7 +1,11 @@
-# The words of a time zone up to three words behind one of
-# clause_zone_lead.voc: "по московскому времени", "в часовом поясе Москвы".
-времени
-поясе
-москве
+# The preposition and the words that can name a time zone: "по Киеву", "6
+# вечера мск", "московского времени", "часовой пояс Москвы".  The zone is not
+# read, so an hour after "на", "к" or "около" gives no clock beside them.
+по
 мск
-гринвичу
+время
+времени
+пояс
+пояса
+поясе
+поясу

@@ -157,6 +157,10 @@ class Token:
     # year and no clock, so the year and military-hour slots refuse it.  Set by
     # ``numlayer.mark_counts``.
     count: bool = False
+    # Whether the utterance holds a word of ``clause_zone_word.voc``.  Set on
+    # every token by ``pipeline.pretokens``, so a range endpoint read on its
+    # own knows the words outside its slice.
+    zone_said: bool = False
     # The numtag mention this token sits inside, for the languages numtag
     # reads (``numlayer.NUMTAG_LANGS``).  A word token keeps its word and
     # carries the mention beside it; a number token folded from a mention
@@ -526,12 +530,11 @@ class LangSpec:
     # For an hour after a preposition that is no clock preposition ("на 6
     # утра"): the parts of the day that two, three and four count ("на 3 дня"
     # is three days), the endings of an hour said as an ordinal ("на шосту
-    # ранку"), and the preposition and the words of a time zone ("по
-    # московскому времени", "по Киеву").
+    # ранку"), and the prepositions and words that can name a time zone ("по
+    # Киеву", "6 вечера мск").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
-    zone_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
