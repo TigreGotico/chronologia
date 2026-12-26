@@ -61,7 +61,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from typing import Union
 
-from chronologia.astrodate import AstroDate, DateSpan
+from chronologia.astrodate import AstroDate, DateSpan, _as_astrodate
 
 #: Mean synodic month (new moon to new moon), present-day value: Wikipedia,
 #: "New moon" (``moon_new_moon_wikipedia.html``), quoted verbatim as
@@ -98,17 +98,6 @@ _PHASE_FRACTION = {
     "full": 0.5,
     "last_quarter": 0.75,
 }
-
-
-def _as_astrodate(instant) -> AstroDate:
-    if isinstance(instant, AstroDate):
-        return instant
-    if isinstance(instant, datetime):
-        return AstroDate.from_datetime(instant)
-    if isinstance(instant, date):
-        return AstroDate.from_date(instant)
-    raise TypeError(
-        f"expected AstroDate, datetime, or date, got {type(instant).__name__}")
 
 
 def _lunations_since_epoch(instant: AstroDate) -> float:

@@ -96,7 +96,7 @@ def _cmd_easter(args: argparse.Namespace) -> int:
 def _cmd_when(args: argparse.Namespace) -> int:
     try:
         edtf = c.parse_edtf(args.edtf)
-    except Exception as exc:                        # EdtfParseError et al.
+    except (ValueError, NotImplementedError) as exc:
         print(f"could not parse EDTF {args.edtf!r}: {exc}")
         return 2
     span = edtf.span

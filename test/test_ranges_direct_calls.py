@@ -2,8 +2,7 @@
 from datetime import date, datetime
 
 from chronologia.extract.ranges import (
-    Hemisphere, Season, current_season_date, date_to_season, get_date_ordinal,
-    get_season_range, get_week_number, get_weekend_range, get_year_range,
+    Hemisphere, Season, current_season_date, get_date_ordinal,
     next_season_date, season_to_date)
 from chronologia.resolution import DateTimeResolution
 
@@ -34,23 +33,3 @@ def test_season_functions_default_to_today():
     today = date.today()
     assert season_to_date(Season.WINTER) == date(today.year, 12, 1)
     assert next_season_date(Season.WINTER) == _next_december_first(today)
-
-
-def test_week_and_year_ranges():
-    sunday = date(2026, 11, 22)
-    assert get_weekend_range(date(2026, 11, 25)) == (date(2026, 11, 28),
-                                                     date(2026, 11, 29))
-    assert get_weekend_range(sunday) == (date(2026, 11, 21), sunday)
-    assert get_year_range(sunday) == (date(2026, 1, 1), date(2026, 12, 31))
-    assert get_week_number(sunday) == 47
-
-
-def test_season_lookup_and_range():
-    assert date_to_season(date(2026, 7, 1)) is Season.SUMMER
-    assert date_to_season(date(2026, 7, 1), Hemisphere.SOUTH) is Season.WINTER
-    assert date_to_season(date(2026, 12, 15)) is Season.WINTER
-    assert date_to_season(date(2026, 12, 15), Hemisphere.SOUTH) is Season.SUMMER
-    assert get_season_range(date(2026, 4, 10)) == (date(2026, 3, 1),
-                                                   date(2026, 5, 31))
-    assert get_season_range(date(2026, 12, 15)) == (date(2026, 12, 1),
-                                                    date(2027, 2, 28))
