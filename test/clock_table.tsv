@@ -1170,20 +1170,20 @@ de	um {h} Uhr morgens	morning		2017-06-27T13:04
 de	morgen um {h} Uhr morgens	morning	1	2017-06-27T13:04		
 de	um {h} Uhr morgens am Freitag	morning	3	2017-06-27T13:04		
 de	um {h} Uhr am Morgen	morning		2017-06-27T13:04		
-de	morgen um {h} Uhr am Morgen	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-de	um {h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+de	morgen um {h} Uhr am Morgen	morning	1	2017-06-27T13:04		
+de	um {h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		
 de	{h} Uhr morgens	morning		2017-06-27T13:04		
 de	morgen {h} Uhr morgens	morning	1	2017-06-27T13:04		
 de	{h} Uhr morgens am Freitag	morning	3	2017-06-27T13:04		
 de	{h} Uhr am Morgen	morning		2017-06-27T13:04		
-de	morgen {h} Uhr am Morgen	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-de	{h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+de	morgen {h} Uhr am Morgen	morning	1	2017-06-27T13:04		
+de	{h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		
 de	um {h} morgens	morning		2017-06-27T13:04		
 de	morgen um {h} morgens	morning	1	2017-06-27T13:04		
 de	um {h} morgens am Freitag	morning	3	2017-06-27T13:04		
 de	um {h} am Morgen	morning		2017-06-27T13:04		
-de	morgen um {h} am Morgen	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-de	um {h} am Morgen am Freitag	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+de	morgen um {h} am Morgen	morning	1	2017-06-27T13:04		
+de	um {h} am Morgen am Freitag	morning	3	2017-06-27T13:04		
 nl	om {h} uur 's ochtends	morning		2017-06-27T13:04		
 nl	morgen om {h} uur 's ochtends	morning	1	2017-06-27T13:04		
 nl	om {h} uur 's ochtends op vrijdag	morning	3	2017-06-27T13:04		
