@@ -1710,9 +1710,13 @@ class ConstructionMatcher:
                       or spec.units.get(tokens[start - 1].text) == "minute"):
             return False
         # a zone in words is not read, and the clock without it is wrong:
-        # "на 6 утра по московскому времени"
-        if any(t.text in spec.zone_words
-               for t in tokens[max(0, start - 4):end + 4]):
+        # "на 6 утра по Киеву", "по московскому времени на 6 утра"
+        near = tokens[max(0, start - 5):end + 6]
+        if (end < len(tokens) and tokens[end].text in spec.zone_leads
+                or any(t.text in spec.zone_leads
+                       and any(w.text in spec.zone_words
+                               for w in near[i + 1:i + 4])
+                       for i, t in enumerate(near))):
             return False
         # "дев'яту" is two tokens, so only its mention has the word
         said = token.spelled or (token.mention.text if token.mention else "")

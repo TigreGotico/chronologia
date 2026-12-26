@@ -1,6 +1,7 @@
-# The words that end a time zone: "по московскому времени", "по Москве",
-# "по Гринвичу".  An hour next to them is no local time.
+# The words of a time zone up to three words behind one of
+# clause_zone_lead.voc: "по московскому времени", "в часовом поясе Москвы".
 времени
+поясе
 москве
 мск
 гринвичу
