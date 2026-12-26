@@ -613,6 +613,18 @@ class AstroDate:
 # Wall-clock resolution against a zone: fold (REPEAT) and gap (SKIP).
 # --------------------------------------------------------------------------
 
+def _as_astrodate(instant) -> AstroDate:
+    """An :class:`AstroDate` for an ``AstroDate``, ``datetime`` or ``date``."""
+    if isinstance(instant, AstroDate):
+        return instant
+    if isinstance(instant, datetime):
+        return AstroDate.from_datetime(instant)
+    if isinstance(instant, date):
+        return AstroDate.from_date(instant)
+    raise TypeError(
+        f"expected AstroDate, datetime, or date, got {type(instant).__name__}")
+
+
 def _fold_offsets(y, m, d, h, mi, zone):
     """``(off0, off1)`` — the ``fold=0`` / ``fold=1`` offsets of a wall time.
 

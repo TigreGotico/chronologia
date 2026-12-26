@@ -833,13 +833,6 @@ def assert_additive_superset(lang: str,
     return missing
 
 
-def effective_construction_names(cfg: Mapping,
-                                 inline_orders: Mapping[str, Sequence[str]]
-                                 ) -> set:
-    """The construction names a locale ends up with after the base merge."""
-    return set(merge_orders(cfg, inline_orders))
-
-
 def assert_totality(specs: Mapping[str, Mapping]) -> None:
     """Raise :class:`TotalityError` unless every locale has every base
     construction (via inheritance, an ``override``, or an inline block) or

@@ -51,6 +51,14 @@ def test_no_recurrence_marker(text):
     assert r is None or r[1] != ""
 
 
+@pytest.mark.parametrize("text", ["tuần này", "tháng này", "năm nay"])
+def test_no_this_deictic(text):
+    """No source consulted gave a worked example of a "this <unit>" deictic,
+    so none is invented; the unit noun alone names no span."""
+    r = parse(text)
+    assert r is None or r[1] != ""
+
+
 @pytest.mark.parametrize("text", ["một triệu năm trước", "một tỷ năm trước"])
 def test_no_scales_above_the_thousand(text):
     """triệu (million) and tỷ (billion) are attested but sit far outside the

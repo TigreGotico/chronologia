@@ -37,12 +37,12 @@ from numtag import spell
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex, run_extent
-from chronologia.extract.numlayer import (ANY, LAST_DAY, LAST_YEAR,
-                                          PERIOD_LIMIT, UNIT_LIMIT, Claims,
-                                          DateWords, Takers, count_words, fold,
-                                          locale_words, mention_end,
-                                          mention_number, numbers_in_place,
-                                          one_word)
+from chronologia.extract.numlayer import (CLOCK, COUNT, DAY, MONTH,
+                                          PERIOD_LIMIT, RANK, UNIT_LIMIT, VETO,
+                                          YEAR, Claims, DateWords, Takers,
+                                          count_words, fold, locale_words,
+                                          mention_end, mention_number,
+                                          numbers_in_place, one_word)
 
 _WORDS = DateWords(lang="vi", fractions=locale_words("vi", "clock_fraction_"),
                    counts=replace(count_words("vi"), scales=frozenset(
@@ -55,7 +55,7 @@ _UNITS = frozenset(w.split()[0] for w in locale_words("vi", "unit_"))
 _ORDINAL, _YEAR, _MONTH, _DAY = "thứ", "năm", "tháng", "ngày"
 _HOUR, _MINUTE, _WEEK = "giờ", "phút", "tuần"
 _DIRECTIONS = locale_words("vi", "marker_past.", "marker_last.",
-                           "marker_future.", "marker_next.", "marker_this.")
+                           "marker_future.", "marker_next.")
 #: The units that a direction word makes one period: "tuần trước", last week.
 _PERIODS = frozenset({_WEEK, _MONTH, _YEAR})
 #: The start of "trước công nguyên" (before Christ), and its short form.
@@ -72,26 +72,26 @@ _SCALES = _WORDS.counts.scales | {"trăm"}
 
 _TAKERS = Takers(
     before={
-        _ORDINAL: ANY, **dict.fromkeys(_SCOPES, ANY),   # thứ hai, thế kỷ hai
-        _DAY: LAST_DAY, "mùng": 10, "mồng": 10,               # ngày ba, mùng ba
-        _MONTH: 12, _YEAR: LAST_YEAR,                   # tháng ba, năm hai nghìn
-        "lúc": 24,                                      # lúc ba rưỡi
-        **dict.fromkeys(locale_words("vi", "clock_dir_"), 59),  # kém mười
+        _ORDINAL: RANK, **dict.fromkeys(_SCOPES, RANK),  # thứ hai, thế kỷ hai
+        _DAY: DAY, "mùng": DAY, "mồng": DAY,             # ngày ba, mùng ba
+        _MONTH: MONTH, _YEAR: YEAR,                      # tháng ba, năm hai nghìn
+        "lúc": CLOCK,                                    # lúc ba rưỡi
+        **dict.fromkeys(locale_words("vi", "clock_dir_"), CLOCK),  # kém mười
     },
     after={
-        **dict.fromkeys(_UNITS, ANY),                   # ba ngày
-        **dict.fromkeys(locale_words("vi", "named_day_"), -1),  # ngày mai
-        **dict.fromkeys(_WORDS.fractions, 24),          # hai rưỡi
-        **dict.fromkeys(_BC, LAST_YEAR),                # trước công nguyên
-        f"{_YEAR} trước": ANY,                          # hai triệu năm trước
+        **dict.fromkeys(_UNITS, COUNT),                  # ba ngày
+        **dict.fromkeys(locale_words("vi", "named_day_"), VETO),  # ngày mai
+        **dict.fromkeys(_WORDS.fractions, CLOCK),        # hai rưỡi
+        **dict.fromkeys(_BC, YEAR),                      # trước công nguyên
+        f"{_YEAR} trước": COUNT,                         # hai triệu năm trước
     },
     months=_MONTHS,
-    dated={
+    before_direction={
         **dict.fromkeys(_UNITS, UNIT_LIMIT - 1),
         _WEEK: PERIOD_LIMIT - 1, _MONTH: PERIOD_LIMIT - 1,
     },
     directions=_DIRECTIONS,
-    openers=frozenset({_DAY, _MONTH, _YEAR}))
+    date_openers=frozenset({_DAY, _MONTH, _YEAR}))
 
 
 def _counted(tokens: Tuple[Token, ...], i: int) -> bool:
@@ -103,8 +103,8 @@ def _counted(tokens: Tuple[Token, ...], i: int) -> bool:
         return True
     nxt = tokens[i + 1]
     phrase = f"{tokens[i].text} {nxt.text}"
-    return (phrase not in _MONTHS and _TAKERS.after.get(phrase, ANY) == ANY
-            and not (tokens[i].text in _TAKERS.openers
+    return (phrase not in _MONTHS and _TAKERS.after.get(phrase, COUNT) == COUNT
+            and not (tokens[i].text in _TAKERS.date_openers
                      and (nxt.is_number or nxt.mention is not None
                           or nxt.text in _TAKERS.before)))
 
@@ -201,13 +201,6 @@ def _lone_words(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return tuple(out)
 
 
-def _this_year(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    """"năm nay" is this year.  Elsewhere "nay" is today: "chiều nay"."""
-    return tuple(
-        replace(t, text="này") if t.text == "nay" and i
-        and tokens[i - 1].text == _YEAR else t for i, t in enumerate(tokens))
-
-
 def _clock(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Join an hour and its minutes into one clock literal: "4:10".
 
@@ -233,5 +226,5 @@ def _clock(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 
 def fold_vi(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The Vietnamese number fold."""
-    tokens = numbers_in_place(_short_forms(_this_year(tokens)), _TAKERS)
+    tokens = numbers_in_place(_short_forms(tokens), _TAKERS)
     return _clock(_lone_words(fold(tokens, _WORDS, extra=_names)))

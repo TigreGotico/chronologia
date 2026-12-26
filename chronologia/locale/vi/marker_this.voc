@@ -1,3 +1,0 @@
-# "tuần này" and "tháng này" are the current week and month.  The number fold
-# reads "nay" of "năm nay" as this word.  Unicode CLDR 47, common/main/vi.xml, dates/fields, relative type "0".
-này

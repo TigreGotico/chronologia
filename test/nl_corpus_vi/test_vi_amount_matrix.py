@@ -94,19 +94,21 @@ def test_a_number_before_a_date_of_its_own(text, date, rest):
     assert remainder(text) == rest
 
 
-@pytest.mark.parametrize("text,date,rest", [
-    ("tuần này", (2017, 6, 26, 0), ""),
-    ("tháng này", (2017, 6, 1, 0), ""),
-    ("năm nay", (2017, 1, 1, 0), ""),
-    ("tuần tới", (2017, 7, 3, 0), ""),
-    ("trả ba triệu tuần này", (2017, 6, 26, 0), "trả ba triệu"),
-    ("trả ba triệu tháng tới", (2017, 7, 1, 0), "trả ba triệu"),
-    ("trả ba triệu năm nay", (2017, 1, 1, 0), "trả ba triệu"),
+@pytest.mark.parametrize("text,date", [
+    ("việc này tuần trước", (2017, 6, 19, 0)), ("họ tới tuần trước", (2017, 6, 19, 0)),
+    ("ngày này tuần trước", (2017, 6, 19, 0)), ("tháng này năm trước", (2016, 1, 1, 0)),
+    ("ngủ tới tám giờ", (2017, 6, 27, 20)), ("làm tới năm giờ chiều", (2017, 6, 27, 17)),
 ])
-def test_the_current_and_the_next_period(text, date, rest):
-    """Unicode CLDR 47, vi ``fields``: "tuần này", "tháng này", "năm nay"."""
+def test_nay_and_toi_leave_the_unit_after_them(text, date):
+    """"này" is "this" of the noun before it, and "tới" is "arrive, until"."""
     assert when(text) == date
-    assert remainder(text) == rest
+
+
+@pytest.mark.parametrize("text", [
+    "mấy năm nay", "nhiều năm nay", "vài ngày tới", "những năm tới"])
+def test_a_plural_period_is_no_single_one(text):
+    """"these few years", "in the next few days"."""
+    assert parse(text) is None
 
 
 @pytest.mark.parametrize("text,date", [

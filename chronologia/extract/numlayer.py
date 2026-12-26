@@ -368,8 +368,16 @@ def withhold_split_counts(tokens: Tuple[Token, ...], units: Collection[str],
     return tuple(out)
 
 
-#: No limit: the word takes every number.
-ANY = float("inf")
+# The slots that a word gives a spelled number.  A slot is the largest number
+# that fits it.
+#: A rank or a count: "thứ hai", "ba ngày".
+RANK = COUNT = float("inf")
+YEAR, MONTH, DAY, CLOCK = 9999, 12, 31, 59
+#: No slot: the "ngày" of "ngày mai" (tomorrow) counts nothing.
+VETO = -1
+#: A number with no word beside it at the end of a text is a year in this
+#: range.  A round thousand there is an amount.
+ALONE = range(1000, 3000)
 #: Nobody dates a thing by 1,000 weeks or months, or by 10,000 smaller units,
 #: so a larger number beside "last week" is an amount: "hai triệu tuần trước".
 PERIOD_LIMIT, UNIT_LIMIT = 1000, 10000
@@ -377,15 +385,13 @@ PERIOD_LIMIT, UNIT_LIMIT = 1000, 10000
 #: 100 when a number follows it: "hai ngày ba giờ" is a length, and "năm trăm
 #: ngày ba tháng năm" is an amount and a date.
 OPENING_LIMIT = 100
-#: The largest number beside a month name: its last day, or a year.
-LAST_DAY, LAST_YEAR = 31, 9999
 
 
 @dataclass(frozen=True)
 class Takers:
     """The words of a language that take a spelled number, for
     :func:`numbers_in_place`.  A key is one word or a phrase of two, and its
-    value is the largest number that it takes."""
+    value is a slot: :data:`COUNT`, :data:`DAY`, :data:`VETO`."""
 
     #: The words that stand before their number: "năm" (the year), "lúc".
     before: Mapping[str, float]
@@ -393,33 +399,33 @@ class Takers:
     after: Mapping[str, float]
     #: The month names.  A day stands on either side, and a year behind.
     months: Collection[str]
-    #: For a word of ``after``, its limit when a direction word follows it.
-    dated: Mapping[str, float] = field(default_factory=dict)
+    #: The slot of a word of ``after`` when a direction word follows it.
+    before_direction: Mapping[str, float] = field(default_factory=dict)
     #: The direction words: "trước", "sau".
     directions: Collection[str] = frozenset()
-    #: The words of ``after`` that a number can also follow: "ngày ba".
-    openers: Collection[str] = frozenset()
+    #: The words of ``after`` that also open a date: "ngày ba", the third.
+    date_openers: Collection[str] = frozenset()
 
 
 def _limit_after(tokens: Tuple[Token, ...], end: int, takers: Takers) -> float:
-    """The largest number that the words at ``end`` take, or -1."""
+    """The largest number that the words at ``end`` take, or :data:`VETO`."""
     if end == len(tokens):
-        return -1
+        return VETO
     word = tokens[end].text
     nxt = tokens[end + 1] if end + 1 < len(tokens) else None
     if nxt is not None:
         phrase = f"{word} {nxt.text}"
         if phrase in takers.months:
-            return LAST_DAY
+            return DAY
         if phrase in takers.after:
             return takers.after[phrase]
     if word in takers.months:
-        return LAST_DAY
-    limit = takers.after.get(word, -1)
+        return DAY
+    limit = takers.after.get(word, VETO)
     if nxt is not None and limit > 0:
         if nxt.text in takers.directions:
-            return min(limit, takers.dated.get(word, limit))
-        if (word in takers.openers
+            return min(limit, takers.before_direction.get(word, limit))
+        if (word in takers.date_openers
                 and (nxt.is_number or nxt.mention is not None
                      or nxt.text in takers.before)):
             return min(limit, OPENING_LIMIT - 1)
@@ -467,15 +473,16 @@ def numbers_in_place(tokens: Tuple[Token, ...], takers: Takers
             limit = takers.before[run[0].text]
         else:
             words = (before[-1], " ".join(before[-2:])) if before else ()
-            limit = max((takers.before.get(w, -1) for w in words), default=-1)
+            limit = max((takers.before.get(w, VETO) for w in words),
+                        default=VETO)
             if any(w in takers.months for w in words):
-                limit = max(limit, LAST_DAY if value < 1000 else LAST_YEAR)
+                limit = max(limit, DAY if value < 1000 else YEAR)
         limit = max(limit, _limit_after(tokens, end, takers))
         if end - i > 1:
             # the word can be in the mention: the half of "hai rưỡi", 2:30
-            limit = max(limit, takers.after.get(run[-1].text, -1))
-        year = end == n and 1000 <= value <= 2999 and value % 1000
-        if value <= limit or year or not i and end == n:
+            limit = max(limit, takers.after.get(run[-1].text, VETO))
+        alone = end == n and (not i or value in ALONE and value % 1000)
+        if value <= limit or alone:
             out.extend(run)
         else:
             out.append(one_word(run))
