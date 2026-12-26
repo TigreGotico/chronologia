@@ -81,6 +81,8 @@ def test_the_word_for_tomorrow_stays(lang):
      minute(0, 8, 45)),
     ("mwl", "hoije a las uito i meia de la nuite", minute(0, 20, 30)),
     ("mwl", "hoije a las cinco de tarde", minute(0, 17)),
+    ("mwl", "bai a tocar esta nuite a las nuobe",
+     minute(0, 21, 0, "bai a tocar esta nuite")),
     ("mwl", "hoije a las trés i meia de la madrugada", minute(0, 3, 30)),
     ("de", "stelle einen wecker für sechs uhr am morgen",
      minute(1, 6, 0, "stelle einen")),
