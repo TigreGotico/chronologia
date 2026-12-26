@@ -989,6 +989,15 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                 if undated is not None and t.char_start >= undated[2][1]
                 and (t.break_before or _match_conn_at(tokens, j, leads))),
                len(tokens))
+    # a day right before that lead is the day of the next range
+    past = next((j for j, t in enumerate(tokens[:end])
+                 if undated is not None and t.char_start >= undated[2][1]),
+                end)
+    if past < end < len(tokens) and not tokens[end].break_before:
+        day = _day_before_range(text, tokens[past:end], engine, anchor)[0]
+        if day is not None:
+            end = next(j for j, t in enumerate(tokens)
+                       if t.char_start >= day[1][0].char_start)
     dated = known = None
     for i in range(1, end):
         # the first range of the text is the one that is dated
@@ -5207,7 +5216,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _rel, _word = _dp.slots.get("REL_MARKER"), _dp.slots["DAYPART"].text
         _own_night = _beside(_clk, _dp, ("at", "in", "article")) or (
             _beside(_dp, _clk)
-            and (_word in spec.connectors.get("tonight", ())
+            and (_word in spec.tonight_words
                  or _word in spec.daypart_today_words
                  or _rel is not None and spec.rel_markers.get(_rel.text) == 0
                  or any(_beside(d, _dp) for d, _ in eff_dates)))
