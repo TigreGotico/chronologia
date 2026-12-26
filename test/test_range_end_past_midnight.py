@@ -107,7 +107,7 @@ def test_an_end_with_its_own_word_keeps_it(lang, text):
     ("from 12 pm to 12", at(28, 12), at(29, 0), ""),
     # these ends fit on the day of the start
     ("from 9 to 5", at(28, 9), at(28, 17), ""),
-    ("open from 9 to 5", at(27, 9), at(27, 17), "open"),
+    ("open from 9 to 5", at(28, 9), at(28, 17), "open"),
     ("from 11 to 6", at(28, 11), at(28, 18), ""),
     ("from 11 to 6 pm", at(28, 11), at(28, 18), ""),
     ("from 8 in the evening to 9", at(27, 20), at(27, 21), ""),

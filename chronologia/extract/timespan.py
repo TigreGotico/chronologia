@@ -1256,8 +1256,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         return memo[key]
 
     def past_midnight(left_tok, right_tok):
-        return _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
-                              bare_of, monthly, previous, daily,
+        end = borrowed(right_tok)
+
+        def bound(sub):
+            return end if sub is right_tok else endpoint(sub)
+        return _compose_range(left_tok, right_tok, bound, borrowed, spec,
+                              lambda sub: None, monthly, previous, daily,
                               following=following, holding=holding,
                               shared_day=shared_day, ends_day=ends_day,
                               hour_24=hour_24, dates_end_only=dates_end_only)
@@ -2477,7 +2481,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 ls, rs = (DateSpan(s.start + day, s.end + day)
                           for s in (ls, rs))
             # "from 6 pm to 6" is twelve hours, not one minute
-            if ls.start != rs.start and ls.start < rs.end <= ls.start + day:
+            twice = rs.start == ls.start and rs.end - rs.start <= timedelta(minutes=1)
+            if not twice and ls.start < rs.end <= ls.start + day:
                 # two weekdays are the ends of a range of days: "from monday
                 # at 9 to friday at 10" ends four days later
                 starts = _weekdays_read(left_tok, lpieces, spec)
