@@ -450,6 +450,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
                                  text, spec)
+    if any(t.text in spec.zone_words for t in tokens):
+        tokens = tuple(replace(t, zone_said=True) for t in tokens)
     return attach(tokens, text, spec.number_lang or spec.lang)
 
 
