@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.1a1](https://github.com/TigreGotico/chronologia/tree/0.84.1a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a2...0.84.1a1)
+
+**Merged pull requests:**
+
+- fix: keep a clock hour out of the fraction of an hour after it [\#2164](https://github.com/TigreGotico/chronologia/pull/2164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.0a2](https://github.com/TigreGotico/chronologia/tree/0.84.0a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a1...0.84.0a2)
@@ -718,10 +726,6 @@
 ## [0.62.10a1](https://github.com/TigreGotico/chronologia/tree/0.62.10a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.9a1...0.62.10a1)
-
-**Merged pull requests:**
-
-- fix: a holiday or season in a generic clause names no date [\#1865](https://github.com/TigreGotico/chronologia/pull/1865) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.9a1](https://github.com/TigreGotico/chronologia/tree/0.62.9a1) (2026-12-11)
 
