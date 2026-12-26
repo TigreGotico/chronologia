@@ -329,3 +329,28 @@ def test_hour_leads_without_an_at_word_are_a_locale_error():
 ])
 def test_a_night_can_have_the_date_of_its_first_day(lang, text, start, end):
     assert _read(text, lang) == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("en", "from yesterday at 9 to june 9 at 18:00", _june(9, 9), _june(9, 18, 1)),
+    ("en", "from yesterday at 9 to 18:00 on june 9", _june(9, 9), _june(9, 18, 1)),
+    ("en", "from yesterday 9 to 11am on june 9", _june(9, 9), _june(9, 11, 1)),
+    ("en", "from last friday at 9 to june 5 at 18:00",
+     _june(5, 9), _june(5, 18, 1)),
+    ("de", "von gestern 9 uhr bis 17 uhr am 9. juni",
+     _june(9, 9), _june(9, 17, 1)),
+    ("es", "de las 9 de ayer a las 17 del 9 de junio",
+     _june(9, 9), _june(9, 17, 1)),
+    ("ca", "de les 9 d'ahir a les 17 del 9 de juny", _june(9, 9), _june(9, 17, 1)),
+    ("pt", "das 9 de ontem às 17 de 9 de junho", _june(9, 9), _june(9, 17, 1)),
+    ("it", "dalle 9 di ieri alle 17 del 9 giugno", _june(9, 9), _june(9, 17, 1)),
+    # the date of the end is after the anchor
+    ("en", "from yesterday at 9 to june 10 at 18:00",
+     _june(9, 9), _june(10, 18, 1)),
+    pytest.param("en", "from today at 9 to june 10 2027 at 18:00",
+                 _june(10, 9), datetime(2027, 6, 10, 18, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2163")),
+])
+def test_a_date_that_has_passed_ends_the_range_on_that_day(
+        lang, text, start, end):
+    assert _read(text, lang, AFTER) == (start, end)

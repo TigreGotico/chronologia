@@ -2516,8 +2516,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
             and shared_day(left_tok, lefts[0][3], right_tok, rights[0][0],
                            rights[0][3]))
     # "von heute um 9 Uhr bis 5. Juni um 18 Uhr": both ends have a day, and an
-    # end with a date does not move to the day of the start
+    # end with a date does not move to the day of the start.  "from yesterday at
+    # 9 to june 9 at 18:00" names that day, and "june 9" alone is a year ahead
     if not move_left and names_date is not None \
+            and (lefts[0][0].start.month, lefts[0][0].start.day) \
+            != (rights[0][0].start.month, rights[0][0].start.day) \
             and names_date(right_tok, rights[0][3], rights[0][0]):
         return None
     day = timedelta(days=1)
