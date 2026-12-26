@@ -110,8 +110,8 @@ def words_after(tokens: Tuple[Token, ...], end: int) -> Tuple[str, ...]:
     return tuple(out[:3])
 
 
-def words_before(tokens: Tuple[Token, ...], i: int, text: str
-                 ) -> Tuple[str, ...]:
+def _words_before(tokens: Tuple[Token, ...], i: int, text: str
+                  ) -> Tuple[str, ...]:
     """The texts of the up to three tokens before ``tokens[i]`` in its
     clause of ``text``."""
     out = []
@@ -188,7 +188,7 @@ def attach(tokens: Tuple[Token, ...], text: str,
             out.append(t)
             continue
         if t.char_start == m.char_span[0]:
-            before = words_before(tokens, i, text)
+            before = _words_before(tokens, i, text)
             # a mention that starts inside a token ("d'un") has no first
             # token, so it opens no range
             if (last_first is not None

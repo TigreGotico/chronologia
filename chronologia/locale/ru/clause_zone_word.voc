@@ -1,0 +1,6 @@
+# The words that end a time zone: "по московскому времени", "по Москве",
+# "по Гринвичу".  An hour next to them is no local time.
+времени
+москве
+мск
+гринвичу

@@ -163,8 +163,7 @@ class Token:
     # carries the mention it stands for.
     mention: Optional["NumberMention"] = field(default=None, compare=False)
     # The texts of the up to three tokens before the first token of a numtag
-    # mention, in its clause of the whole utterance, and before a token
-    # outside a mention when the locale has ``counted_meridiems``; ``None`` on every other
+    # mention, in its clause of the whole utterance; ``None`` on every other
     # token.  After another mention it holds that mention's words, a place
     # mark and the words between the two.  Set by ``numlayer.attach``, so a
     # range endpoint folded on its own still sees the word that makes the
@@ -524,11 +523,13 @@ class LangSpec:
     # the clock ("5 di notte", never "hotel 5 notte").
     meridiem_needs_of: FrozenSet[str] = field(default_factory=frozenset)
     meridiem_of: FrozenSet[str] = field(default_factory=frozenset)
-    # Parts of the day in the form that two, three and four count ("3 дня" is
-    # three days or 15:00), and the endings of an hour said as an ordinal
-    # ("шосту ранку", never "шостого дня").
+    # For an hour after a preposition that is no clock preposition ("на 6
+    # утра"): the parts of the day that two, three and four count ("на 3 дня"
+    # is three days), the endings of an hour said as an ordinal ("на шосту
+    # ранку"), and the words of a time zone ("по московскому времени").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
+    zone_words: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").

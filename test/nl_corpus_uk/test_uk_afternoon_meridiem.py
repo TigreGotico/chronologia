@@ -8,7 +8,7 @@ word behind.
 
 The same genitive counts days after a bare numeral, so "3 дня" is three
 days and names no time at all. That is why the surface is a meridiem and
-not a part of the day: this meridiem binds only after a preposition or an
+not a part of the day: a meridiem binds only after a preposition or an
 o'clock word, so the counting reading is never reachable from it.
 """
 import pytest

@@ -38,7 +38,7 @@ Year has two irregular single words rather than a periphrasis: `летась` fo
 
 **The clock, second half.** From thirty to sixty, the minutes are subtracted from the coming hour with `без` (or, with a fraction, `за`): `без дзесяці першая` is 12:50, `за квадранец восьмая` is 07:45, `без чвэрці адзінаццаць` is 10:45. Two independent sources carry worked examples here, Вячорка's column, and the Тлумачальны слоўнік under `чвэрць` ("Гадзіннік паказваў без чвэрці адзінаццаць") and under `без` ("Роўна без дваццаці восем вечара" = 19:40). The genitive minute counts that follow the direction word ship as their own small vocabulary, bound only in that position.
 
-**The hour before a part of the day** needs no clock preposition. In `на 6 раніцы`, `на шостую раніцы` and `да шостай вечара` the number is the hour. The ordinal is the feminine one that agrees with `гадзіна`, so `шостага дня` is the sixth day and no clock.
+**The hour after `на`** reads when a part of the day follows it. In `на 6 раніцы` and `на шостую раніцы` the number is the hour. The ordinal is the feminine one that agrees with `гадзіна`. `на 3 ночы` is three nights and gives no clock.
 
 **The half and quarter hour** are dictionary-sourced. `палова` and `палавіна` come from the Тлумачальны слоўнік sense "the moment corresponding to the middle of some hour", with its own worked examples `палову пятай` (04:30) and `палавіна восьмай вечара` (19:30). `чвэрць` is the same dictionary's first sense, "a fourth part of an hour (fifteen minutes)".
 

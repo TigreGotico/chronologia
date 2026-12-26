@@ -31,8 +31,7 @@ from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
 from chronologia.extract.numlayer import (LENGTH_LEADS, attach,
-                                          follows_clock_word, locale_words,
-                                          words_before)
+                                          follows_clock_word, locale_words)
 from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
 
 _WS = re.compile(r"\s+")
@@ -451,13 +450,7 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
                                  text, spec)
-    tokens = attach(tokens, text, spec.number_lang or spec.lang)
-    if not spec.counted_meridiems:
-        return tokens
-    # "3 дня" is 15:00 after "до", also when the range cuts it from "до"
-    return tuple(replace(t, before=words_before(tokens, i, text))
-                 if t.mention is None else t
-                 for i, t in enumerate(tokens))
+    return attach(tokens, text, spec.number_lang or spec.lang)
 
 
 def _is_a_numeral_one(tok: Token, hook) -> bool:
@@ -552,7 +545,6 @@ def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     isolation -- exactly as the old per-substring re-tokenization did, but
     without re-running the tokenizer.
     """
-    lead = tokens[0].before if tokens else None
     if spec.hook is not None:
         tokens = _fold_around_counted_seconds(tokens, spec.hook, spec)
     if spec.post_hook is not None:
@@ -562,10 +554,6 @@ def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     # it runs here rather than in the per-language hook.
     tokens = fold_roman_numerals(tokens, spec, text)
     tokens = merge_multiword(tokens, multiword_surfaces(spec), spec)
-    if (spec.counted_meridiems and tokens and tokens[0].is_number
-            and tokens[0].before is None):
-        # a number word that the fold of the language made anew
-        tokens = (replace(tokens[0], before=lead),) + tokens[1:]
     return _mark_spelled(_open_clock_before_fraction(tokens, spec), text)
 
 

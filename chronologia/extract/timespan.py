@@ -2377,11 +2377,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # :func:`extract_duration`.  A genuine clock range never carries a duration
     # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
     # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
-    # Nor is "дня" after a range word: ru "с 2 до 3 дня" ends at 15:00, and
-    # three days are "до 3 дней".
     units = ((set(spec.units) | set(spec.singular_units))
-             - spec.connectors.get("minute_noun", frozenset())
-             - spec.counted_meridiems)
+             - spec.connectors.get("minute_noun", frozenset()))
     if any(t.text in units for t in left_tok) \
             or any(t.text in units for t in right_tok):
         return None
@@ -3862,6 +3859,20 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         return (got[0], got[1], join_extents(got[2], consumed_extent(marker)),
                 got[3], got[4])
 
+    def moved(ep, sub):
+        # "с пяти на шесть вечера" moves a thing to 18:00: the clock behind
+        # "на" is the new time, not the start of a span
+        if not spec.counted_meridiems:
+            return False
+        leads = frozenset().union(*(spec.connectors.get(k, ())
+                                    for k in ("na", "by", "hour_approx")))
+        sub = fold_tokens(tuple(sub), spec, text)
+        return any(
+            sub[i].text in leads and sub[i + 1].is_number
+            and sub[i - 1].text not in spec.clock_fractions
+            and any(lo <= sub[i].char_start < hi for lo, hi in ep[3])
+            for i in range(1, len(sub) - 1))
+
     def lead(surf, build):
         # the marker leads; its tokens are dropped, the endpoint keeps its own
         # leftover (the framing word is never part of the remainder)
@@ -3880,6 +3891,8 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         if (ep is not None and build is since_span
                 and _closed_by_number(tokens[k:], ep, to_surf, spec, text)):
+            return None
+        if ep is not None and build is since_span and moved(ep, tokens[k:]):
             return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None

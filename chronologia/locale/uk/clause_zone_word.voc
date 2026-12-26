@@ -1,0 +1,5 @@
+# The words that end a time zone: "за київським часом", "за Києвом",
+# "за Гринвічем".  An hour next to them is no local time.
+часом
+києвом
+гринвічем
