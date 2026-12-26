@@ -8,7 +8,7 @@ The sentences of ``MASSIVE`` come from the ``sq-AL`` part of MASSIVE 1.1
 (FitzGerald et al. 2022, https://github.com/alexa/massive), licence CC BY 4.0.
 The times are worked out by hand from the anchor, Tuesday 27 June 2017, 13:04.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -132,6 +132,16 @@ def test_the_afternoon_without_an_hour_is_its_band(text, day):
     assert (s.datetime(), e.datetime()) == (datetime(2017, 6, day, 12), datetime(2017, 6, day, 18))
 
 
+@pytest.mark.parametrize("text,first,last", [
+    ("cilat janë lajmet këtë mëngjes", 4, 12),
+    ("më duhet të mbaj një çadër këtë mbrëmje", 18, 24),
+])
+def test_this_morning_and_this_evening_are_their_bands(text, first, last):
+    s, e = start_end(text)
+    day = datetime(2017, 6, 27)
+    assert (s.datetime() - day, e.datetime() - day) == (timedelta(hours=first), timedelta(hours=last))
+
+
 @pytest.mark.parametrize("text,when", [
     ("sonte në nëntë", (6, 27, 21)),
     ("sonte në nëntë të darkës", (6, 27, 21)),
@@ -139,10 +149,14 @@ def test_the_afternoon_without_an_hour_is_its_band(text, day):
     ("sonte në orën 11 të natës", (6, 27, 23)),
     ("sonte në orën 12", (6, 28, 0)),
     ("sonte në orën 2", (6, 28, 2)),
+    ("në orën dy këtë pasdite", (6, 27, 14)),
+    ("këtë pasdite në orën dy", (6, 27, 14)),
+    ("në orën tetë këtë mbrëmje", (6, 27, 20)),
+    ("këtë mbrëmje në orën tetë", (6, 27, 20)),
     ("sonte në orën 2 të natës", (6, 28, 2)),
     ("sonte në dy të natës", (6, 28, 2)),
 ])
-def test_tonight_holds_the_evening_and_the_small_hours_after_it(text, when):
+def test_a_part_of_today_beside_the_hour(text, when):
     span, rest = parse(text)
     assert (span.start.datetime(), rest) == (datetime(2017, *when), "")
 

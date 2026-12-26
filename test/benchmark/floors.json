@@ -1295,14 +1295,14 @@
    "wrong": 5
   },
   "sq": {
-   "correct": 42,
+   "correct": 90,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 9,
    "leftover": 0,
-   "none": 8,
-   "wrong": 49
+   "none": 0,
+   "wrong": 9
   },
   "sr": {
    "correct": 71,
@@ -2339,14 +2339,14 @@
    "wrong": 73
   },
   "sq": {
-   "correct": 38,
+   "correct": 105,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 71
+   "wrong": 4
   },
   "sr": {
    "correct": 68,
@@ -3383,14 +3383,14 @@
    "wrong": 0
   },
   "sq": {
-   "correct": 40,
+   "correct": 50,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 2,
-   "wrong": 32
+   "wrong": 22
   },
   "sr": {
    "correct": 84,
@@ -3905,14 +3905,14 @@
    "wrong": 2
   },
   "sq": {
-   "correct": 18,
+   "correct": 53,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 55,
-   "wrong": 7
+   "none": 26,
+   "wrong": 1
   },
   "sr": {
    "correct": 61,
@@ -6120,14 +6120,14 @@
    "wrong": 30
   },
   "sq": {
-   "correct": 0,
+   "correct": 52,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 101
+   "wrong": 49
   },
   "sr": {
    "correct": 39,
@@ -6642,14 +6642,14 @@
    "wrong": 4
   },
   "sq": {
-   "correct": 0,
+   "correct": 101,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 106
+   "wrong": 5
   },
   "sr": {
    "correct": 0,
@@ -7676,14 +7676,14 @@
    "wrong": 0
   },
   "sq": {
-   "correct": 116,
+   "correct": 159,
    "eaten": 6,
-   "edge": 3,
+   "edge": 5,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 46
+   "wrong": 1
   },
   "sr": {
    "correct": 168,
@@ -8178,14 +8178,14 @@
    "wrong": 60
   },
   "sq": {
-   "correct": 18,
+   "correct": 94,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 116,
-   "wrong": 8
+   "none": 0,
+   "wrong": 48
   },
   "sr": {
    "correct": 46,
@@ -8712,14 +8712,14 @@
    "wrong": 2
   },
   "sq": {
-   "correct": 0,
+   "correct": 103,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 2,
-   "wrong": 103
+   "none": 0,
+   "wrong": 2
   },
   "sr": {
    "correct": 105,
