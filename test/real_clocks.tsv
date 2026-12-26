@@ -681,7 +681,7 @@ ru	09:00	morning	утра				удали вторничный будильник 
 ru	06:00	morning	утра				удали будильник в шесть утра на всю неделю и на будущее
 ru	06:00	morning	утра				поставь будильник только на понедельник на шесть утра
 ru	08:00	morning	утра				поставить будильник на каждый вторник марта на восемь утра
-ru	10:00	morning	утра				установи будильник на всю неделю на десять утра в апреле
+ru	10:00	morning	утра	2145			установи будильник на всю неделю на десять утра в апреле
 ru	10:00	morning	утра				проверь будильник на сегодня на десять утра
 ru	17:00	evening	вечера				пожалуйста поставь будильник на пять вечера
 ru	06:00	morning	утра				разбуди меня в шесть утра
@@ -916,7 +916,7 @@ ru	11:00	morning	утра				мне нужны уведомления о цер�
 ru	05:00	morning	утра				поставь напоминание что мне нужно вставать в пять утра каждое утро
 ru	19:00	evening	вечера				напомни мне о времени встречи в семь вечера в следующий понедельник
 ru	18:00	evening	вечера				пожалуйста сделай напоминание на пятницу в шесть вечера
-ru	08:00	morning	утра				включи тренировки в мой календарь на восемь утра каждый день на этой неделе
+ru	08:00	morning	утра	2145			включи тренировки в мой календарь на восемь утра каждый день на этой неделе
 ru	16:00	evening	вечера				можешь напомнить мне о встрече сегодня в четыре часа вечера
 ru	11:00	morning	утра				пожалуйста отмечай в моём календаре лечение каждый вторник в одиннадцать утра
 ru	18:00	evening	вечера				запланируй мою встречу с фёдором бондарчуком сегодня в шесть вечера
@@ -1475,139 +1475,139 @@ ro	22:00	night	noaptea				gaseste un uber disponibil pentru diseara la zece noap
 ro	17:00	evening	seara				verifica te rog programul de tren pentru miercuri la cinci seara spre pitești
 ro	19:00	evening	seara				poți găsi un tren spre casă în jur de șapte seara
 ro	22:00	evening	seara				trebuie trimis raspuns la toate email urile primite intre zece seara si noua dimineata
-sq	05:00	morning	të mëngjesit	2145			mv zgjo në pesë të mëngjesit këtë javë
-sq	09:00	morning	të mëngjesit	2145			më zgjo të premten në nëntë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			ndaloje alarmin e orës shtatë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			vendos një alarm në orën dhjetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendos alarm për nesër në gjashtë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			vendose zgjimin të enjten në shtatë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendos një alarm në gjashtë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			vendos një larm për mua në orën tetë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			fik alarmin tetë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			anulo alarmin tim në tetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			dua të zgjohem nesër në gjashtë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			të lutem ndiz alarmin e zgjimit në tetë të mëngjesit të shtunën tjetër
-sq	04:00	morning	të mëngjesit	2145			krijo një alarm nesër në orën katër të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			bëj kafenë në tetë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			vendos alarm në tetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			fike alarmin e të mërkurës në gjashtë të mëngjesit
-sq	05:00	morning	në mëngjes	2145			vendos alarmin për në pesë në mëngjes
-sq	08:00	morning	të mëngjesit	2145			fshi alarmin e orës tetë të mëngjesit
-sq	05:00	morning	të mëngjesit	2145			vendos një alarm në pesë të mëngjesit
-sq	05:00	morning	të mëngjesit	2145			luaj marova nga fifi në orë pesë të mëngjesit nesër për të qënë i sigurtë që me të vërtetë do zgjohem
-sq	09:00	morning	të mëngjesit	2145			hiqni alarmin e së martës të nëntë të mëngjesit
-sq	05:00	morning	të mëngjesit	2145			më zgjo në pesë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendos alarmin tim në orën gjashtë të mëngjesit nesër
-sq	04:00	morning	të mëngjesit	2145			fshi alarmin tim të orës katër të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendos një alarm për nesër në gjashtë të mëngjesit
-sq	04:00	morning	të mëngjesit	2145			më zgjo në katër të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			brisilda më bëj një kafe në tetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			bëje kafenë në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			brisilda bëj kafe në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			oli nis kafen në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			shto një alarm për nesër në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendos një alarm dhe më zgjo në gjashtë të mëngjesit nesër
-sq	05:00	morning	të mëngjesit	2145			më duhet një alarm për të dielën në pesë të mëngjesit
-sq	09:00	morning	të mëngjesit	2145			fillo vakumin në nëntë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			fshije alarmin e orës gjashtë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			më duhet të nisem në tetë të mëngjesit nesër vendos një alarm tridhjetë minuta para kësaj
-sq	06:00	morning	të mëngjesit	2145			kam ndonjë alarm të vendosur për nesër në gjashtë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			vendos një alarm për të martën në tetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendos alarmin për nesër në mëngjes në gjashtë të mëngjesit
-sq	20:00	evening	të darkës	2145			të lutem vendos një alarm për në orën tetë të darkës të mërkurën
-sq	07:00	morning	të mëngjesit	2145			në shtatë të mëngjesit nesër le të bjerë alarmi
-sq	08:00	morning	të mëngjesit	2145			vendos një alarm për në tetë të mëngjesit
-sq	21:00	evening	të darkës	2145			më duhet një alarm për në nëntë të darkës
-sq	07:00	morning	të mëngjesit	2145			a mund ta vendosësh makinetën e kafesë të bëjë kafe në shtatë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			të lutem vendos një alarm për nesër në shtatë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			më dërgo një njoftim zgjimi nesër në shtatë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			do të doja një alarm zgjimi për nesër në shtatë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			më duhet të ngrihem në shtatë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			vendos një alarm në shtatë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			më duhet një alarm zgjimi në orën gjashtë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			më zgjo në orën tetë të mëngjesit
-sq	21:00	evening	të darkës	2145			vendos një alarm për në orën nëntë të darkës
-sq	08:00	morning	të mëngjesit	2145			të lutem më zgjo në tetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			ju lutem vendosni alarmin në gjashtë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			të lutem vendose alarmin për në tetë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			unë kam nevojë për një alarm të vendosur për tetë të mëngjesit
-sq	04:00	morning	të mëngjesit	2145			a ka ndonjë alarm në katër të mëngjesit
-sq	04:00	morning	të mëngjesit	2145			hiqe alarmin e vendosur në katër të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			çaktivizo alarmin në dhjetë të mëngjesit
-sq	22:00	evening	të darkës	2145			të lutem vendos një alarm në dhjetë të darkës
-sq	07:00	morning	të mëngjesit	2145			a mund të vendosësh një alarm për në shtatë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			vendos alarm për nesër në tetë të mëngjesit
+sq	05:00	morning	të mëngjesit				mv zgjo në pesë të mëngjesit këtë javë
+sq	09:00	morning	të mëngjesit				më zgjo të premten në nëntë të mëngjesit
+sq	07:00	morning	të mëngjesit				ndaloje alarmin e orës shtatë të mëngjesit
+sq	10:00	morning	të mëngjesit				vendos një alarm në orën dhjetë të mëngjesit
+sq	06:00	morning	të mëngjesit				vendos alarm për nesër në gjashtë të mëngjesit
+sq	07:00	morning	të mëngjesit				vendose zgjimin të enjten në shtatë të mëngjesit
+sq	06:00	morning	të mëngjesit				vendos një alarm në gjashtë të mëngjesit
+sq	08:00	morning	të mëngjesit				vendos një larm për mua në orën tetë të mëngjesit
+sq	08:00	morning	të mëngjesit				fik alarmin tetë të mëngjesit
+sq	08:00	morning	të mëngjesit				anulo alarmin tim në tetë të mëngjesit
+sq	06:00	morning	të mëngjesit				dua të zgjohem nesër në gjashtë të mëngjesit
+sq	08:00	morning	të mëngjesit				të lutem ndiz alarmin e zgjimit në tetë të mëngjesit të shtunën tjetër
+sq	04:00	morning	të mëngjesit				krijo një alarm nesër në orën katër të mëngjesit
+sq	08:00	morning	të mëngjesit				bëj kafenë në tetë të mëngjesit
+sq	08:00	morning	të mëngjesit				vendos alarm në tetë të mëngjesit
+sq	06:00	morning	të mëngjesit				fike alarmin e të mërkurës në gjashtë të mëngjesit
+sq	05:00	morning	në mëngjes				vendos alarmin për në pesë në mëngjes
+sq	08:00	morning	të mëngjesit				fshi alarmin e orës tetë të mëngjesit
+sq	05:00	morning	të mëngjesit				vendos një alarm në pesë të mëngjesit
+sq	05:00	morning	të mëngjesit				luaj marova nga fifi në orë pesë të mëngjesit nesër për të qënë i sigurtë që me të vërtetë do zgjohem
+sq	09:00	morning	të mëngjesit				hiqni alarmin e së martës të nëntë të mëngjesit
+sq	05:00	morning	të mëngjesit				më zgjo në pesë të mëngjesit
+sq	06:00	morning	të mëngjesit				vendos alarmin tim në orën gjashtë të mëngjesit nesër
+sq	04:00	morning	të mëngjesit				fshi alarmin tim të orës katër të mëngjesit
+sq	06:00	morning	të mëngjesit				vendos një alarm për nesër në gjashtë të mëngjesit
+sq	04:00	morning	të mëngjesit				më zgjo në katër të mëngjesit
+sq	08:00	morning	të mëngjesit				brisilda më bëj një kafe në tetë të mëngjesit
+sq	06:00	morning	të mëngjesit				bëje kafenë në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				brisilda bëj kafe në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				oli nis kafen në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				shto një alarm për nesër në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				vendos një alarm dhe më zgjo në gjashtë të mëngjesit nesër
+sq	05:00	morning	të mëngjesit				më duhet një alarm për të dielën në pesë të mëngjesit
+sq	09:00	morning	të mëngjesit				fillo vakumin në nëntë të mëngjesit
+sq	06:00	morning	të mëngjesit				fshije alarmin e orës gjashtë të mëngjesit
+sq	08:00	morning	të mëngjesit				më duhet të nisem në tetë të mëngjesit nesër vendos një alarm tridhjetë minuta para kësaj
+sq	06:00	morning	të mëngjesit				kam ndonjë alarm të vendosur për nesër në gjashtë të mëngjesit
+sq	08:00	morning	të mëngjesit				vendos një alarm për të martën në tetë të mëngjesit
+sq	06:00	morning	të mëngjesit				vendos alarmin për nesër në mëngjes në gjashtë të mëngjesit
+sq	20:00	evening	të darkës				të lutem vendos një alarm për në orën tetë të darkës të mërkurën
+sq	07:00	morning	të mëngjesit				në shtatë të mëngjesit nesër le të bjerë alarmi
+sq	08:00	morning	të mëngjesit				vendos një alarm për në tetë të mëngjesit
+sq	21:00	evening	të darkës				më duhet një alarm për në nëntë të darkës
+sq	07:00	morning	të mëngjesit				a mund ta vendosësh makinetën e kafesë të bëjë kafe në shtatë të mëngjesit
+sq	07:00	morning	të mëngjesit				të lutem vendos një alarm për nesër në shtatë të mëngjesit
+sq	07:00	morning	të mëngjesit				më dërgo një njoftim zgjimi nesër në shtatë të mëngjesit
+sq	07:00	morning	të mëngjesit				do të doja një alarm zgjimi për nesër në shtatë të mëngjesit
+sq	07:00	morning	të mëngjesit				më duhet të ngrihem në shtatë të mëngjesit
+sq	07:00	morning	të mëngjesit				vendos një alarm në shtatë të mëngjesit
+sq	06:00	morning	të mëngjesit				më duhet një alarm zgjimi në orën gjashtë të mëngjesit
+sq	08:00	morning	të mëngjesit				më zgjo në orën tetë të mëngjesit
+sq	21:00	evening	të darkës				vendos një alarm për në orën nëntë të darkës
+sq	08:00	morning	të mëngjesit				të lutem më zgjo në tetë të mëngjesit
+sq	06:00	morning	të mëngjesit				ju lutem vendosni alarmin në gjashtë të mëngjesit
+sq	08:00	morning	të mëngjesit				të lutem vendose alarmin për në tetë të mëngjesit
+sq	08:00	morning	të mëngjesit				unë kam nevojë për një alarm të vendosur për tetë të mëngjesit
+sq	04:00	morning	të mëngjesit				a ka ndonjë alarm në katër të mëngjesit
+sq	04:00	morning	të mëngjesit				hiqe alarmin e vendosur në katër të mëngjesit
+sq	10:00	morning	të mëngjesit				çaktivizo alarmin në dhjetë të mëngjesit
+sq	22:00	evening	të darkës				të lutem vendos një alarm në dhjetë të darkës
+sq	07:00	morning	të mëngjesit				a mund të vendosësh një alarm për në shtatë të mëngjesit
+sq	08:00	morning	të mëngjesit				vendos alarm për nesër në tetë të mëngjesit
 sq	08:00	morning	të mëngjesit	2145			vendos një alarm për nesër e hënë në tetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			hiq alarmin tim gjashtë të mëngjesit
-sq	05:00	morning	të mëngjesit	2145			vendos alarm të ri në pesë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			alarm i ri për gjashtë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			brisilda programo kafen të bëhet në shtatë të mëngjesit
-sq	05:00	morning	të mëngjesit	2145			a ka ndonjë alarm pas orës pesë të mëngjesit
-sq	05:00	morning	të mëngjesit	2145			kontrollo nëse ka ndonjë alarm pas orës pesë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			dua të ngrihem në gjashtë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			vendos një alarm të vazhdueshëm në shtatë të mëngjesit pa mundësinë për ta shtyrë të lutem
-sq	06:00	morning	të mëngjesit	2145			vendos alarmin në gjashtë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			hiqe alarmin e orës shtatë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			vendose alarmin për në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			duhet të më zgjosh në gjashtë të mëngjesit
-sq	03:00	morning	të mëngjesit	2145			të lutem rregullo të më zgjojë alarmi në orën tre të mëngjesit
-sq	02:00	morning	të mëngjesit	2145			vendos alarm në dy të mëngjesit
-sq	09:00	morning	të mëngjesit	2145			vendos alarm në nëntë të mëngjesit të dielën që vjen
-sq	00:00	night	të natës	2145			luaje këtë këngë në dymbëdhjetë të natës
-sq	07:00	morning	të mëngjesit	2145			më zgjo në shtatë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			sigurohu të zgjohem në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			më konfirmo që kam vendosur një alarm për në gjashtë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			a kam alarme para orës gjashtë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			krijoni një alarm për sot në dhjetë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			hap alarmin dhe vendos një njoftim për në dhjetë të mëngjesit
-sq	06:00	morning	të mëngjesit	2145			dua një alarm çdo ditë në gjashtë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			ona hiq shfaqjen të premten në dhjetë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			vendos event përsëritës të shtunën në shtatë të mëngjesit të emërtuar koha e kinemasë
-sq	21:00	evening	të darkës	2145			a ke shtuar një takim me tonin nesër në nëntë të darkës
-sq	05:00	morning	të mëngjesit	2145			më zgjo të premten në pesë të mëngjesit sepse duhet të kap trenin
-sq	10:00	morning	të mëngjesit	2145			më jep një njoftim kujtues për mbledhjen e nesërme në dhjetë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			fshi mbledhjen nesër në dhjetë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			shto një takim me dentistin në dhjetë të mëngjesit për të hënën e ardhshme
-sq	20:00	evening	të mbrëmjes	2145			më kujto në tetë të mbrëmjes për lojën
-sq	09:00	morning	të mëngjesit	2145			më kujto të pij ilaçet në nëntë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			më kujto për mbledhjen e nesërme në dhjetë të mëngjesit
-sq	20:00	evening	të darkës	2145			unë dua të më kujtosh për takimin e rradhës me të dashurën do jetë të dielën e ardhshme në tetë të darkës
-sq	20:00	evening	të darkës	2145			a kisha ndonjë plan për sonte më vonë në orën tetë të darkës
-sq	22:00	evening	të darkës	2145			unë dua të shkoj te ditëlindja e erës të shtunën në dhjetë të darkës
-sq	07:00	morning	të mëngjesit	2145			vendos alarmin në orën shtatë të mëngjesit për punë
-sq	09:00	morning	të mëngjesit	2145			vendos një kujtesë për takimin e orës nëntë të mëngjesit nesër
-sq	10:00	morning	të mëngjesit	2145			kush do të vijë në mbledhje nesër në dhjetë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			vendos alarm për stërvitjen e futbollit të shtunën në tetë të mëngjesit
-sq	04:00	morning	të mëngjesit	2145			më kujto për mbledhjen e ardhshme në katër të mëngjesit sot
-sq	10:00	morning	në mëngjes	2145			më kujto për mbledhjen time nesër në dhjetë në mëngjes
-sq	07:00	morning	të mëngjesit	2145			ju lutem vendos alarmin për mbledhjen e nesërme në orën shtatë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			më zgjo çdo ditë të javës në shtatë të mëngjesit
-sq	22:00	evening	të darkës	2145			është festa e ditëlindjes së orionit në dhjetë të darkës
-sq	09:00	morning	të mëngjesit	2145			kam një mbledhje me kreun e departamentit të premten në nëntë të mëngjesit fiks
-sq	22:00	evening	të darkës	2145			më kujto që unë duhet të shkoj të takoj anën për projektin e matematikës të martën e rradhës në dhjetë të darkës
-sq	08:00	morning	të mëngjesit	2145			më kujto nesër në tetë të mëngjesit që kam një takim dreke pasdite në dhomën e konferencave
-sq	07:00	morning	të mëngjesit	2145			vendos kujtesë për shtatë të mëngjesit për takimin e skuadrës së qytetit
-sq	05:00	morning	të mëngjesit	2145			vendos një alarm në pesë të mëngjesit çdo ditë të javës
-sq	08:00	morning	të mëngjesit	2145			të lutem blloko të premten në tetë të mëngjesit në kalendarin tim
-sq	10:00	morning	të mëngjesit	2145			të lutem skedulo një takim me rivën në dhjetë të mëngjesit në një prill
-sq	05:00	morning	të mëngjesit	2145			më kujto çdo ditë në pesë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			shto një njoftim kujtues dhe event kalendarik për të enjten në shtatë të mëngjesit të titulluar mbledhja e shitjeve të lutem
-sq	09:00	morning	të mëngjesit	2145			cili është takimi im në nëntë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			vendos një takim me anisën çdo të enjte në dhjetë të mëngjesit
-sq	09:00	morning	të mëngjesit	2145			vendos një përkujtues për takimin nesër në orën nëntë të mëngjesit
-sq	10:00	morning	të mëngjesit	2145			olly bëj një hyrje në kalendar për të shtunën e ardhshme në dhjetë të mëngjesit ju lutem
-sq	09:00	morning	të mëngjesit	2145			vendos kujtesë për takimin me elin të mërkurën në nëntë të mëngjesit
-sq	21:00	evening	të darkës	2145			luaj stacionin tim të preferuar në nëntë të darkës
-sq	21:00	evening	të darkës	2145			brisilda cilat filma luhen sonte në nëntë të darkës te imperiali
-sq	02:00	morning	të mëngjesit	2145			më gjej një bar të hapur deri në dy të mëngjesit në vlorë
-sq	05:00	morning	të mëngjesit	2145			më duhet të shkoj në vlorë në pesë të mëngjesit të së dielës me tren
-sq	05:00	morning	të mëngjesit	2145			më telefono një taksi për në aeroport në pesë të mëngjesit
-sq	08:00	morning	të mëngjesit	2145			më duhet një taksi nesër në orën tetë të mëngjesit
-sq	22:00	evening	të darkës	2145			gjej një shofer taksie në dispozicion për sonte në dhjetë të darkës
-sq	03:00	morning	në mëngjes	2145			telefono infosoft dhe rezervo një taksi për orën tre në mëngjes
-sq	09:00	morning	të mëngjesit	2145			të lutem rezervo taksinë e radhës në nëntë të mëngjesit
-sq	07:00	morning	të mëngjesit	2145			kontrollo kutinë time të postës dhe më njofto nëse ka ndonjë postë në shtatë të mëngjesit sot
-sq	16:00	evening	të mbrëmjes	2145			përgjigjuni emailit të shefave të mi me fjalën se do të jem në orën katër të mbrëmjes
+sq	06:00	morning	të mëngjesit				hiq alarmin tim gjashtë të mëngjesit
+sq	05:00	morning	të mëngjesit				vendos alarm të ri në pesë të mëngjesit
+sq	06:00	morning	të mëngjesit				alarm i ri për gjashtë të mëngjesit
+sq	07:00	morning	të mëngjesit				brisilda programo kafen të bëhet në shtatë të mëngjesit
+sq	05:00	morning	të mëngjesit				a ka ndonjë alarm pas orës pesë të mëngjesit
+sq	05:00	morning	të mëngjesit				kontrollo nëse ka ndonjë alarm pas orës pesë të mëngjesit
+sq	06:00	morning	të mëngjesit				dua të ngrihem në gjashtë të mëngjesit
+sq	07:00	morning	të mëngjesit				vendos një alarm të vazhdueshëm në shtatë të mëngjesit pa mundësinë për ta shtyrë të lutem
+sq	06:00	morning	të mëngjesit				vendos alarmin në gjashtë të mëngjesit
+sq	07:00	morning	të mëngjesit				hiqe alarmin e orës shtatë të mëngjesit
+sq	06:00	morning	të mëngjesit				vendose alarmin për në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				duhet të më zgjosh në gjashtë të mëngjesit
+sq	03:00	morning	të mëngjesit				të lutem rregullo të më zgjojë alarmi në orën tre të mëngjesit
+sq	02:00	morning	të mëngjesit				vendos alarm në dy të mëngjesit
+sq	09:00	morning	të mëngjesit				vendos alarm në nëntë të mëngjesit të dielën që vjen
+sq	00:00	night	të natës				luaje këtë këngë në dymbëdhjetë të natës
+sq	07:00	morning	të mëngjesit				më zgjo në shtatë të mëngjesit
+sq	06:00	morning	të mëngjesit				sigurohu të zgjohem në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				më konfirmo që kam vendosur një alarm për në gjashtë të mëngjesit
+sq	06:00	morning	të mëngjesit				a kam alarme para orës gjashtë të mëngjesit
+sq	10:00	morning	të mëngjesit				krijoni një alarm për sot në dhjetë të mëngjesit
+sq	10:00	morning	të mëngjesit				hap alarmin dhe vendos një njoftim për në dhjetë të mëngjesit
+sq	06:00	morning	të mëngjesit				dua një alarm çdo ditë në gjashtë të mëngjesit
+sq	10:00	morning	të mëngjesit				ona hiq shfaqjen të premten në dhjetë të mëngjesit
+sq	07:00	morning	të mëngjesit				vendos event përsëritës të shtunën në shtatë të mëngjesit të emërtuar koha e kinemasë
+sq	21:00	evening	të darkës				a ke shtuar një takim me tonin nesër në nëntë të darkës
+sq	05:00	morning	të mëngjesit				më zgjo të premten në pesë të mëngjesit sepse duhet të kap trenin
+sq	10:00	morning	të mëngjesit				më jep një njoftim kujtues për mbledhjen e nesërme në dhjetë të mëngjesit
+sq	10:00	morning	të mëngjesit				fshi mbledhjen nesër në dhjetë të mëngjesit
+sq	10:00	morning	të mëngjesit				shto një takim me dentistin në dhjetë të mëngjesit për të hënën e ardhshme
+sq	20:00	evening	të mbrëmjes				më kujto në tetë të mbrëmjes për lojën
+sq	09:00	morning	të mëngjesit				më kujto të pij ilaçet në nëntë të mëngjesit
+sq	10:00	morning	të mëngjesit				më kujto për mbledhjen e nesërme në dhjetë të mëngjesit
+sq	20:00	evening	të darkës				unë dua të më kujtosh për takimin e rradhës me të dashurën do jetë të dielën e ardhshme në tetë të darkës
+sq	20:00	evening	të darkës				a kisha ndonjë plan për sonte më vonë në orën tetë të darkës
+sq	22:00	evening	të darkës				unë dua të shkoj te ditëlindja e erës të shtunën në dhjetë të darkës
+sq	07:00	morning	të mëngjesit				vendos alarmin në orën shtatë të mëngjesit për punë
+sq	09:00	morning	të mëngjesit				vendos një kujtesë për takimin e orës nëntë të mëngjesit nesër
+sq	10:00	morning	të mëngjesit				kush do të vijë në mbledhje nesër në dhjetë të mëngjesit
+sq	08:00	morning	të mëngjesit				vendos alarm për stërvitjen e futbollit të shtunën në tetë të mëngjesit
+sq	04:00	morning	të mëngjesit				më kujto për mbledhjen e ardhshme në katër të mëngjesit sot
+sq	10:00	morning	në mëngjes				më kujto për mbledhjen time nesër në dhjetë në mëngjes
+sq	07:00	morning	të mëngjesit				ju lutem vendos alarmin për mbledhjen e nesërme në orën shtatë të mëngjesit
+sq	07:00	morning	të mëngjesit				më zgjo çdo ditë të javës në shtatë të mëngjesit
+sq	22:00	evening	të darkës				është festa e ditëlindjes së orionit në dhjetë të darkës
+sq	09:00	morning	të mëngjesit				kam një mbledhje me kreun e departamentit të premten në nëntë të mëngjesit fiks
+sq	22:00	evening	të darkës				më kujto që unë duhet të shkoj të takoj anën për projektin e matematikës të martën e rradhës në dhjetë të darkës
+sq	08:00	morning	të mëngjesit				më kujto nesër në tetë të mëngjesit që kam një takim dreke pasdite në dhomën e konferencave
+sq	07:00	morning	të mëngjesit				vendos kujtesë për shtatë të mëngjesit për takimin e skuadrës së qytetit
+sq	05:00	morning	të mëngjesit				vendos një alarm në pesë të mëngjesit çdo ditë të javës
+sq	08:00	morning	të mëngjesit				të lutem blloko të premten në tetë të mëngjesit në kalendarin tim
+sq	10:00	morning	të mëngjesit				të lutem skedulo një takim me rivën në dhjetë të mëngjesit në një prill
+sq	05:00	morning	të mëngjesit				më kujto çdo ditë në pesë të mëngjesit
+sq	07:00	morning	të mëngjesit				shto një njoftim kujtues dhe event kalendarik për të enjten në shtatë të mëngjesit të titulluar mbledhja e shitjeve të lutem
+sq	09:00	morning	të mëngjesit				cili është takimi im në nëntë të mëngjesit
+sq	10:00	morning	të mëngjesit				vendos një takim me anisën çdo të enjte në dhjetë të mëngjesit
+sq	09:00	morning	të mëngjesit				vendos një përkujtues për takimin nesër në orën nëntë të mëngjesit
+sq	10:00	morning	të mëngjesit				olly bëj një hyrje në kalendar për të shtunën e ardhshme në dhjetë të mëngjesit ju lutem
+sq	09:00	morning	të mëngjesit				vendos kujtesë për takimin me elin të mërkurën në nëntë të mëngjesit
+sq	21:00	evening	të darkës				luaj stacionin tim të preferuar në nëntë të darkës
+sq	21:00	evening	të darkës				brisilda cilat filma luhen sonte në nëntë të darkës te imperiali
+sq	02:00	morning	të mëngjesit				më gjej një bar të hapur deri në dy të mëngjesit në vlorë
+sq	05:00	morning	të mëngjesit				më duhet të shkoj në vlorë në pesë të mëngjesit të së dielës me tren
+sq	05:00	morning	të mëngjesit				më telefono një taksi për në aeroport në pesë të mëngjesit
+sq	08:00	morning	të mëngjesit				më duhet një taksi nesër në orën tetë të mëngjesit
+sq	22:00	evening	të darkës				gjej një shofer taksie në dispozicion për sonte në dhjetë të darkës
+sq	03:00	morning	në mëngjes				telefono infosoft dhe rezervo një taksi për orën tre në mëngjes
+sq	09:00	morning	të mëngjesit				të lutem rezervo taksinë e radhës në nëntë të mëngjesit
+sq	07:00	morning	të mëngjesit				kontrollo kutinë time të postës dhe më njofto nëse ka ndonjë postë në shtatë të mëngjesit sot
+sq	16:00	evening	të mbrëmjes				përgjigjuni emailit të shefave të mi me fjalën se do të jem në orën katër të mbrëmjes
 da	06:00	morning	om morgenen				sæt en alarm for klokken seks om morgenen
 da	08:00	morning	om morgenen				sæt en alarm for mig til klokken otte om morgenen
 da	09:00	morning	om morgenen				sæt en alarm til klokken ni om morgenen

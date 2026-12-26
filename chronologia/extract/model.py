@@ -512,6 +512,9 @@ class LangSpec:
     # The article of an hour above one, alone or joined to its preposition
     # (gl "as", "ás")
     hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # A range word joined to the article of an hour, alone or with the hour one
+    # (it "dalle", "dall una")
+    hour_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that can follow a clock time with minutes and that no number counts
     clock_follow: FrozenSet[str] = field(default_factory=frozenset)
     # Words that join two numbers which count the same thing ("treinta o
@@ -531,10 +534,12 @@ class LangSpec:
     # утра"): the parts of the day that two, three and four count ("на 3 дня"
     # is three days), the endings of an hour said as an ordinal ("на шосту
     # ранку"), and the prepositions and words that can name a time zone ("по
-    # Киеву", "6 вечера мск").
+    # Киеву", "6 вечера мск"), and the words of a day that no reader takes
+    # ("к среде").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
+    unread_days: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").

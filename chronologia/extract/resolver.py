@@ -474,7 +474,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                           has_explicit_meridiem: bool,
                           force_today: bool = False,
                           anchor: Optional[datetime] = None,
-                          own_night: bool = False
+                          own_night: bool = False,
+                          small_hours: bool = True
                           ) -> Optional[Resolution]:
     """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
@@ -484,7 +485,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     already inside the band keeps its value, and the shift applies only outside it ("3
     at night" is 03:00, "9 at night" is 21:00), whatever the order of the two words
     (ruling 40).  ``own_night`` says that the night word belongs to the clock, so
-    that 9, 10 and 11 are in the evening also where the band starts at midnight."""
+    that 9, 10 and 11 are in the evening also where the band starts at midnight.
+    ``small_hours`` says that the small hours of the night agree with its word:
+    "tonight at 2 am"."""
     name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
@@ -494,7 +497,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         if hour == 0:
             if not _daypart_wraps_midnight(name):
                 return None
-        elif is_pm_daypart != (hour >= 12):
+        elif is_pm_daypart != (hour >= 12) and not (
+                small_hours and _small_night_hour(name, hour)):
             return None
         new_hour = hour
     else:
