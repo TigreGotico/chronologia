@@ -45,7 +45,7 @@ def test_a_part_of_today_does_not_cancel_the_day_before_the_range(
 
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
-    reason="https://github.com/TigreGotico/chronologia/issues/2104")
+    reason="https://github.com/TigreGotico/chronologia/issues/2116")
 def test_bare_hours_take_a_part_of_today():
     assert _read("nl", "vandaag van 6 tot 8 vanavond") == (
         dt(2017, 6, 27, 18), dt(2017, 6, 27, 20, 1), "")
