@@ -189,7 +189,6 @@ def test_de_until_end_of_june_is_next_june():
     assert (until.year, until.month) == (2027, 6)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1316")
 def test_until_bound_event_starts_on_monday():
     event = extract_event("every monday at 9 until 5 pm", "en", ANCHOR)
     assert event is not None
