@@ -28,6 +28,7 @@ def test_a_greeting_alone_is_no_date(lang, text):
     ("pl", "dobrej nocy, jutro o 9", "dobrej nocy"),
     ("de", "guten Abend, morgen um 9", "guten Abend"),
     ("it", "buona sera, domani alle 9", "buona sera"),
+    ("fr", "bon après-midi, demain à 9h", "bon après-midi"),
     ("sv", "god kväll, i morgon klockan 9", "god kväll"),
 ])
 def test_a_greeting_leaves_the_clock_alone(lang, text, remainder):
