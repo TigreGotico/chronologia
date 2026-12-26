@@ -112,3 +112,22 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("an", **fields)
+
+
+@pytest.mark.parametrize("clock,fields,expected", [
+    ((1, 0), {}, "la una"),
+    ((14, 30), {}, "las catorce trenta"),
+    ((0, 0), {}, "las zero"),
+    ((2, 0), dict(clock="12h", period=True), "las dos oradas d'a maitinada"),
+    ((13, 0), dict(clock="12h", style="phrase", period=True),
+     "la una orada d'a tarde"),
+    ((13, 20), dict(clock="12h", style="phrase"), "la una vinte"),
+    # the minutes lead these, and the phrase holds its own article
+    ((13, 10), dict(clock="12h", style="phrase", period=True),
+     "diez d'a una d'a tarde"),
+    ((13, 15), dict(clock="12h", style="phrase"), "o cuarto d'a una"),
+    ((8, 30), dict(clock="12h", style="phrase"), "meya ta as nueu"),
+    ((12, 45), dict(clock="12h", style="phrase"), "o cuarto ta a una"),
+])
+def test_standalone_time(clock, fields, expected):
+    assert spoken_time("an", *clock, standalone=True, **fields) == expected
