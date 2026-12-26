@@ -373,14 +373,14 @@ def withhold_split_counts(tokens: Tuple[Token, ...], units: Collection[str],
 #: A count or a rank: "ba ngày", "thứ hai".
 COUNT = float("inf")
 YEAR, MONTH, DAY, CLOCK = 9999, 12, 31, 59
-#: A count of a unit other than years.  Nobody counts a million of them, so
+#: A count of a unit other than years.  Nobody counts 100,000 of them, so
 #: "hai triệu tuần này" is an amount and this week.
-BIG_COUNT = 999_999
+BIG_COUNT = 99_999
 #: No slot: the "ngày" of "ngày mai" (tomorrow) counts nothing.
 VETO = -1
 #: No slot, but the range of the years: a number that no word takes is a year
 #: in this range at the end of a text.  A round thousand there is an amount.
-ALONE = range(1000, 3000)
+YEARS = range(1000, 3000)
 #: Nobody dates a thing by 1,000 weeks or months, or by 10,000 smaller units,
 #: so a larger number beside "last week" is an amount: "hai triệu tuần trước".
 PERIOD_LIMIT, UNIT_LIMIT = 1000, 10000
@@ -410,7 +410,7 @@ class Takers:
     date_openers: Collection[str] = frozenset()
 
 
-def _limit_after(tokens: Tuple[Token, ...], end: int, takers: Takers) -> float:
+def limit_after(tokens: Tuple[Token, ...], end: int, takers: Takers) -> float:
     """The largest number that the words at ``end`` take, or :data:`VETO`."""
     if end == len(tokens):
         return VETO
@@ -480,11 +480,11 @@ def numbers_in_place(tokens: Tuple[Token, ...], takers: Takers
                         default=VETO)
             if any(w in takers.months for w in words):
                 limit = max(limit, DAY if value < 1000 else YEAR)
-        limit = max(limit, _limit_after(tokens, end, takers))
+        limit = max(limit, limit_after(tokens, end, takers))
         if end - i > 1:
             # the word can be in the mention: the half of "hai rưỡi", 2:30
             limit = max(limit, takers.after.get(run[-1].text, VETO))
-        alone = end == n and (not i or value in ALONE and value % 1000)
+        alone = end == n and (not i or value in YEARS and value % 1000)
         if value <= limit or alone:
             out.extend(run)
         else:

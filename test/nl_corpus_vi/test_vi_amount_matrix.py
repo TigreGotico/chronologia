@@ -147,15 +147,15 @@ def test_a_clock_minute_with_no_minute_word_is_left_over():
     "trả hai triệu tuần này", "trả năm triệu tuần này", "trả ba triệu tuần tới",
     "giá vàng tám mươi triệu tuần này", "trả hai triệu tháng này", "một triệu tháng",
     "trả hai triệu ngày hôm qua", "nộp mười triệu ngày hôm nay", "trả năm triệu giờ này",
-    "hai triệu ngày"])
-def test_a_million_counts_only_years(text):
+    "hai triệu ngày", "trả hai trăm nghìn ngày hôm qua", "trả 200 nghìn ngày hôm qua", "một trăm nghìn tuần"])
+def test_a_hundred_thousand_counts_only_years(text):
     """"paid two million this week" has no length."""
     assert extract_duration(text, "vi", anchor=ANCHOR) is None
 
 
 @pytest.mark.parametrize("text,days", [
     ("mười nghìn ngày", 10000), ("một nghìn tuần", 7000), ("mười nghìn tuần", 70000),
-    ("chín trăm nghìn tuần", 6300000),
+    ("chín mươi chín nghìn tuần", 693000),
     # 1000 months are 83 years and 4 months
     ("một nghìn tháng", (date(2100, 10, 27) - date(2017, 6, 27)).days)])
 def test_thousands_of_a_unit_are_a_length(text, days):
@@ -164,3 +164,31 @@ def test_thousands_of_a_unit_are_a_length(text, days):
 
 def test_two_million_yesterday_is_yesterday():
     assert start("trả hai triệu ngày hôm qua") == AstroDate(2017, 6, 26)
+
+
+@pytest.mark.parametrize("text,date,rest", [
+    ("trả hai triệu năm giờ chiều", (2017, 6, 27, 17), "trả hai triệu"),
+    ("chuyển ba triệu năm giờ trước", (2017, 6, 27, 8), "chuyển ba triệu"),
+    ("trả 2 triệu năm phút trước", (2017, 6, 27, 12), "trả 2 triệu"),
+    ("trả hai triệu năm tuần trước", (2017, 5, 23, 13), "trả hai triệu"),
+    ("trả hai trăm nghìn năm giờ chiều", (2017, 6, 27, 17), "trả hai trăm nghìn"),
+    ("trả hai triệu mười hai giờ trưa", (2017, 6, 28, 12), "trả hai triệu"),
+    ("chuyển ba triệu mười giờ trước", (2017, 6, 27, 3), "chuyển ba triệu"),
+])
+def test_five_and_ten_count_the_unit_after_an_amount(text, date, rest):
+    """"năm" is five and the year, and "mười" closes a number after "triệu"."""
+    assert when(text) == date
+    assert remainder(text) == rest
+
+
+def test_ten_and_a_half_is_a_clock_time_after_an_amount():
+    assert when("trả hai triệu mười rưỡi chiều") == when("mười rưỡi chiều")
+    assert remainder("trả hai triệu mười rưỡi chiều") == "trả hai triệu"
+
+
+def test_a_thousand_and_ten_has_its_zero_hundred():
+    assert when("một nghìn không trăm mười ngày trước") == (2014, 9, 21, 13)
+
+
+def test_a_spelled_year_keeps_its_tens():
+    assert start("hai nghìn mười").year == 2010

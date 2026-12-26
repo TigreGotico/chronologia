@@ -37,10 +37,10 @@ from numtag import spell
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex, run_extent
-from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, COUNT, DAY,
-                                          MONTH, PERIOD_LIMIT,
-                                          UNIT_LIMIT, VETO, YEAR, Claims,
-                                          DateWords, Takers, count_words, fold,
+from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, COUNT, DAY, MONTH,
+                                          PERIOD_LIMIT, UNIT_LIMIT, VETO, YEAR,
+                                          YEARS, Claims, DateWords, Takers,
+                                          count_words, fold, limit_after,
                                           locale_words, mention_end,
                                           mention_number, numbers_in_place,
                                           one_word)
@@ -86,6 +86,8 @@ _TAKERS = Takers(
         **dict.fromkeys(_WORDS.fractions, CLOCK),        # hai rưỡi
         **dict.fromkeys(_BC, YEAR),                      # trước công nguyên
         f"{_YEAR} trước": COUNT,                         # hai triệu năm trước
+        # "năm giờ" is five hours: "trả hai triệu năm giờ chiều"
+        **{f"{_YEAR} {unit}": UNIT_LIMIT - 1 for unit in _UNITS},
     },
     months=_MONTHS,
     before_direction={
@@ -109,6 +111,31 @@ def _counted(tokens: Tuple[Token, ...], i: int) -> bool:
             and not (tokens[i].text in _TAKERS.date_openers
                      and (nxt.is_number or nxt.mention is not None
                           or nxt.text in _TAKERS.before)))
+
+
+def _tens_after_scale(tokens: Tuple[Token, ...], start: int, end: int
+                      ) -> Tuple[Token, ...]:
+    """The mention from ``start`` to ``end`` as an amount and a number from 10
+    to 99 that counts the word after it: "trả hai triệu | mười giờ trước",
+    "trả hai triệu | mười rưỡi chiều".  Empty when it is one number.
+
+    A zero in the hundreds is spoken "không trăm": 10,055 is "mười nghìn không
+    trăm năm mươi lăm" (Wikipedia, "Vietnamese numerals").  So tens straight
+    after "nghìn" or "triệu" are a number of their own.  Only a year drops the
+    zero: "hai nghìn mười"."""
+    half = tokens[end - 1].text in _WORDS.fractions
+    texts = [t.text for t in tokens[start:end - half]]
+    tens = max((k + 1 for k, text in enumerate(texts)
+                if text in _WORDS.counts.scales), default=0)
+    value = int(mention_number(tokens[start].mention))
+    if (not 0 < tens < len(texts) or "trăm" in texts[tens:]
+            or value % 1000 not in range(10, 100) or value in YEARS
+            or limit_after(tokens, end - half, _TAKERS) <= 0):
+        return ()
+    first = start + tens
+    return (one_word(tokens[start:first]),
+            numeric(tokens[first], value % 1000, tokens[end - half - 1]),
+            *(replace(t, mention=None) for t in tokens[end - half:end]))
 
 
 def _short_forms(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -152,6 +179,8 @@ def _short_forms(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
               and tokens[i + 1].text in _DIRECTIONS
               and (tokens[i].text, tokens[i + 1].text) != (_YEAR, "trước")):
             out.append(one_word(run))
+        elif split := _tens_after_scale(tokens, start, i):
+            out += split
         else:
             out.extend(run)
     return reindex(tuple(out))
