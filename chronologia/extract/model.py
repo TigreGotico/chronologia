@@ -419,7 +419,6 @@ class LangSpec:
     # is unique across calendars within a language (loader enforces).
     calendar_months: Mapping[str, Mapping[str, int]]
     lemmas: Mapping[str, str]
-    suffix_strip: Tuple[Tuple[str, str], ...]
     orders: Mapping[str, Tuple[SlotOrder, ...]]
     construction_flags: Mapping[str, Mapping]
     conventions: Conventions
@@ -512,6 +511,9 @@ class LangSpec:
     # Clock prepositions that hold an article and open a clock after a day of
     # the month (it "alle")
     dated_at: FrozenSet[str] = field(default_factory=frozenset)
+    # A range word joined to the article of an hour, alone or with the hour one
+    # (it "dalle", "dall una")
+    hour_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that can follow a clock time with minutes and that no number counts
     clock_follow: FrozenSet[str] = field(default_factory=frozenset)
     # Words that join two numbers which count the same thing ("treinta o
@@ -638,6 +640,12 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # a word for the coming night that keeps the roll of a plain band word (nl
+    # "vannacht"): beside the start of a range it names today.
+    tonight_words: FrozenSet[str] = field(default_factory=frozenset)
+    # the infinitive marker (da "at"): no connector, since da "at" is also
+    # the conjunction "that".
+    infinitive_words: FrozenSet[str] = field(default_factory=frozenset)
     # bare daypart surfaces lexically fused with YESTERDAY (da "aftes"): the
     # band and a clock in it fall on the day before the anchor.  Facts from the
     # ``marker_daypartyesterday.voc`` filename.

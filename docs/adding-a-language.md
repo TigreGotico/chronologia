@@ -192,6 +192,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
 | `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
 | `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. Italian `alle` in `il 5 giugno alle 9` |
+| `clause_hour_lead.voc` | (optional) prepositions joined to the article of an hour. The number after one is an hour when a date follows it: Italian `dalle 9 del 5 giugno alle 11`. A form that also opens a day stands with its hour: `dall una`, because `dall'8 giugno` is a day |
 | `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). The number after them is then no part of a length: `extract_duration` reads *klokken er fem en halv time* as 30 minutes, not five and a half hours. The file does not make the clock itself read |
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 
@@ -381,6 +382,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_until.voc` | "until" / "till" (as in "every Friday **until** June", bounds the rule with an `UNTIL`) |
 | `marker_weekday.voc` | the class noun "weekday(s)" (as in "every weekday", distinct from any one named weekday). An entry can have more than one word: Spanish `día laborable`, French `jour de semaine` |
 | `marker_weekday_count.voc` | the plural forms of the class noun that name a count ("5 weekdays of the month"), never an ordinal |
+| `marker_greeting.voc` | greetings that hold a word for a part of the day or for tomorrow ("good night", German `guten Morgen`). Their words name no time at the start of the text, after a break, and at the end of a clause directly behind a reading. In the middle of a clause they do ("a good night at 9"). A phrase that also starts a time expression stays out: French "bon matin" is in "de bon matin" |
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
 | `marker_recur_habitual.voc` | (optional) a habitual preposition some languages use instead of "every" before a weekday, Portuguese marks it with `à` / `às` / `ao` / `aos` ("**à** segunda" = "on Mondays, habitually") |
@@ -466,7 +468,7 @@ Turning "three" into `3` is a separate, specialised job. Two kinds of number fol
 
 Most languages read their numbers through [numtag](https://github.com/TigreGotico/numtag). numtag keeps one lexicon file per language, with the source of every rule inside the file. A language reads through numtag when it has an entry in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. A numtag lexicon alone is not enough.
 
-The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `ko`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
+The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `is`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
 
 **To read your language through numtag:** first make sure numtag ships a lexicon for it. Adding one is described in numtag's [adding-a-language guide](https://github.com/TigreGotico/numtag/blob/dev/docs/adding-a-language.md). Then add the language to `NUMTAG_LANGS` and add a `number_fold` object to its `lang.json` (compare `locale/ms/lang.json`).
 

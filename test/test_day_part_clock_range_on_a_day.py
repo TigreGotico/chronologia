@@ -10,7 +10,9 @@ import pytest
 
 from chronologia import extract_timespan
 from chronologia.events import extract_event
+from chronologia.extract import timespan
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
+from chronologia.extract.matcher import ConstructionMatcher
 
 #: Tuesday 27 June 2017, 13:04
 TUESDAY = dt(2017, 6, 27, 13, 4)
@@ -105,7 +107,6 @@ def test_friday_from_ten_to_the_midnight_that_ends_it(lang, text):
 ])
 def test_the_day_and_the_range(lang, text, start, end, remainder):
     assert _read(lang, text) == (start, end, remainder)
-
 
 
 @pytest.mark.parametrize("lang, text", [
@@ -487,8 +488,6 @@ def test_nl_vannacht_is_not_in_the_past(hour):
     assert _read("nl", f"vannacht om {hour} uur")[0] == dt(2017, 6, 28, hour)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/2070")
 def test_nl_vannacht_at_eleven_is_in_the_night():
     assert _read("nl", "vannacht om 11 uur")[0] == dt(2017, 6, 27, 23)
 
@@ -518,6 +517,57 @@ def test_nl_vannacht_at_eleven_is_in_the_night():
 ])
 def test_hour_24_with_a_day_before_or_after(lang, text, start, end):
     assert _read(lang, text) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang, pair", [
+    ("es", "el viernes de 9 a 11 y el sábado de 10 a 12 "),
+    ("en", "friday from 9 to 11 and saturday from 10 to 12 "),
+])
+def test_the_work_grows_with_the_length_of_the_text(lang, pair, monkeypatch):
+    # #2014: the words before each range are not read again and again
+    resolve, words = timespan._resolve_core, []
+
+    def counted(tokens, *args, **kwargs):
+        words.append(len(tokens))
+        return resolve(tokens, *args, **kwargs)
+
+    monkeypatch.setattr(timespan, "_resolve_core", counted)
+    work = []
+    for pairs in (6, 24):
+        words.clear()
+        _read(lang, pair * pairs)
+        work.append(sum(words))
+    assert work[1] < 5 * work[0]
+
+
+@pytest.mark.parametrize("lang, joint, clause", [
+    ("es", " y ", "reunión el {} de junio a las 9"),
+    ("es", " y ", "el viernes {} de junio de 9 a 11"),
+    ("ca", " i ", "reunió el {} de juny a les 9"),
+    ("pt", " e ", "reunião no dia {} de junho às 9"),
+])
+def test_the_matcher_passes_grow_with_the_number_of_clauses(
+        lang, joint, clause, monkeypatch):
+    find, passes = ConstructionMatcher._candidates, []
+
+    def counted(self, tokens):
+        passes.append(len(tokens))
+        return find(self, tokens)
+
+    monkeypatch.setattr(ConstructionMatcher, "_candidates", counted)
+    counts = []
+    for clauses in (5, 20):
+        passes.clear()
+        _read(lang, joint.join(clause.format(day + 1)
+                               for day in range(clauses)))
+        counts.append(len(passes))
+    assert counts[1] < 5 * counts[0]
+
+
+def test_the_words_far_after_a_range_stay():
+    rest = "we meet, " * 15 + "then we go home; all of us."
+    assert _read("de", "am Freitag von 14 bis 16 Uhr, " + rest) == (
+        dt(2017, 6, 30, 14), dt(2017, 6, 30, 16, 1), rest[:-1])
 
 
 @pytest.mark.parametrize("lang, text, start, end", [
@@ -605,6 +655,84 @@ def test_an_unread_night_beside_the_start_keeps_the_day_of_the_end():
 ])
 def test_a_day_before_an_evening_range_in_oclock(text, start, end):
     assert _read("en", text) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang, text, start, end, remainder", [
+    # each "de" of the date can open a range, and the date grows at the next
+    ("es", "el 5 de julio de 2018 de 9 a 11",
+     dt(2018, 7, 5, 9), dt(2018, 7, 5, 11, 1), ""),
+    # the clocks after the second lead are not on the first day
+    ("en", "friday we rest and we go from 9 to 11",
+     dt(2017, 6, 28, 9), dt(2017, 6, 28, 11, 1), "friday we rest and we go"),
+    # the range ends before a clause mark and before the next lead
+    ("en", "friday from 9 to 11, from the bar we walk, all of us",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1),
+     "from the bar we walk, all of us"),
+    ("en", "friday from 9 to 11 from the bar, all of us",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1),
+     "from the bar, all of us"),
+    ("en", "friday from 9 to 11 in the bar, all of us",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1), "in the bar, all of us"),
+    # the end that is not read is left over once
+    ("da", "fredag fra 22 til 2", dt(2017, 6, 30, 22), dt(2017, 7, 1), "2"),
+])
+def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
+                                                    remainder):
+    assert _read(lang, text) == (start, end, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start, end, remainder", [
+    ("en", "tomorrow from 14:00 to 16:00 friday from 9 to 11",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "friday from 9 to 11"),
+    ("en", "friday from 9 to 11 tomorrow from 14:00 to 16:00",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1),
+     "tomorrow from 14:00 to 16:00"),
+    ("en", "monday from 10:00 to 12:00 friday from 9 to 11 tomorrow between "
+           "2 and 4 pm",
+     dt(2017, 7, 3, 10), dt(2017, 7, 3, 12, 1),
+     "friday from 9 to 11 tomorrow between 2 and 4 pm"),
+    ("en", "meeting monday from 2pm to 4pm tuesday from 9am to 11am",
+     dt(2017, 7, 3, 14), dt(2017, 7, 3, 16, 1),
+     "meeting tuesday from 9am to 11am"),
+    ("it", "domani dalle 14:00 alle 16:00 venerdì dalle 9 alle 11",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "venerdì dalle 9 alle 11"),
+    ("it", "domani dalle 14:00 alle 16:00 e domani dalle 14:00 alle 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "e domani dalle 14:00 alle 16:00"),
+    ("pl", "w piątek od 9 do 11. jutro od 14:00 do 16:00",
+     dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1), "jutro od 14:00 do 16:00"),
+    ("pl", "jutro od 14:00 do 16:00 jutro od 14:00 do 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "jutro od 14:00 do 16:00"),
+    ("de", "montag von 9 bis 17 uhr dienstag von 10 bis 16 uhr",
+     dt(2017, 7, 3, 9), dt(2017, 7, 3, 17, 1), "dienstag von 10 bis 16 uhr"),
+    ("sv", "på måndag från 10:00 till 12:00 på fredag från 9:00 till 11:00",
+     dt(2017, 7, 3, 10), dt(2017, 7, 3, 12, 1),
+     "på fredag från 9:00 till 11:00"),
+    ("nb", "i morgen fra 14:00 til 16:00 i morgen fra 14:00 til 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "i morgen fra 14:00 til 16:00"),
+    ("nn", "i morgon frå 14:00 til 16:00 i morgon frå 14:00 til 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "i morgon frå 14:00 til 16:00"),
+    ("ru", "завтра с 14:00 до 16:00 завтра с 14:00 до 16:00",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "завтра с 14:00 до 16:00"),
+    ("da", "i morgen fra 10:00 til 12:00 på fredag fra 9 til 11. xyz",
+     dt(2017, 6, 28, 10), dt(2017, 6, 28, 12, 1), "på fredag fra 9 til 11. xyz"),
+    pytest.param(
+        "de", "am freitag zwischen 14:00 und 16:00 morgen von 9 bis 11",
+        dt(2017, 6, 30, 14), dt(2017, 6, 30, 16, 1), "morgen von 9 bis 11",
+        marks=pytest.mark.xfail(
+            strict=True, raises=AssertionError,
+            reason="https://github.com/TigreGotico/chronologia/issues/2122")),
+    # a word stands between the second day and its range
+    ("gl", "sábado desde as 2:00 ata as 5:30 o mércores e desde as 4:00 ata "
+           "as 4:30",
+     dt(2017, 7, 1, 2), dt(2017, 7, 1, 5, 31),
+     "o mércores e desde as 4:00 ata as 4:30"),
+])
+def test_a_second_day_with_a_range_does_not_take_the_first(
+        lang, text, start, end, remainder):
+    assert _read(lang, text) == (start, end, remainder)
 
 
 @pytest.mark.parametrize("lang, text, day", [

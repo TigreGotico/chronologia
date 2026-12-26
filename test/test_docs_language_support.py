@@ -1,10 +1,12 @@
-"""The support table in docs/languages/index.md matches the data that writes it."""
+"""The generated tables of the docs match the data that writes them."""
 import json
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import pytest  # noqa: E402
 
 import language_support  # noqa: E402
 import plot_benchmarks  # noqa: E402
@@ -18,37 +20,26 @@ def test_index_matches_the_generated_table():
         "run python tools/language_support.py write")
 
 
-def test_results_cover_every_locale_and_feature():
-    with open(language_support.RESULTS, encoding="utf-8") as f:
-        results = json.load(f)
-    assert sorted(results) == language_support.locales()
-    for code, features in results.items():
-        assert sorted(features) == sorted(language_support.COLUMNS + ["ready"]), code
+def test_each_tested_feature_has_a_row_that_must_pass(request):
+    """The table says that a feature has tests.  A file with no row, or with
+    xfail rows only, tests nothing that works."""
+    config = request.config
+    whole = {ROOT, os.path.join(ROOT, "test")} & {os.path.abspath(arg) for arg in config.args}
+    if not whole or config.getoption("keyword"):
+        if os.environ.get("CI"):
+            pytest.fail("the CI command leaves tests out, so no job makes this check")
+        pytest.skip("needs the items of the whole suite")
+    files = {code: language_support.test_files(code) for code in language_support.locales()}
+    live = {str(item.path) for item in request.session.items
+            if not item.get_closest_marker("xfail")}
+    assert [(code, feature) for code, features in files.items()
+            for feature, paths in features.items() if paths and not live.intersection(paths)] == []
 
 
-def test_spoken_counts_match_a_run_of_the_spoken_tests():
-    with open(language_support.RESULTS, encoding="utf-8") as f:
-        stored = {code: row["spoken"] for code, row in json.load(f).items()}
-    assert language_support.spoken_counts() == stored, (
-        "run python tools/language_support.py spoken, then write")
-
-
-def test_ready_flags_match_the_benchmark():
-    with open(language_support.RESULTS, encoding="utf-8") as f:
-        results = json.load(f)
-    for code in language_support.locales():
-        assert results[code]["ready"] == language_support.ready_flags(code), (
-            code, "run python tools/language_support.py write")
-
-
-def test_results_count_the_rows_of_the_mapped_files():
-    """A renamed or added test file changes the mapping; measure again."""
-    with open(language_support.RESULTS, encoding="utf-8") as f:
-        results = json.load(f)
-    for code in language_support.locales():
-        files = language_support.test_files(code)
-        for feature, paths in files.items():
-            assert (results[code][feature][1] == 0) == (not paths), (code, feature)
+def test_a_locale_with_no_name_is_reported_with_its_page(monkeypatch):
+    monkeypatch.delitem(language_support.NAMES, "eu")
+    with pytest.raises(SystemExit, match="docs/languages/index.md: no language name for eu"):
+        language_support.table()
 
 
 def test_benchmark_table_matches_the_result_file():
