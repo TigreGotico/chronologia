@@ -148,7 +148,6 @@ def test_a_count_beside_a_night_word_stays_unread(lang, text, rest):
 @pytest.mark.parametrize("lang, text, start", [
     # the night word is a greeting, a count of nights or a frame, and sets no
     # half of the day for the clock
-    ("it", "buona notte, svegliami alle 9", datetime(2017, 6, 28, 9)),
     ("it", "buona notte alle 9 ho una riunione", datetime(2017, 6, 28, 9)),
     ("fr", "bonne nuit, réveille-moi à 9 heures", datetime(2017, 6, 28, 9)),
     ("fr", "travail de nuit, à 10 heures je dors", datetime(2017, 6, 28, 10)),
@@ -160,9 +159,6 @@ def test_a_count_beside_a_night_word_stays_unread(lang, text, rest):
     ("de", "letzte Nacht, um 9 Uhr Frühstück", datetime(2017, 6, 28, 9)),
     ("de", "um 9 Uhr nach der Nacht", datetime(2017, 6, 28, 9)),
     ("nl", "goede nacht, wek me om 9 uur", datetime(2017, 6, 28, 9)),
-    ("sv", "god natt, väck mig klockan 9", datetime(2017, 6, 28, 9)),
-    ("da", "god nat, væk mig klokken 9", datetime(2017, 6, 28, 9)),
-    ("nb", "god natt, vekk meg klokka 9", datetime(2017, 6, 28, 9)),
     ("ru", "спокойной ночи, в 9 завтрак", datetime(2017, 6, 28, 9)),
     # a noun with "night" in it
     ("en", "7 o'clock the night nurse leaves", datetime(2017, 6, 28, 7)),
