@@ -38,11 +38,12 @@ from numtag import spell
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex, run_extent
 from chronologia.extract.numlayer import (CLOCK, COUNT, DAY, MONTH,
-                                          PERIOD_LIMIT, RANK, UNIT_LIMIT, VETO,
-                                          YEAR, Claims, DateWords, Takers,
-                                          count_words, fold, locale_words,
-                                          mention_end, mention_number,
-                                          numbers_in_place, one_word)
+                                          PERIOD_COUNT, PERIOD_LIMIT,
+                                          UNIT_LIMIT, VETO, YEAR, Claims,
+                                          DateWords, Takers, count_words, fold,
+                                          locale_words, mention_end,
+                                          mention_number, numbers_in_place,
+                                          one_word)
 
 _WORDS = DateWords(lang="vi", fractions=locale_words("vi", "clock_fraction_"),
                    counts=replace(count_words("vi"), scales=frozenset(
@@ -72,7 +73,7 @@ _SCALES = _WORDS.counts.scales | {"trăm"}
 
 _TAKERS = Takers(
     before={
-        _ORDINAL: RANK, **dict.fromkeys(_SCOPES, RANK),  # thứ hai, thế kỷ hai
+        _ORDINAL: COUNT, **dict.fromkeys(_SCOPES, COUNT),  # thứ hai, thế kỷ hai
         _DAY: DAY, "mùng": DAY, "mồng": DAY,             # ngày ba, mùng ba
         _MONTH: MONTH, _YEAR: YEAR,                      # tháng ba, năm hai nghìn
         "lúc": CLOCK,                                    # lúc ba rưỡi
@@ -80,6 +81,7 @@ _TAKERS = Takers(
     },
     after={
         **dict.fromkeys(_UNITS, COUNT),                  # ba ngày
+        _WEEK: PERIOD_COUNT, _MONTH: PERIOD_COUNT,       # một nghìn tuần
         **dict.fromkeys(locale_words("vi", "named_day_"), VETO),  # ngày mai
         **dict.fromkeys(_WORDS.fractions, CLOCK),        # hai rưỡi
         **dict.fromkeys(_BC, YEAR),                      # trước công nguyên

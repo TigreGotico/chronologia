@@ -5,9 +5,13 @@ The amount is no part of the date, so each cell has the date of its phrase
 and the amount in the remainder.  The dates are worked out by hand from the
 anchor, Tuesday 27 June 2017, 13:04.
 """
+from datetime import date
+
 import pytest
 
-from ._corpus import parse, remainder, start
+from chronologia import extract_duration
+
+from ._corpus import ANCHOR, parse, remainder, start
 
 AMOUNTS = ("hai triệu", "hai triệu rưỡi", "hai triệu tư", "hai triệu mốt", "1,5 triệu", "2 triệu", "800 nghìn",
            "tám trăm nghìn", "hai triệu ba trăm nghìn", "hai triệu ba", "ba trăm")
@@ -137,3 +141,20 @@ def test_a_clock_minute_with_no_minute_word_is_left_over():
     """The hour stays when "phút" is missing (#2086)."""
     span, rest = parse("hai giờ bốn lăm")
     assert (span.start.hour, rest) == (14, "bốn lăm")
+
+
+@pytest.mark.parametrize("text", [
+    "trả hai triệu tuần này", "trả năm triệu tuần này", "trả ba triệu tuần tới",
+    "giá vàng tám mươi triệu tuần này", "trả hai triệu tháng này", "một triệu tháng"])
+def test_a_million_counts_no_weeks_and_no_months(text):
+    """"paid two million this week" has no length."""
+    assert extract_duration(text, "vi", anchor=ANCHOR) is None
+
+
+@pytest.mark.parametrize("text,days", [
+    ("một nghìn tuần", 7000), ("mười nghìn tuần", 70000),
+    ("chín trăm nghìn tuần", 6300000),
+    # 1000 months are 83 years and 4 months
+    ("một nghìn tháng", (date(2100, 10, 27) - date(2017, 6, 27)).days)])
+def test_thousands_of_weeks_and_months_are_a_length(text, days):
+    assert extract_duration(text, "vi", anchor=ANCHOR).duration.days == days

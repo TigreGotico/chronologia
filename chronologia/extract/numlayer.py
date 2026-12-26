@@ -370,13 +370,16 @@ def withhold_split_counts(tokens: Tuple[Token, ...], units: Collection[str],
 
 # The slots that a word gives a spelled number.  A slot is the largest number
 # that fits it.
-#: A rank or a count: "thứ hai", "ba ngày".
-RANK = COUNT = float("inf")
+#: A count or a rank: "ba ngày", "thứ hai".
+COUNT = float("inf")
 YEAR, MONTH, DAY, CLOCK = 9999, 12, 31, 59
+#: A count of weeks or months.  Nobody counts a million of them, so "hai triệu
+#: tuần này" is an amount and this week.
+PERIOD_COUNT = 999_999
 #: No slot: the "ngày" of "ngày mai" (tomorrow) counts nothing.
 VETO = -1
-#: A number with no word beside it at the end of a text is a year in this
-#: range.  A round thousand there is an amount.
+#: No slot, but the range of the years: a number that no word takes is a year
+#: in this range at the end of a text.  A round thousand there is an amount.
 ALONE = range(1000, 3000)
 #: Nobody dates a thing by 1,000 weeks or months, or by 10,000 smaller units,
 #: so a larger number beside "last week" is an amount: "hai triệu tuần trước".
