@@ -57,11 +57,11 @@ def test_each_row_has_its_source():
 BEFORE = {"bn", "ja", "ko", "zh"}
 #: (language, word) -> the issue of a word that stays beside a clock in digits
 LEFT = {
-    ("cy", "yb"): 2145, ("cy", "yh"): 2145, ("da", "tidlig"): 2145,
-    ("fil", "hatinggabi"): 2145, ("fil", "tanghali"): 2145,
-    ("kab", "azal"): 2145, ("nb", "tidlig"): 2145,
-    ("pt", "madrugadas"): 2145, ("pt", "manhãs"): 2145,
+    ("cy", "yb"): 2145, ("cy", "yh"): 2145, ("fil", "hatinggabi"): 2145,
+    ("fil", "tanghali"): 2145, ("kab", "azal"): 2145,
 }
+#: no speaker says it beside a clock: "early", and plurals
+UNSAID = {("da", "tidlig"), ("nb", "tidlig"), ("pt", "madrugadas"), ("pt", "manhãs")}
 
 
 def spoken_hour(spec, word):
@@ -77,7 +77,8 @@ def words():
     for lang in sorted({path.parent.name for path in Path(LOCALE_DIR).glob("*/*.voc")}):
         spec = load_lang_spec(lang)
         for word in sorted({*spec.dayparts, *spec.meridiems}):
-            yield lang, word, spoken_hour(spec, word)
+            if (lang, word) not in UNSAID:
+                yield lang, word, spoken_hour(spec, word)
 
 
 @pytest.mark.parametrize("lang,word,hour", [

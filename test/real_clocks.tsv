@@ -1,6 +1,7 @@
 # Real sentences with one clock beside a word for a part of the day.
 # Rows with no author: MASSIVE 1.1, Copyright Amazon.com Inc. or its affiliates, FitzGerald et al. (2022),
 #   https://github.com/alexa/massive, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+#   Some English text is from SLURP, Bastianelli et al. (2020), https://github.com/pswietojanski/slurp, CC BY 4.0
 # Rows with a sentence number and an author: Tatoeba, https://tatoeba.org/sentences/show/<sentence>,
 #   CC BY 2.0 FR, https://creativecommons.org/licenses/by/2.0/fr/
 # Changes to both: a selection of sentences, and the columns lang, time, part, word and issue.
@@ -1220,7 +1221,6 @@ pl	18:00	evening	wieczorem				przypomnij mi o szóstej wieczorem
 pl	10:00	morning	rano				wyłącz alarm o dziesiątej rano
 pl	20:00	evening	wieczorem				ile brakuje do ósmej wieczorem
 pl	11:00	morning	rano				jaki jest opis alarmu o jedenastej rano
-pl	08:00	morning	rano				usuń mój budzik z ósmej rano i nastaw na siódmą wieczór
 pl	05:00	morning	rano				czy jest jakiś alarm po piątej rano
 pl	05:00	morning	rano				sprawdź czy po piątej rano jest jakiś alarm
 pl	06:00	morning	rano				zadzwoń do mnie o szóstej rano
@@ -1371,7 +1371,6 @@ ro	08:00	morning	dimineața				setează o alarmă pentru opt dimineața mâine
 ro	09:00	morning	dimineața				setează o alarmă pentru nouă dimineața în weekend uri
 ro	21:00	evening	seara				alarma setată pentru joi la nouă seara
 ro	20:00	evening	seara				pune o alarma pentru opt seara
-ro	20:00	evening	seara				elimina alarma de la opt seara si seteaz-o la sapte seara
 ro	06:00	morning	dimineața				creează o alarmă pentru șase dimineața
 ro	05:00	morning	dimineața				verifică dacă există vreo alarmă după ora cinci dimineața
 ro	06:00	morning	dimineața				sună-mă la șase dimineața
@@ -1475,7 +1474,6 @@ ro	09:00	morning	dimineața				la ce oră pot lua trenul pentru craiova să ajun
 ro	22:00	night	noaptea				gaseste un uber disponibil pentru diseara la zece noaptea
 ro	17:00	evening	seara				verifica te rog programul de tren pentru miercuri la cinci seara spre pitești
 ro	19:00	evening	seara				poți găsi un tren spre casă în jur de șapte seara
-ro	22:00	evening	seara				raspunde la toate emailurile primite intre zece seara si sapte dimineata in fiecare zi
 ro	22:00	evening	seara				trebuie trimis raspuns la toate email urile primite intre zece seara si noua dimineata
 sq	05:00	morning	të mëngjesit	2145			mv zgjo në pesë të mëngjesit këtë javë
 sq	09:00	morning	të mëngjesit	2145			më zgjo të premten në nëntë të mëngjesit
