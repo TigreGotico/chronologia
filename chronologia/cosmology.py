@@ -256,6 +256,10 @@ def _simpson_lookback_integral(z: float, Om: float, Ol: float, n: int) -> float:
     return total * h / 3.0
 
 
+#: The largest redshift the integral reads.  The cube of a larger one does not
+#: fit a float, and the lookback time is the age of the universe long before.
+MAX_REDSHIFT = 1e100
+
 #: Convergence tolerance for the adaptive lookback quadrature, in Gyr.
 _INTEGRAL_TOL_GYR = 1e-6
 
@@ -279,10 +283,11 @@ def lookback_gyr(z: float, cosmology: Union[str, CosmologyParams] = "planck2018"
     neglected, so at very high z the model over-counts the early universe (see
     the z→∞ note on :func:`lookback_time`).
 
-    :raises ValueError: ``z`` is negative, or ``cosmology`` is unknown.
+    :raises ValueError: ``z`` is negative or over :data:`MAX_REDSHIFT`, or
+        ``cosmology`` is unknown.
     """
-    if z < 0:
-        raise ValueError(f"redshift z must be >= 0, got {z}")
+    if not 0 <= z <= MAX_REDSHIFT:
+        raise ValueError(f"redshift z must be 0..{MAX_REDSHIFT:g}, got {z}")
     cosmo = _get_cosmology(cosmology)
     if z == 0:
         return 0.0
