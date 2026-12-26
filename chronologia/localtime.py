@@ -36,9 +36,9 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 
-from chronologia.astrodate import AstroDate
+from chronologia.astrodate import AstroDate, _as_astrodate
 
 #: Earth's rotation rate expressed as time-of-day per degree of longitude:
 #: 360 degrees in 24 hours == 4 minutes of time per degree.
@@ -180,14 +180,3 @@ def apparent_solar_time(instant, longitude_deg: float) -> AstroDate:
     zone = local_mean_time(longitude_deg)
     lmt = zone.from_utc(instant)
     return lmt + equation_of_time(lmt)
-
-
-def _as_astrodate(instant) -> AstroDate:
-    if isinstance(instant, AstroDate):
-        return instant
-    if isinstance(instant, datetime):
-        return AstroDate.from_datetime(instant)
-    if isinstance(instant, date):
-        return AstroDate.from_date(instant)
-    raise TypeError(
-        f"expected AstroDate, datetime, or date, got {type(instant).__name__}")

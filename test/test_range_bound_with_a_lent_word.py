@@ -20,6 +20,7 @@ def _read(lang, text):
 
 @pytest.mark.parametrize("text, start, end", [
     ("demain de 3 à 5h du matin", dt(2017, 6, 28, 3), dt(2017, 6, 28, 5, 1)),
+    # a speaker means 21:00 to 02:00: issue #2104
     ("demain de 9 à 2h du matin", dt(2017, 6, 28, 9), dt(2017, 6, 29, 2, 1)),
     ("demain de 3 à 5h du soir", dt(2017, 6, 28, 15), dt(2017, 6, 28, 17, 1)),
 ])
