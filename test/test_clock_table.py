@@ -8,10 +8,12 @@
   the text names;
 - ``day``: the days from the anchor to the day that the text names, or empty;
 - ``open``: the hours that no ruling settles, as ``<hour>=<reading>`` with a
-  space between two hours, and ``none`` for no reading.  The reading is the one
-  that must not change without a ruling, not a right one.  Ruling 43 names the
-  reason for each group;
-- ``wrong``: the hours that read wrong, as ``<issue>:<hours>`` with a space
+  space between two hours.  A reading is ``none``, or its start, then
+  ``/<minutes>`` when it is not one minute long, then ``~<remainder>`` with
+  ``_`` for a space.  It is the reading that must not change without a ruling,
+  not a right one.  Ruling 43 names the reason for each group;
+- ``wrong``: the hours with a wrong start, a wrong end or a word that stays in
+  the remainder, as ``<issue>:<hours>`` with a space
   between two issues.  Each is a strict xfail, so the run is red when a change
   repairs the reading, and that change takes the hour out of the row.
 
@@ -28,6 +30,8 @@ from pathlib import Path
 import pytest
 
 from chronologia import extract_recurrence, extract_timespan
+from chronologia.dayparts import DAY_PARTS
+from chronologia.extract.loader import load_lang_spec
 from chronologia.extract.timespan import LOCALE_DIR
 
 URL = "https://github.com/TigreGotico/chronologia/issues/"
@@ -44,6 +48,42 @@ HOURS = {"night": range(1, 13), "evening": range(5, 13),
 #: language -> the night bands of its words
 BANDS = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))["night"]
          for path in Path(LOCALE_DIR).glob("*/part_of_day.json")}
+
+#: language -> the hours that its speakers do not say with a night word: a clock
+#: with one of them names no time (docs/languages/da.md)
+UNSAID = {"da": range(6, 11)}
+
+SMALL_HOURS = "it names the small hours, so no hour beside it is in the evening"
+THIS_NIGHT = "it names this night, and the table has no row for that"
+NO_SOURCE = "no source names this form of the night word"
+#: the night words of the vocabulary that take no band, in the locales with a file
+WITHOUT_BAND = {
+    ("ca", "matinada"): SMALL_HOURS, ("es", "madrugada"): SMALL_HOURS,
+    ("gl", "madrugada"): SMALL_HOURS, ("hu", "hajnal"): SMALL_HOURS,
+    ("pt", "madrugada"): SMALL_HOURS, ("pt", "madrugadas"): SMALL_HOURS,
+    ("en", "tonight"): THIS_NIGHT, ("it", "stanotte"): THIS_NIGHT,
+    ("nl", "vannacht"): THIS_NIGHT, ("sq", "sonte"): THIS_NIGHT,
+    ("sv", "inatt"): THIS_NIGHT,
+    ("bg", "нощем"): NO_SOURCE, ("nb", "natta"): NO_SOURCE,
+    ("nn", "natt"): NO_SOURCE, ("ro", "noapte"): NO_SOURCE,
+    **{("oc", word): THIS_NIGHT for word in
+       ("anuèch", "anuèit", "anuòch", "anèch", "anèit", "anèt")},
+    **{("oc", word): NO_SOURCE for word in ("nuèit", "nuòch", "nèch", "nèit", "nèt")},
+}
+#: the locales with a night word and no file, because the table has no night row
+#: for them, or because no source gives the hours (be)
+WITHOUT_FILE = set("""an ar az be bn cy eu fa fil fy ha he hi hy id is ja ka kab lt lv ms mwr
+                      sw ta th vi zh""".split())
+
+
+def night_words(lang):
+    """The words that make a clock a night clock, and those of a part of the day
+    that holds 00:00 and 02:00."""
+    spec = load_lang_spec(lang)
+    parts = {word for word, part in spec.dayparts.items()
+             if DAY_PARTS[part].end.hour > 2
+             and (DAY_PARTS[part].start.hour == 0 or DAY_PARTS[part].crosses_midnight)}
+    return parts | spec.night_meridiems | spec.am_night_meridiems | spec.tonight_words
 
 
 def night_half(hour, band):
@@ -81,8 +121,9 @@ def expected(hour, part, day, anchor, half=12):
 
 def night_band(row):
     """The band of the night word in the row, or None for a locale with no band."""
-    text = row["text"].replace("'", " ").split()
-    found = [band for band in BANDS.get(row["lang"], []) if set(band["words"]) & set(text)]
+    text = " {} ".format(row["text"].replace("'", " "))
+    found = [band for band in BANDS.get(row["lang"], [])
+             if any(f" {word} " in text for word in band["words"])]
     assert len(found) == (row["lang"] in BANDS), row
     return found[0] if found else None
 
@@ -98,24 +139,46 @@ def open_hours(row):
             (entry.split("=") for entry in row["open"].split())}
 
 
-def reading(row, hour):
+def read(row, hour):
+    """The start, the length in minutes and the remainder, or None."""
     found = extract_timespan(row["text"].format(h=hour), row["lang"],
                              datetime.fromisoformat(row["anchor"]))
-    return found.span.start.datetime().strftime("%m-%dT%H:%M") if found else "none"
+    if not found:
+        return None
+    start = found.span.start.datetime()
+    length = found.span.end.datetime() - start
+    return start, length // timedelta(minutes=1), found.remainder
+
+
+def reading(row, hour):
+    got = read(row, hour)
+    if not got:
+        return "none"
+    start, minutes, left = got
+    return (f"{start:%m-%dT%H:%M}" + (f"/{minutes}" if minutes != 1 else "")
+            + (f"~{left}" if left else "")).replace(" ", "_")
 
 
 def misread(row, hours):
+    """The hours with another reading than one minute at the expected time, and
+    with no word left.  An unsaid hour leaves the day that the text names, or
+    nothing, and the clock stays in the remainder."""
     anchor = datetime.fromisoformat(row["anchor"])
     band = night_band(row) if row["part"] == "night" else None
+    unsaid = UNSAID.get(row["lang"], ()) if row["part"] == "night" else ()
     out = []
     for hour in hours:
-        text = row["text"].format(h=hour)
-        found = extract_timespan(text, row["lang"], anchor)
-        got = found and found.span.start.datetime()
+        got = read(row, hour)
+        if hour in unsaid:
+            midnight = anchor.replace(hour=0, minute=0)
+            want = (midnight + timedelta(days=int(row["day"])), 24 * 60) if row["day"] else None
+            if (got and got[:2]) != want or got and str(hour) not in got[2]:
+                out.append((row["text"], hour, str(got), str(want)))
+            continue
         half = night_half(hour, band) if band and hour < 12 else 12
-        want = expected(hour, row["part"], row["day"], anchor, half)
+        want = (expected(hour, row["part"], row["day"], anchor, half), 1, "")
         if got != want:
-            out.append((text, str(got), str(want)))
+            out.append((row["text"], hour, str(got), str(want)))
     return out
 
 
@@ -162,6 +225,16 @@ def test_a_night_band_agrees_with_the_older_rulings(lang, band):
 ])
 def test_the_band_picks_the_half_of_six_seven_and_eight(lang, hours):
     assert [night_half(hour, BANDS[lang][0]) for hour in (6, 7, 8)] == hours
+
+
+def test_each_night_word_has_a_band_or_a_reason():
+    """The words of ``part_of_day.json`` have the form of the vocabulary files."""
+    langs = {path.parent.name for path in Path(LOCALE_DIR).glob("*/*.voc")}
+    words = {lang: night_words(lang) for lang in langs}
+    assert {lang for lang in langs if words[lang]} - set(BANDS) == WITHOUT_FILE
+    assert {(lang, word) for lang, bands in BANDS.items()
+            for word in words[lang] - {w.casefold() for band in bands for w in band["words"]}
+            } == set(WITHOUT_BAND)
 
 
 NOON = datetime(2017, 6, 27, 13, 4)

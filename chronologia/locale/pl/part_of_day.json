@@ -2,11 +2,13 @@
  "night": [
   {
    "words": [
-    "nocy"
+    "nocy",
+    "w nocy",
+    "noc"
    ],
    "start": "21:00",
    "end": "06:00",
-   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, pl, night1: from 21:00 before 06:00"
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, pl, night1: from 21:00 before 06:00. common/main/pl.xml names the period \"w nocy\" and \"noc\""
   }
  ]
 }

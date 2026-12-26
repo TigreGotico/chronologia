@@ -2,11 +2,12 @@
  "night": [
   {
    "words": [
-    "natten"
+    "natten",
+    "nat"
    ],
    "start": "00:00",
    "end": "05:00",
-   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, da, night1: from 00:00 before 05:00"
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, da, night1: from 00:00 before 05:00. common/main/da.xml names the period \"om natten\" and \"nat\""
   }
  ]
 }

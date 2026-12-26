@@ -237,12 +237,14 @@ No speaker says "tonight at 2" for two in the afternoon. The night band is not a
 
 The band is in `part_of_day.json` in the folder of the locale, with its source. The source is Unicode CLDR 47 (`dayPeriods.xml`) where CLDR has a rule for the word. In ast, ca, en, es, gl, oc and pt, and for el "νύχτα", the source is a dictionary: CLDR has no rule for the word, or ends its band at midnight, where the small hours also take the word (ruling 40). These dictionaries define the night by the sun, from sunset to sunrise or from twilight to twilight. The band is 18:00 to 06:00, the hours of sunset and sunrise at the equinox.
 
+A native speaker decides before a band. In Danish the hours 6 to 10 beside "om natten" name no time: nobody says "klokken seks om natten", because six to ten are hours of the morning and of the evening. [Danish](languages/da.md) has that rule, and rulings 36 and 40 do not give those hours a time.
+
 Some hours stay open. Open means that the reading does not change: `test/clock_table.tsv` lists each open hour with its reading. These are the groups:
 
 - Both readings are equally near to the band and no dictionary gives a band: 7 in bg and sk, 8 in fi, mk, sq and uk, 6 in ko. For 9 in it, nb, nl and nn, ruling 36 gives 21:00.
 - Only the edge of the step from the sun to the clock decides: 6 in ast and oc, and beside el "νύχτα".
 - The sources disagree. es "a las 4 por la noche" and pt "às 4 à noite", and 5 too, are small hours by the dictionary, and afternoon hours by the CLDR band, which ends at midnight. For 4 and 5 beside el "βράδυ", the CLDR band goes to 04:00 and the dictionary ends the word at midnight.
-- 8 in da, it, nl and sv. The CLDR band alone gives 08:00, and no dictionary or native speaker confirms it.
+- 8 in it, nl and sv. The CLDR band alone gives 08:00, and no dictionary or native speaker confirms it.
 - No source gives clock hours for be "ноч": 6, 7 and 8. The dictionary says "from evening to morning".
 - A day word directly before the night word, ko "금요일 밤 2시", tr "cuma gece saat 2" and hu "pénteken éjjel 2 órakor": 1 to 7. The table has no column for the night of a day, which ruling 40 gives.
 - ru and uk with a day word, "завтра в 2 ночью": the band gives 02:00, but no ruling says of which day.
