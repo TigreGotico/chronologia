@@ -147,7 +147,7 @@ def wrong(issue):
 # A clock is one minute long, and a range ends with the minute of its last clock.
 SPANS = [
     ("de", "heute Nacht um 9 Uhr", at(27, 21), at(27, 21, 1), None),
-    ("de", "um 9 Uhr heute Nacht", at(27, 21), at(27, 21, 1), OPEN),
+    ("de", "um 9 Uhr heute Nacht", at(27, 21), at(27, 21, 1), None),
     ("fr", "cette nuit à 11 heures", at(27, 23), at(27, 23, 1), None),
     ("fr", "à 11 heures cette nuit", at(27, 23), at(27, 23, 1), OPEN),
     ("en", "tonight from 11 to 2", at(27, 23), at(28, 2, 1), None),

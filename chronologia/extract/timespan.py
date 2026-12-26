@@ -5311,10 +5311,21 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # (a non-empty remainder honestly signals the un-placed time).
     _week = len(eff_dates) == 1 and eff_dates[0][1].week_widened
     glue_consumed = set()
+
+    def _part_reach(joined, word):
+        # whether the band of the part of the day holds the hour, and whether
+        # its word names an evening or a night at that hour outside the band
+        # ("at 7 at night")
+        if joined is None:
+            return False, False
+        hour = joined.value.start.hour
+        return (_hour_in_daypart(spec.dayparts[word], hour)
+                or ends_named_day(spec, clocks[0][0], joined, word),
+                evening_or_night_word(spec, word)
+                and hour >= 12 + spec.conventions.night_pm_floor)
+
     # "at 7:03 tomorrow evening": the day part names the half of the day for
-    # the clock across the date between them.  The join holds only when the
-    # shifted hour lies inside the band and is not midnight, which would
-    # belong to the next day ("at 2 tomorrow night", "at 12 tomorrow night").
+    # the clock across the date between them.
     _clock_date_daypart = (
         len(clocks) == 1 and len(dayparts) == 1 and len(eff_dates) == 1
         and clocks[0][0].slots.get("MERIDIEM") is None
@@ -5327,12 +5338,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     if _clock_date_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
         _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
-                                        _word, False, False, anchor)
-        _clock_date_daypart = (
-            _joined is not None
-            and (_hour_in_daypart(spec.dayparts[_word],
-                                  _joined.value.start.hour)
-                 or ends_named_day(spec, clocks[0][0], _joined, _word)))
+                                        _word, False, False, anchor, True)
+        _clock_date_daypart = any(_part_reach(_joined, _word))
     # The night word belongs to the clock: "um elf Uhr in der Nacht", or a night
     # with a day of its own right before the clock ("vannacht om 11 uur",
     # "heute Nacht um 11").  "Gute Nacht" and "eine Nacht" name no such night.
@@ -5340,8 +5347,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     if len(clocks) == 1 and len(dayparts) == 1:
         _clk, _dp = clocks[0][0], dayparts[0][0]
         _rel, _word = _dp.slots.get("REL_MARKER"), _dp.slots["DAYPART"].text
-        _own_night = _beside(_clk, _dp, ("at", "in", "article")) or (
-            _beside(_dp, _clk)
+        _own_night = (
+            _clock_date_daypart
+            or _beside(_clk, _dp, ("at", "in", "article"))
+            or _beside(_dp, _clk)
             and (_word in spec.tonight_words
                  or _word in spec.daypart_today_words
                  or _rel is not None and spec.rel_markers.get(_rel.text) == 0
@@ -5351,7 +5360,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # stands before the clock, or right after the part of the day ("at 11 at
     # night tomorrow").
     _day_after = (len(eff_dates) == 1 and len(dayparts) == 1 and _beside(
-        dayparts[0][0], eff_dates[0][0], ("on", "article")))
+        dayparts[0][0], eff_dates[0][0], ("on", "at", "article")))
     _clock_then_daypart = (
         len(clocks) == 1 and len(dayparts) == 1
         and (_day_after or all(d.span[1] <= clocks[0][0].span[0]
@@ -5372,12 +5381,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                                         _word, False, False, anchor, _own_night)
         # "twelve o'clock at night": an hour word with no "at" can count hours
         # too, so the part of the day has to hold the hour
-        _held = _joined is not None and (
-            _hour_in_daypart(spec.dayparts[_word], _joined.value.start.hour)
-            or ends_named_day(spec, clocks[0][0], _joined, _word))
-        _evening = (_joined is not None and evening_or_night_word(spec, _word)
-                    and _joined.value.start.hour
-                    >= 12 + spec.conventions.night_pm_floor)
+        _held, _evening = _part_reach(_joined, _word)
         if _day_after:
             # a night named from the evening before it (ru "ночью") has its
             # small hours on another day in this order
