@@ -1262,7 +1262,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         key = (anchor, tuple(left_tok), tuple(right_tok))
         if key not in memo:
             memo[key] = _compose_clock_range(text, left_tok, right_tok,
-                                             engine, anchor, shared_day)
+                                             engine, anchor, shared_day,
+                                             names_date)
         return memo[key]
 
     if n < 2:
@@ -1345,10 +1346,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         # "at" word back when the sentence is one range: one hour at each end,
         # and a date at one of them or both.  An hour with no day stays bare.
         left, right = tokens[lead_at + lead:p], tokens[p + k:]
-        months = [sum(t.text in spec.months for t in side)
-                  for side in (left, right)]
-        if (not lead or max(months) != 1
-                or any(t.text in spec.hour_leads for t in left + right)):
+        if (not lead or any(t.text in spec.hour_leads for t in left + right)
+                or not any(ep and names_date(side, ep[5], ep[0])
+                           for side, ep in ((left, endpoint(left)),
+                                            (right, endpoint(right))))):
             return left, right
         led = _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
         if led != left:
@@ -1416,6 +1417,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                 scale_mode=scale_mode)
         return (here is not None and there is not None
                 and abs(there[0].start - here[0].start) == timedelta(days=days))
+
+    def names_date(sub, pieces, span):
+        return _names_date(sub, pieces, span, endpoint, daily)
 
     def shared_day(left_tok, left_pieces, right_tok, right_span, pieces):
         return _shared_day(folded(left_tok), left_pieces, folded(right_tok),
@@ -2285,6 +2289,33 @@ def _clock_head(sub, spec):
     return end, hour
 
 
+def _names_date(sub, pieces, span, endpoint, daily):
+    """Whether the range end ``sub``, which reads ``span`` from ``pieces``,
+    names its date: the words beside its clock read as one day, and as the same
+    day a week later.  "11am for the june meeting" names a month, and "friday
+    at 4pm" a day that recurs.
+
+    Only words that the end read, before a comma, are its own: "to 6am, friday
+    off", "to my parents, with a dinner in the evening".
+    """
+    ends = next((k for k, t in enumerate(sub) if k and t.break_before),
+                len(sub))
+    read = [k for k, t in enumerate(sub[:ends]) if t.char_start is not None
+            and any(lo <= t.char_start < hi for lo, hi in pieces)]
+    if not read:
+        return False
+    phrase = sub[read[0]:read[-1] + 1]
+    for i in range(len(phrase)):
+        for part in (phrase[i:], phrase[:i]):
+            day = endpoint(part)
+            if (day is not None
+                    and day[0].end - day[0].start == timedelta(days=1)
+                    and _day_in_span(span, day[0])
+                    and not daily(part, days=7)):
+                return True
+    return False
+
+
 def _names_part_of_today(tokens, spec):
     """Whether ``tokens`` name a part of today: "tonight", "this evening", sv
     "i kväll"."""
@@ -2386,7 +2417,7 @@ def _hour_24(sub, span, pieces):
 
 
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
-                         shared_day=None):
+                         shared_day=None, names_date=None):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
 
     An explicit ``from``/``between`` lead says "these two are the ends of one
@@ -2484,10 +2515,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                            rights[0][3]))
     # "von heute um 9 Uhr bis 5. Juni um 18 Uhr": both ends have a day, and an
     # end with a date does not move to the day of the start
-    if not move_left and any(
-            t.text in spec.months and t.char_start is not None
-            and any(lo <= t.char_start < hi for lo, hi in rights[0][3])
-            for t in right_tok):
+    if not move_left and names_date is not None \
+            and names_date(right_tok, rights[0][3], rights[0][0]):
         return None
     day = timedelta(days=1)
     if ended:
@@ -2989,17 +3018,10 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         weekly = (ends_on and not left_bare_clock
                   and not ends_on & _weekdays_read(left_tok, left[5], spec))
         # "from may 3 to june 5 at 18:00": a clock on a date does not recur
-        # each day, and the year repair of a dated end below applies.  Only a
-        # word that the end read, before a comma, names its date: "to 6am,
-        # friday off", "to my parents, with a dinner in the evening"
-        ends = next((k for k, t in enumerate(right_tok)
-                     if k and t.break_before), len(right_tok))
-        read = [k for k, t in enumerate(right_tok[:ends])
-                if t.char_start is not None
-                and any(lo <= t.char_start < hi for lo, hi in right[5])]
+        # each day, and the year repair of a dated end below applies
         clock_on_date = (
-            right_span.end <= start and not left_bare_clock and bool(read)
-            and not daily(right_tok[read[0]:read[-1] + 1], days=7))
+            right_span.end <= start and not left_bare_clock
+            and _names_date(right_tok, right[5], right_span, endpoint, daily))
         rolled = right_span if clock_on_date else _roll_after(
             right_span, start, timedelta(days=7 if weekly else 1))
         end = rolled.end

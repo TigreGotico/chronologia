@@ -2,11 +2,14 @@
 
 Expected values are counted by hand from the anchor of each test.
 """
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 import pytest
 
 from chronologia import extract_timespan
+from chronologia.extract.loader import load_lang_spec
+from chronologia.extract.schema import validate_reachability
 
 INSIDE = datetime(2026, 6, 1)       # a Monday, between the two ends
 BEFORE = datetime(2026, 4, 1)
@@ -244,3 +247,45 @@ def test_a_dated_end_stays_on_its_date_after_a_named_day(lang, text):
 ])
 def test_a_clock_before_a_second_date(lang, text, start, end):
     assert _read(text, lang) == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("en", "book the room from tomorrow 9am to 11am for the june meeting",
+     _june(2, 9), _june(2, 11, 1)),
+    ("en", "block my calendar from friday 2pm to 4pm for the june review",
+     _june(5, 14), _june(5, 16, 1)),
+    ("en", "from june 5 at 9am to 11am for the june meeting",
+     _june(5, 9), _june(5, 11, 1)),
+    ("en", "i am busy from tomorrow 9am to 5pm in june", _june(2, 9), _june(2, 17, 1)),
+    ("en", "from today at 9 to 5pm may i come", _june(1, 9), _june(1, 17, 1)),
+    ("de", "raum von morgen 9 uhr bis 11 uhr für das juni treffen",
+     _june(2, 9), _june(2, 11, 1)),
+    ("de", "vom 5. juni um 9 uhr bis 11 uhr für den juli plan",
+     _june(5, 9), _june(5, 11, 1)),
+    ("de", "von heute 9 uhr bis 18 uhr mai ausverkauf", _june(1, 9), _june(1, 18, 1)),
+    ("it", "prenota la sala dalle 9 di domani alle 11 per la riunione di giugno",
+     _june(2, 9), _june(2, 11, 1)),
+    ("it", "dalle 9 di oggi alle 11 riunione di maggio", _june(1, 9), _june(1, 11, 1)),
+    ("it", "aperti dalle 9 di sabato alle 18 fino a giugno",
+     _june(6, 9), _june(6, 18, 1)),
+    ("pt", "das 9 de amanhã às 11 reunião de junho", _june(2, 9), _june(2, 11, 1)),
+])
+def test_a_month_with_no_day_is_no_date_of_the_end(lang, text, start, end):
+    assert _read(text, lang) == (start, end)
+
+
+@pytest.mark.parametrize("text,day", [
+    ("sono occupato dalle 9 di oggi alle 18 e il 5 giugno alle 10 parto", 1),
+    ("dalle 9 di domani alle 18 e il 5 giugno sono libero", 2),
+])
+def test_a_date_of_the_next_clause_does_not_lose_the_range(text, day):
+    start, end = _read(text, "it")
+    assert start == _june(day, 9)
+    assert (end.day, end.hour) == (day, 18)
+
+
+def test_hour_leads_without_an_at_word_are_a_locale_error():
+    spec = load_lang_spec("it")
+    broken = replace(spec, hour_leads=frozenset({"dalle"}))
+    assert any("clause_hour_lead.voc" in e
+               for e in validate_reachability(broken, {}, "it"))
