@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.5a1](https://github.com/TigreGotico/chronologia/tree/0.84.5a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.4a1...0.84.5a1)
+
+**Merged pull requests:**
+
+- fix: read "in the morning" after a clock in seven languages [\#2176](https://github.com/TigreGotico/chronologia/pull/2176) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.4a1](https://github.com/TigreGotico/chronologia/tree/0.84.4a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.3a1...0.84.4a1)
+
+**Merged pull requests:**
+
+- fix\(mk\): fold "во" into the date that it opens [\#2179](https://github.com/TigreGotico/chronologia/pull/2179) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.3a1](https://github.com/TigreGotico/chronologia/tree/0.84.3a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.2a1...0.84.3a1)
@@ -711,17 +727,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.13a1...0.62.14a1)
 
-**Merged pull requests:**
-
-- fix: hi genitive कल reads tomorrow when the purpose clause protects a को object [\#1873](https://github.com/TigreGotico/chronologia/pull/1873) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.62.13a1](https://github.com/TigreGotico/chronologia/tree/0.62.13a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.12a1...0.62.13a1)
-
-**Merged pull requests:**
-
-- fix: «आज भी» / «आज ई» \(still, to this day\) names no date in hi and mwr [\#1872](https://github.com/TigreGotico/chronologia/pull/1872) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.12a1](https://github.com/TigreGotico/chronologia/tree/0.62.12a1) (2026-12-11)
 

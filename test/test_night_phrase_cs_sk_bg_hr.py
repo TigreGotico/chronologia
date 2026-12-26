@@ -207,6 +207,7 @@ def test_an_open_hour_leaves_the_night_phrase_unread(lang, text, start, remainde
 @pytest.mark.parametrize("lang,text,start,end", [
     ("cs", "od 9 do 11 v noci", at(27, 21), at(27, 23, 1)),
     ("cs", "od 11 v noci do 2", at(27, 23), at(28, 2, 1)),
+    ("cs", "od 11 v noci do 6", at(27, 23), at(28, 6, 1)),
     ("sk", "od 10 v noci do 6 ráno", at(27, 22), at(28, 6, 1)),
     ("bg", "от 10 през нощта до 6 сутринта", at(27, 22), at(28, 6, 1)),
     ("hr", "od 10 u noći do 6 ujutro", at(27, 22), at(28, 6, 1)),
@@ -307,8 +308,6 @@ URL = "https://github.com/TigreGotico/chronologia/issues/"
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
-    pytest.param("cs", "od 11 v noci do 6", at(27, 23), at(28, 6, 1),
-                 marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2150")),
     *[pytest.param(lang, text, at(27, 22), at(27, 23, 1),
                    marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2171"))
       for lang, text in [("cs", "mezi 10 a 11 v noci"), ("sk", "medzi 10 a 11 v noci"),

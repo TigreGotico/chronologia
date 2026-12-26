@@ -909,25 +909,25 @@ mk	во {h} ноќе	night		2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28
 mk	во {h} ноќе	night		2017-06-27T00:20	6=06-27T06:00 7=06-27T07:00 8=06-27T08:00	
 mk	утре во {h} ноќе	night	1	2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
 mk	во {h} ноќе утре	night	1	2017-06-27T13:04	6=06-28T06:00~ноќе 7=06-28T07:00~ноќе 8=06-28T08:00~ноќе	2108:4,5
-mk	во петок во {h} ноќе	night	3	2017-06-27T13:04	6=06-30T06:00~во 7=06-30T07:00~во 8=06-30T08:00~во	2108:1,2,3,4,5,9,10,11,12
+mk	во петок во {h} ноќе	night	3	2017-06-27T13:04	6=06-30T06:00 7=06-30T07:00 8=06-30T08:00	
 mk	во {h} ноќе во петок	night	3	2017-06-27T13:04	6=06-30T06:00~ноќе 7=06-30T07:00~ноќе 8=06-30T08:00~ноќе	2108:1,2,3,4,5,9,10,11,12
 mk	во {h} вечер	evening		2017-06-27T13:04		
 mk	во {h} вечер	evening		2017-06-27T00:20		
 mk	утре во {h} вечер	evening	1	2017-06-27T13:04		
 mk	во {h} вечер утре	evening	1	2017-06-27T13:04		2108:5
-mk	во петок во {h} вечер	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
+mk	во петок во {h} вечер	evening	3	2017-06-27T13:04		
 mk	во {h} вечер во петок	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 mk	во {h} часот ноќе	night		2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
 mk	во {h} часот ноќе	night		2017-06-27T00:20	6=06-27T06:00 7=06-27T07:00 8=06-27T08:00	
 mk	утре во {h} часот ноќе	night	1	2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
 mk	во {h} часот ноќе утре	night	1	2017-06-27T13:04	6=06-28T06:00~ноќе 7=06-28T07:00~ноќе 8=06-28T08:00~ноќе	2108:4,5
-mk	во петок во {h} часот ноќе	night	3	2017-06-27T13:04	6=06-30T06:00~во 7=06-30T07:00~во 8=06-30T08:00~во	2108:1,2,3,4,5,9,10,11,12
+mk	во петок во {h} часот ноќе	night	3	2017-06-27T13:04	6=06-30T06:00 7=06-30T07:00 8=06-30T08:00	
 mk	во {h} часот ноќе во петок	night	3	2017-06-27T13:04	6=06-30T06:00~ноќе 7=06-30T07:00~ноќе 8=06-30T08:00~ноќе	2108:1,2,3,4,5,9,10,11,12
 mk	во {h} часот вечер	evening		2017-06-27T13:04		
 mk	во {h} часот вечер	evening		2017-06-27T00:20		
 mk	утре во {h} часот вечер	evening	1	2017-06-27T13:04		
 mk	во {h} часот вечер утре	evening	1	2017-06-27T13:04		2108:5
-mk	во петок во {h} часот вечер	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
+mk	во петок во {h} часот вечер	evening	3	2017-06-27T13:04		
 mk	во {h} часот вечер во петок	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
 sl	ob {h} ponoči	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 sl	ob {h} ponoči	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
@@ -1170,20 +1170,20 @@ de	um {h} Uhr morgens	morning		2017-06-27T13:04
 de	morgen um {h} Uhr morgens	morning	1	2017-06-27T13:04		
 de	um {h} Uhr morgens am Freitag	morning	3	2017-06-27T13:04		
 de	um {h} Uhr am Morgen	morning		2017-06-27T13:04		
-de	morgen um {h} Uhr am Morgen	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-de	um {h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+de	morgen um {h} Uhr am Morgen	morning	1	2017-06-27T13:04		
+de	um {h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		
 de	{h} Uhr morgens	morning		2017-06-27T13:04		
 de	morgen {h} Uhr morgens	morning	1	2017-06-27T13:04		
 de	{h} Uhr morgens am Freitag	morning	3	2017-06-27T13:04		
 de	{h} Uhr am Morgen	morning		2017-06-27T13:04		
-de	morgen {h} Uhr am Morgen	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-de	{h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+de	morgen {h} Uhr am Morgen	morning	1	2017-06-27T13:04		
+de	{h} Uhr am Morgen am Freitag	morning	3	2017-06-27T13:04		
 de	um {h} morgens	morning		2017-06-27T13:04		
 de	morgen um {h} morgens	morning	1	2017-06-27T13:04		
 de	um {h} morgens am Freitag	morning	3	2017-06-27T13:04		
 de	um {h} am Morgen	morning		2017-06-27T13:04		
-de	morgen um {h} am Morgen	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-de	um {h} am Morgen am Freitag	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+de	morgen um {h} am Morgen	morning	1	2017-06-27T13:04		
+de	um {h} am Morgen am Freitag	morning	3	2017-06-27T13:04		
 nl	om {h} uur 's ochtends	morning		2017-06-27T13:04		
 nl	morgen om {h} uur 's ochtends	morning	1	2017-06-27T13:04		
 nl	om {h} uur 's ochtends op vrijdag	morning	3	2017-06-27T13:04		
