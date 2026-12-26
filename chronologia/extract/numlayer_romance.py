@@ -112,19 +112,21 @@ def _claim_mention(tokens: Tuple[Token, ...], i: int, claimed: Set[int]):
 
 
 def _rest_of_clock(tokens: Tuple[Token, ...], start: int, lang: str) -> bool:
-    """Whether the words from ``start`` are the rest of a clock time after
-    its hour: minutes that end the text ("e venti"), or a part of the day with
-    or without minutes ("del pomeriggio", "e venti di notte")."""
+    """Whether the words from ``start`` to the end of the text are the rest of
+    a clock time after its hour: minutes ("e venti"), a part of the day ("del
+    pomeriggio") or both.  More text can count the pronoun: "l'una di mattina
+    e l'altra di sera", "l'una e trenta persone"."""
     joiners = locale_words(lang, "clock_dir_")
     end = start
-    while end < len(tokens) and (tokens[end].mention is not None
-                                 or tokens[end].text in joiners):
+    # the hour word is no minute: "l'una e una" are two things
+    while end < len(tokens) and tokens[end].text != tokens[start - 1].text and (
+            tokens[end].mention is not None or tokens[end].text in joiners):
         end += 1
-    if end == len(tokens):
-        return end > start
-    return (end + 1 < len(tokens)
+    if (end + 1 < len(tokens)
             and tokens[end].text in locale_words(lang, "marker_of")
-            and tokens[end + 1].text in locale_words(lang, "clock_meridiem_"))
+            and tokens[end + 1].text in locale_words(lang, "clock_meridiem_")):
+        end += 2
+    return start < end == len(tokens)
 
 
 def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:

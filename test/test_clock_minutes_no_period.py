@@ -69,6 +69,9 @@ def test_writer_text_reads_back(lang, style, clock, period):
 @pytest.mark.parametrize("lang,text,want", [
     ("an", "las vintitrés trenta", (23, 30)),
     ("an", "las catorce zero cinco", (14, 5)),
+    ("an", "son as catorce trenta", (14, 30)),
+    ("an", "son as dos trenta", (2, 30)),
+    ("an", "maitín as cinco trenta", (5, 30)),
     ("an", "la una quince", (1, 15)),
     ("an", "a las cinco cuaranta y cinco", (5, 45)),
     ("ca", "les vint-i-tres hores i quaranta-cinc", (23, 45)),
