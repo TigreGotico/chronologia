@@ -26,6 +26,8 @@ def ends(lang, text):
 
 #: language, a range in the evening, Friday, and a range with a word at each end
 FRAMES = [
+    ("ar", "من الساعة {} مساء إلى {}", "يوم الجمعة",
+     "من الساعة 8 مساء إلى 9 صباحا"),
     ("en", "from {} pm to {}", "on friday",
      "from 8 in the evening to 9 in the morning"),
     ("de", "von {} Uhr abends bis {}", "am Freitag",
@@ -146,14 +148,13 @@ def test_a_weekday_before_a_start_on_the_24_hour_clock(lang, text):
 
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
-    reason="https://github.com/TigreGotico/chronologia/issues/2150")
+    reason="https://github.com/TigreGotico/chronologia/issues/2168")
 @pytest.mark.parametrize("lang,text", [
     ("nl", "van 11 uur 's avonds tot 6"),
     ("fy", "fan 11 oere jûns oant 6"),
     ("fi", "kello 11 illalla - 6"),
     ("id", "dari jam 11 malam sampai 6"),
     ("fa", "از ساعت 11 شب تا 6"),
-    ("ar", "من الساعة 11 مساء إلى 6"),
 ])
 def test_an_hour_word_in_the_start(lang, text):
     assert ends(lang, text) == (at(27, 23), at(28, 6) + MINUTE, "")
