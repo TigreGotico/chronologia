@@ -7,9 +7,7 @@ was guessed, so the phrase resolves to nothing instead.
 """
 import pytest
 
-from chronologia.extract.numfold_korean import split_word
-
-from ._corpus import ANCHOR, nomatch, parse
+from ._corpus import ANCHOR, nomatch, parse, start_end
 
 
 @pytest.mark.parametrize("text", ["삼 시", "십 시", "일 시", "십이 시"])
@@ -34,17 +32,16 @@ def test_an_ordinary_word_is_not_segmented_into_a_count(text):
     """만일 is "if" and 일일 is "daily".  Both would segment cleanly into a
     Sino numeral plus the day counter, so both are carved out by hand rather
     than read as ten thousand days and one day."""
-    assert split_word(text) is None
     nomatch(text)
+    nomatch(f"{text} 후")
 
 
-@pytest.mark.parametrize("text", ["시일", "일요일", "오후", "이번"])
-def test_a_word_merely_containing_a_counter_is_left_whole(text):
-    """The segmenter licenses a counter only behind a numeral of the series
-    that counter selects, and requires the segmentation to cover the word
-    exactly, so an ordinary word that happens to contain 시 or 일 is not cut
-    apart into a time."""
-    assert split_word(text) is None
+@pytest.mark.parametrize("text", ["시일", "이천", "이만", "백일", "천사"])
+def test_a_word_that_holds_a_numeral_or_a_counter_is_no_date(text):
+    """시일 is "time, days", 이천 also a city, 이만 "with this much", 백일
+    also the hundredth day and 천사 an angel."""
+    nomatch(text)
+    assert parse(f"내일 {text}")[1] == text
 
 
 @pytest.mark.parametrize("text", ["시", "분", "초", "년", "개월", "주"])
@@ -71,14 +68,7 @@ def test_a_bare_numeral_is_not_a_date(text):
     nomatch(text)
 
 
-@pytest.mark.parametrize("text,parts", [
-    ("지난주에", ("지난", "주")),
-    ("열두시반에", ("열두", "시", "반")),
-])
-def test_a_particle_comes_off_before_the_compound_is_read(text, parts):
-    """The particle is written onto the noun with no space, so it has to be
-    cut off first -- otherwise the noun underneath it never reaches the
-    segmenter and the whole phrase is lost."""
-    assert parse(text) is not None
-    assert split_word(text) is None
-    assert split_word(text[:-1]) == parts
+def test_a_particle_comes_off_before_the_compound_is_read():
+    """The particle is written onto the noun: 지난주 + 에, 열두 시 반 + 에."""
+    assert start_end("지난주에") == start_end("지난주")
+    assert start_end("열두시반에") == start_end("열두 시 반")

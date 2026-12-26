@@ -3276,8 +3276,8 @@ def _recur_every(ctx):
             # interval reading ("every other weekday").
             if width > 1 and (interval != 1 or num_val is not None):
                 return None, frozenset()
-            byday = tuple((None, k) for k in range(5))
-            return _build_every("weekly", byday=byday, **iv), set(range(i, j + width))
+            return (_build_every("weekly", byday=_workweek(ctx.spec), **iv),
+                    set(range(i, j + width)))
         # the sibling class noun: "every weekend" is the very same determiner
         # plus class-noun frame as "every weekday", and reads the same way.
         # The days come from the locale's own weekend convention, not from a
@@ -3591,7 +3591,7 @@ def _recur_freq_word(ctx):
             continue
         byday = None
         if tok.text in ctx.weekday_word:
-            byday = tuple((None, k) for k in range(5))  # MO..FR
+            byday = _workweek(ctx.spec)
         # The on-word of de, fr, es and pt holds the singular article ("am",
         # "le", "el"), so "el fin de semana" names one weekend, as nl
         # "op weekend" does.

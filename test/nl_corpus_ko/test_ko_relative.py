@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from ._corpus import ANCHOR, day, nomatch, parse, span, start_end  # noqa: F401
+from ._corpus import ANCHOR, day, nomatch, parse, span, start, start_end  # noqa: F401
 
 
 @pytest.mark.parametrize("text,delta", [
@@ -103,3 +103,17 @@ def test_the_week_periods_written_as_one_word(text):
 @pytest.mark.parametrize("text", ["전", "후", "지난", "다음", "이번"])
 def test_a_lone_marker_is_not_a_date(text):
     nomatch(text)
+
+
+@pytest.mark.parametrize("text,when", [
+    ("한 시간 반 전", (2027, 5, 12, 11, 34)),
+    ("한 시간 반 후", (2027, 5, 12, 14, 34)),
+    ("1시간 반 전", (2027, 5, 12, 11, 34)),
+    ("일 년 반 전", (2025, 11, 12, 13, 4)),
+    ("2년 반 전", (2024, 11, 12, 13, 4)),
+    ("육 개월 반 전", (2026, 10, 28, 13, 4)),
+])
+def test_an_offset_of_a_number_and_a_half(text, when):
+    """From Wednesday 12 May 2027, 13:04."""
+    s = start(text)
+    assert (s.year, s.month, s.day, s.hour, s.minute) == when
