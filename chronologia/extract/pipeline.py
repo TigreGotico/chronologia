@@ -234,12 +234,16 @@ def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
     if tokens[start].char_start is None:  # lent by the other end of a range
         return True
     words = spec.connectors
+    hours = _NIGHT_HOURS
+    phrase = " ".join(t.text for t in tokens[start:end])
+    if spec.dayparts.get(phrase, "").startswith("evening"):
+        hours = hours - {4, 5}  # open in ruling 40 (el "το βράδυ")
     first = end
     while first < len(tokens) and tokens[first].text in words.get("at", ()):
         first += 1
     if end < first < len(tokens) and not tokens[end].break_before \
             and _hour_said(tokens[first]) is not None:
-        return (_hour_said(tokens[first]) in _NIGHT_HOURS
+        return (_hour_said(tokens[first]) in hours
                 and not _has_other_clock(tokens, first, spec))
     hour = start - 1
     if hour > 0 and tokens[hour].text in words.get("oclock", ()):
@@ -256,7 +260,7 @@ def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
             and not (hour and (tokens[hour - 1].text in spec.months
                                or tokens[hour].ordinal
                                and tokens[hour - 1].text in spec.weekdays))
-            and _hour_said(tokens[hour]) in _NIGHT_HOURS
+            and _hour_said(tokens[hour]) in hours
             and not opens_clause(tokens, start, end))
 
 
