@@ -207,7 +207,7 @@ Said in 2117 it is 2120. Said in 2026 it is 2020.
 
 **36. A night word beside a twelve-hour clock picks the half that falls in the night.** de "um elf Uhr nachts", nl "om 11 's nachts" and "om 11:00 's nachts" are 23:00. "um drei Uhr nachts" is 03:00. And "um zwölf Uhr nachts" is 00:00. The night runs on both sides of midnight ("nachts": "in der Nacht", Duden), so the night word does not mark the am half.
 
-It marks the reading inside the locale's night band (ruling 10). When neither half of the hour falls in that band, the clock keeps the am half. A band that starts at midnight (de "Nacht", nl "nacht") does not hold the evening, and beside it 9, 10 and 11 are the evening hours, as beside "nachts": "um elf Uhr in der Nacht" is 23:00. A 24-hour clock with a night word follows ruling 20.
+It marks the reading inside the locale's night band (ruling 10). Ruling 40 has the hours 6, 7 and 8. A band that starts at midnight (de "Nacht", nl "nacht") does not hold the evening, and beside it 9, 10 and 11 are the evening hours, as beside "nachts": "um elf Uhr in der Nacht" is 23:00. A 24-hour clock with a night word follows ruling 20.
 
 **37. ru "в N-ом часу" is the hour from N-1 to N**. "в восьмом часу" is 07:00 to 08:00, the eighth hour of the clock face, counted as "в половине восьмого" (ruling 9) counts it. A day period fixes the half of the day ("в восьмом часу вечера" is 19:00 to 20:00). With none, the hour takes the next twelve-hour reading after the anchor (ruling 17). The start of the hour picks the reading, as ruling 17 does for a cardinal clock: said at 07:30, "в восьмом часу" is 19:00 to 20:00.
 
@@ -231,11 +231,11 @@ An hour from 9 to 11 with a night word is the evening hour: "tonight at 9" is 21
 
 No speaker says "tonight at 2" for two in the afternoon. The night band is not a PM hint. It holds the hours that the band data lists, and a bare hour that the band holds on the AM side only (03:00, never 15:00) keeps its value. A night band that starts after midnight (de "Nacht", fr "nuit") names the small hours of the coming night once the small hours of today have passed. An evening band (fr "soir") holds no hour from 1 to 5, so it keeps the PM reading: fr "ce soir à 2 heures" is 14:00.
 
-The hours 6, 7 and 8 with a night word are the evening hours where the night word also names the evening: en "eight at night" and es "a las ocho de la noche" are 20:00, and so in ast, ca, gl, oc, pt and el. In Danish the hours 6 to 10 beside "om natten" name no time: nobody says "klokken seks om natten", because six to ten are hours of the morning and of the evening ([Danish](languages/da.md)). In the other locales no real sentence with such an hour is known, so no ruling gives it a time.
+The hours 6, 7 and 8 with a night word are the evening hours where the night word also names the evening: en "eight at night" and es "a las ocho de la noche" are 20:00, and so in ast, ca, gl, oc, pt and el. In ko "밤" and tr "gece", 7 and 8 are the evening too: "오늘 밤 일곱 시에" and "bu gece sekizde" (MASSIVE 1.1). In Danish the hours 6 to 10 beside "om natten" name no time: nobody says "klokken seks om natten", because six to ten are hours of the morning and of the evening ([Danish](languages/da.md)). In the other locales of `test/clock_table.tsv` no real sentence with such an hour is known, so the hour is open.
 
 An hour without a ruling is open, and an open hour keeps its reading: `test/clock_table.tsv` lists each one with that reading. The other open hours are these:
 
-- 6 in ast and oc, and beside el "νύχτα". The dictionaries define the night by the sun, and only the time of the sunset decides.
+- 6 in ast and oc, and beside el "νύχτα". The Asturian and Occitan Wiktionary (s.v. "nueche", "nuèch") and the Triantafyllidis dictionary (s.v. "νύχτα") define the night by the sun, and only the time of the sunset decides.
 - 4 and 5 in es "por la noche", pt "à noite" and el "το βράδυ". The word names the small hours in one source and ends at midnight in another.
 - 1 to 5 with a day word directly before the night word, ko "금요일 밤 2시", tr "cuma gece saat 2" and hu "pénteken éjjel 2 órakor". The day can name the clock or the night.
 - 1 to 5 in ru and uk with a day word, "завтра в 2 ночью", for the same reason.
