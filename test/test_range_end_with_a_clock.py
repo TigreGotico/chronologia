@@ -61,6 +61,9 @@ def test_a_clock_on_a_date_ends_the_range_on_that_date(lang, text, anchor, year)
      datetime(2026, 12, 1), datetime(2027, 1, 10, 18, 1)),
     (INSIDE, "from january 5 to christmas at 16:00",
      datetime(2026, 1, 5), datetime(2026, 12, 25, 16, 1)),
+    pytest.param(datetime(2026, 12, 20), "from june 11 at 9:00 to january 5 at 18:00",
+                 datetime(2026, 6, 11, 9), datetime(2027, 1, 5, 18, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2163")),
 ])
 def test_the_year_of_a_dated_end_with_a_clock(anchor, text, start, end):
     assert _read(text, "en", anchor) == (start, end)
@@ -239,6 +242,9 @@ def test_a_dated_end_stays_on_its_date_after_a_named_day(lang, text):
                  marks=pytest.mark.xfail(strict=True, reason="#2147")),
     pytest.param("fr", "de 9h à 11h le 5 juin", _june(5, 9), _june(5, 11, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    pytest.param("en", "from june 5 at 9am to 11am for the july 4 party",
+                 _june(5, 9), _june(5, 11, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2148")),
     pytest.param("es", "de 9 a 12 y el sábado de 10 a 14",
                  _june(1, 9), _june(1, 12, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2148")),
@@ -289,3 +295,37 @@ def test_hour_leads_without_an_at_word_are_a_locale_error():
     broken = replace(spec, hour_leads=frozenset({"dalle"}))
     assert any("clause_hour_lead.voc" in e
                for e in validate_reachability(broken, {}, "it"))
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("en", "from friday 10pm to 2am june 5", _june(5, 22), _june(6, 2, 1)),
+    ("en", "from friday at 10pm to 2am on friday june 5",
+     _june(5, 22), _june(6, 2, 1)),
+    ("en", "from today 9pm to 1am june 1", _june(1, 21), _june(2, 1, 1)),
+    ("en", "from tomorrow at 10pm to june 2 at 2am",
+     _june(2, 22), _june(3, 2, 1)),
+    ("en", "from june 5 at 10pm to 2am on june 5", _june(5, 22), _june(6, 2, 1)),
+    ("en", "from tonight at 10 to june 1 at 2am", _june(1, 22), _june(2, 2, 1)),
+    ("de", "von freitag 22 uhr bis 2 uhr am 5. juni",
+     _june(5, 22), _june(6, 2, 1)),
+    ("de", "von heute 22 uhr bis 2 uhr am 1. juni", _june(1, 22), _june(2, 2, 1)),
+    ("es", "de las 22 del viernes a las 2 del 5 de junio",
+     _june(5, 22), _june(6, 2, 1)),
+    ("es", "de las 22 de hoy a las 2 del 1 de junio",
+     _june(1, 22), _june(2, 2, 1)),
+    ("pt", "de sexta às 22 até às 2 de 5 de junho", _june(5, 22), _june(6, 2, 1)),
+    ("pt", "das 22 de sexta às 2 de 5 de junho", _june(5, 22), _june(6, 2, 1)),
+    ("nl", "van vrijdag 22 uur tot 2 uur op 5 juni",
+     _june(5, 22), _june(6, 2, 1)),
+    ("it", "dalle 22 di venerdì alle 2 del 5 giugno",
+     _june(5, 22), _june(6, 2, 1)),
+    ("it", "dalle 22 di stasera alle 2 del 1 giugno",
+     _june(1, 22), _june(2, 2, 1)),
+    ("it", "dalle 9 di venerdì alle 18 del 5 giugno",
+     _june(5, 9), _june(5, 18, 1)),
+    pytest.param("it", "dalle 9 del 5/6/2026 alle 18 del 7/6/2026",
+                 _june(5, 9), _june(7, 18, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2163")),
+])
+def test_a_night_can_have_the_date_of_its_first_day(lang, text, start, end):
+    assert _read(text, lang) == (start, end)

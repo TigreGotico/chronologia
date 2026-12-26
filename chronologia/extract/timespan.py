@@ -1357,13 +1357,6 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                for t in left):
             left = led
         return left, _with_hour_lead(tokens[p + k - 1], right, spec)
-        led = _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
-        if led != left:
-            right = _with_hour_lead(tokens[p + k - 1], right, spec)
-            if any(_is_day_word(t, spec) or t.text in spec.named_days
-                   for t in left):
-                left = led
-        return left, right
 
     def endpoint(sub):
         key = (anchor, tuple(sub))
@@ -3027,9 +3020,11 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         weekly = (ends_on and not left_bare_clock
                   and not ends_on & _weekdays_read(left_tok, left[5], spec))
         # "from may 3 to june 5 at 18:00": a clock on a date does not recur
-        # each day, and the year repair of a dated end below applies
+        # each day, and the year repair of a dated end below applies.  "from
+        # friday 10pm to 2am june 5" names the night by its first day
         clock_on_date = (
             right_span.end <= start and not left_bare_clock
+            and right_span.start.date() != start.date()
             and _names_date(right_tok, right[5], right_span, endpoint, daily))
         rolled = right_span if clock_on_date else _roll_after(
             right_span, start, timedelta(days=7 if weekly else 1))
