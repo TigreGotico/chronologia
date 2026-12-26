@@ -7,7 +7,12 @@
    ],
    "start": "22:00",
    "end": "04:00",
-   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, ru, night1: from 22:00 before 04:00"
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, ru, night1: from 22:00 before 04:00",
+   "tie": {
+    "start": "18:00",
+    "end": "06:00",
+    "source": "gramota.ru, s.v. ночь, 1: \"Часть суток от захода до восхода солнца, от вечера до утра.\" Sunset and sunrise are 18:00 and 06:00, their hours at the equinox."
+   }
   }
  ]
 }

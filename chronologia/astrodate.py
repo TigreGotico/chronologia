@@ -38,6 +38,12 @@ _KEEP = object()
 
 # JDN of RD 1 (proleptic Gregorian 0001-01-01); ordinal = jdn - this.
 _RD_TO_JDN = 1721425
+
+#: The most digits of a year that is read from text.  "Y1E99999999" is a short
+#: text for an integer of 100 million digits, and Python writes no integer of
+#: more than 4300 digits by default.
+MAX_YEAR_DIGITS = 4000
+
 #: joins the two ends of a span; an en dash, never a hyphen (see DateSpan.__str__)
 _TO = " – "
 

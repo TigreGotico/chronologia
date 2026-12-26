@@ -45,7 +45,8 @@ BANDS = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))["night"]
 
 def night_half(hour, band):
     """Ruling 42: 0 when the morning reading of ``hour`` is in the band or nearer
-    to it, 12 when the evening reading is, and None when both are equally near."""
+    to it, 12 when the evening reading is.  When both are equally near, the
+    dictionary band of ``tie`` picks, and None means that the file has none."""
     start, end = (int(band[key][:2]) for key in ("start", "end"))
     length = (end - start) % 24
 
@@ -54,7 +55,9 @@ def night_half(hour, band):
         return passed >= length, min(abs(passed - length), 24 - passed)
 
     morning, evening = key(hour), key(hour + 12)
-    return None if morning == evening else 0 if morning < evening else 12
+    if morning == evening:
+        return night_half(hour, band["tie"]) if "tie" in band else None
+    return 0 if morning < evening else 12
 
 
 def expected(hour, part, day, anchor, half=12):
@@ -133,8 +136,8 @@ def test_a_night_band_agrees_with_the_older_rulings(lang, band):
 
 
 @pytest.mark.parametrize("lang,hours", [
-    ("de", [0, 0, 0]), ("nl", [0, 0, 0]), ("fr", [0, 0, None]), ("en", [12, 12, 12]),
-    ("es", [12, 12, 12]), ("ru", [0, None, 12]), ("pl", [0, 0, 12]), ("hr", [0, 12, 12]),
+    ("de", [0, 0, 0]), ("nl", [0, 0, 0]), ("fr", [0, 0, 12]), ("en", [12, 12, 12]),
+    ("es", [12, 12, 12]), ("ru", [0, 12, 12]), ("sk", [0, None, 12]), ("ko", [12, 12, 12]), ("pl", [0, 0, 12]), ("hr", [0, 12, 12]),
 ])
 def test_the_band_picks_the_half_of_six_seven_and_eight(lang, hours):
     assert [night_half(hour, BANDS[lang][0]) for hour in (6, 7, 8)] == hours

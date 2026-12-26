@@ -223,7 +223,7 @@ A plain until bound has no left bound, so its UNTIL stays at the start of its da
 
 A named month with no year, and "the month" with no marker, name the next month whose n-th business day is not before the anchor. This is the roll of the weekday ordinal ("the first tuesday of the month"). Said on 22 November 2026, "the third business day of the month" is 3 December 2026, and "the 3rd business day of march" is 3 March 2027. A year or a marker fixes the month: "of next month", "of march 2027". When that month has no n-th business day, no date is read.
 
-**40. A night word with an hour from 1 to 5 names the small hours**. The word order does not change the reading: "tonight at 2", "at 2 tonight" and "at 2 at night" all give 02:00 of the night that the word names. For "tonight" this is the 02:00 after the coming evening, so it falls on the next calendar day when the anchor is before midnight. When the night is already running, the 02:00 of the anchor day counts if it is still ahead: said at 00:30, "tonight at 2" is 02:00 of the same day, and said at 03:30 it is 02:00 of the next day.
+**40. A night word with an hour from 1 to 5 names the small hours**. The word order does not change the reading: "tonight at 2", "at 2 tonight" and "at 2 at night" all give 02:00 of the night that the word names. A day word can name the clock or the night: "friday at 2 at night" is Friday 02:00, and "at 2 friday night" is Saturday 02:00. For "tonight" this is the 02:00 after the coming evening, so it falls on the next calendar day when the anchor is before midnight. When the night is already running, the 02:00 of the anchor day counts if it is still ahead: said at 00:30, "tonight at 2" is 02:00 of the same day, and said at 03:30 it is 02:00 of the next day.
 
 A night word names the night that begins on the evening of the named day, so a day word keeps the same rule in every word order. "at 2 tomorrow night", "tomorrow night at 2" and "tomorrow night we leave at 2" are 02:00 on the day after tomorrow, and "at 12 tomorrow night" is 00:00 on that day. "at 2 friday night" and "friday night at 2" are 02:00 on Saturday.
 
@@ -233,15 +233,16 @@ No speaker says "tonight at 2" for two in the afternoon. The night band is not a
 
 **41. A count before a multi-word working-day noun gives no rule**. "cada 3 días laborables", "a cada 3 dias úteis" and "every other working day" step over the weekend, and no RFC 5545 rule part expresses that step, so `extract_recurrence` returns None. An ordinal with no period names no rule either: "every first business day" and "cada primer día laborable" return None. The one-word class noun keeps the interval reading it had before the multi-word nouns existed: "every other weekday" is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR`, and "every first weekday" is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`.
 
-**42. The night band of the word picks the half of the day for an hour beside a night word**. Each hour from 1 to 11 has a reading in each half of the day. The reading inside the band of that word in that language is the right one. With neither inside, the reading nearer to the band is right: de "7 Uhr nachts" is 07:00, because the band of "nachts" is 00:00 to 05:00, and es "a las 8 de la noche" and en "eight at night" are 20:00. Rulings 36 and 40 are two cases of this rule.
+**42. The night band of the word picks the half of the day for an hour beside a night word**. Each hour from 1 to 11 has a reading in each half of the day. The reading inside the band of that word in that language is the right one. With neither inside, the reading nearer to the band is right: de "7 Uhr nachts" is 07:00, because the band of "nachts" is 00:00 to 05:00, and es "a las 8 de la noche" and en "eight at night" are 20:00. Rulings 36 and 40 are two cases of this rule. When both readings are equally near, the band of a dictionary decides, and the file has it as `tie`: fr "8 heures de la nuit" is 20:00.
 
 The band is in `part_of_day.json` in the folder of the locale, with its source. The source is Unicode CLDR 47 (`dayPeriods.xml`) where CLDR has a rule for the word. In ast, ca, en, es, gl, oc and pt, and for el "νύχτα", the source is a dictionary: CLDR has no rule for the word, or ends its band at midnight, where the small hours also take the word (ruling 40). These dictionaries define the night by the sun, from sunset to sunrise. The band is 18:00 to 06:00, the hours of the sun at the equinox.
 
 Some hours stay open, and `test/clock_table.tsv` lists them:
 
-- Both readings are equally near to the band: 7 in bg, cs, ru and sk, 8 in et, fi, fr, sl, sq and uk, and 6 in ko and beside el "βράδυ". For 9 in it, nb, nl and nn, ruling 36 gives 21:00.
+- Both readings are equally near to the band and no dictionary gives a band: 7 in bg and sk, 8 in fi, sq and uk. The present reading stays. For 9 in it, nb, nl and nn, ruling 36 gives 21:00.
 - The sources disagree: es "a las 4 por la noche" and "a las 5 por la noche" are small hours by the dictionary, and afternoon hours by the CLDR band, 20:00 to 24:00.
 - No source gives clock hours for be "ноч" and mk "ноќ": 6, 7 and 8. The dictionaries say "from evening to morning".
+- A day word directly before the night word, ko "금요일 밤 2시", tr "cuma gece saat 2" and hu "pénteken éjjel 2 órakor": 1 to 7. The table has no column for the night of a day, which ruling 40 gives.
 - ru and uk with a day word, "завтра в 2 ночью": the band gives 02:00, but no ruling says of which day.
 
 ---

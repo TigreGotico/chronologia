@@ -14,7 +14,12 @@
    ],
    "start": "20:00",
    "end": "04:00",
-   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, el, night1: from 20:00 before 04:00"
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, el, night1: from 20:00 before 04:00",
+   "tie": {
+    "start": "18:00",
+    "end": "00:00",
+    "source": "Triantafyllidis dictionary, s.v. βράδυ: \"το χρονικό διάστημα μετά τη δύση του ήλιου ως τα μεσάνυχτα\". Sunset is 18:00, its hour at the equinox."
+   }
   }
  ]
 }

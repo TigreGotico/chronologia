@@ -6,7 +6,12 @@
    ],
    "start": "21:00",
    "end": "03:00",
-   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, ko, night1: from 21:00 before 03:00"
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, ko, night1: from 21:00 before 03:00",
+   "tie": {
+    "start": "18:00",
+    "end": "06:00",
+    "source": "Standard Korean Language Dictionary, s.v. 밤: \"해가 져서 어두워진 때부터 다음 날 해가 떠서 밝아지기 전까지의 동안\". Sunset and sunrise are 18:00 and 06:00, their hours at the equinox."
+   }
   }
  ]
 }

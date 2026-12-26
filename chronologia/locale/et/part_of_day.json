@@ -6,7 +6,12 @@
    ],
    "start": "23:00",
    "end": "05:00",
-   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, et, night1: from 23:00 before 05:00"
+   "source": "Unicode CLDR 47, supplemental/dayPeriods.xml, et, night1: from 23:00 before 05:00",
+   "tie": {
+    "start": "18:00",
+    "end": "06:00",
+    "source": "Eesti keele seletav sõnaraamat, s.v. öö: \"päikeseloojaku ja -tõusu vaheline ajavahemik\". Sunset and sunrise are 18:00 and 06:00, their hours at the equinox."
+   }
   }
  ]
 }
