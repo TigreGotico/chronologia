@@ -198,9 +198,9 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
 _RU_HALF_UNITS = frozenset({"часа", "минуты", "дня", "недели"})
 
 
-# The words that no hour stands before.  "дня" after the hour is the afternoon:
-# "на половину третьего дня" is 14:30.
-_RU_NOT_AFTER_HALF = locale_words("ru", "unit_", "month_") - {"дня"}
+# The words that no hour stands before: a unit, a month, "шестого десятка".
+# "дня" after the hour is the afternoon: "на половину третьего дня" is 14:30.
+_RU_NOT_AFTER_HALF = (locale_words("ru", "unit_", "month_") | {"десятка"}) - {"дня"}
 
 
 def _ru_half_after_na(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:

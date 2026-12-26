@@ -26,6 +26,7 @@ from typing import Callable, Dict, Tuple
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import NumberGrammar, make_fold, reindex
+from chronologia.extract.numlayer import locale_words
 
 #: The single-word year deictics -> the determiner + unit-noun pair the
 #: ordinary relative-period grammar already reads.  CLDR's relative-type--1
@@ -221,12 +222,29 @@ def _compose(*passes: Callable) -> Callable:
     return run
 
 
+# "у першай палове мая" is the half of a period.
+_PERIODS_BE = locale_words("be", "unit_", "month_")
+_DAY_PARTS_BE = locale_words("be", "clock_meridiem_")
+
+
 def _half_after_a(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    """Read the locative "палове" as the clock fraction "палова": "А палове
-    восьмай раніцы ў нашым аддзеле міліцыі мы бачым дакументы" (Tatoeba).  A
-    zone in words is not read, so a text that can name one keeps its words."""
-    return tuple(replace(t, text="палова") if t.text == "палове"
-                 and not t.zone_said else t for t in tokens)
+    """Read the locative "палове" as "палова" behind the clock words "а" and
+    "аб" and before a month or a unit: "А палове восьмай раніцы ў нашым аддзеле
+    міліцыі мы бачым дакументы" (Tatoeba).  Elsewhere it is the half of a
+    thing, "у палове трэцяй кнігі"; "аб" is also "about", so no noun follows
+    its hour.  A zone in words is not read, so a text that can name one keeps
+    its words."""
+    out = list(tokens)
+    for i, t in enumerate(tokens):
+        if t.text != "палове" or t.zone_said:
+            continue
+        lead = tokens[i - 1].text if i else ""
+        after = tokens[i + 1:i + 3]
+        if (lead == "а" or after and after[0].text in _PERIODS_BE
+                or lead == "аб" and (len(after) < 2 or after[1].break_before
+                                     or after[1].text in _DAY_PARTS_BE)):
+            out[i] = replace(t, text="палова")
+    return tuple(out)
 
 
 fold_be = _compose(_half_after_a,

@@ -30,6 +30,9 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
     ("be", "на палову восьмай раніцы", (28, 7, 30), "на"),
     ("be", "палова на сёмую", (27, 18, 30), ""),
     ("be", "а палове восьмай раніцы", (28, 7, 30), ""),
+    ("be", "аб палове восьмай", (27, 19, 30), ""),
+    ("be", "аб палове восьмай раніцы", (28, 7, 30), ""),
+    ("be", "заўтра а палове сёмай раніцы", (28, 6, 30), ""),
     # Tatoeba, CC BY 2.0 FR
     ("be", "а палове восьмай раніцы ў нашым аддзеле міліцыі мы бачым дакументы",
      (28, 7, 30), "ў нашым аддзеле міліцыі мы бачым дакументы"),
@@ -60,6 +63,14 @@ def test_half_hour(lang, text, start, rest):
     ("ru", "встреча к среде на половину седьмого вечера"),
     ("be", "сустрэча пятага а палове сёмай вечара"),
     ("uk", "пів сьомого класу"),
+    ("ru", "на половину шестого десятка"),
+    ("be", "у палове трэцяй кнігі"),
+    ("be", "у палове пятай главы герой памірае"),
+    ("be", "у палове першай серыі"),
+    ("be", "я спыніўся на палове трэцяй кнігі"),
+    ("be", "палове першай групы спадабалася кніга"),
+    ("be", "у палове трэцяга тома"),
+    ("be", "гаворка аб палове трэцяй кнігі"),
 ])
 def test_half_of_a_thing_is_no_clock(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
@@ -88,3 +99,15 @@ def test_half_of_a_unit_is_a_length(text, hours):
 def test_until_a_day_ends_with_the_day():
     r = extract_timespan("до завтра на половину седьмого утра", "ru", ANCHOR)
     assert r.span.end == datetime(2017, 6, 29)
+
+
+def test_the_second_half_of_a_month():
+    r = extract_timespan("у другой палове мая", "be", ANCHOR)
+    # half of 31 days is 15 days and 12 hours
+    assert (r.span.start, r.span.end) == (datetime(2018, 5, 16, 12), datetime(2018, 6, 1))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2172")
+@pytest.mark.parametrize("text", ["палова трэцяй кнігі", "палову трэцяй кнігі"])
+def test_be_half_of_a_book_is_no_clock(text):
+    assert extract_timespan(text, "be", ANCHOR) is None
