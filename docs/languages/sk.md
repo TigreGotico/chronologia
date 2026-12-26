@@ -72,7 +72,7 @@ Neither supports the citation. The surface is not in doubt. The locator is wrong
 
 **A century before the era.** `20. storočie pred n. l.` does not return a span two thousand years before the era. It is read as a twenty-century offset back from the anchor and returns the years 17 to 117, with the era marker stranded. The counted phrasing `20 storočí pred naším letopočtom` refuses outright, which is the safer of the two behaviours. `v 20. storočí pred n. l.` returns the twentieth century of the common era and strands the marker.
 
-**Night.** The CLDR 47 `sk` day-period chart gives `v noci` for the night band. `v noci` is a day part, and beside a clock it sets the half of the day: `o 2 v noci` is 02:00, `o 11 v noci` is 23:00 and `o 12 hodine v noci` is midnight. Beside 6, 7 and 8 the phrase stays unread ([ruling 40](../rulings.md)). `dopoludnia` is a meridiem cue but not a day part. `dnes dopoludnia` returns the whole day and strands the word.
+**Night.** The CLDR 47 `sk` day-period chart gives `v noci` for the night band. Directly beside a clock, `v noci` sets the half of the day: `o 2 v noci` is 02:00, `o 11 v noci` is 23:00 and `o 12 hodine v noci` is midnight. Beside 6, 7 and 8 the phrase stays unread ([ruling 40](../rulings.md)). With no clock beside it the phrase stays unread too, so `zajtra v noci` is the whole of tomorrow. `dopoludnia` is a meridiem cue but not a day part. `dnes dopoludnia` returns the whole day and strands the word.
 
 **A leading preposition on the year and the period.** `v roku 2020`, `v minulom týždni`, `v tomto týždni` and `v minulom roku` return their span with `v` left in the remainder, as do `cez víkend` and `na jar`. `v lete` reads whole.
 
