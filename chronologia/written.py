@@ -20,7 +20,7 @@ from functools import lru_cache
 from typing import Optional, Union
 
 from chronologia.langtag import locales, resolve_tag
-from chronologia.spoken import UnsupportedForm, _check_date
+from chronologia.spoken import UnsupportedForm, _check_date, _seconds
 
 _LOCALE_DIR = os.path.join(os.path.dirname(__file__), "locale")
 _ORDERS = {"DMY": ("day", "month", "year"), "MDY": ("month", "day", "year"),
@@ -186,10 +186,7 @@ def written_duration(tag: str, seconds: Union[int, float, timedelta]) -> str:
     length starts with "-". Only a length of a day or more has a sign that
     depends on the language.
     """
-    if isinstance(seconds, timedelta):
-        seconds = seconds.total_seconds()
-    if not math.isfinite(seconds):
-        raise ValueError(f"not a length of time: {seconds}")
+    seconds = _seconds(seconds)
     whole = int(abs(seconds) + 0.5)
     sign = "-" if seconds < 0 and whole else ""
     minutes, secs = divmod(whole, 60)
