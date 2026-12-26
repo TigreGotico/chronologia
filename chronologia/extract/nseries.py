@@ -592,6 +592,28 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 or before in at_words and (count_at == 1 or before not in and_words)
                 or unit_at + 1 < n and tokens[unit_at + 1].text in day_parts)
 
+    def _of_a_clock(fraction_at):
+        # "a las cinco y cuarto, tres horas": the quarter belongs to the hour
+        # before the direction word, and the count behind it is a new length.
+        # "5 y media hora" is a fraction of the unit.
+        k = fraction_at - 1
+        while k > 0 and tokens[k].text in articles:
+            k -= 1
+        if k < 1 or fraction_at + 1 == n or tokens[k].text not in spec.clock_dirs:
+            return False
+        k -= 1
+        if k > 0 and _unit_of(tokens[k]) == "hour":
+            k -= 1
+        after = tokens[fraction_at + 1]
+        return tokens[k].is_number and (
+            after.is_number or after.text in articles - of_words
+            or after.break_before or after.sentence_break_before)
+
+    def _ends_a_clock(hour):
+        # "quarter past five"
+        return (hour.index > 1 and tokens[hour.index - 1].text in spec.clock_dirs
+                and tokens[hour.index - 2].text in spec.clock_fractions)
+
     list_words = and_words | {"-", "\u2013"} | {
         words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
         if len(words) == 1}
@@ -731,6 +753,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 if count is not None and j < n and tokens[j].text in fracs:
                     count, j = count * fracs[tokens[j].text], j + 1
             elif tokens[j].text in fracs:
+                if _of_a_clock(j):
+                    i = j + 1
+                    continue
                 count, j, frac_lead = fracs[tokens[j].text], j + 1, True
             elif tokens[j].text in spec.quantifiers:
                 article_one = tokens[j].text
@@ -763,7 +788,8 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 and between & indef
                 and not (between & parts_words and _is_fraction(
                     text[count_tok.char_start:tokens[adjacent - 1].char_end]))
-                and follows_clock_word(tokens, count_tok.index, spec.lang)):
+                and (_ends_a_clock(count_tok)
+                     or follows_clock_word(tokens, count_tok.index, spec.lang))):
             i = adjacent
             continue
         # "at 9 the day before": the number is a clock and the rest a day word
@@ -821,7 +847,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 continue
             if unit == "hour" and count_tok is not None and _clock_reads(
                     count_tok.index, j):
-                i += 1
+                i = j + 1
                 continue
             if tokens[j].text in minute_nouns and _clock_minutes(i, j):
                 i += 1
