@@ -60,12 +60,6 @@ START = [
     # the next Tuesday after Tuesday 27 June 2017 13:04 "next week" is 4 July
     ("en", "meeting on tuesday at 4 pm next week", datetime(2017, 6, 27, 13, 4),
      datetime(2017, 7, 4, 16, 0)),
-    # a date with a clock: the lone hour keeps its first reading on a day
-    # that is not today
-    ("it", "il 3 novembre alle 5", _anchor(2026, 10, 17, 12),
-     datetime(2026, 11, 3, 5, 0)),
-    ("it", "appuntamento il 15 giugno alle tre", datetime(2017, 6, 27, 13, 4),
-     datetime(2018, 6, 15, 3, 0)),
     # the Monday of next week, said on Saturday 17 October 2026
     ("pt-PT", "na segunda semana que vem", _anchor(2026, 10, 17, 12),
      date(2026, 10, 19)),

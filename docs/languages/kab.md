@@ -48,6 +48,8 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
+**Half, quarter and the day before yesterday.** A native speaker gives `send iḍelli` (the day before yesterday), `lexrif` (autumn), `ixef n useggas amaynut` (New Year's Day), `lɛid ameqran` (Eid al-Adha), `ddqayeq` (minutes), `nnefṣ n ssaɛa` (half an hour) and `ṛbeɛ n ssaɛa` (a quarter of an hour) in [#1948](https://github.com/TigreGotico/chronologia/pull/1948). Dallet, *Dictionnaire kabyle-français* (1982), has the other forms. Page 552 gives "ttlata u nnefṣ, trois heures et demi" for the clock and "d argaz u nnefṣ" (a man and a half) for a noun, so `u` joins a half or a quarter to an hour. Page 176 gives "sell-iḍelli / seld-iḍelli, avant-hier". No source has the annexed form "send yiḍelli", so that phrase reads only its second word.
+
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
 
 ## What this page cannot tell you
@@ -102,8 +104,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - An hour with no numeral before the minutes is dropped. Example (reader `extract_duration`, lang `kab`, anchor 2017-06-27 13:04): `ssaɛa u xemsa n ddqayeq` gives a length of 5 min and `ssaɛa u` left over. [#2040](https://github.com/TigreGotico/chronologia/issues/2040)
 
 - A weekday range followed by a clock gives a span that ends on the first day. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `seg letnayen ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` gives 2017-07-03 00:00 to 2017-07-03 09:01 and `smektay-iyi ad ẓreɣ imaylen-iw` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
-
-- A half past the hour loses the half. [#1021](https://github.com/TigreGotico/chronologia/issues/1021)
 
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `3 wussan aya` gives no reading. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 
