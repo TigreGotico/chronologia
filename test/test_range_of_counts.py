@@ -34,6 +34,7 @@ COUNTS = [
     ("it", "da {} fino a {} persone", "domani"),
     ("nl", "van {} tot {} personen", "morgen"),
     ("oc", "de {} a {} personas", "deman"),
+    ("oc", "de {} fins a {} personas", "deman"),
     ("pl", "od {} do {} osób", "jutro"),
     ("pt", "de {} a {} pessoas", "amanhã"),
     ("pt", "de {} a {} euros", "amanhã"),
@@ -97,9 +98,21 @@ def test_a_range_of_days_has_no_clock(lang, days, month, first, last):
     ("es", "mañana de las 10 a las 12", 2, 10, 12),
     ("it", "domani dalle 10 alle 12", 2, 10, 12),
     ("fr", "réunion du 10h au 12h demain", 2, 10, 12),
+    ("pt", "das 9 ao meio-dia", 2, 9, 12),
+    ("gl", "das 9 ao mediodía", 2, 9, 12),
+    ("es", "de 9 al mediodía", 2, 9, 12),
+    ("ca", "de 9 al migdia", 2, 9, 12),
+    ("oc", "de 9 al miègjorn", 2, 9, 12),
+    ("ast", "de 9 al mediudía", 2, 9, 12),
+    ("it", "da 9 al mezzogiorno", 2, 9, 12),
     ("cs", "zítra od 10 do 12", 2, 10, 12),
     ("sq", "nesër nga ora 10 deri në 12", 2, 10, 12),
 ])
 def test_any_other_range_keeps_its_clocks(lang, text, day, start, end):
     assert read(lang, text) == (datetime(2026, 6, day, start),
                                 datetime(2026, 6, day, end, 1))
+
+
+def test_a_part_of_the_day_after_the_article_ends_the_range():
+    assert read("fr", "de 9 h au soir") == (datetime(2026, 6, 2, 9),
+                                            datetime(2026, 6, 3))
