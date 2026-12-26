@@ -1025,12 +1025,12 @@ ko	내일 {h}시 저녁	evening	1	2017-06-27T13:04		2108:5,9,10,11
 ko	{h}시 저녁 내일	evening	1	2017-06-27T13:04		2108:5
 ko	금요일 {h}시 저녁	evening	3	2017-06-27T13:04		2108:5,9,10,11
 ko	{h}시 저녁 금요일	evening	3	2017-06-27T13:04		2108:5
-sq	në {h} të natës	night		2017-06-27T13:04	6,7,8	2108:2,3,4,5
-sq	në {h} të natës	night		2017-06-27T00:20	6,7,8	2108:9,10,11,12
-sq	nesër në {h} të natës	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11,12
-sq	në {h} të natës nesër	night	1	2017-06-27T13:04	6,7,8	2108:2,3,4,5,9,10,11,12
-sq	të premten në {h} të natës	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
-sq	në {h} të natës të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
+sq	në {h} të natës	night		2017-06-27T13:04	6,7,8	
+sq	në {h} të natës	night		2017-06-27T00:20	6,7,8	
+sq	nesër në {h} të natës	night	1	2017-06-27T13:04	6,7,8	
+sq	në {h} të natës nesër	night	1	2017-06-27T13:04	6,7,8	
+sq	të premten në {h} të natës	night	3	2017-06-27T13:04	6,7,8	
+sq	në {h} të natës të premten	night	3	2017-06-27T13:04	6,7,8	
 sq	në {h} natën	night		2017-06-27T13:04	6,7,8	2108:2,3,4,5
 sq	në {h} natën	night		2017-06-27T00:20	6,7,8	2108:9,10,11,12
 sq	nesër në {h} natën	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11,12
@@ -1038,41 +1038,41 @@ sq	në {h} natën nesër	night	1	2017-06-27T13:04	6,7,8	2108:2,3,4,5,9,10,11,12
 sq	të premten në {h} natën	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
 sq	në {h} natën të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
 sq	në {h} të mbrëmjes	evening		2017-06-27T13:04		
-sq	në {h} të mbrëmjes	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
-sq	nesër në {h} të mbrëmjes	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në {h} të mbrëmjes nesër	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	të premten në {h} të mbrëmjes	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në {h} të mbrëmjes të premten	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
+sq	në {h} të mbrëmjes	evening		2017-06-27T00:20		
+sq	nesër në {h} të mbrëmjes	evening	1	2017-06-27T13:04		
+sq	në {h} të mbrëmjes nesër	evening	1	2017-06-27T13:04		
+sq	të premten në {h} të mbrëmjes	evening	3	2017-06-27T13:04		
+sq	në {h} të mbrëmjes të premten	evening	3	2017-06-27T13:04		
 sq	në {h} në mbrëmje	evening		2017-06-27T13:04		
-sq	në {h} në mbrëmje	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
-sq	nesër në {h} në mbrëmje	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në {h} në mbrëmje nesër	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	të premten në {h} në mbrëmje	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në {h} në mbrëmje të premten	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} të natës	night		2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të natës	night		2017-06-27T00:20	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	nesër në orën {h} të natës	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të natës nesër	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	të premten në orën {h} të natës	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të natës të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën	night		2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën	night		2017-06-27T00:20	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	nesër në orën {h} natën	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} natën nesër	night	1	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	të premten në orën {h} natën	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
+sq	në {h} në mbrëmje	evening		2017-06-27T00:20		
+sq	nesër në {h} në mbrëmje	evening	1	2017-06-27T13:04		
+sq	në {h} në mbrëmje nesër	evening	1	2017-06-27T13:04		
+sq	të premten në {h} në mbrëmje	evening	3	2017-06-27T13:04		
+sq	në {h} në mbrëmje të premten	evening	3	2017-06-27T13:04		
+sq	në orën {h} të natës	night		2017-06-27T13:04	6,7,8	
+sq	në orën {h} të natës	night		2017-06-27T00:20	6,7,8	
+sq	nesër në orën {h} të natës	night	1	2017-06-27T13:04	6,7,8	
+sq	në orën {h} të natës nesër	night	1	2017-06-27T13:04	6,7,8	
+sq	të premten në orën {h} të natës	night	3	2017-06-27T13:04	6,7,8	
+sq	në orën {h} të natës të premten	night	3	2017-06-27T13:04	6,7,8	
+sq	në orën {h} natën	night		2017-06-27T13:04	6,7,8	2108:2,3,4,5
+sq	në orën {h} natën	night		2017-06-27T00:20	6,7,8	2108:9,10,11,12
+sq	nesër në orën {h} natën	night	1	2017-06-27T13:04	6,7,8	2108:9,10,11,12
+sq	në orën {h} natën nesër	night	1	2017-06-27T13:04	6,7,8	2108:2,3,4,5,9,10,11,12
+sq	të premten në orën {h} natën	night	3	2017-06-27T13:04	6,7,8	2108:9,10,11,12
 sq	në orën {h} natën të premten	night	3	2017-06-27T13:04	6,7,8	2108:1,2,3,4,5,9,10,11,12
-sq	në orën {h} të mbrëmjes	evening		2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} të mbrëmjes	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
-sq	nesër në orën {h} të mbrëmjes	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} të mbrëmjes nesër	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	të premten në orën {h} të mbrëmjes	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} të mbrëmjes të premten	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} në mbrëmje	evening		2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} në mbrëmje	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
-sq	nesër në orën {h} në mbrëmje	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} në mbrëmje nesër	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	të premten në orën {h} në mbrëmje	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-sq	në orën {h} në mbrëmje të premten	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
+sq	në orën {h} të mbrëmjes	evening		2017-06-27T13:04		
+sq	në orën {h} të mbrëmjes	evening		2017-06-27T00:20		
+sq	nesër në orën {h} të mbrëmjes	evening	1	2017-06-27T13:04		
+sq	në orën {h} të mbrëmjes nesër	evening	1	2017-06-27T13:04		
+sq	të premten në orën {h} të mbrëmjes	evening	3	2017-06-27T13:04		
+sq	në orën {h} të mbrëmjes të premten	evening	3	2017-06-27T13:04		
+sq	në orën {h} në mbrëmje	evening		2017-06-27T13:04		
+sq	në orën {h} në mbrëmje	evening		2017-06-27T00:20		
+sq	nesër në orën {h} në mbrëmje	evening	1	2017-06-27T13:04		
+sq	në orën {h} në mbrëmje nesër	evening	1	2017-06-27T13:04		
+sq	të premten në orën {h} në mbrëmje	evening	3	2017-06-27T13:04		
+sq	në orën {h} në mbrëmje të premten	evening	3	2017-06-27T13:04		
 hu	{h} órakor éjjel	night		2017-06-27T13:04	6,7,8	
 hu	{h} órakor éjjel	night		2017-06-27T00:20	6,7,8	
 hu	holnap {h} órakor éjjel	night	1	2017-06-27T13:04	6,7,8	

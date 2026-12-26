@@ -1912,8 +1912,9 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     """
     # an endpoint read only from a weak day phrase yields to the other one
     weak = engine.spec.connectors.get("weak_day")
-    folded = fold_tokens(tuple(sub), engine.spec, text) if weak else ()
-    if any(t.text in weak for t in folded):
+    # "e hënë" (Monday) is one weekday of two words
+    folded = fold_tokens(tuple(sub), engine.spec, text)
+    if weak and any(t.text in weak for t in folded):
         found = engine.matcher.match(
             folded, lambda m: _candidate_veto(folded, m, engine.spec, True),
             _reason_flag(folded, engine.spec))
@@ -1937,7 +1938,7 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     resolve = resolve or _resolve_endpoint
     pinned = any(t.is_number and t.value is not None and t.value >= 100
                  for t in sub)
-    weekday = any(t.text in engine.spec.weekdays for t in sub)
+    weekday = any(t.text in engine.spec.weekdays for t in folded)
     got = resolve(text, sub, engine, anchor, scale_mode=scale_mode)
     if got is not None:
         span, rem, ext, pieces = got

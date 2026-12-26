@@ -102,9 +102,34 @@ def test_an_hour_at_night_reads_as_with_the_nominative(text, when):
         assert start(nominative).datetime() == datetime(2017, *when)
 
 
-def test_a_range_of_hours_reads_both_ends():
-    s, e = start_end("nga dhjetë pasdite deri në nëntë të mëngjesit")
-    assert (s.datetime(), e.datetime()) == (datetime(2017, 6, 27, 22), datetime(2017, 6, 28, 9, 1))
+@pytest.mark.parametrize("text", ["në 12 të mbrëmjes", "ora 12 e darkës", "në orën 12 në mbrëmje"])
+def test_twelve_in_the_evening_is_midnight(text):
+    assert start(text).datetime() == datetime(2017, 6, 28)
+
+
+@pytest.mark.parametrize("text,first,last", [
+    ("nga dhjetë pasdite deri në nëntë të mëngjesit", (6, 27, 22), (6, 28, 9, 1)),
+    ("nga ora 8 e mëngjesit deri në ora 5 të mbrëmjes", (6, 28, 8), (6, 28, 17, 1)),
+    ("sot pasdite nga ora dy deri në orën katër", (6, 27, 14), (6, 27, 16, 1)),
+    ("a kam se ku të shkoj midis tetë të mëngjesit dhe pesë pasdite sot", (6, 27, 8), (6, 27, 17, 1)),
+    ("midis orës dhjetë pasdite dhe nëntë të mëngjesit përgjigju të gjithë emaileve të marra",
+     (6, 27, 22), (6, 28, 9, 1)),
+])
+def test_a_range_of_hours_reads_both_ends(text, first, last):
+    s, e = start_end(text)
+    assert (s.datetime(), e.datetime()) == (datetime(2017, *first), datetime(2017, *last))
+
+
+@pytest.mark.parametrize("text", ["midis e hënë dhe e premte", "nga e hënë deri e premte"])
+def test_a_range_of_weekdays_is_the_next_one(text):
+    s, e = start_end(text)
+    assert (s.datetime(), e.datetime()) == (datetime(2017, 7, 3), datetime(2017, 7, 8))
+
+
+@pytest.mark.parametrize("text,day", [("pasdite", 27), ("këtë pasdite", 27), ("nesër pasdite", 28)])
+def test_the_afternoon_without_an_hour_is_its_band(text, day):
+    s, e = start_end(text)
+    assert (s.datetime(), e.datetime()) == (datetime(2017, 6, day, 12), datetime(2017, 6, day, 18))
 
 
 @pytest.mark.parametrize("text,when", [
@@ -130,7 +155,6 @@ def test_tonight_holds_the_evening_and_the_small_hours_after_it(text, when):
     "dy orë",
     "dy orë të mëngjesit",
     "të mëngjesit",
-    "pasdite",
     "në orën",
     "kemi tre fëmijë në mëngjes",
     "sonte në nëntë të mëngjesit",
