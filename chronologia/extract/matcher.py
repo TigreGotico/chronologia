@@ -868,6 +868,12 @@ class ConstructionMatcher:
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
             *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
+        # prepositions that put a counted noun in another form: "к 3 дня" is
+        # 15:00, "к 3 дням" is days
+        self._hour_leads = frozenset().union(
+            *(self.spec.connectors.get(k, ()) for k in
+              ("by", "before", "after", "until", "from", "since",
+               "hour_approx")))
         # plural surfaces of the period nouns: units, weekends, quarters
         connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
@@ -1663,6 +1669,11 @@ class ConstructionMatcher:
         if (raw in self._alone_orders and not (opens and closes)
                 and (opens or not self._clock_lead(tokens, hour))):
             return False
+        if (raw == "HOUR MERIDIEM ZONE?" and self.spec.counted_meridiems
+                and not self._day_part_hour(tokens, hour, slots["MERIDIEM"])):
+            return False
+        if raw == "na HOUR" and not self._alarm_day_before(tokens, start, end):
+            return False
         night = slots.get("MERIDIEM")
         # a range end borrows the period of the other end: it wrote no words
         if night is not None and night.char_start is None:
@@ -1682,6 +1693,54 @@ class ConstructionMatcher:
                 .intersection(words)):
             return False
         return True
+
+    def _day_part_hour(self, tokens: Tuple[Token, ...], hour: int,
+                       part: Token) -> bool:
+        """Whether a number right before a part of the day is the hour, with no
+        clock preposition: "на 6 утра".  "3 дня" can be three days, "одного
+        дня" is one day, and "третьего дня" ranks the day."""
+        token, spec = tokens[hour], self.spec
+        if not (float(token.value).is_integer() and 2 <= token.value <= 12):
+            return False
+        lead, framed = "", False
+        if token.break_before:
+            pass
+        elif hour:
+            if tokens[hour - 1].is_number and tokens[hour - 1].value <= 24:
+                return False    # "шесть ноль пять утра": the hour is before it
+            lead = tokens[hour - 1].text
+        elif token.before:
+            # the end of a range, which is read on its own: "до 3 дня",
+            # "между 2 и 4 дня"
+            lead = token.before[-1]
+            framed = not spec.connectors.get("between", frozenset()) \
+                .isdisjoint(token.before)
+        counts = part.text in spec.counted_meridiems
+        led = framed or lead in self._hour_leads
+        # "дев'яту" is two tokens, so only its mention has the word
+        said = token.spelled or (token.mention.text if token.mention else "")
+        if not said.lower().endswith(tuple(spec.hour_endings)):
+            return not token.ordinal and (token.value > 4 or not counts or led)
+        # "дзесяць хвілін на восьмую раніцы" has minutes before the hour
+        minutes = hour > 1 and lead and (
+            tokens[hour - 2].text in spec.clock_fractions
+            or spec.units.get(tokens[hour - 2].text) == "minute")
+        return not minutes and (not counts or led
+                                or lead in spec.connectors["na"])
+
+    def _alarm_day_before(self, tokens: Tuple[Token, ...], start: int,
+                          end: int) -> bool:
+        """Whether an alarm noun and its day stand before "на" and a bare
+        hour: "будильник на завтра на 6", never "столик на завтра на 6"."""
+        spec = self.spec
+        return (start > 0 and not tokens[start].sentence_break_before
+                and (tokens[start - 1].text in spec.named_days
+                     or tokens[start - 1].text in spec.weekdays)
+                and alarm_marker_span(tokens[:start], spec) is not None
+                and not _alarm_hour_goes_on(tokens, end, spec)
+                and not (end < len(tokens)
+                         and (tokens[end].text in spec.months
+                              or tokens[end].text in spec.meridiems)))
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the words before an hour open a clock phrase. An ordinal

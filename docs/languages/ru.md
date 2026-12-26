@@ -48,6 +48,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The clock** ships, beyond the two fraction words, a generalisation of the subtractive idiom. `без четверти` is the fixed quarter form, but Russian subtracts a minute count: `без пяти девять` is 08:55, `без десяти девять` 08:50 and `без пятнадцати девять` 08:45, numerically the same as `без четверти девять`. `без двадцати девять` reads 08:40, and so does `без двадцати минут девять`. Those genitive cardinals live in their own map rather than among the fractions. The vocabulary explains why: unlike `четверть` and `половина` they name no bare "N of the hour" idiom on their own. They are bound only after `без`. `пять девять` alone is not a Russian clock time and does not read as one. An optional `минут` may follow the count (`без пяти минут девять`) and reads the same.
 
+A number before a part of the day is an hour, with any preposition or none: `на 6 утра`, `к 6 вечера`, `восемь утра`. After 2, 3 and 4 the same words also count days, nights and evenings (`три дня`), so `на 3 дня` and `на 2 ночи` give no clock, and `до 3 дня` and `к 3 дня` are 15:00. A bare hour after `на` is a clock only when an alarm noun and its day stand before it: `будильник на завтра на 6` is 06:00, and `столик на завтра на 6` keeps the day.
+
 `полдень` and `полночь` are the two landmark points, and `час`/`часов` is the o'clock word.
 
 **Day parts** take their boundaries from the Unicode CLDR 47 day-period chart for `ru`, transcribed in `chronologia/dayparts.py`: `ночь` `[00:00, 04:00)`, `утро` `[04:00, 12:00)`, `день` `[12:00, 18:00)`, `вечер` `[18:00, 24:00)`. The surfaces shipped are not the nouns but the instrumental adverbs (`ночью`, `утром`, `днём`, `вечером`) because that is the form the deictic phrases actually use: `сегодня утром`, `вчера ночью`, `завтра днём`. Each is cited to its Russian Wiktionary adverb entry.
@@ -112,8 +114,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
-
-- An hour after a preposition like `на` is not read as a clock. Example (reader `extract_timespan`, lang `ru`, anchor 2017-06-27 13:04): `поставь напоминание на восемь вечера` gives no reading. [#987](https://github.com/TigreGotico/chronologia/issues/987)
 
 - A spoken hour and minute clock reads only the hour. [#1193](https://github.com/TigreGotico/chronologia/issues/1193)
 

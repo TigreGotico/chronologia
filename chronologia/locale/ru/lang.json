@@ -46,6 +46,8 @@
         "CLOCK oclock MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?",
         "at HOUR MERIDIEM? ZONE?",
+        "HOUR MERIDIEM ZONE?",
+        "na HOUR",
         "at HOUR HOURSPAN MERIDIEM?",
         "HOURSPAN at HOUR MERIDIEM?",
         "at HOUR oclock MERIDIEM? ZONE?",
