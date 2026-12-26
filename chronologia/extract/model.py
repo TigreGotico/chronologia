@@ -161,6 +161,9 @@ class Token:
     # every token by ``pipeline.pretokens``, so a range endpoint read on its
     # own knows the words outside its slice.
     zone_said: bool = False
+    # Whether this word opens the clock of the date before it ("5 giugno alle
+    # 9").  Set by ``pipeline.pretokens`` from the whole utterance.
+    dated_clock: bool = False
     # The numtag mention this token sits inside, for the languages numtag
     # reads (``numlayer.NUMTAG_LANGS``).  A word token keeps its word and
     # carries the mention beside it; a number token folded from a mention
@@ -512,6 +515,9 @@ class LangSpec:
     # The article of an hour above one, alone or joined to its preposition
     # (gl "as", "ás")
     hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Clock prepositions that hold an article and open a clock after a day of
+    # the month (it "alle")
+    dated_at: FrozenSet[str] = field(default_factory=frozenset)
     # A range word joined to the article of an hour, alone or with the hour one
     # (it "dalle", "dall una")
     hour_leads: FrozenSet[str] = field(default_factory=frozenset)
