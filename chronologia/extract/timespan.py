@@ -5583,7 +5583,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         parts = [rep, *(m for m, _ in dayparts)]
         period = next(
             ((m, r, _composition_glue(m, part)) for m, r in resolved
-             for part in parts if m.construction not in DATE_CONSTRUCTIONS
+             for part in parts if m.construction not in (
+                 *DATE_CONSTRUCTIONS, "relative_offset")
              and r.value.end - r.value.start > _ONE_DAY_FRAME
              and not r.value.start <= at < r.value.end
              and _beside(*sorted((m, part), key=lambda x: x.span[0]),
