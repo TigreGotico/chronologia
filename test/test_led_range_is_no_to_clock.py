@@ -100,6 +100,8 @@ def test_a_clock_with_no_range_word_before_its_minutes_stays(lang, text, start):
      _june(2, 14), _june(2, 16, 1), "vrijdag van 9 tot 11"),
     ("es", "mañana de 14:00 a 16:00 viernes de 9 a 11",
      _june(2, 14), _june(2, 16, 1), "viernes de 9 a 11"),
+    ("en", "monday from 14:00 to 16:00, tuesday, from 9 to 11",
+     _june(1, 14), _june(1, 16, 1), "tuesday, from 9 to 11"),
 ])
 def test_a_day_before_a_second_range_belongs_to_that_range(
         lang, text, start, end, remainder):
@@ -153,3 +155,36 @@ def test_the_morning_of_a_range_is_no_tomorrow(lang, text, start, end, remainder
 ])
 def test_a_day_with_no_second_range_dates_the_first(lang, text, start, end):
     assert _read(text, lang)[:2] == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    # a date before the first range, but not directly before it
+    ("en", "friday the meeting is from 9 to 11, saturday from 2 to 4",
+     _june(5), _june(6)),
+    ("en", "friday with ana from 9 to 11, saturday from 2 to 4",
+     _june(5), _june(6)),
+    ("en", "tuesday and wednesday from 9 to 11, friday from 2 to 4",
+     _june(2), _june(3)),
+    ("en", "tuesday to friday from 9 to 5, saturday from 10 to 2",
+     _june(2), _june(3)),
+    ("it", "martedì a venerdì dalle 9 alle 17, sabato dalle 10 alle 14",
+     _june(2), _june(3)),
+    # a clause mark on both sides of the day
+    ("es", "reunión de 9 a 11, el viernes, de 2 a 4 personas",
+     _june(5), _june(6)),
+    ("pt", "reunião de 9 a 11, na sexta, de 2 a 4 pessoas",
+     _june(5), _june(6)),
+    ("de", "reservierung von 9 bis 11, am freitag, von 2 bis 4 personen",
+     _june(5), _june(6)),
+])
+def test_a_clause_mark_does_not_drop_the_day_of_the_first_range(
+        lang, text, start, end):
+    assert _read(text, lang)[:2] == (start, end)
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("from 14:00 to 16:00, friday from 9 to 11", _june(1, 14), _june(1, 16, 1)),
+    ("from 14:00 to 16:00. friday from 9 to 11", _june(1, 14), _june(1, 16, 1)),
+])
+def test_a_clause_mark_gives_the_day_to_the_second_range(text, start, end):
+    assert _read(text, "en")[:2] == (start, end)

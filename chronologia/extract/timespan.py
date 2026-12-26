@@ -973,9 +973,9 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
 
 def _second_range(text, tokens, engine, anchor):
     """Where the day of a second range starts: "tomorrow from 14:00 to 16:00 |
-    friday from 9 to 11".  The first range has a day of its own, or a clause
-    mark stands before this one; if not, the day can belong to either range and
-    the answer is ``None``."""
+    friday from 9 to 11".  The first range has a day directly before it, or
+    no date before it at all and a clause mark only before this day.  If not,
+    the day can belong to either range and the answer is ``None``."""
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
@@ -983,17 +983,22 @@ def _second_range(text, tokens, engine, anchor):
         + _conn_surfaces(spec, "until", ())
     openers = [(j, k) for j in range(len(tokens))
                if (k := _match_conn_at(tokens, j, leads))]
-    own_day = None
+    front = None
     for j, k in openers[1:]:
         numbers = _cardinals_folded(tokens[j + k:j + k + 3], spec, text)
         if not (numbers and numbers[0].is_number
                 and _match_conn_at(numbers, 1, joints)):
             continue
-        if own_day is None:
-            own_day = _day_before_range(text, tokens[:openers[0][0]], engine,
-                                        anchor)[0] is not None
+        if front is None:
+            front = _day_before_range(text, tokens[:openers[0][0]], engine,
+                                      anchor)
+            # "monday to friday from 9 to 5, saturday from 10 to 2"
+            if front[0] is None and front[1] is not None:
+                return None
         for i in range(max(openers[0][0] + 1, j - _TAIL_DATE_WORDS), j):
-            if not (own_day or tokens[i].break_before):
+            # "from 9 to 11, on friday, from 2 to 4 people": the first range
+            if front[0] is None and (not tokens[i].break_before
+                                     or tokens[j].break_before):
                 continue
             day = _range_endpoint(text, tokens[i:j], engine, anchor)
             if (day is not None and not day[1]
