@@ -207,7 +207,7 @@ Said in 2117 it is 2120. Said in 2026 it is 2020.
 
 **36. A night word beside a twelve-hour clock picks the half that falls in the night.** de "um elf Uhr nachts", nl "om 11 's nachts" and "om 11:00 's nachts" are 23:00. "um drei Uhr nachts" is 03:00. And "um zwölf Uhr nachts" is 00:00. The night runs on both sides of midnight ("nachts": "in der Nacht", Duden), so the night word does not mark the am half.
 
-It marks the reading inside the locale's night band (ruling 10). When neither half of the hour falls in that band, the clock keeps the am half. A 24-hour clock with a night word follows ruling 20.
+It marks the reading inside the locale's night band (ruling 10). When neither half of the hour falls in that band, the clock keeps the am half. A band that starts at midnight (de "Nacht", nl "nacht") does not hold the evening, and beside it 9, 10 and 11 are the evening hours, as beside "nachts": "um elf Uhr in der Nacht" is 23:00. A 24-hour clock with a night word follows ruling 20.
 
 **37. ru "в N-ом часу" is the hour from N-1 to N**. "в восьмом часу" is 07:00 to 08:00, the eighth hour of the clock face, counted as "в половине восьмого" (ruling 9) counts it. A day period fixes the half of the day ("в восьмом часу вечера" is 19:00 to 20:00). With none, the hour takes the next twelve-hour reading after the anchor (ruling 17). The start of the hour picks the reading, as ruling 17 does for a cardinal clock: said at 07:30, "в восьмом часу" is 19:00 to 20:00.
 

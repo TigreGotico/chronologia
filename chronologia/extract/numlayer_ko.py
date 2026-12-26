@@ -49,12 +49,14 @@ _POWERS = "십백천만억조"
 _HALF = "반"
 #: The units of a length that 반 halves.  No source gives "일주일 반".
 _LENGTHS = frozenset({"시간", "달", "개월", "주", "년"})
-#: 반 with a suffix or a particle written onto it: "한 시간 반짜리 알람".
-_HALF_WORD = re.compile("반(짜리|쯤|정도|동안|만|간|이나|에|을|이|은|의)?")
+#: 반 with a suffix, a particle or the copula written onto it: "한 시간
+#: 반짜리 알람", "한 시간 반이면 돼".
+_HALF_WORD = re.compile("반(짜리|쯤|정도|가량|동안|만|간|씩|째|을|은|의|도"
+                        "|으로|이\\w*|인데|입니다|였\\w*)?")
 #: The persons of a school class: "반 친구" is a classmate.
 _CLASS_NOUNS = ("친구", "아이", "애들", "학생", "대표", "담임")
-#: at, from, until, every: written onto the noun before them.
-_PARTICLES = ("부터", "까지", "마다", "에")
+#: at, from, until, every, only: written onto the noun before them.
+_PARTICLES = ("부터", "까지", "마다", "밖에", "에")
 #: A period word and the determiner and unit that it stands for.
 _PERIODS = {"작년": ("지난", "해"), "올해": ("이번", "해"),
             "내년": ("다음", "해")}

@@ -58,13 +58,25 @@ def test_ban_adds_half_of_the_unit_before_it(text, seconds, rest):
     assert (r[0].total_seconds(), r[1]) == (seconds, rest)
 
 
+@pytest.mark.parametrize("ending", [
+    "짜리", "쯤", "정도", "가량", "동안", "만", "만에", "간", "씩", "째", "을", "은", "의", "도", "으로", "에", "까지",
+    "부터", "밖에", "이", "이나", "이야", "이면", "이라서", "이었어", "이에요", "인데", "입니다", "였어",
+])
+def test_ban_takes_a_suffix_a_particle_or_the_copula(ending):
+    """The half counts, and the ending stays in the remainder."""
+    r = dur(f"한 시간 반{ending} 돼")
+    assert r[0].total_seconds() == 5400
+    assert r[1].replace(" ", "") == f"{ending}돼"
+
+
 @pytest.mark.parametrize("text,seconds,rest", [
     ("한 시간 반 친구 만나", 3600, "반 친구 만나"),
     ("두 시간 반 아이들", 7200, "반 아이들"),
     ("한 시간 반장 회의", 3600, "반장 회의"),
     ("한 시간 반바지", 3600, "반바지"),
+    *((f"한 시간 {w}", 3600, w) for w in ("반복", "반대", "반대로", "반납", "반찬", "반장", "반장이 말했어", "반팔")),
 ])
 def test_ban_of_another_word_adds_nothing(text, seconds, rest):
-    """반(班) is a school class, and 반장 and 반바지 are other words."""
+    """반(班) is a school class, and 반장, 반복 and 반찬 are other words."""
     r = dur(text)
     assert (r[0].total_seconds(), r[1]) == (seconds, rest)

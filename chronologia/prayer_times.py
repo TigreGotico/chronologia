@@ -57,9 +57,9 @@ from dataclasses import dataclass
 from datetime import timedelta, tzinfo as _tzinfo
 from typing import Literal, Optional, Union
 
-from chronologia.astrodate import AstroDate
+from chronologia.astrodate import AstroDate, _as_astrodate
 from chronologia.solar import (SOLAR_ACCURACY, NoSunEvent, SunEvent,
-                               _as_astrodate, _boundary, _declination,
+                               _boundary, _declination,
                                _eqtime_minutes, _gamma, _midnight_utc,
                                _to_zone, _validate, sun_events)
 
