@@ -41,7 +41,7 @@ from chronologia.extract.tokenizer import Tokenizer
 # ``_exclusion_vetoes``, ...) are importable at module scope, so ``nseries`` no
 # longer needs function-local imports and there is no import cycle.
 from chronologia.extract.timespan import (  # noqa: F401
-    Candidate, DateSpanResult, DateTimeEngine, TimeSpanResult,
+    Candidate, DateSpanResult, DateTimeEngine,
     extract_candidates, extract_timespan,
     _timespan_engine, _resolve_scale_mode,
     _extract_range, _conn_surfaces, _RANGE_BETWEEN, _RANGE_FROM,
@@ -65,7 +65,7 @@ __all__ = [
     "ExplainTrace", "explain",
     "extract_timespan", "extract_candidates", "Candidate",
     "extract_duration", "extract_timespans", "extract_recurrence",
-    "TimeMention", "DateSpanResult", "TimeSpanResult", "DurationResult",
+    "TimeMention", "DateSpanResult", "DurationResult",
     "DurationMention", "extract_durations",
     "RecurrenceResult", "Reason",
 ]

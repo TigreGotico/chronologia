@@ -70,19 +70,5 @@ class TestCandidateNameCollision(unittest.TestCase):
         self.assertFalse(hasattr(m, "Candidate"))
 
 
-class TestDeprecatedAliases(unittest.TestCase):
-    def test_timespanresult_is_deprecated_alias_of_datespanresult(self):
-        import warnings
-
-        import chronologia
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            alias = chronologia.TimeSpanResult
-        self.assertIs(alias, DateSpanResult)
-        self.assertTrue(
-            any(issubclass(w.category, DeprecationWarning) for w in caught),
-            "accessing the deprecated TimeSpanResult must warn")
-
-
 if __name__ == "__main__":
     unittest.main()

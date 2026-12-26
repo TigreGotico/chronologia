@@ -885,13 +885,11 @@ def _length(count: int, unit: str, tag: str, rules: dict) -> str:
     return pattern.replace("{0}", number)
 
 
-def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
-                    speech: bool = True) -> str:
-    """A length of time: "two minutes forty-three seconds", or "2:43" with
-    ``speech=False``.
+def spoken_duration(tag: str, seconds: Union[int, float, timedelta]) -> str:
+    """A length of time: "two minutes forty-three seconds".
 
     The words give the size of the length only: the sentence around them says
-    its direction.  The display form of a negative length starts with "-".
+    its direction.  :func:`chronologia.written.written_duration` writes "2:43".
     """
     if isinstance(seconds, timedelta):
         seconds = seconds.total_seconds()
@@ -907,13 +905,6 @@ def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
     days, rest = divmod(whole, 86400)
     hours, rest = divmod(rest, 3600)
     minutes, secs = divmod(rest, 60)
-    if not speech:
-        sign = "-" if seconds < 0 and whole else ""
-        if days:
-            return f"{sign}{days}d {hours}:{minutes:02}:{secs:02}"
-        if hours:
-            return f"{sign}{hours}:{minutes:02}:{secs:02}"
-        return f"{sign}{minutes}:{secs:02}"
     parts = [_length(count, unit, base, rules)
              for count, unit in ((days, "day"), (hours, "hour"),
                                  (minutes, "minute"), (secs, "second"))
