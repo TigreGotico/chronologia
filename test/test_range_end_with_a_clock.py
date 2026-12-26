@@ -175,12 +175,13 @@ def test_a_place_before_a_comma_is_no_date_of_the_end(lang, text, day):
     ("da oggi alle 9 al 5 giugno alle 18", (6, 1), _june(5, 18, 1)),
     ("da domani alle 9 al 5 giugno alle 18", (6, 2), _june(5, 18, 1)),
     ("da venerdì alle 9 al 7 giugno alle 18", (6, 5), _june(7, 18, 1)),
-    ("da stasera alle 10 al 2 giugno alle 2", (6, 1), _june(2, 2, 1)),
-    ("da stasera alle 10 al 1 giugno alle 2", (6, 1), _june(2, 2, 1)),
+    ("da stasera alle 10 al 2 giugno alle 2", (6, 1), datetime(2026, 6, 3)),
+    ("da stasera alle 10 al 1 giugno alle 2", (6, 1), datetime(2026, 6, 2)),
     ("dal 5 giugno alle 9 al 7 giugno", (6, 5), datetime(2026, 6, 8)),
 ])
 def test_the_end_never_takes_the_clock_of_the_start(text, first, last):
-    # the clock of the start is #2112
+    # the clock of the start is #2112, and an hour behind "stasera" keeps the
+    # end on its whole day
     start, end = _read(text, "it")
     assert (start.year, start.month, start.day) == (2026, *first)
     assert end == last

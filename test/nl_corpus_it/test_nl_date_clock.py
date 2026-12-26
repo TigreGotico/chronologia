@@ -90,12 +90,43 @@ def test_a_range_with_the_date_inside(text, first, last):
 @pytest.mark.xfail(strict=True, reason="#2083")
 @pytest.mark.parametrize("text,day", [
     ("il 5 giugno alle 20 famiglie danno i pacchi", 5),
+    ("il 5 giugno alle 20 euro", 5),
     ("domani alle 20 famiglie danno i pacchi", 2),
 ])
 def test_a_count_after_alle_is_no_hour(text, day):
     found = extract_timespan(text, "it", ANCHOR)
     assert (found.span.start_datetime, found.span.end_datetime) == (
         datetime(2026, 6, day), datetime(2026, 6, day + 1))
+
+
+@pytest.mark.xfail(strict=True, reason="#2083")
+@pytest.mark.parametrize("text", [
+    "dal 3 maggio al 5 giugno alle 20 euro",
+    "dal 3 maggio al 5 giugno alle 4 stagioni",
+    "dal 3 maggio al 5 giugno alle 24 ore di Le Mans",
+])
+def test_a_count_after_a_range_of_days_is_no_hour(text):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert (found.span.start_datetime, found.span.end_datetime) == (
+        datetime(2026, 5, 3), datetime(2026, 6, 6))
+
+
+@pytest.mark.parametrize("text,first,last", [
+    # the range of hours is another event (#2148)
+    ("visite dalle 10 alle 12 e concerto il 5 giugno alle 21", 5, 6),
+    ("riunione dalle 9 alle 11 e cena il 5 giugno alle 20", 5, 6),
+    ("aperti dalle 9 alle 18 e festa venerdì 5 giugno alle 21", 5, 6),
+    ("visite dalle dieci alle dodici e concerto il 5 giugno alle ventuno", 5, 6),
+    ("visite dall'una alle 3 e concerto il 5 giugno alle 21", 5, 6),
+    # a move from an hour, and "dopo"
+    ("sposta l'appuntamento dalle 9 al 5 giugno alle 10", 5, 6),
+    ("sposta la sveglia dalle 7 di domani al 5 giugno alle 9", 2, 6),
+    ("dopo il 5 giugno alle 9", 5, 6),
+])
+def test_an_hour_elsewhere_leaves_the_day_whole(text, first, last):
+    found = extract_timespan(text, "it", ANCHOR)
+    assert (found.span.start_datetime, found.span.end_datetime) == (
+        datetime(2026, 6, first), datetime(2026, 6, last))
 
 
 def test_a_length_after_the_hour():
@@ -111,6 +142,7 @@ def test_a_length_after_the_hour():
      datetime(2026, 6, 8), datetime(2026, 6, 15)),
     # an ordinal, a count of people and a number above 24 are no hour
     ("il 5 giugno alle prime ore", datetime(2026, 6, 5), datetime(2026, 6, 6)),
+    ("il 5 giugno alla 3a edizione", datetime(2026, 6, 5), datetime(2026, 6, 6)),
     ("il 5 giugno alle 3 ragazze", datetime(2026, 6, 5), datetime(2026, 6, 6)),
     ("il 5 giugno alle 40", datetime(2026, 6, 5), datetime(2026, 6, 6)),
 ])
