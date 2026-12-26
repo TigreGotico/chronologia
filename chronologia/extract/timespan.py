@@ -1268,7 +1268,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         return memo[key]
 
     def past_midnight(left_tok, right_tok):
-        end = borrowed(right_tok)
+        start, end = endpoint(left_tok), borrowed(right_tok)
+        if start is not None and daily(right_tok):
+            # "from yesterday 11 pm to 6": the hour of the day of the start
+            end = following(right_tok, start[0].start, _variant_endpoint) or end
 
         def bound(sub):
             return end if sub is right_tok else endpoint(sub)
@@ -1383,13 +1386,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                        scale_mode=scale_mode),
             anchor, start, bound)
 
-    def following(sub, start):
+    def following(sub, start, resolve=None):
         # the endpoint read from the day its range starts
         if not MINYEAR <= start.year <= MAXYEAR:
             return None
         at = anchor.replace(year=start.year, month=start.month, day=start.day,
                             hour=0, minute=0, second=0, microsecond=0)
-        return _range_endpoint(text, sub, engine, at, scale_mode=scale_mode)
+        return _range_endpoint(text, sub, engine, at, resolve=resolve,
+                               scale_mode=scale_mode)
 
     def holding(sub, start, end, ending):
         # the latest reading of a yearly endpoint before ``start``, when it
