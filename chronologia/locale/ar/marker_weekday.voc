@@ -1,0 +1,9 @@
+# The working day of the locale: the week without its two weekend days
+# (docs/rulings.md, 39). The portal of the government of the Emirates, "ساعات
+# العمل في الجهات الاتحادية", https://u.ae/ar/information-and-services/jobs :
+# "نظام عمل يتألف من أربعة أيام ونصف يوم عمل", "أربعة أيام عمل".
+# CLDR 47 weekData gives BH DZ EG IQ JO KW LY OM QA SA SD SY YE the weekend
+# Friday to Saturday.
+يوم عمل
+أيام عمل
+أيام العمل
