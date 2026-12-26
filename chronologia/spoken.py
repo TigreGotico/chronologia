@@ -730,9 +730,10 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
     # by a named hour takes no article: Mirandese meidie, meia nuite.
     if standalone and articles and lead is not None \
             and str(hour) not in rules.get("hour_names", {}):
-        article = articles.get(speak, articles.get(str(lead),
-                                                   articles["default"]))
-        speak = f"{article} {speak}".lstrip()
+        article = articles.get(speak.partition(" ")[0],
+                               articles.get(str(lead), articles["default"]))
+        gap = "" if article.endswith("'") else " "
+        speak = (article + gap + speak).lstrip()
     return speak
 
 
