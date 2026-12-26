@@ -522,6 +522,10 @@ def validate_reachability(spec, cfg: dict, lang: str) -> List[str]:
             errors.append(f"{where}: unreachable -- no vocabulary for "
                           f"{', '.join(sorted(set(missing)))}")
 
+    if spec.hour_leads and not spec.hour_leads & spec.connectors.get("at", frozenset()):
+        errors.append(f"{ctx} clause_hour_lead.voc shares no word with "
+                      "marker_at.voc")
+
     # a declared marker positionality is dead unless the locale actually ships
     # the role's marker surfaces (``marker_<role>.voc``): a ``post``/``affix``
     # ``until`` with no ``marker_until`` vocabulary can never fire.
