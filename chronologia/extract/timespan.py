@@ -1251,8 +1251,16 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         key = (anchor, tuple(left_tok), tuple(right_tok))
         if key not in memo:
             memo[key] = _compose_clock_range(text, left_tok, right_tok,
-                                             engine, anchor, shared_day)
+                                             engine, anchor, shared_day,
+                                             past_midnight)
         return memo[key]
+
+    def past_midnight(left_tok, right_tok):
+        return _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
+                              bare_of, monthly, previous, daily,
+                              following=following, holding=holding,
+                              shared_day=shared_day, ends_day=ends_day,
+                              hour_24=hour_24, dates_end_only=dates_end_only)
 
     if n < 2:
         return None
@@ -2133,7 +2141,13 @@ def _numeral_is_free(text, sub, engine, anchor, pos):
     core = _resolve_core(folded, engine, anchor, text)
     if core is None:                # nothing read it at all -- it is free
         return True
-    _, consumed = core
+    span, consumed = core
+    # es "a las 11" is a clock with an open half of the day
+    glue = {*engine.spec.connectors.get("at", ()),
+            *engine.spec.connectors.get("article", ())}
+    if span.end - span.start < timedelta(hours=1) \
+            and all(t.is_number or t.text in glue for t in folded):
+        return True
     numerals = [t for t in folded if t.is_number and t.value is not None]
     return not numerals or numerals[0].index not in consumed
 
@@ -2344,7 +2358,7 @@ def _hour_24(sub, span, pieces):
 
 
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
-                         shared_day=None):
+                         shared_day=None, past_midnight=None):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
 
     An explicit ``from``/``between`` lead says "these two are the ends of one
@@ -2360,6 +2374,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     accepted at the price of a day roll.  "from 9 to 5 pm" therefore reads
     09:00-17:00 rather than borrowing the ``pm`` into a 20-hour span, while
     "between 3 and 5 pm" still borrows it, because there the borrow fits.
+
+    A bare end that fits in neither half of the day of the start is the am hour
+    of the next day: "from 11 pm to 6" is "from 11 pm to 6 am".
+    ``past_midnight(left_tok, right_tok)`` composes that range.
 
     Returns ``None`` -- deliberately, so the generic composition and then the
     plain single-span path (including the subtractive clock, which is correct
@@ -2457,7 +2475,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 # "von 24 bis 2 Uhr am Freitag": the night after the Friday
                 ls, rs = (DateSpan(s.start + day, s.end + day)
                           for s in (ls, rs))
-            if ls.start < rs.end <= ls.start + day:
+            # "from 6 pm to 6" is twelve hours, not one minute
+            if ls.start != rs.start and ls.start < rs.end <= ls.start + day:
                 # two weekdays are the ends of a range of days: "from monday
                 # at 9 to friday at 10" ends four days later
                 starts = _weekdays_read(left_tok, lpieces, spec)
@@ -2472,7 +2491,19 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                         join_extents(lext, rext),
                         RangeBound(lspan, lrem, lpieces),
                         RangeBound(rspan, rrem, rpieces))
-    return None
+    pos = _bare_hour_pos(right_tok, spec)
+    am = _meridiem_surfaces(spec)[0]
+    if (past_midnight is None or pos is None or am is None
+            or _bare_hour_pos(left_tok, spec) is not None
+            or not _numeral_is_free(text, right_tok, engine, anchor, pos)):
+        return None
+    # the lent word stands at the end of the hour, with no width
+    at = right_tok[pos].char_end
+    got = past_midnight(left_tok, tuple(
+        t if t.char_start is not None else replace(t, char_start=at, char_end=at)
+        for t in _with_meridiem(right_tok, pos, am)))
+    # the end must read the hour, not the lent word alone
+    return got if got and any(lo < at <= hi for lo, hi in got[4].pieces) else None
 
 
 def _lone_numeral(sub):
