@@ -1,10 +1,10 @@
-"""Greek "το βράδυ" beside a clock: 1 to 5 are small hours, 6 to 11 are in the
-evening and twelve is midnight (rulings 36 and 40)."""
+"""Greek "το βράδυ" beside a clock: 1 to 3 are small hours, 6 to 11 are in the
+evening and twelve is midnight; 4 and 5 are open (rulings 36 and 40)."""
 from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_recurrence, extract_timespan
+from chronologia import extract_recurrence, extract_timespan, extract_timespans
 
 NOON = datetime(2017, 6, 27, 13, 4)
 URL = "https://github.com/TigreGotico/chronologia/issues/"
@@ -23,6 +23,10 @@ def at(day, hour, minute=0):
     ("στις δύο και μισή το βράδυ", at(28, 2, 30), ""),
     ("ξύπνησέ με αύριο στις 2 το βράδυ", at(28, 2), "ξύπνησέ με"),
     ("την Παρασκευή στις 2 το βράδυ", at(30, 2), ""),
+    ("στις 4 το βράδυ", at(27, 16), ""),
+    ("στις πέντε το βράδυ", at(27, 17), ""),
+    ("στις 4:30 το βράδυ", at(27, 16, 30), ""),
+    ("την Παρασκευή στις 5 το βράδυ", at(30, 17), ""),
     ("στις 7 το βράδυ", at(27, 19), ""),
     ("στις 8 το βράδυ", at(27, 20), ""),
     ("στις 9 το βράδυ", at(27, 21), ""),
@@ -63,6 +67,15 @@ def test_clock_beside_vrady(text, start, remainder):
 def test_spans_with_vrady(text, start, end):
     span = extract_timespan(text, "el", NOON).span
     assert (span.start.datetime(), span.end.datetime()) == (start, end)
+
+
+def test_a_day_and_a_month_are_no_clock():
+    assert extract_timespan("στις 5/6 το βράδυ", "el", NOON) is None
+
+
+def test_the_next_clause_keeps_its_day():
+    found = extract_timespans("στις 11 το βράδυ, αύριο φεύγουμε", "el", NOON)
+    assert [m.span.start.datetime() for m in found] == [at(27, 23), at(28, 0)]
 
 
 def test_a_rule_beside_vrady():

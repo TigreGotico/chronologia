@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_recurrence, extract_timespan
+from chronologia import extract_recurrence, extract_timespan, extract_timespans
 
 NOON = datetime(2017, 6, 27, 13, 4)
 
@@ -161,6 +161,7 @@ def test_a_number_before_ago_counts_hours():
     ("sk", "obed o 2 a v noci vlak", at(27, 14), "obed a v noci vlak"),
     ("bg", "обяд в 2 и през нощта влак", at(27, 14), "обяд и през нощта влак"),
     ("hr", "ručak u 2 i u noći vlak", at(27, 14), "ručak i u noći vlak"),
+    ("cs", "vlak jede v 9 a v noci v 11", at(27, 21), "vlak jede a v noci v 11"),
     ("cs", "v 11 v noci, zítra v 9 jedeme", at(27, 23), "zítra v 9 jedeme"),
     ("cs", "přijď ve 2, v noci nespím", at(27, 14), "přijď v noci nespím"),
     ("sk", "príď o 2, v noci nespím", at(27, 14), "príď v noci nespím"),
@@ -235,6 +236,65 @@ def test_a_range_with_no_night_word_is_in_the_day(lang, text, start, end):
     assert (span.start.datetime(), span.end.datetime()) == (start, end)
 
 
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("cs", "od roku 2010 v noci nespím", datetime(2010, 1, 1), NOON),
+    ("cs", "v roce 2025 v noci pršelo", datetime(2025, 1, 1), datetime(2026, 1, 1)),
+    ("cs", "v létě 2025 v noci pršelo", datetime(2025, 6, 1), datetime(2025, 9, 1)),
+    ("cs", "v červnu 2025 v noci pršelo", datetime(2025, 6, 1), datetime(2025, 7, 1)),
+    ("sk", "od roku 2010 v noci nespím", datetime(2010, 1, 1), NOON),
+    ("sk", "v roku 2025 v noci pršalo", datetime(2025, 1, 1), datetime(2026, 1, 1)),
+    ("bg", "от 2010 през нощта не спя", datetime(2010, 1, 1), NOON),
+    ("bg", "през 2025 през нощта валеше", datetime(2025, 1, 1), datetime(2026, 1, 1)),
+    ("hr", "od 2010. u noći ne spavam", datetime(2010, 1, 1), NOON),
+])
+def test_a_year_is_no_clock(lang, text, start, end):
+    span = extract_timespan(text, lang, NOON).span
+    assert (span.start.datetime(), span.end.datetime()) == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("bg", "в 10 и 5 през нощта", at(27, 22)),
+    ("bg", "в 11 и 20 през нощта", at(27, 23)),
+    ("bg", "в 10 без 5 през нощта", at(27, 22)),
+    ("bg", "в 9 и 11 през нощта", at(27, 21)),
+    ("bg", "в 9 или 10 през нощта", at(27, 21)),
+    ("cs", "v 9 a 11 v noci", at(27, 21)),
+    ("cs", "v 9 a v 11 v noci", at(27, 21)),
+    ("cs", "v 10 nebo 11 v noci", at(27, 22)),
+    ("cs", "v 10 nebo v 11 v noci", at(27, 22)),
+    ("sk", "o 9 a 11 v noci", at(27, 21)),
+    ("sk", "o 10 alebo 11 v noci", at(27, 22)),
+    ("hr", "u 9 ili 11 u noći", at(27, 21)),
+])
+def test_two_numbers_before_the_phrase_keep_the_first_clock(lang, text, start):
+    assert extract_timespan(text, lang, NOON).span.start.datetime() == start
+
+
+@pytest.mark.parametrize("text", ["v 13 v noci", "ve 14:30 v noci"])
+def test_an_afternoon_hour_leaves_the_phrase_unread(text):
+    assert extract_timespan(text, "cs", NOON).remainder == "v noci"
+
+
+@pytest.mark.parametrize("lang,text,starts", [
+    ("cs", "schůzka v 11 v noci, zítra jedeme", [at(27, 23), at(28, 0)]),
+    ("cs", "přiletí v 11 v noci, v sobotu odletí", [at(27, 23), JULY]),
+    ("cs", "let v 11 v noci, v pátek schůzka", [at(27, 23), at(30, 0)]),
+    ("cs", "v 11 v noci, zítra v 9 jedeme", [at(27, 23), at(28, 9)]),
+    ("cs", "schůzka v 11 v noci. Zítra jedeme", [at(27, 23), at(28, 0)]),
+    ("sk", "schôdzka o 11 v noci, zajtra ideme", [at(27, 23), at(28, 0)]),
+    ("sk", "príde o 11 v noci, v sobotu odíde", [at(27, 23), JULY]),
+    ("bg", "среща в 11 през нощта, утре тръгваме", [at(27, 23), at(28, 0)]),
+    ("bg", "идва в 11 през нощта, в събота заминава", [at(27, 23), JULY]),
+    ("hr", "sastanak u 11 u noći, sutra idemo", [at(27, 23), at(28, 0)]),
+    ("hr", "dolazi u 11 u noći, u subotu odlazi", [at(27, 23), JULY]),
+    ("cs", "zítra v 11 v noci", [at(28, 23)]),
+    ("sk", "v piatok piateho v noci", [at(30, 0)]),
+])
+def test_every_mention_beside_a_night_phrase(lang, text, starts):
+    assert [m.span.start.datetime()
+            for m in extract_timespans(text, lang, NOON)] == starts
+
+
 URL = "https://github.com/TigreGotico/chronologia/issues/"
 
 
@@ -251,8 +311,6 @@ def test_known_wrong_night_spans(lang, text, start, end):
 
 
 @pytest.mark.parametrize("lang,text,start", [
-    pytest.param("cs", "vlak jede v 9 a v noci v 11", at(27, 21), marks=pytest.mark.xfail(
-        raises=AssertionError, strict=True, reason=URL + "2151")),
     pytest.param("hr", "u 2 sata u noći", at(28, 2), marks=pytest.mark.xfail(
         raises=AssertionError, strict=True, reason=URL + "2159")),
 ])

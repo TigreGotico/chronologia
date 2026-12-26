@@ -50,7 +50,7 @@ from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_roman import _candidate_value
 from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           fold_tokens, join_extents,
-                                          opens_clause, prematch_tokens,
+                                          opens_after_night, prematch_tokens,
                                           render_remainder, require_text)
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               _daypart_band,
@@ -1915,8 +1915,9 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     """
     # an endpoint read only from a weak day phrase yields to the other one
     weak = engine.spec.connectors.get("weak_day")
-    folded = fold_tokens(tuple(sub), engine.spec, text) if weak else ()
-    if any(t.text in weak for t in folded):
+    # "e hënë" (Monday) is one weekday of two words
+    folded = fold_tokens(tuple(sub), engine.spec, text)
+    if weak and any(t.text in weak for t in folded):
         found = engine.matcher.match(
             folded, lambda m: _candidate_veto(folded, m, engine.spec, True),
             _reason_flag(folded, engine.spec))
@@ -1940,7 +1941,7 @@ def _range_endpoint(text, sub, engine, anchor, resolve=None, scale_mode="short")
     resolve = resolve or _resolve_endpoint
     pinned = any(t.is_number and t.value is not None and t.value >= 100
                  for t in sub)
-    weekday = any(t.text in engine.spec.weekdays for t in sub)
+    weekday = any(t.text in engine.spec.weekdays for t in folded)
     got = resolve(text, sub, engine, anchor, scale_mode=scale_mode)
     if got is not None:
         span, rem, ext, pieces = got
@@ -4939,15 +4940,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     if any(m.construction != "clock_time" for m, _r in resolved):
         resolved = [(m, r) for m, r in resolved if not _is_first_try(m)]
     clocks = [(m, r) for m, r in resolved if m.construction == "clock_time"]
-    # cs "v 11 v noci, zítra jedeme": the day opens the clause after the night
-    # phrase
-    _nights = {c.span[1] for c, _r in clocks if "MERIDIEM" in c.slots
-               and c.slots["MERIDIEM"].text
-               in spec.connectors.get("night_phrase", ())}
-    if _nights:
-        resolved = [(m, r) for m, r in resolved
-                    if not (m.span[0] in _nights
-                            and opens_clause(tokens, *m.span))]
+    resolved = [(m, r) for m, r in resolved
+                if not any(opens_after_night(c, m, tokens, spec)
+                           for c, _r in clocks)]
     # an offset is a day only to a clock or daypart in its own sentence;
     # beside a weekday or a date it stays a separate reading
     pins = [m for m, _r in resolved
@@ -5321,9 +5316,17 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                             in engine.spec.daypart_today_words
                             | engine.spec.daypart_yesterday_words)
         force_today = dp_is_this or dp_is_today_word
+        # the small hours of a past or a dated night have no day here: "last
+        # night at 2 am", "the night of june 3 at 1 am", ro "noaptea trecută"
+        past_night = dp_word in spec.daypart_yesterday_words or any(
+            spec.rel_markers.get(t.text, 0) < 0
+            for t in tokens[max(dp_match.span[0] - 1, 0):dp_match.span[1] + 1])
+        small_hours = (
+            not past_night
+            and all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates))
         merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,
-                                             anchor, _own_night)
+                                             anchor, _own_night, small_hours)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
