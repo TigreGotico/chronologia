@@ -70,7 +70,7 @@ Wiktionary's Czech `půl` carries a usage note saying the word means "half to" w
 
 **Minutes counted to or past the hour.** `pět minut po deváté` does not resolve. `deset minut před devátou` is read as a minute offset from the anchor and leaves `devátou` stranded, as does `pět minut před devátou`. There is a `MINUTE CLOCKDIR HOUR` order in `lang.json`. But the hour-ordinal table it would need to read (`deváté`) is genitive-feminine and the minute-count phrase takes different cases on both sides. The order never binds. `za pět minut devět` (the ordinary way to say five to nine) is read the same way, as an offset five minutes ahead with `devět` stranded, which is a confident answer to a question nobody asked.
 
-**Night.** The CLDR 47 `cs` day-period chart gives `v noci` for the night band. No night daypart ships. `v noci` returns nothing and `dnes v noci` returns the whole of today with `v noci` stranded. `dopoledne` has the converse problem. It is a meridiem cue but not a day part. `dnes dopoledne` returns the whole day and strands the word. Polish, Slovak and Welsh are the only other locales with a morning daypart and no night one. Belarusian ships no day-part vocabulary at all, so the shape is not simply a Slavic one.
+**Night.** The CLDR 47 `cs` day-period chart gives `v noci` for the night band. `v noci` is a day part, and beside a clock it sets the half of the day: `ve 2 v noci` is 02:00, `v 11 v noci` is 23:00 and `ve 12 v noci` is midnight. After `za` the hour word counts hours, so `za 2 hodiny v noci` is two hours from the anchor. Beside 6, 7 and 8 the phrase stays unread ([ruling 40](../rulings.md)). After a comma, with more words behind it, it belongs to the next clause: `přijď ve 2, v noci nespím` is 14:00. `dopoledne` is a meridiem cue but not a day part. `dnes dopoledne` returns the whole day and strands the word.
 
 **A leading preposition on the year.** `v roce 2020` returns the whole of 2020 with `v` left in the remainder.
 
@@ -110,8 +110,9 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> anchor = datetime(2017, 6, 27, 13, 4)
     >>> extract_timespan('pět minut po deváté', "cs", anchor) is None
     True
-    >>> extract_timespan('v noci', "cs", anchor) is None
-    True
+    >>> span, rest = extract_timespan('vlak odjíždí ve 2 v noci', "cs", anchor)
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-28T02:00:00', 'vlak odjíždí')
 
 ## Known limits
 

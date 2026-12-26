@@ -50,8 +50,8 @@ from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_roman import _candidate_value
 from chronologia.extract.pipeline import (consumed_extent, consumed_pieces,
                                           fold_tokens, join_extents,
-                                          prematch_tokens, render_remainder,
-                                          require_text)
+                                          opens_clause, prematch_tokens,
+                                          render_remainder, require_text)
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               _daypart_band,
                                               _daypart_pm_side,
@@ -4930,6 +4930,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     if any(m.construction != "clock_time" for m, _r in resolved):
         resolved = [(m, r) for m, r in resolved if not _is_first_try(m)]
     clocks = [(m, r) for m, r in resolved if m.construction == "clock_time"]
+    # cs "v 11 v noci, zítra jedeme": the day opens the clause after the night
+    # phrase
+    _nights = {c.span[1] for c, _r in clocks if "MERIDIEM" in c.slots
+               and c.slots["MERIDIEM"].text
+               in spec.connectors.get("night_phrase", ())}
+    if _nights:
+        resolved = [(m, r) for m, r in resolved
+                    if not (m.span[0] in _nights
+                            and opens_clause(tokens, *m.span))]
     # an offset is a day only to a clock or daypart in its own sentence;
     # beside a weekday or a date it stays a separate reading
     pins = [m for m, _r in resolved
@@ -4985,7 +4994,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
     # is also "to") stays glue via its non-separator sense, while "and"/"y" --
     # which appear ONLY under a separator key -- correctly break adjacency.
     _glue = {s for _k, _vals in spec.connectors.items()
-             if _k not in _SEPARATOR_KEYS and _k != "length_noun"
+             if _k not in _SEPARATOR_KEYS
+             and _k not in ("length_noun", "night_phrase")
              for s in _vals}
     _covered = set(apposed)
     for m, _r in resolved:
