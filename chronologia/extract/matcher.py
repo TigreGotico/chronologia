@@ -1123,6 +1123,9 @@ class ConstructionMatcher:
                             and ("HOUR" in slots or "LANDMARK" in slots)
                             and self._no_to_clock(tokens, slots, end)):
                         continue
+                    if name == "clock_time" and self._led_range(
+                            tokens, slots, start, end):
+                        continue
                     if (name == "holiday_ref" and "REL_MARKER" in slots
                             and "holiday_postposed" in self.spec.connectors
                             and slots["REL_MARKER"].index
@@ -1999,6 +2002,18 @@ class ConstructionMatcher:
                     and lead in words.get("between", ()))
         # "midi 5": bare digits are minutes only after "à"
         return tokens[minute].raw.isdigit() and lead not in words.get("at", ())
+
+    def _led_range(self, tokens, slots, start, end):
+        """Whether "9 to 5" behind "from" is a range and no nine minutes to
+        five.  A second range word makes it the start of one: "from ten to
+        nine until noon"."""
+        words = self.spec.connectors
+        joints = words.get("to", frozenset()) | words.get("until", frozenset())
+        return ("CLOCKDIR" in slots and "MINUTE" in slots
+                and slots["CLOCKDIR"].text in joints
+                and start == slots["MINUTE"].index > 0
+                and tokens[start - 1].text in words.get("from", ())
+                and not (end < len(tokens) and tokens[end].text in joints))
 
     def _no_to_clock(self, tokens, slots, end):
         words = self.spec.connectors
