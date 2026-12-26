@@ -1278,7 +1278,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     Some date words are homographs of a more frequent word: pt "verão" is
     also "they will see", sv "vår" is also "our".  Alone, such a word takes
     its frequent sense.  A cue keeps the date sense: a connector right before
-    it (a preposition, a demonstrative, an article), a relative marker right
+    it (a preposition, a demonstrative, an article, not "and"), a relative marker right
     after it ("vara trecută"), a word from ``marker_homograph_cue.voc`` on
     either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
     ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
@@ -1296,7 +1296,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     if b > 0:
         prev = tokens[b - 1]
         if prev.is_number or any(prev.text in v for k, v in spec.connectors.items()
-                                 if k not in ("homograph", "landmark_cue",
+                                 if k not in ("and", "homograph", "landmark_cue",
                                               "day_count_only")
                                  and not k.startswith("cued_day")):
             return False
