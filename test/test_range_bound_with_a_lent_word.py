@@ -32,12 +32,22 @@ def test_a_french_start_takes_the_part_of_the_day_of_the_end(text, start, end):
      dt(2017, 6, 28, 12), dt(2017, 6, 28, 18), "9 2"),
     ("op vrijdag van 3 tot 5 vanmiddag",
      dt(2017, 6, 30, 12), dt(2017, 6, 30, 18), "3 5"),
+    ("herinner me morgen van 3 tot 5 vanmiddag",
+     dt(2017, 6, 28, 12), dt(2017, 6, 28, 18), "herinner me 3 5"),
     ("morgen tussen 3 en 5 vanavond",
      dt(2017, 6, 28, 18), dt(2017, 6, 29), "3 5"),
 ])
 def test_a_part_of_today_does_not_cancel_the_day_before_the_range(
         text, start, end, rest):
     assert _read("nl", text) == (start, end, rest)
+
+
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/2104")
+def test_bare_hours_take_a_part_of_today():
+    assert _read("nl", "vandaag van 6 tot 8 vanavond") == (
+        dt(2017, 6, 27, 18), dt(2017, 6, 27, 20, 1), "")
 
 
 def test_a_holiday_range_before_a_long_text_keeps_its_day():
