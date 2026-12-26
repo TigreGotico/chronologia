@@ -1685,15 +1685,18 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 since = any(tokens[i].text in spec.months
                             and _since_marker_before(i, tokens, spec)
                             is not None for i in range(lead_at, p))
-                got = _compose_range(left_tok, right_tok, endpoint,
-                                     borrowed, spec, bare_of, monthly,
-                                     previous, daily, since=since,
-                                     following=following,
-                                     holding=holding,
-                                     shared_day=shared_day,
-                                     ends_day=ends_day,
-                                     hour_24=hour_24,
-                                     dates_end_only=dates_end_only)
+                ends = [(left_tok, right_tok)]
+                if led and any(t.text in spec.connectors.get("night_phrase", ())
+                               for t in folded(right_tok)):
+                    # "od deset do dva u noći" crosses midnight
+                    ends.append((folded(left_tok), folded(right_tok)))
+                for lside, rside in ends:
+                    got = got or _compose_range(
+                        lside, rside, endpoint, borrowed, spec, bare_of,
+                        monthly, previous, daily, since=since,
+                        following=following, holding=holding,
+                        shared_day=shared_day, ends_day=ends_day,
+                        hour_24=hour_24, dates_end_only=dates_end_only)
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
@@ -2078,10 +2081,12 @@ def _bare_hour_pos(sub, spec, hours=_BARE_HOUR):
 
 
 def _meridiem_surfaces(spec):
-    """The shortest ``(am, pm)`` surface the language spells a half-day with."""
+    """The shortest ``(am, pm)`` surface the language spells a half-day with.
+
+    A night word is none where there is another one: 5 at night is am."""
     def pick(offset):
         forms = sorted((s for s, off in spec.meridiems.items() if off == offset),
-                       key=len)
+                       key=lambda s: (s in spec.night_meridiems, len(s)))
         return forms[0] if forms else None
     return pick(0), pick(12)
 
@@ -2189,10 +2194,14 @@ def _cardinals_folded(sub, spec, text):
     """``sub`` folded, so a spoken cardinal ("two", "zwei") is a number token.
 
     The range slices come from the pre-fold stream.  A slice whose fold makes
-    an ordinal ("fifth") stays as it is: an ordinal is no hour.
+    an ordinal ("fifth") stays as it is: an ordinal is no hour, except before
+    a night phrase (sk "druhej v noci").
     """
     folded = fold_tokens(tuple(sub), spec, text)
-    return tuple(sub) if any(t.ordinal for t in folded) else folded
+    nights = spec.connectors.get("night_phrase", ())
+    behind = [t.text for t in folded[1:]] + [""]
+    return tuple(sub) if any(t.ordinal and word not in nights
+                             for t, word in zip(folded, behind)) else folded
 
 
 def _clock_head(sub, spec):

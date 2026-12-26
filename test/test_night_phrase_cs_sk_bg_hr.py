@@ -1,8 +1,10 @@
 """The Czech, Slovak, Bulgarian and Croatian phrase for "at night" beside a clock.
 
 1 to 5 are small hours, 9 to 11 are in the evening and twelve is midnight
-(rulings 36 and 40).  6, 7 and 8 are open, a number after "in" counts hours,
-and a phrase after a comma can belong to the next clause.
+(rulings 36 and 40).  The phrase is read only directly beside its clock, and
+elsewhere the sentence reads as if the phrase were unknown.  6, 7 and 8 are
+open, a number after "in" counts hours, and a phrase after a comma can belong to
+the next clause.
 """
 from datetime import datetime, timedelta
 
@@ -42,6 +44,8 @@ CLOCKS = [
     ("bg", "утре през нощта в 11", at(28, 23), ""),
     ("bg", "през нощта в 2", at(28, 2), ""),
     ("bg", "в 12 през нощта", at(28, 0), ""),
+    ("bg", "десет и половина през нощта", at(27, 22, 30), ""),
+    ("bg", "два и четвърт през нощта", at(28, 2, 15), ""),
     ("hr", "vlak polazi u 2 u noći", at(28, 2), "vlak polazi"),
     ("hr", "u tri u noći", at(28, 3), ""),
     ("hr", "sutra u 11 sati u noći", at(28, 23), ""),
@@ -70,16 +74,50 @@ def test_a_number_after_in_counts_hours(lang, text):
     assert found.span.start.datetime() == at(27, 15, 4)
 
 
-@pytest.mark.parametrize("lang,text,start,end", [
-    ("cs", "zítra v noci", at(28, 22), at(29, 4)),
-    ("sk", "zajtra v noci", at(28, 22), at(29, 4)),
-    ("bg", "утре през нощта", at(28, 22), at(29, 4)),
-    ("hr", "u petak u noći", at(30, 21), datetime(2017, 7, 1, 4)),
+JULY = datetime(2017, 7, 1)
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("cs", "zítra v noci", at(28, 0)),
+    ("sk", "zajtra v noci", at(28, 0)),
+    ("bg", "утре през нощта", at(28, 0)),
+    ("hr", "u petak u noći", at(30, 0)),
+    # the night between two days
+    ("cs", "v noci na sobotu", JULY),
+    ("cs", "v noci ze soboty na neděli", JULY),
+    ("cs", "v noci ze soboty na neděli ve 3 se mění čas", JULY),
+    ("sk", "v noci zo soboty na nedeľu", JULY),
+    ("hr", "u noći sa subote na nedjelju", JULY),
+    ("bg", "през нощта срещу събота", JULY),
+    ("cs", "v noci z 29. června na 30. června", at(29, 0)),
+    # "not until the night"
+    ("sk", "Minulý piatok som sa vrátil až neskoro v noci", at(23, 0)),
+    ("cs", "minulý pátek jsem přišel domů až v noci", at(23, 0)),
+    ("cs", "v pátek přijedeme až v noci", at(30, 0)),
+    ("bg", "миналия петък се прибрах до късно през нощта", at(23, 0)),
 ])
-def test_a_night_phrase_with_a_day_is_the_night_of_that_day(lang, text, start, end):
-    """The band is the CLDR 47 rule of the locale."""
+def test_a_day_beside_a_night_phrase_with_no_clock_is_the_whole_day(lang, text, start):
     span = extract_timespan(text, lang, NOON).span
-    assert (span.start.datetime(), span.end.datetime()) == (start, end)
+    assert span.start.datetime() == start
+    assert span.end.datetime() == start + timedelta(days=1)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("cs", "v noci"), ("sk", "v noci"), ("bg", "през нощта"), ("hr", "u noći"),
+])
+def test_a_night_phrase_alone_is_unread(lang, text):
+    assert extract_timespan(text, lang, NOON) is None
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("cs", "v noci na sobotu ve 2", JULY.replace(hour=2)),
+    ("cs", "v noci na neděli v 1", datetime(2017, 7, 2, 1)),
+    ("sk", "v noci na sobotu o 2", JULY.replace(hour=2)),
+    ("hr", "u noći na subotu u 2", JULY.replace(hour=2)),
+    ("cs", "ve 2 v noci na sobotu", JULY.replace(hour=2)),
+])
+def test_the_night_before_a_day_keeps_the_clock_on_that_day(lang, text, start):
+    assert extract_timespan(text, lang, NOON).span.start.datetime() == start
 
 
 @pytest.mark.parametrize("lang,text,rule", [
@@ -109,7 +147,21 @@ def test_other_words_keep_their_reading(lang, text, start):
     assert (found and found.span.start.datetime()) == start
 
 
+def test_a_number_before_ago_counts_hours():
+    found = extract_timespan("преди 2 часа през нощта", "bg", NOON)
+    assert found.span.start.datetime() == at(27, 11, 4)
+
+
 @pytest.mark.parametrize("lang,text,start,remainder", [
+    ("cs", "přijď ve 2 a v noci nespím", at(27, 14), "přijď a v noci nespím"),
+    ("cs", "oběd ve 2 a v noci vlak", at(27, 14), "oběd a v noci vlak"),
+    ("cs", "schůzka v 5 a v noci koncert", at(27, 17), "schůzka a v noci koncert"),
+    ("cs", "schůzka v 10 a v noci párty", at(27, 22), "schůzka a v noci párty"),
+    ("cs", "vlak jede v 9 večer a v noci v 11", at(27, 21), "vlak jede a v noci v 11"),
+    ("sk", "obed o 2 a v noci vlak", at(27, 14), "obed a v noci vlak"),
+    ("bg", "обяд в 2 и през нощта влак", at(27, 14), "обяд и през нощта влак"),
+    ("hr", "ručak u 2 i u noći vlak", at(27, 14), "ručak i u noći vlak"),
+    ("cs", "v 11 v noci, zítra v 9 jedeme", at(27, 23), "zítra v 9 jedeme"),
     ("cs", "přijď ve 2, v noci nespím", at(27, 14), "přijď v noci nespím"),
     ("sk", "príď o 2, v noci nespím", at(27, 14), "príď v noci nespím"),
     ("bg", "ела в 2, през нощта не спя", at(27, 14), "ела през нощта не спя"),
@@ -151,8 +203,34 @@ def test_an_open_hour_leaves_the_night_phrase_unread(lang, text, start, remainde
     ("bg", "от 10 през нощта до 6 сутринта", at(27, 22), at(28, 6, 1)),
     ("hr", "od 10 u noći do 6 ujutro", at(27, 22), at(28, 6, 1)),
     ("cs", "od 3 do 6 v noci", at(28, 3), at(28, 6, 1)),
+    ("cs", "od 10 do 2 v noci", at(27, 22), at(28, 2, 1)),
+    ("cs", "od 9 večer do 2 v noci", at(27, 21), at(28, 2, 1)),
+    ("cs", "bar má otevřeno od 6 večer do 3 v noci", at(27, 18), at(28, 3, 1)),
+    ("cs", "od desáté do druhé v noci", at(27, 22), at(28, 2, 1)),
+    ("sk", "od desiatej do jedenástej v noci", at(27, 22), at(27, 23, 1)),
+    ("sk", "od 10 do druhej v noci", at(27, 22), at(28, 2, 1)),
+    ("sk", "od 22 do druhej v noci", at(27, 22), at(28, 2, 1)),
+    ("bg", "от 22 до два през нощта", at(27, 22), at(28, 2, 1)),
+    ("hr", "od deset do dva u noći", at(27, 22), at(28, 2, 1)),
 ])
 def test_a_range_of_night_hours(lang, text, start, end):
+    span = extract_timespan(text, lang, NOON).span
+    assert (span.start.datetime(), span.end.datetime()) == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    (lang, text.format(*hours), start, end)
+    for lang, text in [("cs", "od {} do {}"), ("sk", "od {} do {}"),
+                       ("bg", "от {} до {}"), ("hr", "od {} do {}"),
+                       ("hr", "radimo od {} do {}"), ("hr", "između {} i {}"),
+                       ("hr", "sutra od {} do {}")]
+    for hours, start, end in [((9, 5), at(28, 9), at(28, 17, 1)),
+                              ((10, 12), at(28, 10), at(28, 12, 1))]
+] + [
+    ("hr", "u petak od 10 do 2", at(30, 10), at(30, 14, 1)),
+    ("hr", "otvoreno od 9 do 5, nedjeljom zatvoreno", at(27, 9), at(27, 17, 1)),
+])
+def test_a_range_with_no_night_word_is_in_the_day(lang, text, start, end):
     span = extract_timespan(text, lang, NOON).span
     assert (span.start.datetime(), span.end.datetime()) == (start, end)
 
@@ -163,9 +241,6 @@ URL = "https://github.com/TigreGotico/chronologia/issues/"
 @pytest.mark.parametrize("lang,text,start,end", [
     pytest.param("cs", "od 11 v noci do 6", at(27, 23), at(28, 6, 1),
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2150")),
-    pytest.param("sk", "od desiatej do jedenástej v noci", at(27, 22),
-                 at(27, 23, 1),
-                 marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2150")),
     pytest.param("cs", "v noci na sobotu", at(30, 22),
                  datetime(2017, 7, 1, 4),
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2152")),
@@ -173,3 +248,13 @@ URL = "https://github.com/TigreGotico/chronologia/issues/"
 def test_known_wrong_night_spans(lang, text, start, end):
     span = extract_timespan(text, lang, NOON).span
     assert (span.start.datetime(), span.end.datetime()) == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    pytest.param("cs", "vlak jede v 9 a v noci v 11", at(27, 21), marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True, reason=URL + "2151")),
+    pytest.param("hr", "u 2 sata u noći", at(28, 2), marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True, reason=URL + "2159")),
+])
+def test_known_wrong_clocks(lang, text, start):
+    assert extract_timespan(text, lang, NOON).span.start.datetime() == start

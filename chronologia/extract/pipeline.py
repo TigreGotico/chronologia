@@ -183,32 +183,39 @@ def _hour_said(token: Token):
     return token.value if token.is_number else None
 
 
-def _is_apart(tokens: Tuple[Token, ...], start: int, end: int,
-              spec: LangSpec) -> bool:
-    """Whether the night phrase ``tokens[start:end]`` sets no half for the hour
-    beside it, so its words stay unread: the hour is 6, 7 or 8, which ruling 40
-    leaves open, the phrase opens the next clause (cs "přijď ve 2, v noci
-    nespím"), or the number counts hours or times (cs "za 2 hodiny v noci",
-    "jednou v noci")."""
-    if tokens[start].char_start is None:  # borrowed from the other range end
-        return False
+def _beside_clock(tokens: Tuple[Token, ...], start: int, end: int,
+                  spec: LangSpec) -> bool:
+    """Whether the night phrase ``tokens[start:end]`` stands directly behind a
+    clock (cs "ve 2 hodiny v noci") or before "at" and a clock ("v noci ve 2").
+    Elsewhere its words stay unread.
+
+    A count is no clock (cs "za 2 hodiny v noci", "jednou v noci",
+    bg "преди 2 часа през нощта"), a phrase
+    that opens the next clause belongs to it (cs "přijď ve 2, v noci nespím"),
+    and ruling 40 leaves 6, 7 and 8 open."""
+    if tokens[start].char_start is None:  # lent by the other end of a range
+        return True
     words = spec.connectors
-    ahead = end
-    while ahead < len(tokens) and tokens[ahead].text in words.get("at", ()):
-        ahead += 1
-    if end < ahead < len(tokens) and _hour_said(tokens[ahead]) in (6, 7, 8):
-        return True
-    at = start - 1
-    while at > 0 and tokens[at].text in words.get("oclock", ()):
-        at -= 1
-    if at < 0 or _hour_said(tokens[at]) is None:
-        return False
-    if (tokens[at].spelled in words.get("once", ())
-            or _hour_said(tokens[at]) in (6, 7, 8)
-            or opens_clause(tokens, start, end)):
-        return True
-    return (0 < at < start - 1 and tokens[at - 1].text
-            in words.get("in", frozenset()) - words.get("at", frozenset()))
+    first = end
+    while first < len(tokens) and tokens[first].text in words.get("at", ()):
+        first += 1
+    if end < first < len(tokens) and not tokens[end].break_before \
+            and _hour_said(tokens[first]) is not None:
+        return _hour_said(tokens[first]) not in (6, 7, 8)
+    hour = start - 1
+    if hour > 0 and tokens[hour].text in words.get("oclock", ()):
+        hour -= 1
+        counted = (hour and tokens[hour - 1].text in spec.directions
+                   and tokens[hour - 1].text not in words.get("at", ()))
+    else:
+        counted = hour >= 0 and tokens[hour].spelled in words.get("once", ())
+        if (hour > 1 and tokens[hour - 1].text in words.get("and", ())
+                and (tokens[hour].text in spec.clock_fractions
+                     or (_hour_said(tokens[hour]) or 0) > 12)):
+            hour -= 2  # bg "десет и половина през нощта"
+    return (hour >= 0 and not counted
+            and _hour_said(tokens[hour]) not in (None, 6, 7, 8)
+            and not opens_clause(tokens, start, end))
 
 
 def opens_clause(tokens: Tuple[Token, ...], start: int, end: int) -> bool:
@@ -261,8 +268,8 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 if surface in compounds and any(t.break_before
                                                 for t in run[1:]):
                     continue
-                if surface in night_phrases and _is_apart(tokens, i, i + n,
-                                                          spec):
+                if surface in night_phrases and not _beside_clock(
+                        tokens, i, i + n, spec):
                     continue
                 raw = " ".join(t.raw for t in run)
                 # the merged token spans the whole surface run: its extent runs
