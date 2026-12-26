@@ -44,7 +44,8 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "fi": "fi", "hu": "hu", "eu": "eu", "tr": "tr", "az": "az", "an": "an", "ast": "ast",
                 "mwl": "mwl", "oc": "oc", "ro": "ro", "bg": "bg", "cs": "cs", "hr": "hr",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
-                "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko"}
+                "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko",
+                "sw": "sw"}
 
 _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 
@@ -379,8 +380,9 @@ YEAR, MONTH, DAY, CLOCK = 9999, 12, 31, 59
 BIG_COUNT, CLOCK_UNIT_COUNT = 99_999, 999_999
 #: No slot: the "ngày" of "ngày mai" (tomorrow) counts nothing.
 VETO = -1
-#: No slot, but the range of the years: a number that no word takes is a year
-#: in this range at the end of a text.  A round thousand there is an amount.
+#: No slot, but the range of the years.  After a month a larger number is an
+#: amount.  A number that no word takes is a year in this range at the end of a
+#: text, and a round thousand there is an amount.
 YEARS = range(1000, 3000)
 #: Nobody dates a thing by 1,000 weeks or months, or by 10,000 smaller units,
 #: so a larger number beside "last week" is an amount: "hai triệu tuần trước".
@@ -472,15 +474,17 @@ def numbers_in_place(tokens: Tuple[Token, ...], takers: Takers
         before = run[0].before
         if before is None:
             before = tuple(t.text for t in tokens[max(0, i - 2):i])
-        if m.kind is Kind.ORDINAL and run[0].text in takers.before:
-            # the mention of an ordinal holds its marker: "thứ hai"
-            limit = takers.before[run[0].text]
+        if m.kind is Kind.ORDINAL and (run[0].text in takers.before
+                                       or value not in YEARS):
+            # the mention of an ordinal holds its marker: "thứ hai".  A unit
+            # before it is ranked and counts none: "mwezi wa kumi", October
+            limit = takers.before.get(run[0].text, VETO)
         else:
             words = (before[-1], " ".join(before[-2:])) if before else ()
             limit = max((takers.before.get(w, VETO) for w in words),
                         default=VETO)
             if any(w in takers.months for w in words):
-                limit = max(limit, DAY if value < 1000 else YEAR)
+                limit = max(limit, YEAR if value in YEARS else DAY)
         limit = max(limit, limit_after(tokens, end, takers))
         if end - i > 1:
             # the word can be in the mention: the half of "hai rưỡi", 2:30
