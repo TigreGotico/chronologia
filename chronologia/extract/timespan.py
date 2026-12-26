@@ -5575,6 +5575,23 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                          | _composition_glue(day_match, off_match))
     else:
         rep, res = min(resolved, key=lambda mr: mr[0].span[0])
+    if len(clocks) == 1 and rep is clocks[0][0]:
+        # "at 10 next week" names no day for the clock, and the clock of the
+        # anchor's day is not in that week: the week is read and the clock is
+        # left over, as in "next week at 10"
+        at = res.value.start.replace(tzinfo=None)
+        parts = [rep, *(m for m, _ in dayparts)]
+        period = next(
+            ((m, r, _composition_glue(m, part)) for m, r in resolved
+             for part in parts if m.construction not in DATE_CONSTRUCTIONS
+             and r.value.end - r.value.start > _ONE_DAY_FRAME
+             and not r.value.start <= at < r.value.end
+             and _beside(*sorted((m, part), key=lambda x: x.span[0]),
+                         ("on", "in", "at", "article"))), None)
+        # "tonight" is the day of the clock
+        if period is not None and not any(_names_part_of_today(
+                tokens[slice(*part.span)], spec) for part in parts):
+            rep, res, glue_consumed = period
     res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep
 
