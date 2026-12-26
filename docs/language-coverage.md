@@ -14,7 +14,7 @@ Sixty-five languages load. They are not all tested to the same depth, and three 
 
 ![Test rows that pass, by feature and leader locale. Spoken rows exist for Portuguese (1143), Spanish, French, Italian, German, Dutch, Danish and Kabyle; Hindi, Bengali and Marwari have none. Bengali has rows for only two features and Marwari for three.](img/support_rows.png)
 
-`img/plot_support.py` makes this figure from `languages/support.json`. [The support table](languages/index.md#support-table) gives the same counts with the status of each feature.
+`img/plot_support.py` runs the test files of these languages and makes this figure. [The support table](languages/index.md#support-table) gives the status of each feature.
 
 **Reviewed in depth:** Portuguese, Spanish, French, German, Dutch, Arabic, English, Hebrew and Russian. Each has a large phrase corpus that covers everyday speech, not only textbook forms: "quarter to four", "tonight at 8", "om de twee weken", "без пяти девять". Expect these languages to handle what a person types.
 

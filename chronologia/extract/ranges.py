@@ -1,8 +1,7 @@
 """Language-agnostic calendar range and season utilities.
 
 Ranges are inclusive ``(start, end)`` tuples of the same type as the
-reference date passed in. Decades, centuries and millennia follow the
-calendar convention (the 1990s are 1990-1999, the 1900s are 1900-1999).
+reference date passed in.
 
 Seasons are meteorological (month-aligned) and hemisphere-aware: northern
 spring starts March 1st, southern spring starts September 1st.
@@ -73,21 +72,6 @@ def get_week_range(ref_date: date) -> DateRange:
     return start, end
 
 
-def get_weekend_range(ref_date: date) -> DateRange:
-    """Saturday..Sunday of the weekend containing or following ``ref_date``.
-
-    During the week this is the upcoming weekend; on a weekend day it is
-    the current weekend.
-    """
-    if ref_date.weekday() == 5:
-        start = ref_date
-    elif ref_date.weekday() == 6:
-        start = ref_date - timedelta(days=1)
-    else:
-        start = get_week_range(ref_date)[0] + timedelta(days=5)
-    return start, start + timedelta(days=1)
-
-
 def get_month_range(ref_date: date) -> DateRange:
     """First..last day of the month containing ``ref_date``."""
     start = ref_date.replace(day=1)
@@ -97,39 +81,6 @@ def get_month_range(ref_date: date) -> DateRange:
         end = ref_date.replace(day=1, month=ref_date.month + 1) - \
             timedelta(days=1)
     return start, end
-
-
-def get_year_range(ref_date: date) -> DateRange:
-    """January 1st..December 31st of the year containing ``ref_date``."""
-    return (ref_date.replace(day=1, month=1),
-            ref_date.replace(day=31, month=12))
-
-
-def get_decade_range(ref_date: date) -> DateRange:
-    """Calendar decade containing ``ref_date`` (1990s = 1990-1999)."""
-    start = date(day=1, month=1, year=(ref_date.year // 10) * 10)
-    end = date(day=31, month=12, year=start.year + 9)
-    return start, end
-
-
-def get_century_range(ref_date: date) -> DateRange:
-    """Calendar century containing ``ref_date`` (1900s = 1900-1999)."""
-    start = date(day=1, month=1, year=(ref_date.year // 100) * 100)
-    end = date(day=31, month=12, year=start.year + 99)
-    return start, end
-
-
-def get_millennium_range(ref_date: date) -> DateRange:
-    """Calendar millennium containing ``ref_date`` (1000-1999)."""
-    start = date(day=1, month=1, year=(ref_date.year // 1000) * 1000)
-    end = date(day=31, month=12, year=start.year + 999)
-    return start, end
-
-
-def get_week_number(ref_date: Optional[date] = None) -> int:
-    """ISO-8601 week number of ``ref_date`` (default: today)."""
-    ref_date = ref_date or datetime.now()
-    return ref_date.isocalendar()[1]
 
 
 def _as_date(ref_date: Union[date, datetime]) -> date:
@@ -153,18 +104,6 @@ _SOUTH_SEASONS = {
 # season starting in December, wrapping over the new year
 _NORTH_WRAP = Season.WINTER
 _SOUTH_WRAP = Season.SUMMER
-
-
-def date_to_season(ref_date: Optional[date] = None,
-                   hemisphere: Hemisphere = Hemisphere.NORTH) -> Season:
-    """Meteorological season containing ``ref_date`` (default: today)."""
-    ref_date = _as_date(ref_date or datetime.now().date())
-    seasons = _NORTH_SEASONS if hemisphere == Hemisphere.NORTH \
-        else _SOUTH_SEASONS
-    for season, (first, last) in seasons.items():
-        if first <= ref_date.month <= last:
-            return season
-    return _NORTH_WRAP if hemisphere == Hemisphere.NORTH else _SOUTH_WRAP
 
 
 def season_to_date(season: Season, year: Optional[Union[int, date]] = None,
@@ -251,32 +190,6 @@ def current_season_date(season: Season, ref_date: Optional[date] = None,
         if start <= ref_date < end:
             return start
     return season_to_date(season, ref_date, hemisphere)
-
-
-def get_season_range(ref_date: Optional[date] = None,
-                     hemisphere: Hemisphere = Hemisphere.NORTH) -> DateRange:
-    """First..last day of the season containing ``ref_date``.
-
-    The December-starting season wraps the new year: its range runs from
-    December 1st to the last day of the following February (the 29th on
-    leap years).
-    """
-    ref_date = _as_date(ref_date or datetime.now().date())
-    seasons = _NORTH_SEASONS if hemisphere == Hemisphere.NORTH \
-        else _SOUTH_SEASONS
-    for first, last in seasons.values():
-        if first <= ref_date.month <= last:
-            start = date(day=1, month=first, year=ref_date.year)
-            end = date(day=1, month=last + 1, year=ref_date.year) - \
-                timedelta(days=1)
-            return start, end
-    # December..February wrap-around season
-    if ref_date.month == 12:
-        start = date(day=1, month=12, year=ref_date.year)
-    else:
-        start = date(day=1, month=12, year=ref_date.year - 1)
-    end = date(day=1, month=3, year=start.year + 1) - timedelta(days=1)
-    return start, end
 
 
 def get_date_ordinal(ordinal: int, ref_date: Optional[date] = None,

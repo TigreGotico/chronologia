@@ -1,7 +1,6 @@
 {
   "tokenizer": {"split_contractions": true, "ordinal_dot": true},
   "lemmas": {"zwochen": "zweek"},
-  "suffix_strip": [["-aren", ""], ["-en", ""]],
   "constructions": {
     "relative_offset": {"orders": ["NUM UNIT MARKER", "MARKER NUM UNIT"]},
     "named_day": {"orders": ["DAY_WORD"]},
