@@ -1,0 +1,105 @@
+"""A range of bare numbers before a counted noun is a count, not two clocks.
+
+Ruling 22 of docs/rulings.md, for a range: "from 10 to 12 people tomorrow" is
+tomorrow.  A range word with the masculine article joins days of the month: "del
+10 al 12" (es) has no clock.  Any other word leaves the clocks.  A clock end
+takes in its minute.  Anchor: Monday 1 June 2026, 13:04.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+ANCHOR = datetime(2026, 6, 1, 13, 4)
+
+#: language, the counted range, tomorrow
+COUNTS = [
+    ("ar", "من {} إلى {} شخصا", "غدا"),
+    ("ast", "de {} a {} persones", "mañana"),
+    ("ca", "de {} a {} persones", "demà"),
+    ("ca", "de {} a {} euros", "demà"),
+    ("de", "von {} bis {} Personen", "morgen"),
+    ("en", "from {} to {} people", "tomorrow"),
+    ("en", "between {} and {} people", "tomorrow"),
+    ("en", "from {} to {} euros", "tomorrow"),
+    ("es", "de {} a {} personas", "mañana"),
+    ("es", "entre {} y {} personas", "mañana"),
+    ("fr", "de {} à {} personnes", "demain"),
+    ("fr", "entre {} et {} personnes", "demain"),
+    ("gl", "de {} a {} persoas", "mañá"),
+    ("gl", "entre {} e {} persoas", "mañá"),
+    ("it", "da {} a {} persone", "domani"),
+    ("it", "tra {} e {} persone", "domani"),
+    ("it", "da {} fino a {} persone", "domani"),
+    ("nl", "van {} tot {} personen", "morgen"),
+    ("oc", "de {} a {} personas", "deman"),
+    ("pl", "od {} do {} osób", "jutro"),
+    ("pt", "de {} a {} pessoas", "amanhã"),
+    ("pt", "de {} a {} euros", "amanhã"),
+    ("sl", "od {} do {} oseb", "jutri"),
+    ("sq", "nga {} deri në {} veta", "nesër"),
+    ("sq", "midis {} dhe {} veta", "nesër"),
+    ("sv", "från {} till {} personer", "imorgon"),
+]
+
+
+def read(lang, text):
+    found = extract_timespan(text, lang, ANCHOR)
+    return found and (found.span.start.datetime(), found.span.end.datetime())
+
+
+@pytest.mark.parametrize("first,last", [(10, 12), (2, 4), (9, 5)])
+@pytest.mark.parametrize("lang,count,tomorrow", COUNTS)
+def test_a_counted_range_has_no_clock(lang, count, tomorrow, first, last):
+    count = count.format(first, last)
+    assert read(lang, count) is None
+    assert extract_timespans(count, lang, ANCHOR) == []
+    for text in (f"{count} {tomorrow}", f"{tomorrow} {count}"):
+        assert read(lang, text) == (datetime(2026, 6, 2), datetime(2026, 6, 3)), text
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "10 to 12 people"),
+    ("es", "entre 20 y 30 personas"),
+    ("it", "tra 20 e 30 persone"),
+])
+def test_two_counts_are_no_minutes_of_an_hour(lang, text):
+    assert read(lang, text) is None
+
+
+@pytest.mark.parametrize("first,last", [(10, 12), (2, 4)])
+@pytest.mark.parametrize("lang,days,month", [
+    ("ast", "del {} al {}", "de xunu"),
+    ("ca", "del {} al {}", "de juny"),
+    ("es", "del {} al {}", "de junio"),
+    ("fr", "du {} au {}", "juin"),
+    ("gl", "do {} ao {}", "de xuño"),
+    ("it", "dal {} al {}", "giugno"),
+    ("oc", "del {} al {}", "de junh"),
+    ("pt", "do {} ao {}", "de junho"),
+])
+def test_a_range_of_days_has_no_clock(lang, days, month, first, last):
+    days = days.format(first, last)
+    assert read(lang, days) is None
+    assert extract_timespans(days, lang, ANCHOR) == []
+    assert read(lang, f"{days} {month}") == (datetime(2026, 6, first),
+                                             datetime(2026, 6, last + 1))
+
+
+@pytest.mark.parametrize("lang,text,day,start,end", [
+    ("en", "from 10 to 12 please", 2, 10, 12),
+    ("en", "from 9 to 5 on friday", 5, 9, 17),
+    ("en", "from 9 to 5 next friday", 5, 9, 17),
+    ("en", "from 9 to 5 tomorrow at the office", 2, 9, 17),
+    ("en", "from 10 am to 12 people arrive", 2, 10, 12),
+    ("es", "de 10 a 12 mañana en casa", 2, 10, 12),
+    ("es", "mañana de las 10 a las 12", 2, 10, 12),
+    ("it", "domani dalle 10 alle 12", 2, 10, 12),
+    ("fr", "réunion du 10h au 12h demain", 2, 10, 12),
+    ("cs", "zítra od 10 do 12", 2, 10, 12),
+    ("sq", "nesër nga ora 10 deri në 12", 2, 10, 12),
+])
+def test_any_other_range_keeps_its_clocks(lang, text, day, start, end):
+    assert read(lang, text) == (datetime(2026, 6, day, start),
+                                datetime(2026, 6, day, end, 1))

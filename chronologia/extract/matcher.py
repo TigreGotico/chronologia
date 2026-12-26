@@ -1960,7 +1960,13 @@ class ConstructionMatcher:
                     or (match.construction == "clock_time" and start > 0
                         and tokens[start - 1].text in lengths
                         and self.spec.units.get(tokens[end - 1].text)
-                        == "hour")):
+                        == "hour")
+                    # it "10 e" is a decade, but not in "tra 10 e 12 persone"
+                    or (match.construction == "decade_ref"
+                        and end < len(tokens) and tokens[end].is_number
+                        and tokens[end - 1].text
+                        in self.spec.connectors.get("and", ()))
+                    or self._in_a_range_of_no_hours(tokens, match, nouns)):
                 cand = MatchCandidate(replace(match, doubt=True),
                                       cand.precedence)
             elif (_is_bare_hour(match) and end < len(tokens)
@@ -1975,6 +1981,22 @@ class ConstructionMatcher:
                                       cand.precedence)
             flagged.append(cand)
         return flagged
+
+    def _in_a_range_of_no_hours(self, tokens: Tuple[Token, ...], match: Match,
+                                nouns: FrozenSet[str]) -> bool:
+        """Is the clock a piece of a range of counts ("ten to 12" in "from 10 to
+        12 people") or of days (es "al 12" in "del 10 al 12")?"""
+        start, end = match.span
+        first = start - 1 if start and tokens[start - 1].is_number else start
+        if (match.construction != "clock_time" or first == end - 1
+                or not (tokens[first].is_number and tokens[end - 1].is_number)):
+            return False
+        connectors = self.spec.connectors
+        days = (first > 0
+                and tokens[end - 2].text in connectors.get("day_range_to", ())
+                and tokens[first - 1].text in connectors.get("from", ()))
+        return days or (end < len(tokens) and not tokens[end].break_before
+                        and tokens[end].text in nouns)
 
     def _counted_noun_follows(self, tokens: Tuple[Token, ...], match: Match,
                               nouns: FrozenSet[str]) -> bool:
