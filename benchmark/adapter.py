@@ -16,11 +16,12 @@ is a ``timedelta`` and is naturally excluded by the type check below).
 """
 from __future__ import annotations
 
+import functools
 import os
 import sys
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import pytest
 
@@ -59,7 +60,10 @@ class _CollectItemsPlugin:
         self.items.extend(items)
 
 
-def _collect_lang_gold(lang: str, path: str) -> List[GoldCase]:
+@functools.lru_cache(maxsize=None)
+def collect_package(lang: str, path: str) -> Tuple[int, Tuple[GoldCase, ...]]:
+    """The number of test cases of the corpus package at ``path``, and its gold
+    cases.  One process collects a package once."""
     plugin = _CollectItemsPlugin()
     devnull = open(os.devnull, "w")
     stdout, sys.stdout = sys.stdout, devnull
@@ -99,7 +103,7 @@ def _collect_lang_gold(lang: str, path: str) -> List[GoldCase]:
             lang=lang, text=text, expected=exp_date, anchor=anchor,
             source=f"{os.path.basename(path)}/{item.nodeid}",
         ))
-    return out
+    return len(plugin.items), tuple(out)
 
 
 def collect_gold_cases(langs: Optional[List[str]] = None) -> List[GoldCase]:
@@ -113,7 +117,7 @@ def collect_gold_cases(langs: Optional[List[str]] = None) -> List[GoldCase]:
         packages = {k: v for k, v in packages.items() if k in langs}
     cases = []
     for lang, path in packages.items():
-        cases.extend(_collect_lang_gold(lang, path))
+        cases.extend(collect_package(lang, path)[1])
     return cases
 
 
