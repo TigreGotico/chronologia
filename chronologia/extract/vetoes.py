@@ -1345,7 +1345,9 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     c = match.construction
 
     def article(t):
-        spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+        # a word lent to a range endpoint has no place in the text
+        spelled = (None not in (t.char_start, t.char_end)
+                   and t.char_end - t.char_start != len(t.raw))
         return t.raw.lower() in articles or (t.value == 1 and spelled)
 
     def frame_head(i):
@@ -1793,7 +1795,9 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     # a range or recurrence endpoint is a slice whose connector ("from",
     # "antes") stands before it, outside the slice
-    sliced = tokens[0].char_start > 0
+    # an endpoint can open with a word lent by the other one, which has no
+    # place in the text
+    sliced = tokens[0].char_start != 0
     if i < 0:
         return not sliced
     prev = tokens[i].text
