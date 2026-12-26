@@ -1013,7 +1013,11 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
-    for j in range(3, len(tokens) - 2):
+    to_word = _find_conn(tokens, _conn_surfaces(spec, "to", _RANGE_TO)
+                         + _conn_surfaces(spec, "until", ()))
+    if to_word is None:
+        return None
+    for j in range(sum(to_word) + 1, len(tokens) - 2):
         k = _match_conn_at(tokens, j, leads)
         if not k or j + k >= len(tokens):
             continue
@@ -1027,6 +1031,8 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
         if (days is not None and days[2][1] == tokens[j - 1].char_end
                 and _is_whole_days(days[0])):
             return j
+        # one reading: a long text can hold many such leads
+        return None
     return None
 
 

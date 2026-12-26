@@ -43,6 +43,9 @@ def _read(text, lang="en"):
     ("de", "montag bis freitag zwischen 9 und 17 uhr", WEEK,
      "zwischen 9 und 17 uhr"),
     ("sv", "måndag till fredag från 9 till 17", WEEK, "från 9 till 17"),
+    ("pl", "od poniedziałku do piątku od 9 do 17", WEEK, "od 9 do 17"),
+    ("ru", "с понедельника по пятницу с 9 до 17", WEEK, "с 9 до 17"),
+    ("ro", "luni până vineri de la 9 la 17", WEEK, "de la 9 la 17"),
 ])
 def test_the_hours_stay_in_the_remainder(lang, text, days, hours):
     assert _read(text, lang) == (days, hours)
