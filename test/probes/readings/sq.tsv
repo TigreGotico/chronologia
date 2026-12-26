@@ -1,6 +1,6 @@
 text	start	end	remainder	note
-Kemi një takim në orën 9.	none			wrong?
-Nesër muzeu hapet në orën 10.	2017-06-28T00:00:00	2017-06-29T00:00:00	muzeu hapet në orën 10	wrong?
+Kemi një takim në orën 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Kemi një takim	
+Nesër muzeu hapet në orën 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	muzeu hapet	
 Do të shkoj te mjeku më 14.	none			wrong?
 Koncerti është më 3 mars.	2018-03-03T00:00:00	2018-03-04T00:00:00	Koncerti është më	
 Ai u shpërngul këtu në vitin 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Ai u shpërngul këtu në vitin	
@@ -9,15 +9,15 @@ Dyqani është i hapur nga e hëna deri të premten.	2017-06-30T00:00:00	2017-07
 Udhëtimi zgjat tri ditë.	none			
 Pakoja mbërrin pas 5 ditësh.	2017-07-02T13:04:00	2017-07-03T13:04:00	Pakoja mbërrin	
 Do të të telefonoj nesër në mbrëmje.	2017-06-28T00:00:00	2017-06-29T00:00:00	Do të të telefonoj në mbrëmje	wrong?
-Takimin me veterinerin për qenin e kam lënë sot në dy e gjysmë pasdite.	2017-06-27T14:30:00	2017-06-27T14:31:00	Takimin me veterinerin për qenin e kam lënë pasdite	
-Mbledhjen me fqinjët e lamë për sot në dy e çerek pasdite, te kafeneja poshtë pallatit.	2017-06-27T14:15:00	2017-06-27T14:16:00	Mbledhjen me fqinjët e lamë për pasdite, te kafeneja poshtë pallatit	
-Takimin me komshinjtë për rregullimin e oborrit e lamë sonte në nëntë e gjysmë të mbrëmjes.	2017-06-27T21:30:00	2017-06-27T21:31:00	Takimin me komshinjtë për rregullimin e oborrit e lamë të mbrëmjes	
+Takimin me veterinerin për qenin e kam lënë sot në dy e gjysmë pasdite.	2017-06-27T14:30:00	2017-06-27T14:31:00	Takimin me veterinerin për qenin e kam lënë	
+Mbledhjen me fqinjët e lamë për sot në dy e çerek pasdite, te kafeneja poshtë pallatit.	2017-06-27T14:15:00	2017-06-27T14:16:00	Mbledhjen me fqinjët e lamë për te kafeneja poshtë pallatit	
+Takimin me komshinjtë për rregullimin e oborrit e lamë sonte në nëntë e gjysmë të mbrëmjes.	2017-06-27T21:30:00	2017-06-27T21:31:00	Takimin me komshinjtë për rregullimin e oborrit e lamë	
 Ta lëmë takimin me fqinjët për sot në mbrëmje, në dhjetë pa çerek, pasi të kenë fjetur fëmijët.	2017-06-27T00:00:00	2017-06-28T00:00:00	Ta lëmë takimin me fqinjët për në mbrëmje, në dhjetë pa çerek, pasi të kenë fjetur fëmijët	wrong?
 Mëngjesin e sotëm	none			wrong?
 Mbrëmjen do të shkojmë në koncertin e orkestrës në sheshin e qytetit.	none			wrong?
 Gjyshja do të na presë me byrek të ngrohtë këtë pasdite, ndaj mos u vono.	none			wrong?
-Takimin me klientët e kemi lënë në orën pesë pasdite, prandaj mos u vono.	none			wrong?
-Takimi me fqinjët për rregullimin e kopshtit është caktuar sot në orën tetë të mbrëmjes.	2017-06-27T00:00:00	2017-06-28T00:00:00	Takimi me fqinjët për rregullimin e kopshtit është caktuar në orën tetë të mbrëmjes	wrong?
+Takimin me klientët e kemi lënë në orën pesë pasdite, prandaj mos u vono.	2017-06-27T17:00:00	2017-06-27T17:01:00	Takimin me klientët e kemi lënë prandaj mos u vono	
+Takimi me fqinjët për rregullimin e kopshtit është caktuar sot në orën tetë të mbrëmjes.	2017-06-27T20:00:00	2017-06-27T20:01:00	Takimi me fqinjët për rregullimin e kopshtit është caktuar	
 Shiu i djeshëm la rrugët e fshatit plot baltë dhe pellgje.	2017-06-26T00:00:00	2017-06-27T00:00:00	Shiu i la rrugët e fshatit plot baltë dhe pellgje	
 Me gjithë familjen, të dielën do të shkojmë për piknik buzë liqenit.	2017-07-02T00:00:00	2017-07-03T00:00:00	Me gjithë familjen do të shkojmë për piknik buzë liqenit	
 Të premten e javës që vjen do të shkojmë me gjithë familjen te gjyshja në fshat.	2017-06-30T00:00:00	2017-07-01T00:00:00	e javës që vjen do të shkojmë me gjithë familjen te gjyshja në fshat	wrong?
@@ -25,20 +25,20 @@ Të dielën e javës që vjen do të shkojmë me gjithë familjen te gjyshja në
 Të premten e javës së ardhshme do të shkojmë bashkë në treg për të blerë fruta të freskëta.	2017-06-30T00:00:00	2017-07-01T00:00:00	e javës së ardhshme do të shkojmë bashkë në treg për të blerë fruta të freskëta	wrong?
 Takimi me prindërit zgjat sot pasdite nga ora një deri në orën katër.	2017-06-27T00:00:00	2017-06-28T00:00:00	Takimi me prindërit zgjat pasdite nga ora një deri në orën katër	wrong?
 Takimi me prindërit në shkollë zgjat sot pasdite nga ora dy deri në orën katër.	2017-06-27T00:00:00	2017-06-28T00:00:00	Takimi me prindërit në shkollë zgjat pasdite nga ora dy deri në orën katër	wrong?
-Takimi me prindërit e nxënësve do të zgjasë sot pasdite nga ora tre deri në gjashtë.	2017-06-28T03:00:00	2017-06-28T12:00:00	Takimi me prindërit e nxënësve do të zgjasë sot pasdite gjashtë	wrong?
+Takimi me prindërit e nxënësve do të zgjasë sot pasdite nga ora tre deri në gjashtë.	2017-06-28T03:00:00	2017-06-28T06:01:00	Takimi me prindërit e nxënësve do të zgjasë sot pasdite	wrong?
 Rruga nga shtëpia ime deri te tregu zgjat vetëm dymbëdhjetë minuta në këmbë.	none			
 Prezantimi i projektit të ri zgjat vetëm gjashtë minuta, prandaj ju lutem mos u vononi.	none			
 Festivali i fshatit tonë zgjat nëntë ditë, me muzikë, valle dhe ushqime tradicionale çdo mbrëmje.	none			
-Gjyshi im shkon për peshkim në liqen çdo të diel në orën tetë të mëngjesit.	2017-07-02T00:00:00	2017-07-03T00:00:00	Gjyshi im shkon për peshkim në liqen çdo në orën tetë të mëngjesit	wrong?
-Çdo të premte në orën dhjetë të mëngjesit, fqinji im ujit me kujdes trëndafilat në ballkon.	2017-06-30T00:00:00	2017-07-01T00:00:00	Çdo në orën dhjetë të mëngjesit, fqinji im ujit me kujdes trëndafilat në ballkon	wrong?
+Gjyshi im shkon për peshkim në liqen çdo të diel në orën tetë të mëngjesit.	2017-07-02T08:00:00	2017-07-02T08:01:00	Gjyshi im shkon për peshkim në liqen çdo	
+Çdo të premte në orën dhjetë të mëngjesit, fqinji im ujit me kujdes trëndafilat në ballkon.	2017-06-30T10:00:00	2017-06-30T10:01:00	Çdo fqinji im ujit me kujdes trëndafilat në ballkon	
 Pas katër ditësh do të nisë festivali i filmit në qytetin tonë.	2017-07-01T13:04:00	2017-07-02T13:04:00	do të nisë festivali i filmit në qytetin tonë	
 Pas katër ditësh do të nisim pushimet verore në bregdetin e Sarandës.	2017-07-01T13:04:00	2017-07-02T13:04:00	do të nisim pushimet verore në bregdetin e Sarandës	
 Pas dy ditësh do të hapet ekspozita e re e pikturës në galerinë e qytetit.	2017-06-29T13:04:00	2017-06-30T13:04:00	do të hapet ekspozita e re e pikturës në galerinë e qytetit	
-Takimi me partnerët rusë do të mbahet në orën 5 pasdite sipas orës së Moskës.	none			wrong?
+Takimi me partnerët rusë do të mbahet në orën 5 pasdite sipas orës së Moskës.	2017-06-27T17:00:00	2017-06-27T17:01:00	Takimi me partnerët rusë do të mbahet sipas orës së Moskës	
 Motra ime më tha se sot do të vijë për darkë me fëmijët.	2017-06-27T00:00:00	2017-06-28T00:00:00	Motra ime më tha se do të vijë për darkë me fëmijët	
 Motra ime do të vijë pasnesër nga Gjermania me fëmijët e saj.	2017-06-29T00:00:00	2017-06-30T00:00:00	Motra ime do të vijë nga Gjermania me fëmijët e saj	
-Do të takohemi te kafeneja e vjetër pas tre ditësh, në orën katër pasdite.	2017-06-30T13:04:00	2017-07-01T13:04:00	Do të takohemi te kafeneja e vjetër në orën katër pasdite	wrong?
-Takimi me arkitektin për rinovimin e kuzhinës do të bëhet pas tri ditësh, në orën tre pasdite.	2017-06-30T13:04:00	2017-07-01T13:04:00	Takimi me arkitektin për rinovimin e kuzhinës do të bëhet në orën tre pasdite	wrong?
+Do të takohemi te kafeneja e vjetër pas tre ditësh, në orën katër pasdite.	2017-06-30T16:00:00	2017-06-30T16:01:00	Do të takohemi te kafeneja e vjetër	
+Takimi me arkitektin për rinovimin e kuzhinës do të bëhet pas tri ditësh, në orën tre pasdite.	2017-06-30T15:00:00	2017-06-30T15:01:00	Takimi me arkitektin për rinovimin e kuzhinës do të bëhet	
 Dy ditë para Pashkëve, gjyshja ime do të pjekë bukë misri për gjithë lagjen.	2017-06-25T13:04:00	2017-06-26T13:04:00	Pashkëve, gjyshja ime do të pjekë bukë misri për gjithë lagjen	wrong?
 Dy ditë para Pashkëve, gjyshja ime do të pjekë bukë me susam për të gjithë fqinjët e lagjes.	2017-06-25T13:04:00	2017-06-26T13:04:00	Pashkëve, gjyshja ime do të pjekë bukë me susam për të gjithë fqinjët e lagjes	wrong?
 Në kopsht kemi mbjellë shtatë pemë molle këtë pranverë.	2017-03-01T00:00:00	2017-06-01T00:00:00	Në kopsht kemi mbjellë shtatë pemë molle	wrong?

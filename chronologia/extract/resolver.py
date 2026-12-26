@@ -494,7 +494,7 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         if hour == 0:
             if not _daypart_wraps_midnight(name):
                 return None
-        elif is_pm_daypart != (hour >= 12):
+        elif is_pm_daypart != (hour >= 12) and not _small_night_hour(name, hour):
             return None
         new_hour = hour
     else:

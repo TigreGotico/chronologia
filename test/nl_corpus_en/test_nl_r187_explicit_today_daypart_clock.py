@@ -92,6 +92,13 @@ def test_unambiguous_forms_unaffected(text, hour):
     assert r.remainder == ""
 
 
+def test_a_small_hour_with_am_is_in_the_night_to_come():
+    r = _p("tonight at 2 am")
+    s = r.span.start
+    assert (s.year, s.month, s.day, s.hour, r.remainder) == (2026, 8, TODAY + 1, 2, "")
+    assert _p("tonight at 9 am") is None
+
+
 def test_bare_non_explicit_daypart_takes_the_next_such_time():
     """"evening at 3" (no "this"/"tonight") at 10:00 is 15:00 the same day,
     the next time that matches; at 16:00 it is 15:00 the next day."""

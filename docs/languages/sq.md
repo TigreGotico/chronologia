@@ -38,6 +38,10 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Day parts** take their bands from the CLDR 47 supplemental day-period rule set for `sq` (morning 04:00-09:00 and 09:00-12:00, afternoon 12:00-18:00, evening 18:00-24:00, night 00:00-04:00) and their surfaces from the wide day-period names.
 
+After an hour, `e` links the day part in the nominative and `të` after a preposition: `ora 8 e mëngjesit`, `në orën 8 të mëngjesit`. The adverbs `paradite` and `pasdite` and the phrases `në mëngjes` and `në mbrëmje` also follow an hour. The forms with `të`, and `në orën`, come from the Peace Corps Albania course (1992, ERIC ED402763) and from sentences of the Albanian Wikipedia.
+
+`sonte` is "tonight" (Wiktionary, `sonte`). It takes the evening and the small hours after it, 18:00-04:00, so `sonte në orën 9` is 21:00 and `sonte në orën 2` is 02:00 of the next day.
+
 **The hour word licenses a bare hour.** `ora tetë` is eight o'clock. A bare `tetë` names no time. This is what keeps a stray numeral after any noun from becoming a clock reading.
 
 ## Weaker provenance
@@ -119,6 +123,12 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> span, rest = extract_timespan('7 e 25 e mëngjesit', "sq", datetime(2017, 6, 27, 0, 5))
     >>> span.start_datetime.isoformat(), rest
     ('2017-06-27T07:25:00', '')
+    >>> span, rest = extract_timespan('në orën 8 të mëngjesit', "sq", datetime(2017, 6, 27, 0, 5))
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-27T08:00:00', '')
+    >>> span, rest = extract_timespan('sonte në orën 2', "sq", datetime(2017, 6, 27, 13, 4))
+    >>> span.start_datetime.isoformat(), rest
+    ('2017-06-28T02:00:00', '')
     >>> anchor = datetime(2017, 6, 27, 13, 4)
     >>> extract_timespan('njëqind', "sq", anchor) is None
     True
