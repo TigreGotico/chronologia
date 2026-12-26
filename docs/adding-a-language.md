@@ -195,6 +195,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_hour_ending.voc` | (optional, with `clause_counted_meridiem.voc`) the endings of an hour said as an ordinal. Ukrainian `у` in `на шосту ранку` |
 | `clause_zone_word.voc` | (optional, with `clause_counted_meridiem.voc`) the prepositions and words that can name a time zone, such as Russian `по` in `по Киеву` and `времени`. The zone is not read, so an hour of that order gives no clock when the text holds one of them anywhere |
 | `clause_unread_day.voc` | (optional, with `clause_counted_meridiem.voc`) the words for a day that no other file reads, such as Russian `среде` in `к среде`. An hour of that order beside one of them gives no clock, because it is not today |
+| `clause_hour_lead.voc` | (optional) prepositions joined to the article of an hour. The number after one is an hour when a date follows it: Italian `dalle 9 del 5 giugno alle 11`. A form that also opens a day stands with its hour: `dall una`, because `dall'8 giugno` is a day |
 | `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). The number after them is then no part of a length: `extract_duration` reads *klokken er fem en halv time* as 30 minutes, not five and a half hours. The file does not make the clock itself read |
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 
