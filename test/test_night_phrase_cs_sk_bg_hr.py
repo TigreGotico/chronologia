@@ -228,6 +228,8 @@ def test_a_range_of_night_hours(lang, text, start, end):
     for hours, start, end in [((9, 5), at(28, 9), at(28, 17, 1)),
                               ((10, 12), at(28, 10), at(28, 12, 1))]
 ] + [
+    ("pt", "das 9 às 5", at(28, 9), at(28, 17, 1)),
+    ("pt", "das 10 às 12", at(28, 10), at(28, 12, 1)),
     ("hr", "u petak od 10 do 2", at(30, 10), at(30, 14, 1)),
     ("hr", "otvoreno od 9 do 5, nedjeljom zatvoreno", at(27, 9), at(27, 17, 1)),
 ])
