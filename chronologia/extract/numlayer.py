@@ -44,7 +44,7 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "fi": "fi", "hu": "hu", "eu": "eu", "tr": "tr", "az": "az", "an": "an", "ast": "ast",
                 "mwl": "mwl", "oc": "oc", "ro": "ro", "bg": "bg", "cs": "cs", "hr": "hr",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
-                "bn": "bn", "mwr": "mwr", "hi": "hi", "ko": "ko"}
+                "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko"}
 
 _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 
@@ -366,6 +366,132 @@ def withhold_split_counts(tokens: Tuple[Token, ...], units: Collection[str],
             out.extend(tokens[i:mid])
             i = mid
     return tuple(out)
+
+
+# The slots that a word gives a spelled number.  A slot is the largest number
+# that fits it.
+#: A count or a rank: "ba ngày", "thứ hai".
+COUNT = float("inf")
+YEAR, MONTH, DAY, CLOCK = 9999, 12, 31, 59
+#: A count of days, weeks, months or centuries, and a count of hours, minutes
+#: or seconds.  Nobody counts more of them, so "hai triệu tuần này" is an amount
+#: and this week, but a lamp lasts "một trăm nghìn giờ".
+BIG_COUNT, CLOCK_UNIT_COUNT = 99_999, 999_999
+#: No slot: the "ngày" of "ngày mai" (tomorrow) counts nothing.
+VETO = -1
+#: No slot, but the range of the years: a number that no word takes is a year
+#: in this range at the end of a text.  A round thousand there is an amount.
+YEARS = range(1000, 3000)
+#: Nobody dates a thing by 1,000 weeks or months, or by 10,000 smaller units,
+#: so a larger number beside "last week" is an amount: "hai triệu tuần trước".
+PERIOD_LIMIT, UNIT_LIMIT = 1000, 10000
+#: A unit word that also opens a date ("ngày ba", the third) counts fewer than
+#: 100 when a number follows it: "hai ngày ba giờ" is a length, and "năm trăm
+#: ngày ba tháng năm" is an amount and a date.
+OPENING_LIMIT = 100
+
+
+@dataclass(frozen=True)
+class Takers:
+    """The words of a language that take a spelled number, for
+    :func:`numbers_in_place`.  A key is one word or a phrase of two, and its
+    value is a slot: :data:`COUNT`, :data:`DAY`, :data:`VETO`."""
+
+    #: The words that stand before their number: "năm" (the year), "lúc".
+    before: Mapping[str, float]
+    #: The words that stand after their number: "ngày" in "ba ngày".
+    after: Mapping[str, float]
+    #: The month names.  A day stands on either side, and a year behind.
+    months: Collection[str]
+    #: The slot of a word of ``after`` when a direction word follows it.
+    before_direction: Mapping[str, float] = field(default_factory=dict)
+    #: The direction words: "trước", "sau".
+    directions: Collection[str] = frozenset()
+    #: The words of ``after`` that also open a date: "ngày ba", the third.
+    date_openers: Collection[str] = frozenset()
+
+
+def limit_after(tokens: Tuple[Token, ...], end: int, takers: Takers) -> float:
+    """The largest number that the words at ``end`` take, or :data:`VETO`."""
+    if end == len(tokens):
+        return VETO
+    word = tokens[end].text
+    nxt = tokens[end + 1] if end + 1 < len(tokens) else None
+    if nxt is not None:
+        phrase = f"{word} {nxt.text}"
+        if phrase in takers.months:
+            return DAY
+        if phrase in takers.after:
+            return takers.after[phrase]
+    if word in takers.months:
+        return DAY
+    limit = takers.after.get(word, VETO)
+    if nxt is not None and limit > 0:
+        if nxt.text in takers.directions:
+            return min(limit, takers.before_direction.get(word, limit))
+        if (word in takers.date_openers
+                and (nxt.is_number or nxt.mention is not None
+                     or nxt.text in takers.before)):
+            return min(limit, OPENING_LIMIT - 1)
+    return limit
+
+
+def one_word(run: Tuple[Token, ...]) -> Token:
+    """One word token over ``run``, which binds no slot."""
+    last = run[-1]
+    return replace(run[0], text=" ".join(t.text for t in run),
+                   raw=" ".join(t.raw for t in run), is_number=False,
+                   value=None, mention=None, char_end=last.char_end,
+                   trailing_currency=last.trailing_currency,
+                   trailing_symbol=last.trailing_symbol,
+                   trailing_percent=last.trailing_percent)
+
+
+def numbers_in_place(tokens: Tuple[Token, ...], takers: Takers
+                     ) -> Tuple[Token, ...]:
+    """Keep the mentions that a word beside them takes, and make every other
+    mention one word.
+
+    A numeral is words until the word beside it takes a number: a unit, a
+    month, the year word.  The one word binds no slot, so no part of an amount
+    counts the unit after it: "trả một triệu rưỡi | ba ngày trước".  A number
+    that is the whole text stays one.  A number that ends the text can be a
+    year, and a round thousand there is an amount.  A run of digits is no
+    mention, so it stays as the tokenizer read it.
+    """
+    out = []
+    i, n = 0, len(tokens)
+    while i < n:
+        m = tokens[i].mention
+        if m is None:
+            out.append(tokens[i])
+            i += 1
+            continue
+        end = mention_end(tokens, i)
+        run, value = tokens[i:end], mention_number(m)
+        before = run[0].before
+        if before is None:
+            before = tuple(t.text for t in tokens[max(0, i - 2):i])
+        if m.kind is Kind.ORDINAL and run[0].text in takers.before:
+            # the mention of an ordinal holds its marker: "thứ hai"
+            limit = takers.before[run[0].text]
+        else:
+            words = (before[-1], " ".join(before[-2:])) if before else ()
+            limit = max((takers.before.get(w, VETO) for w in words),
+                        default=VETO)
+            if any(w in takers.months for w in words):
+                limit = max(limit, DAY if value < 1000 else YEAR)
+        limit = max(limit, limit_after(tokens, end, takers))
+        if end - i > 1:
+            # the word can be in the mention: the half of "hai rưỡi", 2:30
+            limit = max(limit, takers.after.get(run[-1].text, VETO))
+        alone = end == n and (not i or value in YEARS and value % 1000)
+        if value <= limit or alone:
+            out.extend(run)
+        else:
+            out.append(one_word(run))
+        i = end
+    return reindex(tuple(out))
 
 
 @dataclass(frozen=True)
