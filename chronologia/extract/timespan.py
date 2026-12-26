@@ -700,32 +700,33 @@ def _with_lead(got, prefix, lead_tok):
 
 
 def _day_before_range(text, prefix_tok, engine, anchor):
-    """The day that the words right before a range's lead name, or ``None``.
+    """The day that the words right before a range's lead name.
 
     "monday between 10 and 11 am", "demain entre 10h et 11h": the words before
     the lead read as one whole calendar day that ends right at the lead.  The
-    result is ``(midnight of that day, the tokens that name it, the tokens
-    before them)``.  The words that open the day fold as they do for any
-    date (:func:`_fold_date_article`): "on monday" takes its "on", and the "on"
-    of "turn the lights on tomorrow" stays with the verb."""
-    if not prefix_tok:
-        return None
+    result is ``(day, last)``: ``day`` is ``None`` or ``(midnight of that day,
+    the tokens that name it, the tokens before them)``, and ``last`` is the
+    offset where the first date of ``prefix_tok`` ends.  The words that open
+    the day fold as they do for any date (:func:`_fold_date_article`): "on
+    monday" takes its "on", and the "on" of "turn the lights on tomorrow"
+    stays with the verb."""
     folded = fold_tokens(tuple(prefix_tok), engine.spec, text)
     core = _resolve_core(folded, engine, anchor, text)
     if core is None:
-        return None
+        return None, None
     span, consumed = core
+    last = max(t.char_end for t in folded if t.index in consumed)
     start, end = span.start_datetime, span.end_datetime
     if (start is None or end is None or end - start != timedelta(days=1)
             or (start.hour, start.minute, start.second) != (0, 0, 0)):
-        return None
+        return None, last
     consumed = _fold_day_label(folded, consumed, engine.spec)
     consumed = _fold_date_article(folded, consumed, engine.spec, span)
     claimed = [p for p, t in enumerate(folded) if t.index in consumed]
     # the day ends at the lead, and no other word sits inside it
     if not claimed or claimed != list(range(claimed[0], len(folded))):
-        return None
-    return start, folded[claimed[0]:], folded[:claimed[0]]
+        return None, last
+    return (start, folded[claimed[0]:], folded[:claimed[0]]), last
 
 
 def _crosses_midnight(span):
@@ -872,6 +873,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     n = len(tokens)
     days = set(spec.named_days) - set(spec.meridiems)
     bands = {}      # a frame's band does not depend on the lead
+    by_words = {}   # and the same words read the same at each place
     for i in range(n):
         if not _match_conn_at(tokens, i, leads):
             continue
@@ -881,13 +883,17 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         for lo, hi in frames:
             if not any(lo <= m < hi for m in marks):
                 continue
+            after = lo > i
             if (lo, hi) not in bands:
-                bands[lo, hi] = _frame_band(text, tokens[lo:hi], engine,
-                                            anchor, lo > i)
+                words = (text[tokens[lo].char_start:tokens[hi - 1].char_end],
+                         after)
+                if words not in by_words:
+                    by_words[words] = _frame_band(
+                        text, tokens[lo:hi], engine, anchor, after)
+                bands[lo, hi] = by_words[words]
             band = bands[lo, hi]
             if band is None:
                 continue
-            after = lo > i
             # "at night tomorrow": the day after the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days
@@ -978,11 +984,25 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         + _conn_surfaces(spec, "until", ()) \
         + _conn_surfaces(spec, "to_clock", ()) \
         + _conn_surfaces(spec, "and", _RANGE_AND)
-    dated = None
-    for i in range(1, len(tokens)):
-        # the first range of the text is the one that is dated
-        if undated is not None and tokens[i].char_start >= undated[2][1]:
-            break
+    # the words near the first range: up to the next lead or clause mark
+    past = next((j for j, t in enumerate(tokens)
+                 if undated is not None and t.char_start >= undated[2][1]),
+                len(tokens))
+    end = next((j for j in range(past, len(tokens))
+                if tokens[j].break_before or _match_conn_at(tokens, j, leads)),
+               len(tokens))
+    # a date after the range is not part of it: the whole text reads it so
+    if past < end < len(tokens):
+        near = fold_tokens(tuple(tokens[past:end]), spec, text)
+        date = _resolve_core(near, engine, anchor, text)
+        if date is not None:
+            used = _fold_date_article(near, date[1], spec, date[0])
+            first = min(t.char_start for t in near if t.index in used)
+            end = next(j for j, t in enumerate(tokens)
+                       if t.char_end > first)
+    dated = known = None
+    # the first range of the text is the one that is dated
+    for i in range(1, past):
         k = _match_conn_at(tokens, i, leads)
         # a lead such as "de" is common in prose, and the day before it is
         # costly to read: a clock and a joint must follow
@@ -1000,25 +1020,30 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                        tuple(tokens[i + k:i + k + _CLOCK_LEAD_WORDS]),
                        spec, text)):
             continue
-        day = _day_before_range(text, tokens[:i], engine, anchor)
+        day, date_end = _day_before_range(text, tokens[:i], engine, anchor)
+        # the first date of the text is the one that is read, and it is
+        # complete when the words up to one more lead add nothing to it
+        if date_end is not None and date_end == known:
+            break
+        known = date_end
         if day is None:
             continue
         start, used, rest = day
-        alone = None
-        if undated is not None and undated[2][0] == tokens[i].char_start:
-            head = render_remainder(text, list(tokens[:i]))
-            if undated[1].startswith(head):
-                alone = (undated[0], undated[1][len(head):].strip(),
-                         *undated[2:])
-        got = _range_on_day(text, tokens[i:], engine, anchor, start,
-                            scale_mode, alone, memo)
+        got = _range_on_day(text, tokens[i:end], engine, anchor, start,
+                            scale_mode, memo)
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
         # lead word in the name of its day
         dated = None
         if got is not None and _is_clock_pair(text, tokens[i:], got, spec):
             span, rem, ext, left, right = got
             before = render_remainder(text, list(rest))
-            dated = (span, (before + " " + rem).strip(),
+            if end < len(tokens):
+                a, b = tokens[end - 1], tokens[end]
+                # an unread word before the cut keeps its comma
+                unread = rem.endswith(text[a.char_start:a.char_end])
+                rem += (text[a.char_end:b.char_start] if unread else " ") \
+                    + render_remainder(text, list(tokens[end:]))
+            dated = (span, f"{before} {rem.strip()}".strip(),
                      join_extents(ext, consumed_extent(used)), left, right)
     return dated
 
@@ -1049,13 +1074,11 @@ def _is_clock_pair(text, tokens, got, spec):
             or any(not t.is_number and t.text not in joints for t in inside))
 
 
-def _range_on_day(text, tokens, engine, anchor, start, scale_mode, alone=None,
-                  memo=None):
+def _range_on_day(text, tokens, engine, anchor, start, scale_mode, memo=None):
     """The range that opens ``tokens`` read on the day that begins at
-    ``start``, or ``None`` when an end has a day of its own.  ``alone`` is its
-    reading on the anchor's day, when known."""
-    alone = alone or _extract_undated_range(text, tokens, engine, anchor,
-                                            scale_mode, memo)
+    ``start``, or ``None`` when an end has a day of its own."""
+    alone = _extract_undated_range(text, tokens, engine, anchor, scale_mode,
+                                   memo)
     if alone is None or alone[2][0] != tokens[0].char_start:
         return None
     spec = engine.spec
@@ -2223,7 +2246,7 @@ def _clock_head(sub, spec):
 def _names_part_of_today(tokens, spec):
     """Whether ``tokens`` name a part of today: "tonight", "this evening", sv
     "i kväll"."""
-    today = spec.daypart_today_words | set(spec.connectors.get("tonight", ()))
+    today = spec.daypart_today_words | spec.tonight_words
     # the "i" of "i dag"
     openers = {d.split()[0] for d in spec.named_days if len(d.split()) == 2} \
         | {w for w, shift in spec.rel_markers.items() if shift == 0}
@@ -5197,7 +5220,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         _rel, _word = _dp.slots.get("REL_MARKER"), _dp.slots["DAYPART"].text
         _own_night = _beside(_clk, _dp, ("at", "in", "article")) or (
             _beside(_dp, _clk)
-            and (_word in spec.connectors.get("tonight", ())
+            and (_word in spec.tonight_words
                  or _word in spec.daypart_today_words
                  or _rel is not None and spec.rel_markers.get(_rel.text) == 0
                  or any(_beside(d, _dp) for d, _ in eff_dates)))

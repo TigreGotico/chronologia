@@ -38,7 +38,8 @@ from typing import Callable, Optional, Tuple, Union
 
 _log = logging.getLogger(__name__)
 
-from chronologia.astrodate import AstroDate, DateSpan, is_leap_year
+from chronologia.astrodate import (AstroDate, DateSpan, MAX_YEAR_DIGITS,
+                                   is_leap_year)
 from chronologia.calendars import (CALENDARS, Calendar, gregorian_to_jdn,
                                         jdn_to_gregorian)
 from chronologia.resolution import DateTimeResolution
@@ -461,6 +462,21 @@ _BP_EPOCH_YEAR = 1950
 _MEAN_YEAR_DAYS = Decimal("365.2425")
 
 
+def _decimal(value: Union[int, float, str, Decimal], what: str) -> Decimal:
+    """``value`` as a finite Decimal with at most ``MAX_YEAR_DIGITS`` digits
+    before the decimal point and as many after it."""
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ValueError(f"invalid {what} value {value!r}: not a number") from exc
+    if not number.is_finite():
+        raise ValueError(f"invalid {what} value {value!r}: must be finite")
+    if max(number.adjusted() + 1, -int(number.as_tuple().exponent)) > MAX_YEAR_DIGITS:
+        raise ValueError(f"invalid {what} value {str(value)[:40]!r}: "
+                         f"more than {MAX_YEAR_DIGITS} digits")
+    return number
+
+
 def _astrodate_years_before_present(years_before: Decimal) -> AstroDate:
     """The :class:`AstroDate` ``years_before`` years before AD 1950.
 
@@ -505,15 +521,7 @@ def resolve_bp(value: Union[int, float, str, Decimal], unit: str = "a"
     if unit not in _BP_UNITS:
         raise ValueError(f"unknown BP unit {unit!r}; expected one of "
                          f"{sorted(_BP_UNITS)}")
-    # value is documented as acceptable as a str, so a malformed literal
-    # ("abc") or a non-finite float (nan/inf) must be a clean ValueError, not
-    # the raw decimal.InvalidOperation (an ArithmeticError) / int() leak.
-    try:
-        dval = Decimal(str(value))
-    except InvalidOperation as exc:
-        raise ValueError(f"invalid BP value {value!r}: not a number") from exc
-    if not dval.is_finite():
-        raise ValueError(f"invalid BP value {value!r}: must be finite")
+    dval = _decimal(value, "BP")
     mult = _BP_UNITS[unit]
     years_before = dval * mult
     precision_years = Decimal(1).scaleb(int(dval.as_tuple().exponent)) * mult
