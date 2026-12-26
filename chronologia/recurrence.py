@@ -32,7 +32,8 @@ from dataclasses import dataclass
 from datetime import date as _date, datetime as _datetime, timedelta
 from typing import Any, Dict, Iterator, Optional, Tuple, Union
 
-from chronologia.astrodate import AstroDate, DateSpan, is_leap_year
+from chronologia.astrodate import (AstroDate, DateSpan, _days_in_month,
+                                   is_leap_year)
 from chronologia.calendars import (gregorian_to_jdn, iso_week_from_jdn,
                                    jdn_to_gregorian)
 
@@ -52,7 +53,6 @@ WEEKDAYS = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
 _WD_CODE = {v: k for k, v in WEEKDAYS.items()}
 _FREQS = ("DAILY", "WEEKLY", "MONTHLY", "YEARLY")
 _SUBDAY_FREQS = ("SECONDLY", "MINUTELY", "HOURLY")
-_MONTH_LEN = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 
 # A leap-day yearly rule skips three years in four, so empty periods are
 # normal; an impossible rule (BYMONTH=2;BYMONTHDAY=30) never hits.  This bound
@@ -81,12 +81,6 @@ _MAX_MONTH_DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 # --------------------------------------------------------------------------
 # Small JDN helpers (Monday == 0 weekday convention, matching AstroDate).
 # --------------------------------------------------------------------------
-def _days_in_month(year: int, month: int) -> int:
-    if month == 2 and is_leap_year(year):
-        return 29
-    return _MONTH_LEN[month - 1]
-
-
 def _weekday(jdn: int) -> int:
     """Monday == 0 .. Sunday == 6 (JDN 0 was a Monday)."""
     return jdn % 7

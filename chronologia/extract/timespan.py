@@ -4272,10 +4272,7 @@ def _apart(a, b) -> bool:
 def _is_whole_duration(text: str, lang: str) -> bool:
     """True when the duration reader consumes the text with nothing left."""
     from .nseries import extract_duration
-    try:
-        got = extract_duration(text, lang)
-    except Exception:
-        return False
+    got = extract_duration(text, lang)
     return bool(got and got.duration and not got.remainder.strip())
 
 

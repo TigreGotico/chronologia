@@ -14,10 +14,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Callable, List, Optional, Tuple
 
-from chronologia.astrodate import AstroDate, DateSpan
+from chronologia.astrodate import AstroDate, DateSpan, _days_in_month
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, _WEEK_START,
-                                              _astro_is_leap,
                                               _day_span, _midnight, _week_span,
                                               ends_named_day)
 
@@ -38,18 +37,12 @@ def _gap_words(spec: LangSpec) -> frozenset:
             | frozenset(spec.connectors.get("of", ())))
 
 
-def _astro_days_in_month(year: int, month: int) -> int:
-    if month == 2 and _astro_is_leap(year):
-        return 29
-    return (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
-
-
 def _astro_add_months(start: AstroDate, months: int) -> AstroDate:
     """``start`` plus whole months in AstroDate space (stdlib datetime overruns BC years)."""
     total = start.month - 1 + months
     year = start.year + total // 12
     month = total % 12 + 1
-    day = min(start.day, _astro_days_in_month(year, month))
+    day = min(start.day, _days_in_month(year, month))
     return start.replace(year=year, month=month, day=day)
 
 
