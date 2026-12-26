@@ -621,10 +621,13 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
 
     def _hour_before_fraction(number, fraction):
         # "a las cinco, media hora" and "a las cinco media hora" are half an
-        # hour.  With no comma, "a tres cuartos de hora" and "klockan tre kvart
-        # timme" count the fraction: it is a plural, or a part of the unit.
+        # hour.  With no comma, a plural of the fraction or of its unit makes
+        # the number a count ("a tres cuartos de hora", "à trois demi-heures"),
+        # and so does a part of the unit ("klockan tre kvart timme").
+        unit = tokens[fraction.index + 1].text if fraction.index + 1 < n else None
         return fraction.break_before or (
             fraction.text not in plural_fractions
+            and unit not in plurals
             and number.value * fracs[fraction.text] >= 1
             and number.index > 0
             and tokens[number.index - 1].text in at_words)

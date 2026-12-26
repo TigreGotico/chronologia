@@ -79,6 +79,59 @@ def test_after_a_space(lang, clock, length, minutes):
     ("nl", "drie kwart uur", 45),
     ("cs", "pět půl hodin", 150),
     ("en", "two and a half hours", 150),
+    # the plural unit makes the number a count: "reduce to", "extend by"
+    ("en", "keep it at five quarter hours", 75),
+    ("fr", "réduis la séance à trois demi-heures", 90),
+    ("fr", "la pause passe à deux demi-heures", 60),
+    ("de", "verlängere den Timer um fünf viertel Stunden", 75),
+    ("cs", "zkrať to o pět půl hodin", 150),
+    ("cs", "prodluž to o pět čtvrt hodin", 75),
+    ("sk", "skráť to o päť pol hodín", 150),
+    ("sk", "predĺž to o päť štvrť hodín", 75),
+    ("pl", "przedłuż o pięć pół godzin", 150),
+    ("es", "reduce a cinco cuartos de hora", 75),
+    ("sv", "korta ner till två halva timmar", 60),
+    ("da", "forlæng med fem kvart timer", 75),
+    ("nb", "forkort til to halve timer", 60),
+    ("hu", "hosszabbítsd öt negyed órával", 75),
+    ("hr", "produži za pet četvrt sata", 75),
 ])
 def test_a_count_of_the_fraction(lang, text, minutes):
     assert extract_duration(text, lang).duration == timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("fr", "à cinq heures demi-heure"),
+    ("fr", "à cinq, demi-heure"),
+    ("de", "um fünf, halbe Stunde"),
+    ("de", "um fünf halbe Stunde"),
+])
+def test_half_an_hour_beside_a_plural_hour(lang, text):
+    assert extract_duration(text, lang).duration == timedelta(minutes=30)
+
+
+ISSUE = "https://github.com/TigreGotico/chronologia/issues/2174"
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
+@pytest.mark.parametrize("lang, text, minutes", [
+    ("en", "two half hours", 60),
+    ("de", "2 halbe Stunden", 60),
+    ("nl", "twee halve uren", 60),
+    ("es", "dos medias horas", 60),
+    ("it", "due mezze ore", 60),
+    ("pt", "duas meias horas", 60),
+    ("lt", "5 valandą, pusė valandos", 30),
+    ("lv", "plkst. 5 puse stundas", 30),
+    ("eu", "bostetan, ordu erdi", 30),
+    ("ms", "pukul 5 separuh jam", 30),
+    ("kab", "yiwet n ssaɛa d wezgen", 90),
+])
+def test_a_length_that_is_not_read(lang, text, minutes):
+    found = extract_duration(text, lang)
+    assert found is not None and found.duration == timedelta(minutes=minutes)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
+def test_half_past_five_of_the_clock_is_no_length():
+    assert extract_duration("ɣef lxemsa u nnefṣ n ssaɛa", "kab") is None
