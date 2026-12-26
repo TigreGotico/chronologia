@@ -51,7 +51,7 @@ span, _ = extract_timespan("from monday 9am to friday 10am", "en",
 print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
 ```
 
-Give each weekday its own clock. "monday to friday 9 to 5" does not read as the hours of five days. The Danish "fra i morgen kl. 9 til fredag kl. 17" loses the Friday ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
+Give each weekday its own clock. "monday to friday from 9 to 5" gives the whole five days, and "from 9 to 5" stays in the remainder. The hours of each day belong to `extract_recurrence` ([#1425](https://github.com/TigreGotico/chronologia/issues/1425)). Without "from", "monday to friday 9 to 5" does not read as the hours of five days. The Danish "fra i morgen kl. 9 til fredag kl. 17" loses the Friday ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
 
 **The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
 

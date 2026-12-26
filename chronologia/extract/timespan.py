@@ -1007,9 +1007,42 @@ def _second_range(text, tokens, engine, anchor):
     return None
 
 
+def _hours_of_days(text, tokens, engine, anchor, scale_mode):
+    """Where the hours of a range of days start: "monday to friday | from 9 to
+    5".  The span is the range of days, and the hours stay in the remainder."""
+    spec = engine.spec
+    leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
+        + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+    for j in range(3, len(tokens) - 2):
+        k = _match_conn_at(tokens, j, leads)
+        if not k or j + k >= len(tokens):
+            continue
+        hour = tokens[j + k]
+        if not (hour.is_number or hour.mention is not None
+                or hour.text[:1].isdigit()
+                or hour.text in spec.clock_landmarks):
+            continue
+        days = _extract_undated_range(text, tokens[:j], engine, anchor,
+                                      scale_mode)
+        if (days is not None and days[2][1] == tokens[j - 1].char_end
+                and _is_whole_days(days[0])):
+            return j
+    return None
+
+
+def _is_whole_days(span):
+    """Whether ``span`` is more than one whole day."""
+    start, end = span.start_datetime, span.end_datetime
+    return (start is not None and end is not None
+            and start.time() == end.time() == datetime.min.time()
+            and end - start > timedelta(days=1))
+
+
 def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     """The range of ``tokens``, on the day that frames it."""
     cut = _second_range(text, tokens, engine, anchor)
+    if cut is None:
+        cut = _hours_of_days(text, tokens, engine, anchor, scale_mode)
     if cut is not None:
         got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
         if got is not None:
