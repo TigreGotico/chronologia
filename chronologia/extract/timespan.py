@@ -5391,7 +5391,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                        for w in spec.connectors.get(key, ())
                        if w not in at_words}
         said = set(re.findall(r"[\w'’]+", text.lower()))
-        if not said & range_words:
+        lo, hi = clocks[0][0].span
+        # fr "à 21h et le 6 juin": the clock read the 6 as its minutes
+        took_day = (hi < len(tokens) and tokens[hi].text in spec.months
+                    and sum(t.is_number for t in tokens[lo:hi]) > 1)
+        if not (took_day or said & range_words):
             parts = sorted((*clocks, *dates, *dayparts),
                            key=lambda part: part[0].span)
             group = parts[:1]

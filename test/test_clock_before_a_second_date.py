@@ -105,6 +105,14 @@ def test_a_named_day_keeps_its_clock(lang, text, start):
     _is_clock(extract_timespan(text, lang, ANCHOR), start)
 
 
+@pytest.mark.parametrize("lang,text,day", [
+    ("fr", "concert le 5 juin à 21h et le 6 juin", 5),
+    ("it", "domani alle 9 e l'8 giugno", 2),
+])
+def test_the_day_of_the_second_date_is_no_minute(lang, text, day):
+    _is_day(extract_timespan(text, lang, ANCHOR), day)
+
+
 def test_a_year_belongs_to_its_date():
     _is_clock(extract_timespan("at 9pm on june 5, 2027 and june 6, 2028", "en", ANCHOR),
               datetime(2027, 6, 5, 21))
