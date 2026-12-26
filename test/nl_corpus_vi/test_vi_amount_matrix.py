@@ -11,7 +11,7 @@ import pytest
 
 from chronologia import extract_duration
 
-from ._corpus import ANCHOR, parse, remainder, start
+from ._corpus import ANCHOR, AstroDate, parse, remainder, start
 
 AMOUNTS = ("hai triệu", "hai triệu rưỡi", "hai triệu tư", "hai triệu mốt", "1,5 triệu", "2 triệu", "800 nghìn",
            "tám trăm nghìn", "hai triệu ba trăm nghìn", "hai triệu ba", "ba trăm")
@@ -145,16 +145,22 @@ def test_a_clock_minute_with_no_minute_word_is_left_over():
 
 @pytest.mark.parametrize("text", [
     "trả hai triệu tuần này", "trả năm triệu tuần này", "trả ba triệu tuần tới",
-    "giá vàng tám mươi triệu tuần này", "trả hai triệu tháng này", "một triệu tháng"])
-def test_a_million_counts_no_weeks_and_no_months(text):
+    "giá vàng tám mươi triệu tuần này", "trả hai triệu tháng này", "một triệu tháng",
+    "trả hai triệu ngày hôm qua", "nộp mười triệu ngày hôm nay", "trả năm triệu giờ này",
+    "hai triệu ngày"])
+def test_a_million_counts_only_years(text):
     """"paid two million this week" has no length."""
     assert extract_duration(text, "vi", anchor=ANCHOR) is None
 
 
 @pytest.mark.parametrize("text,days", [
-    ("một nghìn tuần", 7000), ("mười nghìn tuần", 70000),
+    ("mười nghìn ngày", 10000), ("một nghìn tuần", 7000), ("mười nghìn tuần", 70000),
     ("chín trăm nghìn tuần", 6300000),
     # 1000 months are 83 years and 4 months
     ("một nghìn tháng", (date(2100, 10, 27) - date(2017, 6, 27)).days)])
-def test_thousands_of_weeks_and_months_are_a_length(text, days):
+def test_thousands_of_a_unit_are_a_length(text, days):
     assert extract_duration(text, "vi", anchor=ANCHOR).duration.days == days
+
+
+def test_two_million_yesterday_is_yesterday():
+    assert start("trả hai triệu ngày hôm qua") == AstroDate(2017, 6, 26)

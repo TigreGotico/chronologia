@@ -37,8 +37,8 @@ from numtag import spell
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import numeric, reindex, run_extent
-from chronologia.extract.numlayer import (CLOCK, COUNT, DAY, MONTH,
-                                          PERIOD_COUNT, PERIOD_LIMIT,
+from chronologia.extract.numlayer import (BIG_COUNT, CLOCK, COUNT, DAY,
+                                          MONTH, PERIOD_LIMIT,
                                           UNIT_LIMIT, VETO, YEAR, Claims,
                                           DateWords, Takers, count_words, fold,
                                           locale_words, mention_end,
@@ -80,8 +80,8 @@ _TAKERS = Takers(
         **dict.fromkeys(locale_words("vi", "clock_dir_"), CLOCK),  # kém mười
     },
     after={
-        **dict.fromkeys(_UNITS, COUNT),                  # ba ngày
-        _WEEK: PERIOD_COUNT, _MONTH: PERIOD_COUNT,       # một nghìn tuần
+        **dict.fromkeys(_UNITS, BIG_COUNT),              # một nghìn tuần
+        _YEAR: COUNT,                                    # hai triệu năm
         **dict.fromkeys(locale_words("vi", "named_day_"), VETO),  # ngày mai
         **dict.fromkeys(_WORDS.fractions, CLOCK),        # hai rưỡi
         **dict.fromkeys(_BC, YEAR),                      # trước công nguyên
