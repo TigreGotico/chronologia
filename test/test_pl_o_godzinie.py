@@ -20,6 +20,24 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
     ("w piątek o godzinie 9 rano", datetime(2017, 6, 30, 9), ""),
     ("jutro o godzinie dwudziestej", datetime(2017, 6, 28, 20), ""),
     ("15 maja o godzinie 10", datetime(2018, 5, 15, 10), ""),
+    ("o godzinie 12 w południe", datetime(2017, 6, 28, 12), ""),
+    ("o 12 w południe", datetime(2017, 6, 28, 12), ""),
+    ("Pociąg odjeżdża o godzinie dwunastej w południe.",
+     datetime(2017, 6, 28, 12), "Pociąg odjeżdża"),
+    ("Spotkajmy się jutro o godzinie 12 w południe.",
+     datetime(2017, 6, 28, 12), "Spotkajmy się"),
+    ("jutro o 12 w południe", datetime(2017, 6, 28, 12), ""),
+    ("o godzinie 12 w południe w piątek", datetime(2017, 6, 30, 12), ""),
+    ("w piątek o dwunastej w południe", datetime(2017, 6, 30, 12), ""),
+    ("Zadzwoń w piątek w południe.", datetime(2017, 6, 30, 12), "Zadzwoń"),
+    ("w południe", datetime(2017, 6, 28, 12), ""),
+    ("Uroczystość odbędzie się o godzinie 9 dnia 15 maja.",
+     datetime(2018, 5, 15, 9), "Uroczystość odbędzie się"),
+    ("o 9 dnia 15 maja", datetime(2018, 5, 15, 9), ""),
+    ("dnia 15 maja o godzinie 10", datetime(2018, 5, 15, 10), ""),
+    pytest.param("jutro w południe o godzinie 12", datetime(2017, 6, 28, 12), "",
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+                     "https://github.com/TigreGotico/chronologia/issues/2195"))),
     # 11135195
     ("Czy ty kończysz zwykle pracę o godzinie 17:30?",
      datetime(2017, 6, 27, 17, 30), "Czy ty kończysz zwykle pracę"),
@@ -35,6 +53,13 @@ def test_o_godzinie_opens_a_clock(text, start, left):
     assert found.span.start_datetime == start
     assert found.span.end_datetime == start + timedelta(minutes=1)
     assert found.remainder == left
+
+
+def test_a_clock_beside_next_week_is_left_over():
+    found = extract_timespan("o godzinie 10 w przyszłym tygodniu", "pl", ANCHOR)
+    assert found.span.start_datetime == datetime(2017, 7, 3)
+    assert found.span.end_datetime == datetime(2017, 7, 10)
+    assert found.remainder == "o godzinie 10"
 
 
 @pytest.mark.parametrize("text", [
