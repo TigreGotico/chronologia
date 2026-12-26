@@ -14,10 +14,11 @@ from __future__ import annotations
 from typing import Tuple
 
 from chronologia.extract.model import Token
-from chronologia.extract.numlayer import (BIG_COUNT, COUNT, DAY, NUMBER, YEAR,
-                                          Claims, DateWords, Takers,
-                                          count_words, fold, locale_words,
-                                          mention_end, numbers_in_place)
+from chronologia.extract.numlayer import (BIG_COUNT, CLOCK_UNIT_COUNT, COUNT, DAY,
+                                          NUMBER, YEAR, Claims, DateWords,
+                                          Takers, count_words, fold,
+                                          locale_words, mention_end,
+                                          numbers_in_place)
 
 _WORDS = DateWords(lang="sw", fractions=frozenset(), counts=count_words("sw"))
 _HOUR = "saa"
@@ -27,6 +28,7 @@ _DAYPARTS = locale_words("sw", "daypart_")
 _TAKERS = Takers(
     before={
         **dict.fromkeys(locale_words("sw", "unit_"), BIG_COUNT),  # siku tatu
+        **dict.fromkeys(("saa", "dakika", "sekunde"), CLOCK_UNIT_COUNT),
         "miaka": COUNT, "mwaka": YEAR, "mwaka wa": YEAR,
         "tarehe": DAY,
         # tangu, hadi, mnamo, baada ya, kati ya

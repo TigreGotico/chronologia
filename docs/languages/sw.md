@@ -42,7 +42,7 @@ The relative pronoun agrees with the noun class of the unit it follows: `mwaka u
 
 **Ranges** open with `kutoka` or `tangu` and close with `hadi` or `mpaka`. `kati ya X na Y` is the between frame, with `na` joining the bounds.
 
-**Numerals** come from numtag. `na` joins a tens word to its unit, as in `ishirini na tano` for twenty-five. A number follows its unit: `miaka elfu mbili` is two thousand years. So a number with `mia`, `elfu`, `laki` or `milioni` that follows no unit, no month and no year word is an amount before other words, and stays in the remainder: `shilingi laki moja jana` is yesterday. A spelled year needs `mwaka` there: `nilihamia mwaka elfu mbili na kumi Mombasa` is 2010. 100,000 or more counts no unit except years. An ordinal counts nothing: `mwezi wa kumi` is no ten months. `mbili na nusu` after a unit is two and a half.
+**Numerals** come from numtag. `na` joins a tens word to its unit, as in `ishirini na tano` for twenty-five. A number follows its unit: `miaka elfu mbili` is two thousand years. So a number with `mia`, `elfu`, `laki` or `milioni` that follows no unit, no month and no year word is an amount before other words, and stays in the remainder: `shilingi laki moja jana` is yesterday. A spelled year needs `mwaka` there: `nilihamia mwaka elfu mbili na kumi Mombasa` is 2010. 100,000 or more counts no days, weeks or months, and 1,000,000 or more no hours, minutes or seconds. An ordinal counts nothing: `mwezi wa kumi` is no ten months. `mbili na nusu` after a unit is two and a half.
 
 ## What refuses
 

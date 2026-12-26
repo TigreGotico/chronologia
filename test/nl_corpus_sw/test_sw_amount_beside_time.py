@@ -47,7 +47,8 @@ def test_a_ranked_unit_is_no_length(text):
 
 
 @pytest.mark.parametrize("text,days", [
-    ("wiki elfu tisini", 630_000), ("wiki laki moja", None), ("siku laki moja", None), ("siku elfu tisini", 90_000)])
+    ("wiki elfu tisini", 630_000), ("wiki laki moja", None), ("siku laki moja", None), ("siku elfu tisini", 90_000),
+    ("saa laki moja", 4166), ("dakika laki tisa", 625), ("saa milioni mbili", None)])
 def test_the_largest_count_of_a_unit(text, days):
     length = extract_duration(text, "sw", anchor=ANCHOR)
     assert (length and length.duration.days) == days

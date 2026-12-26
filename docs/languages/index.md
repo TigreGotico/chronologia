@@ -124,7 +124,7 @@ python tools/language_support.py write
 | [Serbian](sr.md) | sr | sr | numfold_slavic | yes | yes | partial | partial | partial | partial | no | no | no |
 | [Slovak](sk.md) | sk | sk | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Slovenian](sl.md) | sl | sl | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Swahili](sw.md) | sw | sw | numfold_bantu | yes | yes | yes | yes | partial | partial | no | no | not measured |
+| [Swahili](sw.md) | sw | sw | numtag | yes | yes | yes | yes | partial | partial | no | no | not measured |
 | [Swedish](sv.md) | sv | sv | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Tamil](ta.md) | ta | ta | numfold_dravidian | yes | yes | partial | yes | no | partial | no | no | not measured |
 | [Thai](th.md) | th | th | numfold_thai | yes | yes | partial | yes | partial | partial | no | no | not measured |
