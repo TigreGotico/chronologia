@@ -46,6 +46,16 @@ def test_a_ranked_unit_is_no_length(text):
     assert reading(text) == (None, None)
 
 
+@pytest.mark.parametrize("text", ["siku ya kumi na mbili Desemba", "wiki ya tatu Machi"])
+def test_a_ranked_unit_before_a_month_is_no_length(text):
+    assert reading(text)[1] is None
+
+
+def test_an_amount_after_a_month_is_no_year():
+    span, rest = parse("Machi elfu tano")
+    assert (span.start.year, span.start.month, rest) == (2028, 3, "elfu tano")
+
+
 @pytest.mark.parametrize("text,days", [
     ("wiki elfu tisini", 630_000), ("wiki laki moja", None), ("siku laki moja", None), ("siku elfu tisini", 90_000),
     ("saa laki moja", 4166), ("dakika laki tisa", 625), ("saa milioni mbili", None)])

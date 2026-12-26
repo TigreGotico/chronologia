@@ -11,6 +11,7 @@ Source of the scale words: Wiktionary, Appendix:Swahili numbers
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Tuple
 
 from chronologia.extract.model import Token
@@ -39,6 +40,10 @@ _TAKERS = Takers(
     },
     after={},
     months=locale_words("sw", "month_"))
+#: The word that makes an ordinal of the number after it, in the noun classes
+#: of its noun: "siku ya tatu", "mwezi wa kumi".
+_CONNECTIVES = frozenset({"wa", "ya", "la", "cha", "za", "vya", "pa", "kwa",
+                          "mwa"})
 #: Nine, beside "tisa".
 _NINE = {"kenda": (9, False)}
 
@@ -56,7 +61,18 @@ def _clock_halves(tokens: Tuple[Token, ...]) -> Claims:
     return claimed, set(), {}
 
 
+def _connective_outside(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """``tokens`` with the connective before an ordinal as a word of its own,
+    so that "siku ya tatu Machi" has no number directly after its unit."""
+    return tuple(
+        replace(t, mention=None)
+        if (t.mention is not None and t.text in _CONNECTIVES
+            and not (i and tokens[i - 1].mention is t.mention)
+            and i + 1 < len(tokens) and tokens[i + 1].mention is t.mention)
+        else t for i, t in enumerate(tokens))
+
+
 def fold_sw(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The Swahili number fold."""
-    return fold(numbers_in_place(tokens, _TAKERS), _WORDS, extra=_clock_halves,
-                table=_NINE)
+    return fold(numbers_in_place(_connective_outside(tokens), _TAKERS), _WORDS,
+                extra=_clock_halves, table=_NINE)
