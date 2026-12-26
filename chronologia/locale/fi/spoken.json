@@ -1,0 +1,70 @@
+{
+ "source": [
+  "at: Kotus, Kielitoimiston ohjepankki, 'Ajanilmaukset: kellonajat' (Papers: Languages/Uralic/Finnish/kotus_kellonajat_merkinta_ja_taivutus.html), 'Kokous alkoi kello 9.15 ja loppui kello 11.15', 'Lähteekö viimeinen juna kello 0.05'. It gives the ablative for a whole and a half hour, 'kuudelta', 'puoli kahdeksalta', and refuses it for counted phrases ('viisitoista yli viideltä'). The writer has no ablative, because numtag spells none, and no reference work shows 'kello' with a phrase as the time of an event, so the phrases have no at form. Midnight and noon: Tatoeba 7106949, 'Tomi teloitetaan keskiyöllä', and 9669517, 'Hän tulee keskipäivällä'; Finnish Wikipedia, 'Keskiyö', 'osoittavat keskiyöllä ylöspäin', and 'Angelus', 'jota rukoillaan kuudelta aamulla, keskipäivällä ja kuudelta illalla'.",
+  "at date: Itkonen, Virittäjä, 'Yhdenmukaisuutta päiväyksiin' (Papers: Languages/Uralic/Finnish/itkonen_virittaja_yhdenmukaisuutta_paivayksiin.pdf), 'Puolustusvoimain lippujuhlaa vietetään 4. kesäkuuta', read 'neljäntenä kesäkuuta' or, in a more everyday style, 'neljäs kesäkuuta'. The writer gives the second reading, because numtag spells no essive. The weekday has the essive and the month the inessive: Tatoeba 10630474, 'Minulla on treffit perjantaina', and 8563308, 'Menemme vihille kesäkuussa'; Finnish Wikipedia, 'Irlanti perjantaina 5. kesäkuuta', 'julkaistiin kesäkuussa 2009', 'perusti vuonna 2009'; Tatoeba 10606088, 'Valmistuin vuonna 2013'. No source shows the nominative of a day with no month.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for fi.",
+  "Length of time: the unit nouns and their plural forms are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fi (Papers: Reference/Standards/cldr47_units_fi.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
+  "Date: the day is the nominative ordinal and the month the partitive. Terho Itkonen, 'Yhdenmukaisuutta päiväyksiin', Virittäjä, p. 98 (Papers: Languages/Uralic/Finnish/itkonen_virittaja_yhdenmukaisuutta_paivayksiin.pdf): '4. kesäkuuta 1961 (voidaan lukea joko »neljäntenä kesäkuuta» tai arkisemmassa tyylissä »neljäs kesäkuuta»)'. Kotus, Kielitoimiston ohjepankki, 'Ajanilmaukset: päiväys ja vuosiluku' (Papers: kotus_ajanilmaukset_paivays_ja_vuosiluku.html): '24.12. (luetaan asussa ”kahdeskymmenesneljäs kahdettatoista”', 'Suomenkielisissä teksteissä päiväykseen merkitään ensin päivä, sitten kuukausi ja vuosi'. The day takes the case that the caller gives, when numtag spells it, and the month stays in the partitive: the same Kotus page, '30:nteen (kolmanteenkymmenenteen) syyskuuta asti'. The year is one cardinal.",
+  "Month and weekday names: Unicode CLDR 47 ca-gregorian fi.json (Papers: Reference/Calendars/cldr47_ca_gregorian/fi.json), format wide months 'tammikuuta' ... 'joulukuuta' beside a day, stand-alone wide months 'tammikuu' ... 'joulukuu', stand-alone weekdays 'maanantai' ... 'sunnuntai' (the full pattern is 'cccc d. MMMM y').",
+  "The digits style: the hour and the minutes as cardinals, 'nolla' before the minutes 1 to 9 and the bare number for a whole hour. English Wikipedia, 'Date and time notation in Finland' (Papers: Languages/Uralic/Finnish/wikipedia_en_date_time_notation_finland.html; wiki tier): 06:05 'kuusi nolla viisi', 09:18 'yhdeksän kahdeksantoista', 13:30 'kolmetoista kolmekymmentä', 18:00 'kahdeksantoista'; uusikielemme.fi (Papers: uusikielemme_mita_kello_on.html; learner tier): 'kaksitoista nolla viisi'. Kotus, 'Ajanilmaukset: kellonajat' (Papers: kotus_kellonajat_merkinta_ja_taivutus.html) reads 15.45 as the two numbers: 'kello 15.45:een mennessä [viiteentoista neljäänkymmeneenviiteen mennessä]'. The hour 0 is 'nolla': the Wikipedia table reads 00:00 as 'nolla-nolla nolla-nolla', and Kotus writes the hour after midnight with one zero, 'kello 0.05'.",
+  "The phrase style: Kotus, 'Ajanilmaukset: kellonajat (viisi vaille tai vailla, viittä vaille tai vailla)' (Papers: kotus_kellonajat_vaille_vailla.html): 'viisi ~ viittä yli viisi ~ viiden', 'kaksikymmentä vaille kaksi'; the nominative of both numbers is one of the forms that the page calls equal. 'puoli' names the next hour: 'puoli kaksi' is 13:30 in the Wikipedia table. 'varttia yli yksitoista' is 11:15 in the same table, and 'varttia vaille' is the form of uusikielemme.fi ('Kello on varttia vailla kuusi').",
+  "Day periods: Unicode CLDR supplemental dayPeriods, locale fi (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml): morning1 05:00, morning2 10:00, afternoon1 12:00, evening1 18:00, night1 23:00 to 05:00; the words are the format wide day periods of ca-gregorian fi.json ('aamulla', 'aamupäivällä', 'iltapäivällä', 'illalla', 'yöllä'). They follow the time: 'Kello on kahdeksan aamulla' (uusikielemme.fi). A phrase that names the next hour takes the period of the clock time; no source states the rule. Midnight and noon with a day period read 'keskiyö' and 'keskipäivä', the comments of the CLDR rules and the first readings of the Wikipedia table.",
+  "The word 'kello' before a time is the caller's ('Kello on viisi'). A standalone time takes it: 'Herään kello viisi' (uusikielemme.fi). 'keskiyö' and 'keskipäivä' take none. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": ["fi", "fi-FI"],
+ "months": ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesäkuu", "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"],
+ "months_day": ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"],
+ "weekdays": ["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"],
+ "day_ordinal": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+ "day_case": {"gender": null, "default": null, "default_declension": "standard", "declensions": {"standard": "standard"}},
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_era": {"bc": "{year} ennen Kristuksen syntymää"},
+ "year_gender": null,
+ "digits": {"hour_word": "", "hour_word_clocks": [], "hour_word_minutes": true, "bare_hours": [], "minute_zero": "nolla"},
+ "time_article": {"default": "kello", "keskiyö": "", "keskipäivä": ""},
+ "exact_periods": {"0": "keskiyö", "12": "keskipäivä"},
+ "day_periods": [[0, "yöllä"], [5, "aamulla"], [10, "aamupäivällä"], [12, "iltapäivällä"], [18, "illalla"], [23, "yöllä"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [15], "text": "varttia yli {hour}"},
+   {"at": [30], "text": "puoli {next}"},
+   {"at": [45], "text": "varttia vaille {next}"},
+   {"from": 1, "to": 29, "n": [1, 0], "text": "{n} yli {hour}"},
+   {"from": 31, "to": 59, "n": [-1, 60], "text": "{n} vaille {next}"}
+  ]
+ },
+ "at_date": {
+  "months": ["tammikuussa", "helmikuussa", "maaliskuussa", "huhtikuussa", "toukokuussa", "kesäkuussa", "heinäkuussa", "elokuussa", "syyskuussa", "lokakuussa", "marraskuussa", "joulukuussa"],
+  "templates": {
+   "weekday": "{weekday}na",
+   "weekday day month": "{weekday}na {date}",
+   "day month": "{date}",
+   "month": "{date}",
+   "month year": "{date}",
+   "year": "vuonna {date}"
+  }
+ },
+ "date_time": {},
+ "at_form": {
+  "templates": {"keskiyö": "keskiyöllä", "keskipäivä": "keskipäivällä", "default": "kello {}"},
+  "entries": {
+   "varttia yli {hour}": {"text": null},
+   "puoli {next}": {"text": null},
+   "varttia vaille {next}": {"text": null},
+   "{n} yli {hour}": {"text": null},
+   "{n} vaille {next}": {"text": null}
+  }
+ },
+ "duration": {
+  "units": {
+   "day": {"one": "{0} päivä", "other": "{0} päivää"},
+   "hour": {"one": "{0} tunti", "other": "{0} tuntia"},
+   "minute": {"one": "{0} minuutti", "other": "{0} minuuttia"},
+   "second": {"one": "{0} sekunti", "other": "{0} sekuntia"}
+  }
+ }
+}

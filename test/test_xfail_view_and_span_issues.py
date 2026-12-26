@@ -46,14 +46,15 @@ def test_timespan_reads_the_clock_for_a_length(lang, text, start, end):
     assert _ends(extract_timespan(text, lang, MORNING)[0]) == (start, end)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=REMAINDER)
 @pytest.mark.parametrize("lang,text,remainder", [
+    ("fr", "xx du 10h au 12h", "xx"),
+] + [pytest.param(*row, marks=pytest.mark.xfail(
+    raises=AssertionError, strict=True, reason=REMAINDER)) for row in [
     ("en", "please 5-12 June", "please"),
     ("en", "meet me 5-12 June ok", "meet me ok"),
     ("en", "June 5 to 12 yy", "yy"),
     ("de", "xx 3. bis 10. Juli", "xx"),
-    ("fr", "xx du 10h au 12h", "xx"),
-])
+]])
 def test_shared_range_keeps_unrelated_words_in_the_remainder(lang, text, remainder):
     assert extract_timespan(text, lang, NOON)[1] == remainder
     assert extract_candidates(text, lang, NOON)[0].remainder == remainder

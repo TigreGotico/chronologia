@@ -1,5 +1,10 @@
 {
  "source": [
+  "at date: Cambridge Dictionary, English Grammar Today, 'At, on and in (time)' (https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-time), 'on 25 October 1987', 'go to London on Friday', 'in July or August', 'built in 1835'; 'Dates', 'on June 1st'; 'fifth', 'The meeting is on the fifth'. In the day-first regions the date has its article: 'At, on and in (time)', 'on the morning of the ninth of November'; 'Dates', 'It's the first of June'. Macalester College Style Guide, 'Her party is on Friday, June 10, 2022'. Google developer documentation style guide, 'She was hired in January 2017'. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1} 'at' {0}.",
+  "at: Oxford Advanced Learner's Dictionary (Papers: Languages/Germanic/English/oald_past_preposition.html, oald_midnight_1.html, oald_noon_1.html), 'We arrived at two o'clock and left at ten past', 'They had to leave at midnight', 'at noon'; Cambridge Dictionary, 'half', 'meet you at half past nine'.",
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for en.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for en, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for en; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "The article and the preposition before a date or a time are not the writer's: 'on the first of May', 'at half past eight'. The writer gives the fields only, as the other writers do. Words and numbers come from numtag.spell; the ordinals of the day (first, second ... thirty-first) and the cardinals of the hour and the minutes are numtag's.",
   "Date order and 'of': English Wikipedia 'Calendar date' revision 1387902369 (Papers: Languages/Germanic/English/wikipedia_en_calendar_date_1387902369.wikitext), section 'Expressing dates in spoken English': 'English-language outside North America ... full dates are written as 7 December 1941 ... and spoken as \"the seventh of December, nineteen forty-one\" (exceedingly common usage of \"the\" and \"of\")'; 'In Canada and the United States, the usual written form is December 7, 1941, spoken as \"December seventh, nineteen forty-one\"'; '[The] 25th [of] March 1995 - The and of are often spoken but generally omitted in all but the most formal writing'. English Wikipedia 'Date and time notation in the United Kingdom' revision 1381840153 (wikipedia_en_date_time_notation_uk_1381840153.wikitext): 'it is usually pronounced using \"the\", then the ordinal number of the day first, then the preposition \"of\", then the month (for example \"the thirty-first of December\")'; the month-first form 'December the third' is also spoken. So en-GB, en-AU and en-IN read day, 'of', month, year ('first of May twenty twenty-six'); en-US, en-CA and en read month, day, year ('May first twenty twenty-six'). The order of the regions follows Unicode CLDR 49.0.0 dateFormats (cldr49_en_ca-gregorian.json and the en-GB, en-AU, en-CA, en-IN files, commit a4b67247b446fd51b475991017a2481911210c60): en and en-CA 'MMMM d, y'; en-GB, en-AU and en-IN 'd MMMM y'. The day-first form with 'of' is attested for the United Kingdom and, in Calendar date, for 'some countries in Australasia'; no saved page reads en-IN dates aloud, so en-IN follows CLDR. The month-first reading with 'the' ('December the seventh'), the cardinal day ('December seven') and the UK month-first form are left out. The month and weekday names are those of CLDR en, capitalised; the five regions have the same names.",
   "Year: English Wikipedia 'English numerals' revision 1388335521 (wikipedia_en_english_numerals_1388335521.wikitext), section 'Dates': 235 'two thirty-five'; 911 'nine eleven'; 1000 'one thousand'; 1004 'one thousand (and) four'; 1010 'ten ten'; 1050 'ten fifty'; 1900 'nineteen hundred'; 1901 'nineteen oh-one'; 1999 'nineteen ninety-nine'; 2000 'two thousand'; 2001 and 2009 'two thousand (and) one'; 2010 'twenty ten'; and 'Twelve thirty-four would be the norm on both sides of the Atlantic for the year 1234. The years 2000 to 2009 are most often read as two thousand, two thousand (and) one and the like ... For years after 2009, twenty eleven, twenty fourteen, etc. are more common ... the years after 1009 (until 1099) are also read in the same manner (e.g. 1015 is either ten fifteen or, rarely, one thousand fifteen)'. The writer reads 200 to 999 and 1010 to 1999 and 2010 to 2099 as two numbers ('two thirty-five', 'nineteen ninety-nine', 'twenty twenty-six'), a round hundred as 'hundred' ('nineteen hundred'), and a low part from 1 to 9 as 'oh-' and the digit ('nineteen oh-one'). The years 1 to 199, 1000 to 1009, 2000 to 2009 and 2100 to 9999 are one cardinal from numtag: en-US 'two thousand five', en-GB 'two thousand and five' (OALD 'and' (oald_and.html): 'and is used between the hundreds and the figures that follow' in British English; GPO Style Manual 2016 rule 12.20 for the American form without 'and'). No saved page reads the years 100 to 199 or 2100 and later as hundreds ('twenty-one hundred'), so they read as cardinals.",
@@ -84,6 +89,8 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "{year} before Christ"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "year_hundreds": {
   "from": 200,
@@ -253,6 +260,17 @@
    ],
    "date_joiner": {
     "day month": "of"
+   },
+   "at_date": {
+    "templates": {
+     "weekday": "on {weekday}",
+     "weekday day month": "on {weekday}, the {date}",
+     "day": "on the {date}",
+     "day month": "on the {date}",
+     "month": "in {date}",
+     "month year": "in {date}",
+     "year": "in {date}"
+    }
    }
   },
   "en-AU": {
@@ -263,6 +281,17 @@
    ],
    "date_joiner": {
     "day month": "of"
+   },
+   "at_date": {
+    "templates": {
+     "weekday": "on {weekday}",
+     "weekday day month": "on {weekday}, the {date}",
+     "day": "on the {date}",
+     "day month": "on the {date}",
+     "month": "in {date}",
+     "month year": "in {date}",
+     "year": "in {date}"
+    }
    },
    "exact_periods": {
     "0": "midnight",
@@ -277,7 +306,41 @@
    ],
    "date_joiner": {
     "day month": "of"
+   },
+   "at_date": {
+    "templates": {
+     "weekday": "on {weekday}",
+     "weekday day month": "on {weekday}, the {date}",
+     "day": "on the {date}",
+     "day month": "on the {date}",
+     "month": "in {date}",
+     "month year": "in {date}",
+     "year": "in {date}"
+    }
    }
+  }
+ },
+ "at_form": {
+  "templates": {"default": "at {}"}
+ },
+ "at_date": {
+  "templates": {
+   "weekday": "on {weekday}",
+   "weekday day month": "on {weekday}, {date}",
+   "day": "on the {date}",
+   "day month": "on {date}",
+   "month": "in {date}",
+   "month year": "in {date}",
+   "year": "in {date}"
+  }
+ },
+ "date_time": {},
+ "duration": {
+  "units": {
+   "day": {"one": "{0} day", "other": "{0} days"},
+   "hour": {"one": "{0} hour", "other": "{0} hours"},
+   "minute": {"one": "{0} minute", "other": "{0} minutes"},
+   "second": {"one": "{0} second", "other": "{0} seconds"}
   }
  }
 }

@@ -81,7 +81,7 @@
         "HOUR article? MERIDIEM ZONE?",
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
+        "MINUTE CLOCKTO HOUR MERIDIEM? ZONE?"
       ],
       "prefer_future": true
     },
@@ -134,6 +134,7 @@
     },
     "decade_bc": {
       "orders": [
+        "in? article? year_plural NUM bc",
         "article? NUM plural bc"
       ]
     },
@@ -171,9 +172,15 @@
         "PART REL_MARKER UNIT"
       ]
     },
+    "season_ref": {
+      "orders": [
+        "article? SEASON year_word YEAR"
+      ]
+    },
     "holiday_ref": {
       "orders": [
         "REL_MARKER HOLIDAY",
+        "during? article? HOLIDAY REL_MARKER",
         "HOLIDAY YEAR",
         "YEAR HOLIDAY",
         "HOLIDAY"

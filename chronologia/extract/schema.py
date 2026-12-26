@@ -40,7 +40,9 @@ context.  The loader calls it on load.
 from __future__ import annotations
 
 import re
+from dataclasses import fields
 from pathlib import Path
+from string import Formatter
 from typing import Dict, FrozenSet, List, Tuple
 
 from chronologia.extract.base_grammar import (BASE_GRAMMAR,
@@ -48,6 +50,7 @@ from chronologia.extract.base_grammar import (BASE_GRAMMAR,
                                               MONTH_PART_POSTFIX_ORDERS,
                                               SEASON_YEAR_FIRST_ORDERS)
 from chronologia.extract.compiler import PRECEDENCE, UNIMPLEMENTED
+from chronologia.extract.model import Conventions, TokenizerModes
 from chronologia.extract.numlayer import NUMBER_FOLD_KEYS, NUMBER_FOLD_ROWS
 
 #: bump when the checker's accepted shape changes.
@@ -90,7 +93,7 @@ SLOT_ALPHABET: FrozenSet[str] = _derive_slot_alphabet()
 NUMERIC_SLOTS: FrozenSet[str] = frozenset({
     "NUM", "DNUM", "DAY", "YEAR", "YEARANY", "GYEAR", "ORD", "SORD", "DORD", "WORDORD",
     "SUBH", "SUBM", "SUBS",
-    "HOUR", "MINUTE", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
+    "HOUR", "MINUTE", "MINZERO", "QUARTS", "MILTIME", "MILTIMEZ", "MILTIMENZ",
     "CLOCK", "ISO", "ISOWEEK", "NUMDATE", "DAYMONTH", "PADDAYMONTH",
     "SPDAY", "SPMONTH", "SPYEAR", "SPDAYMONTH", "ZEROPAD"})
 
@@ -172,11 +175,11 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
     {"prefer_future", "group", "calendar", "calendar_year_range",
-     "lead_orders"})
+     "lead_orders", "closed_orders", "alone_orders", "hour_word_orders"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
-    "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "suffix_strip", "day_subdivision",
+    "hook", "pre_hook", "post_hook", "number_fold", "lemmas", "day_subdivision",
     "positions", "base_grammar", "region_conventions"})
 
 #: marker roles whose POSITIONALITY may be declared -- the open-range and
@@ -188,23 +191,14 @@ KNOWN_POSITION_ROLES: FrozenSet[str] = frozenset({"until", "since", "for", "from
 #: ``post`` trails it as a separate bound word, ``affix`` is a suffix fused onto
 #: the date's final surface token.
 KNOWN_POSITIONS: FrozenSet[str] = frozenset({"pre", "post", "affix"})
-TOKENIZER_KEYS: FrozenSet[str] = frozenset({"split_contractions", "ordinal_dot",
-                                          "ordinal_dot_max_digits",
-                                          "dotted_date", "decimal_comma",
-                                          "dotted_clock", "dotted_clock_cued"})
-CONVENTION_KEYS: FrozenSet[str] = frozenset({
-    "week_start", "dmy", "hemisphere", "prefer_future", "bare_half_to",
-    "bare_quarter_to", "toward_hour_12h", "bare_half_past",
-    "bare_quarter_past", "weekend_start", "night_pm_floor",
-    "daypart_proper_noun_guard", "bare_daypart_initial", "since_directional",
-    "bare_at_markers", "lone_twelve_noon", "clock_word_24h",
-    "duration_count_follows_unit",
-    "clock_of_recurrence", "business_article_skips_word_classes",
-    "business_article_needs_lead"})
+TOKENIZER_KEYS: FrozenSet[str] = frozenset(
+    f.name for f in fields(TokenizerModes))
+CONVENTION_KEYS: FrozenSet[str] = frozenset(f.name for f in fields(Conventions))
 #: convention keys a region subtag may override (``region_conventions``).
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
-                                        "day_and_clock_apart"})
+                                        "day_and_clock_apart",
+                                        "bare_number_counts_centuries"})
 
 
 def _configured_orders(cfg: dict, ctx: str):
@@ -365,8 +359,10 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
                 continue
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
-            elif key == "lead_orders" and not set(val) <= set(orders or ()):
-                errors.append(f"{where}: a lead order is not in 'orders'")
+            elif (key in ("lead_orders", "closed_orders", "alone_orders",
+                          "hour_word_orders")
+                  and not set(val) <= set(orders or ())):
+                errors.append(f"{where}: a {key} entry is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
                 errors.append(f"{where}: unknown construction group {val!r} "
                               f"(known: {sorted(KNOWN_GROUPS)})")
@@ -382,6 +378,110 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
         if not isinstance(forms, list):
             errors.append(f"{ctx} quantifier {key!r} value must be a list")
 
+    return errors
+
+
+#: The keys of ``phrase`` in ``spoken.json``.
+SPOKEN_PHRASE_KEYS: FrozenSet[str] = frozenset({
+    "articles", "before", "before_minutes", "fractions", "half",
+    "hour_endings", "hour_gender", "noon_fractions", "on_the_hour",
+    "ordinal", "table"})
+#: The keys of an entry of ``phrase.table`` and ``digits.table``.
+SPOKEN_ENTRY_KEYS: FrozenSet[str] = frozenset({
+    "at", "from", "to", "text", "named", "n", "n_case", "n_gender",
+    "hour_case", "hour_texts", "ord_case", "refuse_hour", "refuse_next"})
+#: The keys of ``digits`` in ``spoken.json``.
+SPOKEN_DIGITS_KEYS: FrozenSet[str] = frozenset({
+    "bare_hours", "hour_case", "hour_prefix", "hour_word", "hour_word_24h",
+    "hour_word_clocks", "hour_word_minutes", "hour_zero_24h", "minute_and",
+    "minute_noun", "minute_zero", "refuse_hours", "refuse_minutes", "table",
+    "whole_hour"})
+#: The keys of ``at_form`` in ``spoken.json``.
+SPOKEN_AT_KEYS: FrozenSet[str] = frozenset({
+    "templates", "hour_words", "digits", "entries", "refuse_minutes"})
+#: The keys of ``at_date`` in ``spoken.json``.
+SPOKEN_AT_DATE_KEYS: FrozenSet[str] = frozenset({
+    "templates", "case", "weekdays", "months", "day_endings"})
+#: The fields that a template of ``at_date`` can name.
+SPOKEN_DATE_FIELDS: FrozenSet[str] = frozenset({"date", "Date", "weekday"})
+#: The fields that a date can have, as ``at_date`` and ``date_time`` name them.
+SPOKEN_DATE_SHAPES: FrozenSet[str] = frozenset({
+    "weekday", "weekday day", "weekday day month", "day",
+    "day month", "month", "month year", "year"})
+
+
+def _at_date_errors(at_date: dict) -> List[str]:
+    """The errors in one ``at_date`` block."""
+    errors = [f"unknown at_date key {key!r}"
+              for key in at_date if key not in SPOKEN_AT_DATE_KEYS]
+    if "templates" not in at_date:
+        errors.append("at_date has no templates")
+    errors.extend(f"at_date.{key} has {len(at_date[key])} names, not {count}"
+                  for key, count in (("weekdays", 7), ("months", 12))
+                  if key in at_date and len(at_date[key]) != count)
+    for shape, template in at_date.get("templates", {}).items():
+        where = f"at_date.templates {shape!r}"
+        if shape not in SPOKEN_DATE_SHAPES:
+            errors.append(f"at_date.templates has unknown shape {shape!r}")
+        forms = template if isinstance(template, dict) else {"default": template}
+        if "default" not in forms:
+            errors.append(f"{where} has no 'default'")
+        errors.extend(f"{where} key {key!r} is not a number"
+                      for key in forms if key != "default" and not key.isdecimal())
+        errors.extend(f"{where} has unknown field {field!r}"
+                      for text in forms.values()
+                      for _, field, _, _ in Formatter().parse(text)
+                      if field is not None and field not in SPOKEN_DATE_FIELDS)
+    return errors
+
+
+def validate_spoken(rules: dict, lang: str) -> List[str]:
+    """The errors in the phrase, table, ``at_form``, ``at_date`` and ``date_time``
+    keys of one ``spoken.json``."""
+    errors: List[str] = []
+    # A region with the data of another region holds its tag, not a block.
+    regions = {tag: region for tag, region in rules.get("regions", {}).items()
+               if isinstance(region, dict)}
+    for tag, block in {lang: rules, **regions}.items():
+        ctx = f"[{tag}]"
+        phrase = block.get("phrase", {})
+        at_form = block.get("at_form", {})
+        errors.extend(f"{ctx} unknown phrase key {key!r}"
+                      for key in phrase if key not in SPOKEN_PHRASE_KEYS)
+        for where, digits in (("digits", block.get("digits", {})),
+                              ("at_form.digits", at_form.get("digits", {}))):
+            errors.extend(f"{ctx} unknown {where} key {key!r}"
+                          for key in digits if key not in SPOKEN_DIGITS_KEYS)
+        errors.extend(f"{ctx} unknown at_form key {key!r}"
+                      for key in at_form if key not in SPOKEN_AT_KEYS)
+        if "at_form" in block and "default" not in at_form.get("templates", {}):
+            errors.append(f"{ctx} at_form.templates has no 'default'")
+        texts = {entry["text"]
+                 for entry in {**rules, **block}.get("phrase", {}).get("table", ())}
+        for text, changes in at_form.get("entries", {}).items():
+            if text not in texts:
+                errors.append(f"{ctx} at_form entry {text!r} is not in phrase.table")
+            errors.extend(f"{ctx} at_form entry {text!r} has unknown key {key!r}"
+                          for key in changes if key not in SPOKEN_ENTRY_KEYS)
+            errors.extend(f"{ctx} at_form entry {text!r} hour_texts {hour!r} is null"
+                          for hour, form in changes.get("hour_texts", {}).items()
+                          if form is None)
+        if "at_date" in block:
+            errors.extend(f"{ctx} {error}" for error in _at_date_errors(block["at_date"]))
+        errors.extend(f"{ctx} date_time has unknown shape {shape!r}"
+                      for shape in block.get("date_time", {})
+                      if shape not in SPOKEN_DATE_SHAPES | {"day word"})
+        for style, table in (("phrase", phrase.get("table", ())),
+                             ("digits", block.get("digits", {}).get("table", ())),
+                             ("at_form.digits",
+                              at_form.get("digits", {}).get("table", ()))):
+            errors.extend(f"{ctx} {style}.table entry {n} has unknown key {key!r}"
+                          for n, entry in enumerate(table) for key in entry
+                          if key not in SPOKEN_ENTRY_KEYS)
+            errors.extend(f"{ctx} {style}.table entry {n} hour_texts {hour!r} is null"
+                          for n, entry in enumerate(table)
+                          for hour, form in entry.get("hour_texts", {}).items()
+                          if form is None)
     return errors
 
 

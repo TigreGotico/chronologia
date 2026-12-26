@@ -1,0 +1,291 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {
+  "IQ": "Arab",
+  "IR": "Arab",
+  "RU": "Cyrl"
+ },
+ "days": [
+  "{0} gün",
+  "{0} gün"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{period} {hour12}",
+  "{period} {hour12}:{minute:02}",
+  "{period} {hour12}:{minute:02}:{second:02}"
+ ],
+ "periods": [
+  [
+   0,
+   "gecə"
+  ],
+  [
+   4,
+   "sübh"
+  ],
+  [
+   6,
+   "səhər"
+  ],
+  [
+   12,
+   "gündüz"
+  ],
+  [
+   17,
+   "axşamüstü"
+  ],
+  [
+   19,
+   "axşam"
+  ]
+ ],
+ "short_dmy": "{day:02}.{month:02}.{year}",
+ "long_dmy": "{day} {long_month} {year}",
+ "long_wdmy": "{day} {long_month} {year}, {long_weekday}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day} {abbreviated_weekday}",
+ "short_dm": "{day:02}.{month:02}",
+ "short_my": "{month:02}.{year}",
+ "short_wdm": "{day:02}.{month:02}, {abbreviated_weekday}",
+ "short_wdmy": "{day:02}.{month:02}.{year}, {abbreviated_weekday}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day} {abbreviated_weekday}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{day} {abbreviated_month}, {abbreviated_weekday}",
+ "abbreviated_wdmy": "{day} {abbreviated_month} {year}, {abbreviated_weekday}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day} {long_weekday}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{day} {long_month}, {long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday_alone}",
+ "short_w": "{abbreviated_weekday_alone}",
+ "long_month": [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avqust",
+  "sentyabr",
+  "oktyabr",
+  "noyabr",
+  "dekabr"
+ ],
+ "long_weekday": [
+  "bazar ertəsi",
+  "çərşənbə axşamı",
+  "çərşənbə",
+  "cümə axşamı",
+  "cümə",
+  "şənbə",
+  "bazar"
+ ],
+ "abbreviated_month": [
+  "yan",
+  "fev",
+  "mar",
+  "apr",
+  "may",
+  "iyn",
+  "iyl",
+  "avq",
+  "sen",
+  "okt",
+  "noy",
+  "dek"
+ ],
+ "abbreviated_weekday": [
+  "B.e.",
+  "Ç.a.",
+  "Ç.",
+  "C.a.",
+  "C.",
+  "Ş.",
+  "B."
+ ],
+ "abbreviated_weekday_alone": [
+  "B.E.",
+  "Ç.A.",
+  "Ç.",
+  "C.A.",
+  "C.",
+  "Ş.",
+  "B."
+ ],
+ "regions": {
+  "Arab": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}:{minute:02} {period}",
+    "{hour12}:{minute:02}:{second:02} {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "AM"
+    ],
+    [
+     12,
+     "PM"
+    ]
+   ],
+   "short_dmy": null,
+   "long_dmy": null,
+   "long_wdmy": null,
+   "short_d": null,
+   "short_m": null,
+   "short_y": null,
+   "short_wd": null,
+   "short_dm": null,
+   "short_my": null,
+   "short_wdm": null,
+   "short_wdmy": null,
+   "abbreviated_d": null,
+   "abbreviated_y": null,
+   "abbreviated_wd": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_d": null,
+   "long_y": null,
+   "long_wd": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null,
+   "long_m": null,
+   "long_w": null,
+   "abbreviated_m": null,
+   "abbreviated_w": null,
+   "short_w": null
+  },
+  "Arab-IQ": "Arab",
+  "Arab-TR": "Arab",
+  "Cyrl": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}:{minute:02} {period}",
+    "{hour12}:{minute:02}:{second:02} {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "ҝеҹә"
+    ],
+    [
+     4,
+     "сүбһ"
+    ],
+    [
+     6,
+     "сәһәр"
+    ],
+    [
+     12,
+     "ҝүндүз"
+    ],
+    [
+     17,
+     "ахшамүстү"
+    ],
+    [
+     19,
+     "ахшам"
+    ]
+   ],
+   "abbreviated_my": "{abbreviated_month}, {year}",
+   "long_m": "{long_month_alone}",
+   "abbreviated_w": "{abbreviated_weekday}",
+   "short_w": "{abbreviated_weekday}",
+   "long_month": [
+    "јанвар",
+    "феврал",
+    "март",
+    "апрел",
+    "май",
+    "ијун",
+    "ијул",
+    "август",
+    "сентјабр",
+    "октјабр",
+    "нојабр",
+    "декабр"
+   ],
+   "long_month_alone": [
+    "Јанвар",
+    "Феврал",
+    "Март",
+    "Апрел",
+    "Май",
+    "Ијун",
+    "Ијул",
+    "Август",
+    "Сентјабр",
+    "Октјабр",
+    "Нојабр",
+    "Декабр"
+   ],
+   "long_weekday": [
+    "базар ертәси",
+    "чәршәнбә ахшамы",
+    "чәршәнбә",
+    "ҹүмә ахшамы",
+    "ҹүмә",
+    "шәнбә",
+    "базар"
+   ],
+   "abbreviated_month": [
+    "јан",
+    "фев",
+    "мар",
+    "апр",
+    "май",
+    "ијн",
+    "ијл",
+    "авг",
+    "сен",
+    "окт",
+    "ној",
+    "дек"
+   ],
+   "abbreviated_weekday": [
+    "Б.Е.",
+    "Ч.А.",
+    "Ч.",
+    "Ҹ.А.",
+    "Ҹ.",
+    "Ш.",
+    "Б."
+   ]
+  }
+ }
+}

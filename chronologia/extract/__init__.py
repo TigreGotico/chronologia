@@ -53,7 +53,8 @@ from chronologia.extract.model import Reason
 # N-series edges (durations, multi-mention, recurrence) live in their own
 # module; imported here so ``chronologia.extract`` is the single public edge.
 from chronologia.extract.nseries import (
-    DurationResult, RecurrenceResult, TimeMention, extract_duration,
+    DurationMention, DurationResult, RecurrenceResult, TimeMention,
+    extract_duration, extract_durations,
     extract_recurrence, extract_timespans)
 
 __all__ = [
@@ -65,5 +66,6 @@ __all__ = [
     "extract_timespan", "extract_candidates", "Candidate",
     "extract_duration", "extract_timespans", "extract_recurrence",
     "TimeMention", "DateSpanResult", "TimeSpanResult", "DurationResult",
+    "DurationMention", "extract_durations",
     "RecurrenceResult", "Reason",
 ]

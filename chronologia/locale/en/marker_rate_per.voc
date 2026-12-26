@@ -1,0 +1,6 @@
+# The word of a rate ("two days a year" names no length). CLDR 47 unit
+# data: compoundUnit "per" and the perUnitPattern of duration-day to -year.
+# a, an: Cambridge Dictionary, "a" (determiner) in the sense "each, per".
+per
+a
+an

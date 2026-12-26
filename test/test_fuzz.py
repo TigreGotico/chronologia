@@ -25,15 +25,17 @@ from __future__ import annotations
 import os
 import random
 import string
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from chronologia.extract import extract_timespan
+from chronologia.extract.loader import load_lang_spec
 from chronologia.extract.nseries import (extract_duration, extract_recurrence,
                                          extract_timespans)
+from chronologia.spoken import UnsupportedForm, spoken_time
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _LOCALE_DIR = os.path.join(_REPO_ROOT, "chronologia", "locale")
@@ -43,13 +45,13 @@ _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 #: hardcoded, so a new locale package is covered automatically.
 LANGS = sorted(
     d for d in os.listdir(_LOCALE_DIR)
-    if os.path.isdir(os.path.join(_LOCALE_DIR, d)))
+    if os.path.exists(os.path.join(_LOCALE_DIR, d, "lang.json")))
 
 FUNCS = (
-    ("extract_timespan", lambda t, l: extract_timespan(t, l)),
-    ("extract_duration", lambda t, l: extract_duration(t, l)),
-    ("extract_recurrence", lambda t, l: extract_recurrence(t, l)),
-    ("extract_timespans", lambda t, l: extract_timespans(t, l)),
+    ("extract_timespan", extract_timespan),
+    ("extract_duration", lambda t, l, anchor: extract_duration(t, l)),
+    ("extract_recurrence", extract_recurrence),
+    ("extract_timespans", extract_timespans),
 )
 
 _FAST = settings(
@@ -59,10 +61,10 @@ _FAST = settings(
 )
 
 
-def _assert_never_raises(text, lang):
+def _assert_never_raises(text, lang, anchor=None):
     for name, fn in FUNCS:
         try:
-            fn(text, lang)
+            fn(text, lang, anchor)
         except Exception as exc:  # pragma: no cover - failure path
             pytest.fail(
                 f"{name}({text!r}, lang={lang!r}) raised "
@@ -145,6 +147,90 @@ def _truncations_and_concats(n):
 def test_corpus_truncations_and_concats_never_crash(lang):
     for text in _truncations_and_concats(6):
         _assert_never_raises(text, lang)
+
+
+# --------------------------------------------------------------------------
+# 3b. Clock ranges from the vocabulary of each locale.
+#
+# A bound of a range can take a word from the other bound, and the day can
+# stand before or after the range, so the parts are mixed freely.
+# --------------------------------------------------------------------------
+
+_ANCHOR = datetime(2017, 6, 27, 13, 4)
+
+
+def _spoken_hour(lang, hour):
+    try:
+        return spoken_time(lang, hour, 0, clock="12h", style="phrase")
+    except (UnsupportedForm, ValueError):
+        return str(hour)
+
+
+def range_sentences(lang, n, seed=2065):
+    """``n`` clock ranges made of the words of ``lang``, the same ones for the
+    same ``seed``."""
+    rng = random.Random(f"{seed} {lang}")
+    spec = load_lang_spec(lang)
+
+    def words(*names):
+        return sorted({w for name in names
+                       for w in spec.connectors.get(name, ())}) or [""]
+
+    def maybe(chance, make):
+        return make() if rng.random() < chance else ""
+
+    leads, joints = words("from"), words("to", "until", "to_clock")
+    of, at = words("of", "article"), words("at", "article")
+    parts = sorted({*spec.meridiems, *spec.dayparts,
+                    *spec.daypart_today_words}) or [""]
+    hour_words = ["h", *words("oclock", "hours")]
+    months, holidays = sorted(spec.months), sorted(spec.holidays)
+    named, weekdays = sorted(spec.named_days), sorted(spec.weekdays)
+    landmarks = sorted(spec.clock_landmarks)
+    spoken = [_spoken_hour(lang, hour) for hour in range(1, 13)]
+
+    def day():
+        return rng.choice([
+            rng.choice(named or weekdays), rng.choice(weekdays or named),
+            f"{rng.randint(1, 28)} {rng.choice(months)}",
+            rng.choice(holidays or months)])
+
+    def clock():
+        hour = rng.randint(1, 24)
+        return rng.choice([
+            str(hour % 12 + 1), str(hour % 12 + 1),
+            f"{hour % 12 + 1}{maybe(0.5, lambda: ' ')}"
+            f"{rng.choice(hour_words)}",
+            f"{hour}:{rng.choice(['00', '30'])}", f"{hour}h",
+            rng.choice(spoken), rng.choice(landmarks or spoken)])
+
+    def part():
+        return f"{maybe(0.5, lambda: rng.choice(of))} {rng.choice(parts)}"
+
+    def clock_range():
+        lead, joint = (words("between"), words("and")) \
+            if rng.random() < 0.3 else (leads, joints)
+        return " ".join([
+            maybe(0.6, day), rng.choice(lead),
+            maybe(0.2, lambda: rng.choice(at)), clock(), maybe(0.2, part),
+            rng.choice(joint),
+            maybe(0.2, lambda: rng.choice(at)), clock(), maybe(0.6, part),
+            maybe(0.2, day)])
+
+    out = []
+    for _ in range(n):
+        text = clock_range()
+        if rng.random() < 0.3:
+            text += rng.choice([", ", " ", f" {rng.choice(words('and'))} "]) \
+                + clock_range()
+        out.append(" ".join(text.split()))
+    return out
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_clock_ranges_never_crash(lang):
+    for text in range_sentences(lang, 60):
+        _assert_never_raises(text, lang, _ANCHOR)
 
 
 # --------------------------------------------------------------------------

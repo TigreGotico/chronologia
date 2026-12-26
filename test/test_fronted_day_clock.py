@@ -122,8 +122,6 @@ def test_another_date_between_day_part_and_clock_owns_the_clock():
     assert got.span.start.datetime() == D(2017, 7, 3, 22, 0)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/1681")
 def test_a_la_primera_is_not_the_clock_at_one():
     text = "La meva germana petita ha aprovat avui l'examen de conduir a la primera."
     got = extract_timespan(text, "ca", ANCHOR)

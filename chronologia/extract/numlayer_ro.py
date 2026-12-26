@@ -14,7 +14,8 @@ _WORDS = DateWords(
     lang="ro",
     fractions=locale_words("ro", "clock_fraction_"),
     definite=frozenset(),
-    quarter_articles=frozenset({"un"}),
+    # "un sfert", "o jumătate": the article before the fraction
+    quarter_articles=frozenset({"un", "o"}),
     unit_nouns=frozenset(),
     unit_ordinals=frozenset(),
     counts=count_words("ro", locale_words("ro", "marker_since")))

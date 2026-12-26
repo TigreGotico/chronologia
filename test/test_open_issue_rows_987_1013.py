@@ -181,8 +181,6 @@ def test_span_rows(lang, text, start, end, remainder, anchor):
 
 # issue, lang, text, expected length or None, expected remainder or None
 DURATIONS = [
-
-    (992, "an", "tres segundos", timedelta(seconds=3), None),
     (1004, "es", "la semana pasada", None, None),
     (1004, "es", "la semana que viene", None, None),
     (1004, "gl", "a semana pasada", None, None),
@@ -192,8 +190,9 @@ DURATIONS = [
 
 @pytest.mark.parametrize(
     "lang,text,length,remainder",
-    [_case((), issue, lang, text, length, rem)
-     for issue, lang, text, length, rem in DURATIONS])
+    [("an", "tres segundos", timedelta(seconds=3), None)]
+    + [_case((), issue, lang, text, length, rem)
+       for issue, lang, text, length, rem in DURATIONS])
 def test_duration_rows(lang, text, length, remainder):
     found = extract_duration(text, lang, anchor=ANCHOR)
     if length is None:

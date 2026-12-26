@@ -21,33 +21,25 @@ def _clock(issue, cause, rows):
 
 
 CLOCK_ROWS = (
-    _clock(1771, "de day period applied to the next hour", [
+    [pytest.param(t, lang, hm, id=f"{lang}-{t}") for t, lang, hm in [
         ("um Viertel vor zwölf vormittags", "de", (11, 45)),
         ("um halb zwölf vormittags", "de", (11, 30)),
         ("um halb zwölf abends", "de", (23, 30)),
-    ])
-    + _clock(1773, "es '<h> cero <m>' not read", [
-        ("a las tres cero cinco de la tarde", "es", (15, 5)),
-    ])
-    + _clock(1774, "ca noon word «migdia» not read", [
-        ("a les una i deu del migdia", "ca", (13, 10)),
-    ])
-    + [pytest.param(t, lang, hm, id=f"{lang}-{t}") for t, lang, hm in [
         ("om drie uur dertig 's nachts", "nl", (3, 30)),
         ("om zeven uur vijf 's ochtends", "nl", (7, 5)),
         ("om tien uur dertig 's avonds", "nl", (22, 30)),
+        ("a las tres cero cinco de la tarde", "es", (15, 5)),
+        ("a les una i deu del migdia", "ca", (13, 10)),
         ("a las once veinte de la noche", "es", (23, 20)),
         ("a las ocho veinte de la mañana", "es", (8, 20)),
         ("a les sis i deu de la tarda", "ca", (18, 10)),
         ("a les dues hores i cinquanta de la tarda", "ca", (14, 50)),
-    ]]
-    + _clock(1775, "minutes after a named hour lost", [
         ("à minuit cinq", "fr", (0, 5)),
         ("à midi vingt", "fr", (12, 20)),
         ("à midi quarante-cinq", "fr", (12, 45)),
         ("a mezzanotte e cinque", "it", (0, 5)),
         ("a mezzogiorno e venti", "it", (12, 20)),
-    ])
+    ]]
 )
 
 
@@ -91,7 +83,7 @@ def test_contracted_from_one_keeps_range_start(text, lang, end_hour):
 
 
 @pytest.mark.parametrize("text", [
-    pytest.param("a day in may", marks=_x(1778, "indefinite 'a day' read as an offset")),
+    "a day in may",
 ])
 def test_indefinite_day_is_no_offset(text):
     r = extract_timespan(text, "en", A09)

@@ -187,7 +187,11 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
-
+| `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
+| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
+| `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
+| `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
+| `marker_clock_link.voc` | (optional) words that stand between the word for the clock and its hour (Danish `er` and `præcis` in *klokken er præcis fem*). The number after them is then no part of a length: `extract_duration` reads *klokken er fem en halv time* as 30 minutes, not five and a half hours. The file does not make the clock itself read |
 | `clock_zone_<minutes>.voc` | zone names that only your language uses, one file for each offset in minutes (`clock_zone_60.voc` holds German `mez`) |
 
 The international codes (`CET`, `EST`, `PST`, `JST`, `UTC` and others) are not words of a language. They are in the shared file `chronologia/data/zone_codes.tab` and need no `.voc` file. A language that lists the order slot `ZONE?` at the end of its clock orders reads them after a clock time ("um 18 Uhr CET"). The engine reads such a code only when the text writes it in capitals next to lower-case words, so a word of your language that equals a code ("est" in French) stays a word. A code that you list in `clock_zone_<minutes>.voc` is read in any case.
@@ -224,9 +228,16 @@ The fix is to **license the day-part reading positionally**: leave the bare `DAY
 
 Bare "mañana" then keeps its tomorrow reading, and "mañana por la tarde" still reads as tomorrow afternoon.
 
-A second way is `marker_daypart_after_day.voc`. A word in that file names the band only right after a day. Danish and Norwegian list *tidlig* there, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. When the word is also your word for tomorrow, it needs a weekday before it: Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
+A second way is `marker_daypart_after_day.voc`. For one day-part word, use one way only: the second way needs the bare `DAYPART` order that the first way removes. List the day-part word in two files: in the `daypart_*.voc` file of its band, which gives it the band, and in `marker_daypart_after_day.voc`, which limits the place where it names the band. For a day-part word, the second file alone changes nothing. A band of your own, such as `daypart_morgen_nb.voc`, also needs its row in `chronologia/dayparts.py`. Without the row the file has no effect and no error shows.
 
-Your language may have no such position. German says *heute Morgen* with nothing in front of the word. Then no correct way to list it exists, and the band ships with no vocabulary. German keeps *Vormittag*, *Nachmittag*, *Abend* and *Nacht*, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
+The word before it decides:
+
+- A word that is not in a `named_day_*.voc` file needs a word from such a file directly before it, such as *today* or *tomorrow*. Danish and Norwegian list *tidlig*, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. It does not read after a weekday or a date: *lørdag tidlig* is the whole Saturday, with *tidlig* in the remainder.
+- A word that is also in a `named_day_*.voc` file needs a weekday. Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
+
+The file can also hold a preposition that opens a day-part phrase. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow. List such a word in `marker_of.voc` too, and keep the `of DAYPART` order of the first way. Do not put it in a `daypart_*.voc` file. It opens the day part only directly after a weekday or a word from a `named_day_*.voc` file, not after a date.
+
+The second way does not read a word for tomorrow after *today*. German says *heute Morgen*, and that phrase is the whole day, with *Morgen* in the remainder. German lists *früh* in the two files, so *heute früh* is this morning, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
 
 ### The clock-fraction words and the convention flags
 
@@ -251,7 +262,10 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `bare_half_to` | "half nine" means **8:30** (German/Dutch/Scandinavian: the half *before* nine, "halb neun") |
 | `bare_quarter_to` | a bare quarter counts *toward* the coming hour (Hungarian/Estonian: "quarter nine" = 8:15) |
 | `lone_twelve_noon` | a lone spoken twelve with no am/pm word and no part of the day is noon, not the next of noon and midnight (ruling 17). German sets it: "um 12 Uhr" is 12:00. A night word still gives midnight ("um zwölf Uhr nachts") |
-| `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German and French set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
+| `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German, French, Spanish, Catalan and Galician set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
+| `clock_word_minutes_24h` | the 24-hour count of `clock_word_24h` also covers minutes with a "past" word after the clock word. Catalan sets it: "les vuit hores i cinc minuts" is 08:05 |
+| `landmark_minute_closes` | minutes with no direction word after a named hour are read only at the end of a phrase. French sets it: "à midi deux amis" names noon |
+| `landmark_dir_minute_closes` | the same for minutes with a direction word. Italian sets it: "a mezzogiorno e venti persone" names noon |
 | `toward_hour_12h` | in a toward-the-hour system, renames the hour before one as *twelve* on the toward-hour path. A bare "half toward one" still resolves to the next of 00:30 and 12:30, whichever comes first after the anchor (ruling 17). The locales Slovenian, Russian, Polish and Czech set it |
 
 Pick the one that matches how *your* language actually speaks. If none applies, because your language always says the direction word out loud, leave them all off (the default). The plain-language question to ask yourself is: *"In my language, does 'half nine' mean 8:30 or 9:30?"*, and set the flag accordingly.
@@ -311,7 +325,7 @@ Then add the order to `clock_time` in `lang.json`, before the other clock orders
 When the basics are solid, chronologia can read much more, each backed by its own `.voc` files and construction orders. You don't need any of this to contribute something useful, but here's where to look:
 
 - **Seasons**: `season_spring.voc`, `season_summer.voc`, … (plus a `hemisphere` setting in `lang.json` for southern-hemisphere languages).
-- **Eras**: "44 BC", "1492 AD": `marker_bc.voc`, `marker_ad.voc`.
+- **Eras**: "44 BC", "1492 AD": `marker_bc.voc`, `marker_ad.voc`. List the short marks there. List the full words ("before Christ", "antes de Cristo") in `marker_bc_name.voc`: they do not date a number across a comma, before a capital letter ("in 1998 before Christ Church closed") or after a clock word ("at 5 before Christ"). The [Unicode CLDR](https://github.com/unicode-org/cldr-json) file `ca-gregorian.json` gives the era names of a language. The shared grammar reads the mark after the year ("in the year 44 BC") and after a century. If your language writes the mark first (Turkish `MÖ 44`), add the orders `bc NUM` and `bc ORD CMUNIT` to `lang.json`, and list the case forms of the century word in `marker_century_case.voc`. If a century number without an ordinal mark is a count in your language ("3 yüzyıl", three centuries), set the guard `bare_number_counts_centuries`.
 - **Weekends**: `special_weekend.voc` (and the `weekend_start` setting for languages whose weekend is Friday-Saturday).
 - **Quarters, ISO weeks, decades, fuzzy periods** ("early 90s"), see the constructions in an existing full language like `en/lang.json`.
 - **Holidays**: you do **not** list these by hand. Holiday names come automatically from the shared holidays engine once your language code is known to it. See [civil-holidays.md](civil-holidays.md).
@@ -451,7 +465,7 @@ Turning "three" into `3` is a separate, specialised job. Two kinds of number fol
 
 Most languages read their numbers through [numtag](https://github.com/TigreGotico/numtag). numtag keeps one lexicon file per language, with the source of every rule inside the file. A language reads through numtag when it has an entry in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. A numtag lexicon alone is not enough.
 
-The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `ko`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
+The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `is`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
 
 **To read your language through numtag:** first make sure numtag ships a lexicon for it. Adding one is described in numtag's [adding-a-language guide](https://github.com/TigreGotico/numtag/blob/dev/docs/adding-a-language.md). Then add the language to `NUMTAG_LANGS` and add a `number_fold` object to its `lang.json` (compare `locale/ms/lang.json`).
 

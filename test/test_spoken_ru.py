@@ -125,6 +125,11 @@ def test_digits(hour, minute, case, expected):
     (8, 58, "без двух минут девять утра"),
     (8, 36, "без двадцати четырёх минут девять утра"),
     (1, 55, "без пяти минут два ночи"),
+    # OpenSubtitles 2018: 'в час ночи', 'в час дня'
+    (1, 0, "час ночи"),
+    (13, 0, "час дня"),
+    (0, 45, "без четверти час ночи"),
+    (12, 55, "без пяти минут час дня"),
 ])
 def test_phrase(hour, minute, expected):
     assert spoken_time("ru", hour, minute, clock="12h", style="phrase",
@@ -138,21 +143,37 @@ def test_phrase_without_period():
         == "без пяти минут девять"
 
 
+@pytest.mark.parametrize("hour,minute,expected", [
+    # ruslanguage.ru: 'Сейчас без четверти час'
+    (12, 45, "без четверти час"),
+    (0, 45, "без четверти час"),
+    # masterrussian.com: 'say the word час for 1 hour'
+    (12, 55, "без пяти минут час"),
+    (12, 40, "без двадцати минут час"),
+    (0, 31, "без двадцати девяти минут час"),
+    (12, 59, "без одной минуты час"),
+    (12, 39, "без двадцати одной минуты час"),
+    (12, 30, "половина первого"),
+])
+def test_next_hour_one(hour, minute, expected):
+    assert spoken_time("ru", hour, minute, clock="12h", style="phrase") \
+        == expected
+
+
+@pytest.mark.parametrize("hour,expected", [
+    # OpenSubtitles 2018: 'иногда в четыре', 'В час, в два ночи',
+    # 'Я проснулся в двенадцать'
+    (4, "четыре"), (16, "четыре"), (1, "час"), (13, "час"), (2, "два"),
+    (9, "девять"), (0, "двенадцать"), (12, "двенадцать"),
+])
+def test_whole_hour_without_period(hour, expected):
+    assert spoken_time("ru", hour, 0, clock="12h", style="phrase") == expected
+
+
 @pytest.mark.parametrize("hour,minute", [(0, 0), (12, 0)])
 def test_midnight_and_noon(hour, minute):
     word = spoken_time("ru", hour, minute, clock="12h", period=True)
     assert word == ("полночь" if hour == 0 else "полдень")
-
-
-@pytest.mark.parametrize("hour,minute,period", [
-    # numtag cannot spell 'час' ('без четверти час', 'час ночи')
-    (12, 45, False), (0, 31, False), (1, 0, True), (13, 0, True),
-    # a whole hour needs 'час', 'часа' or 'часов' by number
-    (9, 0, False)])
-def test_phrase_refused(hour, minute, period):
-    with pytest.raises(UnsupportedForm):
-        spoken_time("ru", hour, minute, clock="12h", style="phrase",
-                    period=period)
 
 
 def test_case_refused():

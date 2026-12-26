@@ -27,6 +27,15 @@
       ],
       "prefer_future": true
     },
+    "month_day_ref": {
+      "orders": [
+        "article day_label ORD"
+      ],
+      "closed_orders": [
+        "article day_label ORD"
+      ],
+      "prefer_future": true
+    },
     "clock_time": {
       "orders": [
         "alarm_at HOUR MERIDIEM? ZONE?",
@@ -34,7 +43,13 @@
         "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM ZONE?",
         "at? HOUR CLOCKDIR MINUTE ZONE?",
         "at? HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
         "at HOUR ZONE?",
+        "at HOUR MINUTE oclock? ZONE?",
+        "at HOUR MINZERO MINUTE oclock? ZONE?",
+        "at HOUR oclock ZONE?",
+        "at HOUR oclock of? article? MERIDIEM ZONE?",
         "at HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR MERIDIEM ZONE?",
@@ -45,6 +60,16 @@
         "at CLOCK of? article? MERIDIEM ZONE?",
         "at? CLOCK of? article? MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?"
+      ],
+      "lead_orders": [
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
+        "at HOUR MINUTE oclock? ZONE?",
+        "at HOUR MINZERO MINUTE oclock? ZONE?"
+      ],
+      "hour_word_orders": [
+        "at HOUR oclock ZONE?",
+        "at HOUR oclock of? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },
@@ -103,7 +128,7 @@
     },
     "decade_bc": {
       "orders": [
-        "article? year_word NUM bc"
+        "in? article? year_plural NUM bc"
       ]
     },
     "quarter_ref": {
@@ -157,7 +182,8 @@
     "dmy": true,
     "hemisphere": null,
     "prefer_future": true,
-    "clock_of_recurrence": true
+    "clock_of_recurrence": true,
+    "clock_word_24h": true
   },
   "quantifiers": {
     "1": [

@@ -1,0 +1,107 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} d",
+  "{0} d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "atm"
+  ],
+  [
+   12,
+   "ptm"
+  ]
+ ],
+ "short_dmy": "{year}-{month:02}-{day:02}",
+ "long_dmy": "{year}-{long_month}-{day:02}",
+ "long_wdmy": "{long_weekday}, la {day}-a de {long_month} {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day}, {abbreviated_weekday}",
+ "short_dm": "{month:02}-{day:02}",
+ "short_my": "{year}-{month:02}",
+ "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
+ "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day}, {abbreviated_weekday}",
+ "abbreviated_dm": "la {day}-a de {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, la {day}-a de {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, la {day}-a de {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day}, {long_weekday}",
+ "long_dm": "la {day}-a de {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday}, la {day}-a de {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "Januaro",
+  "Februaro",
+  "Marto",
+  "Aprilo",
+  "Majo",
+  "Junio",
+  "Julio",
+  "Aŭgusto",
+  "Septembro",
+  "Oktobro",
+  "Novembro",
+  "Decembro"
+ ],
+ "long_weekday": [
+  "lundo",
+  "mardo",
+  "merkredo",
+  "ĵaŭdo",
+  "vendredo",
+  "sabato",
+  "dimanĉo"
+ ],
+ "abbreviated_month": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Maj",
+  "Jun",
+  "Jul",
+  "Aŭg",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Dec"
+ ],
+ "abbreviated_weekday": [
+  "lu",
+  "ma",
+  "me",
+  "ĵa",
+  "ve",
+  "sa",
+  "di"
+ ],
+ "regions": {}
+}

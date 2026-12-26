@@ -1,0 +1,9 @@
+# Unicode CLDR 47, locale en, ca-gregorian.json, eraNames 0 ("Before Christ") and
+# its variant ("Before Common Era").  Wiktionary, s.v. "BCE": "Before the Common
+# Era, Before the Current Era, or Before the Christian Era"
+# (https://en.wiktionary.org/wiki/BCE, wiki tier).
+before christ
+before common era
+before the common era
+before the current era
+before the christian era

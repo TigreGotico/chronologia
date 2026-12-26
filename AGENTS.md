@@ -32,7 +32,7 @@ pytest test/nl_corpus_pt                           # one language corpus
 pytest test/ --ignore-glob="test/nl_corpus_*"      # engine, calendars, holidays, packaging
 ```
 
-The full suite is large, so run the tests for the code you touched. CI runs all of it on Python 3.11, 3.12 and 3.13.
+The full suite is large, so run the tests for the code you touched. CI runs all of it, on Python 3.11 and 3.14 for a pull request and on every supported version once a day.
 
 ## Rules the repository enforces
 
@@ -44,7 +44,7 @@ Write the test first and check that it fails before the fix. Derive every expect
 
 Every holiday rule needs a frozen gold value in `test/holiday_golds/`. A tier floor stops the provenance counts from shrinking ([docs/transparency.md](docs/transparency.md)).
 
-Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 22 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
+Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 21 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
 
 Ambiguous phrases follow [docs/rulings.md](docs/rulings.md). A change to a ruling changes that page. `test/ruling17_pins.txt`, `test/ruling23_pins.txt` and `test/ruling1_pins.txt` list the tests whose expected value a ruling changed. `test/test_ruling1_pins.py` checks that every test in `test/ruling1_pins.txt` still exists.
 
@@ -56,7 +56,7 @@ Pull request titles follow [conventional commits](CONTRIBUTING.md). `.github/wor
 
 ## Before a push
 
-1. Run the tests for the code you touched.
+1. Run the tests for the code you touched, then the change gate `python scripts/gate.py` ([docs/transparency.md](docs/transparency.md#the-change-gate)). A changed reading in a language that the change does not target is a defect until you show that the new reading is right. Record a correct change with `python scripts/gate.py readings --write` and commit the files. Remove the mark of each xfail test that passes.
 2. Run `pytest test/test_docs_examples.py` after any change to a docs page or a public name.
 3. Run the `verify` command in the agent hint of each docs page you changed ([docs/index.md](docs/index.md)).
 4. After a change to an extractor, compare two trees with `python -m benchmark.crossview` ([docs/benchmarks.md](docs/benchmarks.md#comparing-two-trees)).

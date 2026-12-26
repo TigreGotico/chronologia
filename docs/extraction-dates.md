@@ -413,5 +413,11 @@ assert span.start.day == 11 and span.end.day == 21     # middle third of July
 
 The parent is the calendar container that the phrase names. It is the current week, month or year of the anchor. It can also be the one that a relative marker shifts to ("early next week"). A part of a named month is read as [ruling 1](rulings.md) reads it: a part that holds the anchor or is still ahead is this year's, and a part that has ended is next year's. So "early january" said in November is the coming January, "late november" said on 26 November is this one, and "early november" said that day is next November's. `early bird` is not a date. It does not fire.
 
+## A day label without a month, and the abbreviation "mar"
+
+In Spanish and Galician, "el día 14" and "no día 14" name the next 14th. The reader takes the phrase at the end of its clause, or before a phrase that the locale lists in `clause_day_follower.voc` or, with a number after it, in `clause_day_lead.voc`. A colon before the number, a symbol after it, or a word of `clause_day_blocker.voc` before the phrase refuses it. So "el día 3 cafés", "el día 5 %" and "todo el día 3" are no dates. A clock before the phrase takes the day: "a las 5 el día 14" is 05:00 on the 14th, and "de 14:00 a 16:00 el día 14" has [both ends on the 14th](extraction-ranges.md).
+
+A cardinal, a month abbreviation and a year make a date: "3 mar 2019" is 3 March 2019, not a Tuesday of 2019. An article before the unit "day" is not an ordinal, so "un día de marzo" names no day. Beside a day word, the phrases of `clause_first_try.voc` ("hoy a la primera") mean "at the first try" and are no clock.
+
 ---
 [← Reading dates written by humans](extraction.md) · [Home](index.md) · [Holidays by name →](extraction-holidays.md)

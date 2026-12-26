@@ -1,5 +1,9 @@
 {
  "source": [
+  "at: 'klokka' stands before the time with no preposition: Nynorskordboka, 'klokke' (Papers: Languages/Germanic/Norwegian Nynorsk/ordbokene_nn_klokke_article39116.json), 'vi møtest klokka fire'; 'kvart', 'klokka kvart over eitt'; 'midnatt' (article 49610), 'ved midnatt'.",
+  "at date: Nynorskordboka, examples 'museet gjenopnar på måndag', 'på laurdag blir det liv og røre i Storgata'; 'fredag', 'fredag den 13. er ulykkesdag'; 'den', 'den 17. mai'; 'juni', 'den første veka i juni'; 'i', 'han var fødd i 2019'. Nynorsk Wikipedia, 'utgjeve i juni 2009'. No source shows the day with no month and no weekday.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for nn, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for nn; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Quarter and half hour: Nynorskordboka 'kvart' (Papers: Languages/Germanic/Norwegian Nynorsk/ordbokene_nn_kvart_article43266.json): 'om klokkeslett: 15 minutt før eller etter ein heil time', with the examples 'klokka kvart over eitt' and 'vi må gå kvart på fire'. Nynorskordboka 'halv' (ordbokene_nn_halv_article28427.json): 'om klokkeslett: 30 minutt før heil time', 'klokka er halv ni, altså 08.30'. 'halv' names the next hour. The 'halv' entry has the example 'klokka er halv ni, altså 08.30 / 20.30'. The 'kvart' entry has 'klokka kvart over eitt' and 'vi må gå kvart på fire', so 'kvart over' is 15 after and 'kvart på' is 15 before the hour, and the hour 1 reads 'eitt'. The writer gives 'kvart over', 'halv' and 'kvart på' for the minutes 15, 30 and 45 and the plain hour for minute 0. Every other minute reads as the digits style. The forms with minutes ('fem over', 'ti på halv') have no saved source and are left out.",
   "The word 'klokka' before a time is not the writer's (the caller adds it): Nynorskordboka 'klokke' (ordbokene_nn_klokke_article39116.json), sense 'klokkeslett': 'klokka er ti', 'vi møtest klokka fire'.",
   "Day periods: Unicode CLDR 49.0.0 nn data, commit a4b67247b446fd51b475991017a2481911210c60 (Papers: Languages/Germanic/Norwegian Nynorsk/cldr49_nn_ca-gregorian.json and cldr49_dayPeriods_supplemental.json): 'på natta' from 00:00, 'på morgonen' from 06:00, 'på formiddagen' from 10:00, 'på ettermiddagen' from 12:00, 'på kvelden' from 18:00, and the midnight period 'midnatt' at 00:00. No saved source gives a word for 12:00, so 'middag' is not written.",
@@ -70,6 +74,7 @@
  "date_joiner": "",
  "hour_gender": "neuter",
  "count_gender": "neuter",
+ "year_era": {"bc": "{year} før Kristus"},
  "year_gender": "neuter",
  "year_hundreds": {
   "from": 1100,
@@ -154,5 +159,27 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_date": {
+  "templates": {
+   "weekday": "på {weekday}",
+   "weekday day month": "{weekday} den {date}",
+   "day month": "den {date}",
+   "month": "i {date}",
+   "month year": "i {date}",
+   "year": "i {date}"
+  }
+ },
+ "date_time": {},
+ "at_form": {
+  "templates": {"midnatt": "ved {}", "default": "klokka {}"}
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "neuter", "one": "{0} døgn", "other": "{0} døgn"},
+   "hour": {"gender": "masculine", "one": "{0} time", "other": "{0} timar"},
+   "minute": {"gender": "neuter", "one": "{0} minutt", "other": "{0} minutt"},
+   "second": {"gender": "neuter", "one": "{0} sekund", "other": "{0} sekund"}
+  }
  }
 }

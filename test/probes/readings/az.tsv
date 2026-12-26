@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Saat 9-da görüşümüz var.	2017-06-27T21:00:00	2017-06-27T21:01:00	görüşümüz var	
+Sabah muzey saat 10-da açılır.	2017-06-28T00:00:00	2017-06-29T00:00:00	muzey saat 10-da açılır	wrong?
+Ayın 14-də həkimə gedəcəyəm.	none			wrong?
+Konsert 3 martdadır.	none			wrong?
+O, 1998-ci ildə bura köçdü.	1998-01-01T00:00:00	1999-01-01T00:00:00	O ci ildə bura köçdü	
+Cümə günü görüşəcəyik.	2017-06-30T00:00:00	2017-07-01T00:00:00	günü görüşəcəyik	
+Mağaza bazar ertəsindən cüməyə qədər açıqdır.	2017-07-02T00:00:00	2017-07-03T00:00:00	Mağaza ertəsindən cüməyə qədər açıqdır	wrong?
+Səfər üç gün çəkir.	none			
+Bağlama 5 gündən sonra gələcək.	none			wrong?
+Sabah axşam sənə zəng edəcəyəm.	2017-06-28T00:00:00	2017-06-29T00:00:00	axşam sənə zəng edəcəyəm	wrong?
+Qonşularla görüşü bu gün axşam saat onu rüb keçəyə təyin etdim.	2017-06-27T22:00:00	2017-06-27T22:01:00	Qonşularla görüşü rüb keçəyə təyin etdim	wrong?
+Diş həkimi ilə görüşü bu gün günortadan sonra saat dördün yarısına təyin etdim.	2017-06-27T00:00:00	2017-06-28T00:00:00	Diş həkimi ilə görüşü günortadan sonra saat dördün yarısına təyin etdim	wrong?
+Anamla görüşmək üçün bu gün axşam saat səkkizin yarısına kafedə masa sifariş etdim.	2017-06-27T20:00:00	2017-06-27T20:01:00	Anamla görüşmək üçün yarısına kafedə masa sifariş etdim	wrong?
+Anbarın siqnalizasiya yoxlamasını bu gün gecə saat dördə on beş dəqiqə işləmişə qeyd etdim.	2017-06-27T04:00:00	2017-06-27T04:01:00	Anbarın siqnalizasiya yoxlamasını on beş dəqiqə işləmişə qeyd etdim	wrong?
+Axşam dostlarla birlikdə sahildə gəzməyə çıxacağıq.	none			wrong?
+Axşam qonşularla birlikdə bağçada çay içib söhbət edəcəyik.	none			wrong?
+Qonşularımızla axşam həyətdə samovar çayı içməyə toplaşacağıq.	none			wrong?
+Bu gün günorta saat üçdə müdirlə görüşü təyin etdim, unutma.	2017-06-27T00:00:00	2017-06-28T00:00:00	günorta saat üçdə müdirlə görüşü təyin etdim, unutma	wrong?
+Həkimlə görüşü bu gün günorta saat üçə təyin etdim, gecikməsən yaxşı olar.	2017-06-27T00:00:00	2017-06-28T00:00:00	Həkimlə görüşü günorta saat üçə təyin etdim, gecikməsən yaxşı olar	wrong?
+Bacım 7 avqustda Bakıda ilk fərdi rəsm sərgisini açacaq.	none			wrong?
+Dünənki yağışdan sonra bağçadakı güllər daha da təravətli görünür.	2017-06-26T00:00:00	2017-06-27T00:00:00	yağışdan sonra bağçadakı güllər daha da təravətli görünür	
+Bu gələn bazar günü nənəmgilə gedib bağda bir yerdə çay içəcəyik.	2017-07-02T00:00:00	2017-07-03T00:00:00	Bu günü nənəmgilə gedib bağda bir yerdə çay içəcəyik	
+Bu bazar günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq.	2017-07-02T00:00:00	2017-07-03T00:00:00	günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq	
+Elə bu bazar günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq.	2017-07-02T00:00:00	2017-07-03T00:00:00	Elə günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq	
+Kitabxanadakı şeir axşamı bu gün günorta saat üçdən altıya qədər davam edəcək.	2017-06-27T00:00:00	2017-06-28T00:00:00	Kitabxanadakı şeir axşamı günorta saat üçdən altıya qədər davam edəcək	wrong?
+Hovuz bu günortadan sonra saat ikidən üçə qədər təmizlik işlərinə görə bağlı qalacaq.	2017-06-27T14:00:00	2017-06-27T14:01:00	Hovuz bu günortadan sonra üçə qədər təmizlik işlərinə görə bağlı qalacaq	wrong?
+Kitabxanada şeir gecəsi bu gün günortadan sonra saat dörddən altıya qədər davam edəcək.	2017-06-27T00:00:00	2017-06-28T00:00:00	Kitabxanada şeir gecəsi günortadan sonra saat dörddən altıya qədər davam edəcək	wrong?
+Kəndimizdə toy şənlikləri qədim adətə görə düz on gün davam edir.	none			
+Bu çayı dəmləmək cəmi beş dəqiqə çəkir, ona görə də tələsməyə ehtiyac yoxdur.	none			
+Bu çayın tam dəmlənməsi təxminən on dəqiqə çəkir, ona görə də bir az səbirli olmalısan.	none			
+Hər bazar günü səhər saat səkkizdə nənəm bağçadakı güllərə su verir.	2017-07-02T00:00:00	2017-07-03T00:00:00	Hər günü səhər saat səkkizdə nənəm bağçadakı güllərə su verir	
+Kitabxanamızda uşaqlar üçün nağıl saatı hər cümə səhər saat ondа başlayır.	2017-06-30T00:00:00	2017-07-01T00:00:00	Kitabxanamızda uşaqlar üçün nağıl saatı hər səhər saat ondа başlayır	wrong?
+Bacım üç gündən sonra yeni işinə başlayacaq.	none			wrong?
+Üç gündən sonra qardaşım uzun səfərdən evə qayıdacaq.	none			wrong?
+Bacım iki gündən sonra yeni işinə başlayacağı üçün çox həyəcanlıdır.	none			wrong?
+Bacım saat beşdə dərsdən çıxıb birbaşa kitabxanaya gedəcəyini dedi.	2017-06-27T17:00:00	2017-06-27T17:01:00	Bacım dərsdən çıxıb birbaşa kitabxanaya gedəcəyini dedi	
+Bacım bu gün bazardan təzə ərik alıb gətirdi.	2017-06-27T00:00:00	2017-06-28T00:00:00	Bacım bazardan təzə ərik alıb gətirdi	
+Bacım beş gündən sonra Bakıya qayıdıb yeni işinə başlayacaq.	none			wrong?
+Bacım altı gün sonra axşamüstü saat beşdə yeni mənzilinə köçməyi planlaşdırır.	2017-07-03T13:04:00	2017-07-04T13:04:00	Bacım axşamüstü saat beşdə yeni mənzilinə köçməyi planlaşdırır	wrong?
+Bacım beş gündən sonra axşam saat doqquzda qonaqları evində qarşılamağa hazırlaşır.	2017-06-27T21:00:00	2017-06-27T21:01:00	Bacım beş gündən sonra qonaqları evində qarşılamağa hazırlaşır	wrong?
+Yeni ildən bir gün sonra bütün ailə nənəmgilə qonaq gedəcək.	2017-06-28T13:04:00	2017-06-29T13:04:00	Yeni ildən bütün ailə nənəmgilə qonaq gedəcək	wrong?
+Pasxa bayramından üç gün sonra bacım yeni evinə köçəcək və bizi qonaqlığa çağırıb.	2017-06-30T13:04:00	2017-07-01T13:04:00	Pasxa bayramından bacım yeni evinə köçəcək və bizi qonaqlığa çağırıb	wrong?
+Bazardan qayıdanda qonşumuz bizə iki səbət təzə ərik gətirdi.	none			
+Bazardan qayıdanda nənəm səbətinə on təzə pomidor qoymuşdu ki, axşam salat hazırlayaq.	none			
+Bazardan qayıdanda nənəm səbətə on təzə yumurta qoyub mənə tapşırdı ki, heç birini sındırmayım.	none			
+Bazardan qayıdanda səbətimdə on dənə təzə alma var idi, amma uşaqlar onların yarısını elə yolda yedilər.	none			
+Bazardan qayıdanda nənəm səbətinə üç iri qarpız qoymuşdu və onları evə daşımaq üçün mənim köməyimə ehtiyac duydu.	none			
+Bazardan qayıdanda səbətimdə altı təzə nar vardı, amma qonşunun uşaqları onların yarısını elə qapıdaca yeyib qurtardılar.	none			
+Bir qış səhəri nənəm pəncərənin önündə oturub sakitcə çay içirdi.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bir səhəri nənəm pəncərənin önündə oturub sakitcə çay içirdi	wrong?
+Bir qış səhəri nənəm pəncərənin önündə oturub qarın yavaş-yavaş yağmasına baxırdı.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bir səhəri nənəm pəncərənin önündə oturub qarın yavaş-yavaş yağmasına baxırdı	wrong?
+Bir qış səhəri pəncərəni açanda bütün həyətin ağ qarla örtüldüyünü görüb uşaq kimi sevindim.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bir səhəri pəncərəni açanda bütün həyətin ağ qarla örtüldüyünü görüb uşaq kimi sevindim	wrong?
+Qardaşına bir məktub yaz, o səndən xəbər gözləyir.	2017-03-01T00:00:00	2017-06-01T00:00:00	Qardaşına bir məktub o səndən xəbər gözləyir	wrong?
+Bu məktubu səliqəli yaz ki, nənən eynəksiz də rahat oxuya bilsin.	2017-03-01T00:00:00	2017-06-01T00:00:00	Bu məktubu səliqəli ki, nənən eynəksiz də rahat oxuya bilsin	wrong?
+Zəhmət olmasa, ərizəni təmiz kağıza yaz və imzalayıb müdirə təqdim et.	2017-03-01T00:00:00	2017-06-01T00:00:00	Zəhmət olmasa, ərizəni təmiz kağıza və imzalayıb müdirə təqdim et	wrong?

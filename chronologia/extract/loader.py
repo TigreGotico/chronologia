@@ -28,7 +28,7 @@ filename                meaning
 ======================  ===========================================
 
 ``lang.json`` states facts only: tokenizer switches, construction orders
-and per-construction flags, conventions, lemma/suffix tables, guards, and
+and per-construction flags, conventions, the lemma table, guards, and
 optional dotted bindings (``numbers``, ``hook``) and the ``number_fold``
 knobs of the generic number layer.
 """
@@ -44,7 +44,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ovos_spec_tools import LocaleResources, expand, read_resource_file
 
-from dataclasses import replace
+from dataclasses import fields, replace
 
 from chronologia.calendars import CALENDARS
 from chronologia.civil_holidays import well_known_source, well_known_surfaces
@@ -78,6 +78,8 @@ _EXACT = {
     "marker_before_last": (("rel_markers", -2),),
     "marker_this": (("rel_markers", 0),),
     "marker_dayparttoday": (("daypart_today_words", _SET),),
+    "marker_tonight": (("tonight_words", _SET),),
+    "marker_infinitive": (("infinitive_words", _SET),),
     "marker_daypartyesterday": (("daypart_yesterday_words", _SET),),
     "marker_daypart_past": (("daypart_deictics", "past"),),
     "marker_daypart_future": (("daypart_deictics", "future"),),
@@ -85,13 +87,28 @@ _EXACT = {
     "clock_meridiem_pm": (("meridiems", 12),),
     "clock_meridiem_pm_band": (("meridiems", 12), ("band_meridiems", _SET)),
     "clock_meridiem_noon": (("meridiems", 12), ("noon_meridiems", _SET)),
+    "clock_meridiem_around_noon": (("meridiems", 12), ("around_noon_meridiems", _SET)),
     "clock_meridiem_late": (("late_meridiems", _SET),),
+    "clock_meridiem_twelve_noon": (("twelve_noon_meridiems", _SET),),
     "clause_contrast": (("contrast_words", _SET),),
     "clause_subordinator": (("subordinators", _SET),),
     "clause_persistive_verb": (("persistive_verbs", _SET),),
     "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
     "clause_persistive_block": (("persistive_blockers", _SET),),
     "clause_singular_at": (("singular_at", _SET),),
+    "clause_first_try": (("first_try", _SET),),
+    "clause_day_blocker": (("day_blockers", _SET),),
+    "clause_day_follower": (("day_followers", _SET),),
+    "clause_day_lead": (("day_leads", _SET),),
+    "clause_clock_led": (("clock_led", _SET),),
+    "clause_clock_article": (("clock_articles", _SET),),
+    "clause_hour_article": (("hour_articles", _SET),),
+    "clause_clock_follow": (("clock_follow", _SET),),
+    "clause_number_join": (("number_joins", _SET),),
+    "clause_count_tail": (("count_tails", _SET),),
+    "clause_clock_not_article": (("clock_not_article", _SET),),
+    "clause_needs_of": (("meridiem_needs_of", _SET),),
+    "clause_meridiem_of": (("meridiem_of", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
     "clock_meridiem_night": (("meridiems", 12), ("night_meridiems", _SET)),
@@ -328,6 +345,11 @@ def _load_vocabulary(lang: str, surfaces_by_file: Dict[str, List[str]]) -> dict:
             else:
                 if base.startswith("marker_"):
                     tables["connectors"][base[len("marker_"):]] = frozenset(surfaces)
+    # an era name in running words is a BC mark that joins a number under the
+    # rules of :func:`chronologia.extract.era_names.name_joins`
+    names = tables["connectors"].get("bc_name")
+    if names:
+        tables["connectors"]["bc"] = names | tables["connectors"].get("bc", frozenset())
     return {name: frozenset(t) if isinstance(t, set) else t
             for name, t in tables.items()}
 
@@ -339,14 +361,15 @@ def _plural_units(units: dict, scope_units: dict, singular_units: dict) -> froze
     is a count, "the second <unit> of June" an ordinal.  A locale that ships
     ``unit1_<kind>.voc`` states its singulars, and every other unit surface is
     plural.  Without them a surface is plural when another same-kind surface
-    plus ``s``/``es`` (or ``y`` -> ``ies``) spells it.
+    plus ``s``/``es`` (or ``y`` -> ``ies``, ``um`` -> ``a``) spells it.
     """
     all_units = {**units, **scope_units}
     if singular_units:
         return frozenset(s for s in all_units if s not in singular_units)
     return frozenset(
         s for s, kind in all_units.items()
-        if (s.endswith("s")
+        if all_units.get(s[:-1] + "um") == kind and s.endswith("a")
+        or (s.endswith("s")
             and ((s[:-1] in all_units and all_units[s[:-1]] == kind)
                  or (s.endswith("es") and s[:-2] in all_units
                      and all_units[s[:-2]] == kind)
@@ -369,44 +392,16 @@ def _load_constructions(cfg: dict) -> Tuple[dict, dict]:
     return orders, flags
 
 
+def _settings(cls, block: dict):
+    """The settings dataclass ``cls`` from its ``lang.json`` block.  A key that
+    is no field is left out here, and the schema check names it."""
+    return cls(**{f.name: block[f.name] for f in fields(cls)
+                  if f.name in block})
+
+
 def _conventions(conv: dict) -> Conventions:
-    return Conventions(
-        week_start=conv.get("week_start", "monday"),
-        dmy=conv.get("dmy", True),
-        hemisphere=conv.get("hemisphere"),
-        prefer_future=conv.get("prefer_future", True),
-        bare_half_to=conv.get("bare_half_to", False),
-        bare_quarter_to=conv.get("bare_quarter_to", False),
-        toward_hour_12h=conv.get("toward_hour_12h", False),
-        lone_twelve_noon=conv.get("lone_twelve_noon", False),
-        clock_word_24h=conv.get("clock_word_24h", False),
-        bare_half_past=conv.get("bare_half_past", False),
-        bare_quarter_past=conv.get("bare_quarter_past", False),
-        since_directional=conv.get("since_directional", False),
-        duration_count_follows_unit=conv.get(
-            "duration_count_follows_unit", False),
-        daypart_proper_noun_guard=conv.get(
-            "daypart_proper_noun_guard", False),
-        bare_daypart_initial=conv.get("bare_daypart_initial", False),
-        bare_at_markers=frozenset(conv.get("bare_at_markers", ())),
-        clock_of_recurrence=conv.get("clock_of_recurrence", False),
-        business_article_skips_word_classes=conv.get(
-            "business_article_skips_word_classes", False),
-        business_article_needs_lead=conv.get(
-            "business_article_needs_lead", False),
-        weekend_start=conv.get("weekend_start", 5),
-        night_pm_floor=conv.get("night_pm_floor", 6))
-
-
-def _tokenizer_modes(tok: dict) -> TokenizerModes:
-    return TokenizerModes(
-        split_contractions=tok.get("split_contractions", False),
-        ordinal_dot=tok.get("ordinal_dot", False),
-        ordinal_dot_max_digits=tok.get("ordinal_dot_max_digits"),
-        dotted_date=tok.get("dotted_date", False),
-        decimal_comma=tok.get("decimal_comma", False),
-        dotted_clock=tok.get("dotted_clock", False),
-        dotted_clock_cued=tok.get("dotted_clock_cued", False))
+    markers = frozenset(conv.get("bare_at_markers", ()))
+    return replace(_settings(Conventions, conv), bare_at_markers=markers)
 
 
 def _load_holidays(spec: LangSpec) -> Tuple[Dict[str, str], Dict[str, str]]:
@@ -452,7 +447,7 @@ def _load_zone_cities(lang_dir: str, cfg: dict) -> Dict[str, str]:
         return {}
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
-    tokenizer = Tokenizer(_tokenizer_modes(cfg.get("tokenizer", {})))
+    tokenizer = Tokenizer(_settings(TokenizerModes, cfg.get("tokenizer", {})))
     out = {}
     for zone, names in data["cities"].items():
         for name in names:
@@ -486,10 +481,9 @@ def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
                                    vocabulary.get("scope_units", {}),
                                    vocabulary.get("singular_units", {})),
         lemmas=cfg.get("lemmas", {}),
-        suffix_strip=tuple(tuple(pair) for pair in cfg.get("suffix_strip", [])),
         orders=orders, construction_flags=flags,
         conventions=_conventions(cfg.get("conventions", {})),
-        tokenizer=_tokenizer_modes(cfg.get("tokenizer", {})),
+        tokenizer=_settings(TokenizerModes, cfg.get("tokenizer", {})),
         guards=cfg.get("guards", {}),
         hook=hook,
         pre_hook=pre_hook,

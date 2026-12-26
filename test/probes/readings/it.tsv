@@ -1,0 +1,60 @@
+text	start	end	remainder	note
+tra mezzogiorno e le due	2017-06-28T12:00:00	2017-06-28T12:01:00	tra e le due	wrong?
+tra mezzanotte e le sei	2017-06-28T00:00:00	2017-06-28T00:01:00	tra e le sei	wrong?
+Abbiamo una riunione alle 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Abbiamo una riunione	
+Domani il museo apre alle 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	il museo apre	
+Vado dal medico il giorno 14.	none			wrong?
+Il concerto è il 3 marzo.	2018-03-03T00:00:00	2018-03-04T00:00:00	Il concerto è	
+Si è trasferito qui nel 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Si è trasferito qui	
+Ci vediamo venerdì.	2017-06-30T00:00:00	2017-07-01T00:00:00	Ci vediamo	
+Il negozio è aperto da lunedì a venerdì.	2017-07-03T00:00:00	2017-07-08T00:00:00	Il negozio è aperto	
+Il viaggio dura tre giorni.	none			
+Il pacco arriva tra 5 giorni.	2017-07-02T13:04:00	2017-07-03T13:04:00	Il pacco arriva	
+Ti chiamo domani sera.	2017-06-28T18:00:00	2017-06-29T00:00:00	Ti chiamo	
+Ho prenotato un tavolo da Gino per le otto e mezza di sera, quindi non fare tardi.	2017-06-27T20:30:00	2017-06-27T20:31:00	Ho prenotato un tavolo da Gino per quindi non fare tardi	
+Nel registro della centrale ho fissato l'inizio del guasto oggi alle tre meno un quarto di notte.	2017-06-27T02:45:00	2017-06-27T02:46:00	Nel registro della centrale ho fissato l'inizio del guasto	
+Ho prenotato il campo da tennis per oggi alle dieci e un quarto di sera, così almeno evitiamo il caldo.	2017-06-27T22:15:00	2017-06-27T22:16:00	Ho prenotato il campo da tennis per così almeno evitiamo il caldo	
+Ho prenotato un tavolo al ristorante di pesce per le sei e mezza di sera, così dopo il lavoro andiamo diretti.	2017-06-27T18:30:00	2017-06-27T18:31:00	Ho prenotato un tavolo al ristorante di pesce per così dopo il lavoro andiamo diretti	
+Hai già preparato lo zaino per la gita di domani?	2017-06-28T00:00:00	2017-06-29T00:00:00	Hai già preparato lo zaino per la gita di	
+Passo in farmacia nel pomeriggio a ritirare le medicine della nonna.	2017-06-27T12:00:00	2017-06-27T18:00:00	Passo in farmacia nel a ritirare le medicine della nonna	
+Hai già letto le notizie di oggi sul nuovo parco che apriranno in centro?	2017-06-27T00:00:00	2017-06-28T00:00:00	Hai già letto le notizie di sul nuovo parco che apriranno in centro	
+Ho prenotato il campo da tennis per le cinque del pomeriggio, quindi porta la racchetta.	2017-06-27T17:00:00	2017-06-27T17:01:00	Ho prenotato il campo da tennis per quindi porta la racchetta	
+Ricordati di passare a prendere la torta in pasticceria alle nove di stasera, prima che chiudano.	2017-06-27T21:00:00	2017-06-27T21:01:00	Ricordati di passare a prendere la torta in pasticceria prima che chiudano	
+Venerdì porto finalmente i bambini al mare, sempre che il tempo regga.	2017-06-30T00:00:00	2017-07-01T00:00:00	porto finalmente i bambini al mare, sempre che il tempo regga	
+Venerdì porto i bambini al lago a pescare con il nonno, sperando che il tempo regga.	2017-06-30T00:00:00	2017-07-01T00:00:00	porto i bambini al lago a pescare con il nonno, sperando che il tempo regga	
+Verso metà marzo vorrei finalmente ridipingere la cucina, magari con un bel verde salvia.	2018-03-11T08:00:00	2018-03-21T16:00:00	Verso vorrei finalmente ridipingere la cucina, magari con un bel verde salvia	
+Domenica della settimana prossima porto i bambini al lago, se il tempo regge.	2017-07-09T00:00:00	2017-07-10T00:00:00	porto i bambini al lago, se il tempo regge	
+Questo venerdì, cioè dopodomani l'altro, porto finalmente mia nonna a vedere il mare a Ostia.	2017-06-30T00:00:00	2017-07-01T00:00:00	cioè dopodomani l'altro, porto finalmente mia nonna a vedere il mare a Ostia	
+Sabato della settimana prossima andiamo finalmente al mare con i bambini, se il tempo lo permette.	2017-07-08T00:00:00	2017-07-09T00:00:00	andiamo finalmente al mare con i bambini, se il tempo lo permette	
+La riunione con il nuovo fornitore durerà oggi pomeriggio dalle cinque alle sei.	2017-06-27T17:00:00	2017-06-27T18:01:00	La riunione con il nuovo fornitore durerà	
+La riunione con i fornitori durerà oggi pomeriggio dalle tre alle quattro, quindi tieniti libero.	2017-06-27T15:00:00	2017-06-27T16:01:00	La riunione con i fornitori durerà quindi tieniti libero	
+La sala prove resterà aperta oggi pomeriggio dall'una alle quattro, quindi portate pure gli strumenti.	2017-06-27T16:00:00	2017-06-27T16:01:00	La sala prove resterà aperta quindi portate pure gli strumenti	wrong?
+Il nuovo brano della band dura nove minuti, ma sembra finire in un attimo.	none			
+Il viaggio in treno fino alla costa dura dieci ore, quindi porta con te un buon libro.	none			
+Il viaggio in traghetto fino all'isola dura nove ore, quindi conviene portarsi qualcosa da leggere.	none			
+Il mercato contadino apre in piazza ogni martedì alle nove del mattino.	2017-07-04T09:00:00	2017-07-04T09:01:00	Il mercato contadino apre in piazza ogni	
+La panetteria sotto casa sforna i cornetti caldi ogni martedì alle sette del mattino.	2017-07-04T07:00:00	2017-07-04T07:01:00	La panetteria sotto casa sforna i cornetti caldi ogni	
+Domattina passo dal fornaio a prendere i cornetti prima che finiscano.	none			wrong?
+Domani mattina passo dal fornaio a prendere le brioche ancora calde per tutti.	2017-06-28T06:00:00	2017-06-28T12:00:00	passo dal fornaio a prendere le brioche ancora calde per tutti	
+Domani sera la nonna ci prepara finalmente quella sua famosa parmigiana di melanzane.	2017-06-28T18:00:00	2017-06-29T00:00:00	la nonna ci prepara finalmente quella sua famosa parmigiana di melanzane	
+Stasera alle 19 passo a prenderti sotto casa, così arriviamo al concerto con calma.	2017-06-27T19:00:00	2017-06-27T19:01:00	passo a prenderti sotto casa, così arriviamo al concerto con calma	
+Se il tempo regge, domani porterò i bambini al lago a pescare.	2017-06-28T00:00:00	2017-06-29T00:00:00	Se il tempo regge porterò i bambini al lago a pescare	
+Ho deciso che mercoledì andrò finalmente a trovare la nonna in campagna.	2017-06-28T00:00:00	2017-06-29T00:00:00	Ho deciso che andrò finalmente a trovare la nonna in campagna	
+Ci vediamo tra cinque giorni alle sei del pomeriggio davanti al cinema in piazza.	2017-07-02T18:00:00	2017-07-02T18:01:00	Ci vediamo davanti al cinema in piazza	
+Marco ha promesso che passerà a ritirare la chitarra tra cinque giorni alle sette di sera.	2017-07-02T19:00:00	2017-07-02T19:01:00	Marco ha promesso che passerà a ritirare la chitarra	
+Tre giorni dopo Natale andremo a sciare in Val di Fassa con i cugini di Marco.	2017-12-28T00:00:00	2017-12-29T00:00:00	andremo a sciare in Val di Fassa con i cugini di Marco	
+Tre giorni dopo Pasqua mia sorella partirà per Lisbona con le sue amiche dell'università.	2018-04-04T00:00:00	2018-04-05T00:00:00	mia sorella partirà per Lisbona con le sue amiche dell'università	
+Ho comprato tre vasi di basilico al mercato per il balcone.	none			
+Mia nonna ha appena sfornato due torte di mele e ne vuole regalare una ai vicini.	none			
+Nel cassetto della nonna ho trovato cinque bottoni di madreperla, tutti diversi tra loro.	none			
+Nel cestino della nonna erano rimaste sei pesche mature, e i bambini se le contendevano ridendo.	none			
+Nel cassetto della cucina ho trovato sei cucchiaini d'argento che la nonna aveva nascosto anni fa.	2016-06-27T13:04:00	2017-06-27T13:04:00	Nel cassetto della cucina ho trovato sei cucchiaini d'argento che la nonna aveva nascosto	wrong?
+Mia nonna ha piantato cinque alberi di limone nel giardino dietro casa, e ormai profumano tutta la via.	none			
+Una mattina d'inverno mia nonna mi svegliò presto per mostrarmi il lago completamente ghiacciato.	none			
+Una mattina d'inverno, mentre la nebbia copriva ancora i campi, mio nonno mi insegnò a riconoscere il canto del pettirosso.	none			
+Una mattina d'inverno, mentre la nebbia avvolgeva ancora i campi, mio nonno decise di partire per il mare senza dire niente a nessuno.	none			
+Quel gattino ha un musetto così minuto che sembra disegnato a matita.	none			
+Quel ragazzo dal fisico minuto solleva i sacchi di farina come se fossero piume.	none			
+Con le sue dita minute, la sarta ricamava fiori delicati sul colletto della camicia.	none			
+tra 1 1/2 ore	2017-06-27T14:34:00	2017-06-27T15:34:00		
+2 1/2 anni fa	2014-12-27T13:04:00	2015-12-27T13:04:00		

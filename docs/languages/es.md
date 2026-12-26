@@ -132,6 +132,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A count after an hour can read as its minutes. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `a las ocho veinte por persona` gives 2017-06-27 20:20 to 2017-06-27 20:21 and `por persona` left over. [#2057](https://github.com/TigreGotico/chronologia/issues/2057)
+
 - A part of the day with no day word answers the band that has already passed. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `necesito que suene una alarma por la mañana` gives 2017-06-27 06:00 to 2017-06-27 12:00 and `necesito que suene una alarma` left over. [#997](https://github.com/TigreGotico/chronologia/issues/997)
 
 
@@ -139,7 +141,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A recurring part of the day leaves its quantifier in the remainder. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `recuérdame cada mañana tomar mi medicina a las 8` gives 2017-06-28 08:00 to 2017-06-28 08:01 and `recuérdame cada tomar mi medicina` left over. [#1009](https://github.com/TigreGotico/chronologia/issues/1009)
 
-- A weekday range or list followed by a clock drops the clock or picks a past day. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `de lunes a viernes a las ocho de la mañana avísame` gives 2017-07-03 00:00 to 2017-07-03 08:01 and `avísame` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
+- A weekday range or list followed by a clock drops the clock or picks a past day. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `de lunes a viernes a las ocho de la mañana avísame` gives 2017-07-03 00:00 to 2017-07-07 08:01 and `avísame` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
 
 - An approximate clock such as `about nine` is not read. Example (reader `extract_timespan`, lang `es`, anchor 2017-06-27 13:04): `avíseme de lunes a viernes por la mañana tipo 7` gives 2017-07-03 00:00 to 2017-07-04 00:00 and `avíseme de a viernes por la mañana tipo 7` left over. [#1011](https://github.com/TigreGotico/chronologia/issues/1011)
 
@@ -148,8 +150,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `es`, anchor 2026-09-25 12:00): `a las 8.30` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 - A count later in the sentence drops the clock. Example (reader `extract_timespan`, lang `es-es`, anchor 2026-09-25 12:00): `mañana a las 3 de la tarde compra las 3 cosas` gives 2026-09-26 00:00 to 2026-09-27 00:00 and `a las 3 de la tarde compra las 3 cosas` left over. [#1199](https://github.com/TigreGotico/chronologia/issues/1199)
-
-- A day-labelled range start next to a clock with a day part reads as an hour. Example (reader `extract_timespan`, lang `es`, anchor 2026-01-30 10:00): `entre el día 3 y las 5 de la tarde` gives 2026-01-30 15:00 to 2026-01-30 17:01. [#1229](https://github.com/TigreGotico/chronologia/issues/1229)
 
 - A part of the day before a clock reads the clock in the wrong half of the day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `mañana tarde a las 5` gives 2026-11-23 05:00 to 2026-11-23 05:01. [#1299](https://github.com/TigreGotico/chronologia/issues/1299)
 
@@ -163,25 +163,21 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - The last weekday of next month reads as the last weekday of this month. Example (reader `extract_event`, lang `es`, anchor 2026-10-17 09:00): `el último viernes del mes que viene` gives start 2026-10-30 00:00, length none, summary `que viene`. [#1295](https://github.com/TigreGotico/chronologia/issues/1295)
 
-- A day number with no month reads nothing. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `el día 14` gives no reading. [#1302](https://github.com/TigreGotico/chronologia/issues/1302)
-
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `un día de marzo` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
-
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `el 14 y 15 de mayo` gives 2027-05-15 00:00 to 2027-05-16 00:00 and `el 14 y` left over. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
+- A labelled day in a price reads as a date, and "ahora" does not open a range that ends on such a day. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `desde ahora hasta el día 14` gives 2026-11-14 00:00 to 2026-11-22 09:00 and `ahora hasta` left over. [#1952](https://github.com/TigreGotico/chronologia/issues/1952)
+
 - A length before a day word loses the day. [#1332](https://github.com/TigreGotico/chronologia/issues/1332)
+
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `es`, anchor 2026-11-22 09:00): `de 14:00 a 16:00 del día 14` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `del día 14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `es`, anchor 2026-09-25 12:00): `un cuarto de hora antes de navidad` gives 2026-12-24 00:00 to 2026-12-25 00:00 and `un cuarto` left over. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
 
-- `century` and `millennium` give no length. Example (reader `extract_duration`, lang `es`, anchor 2017-06-27 13:04): `1 siglo` gives no length. [#1203](https://github.com/TigreGotico/chronologia/issues/1203)
-
-- A decimal count is dropped from the length. Example (reader `extract_duration`, lang `es`, anchor 2017-06-27 13:04): `7.5 segundos` gives no length. [#1204](https://github.com/TigreGotico/chronologia/issues/1204)
-
 **Recurrence**
 
-- A clock range in a recurrence reads the end hour or a wrong minute. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `cada lunes de 9 a 17 horas` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9` and `horas` left over. [#1315](https://github.com/TigreGotico/chronologia/issues/1315)
+- A clock range in a recurrence reads the end hour or a wrong minute. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `todos los lunes a las 9 a 17` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9` and `a 17` left over. [#1315](https://github.com/TigreGotico/chronologia/issues/1315)
 
 - A repeat count is not read. Example (reader `extract_recurrence`, lang `es`, anchor 2026-11-22 09:00): `cada lunes 10 veces` gives the rule `FREQ=WEEKLY;BYDAY=MO` and `10 veces` left over. [#1322](https://github.com/TigreGotico/chronologia/issues/1322)
 

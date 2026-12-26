@@ -1,0 +1,192 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Deva",
+ "region_scripts": {},
+ "days": [
+  "{0} दि",
+  "{0} दि"
+ ],
+ "clock": "12h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "am"
+  ],
+  [
+   12,
+   "pm"
+  ]
+ ],
+ "short_dmy": "{day}/{month}/{year}",
+ "long_dmy": "{day} {long_month} {year}",
+ "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+ "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday}, {day} {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "जनवरी",
+  "फ़रवरी",
+  "मार्च",
+  "अप्रैल",
+  "मई",
+  "जून",
+  "जुलाई",
+  "अगस्त",
+  "सितंबर",
+  "अक्टूबर",
+  "नवंबर",
+  "दिसंबर"
+ ],
+ "long_weekday": [
+  "सोमवार",
+  "मंगलवार",
+  "बुधवार",
+  "गुरुवार",
+  "शुक्रवार",
+  "शनिवार",
+  "रविवार"
+ ],
+ "abbreviated_month": [
+  "जन॰",
+  "फ़र॰",
+  "मार्च",
+  "अप्रैल",
+  "मई",
+  "जून",
+  "जुल॰",
+  "अग॰",
+  "सित॰",
+  "अक्टू॰",
+  "नव॰",
+  "दिस॰"
+ ],
+ "abbreviated_weekday": [
+  "सोम",
+  "मंगल",
+  "बुध",
+  "गुरु",
+  "शुक्र",
+  "शनि",
+  "रवि"
+ ],
+ "regions": {
+  "Latn": {
+   "days": [
+    "{0}d",
+    "{0}d"
+   ],
+   "periods": [
+    [
+     0,
+     "AM"
+    ],
+    [
+     12,
+     "PM"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month}, {year}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "abbreviated_dmy": "{day} {abbreviated_month}, {year}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month}, {year}",
+   "abbreviated_m": "{abbreviated_month_alone}",
+   "long_month": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ],
+   "long_weekday": [
+    "Somwaar",
+    "Mangalwaar",
+    "Budhwaar",
+    "Guruwaar",
+    "Shukrawaar",
+    "Shaniwaar",
+    "Raviwaar"
+   ],
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+   ],
+   "abbreviated_month_alone": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ],
+   "abbreviated_weekday": [
+    "Som",
+    "Mangal",
+    "Budh",
+    "Guru",
+    "Shukra",
+    "Shani",
+    "Ravi"
+   ]
+  }
+ }
+}

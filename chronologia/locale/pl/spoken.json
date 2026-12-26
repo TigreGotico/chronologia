@@ -1,5 +1,10 @@
 {
  "source": [
+  "at: 'o' and the locative of the ordinal: PWN Poradnia Językowa (Papers: Languages/Slavic/Polish/pwn_poradnia_ordinals_dates/pwn_poradnia_19038.html), 'wstanę o ósmej'; answer 5932, 'Przyszedłem o wpół do dziewiątej', which it accepts with and with no 'o'. No reference work shows the phrases with 'po' and 'za' as the time of an event, so they have no at form.",
+  "at date: The genitive answers 'kiedy?': Narodowe Centrum Kultury, 'Dziesiąty grudnia czy dziesiątego grudnia', 'Dziesiątego grudnia (mamy spotkanie)'. The weekday: Tatoeba 4136617, 'Przyjdę w piątek'; Polish Wiktionary, 'wtorek', 'Spotkajmy się we wtorek po południu'; Polish Wikipedia, 'W piątek 5 czerwca 2026 roku wystąpili'. The month: Polish Wiktionary, 'czerwiec', 'W czerwcu kończy się rok szkolny', and 'wrzesień', 'poprawnie: we wrześniu'; Tatoeba 582907, 'W czerwcu dużo pada'. No source shows the day with no month, and the year alone needs a locative that the writer does not give.",
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for pl.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pl, in lower case inside a sentence.",
+  "numtag names no common and no inanimate gender, so those nouns take the masculine numeral. Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pl; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
   "The preposition before a date or a time ('o', 'do', 'od') is the caller's. A Polish date with a day reads the genitive ordinal of the day and of the year ('pierwszego maja', 'dwa tysiące dwudziestego szóstego roku'), and numtag spells the genitive ordinal; `writes('pl')` is true. The data holds the genitive for the day (the day is the masculine ordinal, as the old date parser lists 'pierwszego', 'piętnastego') and for the year, with 'roku' after it. The months with a day are the genitive ('maja'), the month alone is the nominative ('maj'): Unicode CLDR pl.xml read with Babel 2.19.0 (format wide months stycznia ... grudnia; stand-alone styczeń ... grudzień; weekdays poniedziałek, wtorek, środa, czwartek, piątek, sobota, niedziela). The old writer has no date writer for Polish.",
   "The year alone is the nominative ordinal masculine, as the old writer ('dwa tysiące dwudziesty szósty'); the old writer's source comment names CLDR RBNF pl %spellout-ordinal-masculine. numtag spells it.",
   "The digits style: the ordinal feminine hour and the cardinal minutes: en.wikipedia 'Date and time notation in Poland' (Papers: Languages/Slavic/Polish/enwiki_date_and_time_notation_in_poland.html, wiki tier), 'it's an error to say szesnaście po trzynastej (\"sixteen past thirteen\"); it may only be pronounced trzynasta szesnaście (\"thirteen-sixteen\")'; the old writer reads the hour as the feminine ordinal as well ('czternasta trzydzieści'). A whole hour is the bare ordinal ('dwunasta'): the same page, 'dwunasta w nocy'. The minutes 1 to 9 read as the one number ('trzynasta pięć'), as the old writer; no saved source shows it, and 'zero pięć' is the other reading. The old writer reads a whole hour as 'zero zero' and the hour 0 as 'po północy' with the minutes ('trzydzieści po północy'); no saved source shows either, and the writer reads the hour 0 as numtag spells it ('zerowa').",
@@ -91,6 +96,8 @@
  "date_joiner": "",
  "hour_gender": "feminine",
  "count_gender": null,
+ "year_era": {"bc": "{year} przed naszą erą"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "hour_form": "ordinal",
  "year_ordinal": {
@@ -187,5 +194,39 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_date": {
+  "weekdays": ["w poniedziałek", "we wtorek", "w środę", "w czwartek", "w piątek", "w sobotę", "w niedzielę"],
+  "months": ["w styczniu", "w lutym", "w marcu", "w kwietniu", "w maju", "w czerwcu", "w lipcu", "w sierpniu", "we wrześniu", "w październiku", "w listopadzie", "w grudniu"],
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "{weekday} {date}",
+   "day month": "{date}",
+   "month": "{date}",
+   "month year": "{date}"
+  }
+ },
+ "date_time": {},
+ "at_form": {
+  "templates": {"default": "o {}"},
+  "digits": {"hour_case": "locative"},
+  "entries": {
+   "{hour}": {"hour_case": "locative"},
+   "{hour} {n}": {"hour_case": "locative"},
+   "{n} po {ord}": {"text": null},
+   "kwadrans po {ord}": {"text": null},
+   "za kwadrans {next}": {"text": null},
+   "za pięć {next}": {"text": null}
+  }
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dzień", "few": "{0} dni", "many": "{0} dni"},
+   "hour": {"gender": "feminine", "one": "{0} godzina", "few": "{0} godziny", "many": "{0} godzin"},
+   "minute": {"gender": "feminine", "one": "{0} minuta", "few": "{0} minuty", "many": "{0} minut"},
+   "second": {"gender": "feminine", "one": "{0} sekunda", "few": "{0} sekundy", "many": "{0} sekund"}
+  },
+  "plural": [["one", {"in": [[1, 1]]}], ["few", {"mod": 10, "in": [[2, 4]], "not_mod_100": [12, 13, 14]}], ["many", {"in": [[0, 1000000000000000000]]}]],
+  "rounding": "truncate"
  }
 }

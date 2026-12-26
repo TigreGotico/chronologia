@@ -1,16 +1,16 @@
-# Speaking dates, times and years
+# Speaking dates, times, years and lengths of time
 
 <!-- agent-hint
-covers: how chronologia.spoken writes a date, a clock time and a year as words, and which languages have writer data
-source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json, chronologia/locale/uk/spoken.json, chronologia/locale/mwl/spoken.json
+covers: how chronologia.spoken writes a date, a clock time, a year and a length of time as words, and which languages have writer data
+source: chronologia/spoken.py, chronologia/locale/pt/spoken.json, chronologia/locale/it/spoken.json, chronologia/locale/nl/spoken.json, chronologia/locale/es/spoken.json, chronologia/locale/fr/spoken.json, chronologia/locale/de/spoken.json, chronologia/locale/da/spoken.json, chronologia/locale/ca/spoken.json, chronologia/locale/gl/spoken.json, chronologia/locale/sv/spoken.json, chronologia/locale/nb/spoken.json, chronologia/locale/nn/spoken.json, chronologia/locale/oc/spoken.json, chronologia/locale/ast/spoken.json, chronologia/locale/an/spoken.json, chronologia/locale/ro/spoken.json, chronologia/locale/id/spoken.json, chronologia/locale/ms/spoken.json, chronologia/locale/ru/spoken.json, chronologia/locale/pl/spoken.json, chronologia/locale/cs/spoken.json, chronologia/locale/ar/spoken.json, chronologia/locale/kab/spoken.json, chronologia/locale/tr/spoken.json, chronologia/locale/eu/spoken.json, chronologia/locale/uk/spoken.json, chronologia/locale/fi/spoken.json, chronologia/locale/et/spoken.json, chronologia/locale/hu/spoken.json, chronologia/locale/el/spoken.json, chronologia/locale/mwl/spoken.json, chronologia/locale/bg/spoken.json, chronologia/locale/hr/spoken.json, chronologia/locale/sk/spoken.json, chronologia/locale/sl/spoken.json, chronologia/locale/fa/spoken.json, chronologia/locale/he/spoken.json, chronologia/locale/az/spoken.json, chronologia/locale/fy/spoken.json
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/spoken.md
 see: docs/extraction.md, docs/languages/pt.md
 -->
 
-This page answers: how do I turn a date, a time or a year into the words a person says aloud?
+This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -56,6 +56,26 @@ except ValueError as err:
 | `spoken_date("pt-PT", day=15, month=12, year=2026, now=today)` | hoje |
 | `spoken_date("en", day=20, month=12, year=2026, now=today)` | December twentieth twenty twenty-six |
 
+## Lengths of time
+
+`spoken_duration(tag, seconds)` says a length of time. It takes seconds or a `timedelta`. `speech=False` gives the clock form.
+
+```python
+from chronologia.spoken import spoken_duration
+
+print(spoken_duration("en", 163))                  # two minutes forty-three seconds
+print(spoken_duration("de", 90000))                # ein Tag eine Stunde
+print(spoken_duration("kab", 7500))                # snat n sswayeɛ xemsa n ddqayeq
+print(spoken_duration("oc", 7500))                 # doas oras cinc minutas
+print(spoken_duration("an", 7500))                 # dos horas cinco minutos
+print(spoken_duration("en", 163, speech=False))    # 2:43
+print(spoken_duration("en", 90061, speech=False))  # 1d 1:01:01
+```
+
+The words give the size of the length only, so the sentence around them says its direction. The display form of a negative length starts with "-". A fraction of a second rounds half up. Polish, Russian and Ukrainian drop it. The parts join with a bare space ("two minutes forty-three seconds"), as the `nice_duration` of ovos-date-parser joins them. Arabic and Persian join them with "و". Kabyle puts `n` between the numeral and the noun: `yiwen n wass`, `tlata n wussan`.
+
+A language with no duration data raises `UnsupportedForm`: CLDR 47 gives no full singular and plural nouns for Mirandese. A count with no sourced wording raises it too: an Arabic number of days above 100 that ends in 01 or 02, or whose number word ends in a dual (200, 2000), and a whole number of millions of days in Aragonese, Asturian, Galician and Occitan.
+
 ## A clock time
 
 `spoken_time` takes the hour, the minute and options. The `style` option picks `digits` (the default), `units` or `phrase`. The `clock` option picks `24h` (the default) or `12h`. The `period` option adds the part of the day on the 12-hour clock. The `phrase` style needs the 12-hour clock.
@@ -66,15 +86,18 @@ print(spoken_time("pt", 13, 30, clock="12h", style="phrase"))            # uma e
 print(spoken_time("pt", 13, 30, clock="12h", style="phrase", period=True))   # uma e meia da tarde
 print(spoken_time("pt", 0, 0, clock="12h", period=True))                 # meia-noite
 print(spoken_time("pt", 18, 45, clock="12h", style="phrase", period=True))   # sete menos um quarto da noite
+print(spoken_time("pt-BR", 9, 0, clock="12h", style="phrase"))           # nove em ponto
 ```
 
-In `pt`, `it`, `en` and `es`, a phrase that names the next hour takes the day period of that hour, not the period of the clock time.
+A whole hour in the phrase style with no day period takes `em ponto`, in `pt-PT` and in `pt-BR`.
+
+In `pt`, `it`, `en`, `es` and `eu`, a phrase that names the next hour takes the day period of that hour, not the period of the clock time.
 
 An hour or a minute out of range raises `ValueError`.
 
 `test/test_spoken_time_round_trip.py` gives each 12-hour clock time with its day period to `extract_timespan`, in the `digits` and `phrase` styles. The test compares the hour and the minute of the span start with the input. The clock times that do not read correctly are in `test/data/spoken_time_round_trip_misses.json`. The test fails when a clock time that is not in the file reads incorrectly. It also fails when a clock time in the file reads correctly. Remove that entry, so that the list only gets shorter.
 
-In `en`, `da`, `es`, `nl` and `ca`, `extract_timespan` reads the `digits` form with a day period as one clock time: "three twenty in the afternoon" is 15:20, «tre tyve om eftermiddagen» is 15:20 and «om drie uur dertig 's nachts» is 03:30. An hour from 13 to 23 reads only when the day period holds it: "nineteen twenty in the evening" is 19:20. A minute number directly after an hour number never reads across punctuation, in every order: "he scored three, twenty pm" gives no clock time, and "at 3, 20 pm" reads only "at 3". A minute that has its unit word after a comma still reads in de and fr: "um 3 Uhr, 20 Minuten" and "à 3 heures, 20 minutes" are 03:20. The orders that read a day period after the minute are in `lead_orders` of `clock_time` in `lang.json`. Such an order also refuses punctuation anywhere between the hour and the minute, and reads only when the word before the hour (or before its article) is a clock lead, a preposition of time (`by`, `until`, `around`), a day word or the start of the clause. So "by three thirty in the afternoon" is 15:30, and "room three twenty in the afternoon" gives no clock time. An ordinal is no hour and no minute of this form: "the first twenty in the afternoon" gives no clock time. Two numbers with no day period and no `at` word ("three twenty") give no clock time.
+In `en`, `da`, `es`, `nl` and `ca`, `extract_timespan` reads the `digits` form with a day period as one clock time: "three twenty in the afternoon" is 15:20, «tre tyve om eftermiddagen» is 15:20 and «om drie uur dertig 's nachts» is 03:30. An hour from 13 to 23 reads only when the day period holds it: "nineteen twenty in the evening" is 19:20. A minute number directly after an hour number never reads across punctuation, in every order: "he scored three, twenty pm" gives no clock time, and "at 3, 20 pm" reads only "at 3". A minute that has its unit word after a comma still reads in de and fr: "um 3 Uhr, 20 Minuten" and "à 3 heures, 20 minutes" are 03:20. The orders that read a day period after the minute are in `lead_orders` of `clock_time` in `lang.json`. Such an order also refuses punctuation anywhere between the hour and the minute, and reads only when the word before the hour (or before its article) is a clock lead, a preposition of time (`by`, `until`, `around`), a day word or the start of the clause. So "by three thirty in the afternoon" is 15:30, and "room three twenty in the afternoon" gives no clock time. An ordinal is no hour and no minute of this form: "the first twenty in the afternoon" gives no clock time. Two numbers with no day period and no `at` word ("three twenty") give no clock time. In `es` and `gl`, the `digits` form with no day period reads after the article of the hour, when that article starts the clause or follows a clock lead or the verb that states the hour: «las veintitrés treinta», «son las veintitrés treinta» and «as vinte e tres trinta» are 23:30. In `ca`, the minutes after «i» read in the same position, with or without the hour word and the minute word: «les vint-i-tres hores i quaranta-cinc» is 23:45 and «són les vint hores i cinc minuts» is 20:05. A minute under ten has its zero: «las tres cero cinco» is 03:05, and «las tres cinco» reads only «las tres». The number is the minutes only when the clause ends after it, or when a day word or a word of `clause_clock_follow.voc` (a preposition, a conjunction, an article) follows it. So «a las tres treinta en el bar» is 03:30, and «a las tres veinte estudiantes» reads only «a las tres». The same texts with no article give no clock time. A Catalan quarter takes the minutes after it, fewer than fifteen: «un quart de nou del vespre i cinc minuts» is 20:20. In `es`, `gl` and `ca`, a bare hour does not read when a minute count directly after it closes the clause, so a text of this form that no order reads gives no clock time: «vinieron las tres treinta» is not 03:00. The orders of `hour_word_orders` of `clock_time` in `lang.json` (`es` and `gl`) hold an hour with the clock word and no minutes. With only its article, such an hour is a clock time only when it is the whole text, alone or with its weekday: «las doce horas» is 12:00, «las veinte horas del lunes» is Monday at 20:00, and «las dos horas de clase» does not take «horas» as the clock word. `extract_duration` reads both as lengths of time.
 
 ## Italian
 
@@ -188,7 +211,7 @@ print(spoken_time("da", 12, 0, clock="12h", period=True))                    # m
 
 ## Catalan
 
-Catalan dates join the day, the month and the year with `de`, and `d'` stands before a month that starts with a vowel: `u d'abril de dos mil vint-i-sis`. The day is a cardinal, and the days 1, 21 and 31 end in `u`, as does a year such as 2001 (`dos mil u`). The article (`el`) belongs to the text around the date. The phrase style is the quarter system, in which the quarters count toward the next hour: `un quart de nou` is 8:15, `dos quarts de nou` is 8:30 and `tres quarts de nou` is 8:45. The minutes 20, 40, 50 and 55 keep the minutes after the quarters (`dos quarts de nou i deu minuts`), the minutes 1 to 14 name the hour (`vuit i cinc`), and every other minute reads as the digits style (`vuit hores i setze`). The article before a time (`les`, `la`) belongs to the text around the time. The day period depends on the minute and follows the IEC table: 5:14 is `de la matinada` and 5:15 is `del matí`. The `units` style gives the international notation, `vint hores i cinc minuts`. The Valencian and Balearic forms (`les vuit i mitja`, `les nou menys quart`) are not written.
+Catalan dates join the day, the month and the year with `de`, and `d'` stands before a month that starts with a vowel: `u d'abril de dos mil vint-i-sis`. The day is a cardinal, and the days 1, 21 and 31 end in `u`, as does a year such as 2001 (`dos mil u`). The article (`el`) belongs to the text around the date. The phrase style is the quarter system, in which the quarters count toward the next hour: `un quart de nou` is 8:15, `dos quarts de nou` is 8:30 and `tres quarts de nou` is 8:45. The minutes 20, 40, 50 and 55 keep the minutes after the quarters (`dos quarts de nou i deu minuts`), the minutes 1 to 14 name the hour (`vuit i cinc`), and every other minute reads as the digits style (`vuit hores i setze`). The article before a time (`les`, `la`) belongs to the text around the time, except in the standalone form (`les vuit i cinc`, `la una`). A reading that a quarter leads takes no article there: `un quart de nou`. The day period depends on the minute and follows the IEC table: 5:14 is `de la matinada` and 5:15 is `del matí`. The `units` style gives the international notation, `vint hores i cinc minuts`. The Valencian and Balearic forms (`les vuit i mitja`, `les nou menys quart`) are not written.
 
 ```python
 print(spoken_date("ca", day=1, month=4, year=2026))                          # u d'abril de dos mil vint-i-sis
@@ -202,11 +225,13 @@ print(spoken_time("ca", 5, 15, clock="12h", style="phrase", period=True))    # u
 print(spoken_time("ca", 22, 45, clock="12h", style="phrase", period=True))   # tres quarts d'onze de la nit
 print(spoken_time("ca", 5, 14, clock="12h", style="phrase", period=True))    # cinc i catorze de la matinada
 print(spoken_time("ca", 0, 15, clock="12h", style="phrase", period=True))    # un quart d'una de la matinada
+print(spoken_time("ca", 20, 5, clock="12h", style="phrase", standalone=True))    # les vuit i cinc
+print(spoken_time("ca", 20, 15, clock="12h", style="phrase", standalone=True))   # un quart de nou
 ```
 
 ## Galician
 
-Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has three forms that a source shows: `en punto` after a whole hour (`dez en punto`), `e cuarto` for the minute 15 and `e media` for the minute 30. `E media` has a learner-tier source only. With a day period the whole hour has no `en punto` (`dez da mañá`). Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `menos cuarto` and `menos vinte e cinco` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
+Galician dates join the day, the month and the year with `de`, and the day is a cardinal: `un de maio de dous mil vinte e seis`. The article (`o`) belongs to the text around the date. The hour takes the feminine (`unha`, `dúas`), and only the standalone form gives its article (`as dez e cuarto`, `a unha`). On the 24-hour clock a whole hour takes `horas` (`dezaoito horas`), except the hour 1 (`unha`), and the minutes follow with `cero` before 1 to 9 (`oito cero cinco`). The phrase style has three forms that a source shows: `en punto` after a whole hour (`dez en punto`), `e cuarto` for the minute 15 and `e media` for the minute 30. `E media` has a learner-tier source only. With a day period the whole hour has no `en punto` (`dez da mañá`). Every other minute reads the hour and the minutes (`oito vinte e cinco`). The forms `menos cuarto` and `menos vinte e cinco` have no source for a clock time and are not written. The day periods are `da madrugada`, `da mañá`, `da tarde` and `da noite`. The `units` style has no Galician reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("gl", day=1, month=5, year=2026))                          # un de maio de dous mil vinte e seis
@@ -219,6 +244,7 @@ print(spoken_time("gl", 10, 15, clock="12h", style="phrase"))                # d
 print(spoken_time("gl", 14, 30, clock="12h", style="phrase", period=True))   # dúas e media da tarde
 print(spoken_time("gl", 10, 0, clock="12h", style="phrase", period=True))    # dez da mañá
 print(spoken_time("gl", 8, 25, clock="12h", style="phrase"))                 # oito vinte e cinco
+print(spoken_time("gl", 10, 15, clock="12h", style="phrase", standalone=True))   # as dez e cuarto
 ```
 
 ## Swedish
@@ -282,7 +308,7 @@ print(spoken_time("nn", 0, 0, clock="12h", period=True))                     # m
 
 ## English
 
-English dates run month, day, year in en-US, en-CA and `en`, and day, `of`, month, year in en-GB, en-AU, en-IN, en-IE, en-NZ and en-ZA: `May first twenty twenty-six` and `first of May twenty twenty-six`. The article `the` before a date belongs to the text around it. The day is an ordinal. A year from 200 to 2099 reads as two numbers (`twenty twenty-six`, `nineteen ninety-nine`), a round hundred as `nineteen hundred`, and a low part from 1 to 9 as `oh-` and the digit (`nineteen oh-one`). The years 1000 to 1009 and 2000 to 2009 and the years below 200 or above 2099 are one cardinal: en-US `two thousand five` and en-GB `two thousand and five`. The 24-hour clock reads a whole hour with `hundred` and a leading zero (`zero eight hundred`, `fourteen hundred`) and the other minutes as two numbers (`fourteen thirty`, `fourteen oh four`). The 12-hour clock reads `eight o'clock`, `eight oh five` and `two thirty`. The phrase style reads `quarter past`, `half past` and `quarter to`, and every other minute as `past` the hour (minutes 1 to 29) or `to` the next hour (minutes 31 to 59): `twenty-five to nine`, `twenty-two minutes past eight`. Minutes that are not a multiple of 5 keep the word `minutes`. The North American `after` and `of` and the British `half eight` are not written. The day periods are `in the morning`, `in the afternoon` (from 12:00), `in the evening` (from 18:00) and `at night` (from 21:00). On the 12-hour clock with a period, the exact hours 0 and 12 read `midnight` and `noon`, and `midday` in en-AU. A phrase that names the next hour takes the period of that hour: `quarter to six in the evening` at 17:45, `quarter to one in the afternoon` at 12:45. A phrase that names twelve takes the period before it: `quarter to twelve in the morning` at 11:45, `quarter to twelve at night` at 23:45. The marks `a.m.` and `p.m.` belong to the text around the time. The `units` style has no English reading and raises `UnsupportedForm`.
+English dates run month, day, year in en-US, en-CA and `en`, and day, `of`, month, year in en-GB, en-AU, en-IN, en-IE, en-NZ and en-ZA: `May first twenty twenty-six` and `first of May twenty twenty-six`. The plain date has no article `the`. With `at=True`, the day-first tags give it: `on the first of May`, `on Friday, the fifth of June`. The day is an ordinal. A year from 200 to 2099 reads as two numbers (`twenty twenty-six`, `nineteen ninety-nine`), a round hundred as `nineteen hundred`, and a low part from 1 to 9 as `oh-` and the digit (`nineteen oh-one`). The years 1000 to 1009 and 2000 to 2009 and the years below 200 or above 2099 are one cardinal: en-US `two thousand five` and en-GB `two thousand and five`. The 24-hour clock reads a whole hour with `hundred` and a leading zero (`zero eight hundred`, `fourteen hundred`) and the other minutes as two numbers (`fourteen thirty`, `fourteen oh four`). The 12-hour clock reads `eight o'clock`, `eight oh five` and `two thirty`. The phrase style reads `quarter past`, `half past` and `quarter to`, and every other minute as `past` the hour (minutes 1 to 29) or `to` the next hour (minutes 31 to 59): `twenty-five to nine`, `twenty-two minutes past eight`. Minutes that are not a multiple of 5 keep the word `minutes`. The North American `after` and `of` and the British `half eight` are not written. The day periods are `in the morning`, `in the afternoon` (from 12:00), `in the evening` (from 18:00) and `at night` (from 21:00). On the 12-hour clock with a period, the exact hours 0 and 12 read `midnight` and `noon`, and `midday` in en-AU. A phrase that names the next hour takes the period of that hour: `quarter to six in the evening` at 17:45, `quarter to one in the afternoon` at 12:45. A phrase that names twelve takes the period before it: `quarter to twelve in the morning` at 11:45, `quarter to twelve at night` at 23:45. The marks `a.m.` and `p.m.` belong to the text around the time. The `units` style has no English reading and raises `UnsupportedForm`.
 
 ```python
 print(spoken_date("en-GB", day=1, month=5, year=2026))                        # first of May twenty twenty-six
@@ -330,7 +356,7 @@ print(spoken_time("an", 14, 30, clock="12h", style="phrase", period=True))   # m
 
 ## Asturian
 
-Asturian dates join the day, the month and the year with `de`, and `d'` stands before a month or a year that starts with a, e, i or o: `un d'abril`. The day is a cardinal, and day 1 is `un`. The article before a date or a time (`les`, `la`) belongs to the text around it. The writer has no units style. The phrase style gives a form for the minutes 15 (`y cuartu`), 30 (`y media`) and 45 (`menos cuartu`, with the next hour), and the bare hour for a whole hour. The other minutes read the hour and the minutes, with `cero` before 1 to 9. On the 24-hour clock a whole hour takes `hores`, and the hour 1 stays `una`. The day period follows the hour: `de la madrugada`, `de la mañana`, `de la tarde` and `de la nueche`. The clock forms rest on wiki-tier sources, listed in `chronologia/locale/ast/spoken.json`.
+Asturian dates join the day, the month and the year with `de`, and `d'` stands before a month or a year that starts with a, e, i or o: `un d'abril`. The day is a cardinal, and day 1 is `un`. The article before a date or a time (`les`, `la`) belongs to the text around it, except in the standalone time, which gives it (`les siete`, `la una menos cuartu`). The writer has no units style. The phrase style gives a form for the minutes 15 (`y cuartu`), 30 (`y media`) and 45 (`menos cuartu`, with the next hour), and the bare hour for a whole hour. The other minutes read the hour and the minutes, with `cero` before 1 to 9. On the 24-hour clock a whole hour takes `hores`, and the hour 1 stays `una`. The day period follows the hour: `de la madrugada`, `de la mañana`, `de la tarde` and `de la nueche`. The clock forms rest on wiki-tier sources, listed in `chronologia/locale/ast/spoken.json`.
 
 ```python
 print(spoken_date("ast", day=1, month=5, year=2026))                          # un de mayu de dos mil ventiséis
@@ -347,6 +373,7 @@ print(spoken_time("ast", 12, 45, clock="12h", style="phrase"))                # 
 print(spoken_time("ast", 2, 10, clock="12h", style="phrase"))                 # dos diez
 print(spoken_time("ast", 19, 0, clock="12h", style="phrase", period=True))    # siete de la tarde
 print(spoken_time("ast", 23, 45, clock="12h", style="phrase", period=True))   # doce menos cuartu de la nueche
+print(spoken_time("ast", 12, 45, clock="12h", style="phrase", standalone=True))   # la una menos cuartu
 ```
 
 ## Occitan
@@ -431,7 +458,7 @@ print(spoken_time("ms", 16, 45, clock="12h", style="phrase", period=True))   # p
 
 Russian declines the day, the year and the numbers of a clock time, and the caller gives the case: the word before the date asks for it. `spoken_date`, `spoken_year` and the digits style of `spoken_time` take `case`, and numtag spells the form. The day is the ordinal of the neuter noun `число`, in the nominative by default (`первое мая`) and in the genitive after `до` or `с` (`первого мая`). The month is the genitive when a day is given. The year in a date is the genitive ordinal followed by `года`. `spoken_year` alone is the nominative (`две тысячи двадцать шестой год`) and takes the case of the phrase (`в … году`). The words before a date or a time belong to the text around it.
 
-The digits style reads the hour, `ноль` before the minutes 1 to 9, and `ноль-ноль` on a whole hour. The phrase style on the 12-hour clock reads `половина` and the genitive ordinal of the next hour at 30, `четверть` at 15, `без четверти` at 45, the minutes and the noun `минута`, `минуты` or `минут` with the genitive ordinal of the next hour for the minutes 1 to 29, and `без` with the genitive minutes and the next hour from 31. A whole hour needs a day period. The forms with `час` (`без четверти час`, `час ночи`) need a word that numtag cannot spell, and the phrase style raises `UnsupportedForm` for them. The writer has no units style.
+The digits style reads the hour, `ноль` before the minutes 1 to 9, and `ноль-ноль` on a whole hour. The phrase style on the 12-hour clock reads `половина` and the genitive ordinal of the next hour at 30, `четверть` at 15, `без четверти` at 45, the minutes and the noun `минута`, `минуты` or `минут` with the genitive ordinal of the next hour for the minutes 1 to 29, and `без` with the genitive minutes and the next hour from 31. A whole hour is the bare hour (`девять`), and a day period can follow it (`девять утра`). The hour 1 is the word `час`, not the numeral: `час`, `час ночи`, `час дня`, `без четверти час`, `без пяти минут час`. The writer has no units style.
 
 ```python
 print(spoken_date("ru", day=1, month=5))                                     # первое мая
@@ -450,6 +477,9 @@ print(spoken_time("ru", 8, 30, clock="12h", style="phrase", period=True))    # �
 print(spoken_time("ru", 8, 45, clock="12h", style="phrase", period=True))    # без четверти девять утра
 print(spoken_time("ru", 8, 5, clock="12h", style="phrase", period=True))     # пять минут девятого утра
 print(spoken_time("ru", 20, 55, clock="12h", style="phrase", period=True))   # без пяти минут девять вечера
+print(spoken_time("ru", 13, 0, clock="12h", style="phrase", period=True))    # час дня
+print(spoken_time("ru", 12, 45, clock="12h", style="phrase"))                # без четверти час
+print(spoken_time("ru", 9, 0, clock="12h", style="phrase"))                  # девять
 print(spoken_time("ru", 0, 0, clock="12h", period=True))                     # полночь
 ```
 
@@ -477,7 +507,7 @@ print(spoken_time("pl", 0, 0, clock="12h", period=True))                    # dw
 
 ## Czech
 
-A Czech date with a day reads the genitive ordinal of the day (`prvního května`, `dvacátého pátého prosince`). The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). The next hour 1 needs `jednu` or `jedné`, which the data does not write (numtag spells the feminine genitive ordinal of 1 as `první`), and the phrase style raises `UnsupportedForm` at the minutes 15, 30 and 45 of the hour 12. The other minutes read as the digits style.
+A Czech date with a day reads the genitive ordinal of the day (`prvního května`, `dvacátého pátého prosince`). The digits style reads the feminine cardinal hour and the minutes (`dvacet patnáct`), and a whole hour is the bare hour. The phrase style reads `čtvrt na` and `tři čtvrtě na` with the cardinal of the next hour, and `půl` with the ordinal of the next hour (`půl deváté`). Before the hour 1, the forms are `čtvrt na jednu`, `půl jedné` and `tři čtvrtě na jednu`. The other minutes read as the digits style.
 
 ```python
 print(spoken_year("cs", 2026))                                               # dva tisíce dvacet šest
@@ -490,6 +520,8 @@ print(spoken_time("cs", 5, 0))                                               # p
 print(spoken_time("cs", 7, 15, clock="12h", style="phrase"))                 # čtvrt na osm
 print(spoken_time("cs", 7, 30, clock="12h", style="phrase"))                 # půl osmé
 print(spoken_time("cs", 7, 45, clock="12h", style="phrase"))                 # tři čtvrtě na osm
+print(spoken_time("cs", 12, 30, clock="12h", style="phrase"))                # půl jedné
+print(spoken_time("cs", 0, 15, clock="12h", style="phrase"))                 # čtvrt na jednu
 print(spoken_time("cs", 15, 45, clock="12h", style="phrase", period=True))   # tři čtvrtě na čtyři odpoledne
 print(spoken_time("cs", 23, 30, clock="12h", style="phrase", period=True))   # půl dvanácté v noci
 print(spoken_time("cs", 12, 0, clock="12h", period=True))                    # poledne
@@ -540,7 +572,7 @@ print(spoken_time("kab", 12, 0, clock="12h", period=True))                    # 
 
 ## Turkish
 
-A Turkish date reads the day and the year as cardinals, in the CLDR order: day, month, year, and the weekday last (`bir Mayıs iki bin yirmi altı`). The month and weekday names are those of CLDR. The digits style reads the hour and the minutes as cardinals (`on iki otuz`), and a whole hour is the bare hour. The minutes 1 to 9 and the hour 0 on the 24-hour clock raise `UnsupportedForm`. The phrase style (`dokuzu beş geçe`, `yediye çeyrek kala`) needs the hour in the accusative or the dative, which numtag does not spell, and raises `UnsupportedForm`. The day periods and the units style also raise `UnsupportedForm`.
+A Turkish date reads the day and the year as cardinals, in the CLDR order: day, month, year, and the weekday last (`bir Mayıs iki bin yirmi altı`). The month and weekday names are those of CLDR. The digits style reads the hour and the minutes as cardinals (`on iki otuz`), a whole hour is the bare hour, and the minutes 1 to 9 take `sıfır` (`dokuz sıfır beş`). The phrase style on the 12-hour clock reads `çeyrek` after the hour at 15 (`beş çeyrek`) and `buçuk` after the hour at 30 (`beş buçuk`); the other minutes read as the digits style. The day period comes before the time (`sabah dokuz`), and the exact midnight and noon read `gece yarısı` and `öğle`. The forms with `geçe` and `kala` (`dokuzu beş geçe`, `yediye çeyrek kala`) need the hour in the accusative or the dative, which numtag does not spell, so the writer does not give them. The hour 0 on the 24-hour clock reads `sıfır` (`sıfır otuz`), a form with no printed source. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_year("tr", 2026))                                     # iki bin yirmi altı
@@ -551,11 +583,17 @@ print(spoken_date("tr", day=4, month=12, year=2026, weekday=4))    # dört Aral�
 print(spoken_time("tr", 12, 30))                                   # on iki otuz
 print(spoken_time("tr", 23, 59))                                   # yirmi üç elli dokuz
 print(spoken_time("tr", 17, 30, clock="12h"))                      # beş otuz
+print(spoken_time("tr", 9, 5))                                     # dokuz sıfır beş
+print(spoken_time("tr", 0, 30))                                    # sıfır otuz
+print(spoken_time("tr", 17, 30, clock="12h", style="phrase"))      # beş buçuk
+print(spoken_time("tr", 5, 15, clock="12h", style="phrase"))       # beş çeyrek
+print(spoken_time("tr", 9, 0, clock="12h", style="phrase", period=True))     # sabah dokuz
+print(spoken_time("tr", 18, 30, clock="12h", style="phrase", period=True))   # akşamüstü altı buçuk
 ```
 
 ## Basque
 
-A Basque date reads the year with `-ko`, the month in the genitive and the day with the article, in that order (`bi mila eta hogeita seiko maiatzaren bata`). The weekday comes last. `case` declines the day: `inessive` gives `martxoaren zazpian`. The digits style reads the hour in the plural absolutive, `eta` and the minutes (`hamabostak eta bost`), and the hour 1 is `ordu bata`. The hour 0 on the 24-hour clock, the phrase style (`bost eta erdiak`, `bostak laurden gutxi`), the day periods and the units style raise `UnsupportedForm`.
+A Basque date reads the year with `-ko`, the month in the genitive and the day with the article, in that order (`bi mila eta hogeita seiko maiatzaren bata`). The weekday comes last. `case` declines the day: `inessive` gives `martxoaren zazpian`. The digits style reads the hour in the plural absolutive, `eta` and the minutes (`hamabostak eta bost`), and the hour 1 is `ordu bata`. The hour 0 on the 24-hour clock is `zero ordua`. The phrase style on the 12-hour clock puts `ordu` before the hours 1 and 2 (`ordu biak`). It reads `eta laurden` at 15, the bare hour and `eta erdiak` at 30 (`bost eta erdiak`), and the next hour and `laurden gutxi` at 45 (`bostak laurden gutxi`). The minutes 1 to 29 follow the hour and `eta`. From 31, the phrase is the next hour, the minutes that are left and `gutxi` (`hamarrak hamar gutxi`). The day period comes before the time (`arratsaldeko hirurak eta bost`), and a phrase with `gutxi` takes the period of the hour that it names. The units style raises `UnsupportedForm`.
 
 ```python
 print(spoken_year("eu", 1983))                                     # mila bederatziehun eta laurogeita hiru
@@ -567,6 +605,13 @@ print(spoken_date("eu", day=7, month=3, year=1983, weekday=0))     # mila bedera
 print(spoken_time("eu", 1, 2))                                     # ordu bata eta bi
 print(spoken_time("eu", 15, 5))                                    # hamabostak eta bost
 print(spoken_time("eu", 16, 0, clock="12h"))                       # laurak
+print(spoken_time("eu", 0, 30))                                    # zero ordua eta hogeita hamar
+print(spoken_time("eu", 17, 30, clock="12h", style="phrase"))      # bost eta erdiak
+print(spoken_time("eu", 14, 15, clock="12h", style="phrase"))      # ordu biak eta laurden
+print(spoken_time("eu", 4, 45, clock="12h", style="phrase"))       # bostak laurden gutxi
+print(spoken_time("eu", 9, 50, clock="12h", style="phrase"))       # hamarrak hamar gutxi
+print(spoken_time("eu", 15, 5, clock="12h", style="phrase", period=True))    # arratsaldeko hirurak eta bost
+print(spoken_time("eu", 11, 45, clock="12h", style="phrase", period=True))   # eguerdiko hamabiak laurden gutxi
 ```
 
 ## Ukrainian
@@ -580,6 +625,168 @@ print(spoken_year("uk", 2026, case="locative"))       # дві тисячі дв
 print(spoken_time("uk", 7, 45))                       # сьома сорок пʼять
 print(spoken_time("uk", 7, 30, clock="12h", period=True))   # сьома тридцять ранку
 print(spoken_time("uk", 12, 0, clock="12h", period=True))   # дванадцята година дня
+```
+
+## Bulgarian
+
+A Bulgarian date reads the day as a masculine ordinal with no article and the year as a feminine ordinal with `година` (`първи януари`). `spoken_year` alone gives the ordinal with no noun. The digits style reads the masculine hour, `и` and the feminine minutes, and a whole hour takes `часа`. The phrase style reads `и четвърт` at 15 and `и половина` at 30, and the half names the current hour. From 35, the minutes that are a multiple of 5 name the next hour with `без`. The other minutes read as the digits style. The writer has no units style.
+
+```python
+print(spoken_date("bg", day=1, month=1))                                     # първи януари
+print(spoken_date("bg", day=21, month=4, year=2026))                         # двайсет и първи април две хиляди двайсет и шеста година
+print(spoken_time("bg", 7, 13))                                              # седем и тринайсет
+print(spoken_time("bg", 17, 0))                                              # седемнайсет часа
+print(spoken_time("bg", 8, 15, clock="12h", style="phrase"))                 # осем и четвърт
+print(spoken_time("bg", 5, 30, clock="12h", style="phrase"))                 # пет и половина
+print(spoken_time("bg", 7, 55, clock="12h", style="phrase"))                 # осем без пет
+print(spoken_time("bg", 14, 0, clock="12h", period=True))                    # два часа следобед
+```
+
+## Croatian
+
+A Croatian date reads the genitive ordinal of the day, the genitive month and the genitive feminine ordinal of the year, and only the last word of a number is declined. The year alone is the nominative ordinal. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The minutes that end in 1 or 2 keep their noun (`dvadeset dvije minute`). The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45, 50 and 55. `Pola devet` is the form of the north for 8:30. The south says `osam i pol`, `osam i kvarat` and `devet manje petnaest`, and the writer does not give these forms. The writer has no units style.
+
+```python
+print(spoken_date("hr", day=1, month=5, year=1978))                          # prvog svibnja tisuću devetsto sedamdeset osme
+print(spoken_year("hr", 2026))                                               # dvije tisuće dvadeset šesta
+print(spoken_time("hr", 22, 0))                                              # dvadeset dva sata
+print(spoken_time("hr", 14, 30))                                             # četrnaest i trideset
+print(spoken_time("hr", 6, 22))                                              # šest i dvadeset dvije minute
+print(spoken_time("hr", 2, 30, clock="12h", style="phrase"))                 # pola tri
+print(spoken_time("hr", 8, 45, clock="12h", style="phrase"))                 # petnaest do devet
+print(spoken_time("hr", 22, 16, clock="12h", period=True))                   # deset i šesnaest navečer
+```
+
+## Slovak
+
+A Slovak date reads the genitive ordinal of the day and the genitive month (`prvého januára`), and the year is a cardinal. The digits style reads the feminine hour and the minutes with no joiner. A whole hour takes `hodina`, `hodiny` or `hodín`, and the minutes 1 to 9 read with both nouns. A number from 21 keeps the masculine `jeden` and `dva` before each noun (`dvadsaťjeden hodín`). The phrase style reads `štvrť na` and `trištvrte na` with the next hour, and `pol` with the genitive ordinal of the next hour. The hour 1 is `jednu` or `jednej`. The other minutes read as the digits style. The writer has no units style.
+
+```python
+print(spoken_date("sk", day=21, month=4))                                    # dvadsiateho prvého apríla
+print(spoken_year("sk", 2005))                                               # dvetisícpäť
+print(spoken_time("sk", 10, 15))                                             # desať pätnásť
+print(spoken_time("sk", 2, 0))                                               # dve hodiny
+print(spoken_time("sk", 8, 5))                                               # osem hodín päť minút
+print(spoken_time("sk", 7, 15, clock="12h", style="phrase"))                 # štvrť na osem
+print(spoken_time("sk", 5, 30, clock="12h", style="phrase"))                 # pol šiestej
+print(spoken_time("sk", 12, 45, clock="12h", style="phrase"))                # trištvrte na jednu
+```
+
+## Slovenian
+
+A Slovenian date reads the genitive ordinal of the day and the genitive month (`prvega januarja`), and the year is a cardinal. The digits style reads the feminine hour and the minutes, with `nič` before the minutes 1 to 9. A whole hour is the bare hour, and 0:00 is `nič nič`. The phrase style reads `čez` with the current hour at 5, 10, 15 and 20, and `pol` and `do` with the genitive of the next hour at 25, 30, 40, 45, 50 and 55. `Četrt na sedem` (6:15) and `tri četrt na sedem` (6:45) are forms that not all speakers understand, and the writer does not give them. The other minutes read as the digits style. The writer has no units style.
+
+```python
+print(spoken_date("sl", day=1, month=10))                                    # prvega oktobra
+print(spoken_year("sl", 2002))                                               # dva tisoč dve
+print(spoken_time("sl", 7, 5))                                               # sedem nič pet
+print(spoken_time("sl", 0, 0))                                               # nič nič
+print(spoken_time("sl", 6, 15, clock="12h", style="phrase"))                 # četrt čez šest
+print(spoken_time("sl", 9, 25, clock="12h", style="phrase"))                 # pet do pol desetih
+print(spoken_time("sl", 5, 30, clock="12h", style="phrase"))                 # pol šestih
+print(spoken_time("sl", 4, 45, clock="12h", style="phrase"))                 # četrt do petih
+print(spoken_time("sl", 22, 0, clock="12h", period=True))                    # deset zvečer
+```
+
+## Finnish
+
+A Finnish date reads the day as an ordinal, the month in the partitive and the year as a cardinal (`neljäs kesäkuuta`). A `case` raises `UnsupportedForm`, because numtag spells no case for Finnish. The digits style reads two numbers, with `nolla` before the minutes 1 to 9. The phrase style says `yli` after the hour and `vaille` before the next hour, and `puoli` names the next hour: `puoli kuusi` is 5:30. A standalone time takes `kello`. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("fi", day=4, month=6))                                  # neljäs kesäkuuta
+print(spoken_time("fi", 6, 5))                                            # kuusi nolla viisi
+print(spoken_time("fi", 17, 30, clock="12h", style="phrase"))             # puoli kuusi
+print(spoken_time("fi", 13, 40, clock="12h", style="phrase"))             # kaksikymmentä vaille kaksi
+print(spoken_time("fi", 8, 0, clock="12h", period=True, standalone=True))   # kello kahdeksan aamulla
+```
+
+## Estonian
+
+An Estonian date reads the day as an ordinal and the month in the nominative (`viies detsember`). A `case` raises `UnsupportedForm`, because the month would take the same case and the data has no case forms. The digits style reads `ja` and the noun `minut` for the minutes 1 to 9, and two numbers for the others. The hour 0 is `null`. In the phrase style, `veerand`, `pool` and `kolmveerand` name the next hour: `veerand viis` is 4:15. The minutes 1 to 29 take `läbi`. The minutes 31 to 59 read as in the digits style. A standalone time takes `kell`. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("et", day=5, month=12))                                 # viies detsember
+print(spoken_time("et", 8, 3))                                            # kaheksa ja kolm minutit
+print(spoken_time("et", 0, 30))                                           # null kolmkümmend
+print(spoken_time("et", 4, 15, clock="12h", style="phrase"))              # veerand viis
+print(spoken_time("et", 8, 3, clock="12h", style="phrase"))               # kolm minutit kaheksa läbi
+print(spoken_time("et", 0, 45, clock="12h", style="phrase", period=True))   # kolmveerand üks öösel
+```
+
+## Hungarian
+
+A Hungarian date reads the year, the month and the day, and the weekday comes last. The day is the ordinal with the possessive ending (`elseje`, `harmadika`). A `case` raises `UnsupportedForm`. The digits style names both units, `óra` and `perc`, and the number 2 before them is `két`. In the phrase style, `negyed`, `fél` and `háromnegyed` name the next hour: `negyed hat` is 5:15. The other minutes read as in the digits style. The day period comes before the time. The units style raises `UnsupportedForm`: the digits style already names the units.
+
+```python
+print(spoken_date("hu", day=3, month=3, year=2026, weekday=1))            # kétezerhuszonhat március harmadika kedd
+print(spoken_time("hu", 9, 23))                                           # kilenc óra huszonhárom perc
+print(spoken_time("hu", 12, 2))                                           # tizenkét óra két perc
+print(spoken_time("hu", 17, 15, clock="12h", style="phrase", period=True))   # délután negyed hat
+print(spoken_time("hu", 21, 0, clock="12h", period=True))                 # este kilenc óra
+print(spoken_time("hu", 17, 45, clock="12h", style="phrase"))             # háromnegyed hat
+```
+
+## Greek
+
+A Greek date reads the day as a feminine cardinal and the month in the genitive (`τρεις Μαρτίου`). Day 1 is the ordinal `πρώτη`. A `case` raises `UnsupportedForm`. The hour is feminine and the minutes are neuter, and `και` joins them. The phrase style says `και τέταρτο`, `και μισή` and `ακριβώς`, and `παρά` counts back from the next hour from the minute 35. The hour 0 on the 24-hour clock is `μηδέν`. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("el", day=1, month=5))                                  # πρώτη Μαΐου
+print(spoken_date("el", day=3, month=3, year=2026))                       # τρεις Μαρτίου δύο χιλιάδες είκοσι έξι
+print(spoken_time("el", 3, 18))                                           # τρεις και δεκαοκτώ
+print(spoken_time("el", 13, 30, clock="12h", style="phrase"))             # μία και μισή
+print(spoken_time("el", 13, 35, clock="12h", style="phrase"))             # δύο παρά είκοσι πέντε
+print(spoken_time("el", 15, 0, clock="12h", period=True))                 # τρεις το απόγευμα
+```
+
+## Persian
+
+A Persian date reads the day as an ordinal, then the month and the year, all of the Gregorian calendar. The ezafe after the day is spoken and not written. A month that ends in a vowel takes its written ezafe before a year (`ژانویهٔ`). The digits style reads the hour, `و`, the minutes and `دقیقه`. The phrase style says `و ربع` and `و نیم` after the hour, and `یک ربع به` before the next hour. From the minute 31, the minutes count to the next hour with `به`. The word `ساعت` belongs to the text around the time. The day period follows the time, and midnight and noon are `نیمه‌شب` and `ظهر`. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("fa", day=10, month=4))                                   # دهم آوریل
+print(spoken_date("fa", day=1, month=1, year=2026, weekday=3))              # پنجشنبه اول ژانویهٔ دو هزار و بیست و شش
+print(spoken_time("fa", 13, 30))                                            # سیزده و سی دقیقه
+print(spoken_time("fa", 16, 30, clock="12h", style="phrase", period=True))  # چهار و نیم بعدازظهر
+print(spoken_time("fa", 6, 45, clock="12h", style="phrase"))                # یک ربع به هفت
+```
+
+## Hebrew
+
+A Hebrew date reads the day as a masculine cardinal and puts `ב` before the month (`חמישה באוגוסט`). The year is a feminine cardinal. The hour and the minutes are feminine. The digits style reads the hour and the minutes, and the minutes 1 to 9 take `ו` and their noun (`שמונה וחמש דקות`). The phrase style says `ורבע` and `וחצי` after the hour, and `רבע ל` before the next hour. The other minutes take `דקות`. The words `השעה` and `בשעה` belong to the text around the time. The hour 0 on the 24-hour clock is `אפס`. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("he", day=5, month=8))                                    # חמישה באוגוסט
+print(spoken_date("he", day=22, month=4, year=2026))                        # עשרים ושניים באפריל אלפיים עשרים ושש
+print(spoken_time("he", 13, 30))                                            # שלוש עשרה שלושים
+print(spoken_time("he", 0, 30))                                             # אפס שלושים
+print(spoken_time("he", 8, 30, clock="12h", style="phrase", period=True))   # שמונה וחצי בבוקר
+print(spoken_time("he", 6, 45, clock="12h", style="phrase"))                # רבע לשבע
+```
+
+## Azerbaijani
+
+An Azerbaijani date reads the day and the year as cardinals: day, month, year, and the weekday last. The digits style reads the hour and the minutes as cardinals, with `sıfır` before the minutes 1 to 9. The hour 0 on the 24-hour clock is `sıfır sıfır`. The phrase style counts in the next hour: `yarısı` follows the hour in the genitive, so `altının yarısı` is 5:30. The minutes 1 to 29 take the hour in the dative and `dəqiqə işləyib`, and the minutes 31 to 59 take `dəqiqə qalıb`. The day period comes before the time. The word `saat` belongs to the text around the time. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("az", day=25, month=9, year=2017))                        # iyirmi beş sentyabr iki min on yeddi
+print(spoken_time("az", 13, 30))                                            # on üç otuz
+print(spoken_time("az", 0, 5))                                              # sıfır sıfır sıfır beş
+print(spoken_time("az", 5, 30, clock="12h", style="phrase"))                # altının yarısı
+print(spoken_time("az", 1, 15, clock="12h", style="phrase"))                # ikiyə on beş dəqiqə işləyib
+print(spoken_time("az", 15, 40, clock="12h", style="phrase", period=True))  # gündüz dördə iyirmi dəqiqə qalıb
+```
+
+## West Frisian
+
+A West Frisian date reads the day as an ordinal, and the month has a capital. The article `de` belongs to the text around the date. The digits style reads the hour, `oere` and the minutes. The phrase style says `kertier oer` and `kertier foar`, and `healwei` names the next hour: `healwei seizen` is 5:30. The hour takes its inflected form after these words. The minutes 25 and 35 count from the half hour. The minutes 21 to 24, 26 to 29, 31 to 34 and 36 to 39 read as in the digits style. The hour 0 on the 24-hour clock is `nul oere`. The units style raises `UnsupportedForm`.
+
+```python
+print(spoken_date("fy", day=10, month=12, year=2005, weekday=5))            # sneon tsiende Desimber twatûzen fiif
+print(spoken_time("fy", 16, 15))                                            # sechstjin oere fyftjin
+print(spoken_time("fy", 5, 30, clock="12h", style="phrase"))                # healwei seizen
+print(spoken_time("fy", 8, 15, clock="12h", style="phrase", period=True))   # kertier oer achten moarns
+print(spoken_time("fy", 6, 35, clock="12h", style="phrase"))                # fiif oer healwei sânen
 ```
 
 ## Mirandese
@@ -605,7 +812,7 @@ print(writes("mwl"))                                                   # False
 
 ## The form that stands alone
 
-The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
+The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, Catalan, Galician, Asturian and Mirandese, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
 
 ```python
 print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))      # las siete y cinco
@@ -619,7 +826,111 @@ print(spoken_time("mwl", 18, 30, clock="12h", standalone=True))                 
 print(spoken_time("mwl", 12, 0, standalone=True))                                   # meidie
 ```
 
-A phrase that holds its own article (`veinte para las siete`) takes no other article. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading. In Mirandese the standalone time takes the article (`las seis i meia`, `la ũa`), except a reading led by `meidie` or `meia nuite`; a standalone date that names a day, a month or a year raises `UnsupportedForm`, and a weekday alone reads (`demingo`).
+A phrase that holds its own article (`veinte para las siete`) takes no other article, and a Catalan phrase that a quarter leads (`un quart de nou`) takes none. In German, the day takes the strong ordinal (`vierter`), the form with no article before it. A `case` or a `declension` from the caller replaces the strong ordinal. A language whose data has no `time_article` or `weekday_separator` key gives the default reading. In Mirandese the standalone time takes the article (`las seis i meia`, `la ũa`), except a reading led by `meidie` or `meia nuite`; a standalone date that names a day, a month or a year raises `UnsupportedForm`, and a weekday alone reads (`demingo`).
+
+## The form that says when
+
+A sentence such as "the alarm rings {time}" needs the time with its preposition, its contraction or its case. The caller passes `at=True` and writes no preposition before the slot.
+
+```python
+print(spoken_time("pt-PT", 1, 0, clock="12h", style="phrase", period=True, at=True))   # à uma da madrugada
+print(spoken_time("pt-PT", 12, 0, clock="12h", period=True, at=True))                  # ao meio-dia
+print(spoken_time("it", 13, 0, clock="12h", period=True, at=True))                     # all'una del pomeriggio
+print(spoken_time("es-MX", 5, 45, clock="12h", style="phrase", at=True))               # a un cuarto para las seis
+print(spoken_time("ru", 9, 30, clock="12h", style="phrase", at=True))                  # в половине десятого
+print(spoken_time("eu", 15, 30, clock="12h", style="phrase", at=True))                 # hiru eta erdietan
+```
+
+`at=True` works with each clock and style, with or without a day period. It gives the article itself and it governs the case, so `at` with `standalone` or `case` raises `ValueError`. A time for which no source shows the form raises `UnsupportedForm`. The table names what each language gives; the 09:30 column is the phrase style, and the other columns are the digits style on the 24-hour clock.
+
+| Language | 01:00 | 09:00 | 09:30, phrase | Midnight, noon | No at form |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `pt` | à uma hora | às nove horas | às nove e meia | à meia-noite, ao meio-dia | |
+| `it` | all'una | alle nove | alle nove e mezza | a mezzanotte, a mezzogiorno | |
+| `es` | a la una | a las nueve horas | a las nueve y media | a las doce de la noche, a las doce del mediodía | |
+| `ca` | a la una hora | a les nou hores | a dos quarts de deu | a les dotze hores de la nit, a les dotze hores del migdia | |
+| `gl` | á unha | ás nove horas | ás nove e media | ás doce da madrugada, ás doce da tarde | |
+| `fr` | à une heure | à neuf heures | à neuf heures et demie | à minuit, à midi | |
+| `de` | um ein Uhr | um neun Uhr | um halb zehn | um Mitternacht, um zwölf Uhr mittags | |
+| `nl` | om één uur | om negen uur | om halftien | om middernacht, om twaalf uur 's middags | |
+| `en` | at zero one hundred | at zero nine hundred | at half past nine | at midnight, at noon | |
+| `da` | klokken et | klokken ni | klokken halv ti | klokken tolv om natten, klokken tolv middag | |
+| `nb` | klokka ett | klokka ni | klokka halv ti | ved midnatt, klokka tolv på ettermiddagen | |
+| `nn` | klokka eitt | klokka ni | klokka halv ti | ved midnatt, klokka tolv på ettermiddagen | |
+| `sv` | klockan ett | klockan nio | klockan halv tio | vid midnatt, klockan tolv på eftermiddagen | the phrases with counted minutes (`fem över nio`) |
+| `fi` | kello yksi | kello yhdeksän | none | keskiyöllä, keskipäivällä | the phrases with a half, a quarter or counted minutes |
+| `cs` | v jednu | v devět | v půl desáté | o půlnoci, v poledne | on the 24-hour clock the hours 0 and 21, and the minutes 1, 21, 31, 41 and 51 |
+| `pl` | o pierwszej | o dziewiątej | o wpół do dziesiątej | o dwunastej w nocy, o dwunastej w południe | the phrases with `po` and `za` (`kwadrans po trzeciej`) |
+| `ru` | в один ноль-ноль | в девять ноль-ноль | в половине десятого | в полночь, в полдень | the minutes of the next hour (`пять минут десятого`), and the digits style at the minutes 1, 21, 31, 41 and 51 |
+| `hu` | egy órakor | kilenc órakor | fél tízkor | éjfélkor, délben | |
+| `eu` | ordu batean | bederatzietan | bederatzi eta erdietan | gaueko hamabietan, eguerdiko hamabietan | |
+| `fa` | ساعت یک | ساعت نه | ساعت نه و نیم | none | midnight, noon and the phrases with `به` |
+| `kab` | ɣef lweḥda | ɣef ttesɛa | ɣef ttesɛa d wezgen | ɣef ttnac n yiḍ, ɣef ttnac n uzal | the hour 0 |
+
+Some forms have no preposition, because the sources show none: Danish `klokken`, Norwegian `klokka`, Swedish `kvart över tre`, Russian `без четверти девять`. Finnish gives `kello viisi`; the ablative `viideltä` needs a case that numtag does not spell. Each `spoken.json` quotes the sources in the line that starts with `at:`. The other languages of the writer raise `UnsupportedForm` for every time. The missing forms are in [issue 2063](https://github.com/TigreGotico/chronologia/issues/2063).
+
+### A date
+
+`spoken_date` takes `at=True` too. It gives the preposition, the article or the case of the date. A day word has none, so it stays as it is: with `now=date(2026, 6, 4)`, the 5th of June 2026 is `amanhã` in Portuguese, and `spoken_date_time` gives `amanhã às nove da manhã`.
+
+```python
+print(spoken_date("en", weekday=4, at=True))                    # on Friday
+print(spoken_date("pt", weekday=4, day=5, month=6, at=True))    # na sexta-feira, dia cinco de junho
+print(spoken_date("de", weekday=4, day=5, month=6, at=True))    # am Freitag, dem fünften Juni
+print(spoken_date("cs", weekday=2, at=True))                    # ve středu
+```
+
+`at` with `standalone`, `case` or `declension` raises `ValueError`. A set of fields for which no source shows the form raises `UnsupportedForm`; the table marks it "none". A date with a day can also carry its year.
+
+| Language | A weekday | A weekday, a day and a month | A day | A day and a month | A month | A year |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `pt` | na sexta-feira | na sexta-feira, dia cinco de junho | no dia cinco | no dia cinco de junho | em junho | em dois mil e vinte e seis |
+| `it` | venerdì | venerdì cinque giugno | il cinque | il cinque giugno | in giugno | nel duemilaventisei |
+| `es` | el viernes | el viernes cinco de junio | el cinco | el cinco de junio | en junio | en dos mil veintiséis |
+| `ca` | divendres | el divendres cinc de juny | el dia cinc | el dia cinc de juny | al juny | l'any dos mil vint-i-sis |
+| `gl` | o venres | o venres cinco de xuño | o día cinco | o día cinco de xuño | en xuño | en dous mil vinte e seis |
+| `fr` | vendredi | le vendredi cinq juin | le cinq | le cinq juin | en juin | en deux mille vingt-six |
+| `de` | am Freitag | am Freitag, dem fünften Juni | am Fünften | am fünften Juni | im Juni | im Jahr zweitausendsechsundzwanzig |
+| `nl` | op vrijdag | op vrijdag vijf juni | none | op vijf juni | in juni | in tweeduizend zesentwintig |
+| `en` | on Friday | on Friday, June fifth | on the fifth | on June fifth | in June | in twenty twenty-six |
+| `en-GB` | on Friday | on Friday, the fifth of June | on the fifth | on the fifth of June | in June | in twenty twenty-six |
+| `da` | på fredag | fredag den femte juni | den femte | den femte juni | i juni | i to tusind og seksogtyve |
+| `nb` | på fredag | fredag den femte juni | den femte | den femte juni | i juni | i to tusen og tjueseks |
+| `nn` | på fredag | fredag den femte juni | none | den femte juni | i juni | i to tusen og tjueseks |
+| `sv` | på fredag | fredagen den femte juni | none | den femte juni | i juni | none |
+| `fi` | perjantaina | perjantaina viides kesäkuuta | none | viides kesäkuuta | kesäkuussa | vuonna kaksituhatta kaksikymmentäkuusi |
+| `cs` | v pátek | v pátek pátého června | none | pátého června | v červnu | v roce dva tisíce dvacet šest |
+| `pl` | w piątek | w piątek piątego czerwca | none | piątego czerwca | w czerwcu | none |
+| `ru` | в пятницу | в пятницу, пятого июня | none | пятого июня | в июне | none |
+| `hu` | pénteken | június ötödikén, pénteken | ötödikén | június ötödikén | júniusban | none |
+| `eu` | ostiralean | ekainaren bostean, ostiralean | hilaren bostean | ekainaren bostean | ekainean | none |
+
+When a set raises, give fewer or more fields:
+
+- A day alone: add the month. Every language in the table has the form of a day with its month.
+- A weekday with a day and no month: add the month, or drop the day. Portuguese alone has this form (`na sexta-feira, dia cinco`).
+- A month with a year, in Catalan, Galician and Hungarian: drop the year.
+- A year alone: no other set of fields says the same.
+
+The tags en-AU, en-IN, en-IE, en-NZ and en-ZA read as `en-GB`.
+
+The languages of the writer that are not in the table raise `UnsupportedForm` for every date. The missing forms are in [issue 2063](https://github.com/TigreGotico/chronologia/issues/2063).
+
+### A date with a time
+
+`spoken_date_time` writes a date and a clock time in one text. The time has its preposition always. `at=True` gives the date its preposition too.
+
+```python
+from chronologia.spoken import spoken_date_time
+
+morning = {"clock": "12h", "style": "phrase", "period": True}
+print(spoken_date_time("en", 9, weekday=4, **morning))              # Friday at nine o'clock in the morning
+print(spoken_date_time("en", 9, weekday=4, at=True, **morning))     # on Friday at nine o'clock in the morning
+print(spoken_date_time("pt", 9, weekday=4, at=True, **morning))     # na sexta-feira às nove da manhã
+print(spoken_date_time("fr", 19, weekday=4, day=5, month=6, at=True))   # le vendredi cinq juin, à dix-neuf heures
+```
+
+The other options are those of `spoken_date` and `spoken_time`. A date with no weekday and no day raises `ValueError`. A language that is not in the table of the dates raises `UnsupportedForm`.
 
 ## A year
 
@@ -629,21 +940,34 @@ A phrase that holds its own article (`veinte para las siete`) takes no other art
 print(spoken_year("pt", 2000))   # dois mil
 ```
 
+`era="bc"` adds the name of the era before Christ. The language decides which side of the year it stands on:
+
+```python
+print(spoken_year("pt", 44, era="bc"))   # quarenta e quatro antes de Cristo
+print(spoken_year("eu", 44, era="bc"))   # Kristo aurretik berrogeita lau
+```
+
+The writer has no era name for Aragonese, Kabyle, Malay and Mirandese, and raises `UnsupportedForm`.
+
 ## The writer data
 
-Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day periods and the sources of one language. These optional keys change how the writer reads a form. A key that is absent leaves the default reading.
+Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day periods and the sources of one language. These optional keys change how the writer reads a form. A key that is absent leaves the default reading. `test/test_locale_schema.py` refuses an unknown key of `phrase`, `digits`, `at_form`, `at_date`, `date_time` or a table entry.
 
 | Key | Effect |
 | :--- | :--- |
 | `date_order` | The order of the date fields, a list of `day`, `month` and `year`. The default is `day`, `month`, `year`. English en-US says `May first twenty twenty-six`. |
 | `day_words` | A map from a day number to the word that the writer says for that day: Romanian says `întâi` for day 1. |
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
+| `year_era` | The reading of a year with its era: `bc` is a template in which `{year}` is the year (Turkish `milattan önce {year}`). Without this key, `era` raises `UnsupportedForm`. |
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `pair_low` drops the hundreds word when the rest is that number or more, and writes the hundreds and the rest as two words (`negentien vierentachtig`). `one` is optional. |
 | `day_case` | `gender`, `default` (the case), `default_declension`, `standalone_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `standalone_declension` is the declension of a standalone date when the caller gives no case and no declension. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
+| `day_endings` | A list of `[old, new]` endings. The day takes the first entry that fits its last word: Hungarian `harmadik` gives `harmadika`, and Croatian `prvi` gives `prvog`. It applies to a day with no `day_case`. With `day_endings_each`, each word of the day takes its ending: Slovak `dvadsiaty prvý` gives `dvadsiateho prvého`. |
+| `before_noun` | A list of `[old, new]` endings for a number that stands before its noun: Hungarian `kettő` gives `két óra` and `két perc`, Slovak `dvadsaťjedna` gives `dvadsaťjeden`, and Slovenian `trije` gives `tri`. It applies to `{hours}`, `{next_hours}`, `{n}` and to the counts of `spoken_duration`. An entry `["", ""]` keeps every other number. |
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
+| `months_year` | The month names that stand before a year, when they differ: the Persian `ژانویهٔ` has a written ezafe, and `ژانویه` has none. |
 | `year_exact` | A map from a year, as a string, to its words. The year reads as that text and no other rule applies (Swedish `1000` reads `ettusen`). |
 | `year_form` | A numtag `SpokenForm` value: the year is the first numtag spelling in that form, and `year_hundreds` does not apply. German `"year"` gives `hundertfünfzig` and `neunzehnhundertvierundachtzig`. numtag must list the form in `capabilities(tag)["forms"]`; a test checks this for every language that sets the key. |
-| `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date), `nouns` (the noun after the year, by case) and `endings` (by case, a list of `[old, new]` endings of the last word, for a language whose numtag lexicon has no case: Ukrainian `ий` to `ого`): the year is an ordinal, and a case that numtag does not spell and `endings` does not list raises `UnsupportedForm`. |
+| `year_ordinal` | `gender`, `default` (the case of `spoken_year` with no `case`), `date_case` (the case of the year in a date), `nouns` (the noun after the year, by case) and `endings` (by case, a list of `[old, new]` endings of the last word, for a language whose numtag lexicon has no case: Ukrainian `ий` to `ого`): the year is an ordinal, and a case that numtag does not spell and `endings` does not list raises `UnsupportedForm`. `join_thousands` writes a counted thousand as one word: Croatian `dvijetisućita`. |
 | `time_case` | When true, the digits style takes `case` and declines the hour and the minutes. |
 | `hour_form` | `ordinal` makes the hour an ordinal in the digits and phrase styles (Polish `trzynasta`). `ordinal_from_one` is the same except that the hour 0 stays a cardinal (Arabic `الثالثة`). The default is the cardinal. |
 | `year_final` | A map from the last word of a year to its form: `cents` becomes `cent`. |
@@ -652,19 +976,24 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `hour_words` | A map from the hour number to its word, before the numeral: Arabic `1` is `الواحدة` and Kabyle `1` is `lweḥda`. |
 | `count_case` | The case of the minute count (`{n}`) in a phrase entry: Arabic uses `genitive`. |
 | `date_year_case` | The case of the year inside a date. A year alone has no case. |
-| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular. The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. `hour_word_24h` replaces `hour_word` on the 24-hour clock (English `hundred`). `hour_zero_24h` goes before the hours 0 to 9 on the 24-hour clock (English `zero`). `hour_prefix` goes before the hour (Indonesian `pukul`); a map from the hour number to a word puts the word before that hour only (Basque `ordu bata`). `whole_hour` follows the hour on a whole hour (Romanian `fix`). The hours in `refuse_hours` (the hour as the clock shows it) and the minutes in `refuse_minutes` raise `UnsupportedForm`. |
+| `digits` | The digits style names the hour. `hour_word` follows the hour on the clocks in `hour_word_clocks`, and on a whole hour only when `hour_word_minutes` is false. It is a string, or a list `[singular, plural]` where the hour 1 takes the singular, or a map from the plural category of `duration.plural` to the noun (Croatian `sat`, `sata`, `sati`). The hours in `bare_hours` take no word. `minute_and` goes before the minutes. `minute_zero` goes before the minutes 1 to 9. `hour_word_24h` replaces `hour_word` on the 24-hour clock (English `hundred`). `hour_zero_24h` goes before the hours 0 to 9 on the 24-hour clock (English `zero`). `hour_prefix` goes before the hour (Indonesian `pukul`); a map from the hour number to a word puts the word before that hour only (Basque `ordu bata`). `whole_hour` follows the hour on a whole hour (Romanian `fix`). The hours in `refuse_hours` (the hour as the clock shows it) and the minutes in `refuse_minutes` raise `UnsupportedForm`. |
 | `day_periods` | Without this key, a day period raises `UnsupportedForm`. A list of `[hour, word]` entries, or `[hour, word, minute]` where the period starts in the middle of an hour. The period of a time is the last entry that starts at or before it. |
 | `joiner_elision` | `before` (the letters) and `form`: the joiner and the space before a word that starts with one of the letters become `form`, as the Catalan `d'abril`. |
 | `period_of` | `named_hour` gives a phrase that names the next hour (`{next}`, `{next_ord}`, `{next_hours}`, `{half}`, `{article_next}` in `phrase.table`, or a minute in `phrase.before_minutes`) the day period of that hour at minute 0. With no key, the period is the one of the clock time. |
-| `period_first` | `true` puts the day period of the digits and units styles before the time (Turkish `sabah altı otuz`). With no key, it follows the time. |
+| `period_first` | `true` puts the day period before the time (Turkish `sabah altı otuz`, Hungarian `délután negyed hat`, Azerbaijani `axşamüstü yeddinin yarısı`, Basque `arratsaldeko hirurak`). With no key, it follows the time. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
-| `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. An entry with `named` uses that text when the hour is in `hour_names`, as in `phrase.table`. Arabic and Mirandese use it. |
-| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. Without a `phrase` key, the phrase style raises `UnsupportedForm`. |
-| `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. |
+| `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. An entry with `named` uses that text when the hour is in `hour_names`, as in `phrase.table`. Arabic and Mirandese use it. `hour_case` and `hour_texts` work as in `phrase.table`: the Slovenian `"0": "{hour} {n}"` gives `nič nič`. |
+| `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `hour_case` is the case in which numtag spells `{hour}` and `{next}` in that entry: Basque `absolutive-plural` gives `bostak laurden gutxi`, and the entry with no `hour_case` gives `bost eta erdiak`. `hour_texts` maps an hour as the clock shows it (1 to 12 in the phrase style) to the text of the entry at that hour, for a reading that is not the numeral of the hour: at 12:45 the Russian `"12": "без четверти час"`, at 12:30 the Czech `"12": "půl jedné"`. The text can name the fields of `text`. When `phrase.hour_endings` lists that case, its endings give the form. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. Without a `phrase` key, the phrase style raises `UnsupportedForm`. |
+| `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. `cardinal_hours` lists the hours that stay cardinals (Slovak `pol jednej`). |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
+| `phrase.hour_endings` | A map from a case name to a list of `[old, new]` endings, for a case that numtag does not spell. An hour in that case (`hour_case`, `ord_case` or the `case` of `phrase.ordinal`) is the plain number of numtag, and its last word takes the first entry that fits. An empty `old` fits every word. The digits and phrase tables use it. Azerbaijani `altı` gives `altının` and `altıya`, West Frisian `seis` gives `seizen`, Slovenian `pet` gives `petih` and the Slovak ordinal `druhá` gives `druhej`. |
 | `phrase.half` | `prefix` and `fuse`: the word for the next hour in the half-hour form, as `halfnegen`. `fuse` maps a number word to its form inside the compound. |
-| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. |
+| `duration` | The words of `spoken_duration`. `units` maps `day`, `hour`, `minute` and `second` to the `gender` of the noun and to one pattern for each plural category (`zero`, `one`, `two`, `few`, `many`, `other`), where `{0}` is the number: `{0} hora`. A pattern with no `{0}` holds the count itself. `plural` is a list of `[category, condition]` pairs, and the first condition that a count meets gives the category. In a condition, `in` lists the ranges of the count, or of its remainder by `mod`; `not_mod_100` lists the remainders by 100 that do not meet it; `min` is the lowest count. A count that meets no condition takes `other`. With no `plural`, the count 1 takes `one`. `million_of` gives a whole number of millions the category `many`. `joiner` goes between the parts (default: a space). `rounding` `truncate` drops the fraction of a second. `refuse_ending` lists the endings of a number word that raise `UnsupportedForm`. A category with no pattern raises it too, so a category name outside CLDR refuses a set of counts: Arabic `tail_1_2` holds the counts above 100 that end in 01 or 02. A language with no `duration` key also raises it. |
+| `time_article` | The article before a standalone time (`standalone=True`), keyed by the hour number that leads the reading, with a `default`: Spanish `la una`, `las siete`, Galician `a unha`, `as sete`. A phrase entry that names `{article}` or `{article_next}` takes none. A reading led by a named hour (`hour_names`) takes no article: Mirandese `meidie`, `meia nuite`. A key can also be a whole reading: Finnish `keskiyö` has an empty article. |
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
+| `at_date` | The form of a date for `at=True`. `templates` maps the fields of the date (`weekday`, `weekday day month`, `day`, `month year`) to a template. `{date}` is the date with no weekday, `{Date}` the same with a capital, and `{weekday}` the weekday. A map in place of a template is keyed by the number of the first field, with a `default`: Portuguese `"5": "no {weekday}"`. A set of fields that is absent raises `UnsupportedForm`. The year is not named when there is a day. `case` is the case of the day. `weekdays`, `months` and `day_endings` replace those of the language: Czech `ve středu`, Hungarian `ötödikén`. |
+| `date_time` | A map from the fields of a date, or `day word`, to the text between the date and the time. The default is one space. Portuguese has `, ` after `na sexta-feira, dia cinco de junho`, because the comma closes what the first comma opens. A language with no `date_time` raises `UnsupportedForm` in `spoken_date_time`. |
+| `at_form` | The form for `at=True`. `templates` maps a reading to a template, where `{}` is the reading: Italian `"una": "all'{}"`. The writer takes the first key that it finds: the whole reading, then its first word (or `phrase` when the phrase holds its own article: Spanish `un cuarto para las seis`), then `default`. A `null` template raises `UnsupportedForm`. `hour_words` and `digits` hold keys that replace those of the language. `entries` maps the `text` of a `phrase.table` entry to the keys that replace those of the entry, and `"text": null` raises `UnsupportedForm`. `refuse_minutes` lists the minutes that raise it in every style. A language with no `at_form` raises it for every time. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
 | `refuse_standalone_date` | When true, a standalone date (`standalone=True`) that names a day, a month or a year raises `UnsupportedForm`; a weekday alone still reads. The Mirandese sources lead a date with different words («l purmeiro», «Die 17»), and no source gives the bare standalone form. |
@@ -680,12 +1009,12 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 ```python
 from chronologia.spoken import writes, UnsupportedForm
 
-print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"), writes("tr"), writes("eu"), writes("uk"))   # True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True
+print(writes("pt"), writes("pt-BR"), writes("it-IT"), writes("nl-NL"), writes("es-CO"), writes("es-US"), writes("fr-CH"), writes("fr-LU"), writes("fr-TN"), writes("de-AT"), writes("de-LI"), writes("it-SM"), writes("da-DK"), writes("ca-ES"), writes("gl"), writes("sv"), writes("nb"), writes("nn"), writes("en"), writes("en-IE"), writes("an"), writes("ast"), writes("oc"), writes("ro"), writes("id"), writes("ms"), writes("ru"), writes("pl"), writes("cs"), writes("ar"), writes("kab"), writes("tr"), writes("eu"), writes("uk"), writes("fi"), writes("et"), writes("hu"), writes("el"), writes("bg"), writes("hr"), writes("sk"), writes("sl"), writes("fa"), writes("he"), writes("az"), writes("fy"))   # True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True True
 
 try:
-    spoken_time("fi", 13)
+    spoken_time("ja", 13)
 except UnsupportedForm as err:
-    print(err)   # fi: no time reading for this language
+    print(err)   # ja: no time reading for this language
 
 try:
     spoken_year("pt", 2000, ordinal=True)
@@ -696,4 +1025,4 @@ except UnsupportedForm as err:
 `revision()` returns the version string of the writer data.
 
 ---
-[← Troubleshooting: why did I get None or a wrong date](troubleshooting.md) · [Home](index.md) · [How the extraction pipeline works →](architecture.md)
+[← Troubleshooting: why did I get None or a wrong date](troubleshooting.md) · [Home](index.md) · [Dates and times for a screen →](written.md)

@@ -178,27 +178,27 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
         _veto_active.reset(token)
 
 
+def _reading_starts(tokens, engine) -> frozenset:
+    """The index of the first token of each reading in ``tokens``, the winner
+    or not.
+
+    An ordinal that no slot takes ("the 0th weekend of june") leaves
+    "weekend" and "june" as two readings, and the winner can be the one that
+    the ordinal does not touch.
+    """
+    from chronologia.extract.timespan import _reason_flag
+    spec = engine.spec
+    return frozenset(m.span[0] for m in engine.matcher.match(
+        tokens, lambda m: _candidate_veto(tokens, m, spec),
+        _reason_flag(tokens, spec)))
+
+
 def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
                                 counted, day_winner):
-    from chronologia.extract.timespan import extract_timespan, _reason_flag
+    from chronologia.extract.timespan import extract_timespan
     ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
-    # Match-start positions of every construction the matcher recognises
-    # anywhere in the stream (not just the tokens the WINNING reading
-    # consumed): a scoped-ordinal attempt whose ordinal never bound (0,
-    # negative -- the ORD slot requires >=1) leaves its "of <scope>" tail to
-    # be read as an unrelated, independently-resolving reference ("weekend"
-    # alone, ignoring "of june"); composition then picks whichever of the two
-    # readings sits earliest in the text, silently discarding the other
-    # (here "june") rather than the stranded numeral it was actually scoping.
-    # A numeral+unit+"of" run immediately followed by ANY recognised
-    # reference start -- whether or not that reference is the eventual
-    # composition winner -- is the same honest-refusal shape as "abuts
-    # winner" below, just one composition layer further out.
-    veto_cb = lambda m: _candidate_veto(tokens, m, engine.spec)  # noqa: E731
-    flag = _reason_flag(tokens, engine.spec)
-    match_starts = {m.span[0] for m in engine.matcher.match(tokens, veto_cb,
-                                                            flag)}
+    starts = None
     for i in range(len(tokens) - 1):
         if not (tokens[i].index not in consumed and tokens[i].is_number):
             continue
@@ -219,9 +219,13 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         if not (j < len(tokens) and tokens[j].index not in consumed
                 and tokens[j].text in of_surfaces):
             continue
-        if j + 1 < len(tokens) and (tokens[j + 1].index in consumed
-                                    or tokens[j + 1].index in match_starts):
-            return True                              # qualifier abuts winner
+        if j + 1 < len(tokens):
+            if tokens[j + 1].index in consumed:
+                return True                          # qualifier abuts winner
+            if starts is None:
+                starts = _reading_starts(tokens, engine)
+            if j + 1 in starts:
+                return True                          # qualifier abuts a reading
         if skipped_unit:
             # Shape 2 below (a stranded fragment that does not itself resolve
             # to a date) is NOT extended to the unit-skipping case: the
@@ -1341,7 +1345,9 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     c = match.construction
 
     def article(t):
-        spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+        # a word lent to a range endpoint has no place in the text
+        spelled = (None not in (t.char_start, t.char_end)
+                   and t.char_end - t.char_start != len(t.raw))
         return t.raw.lower() in articles or (t.value == 1 and spelled)
 
     def frame_head(i):
@@ -1584,6 +1590,29 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
+def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
+    """True when the number after a BC mark counts another unit than the year:
+    "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
+
+    The case forms of the century and millennium nouns are in
+    ``marker_century_case.voc``.  A month word is no sign of a count, because
+    it has other senses: eu "hil" is "died", tr "ay" is "moon".
+    """
+    e = match.span[1]
+    if match.construction != "era_bc" or not tokens[e - 1].is_number:
+        return False
+    if e + 1 < len(tokens) and tokens[e - 1].trailing_hyphen:
+        e += 1                  # the ordinal suffix of "18-ci"
+    if e >= len(tokens):
+        return False
+    noun = tokens[e]
+    return (noun.text in spec.connectors.get("century_case", ())
+            or spec.scope_units.get(noun.text) in ("century", "millennium")
+            or (not noun.break_before
+                and spec.units.get(noun.text, "year")
+                not in ("year", "month")))
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1602,6 +1631,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
             or _stray_year_zero_veto(tokens, match, spec)
+            or _era_mark_before_unit_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)
@@ -1691,6 +1721,29 @@ def _generic_predicate(tokens, i, cues, spec) -> bool:
             and pred not in spec.connectors.get("time_adverb", ()))
 
 
+def _dated_by_predicate(tokens, match, spec) -> bool:
+    """Whether a copula of ``marker_date_copula.voc`` and a named day follow
+    the holiday: "a consoada é amanhã" dates the dinner tomorrow, so the
+    holiday is the subject and names no date.  A name after a plain time
+    preposition ("no Natal é hoje ...") keeps its reading.
+    """
+    i = match.slots["HOLIDAY"].index - 1
+    if i >= 0 and tokens[i].text in (spec.connectors.get("on", frozenset())
+                                     | spec.connectors.get("in", frozenset())):
+        return False
+    k = match.span[1]
+    if not (k < len(tokens) and not tokens[k].break_before
+            and tokens[k].text in spec.connectors.get("date_copula", ())):
+        return False
+    if not (k + 1 < len(tokens) and tokens[k + 1].text in spec.named_days):
+        return False
+    # the day ends the clause or takes a time: "é hoje uma festa" does not
+    after = k + 2
+    return (after >= len(tokens) or tokens[after].break_before
+            or (tokens[after].text in spec.connectors.get("at", ())
+                and after + 1 < len(tokens) and tokens[after + 1].is_number))
+
+
 def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
     """True for a bare holiday name with no time cue next to it.
 
@@ -1718,6 +1771,8 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     if _holiday_weekday_question(tokens, match, spec):
         return False
+    if _dated_by_predicate(tokens, match, spec):
+        return True
     cues, of, offsets = _holiday_cues(spec)
     end = match.span[1]
     i = match.slots["HOLIDAY"].index - 1
@@ -1740,7 +1795,9 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     # a range or recurrence endpoint is a slice whose connector ("from",
     # "antes") stands before it, outside the slice
-    sliced = tokens[0].char_start > 0
+    # an endpoint can open with a word lent by the other one, which has no
+    # place in the text
+    sliced = tokens[0].char_start != 0
     if i < 0:
         return not sliced
     prev = tokens[i].text

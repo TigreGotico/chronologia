@@ -18,15 +18,21 @@ exists to prevent.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import replace
+from fractions import Fraction
 from typing import List, Optional, Tuple
 
+from numtag import Kind
+
+from chronologia.extract.matcher import _bind
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
-from chronologia.extract.numlayer import attach
-from chronologia.extract.tokenizer import Tokenizer
+from chronologia.extract.numlayer import (LENGTH_LEADS, attach,
+                                          follows_clock_word, locale_words)
+from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
 
 _WS = re.compile(r"\s+")
 
@@ -225,6 +231,209 @@ def merge_multiword(tokens: Tuple[Token, ...],
     return tuple(out)
 
 
+def _sign_leading_count(tokens: Tuple[Token, ...], text: str,
+                        spec: LangSpec) -> Tuple[Token, ...]:
+    """A minus written onto a count that opens the text and counts a unit is a
+    sign, not a bullet ("-1 uur"): the count is no number, as mid-text.
+    """
+    if (len(tokens) < 2 or not tokens[0].is_number or tokens[0].char_start != 1
+            or text[0] not in "-\u2212" or tokens[1].text not in spec.units):
+        return tokens
+    signed = text[:tokens[0].char_end]
+    return (replace(tokens[0], text=signed, raw=signed, is_number=False,
+                    value=None, char_start=0),) + tokens[1:]
+
+
+_FRACTION_CHAR = re.compile(VULGAR_FRACTION)
+_SPACES = re.compile("[ \u00a0\u2009\u202f]*")
+
+
+def _proper_fraction(token: Token) -> Optional[Fraction]:
+    """The value of a written fraction below one ("1/2", "½"), or ``None``."""
+    if _FRACTION_CHAR.fullmatch(token.text):
+        return Fraction(unicodedata.numeric(token.text)).limit_denominator(10)
+    if token.is_number and "/" in token.text and 0 < token.value < 1:
+        return Fraction(token.text)
+    return None
+
+
+def _counted_word(tokens: Tuple[Token, ...], end: int,
+                  spec: LangSpec) -> Optional[str]:
+    """The unit or scale word that the number before ``end`` counts, or
+    ``None``.  The lower bound of a range counts the unit of the upper bound:
+    "1 1/2 to 2 1/2 hours"."""
+    joins = spec.connectors.get("to", frozenset()) | spec.connectors.get(
+        "and", frozenset())
+    if (end + 1 < len(tokens) and tokens[end].text in joins
+            and tokens[end + 1].is_number):
+        end += 2
+        if end < len(tokens) and _proper_fraction(tokens[end]) is not None:
+            end += 1
+    word = tokens[end].text if end < len(tokens) else None
+    return word if word in spec.units or word in spec.scales else None
+
+
+def _is_plural(word: str, spec: LangSpec) -> bool:
+    """Whether a unit word is known to be a plural form."""
+    return (word in spec.plural_units
+            or spec.units.get(word) in spec.singular_units.values()
+            and word not in spec.singular_units)
+
+
+#: The slots of a clock order that stand for minutes.
+_CLOCK_PARTS = frozenset({"FRACTION", "HALF", "QUARTS", "CLOCKMIN", "MINUTE"})
+
+
+def _names_a_clock_hour(tokens: Tuple[Token, ...], i: int, plural: bool,
+                        spec: LangSpec) -> bool:
+    """Whether the number at ``i`` is the hour of a whole clock phrase, by the
+    clock orders of the locale: "quarter past 5", "za kwadrans 5", "dos quarts
+    de 5", "halv 3".
+
+    Minutes need a clock word before them, or are a spelled multiple of five.  A
+    joining word that also opens a length or a range leaves a plural to the
+    number: "klockan 10 i 2 1/2 timmar", "five to 10 1/2 hours".
+    """
+    for order in spec.orders.get("clock_time", ()):
+        names = [e.name for e in order.elements]
+        lead = names[:names.index("HOUR")] if "HOUR" in names else ()
+        first = next((n for n, name in enumerate(lead) if name.isupper()), None)
+        if first is None or not _CLOCK_PARTS.intersection(lead):
+            continue
+        k, bare = i, False
+        for element in reversed(order.elements[first:len(lead)]):
+            t = tokens[k - 1] if k else None
+            if t is not None and (k == i or not tokens[k].break_before) and (
+                    _bind(element, t, spec) or t.mention is not None and (
+                        element.name == "QUARTS" or element.name == "MINUTE"
+                        and t.mention.kind is Kind.CARDINAL)):
+                k -= 1
+            elif element.optional:
+                # es "10 para las 5", but "a las 10 para 2 1/2 horas" is "for"
+                bare = bare or element.name == "article"
+            else:
+                break
+        else:
+            part, link = tokens[k], tokens[i - 1].text
+            if lead[first] != "MINUTE":
+                # "quarter 5" names an hour in some locales only
+                if (k < i - 1 or spec.clock_fractions[part.text] == 30
+                        or spec.conventions.bare_quarter_to
+                        or spec.conventions.bare_quarter_past):
+                    return True
+                continue
+            value = part.value if part.is_number else float(part.mention.value)
+            timed = follows_clock_word(tokens, k, spec.lang)
+            leads = (("marker_recur_for.", "marker_after.") if timed
+                     else LENGTH_LEADS)
+            if (timed or value in (5, 10, 20, 25) and not part.raw.isdigit()
+                    and link not in locale_words(spec.lang, "marker_future.")
+                    ) and not (plural and (bare or link in locale_words(
+                        spec.lang, *leads))):
+                return True
+    return False
+
+
+def _has_owner(tokens: Tuple[Token, ...], i: int, counted: str,
+               spec: LangSpec) -> bool:
+    """Whether the words before the number at ``i`` take it as a date or a
+    clock hour, so that the fraction after it is a count of its own: "march 24
+    1/2 day off", "at 5 1/2 hour meeting".
+
+    A bare unit word owns the number after it: "day 5", "in week 5", "year 5".  A
+    rate, "every", "this", an indefinite word or a count before the unit word
+    takes that away: "per day 1 1/2 hours", "this week 1 1/2 hours", "one day 1
+    1/2 hours".  Before a day word, "al" and "this" also open a date ("al día 5"),
+    and a plural after the fraction decides.
+
+    So does the hour of a whole clock phrase: "quarter past 5".  After a clock
+    word alone, a plural counts the whole number ("a 1 1/2 horas de Madrid").
+    Slavic writes the genitive singular after a fraction with the letters of a
+    plural, so "o 5 1/2 godziny" has two readings and takes the same one.
+    """
+    if i == 0 or (tokens[i].break_before and not tokens[i - 1].trailing_dot):
+        return False
+    word = tokens[i - 1].text
+    before = i - 2
+    articles = spec.connectors.get("article", ())
+    on = spec.connectors.get("on", ())
+    if word in spec.months or word in spec.connectors.get("ad", ()):
+        # "24. März 1 1/2 Stunden", "5 of may 1 1/2 hours": the day is named
+        if before >= 0 and tokens[before].text in spec.connectors.get("of", ()):
+            before -= 1
+        return before < 0 or not tokens[before].is_number
+    if _names_a_clock_hour(tokens, i, _is_plural(counted, spec), spec):
+        return True
+    dated = tokens[before].text if before >= 0 else None
+    if not _is_plural(word, spec) and (
+            word in spec.units or word in spec.connectors.get("week_num", ())):
+        rates = ["rate_per", "every", "recur_other", "indef"]
+        # "this", "next", "last"; "o próximo dia 5" is a date
+        deictic = dated in spec.rel_markers
+        if spec.units.get(word) == "day":
+            deictic = spec.rel_markers.get(dated) == 0 and _is_plural(
+                counted, spec)
+        if spec.units.get(word) != "day" or _is_plural(counted, spec):
+            rates.append("unit_rate")
+        return tokens[i - 1].break_before or not (
+            deictic
+            or any(dated in spec.connectors.get(name, ()) for name in rates)
+            or dated is not None and tokens[before].is_number
+            or spec.quantifiers.get(dated) == 1)
+    if _is_plural(counted, spec):
+        return False
+    # a rule names its day: "every month on the 5 1/2 day off"
+    every = spec.connectors.get("every", ())
+    return word in spec.connectors.get("at", ()) or (
+        word in articles
+        and (word in on or dated in on or dated in spec.months)
+        and any(t.text in every for t in tokens[:i]))
+
+
+def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
+                        spec: LangSpec) -> Tuple[Token, ...]:
+    """Join a whole number and the fraction after it into the one count they
+    write: "1 1/2 hours", "2¾ hours", Swahili "masaa 1 1/2"."""
+    out: List[Token] = []
+    i = 0
+    while i < len(tokens):
+        whole = tokens[i]
+        i += 1
+        out.append(whole)
+        # four digits before a fraction can be a year: "may 2027 1/2 hour"
+        if (i == len(tokens) or not whole.is_number or whole.ordinal
+                or not whole.raw.isdigit() or len(whole.raw) > 3):
+            continue
+        before = text[whole.char_start - 1:whole.char_start]
+        if before.lower() != before.upper():
+            continue  # a letter owns the number: "q2 1/2 year results"
+        part = tokens[i]
+        value = _proper_fraction(part)
+        gap = text[whole.char_end:part.char_start]
+        if value is None or not _SPACES.fullmatch(gap):
+            continue
+        if spec.conventions.duration_count_follows_unit:
+            joined = i > 1 and tokens[i - 2].text in spec.units
+        else:
+            counted = _counted_word(tokens, i + 1, spec)
+            joined = counted is not None and not (
+                gap and _has_owner(
+                    attach(tokens, text, spec.number_lang or spec.lang),
+                    i - 1, counted, spec))
+        if joined:
+            # one decimal in ``raw``: no hour slot takes it, and two would be
+            # the clock "7.25"
+            count = float(whole.value + value)
+            out[-1] = replace(whole, text=f"{whole.text} {value}",
+                              raw=f"{count:.1f}", value=count,
+                              char_end=part.char_end,
+                              trailing_dot=part.trailing_dot,
+                              trailing_hyphen=part.trailing_hyphen,
+                              trailing_currency=part.trailing_currency)
+            i += 1
+    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
+
+
 def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """The pre-match stream *before* number folding: tokenize + normalise,
     with the number layer attached (:func:`~chronologia.extract.numlayer.attach`).
@@ -239,6 +448,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         Tokenizer(spec.tokenizer).tokenize(text))
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
+    tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
+                                 text, spec)
     return attach(tokens, text, spec.number_lang or spec.lang)
 
 
@@ -275,10 +486,14 @@ def _fold_around_counted_seconds(tokens: Tuple[Token, ...], hook,
     # word it is the ordinal adjective ("a second chance").
     nouns = set(spec.units) | set(spec.weekdays) | set(spec.months)
     trailers = set(spec.directions)
+    postposed = spec.connectors.get("postposed_direction", frozenset())
 
     def unit_here(i):
         prev = tokens[i - 1]
         nxt = tokens[i + 1].text if i + 1 < len(tokens) else None
+        if spec.conventions.second_ends_phrase:
+            return ((nxt is None or nxt in postposed)
+                    and hook((prev,))[0].value == 1)
         if _is_a_numeral_one(prev, hook):
             return nxt not in nouns
         if spec.quantifiers.get(prev.text) == 1.0:

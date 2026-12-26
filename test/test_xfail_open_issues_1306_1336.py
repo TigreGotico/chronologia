@@ -34,13 +34,13 @@ def date_of(astro):
     return None if astro is None else astro.datetime().date()
 
 
-@pytest.mark.parametrize("lang,text", rows(1306, [
+@pytest.mark.parametrize("lang,text", [
     ("es", "un día de marzo"),
     ("pt", "um dia de março"),
     ("de", "ein Tag im März"),
     ("nl", "een dag van maart"),
     ("ca", "un dia de març"),
-]))
+])
 def test_indefinite_article_names_no_day(lang, text):
     result = extract_timespan(text, lang, ANCHOR)
     if result is not None:
@@ -140,14 +140,16 @@ def test_meridiem_after_abbreviated_hour_word(lang, text, start):
 CLOCK_RANGES = rows(1315, [
     ("pt", "todas as segundas das 9 às 17", (9,), ()),
     ("gl", "cada luns das 9 ás 17", (9,), ()),
-    ("es", "cada lunes de 9 a 17 horas", (9,), ()),
     ("es", "todos los lunes a las 9 a 17", (9,), ()),
     ("en", "every monday at 9 to 5", (9,), ()),
     ("en", "every monday 9 to 5", (9,), ()),
 ])
 
 
-@pytest.mark.parametrize("lang,text,byhour,byminute", CLOCK_RANGES)
+@pytest.mark.parametrize("lang,text,byhour,byminute", [
+    ("es", "cada lunes de 9 a 17 horas", (9,), ()),
+    *CLOCK_RANGES,
+])
 def test_clock_range_in_a_recurrence(lang, text, byhour, byminute):
     result = extract_recurrence(text, lang, ANCHOR)
     assert result is not None
@@ -308,12 +310,12 @@ def test_offset_before_a_daypart_and_clock(text, start):
     assert result.remainder == ""
 
 
-@pytest.mark.parametrize("text", rows(1326, [
-    ("at 9 the day before last",),
-    ("the day after next 3 pm",),
-    ("the day after tomorrow",),
-    ("the day before yesterday at 9",),
-]))
+@pytest.mark.parametrize("text", [
+    "at 9 the day before last",
+    "the day after next 3 pm",
+    "the day after tomorrow",
+    "the day before yesterday at 9",
+])
 def test_day_word_is_no_length(text):
     assert extract_duration(text, "en", anchor=ANCHOR) is None
 
@@ -360,10 +362,13 @@ def test_pt_clock_before_a_day_in_a_yearly_rule(text):
     assert span.remainder == ""
 
 
-@pytest.mark.parametrize("text,anchor,start,end", rows(1330, [
+@pytest.mark.parametrize("text,anchor,start,end", [
     ("from 1 february to 29 february", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
     ("from 28 january to 29 february", ANCHOR, datetime(2028, 1, 28), datetime(2028, 3, 1)),
     ("from 28 january to 29 february", datetime(2096, 3, 1, 9, 0), datetime(2104, 1, 28), datetime(2104, 3, 1)),
+] + rows(1330, [
+    ("february 1-29", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
+    ("february 1 to 29", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
 ]))
 def test_yearless_range_ending_on_29_february(text, anchor, start, end):
     result = extract_timespan(text, "en", anchor)
@@ -371,12 +376,12 @@ def test_yearless_range_ending_on_29_february(text, anchor, start, end):
     assert (result.span.start.datetime(), result.span.end.datetime()) == (start, end)
 
 
-@pytest.mark.parametrize("text,seconds", rows(1331, [
+@pytest.mark.parametrize("text,seconds", [
     ("0030 minutes", 1800),
     ("for 0045 minutes", 2700),
     ("wait 0010 minutes", 600),
     ("in 0005 hours", 18000),
-]))
+])
 def test_leading_zero_number_before_minutes_is_a_length(text, seconds):
     result = extract_duration(text, "en", anchor=ANCHOR)
     assert result is not None

@@ -12,13 +12,13 @@ Every surface comes from the language's vocabulary; the logic is generic.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
-from chronologia.astrodate import AstroDate, DateSpan
+from chronologia.astrodate import AstroDate, DateSpan, _days_in_month
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, _WEEK_START,
-                                              _astro_is_leap,
-                                              _day_span, _midnight, _week_span)
+                                              _day_span, _midnight, _week_span,
+                                              ends_named_day)
 
 Pair = Tuple[Match, Resolution]
 
@@ -37,18 +37,12 @@ def _gap_words(spec: LangSpec) -> frozenset:
             | frozenset(spec.connectors.get("of", ())))
 
 
-def _astro_days_in_month(year: int, month: int) -> int:
-    if month == 2 and _astro_is_leap(year):
-        return 29
-    return (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
-
-
 def _astro_add_months(start: AstroDate, months: int) -> AstroDate:
     """``start`` plus whole months in AstroDate space (stdlib datetime overruns BC years)."""
     total = start.month - 1 + months
     year = start.year + total // 12
     month = total % 12 + 1
-    day = min(start.day, _astro_days_in_month(year, month))
+    day = min(start.day, _days_in_month(year, month))
     return start.replace(year=year, month=month, day=day)
 
 
@@ -273,6 +267,8 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             c = cr.value.start
             instant = AstroDate(s.year, s.month, s.day, c.hour, c.minute,
                                 c.second, c.microsecond)
+            if ends_named_day(spec, cm, cr):    # "monday at 24:00"
+                instant += timedelta(days=1)
             value = _shift(instant, pre["unit"], sign * pre["qty"])
             span = DateSpan(value, value + timedelta(minutes=1))
             start = pre["start"]
@@ -441,17 +437,20 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
         is_clock = match.construction == "clock_time"
         if not is_date and not is_clock:
             continue
-        got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
-                           resolved, is_clock)
-               or (_try_offset_postfix(tokens, match, res, spec,
-                                       dir_phrases, gap) if is_date
-                  else None))
-        if got is None and is_date and from_phrases:
-            got = _try_from_postposed(tokens, match, res, spec,
-                                      from_phrases, gap)
-            if got is False:
-                refused.add(id(match))
-                continue
+        try:
+            got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
+                               resolved, is_clock)
+                   or (_try_offset_postfix(tokens, match, res, spec,
+                                           dir_phrases, gap) if is_date
+                      else None))
+            if got is None and is_date and from_phrases:
+                got = _try_from_postposed(tokens, match, res, spec,
+                                          from_phrases, gap)
+        except OverflowError:       # a count past the reach of a timedelta
+            got = False
+        if got is False:
+            refused.add(id(match))
+            continue
         if got is not None:
             gained = set(range(*got[0].span)) - set(range(*match.span))
             if not gained:
@@ -662,7 +661,9 @@ def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
     out = []
     for m, r in resolved:
         if m.construction == "rel_span":
-            out.append(_fold_rel_span(tokens, m, r, spec))
+            pair = _fold_rel_span(tokens, m, r, spec)
+            if pair is not None:
+                out.append(pair)
             continue
         if m.construction != "relative_offset":
             out.append((m, r))
@@ -718,15 +719,9 @@ def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
                                r.week_widened)
             out.append((m, r))
             continue
-        total_months = sum(sign * qty * _CALENDAR_UNIT_MONTHS[u]
-                           for u, qty in chunks if u in _CALENDAR_UNIT_MONTHS)
-        total_seconds = sum(sign * qty * _FIXED_UNIT_SECONDS[u]
-                            for u, qty in chunks if u in _FIXED_UNIT_SECONDS)
-        base = AstroDate.from_datetime(anchor)
-        cur = _astro_add_months(base, int(round(total_months))) \
-            if total_months else base
-        if total_seconds:
-            cur = cur + timedelta(seconds=total_seconds)
+        cur = _add_chunks(AstroDate.from_datetime(anchor), chunks, sign)
+        if cur is None:
+            continue
         finest = min((u for u, _ in chunks), key=lambda u: _UNIT_RANK[u])
         end_pt = _shift(cur, finest, 1)
         new_res = Resolution(DateSpan(cur, end_pt), tuple(sorted(consumed)),
@@ -735,7 +730,22 @@ def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
     return out
 
 
-def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
+def _add_chunks(start: AstroDate, chunks, sign: int) -> Optional[AstroDate]:
+    """``start`` moved by every ``(unit, qty)`` chunk, calendar units first,
+    or ``None`` when the fixed-width sum is past the reach of a timedelta."""
+    months = sum(sign * qty * _CALENDAR_UNIT_MONTHS[u]
+                 for u, qty in chunks if u in _CALENDAR_UNIT_MONTHS)
+    seconds = sum(sign * qty * _FIXED_UNIT_SECONDS[u]
+                  for u, qty in chunks if u in _FIXED_UNIT_SECONDS)
+    try:
+        width = timedelta(seconds=seconds)
+    except OverflowError:
+        return None
+    return _astro_add_months(start, int(round(months))) + width
+
+
+def _fold_rel_span(tokens, m: Match, r: Resolution,
+                   spec: LangSpec) -> Optional[Pair]:
     """Extend a resolved ``rel_span`` ("the next/last N units") by any
     trailing ``[and|,] NUM UNIT`` chunk ("the next 2 weeks **and 3 days**"),
     otherwise stranded in the remainder.
@@ -744,7 +754,8 @@ def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
     ``[far, today)`` (``last``) span; a trailing chunk pushes ``far`` further
     in the SAME direction as the ``next``/``last`` marker -- calendar-grain
     chunks first (in :class:`AstroDate` space), fixed-width chunks second,
-    mirroring the point-offset compound's own two-pass convention.
+    mirroring the point-offset compound's own two-pass convention.  ``None``
+    when that end is out of reach (:func:`_add_chunks`).
     """
     rel_tok = m.slots.get("REL_MARKER")
     rel = spec.rel_markers.get(rel_tok.text) if rel_tok is not None else None
@@ -754,16 +765,10 @@ def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
     if not chunks:
         return m, r
     sign = 1 if rel > 0 else -1
-    total_months = sum(sign * qty * _CALENDAR_UNIT_MONTHS[u]
-                       for u, qty in chunks if u in _CALENDAR_UNIT_MONTHS)
-    total_seconds = sum(sign * qty * _FIXED_UNIT_SECONDS[u]
-                        for u, qty in chunks if u in _FIXED_UNIT_SECONDS)
     lo, hi = r.value.start, r.value.end
-    far = hi if rel > 0 else lo
-    if total_months:
-        far = _astro_add_months(far, int(round(total_months)))
-    if total_seconds:
-        far = far + timedelta(seconds=total_seconds)
+    far = _add_chunks(hi if rel > 0 else lo, chunks, sign)
+    if far is None:
+        return None
     new_span = DateSpan(lo, far) if rel > 0 else DateSpan(far, hi)
     consumed = set(r.consumed) | chunk_consumed
     return m, Resolution(new_span, tuple(sorted(consumed)), r.week_widened)
@@ -830,6 +835,19 @@ def _nth_weekday(anchor: datetime, target: int, n: int, sign: int) -> datetime:
         return base + timedelta(days=ahead + 7 * (n - 1))
     back = (anchor.weekday() - target) % 7 or 7
     return base - timedelta(days=back + 7 * (n - 1))
+
+
+def _counted(construction: str, start: int, end: int,
+             span_of: Callable[[], DateSpan]
+             ) -> Tuple[Match, Optional[Resolution]]:
+    """The pair of a count over the tokens ``[start, end)``.  The resolution is
+    ``None`` when the count passes the last or first day of a datetime."""
+    match = Match(construction, (start, end), {})
+    try:
+        span = span_of()
+    except OverflowError:
+        return match, None
+    return match, Resolution(span, tuple(range(start, end)))
 
 
 def _match_at(tokens, i: int, surfaces) -> int:
@@ -899,9 +917,8 @@ def _count_weekday(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
                 if p >= len(tokens) or tokens[p].text not in fut:
                     continue
                 sign, start, end = 1, i, p + 1
-        value = _nth_weekday(anchor, wd, int(t.value), sign)
-        return (Match("weekday_count", (start, end), {}),
-                Resolution(_day_span(value), tuple(range(start, end))))
+        return _counted("weekday_count", start, end, lambda: _day_span(
+            _nth_weekday(anchor, wd, int(t.value), sign)))
     return None
 
 
@@ -1061,9 +1078,8 @@ def _weekend_ago(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
             start = j
         if qty < 1:
             continue
-        match = Match("weekend_ago", (start, end), {})
-        return match, Resolution(_weekend_span(anchor, spec, -qty),
-                                 tuple(range(start, end)))
+        return _counted("weekend_ago", start, end,
+                        lambda: _weekend_span(anchor, spec, -qty))
     return None
 
 
@@ -1124,16 +1140,17 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
             base = datetime(anchor.year, anchor.month, day)
         except ValueError:                        # no such day this month
             continue
-        value = _nth_weekday(base, wd, count, 1)
-        end = k + 1
-        return (Match("nth_weekday_after", (start, end), {}),
-                Resolution(_day_span(value), tuple(range(start, end))))
+        return _counted("nth_weekday_after", start, k + 1, lambda: _day_span(
+            _nth_weekday(base, wd, count, 1)))
     return None
 
 
-def apply_ordinal_count(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
+def apply_ordinal_count(
+        tokens, spec: LangSpec, anchor
+) -> Optional[Tuple[Match, Optional[Resolution]]]:
     """The anchor-relative counting constructions (weekday count, weekend
-    after next, Nth weekday after a day-of-month); the first that fires wins."""
+    after next, Nth weekday after a day-of-month); the first that fires wins.
+    A count out of reach still claims its words (:func:`_counted`)."""
     return (_count_weekday(tokens, spec, anchor)
             or _weekday_after_next(tokens, spec, anchor)
             or _weekend_after_next(tokens, spec, anchor)

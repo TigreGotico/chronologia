@@ -118,6 +118,20 @@ def test_length(text, lang, length):
     assert (res.duration, res.remainder) == (length, "")
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#1961")
+@pytest.mark.parametrize("text,day", [
+    ("denne morgen", 9),
+    ("neste morgen", 10),
+])
+def test_nb_morning_after_a_relative_marker(text, day):
+    """NAOB "morgen": "mit sidste arvestykke blev denne morgen mig for gæld
+    berøvet" (https://naob.no/ordbok/morgen); NAOB "neste": "neste morgen
+    ligger det en brun konvolutt" (https://naob.no/ordbok/neste_2)."""
+    assert _band(text, "nb") == (AstroDate(2026, 12, day, 6, 0),
+                                 AstroDate(2026, 12, day, 10, 0))
+
+
 # -- What stays as it is ---------------------------------------------------
 
 @pytest.mark.parametrize("text,rest", [
@@ -129,6 +143,20 @@ def test_nb_morgen_is_tomorrow(text, rest):
     res = extract_timespan(text, "nb", ANCHOR)
     assert (res[0].start, res[0].end) == (AstroDate(2026, 12, 10),
                                           AstroDate(2026, 12, 11))
+    assert res.remainder == rest
+
+
+@pytest.mark.parametrize("text,day,rest", [
+    ("i dag morgen", 9, "morgen"),
+    ("i går morgen", 8, "morgen"),
+    ("lørdag tidlig", 12, "tidlig"),
+])
+def test_nb_part_that_needs_another_day_word_is_left_over(text, day, rest):
+    """No dictionary lists "morgen" after a day word or "tidlig" after a
+    weekday: the day reads, and the unread word stays in the remainder."""
+    res = extract_timespan(text, "nb", ANCHOR)
+    assert (res[0].start, res[0].end) == (AstroDate(2026, 12, day),
+                                          AstroDate(2026, 12, day + 1))
     assert res.remainder == rest
 
 
@@ -173,6 +201,13 @@ def test_da_i_morgen_is_tomorrow():
     ("halv fem", "sv")])
 def test_halv_before_an_hour_is_still_the_clock(text, lang):
     assert _start(text, lang) == AstroDate(2026, 12, 9, 16, 30)
+
+
+@pytest.mark.parametrize("text", ["kvart time", "kvart år"])
+def test_nn_kvart_before_a_unit_is_no_quarter(text):
+    """Nynorsk "kvart" is "every": it counts no quarter of the unit."""
+    assert extract_timespan(text, "nn", ANCHOR) is None
+    assert extract_duration(text, "nn") is None
 
 
 @pytest.mark.parametrize("text,lang,rest", [

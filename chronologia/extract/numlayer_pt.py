@@ -17,6 +17,7 @@ from numtag import Kind
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
+from chronologia.extract.numlayer_romance import _minus
 from chronologia.extract.numlayer import (CountWords, _LOCALE_DIR,
                                           collapse_h_clock, counts_things,
                                           fold_mentions, glue_abbreviations,
@@ -176,6 +177,16 @@ def _ordinal_weekday(tokens: Tuple[Token, ...], i: int) -> bool:
             and _period_follows(tokens, j + 1))
 
 
+def _closes_clock(tokens: Tuple[Token, ...], i: int) -> bool:
+    """Whether "três quartos para as H" ends there or names the part of the
+    day; "para as quatro noites" counts rooms."""
+    if i + 4 >= len(tokens) or tokens[i + 3].text not in _DEFINITE:
+        return False
+    after = i + 5
+    return (after >= len(tokens) or tokens[after].break_before
+            or tokens[after].text in ("da", "horas"))
+
+
 def _date_words(tokens: Tuple[Token, ...]
                 ) -> Tuple[Set[int], Set[int], Dict[int, int]]:
     """The indices of the number words the date grammar reads as words, of
@@ -197,9 +208,14 @@ def _date_words(tokens: Tuple[Token, ...]
         word = tok.text
         if word in _WEEKDAY_ORDINALS and _alone(tok):
             (ordinals if _ordinal_weekday(tokens, i) else claimed).add(i)
+        elif _minus(tok):
+            # the clock direction, not a sign: "meio-dia menos cinco"
+            claimed.add(i)
         elif word in _UNIT_NOUNS:
             claimed.add(i)
-        elif word == "três" and prev == "e" and nxt == "quartos" and nxt2 != "de":
+        elif (word == "três" and nxt == "quartos" and nxt2 != "de"
+              and (prev in ("e", "menos") or (nxt2 == "para"
+                                              and _closes_clock(tokens, i)))):
             claimed.add(i)
         elif word in _QUARTER_ARTICLES and nxt in _QUARTERS:
             claimed.add(i)

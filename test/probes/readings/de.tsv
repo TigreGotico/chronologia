@@ -1,0 +1,59 @@
+text	start	end	remainder	note
+Morgen öffnet das Museum um 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	öffnet das Museum	
+Am Montag habe ich ein Treffen um 9.	2017-07-03T09:00:00	2017-07-03T09:01:00	habe ich ein Treffen	
+Ich gehe am 14. zum Arzt.	none			wrong?
+Das Konzert ist am 3. März.	2018-03-03T00:00:00	2018-03-04T00:00:00	Das Konzert ist	
+Er ist 1998 hierher gezogen.	1998-01-01T00:00:00	1999-01-01T00:00:00	Er ist hierher gezogen	
+Wir sehen uns am Freitag.	2017-06-30T00:00:00	2017-07-01T00:00:00	Wir sehen uns	
+Der Laden ist von Montag bis Freitag geöffnet.	2017-07-03T00:00:00	2017-07-08T00:00:00	Der Laden ist von geöffnet	
+Die Reise dauert drei Tage.	none			
+Das Paket kommt in 5 Tagen.	2017-07-02T13:04:00	2017-07-03T13:04:00	Das Paket kommt	
+Ich rufe dich morgen Abend an.	2017-06-28T18:00:00	2017-06-29T00:00:00	Ich rufe dich an	
+Lass uns das Treffen mit den Nachbarn heute Abend um halb sieben im Garten machen.	2017-06-27T18:30:00	2017-06-27T18:31:00	Lass uns das Treffen mit den Nachbarn im Garten machen	
+Trag bitte im Protokoll für heute Viertel nach fünf am Morgen als Beginn der Vogelzählung ein.	2017-06-27T00:00:00	2017-06-28T00:00:00	Trag bitte im Protokoll für Viertel nach fünf am Morgen als Beginn der Vogelzählung ein	wrong?
+Bitte trag die Brötchenlieferung für heute Morgen um halb sechs noch nachträglich ins Lieferbuch ein.	2017-06-27T00:00:00	2017-06-28T00:00:00	Bitte trag die Brötchenlieferung für Morgen um halb sechs noch nachträglich ins Lieferbuch ein	wrong?
+Im Wartungsprotokoll habe ich den Beginn der Störung nachträglich auf heute Morgen um halb sechs gesetzt.	2017-06-27T00:00:00	2017-06-28T00:00:00	Im Wartungsprotokoll habe ich den Beginn der Störung nachträglich auf Morgen um halb sechs gesetzt	wrong?
+Wir grillen am Abend im Garten, falls das Wetter hält.	2017-06-27T18:00:00	2017-06-28T00:00:00	Wir grillen im Garten, falls das Wetter hält	
+Das gestrige Gewitter hat im ganzen Garten die Tomatenpflanzen umgeknickt.	2017-06-26T00:00:00	2017-06-27T00:00:00	Das Gewitter hat im ganzen Garten die Tomatenpflanzen umgeknickt	
+Komm doch am Abend vorbei, dann probieren wir zusammen das neue Curry-Rezept aus.	2017-06-27T18:00:00	2017-06-28T00:00:00	Komm doch vorbei, dann probieren wir zusammen das neue Curry-Rezept aus	
+Lass uns heute um sechs Uhr nachmittags im Park eine Runde joggen gehen.	2017-06-27T18:00:00	2017-06-27T18:01:00	Lass uns im Park eine Runde joggen gehen	
+Die Chorprobe verlegen wir auf heute Abend um sieben Uhr, bring also bitte deine Noten mit.	2017-06-27T19:00:00	2017-06-27T19:01:00	Die Chorprobe verlegen wir auf bring also bitte deine Noten mit	
+Bei der heutigen Probe hat der Chor zum ersten Mal ohne Noten gesungen.	2017-06-27T00:00:00	2017-06-28T00:00:00	Bei der Probe hat der Chor zum ersten Mal ohne Noten gesungen	
+Wir wollen am Sonntag mit den Kindern zum See radeln und dort ein Picknick machen.	2017-07-02T00:00:00	2017-07-03T00:00:00	Wir wollen mit den Kindern zum See radeln und dort ein Picknick machen	
+Mitte März wollen wir endlich den Gemüsegarten hinter dem Haus anlegen.	2018-03-11T08:00:00	2018-03-21T16:00:00	wollen wir endlich den Gemüsegarten hinter dem Haus anlegen	
+Am Montag nächster Woche wollen wir endlich mit der Renovierung der Küche anfangen.	2017-07-03T00:00:00	2017-07-04T00:00:00	wollen wir endlich mit der Renovierung der Küche anfangen	
+Am Montag nächster Woche fängt meine Schwester endlich ihren neuen Job in der Buchhandlung an.	2017-07-03T00:00:00	2017-07-04T00:00:00	fängt meine Schwester endlich ihren neuen Job in der Buchhandlung an	
+Gleich morgen, also an diesem Mittwoch, wollen wir endlich den alten Schuppen im Garten ausräumen.	2017-06-28T00:00:00	2017-06-29T00:00:00	Gleich also an diesem Mittwoch, wollen wir endlich den alten Schuppen im Garten ausräumen	
+Die Probe des Schulchors dauert heute Nachmittag von zwei bis drei Uhr.	2017-06-27T14:00:00	2017-06-27T15:01:00	Die Probe des Schulchors dauert	
+Die Sprechstunde im Rathaus dauert heute Nachmittag von vier bis sieben Uhr.	2017-06-27T16:00:00	2017-06-27T19:01:00	Die Sprechstunde im Rathaus dauert	
+Die Kunstausstellung im Rathausfoyer hat heute Nachmittag von drei bis sieben Uhr geöffnet.	2017-06-27T15:00:00	2017-06-27T19:01:00	Die Kunstausstellung im Rathausfoyer hat geöffnet	
+Die Fahrt mit der kleinen Fähre hinüber zur Insel dauert gerade einmal elf Minuten.	none			
+Unsere Wanderung durch die Dolomiten dauert insgesamt drei Tage, falls das Wetter mitspielt.	none			
+Die Wanderung durch das Hochmoor dauert gut zehn Stunden, also packt lieber genug Proviant ein.	none			
+Die Chorprobe im Gemeindehaus beginnt jeden Mittwoch um neun Uhr morgens.	2017-06-28T09:00:00	2017-06-28T09:01:00	Die Chorprobe im Gemeindehaus beginnt jeden	
+Jeden Sonntag um acht Uhr morgens füttert mein Großvater die Enten am Stadtweiher.	2017-07-02T08:00:00	2017-07-02T08:01:00	Jeden füttert mein Großvater die Enten am Stadtweiher	
+Morgen Nachmittag holen wir endlich das neue Sofa beim Möbelhaus ab.	2017-06-28T13:00:00	2017-06-28T18:00:00	holen wir endlich das neue Sofa beim Möbelhaus ab	
+Unsere neue Bäckerei an der Ecke öffnet in sechs Tagen endlich ihre Türen.	2017-07-03T13:04:00	2017-07-04T13:04:00	Unsere neue Bäckerei an der Ecke öffnet endlich ihre Türen	
+Unsere Nachbarn ziehen in vier Tagen endlich in ihr neues Haus am Stadtrand.	2017-07-01T13:04:00	2017-07-02T13:04:00	Unsere Nachbarn ziehen endlich in ihr neues Haus am Stadtrand	
+Wir treffen uns um 21 Uhr vor dem Kino, damit wir noch gute Plätze bekommen.	2017-06-27T21:00:00	2017-06-27T21:01:00	Wir treffen uns vor dem Kino, damit wir noch gute Plätze bekommen	
+Wir treffen uns heute um 18 Uhr vor dem Kino am Marktplatz.	2017-06-27T18:00:00	2017-06-27T18:01:00	Wir treffen uns vor dem Kino am Marktplatz	
+Wir wollen am Montag endlich den alten Schuppen im Garten abreißen.	2017-07-03T00:00:00	2017-07-04T00:00:00	Wir wollen endlich den alten Schuppen im Garten abreißen	
+Wir treffen uns in drei Tagen um acht Uhr abends vor dem alten Kino am Marktplatz.	2017-06-30T20:00:00	2017-06-30T20:01:00	Wir treffen uns vor dem alten Kino am Marktplatz	
+Wir treffen uns in zwei Tagen um sieben Uhr abends am Brunnen vor dem alten Rathaus.	2017-06-29T19:00:00	2017-06-29T19:01:00	Wir treffen uns am Brunnen vor dem alten Rathaus	
+Zwei Tage nach Ostersonntag wollen wir endlich den alten Kirschbaum im Garten fällen.	2018-04-03T00:00:00	2018-04-04T00:00:00	wollen wir endlich den alten Kirschbaum im Garten fällen	
+Einen Tag vor Neujahr wollen meine Großeltern endlich ihr altes Fotoalbum digitalisieren lassen.	2017-12-31T00:00:00	2018-01-01T00:00:00	wollen meine Großeltern endlich ihr altes Fotoalbum digitalisieren lassen	
+Für den Kuchen brauchst du noch vier Eier aus dem Kühlschrank.	none			
+Für das Sommerfest hat meine Nachbarin zwölf Gläser selbstgemachte Erdbeermarmelade mitgebracht.	none			
+Im Kühlschrank liegen nur noch zwei Zitronen, also bring bitte welche mit, wenn du vom Markt kommst.	none			
+Im Garten meiner Großmutter blühen inzwischen acht verschiedene Rosensorten, und jede duftet ein wenig anders.	none			
+Im Garten meiner Großmutter blühen inzwischen elf verschiedene Rosensorten, und jede duftet ein bisschen anders.	none			
+Im Garten meiner Großmutter blühen inzwischen zehn verschiedene Rosensorten, und jede duftet ein bisschen anders.	none			
+An einem verregneten Morgen im Herbst beschloss meine Großmutter, endlich das Malen zu lernen.	none			
+An einem verregneten Morgen im Spätherbst beschloss meine Großmutter, endlich das alte Klavier zu verkaufen.	none			
+An einem verregneten Morgen im Spätherbst beschloss meine Großmutter, endlich das alte Klavier vom Dachboden zu holen.	none			
+Der alte Bauer hat seinem Neffen mehrere Morgen Ackerland am Waldrand vermacht.	none			
+Onkel August hat mir gezeigt, wie man einen platten Fahrradreifen ohne Werkzeug flickt.	none			
+Onkel August repariert sein altes Fahrrad lieber selbst, als es in die Werkstatt zu bringen.	none			
+in 1½ Stunden	2017-06-27T14:34:00	2017-06-27T15:34:00		
+vor 2 1/2 Jahren	2014-12-27T13:04:00	2015-12-27T13:04:00		
+am 1 1/2	none			

@@ -1,0 +1,537 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0}d",
+  "{0}d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}",
+  "{hour}:{minute:02}",
+  "{hour}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "a. m."
+  ],
+  [
+   12,
+   "p. m."
+  ]
+ ],
+ "short_dmy": "{day}/{month}/{year}",
+ "long_dmy": "{day} de {long_month} de {year}",
+ "long_wdmy": "{long_weekday}, {day} de {long_month} de {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+ "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} de {long_month}",
+ "long_my": "{long_month} de {year}",
+ "long_wdm": "{long_weekday}, {day} de {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre"
+ ],
+ "long_weekday": [
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+  "domingo"
+ ],
+ "abbreviated_month": [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sept",
+  "oct",
+  "nov",
+  "dic"
+ ],
+ "abbreviated_weekday": [
+  "lun",
+  "mar",
+  "mié",
+  "jue",
+  "vie",
+  "sáb",
+  "dom"
+ ],
+ "regions": {
+  "419": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}"
+  },
+  "AR": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_my": "{month}-{year}",
+   "short_wdm": "{abbreviated_weekday} {day}-{month}",
+   "abbreviated_dmy": "{day} de {abbreviated_month} de {year}"
+  },
+  "BO": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}"
+  },
+  "BR": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}"
+  },
+  "BZ": "BR",
+  "CL": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_dmy": "{day:02}-{month:02}-{year}",
+   "short_dm": "{day:02}-{month:02}",
+   "short_my": "{month:02}-{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}-{month:02}",
+   "short_wdmy": "{abbreviated_weekday} {day:02}-{month:02}-{year}",
+   "abbreviated_m": "{abbreviated_month_alone}",
+   "abbreviated_month_alone": [
+    "ene.",
+    "feb.",
+    "mar.",
+    "abr.",
+    "may.",
+    "jun.",
+    "jul.",
+    "ago.",
+    "sept.",
+    "oct.",
+    "nov.",
+    "dic."
+   ]
+  },
+  "CO": {
+   "days": [
+    "{0} día",
+    "{0} días"
+   ],
+   "clock": "12h",
+   "short_dmy": "{day}/{month:02}/{year}",
+   "abbreviated_dm": "{day} de {abbreviated_month}",
+   "abbreviated_my": "{abbreviated_month} de {year}",
+   "abbreviated_dmy": "{day} de {abbreviated_month} de {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} de {abbreviated_month}",
+   "abbreviated_m": "{abbreviated_month_alone}",
+   "abbreviated_month_alone": [
+    "ene.",
+    "feb.",
+    "mar.",
+    "abr.",
+    "may.",
+    "jun.",
+    "jul.",
+    "ago.",
+    "sept.",
+    "oct.",
+    "nov.",
+    "dic."
+   ]
+  },
+  "CR": "BO",
+  "CU": "419",
+  "DO": {
+   "days": [
+    "{0}d.",
+    "{0}d."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}",
+   "abbreviated_dmy": "{day} {abbreviated_month} de {year}"
+  },
+  "EC": "BO",
+  "GT": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_dmy": "{day}/{month:02}/{year}",
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}"
+  },
+  "HN": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "long_dmy": "{day:02} de {long_month} de {year}",
+   "long_wdmy": "{long_weekday} {day:02} de {long_month} de {year}",
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}",
+   "long_wdm": "{long_weekday} {day:02} de {long_month}"
+  },
+  "MX": {
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "abbreviated_wdm": "{abbreviated_weekday} {day} de {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} de {abbreviated_month} de {year}",
+   "abbreviated_month": [
+    "ene",
+    "feb",
+    "mar",
+    "abr",
+    "may",
+    "jun",
+    "jul",
+    "ago",
+    "sep",
+    "oct",
+    "nov",
+    "dic"
+   ]
+  },
+  "NI": "BO",
+  "PA": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_dmy": "{month:02}/{day:02}/{year}",
+   "short_dm": "{month:02}/{day:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {month:02}/{day:02}",
+   "short_wdmy": "{abbreviated_weekday} {month:02}/{day:02}/{year}"
+  },
+  "PE": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_dmy": "{day}/{month:02}/{year}",
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}",
+   "long_m": "{long_month_alone}",
+   "abbreviated_m": "{abbreviated_month_alone}",
+   "long_month": [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "setiembre",
+    "octubre",
+    "noviembre",
+    "diciembre"
+   ],
+   "long_month_alone": [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Setiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre"
+   ],
+   "abbreviated_month": [
+    "ene.",
+    "feb.",
+    "mar.",
+    "abr.",
+    "may.",
+    "jun.",
+    "jul.",
+    "ago.",
+    "set.",
+    "oct.",
+    "nov.",
+    "dic."
+   ],
+   "abbreviated_month_alone": [
+    "Ene.",
+    "Feb.",
+    "Mar.",
+    "Abr.",
+    "May.",
+    "Jun.",
+    "Jul.",
+    "Ago.",
+    "Set.",
+    "Oct.",
+    "Nov.",
+    "Dic."
+   ]
+  },
+  "PH": {
+   "clock": "12h"
+  },
+  "PR": "PA",
+  "PY": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}",
+   "abbreviated_month": [
+    "ene.",
+    "feb.",
+    "mar.",
+    "abr.",
+    "may.",
+    "jun.",
+    "jul.",
+    "ago.",
+    "sept.",
+    "oct.",
+    "nov.",
+    "dic."
+   ]
+  },
+  "SV": "BO",
+  "US": {
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} de {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} de {abbreviated_month} de {year}"
+  },
+  "UY": {
+   "days": [
+    "{0}d.",
+    "{0}dd."
+   ],
+   "clock": "12h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ],
+   "short_wdmy": "{abbreviated_weekday} {day}/{month}/{year}",
+   "long_m": "{long_month_alone}",
+   "abbreviated_m": "{abbreviated_month_alone}",
+   "long_month": [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "setiembre",
+    "octubre",
+    "noviembre",
+    "diciembre"
+   ],
+   "long_month_alone": [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Setiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre"
+   ],
+   "abbreviated_month": [
+    "ene.",
+    "feb.",
+    "mar.",
+    "abr.",
+    "may.",
+    "jun.",
+    "jul.",
+    "ago.",
+    "set.",
+    "oct.",
+    "nov.",
+    "dic."
+   ],
+   "abbreviated_month_alone": [
+    "Ene.",
+    "Feb.",
+    "Mar.",
+    "Abr.",
+    "May.",
+    "Jun.",
+    "Jul.",
+    "Ago.",
+    "Set.",
+    "Oct.",
+    "Nov.",
+    "Dic."
+   ]
+  },
+  "VE": "PY"
+ }
+}

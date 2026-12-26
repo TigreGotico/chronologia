@@ -1,0 +1,61 @@
+{
+ "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for sl.",
+  "The words before a date or a time ('ob', 'od', 'do', 'ura je') are the caller's. The numbers are numtag's. numtag has no case for sl, so 'day_endings' and 'phrase.hour_endings' hold the case endings that the sources below print. SSKJ² and SP are the Fran entries saved as Papers: Languages/Slavic/Slovene/clock/fran_<word>.txt, or .html for 'dan' and 'dvajset'.",
+  "Date: the day is the genitive of the masculine ordinal and the month a genitive: SSKJ², s.v. 'januar', 'pouk traja do dvajsetega januarja'; 'osmega februarja', 'petega marca', 'desetega aprila', 'prvega oktobra', 'dvanajstega novembra' in the entries of the months. Unicode CLDR 47 ca-gregorian.json for sl has the nominative of the months only, and gives the weekdays. The comma after the weekday of a standalone date is that of dateFormats full in the same file.",
+  "Year: the year is the cardinal: Lektorsko društvo Slovenije, 'Količine in števniki', 2014 (Papers: Languages/Slavic/Slovene/numerals/lektorsko_drustvo2014_kolicine_in_stevniki.txt), of 2002, 'samo kot [dva tisoč dve]'. The word 'leta' is the caller's. 'year_gender' is feminine for this cardinal, and 'day_endings' changes the feminine ordinal of numtag (prva) to the genitive masculine (prvega).",
+  "The digits style: SSKJ², s.v. 'nič', 'ura je sedem nič pet 7 05'; Lektorsko društvo, 'Ko je ura 14.30 ... štirinajstih trideset', 'izražanje ure s preprostim nizanjem ur in minut'; SSKJ², s.v. 'dvajset', 'ura je dvajset'. The hour and the minutes are feminine: Lektorsko društvo, 'so števke ženskega spola, zato zborno pravilno štejemo: nič, ena, dve, tri'. A whole hour is the bare hour. The time 0:00 reads 'nič nič', which agrees with 'nič nič pet' for 0:05; no printed source was found for the hour 0. An album title on sl.wikipedia (slwiki_search_nic_nic.html, wiki tier), '20:00 (izg. dvajset nič nič)', puts 'nič nič' after the hour, a form that the writer does not give.",
+  "The phrase style on the 12-hour clock: SSKJ², s.v. 'četrt', 'četrt čez šest, četrt na sedem 6 15', 'četrt (manjka) do petih 4 45'; s.v. 'pol', '(ura) je pol osmih', 'pol enih, pol ene, pol ena'; Lektorsko društvo, 'četrt čez eno', '15 minut čez dve', 'pet minut do pol desetih' (9:25), '25 minut do osmih', 'petnajst do enih'; Ling (clock/ling_telling_time_in_slovenian.html, learner tier), 'pet čez eno', 'deset čez dve', 'dvajset čez štiri', 'pet do pol šestih', 'dvajset do osmih', 'deset do desetih', 'pet do enajstih', and the forms 'enih, dveh, treh, štirih, petih, šestih, sedmih, osmih, devetih, desetih, enajstih, dvanajstih'. SSKJ² also has 'četrt na sedem' and 'tri četrt na sedem' (6.45); Lektorsko društvo says that not all speakers understand them, and that the region is one cause, so the writer uses 'čez' and 'do'. The sources disagree on the minute 35 ('pol osmih in pet minut', 'pet minut čez pol osmo'), so it and the other minutes read as the digits style.",
+  "Day periods: SSKJ², s.v. 'zjutraj', 'od svita do dopoldneva', 'bedel je do štirih zjutraj', 'ob osmih zjutraj'; 'ob enajstih dopoldne'; 'ob dveh popoldne'; s.v. 'zvečer', 'v času od večera do polnoči', 'ob desetih zvečer'; Lektorsko društvo, 'dve ponoči ali dve popoldne'. The hours 10, 12 and 18 are those of Unicode CLDR 47 dayPeriods.json for sl; CLDR starts 'ponoči' at 22:00 and 'zjutraj' at 6:00, where the examples of SSKJ² have 'desetih zvečer' and 'štirih zjutraj'. Midnight and noon with a day period read 'polnoč' and 'poldne' (CLDR stand-alone). The units style has no data and raises UnsupportedForm.",
+  "Length of time: the unit nouns, their plural forms (with the dual) and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for sl; the plural categories of whole numbers are those of CLDR 47 plurals.json. CLDR gives '{0} dni' for the counts 3 and 4, which is the accusative and genitive form: 'before_noun' changes 'trije' and 'štirje' to 'tri' and 'štiri' (SSKJ², clock/fran_dan.html, s.v. 'dan': 'govoriti tja v tri dni'). Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them."
+ ],
+ "tags": ["sl", "sl-SI"],
+ "months": ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"],
+ "months_day": ["januarja", "februarja", "marca", "aprila", "maja", "junija", "julija", "avgusta", "septembra", "oktobra", "novembra", "decembra"],
+ "weekdays": ["ponedeljek", "torek", "sreda", "četrtek", "petek", "sobota", "nedelja"],
+ "day_ordinal": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],
+ "day_endings": [["a", "ega"]],
+ "before_noun": [["trije", "tri"], ["štirje", "štiri"], ["", ""]],
+ "date_joiner": "",
+ "weekday_separator": ", ",
+ "hour_gender": "feminine",
+ "count_gender": "feminine",
+ "year_gender": "feminine",
+ "year_era": {"bc": "{year} pred Kristusom"},
+ "digits": {
+  "table": [
+   {"at": [0], "n": [1, 0], "text": "{hour}", "hour_texts": {"0": "{hour} {n}"}},
+   {"from": 1, "to": 9, "n": [1, 0], "text": "{hour} nič {n}"},
+   {"n": [1, 0], "text": "{hour} {n}"}
+  ]
+ },
+ "exact_periods": {"0": "polnoč", "12": "poldne"},
+ "day_periods": [[0, "ponoči"], [4, "zjutraj"], [10, "dopoldne"], [12, "popoldne"], [18, "zvečer"]],
+ "phrase": {
+  "on_the_hour": "",
+  "hour_endings": {
+   "accusative": [["a", "o"], ["", ""]],
+   "genitive": [["em", "mih"], ["t", "tih"], ["iri", "irih"], ["ri", "reh"], ["e", "eh"], ["a", "ih"]]
+  },
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [5, 10, 20], "n": [1, 0], "text": "{n} čez {hour}", "hour_case": "accusative"},
+   {"at": [15], "text": "četrt čez {hour}", "hour_case": "accusative"},
+   {"at": [25], "n": [-1, 30], "text": "{n} do pol {next}", "hour_case": "genitive"},
+   {"at": [30], "text": "pol {next}", "hour_case": "genitive"},
+   {"at": [45], "text": "četrt do {next}", "hour_case": "genitive"},
+   {"at": [40, 50, 55], "n": [-1, 60], "text": "{n} do {next}", "hour_case": "genitive"},
+   {"from": 1, "to": 9, "n": [1, 0], "text": "{hour} nič {n}"},
+   {"n": [1, 0], "text": "{hour} {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dan", "two": "{0} dneva", "few": "{0} dni", "other": "{0} dni"},
+   "hour": {"gender": "feminine", "one": "{0} ura", "two": "{0} uri", "few": "{0} ure", "other": "{0} ur"},
+   "minute": {"gender": "feminine", "one": "{0} minuta", "two": "{0} minuti", "few": "{0} minute", "other": "{0} minut"},
+   "second": {"gender": "feminine", "one": "{0} sekunda", "two": "{0} sekundi", "few": "{0} sekunde", "other": "{0} sekund"}
+  },
+  "plural": [["one", {"mod": 100, "in": [[1, 1]]}], ["two", {"mod": 100, "in": [[2, 2]]}], ["few", {"mod": 100, "in": [[3, 4]]}]]
+ }
+}

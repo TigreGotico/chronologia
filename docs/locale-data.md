@@ -19,7 +19,8 @@ Each file has one job. A change to a file changes only what that file drives.
 | `<slot>.voc` | `locale/<code>/` | The surface words of one slot, one word per line. A `#` header says where the words come from. |
 | `lang.json` | `locale/<code>/` | Tokenizer options, the constructions that the language enables and their orders, calendar conventions and the number fold. |
 | `zone_cities.json` | `locale/<code>/` | The cities and the time cues that make a clock time zone-qualified. |
-| `spoken.json` | `locale/<code>/` | The writer data of [`chronologia.spoken`](spoken.md). |
+| `spoken.json` | `locale/<code>/` | The writer data of [`chronologia.spoken`](spoken.md). Each key is in [the writer data](spoken.md#the-writer-data); an entry of `phrase.table` or `digits.table` takes `hour_case` (the case of the hour, which numtag spells or `phrase.hour_endings` gives) and `hour_texts` (the text at one hour). |
+| `written.json` | `locale/<code>/` | The formats of [`chronologia.written`](written.md). `tools/written_data.py` builds it from Unicode CLDR. |
 | `<code>.tab` | `holiday_data/` | The holiday rules of one jurisdiction, with their source. See [civil holidays](civil-holidays.md). |
 | `*.tab` | `calendar_data/` | Calendar tables, such as the Umm al-Qura months and the Attic archons. |
 | `zone_codes.tab` | `data/` | The international zone codes (`CET`, `EST`, `JST` and others) that every language reads after a clock time, with the offset of each. |
@@ -115,10 +116,12 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `bare_daypart_initial` | a bare part of the day reads only at the start of a sentence or beside a date or a clock word |
 | `lone_twelve_noon` | a lone twelve with no am/pm word and no part of the day is noon. Otherwise it takes the next of noon and midnight |
 | `clock_word_24h` | a clock that carries the clock word (`marker_oclock.voc`) is the 24-hour clock and has one reading. German "um 9 Uhr" and French "à 9 heures" are 09:00, not 21:00. A clock with a fraction or a to/past offset keeps the next twelve-hour reading |
+| `clock_word_minutes_24h` | the 24-hour count also covers minutes with a "past" word after the clock word. Catalan "les vuit hores i cinc minuts" is 08:05, not 20:05 |
 | `bare_at_markers` (default empty) | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
 | `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
 | `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
+| `second_ends_phrase` | the singular word for the second is also the ordinal, so it is a unit only after one and at the end of the phrase or before a word of `marker_postposed_direction.voc`. Aragonese "en un segundo" is one second, and "un segundo puesto" is a second place |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
 | `night_pm_floor` (default 6) | holds a value, not a flag: the lowest spoken hour a night word moves into the evening. A spoken hour from 6 up to it beside a night word names no time. Danish sets 11, because "klokken otte om natten" is not said |
 

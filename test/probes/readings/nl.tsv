@@ -1,0 +1,56 @@
+text	start	end	remainder	note
+We hebben een vergadering om 9 uur.	2017-06-27T21:00:00	2017-06-27T21:01:00	We hebben een vergadering	
+Morgen opent het museum om 10 uur.	2017-06-28T10:00:00	2017-06-28T10:01:00	opent het museum	
+Ik ga de 14e naar de dokter.	none			wrong?
+Het concert is op 3 maart.	2018-03-03T00:00:00	2018-03-04T00:00:00	Het concert is	
+Hij is in 1998 hierheen verhuisd.	1998-01-01T00:00:00	1999-01-01T00:00:00	Hij is hierheen verhuisd	
+Tot vrijdag.	2017-06-27T13:04:00	2017-07-01T00:00:00		
+De winkel is open van maandag tot vrijdag.	2017-07-03T00:00:00	2017-07-08T00:00:00	De winkel is open van	
+De reis duurt drie dagen.	none			
+Het pakket komt over 5 dagen.	2017-07-02T13:04:00	2017-07-03T13:04:00	Het pakket komt	
+Ik bel je morgenavond.	2017-06-28T18:00:00	2017-06-29T00:00:00	Ik bel je	
+Ik heb de afspraak bij de kapper vanmiddag om half vijf vastgelegd.	2017-06-27T16:30:00	2017-06-27T16:31:00	Ik heb de afspraak bij de kapper vastgelegd	
+Zet jij die vergadering met de buren voor vanmiddag om half vier in de agenda?	2017-06-27T15:30:00	2017-06-27T15:31:00	Zet jij die vergadering met de buren voor in de agenda	
+Zet jij de vergadering met de buren voor vanavond om kwart over zeven in de agenda?	2017-06-27T19:15:00	2017-06-27T19:16:00	Zet jij de vergadering met de buren voor in de agenda	
+Zet in het logboek maar dat de storing vandaag om kwart over twee 's nachts is begonnen.	2017-06-27T02:15:00	2017-06-27T02:16:00	Zet in het logboek maar dat de storing is begonnen	
+Mijn zus komt vanavond langs om samen te koken.	2017-06-27T18:00:00	2017-06-28T00:00:00	Mijn zus komt langs om samen te koken	
+Vergeet je niet om morgen de planten water te geven als ik weg ben?	2017-06-28T00:00:00	2017-06-29T00:00:00	Vergeet je niet om de planten water te geven als ik weg ben	
+Vanavond komen mijn ouders eindelijk eens kijken naar de nieuwe keuken.	2017-06-27T18:00:00	2017-06-28T00:00:00	komen mijn ouders eindelijk eens kijken naar de nieuwe keuken	
+Zet jij de vuilniszakken vanavond om elf uur buiten?	2017-06-27T23:00:00	2017-06-27T23:01:00	Zet jij de vuilniszakken buiten	
+Zullen we de vergadering met het team om vier uur vanmiddag houden?	2017-06-27T16:00:00	2017-06-27T16:01:00	Zullen we de vergadering met het team houden	
+Zullen we vrijdag samen de oude schuur van opa opruimen?	2017-06-30T00:00:00	2017-07-01T00:00:00	Zullen we samen de oude schuur van opa opruimen	
+Wie neemt er morgenavond eigenlijk de sla mee naar de barbecue bij Ingrid?	2017-06-28T18:00:00	2017-06-29T00:00:00	Wie neemt er eigenlijk de sla mee naar de barbecue bij Ingrid	
+Half februari willen we eindelijk die verbouwing van de keuken afronden.	2018-02-01T00:00:00	2018-03-01T00:00:00	Half willen we eindelijk die verbouwing van de keuken afronden	
+Maandag volgende week ga ik eindelijk mijn oma in Groningen opzoeken.	2017-07-03T00:00:00	2017-07-04T00:00:00	ga ik eindelijk mijn oma in Groningen opzoeken	
+Aanstaande vrijdag ga ik eindelijk met mijn zus naar dat nieuwe restaurant aan de gracht.	2017-06-30T00:00:00	2017-07-01T00:00:00	ga ik eindelijk met mijn zus naar dat nieuwe restaurant aan de gracht	
+Morgen is het al woensdag, dus vergeet niet dat we dan met de hele familie bij oma gaan eten.	2017-06-28T00:00:00	2017-06-29T00:00:00	is het al woensdag, dus vergeet niet dat we dan met de hele familie bij oma gaan eten	
+De vergadering over het nieuwe parkeerbeleid duurt vanmiddag van drie tot zes uur.	2017-06-27T12:00:00	2017-06-28T06:01:00	De vergadering over het nieuwe parkeerbeleid duurt van drie	wrong?
+De vergadering over het nieuwe parkeerbeleid duurt vanmiddag van vier tot vijf uur.	2017-06-27T12:00:00	2017-06-28T05:01:00	De vergadering over het nieuwe parkeerbeleid duurt van vier	wrong?
+Het zomerfeest in de buurttuin duurt vanmiddag van vier tot acht uur, dus neem gerust je buren mee.	2017-06-27T12:00:00	2017-06-28T08:01:00	Het zomerfeest in de buurttuin duurt van vier dus neem gerust je buren mee	wrong?
+Het eitje moet precies zes minuten koken, anders wordt de dooier te hard.	none			
+De wandeling door het natuurgebied duurt ongeveer vier uur, dus neem genoeg water mee.	2017-06-27T16:00:00	2017-06-27T16:01:00	De wandeling door het natuurgebied duurt ongeveer dus neem genoeg water mee	
+Het muziekfestival in het park duurt dit jaar vier dagen, dus neem genoeg droge sokken mee.	2017-01-01T00:00:00	2018-01-01T00:00:00	Het muziekfestival in het park duurt vier dagen, dus neem genoeg droge sokken mee	
+Mijn buurman laat elke dinsdag om acht uur 's ochtends zijn hond uit in het park.	2017-07-04T08:00:00	2017-07-04T08:01:00	Mijn buurman laat elke zijn hond uit in het park	
+Mijn buurman laat zijn hond elke dinsdag om zeven uur 's ochtends uit in het park.	2017-07-04T07:00:00	2017-07-04T07:01:00	Mijn buurman laat zijn hond elke uit in het park	
+Mijn zus komt over drie dagen eindelijk terug uit Canada.	2017-06-30T13:04:00	2017-07-01T13:04:00	Mijn zus komt eindelijk terug uit Canada	
+Mijn zus komt over vier dagen eindelijk terug uit Australië.	2017-07-01T13:04:00	2017-07-02T13:04:00	Mijn zus komt eindelijk terug uit Australië	
+Mijn zus komt morgenmiddag eindelijk haar nieuwe fiets bij ons ophalen.	2017-06-28T12:00:00	2017-06-28T12:01:00	Mijn zus komt eindelijk haar nieuwe fiets bij ons ophalen	
+Het interview met de minister wordt om 22:00 GMT live uitgezonden op de radio.	2017-06-27T22:00:00+00:00	2017-06-27T22:01:00+00:00	Het interview met de minister wordt live uitgezonden op de radio	
+Mijn zus komt morgen met haar nieuwe hond op bezoek.	2017-06-28T00:00:00	2017-06-29T00:00:00	Mijn zus komt met haar nieuwe hond op bezoek	
+Mijn zus komt overmorgen eindelijk haar nieuwe fiets bij ons ophalen.	2017-06-29T00:00:00	2017-06-30T00:00:00	Mijn zus komt eindelijk haar nieuwe fiets bij ons ophalen	
+Kun je over drie dagen om zes uur 's middags de sleutels bij de buren ophalen?	2017-06-30T18:00:00	2017-06-30T18:01:00	Kun je de sleutels bij de buren ophalen	
+Over vijf dagen om drie uur 's middags breng ik de gerepareerde fiets terug naar de buurman.	2017-07-02T15:00:00	2017-07-02T15:01:00	breng ik de gerepareerde fiets terug naar de buurman	
+We gaan met de hele familie gourmetten bij oma op eerste kerstdag.	2017-12-25T00:00:00	2017-12-26T00:00:00	We gaan met de hele familie gourmetten bij oma	
+Twee dagen na Nieuwjaarsdag gaat mijn zus eindelijk weer aan het werk in de bakkerij.	2018-01-03T00:00:00	2018-01-04T00:00:00	gaat mijn zus eindelijk weer aan het werk in de bakkerij	
+Op de vensterbank van mijn oma staan vier cactussen die ze al jaren trouw water geeft.	none			
+Mijn buurvrouw heeft zeven katten, en ze hebben allemaal een eigen kussen op de vensterbank.	none			
+Mijn buurvrouw heeft zeven kippen in haar achtertuin, en ze leggen meer eieren dan ze ooit op kan.	none			
+In de oude schuur achter de boerderij vonden de kinderen negen roestige fietsen die al jaren niemand meer had aangeraakt.	none			
+Op een koude ochtend in november besloot mijn grootvader dat hij nooit meer zou vissen.	none			
+Op een koude ochtend in november stond mijn grootvader ineens met een mand verse appels voor de deur.	none			
+Op een koude ochtend in de herfst stond mijn grootvader ineens met een mand vol paddenstoelen voor de deur.	none			
+Kneed het deeg tot het soepel en week aanvoelt onder je handen.	none			
+Door de regen is het karton van de verhuisdozen helemaal week geworden.	none			
+Laat de kikkererwten goed weken in koud water voordat je er hummus van maakt.	none			
+over 1 1/2 uur	2017-06-27T14:34:00	2017-06-27T15:34:00		
+2 1/2 jaar geleden	2014-12-27T13:04:00	2015-12-27T13:04:00		

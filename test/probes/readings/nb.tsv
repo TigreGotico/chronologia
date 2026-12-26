@@ -1,0 +1,95 @@
+text	start	end	remainder	note
+Vi har et møte klokken 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Vi har et møte	
+I morgen åpner museet klokken 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	åpner museet	
+Jeg skal til legen den 14.	none			wrong?
+Konserten er 3. mars.	2018-03-03T00:00:00	2018-03-04T00:00:00	Konserten er	
+Han flyttet hit i 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Han flyttet hit i	
+Vi sees på fredag.	2017-06-30T00:00:00	2017-07-01T00:00:00	Vi sees	
+Butikken er åpen fra mandag til fredag.	2017-07-03T00:00:00	2017-07-08T00:00:00	Butikken er åpen	
+Turen varer i tre dager.	none			
+Pakken kommer om 5 dager.	2017-07-02T13:04:00	2017-07-03T13:04:00	Pakken kommer	
+Jeg ringer deg i morgen kveld.	2017-06-28T18:00:00	2017-06-29T00:00:00	Jeg ringer deg	
+Kan du minne meg på å ringe bestemor kvart over åtte i kveld?	2017-06-27T20:15:00	2017-06-27T20:16:00	Kan du minne meg på å ringe bestemor	
+Skriv inn i driftsloggen at strømbruddet på lageret startet kvart på ti i formiddag.	2017-06-28T09:45:00	2017-06-28T09:46:00	Skriv inn i driftsloggen at strømbruddet på lageret startet	wrong?
+Kan du føre inn i vaktboka at fjøsalarmen ble satt til i dag klokka halv fem om morgenen?	2017-06-27T16:30:00	2017-06-27T16:31:00	Kan du føre inn i vaktboka at fjøsalarmen ble satt til om morgenen	wrong?
+Tannlegetimen min var satt opp til halv ti i dag tidlig, så jeg måtte løpe for å rekke bussen.	2017-06-27T09:30:00	2017-06-27T09:31:00	Tannlegetimen min var satt opp til så jeg måtte løpe for å rekke bussen	
+Vi griller i hagen i kveld hvis regnet gir seg.	2017-06-27T18:00:00	2017-06-28T00:00:00	Vi griller i hagen i hvis regnet gir seg	
+Vi skal male gjerdet i ettermiddag hvis regnet holder seg unna.	2017-06-27T12:00:00	2017-06-27T18:00:00	Vi skal male gjerdet i hvis regnet holder seg unna	
+Husk å ta med regnjakke, for de har meldt kraftige byger i morgen.	2017-06-28T00:00:00	2017-06-29T00:00:00	Husk å ta med regnjakke, for de har meldt kraftige byger	
+Kan du minne meg på å vanne tomatplantene klokka sju i kveld?	2017-06-27T19:00:00	2017-06-27T19:01:00	Kan du minne meg på å vanne tomatplantene	
+Kan du flytte møtet med regnskapsavdelingen til klokken fire i ettermiddag?	2017-06-27T16:00:00	2017-06-27T16:01:00	Kan du flytte møtet med regnskapsavdelingen til	
+Hvis været holder, skal vi male gjerdet hos bestemor på mandag.	2017-07-03T00:00:00	2017-07-04T00:00:00	Hvis været holder, skal vi male gjerdet hos bestemor	
+Vi har tenkt å padle kajakk langs kysten på lørdag hvis været holder seg.	2017-07-01T00:00:00	2017-07-02T00:00:00	Vi har tenkt å padle kajakk langs kysten hvis været holder seg	
+Lørdag i neste uke skal vi endelig ta med barna på fisketur ved innsjøen.	2017-07-08T00:00:00	2017-07-09T00:00:00	skal vi endelig ta med barna på fisketur ved innsjøen	
+I går var jeg så sliten etter jobb at jeg sovnet på sofaen før middagen var ferdig.	2017-06-26T00:00:00	2017-06-27T00:00:00	var jeg så sliten etter jobb at jeg sovnet på sofaen før middagen var ferdig	
+Forrige torsdag satt vi ute i hagen hos bestemor og spiste jordbær til langt på kveld.	2017-06-22T00:00:00	2017-06-28T00:00:00	satt vi ute i hagen hos bestemor og spiste jordbær langt	
+Møtet om det nye sykkelverkstedet varer fra klokka to til tre i ettermiddag.	2017-06-27T14:00:00	2017-06-27T15:01:00	Møtet om det nye sykkelverkstedet varer i	
+Bassenget i svømmehallen er stengt for vedlikehold i ettermiddag fra klokka to til fire.	2017-06-27T14:00:00	2017-06-27T16:01:00	Bassenget i svømmehallen er stengt for vedlikehold i	
+Sommerkurset i keramikk går fra tirsdag til onsdag neste uke, så husk å sette av begge dagene.	2017-07-04T00:00:00	2017-07-06T00:00:00	Sommerkurset i keramikk går så husk å sette av begge dagene	
+Konserten i parken varer i tre timer, så husk å ta med noe å sitte på.	none			
+Workshopen om keramikk varer i tre timer, så husk å ta med deg litt mat og drikke.	none			
+Flyturen fra Oslo til New York varer omtrent seks timer, så husk å ta med deg en god bok.	none			
+Bibliotekaren låser opp døra til lesesalen hver tirsdag klokka ni om morgenen.	2017-07-04T09:00:00	2017-07-04T09:01:00	Bibliotekaren låser opp døra til lesesalen hver	wrong?
+Vi samles til kaffe og en prat i kantina hver tirsdag klokka elleve om formiddagen.	2017-07-04T11:00:00	2017-07-04T11:01:00	Vi samles til kaffe og en prat i kantina hver	wrong?
+Om fem dager åpner det nye biblioteket dørene for publikum.	2017-07-02T13:04:00	2017-07-03T13:04:00	åpner det nye biblioteket dørene for publikum	
+Bestemor kommer på besøk om to dager, så vi må rydde gjesterommet.	2017-06-29T13:04:00	2017-06-30T13:04:00	Bestemor kommer på besøk så vi må rydde gjesterommet	
+Vi skal male gjerdet i hagen i morgen tidlig, før sola blir for sterk.	2017-06-28T06:00:00	2017-06-28T10:00:00	Vi skal male gjerdet i hagen før sola blir for sterk	
+Husk å hente den nye sykkelen i verkstedet før de stenger klokka fem.	2017-06-27T17:00:00	2017-06-27T17:01:00	Husk å hente den nye sykkelen i verkstedet før de stenger	
+Vi må levere søknaden i dag før kontoret stenger.	2017-06-27T00:00:00	2017-06-28T00:00:00	Vi må levere søknaden før kontoret stenger	
+Vi har tenkt å male gjerdet på lørdag hvis det ikke regner.	2017-07-01T00:00:00	2017-07-02T00:00:00	Vi har tenkt å male gjerdet hvis det ikke regner	
+Vi møtes ved brygga om to dager klokka ti om kvelden for å se på stjernene.	2017-06-29T22:00:00	2017-06-29T22:01:00	Vi møtes ved brygga for å se på stjernene	
+Vi møtes ved brygga om to dager klokka ti om kvelden, så husk å ta med varme klær.	2017-06-29T22:00:00	2017-06-29T22:01:00	Vi møtes ved brygga så husk å ta med varme klær	
+Dagen før første påskedag skal vi male egg sammen med barnebarna på hytta.	2018-04-01T00:00:00	2018-04-02T00:00:00	Dagen før skal vi male egg sammen med barnebarna på hytta	wrong?
+Til julaften har vi tenkt å samle hele familien hos mormor og spise ribbe sammen.	2017-06-27T13:04:00	2017-12-25T00:00:00	har vi tenkt å samle hele familien hos mormor og spise ribbe sammen	wrong?
+Om to dager åpner det nye biblioteket dørene for publikum.	2017-06-29T13:04:00	2017-06-30T13:04:00	åpner det nye biblioteket dørene for publikum	
+Bestemor kommer på besøk i morgen, så vi må rydde stuen i kveld.	2017-06-28T00:00:00	2017-06-29T00:00:00	Bestemor kommer på besøk så vi må rydde stuen i kveld	
+Om fire dager åpner det nye biblioteket endelig dørene for publikum.	2017-07-01T13:04:00	2017-07-02T13:04:00	åpner det nye biblioteket endelig dørene for publikum	
+Vi skal endelig male gjerdet i hagen i morgen, hvis været holder seg.	2017-06-28T00:00:00	2017-06-29T00:00:00	Vi skal endelig male gjerdet i hagen hvis været holder seg	
+Bestemor fyller nitti år om tre dager, så vi må få bakt kaken i god tid.	2107-06-30T13:04:00	2107-07-01T13:04:00	Bestemor fyller så vi må få bakt kaken i god tid	wrong?
+Vi pakker teltet og drar til fjellet om fire dager, hvis været holder seg.	2017-07-01T13:04:00	2017-07-02T13:04:00	Vi pakker teltet og drar til fjellet hvis været holder seg	
+Vi pakker teltet og drar til fjells om tre dager, så sant været holder seg.	2017-06-30T13:04:00	2017-07-01T13:04:00	Vi pakker teltet og drar til fjells så sant været holder seg	
+Bestemor kommer på besøk i morgen, så vi må rydde stua før hun banker på døra.	2017-06-28T00:00:00	2017-06-29T00:00:00	Bestemor kommer på besøk så vi må rydde stua før hun banker på døra	
+Bestemor kommer på besøk om tre dager, så vi må rydde gjesterommet før den tid.	2017-06-30T13:04:00	2017-07-01T13:04:00	Bestemor kommer på besøk så vi må rydde gjesterommet før den tid	
+Om fem dager åpner den nye svømmehallen i bydelen vår endelig dørene for publikum.	2017-07-02T13:04:00	2017-07-03T13:04:00	åpner den nye svømmehallen i bydelen vår endelig dørene for publikum	
+Vi flytter endelig inn i den nye leiligheten om tre dager, så nå må alt pakkes ned.	2017-06-30T13:04:00	2017-07-01T13:04:00	Vi flytter endelig inn i den nye leiligheten så nå må alt pakkes ned	
+Vi skal endelig male gjerdet i hagen i morgen, så håper jeg bare at været holder seg.	2017-06-28T00:00:00	2017-06-29T00:00:00	Vi skal endelig male gjerdet i hagen så håper jeg bare at været holder seg	
+Vi skal endelig male gjerdet i hagen i morgen, så håper jeg bare at det holder seg tørt.	2017-06-28T00:00:00	2017-06-29T00:00:00	Vi skal endelig male gjerdet i hagen så håper jeg bare at det holder seg tørt	
+Om to dager åpner det nye biblioteket dørene for publikum, og alle barn får en gratis bok.	2017-06-29T13:04:00	2017-06-30T13:04:00	åpner det nye biblioteket dørene for publikum, og alle barn får en gratis bok	
+Bestemor kommer endelig på besøk på fredag, så vi må rydde gjesterommet før hun dukker opp.	2017-06-30T00:00:00	2017-07-01T00:00:00	Bestemor kommer endelig på besøk så vi må rydde gjesterommet før hun dukker opp	
+Bestemor flytter inn i den nye leiligheten sin om fire dager, så vi må pakke esker hele uka.	2017-07-01T13:04:00	2017-07-02T13:04:00	Bestemor flytter inn i den nye leiligheten sin så vi må pakke esker hele uka	
+Vi skal endelig male gjerdet ute i hagen i morgen, så håper jeg bare at det holder seg tørt.	2017-06-28T00:00:00	2017-06-29T00:00:00	Vi skal endelig male gjerdet ute i hagen så håper jeg bare at det holder seg tørt	
+Vi har endelig fått time hos tannlegen om to dager, så nå må du slutte å spise så mye godteri.	2017-06-29T13:04:00	2017-06-30T13:04:00	Vi har endelig fått time hos tannlegen så nå må du slutte å spise så mye godteri	
+Bestemor har endelig bestemt seg for å invitere hele nabolaget på jordbærkake i hagen på fredag.	2017-06-30T00:00:00	2017-07-01T00:00:00	Bestemor har endelig bestemt seg for å invitere hele nabolaget på jordbærkake i hagen	
+Bestemor har endelig bestemt seg for å invitere hele nabolaget til jordbærfest i hagen på lørdag.	2017-07-01T00:00:00	2017-07-02T00:00:00	Bestemor har endelig bestemt seg for å invitere hele nabolaget til jordbærfest i hagen	
+Bestemor flytter inn i den nye leiligheten sin om fire dager, så vi må pakke ferdig eskene hennes.	2017-07-01T13:04:00	2017-07-02T13:04:00	Bestemor flytter inn i den nye leiligheten sin så vi må pakke ferdig eskene hennes	
+Bestemor kommer endelig hjem fra sykehuset på onsdag, så vi skal pynte stua med blomster fra hagen.	2017-06-28T00:00:00	2017-06-29T00:00:00	Bestemor kommer endelig hjem fra sykehuset så vi skal pynte stua med blomster fra hagen	
+Bestemor har invitert hele familien til hagefest på søndag, så vi får håpe at regnet holder seg unna.	2017-07-02T00:00:00	2017-07-03T00:00:00	Bestemor har invitert hele familien til hagefest så vi får håpe at regnet holder seg unna	
+Bestemor har invitert hele familien til jordbærkake i hagen på søndag, så vi får håpe sola holder seg.	2017-07-02T00:00:00	2017-07-03T00:00:00	Bestemor har invitert hele familien til jordbærkake i hagen så vi får håpe sola holder seg	
+Bestemor har invitert hele familien til hagefest førstkommende søndag, så vi får håpe sola titter fram.	2017-07-02T00:00:00	2017-07-03T00:00:00	Bestemor har invitert hele familien til hagefest førstkommende så vi får håpe sola titter fram	
+Bestemor kommer endelig hjem fra sykehuset på torsdag, så vi må rydde og kjøpe blomster før hun ankommer.	2017-06-29T00:00:00	2017-06-30T00:00:00	Bestemor kommer endelig hjem fra sykehuset så vi må rydde og kjøpe blomster før hun ankommer	
+Bestemor kommer endelig hjem fra sykehuset på fredag, så vi har tenkt å pynte stua med blomster fra hagen.	2017-06-30T00:00:00	2017-07-01T00:00:00	Bestemor kommer endelig hjem fra sykehuset så vi har tenkt å pynte stua med blomster fra hagen	
+Bestemor kommer endelig hjem fra sykehuset på torsdag, så vi har tenkt å pynte stua med blomster fra hagen.	2017-06-29T00:00:00	2017-06-30T00:00:00	Bestemor kommer endelig hjem fra sykehuset så vi har tenkt å pynte stua med blomster fra hagen	
+Den nye utstillingen om vikingtidens handelsruter åpner for publikum om seks dager, så det er bare å glede seg.	2017-07-03T13:04:00	2017-07-04T13:04:00	Den nye utstillingen om vikingtidens handelsruter åpner for publikum så det er bare å glede seg	
+Bestemor har invitert hele familien på krabbefest i hagen på søndag, så jeg må huske å kjøpe hvitvin på vei hjem.	2017-07-02T00:00:00	2017-07-03T00:00:00	Bestemor har invitert hele familien på krabbefest i hagen så jeg må huske å kjøpe hvitvin på vei hjem	
+Hun kjøpte to brød på bakeriet før hun syklet hjem.	none			
+Bestemor har strikket tolv par ullsokker til julebasaren på bedehuset.	none			
+Bestemor har strikket fire varme ullsokker til barnebarna før høsten kommer.	2017-09-01T00:00:00	2017-12-01T00:00:00	Bestemor har strikket fire varme ullsokker til barnebarna før kommer	wrong?
+Bestemor har strikket seks par ullsokker til barnebarna sine før vinteren kommer.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bestemor har strikket seks par ullsokker til barnebarna sine før kommer	wrong?
+Bestemor plukket ti modne plommer fra treet i hagen og la dem forsiktig i kurven sin.	none			
+Bestemor plukket fire modne tomater fra drivhuset og la dem pent i kurven på kjøkkenbordet.	none			
+En kald morgen i februar fant bestefar en skadet rev i snøen bak låven.	2017-06-28T00:00:00	2017-06-29T00:00:00	En kald i februar fant bestefar en skadet rev i snøen bak låven	wrong?
+En kald morgen i februar oppdaget bestefar at det hadde flyttet inn en rev under låven.	2017-06-28T00:00:00	2017-06-29T00:00:00	En kald i februar oppdaget bestefar at det hadde flyttet inn en rev under låven	wrong?
+En kald morgen i februar sto bestefar plutselig i døra med en kurv full av nybakte boller.	2017-06-28T00:00:00	2017-06-29T00:00:00	En kald i februar sto bestefar plutselig i døra med en kurv full av nybakte boller	wrong?
+Naboen lånte vår gamle stige for å male huset sitt.	none			
+Kan du hjelpe meg å bære vår gamle sofa ned den smale trappa?	none			
+Har du sett hvor skjevt vår gamle postkasse henger etter stormen?	none			
+Hun har fire katter som alltid sover i vinduskarmen.	none			
+Bestemor strikket tolv par ullsokker til barnebarna før vinteren kom.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bestemor strikket tolv par ullsokker til barnebarna før kom	wrong?
+Bestemor strikket tre ullsokker til barnebarna sine før de dro på hyttetur.	none			
+Bestemor har strikket sju fargerike votter som henger på tørkestativet i gangen.	none			
+Bestemor har strikket ni ullsokker til barnebarna, og alle har forskjellige farger.	none			
+Bestemor strikket fem ullsokker til barnebarna sine, og hvert par hadde en egen farge.	none			
+Bestemor har strikket elleve par ullsokker til barnebarna sine, og ingen av dem er like.	none			
+Bestemor strikket fem ullsokker til barnebarna sine før hun ga seg med håndarbeid for godt.	none			
+Bestemor har strikket seks ullsokker til barnebarna sine, og hver av dem har et eget mønster.	none			
+Bestemor har strikket ni ullsokker til barnebarna, og hvert par har sitt eget fargerike mønster.	none			

@@ -1,8 +1,8 @@
 # Transparency: how correctness is checked
 
 <!-- agent-hint
-covers: the checks that decide whether answers are right and the provenance tiers of holiday golds
-source: test/test_holiday_golds.py, test/holiday_golds/_tier_floor.json, test/test_language_parity.py, test/test_docs_examples.py
+covers: the checks that decide whether answers are right, the change gate and the provenance tiers of holiday golds
+source: scripts/gate.py, test/probes/readings, test/test_holiday_golds.py, test/holiday_golds/_tier_floor.json, test/test_language_parity.py, test/test_docs_examples.py
 generated: no
 verify: diff <(sed -n 's/^- \*\*\([a-z-]*\)\*\*:.*/\1/p' docs/transparency.md) <(.venv/bin/python -c "import re;print(*re.search(r'_TIERS = \((.*?)\)',open('test/test_holiday_golds.py').read())[1].replace('\"','').replace(' ','').split(','),sep='\n')") && .venv/bin/python -c 'exec("import os,re\nt=open(\"docs/transparency.md\").read()\nm=re.search(r\"MIN_CASES = (\\d+)\",open(\"test/test_language_parity.py\").read())[1]\nassert \"at least \"+m+\" cases\" in t\nfor q in set(re.findall(r\"\\x60((?:test|chronologia)/[^\\x60<>*]+)\\x60\",t)): assert os.path.exists(q.rstrip(\"/\")),q\n")'
 see: docs/civil-holidays.md, docs/benchmarks.md
@@ -32,6 +32,25 @@ Each gold carries a provenance tier, because not every passing test proves the s
 - **self-evident**: the expected date is the rule's own argument. Examples are the month and day of a fixed row or a listed gazette date of a decree row. It guarantees that the rule has a gold. It does not prove the date is correct.
 
 The suite prints the counts per jurisdiction and tier. `test/holiday_golds/_tier_floor.json` holds a frozen floor, and a test fails when a tier count falls below it.
+
+## The change gate
+
+`scripts/gate.py` shows what a change does to sentences that it does not target.
+
+```bash
+python scripts/gate.py                    # readings, then marks
+python scripts/gate.py readings           # the recorded sentences only
+python scripts/gate.py readings --lang de # the recorded sentences of one locale
+python scripts/gate.py readings --write   # record the current readings
+python scripts/gate.py marks              # the test files with an xfail mark
+python scripts/gate.py --tree ../other    # the code and tests of another checkout
+```
+
+The folder `test/probes/readings/` has one TSV file for each locale. Each row has a sentence, the `start`, `end` and `remainder` that `extract_timespan` gives at the anchor 2017-06-27 13:04, and a note. A `start` of `none` means that there is no reading. These files are a record of behaviour, not gold values. The note `wrong` marks a wrong reading. The note `wrong?` or an issue number marks a reading that is possibly wrong. A row without a note is not verified as correct. The option `--write` clears a `wrong` or `wrong?` note only when the reading of the row changes.
+
+Some sentences were written for these files. Other sentences come from the test corpora of this repository and from the [chronologia-benchmark](https://huggingface.co/datasets/TigreGotico/chronologia-benchmark) dataset (Apache-2.0).
+
+The part `readings` prints each row that reads differently, in a group for each language, and exits with 1. A row that raises an error always fails, and `--write` does not change it. `test/test_probe_readings.py` runs this part in the test suite. The part `marks` runs each test file that has an xfail mark. It fails on a test failure and on a strict xfail test that passes. The option `--tree` reads the other checkout with the sentence files of this one.
 
 ## Cross-checks against other implementations
 

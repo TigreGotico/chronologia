@@ -1,0 +1,7 @@
+# Unicode CLDR 47, locale eu, ca-gregorian.json, eraNames 0 and its variant.
+# The secular short forms name "gure aroa" (G.a.a.) and "oraingo aroa" (o.a.a.);
+# "gure aroaren aurretik" is in running text at
+# https://eu.wikipedia.org/wiki/XX._mendearen_historia (wiki tier).
+kristo aurretik
+oraingo aroaren aurretik
+gure aroaren aurretik

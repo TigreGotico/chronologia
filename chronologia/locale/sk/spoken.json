@@ -1,0 +1,65 @@
+{
+ "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for sk.",
+  "The words before a date or a time ('o', 'od', 'do', 'je') are the caller's. The numbers are numtag's. numtag has no case for sk, so 'day_endings' and 'phrase.hour_endings' hold the case endings that the sources below print.",
+  "Date: Pravidlá slovenského pravopisu (JÚĽŠ SAV 2000; Papers: Languages/Slavic/psp2000_pravidla_slovenskeho_pravopisu.pdf), on the full stop, item 5: '1. januára 1993 (prvého januára 1993)': the day and the month are genitives. Both parts of a day from 21 are declined (the same rule, '22. (dvadsiaty druhý)', and Dvonč et al., Morfológia slovenského jazyka, 1966, Papers: dvonc_et_al1966_morfologia_slovenskeho_jazyka_lq.pdf, 'roku tisíc deväťsto šesťdesiateho prvého'). Its genitives '3. januára', 'tretieho januára', 'siedmeho mája', 'desiateho roku' give the endings -ého, -ieho, -eho. Months (genitive beside a day, nominative alone) and weekdays are those of Unicode CLDR 47 ca-gregorian.json for sk.",
+  "Year: Dvonč et al. 1966, 'V letopočte sa používa zvyčajne základná číslovka; zriedkavejšie tu býva radová číslovka.': the year is the cardinal. The word 'roku' is the caller's.",
+  "The digits style: Radio Slovakia International, 'Learn Slovak 6: Telling the time' (stvr_enrsi_learn_slovak_6_telling_the_time.html), '10.15 - Desať pätnásť', '10:30 - Desať tridsať', '5:26 – Päť dvadsaťšesť', and for a whole hour '1 - Hodina, 2 – 4 - Hodiny, 5 – 12 - Hodín', 'Deväť hodín'. The hour is the feminine cardinal, but a number from 21 that ends in 1 or 2 keeps the masculine before each noun: Dvonč et al. 1966, p. 326, 'majú bez ohľadu na rod určovaného podstatného mena podobu dvadsaťjeden, tridsaťjeden, dvadsaťdva, tridsaťdva'; numtag spells the feminine, and 'before_noun' and the 'counting' list of 'phrase.hour_endings' change it. The minutes 1 to 9 read the hour and the minutes with their nouns ('osem hodín päť minút'), in the forms of Unicode CLDR 47 units.json; no source reads 'nula' before them. The hour 0 ('nula hodín') follows the same pattern; no saved source shows it.",
+  "The phrase style on the 12-hour clock: Dvonč et al. 1966, 'Zlomková číslovka štvrť pri určovaní času v spojení štvrť na, tri štvrte na sa viaže so základnou číslovkou' ('štvrť na desať'), 'pri zlomkovej číslovke pol príslušná hodina sa vyjadruje radovou číslovkou v G., napr. pol druhej, pol šiestej, pol jedenástej'; Radio Slovakia International, 'Štvrť na dve', 'Pol druhej', 'Trištvrte na dve' (1:45). Omniglot (omniglot_slovak_time.html, learner tier) gives the next hour 1: 'štvrť na jednu', 'pol jednej', and the ordinals 'tretej', 'ôsmej', 'dvanástej'. The other minutes read as the digits style: the sources show no phrase form for them.",
+  "Day periods: the bands and the words of Unicode CLDR 47 dayPeriods.json for sk (format): 'v noci', 'ráno', 'dopoludnia', 'popoludní', 'večer'; Dvonč et al. 1966 prints 'okolo tretej popoludní' and 'o deviatej večer'. Midnight and noon with a day period read 'polnoc' and 'poludnie' (CLDR stand-alone, Omniglot). The units style has no data and raises UnsupportedForm.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for sk; the plural categories of whole numbers are those of CLDR 47 plurals.json. numtag names no inanimate gender, so 'deň' takes the masculine numeral. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them."
+ ],
+ "tags": ["sk", "sk-SK"],
+ "months": ["január", "február", "marec", "apríl", "máj", "jún", "júl", "august", "september", "október", "november", "december"],
+ "months_day": ["januára", "februára", "marca", "apríla", "mája", "júna", "júla", "augusta", "septembra", "októbra", "novembra", "decembra"],
+ "weekdays": ["pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota", "nedeľa"],
+ "day_ordinal": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],
+ "day_endings": [["ý", "ého"], ["í", "ieho"], ["y", "eho"]],
+ "day_endings_each": true,
+ "date_joiner": "",
+ "before_noun": [["ťjedna", "ťjeden"], ["tjedna", "tjeden"], ["ťdve", "ťdva"], ["tdve", "tdva"], ["", ""]],
+ "hour_gender": "feminine",
+ "count_gender": null,
+ "year_gender": "masculine",
+ "year_era": {"bc": "{year} pred Kristom"},
+ "digits": {
+  "hour_word": {"one": "hodina", "few": "hodiny", "other": "hodín"},
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [1], "n": [1, 0], "n_gender": "feminine", "text": "{hours} {n} minúta"},
+   {"at": [2, 3, 4], "n": [1, 0], "n_gender": "feminine", "text": "{hours} {n} minúty"},
+   {"from": 5, "to": 9, "n": [1, 0], "text": "{hours} {n} minút"},
+   {"n": [1, 0], "text": "{hour} {n}", "hour_case": "counting"}
+  ]
+ },
+ "exact_periods": {"0": "polnoc", "12": "poludnie"},
+ "day_periods": [[0, "v noci"], [4, "ráno"], [9, "dopoludnia"], [12, "popoludní"], [18, "večer"], [22, "v noci"]],
+ "phrase": {
+  "on_the_hour": "",
+  "hour_endings": {
+   "accusative": [["a", "u"], ["", ""]],
+   "genitive": [["ia", "ej"], ["á", "ej"], ["a", "ej"]],
+   "counting": [["ťjedna", "ťjeden"], ["ťdve", "ťdva"], ["", ""]]
+  },
+  "ordinal": {"gender": "feminine", "case": "genitive", "cardinal_hours": [1]},
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [15], "text": "štvrť na {next}", "hour_case": "accusative"},
+   {"at": [30], "text": "pol {next_ord}"},
+   {"at": [45], "text": "trištvrte na {next}", "hour_case": "accusative"},
+   {"at": [1], "n": [1, 0], "n_gender": "feminine", "text": "{hours} {n} minúta"},
+   {"at": [2, 3, 4], "n": [1, 0], "n_gender": "feminine", "text": "{hours} {n} minúty"},
+   {"from": 5, "to": 9, "n": [1, 0], "text": "{hours} {n} minút"},
+   {"n": [1, 0], "text": "{hour} {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} deň", "few": "{0} dni", "other": "{0} dní"},
+   "hour": {"gender": "feminine", "one": "{0} hodina", "few": "{0} hodiny", "other": "{0} hodín"},
+   "minute": {"gender": "feminine", "one": "{0} minúta", "few": "{0} minúty", "other": "{0} minút"},
+   "second": {"gender": "feminine", "one": "{0} sekunda", "few": "{0} sekundy", "other": "{0} sekúnd"}
+  },
+  "plural": [["one", {"in": [[1, 1]]}], ["few", {"in": [[2, 4]]}]]
+ }
+}

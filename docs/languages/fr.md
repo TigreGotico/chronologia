@@ -188,9 +188,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `fr`, anchor 2026-11-22 09:00): `le 14 et 15 mai` gives 2027-05-01 15:14 to 2027-05-01 15:15. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
-- A range with a shared month or unit drops the unrelated words from the remainder. Example (reader `extract_timespan`, lang `fr`, anchor 2017-06-27 13:04): `xx du 10h au 12h` gives 2017-06-28 10:00 to 2017-06-28 12:01 and `xx du` left over. [#1351](https://github.com/TigreGotico/chronologia/issues/1351)
-
-- A range lead after another word stays in the remainder. [#1355](https://github.com/TigreGotico/chronologia/issues/1355)
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `fr`, anchor 2026-11-22 09:00): `de 14:00 à 16:00 le 14` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

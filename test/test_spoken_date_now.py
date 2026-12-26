@@ -17,11 +17,15 @@ NOW = datetime(2026, 12, 31, 23, 0)
     ("cs", ("včera", "dnes", "zítra")),
     ("da", ("i går", "i dag", "i morgen")),
     ("de", ("gestern", "heute", "morgen")),
+    ("el", ("χθες", "σήμερα", "αύριο")),
     ("en", ("yesterday", "today", "tomorrow")),
     ("es-ES", ("ayer", "hoy", "mañana")),
+    ("et", ("eile", "täna", "homme")),
     ("eu", ("atzo", "gaur", "bihar")),
+    ("fi", ("eilen", "tänään", "huomenna")),
     ("fr", ("hier", "aujourd'hui", "demain")),
     ("gl", ("onte", "hoxe", "mañá")),
+    ("hu", ("tegnap", "ma", "holnap")),
     ("id", ("kemarin", "hari ini", "besok")),
     ("it", ("ieri", "oggi", "domani")),
     ("ms", ("semalam", "hari ini", "esok")),
@@ -50,7 +54,7 @@ def test_other_dates_read_in_full(fields):
 
 @pytest.mark.parametrize("tag,hour,style", [
     ("nl", 0, "units"), ("en", 12, "units"),
-    ("tr", 0, "phrase"), ("tr", 12, "phrase"),
+    ("tr", 0, "units"), ("tr", 12, "units"),
 ])
 def test_an_exact_period_keeps_the_style_refusal_1842(tag, hour, style):
     with pytest.raises(UnsupportedForm):

@@ -1,5 +1,8 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for uk.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for uk, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for uk; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. A fraction of a second is dropped, as the ovos-date-parser writer does.",
   "The preposition before a date or a time ('о', 'об', 'на') is the caller's, and so is the word 'року' of a date written with digits. Month and weekday names: Unicode CLDR 47 ca-gregorian uk.json (Papers: Reference/Calendars/cldr47_ca_gregorian/uk.json), format wide months 'січня' ... 'грудня' (the form of a month with a day; CLDR pattern MMMMd 'd MMMM'), stand-alone wide months 'січень' ... 'грудень', weekdays 'понеділок' ... 'неділя'. The apostrophe is U+02BC, as in CLDR ('пʼятниця') and in numtag; the Український правопис prints U+2019.",
   "Date: Batiuk, 'Уживання числівників для позначення часу і дат', zno.if.ua (Papers: Languages/Slavic/Ukrainian/dates/zno_if_ua_3551_chas_data.html; school-teaching tier, it cites СУМ-20 and Правопис): 'Числівник у даті узгоджується з пропущеним словом число, тому має форму середнього роду: перше, друге, третє… тридцять перше.'; 'Котре сьогодні число? — називний відмінок: Сьогодні друге лютого.'; 'Назва місяця в даті завжди стоїть у родовому відмінку'; 'Рік у повній даті — теж у родовому: друге лютого дві тисячі двадцять шостого року'; 'Спочатку пишемо число, потім місяць і рік'. The writer gives the day as the neuter nominative ordinal (the answer to 'Котре число?') and no other case: the genitive 'Якого числа? — другого лютого' of the same page needs a day declension that numtag uk does not have, so a case for a day raises UnsupportedForm. The year in a date is the genitive ordinal followed by 'року'.",
   "Year: the same page: 'Котрого року? — родовий відмінок: дві тисячі двадцять шостого року; У котрому році? — місцевий: у дві тисячі двадцять шостому році', 'У складеному порядковому числівнику змінюємо лише останнє слово'. The year is the masculine ordinal of numtag with its last word put in the case, and the noun 'року' (genitive) or 'році' (locative). numtag uk spells an ordinal with no case, so the data gives the endings of the last word: genitive '-ий' to '-ого' and '-ій' to '-ього', locative '-ий' to '-ому' and '-ій' to '-ьому'. Wiktionary 'двадцятий' (hard declension: genitive 'двадцятого', locative 'двадцятому') and 'третій' (soft declension: genitive 'третього', locative 'третьому'). Other cases raise UnsupportedForm. spoken_year gives the genitive by default.",
@@ -91,6 +94,8 @@
  "date_joiner": "",
  "hour_gender": "feminine",
  "count_gender": "feminine",
+ "year_era": {"bc": "{year} до нашої ери"},
+ "weekday_separator": ", ",
  "year_gender": "masculine",
  "hour_form": "ordinal",
  "year_ordinal": {
@@ -198,5 +203,15 @@
    18,
    "вечора"
   ]
- ]
+ ],
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} день", "few": "{0} дні", "many": "{0} днів"},
+   "hour": {"gender": "feminine", "one": "{0} година", "few": "{0} години", "many": "{0} годин"},
+   "minute": {"gender": "feminine", "one": "{0} хвилина", "few": "{0} хвилини", "many": "{0} хвилин"},
+   "second": {"gender": "feminine", "one": "{0} секунда", "few": "{0} секунди", "many": "{0} секунд"}
+  },
+  "plural": [["one", {"mod": 10, "in": [[1, 1]], "not_mod_100": [11]}], ["few", {"mod": 10, "in": [[2, 4]], "not_mod_100": [12, 13, 14]}], ["many", {"in": [[0, 1000000000000000000]]}]],
+  "rounding": "truncate"
+ }
 }

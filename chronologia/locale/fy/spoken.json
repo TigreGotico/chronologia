@@ -1,0 +1,46 @@
+{
+ "source": [
+  "Length of time: the unit nouns are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fy; the plural categories of whole numbers are those of CLDR 47 plurals.json. The numbers are numtag's. Parts are joined by a bare space, as in Dutch; no source of the joint was found.",
+  "Date: day, month, year. The day is an ordinal: Wurdboek fan de Fryske taal (Papers: Languages/Germanic/Frisian), 'datum' (wft_14590_datum.html), 'de 10de Desimber 1905'; 'trettjinde' (wft_105388_trettjinde.html), 'den trettienden Desimber fin 't Jier 1807'; 'jannewaris' (wft_45429_jannewaris.html), 'de 10ᵉ Jannewaris'. The article 'de' is the caller's. ovos-date-parser writes a cardinal. Months with a capital and weekdays in lowercase: Unicode CLDR 47 ca-gregorian fy.json (Papers: Reference/Calendars/cldr47_ca_gregorian/fy.json), 'Jannewaris' ... 'Desimber', 'moandei' ... 'snein', and the date order 'EEEE d MMMM y'. The year is one cardinal of numtag.",
+  "The digits style: the hour, 'oere' and the minutes: 'Telling Time In West Frisian' (Papers: Languages/Germanic/Frisian/funwithfrisian_telling_time_2016.html, learner tier), 'Sechtjin oere fyftjin' (16:15), 'Santjin oere fyftjin' (17:15), 'It is twa oere'; 'the twenty-four hour clock (\"military time\") is also used'. The minutes 1 to 9 read as one number: no source writes a word for zero. The hour 0 on the 24-hour clock is 'nul oere', the reading of ovos-date-parser; no printed source of it was found.",
+  "The phrase style: 'Telling Time In West Frisian' (Papers: Languages/Germanic/Frisian/funwithfrisian_telling_time_2016.html, learner tier), 'Kertier oer achten' (8:15), 'Healwei fiven' (4:30), 'Kertier foar fjouweren' (3:45), 'Tweintich oer fiven', 'Tweintich foar fiven', 'Fiif oer hielwei sânen' (6:35), and for the 25 minutes before or after an hour 'The half-hour is used like an anchor'. The dictionary has the same forms: 'healwei' sense 4 (wft_37839_healwei.html), 'Healwei ienen, twaën, trijen, ensfh.'; 'kertier' (wft_48764_kertier.html), 'It is heal kertier oer ienen'. The minutes 1 to 20 follow 'oer' and the minutes 40 to 59 'foar'. The minutes 21 to 24, 26 to 29, 31 to 34 and 36 to 39 have no source with 'oer' or 'foar' and read the hour, 'oere' and the minutes; ovos-date-parser counts them from the hour ('fiifentweintich oer').",
+  "After 'healwei', 'oer' and 'foar' the hour takes an ending: the blog lists 'ienen, twaen, trijen, fjouweren, fiven, seizen, sânen, achten, njoggenen, tsienen, alven, tolven'. numtag reads this form and does not spell it, so phrase.hour_endings adds the ending to its cardinal.",
+  "Day periods: 'nachts', 'moarns', 'middeis' and 'jûns' (wft_65838_nachts.html, wft_64173_moarns.html, wft_62533_middeis.html, wft_46582_juns.html), after the time: Wikivoyage, 'West Frisian phrasebook' (wikivoyage_phrasebook.html), 'twa oere (moarns/nachts)', noon 'tolve oere (middeis)', midnight 'tolve oere (nachts)'. CLDR has no fy day periods; the bounds 0, 6, 12 and 18 are those of CLDR nl, which the reader uses too (daypart_nacht_fy.voc).",
+  "Era: the era name is eraNames 0 of Unicode CLDR 47 ca-gregorian.json for fy, 'Foar Kristus', in lower case inside a sentence. It follows the year: fy.wikipedia, '0', 'it jier 1 foar Kristus', and 'Terp', 'om 500 foar Kristus' (wiki tier). The CLDR pattern Gy has 'G y', and GyMMM has 'MMM y G'.",
+  "The writer has no units style."
+ ],
+ "tags": ["fy", "fy-NL"],
+ "months": ["Jannewaris", "Febrewaris", "Maart", "April", "Maaie", "Juny", "July", "Augustus", "Septimber", "Oktober", "Novimber", "Desimber"],
+ "weekdays": ["moandei", "tiisdei", "woansdei", "tongersdei", "freed", "sneon", "snein"],
+ "day_ordinal": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_gender": null,
+ "year_era": {"bc": "{year} foar Kristus"},
+ "digits": {"hour_word": "oere", "hour_word_clocks": ["24h", "12h"], "hour_word_minutes": true, "bare_hours": [], "minute_zero": ""},
+ "day_periods": [[0, "nachts"], [6, "moarns"], [12, "middeis"], [18, "jûns"]],
+ "phrase": {
+  "on_the_hour": "",
+  "hour_endings": {"inflected": [["iif", "iven"], ["eis", "eizen"], ["a", "aen"], ["e", "en"], ["r", "ren"], ["t", "ten"], ["n", "nen"]]},
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [15], "hour_case": "inflected", "text": "kertier oer {hour}"},
+   {"at": [25], "hour_case": "inflected", "n": [-1, 30], "text": "{n} foar healwei {next}"},
+   {"at": [30], "hour_case": "inflected", "text": "healwei {next}"},
+   {"at": [35], "hour_case": "inflected", "n": [1, -30], "text": "{n} oer healwei {next}"},
+   {"at": [45], "hour_case": "inflected", "text": "kertier foar {next}"},
+   {"from": 1, "to": 20, "hour_case": "inflected", "n": [1, 0], "text": "{n} oer {hour}"},
+   {"from": 40, "to": 59, "hour_case": "inflected", "n": [-1, 60], "text": "{n} foar {next}"},
+   {"n": [1, 0], "text": "{hours} {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"one": "{0} dei", "other": "{0} deien"},
+   "hour": {"one": "{0} oere", "other": "{0} oere"},
+   "minute": {"one": "{0} minút", "other": "{0} minuten"},
+   "second": {"one": "{0} sekonde", "other": "{0} sekonden"}
+  }
+ }
+}

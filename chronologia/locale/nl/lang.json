@@ -9,7 +9,7 @@
   "constructions": {
     "decade_bc": {
       "orders": [
-        "article? year_word NUM bc"
+        "in? article? year_plural NUM bc"
       ]
     },
     "decade_ref": {
@@ -56,6 +56,8 @@
         "at HOUR oclock s? MERIDIEM? ZONE?",
         "HOUR oclock s? MERIDIEM? ZONE?",
         "at? HOUR oclock MINUTE s? MERIDIEM ZONE?",
+        "s MERIDIEM at CLOCK oclock? ZONE?",
+        "s MERIDIEM at HOUR oclock? ZONE?",
         "at? MINUTE CLOCKDIR HALF HOUR s? MERIDIEM? ZONE?",
         "at? FRACTION CLOCKDIR HALF HOUR s? MERIDIEM? ZONE?",
         "FRACTION CLOCKDIR HOUR s? MERIDIEM? ZONE?",

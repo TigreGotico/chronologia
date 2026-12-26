@@ -34,6 +34,25 @@ Both endpoints resolve in the **same** frame: the future preference is applied t
 
 A cross-year span like "from december 28 to january 3" simply rolls the *end* into the following year so it never inverts. Any endpoint that resolves to a date works. Bare dates, dates with years and holidays ("from christmas to new year's day") all compose, in dash form too ("july 20 - july 25").
 
+**A day after two clocks dates both**. "from 2pm to 4pm tomorrow" is 14:00 to 16:01 tomorrow, and "from 14:00 to 16:00 on the 14th" starts and ends on the 14th. When the start clock is not before the end clock, a weekday or a date is the day of the start: "from 22:00 to 2:00 on the 14th" ends on the 15th. The day dates the right end only in four cases:
+
+- The day is before the right clock: "from 14:00 until christmas at 16:00". When that clock is the midnight that ends the day, the range starts on the day too: "from 20:00 until christmas at 12 at night".
+- The left end has a day or a word of its own: "from tonight at 8 to 4pm on the 14th" starts today.
+- The left end has no clock of its own, as a word for the present moment.
+- The day moves with the anchor, and the start clock is not before the end clock: "from 10pm to 6am tomorrow" starts today. A night word after the clocks makes it the day of the start: "from 10 to 2 at night tomorrow" starts tomorrow. A range that ends at midnight starts on that day too: "from 10 to 12 in the evening tomorrow".
+
+**A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday". A part of a named day before the range says which half of the day the hours are in: "friday evening from 8 to 24:00" is 20:00 on Friday to midnight.
+
+Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name. A clock is one minute wide, so "10am" ends at 10:01:
+
+```python
+span, _ = extract_timespan("from monday 9am to friday 10am", "en",
+                           datetime(2026, 12, 9, 10))
+print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
+```
+
+Give each weekday its own clock. "monday to friday 9 to 5" does not read as the hours of five days. The Danish "fra i morgen kl. 9 til fredag kl. 17" loses the Friday ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
+
 **The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
 
 The partner's slice is rebuilt with its numeral replaced. So the language's own glue ("de", "di") and word order come along without a per-locale spelling. Two bare numbers lend each other nothing. This is why "from 9 to 5" is still a working day and "quarter to five" is still a clock.

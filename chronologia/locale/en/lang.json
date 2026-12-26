@@ -154,6 +154,7 @@
         "at? HOUR in? article? MERIDIEM ZONE?",
         "at? FRACTION HOUR in? article? MERIDIEM ZONE?",
         "at? LANDMARK ZONE?",
+        "at? HOUR LANDMARK ZONE?",
         "FRACTION CLOCKDIR LANDMARK ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR in? article? MERIDIEM ZONE?",

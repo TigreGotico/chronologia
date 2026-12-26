@@ -7,6 +7,7 @@
   "constructions": {
     "decade_bc": {
       "orders": [
+        "in? article? year_plural NUM bc",
         "article? NUM plural bc"
       ]
     },
@@ -88,8 +89,9 @@
         "HOUR article? MERIDIEM ZONE?",
         "at? LANDMARK CLOCKDIR article? FRACTION article? MERIDIEM? ZONE?",
         "at? LANDMARK ZONE?",
+        "at? LANDMARK CLOCKDIR MINUTE article? MERIDIEM? ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
+        "MINUTE CLOCKTO HOUR MERIDIEM? ZONE?"
       ],
       "prefer_future": true
     },
@@ -209,6 +211,8 @@
     }
   },
   "conventions": {
+    "landmark_dir_minute_closes": true,
+    "night_am_until": 8,
     "week_start": "monday",
     "dmy": true,
     "hemisphere": "north",

@@ -103,6 +103,49 @@ assert extract_recurrence("3 times a day", "en") is None
 assert extract_recurrence("twice a week", "en") is None
 ```
 
+**An interval that is not whole** gives no rule when its fraction stands before the unit and the text names no weekday. RFC 5545, the calendar standard, defines `INTERVAL` as a positive integer: `INTERVAL=2` means each second period. A rule for each second day is wrong for "every two and a half days". For hours, days and weeks, `extract_duration` still reads the length:
+
+```python
+from datetime import timedelta
+from chronologia import extract_duration, extract_recurrence
+
+text = "every two and a half days"
+assert extract_recurrence(text, "en") is None
+assert extract_duration(text, "en").duration == timedelta(days=2, hours=12)
+```
+
+A number of years in words can be a whole number of months: "every two and a half years" is 30 months, so it gives `FREQ=MONTHLY;INTERVAL=30`. "Every 2.5 years" gives no rule. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`.
+
+**A rule can be wrong.** Pass the anchor when the text was not said now: an end after "until" and a calendar length count from it, and it defaults to the current time. Do three checks before you save an event:
+
+1. Look for time words in the remainder. If there is one, do not use the rule, because it does not hold all of the request. A time word is a date, a weekday, a part of the day, an interval, a length, a unit such as "hour", a fraction or a number, and also a word such as "starting", "except" or "not". "Every day starting march 1 for a month" gives `FREQ=DAILY`, which has no end, and leaves "starting march 1 for a month". "Every monday evening" leaves "evening". The other words in the remainder, such as a title, do no harm: "remind me every friday to take out the trash" leaves "remind me to take out the trash".
+2. Do not trust an empty remainder. Dutch *om de twee weken op maandag* (every two weeks on Monday) gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves nothing.
+3. Show dates from `occurrences` to the user, and ask if they are right. Show the first dates with their times, and the last date, or "no end" for a rule with no `UNTIL` and no `COUNT`. If there are no dates, do not save the rule.
+
+The first dates alone do not show a wrong end. "Every friday until the end of june" leaves nothing and starts on the right day, but it loses 26 June:
+
+```python
+from datetime import datetime
+from chronologia import extract_recurrence, occurrences
+from chronologia.astrodate import AstroDate
+
+rule, remainder = extract_recurrence(
+    "every friday until the end of june", "en", datetime(2026, 1, 1))
+dates = list(occurrences(rule, AstroDate(2026, 1, 1)))
+assert remainder == ""
+assert dates[0].start == AstroDate(2026, 1, 2)
+assert dates[-1].start == AstroDate(2026, 6, 19)
+```
+
+A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable holiday such as "every easter" has its own method: `rule.occurrences(start, count=3)`. When a rule has no `BYHOUR`, its dates start at 00:00, because the rule holds no time.
+
+These wrong rules are known defects:
+
+- A half after the unit, in several languages: Spanish *cada dos días y medio* (every two and a half days) gives `FREQ=DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
+- In a text with an interval and a weekday, the rule can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" and "every 2.5 weeks on mondays" give `FREQ=WEEKLY;BYDAY=MO` and leave the interval. Spanish *cada dos semanas los lunes* (every two weeks on Mondays) gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*. The Dutch phrase in check 2 and Portuguese *de duas em duas semanas à segunda* lose the interval and leave nothing.
+- The end of a period after "until" is too early ([#1316](https://github.com/TigreGotico/chronologia/issues/1316)). "Until the end of june" gives `UNTIL=20260621T000000`.
+- A clock with an end date can lose the last day in a calendar ([#2029](https://github.com/TigreGotico/chronologia/issues/2029)). "Every friday at 9 until june 26" gives `UNTIL=20260626T000000`, and 09:00 on that day is later. `occurrences` still lists 26 June, so check 3 does not show this defect. Set `until` of the rule to the start of the last date before you save it.
+
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 
 ```python

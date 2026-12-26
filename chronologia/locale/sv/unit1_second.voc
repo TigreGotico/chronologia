@@ -1,3 +1,6 @@
 # Unicode CLDR 47, locale sv, cldr-units-full/main/sv/units.json,
 # duration-second, unitPattern-count-one "sekund".
 sekund
+# Genitive -s of the unit noun ("en 9 minuters timer"): Språkrådet,
+# Svenska skrivregler, genitiv.
+sekunds

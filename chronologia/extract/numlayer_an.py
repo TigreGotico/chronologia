@@ -14,7 +14,7 @@ _WORDS = DateWords(
     definite=frozenset({"o", "a", "os", "as", "lo", "la", "los", "las"}),
     quarter_articles=frozenset(),
     unit_nouns=frozenset({"segundos"}),
-    unit_ordinals=frozenset({"segundo"}),
+    unit_ordinals=frozenset(),
     counts=count_words("an", locale_words("an", "marker_since")))
 
 

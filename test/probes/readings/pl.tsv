@@ -1,0 +1,56 @@
+text	start	end	remainder	note
+Jutro mam spotkanie o piątej	2017-06-28T05:00:00	2017-06-28T05:01:00	mam spotkanie	
+Jutro muzeum otwiera się o 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	muzeum otwiera się	
+Idę do lekarza 14.	none			wrong?
+Koncert jest 3 marca.	2018-03-03T00:00:00	2018-03-04T00:00:00	Koncert jest	
+Przeprowadził się tutaj w 1998 roku.	1998-01-01T00:00:00	1999-01-01T00:00:00	Przeprowadził się tutaj w roku	
+Do zobaczenia w piątek.	2017-06-27T13:04:00	2017-07-01T00:00:00	zobaczenia	wrong?
+Sklep jest otwarty od poniedziałku do piątku.	2017-07-03T00:00:00	2017-07-08T00:00:00	Sklep jest otwarty	
+Podróż trwa trzy dni.	none			
+Paczka dotrze za 5 dni.	2017-07-02T13:04:00	2017-07-03T13:04:00	Paczka dotrze	
+Zadzwonię do ciebie jutro wieczorem.	2017-06-28T18:00:00	2017-06-28T21:00:00	Zadzwonię do ciebie	
+Umówmy się dziś za kwadrans szósta po południu przed wejściem do biblioteki.	2017-06-27T17:45:00	2017-06-27T17:46:00	Umówmy się przed wejściem do biblioteki	
+Zanotuj w dzienniku piekarni, że chleb z pieca wyjęto dzisiaj za kwadrans szósta rano.	2017-06-27T05:45:00	2017-06-27T05:46:00	Zanotuj w dzienniku piekarni, że chleb z pieca wyjęto	
+Wpisz do dziennika, że dzisiejszy przegląd kotłowni wyznaczono na wpół do dziesiątej rano.	2017-06-28T09:30:00	2017-06-28T09:31:00	Wpisz do dziennika, że dzisiejszy przegląd kotłowni wyznaczono na	wrong?
+Zanotuj w kalendarzu ogrodowym, że dziś kwadrans po piątej rano podlałem pomidory w szklarni.	2017-06-27T05:15:00	2017-06-27T05:16:00	Zanotuj w kalendarzu ogrodowym, że podlałem pomidory w szklarni	
+Wieczorem wpadnie do nas babcia z domowym sernikiem.	2017-06-27T18:00:00	2017-06-27T21:00:00	wpadnie do nas babcia z domowym sernikiem	
+Wpadnij wieczorem, upiekłam szarlotkę i sama na pewno jej nie zjem.	2017-06-27T18:00:00	2017-06-27T21:00:00	Wpadnij upiekłam szarlotkę i sama na pewno jej nie zjem	
+Babcia obiecała, że jutro upiecze dla nas szarlotkę z jabłkami z ogrodu.	2017-06-28T00:00:00	2017-06-29T00:00:00	Babcia obiecała, że upiecze dla nas szarlotkę z jabłkami z ogrodu	
+Przypomnij mi, proszę, żebym zadzwonił do mamy o jedenastej wieczorem.	2017-06-27T23:00:00	2017-06-27T23:01:00	Przypomnij mi, proszę, żebym zadzwonił do mamy	
+Spotkajmy się dziś o siódmej wieczorem przed kinem, bo seans zaczyna się zaraz potem.	2017-06-27T19:00:00	2017-06-27T19:01:00	Spotkajmy się przed kinem, bo seans zaczyna się zaraz potem	
+Po wczorajszej burzy cały ogród pachnie mokrą ziemią i bzem.	2017-06-26T00:00:00	2017-06-27T00:00:00	Po burzy cały ogród pachnie mokrą ziemią i bzem	
+Czy zdążysz przygotować prezentację na jutrzejsze spotkanie z klientem?	2017-06-28T00:00:00	2017-06-29T00:00:00	Czy zdążysz przygotować prezentację na spotkanie z klientem	
+W najbliższą niedzielę wybieramy się całą rodziną na grzyby do lasu za miastem.	2017-07-02T00:00:00	2017-07-03T00:00:00	W najbliższą wybieramy się całą rodziną na grzyby do lasu za miastem	
+W zeszły czwartek wreszcie udało mi się dokończyć malowanie płotu, zanim przyszła burza.	2017-06-22T00:00:00	2017-06-23T00:00:00	W wreszcie udało mi się dokończyć malowanie płotu, zanim przyszła burza	
+W zeszły piątek wybraliśmy się całą rodziną nad jezioro i do późnego wieczora łowiliśmy ryby.	2017-06-23T00:00:00	2017-06-24T00:00:00	W wybraliśmy się całą rodziną nad jezioro i do późnego wieczora łowiliśmy ryby	
+Warsztaty ceramiczne dla dzieci odbędą się w przyszłym tygodniu od środy do piątku włącznie.	2017-06-28T00:00:00	2017-07-01T00:00:00	Warsztaty ceramiczne dla dzieci odbędą się w przyszłym tygodniu włącznie	wrong?
+Próba chóru w starej kaplicy trwa od pierwszej do trzeciej po południu, więc proszę ściszyć głos na korytarzu.	2017-06-27T12:00:00	2017-06-27T18:00:00	Próba chóru w starej kaplicy trwa od pierwszej do trzeciej więc proszę ściszyć głos na korytarzu	wrong?
+Dzisiaj po południu warsztaty ceramiczne w bibliotece potrwają od piątej do ósmej, więc spokojnie zdążysz po pracy.	2017-06-27T12:00:00	2017-06-27T18:00:00	warsztaty ceramiczne w bibliotece potrwają od piątej do ósmej, więc spokojnie zdążysz po pracy	wrong?
+Ta piosenka trwa cztery minuty, ale wydaje się, że mogłaby ciągnąć się bez końca.	none			
+Lot z Warszawy do Tokio trwa aż dwanaście godzin, więc lepiej zabrać ze sobą dobrą książkę.	none			
+Gotowanie jajka na miękko w tym starym garnku trwa zwykle sześć minut, więc nie odchodź od kuchenki.	none			
+Moja babcia piecze świeży chleb w każdą niedzielę o dziesiątej rano.	2017-07-02T10:00:00	2017-07-02T10:01:00	Moja babcia piecze świeży chleb w każdą	
+Nasza drużyna siatkarska trenuje na hali sportowej w każdy wtorek o ósmej rano.	2017-07-04T08:00:00	2017-07-04T08:01:00	Nasza drużyna siatkarska trenuje na hali sportowej w każdy	
+Za dwa dni wreszcie odbiorę klucze do nowego mieszkania.	2017-06-29T13:04:00	2017-06-30T13:04:00	wreszcie odbiorę klucze do nowego mieszkania	
+Za cztery dni wreszcie odbierzemy klucze do nowego mieszkania.	2017-07-01T13:04:00	2017-07-02T13:04:00	wreszcie odbierzemy klucze do nowego mieszkania	
+Za cztery dni wyruszamy w końcu nad morze, więc pakuj już walizkę.	2017-07-01T13:04:00	2017-07-02T13:04:00	wyruszamy w końcu nad morze, więc pakuj już walizkę	
+Zarząd spotka się o godzinie 10:00 UTC, żeby omówić nowy budżet.	2017-06-28T10:00:00+00:00	2017-06-28T10:01:00+00:00	Zarząd spotka się o godzinie żeby omówić nowy budżet	
+Moja siostra jutro przyjeżdża z Krakowa z nowym psem.	2017-06-28T00:00:00	2017-06-29T00:00:00	Moja siostra przyjeżdża z Krakowa z nowym psem	
+Moja babcia jutro wreszcie upiecze ten słynny sernik z rodzynkami.	2017-06-28T00:00:00	2017-06-29T00:00:00	Moja babcia wreszcie upiecze ten słynny sernik z rodzynkami	
+Spotkajmy się za trzy dni o piątej po południu przy fontannie w parku.	2017-06-30T17:00:00	2017-06-30T17:01:00	Spotkajmy się przy fontannie w parku	
+Spotkajmy się za cztery dni o piątej po południu przy starej fontannie w parku.	2017-07-01T17:00:00	2017-07-01T17:01:00	Spotkajmy się przy starej fontannie w parku	
+Dwa dni po Bożym Narodzeniu wybieramy się całą rodziną na narty w Tatry.	none			wrong?
+Trzy dni po Wielkanocy moja siostra wreszcie wprowadzi się do nowego mieszkania na Mokotowie.	none			wrong?
+Na targu kupiłam cztery dojrzałe arbuzy, bo wnuki przyjeżdżają na wakacje.	none			
+Na targu kupiłam dwa arbuzy, bo dzieci uparły się, że jeden to za mało na cały weekend.	2017-07-01T00:00:00	2017-07-03T00:00:00	Na targu kupiłam dwa arbuzy, bo dzieci uparły się, że jeden to za mało na cały	wrong?
+Na targu kupiłam trzy dojrzałe arbuzy, bo dzieci uparły się, że bez nich nie wrócimy do domu.	none			
+Na straganie przy rynku zostało już tylko jedenaście słoików miodu lipowego, więc lepiej się pospiesz.	none			
+Babcia upiekła dwanaście drożdżówek z jagodami, więc wpadnij do nas po pracy, zanim dzieciaki wszystko zjedzą.	none			
+Na straganie przy rynku kupiłam jedenaście dorodnych pomidorów, bo babcia uparła się, że zrobi swoją słynną zupę.	none			
+Pewnego mglistego poranka w listopadzie dziadek wyszedł do lasu i wrócił z koszem pełnym rydzów.	2017-11-01T00:00:00	2017-12-01T00:00:00	Pewnego mglistego poranka dziadek wyszedł do lasu i wrócił z koszem pełnym rydzów	wrong?
+Pewnego mglistego poranka w listopadzie babcia wyszła do ogrodu i znalazła pod jabłonią zagubionego jeża.	2017-11-01T00:00:00	2017-12-01T00:00:00	Pewnego mglistego poranka babcia wyszła do ogrodu i znalazła pod jabłonią zagubionego jeża	wrong?
+Pewnego mglistego listopadowego poranka babcia postanowiła wreszcie nauczyć mnie pieczenia chleba na zakwasie.	none			
+Do zupy dodaj jeszcze kawałek pora i garść startej marchewki.	none			
+Ten akord brzmi zgrzytliwie, bo górne dźwięki tworzą sekundę małą.	none			
+Do tej zupy brakuje mi jeszcze świeżego pora, więc skoczę szybko na targ.	none			
+za 1 1/2 godziny	2017-06-27T14:34:00	2017-06-27T15:34:00		

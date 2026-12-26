@@ -179,7 +179,7 @@ print([d.start.year for d in later])   # [2026, 2027, 2028, 2029]
 print(bounded.to_json()["until"])   # 2029-01-01T00:00:00
 ```
 
-With an anchor, `extract_recurrence("every easter until 2030", "en", anchor)` reads into this object with `until` set to 1 January 2030, and "every easter for 3 years" sets `until` to the anchor plus three years. A count after a movable holiday ("every easter 3 times") is not read, and the count stays in the remainder. Without an anchor, a length stays in the remainder, and "every easter until 2030" raises `AttributeError`.
+`extract_recurrence("every easter until 2030", "en", anchor)` reads into this object with `until` set to 1 January 2030, and "every easter for 3 years" sets `until` to the anchor plus three years. A count after a movable holiday ("every easter 3 times") is not read, and the count stays in the remainder. The anchor defaults to the current time.
 
 ## Jurisdiction holiday sets: `JurisdictionHolidays`
 

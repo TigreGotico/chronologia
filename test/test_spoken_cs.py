@@ -4,20 +4,11 @@ text2spoken has no cs.tsv, so there is no gold file. The expected values are
 worked out by hand from the CZECH ONLINE page 'Telling the time' ('Je čtvrt na
 osm', 'Je půl osmé', 'dvacet patnáct') and the elon.io page. Sources are in
 chronologia/locale/cs/spoken.json.
-
-The test marked xfail gives the forms that need the accusative or the genitive
-of the hour 1, which the data does not write; each fails with UnsupportedForm.
 """
 import pytest
 
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
                                 spoken_year, writes)
-
-NEEDS_HOUR_ONE = pytest.mark.xfail(
-    strict=True, raises=UnsupportedForm,
-    reason="the phrase data refuses the next hour 1, which needs 'jednu' "
-           "or 'jedné'; numtag 1.4.1a1 spells 'jednu' (accusative)")
-
 
 @pytest.mark.parametrize("tag", ["cs", "cs-CZ"])
 def test_writes(tag):
@@ -104,15 +95,20 @@ def test_midnight_and_noon(hour, minute, period, expected):
                        period=period) == expected
 
 
-@NEEDS_HOUR_ONE
-@pytest.mark.parametrize("hour,minute,expected", [
-    (12, 15, "čtvrt na jednu"),
-    (12, 30, "půl jedné"),
-    (12, 45, "tři čtvrtě na jednu"),
+@pytest.mark.parametrize("hour,minute,period,expected", [
+    # CZECH ONLINE: 'čtvrt na jednu', 'půl jedné', 'tři čtvrtě na jednu'
+    (12, 15, False, "čtvrt na jednu"),
+    (12, 30, False, "půl jedné"),
+    (12, 45, False, "tři čtvrtě na jednu"),
+    (0, 15, False, "čtvrt na jednu"),
+    (0, 30, False, "půl jedné"),
+    (0, 45, False, "tři čtvrtě na jednu"),
+    (12, 30, True, "půl jedné odpoledne"),
+    (0, 45, True, "tři čtvrtě na jednu v noci"),
 ])
-def test_next_hour_one(hour, minute, expected):
-    assert spoken_time("cs", hour, minute, clock="12h", style="phrase") \
-        == expected
+def test_next_hour_one(hour, minute, period, expected):
+    assert spoken_time("cs", hour, minute, clock="12h", style="phrase",
+                       period=period) == expected
 
 
 def test_case_and_units_refused():

@@ -1,0 +1,61 @@
+{
+ "source": [
+  "Length of time: the unit nouns are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for he; the plural categories of whole numbers are those of CLDR 47 plurals.json. The numbers are numtag's. The number 1 follows its noun ('יום אחד') where the CLDR pattern has it first: Meir 2013, 'Numerals: Modern Hebrew' (Papers: Languages/Semitic/Hebrew/meir-2013-ehll-numerals-modern-hebrew.pdf), 'All cardinal numerals except for ‘one’ precede the noun they quantify'. The count 2 is the CLDR dual or 'שתי'. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them.",
+  "The words 'השעה', 'בשעה' and 'ב' before a time or a date are the caller's.",
+  "Date: the day is a masculine cardinal and the month takes 'ב': the Academy of the Hebrew Language, 'תאריך בחודש' (https://hebrew-academy.org.il/תאריך-בחודש/, read only as the extract of a search engine), 'הדרך המומלצת והנחשבת לתקנית לציון הימים בחודש היא במספר מונה בלשון זכר: אחד בכסלו, עשרה בטבת, אחד באפריל'; Elon.io, 'Dates' (Papers: Languages/Semitic/Hebrew/elon_hebrew_dates.html, learner tier), 'חמישה באוגוסט', 'שניים בינואר'. Day 1 is 'אחד', not 'ראשון'.",
+  "The year is a feminine cardinal: Elon.io, 'Dates', reads 22 April 2026 as 'esrím ushnáyim be'apríl alpáyim esrím vashésh' and 1948 as 'élef tsha me'ót arba'ím ushmóne'; en.wikipedia 'Hebrew numerals' (Papers: Languages/Semitic/Hebrew/enwiki-Hebrew_numerals-rev1380905763.txt), a number with no noun has 'the feminine form'. ovos-date-parser writes the masculine ('אלפיים עשרים ושישה').",
+  "Months and weekdays: Unicode CLDR 47 ca-gregorian he.json (Papers: Reference/Calendars/cldr47_ca_gregorian/he.json), 'ינואר' ... 'דצמבר', 'יום שני' ... 'יום ראשון', Saturday 'יום שבת'. The date order is that of CLDR, 'EEEE, d בMMMM y'; the comma stands in the standalone date only.",
+  "The hour is a feminine cardinal: Elon.io, 'Telling the Time' (Papers: Languages/Semitic/Hebrew/elon_hebrew_telling_time.html, learner tier), 'שעה is feminine'. The digits style reads the hour and the minutes: Omniglot, 'Telling the time in Hebrew' (Papers: Languages/Semitic/Hebrew/omniglot_telling_time_hebrew.html, learner tier), 'אחת ארבעים וחמש', 'שתים ארבעים וחמש'. No source reads the minutes 1 to 9 so; they take 'ו' and the noun: Talkpal, 'Telling Time in Hebrew' (Papers: Languages/Semitic/Hebrew/talkpal_telling_time_hebrew.html, learner tier), 'השעה שלוש ו עשר דקות', 'השעה שתיים ו דקה'. ovos-date-parser puts 'אפס' before them. The hour 0 on the 24-hour clock is 'אפס' ('אפס שלושים'), the reading of ovos-date-parser; no printed source of it was found.",
+  "The phrase style: quarter past 'ורבע', half 'וחצי', quarter to 'רבע ל' and the next hour (Omniglot, 'אחת ורבע', 'אחת וחצי', 'רבע לשתים'). The minutes 1 to 29 follow the hour with 'ו' and the minutes 31 to 59 count to the next hour with 'ל'. Elon.io: 'חמישה לחמש, שתיים ועשרה' without the noun and 'חמש דקות לחמש' with it, 'These are two correct register choices'. The writer gives the form with 'דקות', which the Academy prefers for careful language (summary of the Academy's article in Papers: Languages/Semitic/Hebrew/penamacorrespondent_take_a_number_hebrew_clock_gender.html).",
+  "Day periods: Unicode CLDR 47 dayPeriods.json and he.json, format wide: midnight 00:00 'חצות', night1 22:00-03:00 'בלילה', night2 03:00-06:00 'לפנות בוקר', morning1 06:00-12:00 'בבוקר', afternoon1 12:00-16:00 'בצהריים', afternoon2 16:00-18:00 'אחר הצהריים', evening1 18:00-22:00 'בערב'. They follow the time (CLDR 'h:mm B').",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for he, in lower case inside a sentence.",
+  "The writer has no units style. The Hebrew calendar is not written."
+ ],
+ "tags": ["he", "he-IL"],
+ "months": ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"],
+ "months_day": ["בינואר", "בפברואר", "במרץ", "באפריל", "במאי", "ביוני", "ביולי", "באוגוסט", "בספטמבר", "באוקטובר", "בנובמבר", "בדצמבר"],
+ "weekdays": ["יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת", "יום ראשון"],
+ "weekday_separator": ", ",
+ "day_ordinal": [],
+ "day_case": {"gender": "masculine", "default": null, "default_declension": "standard", "declensions": {"standard": "standard"}},
+ "date_joiner": "",
+ "hour_gender": "feminine",
+ "count_gender": "feminine",
+ "year_gender": "feminine",
+ "year_era": {"bc": "{year} לפני הספירה"},
+ "digits": {
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [1], "text": "{hour} ודקה"},
+   {"at": [2], "text": "{hour} ושתי דקות"},
+   {"from": 3, "to": 9, "n": [1, 0], "text": "{hour} ו{n} דקות"},
+   {"n": [1, 0], "text": "{hour} {n}"}
+  ]
+ },
+ "exact_periods": {"0": "חצות"},
+ "day_periods": [[0, "בלילה"], [3, "לפנות בוקר"], [6, "בבוקר"], [12, "בצהריים"], [16, "אחר הצהריים"], [18, "בערב"], [22, "בלילה"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [1], "text": "{hour} ודקה"},
+   {"at": [2], "text": "{hour} ושתי דקות"},
+   {"at": [15], "text": "{hour} ורבע"},
+   {"at": [30], "text": "{hour} וחצי"},
+   {"at": [45], "text": "רבע ל{next}"},
+   {"at": [58], "text": "שתי דקות ל{next}"},
+   {"at": [59], "text": "דקה ל{next}"},
+   {"from": 3, "to": 29, "n": [1, 0], "text": "{hour} ו{n} דקות"},
+   {"from": 31, "to": 57, "n": [-1, 60], "text": "{n} דקות ל{next}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "יום אחד", "two": "יומיים", "other": "{0} ימים"},
+   "hour": {"gender": "feminine", "one": "שעה אחת", "two": "שעתיים", "other": "{0} שעות"},
+   "minute": {"gender": "feminine", "one": "דקה אחת", "two": "שתי דקות", "other": "{0} דקות"},
+   "second": {"gender": "feminine", "one": "שניה אחת", "two": "שתי שניות", "other": "{0} שניות"}
+  },
+  "plural": [["one", {"in": [[1, 1]]}], ["two", {"in": [[2, 2]]}]]
+ }
+}

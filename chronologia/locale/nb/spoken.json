@@ -1,5 +1,9 @@
 {
  "source": [
+  "at: 'klokka' stands before the time with no preposition: Bokmålsordboka, 'klokke' (Papers: Languages/Germanic/Norwegian Bokmål/ordbokene_bm_klokke_article30187.json), 'vi møtes klokka åtte'; 'kvart', 'klokka kvart over ett'; 'midnatt' (article 38266), 'dagsnytt ved midnatt'.",
+  "at date: NAOB, 'fredag', 'vi har et buss-vors nå på fredag', 'den 13. i måneden'; 'juni', 'det var den 23. juni'. Bokmålsordboka, 'fredag', 'fredag den 13. er ulykkesdag'; 'juni', 'den første uka i juni'; 'i', 'det skjedde i 2021'. Norwegian Wikipedia, 'startet fredag den 5. juni 1795', 'I juni 2009 spurte avisen'.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for nb, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for nb; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Quarter and half hour: Bokmålsordboka 'kvart' (Papers: Languages/Germanic/Norwegian Bokmål/ordbokene_bm_kvart_adj_article33029.json): 'om klokkeslett: 15 minutter før eller etter en hel time', with the examples 'klokka kvart over ett' and 'vi må gå kvart på fire'. Bokmålsordboka 'halv' (ordbokene_bm_halv_adj_article22016.json): 'om klokkeslett: 30 minutter før en hel time', 'klokka er halv ti, altså 09.30'. 'halv' names the next hour. The 'halv' entry has the example 'klokka er halv ti, altså 09.30 / 21.30' (the headword stands for '$' in the saved JSON). The 'kvart' entry has 'klokka $ over ett' ('kvart over ett') and 'vi må gå kvart på fire', so 'kvart over' is 15 after and 'kvart på' is 15 before the hour, and the hour 1 reads 'ett'. The writer gives 'kvart over', 'halv' and 'kvart på' for the minutes 15, 30 and 45 and the plain hour for minute 0. The minutes 5, 10, 20, 25, 35, 40, 50 and 55 read as phrases of learner tier: NTNU LearnNow, 'Klokka' (Papers: Languages/Germanic/Norwegian Bokmål/ntnu_learnnow_ua_4_3_klokka_minutter.html), table 'Klokka er:', '12.05 = fem over tolv', '12.10 = ti over tolv', '12.20 = ti på halv ett', '12.25 = fem på halv ett', '12.35 = fem over halv ett', '12.40 = ti over halv ett', '12.50 = ti på ett', '12.55 = fem på ett'. No dictionary entry shows these forms. Every other minute reads as the digits style. The Nynorsk pages of the library show no minute forms, so nn keeps the digits style for these minutes.",
   "The word 'klokka' before a time is not the writer's (the caller adds it): Bokmålsordboka 'klokke' (ordbokene_bm_klokke_article30187.json), sense 'klokkeslett': 'klokka er ti', 'vi møtes klokka åtte'.",
   "Day periods: Unicode CLDR 49.0.0 sv/nb/nn data, commit a4b67247b446fd51b475991017a2481911210c60 (Papers: Languages/Germanic/Norwegian Bokmål/cldr49_nb_ca-gregorian.json and cldr49_dayPeriods_supplemental.json): 'på natten' from 00:00, 'på morgenen' from 06:00, 'på formiddagen' from 10:00, 'på ettermiddagen' from 12:00, 'på kvelden' from 18:00, and the midnight period 'midnatt' at 00:00. No saved source gives a word for 12:00, so 'middag' is not written.",
@@ -70,6 +74,7 @@
  "date_joiner": "",
  "hour_gender": "neuter",
  "count_gender": null,
+ "year_era": {"bc": "{year} før Kristus"},
  "year_gender": "neuter",
  "year_hundreds": {
   "from": 1100,
@@ -198,5 +203,28 @@
     "text": "{hour} {n}"
    }
   ]
+ },
+ "at_date": {
+  "templates": {
+   "weekday": "på {weekday}",
+   "weekday day month": "{weekday} den {date}",
+   "day": "den {date}",
+   "day month": "den {date}",
+   "month": "i {date}",
+   "month year": "i {date}",
+   "year": "i {date}"
+  }
+ },
+ "date_time": {},
+ "at_form": {
+  "templates": {"midnatt": "ved {}", "default": "klokka {}"}
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "neuter", "one": "{0} døgn", "other": "{0} døgn"},
+   "hour": {"gender": "masculine", "one": "{0} time", "other": "{0} timer"},
+   "minute": {"gender": "neuter", "one": "{0} minutt", "other": "{0} minutter"},
+   "second": {"gender": "neuter", "one": "{0} sekund", "other": "{0} sekunder"}
+  }
  }
 }

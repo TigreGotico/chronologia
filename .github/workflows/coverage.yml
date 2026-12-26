@@ -1,8 +1,10 @@
 name: Code Coverage
 
+# The report has no minimum, and the build jobs of a pull request run the same
+# tests, so one run a day is enough.
 on:
-  pull_request:
-    branches: [dev]
+  schedule:
+    - cron: "47 3 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -20,4 +22,5 @@ jobs:
       min_coverage: 0
       timeout_minutes: 120
       pytest_args: >-
+        -q -n auto
         --deselect test/test_dos_and_data_regressions.py::test_long_pure_cardinal_run_does_not_blow_up_or_misfold

@@ -7,8 +7,7 @@ arithmetic for those cases:
 
 * :class:`AstroDate` — a frozen, date-like value using **astronomical year
   numbering** and an unbounded year.
-* :func:`astro_year_range` — decade/century/millennium ranges for any year,
-  the out-of-range counterpart of ``get_decade_range`` and friends.
+* :func:`astro_year_range` — decade/century/millennium ranges for any year.
 * :class:`Era` / :data:`ERAS` / :func:`resolve_era` — a language-agnostic
   registry of calendar eras and epochs ("anno domini", "before present",
   "unix time", "julian day", ...) and the conversion of a count in an era
@@ -39,7 +38,8 @@ from typing import Callable, Optional, Tuple, Union
 
 _log = logging.getLogger(__name__)
 
-from chronologia.astrodate import AstroDate, DateSpan, is_leap_year
+from chronologia.astrodate import (AstroDate, DateSpan, MAX_YEAR_DIGITS,
+                                   is_leap_year)
 from chronologia.calendars import (CALENDARS, Calendar, gregorian_to_jdn,
                                         jdn_to_gregorian)
 from chronologia.resolution import DateTimeResolution
@@ -59,11 +59,9 @@ def astro_year_range(year: int, resolution: DateTimeResolution
                      ) -> Tuple[AstroDate, AstroDate]:
     """Decade/century/millennium containing ``year``, for any year.
 
-    Out-of-range counterpart of ``get_decade_range``/``get_century_range``/
-    ``get_millennium_range``; matches their convention that a period is the
-    floor-division bucket (the 1980s are 1980..1989).  Astronomical numbering
-    makes this exact for BC years with no special case: the century containing
-    2999 BC (year -2998) is -3000..-2901.
+    A period is the floor-division bucket (the 1980s are 1980..1989).
+    Astronomical numbering makes this exact for BC years with no special case:
+    the century containing 2999 BC (year -2998) is -3000..-2901.
     """
     span = {DateTimeResolution.YEAR: 1,
             DateTimeResolution.DECADE: 10,
@@ -323,26 +321,23 @@ ERAS = {
 }
 
 
-#: **Deliberately NOT registered — lunisolar / sidereal eras whose year drifts
-#: against the Gregorian year.**  Each would need its own calendar in
-#: :mod:`chronologia.calendars` to resolve exactly; a fixed-date integer offset
-#: would be false precision (the same defect that keeps the Yazdegerd wandering
-#: era out).  Recorded here so the omission is explicit, not forgotten:
-#:
-#: * ``vikrama`` (Vikram Samvat) — Hindu lunisolar; the year drifts.
-#: * ``kali_yuga`` — Hindu lunisolar / traditional; the year drifts.
-#: * ``seleucid`` (Anno Graecorum) — classically Babylonian/Hebrew lunisolar;
-#:   its epoch (spring 311 BC vs autumn 312 BC) and calendar are ambiguous.
-#: * ``bengali_san`` — traditional Bengali lunisolar-derived; drifts.
-#: * ``burmese`` — Burmese lunisolar (Thingyan new year drifts).
-#: * ``kollam`` (Malayalam) — sidereal-solar; precession drags its new year
-#:   against the tropical/Gregorian year (~1 day per ~70 yr).
-#: * ``nepal_sambat`` — lunisolar; drifts.
-#: * ``yazdegerd`` — Zoroastrian 365-day wandering year (no leap); drifts a full
-#:   day every four years.
-_DRIFTING_ERAS_NEEDING_CALENDARS = (
-    "vikrama", "kali_yuga", "seleucid", "bengali_san", "burmese", "kollam",
-    "nepal_sambat", "yazdegerd")
+# **Deliberately NOT registered — lunisolar / sidereal eras whose year drifts
+# against the Gregorian year.**  Each would need its own calendar in
+# :mod:`chronologia.calendars` to resolve exactly; a fixed-date integer offset
+# would be false precision (the same defect that keeps the Yazdegerd wandering
+# era out):
+#
+# * ``vikrama`` (Vikram Samvat) — Hindu lunisolar; the year drifts.
+# * ``kali_yuga`` — Hindu lunisolar / traditional; the year drifts.
+# * ``seleucid`` (Anno Graecorum) — classically Babylonian/Hebrew lunisolar;
+#   its epoch (spring 311 BC vs autumn 312 BC) and calendar are ambiguous.
+# * ``bengali_san`` — traditional Bengali lunisolar-derived; drifts.
+# * ``burmese`` — Burmese lunisolar (Thingyan new year drifts).
+# * ``kollam`` (Malayalam) — sidereal-solar; precession drags its new year
+#   against the tropical/Gregorian year (~1 day per ~70 yr).
+# * ``nepal_sambat`` — lunisolar; drifts.
+# * ``yazdegerd`` — Zoroastrian 365-day wandering year (no leap); drifts a full
+#   day every four years.
 
 
 #: Surface-name aliases that resolve to an existing epoch instead of a new
@@ -467,6 +462,21 @@ _BP_EPOCH_YEAR = 1950
 _MEAN_YEAR_DAYS = Decimal("365.2425")
 
 
+def _decimal(value: Union[int, float, str, Decimal], what: str) -> Decimal:
+    """``value`` as a finite Decimal with at most ``MAX_YEAR_DIGITS`` digits
+    before the decimal point and as many after it."""
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ValueError(f"invalid {what} value {value!r}: not a number") from exc
+    if not number.is_finite():
+        raise ValueError(f"invalid {what} value {value!r}: must be finite")
+    if max(number.adjusted() + 1, -int(number.as_tuple().exponent)) > MAX_YEAR_DIGITS:
+        raise ValueError(f"invalid {what} value {str(value)[:40]!r}: "
+                         f"more than {MAX_YEAR_DIGITS} digits")
+    return number
+
+
 def _astrodate_years_before_present(years_before: Decimal) -> AstroDate:
     """The :class:`AstroDate` ``years_before`` years before AD 1950.
 
@@ -511,15 +521,7 @@ def resolve_bp(value: Union[int, float, str, Decimal], unit: str = "a"
     if unit not in _BP_UNITS:
         raise ValueError(f"unknown BP unit {unit!r}; expected one of "
                          f"{sorted(_BP_UNITS)}")
-    # value is documented as acceptable as a str, so a malformed literal
-    # ("abc") or a non-finite float (nan/inf) must be a clean ValueError, not
-    # the raw decimal.InvalidOperation (an ArithmeticError) / int() leak.
-    try:
-        dval = Decimal(str(value))
-    except InvalidOperation as exc:
-        raise ValueError(f"invalid BP value {value!r}: not a number") from exc
-    if not dval.is_finite():
-        raise ValueError(f"invalid BP value {value!r}: must be finite")
+    dval = _decimal(value, "BP")
     mult = _BP_UNITS[unit]
     years_before = dval * mult
     precision_years = Decimal(1).scaleb(int(dval.as_tuple().exponent)) * mult

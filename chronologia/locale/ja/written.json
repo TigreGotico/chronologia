@@ -1,0 +1,107 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Jpan",
+ "region_scripts": {},
+ "days": [
+  "{0}d",
+  "{0}d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour}時",
+  "{hour}:{minute:02}",
+  "{hour}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{period}{hour11}時",
+  "{period}{hour11}:{minute:02}",
+  "{period}{hour11}:{minute:02}:{second:02}"
+ ],
+ "periods": [
+  [
+   0,
+   "午前"
+  ],
+  [
+   12,
+   "午後"
+  ]
+ ],
+ "short_dmy": "{year}/{month:02}/{day:02}",
+ "long_dmy": "{year}年{month}月{day}日",
+ "long_wdmy": "{year}年{month}月{day}日{long_weekday}",
+ "short_d": "{day}日",
+ "short_m": "{month}月",
+ "short_y": "{year}年",
+ "short_wd": "{day}日({abbreviated_weekday})",
+ "short_dm": "{month}/{day}",
+ "short_my": "{year}/{month}",
+ "short_wdm": "{month}/{day}({abbreviated_weekday})",
+ "short_wdmy": "{year}/{month}/{day}({abbreviated_weekday})",
+ "abbreviated_d": "{day}日",
+ "abbreviated_y": "{year}年",
+ "abbreviated_wd": "{day}日({abbreviated_weekday})",
+ "abbreviated_dm": "{month}月{day}日",
+ "abbreviated_my": "{year}年{month}月",
+ "abbreviated_dmy": "{year}年{month}月{day}日",
+ "abbreviated_wdm": "{month}月{day}日({abbreviated_weekday})",
+ "abbreviated_wdmy": "{year}年{month}月{day}日({abbreviated_weekday})",
+ "long_d": "{day}日",
+ "long_y": "{year}年",
+ "long_wd": "{day}日({long_weekday})",
+ "long_dm": "{month}月{day}日",
+ "long_my": "{year}年{month}月",
+ "long_wdm": "{month}月{day}日{long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "1月",
+  "2月",
+  "3月",
+  "4月",
+  "5月",
+  "6月",
+  "7月",
+  "8月",
+  "9月",
+  "10月",
+  "11月",
+  "12月"
+ ],
+ "long_weekday": [
+  "月曜日",
+  "火曜日",
+  "水曜日",
+  "木曜日",
+  "金曜日",
+  "土曜日",
+  "日曜日"
+ ],
+ "abbreviated_month": [
+  "1月",
+  "2月",
+  "3月",
+  "4月",
+  "5月",
+  "6月",
+  "7月",
+  "8月",
+  "9月",
+  "10月",
+  "11月",
+  "12月"
+ ],
+ "abbreviated_weekday": [
+  "月",
+  "火",
+  "水",
+  "木",
+  "金",
+  "土",
+  "日"
+ ],
+ "regions": {}
+}

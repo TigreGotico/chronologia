@@ -66,7 +66,7 @@ from dataclasses import dataclass
 from datetime import timedelta, timezone
 
 from chronologia.astrodate import (AstroDate, BASIS_EXACT, BASIS_RECONSTRUCTED,
-                                   DateSpan, _days_in_month)
+                                   DateSpan, MAX_YEAR_DIGITS, _days_in_month)
 
 
 class EdtfParseError(ValueError):
@@ -249,7 +249,13 @@ def _parse_year_only(field: str) -> DateSpan:
         m = _YEAR_TOKEN.match(field)
         if not m:
             raise EdtfParseError(f"malformed Y-prefixed year: {field!r}")
-        value = int(m.group(1)) * (10 ** int(m.group(2)) if m.group(2) else 1)
+        exponent = (m.group(2) or "").lstrip("0") or "0"
+        # the exponent can be long too, so its length comes first
+        if (len(exponent) > len(str(MAX_YEAR_DIGITS))
+                or len(m.group(1).lstrip("-")) + int(exponent) > MAX_YEAR_DIGITS):
+            raise EdtfParseError(
+                f"a year of more than {MAX_YEAR_DIGITS} digits: {field[:40]!r}")
+        value = int(m.group(1)) * 10 ** int(exponent)
         if m.group(3):
             return _sig_year_span(value, int(m.group(3)))
         return _year_span(value, value + 1)
@@ -455,6 +461,9 @@ def _extract_qualifiers(tok: str):
 
 
 def _parse_single(tok: str) -> EdtfDate:
+    if len(tok) > MAX_YEAR_DIGITS:
+        raise EdtfParseError(
+            f"an EDTF date of more than {MAX_YEAR_DIGITS} characters: {tok[:40]!r}...")
     clean, unc, appr = _extract_qualifiers(tok)
     if not clean:
         raise EdtfParseError(f"no date content in {tok!r}")

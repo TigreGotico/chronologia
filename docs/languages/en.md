@@ -119,6 +119,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `en`, anchor 2026-12-09 10:00): `saturday morning in january` gives 2027-01-01 06:00 to 2027-01-01 12:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
+
 - A part of the day with no day word answers the band that has already passed. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `let the upcoming alarm come back each morning` gives 2017-06-27 06:00 to 2017-06-27 12:00 and `let the upcoming alarm come back each` left over. [#997](https://github.com/TigreGotico/chronologia/issues/997)
 
 - A part of the day in another clause leaves a lone hour as spoken. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `at 8 or at 9 pm` gives 2017-06-28 08:00 to 2017-06-28 08:01 and `or at 9 pm` left over. [#1001](https://github.com/TigreGotico/chronologia/issues/1001)
@@ -163,11 +165,13 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `on the 14th and 15th of may` gives 2026-12-14 00:00 to 2026-12-15 00:00 and `and 15th of may` left over. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
-- A year-less range that ends on 29 February spans into the next leap year. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `from 1 february to 29 february` gives 2027-02-01 00:00 to 2028-03-01 00:00. [#1330](https://github.com/TigreGotico/chronologia/issues/1330)
+- A year-less range that names the month only before the first day and ends on 29 February spans into the next leap year. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `february 1-29` gives 2027-02-01 00:00 to 2028-03-01 00:00. [#1330](https://github.com/TigreGotico/chronologia/issues/1330)
 
 - A range with a shared month or unit drops the unrelated words from the remainder. Example (reader `extract_timespan`, lang `en`, anchor 2017-06-27 13:04): `June 5 to 12 yy` gives 2018-06-05 00:00 to 2018-06-13 00:00. [#1351](https://github.com/TigreGotico/chronologia/issues/1351)
 
 - A range reading crosses a full stop. [#1352](https://github.com/TigreGotico/chronologia/issues/1352)
+
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `from 14:00 until the 14th at 16:00` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `the 14th` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

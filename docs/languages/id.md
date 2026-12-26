@@ -38,7 +38,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Relative offsets** postpose their direction marker: `NUM UNIT lalu` for the past, `NUM UNIT lagi` for the future: `3 hari lalu`, `5 tahun lagi`. `depan` (next) and `lalu` (last, reused from the same past marker) attach after a scoped noun: `kuartal depan`, `minggu lalu`.
 
-**Eras** are `m` for *masehi* (CE/AD) and `sm` for *sebelum masehi* (BCE/BC), both trailing the year: `1492 m`, `44 sm`.
+**Eras** are `m` for *masehi* (CE/AD) and `sm` for *sebelum masehi* (BCE/BC), both trailing the year: `1492 m`, `44 sm`. The full words `sebelum Masehi` and `sebelum Era Umum` also read: `44 sebelum Masehi`.
 
 **Quarters** postpose the ordinal after `kuartal`: `kuartal ketiga` reads as Q3 of the anchor year, numtag reads the spelled ordinal. The year form uses the digit instead (`kuartal 3 2026`) and `Q3 2026` also reads. `kuartal ini` / `depan` / `lalu` resolve the current, next and previous quarter relative to the anchor.
 

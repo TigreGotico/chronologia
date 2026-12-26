@@ -5,6 +5,11 @@
     "ordinal_dot": true
   },
   "constructions": {
+    "decade_bc": {
+      "orders": [
+        "in? article? year_plural NUM bc"
+      ]
+    },
     "relative_offset": {
       "orders": [
         "MARKER of? NUM UNIT",
@@ -22,11 +27,22 @@
     },
     "clock_time": {
       "orders": [
-        "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM? ZONE?",
+        "at? HOUR CLOCKDIR FRACTION ZONE?",
+        "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM ZONE?",
+        "at? at HOUR CLOCKDIR MINUTE ZONE?",
+        "at? HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR oclock of? article? MERIDIEM ZONE?",
         "at? at CLOCK of? article? MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?",
         "at? at HOUR of? article? MERIDIEM? ZONE?",
         "at? LANDMARK of? article? MERIDIEM? ZONE?"
+      ],
+      "lead_orders": [
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR oclock of? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },
@@ -91,7 +107,8 @@
     "week_start": "monday",
     "dmy": true,
     "hemisphere": null,
-    "prefer_future": true
+    "prefer_future": true,
+    "second_ends_phrase": true
   },
   "quantifiers": {
     "1": [
