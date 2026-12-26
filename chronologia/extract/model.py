@@ -419,7 +419,6 @@ class LangSpec:
     # is unique across calendars within a language (loader enforces).
     calendar_months: Mapping[str, Mapping[str, int]]
     lemmas: Mapping[str, str]
-    suffix_strip: Tuple[Tuple[str, str], ...]
     orders: Mapping[str, Tuple[SlotOrder, ...]]
     construction_flags: Mapping[str, Mapping]
     conventions: Conventions
