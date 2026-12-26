@@ -2134,6 +2134,15 @@ def _bare_hour_pos(sub, spec, hours=_BARE_HOUR):
     return nums[0]
 
 
+def _is_bare_pair(left, right, spec):
+    """Whether both sides are numbers with no sign of a clock ("from 22 to 2"):
+    no half of the day, hour word, part of the day or minutes."""
+    signs = {*spec.connectors.get("oclock", ()), *spec.dayparts}
+    return all(_bare_hour_pos(side, spec, (1, 24)) is not None
+               and not any(t.text in signs for t in side)
+               for side in (left, right))
+
+
 def _meridiem_surfaces(spec):
     """The shortest ``(am, pm)`` surface the language spells a half-day with."""
     def pick(offset):
@@ -2209,7 +2218,7 @@ def _numeral_is_free(text, sub, engine, anchor, pos):
     return not numerals or numerals[0].index not in consumed
 
 
-def _clock_candidates(text, sub, engine, anchor, borrow=None):
+def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
     """Ordered clock readings of one endpoint slice.
 
     The literal reading first, then -- only for a slice whose hour is written
@@ -2217,7 +2226,8 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None):
     then am, then pm.  Preference order is the whole point: the borrowed
     meridiem stays first, so "between 3 and 5 pm" keeps reading 15:00, and the
     am/pm fallbacks exist only for the pairings the borrow cannot satisfy.
-    Readings a day or wider are not clocks and are dropped.
+    Readings a day or wider are not clocks and are dropped.  ``bare``: the other
+    side has no sign of a clock, so a band ("6 abend") is not made one.
     """
     spec = engine.spec
     out = []
@@ -2237,7 +2247,7 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None):
             v = _variant_endpoint(text, _with_meridiem(sub, pos, surf),
                                   engine, anchor)
             # de "6 abend" is the evening and leaves the 6
-            if v is not None and surf != borrow \
+            if v is not None and surf != borrow and not bare \
                     and v[0].end - v[0].start > timedelta(minutes=1):
                 v = _variant_endpoint(
                     text, _with_hour(sub, pos, hour + spec.meridiems[surf]),
@@ -2467,7 +2477,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     "between 3 and 5 pm" still borrows it, because there the borrow fits.
 
     A bare end that fits in neither half of the day of the start is the am hour
-    of the next day: "from 11 pm to 6" is "from 11 pm to 6 am".
+    of the next day: "from 11 pm to 6" is "from 11 pm to 6 am".  It needs a sign
+    of a clock on one side: "from 22 to 2" can be a count.
     ``past_midnight(left_tok, right_tok)`` composes that range.
 
     Returns ``None`` -- deliberately, so the generic composition and then the
@@ -2516,7 +2527,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 for side in (left_tok, right_tok))):
         return None
     borrow = _borrowable_meridiem(right_tok, spec)
-    rights = _clock_candidates(text, right_tok, engine, anchor)
+    bare = _is_bare_pair(left_tok, right_tok, spec)
+    rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare)
     if not rights:
         return None
     # "12 in the evening on friday": the midnight after the day of the start
@@ -2526,7 +2538,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
         borrow = borrow or next((t for t in right_tok
                                  if t.text in spec.meridiems), None)
     lefts = _clock_candidates(text, left_tok, engine, anchor,
-                              borrow.text if borrow is not None else None)
+                              borrow.text if borrow is not None else None,
+                              bare)
     if not lefts:
         return None
     to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
@@ -2596,13 +2609,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                         RangeBound(lspan, lrem, lpieces),
                         RangeBound(rspan, rrem, rpieces))
     pos = _bare_hour_pos(right_tok, spec)
-    if (past_midnight is None or pos is None
+    if (past_midnight is None or pos is None or bare
             or _bare_hour_pos(left_tok, spec) is not None
             or not _numeral_is_free(text, right_tok, engine, anchor, pos)):
         return None
-    start = _bare_hour_pos(left_tok, spec, _BARE_HOUR_24)
-    if start is not None:           # da "fra 22 til 2"
-        left_tok = _with_hour(left_tok, start, int(left_tok[start].value))
     hour = int(right_tok[pos].value) % 12
     return past_midnight(left_tok, _with_hour(right_tok, pos, hour))
 

@@ -1,7 +1,7 @@
 """A range that starts in the evening and ends at a bare hour.
 
 "from 11 pm to 6" ends at the first 6 o'clock after its start, as "from 11 pm to
-6 am" does.  An end that fits before midnight stays there.  A clock end takes in
+6 am" does.  Two bare numbers ("from 22 to 2") can be a count.  An end that fits before midnight stays there.  A clock end takes in
 its minute.  Anchor: Tuesday 27 June 2017, 13:04.
 """
 from datetime import datetime, timedelta
@@ -108,6 +108,8 @@ def test_an_end_with_its_own_word_keeps_it(lang, text):
     ("11 pm to 6", at(27, 23), at(28, 6), ""),
     ("from 11 pm till 6", at(27, 23), at(28, 6), ""),
     ("from 22:00 to 6", at(27, 22), at(28, 6), ""),
+    ("from 22:30 to 2", at(27, 22, 30), at(28, 2), ""),
+    ("from half past 10 pm to 2", at(27, 22, 30), at(28, 2), ""),
     ("open from 5 pm to 1", at(27, 17), at(28, 1), "open"),
     ("the bar is open from 6 pm to 2", at(27, 18), at(28, 2), "the bar is open"),
     ("tomorrow from 11 pm to 6", at(28, 23), at(29, 6), ""),
@@ -128,22 +130,28 @@ def test_english(text, start, end, remainder):
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("en", "from 22 to 2"), ("en", "between 22 and 2"), ("da", "fra 22 til 2"),
-    ("nb", "fra 22 til 2"), ("sv", "från 22 till 2"), ("de", "von 22 bis 2"),
-    ("es", "de las 22 a las 2"), ("ca", "de 22 a 2"), ("pt", "das 22 às 2"),
-    ("fr", "de 22 à 2"), ("it", "dalle 22 alle 2"), ("ro", "de la 22 la 2"),
-    ("pl", "od 22 do 2"), ("cs", "od 22 do 2"),
+    ("en", "from 22:00 to 2"), ("en", "from 22 to 2 o'clock"),
+    ("de", "von 22 Uhr bis 2"), ("de", "von 22 bis 2 Uhr"),
+    ("fr", "de 22h à 2"), ("fr", "de 22 heures à 2 heures"),
+    ("es", "de las 22 horas a las 2"), ("pt", "das 22h às 2h"),
+    ("cs", "od 22 hodin do 2"), ("cs", "od 22 do 2 hodin"),
+    ("it", "dalle ore 22 alle 2"), ("nl", "van 22 uur tot 2 uur"),
+    ("sv", "från klockan 22 till 2"), ("ro", "de la ora 22 la 2"),
 ])
-def test_a_start_on_the_24_hour_clock(lang, text):
+def test_one_sign_of_a_clock_is_enough(lang, text):
     assert ends(lang, text) == (at(27, 22), at(28, 2) + MINUTE, "")
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("da", "fredag fra 22 til 2"), ("en", "friday from 22 to 2"),
-    ("de", "Freitag von 22 bis 2"), ("es", "el viernes de 22 a 2"),
+    ("es", "bajó de 22 a 2"), ("es", "el viernes de 22 a 2"),
+    ("en", "the temperature fell from 22 to 2"), ("en", "open from 22 to 2"),
+    ("en", "between 22 and 2"), ("sv", "från 22 till 2"),
+    ("nb", "fra 22 til 2"), ("cs", "od 22 do 2"), ("pl", "od 22 do 2"),
+    ("ca", "de 22 a 2"), ("ro", "de la 22 la 2"), ("it", "da 22 a 2"),
 ])
-def test_a_weekday_before_a_start_on_the_24_hour_clock(lang, text):
-    assert ends(lang, text) == (at(30, 22), at(31, 2) + MINUTE, "")
+def test_two_bare_numbers_do_not_cross_midnight(lang, text):
+    found = extract_timespan(text, lang, ANCHOR)
+    assert found is None or found.span.end.datetime() != at(28, 2) + MINUTE
 
 
 @pytest.mark.xfail(

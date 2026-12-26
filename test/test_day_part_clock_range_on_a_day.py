@@ -673,8 +673,8 @@ def test_a_day_before_an_evening_range_in_oclock(text, start, end):
      "from the bar, all of us"),
     ("en", "friday from 9 to 11 in the bar, all of us",
      dt(2017, 6, 30, 9), dt(2017, 6, 30, 11, 1), "in the bar, all of us"),
-    # the end is on the next day
-    ("da", "fredag fra 22 til 2", dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1), ""),
+    # the end that is not read is left over once
+    ("da", "fredag fra 22 til 2", dt(2017, 6, 30, 22), dt(2017, 7, 1), "2"),
 ])
 def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
                                                     remainder):
