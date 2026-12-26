@@ -54,6 +54,11 @@ def test_half_hour(lang, text, start, rest):
     ("ru", "по московскому времени на половину девятого утра"),
     ("ru", "созвон на половину седьмого вечера мск"),
     ("be", "а палове восьмай раніцы па мінскім часе"),
+    # the day is not read, so the clock is not today
+    ("ru", "встреча 5-го на половину седьмого вечера"),
+    ("ru", "встреча с пятого на половину седьмого вечера"),
+    ("ru", "встреча к среде на половину седьмого вечера"),
+    ("be", "сустрэча пятага а палове сёмай вечара"),
     ("uk", "пів сьомого класу"),
 ])
 def test_half_of_a_thing_is_no_clock(lang, text):
@@ -78,3 +83,8 @@ def test_a_day_of_the_month_after_na():
 def test_half_of_a_unit_is_a_length(text, hours):
     assert extract_timespan(text, "ru", ANCHOR) is None
     assert extract_duration(text, "ru").duration == timedelta(hours=hours)
+
+
+def test_until_a_day_ends_with_the_day():
+    r = extract_timespan("до завтра на половину седьмого утра", "ru", ANCHOR)
+    assert r.span.end == datetime(2017, 6, 29)
