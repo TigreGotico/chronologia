@@ -44,7 +44,8 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_vetoes, _refused,
+from chronologia.extract.vetoes import (_exclusion_vetoes, _greeting_veto,
+                                        _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                      Recurrence)
@@ -1102,8 +1103,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     tokens = engine.tokenize(text)
 
     spec = engine.spec
-    veto = ((lambda m: _refused_reason_veto(tokens, m, spec)) if refuse
-            else None)
+
+    def veto(match):
+        return (_refused_reason_veto(tokens, match, spec)
+                or _greeting_veto(tokens, match, spec))
+
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
         lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec,
@@ -1159,7 +1163,13 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                 out.append((m.span, r.value, confidence_of[id(m)]))
             continue
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
-        slice_text = text[start_char:end_char]
+        slice_end = end_char
+        if (hi_tok < len(tokens) and tokens[hi_tok - 1].text in spec.dayparts
+                and spec.rel_markers.get(tokens[hi_tok].text, 0) < 0
+                and not tokens[hi_tok].break_before):
+            # ro "noaptea trecută": the word after it names which night it is
+            slice_end = tokens[hi_tok].char_end or end_char
+        slice_text = text[start_char:slice_end]
         result = extract_timespan(slice_text, lang, anchor=anchor, scale=scale,
                                   refuse=refuse)
         if result is None:
