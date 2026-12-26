@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.2a1](https://github.com/TigreGotico/chronologia/tree/0.84.2a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.1a1...0.84.2a1)
+
+**Merged pull requests:**
+
+- fix\(it\): read a whole hour after a date with its day [\#2074](https://github.com/TigreGotico/chronologia/pull/2074) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.1a1](https://github.com/TigreGotico/chronologia/tree/0.84.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a2...0.84.1a1)
@@ -718,10 +726,6 @@
 ## [0.62.11a1](https://github.com/TigreGotico/chronologia/tree/0.62.11a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.10a1...0.62.11a1)
-
-**Merged pull requests:**
-
-- fix: read «primavera» as the plant after a planting verb \(pt\) [\#1869](https://github.com/TigreGotico/chronologia/pull/1869) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.10a1](https://github.com/TigreGotico/chronologia/tree/0.62.10a1) (2026-12-11)
 
