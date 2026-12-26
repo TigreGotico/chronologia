@@ -28,6 +28,10 @@ def ends(lang, text):
 FRAMES = [
     ("en", "from {} pm to {}", "on friday",
      "from 8 in the evening to 9 in the morning"),
+    ("de", "von {} Uhr abends bis {}", "am Freitag",
+     "von 8 Uhr abends bis 9 Uhr morgens"),
+    ("da", "fra klokken {} om aftenen til {}", "fredag",
+     "fra klokken 8 om aftenen til 9 om morgenen"),
     ("nb", "fra klokka {} om kvelden til {}", "fredag",
      None),
     ("nn", "frå klokka {} om kvelden til {}", "fredag",
@@ -64,8 +68,12 @@ FRAMES = [
      "od 8 uveče do 9 ujutru"),
     ("sl", "od {} zvečer do {}", "v petek",
      "od 8 zvečer do 9 zjutraj"),
+    ("sq", "nga ora {} e mbrëmjes deri në {}", "të premten",
+     "nga ora 8 e mbrëmjes deri në 9 të mëngjesit"),
     ("he", "מ-{} בערב עד {}", "ביום שישי",
      "מ-8 בערב עד 9 בבוקר"),
+    ("ms", "dari pukul {} malam hingga {}", "hari Jumaat",
+     "dari pukul 8 malam hingga pukul 9 pagi"),
 ]
 
 
@@ -115,3 +123,22 @@ def test_an_end_with_its_own_word_keeps_it(lang, text):
 ])
 def test_english(text, start, end, remainder):
     assert ends("en", text) == (start, end + MINUTE, remainder)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "from 22 to 2"), ("en", "between 22 and 2"), ("da", "fra 22 til 2"),
+    ("nb", "fra 22 til 2"), ("sv", "från 22 till 2"), ("de", "von 22 bis 2"),
+    ("es", "de las 22 a las 2"), ("ca", "de 22 a 2"), ("pt", "das 22 às 2"),
+    ("fr", "de 22 à 2"), ("it", "dalle 22 alle 2"), ("ro", "de la 22 la 2"),
+    ("pl", "od 22 do 2"), ("cs", "od 22 do 2"),
+])
+def test_a_start_on_the_24_hour_clock(lang, text):
+    assert ends(lang, text) == (at(27, 22), at(28, 2) + MINUTE, "")
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("da", "fredag fra 22 til 2"), ("en", "friday from 22 to 2"),
+    ("de", "Freitag von 22 bis 2"), ("es", "el viernes de 22 a 2"),
+])
+def test_a_weekday_before_a_start_on_the_24_hour_clock(lang, text):
+    assert ends(lang, text) == (at(30, 22), at(31, 2) + MINUTE, "")

@@ -2110,6 +2110,14 @@ def _with_meridiem(sub, pos, surface):
     return tuple(sub[:pos + 1]) + extra + tuple(sub[pos + 1:])
 
 
+def _with_hour(sub, pos, hour):
+    """``sub`` with the hour at ``pos`` written on the 24-hour clock: "18:00"."""
+    clock = f"{hour:02d}:00"
+    return tuple(sub[:pos]) + (replace(sub[pos], text=clock, raw=clock,
+                                       is_number=False, value=None),) \
+        + tuple(sub[pos + 1:])
+
+
 def _variant_endpoint(text, sub, engine, anchor, scale_mode="short"):
     """:func:`_resolve_endpoint` over a slice carrying synthesised tokens.
 
@@ -2176,6 +2184,7 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None):
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
         am, pm = _meridiem_surfaces(spec)
         order = [s for s in (borrow, am, pm) if s is not None]
+        hour = int(sub[pos].value) % 12
         seen = set()
         for surf in order:
             if surf in seen:
@@ -2183,16 +2192,19 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None):
             seen.add(surf)
             v = _variant_endpoint(text, _with_meridiem(sub, pos, surf),
                                   engine, anchor)
+            # de "6 abend" is the evening and leaves the 6
+            if v is not None and surf != borrow \
+                    and v[0].end - v[0].start > timedelta(minutes=1):
+                v = _variant_endpoint(
+                    text, _with_hour(sub, pos, hour + spec.meridiems[surf]),
+                    engine, anchor)
             if v is not None:
                 out.append(v)
     pos = _bare_hour_pos(sub, spec, _BARE_HOUR_24)
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
         # "das 14 às 16": the hour reads as the clock literal "14:00"
-        hour = f"{int(sub[pos].value)}:00"
-        clock = replace(sub[pos], text=hour, raw=hour, is_number=False,
-                        value=None)
-        v = _variant_endpoint(text, tuple(sub[:pos]) + (clock,)
-                              + tuple(sub[pos + 1:]), engine, anchor)
+        v = _variant_endpoint(text, _with_hour(sub, pos, int(sub[pos].value)),
+                              engine, anchor)
         if v is not None:
             out.append(v)
     return [c for c in out if c[0].end - c[0].start < timedelta(days=1)]
@@ -2498,18 +2510,15 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                         RangeBound(lspan, lrem, lpieces),
                         RangeBound(rspan, rrem, rpieces))
     pos = _bare_hour_pos(right_tok, spec)
-    am = _meridiem_surfaces(spec)[0]
-    if (past_midnight is None or pos is None or am is None
+    if (past_midnight is None or pos is None
             or _bare_hour_pos(left_tok, spec) is not None
             or not _numeral_is_free(text, right_tok, engine, anchor, pos)):
         return None
-    # the lent word stands at the end of the hour, with no width
-    at = right_tok[pos].char_end
-    got = past_midnight(left_tok, tuple(
-        t if t.char_start is not None else replace(t, char_start=at, char_end=at)
-        for t in _with_meridiem(right_tok, pos, am)))
-    # the end must read the hour, not the lent word alone
-    return got if got and any(lo < at <= hi for lo, hi in got[4].pieces) else None
+    start = _bare_hour_pos(left_tok, spec, _BARE_HOUR_24)
+    if start is not None:           # da "fra 22 til 2"
+        left_tok = _with_hour(left_tok, start, int(left_tok[start].value))
+    hour = int(right_tok[pos].value) % 12
+    return past_midnight(left_tok, _with_hour(right_tok, pos, hour))
 
 
 def _lone_numeral(sub):
