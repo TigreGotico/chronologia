@@ -198,6 +198,35 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
 _RU_HALF_UNITS = frozenset({"часа", "минуты", "дня", "недели"})
 
 
+# The words that no hour stands before, and the words of a time zone.  "дня"
+# after the hour is the afternoon: "на половину третьего дня" is 14:30.
+_RU_NOT_AFTER_HALF = locale_words("ru", "unit_", "month_") - {"дня"}
+_RU_ZONE = locale_words("ru", "clause_zone_word")
+
+
+def _ru_half_after_na(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Read the accusative "половину" as the clock fraction "половина" between
+    "на" and an ordinal hour: "на половину седьмого" is 6:30.  Anywhere else
+    it is the half of a thing or a length: "половину дня" is 12 hours.  An
+    hour next to a zone in words stays unread, because the zone is not read."""
+    for i in range(1, len(tokens) - 1):
+        t, hour = tokens[i], tokens[i + 1]
+        if (t.text != "половину" or tokens[i - 1].text != "на"
+                or t.break_before or hour.break_before
+                or not hour.text.endswith(("ого", "его"))):
+            continue
+        read = _read((hour,), "ru")
+        if (read is None or not read.ordinal or not 1 <= read.value <= 12
+                or i + 2 < len(tokens) and not tokens[i + 2].break_before
+                and tokens[i + 2].text in _RU_NOT_AFTER_HALF
+                or any(w.text in _RU_ZONE
+                       for w in tokens[max(0, i - 5):i + 7])):
+            continue
+        half = replace(t, text="половина", mention=None)
+        return tokens[:i] + (half,) + tokens[i + 1:]
+    return tokens
+
+
 def _split_ru_half(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """Split the Russian "пол" compounds.
 
@@ -305,7 +334,7 @@ fold_cs = make_fold("cs", pre=_glue_cs_three_quarters,
                     spelling=_cs_spelling)
 fold_hr = make_fold("hr", spelling=_hr_spelling)
 fold_pl = make_fold("pl")
-fold_ru = make_fold("ru", pre=_split_ru_half)
+fold_ru = make_fold("ru", pre=lambda t: _split_ru_half(_ru_half_after_na(t)))
 fold_sk = make_fold("sk")
 fold_sl = make_fold("sl", spelling=_sl_spelling)
 fold_uk = make_fold("uk")

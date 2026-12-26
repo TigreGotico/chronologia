@@ -1,0 +1,69 @@
+# -*- coding: utf-8 -*-
+"""The half hour after "на" and "а" in ru, uk and be.
+
+"половину" is the accusative of "половина".  Between "на" and an ordinal hour
+it is a clock, "на половину седьмого" (6:30, the half of the seventh hour);
+anywhere else it is the half of a thing ("половину третьего тома") or a length
+("половину дня").
+
+Anchor: Tuesday 2017-06-27 13:04.  Each expected value is worked out by hand.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_duration, extract_timespan
+
+ANCHOR = datetime(2017, 6, 27, 13, 4)
+
+
+@pytest.mark.parametrize("lang,text,start,rest", [
+    ("ru", "на половину седьмого утра", (28, 6, 30), "на"),
+    ("ru", "встреча на половину девятого", (27, 20, 30), "встреча на"),
+    ("ru", "столик на половину девятого вечера", (27, 20, 30), "столик на"),
+    ("ru", "поставь будильник на завтра на половину седьмого", (28, 6, 30), "поставь будильник"),
+    ("ru", "запиши на сегодня, на половину третьего дня", (27, 14, 30), "запиши"),
+    ("ru", "давай на половину двенадцатого ночи", (27, 23, 30), "давай на"),
+    ("ru", "в половине седьмого утра", (28, 6, 30), ""),
+    ("uk", "на пів на сьому ранку", (28, 6, 30), "на"),
+    ("uk", "постав будильник на пів на сьому ранку", (28, 6, 30), "постав будильник на"),
+    ("be", "на палову восьмай раніцы", (28, 7, 30), "на"),
+    ("be", "палова на сёмую", (27, 18, 30), ""),
+    ("be", "а палове восьмай раніцы", (28, 7, 30), ""),
+    # Tatoeba, CC BY 2.0 FR
+    ("be", "а палове восьмай раніцы ў нашым аддзеле міліцыі мы бачым дакументы",
+     (28, 7, 30), "ў нашым аддзеле міліцыі мы бачым дакументы"),
+])
+def test_half_hour(lang, text, start, rest):
+    r = extract_timespan(text, lang, ANCHOR)
+    assert r is not None, text
+    s = r.span.start
+    assert ((s.month, s.day, s.hour, s.minute), r.remainder) == ((6, *start), rest)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "половину шестого класса"), ("ru", "половину третьего тома"),
+    ("ru", "прочитал половину третьего тома"),
+    ("ru", "рассчитано на половину шестого класса"),
+    ("ru", "переводчику дали аванс на половину третьего тома"),
+    ("ru", "половину седьмого"), ("ru", "половину третьего дня"),
+    ("ru", "на половину пятого месяца"), ("ru", "на половину второго года"),
+    ("ru", "созвон на половину девятого утра по московскому времени"),
+    ("uk", "пів сьомого класу"),
+])
+def test_half_of_a_thing_is_no_clock(lang, text):
+    assert extract_timespan(text, lang, ANCHOR) is None
+
+
+def test_a_day_of_the_month_after_na():
+    r = extract_timespan("на половину девятого мая", "ru", ANCHOR)
+    assert (r.span.start.month, r.span.start.day, r.span.start.hour) == (5, 9, 0)
+
+
+@pytest.mark.parametrize("text,hours", [
+    ("половину дня", 12), ("на половину дня", 12), ("спал половину дня", 12),
+    ("заняло половину часа", 0.5), ("на половину часа", 0.5),
+])
+def test_half_of_a_unit_is_a_length(text, hours):
+    assert extract_timespan(text, "ru", ANCHOR) is None
+    assert extract_duration(text, "ru").duration == timedelta(hours=hours)
