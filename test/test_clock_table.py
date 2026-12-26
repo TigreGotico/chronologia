@@ -7,7 +7,7 @@
 - ``part``: ``night``, ``evening`` or ``afternoon``, the part of the day that
   the text names;
 - ``day``: the days from the anchor to the day that the text names, or empty;
-- ``open``: the hours that no ruling settles.  They have no test.  Ruling 42
+- ``open``: the hours that no ruling settles.  They have no test.  Ruling 43
   names the reason for each group;
 - ``wrong``: the hours that read wrong, as ``<issue>:<hours>`` with a space
   between two issues.  Each is a strict xfail, so the run is red when a change
@@ -44,7 +44,7 @@ BANDS = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))["night"]
 
 
 def night_half(hour, band):
-    """Ruling 42: 0 when the morning reading of ``hour`` is in the band or nearer
+    """Ruling 43: 0 when the morning reading of ``hour`` is in the band or nearer
     to it, 12 when the evening reading is.  When both are equally near, the
     dictionary band of ``tie`` picks, and None means that the file has none."""
     start, end = (int(band[key][:2]) for key in ("start", "end"))
@@ -63,7 +63,7 @@ def night_half(hour, band):
 def expected(hour, part, day, anchor, half=12):
     """The hour is in the second half of the day, but beside a night word 1 to 5
     are small hours (ruling 40) and the band picks the ``half`` for 6 to 8
-    (ruling 42).  Twelve is noon beside a word for the afternoon and the midnight
+    (ruling 43).  Twelve is noon beside a word for the afternoon and the midnight
     that ends the day beside the others.  Ruling C: with no day word, the time is
     the next one after the anchor."""
     if hour == 12:

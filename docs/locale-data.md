@@ -19,7 +19,7 @@ Each file has one job. A change to a file changes only what that file drives.
 | `<slot>.voc` | `locale/<code>/` | The surface words of one slot, one word per line. A `#` header says where the words come from. |
 | `lang.json` | `locale/<code>/` | Tokenizer options, the constructions that the language enables and their orders, calendar conventions and the number fold. |
 | `zone_cities.json` | `locale/<code>/` | The cities and the time cues that make a clock time zone-qualified. |
-| `part_of_day.json` | `locale/<code>/` | The clock hours of a night word, `start` before `end`, with the words that take them and the source. [Ruling 42](rulings.md) uses them, and `test/test_clock_table.py` checks readings against them. |
+| `part_of_day.json` | `locale/<code>/` | The clock hours of a night word, `start` before `end`, with the words that take them and the source. [Ruling 43](rulings.md) uses them, and `test/test_clock_table.py` checks readings against them. |
 | `spoken.json` | `locale/<code>/` | The writer data of [`chronologia.spoken`](spoken.md). Each key is in [the writer data](spoken.md#the-writer-data); an entry of `phrase.table` or `digits.table` takes `hour_case` (the case of the hour, which numtag spells or `phrase.hour_endings` gives) and `hour_texts` (the text at one hour). |
 | `written.json` | `locale/<code>/` | The formats of [`chronologia.written`](written.md). `tools/written_data.py` builds it from Unicode CLDR. |
 | `<code>.tab` | `holiday_data/` | The holiday rules of one jurisdiction, with their source. See [civil holidays](civil-holidays.md). |
