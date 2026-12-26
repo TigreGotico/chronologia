@@ -1,4 +1,4 @@
-"""A spoken clock time with minutes and no day period in es, ca and gl.
+"""A spoken clock time with minutes and no day period in es, ca, gl and an.
 
 The texts of the grid come from ``spoken_time``, and each expected value is
 the hour and the minute that the writer got.  Every other expected value is
@@ -67,6 +67,10 @@ def test_writer_text_reads_back(lang, style, clock, period):
 
 
 @pytest.mark.parametrize("lang,text,want", [
+    ("an", "las vintitrés trenta", (23, 30)),
+    ("an", "las catorce zero cinco", (14, 5)),
+    ("an", "la una quince", (1, 15)),
+    ("an", "a las cinco cuaranta y cinco", (5, 45)),
     ("ca", "les vint-i-tres hores i quaranta-cinc", (23, 45)),
     ("ca", "són les vint hores i cinc minuts", (20, 5)),
     ("ca", "a les vint hores i cinc minuts", (20, 5)),

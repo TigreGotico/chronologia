@@ -30,7 +30,7 @@ ANCHOR = datetime(2026, 6, 1)
 MINUTES = (0, 5, 15, 20, 30, 45)
 # The 12-hour forms carry the day period: with no period they are ambiguous.
 FORMS = (("digits", "12h", True), ("phrase", "12h", True))
-FORMS_24H = dict.fromkeys(("es", "ca", "gl"), (("digits", "24h", False),))
+FORMS_24H = dict.fromkeys(("an", "ca", "es", "gl", "it"), (("digits", "24h", False),))
 
 TAGS = sorted({tag
                for path in glob.glob(os.path.join(
