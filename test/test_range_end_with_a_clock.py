@@ -168,23 +168,22 @@ def test_a_place_before_a_comma_is_no_date_of_the_end(lang, text, day):
 
 
 @pytest.mark.parametrize("text,first,last", [
-    ("il negozio è chiuso dal 5 giugno alle 9 al 6 giugno alle 18", (6, 5), _june(6, 18, 1)),
-    ("dal 5 giugno alle 18 al 7 giugno alle 10", (6, 5), _june(7, 10, 1)),
-    ("dal 20 dicembre alle 9 al 7 gennaio alle 12", (12, 20), datetime(2027, 1, 7, 12, 1)),
-    ("da venerdì 5 giugno alle 9 a domenica 7 giugno alle 18", (6, 5), _june(7, 18, 1)),
-    ("da oggi alle 9 al 5 giugno alle 18", (6, 1), _june(5, 18, 1)),
-    ("da domani alle 9 al 5 giugno alle 18", (6, 2), _june(5, 18, 1)),
-    ("da venerdì alle 9 al 7 giugno alle 18", (6, 5), _june(7, 18, 1)),
-    ("da stasera alle 10 al 2 giugno alle 2", (6, 1), datetime(2026, 6, 3)),
-    ("da stasera alle 10 al 1 giugno alle 2", (6, 1), datetime(2026, 6, 2)),
-    ("dal 5 giugno alle 9 al 7 giugno", (6, 5), datetime(2026, 6, 8)),
+    ("il negozio è chiuso dal 5 giugno alle 9 al 6 giugno alle 18", (6, 5), (6, 6)),
+    ("dal 5 giugno alle 18 al 7 giugno alle 10", (6, 5), (6, 7)),
+    ("dal 20 dicembre alle 9 al 7 gennaio alle 12", (12, 20), (1, 7)),
+    ("da venerdì 5 giugno alle 9 a domenica 7 giugno alle 18", (6, 5), (6, 7)),
+    ("da oggi alle 9 al 5 giugno alle 18", (6, 1), (6, 5)),
+    ("da domani alle 9 al 5 giugno alle 18", (6, 2), (6, 5)),
+    ("da venerdì alle 9 al 7 giugno alle 18", (6, 5), (6, 7)),
+    ("da stasera alle 10 al 2 giugno alle 2", (6, 1), (6, 2)),
+    ("da stasera alle 10 al 1 giugno alle 2", (6, 1), (6, 1)),
+    ("dal 5 giugno alle 9 al 7 giugno", (6, 5), (6, 7)),
 ])
 def test_the_end_never_takes_the_clock_of_the_start(text, first, last):
-    # the clock of the start is #2112, and an hour behind "stasera" keeps the
-    # end on its whole day
+    # the end covers its day; its own clock is #2112
     start, end = _read(text, "it")
     assert (start.year, start.month, start.day) == (2026, *first)
-    assert end == last
+    assert end == datetime(2026 + (last < first), *last) + timedelta(days=1)
 
 
 @pytest.mark.parametrize("lang,text", [

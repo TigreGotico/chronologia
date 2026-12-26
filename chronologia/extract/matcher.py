@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from calendar import monthrange
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Dict, FrozenSet, List, Optional, Tuple
@@ -1567,11 +1568,11 @@ class ConstructionMatcher:
                         _dated_at = False
                         if _hi >= 0 and tokens[_hi].text in _art:
                             _dated_at = (tokens[_hi].dated_clock
-                                         and not slots["HOUR"].ordinal
-                                         and self._has_day(tokens, _hi - 1))
+                                         and not slots["HOUR"].ordinal)
                             _hi -= 1
                         if (_hi >= 0 and tokens[_hi].text in self.spec.months
-                                and not _dated_at):
+                                and not (_dated_at
+                                         and self._has_day(tokens, _hi))):
                             continue
                     # A bare-hour clock immediately after an article-less "at" is not
                     # a licensed clock time in a language that always names the hour
@@ -1708,12 +1709,14 @@ class ConstructionMatcher:
         return True
 
     def _has_day(self, tokens: Tuple[Token, ...], month: int) -> bool:
-        """Whether a day of the month leads ``tokens[month]``: "5 giugno", "5
-        di giugno"."""
+        """Whether a day that the month has leads ``tokens[month]``: "5
+        giugno", "5 di giugno", but not "31 giugno"."""
         i = month - 1
         if i >= 0 and tokens[i].text in self.spec.connectors.get("of", ()):
             i -= 1
-        return i >= 0 and tokens[i].is_number and 1 <= tokens[i].value <= 31
+        # a leap year, for 29 February
+        days = monthrange(2024, self.spec.months[tokens[month].text])[1]
+        return i >= 0 and tokens[i].is_number and 1 <= tokens[i].value <= days
 
     def _part_of_day_hour(self, tokens: Tuple[Token, ...], start: int,
                           end: int, hour: int, part: Token) -> bool:

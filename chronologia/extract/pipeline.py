@@ -25,7 +25,7 @@ from typing import List, Optional, Tuple
 
 from numtag import Kind
 
-from chronologia.extract.matcher import _CLOCK, _bind
+from chronologia.extract.matcher import _bind
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
@@ -453,40 +453,48 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     if any(t.text in spec.zone_words for t in tokens):
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(tokens, text, spec.number_lang or spec.lang)
-    return _mark_dated_clocks(tokens, spec) if spec.dated_at else tokens
+    return _mark_dated_clocks(tokens, text, spec) if spec.dated_at else tokens
 
 
-def _mark_dated_clocks(tokens: Tuple[Token, ...],
+def _mark_dated_clocks(tokens: Tuple[Token, ...], text: str,
                        spec: LangSpec) -> Tuple[Token, ...]:
-    """Mark each word such as "alle" right after a month or a day word.
+    """Mark the "alle" of "il 5 giugno alle 9" when that date is the only time
+    in the text.
 
-    None is marked in a text with an hour elsewhere: "visite dalle 10 alle 12 e
-    concerto il 5 giugno alle 21".  "dopo il 5 giugno alle 9" has no mark
-    either: a clock after "dopo" has no reading."""
-    days = spec.months.keys() | spec.weekdays.keys() | spec.named_days.keys()
-    hour_words = (spec.dated_at | spec.hour_leads
-                  | spec.connectors.get("oclock", frozenset()))
+    Beside another day, hour, part of the day or range word the hour can belong
+    to either, and a range reads the marked date as its end."""
+    from chronologia.extract.timespan import _timespan_engine
+
+    of = spec.connectors.get("of", frozenset())
+    ranges = spec.hour_leads.union(
+        *(spec.connectors.get(k, ()) for k in ("from", "between", "after")))
+    spots = [i for i in range(2, len(tokens) - 1)
+             if tokens[i].text in spec.dated_at
+             and tokens[i - 1].text in spec.months]
+    # "3/6" can be a day that has no reading of its own
+    if len(spots) != 1 or any(t.text in ranges or "/" in t.text
+                              for i, t in enumerate(tokens) if i != spots[0]):
+        return tokens
+    at = spots[0]
+    start, end = at - 2, at + 2
+    if tokens[start].text in of:
+        start -= 1
+    if start > 0 and tokens[start - 1].text in spec.weekdays:
+        start -= 1
+    if end < len(tokens) and tokens[end].text in of:
+        end += 1
+    if end < len(tokens) and tokens[end].text in spec.meridiems:
+        end += 1
     # the "a" of "alla 3a edizione" is written onto its number
-    glued = {i for i in range(2, len(tokens))
-             if tokens[i].char_start == tokens[i - 1].char_end}
-    dated = {i for i in range(1, len(tokens))
-             if tokens[i].text in spec.dated_at and tokens[i - 1].text in days
-             and i + 2 not in glued}
-    for i, t in enumerate(tokens):
-        after = tokens[i + 1] if i + 1 < len(tokens) else None
-        # "tra le 10 e le 12"
-        between = (i and t.text in spec.clock_articles and tokens[i - 1].text
-                   in spec.connectors.get("between", ()))
-        if (t.text in spec.connectors.get("after", ())
-                or t.text in spec.clock_landmarks
-                or t.text in spec.clock_fractions
-                or _CLOCK.fullmatch(t.text)
-                or i not in dated and (between or t.text in hour_words)
-                and after is not None
-                and (after.is_number or after.mention is not None)):
-            return tokens
-    return tuple(replace(t, dated_clock=i in dated)
-                 for i, t in enumerate(tokens))
+    elif (at + 2 < len(tokens)
+          and tokens[at + 2].char_start == tokens[at + 1].char_end):
+        return tokens
+    matcher = _timespan_engine(spec.lang).matcher
+    if any(matcher.match(fold_tokens(rest, spec, text))
+           for rest in (tokens[:start], tokens[end:])):
+        return tokens
+    return (*tokens[:at], replace(tokens[at], dated_clock=True),
+            *tokens[at + 1:])
 
 
 def _is_a_numeral_one(tok: Token, hook) -> bool:
