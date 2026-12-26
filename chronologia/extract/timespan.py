@@ -5366,8 +5366,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                 evening_or_night_word(spec, word)
                 and hour >= 12 + spec.conventions.night_pm_floor)
 
+    def _past_night(part):
+        # "last night", ro "noaptea trecută"
+        return (part.slots["DAYPART"].text in spec.daypart_yesterday_words
+                or any(spec.rel_markers.get(t.text, 0) < 0 for t in
+                       tokens[max(part.span[0] - 1, 0):part.span[1] + 1]))
+
     # "at 7:03 tomorrow evening": the day part names the half of the day for
-    # the clock across the date between them.
+    # the clock across the date between them.  A night with a day of its own
+    # ("last night", "tonight") does not.
     _clock_date_daypart = (
         len(clocks) == 1 and len(dayparts) == 1 and len(eff_dates) == 1
         and clocks[0][0].slots.get("MERIDIEM") is None
@@ -5375,13 +5382,18 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         and eff_dates[0][0].span[1] <= dayparts[0][0].span[0]
         and _adjacent(clocks[0][0], eff_dates[0][0])
         and _adjacent(eff_dates[0][0], dayparts[0][0])
+        and "REL_MARKER" not in dayparts[0][0].slots
+        and not _names_part_of_today(
+            tokens[dayparts[0][0].span[0] - 1:dayparts[0][0].span[1]], spec)
         and not tokens[eff_dates[0][0].span[0]].break_before
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_date_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
         _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
                                         _word, False, False, anchor, True)
-        _clock_date_daypart = any(_part_reach(_joined, _word))
+        _held, _evening = _part_reach(_joined, _word)
+        _clock_date_daypart = _held or (
+            _evening and not _past_night(dayparts[0][0]))
     # The night word belongs to the clock: "um elf Uhr in der Nacht", or a night
     # with a day of its own right before the clock ("vannacht om 11 uur",
     # "heute Nacht um 11").  "Gute Nacht" and "eine Nacht" name no such night.
@@ -5472,11 +5484,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         force_today = dp_is_this or dp_is_today_word
         # the small hours of a past or a dated night have no day here: "last
         # night at 2 am", "the night of june 3 at 1 am", ro "noaptea trecută"
-        past_night = dp_word in spec.daypart_yesterday_words or any(
-            spec.rel_markers.get(t.text, 0) < 0
-            for t in tokens[max(dp_match.span[0] - 1, 0):dp_match.span[1] + 1])
         small_hours = (
-            not past_night
+            not _past_night(dp_match)
             and all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates))
         merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,

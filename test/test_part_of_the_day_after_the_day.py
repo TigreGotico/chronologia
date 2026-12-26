@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_timespan, extract_timespans
 
 NOON = datetime(2017, 6, 27, 13, 4)
 
@@ -84,3 +84,58 @@ def test_the_word_after_the_day_gives_the_half_of_the_day(lang, text, day, hour,
 ])
 def test_the_night_of_the_next_clause_stays_out(lang, text, left):
     assert read(lang, text) == (datetime(2017, 6, 30, 11), left)
+
+
+# No punctuation, as speech recognition gives it: the night belongs to the next
+# clause and has a day of its own.
+@pytest.mark.parametrize("lang,text,day,hour", [
+    ("en", "call me at 7 tomorrow tonight I'm busy", 28, 7),
+    ("en", "wake me up at 7 tomorrow last night I overslept", 28, 7),
+    ("en", "call me at 10 on Friday this evening I'm busy", 30, 10),
+    ("en", "at 10 tomorrow tonight we rest", 28, 10),
+    ("de", "weck mich um 9 Uhr am Freitag letzte Nacht war schlecht", 30, 9),
+    ("nl", "wek me om 9 uur morgen vannacht slaap ik slecht", 28, 9),
+    ("nl", "bel me om 7 uur morgen vanavond ben ik weg", 28, 7),
+    ("fr", "réveille-moi à 9 heures demain cette nuit je travaille", 28, 9),
+    ("fr", "réveille-moi à 9 heures demain la nuit dernière j'ai mal dormi",
+     28, 9),
+    ("it", "svegliami alle 9 venerdì questa notte lavoro", 30, 9),
+    ("it", "svegliami alle 9 domani la notte scorsa ho dormito male", 28, 9),
+    ("es", "despiértame a las 7 mañana esta noche salgo", 28, 7),
+    ("pt", "acorda-me às 7 amanhã esta noite saio", 28, 7),
+    ("ro", "trezește-mă la ora 7 vineri noaptea trecută am dormit prost",
+     30, 7),
+    ("pl", "obudź mnie o 9 jutro tej nocy nie śpię", 28, 9),
+    ("tr", "saat 9 yarın bu gece uyuyamam", 28, 9),
+    ("sv", "väck mig klockan 9 i morgon i natt jobbar jag", 28, 9),
+    ("da", "væk mig klokken 9 i morgen i nat arbejder jeg", 28, 9),
+    ("nb", "vekk meg klokka 9 i morgen i natt jobber jeg", 28, 9),
+    ("nn", "vekk meg klokka 9 i morgon i natt jobbar eg", 28, 9),
+    ("bg", "събуди ме в 9 утре тази вечер работя", 28, 9),
+    # a greeting names no night
+    ("en", "wake me up at 7 tomorrow good night", 28, 7),
+    ("ro", "trezește-mă la ora 7 mâine noapte bună", 28, 7),
+    ("ro", "ne vedem la ora 10 mâine seară bună", 28, 10),
+    ("fa", "ساعت 6 فردا شب بخیر", 28, 6),
+])
+def test_a_night_with_a_day_of_its_own_stays_out(lang, text, day, hour):
+    start = datetime(2017, 6, day, hour)
+    assert read(lang, text)[0] == start
+    assert extract_timespans(text, lang, NOON)[0].span.start.datetime() == start
+
+
+@pytest.mark.parametrize("lang,text,hour", [
+    ("en", "at 7 tomorrow at night", 19), ("ro", "la 7 mâine noaptea", 19),
+    ("de", "um 11 Uhr morgen nachts", 23)])
+def test_both_readers_join_the_night_word(lang, text, hour):
+    start = datetime(2017, 6, 28, hour)
+    assert read(lang, text)[0] == start
+    assert [m.span.start.datetime()
+            for m in extract_timespans(text, lang, NOON)] == [start]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ro", "noapte bună"), ("ro", "seară bună"), ("fa", "شب بخیر")])
+def test_a_greeting_alone_names_no_time(lang, text):
+    assert extract_timespan(text, lang, NOON) is None
+    assert extract_timespans(text, lang, NOON) == []
