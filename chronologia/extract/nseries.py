@@ -1758,6 +1758,8 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
             if hit is None:
                 continue
             i, c = hit
+            if i > lo_bound and tokens[i - 1].text in ats:
+                i -= 1              # tr "saat 9 ile 17 arasında"
             rec = _replace(rec, byhour=(c.hour,),
                            byminute=((c.minute,) if c.minute else ()))
             return rec, consumed | set(range(i, marker_end))
