@@ -54,7 +54,7 @@ Every value handed between stations is a **frozen dataclass** (from `chronologia
 
 Digit runs become numeric tokens. Everything else is language-neutral. Three per-language switches (`split_contractions`, `ordinal_dot`, `dotted_date`) come from `lang.json`.
 
-**2. Normaliser** (`normaliser.py`). `Token → Token`, closed-class morphology only: a lemma map (`tygodni → tydzien`) then rule-based suffix stripping. Numbers pass through untouched. Only `text` changes, `raw` is preserved.
+**2. Normaliser** (`normaliser.py`). `Token → Token`, closed-class morphology only: a lemma map (`tygodni → tydzien`). Numbers pass through untouched. Only `text` changes, `raw` is preserved.
 
 **3. The number fold** (the `number_fold` object of `lang.json`). The tokenizer only sees *digit* numbers, but people write "the twenty fifth" and "the third week". This pass folds each spelled number into one digit token, so a `DAY`/`YEAR`/`ORD` slot binds the same whether the writer typed `5` or `five`.
 

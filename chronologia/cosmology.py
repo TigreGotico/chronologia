@@ -30,12 +30,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Dict, Union
 
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.eras import (EraCounting, HEAT_DEATH_YEAR, _BP_UNITS,
-                              _astrodate_years_before_present)
+                              _astrodate_years_before_present, _decimal)
 from chronologia.periods import NamedPeriod
 
 __all__ = [
@@ -146,15 +146,7 @@ def resolve_cosmic(years_since_big_bang: Union[int, float, str, Decimal],
     if unit not in _BP_UNITS:
         raise ValueError(f"unknown cosmic unit {unit!r}; expected one of "
                          f"{sorted(_BP_UNITS)}")
-    try:
-        dval = Decimal(str(years_since_big_bang))
-    except InvalidOperation as exc:
-        raise ValueError(
-            f"invalid cosmic value {years_since_big_bang!r}: not a number"
-        ) from exc
-    if not dval.is_finite():
-        raise ValueError(
-            f"invalid cosmic value {years_since_big_bang!r}: must be finite")
+    dval = _decimal(years_since_big_bang, "cosmic")
     if dval < 0:
         # "years since the Big Bang" starts at t = 0; a negative value would
         # place the date before the Big Bang itself.  Reject it, mirroring the
@@ -256,6 +248,10 @@ def _simpson_lookback_integral(z: float, Om: float, Ol: float, n: int) -> float:
     return total * h / 3.0
 
 
+#: The largest redshift the integral reads.  The cube of a larger one does not
+#: fit a float, and the lookback time is the age of the universe long before.
+MAX_REDSHIFT = 1e100
+
 #: Convergence tolerance for the adaptive lookback quadrature, in Gyr.
 _INTEGRAL_TOL_GYR = 1e-6
 
@@ -279,10 +275,11 @@ def lookback_gyr(z: float, cosmology: Union[str, CosmologyParams] = "planck2018"
     neglected, so at very high z the model over-counts the early universe (see
     the z→∞ note on :func:`lookback_time`).
 
-    :raises ValueError: ``z`` is negative, or ``cosmology`` is unknown.
+    :raises ValueError: ``z`` is negative or over :data:`MAX_REDSHIFT`, or
+        ``cosmology`` is unknown.
     """
-    if z < 0:
-        raise ValueError(f"redshift z must be >= 0, got {z}")
+    if not 0 <= z <= MAX_REDSHIFT:
+        raise ValueError(f"redshift z must be 0..{MAX_REDSHIFT:g}, got {z}")
     cosmo = _get_cosmology(cosmology)
     if z == 0:
         return 0.0
@@ -347,7 +344,7 @@ def lookback_time(z: Union[int, float, str, Decimal],
 
     :raises ValueError: ``z`` is negative, or ``cosmology`` is unknown.
     """
-    dz = Decimal(str(z))
+    dz = _decimal(z, "redshift")
     zf = float(dz)
     cosmo = _get_cosmology(cosmology)
     lb = lookback_gyr(zf, cosmo)

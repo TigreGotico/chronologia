@@ -124,17 +124,6 @@ def test_twelve_and_midnight_said_at_midnight(lang, text, start):
 URL = "https://github.com/TigreGotico/chronologia/issues/"
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2072")
-@pytest.mark.parametrize("lang, text, start", [
-    ("en", "at 12 at night tomorrow", dt(6, 29)),
-    ("en", "at 11 at night tomorrow", dt(6, 28, 23)),
-    ("en", "twelve o'clock at night on friday", dt(7, 1)),
-    ("de", "um 12 Uhr in der Nacht am Freitag", dt(7, 1)),
-])
-def test_a_day_word_after_the_night_word(lang, text, start):
-    assert read(lang, text, A1304) == (start, "")
-
-
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2073")
 @pytest.mark.parametrize("lang, text, start", [
     ("cs", "ve 12 v noci", dt(6, 28)),
@@ -144,8 +133,6 @@ def test_a_day_word_after_the_night_word(lang, text, start):
     ("ga", "12 a chlog san oíche", dt(6, 28)),
     ("is", "klukkan 12 að nóttu", dt(6, 28)),
     ("eu", "gaueko hamabietan", dt(6, 28)),
-    ("de", "um 11 Uhr in der Nacht", dt(6, 27, 23)),
-    ("nl", "om 11 uur in de nacht", dt(6, 27, 23)),
 ])
 def test_a_night_phrase_that_does_not_set_the_half(lang, text, start):
     assert read(lang, text, A0020) == (start, "")

@@ -1,7 +1,7 @@
 """The change gate: what does a tree read that is different, and which marks pass.
 
     python scripts/gate.py                      # readings, then marks
-    python scripts/gate.py readings [--write]
+    python scripts/gate.py readings [--write] [--lang LANG]
     python scripts/gate.py marks [pytest options]
 
 ``readings`` reads each sentence of ``test/probes/readings/<lang>.tsv`` and
@@ -33,7 +33,7 @@ def result(row):
     return f"{row['start']}/{row['end']} | {row['remainder']}"
 
 
-def readings(write):
+def readings(write, langs=None):
     # chronologia comes from --tree and is imported first; crossview from here.
     from chronologia import extract_timespan
     sys.path.insert(0, str(ROOT))
@@ -41,7 +41,10 @@ def readings(write):
 
     base, head, raised, total = [], [], [], 0
     for path in sorted(PROBES.glob("*.tsv")):
-        lang, rows = path.stem, load(path)
+        lang = path.stem
+        if langs and lang not in langs:
+            continue
+        rows = load(path)
         total += len(rows)
         lines = ["\t".join(COLUMNS)]
         for row in rows:
@@ -83,6 +86,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("part", nargs="?", choices=("readings", "marks"))
     parser.add_argument("--write", action="store_true", help="record the current readings")
+    parser.add_argument("--lang", action="append", help="read this locale only; repeat for more")
     parser.add_argument("--tree", type=Path, default=ROOT, help="checkout to test")
     args, options = parser.parse_known_args()
     if options and args.part != "marks":
@@ -95,7 +99,7 @@ def main():
         sys.exit(f"{chronologia.__file__} is not under the tree {tree}")
     if args.part != "marks":
         print(f"reading with {chronologia.__file__}, numtag {version('numtag')}")
-        code = readings(args.write)
+        code = readings(args.write, args.lang)
     if args.part != "readings":
         code = marks(tree, options) or code
     sys.exit(code)

@@ -26,13 +26,16 @@ NO_DATE = [
     ("en", "it may be late", MAY_ANCHOR),
     ("en-US", "it may second guess", MAY_ANCHOR),
     ("en-US", "i may third that", MAY_ANCHOR),
-    ("nb", "hei hvordan går det", ANCHOR),
-    ("nn", "hei korleis går det", ANCHOR),
 ]
 
 
-def test_da_gaar_without_i_is_the_verb():
-    assert extract_timespan("Hvornår går det løs med at regne?", "da", ANCHOR) is None
+@pytest.mark.parametrize("lang,text", [
+    ("da", "Hvornår går det løs med at regne?"),
+    ("nb", "hei hvordan går det"),
+    ("nn", "hei korleis går det"),
+])
+def test_gaar_without_i_is_the_verb(lang, text):
+    assert extract_timespan(text, lang, ANCHOR) is None
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)

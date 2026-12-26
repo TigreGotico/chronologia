@@ -885,6 +885,19 @@ def _length(count: int, unit: str, tag: str, rules: dict) -> str:
     return pattern.replace("{0}", number)
 
 
+def _seconds(length: Union[int, float, timedelta]) -> Union[int, float]:
+    """``length`` in seconds.  A length that fits no float is a ``ValueError``."""
+    if isinstance(length, timedelta):
+        return length.total_seconds()
+    try:
+        finite = math.isfinite(length)
+    except OverflowError:
+        raise ValueError("not a length of time: an integer over the largest float") from None
+    if not finite:
+        raise ValueError(f"not a length of time: {length}")
+    return length
+
+
 def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
                     speech: bool = True) -> str:
     """A length of time: "two minutes forty-three seconds", or "2:43" with
@@ -893,10 +906,7 @@ def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
     The words give the size of the length only: the sentence around them says
     its direction.  The display form of a negative length starts with "-".
     """
-    if isinstance(seconds, timedelta):
-        seconds = seconds.total_seconds()
-    if not math.isfinite(seconds):
-        raise ValueError(f"not a length of time: {seconds}")
+    seconds = _seconds(seconds)
     rules, base = _rules(tag, "duration")
     if "duration" not in rules:
         raise UnsupportedForm(tag, "duration", "this language")

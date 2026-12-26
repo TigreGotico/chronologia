@@ -2042,6 +2042,10 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
         for marker in _marker_runs(tokens, surfaces, consumed):
             if surfaces is ctx.until_words and marker[0] in range_words:
                 continue
+            # nb "for å høre" is "in order to hear", not "before"
+            if (surfaces is ctx.before_words and marker[1] < len(tokens)
+                    and tokens[marker[1]].text in ctx.infinitive_words):
+                continue
             got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
                                  grounder)
             if got is not None:
@@ -2346,6 +2350,7 @@ class _RecurCtx:
     #: <holiday>" is also an open range ending at the holiday).  See
     #: :func:`_apply_bounds`.
     before_words: set = frozenset()
+    infinitive_words: set = frozenset()
     for_words: set = frozenset()
     at_words: set = frozenset()
     weekend_word: set = frozenset()
@@ -2443,6 +2448,7 @@ def _recur_ctx(text, lang, anchor):
         rel_markers=spec.rel_markers,
         until_words=set(C.get("until", ())),
         before_words=set(C.get("before", ())),
+        infinitive_words=spec.infinitive_words,
         for_words=set(C.get("recur_for", ())),
         at_words=set(C.get("at", ())),
         weekend_word=set(C.get("weekend", ())),
@@ -3270,8 +3276,8 @@ def _recur_every(ctx):
             # interval reading ("every other weekday").
             if width > 1 and (interval != 1 or num_val is not None):
                 return None, frozenset()
-            byday = tuple((None, k) for k in range(5))
-            return _build_every("weekly", byday=byday, **iv), set(range(i, j + width))
+            return (_build_every("weekly", byday=_workweek(ctx.spec), **iv),
+                    set(range(i, j + width)))
         # the sibling class noun: "every weekend" is the very same determiner
         # plus class-noun frame as "every weekday", and reads the same way.
         # The days come from the locale's own weekend convention, not from a
@@ -3585,7 +3591,7 @@ def _recur_freq_word(ctx):
             continue
         byday = None
         if tok.text in ctx.weekday_word:
-            byday = tuple((None, k) for k in range(5))  # MO..FR
+            byday = _workweek(ctx.spec)
         # The on-word of de, fr, es and pt holds the singular article ("am",
         # "le", "el"), so "el fin de semana" names one weekend, as nl
         # "op weekend" does.

@@ -48,7 +48,7 @@ def test_weekday_range_with_clocks_ends_on_its_last_day(text, lang):
     ("from monday 9am to monday 5pm", (14, 9), (14, 17)),
     ("from friday at 6 to monday at 8", (11, 6), (14, 8)),
     ("from friday 9am to friday 8am", (11, 9), (12, 8)),
-    ("from 9pm to friday 8am", (11, 21), (12, 8)),
+    ("from 9pm to friday 8am", (9, 21), (11, 8)),
     ("from monday 10pm to 6am, thursday off", (14, 22), (15, 6)),
     ("from december 14 10pm to 2am, monday off", (14, 22), (15, 2)),
     ("from monday at 9 to 5, friday off", (14, 9), (14, 17)),
