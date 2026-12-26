@@ -22,7 +22,7 @@ import pytest
 
 from chronologia.astrodate import BASIS_RECONSTRUCTED
 
-from ._corpus import ANCHOR, AstroDate, parse, span  # noqa: F401
+from ._corpus import nomatch, ANCHOR, AstroDate, parse, span  # noqa: F401
 
 
 def _band(text, start, end):
@@ -71,3 +71,8 @@ def test_adversarial_never_raises(text):
     result. What must never happen is an exception escaping the parser.
     """
     parse(text)
+
+
+def test_a_small_hour_of_last_night_has_no_reading():
+    # the 02:00 of the past night, never of the coming one
+    nomatch("noaptea trecută la 2 dimineața")

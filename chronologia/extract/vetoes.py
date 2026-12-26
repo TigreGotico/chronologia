@@ -1278,7 +1278,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     Some date words are homographs of a more frequent word: pt "verão" is
     also "they will see", sv "vår" is also "our".  Alone, such a word takes
     its frequent sense.  A cue keeps the date sense: a connector right before
-    it (a preposition, a demonstrative, an article), a relative marker right
+    it (a preposition, a demonstrative, an article, not "and"), a relative marker right
     after it ("vara trecută"), a word from ``marker_homograph_cue.voc`` on
     either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
     ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
@@ -1296,7 +1296,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     if b > 0:
         prev = tokens[b - 1]
         if prev.is_number or any(prev.text in v for k, v in spec.connectors.items()
-                                 if k not in ("homograph", "landmark_cue",
+                                 if k not in ("and", "homograph", "landmark_cue",
                                               "day_count_only")
                                  and not k.startswith("cued_day")):
             return False
@@ -1643,6 +1643,18 @@ def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
                 not in ("year", "month")))
 
 
+def part_of_day_clock(tokens, match, spec) -> bool:
+    """A clock after "на", "к" or "около": "на 6 вечера", or with a half that
+    the fold put in the form of the word list: "на половину седьмого"."""
+    leads = frozenset().union(*(spec.connectors.get(k, ())
+                                for k in ("na", "by", "hour_approx")))
+    return (bool(spec.counted_meridiems)
+            and match.construction == "clock_time"
+            and (tokens[match.span[0]].text in leads
+                 or any(t.text in spec.clock_fractions and t.text != t.raw
+                        for t in tokens[match.span[0]:match.span[0] + 2])))
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1676,6 +1688,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _persistive_today_veto(tokens, match, spec)
             or _persistive_until_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
+            # "с понедельника до пятницы на 7 утра" does not end at 7
+            or (endpoint and part_of_day_clock(tokens, match, spec))
             or _interjection_weekday_veto(tokens, match, spec)
             or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)

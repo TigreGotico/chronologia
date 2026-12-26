@@ -416,6 +416,8 @@ _LANGUAGES: List[DayPart] = [
     _p("afternoon", (12, 0), (18, 0), "sq", _cldr("sq")),
     _p("evening", (18, 0), (0, 0), "sq", _cldr("sq")),
     _p("night", (0, 0), (4, 0), "sq", _cldr("sq")),
+    # "sonte": evening1 and the night1 that follows it
+    _p("tonight", (18, 0), (4, 0), "sq", _cldr("sq")),
     # hy: same shape as is/lt -- the evening runs to midnight and the night is
     # the small hours.
     _p("morning", (6, 0), (12, 0), "hy", _cldr("hy")),
