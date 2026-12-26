@@ -96,6 +96,8 @@ def test_forms_of_the_day_part(text, when):
     ("në orën 8 të natës", (6, 27, 20)),
     ("në orën 11 të natës", (6, 27, 23)),
     ("në orën 12 të natës", (6, 28, 0)),
+    ("në orën 3 natën", (6, 28, 3)),
+    ("nesër në orën 11 natën", (6, 28, 23)),
 ])
 def test_an_hour_at_night_reads_as_with_the_nominative(text, when):
     assert start(text).datetime() == datetime(2017, *when)
@@ -158,6 +160,9 @@ def test_this_morning_and_this_evening_are_their_bands(text, first, last):
     ("në orën tetë këtë mbrëmje", (6, 27, 20)),
     ("këtë mbrëmje në orën tetë", (6, 27, 20)),
     ("këtë mëngjes në orën tetë", (6, 27, 8)),
+    ("ora 8 këtë mëngjes", (6, 27, 8)),
+    ("në orën 2 këtë natë", (6, 28, 2)),
+    ("në orën nëntë këtë natë", (6, 27, 21)),
     ("sonte në orën 2 të natës", (6, 28, 2)),
     ("sonte në dy të natës", (6, 28, 2)),
 ])
@@ -168,6 +173,7 @@ def test_a_part_of_today_beside_the_hour(text, when):
 
 @pytest.mark.parametrize("text", [
     "natën e mirë",
+    "këtë natë të Krishtlindjes",
     "një natë",
     "lexo audiolibrin një natë pa hënë",
     "si është një natë në tiranë",

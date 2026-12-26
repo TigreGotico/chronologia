@@ -5305,9 +5305,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         force_today = dp_is_this or dp_is_today_word
         # the small hours of a past or a dated night have no day here: "last
         # night at 2 am", "the night of june 3 at 1 am"
-        past_night = (dp_word in spec.daypart_yesterday_words
-                      or dp_rel_tok is not None
-                      and spec.rel_markers.get(dp_rel_tok.text, 0) < 0)
+        # "last night", ro "noaptea trecută"
+        past_night = dp_word in spec.daypart_yesterday_words or any(
+            spec.rel_markers.get(t.text, 0) < 0
+            for t in tokens[max(dp_match.span[0] - 1, 0):dp_match.span[1] + 1])
         small_hours = (
             not past_night
             and all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates))
