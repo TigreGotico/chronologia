@@ -865,9 +865,9 @@ womens_day      | eu | emakume langilearen nazioarteko eguna ;; emakume langilea
 # kab: "tawwurt n useggas amaynut" (New Year's Day), "lɛid abesṭuḥ" and
 # "lɛid amecṭuḥ" (Eid al-Fitr), "nuwil" (Christmas): native answer,
 # chronologia#1489 (comment 7218700864).
-new_year        | kab | aseggas amaynut ;; tawwurt n useggas amaynut
+new_year        | kab | aseggas amaynut ;; tawwurt n useggas amaynut ;; ixef n useggas amaynut
 eid_al_fitr     | kab | lɛid ameẓyan ;; lɛid abesṭuḥ ;; lɛid amecṭuḥ
-eid_al_adha     | kab | lɛid ameqqran
+eid_al_adha     | kab | lɛid ameqqran ;; lɛid ameqran
 ramadan         | kab | remṭan
 islamic_new_year| kab | aseggas ahiǧri
 christmas       | kab | nuwil

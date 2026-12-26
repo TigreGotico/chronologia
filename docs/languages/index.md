@@ -36,7 +36,7 @@ A source named on these pages was consulted directly. Author and year appear whe
 
 ## How numbers are read
 
-numtag reads the spelled numbers of the locales in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. chronologia keeps no number words for them. The other locales read numbers with their own `numfold_*` module in `chronologia/extract/`. The Numbers column of the table names the reader of each tag. The tags `pt-BR`, `fr-BE` and `fr-CH` read numbers with a regional numtag lexicon.
+numtag reads the spelled numbers of the locales in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. chronologia keeps no number words for them. The other locales read numbers with their own `numfold_*` module in `chronologia/extract/`. Latvian and Lithuanian keep their own number words: the shared rule of `numlayer.py` has no place for an ordinal that ranks the noun after it, or for a clock pair such as `be penkių trys` (five to three). The Numbers column of the table names the reader of each tag. The tags `pt-BR`, `fr-BE` and `fr-CH` read numbers with a regional numtag lexicon.
 
 ## Support table
 
@@ -124,7 +124,7 @@ python tools/language_support.py write
 | [Serbian](sr.md) | sr | sr | numfold_slavic | yes | yes | partial | partial | partial | partial | no | no | no |
 | [Slovak](sk.md) | sk | sk | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Slovenian](sl.md) | sl | sl | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Swahili](sw.md) | sw | sw | numfold_bantu | yes | yes | yes | yes | partial | partial | no | no | not measured |
+| [Swahili](sw.md) | sw | sw | numtag | yes | yes | yes | yes | partial | partial | no | no | not measured |
 | [Swedish](sv.md) | sv | sv | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Tamil](ta.md) | ta | ta | numfold_dravidian | yes | yes | partial | yes | no | partial | no | no | not measured |
 | [Thai](th.md) | th | th | numfold_thai | yes | yes | partial | yes | partial | partial | no | no | not measured |
