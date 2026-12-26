@@ -1,5 +1,6 @@
-# The words that end a time zone: "за київським часом", "за Києвом",
-# "за Гринвічем".  An hour next to them is no local time.
+# The words of a time zone up to three words behind one of
+# clause_zone_lead.voc: "за київським часом", "у часовому поясі Києва".
 часом
+поясі
 києвом
 гринвічем

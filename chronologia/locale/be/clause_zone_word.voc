@@ -1,5 +1,6 @@
-# The words that end a time zone: "па мінскім часе", "па Мінску", "па
-# Грынвічы".  An hour next to them is no local time.
+# The words of a time zone up to three words behind one of
+# clause_zone_lead.voc: "па мінскім часе", "у часавым поясе Мінска".
 часе
+поясе
 мінску
 грынвічы

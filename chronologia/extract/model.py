@@ -526,10 +526,12 @@ class LangSpec:
     # For an hour after a preposition that is no clock preposition ("на 6
     # утра"): the parts of the day that two, three and four count ("на 3 дня"
     # is three days), the endings of an hour said as an ordinal ("на шосту
-    # ранку"), and the words of a time zone ("по московскому времени").
+    # ранку"), and the preposition and the words of a time zone ("по
+    # московскому времени", "по Киеву").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
+    zone_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
