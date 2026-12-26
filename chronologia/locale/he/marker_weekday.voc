@@ -1,0 +1,11 @@
+# The working day of the locale: the week without its two weekend days
+# (docs/rulings.md, 39). Hebrew Wikipedia, "סוף שבוע": "וכן בישראל, סוף השבוע
+# הוא בימי שישי ושבת". CLDR 47 weekData gives IL the weekend Friday to Saturday.
+# "יום חול" is another set of days: Hebrew Wikipedia, "יום חול": "יום שאינו שבת,
+# חג, או חול המועד", so six days with Friday among them. It is not listed here.
+יום עבודה
+ימי עבודה
+ימי העבודה
+יום עסקים
+ימי עסקים
+ימי העסקים
