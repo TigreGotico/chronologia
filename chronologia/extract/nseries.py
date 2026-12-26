@@ -614,6 +614,15 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         return (hour.index > 1 and tokens[hour.index - 1].text in spec.clock_dirs
                 and tokens[hour.index - 2].text in spec.clock_fractions)
 
+    def _hour_before_fraction(number, fraction):
+        # "a las cinco, media hora" is half an hour, and "a las cinco media
+        # hora" too: only a part of the unit ("tres cuartos") is a count of
+        # the fraction after a clock word.
+        return fraction.break_before or (
+            number.value * fracs[fraction.text] >= 1
+            and number.index > 0
+            and tokens[number.index - 1].text in at_words)
+
     list_words = and_words | {"-", "\u2013"} | {
         words[0] for words in _conn_surfaces(spec, "to", _RANGE_TO)
         if len(words) == 1}
@@ -751,6 +760,9 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 # a fraction word right after the count multiplies it: "three
                 # quarters (of an hour)", "eine viertel stunde" (a quarter hour)
                 if count is not None and j < n and tokens[j].text in fracs:
+                    if _hour_before_fraction(count_tok, tokens[j]):
+                        i = j
+                        continue
                     count, j = count * fracs[tokens[j].text], j + 1
             elif tokens[j].text in fracs:
                 if _of_a_clock(j):

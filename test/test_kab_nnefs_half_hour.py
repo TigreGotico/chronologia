@@ -7,14 +7,9 @@ seven is 19:30.
 """
 from datetime import datetime
 
-import pytest
-
 from chronologia import extract_timespan
 
-ISSUE = "https://github.com/TigreGotico/chronologia/issues/1021"
 
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
 def test_sebea_u_nnefs_is_half_past_seven():
     found = extract_timespan(
         "sbedd-iyi-d alarme ɣef sebɛa u nnefṣ", "kab",
