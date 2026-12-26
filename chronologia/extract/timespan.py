@@ -1346,11 +1346,17 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         # "at" word back when the sentence is one range: one hour at each end,
         # and a date at one of them or both.  An hour with no day stays bare.
         left, right = tokens[lead_at + lead:p], tokens[p + k:]
-        if (not lead or any(t.text in spec.hour_leads for t in left + right)
+        led = lead and _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
+        if (not lead or led == left
+                or any(t.text in spec.hour_leads for t in left + right)
                 or not any(ep and names_date(side, ep[5], ep[0])
                            for side, ep in ((left, endpoint(left)),
                                             (right, endpoint(right))))):
             return left, right
+        if any(_is_day_word(t, spec) or t.text in spec.named_days
+               for t in left):
+            left = led
+        return left, _with_hour_lead(tokens[p + k - 1], right, spec)
         led = _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
         if led != left:
             right = _with_hour_lead(tokens[p + k - 1], right, spec)
@@ -2295,16 +2301,18 @@ def _names_date(sub, pieces, span, endpoint, daily):
     day a week later.  "11am for the june meeting" names a month, and "friday
     at 4pm" a day that recurs.
 
-    Only words that the end read, before a comma, are its own: "to 6am, friday
-    off", "to my parents, with a dinner in the evening".
+    Only the first unbroken run of words that the end read is its own: "to
+    6am, friday off", "to my parents, with a dinner in the evening".
     """
-    ends = next((k for k, t in enumerate(sub) if k and t.break_before),
-                len(sub))
-    read = [k for k, t in enumerate(sub[:ends]) if t.char_start is not None
-            and any(lo <= t.char_start < hi for lo, hi in pieces)]
-    if not read:
+    read = [t.char_start is not None
+            and any(lo <= t.char_start < hi for lo, hi in pieces) for t in sub]
+    # an end that borrows its month reads words of the other end
+    if True not in read:
         return False
-    phrase = sub[read[0]:read[-1] + 1]
+    first = read.index(True)
+    last = next((k for k in range(first + 1, len(sub))
+                 if not read[k] or sub[k].break_before), len(sub))
+    phrase = sub[first:last]
     for i in range(len(phrase)):
         for part in (phrase[i:], phrase[:i]):
             day = endpoint(part)
