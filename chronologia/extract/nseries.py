@@ -1958,6 +1958,10 @@ def _ground_until(rec, text, ctx, lang, anchor):
                             got.match, _timespan_engine(lang), anchor)
         if res is None:
             return None
+        # a clock with no day recurs with the rule and does not end it
+        # ("every monday before 9 am")
+        if got.construction in ("clock_time", "military_time"):
+            return None
         span, rem = res
     if rem and _is_whole_duration(stripped, lang):
         return None
