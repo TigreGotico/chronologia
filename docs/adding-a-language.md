@@ -375,6 +375,9 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_yearly.voc` | "yearly" / "annually" |
 | `marker_freq_biweekly.voc` | "biweekly" / "fortnightly", read as *every two weeks*, the more common sense (Merriam-Webster's usage note), not "twice a week" |
 | `marker_freq_quarterly.voc` | "quarterly". Every three months |
+| `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
+| `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
+| `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`. `<n>` is 0 for Monday |
 
 ### The recurrence-specific markers
 
@@ -390,7 +393,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
 | `marker_recur_habitual.voc` | (optional) a habitual preposition some languages use instead of "every" before a weekday, Portuguese marks it with `à` / `às` / `ao` / `aos` ("**à** segunda" = "on Mondays, habitually") |
-| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. With these files, the rule needs a clock in the text or a phrase that is the whole text |
+| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. Russian puts `вторникам` here for `по вторникам`. When the form can also name one certain day, set `habitual_weekday_ambiguous` in `lang.json`: the rule then needs a clock in the text or a phrase that is the whole text |
 
 `special_weekend.voc` (Tier 3) and the weekday and month files (Tier 1) do double duty here. "Every weekend", "every Friday" and "the third Tuesday of November" all resolve through the weekday and month vocabulary that you already wrote. There is nothing to add for those.
 
