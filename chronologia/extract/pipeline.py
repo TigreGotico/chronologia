@@ -172,6 +172,52 @@ def _num_unit_preamble(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> boo
     return unit_tok.text in spec.units and num_tok.is_number
 
 
+_CLOCK_HOUR = re.compile(r"(\d{1,2}):\d\d")
+
+
+def _hour_said(token: Token):
+    """The hour of a number or of a clock ("6:30"), else ``None``."""
+    clock = _CLOCK_HOUR.fullmatch(token.text)
+    if clock:
+        return int(clock[1])
+    return token.value if token.is_number else None
+
+
+def _is_apart(tokens: Tuple[Token, ...], start: int, end: int,
+              spec: LangSpec) -> bool:
+    """Whether the night phrase ``tokens[start:end]`` sets no half for the hour
+    beside it, so its words stay unread: the hour is 6, 7 or 8, which ruling 40
+    leaves open, the phrase opens the next clause (cs "přijď ve 2, v noci
+    nespím"), or the number counts hours or times (cs "za 2 hodiny v noci",
+    "jednou v noci")."""
+    if tokens[start].char_start is None:  # borrowed from the other range end
+        return False
+    words = spec.connectors
+    ahead = end
+    while ahead < len(tokens) and tokens[ahead].text in words.get("at", ()):
+        ahead += 1
+    if end < ahead < len(tokens) and _hour_said(tokens[ahead]) in (6, 7, 8):
+        return True
+    at = start - 1
+    while at > 0 and tokens[at].text in words.get("oclock", ()):
+        at -= 1
+    if at < 0 or _hour_said(tokens[at]) is None:
+        return False
+    if (tokens[at].spelled in words.get("once", ())
+            or _hour_said(tokens[at]) in (6, 7, 8)
+            or opens_clause(tokens, start, end)):
+        return True
+    return (0 < at < start - 1 and tokens[at - 1].text
+            in words.get("in", frozenset()) - words.get("at", frozenset()))
+
+
+def opens_clause(tokens: Tuple[Token, ...], start: int, end: int) -> bool:
+    """Whether ``tokens[start:end]`` follow a comma or a stop, with more words
+    of their clause after them."""
+    return (tokens[start].break_before and end < len(tokens)
+            and not tokens[end].break_before)
+
+
 def merge_multiword(tokens: Tuple[Token, ...],
                     surfaces: Tuple[str, ...],
                     spec: "LangSpec | None" = None) -> Tuple[Token, ...]:
@@ -198,6 +244,8 @@ def merge_multiword(tokens: Tuple[Token, ...],
         if spec is not None else frozenset()
     named_days = spec.named_days if spec is not None else {}
     compounds = spec.spaced_compounds if spec is not None else frozenset()
+    night_phrases = (spec.connectors.get("night_phrase", frozenset())
+                     if spec is not None else frozenset())
     phrases = [(s.split(), s) for s in surfaces]
     out: List[Token] = []
     i = 0
@@ -212,6 +260,9 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 run = tokens[i:i + n]
                 if surface in compounds and any(t.break_before
                                                 for t in run[1:]):
+                    continue
+                if surface in night_phrases and _is_apart(tokens, i, i + n,
+                                                          spec):
                     continue
                 raw = " ".join(t.raw for t in run)
                 # the merged token spans the whole surface run: its extent runs
@@ -553,7 +604,8 @@ def _fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     # spec-aware fold (it reads the language's own century/year vocabulary), so
     # it runs here rather than in the per-language hook.
     tokens = fold_roman_numerals(tokens, spec, text)
-    tokens = merge_multiword(tokens, multiword_surfaces(spec), spec)
+    tokens = merge_multiword(_mark_spelled(tokens, text),
+                             multiword_surfaces(spec), spec)
     return _mark_spelled(_open_clock_before_fraction(tokens, spec), text)
 
 
