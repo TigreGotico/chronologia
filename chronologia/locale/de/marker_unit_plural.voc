@@ -6,3 +6,6 @@ jahrhunderte
 jahrhunderten
 jahrtausende
 jahrtausenden
+# The hour plural makes the number before a fraction a count and no clock hour.
+# Unicode CLDR 47, cldr-units-full, main/de/units.json, duration-hour (other).
+stunden

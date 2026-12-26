@@ -7,3 +7,7 @@ azgen
 # Tatoeba Kabyle also writes the construct-state "uzgen" after the connective:
 #   "Attan qrib d lweḥda d uzgen." -- "It's almost half past one already."
 uzgen
+# The Arabic-borrowed half, after the connective "u".  Dallet 1982, Dictionnaire
+# kabyle-français, p. 552, "nnefṣ": "Moitié, demi. • ttlata u nnefṣ, trois
+# heures et demi."
+nnefṣ
