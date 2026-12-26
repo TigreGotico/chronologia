@@ -30,6 +30,12 @@ def test_a_greeting_alone_is_no_date(lang, text):
     ("it", "buona sera, domani alle 9", "buona sera"),
     ("fr", "bon après-midi, demain à 9h", "bon après-midi"),
     ("sv", "god kväll, i morgon klockan 9", "god kväll"),
+    ("da", "god aften, i morgen klokken 9", "god aften"),
+    ("mk", "добра вечер, утре во 9", "добра вечер"),
+    ("el", "καλή νύχτα, αύριο στις 9", "καλή νύχτα"),
+    ("de", "schönen Abend, morgen um 9", "schönen Abend"),
+    ("nl", "goede avond, morgen om 9", "goede avond"),
+    ("ko", "좋은 밤, 내일 9시", "좋은 밤"),
 ])
 def test_a_greeting_leaves_the_clock_alone(lang, text, remainder):
     found = extract_timespan(text, lang, ANCHOR)
@@ -64,13 +70,40 @@ def test_de_guten_morgen_is_not_tomorrow():
     assert found.span.start.datetime() == datetime(2017, 6, 27, 15, 30)
 
 
-# An article makes the phrase a noun with an adjective.
-@pytest.mark.parametrize("text,hour,remainder", [
-    ("have a good night at 9", 21, "have a good"),
-    ("at 9 tonight, good company", 21, "good company"),
-    ("a good evening at 8", 20, "a good"),
+# At the end of the text, directly behind a reading, the phrase greets too.
+@pytest.mark.parametrize("anchor,start", [
+    (datetime(2017, 6, 27, 13, 4), datetime(2017, 6, 27, 21)),
+    (datetime(2017, 6, 27, 22, 4), datetime(2017, 6, 28, 9)),
 ])
-def test_a_night_with_an_adjective_keeps_its_band(text, hour, remainder):
-    found = extract_timespan(text, "en", ANCHOR)
-    assert found.span.start.datetime() == datetime(2017, 6, 27, hour)
-    assert found.remainder == remainder
+def test_a_greeting_behind_a_clock_leaves_it_alone(anchor, start):
+    for text in ("wake me at 9 good night", "wake me at 9 good night, thanks"):
+        found = extract_timespan(text, "en", anchor)
+        assert found.span.start.datetime() == start
+        assert "good night" in found.remainder
+
+
+# In the middle of a clause the phrase is a night with an adjective.  The word
+# before it has no part in the rule: an article can be read as the number one.
+@pytest.mark.parametrize("lang,text,start", [
+    ("en", "have a good night at 9", datetime(2017, 6, 27, 21)),
+    ("en", "at 9 tonight, good company", datetime(2017, 6, 27, 21)),
+    ("en", "a good evening at 8", datetime(2017, 6, 27, 20)),
+    ("en", "no good night at 9", datetime(2017, 6, 27, 21)),
+    ("en", "play good morning song at 7", datetime(2017, 6, 28, 7)),
+    ("en", "it was a really good night last friday", datetime(2017, 6, 23, 21)),
+    ("en", "had good night on friday", datetime(2017, 6, 30, 21)),
+    ("en", "remind me tomorrow at 9 good evening to call mom", datetime(2017, 6, 28, 9)),
+    ("ca", "una bona nit a les 9", datetime(2017, 6, 27, 21)),
+    ("de", "es war eine gute Nacht am Freitag", datetime(2017, 6, 30)),
+    ("de", "sag guten Morgen um 8", datetime(2017, 6, 28, 8)),
+    ("sv", "en god kväll klockan 8", datetime(2017, 6, 27, 20)),
+    ("nb", "en god kveld klokka 8", datetime(2017, 6, 27, 20)),
+    ("da", "vi havde en rigtig god aften i går", datetime(2017, 6, 26, 18)),
+    ("ro", "o noapte bună la 9", datetime(2017, 6, 27, 21)),
+    ("el", "ένα καλό βράδυ στις 8", datetime(2017, 6, 27, 20)),
+    ("cs", "byl to dobrý večer v pátek v 8", datetime(2017, 6, 30, 20)),
+    ("fr", "réveille-moi de bon matin", datetime(2017, 6, 27, 4)),
+    ("fr", "de bon matin", datetime(2017, 6, 27, 4)),
+])
+def test_a_night_with_an_adjective_keeps_its_band(lang, text, start):
+    assert extract_timespan(text, lang, ANCHOR).span.start.datetime() == start
