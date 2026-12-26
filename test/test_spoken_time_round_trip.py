@@ -5,7 +5,7 @@ in the at form (the keys that end in "at"). A reading passes when the
 start of the span has the hour and the minute that the writer got. The known
 misses are in test/data/spoken_time_round_trip_misses.json. A new miss fails
 ``test_no_new_miss``; a stored miss that reads right fails
-``test_no_stale_miss``. The issues #1983, #1991, #2009 and #2062 hold most of
+``test_no_stale_miss``. The issues #1983, #1991, #2009, #2062 and #2143 hold most of
 the misses of the at form. Regenerate the file with:
 
     python test/test_spoken_time_round_trip.py --update
