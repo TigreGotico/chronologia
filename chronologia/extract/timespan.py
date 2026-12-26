@@ -2129,10 +2129,12 @@ def _bare_hour_pos(sub, spec, hours=_BARE_HOUR):
 def _meridiem_surfaces(spec):
     """The shortest ``(am, pm)`` surface the language spells a half-day with.
 
-    A night word is none where there is another one: 5 at night is am."""
+    A night phrase is the last choice: hr "od 9 do 5" ends "popodne"."""
+    nights = spec.connectors.get("night_phrase", ())
+
     def pick(offset):
         forms = sorted((s for s, off in spec.meridiems.items() if off == offset),
-                       key=lambda s: (s in spec.night_meridiems, len(s)))
+                       key=lambda s: (s in nights, len(s)))
         return forms[0] if forms else None
     return pick(0), pick(12)
 

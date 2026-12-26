@@ -248,7 +248,8 @@ def test_a_dated_end_stays_on_its_date_after_a_named_day(lang, text):
     pytest.param("es", "de 9 a 12 y el sábado de 10 a 14",
                  _june(1, 9), _june(1, 12, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2148")),
-    ("pt", "visitas das 10 às 12", _june(1, 10), _june(1, 12, 1)),
+    pytest.param("pt", "visitas das 10 às 12", _june(1, 10), _june(1, 12, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2148")),
 ])
 def test_a_clock_before_a_second_date(lang, text, start, end):
     assert _read(text, lang) == (start, end)

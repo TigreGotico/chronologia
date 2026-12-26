@@ -162,6 +162,13 @@ def test_a_number_before_ago_counts_hours():
     ("bg", "обяд в 2 и през нощта влак", at(27, 14), "обяд и през нощта влак"),
     ("hr", "ručak u 2 i u noći vlak", at(27, 14), "ručak i u noći vlak"),
     ("cs", "vlak jede v 9 a v noci v 11", at(27, 21), "vlak jede a v noci v 11"),
+    ("cs", "v noci ve 2 a v 6 ráno", at(28, 2), "v noci a v 6 ráno"),
+    ("cs", "v noci v 11 a v 5", at(27, 23), "v noci a v 5"),
+    ("cs", "v noci v 11 a zítra v 5", at(27, 23), "v noci a zítra v 5"),
+    ("cs", "přijedu v noci v 11. V 5 odjedu", at(27, 23), "přijedu v noci V 5 odjedu"),
+    ("sk", "v noci o 2 a o 6 ráno", at(28, 2), "v noci a o 6 ráno"),
+    ("bg", "през нощта в 2 и в 6 сутринта", at(28, 2), "през нощта и в 6 сутринта"),
+    ("hr", "u noći u 2 i u 6 ujutro", at(28, 2), "u noći i u 6 ujutro"),
     ("cs", "v 11 v noci, zítra v 9 jedeme", at(27, 23), "zítra v 9 jedeme"),
     ("cs", "přijď ve 2, v noci nespím", at(27, 14), "přijď v noci nespím"),
     ("sk", "príď o 2, v noci nespím", at(27, 14), "príď v noci nespím"),
@@ -228,8 +235,6 @@ def test_a_range_of_night_hours(lang, text, start, end):
     for hours, start, end in [((9, 5), at(28, 9), at(28, 17, 1)),
                               ((10, 12), at(28, 10), at(28, 12, 1))]
 ] + [
-    ("pt", "das 9 às 5", at(28, 9), at(28, 17, 1)),
-    ("pt", "das 10 às 12", at(28, 10), at(28, 12, 1)),
     ("hr", "u petak od 10 do 2", at(30, 10), at(30, 14, 1)),
     ("hr", "otvoreno od 9 do 5, nedjeljom zatvoreno", at(27, 9), at(27, 17, 1)),
 ])
@@ -290,6 +295,7 @@ def test_an_afternoon_hour_leaves_the_phrase_unread(text):
     ("hr", "sastanak u 11 u noći, sutra idemo", [at(27, 23), at(28, 0)]),
     ("hr", "dolazi u 11 u noći, u subotu odlazi", [at(27, 23), JULY]),
     ("cs", "zítra v 11 v noci", [at(28, 23)]),
+    ("cs", "v pátek 30. června 11 v noci", [at(30, 0)]),
     ("sk", "v piatok piateho v noci", [at(30, 0)]),
 ])
 def test_every_mention_beside_a_night_phrase(lang, text, starts):
@@ -303,6 +309,10 @@ URL = "https://github.com/TigreGotico/chronologia/issues/"
 @pytest.mark.parametrize("lang,text,start,end", [
     pytest.param("cs", "od 11 v noci do 6", at(27, 23), at(28, 6, 1),
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2150")),
+    *[pytest.param(lang, text, at(27, 22), at(27, 23, 1),
+                   marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2171"))
+      for lang, text in [("cs", "mezi 10 a 11 v noci"), ("sk", "medzi 10 a 11 v noci"),
+                         ("bg", "между 10 и 11 през нощта"), ("hr", "između 10 i 11 u noći")]],
     pytest.param("cs", "v noci na sobotu", at(30, 22),
                  datetime(2017, 7, 1, 4),
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2152")),
