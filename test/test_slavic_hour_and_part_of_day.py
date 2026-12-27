@@ -306,6 +306,18 @@ def test_through_ends_a_range(lang, text, end):
     assert (e.month, e.day, e.hour, e.minute) == end
 
 
+@pytest.mark.parametrize("lang,text,start,end,left", [
+    ("ru", "отпуск со среды по пятницу", (6, 28), (7, 1), "отпуск"),
+    ("ru", "отпуск со 2 июля по 10 августа", (7, 2), (8, 11), "отпуск"),
+    ("uk", "відпустка із середи по п'ятницю", (6, 28), (7, 1), "відпустка"),
+    ("uk", "відпустка зі середи до п'ятниці", (6, 28), (7, 1), "відпустка"),
+])
+def test_the_long_form_of_from_opens_a_range(lang, text, start, end, left):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert ((got.span.start.month, got.span.start.day),
+            (got.span.end.month, got.span.end.day), got.remainder) == (start, end, left)
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="https://github.com/TigreGotico/chronologia/issues/2162")
 @pytest.mark.parametrize("lang,text,start", [
