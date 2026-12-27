@@ -127,6 +127,11 @@ def test_the_range_takes_one_of_two_days():
         day(1), clock(2, 8, 10)]
 
 
+def test_a_range_without_a_day_leaves_the_dated_range_before_it():
+    text = "from 9 to 12 on thursday, from 2 pm to 5 pm"
+    assert mentions(text, "en", 9) == [clock(4, 9, 12), clock(1, 14, 17)]
+
+
 def test_the_mention_holds_the_words_of_the_range_and_the_day():
     text = "lunch from 8 to 10 on friday with Ana"
     found, = extract_timespans(text, "en", datetime(2026, 6, 1, 9))

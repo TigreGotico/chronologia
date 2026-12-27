@@ -155,11 +155,11 @@ def test_a_word_of_the_hours_keeps_the_range(lang, text):
     assert read(lang, text) == hours
 
 
-def test_both_functions_read_a_count_behind_an_hour_word_alike():
-    text = "nesër nga ora 9 deri në 12 njerëz"
-    found, = extract_timespans(text, "sq", ANCHOR)
-    assert found.span == extract_timespan(text, "sq", ANCHOR).span
-    assert found.span.start.datetime() == datetime(2026, 6, 2, 9)
+def test_a_count_behind_an_hour_word_adds_no_clock():
+    found = extract_timespans("nesër nga ora 9 deri në 12 njerëz", "sq", ANCHOR)
+    assert [(f.span.start.datetime(), f.span.end.datetime())
+            for f in found] == [
+        (datetime(2026, 6, 2, 9), datetime(2026, 6, 2, 12, 1))]
 
 
 def test_a_count_leaves_the_week_after_it():
