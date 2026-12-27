@@ -89,7 +89,7 @@ def test_the_excluded_day_is_no_mention(lang, text):
     ("el", "είμαι εκτός γραφείου την Παρασκευή"),
     ("fi", "kaikki paitsi Anna tulevat perjantaina"),
     ("lt", "visi, išskyrus Oną, ateis penktadienį"),
-    ("lv", "visi, izņemot Annu, nāks piektdien"),
+    ("lv", "visi, izņemot Annu, nāks piektdienā"),
     ("eo", "ĉiu krom Anna venos vendredon"),
     ("is", "allir nema Anna koma á föstudag"),
     ("ro", "toți cu excepția Anei vin vineri"),
