@@ -9,18 +9,17 @@ import pytest
 
 from chronologia import extract_timespan
 
-ANCHOR = datetime(2026, 6, 1)
-
 
 def _june(day, hour, minute=0):
     return datetime(2026, 6, day, hour, minute)
 
 
-def _read(lang, text):
-    got = extract_timespan(text, lang, ANCHOR)
+def _read(lang, text, hour=0):
+    got = extract_timespan(text, lang, _june(1, hour))
     return got.span.start_datetime, got.span.end_datetime, got.remainder
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("lang,text,start,end,rest", [
     ("en", "from 7 to 9 pm on friday", _june(5, 19), _june(5, 21, 1), ""),
     ("en", "from 7 to 9 pm friday", _june(5, 19), _june(5, 21, 1), ""),
@@ -33,13 +32,13 @@ def _read(lang, text):
     ("en", "from 7 to 9 o'clock pm on friday", _june(5, 19), _june(5, 21, 1), ""),
     ("en", "we meet from 7 to 9 pm on friday at the office",
      _june(5, 19), _june(5, 21, 1), "we meet at the office"),
-    ("en", "from 5 to 7 pm meeting with marie",
-     _june(1, 17), _june(1, 19, 1), "meeting with marie"),
+    ("en", "tomorrow from 5 to 7 pm meeting with marie",
+     _june(2, 17), _june(2, 19, 1), "meeting with marie"),
     ("es", "de 7 a 9 pm el viernes", _june(5, 19), _june(5, 21, 1), ""),
     ("es", "de 7 a 9 de la noche mañana", _june(2, 19), _june(2, 21, 1), ""),
 ])
-def test_the_start_is_in_the_same_half_of_the_day(lang, text, start, end, rest):
-    assert _read(lang, text) == (start, end, rest)
+def test_the_start_is_in_the_same_half_of_the_day(lang, text, start, end, rest, hour):
+    assert _read(lang, text, hour) == (start, end, rest)
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
@@ -53,4 +52,18 @@ def test_the_start_is_in_the_same_half_of_the_day(lang, text, start, end, rest):
     ("es", "de 7 a 9 de la mañana del viernes", _june(5, 7), _june(5, 9, 1)),
 ])
 def test_the_start_keeps_the_half_that_fits(lang, text, start, end):
+    assert _read(lang, text)[:2] == (start, end)
+
+
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/2156")
+@pytest.mark.parametrize("lang,text,start,end", [
+    # "до 9 вечера" is no clock
+    ("ru", "с 7 до 9 вечера в пятницу", _june(5, 19), _june(5, 21, 1)),
+    ("uk", "з 6 до 8 вечора завтра", _june(2, 18), _june(2, 20, 1)),
+    # behind "between", "p.m." is the two words "p" and "m"
+    ("en", "between 6 and 7 p.m. tomorrow", _june(2, 18), _june(2, 19, 1)),
+])
+def test_a_shared_half_that_is_not_read(lang, text, start, end):
     assert _read(lang, text)[:2] == (start, end)
