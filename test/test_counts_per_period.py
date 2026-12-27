@@ -133,11 +133,35 @@ def test_twice_beside_the_rule_gives_no_rule(text):
     assert rule(text, "en") is None
 
 
-@pytest.mark.xfail(strict=True, reason="#2217: a part of the day or a clock range "
-                                       "separates the count from the weekday")
-@pytest.mark.parametrize("text", [
-    "on mondays in the evening twice a month",
-    "on mondays from 9 to 10 twice a month",
+@pytest.mark.parametrize("text, lang", [
+    ("on mondays in the evening twice a month", "en"),
+    ("on mondays from 9 to 10 twice a month", "en"),
+    ("every monday morning twice a month", "en"),
+    ("every monday in the evening twice a month", "en"),
+    ("every monday from 9 to 10 twice a month", "en"),
+    ("every monday until august twice a month", "en"),
+    ("los lunes por la mañana dos veces al mes", "es"),
+    ("montags von 9 bis 10 Uhr zweimal im Monat", "de"),
 ])
-def test_a_count_after_a_part_of_the_day_gives_no_rule(text):
-    assert rule(text, "en") is None
+def test_a_count_beside_the_time_of_the_rule_gives_no_rule(text, lang):
+    assert rule(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#2217: no reader takes a start, so it "
+                                       "separates the count from the weekday")
+def test_a_count_after_a_start_gives_no_rule():
+    assert rule("every monday starting next week twice a month", "en") is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("take the medicine every day for two weeks 3 times a day",
+     ("FREQ=DAILY;COUNT=14", "take the medicine 3 times a day")),
+    ("every day for two weeks take the medicine twice a day",
+     ("FREQ=DAILY;COUNT=14", "take the medicine twice a day")),
+    ("every monday until august call mom twice",
+     ("FREQ=WEEKLY;UNTIL=20170801T000000;BYDAY=MO", "call mom twice")),
+    ("every monday until august call mom",
+     ("FREQ=WEEKLY;UNTIL=20170801T000000;BYDAY=MO", "call mom")),
+])
+def test_the_words_after_a_bound_stay_in_the_remainder(text, expected):
+    assert rule(text, "en") == expected
