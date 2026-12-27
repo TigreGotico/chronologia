@@ -5391,6 +5391,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         range_words = {w for key in ("from", "to", "until", "between")
                        for w in spec.connectors.get(key, ())
                        if w not in at_words}
+        lists = {w for key in ("and", "or")
+                 for w in spec.connectors.get(key, ())}
         said = set(re.findall(r"[\w'’]+", text.lower()))
         lo, hi = clocks[0][0].span
         # fr "à 21h et le 6 juin": the clock read the 6 as its minutes
@@ -5403,10 +5405,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
             for prev, part in zip(parts, parts[1:]):
                 if (not _adjacent(prev[0], part[0])
                         or not _same_sentence(prev[0], part[0])
-                        # "friday, at 9pm on june 6"
+                        # "friday, at 9pm on june 6", "at 9pm and june 6"
                         or "clock_time" in (_part_kind(prev), _part_kind(part))
-                        and any(tokens[i].break_before for i in range(
-                            prev[0].span[1], part[0].span[0] + 1))):
+                        and any(tokens[i].break_before or tokens[i].text in lists
+                                for i in range(prev[0].span[1],
+                                               part[0].span[0] + 1))):
                     break
                 if _part_kind(part) in map(_part_kind, group):
                     if _part_kind(prev) in ("clock_time", "daypart_ref"):
