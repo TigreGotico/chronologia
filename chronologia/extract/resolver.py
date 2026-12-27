@@ -3068,7 +3068,11 @@ class Resolver:
                                  self.spec, meridiem.text))):
                     spoken_hour = hour
                 if bare_12h and not 1 <= spoken_hour <= 12:
-                    if dp_name is not None and _hour_in_daypart(dp_name, hour):
+                    # the hour 0 is in the morning half: "0 Uhr 30 am Morgen"
+                    if dp_name is not None and (
+                            _hour_in_daypart(dp_name, hour)
+                            or hour == 0
+                            and self.spec.meridiems[meridiem.text] == 0):
                         return hour, minute, second
                     return None
                 off = self.spec.meridiems[meridiem.text]

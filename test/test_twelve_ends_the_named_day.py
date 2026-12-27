@@ -252,7 +252,6 @@ def test_a_weekly_rule_at_the_end_of_friday(lang, text):
     assert str(got.recurrence) == "FREQ=WEEKLY;BYDAY=SA;BYHOUR=0"
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1953")
 def test_da_both_hours_are_in_the_evening():
     assert read("da", "fra klokken 10 til 12 om aftenen") == (
         dt(6, 27, 22), dt(6, 28, 0, 1), "")
