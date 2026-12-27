@@ -94,3 +94,50 @@ def test_a_count_of_another_word_keeps_the_rule(text, lang, expected):
 ])
 def test_a_weekday_after_every_keeps_the_rule(text, lang):
     assert rule(text, lang)[0] == "FREQ=WEEKLY;BYDAY=MO"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("every monday i pay the rent twice a month",
+     ("FREQ=WEEKLY;BYDAY=MO", "i pay the rent twice a month")),
+    ("every monday at 9 i pay the rent twice a month",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "i pay the rent twice a month")),
+    ("every weekday i brush my teeth twice a day",
+     ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "i brush my teeth twice a day")),
+    ("every other monday i pay the rent twice a month",
+     ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO", "i pay the rent twice a month")),
+    ("every 3 days water the plants twice",
+     ("FREQ=DAILY;INTERVAL=3", "water the plants twice")),
+    ("every year on july 4 we meet twice",
+     ("FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=4", "we meet twice")),
+    ("backup daily at 3 and restart twice a week",
+     ("FREQ=DAILY;BYHOUR=3", "backup and restart twice a week")),
+    # "and", a comma or the end of a sentence ends the clause of the count
+    ("pay the rent twice a month and call mom every monday",
+     ("FREQ=WEEKLY;BYDAY=MO", "pay the rent twice a month and call mom")),
+    ("pay the rent twice a month, call mom every monday at 9",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "pay the rent twice a month, call mom")),
+    ("we pay twice a month. every monday we swim",
+     ("FREQ=WEEKLY;BYDAY=MO", "we pay twice a month we swim")),
+])
+def test_twice_of_another_word_keeps_the_rule(text, expected):
+    assert rule(text, "en") == expected
+
+
+@pytest.mark.parametrize("text", [
+    "every monday twice a month", "every monday at 9 twice a month",
+    "every weekend twice a month", "twice a month every monday",
+    "twice a month i swim every monday", "take the pill twice a day every day",
+    "twice a year on july 4", "twice a week", "wash the car twice a month",
+])
+def test_twice_beside_the_rule_gives_no_rule(text):
+    assert rule(text, "en") is None
+
+
+@pytest.mark.xfail(strict=True, reason="#2217: a part of the day or a clock range "
+                                       "separates the count from the weekday")
+@pytest.mark.parametrize("text", [
+    "on mondays in the evening twice a month",
+    "on mondays from 9 to 10 twice a month",
+])
+def test_a_count_after_a_part_of_the_day_gives_no_rule(text):
+    assert rule(text, "en") is None

@@ -1559,11 +1559,12 @@ def _read_recurrence(text, lang, anchor):
     ctx = _recur_ctx(text, lang, anchor)
     tokens = ctx.tokens
 
-    # A placement-free rate ("twice a week") is a per-period count, which RFC 5545 has no part for (COUNT is
-    # a total); refuse it rather than invent BYDAY. A rate that names its days is left to the on-weekday finder.
-    if any(tok.text in ctx.rate_words for tok in tokens) \
-            and _recur_on_weekdays(ctx) is None:
-        return None
+    # RFC 5545 has no part for a count per period ("twice a week"), so a rule that such
+    # a count governs is refused.  The on-weekday finder reads a count that names its days.
+    rates = [(tok.char_start, tok.char_end) for tok in tokens
+             if tok.text in ctx.rate_words]
+    if rates and _recur_on_weekdays(ctx) is not None:
+        rates = []
 
     # first match wins; the order of ``_FINDERS`` is load-bearing -- see the
     # constraints recorded where it is defined.
@@ -1580,6 +1581,8 @@ def _read_recurrence(text, lang, anchor):
             # None rule so the greedy catch-alls after it do not re-read the
             # same tokens into a wrong rule.  The claim is authoritative -- stop.
             if rec is None or _recurs_on_a_cut_day(rec, consumed, ctx):
+                return None
+            if _count_governs(ctx, rates, min(consumed), max(consumed) + 1):
                 return None
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
@@ -3629,28 +3632,14 @@ def _freq_days_at(ctx, i):
     return tuple((None, wd) for wd in days), end
 
 
-def _not_every_week(ctx, start, end):
-    """Whether the weekdays at ``start`` to ``end`` are not the days of every week,
-    because the text has an interval that no finder reads (fi "kahden viikon välein
-    tiistaisin") or a count per month or year that governs them.
+def _count_governs(ctx, counts, start, end):
+    """Whether one of ``counts``, spans of characters, governs the tokens ``start`` to
+    ``end``.
 
-    A count before the weekdays governs its clause: de "einmal im Monat gehe ich
-    montags schwimmen".  A count after them does so only next to them or with a clock,
-    a number or a unit between: "on mondays i pay the rent twice a month" is every
-    Monday.
+    A count before them governs its clause: de "einmal im Monat gehe ich montags
+    schwimmen".  A count after them does so only next to them or with a clock, a number
+    or a unit between: "on mondays i pay the rent twice a month" is every Monday.
     """
-    # the words of the text, because the number reader folds et "kuus" to 6
-    words = ctx.pretokens
-
-    def runs(name):
-        surfaces = _conn_surfaces(ctx.spec, name, ())
-        return [(words[k].char_start, words[k + width - 1].char_end)
-                for k in range(len(words))
-                if (width := _match_conn_at(words, k, surfaces))]
-
-    if runs("freq_interval"):
-        return True
-    counts = runs("freq_count")
     if not counts:
         return False
     t = ctx.tokens
@@ -3672,6 +3661,24 @@ def _not_every_week(ctx, start, end):
                          for k in reach if t[k].char_start not in (first, lo)):
             return True
     return False
+
+
+def _not_every_week(ctx, start, end):
+    """Whether the weekdays at ``start`` to ``end`` are not the days of every week,
+    because the text has an interval that no finder reads (fi "kahden viikon välein
+    tiistaisin") or a count per month or year that governs them.
+    """
+    # the words of the text, because the number reader folds et "kuus" to 6
+    words = ctx.pretokens
+
+    def runs(name):
+        surfaces = _conn_surfaces(ctx.spec, name, ())
+        return [(words[k].char_start, words[k + width - 1].char_end)
+                for k in range(len(words))
+                if (width := _match_conn_at(words, k, surfaces))]
+
+    return (bool(runs("freq_interval"))
+            or _count_governs(ctx, runs("freq_count"), start, end))
 
 
 def _recur_freq_days(ctx):
