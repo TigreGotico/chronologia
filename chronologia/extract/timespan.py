@@ -929,6 +929,12 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
             read)
     if span is None:
         return None
+    # "from 1 in the afternoon to 3 | in the afternoon": the start has its own
+    # half, so the word is of the end and names no day.  A range that is over
+    # is the one of the next day
+    if after and any(t.text in engine.spec.meridiems for t in left) \
+            and span.end.replace(tzinfo=None) <= anchor.replace(tzinfo=None):
+        return None
     end = _rebase(last, band.start).start
     if end.hour >= 13 and span.start != _rebase(bounds, band.start).start:
         pinned = any(_on_24_hour_clock(
@@ -2342,11 +2348,15 @@ def _is_bare_pair(left, right, spec):
                for side in (left, right))
 
 
-def _meridiem_surfaces(spec):
+def _meridiem_surfaces(spec, bare):
     """The shortest ``(am, pm)`` surface the language spells a half-day with.
 
-    A night phrase is the last choice: hr "od 9 do 5" ends "popodne"."""
-    nights = spec.connectors.get("night_phrase", ())
+    A word for the night is the last choice, because "5 at night" is 05:00: pl
+    "od 3 po południu do 5" ends "wieczorem".  ``bare``: two numbers with no
+    sign of a clock can be a count (pl "od 10 do 12 stron"), so there only a
+    night phrase gives way: hr "od 9 do 5" ends "popodne"."""
+    nights = (spec.connectors.get("night_phrase", ()) if bare
+              else spec.night_meridiems)
 
     def pick(offset):
         forms = sorted((s for s, off in spec.meridiems.items() if off == offset),
@@ -2439,7 +2449,7 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
         out.append(got)
     pos = _bare_hour_pos(sub, spec)
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
-        am, pm = _meridiem_surfaces(spec)
+        am, pm = _meridiem_surfaces(spec, bare)
         order = [s for s in (borrow, am, pm) if s is not None]
         hour = int(sub[pos].value) % 12
         seen = set()
