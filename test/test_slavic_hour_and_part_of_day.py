@@ -278,17 +278,39 @@ def test_the_accusative_of_a_belarusian_weekday(day, date):
     assert _start("be", f"сустрэча у {day} а 6 вечара")[0] == (*date, 18, 0)
 
 
+@pytest.mark.parametrize("lang,text,start,left", [
+    ("ru", "встреча завтра по проекту в 6 вечера", (6, 28, 18, 0),
+     "встреча по проекту"),
+    ("ru", "встреча в пятницу по работе в 10 утра", (6, 30, 10, 0),
+     "встреча по работе"),
+    ("uk", "зустріч завтра по проекту о 6 вечора", (6, 28, 18, 0),
+     "зустріч по проекту"),
+    ("uk", "зустріч у п'ятницю по роботі о 10 ранку", (6, 30, 10, 0),
+     "зустріч по роботі"),
+])
+def test_the_word_about_opens_no_end_of_a_range(lang, text, start, left):
+    assert _start(lang, text) == (start, left)
+
+
+@pytest.mark.parametrize("lang,text,end", [
+    ("ru", "с понедельника по пятницу", (7, 8, 0, 0)),
+    ("ru", "с 5 по 12 июля", (7, 13, 0, 0)),
+    ("uk", "з понеділка по п'ятницю", (7, 8, 0, 0)),
+])
+def test_through_ends_a_range(lang, text, end):
+    e = extract_timespan(text, lang, ANCHOR).span.end
+    assert (e.month, e.day, e.hour, e.minute) == end
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="https://github.com/TigreGotico/chronologia/issues/2162")
 @pytest.mark.parametrize("lang,text,start", [
     ("ru", "напомни на 6 вечера позвонить по скайпу", (6, 27, 18, 0)),
     ("ru", "мне нужно много времени, поставь на 8 вечера", (6, 27, 20, 0)),
     ("ru", "встреча завтра по проекту на 6 вечера", (6, 28, 18, 0)),
-    ("ru", "встреча завтра по проекту в 6 вечера", (6, 28, 18, 0)),
     ("ru", "запись в пятницу по телефону на 10 утра", (6, 30, 10, 0)),
     ("uk", "нагадай на 6 вечора заплатити за квартиру", (6, 27, 18, 0)),
     ("uk", "зустріч завтра по проекту на 6 вечора", (6, 28, 18, 0)),
-    ("uk", "зустріч завтра по проекту о 6 вечора", (6, 28, 18, 0)),
     ("be", "сустрэча па праекце на 6 вечара", (6, 27, 18, 0)),
 ])
 def test_the_clock_beside_a_preposition_that_names_no_zone(lang, text, start):

@@ -1805,9 +1805,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         following=following, holding=holding,
                         shared_day=shared_day, ends_day=ends_day,
                         hour_24=hour_24, dates_end_only=dates_end_only)
-            # "tomorrow to the office at 6", "завтра по проекту в 6": with no
-            # lead, the end of a range begins right behind the joint
-            if got is not None and not led and conn_words in bare_to_words:
+            # "завтра по проекту в 6": "по" is also "about", so the end of its
+            # range stands right behind it
+            if got is not None and not led and conn_words in spec.zone_words:
                 small = {w for k in ("at", "on", "in", "article", "day_label")
                          for w in spec.connectors.get(k, ())}
                 first = min(got[4].pieces)[0]
