@@ -55,11 +55,19 @@ def test_o_godzinie_opens_a_clock(text, start, left):
     assert found.remainder == left
 
 
-def test_a_clock_beside_next_week_is_left_over():
-    found = extract_timespan("o godzinie 10 w przyszłym tygodniu", "pl", ANCHOR)
+@pytest.mark.parametrize("text,left", [
+    ("Spotkamy się o godzinie 10 w przyszłym tygodniu.",
+     "Spotkamy się o godzinie 10"),
+    pytest.param("Spotkamy się o godzinie 10 w przyszłym tygodniu w biurze",
+                 "Spotkamy się o godzinie 10 w biurze",
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+                     "https://github.com/TigreGotico/chronologia/issues/2206"))),
+])
+def test_a_clock_beside_next_week_is_left_over(text, left):
+    found = extract_timespan(text, "pl", ANCHOR)
     assert found.span.start_datetime == datetime(2017, 7, 3)
     assert found.span.end_datetime == datetime(2017, 7, 10)
-    assert found.remainder == "o godzinie 10"
+    assert found.remainder == left
 
 
 @pytest.mark.parametrize("text", [
