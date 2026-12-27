@@ -865,8 +865,10 @@ def _frame_band(text, frame, engine, anchor, after):
     return span
 
 
-def _fit_band(span, band):
-    """``span`` moved onto the day of ``band`` so that it starts inside it.
+def _fit_band(span, band, after=False):
+    """``span`` moved onto the day of ``band`` so that it starts inside it, or
+    ends inside it when the word of the band is ``after`` the range: "from 8 to
+    10 at night" starts before the night.
 
     A bare hour reads the first twelve-hour half; the band picks the half.
     The band end is inclusive: CLDR closes some afternoons at 17:00, and
@@ -876,11 +878,14 @@ def _fit_band(span, band):
     if span.end - span.start >= timedelta(hours=12):
         return None
     moved = _rebase(span, band.start)
-    for shift in (timedelta(0), timedelta(hours=12)):
-        start = moved.start + shift
-        if band.start <= start <= band.end:
-            return DateSpan(start, moved.end + shift)
-    return None
+    halves = [DateSpan(moved.start + shift, moved.end + shift)
+              for shift in (timedelta(0), timedelta(hours=12))]
+    if after:
+        for half in halves:
+            if band.start < half.end <= band.end + timedelta(minutes=1):
+                return half
+    return next((half for half in halves
+                 if band.start <= half.start <= band.end), None)
 
 
 _MAX_RANGE_WORDS = 12
@@ -915,7 +920,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         return None
     # "tonight from 9:30 to 1 CET": the band is on the clock of the range
     bounds, band = _align_awareness(read[0], band)
-    span = _fit_band(bounds, band)
+    span = _fit_band(bounds, band, after)
     last = _align_awareness(read[4].span, band)[0]
     left = [t for t in folded if any(a <= t.char_start and t.char_end <= b
                                      for a, b in read[3].pieces)]
@@ -1456,14 +1461,16 @@ def _phrases(tokens):
 
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
-    it; of two readings with the same span, the one that leaves less unread."""
+    it, unless the band moves the end off the hour that its own words read: "12
+    to 3 in the morning" ends at 03:00."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
         return plain
-    if plain is None or plain[0] != got[0]:
+    if (plain is None or len(plain[1]) > len(got[1])
+            or plain[0] != got[0] and plain[0].end.hour == got[0].end.hour):
         return got
-    return min(plain, got, key=lambda read: len(read[1]))
+    return plain
 
 
 def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
@@ -2453,7 +2460,8 @@ def _with_hour(sub, pos, hour):
     """``sub`` with the hour at ``pos`` written on the 24-hour clock: "18:00"."""
     clock = f"{hour:02d}:00"
     return tuple(sub[:pos]) + (replace(sub[pos], text=clock, raw=clock,
-                                       is_number=False, value=None),) \
+                                       is_number=False, value=None,
+                                       mention=None, spelled=""),) \
         + tuple(sub[pos + 1:])
 
 
@@ -2520,6 +2528,14 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
     got = _resolve_endpoint(text, sub, engine, anchor)
     if got is not None:
         out.append(got)
+    pos = _bare_hour_pos(sub, spec, (12, 12))
+    if (pos is not None and borrow is None
+            and not any(t.text in spec.dayparts for t in sub)
+            and _numeral_is_free(text, sub, engine, anchor, pos)):
+        # "at 12" is noon, and so is the 12 of a range
+        v = _variant_endpoint(text, _with_hour(sub, pos, 12), engine, anchor)
+        if v is not None:
+            out.append(v)
     pos = _bare_hour_pos(sub, spec)
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
         am, pm = _meridiem_surfaces(spec, bare)
@@ -2533,7 +2549,8 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
             v = _variant_endpoint(text, _with_meridiem(sub, pos, surf),
                                   engine, anchor)
             # de "6 abend" is the evening and leaves the 6
-            if v is not None and surf != borrow and not bare \
+            # and nl "9 middags" reads as nothing
+            if v is None or surf != borrow and not bare \
                     and v[0].end - v[0].start > timedelta(minutes=1):
                 v = _variant_endpoint(
                     text, _with_hour(sub, pos, hour + spec.meridiems[surf]),
@@ -2748,6 +2765,21 @@ def _hour_24(sub, span, pieces):
         for t in sub if t.char_start in read)
 
 
+def _ends_after_noon(left, right, spec):
+    """Whether ``left`` says 12 and ``right`` an hour from 1 to 11 with no half of
+    the day: "from 12:30 to 1:30".  "01:30" is on the 24-hour clock."""
+    if not any(t.value == 12 or t.text.startswith("12:")
+               or spec.clock_landmarks.get(t.text) == 720 for t in left):
+        return False
+    hours = [t for t in right
+             if t.is_number or _CLOCK_LITERAL.fullmatch(t.text)]
+    named = {*spec.meridiems, *spec.dayparts, *spec.clock_landmarks}
+    return (len(hours) == 1 and not any(t.text in named for t in right)
+            and (hours[0].value in range(1, 12) if hours[0].is_number
+                 else re.fullmatch(r"([1-9]|1[01]):[0-5]\d", hours[0].raw)
+                 is not None))
+
+
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                          shared_day=None, names_date=None, past_midnight=None):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
@@ -2790,11 +2822,15 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
     units = ((set(spec.units) | set(spec.singular_units))
              - spec.connectors.get("minute_noun", frozenset()))
-    # The hour word before the number opens a clock: it "dalle ore 9".
+    # The hour word before the number opens a clock: it "dalle ore 9".  Behind
+    # it, it does with a part of the day: nl "van 9 tot 5 uur 's middags".
     hours = spec.connectors.get("oclock", ())
+    halves = {*spec.meridiems, *spec.dayparts}
+    from_noon = _ends_after_noon(left_tok, right_tok, spec)
     for side in (left_tok, right_tok):
         before_number = [*(t.is_number for t in side[1:]), False]
-        if any(t.text in units and not (t.text in hours and counted)
+        clock = from_noon or any(t.text in halves for t in side)
+        if any(t.text in units and not (t.text in hours and (clock or counted))
                for t, counted in zip(side, before_number)):
             return None
     # the number behind a day label ("el día 3") is a day, never an hour
@@ -2820,7 +2856,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
             and sum(t.is_number for t in right_tok) == 1
             and any(spec.meridiems.get(t.text) == 0 for t in right_tok)
             else None)
-    if late is None \
+    if late is None and not from_noon \
             and all(_bare_hour_pos(side, spec) is None
                     for side in (left_tok, right_tok)) \
             and not (hours_only and any(
@@ -2847,17 +2883,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     if not lefts:
         return None
     to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
-    # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so a bare
-    # 12 before it that reads as midnight is noon; the end of "from 12 to 2 at
-    # night" is not past 12
-    if (borrow is None and (rights[0][0].start.hour >= 13 or to_24)
-            and _bare_hour_pos(right_tok, spec) is None
-            and lefts[0][0].start.hour == 0
-            and _bare_hour_pos(left_tok, spec, (12, 12)) is not None):
-        span = lefts[0][0]
+    if from_noon and lefts[0][0].start.hour == 12:
         half = timedelta(hours=12)
-        lefts.insert(0, (replace(span, start=span.start + half,
-                                 end=span.end + half), *lefts[0][1:]))
+        rights = [(DateSpan(r[0].start + half, r[0].end + half), *r[1:])
+                  for r in rights[:1] if r[0].start.hour < 12] + rights
     # the endpoint with no day of its own is the one that moves; when both are
     # dateless the right joins the left, matching the generic composition's
     # left-anchored reading ("from 9am to 5pm" and "from 9 to 5" agree).
