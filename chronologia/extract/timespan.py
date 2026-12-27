@@ -1033,8 +1033,10 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
             # one reading: a long text can hold many such leads
             return None
         # hours with no date of their own are hours of the anchor's day: "from 1
-        # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates
-        hours = _extract_range(text, tokens[j:], engine, anchor, scale_mode)
+        # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates.
+        # At 14:00 "from 9 to 5" is tomorrow, so the hours are read at midnight
+        midnight = anchor.replace(hour=0, minute=0, second=0, microsecond=0)
+        hours = _extract_range(text, tokens[j:], engine, midnight, scale_mode)
         if hours is None or not all(_is_sub_day(end.span)
                                     for end in hours[3:5]):
             return None

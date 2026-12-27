@@ -15,11 +15,12 @@ WEEK = (datetime(2026, 11, 23), datetime(2026, 11, 28))
 JUNE = (datetime(2027, 6, 5), datetime(2027, 6, 10))
 
 
-def _read(text, lang="en"):
-    got = extract_timespan(text, lang, ANCHOR)
+def _read(text, lang="en", anchor=ANCHOR):
+    got = extract_timespan(text, lang, anchor)
     return (got.span.start_datetime, got.span.end_datetime), got.remainder
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("lang,text,days,hours", [
     ("en", "monday to friday from 9 am to 5 pm", WEEK, "from 9 am to 5 pm"),
     ("en", "monday to friday from 9 to 5", WEEK, "from 9 to 5"),
@@ -47,8 +48,8 @@ def _read(text, lang="en"):
     ("ru", "с понедельника по пятницу с 9 до 17", WEEK, "с 9 до 17"),
     ("ro", "luni până vineri de la 9 la 17", WEEK, "de la 9 la 17"),
 ])
-def test_the_hours_stay_in_the_remainder(lang, text, days, hours):
-    assert _read(text, lang) == (days, hours)
+def test_the_hours_stay_in_the_remainder(lang, text, days, hours, hour):
+    assert _read(text, lang, ANCHOR.replace(hour=hour)) == (days, hours)
 
 
 @pytest.mark.parametrize("text,start,end,rest", [
