@@ -39,6 +39,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
+                                          _is_sub_day,
                                           _is_whole_duration,
                                           _match_conn_at,
                                           _names_part_of_today, _point_result,
@@ -1291,8 +1292,24 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                     if back is not None and not back[1]:
                         got = back
                 if got is not None:
-                    merged.append(((lead_lo, b_hi), got[0],
-                                   min(a_conf, b_conf)))
+                    conf = min(a_conf, b_conf)
+                    # "on friday | the shop is open | from 9 am to 6 pm"
+                    day_cs = (tokens[merged[-1][0][0]].char_start
+                              if merged and _is_sub_day(got[0]) else None)
+                    if day_cs is not None:
+                        # the words before the day can exclude it
+                        front = (tokens[merged[-2][0][1]].char_start or 0
+                                 if len(merged) > 1 else 0)
+                        dated = _extract_range(text, _slice(front, ce),
+                                               engine, anchor)
+                        # the same clocks, and not another range of the text
+                        if (dated is not None and dated[2][0] <= day_cs
+                                and dated[0].end - dated[0].start
+                                == got[0].end - got[0].start):
+                            got, (lead_lo, _), conf = (
+                                dated, merged[-1][0], min(conf, merged[-1][2]))
+                            merged.pop()
+                    merged.append(((lead_lo, b_hi), got[0], conf))
                     i += 2
                     continue
         merged.append(out[i])
@@ -1709,6 +1726,18 @@ def _names_no_day(got, spec):
         and not _names_part_of_today(got.tokens, spec))
 
 
+def _spoken_clock(tokens, lang, anchor, at=""):
+    """The hour and the minute when ``tokens`` are a clock and no more: "ten in the
+    evening", nl "zeven uur 's ochtends". ``at`` goes before them.
+    """
+    words = " ".join(t.raw for t in tokens)
+    got = reading.read(f"{at} {words}".strip(), lang, anchor, first=True, endpoint=True)
+    if not got or got[0].construction not in _CLOCKS or got[0].remainder:
+        return None
+    c = got[0].span.start
+    return c.hour, c.minute
+
+
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
@@ -1740,17 +1769,6 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     clock_ends = {m.span[1] for m in _timespan_engine(lang).matcher.match(tokens)
                   if m.construction in _CLOCKS}
 
-    def _spoken_clock(start, end):
-        # "ten in the evening", nl "zeven uur 's ochtends"; "10 at night" needs an "at"
-        words = " ".join(t.raw for t in tokens[start:end])
-        for at in ("", *ats):
-            got = reading.read(f"{at} {words}".strip(), lang, anchor, first=True,
-                               endpoint=True)
-            if got and got[0].construction in _CLOCKS and not got[0].remainder:
-                c = got[0].span.start
-                return end, c.hour, c.minute
-        return None
-
     def _clock_span(start, lengths):
         # a clock endpoint is 1 token ("5"), 2 ("9", "am") or more, unless
         # its second token opens the range's "to" word (de "9 bis").
@@ -1779,9 +1797,11 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                         and (end not in clock_ends or last.is_number and any(
                             t.is_number for t in tokens[start:end - 1]))):
                     continue
-                clock = _spoken_clock(start, end)
-                if clock is not None:
-                    return clock
+                # "10 at night" needs an "at" before it
+                for at in ("", *ats):
+                    clock = _spoken_clock(tokens[start:end], lang, anchor, at)
+                    if clock is not None:
+                        return end, *clock
                 continue
             text = " ".join(t.raw for t in tokens[start:end])
             for at in ("", *ats):
@@ -1921,14 +1941,34 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
-    for idx, m in enumerate(matches):
-        res = engine.resolver.resolve(m, anchor)
-        if res is None:
-            continue
-        c = res.value.start
-        hours = [c.hour]
-        minutes = [c.minute]
+    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}
+
+    def clock(m):
+        """``(hour, minute, end)`` of the clock ``m`` with the part of the day behind
+        it: "at 11 at night", de "um sieben Uhr am Abend"."""
         lo, hi = m.span
+        for end in range(min(n, lo + _LONGEST_CLOCK), hi, -1):
+            if tokens[end - 1].text not in dayparts or any(
+                    k in consumed or tokens[k].break_before for k in range(hi, end)):
+                continue
+            # "at 7 night shift": the part of the day belongs to the next word
+            if (end == hi + 1 and end < n and end not in consumed
+                    and not tokens[end].break_before):
+                continue
+            spoken = _spoken_clock(tokens[lo:end], lang, anchor)
+            if spoken is not None:
+                return *spoken, end
+        res = engine.resolver.resolve(m, anchor)
+        return res and (res.value.start.hour, res.value.start.minute, hi)
+
+    for idx, m in enumerate(matches):
+        first = clock(m)
+        if first is None:
+            continue
+        hour, minute, hi = first
+        lo = m.span[0]
+        hours = [hour]
+        minutes = [minute]
         j = idx + 1
         while j < len(matches):
             nxt = matches[j]
@@ -1937,13 +1977,12 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                     or tokens[k].text in ctx.at_words
                     for k in range(hi, nxt.span[0])):
                 break
-            nres = engine.resolver.resolve(nxt, anchor)
-            if nres is None:
+            following = clock(nxt)
+            if following is None:
                 break
-            nc = nres.value.start
-            hours.append(nc.hour)
-            minutes.append(nc.minute)
-            hi = nxt.span[1]
+            hour, minute, hi = following
+            hours.append(hour)
+            minutes.append(minute)
             j += 1
         if len(set(minutes)) > 1:
             return None, consumed

@@ -157,8 +157,9 @@ def test_a_word_of_the_hours_keeps_the_range(lang, text):
 
 def test_a_count_behind_an_hour_word_adds_no_clock():
     found = extract_timespans("nesër nga ora 9 deri në 12 njerëz", "sq", ANCHOR)
-    assert [f.span.start.datetime() for f in found] == [
-        datetime(2026, 6, 2), datetime(2026, 6, 2, 9)]
+    assert [(f.span.start.datetime(), f.span.end.datetime())
+            for f in found] == [
+        (datetime(2026, 6, 2, 9), datetime(2026, 6, 2, 12, 1))]
 
 
 def test_a_count_leaves_the_week_after_it():
