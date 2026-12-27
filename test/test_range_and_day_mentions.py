@@ -4,7 +4,7 @@ The hours come from the words of each sentence: "from 8 to 10" starts at 08:00,
 and a bare end hour reads as the clock time 10:00, one minute long.  The day is
 counted from Monday 2026-06-01.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -212,3 +212,56 @@ def test_a_text_with_one_date_reads_as_in_extract_timespan(lang, text, hour):
     anchor = datetime(2026, 6, 1, hour)
     found, = extract_timespans(text, lang, anchor)
     assert found.span == extract_timespan(text, lang, anchor).span
+
+
+def _two(first, last):
+    """Monday 9 to ``first``, Tuesday 14 to ``last``."""
+    return [clock(1, 9, first), clock(2, 14, last)]
+
+
+@pytest.mark.parametrize("hour", [8, 7])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("en", "monday from 9 am to 11 am, tuesday from 2 pm to 4 pm", _two(11, 16)),
+    ("en", "monday from 9 am to 11 am; tuesday from 2 pm to 4 pm", _two(11, 16)),
+    ("en", "monday from 9 am to 11 am, on tuesday from 2 pm to 4 pm",
+     _two(11, 16)),
+    ("en", "monday from 9:00 to 11:00, tuesday from 14:00 to 16:00",
+     _two(11, 16)),
+    ("en", "monday from 9 am to 5 pm, tuesday from 2 pm to 4 pm", _two(17, 16)),
+    ("en", "monday from 9 am to 5 pm, tuesday between 2 pm and 4 pm",
+     _two(17, 16)),
+    ("en", "from 9 am to 11 am on monday, tuesday from 2 pm to 4 pm",
+     _two(11, 16)),
+    ("en", "monday from 9 am to 11 am, tuesday from 2 pm to 4 pm, "
+           "friday from 10 am to 1 pm", _two(11, 16) + [clock(5, 10, 13)]),
+    ("de", "Montag von 9:00 bis 11:00 Uhr, Dienstag von 14:00 bis 16:00 Uhr",
+     _two(11, 16)),
+    ("nl", "maandag van 9:00 tot 11:00, dinsdag van 14:00 tot 16:00",
+     _two(11, 16)),
+    ("it", "lunedì dalle 9:00 alle 11:00, martedì dalle 14:00 alle 16:00",
+     _two(11, 16)),
+    ("sv", "måndag från 9:00 till 11:00, tisdag från 14:00 till 16:00",
+     _two(11, 16)),
+    ("da", "mandag fra 9:00 til 11:00, tirsdag fra 14:00 til 16:00",
+     _two(11, 16)),
+    ("pl", "poniedziałek od 9:00 do 11:00, wtorek od 14:00 do 16:00",
+     _two(11, 16)),
+    ("cs", "pondělí od 9:00 do 11:00, úterý od 14:00 do 16:00", _two(11, 16)),
+    ("ru", "понедельник с 9:00 до 11:00, вторник с 14:00 до 16:00",
+     _two(11, 16)),
+    ("uk", "понеділок з 9:00 до 11:00, вівторок з 14:00 до 16:00",
+     _two(11, 16)),
+    ("fr", "lundi de 9h à 11h et mardi de 14h à 16h", _two(11, 16)),
+    ("fr", "lundi de 9h à 11h, mardi de 14h à 16h", _two(11, 16)),
+])
+def test_a_day_behind_a_break_goes_with_its_own_range(lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text", [
+    "at 9 am, tuesday", "we meet at 9 am, tuesday, in the office",
+    "at 9 am, tuesday from the station"])
+def test_a_day_behind_a_break_with_no_clock_of_its_own(text, hour):
+    start = datetime(2026, 6, 2, 9)
+    assert mentions(text, "en", hour) == [(start, start + timedelta(minutes=1))]

@@ -1587,6 +1587,35 @@ def _extend_cluster_for_duration(span, text, end_char, boundary, engine):
     return DateSpan(span.start, span.start + got.duration), consumed_end
 
 
+def _day_opens_clause(ordered, n, tokens, spec, glue):
+    """Whether the day ``ordered[n]`` stands behind a break and has its own
+    clock or range behind it: "from 9 am to 11 am, tuesday from 2 pm to 4 pm".
+    In "at 9 am, tuesday" the day belongs to the clock in front."""
+    match = ordered[n][0]
+    if _cluster_role(match.construction) not in ("weekday", "date") \
+            or not any(t.break_before for t in tokens[
+                ordered[n - 1][0].span[1]:match.span[0] + 1]):
+        return False
+    at = match.span[1]
+    leads = (_conn_surfaces(spec, "between", _RANGE_BETWEEN)
+             + _conn_surfaces(spec, "from", _RANGE_FROM))
+    clocks = {m.span[0] for m, _r in ordered[n + 1:n + 4]
+              if _cluster_role(m.construction) == "clock"}
+    parts = {m.span[0]: m.span[1] for m, _r in ordered[n + 1:n + 3]
+             if _cluster_role(m.construction) == "daypart"}
+    in_range = False
+    while at < len(tokens) and not tokens[at].break_before:
+        if at in clocks or in_range and (tokens[at].is_number
+                or tokens[at].text in spec.clock_landmarks):
+            return True
+        lead = _match_conn_at(tokens, at, leads)
+        if not (lead or at in parts or tokens[at].text in glue):
+            return False
+        in_range = in_range or bool(lead)
+        at = parts.get(at, at + (lead or 1))
+    return False
+
+
 def _cluster_resolved(resolved, tokens, spec, text=None):
     """Group resolved ``(match, res)`` pairs into clusters of matches the single-span
     composer would fuse into ONE reading.
@@ -1602,7 +1631,7 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     for m, _r in ordered:
         covered.update(range(*m.span))
     clusters = [[ordered[0]]]
-    for prev, nxt in zip(ordered, ordered[1:]):
+    for n, (prev, nxt) in enumerate(zip(ordered, ordered[1:]), 1):
         (lo_span, hi_span) = sorted((prev[0].span, nxt[0].span))
         gap = range(lo_span[1], hi_span[0])
         adjacent = all(i in covered or tokens[i].text in glue for i in gap)
@@ -1620,7 +1649,9 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
             existing = [(m, _cluster_role(m.construction))
                         for m, _r in clusters[-1]]
             existing_roles = {r for _m, r in existing}
-            if nxt_role in existing_roles:
+            if nxt_role in existing_roles or (
+                    "clock" in existing_roles
+                    and _day_opens_clause(ordered, n, tokens, spec, glue)):
                 adjacent = False
             elif nxt_role == "weekday":
                 # a weekday only fuses onto an existing DATE as a LABEL
