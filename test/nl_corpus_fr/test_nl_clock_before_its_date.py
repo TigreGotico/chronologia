@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_timespan, extract_timespans
 
 ANCHOR = datetime(2026, 6, 1)
 
@@ -117,6 +117,30 @@ def test_a_length_before_a_date_and_its_clock():
 ])
 def test_a_clock_at_the_start_of_its_text(text, start, end, rest):
     assert _read(text) == (start, end, rest)
+
+
+@pytest.mark.parametrize("text,second", [
+    ("de 9h le 5 juin à 11h le 6 juin", 6),
+    ("de 9h30 le 5 juin à 11h30 le 6 juin", 6),
+    ("ouvert de 9h le 5 juin à 18h le 7 juin", 7),
+    ("ouvert de 9h30 le 5 juin à 18h30 le 7 juin", 7),
+    ("absent le 5 juin à 18h le 7 juin", 7),
+    ("départ le 5 juin, à 18h le 7 juin", 7),
+])
+def test_a_clock_between_two_dates_joins_none(text, second):
+    got = extract_timespans(text, "fr", ANCHOR)
+    assert [(m.span.start_datetime, m.span.end_datetime) for m in got] == [
+        (_june(5), _june(6)), (_june(second), _june(second + 1))]
+
+
+def test_a_range_of_two_dates_with_clocks():
+    assert _read("de 9h le 5 juin à 11h le 6 juin") == (
+        _june(5, 9), _june(6, 11, 1), "")
+
+
+def test_the_clock_of_the_date_before_it_stays():
+    assert _read("le 5 juin à 18h les 2 enfants partent") == (
+        _june(5, 18), _june(5, 18, 1), "les 2 enfants partent")
 
 
 @pytest.mark.xfail(strict=True, reason="#2112")

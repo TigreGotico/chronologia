@@ -84,17 +84,14 @@
         "at HOUR oclock CLOCKDIR article? FRACTION ZONE?",
         "HOUR oclock CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
         "HOUR oclock CLOCKDIR article? FRACTION ZONE?",
-        "HOUR oclock CLOCKDIR article? FRACTION article? ZONE?",
         "at HOUR oclock CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
         "at HOUR oclock CLOCKDIR MINUTE ZONE?",
         "HOUR oclock CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
         "HOUR oclock CLOCKDIR MINUTE ZONE?",
-        "HOUR oclock CLOCKDIR MINUTE article? ZONE?",
         "at HOUR oclock MINUTE of? article? MERIDIEM ZONE?",
         "at HOUR oclock MINUTE ZONE?",
         "HOUR oclock MINUTE of? article? MERIDIEM ZONE?",
         "HOUR oclock MINUTE ZONE?",
-        "HOUR oclock MINUTE article? ZONE?",
         "at HOUR oclock of? article? MERIDIEM ZONE?",
         "at HOUR oclock ZONE?",
         "HOUR oclock of? article? MERIDIEM ZONE?",
@@ -111,11 +108,9 @@
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
       ],
-      "opening_orders": [
-        "CLOCK ZONE?",
-        "HOUR oclock CLOCKDIR article? FRACTION ZONE?",
-        "HOUR oclock CLOCKDIR MINUTE ZONE?",
-        "HOUR oclock MINUTE ZONE?"
+      "article_free_orders": [
+        "at CLOCK ZONE?",
+        "CLOCK ZONE?"
       ],
       "prefer_future": true
     },

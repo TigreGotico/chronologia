@@ -915,8 +915,9 @@ class ConstructionMatcher:
         self.spec = compiled.spec
         self._lead_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("lead_orders", ()))
-        self._opening_orders = frozenset(self.spec.construction_flags.get(
-            "clock_time", {}).get("opening_orders", ()))
+        self._article_free_orders = frozenset(
+            self.spec.construction_flags.get("clock_time", {}).get(
+                "article_free_orders", ()))
         self._closed_orders = frozenset(self.spec.construction_flags.get(
             "month_day_ref", {}).get("closed_orders", ()))
         # the locale reads "HOUR minutes" with no part of the day
@@ -1611,11 +1612,9 @@ class ConstructionMatcher:
                           and not self._clock_lead(tokens,
                                                    slots["HOUR"].index)):
                         continue
-                    # fr "9h le 5 juin" is a clock, "un cours de 2h le 5 juin"
-                    # has a length
                     elif (name == "clock_time"
-                          and order.raw in self._opening_orders
-                          and start and not tokens[start].break_before):
+                          and order.raw in self._article_free_orders
+                          and not self._frees_article(tokens, start, end)):
                         continue
                     elif (name == "clock_time"
                           and order.raw in self._hour_word_orders
@@ -1833,6 +1832,23 @@ class ConstructionMatcher:
                 and not (end < len(tokens)
                          and (tokens[end].text in spec.months
                               or tokens[end].text in spec.meridiems)))
+
+    def _frees_article(self, tokens, start, end) -> bool:
+        """Whether the article behind a clock belongs to the date behind it.
+        With no "at" word only the first word is a clock: "9h le 5 juin", but
+        "un cours de 2h le 5 juin".  In "le 5 juin à 18h le 7 juin" either
+        date can own the clock, so it joins none."""
+        spec = self.spec
+        if tokens[start].text not in spec.connectors.get("at", ()):
+            return start == 0 or tokens[start].break_before
+        return not (
+            start and (tokens[start - 1].is_number
+                       or tokens[start - 1].text in spec.months
+                       or tokens[start - 1].text in spec.weekdays)
+            and end + 2 < len(tokens)
+            and tokens[end].text in spec.connectors.get("article", ())
+            and tokens[end + 1].is_number
+            and tokens[end + 2].text in spec.months)
 
     def _clock_lead(self, tokens: Tuple[Token, ...], hour: int) -> bool:
         """Whether the words before an hour open a clock phrase. An ordinal
