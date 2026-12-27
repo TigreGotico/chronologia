@@ -98,10 +98,7 @@ SPANS = (
     ]
     + span_rows(1225, [
         ("ca", text, A_2026, datetime(2026, 3, 3), datetime(2026, 3, 6), "")
-        for text in (
-            "des del 3 fins al 5 de març",
-            "des del dia 3 fins al dia 5 de març",
-        )
+        for text in ("des del dia 3 fins al dia 5 de març",)
     ])
     + span_rows(1226, [
         ("fy", "fjouwer en tweintich oeren lyn", A_2026, datetime(2026, 1, 29, 10, 0), None, None),
