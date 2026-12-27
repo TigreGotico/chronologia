@@ -1163,13 +1163,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                 out.append((m.span, r.value, confidence_of[id(m)]))
             continue
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
-        slice_end = end_char
-        if (hi_tok < len(tokens) and tokens[hi_tok - 1].text in spec.dayparts
-                and spec.rel_markers.get(tokens[hi_tok].text, 0) < 0
-                and not tokens[hi_tok].break_before):
-            # ro "noaptea trecută": the word after it names which night it is
-            slice_end = tokens[hi_tok].char_end or end_char
-        slice_text = text[start_char:slice_end]
+        slice_text = text[start_char:end_char]
         result = extract_timespan(slice_text, lang, anchor=anchor, scale=scale,
                                   refuse=refuse)
         if result is None:
