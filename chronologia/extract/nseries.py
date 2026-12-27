@@ -4537,11 +4537,12 @@ def _recur_date_anchored(ctx):
 
 
 # Recurrence finders, first match wins. The order is load-bearing and differs from definition order; it is
-# enforced by ``test/test_recurrence_finder_order.py``. Two constraints hold:
+# enforced by ``test/test_recurrence_finder_order.py``. Three constraints hold:
 #
 # * ``_recur_every`` must run AFTER the specific finders: it is a greedy catch-all that claims the determiner
 #   out of a longer frame ("every 10th of may", "first monday of every month", "jeden 25. dezember").
-# * ``_recur_habitual_weekday`` must run LAST: a habitual phrase with a frequency count ("uma vez por semana
+# * ``_recur_part_of_day`` must run LAST: "every morning on weekdays at 7" is a rule of weekdays.
+# * ``_recur_habitual_weekday`` must run after the rest: a habitual phrase with a frequency count ("uma vez por semana
 #   à segunda") has a weekday tail that belongs to the more specific reading.
 #
 # The other finders are mutually commutable (their frames do not overlap), so no further ranking is stated;
@@ -4550,8 +4551,9 @@ _FINDERS = (_recur_scoped_ordinal, _recur_holiday,
             _recur_jurisdiction_holidays,
             _recur_date_anchored,
             _recur_once, _recur_on_weekdays, _recur_repeated_numeral,
-            _recur_every, _recur_part_of_day, _recur_freq_days, _recur_freq_word,
-            _recur_weekday_dayword_bare, _recur_habitual_weekday)
+            _recur_every, _recur_freq_days, _recur_freq_word,
+            _recur_weekday_dayword_bare, _recur_habitual_weekday,
+            _recur_part_of_day)
 
 #: the finders whose rule is every week on some days
 _WEEKDAY_FINDERS = (_recur_on_weekdays, _recur_freq_days,

@@ -58,6 +58,8 @@ def test_a_part_of_every_day(text, lang, hour):
      ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "wake me up")),
     ("every morning at 7 until friday",
      ("FREQ=DAILY;UNTIL=20170630T000000;BYHOUR=7", "")),
+    ("every morning on weekdays at 7",
+     ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=7", "every morning")),
     ("mornings at 8", ("FREQ=DAILY;BYHOUR=8", "")),
     ("evenings at 8", ("FREQ=DAILY;BYHOUR=20", "")),
     ("weekday mornings at 8", ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8", "")),
