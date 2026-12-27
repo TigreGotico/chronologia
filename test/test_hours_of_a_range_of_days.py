@@ -74,3 +74,32 @@ def test_hours_of_one_day(text, start, end, rest):
 ])
 def test_days_that_are_no_range_before_the_hours(text, days, rest):
     assert _read(text) == (days, rest)
+
+
+#: 5 to 30 June 2026, 1 to 30 June 2026
+FIFTH = (datetime(2026, 6, 5), datetime(2026, 7, 1))
+FIRST = (datetime(2026, 6, 1), datetime(2026, 7, 1))
+
+
+@pytest.mark.parametrize("anchor", [
+    datetime(2026, 6, 2, 13, 4), datetime(2026, 6, 7, 13, 4)])
+@pytest.mark.parametrize("lang,text,dates", [
+    ("en", "monday to friday from 5 to 30 june", FIFTH),
+    ("en", "monday to friday from 1 june to 30 june", FIRST),
+    ("en", "monday to friday between 5 and 30 june", FIFTH),
+    ("en", "monday to friday between 5 june and 30 june", FIFTH),
+    ("en", "monday to friday from 2026-06-08 to 2026-07-10",
+     (datetime(2026, 6, 8), datetime(2026, 7, 11))),
+    ("en", "monday to friday from 6/8/2026 to 7/10/2026",
+     (datetime(2026, 6, 8), datetime(2026, 7, 11))),
+    ("en", "june to august from 2027 to 2030",
+     (datetime(2027, 1, 1), datetime(2031, 1, 1))),
+    ("da", "mandag til fredag fra 5. juni til 30. juni", FIFTH),
+    ("sv", "måndag till fredag från 5 juni till 30 juni", FIFTH),
+    ("nb", "mandag til fredag fra 5. juni til 30. juni", FIFTH),
+    ("ro", "de luni până vineri de la 5 iunie la 30 iunie", FIFTH),
+    ("pt", "aberto de segunda a sexta entre 1 e 30 de junho", FIRST),
+])
+def test_dates_behind_the_days_are_the_span(lang, text, dates, anchor):
+    span = extract_timespan(text, lang, anchor).span
+    assert (span.start_datetime, span.end_datetime) == dates

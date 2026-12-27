@@ -1028,11 +1028,14 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
             continue
         days = _extract_undated_range(text, tokens[:j], engine, anchor,
                                       scale_mode)
-        if (days is not None and days[2][1] == tokens[j - 1].char_end
-                and _is_whole_days(days[0])):
-            return j
-        # one reading: a long text can hold many such leads
-        return None
+        if (days is None or days[2][1] != tokens[j - 1].char_end
+                or not _is_whole_days(days[0])):
+            # one reading: a long text can hold many such leads
+            return None
+        # "from 1 june to 30 june" is a range of dates
+        hours = _extract_range(text, tokens[j:], engine, anchor, scale_mode)
+        return j if hours is not None and all(
+            _is_sub_day(end.span) for end in hours[3:5]) else None
     return None
 
 
