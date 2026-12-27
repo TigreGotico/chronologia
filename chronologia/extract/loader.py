@@ -179,6 +179,7 @@ _PREFIXED: List[Tuple[str, Tuple[str, ...], Callable[[str], Any]]] = [
     ("daypart_", ("dayparts",), str),
     ("clock_zone_", ("clock_zones",), int),
     ("habitual_weekday_", ("habitual_weekdays",), int),
+    ("freq_weekday_", ("freq_weekdays",), int),
 ]
 
 

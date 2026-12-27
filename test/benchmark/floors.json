@@ -6612,14 +6612,14 @@
    "wrong": 51
   },
   "ru": {
-   "correct": 100,
+   "correct": 104,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 3,
-   "wrong": 1
+   "none": 0,
+   "wrong": 0
   },
   "sk": {
    "correct": 81,
@@ -6682,13 +6682,13 @@
    "wrong": 0
   },
   "uk": {
-   "correct": 0,
+   "correct": 106,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 106,
+   "none": 0,
    "wrong": 0
   }
  },
