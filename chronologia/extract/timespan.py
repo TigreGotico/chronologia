@@ -5111,16 +5111,21 @@ def _is_this_day(match, spec) -> bool:
 
 def _part_kind(part):
     """What a match of :func:`_compose` names: a weekday beside a date is the
-    label of that date, so it is a kind of its own.  A "date" is one day, and a
-    week, a month or a year is a "period"."""
-    match, value = part[:2]
-    if match.construction in ("clock_time", "daypart_ref", "weekday_ref"):
-        return match.construction
-    return ("date" if value.end - value.start == timedelta(days=1)
-            else "period")
+    label of that date, so it is a kind of its own.  A "date" is one day; a week,
+    a month or a length of hours is a "period"."""
+    name, day = part[0].construction, part[1].value
+    if name in ("clock_time", "daypart_ref", "weekday_ref"):
+        return name
+    return "date" if day.end - day.start == timedelta(days=1) else "period"
 
 
-def _compose(resolved, engine, tokens, anchor=None, text=None):
+#: whether a word follows the text in its clause: ``extract_timespans`` reads
+#: each cluster from a slice that ends before it
+_clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
+
+
+def _compose(resolved, engine, tokens, anchor=None, text=None,
+             endpoint=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
     Returns ``(res, label_consumed, rep)``:
@@ -5385,7 +5390,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "concert at 9pm on june 5 and june 6": the one clock joins the one date
+    # "concert at 9pm on june 5 and june 6": the one clock joins the one day
     # that it touches, and the other dates are left over.  A clock that touches
     # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
     # the sentence leaves the clock to the range readers
@@ -5402,8 +5407,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
         took_day = (hi < len(tokens) and tokens[hi].text in spec.months
                     and sum(t.is_number for t in tokens[lo:hi]) > 1)
         if not (took_day or said & range_words):
-            parts = sorted((*clocks, *dates, *dayparts),
-                           key=lambda part: part[0].span)
+            parts = sorted(resolved, key=lambda part: part[0].span)
             group = parts[:1]
             for prev, part in zip(parts, parts[1:]):
                 if (not _adjacent(prev[0], part[0])
@@ -5691,6 +5695,23 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                          | _composition_glue(day_match, off_match))
     else:
         rep, res = min(resolved, key=lambda mr: mr[0].span[0])
+    if len(clocks) == 1 and rep is clocks[0][0] and not endpoint:
+        # "at 10 next week" names no day for the clock, and the clock of the
+        # anchor's day is not in that week: the week is read and the clock is
+        # left over, as in "next week at 10".  A word after the week can make
+        # it a part of the next clause: "at 10 next week we travel".
+        at = res.value.start.replace(tzinfo=None)
+        period = next(
+            ((m, r) for m, r in resolved
+             if m.construction in ("rel_period", "weekend_ref")
+             and r.value.end - r.value.start > _ONE_DAY_FRAME
+             and not r.value.start <= at < r.value.end
+             and _beside(rep, m, ("on", "in", "at", "article"))
+             and (tokens[m.span[1]].break_before if m.span[1] < len(tokens)
+                  else not _clause_goes_on.get())), None)
+        if period is not None:
+            glue_consumed = _composition_glue(rep, period[0])
+            rep, res = period
     res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep
 
@@ -6240,7 +6261,7 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
     # widen a date carrying the locale's "week of" marker to its whole week
     resolved = _apply_week_of(tokens, resolved, engine.spec)
     res, label_consumed, rep = _compose(resolved, engine, tokens, anchor,
-                                        text)
+                                        text, endpoint)
     if res is None:
         # A day-part+clock meridiem contradiction ("morning at 9pm") --
         # _compose declined the whole reading rather than pick a winner.
