@@ -189,6 +189,29 @@ def test_a_clock_out_of_its_part_of_the_day():
     assert morning[1] <= datetime(2017, 6, 27, 12)
 
 
+@pytest.mark.parametrize("text", [
+    "tonight i sleep late so wake me at noon",
+    "tonight i sleep late so wake me at midday",
+    "tomorrow night i work so i eat lunch at noon",
+    "on friday night the bar opens at noon",
+    "it is friday night, wake me at noon",
+])
+def test_noon_does_not_move_to_midnight(text):
+    got = mentions(text, "en", 14)
+    assert len(got) == 2
+    assert got[1] == clock(6, 28, 12)
+
+
+@pytest.mark.parametrize("text, value", [
+    ("tomorrow i travel so wake me at noon", (6, 28, 12)),
+    ("on friday the shop closes at midday", (6, 30, 12)),
+    ("tomorrow night the party ends at midnight", (6, 29, 0)),
+    ("tonight i sleep late so wake me at 11", (6, 27, 23)),
+])
+def test_a_clock_in_its_half_of_the_day(text, value):
+    assert mentions(text, "en", 14) == [clock(*value)]
+
+
 @pytest.mark.parametrize("lang, text", [
     ("en", "5 minutes ago he told me the meeting is at 6 pm"),
     ("pl", "5 minut temu powiedział że spotkanie jest o 18:00"),

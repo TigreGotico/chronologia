@@ -1553,10 +1553,11 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     return clusters
 
 
-def _implies_both(joined, day, clock):
+def _implies_both(joined, day, clock, says_half):
     """Whether the span ``joined`` says all that the mentions ``day`` and
     ``clock`` say: ``day`` is no longer than one calendar day, and ``joined``
-    is ``clock`` moved into it, in the same or the other half of the day.
+    is ``clock`` moved into it.  The move is by whole days, or by 12 hours for
+    a clock that does not say its half of the day: "at 9", and not "at noon".
     "This evening" is over at 21:00, and "at 9" is still in it.
 
     A zone is of the clock alone ("tomorrow ... at 6 pm EST"), so the wall
@@ -1569,7 +1570,7 @@ def _implies_both(joined, day, clock):
     return (day_end - day_start <= timedelta(days=1)
             and day_start <= start <= day_end
             and end - clock_end == moved
-            and moved % timedelta(hours=12) == timedelta(0))
+            and not moved % timedelta(hours=24 if says_half else 12))
 
 
 def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
@@ -1607,7 +1608,9 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
                 tokens[day_end - 1].char_end) if len(day) > 1 else None
             if got is not None and _implies_both(
                     got.span, whole.span if whole else day[0][1].value,
-                    res.value):
+                    res.value,
+                    any(t.text in engine.spec.clock_landmarks
+                        for t in tokens[slice(*clock.span)])):
                 spans[len(joined) - 1] = got.span
                 joined[-1] = day + cluster[:1]
                 cluster = rest
