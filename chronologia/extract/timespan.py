@@ -4981,9 +4981,9 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
     ``remainder``.
 
     An utterance names one duration bound for each date, so the LAST marker
-    occurrence before the next date is used (the tail search additionally
-    skips any marker that falls inside a construction's own already-consumed characters,
-    e.g. a marker surface that happens to double as part of the resolved
+    occurrence before the next date with a clock is used (the tail search
+    additionally skips any marker that falls inside a construction's own
+    already-consumed characters, e.g. a marker surface that happens to double as part of the resolved
     date/clock's own vocabulary). The tail after the marker must START
     with a bare fixed-width duration reading -- if it does not (a spurious
     "for" that names no duration at all), the slice is left untouched, no
@@ -5025,11 +5025,19 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
     if not text_matches:
         return span, remainder
     # "friday at 9 for an hour and saturday at 10 for two hours": the text of
-    # this span ends where the next date starts
+    # this span ends at a date with a clock of its own beside it
     resolved, _winner = _compose_core(tokens, engine, anchor, text=text)
-    end = min((tokens[m.span[0]].char_start for m, _r in resolved
-               if m.construction in _COMPOSABLE_DATES
-               and tokens[m.span[0]].char_start >= last_consumed_end),
+    behind = [m for m, _r in resolved
+              if tokens[m.span[0]].char_start >= last_consumed_end]
+    clocks = [m.span for m in behind if m.construction == "clock_time"]
+    between = {t.text for m in behind if m.construction == "daypart_ref"
+               for t in tokens[slice(*m.span)]}.union(
+        *(spec.connectors.get(key, ()) for key in ("at", "on", "of", "article")))
+    end = min((tokens[lo].char_start for lo, hi in
+               (m.span for m in behind if m.construction in _COMPOSABLE_DATES)
+               if any(between.issuperset(
+                   t.text for t in tokens[min(hi, clock[1]):max(lo, clock[0])])
+                   for clock in clocks)),
               default=len(text))
     after = render_remainder(text, [t for t in tokens if t.char_start >= end])
     from chronologia.extract.nseries import _duration_core
