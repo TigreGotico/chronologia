@@ -1663,6 +1663,11 @@ def _read_recurrence(text, lang, anchor):
             # _apply_clock -- so it declines the same way the steps above do.
             if rec is None:
                 return None
+            # "every morning" with no clock in the morning has no hour to give
+            if finder is _recur_part_of_day and not any(
+                    part.text in ctx.spec.dayparts
+                    for part in _singular_parts(ctx) if part.index in consumed):
+                return None
             if _unread_date_never_occurs(rec, consumed, ctx):
                 return _NEVER_OCCURS
             # RFC 5545 has no part for a count per period ("twice a month"), so a rule
@@ -1903,6 +1908,15 @@ def _counts_no_hour(ctx, lo, hi):
     return last.text in ctx.units and lo > 0 and t[lo - 1].text in ctx.every
 
 
+def _singular_parts(ctx):
+    """The tokens with a plural part of the day as its singular: fr "soirs" as
+    "soir"."""
+    parts = ctx.spec.dayparts
+    return [replace(t, text=t.text[:-1], raw=t.raw[:-1])
+            if t.text not in parts and t.text.endswith("s") and t.text[:-1] in parts
+            else t for t in ctx.tokens]
+
+
 def _apply_clock(rec, consumed, ctx, lang, anchor):
     """Fold a trailing clock ("at 9", "at 9:30", "at noon") -- or a
     comma/"and"-separated LIST of them ("at 9am and 5pm", "at 9am, 12pm and 5pm") --
@@ -1924,7 +1938,8 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
-    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}
+    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}.union(
+        ctx.spec.dayparts)
 
     def clock(m):
         """``(hour, minute, end)`` of the clock ``m`` with the part of the day behind
@@ -1946,10 +1961,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
 
     greeted = {k for run in _marker_runs(
         tokens, ctx.spec.connectors.get("greeting", ()), consumed) for k in range(*run)}
-    # fr "tous les lundis soirs" is a "soir"
-    singular = [replace(t, text=t.text[:-1], raw=t.raw[:-1])
-                if t.text not in dayparts and t.text.endswith("s")
-                and t.text[:-1] in dayparts else t for t in tokens]
+    singular = _singular_parts(ctx)
 
     def part_before(m):
         """The token range of a part of the day before the clock ``m``: "monday evening
@@ -1967,6 +1979,24 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                     and _spoken_clock(singular[start:hi], lang, anchor)):
                 return range(start, lo)
         return None
+
+    def part_of_every(hi):
+        """The token range of the part of the day behind an "every" word that follows
+        the clock which ends at ``hi``: "at 8 every evening"."""
+        k = hi
+        while k < n and k in consumed:
+            k += 1
+        if (k == hi or k == n or tokens[hi].text not in ctx.every
+                or singular[k].text not in dayparts
+                or k + 1 < n and tokens[k + 1].text in ctx.and_words):
+            return None
+        return range(k, k + 1)
+
+    def in_part(words, m):
+        """The clock ``m`` in the part of the day ``words``."""
+        said = tokens[m.span[0]:m.span[1]]
+        return (_spoken_clock([*words, *said], lang, anchor)
+                or _spoken_clock([*said, *words], lang, anchor))
 
     for idx, m in enumerate(matches):
         first = clock(m)
@@ -1990,16 +2020,18 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
             hours.append(hour)
             minutes.append(minute)
             clocks.append(nxt)
-        part = part_before(m) if hi == clocks[-1].span[1] else None
+        part = None
+        if hi == clocks[-1].span[1]:
+            part = part_before(m) or part_of_every(hi)
         if part:
             words = singular[part.start:part.stop]
-            placed = [_spoken_clock([*words, *tokens[c.span[0]:c.span[1]]], lang, anchor)
-                      for c in clocks]
+            placed = [in_part(words, c) for c in clocks]
             moved = None if None in placed else _in_part_of_day(
                 rec, part.start - 1 in consumed, words[-1],
                 [h for h, _minute in placed], ctx.spec)
             if moved is not None:
-                rec, lo = moved, part.start
+                rec, lo = moved, min(lo, part.start)
+                consumed = consumed | set(part)
                 hours = [h for h, _minute in placed]
                 while lo and lo - 1 not in consumed and (
                         tokens[lo - 1].text in ctx.articles
@@ -3442,6 +3474,44 @@ def _recur_repeated_numeral(ctx):
 _MONTH_DAYS = range(1, 32)
 
 
+def _recur_part_of_day(ctx):
+    """Every day at the clock that stands with the part of the day: "every morning at
+    7", "at 8 every evening", and the adverbs of ``marker_recur_part_of_day.voc``
+    ("mornings at 8", "weekday mornings at 8").
+
+    The part of the day stays unread for :func:`_apply_clock`, and with no clock there
+    is no rule.
+    """
+    t = ctx.tokens
+    singular = _singular_parts(ctx)
+    adverbs = ctx.spec.connectors.get("recur_part_of_day", ())
+    for i, tok in enumerate(t):
+        # ru "каждое утро" is one token
+        if tok.text in ctx.spec.dayparts and tok.text.split()[0] in ctx.every:
+            return Recurrence(freq="DAILY"), set()
+        if tok.text in adverbs and not (i and (t[i - 1].is_number
+                                               or t[i - 1].text in ctx.every)):
+            days = ()
+            if i and not tok.break_before:
+                weekday = _weekday_here(ctx, t[i - 1], True)
+                if weekday is not None:
+                    days = ((None, weekday),)
+                elif t[i - 1].text in ctx.weekday_word:
+                    days = _workweek(ctx.spec)
+            if days:
+                return Recurrence(freq="WEEKLY", byday=days), {i - 1}
+            return Recurrence(freq="DAILY"), set()
+        if tok.text not in ctx.every:
+            continue
+        j = i + 1
+        while j < len(t) and t[j].text in ctx.articles:
+            j += 1
+        if (j < len(t) and singular[j].text in ctx.spec.dayparts
+                and not any(t[k].break_before for k in range(i + 1, j + 1))):
+            return Recurrence(freq="DAILY"), set(range(i, j))
+    return None
+
+
 def _recur_every(ctx):
     """``every [other|N] (<weekday> | <unit> | weekday-word)``, plus the **elliptical**
     nth-weekday / day-of-month readings that drop the "of the month" tail ("every
@@ -4457,7 +4527,7 @@ _FINDERS = (_recur_scoped_ordinal, _recur_holiday,
             _recur_jurisdiction_holidays,
             _recur_date_anchored,
             _recur_once, _recur_on_weekdays, _recur_repeated_numeral,
-            _recur_every, _recur_freq_days, _recur_freq_word,
+            _recur_every, _recur_part_of_day, _recur_freq_days, _recur_freq_word,
             _recur_weekday_dayword_bare, _recur_habitual_weekday)
 
 #: the finders whose rule is every week on some days
