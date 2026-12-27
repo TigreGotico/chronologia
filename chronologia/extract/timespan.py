@@ -988,11 +988,12 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             band = bands[lo, hi]
             if band is None:
                 continue
-            # "at night tomorrow": the day after the range, not a band
+            # "at night tomorrow", da "i | morgen" (tomorrow): the day after
+            # the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days
                     and not tokens[m].break_before
-                    for m in range(lo + 1, hi)):
+                    for m in (lo - 1, *range(lo + 1, hi))):
                 continue
             got = stop = None
             if after:
