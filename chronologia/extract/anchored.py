@@ -239,6 +239,8 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
         c0 = k - n
         if c0 < 0 or [t.text for t in tokens[c0:k]] != words:
             continue
+        if any(t.break_before for t in tokens[c0:b + 1]):
+            continue        # "for two days. before christmas it snowed"
         pre = _parse_preamble(tokens, c0, spec, gap)
         if pre is None:
             continue
@@ -337,6 +339,8 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
     only its starting point differs.
     """
     e = match.span[1]
+    # a language that puts its range words last puts "before" last too
+    postposed = {"post", "affix"} & set(spec.positions.values())
     # the trailing marker sits at or past the date's end -- immediately after
     # it (Hungarian "N UNIT <date> **előtt**") or past the pre-amble the date
     # is compared against (Basque "<date> baino N egun **lehenago**", Turkish
@@ -362,15 +366,27 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
             pre = _parse_preamble(tokens, k, spec, gap)
             if pre is not None and pre["start"] == e:
                 lo = match.span[0]
+                # a comma may part the date from its length ("christmas, two
+                # days before"), a sentence end may not
+                broken = tokens[k].break_before or (
+                    tokens[e].break_before and tokens[e].sentence_break_before)
             else:
                 pre = _parse_preamble(tokens, match.span[0], spec, gap)
                 if pre is None:
                     continue
                 lo = pre["start"]
+                broken = (tokens[match.span[0]].break_before
+                          or tokens[k].break_before)
             # nothing counts the hour of "happy hour friday from 5".  A bare
             # week can be a scope: cs "příští týden ve středu"
-            if pre["kind"] != "unit" or (pre["unit"] in _SUB_DAY_UNITS
-                                         and not pre["counted"]):
+            if broken or pre["kind"] != "unit" or (
+                    pre["unit"] in _SUB_DAY_UNITS and not pre["counted"]):
+                continue
+            # "friday two days before the wedding": the words behind the
+            # marker are what it counts from.  A bare unit is an attribute of
+            # the date: fa "چهارشنبهٔ هفتهٔ بعد", Wednesday of the week after
+            if ((pre["counted"] or pre["definite"]) and not postposed
+                    and end < len(tokens) and not tokens[end].break_before):
                 continue
             base = _offset_base(res.value, sign, pre["unit"])
             value = _shift(base, pre["unit"], sign * pre["qty"])
@@ -439,12 +455,7 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
     claimed = set()
     refused = set()
     grown = 0
-    # a language that puts its range words last puts "before" last too
-    postposed = {"post", "affix"} & set(spec.positions.values())
-    led = [m.span for m, _r in resolved]
-    # last date first: it takes the length in front of it before an earlier
-    # date can take that length from behind
-    for match, res in sorted(resolved, key=lambda mr: -mr[0].span[0]):
+    for match, res in resolved:
         is_date = match.construction in DATE_CONSTRUCTIONS
         # a bare clock reference ("half an hour before 9am") also takes a
         # sub-day offset -- see ``_try_offset``'s ``is_clock_ref`` branch --
@@ -469,19 +480,12 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
             continue
         if got is not None:
             gained = set(range(*got[0].span)) - set(range(*match.span))
-            if not postposed and any(
-                    match.span[1] <= lo < got[0].span[1] < hi
-                    for lo, hi in led):
-                # "friday two days before christmas": the length belongs to
-                # the date behind its marker
-                continue
             if not gained:
                 # composed but consumed no new token: not real progress -- a
                 # composition that would re-consume the same span would loop
                 # forever, so treat it as a no-op and leave the match be.
                 continue
             composed[id(match)] = got
-            led.append(got[0].span)
             claimed.update(gained)
             grown += len(gained)
     if not composed and not refused:

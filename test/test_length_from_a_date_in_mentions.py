@@ -121,3 +121,55 @@ def test_a_range_word_that_also_means_before_starts_no_length(lang, text):
     got, = mentions(text, lang)
     assert (got.span.start.datetime(), got.span.end.datetime()) == (
         datetime(2026, 6, 8), datetime(2026, 6, 11))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "it rained for two days. before christmas it snowed", CHRISTMAS),
+    ("en", "we worked 3 days; after easter we rest", EASTER),
+    ("en", "he stayed two weeks (before christmas)", CHRISTMAS),
+    ("en", "i slept two days, before christmas we travel", CHRISTMAS),
+    ("nl", "het regende twee dagen. voor kerst sneeuwde het", CHRISTMAS),
+    ("es", "llovió dos días. antes de navidad nevó", CHRISTMAS),
+    ("pt", "choveu dois dias; antes do natal nevou", CHRISTMAS),
+])
+def test_a_length_stops_at_the_end_of_its_clause(lang, text, expected, hour):
+    assert [m.span.start.datetime().date()
+            for m in mentions(text, lang, hour)] == [expected]
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert got.span.start.datetime().date() == expected
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "christmas, two days before", CHRISTMAS - days(2)),
+    ("en", "christmas two days before", CHRISTMAS - days(2)),
+    ("en", "on christmas two days before, we rest", CHRISTMAS - days(2)),
+    # the words behind the marker are what the length counts from
+    ("en", "i arrive friday 2 days before the wedding", date(2026, 6, 5)),
+    ("de", "ich komme am freitag 2 tage vor der hochzeit", date(2026, 6, 5)),
+    ("es", "llego el viernes 2 días antes de la boda", date(2026, 6, 5)),
+    ("uk", "від понеділка за два дні до різдва", date(2026, 6, 1)),
+    ("ru", "с понедельника за два дня до рождества", date(2026, 6, 1)),
+])
+def test_a_length_behind_a_date(lang, text, expected, hour):
+    got = [m.span.start.datetime().date() for m in mentions(text, lang, hour)]
+    assert got[:1] == [expected]
+
+
+def test_a_bare_unit_behind_a_date_is_its_attribute():
+    """fa: from tuesday to wednesday of the week after, in the library"""
+    text = "از سه‌شنبه تا چهارشنبهٔ هفتهٔ بعد در کتابخانه"
+    got, = mentions(text, "fa")
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        datetime(2026, 6, 9), datetime(2026, 6, 11))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2292")
+@pytest.mark.parametrize("lang,text,first", [
+    ("fi", "perjantaina kaksi päivää ennen joulua", date(2026, 6, 5)),
+    ("en", "in 2 weeks and 3 days before christmas", date(2026, 6, 15)),
+])
+def test_a_length_is_counted_from_one_date(lang, text, first):
+    assert mentions(text, lang)[0].span.start.datetime().date() == first
