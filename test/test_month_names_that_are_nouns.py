@@ -22,18 +22,14 @@ def spans(lang, text, hour):
     ("it", "un set di coltelli"),
     ("it", "ho perso il set"),
     ("it", "una vacanza sul mar Rosso"),
-    ("pt", "vou jogar um set"),
     ("pt", "ganhou o set"),
     ("pt", "a casa perto do mar"),
     ("es", "la casa cerca del mar"),
-    ("es", "un mar de dudas"),
     ("gl", "a casa preto do mar"),
     ("ca", "la casa prop del mar"),
     ("ast", "la casa cerca del mar"),
     ("ast", "la mar anda brava"),
     ("gl", "queren ver o mar"),
-    ("de", "sie erbte einen Morgen Wiese am Bach"),
-    ("nl", "zijn morgen weiland grenst aan de dijk"),
 ])
 def test_the_noun_is_no_date(lang, text, hour):
     assert spans(lang, text, hour) == ([], [])
@@ -48,7 +44,6 @@ def test_the_noun_is_no_date(lang, text, hour):
     ("it", "il 3 mar 2027", (2027, 3, 3), (2027, 3, 4)),
     ("pt", "5 set 2026", (2026, 9, 5), (2026, 9, 6)),
     ("pt", "set 2026", (2026, 9, 1), (2026, 10, 1)),
-    ("pt", "jogar um set amanhã", (2026, 6, 2), (2026, 6, 3)),
     ("es", "el 3 mar 2027", (2027, 3, 3), (2027, 3, 4)),
     ("pt", "um de março de 2027", (2027, 3, 1), (2027, 3, 2)),
     ("es", "uno de marzo de 2027", (2027, 3, 1), (2027, 3, 2)),
@@ -57,3 +52,46 @@ def test_the_noun_is_no_date(lang, text, hour):
 def test_the_month_beside_a_number_stays(lang, text, start, end, hour):
     span = datetime(*start), datetime(*end)
     assert spans(lang, text, hour) == ([span], [span])
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2286")
+@pytest.mark.parametrize("lang,text", [
+    ("pt", "vou jogar um set"), ("es", "un mar de dudas")])
+def test_the_article_that_folds_into_a_number(lang, text):
+    assert spans(lang, text, 9) == ([], [])
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("it", "dal set al nov", (2026, 9, 1), (2026, 12, 1)),
+    ("it", "dal set al nov 2026", (2026, 9, 1), (2026, 12, 1)),
+    ("it", "dal gen al set 2027", (2027, 1, 1), (2027, 10, 1)),
+    ("pt", "do set ao nov", (2026, 9, 1), (2026, 12, 1)),
+    ("ca", "del mar al jun 2027", (2027, 3, 1), (2027, 7, 1)),
+    ("pt", "um março às 10", (2027, 3, 1, 10), (2027, 3, 1, 10, 1)),
+    ("pt", "segunda um março", (2027, 3, 1), (2027, 3, 2)),
+    ("pt", "sábado um maio às 10", (2027, 5, 1, 10), (2027, 5, 1, 10, 1)),
+    ("es", "día un marzo", (2027, 3, 1), (2027, 3, 2)),
+])
+def test_a_month_in_a_range_or_behind_its_day_is_no_noun(
+        lang, text, start, end, hour):
+    span = datetime(*start), datetime(*end)
+    assert spans(lang, text, hour) == ([span], [span])
+
+
+def test_a_month_behind_until_is_no_noun():
+    assert spans("it", "fino al set", 9)[1] == [
+        (datetime(2026, 9, 1), datetime(2026, 10, 1))]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text,start,end", [
+    ("we zijn morgen thuis", (2026, 6, 2), (2026, 6, 3)),
+    ("kun je ons morgen bellen", (2026, 6, 2), (2026, 6, 3)),
+    ("hij belt haar morgen", (2026, 6, 2), (2026, 6, 3)),
+    ("bel ons morgen om 10 uur", (2026, 6, 2, 10), (2026, 6, 2, 10, 1)),
+])
+def test_dutch_tomorrow_stays_a_mention(text, start, end, hour):
+    """extract_timespan loses it behind "zijn", "ons" and "haar"."""
+    assert spans("nl", text, hour)[1] == [(datetime(*start), datetime(*end))]

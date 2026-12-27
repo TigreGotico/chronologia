@@ -1484,6 +1484,33 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     return prev.text in determiners or prev.spelled in determiners
 
 
+def _month_beside(tokens, b, e, spec) -> bool:
+    """Whether a month stands beside ``[b, e)`` or behind one "and" or "to":
+    it "dal set al nov"."""
+    joins = spec.connectors.get("and", frozenset()) | spec.connectors.get(
+        "to", frozenset())
+    for step, at in ((-1, b - 1), (1, e)):
+        if 0 <= at < len(tokens) and tokens[at].text in joins:
+            at += step
+        if 0 <= at < len(tokens) and tokens[at].text in spec.months:
+            return True
+    return False
+
+
+def _month_noun_veto(tokens, match, spec) -> bool:
+    """:func:`_noun_homograph_veto` for a month name.  A month that opens or
+    ends a range is no noun, though the range word holds an article: it "dal set
+    al nov", "fino al set"."""
+    b, e = match.span
+    if tokens[b].text not in spec.months \
+            or not _noun_homograph_veto(tokens, match, spec) \
+            or _month_beside(tokens, b, e, spec):
+        return False
+    before = " ".join(t.text for t in tokens[max(0, b - 3):b])
+    return not any(f" {before}".endswith(f" {words}")
+                   for words in spec.connectors.get("until", ()))
+
+
 def _article_month_veto(tokens, match, spec) -> bool:
     """True for a date that starts at a spelled word of
     ``marker_article_not_day.voc`` before a month name, or that is that month
