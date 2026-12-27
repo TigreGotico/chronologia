@@ -163,7 +163,8 @@
     "prefer_future": true,
     "bare_half_to": true,
     "toward_hour_12h": true,
-    "night_pm_floor": 11
+    "night_pm_floor": 11,
+    "habitual_weekday_ambiguous": true
   },
   "quantifiers": {
     "1": [
