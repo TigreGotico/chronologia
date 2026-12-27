@@ -3628,7 +3628,8 @@ def _recur_freq_days(ctx):
     nouns = {word.char_start for k, word in enumerate(words)
              if any(w.text in genitive for w in words[max(0, k - 2):k])}
     for i in range(len(t)):
-        if t[i].char_start in nouns:
+        # "Ende nächsten Montags", hu "a következő munkanapokon" (the next working days)
+        if t[i].char_start in nouns or i and t[i - 1].text in ctx.rel_markers:
             continue
         # "wöchentlich montags": the weekly word takes the day after it
         if ctx.freq.get(t[i].text, ("",))[0] == "WEEKLY":
