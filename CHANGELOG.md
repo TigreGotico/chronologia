@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.30a1](https://github.com/TigreGotico/chronologia/tree/0.84.30a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.29a1...0.84.30a1)
+
+**Merged pull requests:**
+
+- fix: a word lent to the end of a range raises no error [\#2255](https://github.com/TigreGotico/chronologia/pull/2255) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.29a1](https://github.com/TigreGotico/chronologia/tree/0.84.29a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.28a1...0.84.29a1)
+
+**Merged pull requests:**
+
+- fix: a range beside two days keeps the first day [\#2248](https://github.com/TigreGotico/chronologia/pull/2248) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.28a1](https://github.com/TigreGotico/chronologia/tree/0.84.28a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.27a1...0.84.28a1)
@@ -671,8 +687,6 @@
 **Merged pull requests:**
 
 - fix: spoken clock times with a day period in es, ca, gl, an, ast and it [\#1929](https://github.com/TigreGotico/chronologia/pull/1929) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(duration\): read wrong and missing lengths, and give their character spans [\#1928](https://github.com/TigreGotico/chronologia/pull/1928) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(spoken\): write a length of time with spoken\_duration [\#1926](https://github.com/TigreGotico/chronologia/pull/1926) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.2a2](https://github.com/TigreGotico/chronologia/tree/0.67.2a2) (2026-12-23)
 
