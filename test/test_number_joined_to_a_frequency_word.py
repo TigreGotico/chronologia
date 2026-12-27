@@ -46,6 +46,9 @@ def test_the_number_counts_the_periods(text, lang, expected):
     # a range of periods is no one rhythm
     ("2- bis 3-täglich", "de"), ("1-2-täglich", "de"),
     ("zwei- bis dreiwöchentlich", "de"), ("0-täglich", "de"),
+    ("3 bis 4-wöchentlich", "de"), ("2 oder 3-wöchentlich", "de"),
+    ("2 bis 3-wöchentlich dienstags", "de"), ("2 tot 3-wekelijks", "nl"),
+    ("2 of 3-wekelijks", "nl"), ("montags 2 oder 3-täglich", "de"),
     # a length
     ("14-tägiger Urlaub", "de"), ("eine 3-wöchige Reise", "de"),
     ("3-monatige Probezeit", "de"), ("een 14-daags verblijf", "nl"),
@@ -56,7 +59,8 @@ def test_the_number_counts_the_periods(text, lang, expected):
     ("semi-weekly", "en"), ("bi-monthly on mondays", "en"),
     ("14-dagelijks", "nl"), ("2-ukentlig", "nb"), ("14-dagligt", "da"),
     ("2-veckovis", "sv"), ("2-tygodniowo", "pl"), ("14-denně", "cs"),
-    ("2-hetente", "hu"),
+    ("2-hetente", "hu"), ("four-weekly on mondays", "en"),
+    ("on mondays, semi-weekly", "en"), ("montags 2- bis 3-täglich", "de"),
 ])
 def test_no_rule(text, lang):
     assert rule(text, lang) is None
@@ -87,4 +91,16 @@ def test_every_two_weeks_on_a_weekday(text, lang, expected):
     ("alle 14 Tage", "de", ("FREQ=DAILY;INTERVAL=14", "")),
 ])
 def test_a_number_that_is_not_joined_keeps_the_rule(text, lang, expected):
+    assert rule(text, lang) == expected
+
+
+@pytest.mark.parametrize("text, lang, expected", [
+    ("on tuesdays at 9 send the bi-monthly report", "en",
+     ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=9", "send the bi-monthly report")),
+    ("on mondays read the semi-weekly newsletter", "en",
+     ("FREQ=WEEKLY;BYDAY=MO", "read the semi-weekly newsletter")),
+    ("wir treffen uns montags, die Pumpe wird 2- bis 3-täglich geprüft", "de",
+     ("FREQ=WEEKLY;BYDAY=MO", "wir treffen uns die Pumpe wird 2- bis 3-täglich geprüft")),
+])
+def test_an_unread_word_of_another_clause_keeps_the_weekday(text, lang, expected):
     assert rule(text, lang) == expected

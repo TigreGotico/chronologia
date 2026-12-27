@@ -1627,7 +1627,9 @@ def _read_recurrence(text, lang, anchor):
             # RFC 5545 has no part for a count per period ("twice a month"), so a rule
             # that such a count governs is refused.  "twice a week on mondays" names
             # the days that it counts.
-            counts = (_runs(ctx, "freq_count") if finder in _WEEKDAY_FINDERS
+            # "four-weekly on mondays" is not every Monday either
+            counts = (_runs(ctx, "freq_count") + ctx.unread_freq
+                      if finder in _WEEKDAY_FINDERS
                       else [(tok.char_start, tok.char_end) for tok in tokens
                             if tok.text in ctx.rate_words])
             if _count_governs(ctx, counts, found, consumed):
@@ -2503,9 +2505,9 @@ class _RecurCtx:
     #: repeated-numeral interval idiom "de N em N <unit>" ("de quinze em
     #: quinze dias"). See :func:`_recur_repeated_numeral`.
     from_words: set = frozenset()
-    #: the frequency words of the text with a number or a prefix written onto them whose
+    #: the character spans of the frequency words with a number or a prefix written onto them whose
     #: rhythm the locale does not give ("2- bis 3-täglich"); see :func:`_join_freq_words`.
-    unread_freq: set = frozenset()
+    unread_freq: list = field(default_factory=list)
     lang: str = "en"
     anchor: Optional[datetime] = None
     #: the *pre-fold* token stream (numbers not yet merged across ``and``).
@@ -2617,14 +2619,17 @@ def _join_freq_words(tokens, text, freq, engine):
     onto it as one token: de "14-täglich", "2-wöchentlich", en "bi-weekly".
 
     The number counts the periods when the locale lists the word in ``freq_joined``, as
-    it does in one word: de "dreimonatlich", nl "driemaandelijks".  The other joined
-    words are ``unread``, because "2- bis 3-täglich" and "semi-weekly" are not every day
-    or every week.
+    it does in one word: de "dreimonatlich", nl "driemaandelijks".  ``unread`` has the
+    character spans of the other joined words, because "2- bis 3-täglich" and
+    "semi-weekly" are not every day or every week.
     """
     from chronologia.extract.numfold_engine import reindex
     joined = engine.spec.connectors.get("freq_joined", ())
     prefixes = engine.spec.connectors.get("freq_prefix", ())
-    freq, unread, out = dict(freq), set(), []
+    # "3 bis 4-wöchentlich", "2 oder 3-wöchentlich"
+    joints = (_conn_surfaces(engine.spec, "to", ())
+              + [[word] for word in engine.spec.alarm_joiners])
+    freq, unread, out = dict(freq), [], []
 
     def gap(a, b):
         return text[a.char_end:b.char_start]
@@ -2639,19 +2644,25 @@ def _join_freq_words(tokens, text, freq, engine):
     def add(word, count, ending):
         """Put ``word`` in the stream, with its rhythm."""
         before = out[-1] if out else None
-        # "1-2-täglich", "2- bis 3-täglich"
-        part_of_range = before is not None and (
-            gap(before, word).strip() and " " not in gap(before, word)
-            or len(out) > 1 and gap(out[-2], before).startswith("- "))
-        if word.text not in freq or part_of_range:
-            if count and ending in joined and not part_of_range:
+        # the first number of "1-2-täglich", "2- bis 3-täglich"
+        if before is not None and gap(before, word).strip() \
+                and " " not in gap(before, word):
+            low = before
+        elif len(out) > 1 and gap(out[-2], before).startswith("- "):
+            low = out[-2]
+        else:
+            low = next((out[-len(words) - 1] for words in joints
+                        if len(out) > len(words) and out[-len(words) - 1].is_number
+                        and [t.text for t in out[-len(words):]] == words), None)
+        if word.text not in freq or low is not None:
+            if count and ending in joined and low is None:
                 unit = freq[ending][0]
                 freq[word.text] = (("WEEKLY", count // 7)
                                    if unit == "DAILY" and count % 7 == 0
                                    else (unit, count))
             else:
                 freq.pop(word.text, None)
-                unread.add(word.text)
+                unread.append(((low or word).char_start, word.char_end))
         out.append(word)
 
     for t in tokens:
@@ -3205,7 +3216,7 @@ def _recur_on_weekdays(ctx):
         singular_first = t[i + 1].text in ctx.weekdays
         if len(days) < 2 and singular_first and not _leading_rate_span(ctx, i):
             continue  # "on monday": a single coming date, not a rule
-        if ctx.unread_freq or _runs(ctx, "freq_interval"):
+        if _runs(ctx, "freq_interval"):
             return None
         byday = tuple((None, wd) for wd in days)
         consumed = set(range(i, end)) | _leading_rate_span(ctx, i)
@@ -3811,7 +3822,7 @@ def _recur_freq_days(ctx):
                 or i and t[i - 1].text in ctx.rel_markers):
             i = end
             continue
-        if ctx.unread_freq or _runs(ctx, "freq_interval"):
+        if _runs(ctx, "freq_interval"):
             return None
         # beside another frequency word only the working days or the weekend next to
         # "daily" narrow it: ru "ежедневно, по выходным".  "täglich, sonntags um 10
@@ -3936,7 +3947,7 @@ def _recur_weekday_dayword_bare(ctx):
         # bookkeeping of what ``_collect_weekdays`` swallowed is needed.
         if end == 0 or t[end - 1].text not in ctx.recur_day_word:
             continue
-        if ctx.unread_freq or _runs(ctx, "freq_interval"):
+        if _runs(ctx, "freq_interval"):
             return None
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))
@@ -3974,7 +3985,7 @@ def _recur_habitual_weekday(ctx):
         days, end = got
         if needs_clock and end - i < n:
             continue
-        if ctx.unread_freq or _runs(ctx, "freq_interval"):
+        if _runs(ctx, "freq_interval"):
             return None
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))
