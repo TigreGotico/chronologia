@@ -1114,6 +1114,13 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 or not _is_whole_days(days[0])):
             # one reading: a long text can hold many such leads
             return None
+        # "from 3 to 6 people" is no part of the days
+        words = fold_tokens(tuple(tokens[j:]), spec, text)
+        numbers = [i for i, t in enumerate(words) if t.is_number][:2]
+        if (len(numbers) == 2 and numbers[1] + 1 < len(words)
+                and words[numbers[1] + 1].text in spec.counted_noun
+                and joins_no_hours(words, numbers[1], spec)):
+            return j
         # hours with no date of their own are hours of the anchor's day: "from 1
         # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates.
         # At 14:00 "from 9 to 5" is tomorrow, so the hours are read at midnight
