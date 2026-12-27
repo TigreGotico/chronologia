@@ -36,7 +36,9 @@ def whole(month, day):
     ("en", "on friday the shop opens at 9 am", (6, 30, 9)),
     ("en", "on july 5 we have a party at 6 pm", (7, 5, 18)),
     ("en", "tomorrow evening we have a party at 7", (6, 28, 19)),
-    ("en", "tonight we eat at 8", (6, 27, 20)),
+    ("en", "tonight the party starts at 10", (6, 27, 22)),
+    ("en", "yesterday evening he called at 9", (6, 26, 21)),
+    ("en", "wednesday, july 5 we have a party at 6 pm", (7, 5, 18)),
     ("en", "yesterday he worked at 9", (6, 26, 9)),
     ("en", "call mom tomorrow, the shop opens at 9 am", (6, 28, 9)),
     # "on" makes the holiday a day
@@ -155,6 +157,54 @@ def test_a_holiday_that_names_a_dinner_stays(text, day):
     assert mentions(text, "en", 9) == [day, clock(6, 27, 20)]
 
 
+@pytest.mark.parametrize("lang, text", [
+    ("en", "this summer the shop opens at 9 am"),
+    ("en", "it is summer, the shop opens at 9 am"),
+    ("en", "summer concert starts at 9 am"),
+    ("de", "diesen Sommer öffnet der Laden um 9 Uhr"),
+    ("fr", "cet été le magasin ouvre à 9 heures"),
+    ("it", "quest'estate il negozio apre alle 9:00"),
+    ("ru", "этим летом магазин открывается в 9:00"),
+    ("nl", "deze zomer opent de winkel om 9 uur"),
+    # a part of a day
+    ("en", "tonight we eat at 9 am"),
+    ("en", "this evening we eat at 9 am"),
+    ("en", "tomorrow evening we eat at 9 am"),
+])
+def test_a_mention_that_is_no_day_stays(lang, text):
+    got = mentions(text, lang, 8)
+    assert len(got) == 2
+    assert got[0][1] - got[0][0] != DAY
+    assert clock(6, 27, 9) in got
+
+
+def test_tonight_opens_after_eight():
+    assert len(mentions("tonight we eat at 8", "en", 9)) == 2
+
+
+def test_a_clock_out_of_its_part_of_the_day():
+    morning, clock_ = mentions("this morning he said the shop closes at 9 pm",
+                               "en", 8)
+    assert clock_ == clock(6, 27, 21)
+    assert morning[1] <= datetime(2017, 6, 27, 12)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "5 minutes ago he told me the meeting is at 6 pm"),
+    ("pl", "5 minut temu powiedział że spotkanie jest o 18:00"),
+    ("ru", "5 минут назад он сказал что встреча в 18:00"),
+])
+def test_a_minute_and_a_clock_stay(lang, text):
+    ago = datetime(2017, 6, 27, 8, 59)
+    assert mentions(text, lang, 9) == [(ago, ago + MINUTE), clock(6, 27, 18)]
+
+
+@pytest.mark.parametrize("text", [
+    "since monday i work at midnight", "until friday the shop opens at midnight"])
+def test_a_bound_from_midnight_keeps_the_clock(text):
+    assert len(mentions(text, "en", 8)) == 2
+
+
 @pytest.mark.parametrize("hour", HOURS)
 def test_a_clock_with_a_zone(hour):
     got, = extract_timespans("tomorrow i have a meeting at 6 pm EST", "en",
@@ -163,14 +213,17 @@ def test_a_clock_with_a_zone(hour):
         == datetime(2017, 6, 28, 18)
 
 
+@pytest.mark.parametrize("hour", HOURS)
+def test_two_holidays_with_two_clocks(hour):
+    assert mentions("on christmas we eat at 8 pm, on new year's eve we eat "
+                    "at 9 pm", "en", hour) \
+        == [clock(12, 25, 20), clock(12, 31, 21)]
+
+
 @pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/"
                                        "chronologia/issues/2293")
-@pytest.mark.parametrize("text, values", [
-    ("monday to friday i start at 9 am, saturday i start at 10 am",
-     [(datetime(2017, 7, 3), datetime(2017, 7, 8)), clock(6, 27, 9),
-      clock(7, 1, 10)]),
-    ("on christmas we eat at 8 pm, on new year's eve we eat at 9 pm",
-     [clock(12, 25, 20), clock(12, 31, 21)]),
-])
-def test_two_clauses_with_a_range_or_a_holiday(text, values):
-    assert mentions(text, "en", 8) == values
+def test_a_range_and_a_day_in_two_clauses():
+    assert mentions("monday to friday i start at 9 am, saturday i start at "
+                    "10 am", "en", 8) == [
+        (datetime(2017, 7, 3), datetime(2017, 7, 8)), clock(6, 27, 9),
+        clock(7, 1, 10)]

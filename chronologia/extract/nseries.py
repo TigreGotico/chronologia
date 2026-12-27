@@ -1553,17 +1553,29 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     return clusters
 
 
-def _is_on_day_of(clock, day):
-    """Whether the span ``clock`` starts on a calendar day of the span ``day``.
-    Days are compared without a zone: "tomorrow ... at 6 pm EST"."""
-    first, at, last = ((t.year, t.month, t.day) for t in (
-        day.start, clock.start, day.end - timedelta(microseconds=1)))
-    return first <= at <= last
+def _implies_both(joined, day, clock):
+    """Whether the span ``joined`` says all that the mentions ``day`` and
+    ``clock`` say: ``day`` is no longer than one calendar day, and ``joined``
+    is ``clock`` moved into it, in the same or the other half of the day.
+    "This evening" is over at 21:00, and "at 9" is still in it.
+
+    A zone is of the clock alone ("tomorrow ... at 6 pm EST"), so the wall
+    clocks are compared.
+    """
+    (start, end), (day_start, day_end), (clock_start, clock_end) = (
+        (span.start.replace(tzinfo=None), span.end.replace(tzinfo=None))
+        for span in (joined, day, clock))
+    moved = start - clock_start
+    return (day_end - day_start <= timedelta(days=1)
+            and day_start <= start <= day_end
+            and end - clock_end == moved
+            and moved % timedelta(hours=12) == timedelta(0))
 
 
 def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
     """Join each day with the clock that closes its clause, as the single-span
-    composer does: "tomorrow | i have a meeting | at 6 pm".
+    composer does: "tomorrow | i have a meeting | at 6 pm".  They join only
+    when the joined span implies both mentions that it replaces.
 
     Returns the clusters, and the span of each joined one by its index.
     """
@@ -1577,9 +1589,6 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
         start = tokens[front].char_start
         end = tokens[clock.span[1] - 1].char_end
         if (clock.construction == "clock_time"
-                and all(m.construction != "clock_time" for m, _r in day)
-                # "at 6 pm, friday ...": friday is of the next clause
-                and (not rest or tokens[rest[0][0].span[0]].break_before)
                 and start is not None and end is not None
                 and _closes_clause_of(tokens, day_end, *clock.span,
                                       engine.spec)
@@ -1592,11 +1601,13 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
                      for m, r in (joined[-2][-1], day[0])],
                     tokens, text, engine, anchor)) == 1)):
             got = read_span(start, end)
-            # a bound is no clock ("since monday i work at 9 am"), and
-            # "christmas dinner is at 8 pm" is not read on the holiday
-            if got is not None and got.span.end - got.span.start \
-                    == res.value.end - res.value.start \
-                    and any(_is_on_day_of(got.span, r.value) for _m, r in day):
+            # "monday, july 3" is two matches and one day
+            whole = read_span(
+                tokens[min(m.span[0] for m, _r in day)].char_start,
+                tokens[day_end - 1].char_end) if len(day) > 1 else None
+            if got is not None and _implies_both(
+                    got.span, whole.span if whole else day[0][1].value,
+                    res.value):
                 spans[len(joined) - 1] = got.span
                 joined[-1] = day + cluster[:1]
                 cluster = rest
