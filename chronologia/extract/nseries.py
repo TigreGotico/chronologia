@@ -3676,17 +3676,15 @@ def _recur_freq_days(ctx):
                 or i and t[i - 1].text in ctx.rel_markers):
             i = end
             continue
-        # beside another frequency word the days only narrow "daily", and only
-        # right next to it: ru "ежедневно по выходным".  After a comma only the
-        # working days do ("täglich, werktags um 9 Uhr"), because "täglich um 9
-        # Uhr, sonntags um 10 Uhr" is a daily rule and a second one
+        # beside another frequency word only the working days or the weekend next to
+        # "daily" narrow it: ru "ежедневно, по выходным".  "täglich, sonntags um 10
+        # Uhr" and "täglich um 9 Uhr, werktags um 8 Uhr" are two rules
         if freq_at is not None and ctx.freq[t[freq_at].text][0] != "WEEKLY":
             after = _skip_clock_at(ctx, ctx.lang, freq_at + 1) or freq_at + 1
-            adjacent = i == freq_at + 1 or end == freq_at
-            comma = t[end if end == freq_at else i].break_before
-            beside = ((adjacent or i == after) and not comma
-                      or adjacent and byday == _workweek(ctx.spec))
-            if ctx.freq[t[freq_at].text][0] != "DAILY" or not beside:
+            beside = (i == freq_at + 1 or end == freq_at
+                      or i == after and not t[i].break_before)
+            group = byday in (_workweek(ctx.spec), _weekend_byday(ctx))
+            if ctx.freq[t[freq_at].text][0] != "DAILY" or not (beside and group):
                 return None
         return _build_every("weekly", byday=byday), set(range(i, end))
     return None

@@ -93,6 +93,9 @@ def test_a_rule_in_a_sentence(text, lang, expected):
     ("naponta, vasárnaponként is", "hu", ("FREQ=DAILY", "vasárnaponként is")),
     # the second of two rules stays in the remainder
     ("täglich um 9 Uhr, sonntags um 10 Uhr", "de", ("FREQ=DAILY;BYHOUR=9", "sonntags um 10 Uhr")),
+    ("täglich sonntags nicht", "de", ("FREQ=DAILY", "sonntags nicht")),
+    ("täglich um 9 Uhr, werktags um 8 Uhr", "de", ("FREQ=DAILY;BYHOUR=9", "werktags um 8 Uhr")),
+    ("täglich, auch an Wochenenden", "de", ("FREQ=DAILY", "auch an Wochenenden")),
     ("täglich, montags geschlossen", "de", ("FREQ=DAILY", "montags geschlossen")),
     ("päivittäin kello 9, viikonloppuisin kello 10", "fi", ("FREQ=DAILY;BYHOUR=9", "viikonloppuisin kello 10")),
     ("щодня о 9 ранку, щонеділі о 10 ранку", "uk", ("FREQ=DAILY;BYHOUR=9", "щонеділі о 10 ранку")),
@@ -104,7 +107,10 @@ def test_a_rule_in_a_sentence(text, lang, expected):
     ("zweiwöchentlich dienstags um 9 Uhr", "de", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;BYHOUR=9", "")),
     ("vierzehntäglich dienstags", "de", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")),
     ("kéthetente keddenként", "hu", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")),
-    # the working days right beside "daily" narrow it
+    # the working days or the weekend right beside "daily" narrow it
+    ("ежедневно, по выходным в 10", "ru", (WEEKEND + ";BYHOUR=10", "ежедневно")),
+    ("щодня, по вихідних о 10", "uk", (WEEKEND + ";BYHOUR=10", "щодня")),
+    ("päivittäin, viikonloppuisin kello 10", "fi", (WEEKEND + ";BYHOUR=10", "päivittäin")),
     ("täglich werktags um 9 Uhr", "de", (WORK + ";BYHOUR=9", "täglich")),
     ("ежедневно по будням", "ru", (WORK, "ежедневно")),
     ("ежедневно в 9 утра по будням", "ru", (WORK + ";BYHOUR=9", "ежедневно")),
@@ -173,7 +179,6 @@ def test_a_second_time_window_ends_no_rule(text, expected):
 @pytest.mark.parametrize("text, lang, expected", [
     ("ежедневно, по воскресеньям в 10", "ru", ("FREQ=DAILY", "по воскресеньям в 10")),
     ("jeden Tag, sonntags um 10 Uhr", "de", ("FREQ=DAILY", "sonntags um 10 Uhr")),
-    ("täglich sonntags nicht", "de", ("FREQ=DAILY", "sonntags nicht")),
 ])
 def test_a_weekday_with_its_own_clock_beside_a_daily_rule(text, lang, expected):
     assert rule(text, lang) == expected
