@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
@@ -1320,10 +1321,11 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
     for at in range(len(tokens)):
         k = _match_conn_at(tokens, at, leads)
         hour = next((t for t in tokens[at + k:] if t.text not in fill), None)
-        if k and hour is not None and tokens[at].char_start is not None \
+        if k and hour and tokens[at].char_start is not None \
+                and hour.char_start is not None \
                 and (hour.is_number or hour.text in spec.clock_landmarks):
-            starts.append(at)
-    for n, at in enumerate(starts):
+            starts.append((at, hour))
+    for n, (at, hour) in enumerate(starts):
         before = [m for m in out if m[0][1] <= at]
         behind = [m for m in out if m[0][1] > at]
         if behind and behind[0][0][0] < at:
@@ -1339,7 +1341,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             continue        # "from monday to friday from 9 to 5"
         hi = len(tokens)
         if n + 1 < len(starts):
-            hi = starts[n + 1]
+            hi = starts[n + 1][0]
             # "8 to 10 and friday from 2 to 4": friday goes with the next range
             ahead = next((m[0][0] for m in behind if m[0][1] == hi), hi)
             while tokens[ahead - 1].text in fill:
@@ -1356,12 +1358,17 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         if got is None or not all(_is_sub_day(b.span) for b in got[3:5]):
             continue
         first, last = got[2]
-        begin = near[0][0] if near and tokens[near[0][0]].char_start == first \
-            else at
+        begin = at
+        if near and first <= tokens[near[0][0]].char_start:
+            while begin > lo and tokens[begin - 1].char_start >= first:
+                begin -= 1
+        elif not tokens[at].char_start <= first <= hour.char_start:
+            continue
         # a word that the reader leaves inside the range is not the range's
-        if tokens[begin].char_start != first or got[1] != render_remainder(
-                text, [t for t in words
-                       if t.char_end <= first or t.char_start >= last]):
+        outside = render_remainder(text, [t for t in words if
+                                          t.char_end <= first
+                                          or t.char_start >= last])
+        if Counter(got[1].split()) - Counter(outside.split()):
             continue
         end = hi
         while (tokens[end - 1].char_start or 0) >= last:
