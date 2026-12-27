@@ -5116,13 +5116,14 @@ _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
 def _closes_clause(tokens, i, spec) -> bool:
     """No new clause starts at token ``i``: the text ends, punctuation or a
-    preposition stands there.  A preposition that is also an article ("el")
-    can open the subject of the next clause."""
+    preposition stands there.  A preposition that is also an article or a verb
+    can open the next clause: es "el jefe viaja", fr "a l'air chargée"."""
     words = spec.connectors
     return (i == len(tokens) or tokens[i].break_before
             or (any(tokens[i].text in words.get(k, ())
                     for k in ("on", "in", "at"))
-                and tokens[i].text not in words.get("article", ())))
+                and not any(tokens[i].text in words.get(k, ())
+                            for k in ("article", "clause_opener"))))
 
 
 def _compose(resolved, engine, tokens, anchor=None, text=None,

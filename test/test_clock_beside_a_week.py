@@ -144,6 +144,12 @@ def test_the_week_is_read_and_the_clock_is_left_over(lang, text, span, left):
     ("it", "stanotte alle 11 la prossima settimana viaggio", day(27, 23)),
     # "el" is the article of the next subject
     ("es", "llámame a las 10 la próxima semana el jefe viaja", day(27, 22)),
+    # the word behind the week is a verb
+    ("fr", "réveille-moi à 7h la semaine prochaine a l'air chargée",
+     day(28, 7)),
+    ("fr", "appelle-moi à 10h l'année prochaine a l'air bonne", day(28, 10)),
+    ("oc", "a 10 oras la setmana que ven a l'aire cargada", day(27, 22)),
+    ("is", "klukkan 10 í næstu viku á ég frí", day(27, 22)),
     # tonight is a day of its own
     ("en", "tonight at 10 next week", day(27, 22)),
     ("fr", "ce soir à 10 heures la semaine prochaine", day(27, 22)),
