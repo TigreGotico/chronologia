@@ -43,6 +43,8 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
     ("Przesuńmy spotkanie na trzecią po południu.",
      datetime(2017, 6, 27, 15), "Przesuńmy spotkanie na"),
     ("dnia 15.05.2018 o godzinie 10", datetime(2018, 5, 15, 10), ""),
+    ("dnia piętnastego maja o godzinie 10", datetime(2018, 5, 15, 10), ""),
+    ("o godzinie 10 dnia pierwszego czerwca", datetime(2018, 6, 1, 10), ""),
     # "dnia" with no date behind it is a noun
     ("Przypomnij każdego dnia o dziewiątej rano", datetime(2017, 6, 28, 9),
      "Przypomnij każdego dnia"),
