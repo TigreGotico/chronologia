@@ -71,7 +71,53 @@ def test_a_rule_in_a_sentence(text, lang, expected):
     assert rule(text, lang) == expected
 
 
+@pytest.mark.parametrize("text, lang, expected", [
+    # "every day except Sunday": the excepted day is no rule of its own
+    ("täglich außer montags", "de", ("FREQ=DAILY", "außer montags")),
+    ("täglich außer sonntags um 9 Uhr", "de", ("FREQ=DAILY;BYHOUR=9", "außer sonntags")),
+    ("Der Zug verkehrt täglich außer sonntags.", "de", ("FREQ=DAILY", "Der Zug verkehrt außer sonntags")),
+    ("Das Museum ist täglich geöffnet, außer montags", "de", ("FREQ=DAILY", "Das Museum ist geöffnet, außer montags")),
+    ("päivittäin paitsi sunnuntaisin", "fi", ("FREQ=DAILY", "paitsi sunnuntaisin")),
+    ("naponta, kivéve vasárnaponként", "hu", ("FREQ=DAILY", "kivéve vasárnaponként")),
+    ("täglich außer an Wochenenden", "de", ("FREQ=DAILY", "außer an Wochenenden")),
+    ("täglich außer mittwochs und samstags um 7", "de", ("FREQ=DAILY;BYHOUR=7", "außer mittwochs und samstags")),
+    ("erinnere mich täglich außer sonntags um 8 Uhr an die Tabletten", "de",
+     ("FREQ=DAILY;BYHOUR=8", "erinnere mich außer sonntags an die Tabletten")),
+    ("naponta, kivéve hétvégenként", "hu", ("FREQ=DAILY", "kivéve hétvégenként")),
+    ("ежедневно, кроме воскресенья", "ru", ("FREQ=DAILY", "кроме воскресенья")),
+    ("щодня, крім неділі", "uk", ("FREQ=DAILY", "крім неділі")),
+    ("щодня, крім щонеділі", "uk", ("FREQ=DAILY", "крім щонеділі")),
+    # "also on Sundays" adds nothing to a daily rule
+    ("täglich, auch sonntags", "de", ("FREQ=DAILY", "auch sonntags")),
+    ("päivittäin, myös sunnuntaisin", "fi", ("FREQ=DAILY", "myös sunnuntaisin")),
+    ("naponta, vasárnaponként is", "hu", ("FREQ=DAILY", "vasárnaponként is")),
+    # the second of two rules stays in the remainder
+    ("täglich um 9 Uhr, sonntags um 10 Uhr", "de", ("FREQ=DAILY;BYHOUR=9", "sonntags um 10 Uhr")),
+    ("täglich, montags geschlossen", "de", ("FREQ=DAILY", "montags geschlossen")),
+    ("päivittäin kello 9, viikonloppuisin kello 10", "fi", ("FREQ=DAILY;BYHOUR=9", "viikonloppuisin kello 10")),
+    ("щодня о 9 ранку, щонеділі о 10 ранку", "uk", ("FREQ=DAILY;BYHOUR=9", "щонеділі о 10 ранку")),
+    ("ежемесячно по вторникам", "ru", ("FREQ=MONTHLY", "по вторникам")),
+    ("monatlich montags", "de", ("FREQ=MONTHLY", "montags")),
+    ("jährlich montags", "de", ("FREQ=YEARLY", "montags")),
+    ("kuukausittain maanantaisin", "fi", ("FREQ=MONTHLY", "maanantaisin")),
+    ("zweiwöchentlich dienstags um 9 Uhr", "de", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;BYHOUR=9", "")),
+    ("vierzehntäglich dienstags", "de", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")),
+    ("kéthetente keddenként", "hu", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")),
+    # the working days right beside "daily" narrow it
+    ("täglich werktags um 9 Uhr", "de", (WORK + ";BYHOUR=9", "täglich")),
+    ("ежедневно по будням", "ru", (WORK, "ежедневно")),
+    ("ежедневно в 9 утра по будням", "ru", (WORK + ";BYHOUR=9", "ежедневно")),
+    ("щоденно по буднях", "uk", (WORK, "щоденно")),
+])
+def test_a_daily_or_monthly_word_beside_the_day(text, lang, expected):
+    assert rule(text, lang) == expected
+
+
 @pytest.mark.parametrize("text, lang", [
+    ("Geöffnet außer samstags und sonntags", "de"), ("nicht montags", "de"),
+    ("kivéve vasárnaponként", "hu"), ("paitsi sunnuntaisin", "fi"),
+    ("välja arvatud pühapäeviti", "et"),
+    ("kahden viikon välein tiistaisin", "fi"), ("üle nädala teisipäeviti", "et"),
     ("Montag", "de"), ("am Montag um 8 Uhr", "de"), ("am Wochenende", "de"),
     ("bis zum Ablauf des nächsten Werktags", "de"), ("innerhalb eines Werktags", "de"),
     ("im Laufe des Montags", "de"), ("am Abend des kommenden Dienstags", "de"),
@@ -93,3 +139,14 @@ def test_one_day_names_no_rule(text, lang):
 def test_the_one_day_still_reads_as_a_date(text, lang):
     found = extract_timespan(text, lang, ANCHOR)
     assert (found.span.start, found.remainder) == (datetime(2017, 7, 3, 8), "")
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2211")
+@pytest.mark.parametrize("text, expected", [
+    ("jeden Dienstag von 8 bis 12 Uhr und von 14 bis 18 Uhr",
+     ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=8", "und von 14 bis 18 Uhr")),
+    ("montags von 8 bis 12 Uhr und von 16 bis 18 Uhr",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=8", "und von 16 bis 18 Uhr")),
+])
+def test_a_second_time_window_ends_no_rule(text, expected):
+    assert rule(text, "de") == expected

@@ -379,7 +379,9 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
 | `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`, German `dienstags`. `<n>` is 0 for Monday |
+| `marker_freq_interval.voc` | a word of an interval that the reader does not count: Finnish `välein` in `kahden viikon välein` (every two weeks). A `freq_weekday` word beside it names no rule |
 | `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
+| `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
 
 ### The recurrence-specific markers
 

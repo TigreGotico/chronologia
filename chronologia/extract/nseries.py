@@ -3608,45 +3608,75 @@ def _skip_clock_at(ctx, lang, idx):
     return None
 
 
+def _freq_days_at(ctx, i):
+    """``(byday, end)`` of the word or phrase at ``i`` that alone names every working
+    day, every weekend or every such weekday, or ``None``.
+    """
+    t = ctx.tokens
+    # a noun after the weekend is the head of another phrase: ru "по выходным
+    # данным", from the output data
+    other_noun = ctx.spec.connectors.get("no_weekend_noun", ())
+    for name, byday in (("freq_workdays", _workweek(ctx.spec)),
+                        ("freq_weekends", _weekend_byday(ctx))):
+        end = i + _match_conn_at(t, i, _conn_surfaces(ctx.spec, name, ()))
+        if end > i and not (end < len(t) and t[end].text in other_noun):
+            return byday, end
+    got = _collect_weekdays(replace(ctx, weekdays=ctx.spec.freq_weekdays), i, False)
+    if got is None:
+        return None
+    days, end = got
+    return tuple((None, wd) for wd in days), end
+
+
 def _recur_freq_days(ctx):
     """A word or phrase that alone names every working day, every weekend or every
     such weekday: ru "по будням", "по выходным", uk "щовівторка і щочетверга".
-    A noun of ``marker_no_weekend_noun.voc`` after the weekend is the head of another
-    phrase: "по выходным данным", from the output data.  A genitive article makes the
-    word a noun: de "bis zum Ablauf des nächsten Werktags".
+
+    It names no rule after "next" or "last" ("Ende nächsten Montags", hu "a
+    következő munkanapokon"), after an exclusion (de "außer sonntags") and after a
+    genitive article, which makes it a noun ("des nächsten Werktags").  An interval
+    that no finder reads (fi "kahden viikon välein tiistaisin") is not every week.
     """
     t = ctx.tokens
-    other_noun = ctx.spec.connectors.get("no_weekend_noun", ())
-    phrases = ((_conn_surfaces(ctx.spec, "freq_workdays", ()),
-                _workweek(ctx.spec)),
-               (_conn_surfaces(ctx.spec, "freq_weekends", ()),
-                _weekend_byday(ctx)))
-    named = replace(ctx, weekdays=ctx.spec.freq_weekdays)
+    intervals = _conn_surfaces(ctx.spec, "freq_interval", ())
+    if any(_match_conn_at(t, k, intervals) for k in range(len(t))):
+        return None
     genitive = ctx.spec.connectors.get("genitive_article", ())
     # from the words of the text, because the number reader folds "eines" to 1
     words = ctx.pretokens
     nouns = {word.char_start for k, word in enumerate(words)
              if any(w.text in genitive for w in words[max(0, k - 2):k])}
-    for i in range(len(t)):
-        # "Ende nächsten Montags", hu "a következő munkanapokon" (the next working days)
-        if t[i].char_start in nouns or i and t[i - 1].text in ctx.rel_markers:
-            continue
+    excepts = _conn_surfaces(ctx.spec, "freq_except",
+                             ctx.spec.exclusion_triggers)
+    excluded = {k + width for k in range(len(t))
+                if (width := _match_conn_at(t, k, excepts))}
+    freq_at = next((k for k, tok in enumerate(t) if tok.text in ctx.freq), None)
+    i = 0
+    while i < len(t):
         # "wöchentlich montags": the weekly word takes the day after it
-        if ctx.freq.get(t[i].text, ("",))[0] == "WEEKLY":
+        if i == freq_at and ctx.freq[t[i].text][0] == "WEEKLY":
             hit = _recur_freq_word(ctx)
             if hit is not None and hit[0].byday:
                 return hit
-        for surfaces, byday in phrases:
-            width = _match_conn_at(t, i, surfaces)
-            if width and not (i + width < len(t)
-                              and t[i + width].text in other_noun):
-                return (_build_every("weekly", byday=byday),
-                        set(range(i, i + width)))
-        got = _collect_weekdays(named, i, False)
-        if got is not None:
-            days, end = got
-            byday = tuple((None, wd) for wd in days)
-            return _build_every("weekly", byday=byday), set(range(i, end))
+        got = _freq_days_at(ctx, i)
+        if got is None:
+            i += 1
+            continue
+        byday, end = got
+        if (t[i].char_start in nouns or i in excluded
+                or i and t[i - 1].text in ctx.rel_markers):
+            i = end
+            continue
+        # beside another frequency word the days only narrow "daily", and only
+        # right next to it: ru "ежедневно по будням", but "täglich um 9 Uhr,
+        # sonntags um 10 Uhr" is a daily rule
+        if freq_at is not None and ctx.freq[t[freq_at].text][0] != "WEEKLY":
+            after = _skip_clock_at(ctx, ctx.lang, freq_at + 1) or freq_at + 1
+            beside = (i in (freq_at + 1, after) and not t[i].break_before
+                      or end == freq_at and not t[end].break_before)
+            if ctx.freq[t[freq_at].text][0] != "DAILY" or not beside:
+                return None
+        return _build_every("weekly", byday=byday), set(range(i, end))
     return None
 
 
