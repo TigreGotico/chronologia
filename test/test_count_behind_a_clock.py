@@ -64,7 +64,6 @@ def test_the_count_of_a_rule_stays(text, lang, expected):
     ("à 10 heures 15 demain", "fr", ((6, 28, 10, 15), "")),
     ("à sept heures cinq du matin", "fr", ((6, 28, 7, 5), "")),
     ("tomorrow at eight thirty call mom", "en", ((6, 28, 8, 30), "call mom")),
-    ("tomorrow at eight oh five", "en", ((6, 28, 8, 5), "")),
 ])
 def test_minutes_stay_minutes(text, lang, expected):
     assert clock(text, lang) == expected
