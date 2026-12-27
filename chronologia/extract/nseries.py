@@ -49,6 +49,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
+                                        ends_clock_range,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1107,16 +1108,13 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     tokens = engine.tokenize(text)
 
     spec = engine.spec
-    bounds = frozenset().union(*(spec.connectors.get(k, ())
-                                 for k in ("from", "between", "to", "until")))
 
     def veto(match):
-        b = match.span[0]
         return (_refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
                 or _bare_part_of_day_veto(
                     tokens, match, spec,
-                    b > 0 and tokens[b - 1].text in bounds))
+                    ends_clock_range(tokens, match.span[0], spec)))
 
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),

@@ -82,6 +82,7 @@ from chronologia.extract.vetoes import (
     _marks,
     _refused,
     _sentence_boundary_between,
+    counts_days,
     part_of_day_clock,
     persistive_until_today)
 
@@ -2005,6 +2006,22 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         return (start is not None
                 and start[4][0] > tokens[at + k].char_start)
 
+    def end_is_days(at, left_tok, p, k, right_tok):
+        """Whether an end counts days: "3 дня до пятницы"."""
+        if not spec.counted_meridiems:
+            return False
+        left = tokens[:at] + fold_tokens(tuple(left_tok), spec, text)
+        right = fold_tokens(tuple(right_tok), spec, text)
+        # "с понедельника по 3 дня" is three days each
+        known = left if k == 0 or tokens[p].text in {
+            *spec.connectors.get("until", ()), *spec.connectors.get("and", ())
+        } else ()
+        # "завтра 3 дня до 18:00" is not read
+        return (len(left) > 1
+                and counts_days(left, len(left) - 2, spec, (),
+                                right if len(left) == at + 2 else ())
+                or counts_days(right, 0, spec, known, ()))
+
     # -- from A to B -------------------------------------------------------
     at_from = _lead_at(tokens, from_surf, spec)
     at_between = _lead_at(tokens, between_surf, spec)
@@ -2050,16 +2067,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         left_words = " ".join(t.text for t in left_tok)
         conn_words = " ".join(t.text for t in tokens[p:p + k]).lower()
         if (led or (left_words not in fraction_words
-                    and conn_words not in lead_required
-                    # ru "10 утра до 6 вечера" has no lead, and "3 дня до
-                    # пятницы" is three days before friday
-                    and not (spec.counted_meridiems and len(left_tok) > 1
-                             and left_tok[-1].text in spec.meridiems
-                             and left_tok[-2].text
-                             not in spec.connectors.get("oclock", ())
-                             and not (len(left_tok) == 2 and any(
-                                 t.text in spec.meridiems
-                                 for t in right_tok))))) \
+                    and conn_words not in lead_required)) \
+                and not end_is_days(lead_at + lead, left_tok, p, k,
+                                    right_tok) \
                 and not is_alarm_bare_range(left_tok, spec):
             prefix = render_remainder(text, list(tokens[:lead_at])) \
                 if lead else ""
@@ -2878,7 +2888,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # ru "с 10 до 12 дня" is 12:00, because "to 12 days" has "дней".
     units = ((set(spec.units) | set(spec.singular_units))
              - spec.connectors.get("minute_noun", frozenset())
-             - spec.counted_meridiems)
+             - (set(spec.meridiems) if spec.counted_meridiems else set()))
     # The hour word before the number opens a clock: it "dalle ore 9".
     hours = spec.connectors.get("oclock", ())
     for side in (left_tok, right_tok):
@@ -4457,6 +4467,11 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         if (k < n and build is until_span
                 and persistive_until_today(tokens, k, spec)):
+            return None
+        # "до 3 дня" with no start is three days
+        if spec.counted_meridiems and k < n and counts_days(
+                tuple(tokens[:k]) + fold_tokens(tuple(tokens[k:]), spec, text),
+                k, spec, (), ()):
             return None
         ep = (since_endpoint if build is since_span else endpoint)(tokens[k:])
         if clause_break(ep, tokens[k:]):

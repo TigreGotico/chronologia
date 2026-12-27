@@ -1656,11 +1656,70 @@ def part_of_day_clock(tokens, match, spec) -> bool:
                         for t in tokens[match.span[0]:match.span[0] + 2])))
 
 
+def _words(spec, *keys) -> frozenset:
+    return frozenset().union(*(spec.connectors.get(k, ()) for k in keys))
+
+
+#: Connectors that make "3 дня" behind them 15:00: "в", "к", "с", "между" and
+#: "после".  ru "от" is in "from" only, and "от 3 дня рождения" is no clock.
+_CLOCK_LEADS = ("at", "by", "since", "between", "after")
+
+
+def _is_part_of_day_count(tokens, b, spec) -> bool:
+    """Whether "3 дня" at ``b`` has the form of a count, three days: a word for
+    a day and the words of ``clause_counted_meridiem.voc``, after 1 to 4."""
+    return (b + 1 < len(tokens) and tokens[b].is_number
+            and tokens[b].value in (1, 2, 3, 4)
+            and (tokens[b + 1].text in spec.counted_meridiems
+                 or spec.units.get(tokens[b + 1].text) == "day"))
+
+
+def _opens_clock(tokens, i, spec) -> bool:
+    """Whether a clock that cannot be a count starts at ``tokens[i]``: "18:00",
+    "9 утра", "18 часов", "в 3 дня", "с 10" before "до"."""
+    led = tokens[i].text in _words(spec, *_CLOCK_LEADS)
+    i += led
+    if i == len(tokens):
+        return False
+    hour, part = tokens[i], tokens[i + 1].text if i + 1 < len(tokens) else None
+    if not hour.is_number:
+        return (":" in hour.text or hour.text in spec.clock_landmarks
+                or led and hour.text in spec.meridiems)
+    return (part in spec.connectors.get("oclock", ())
+            or part is None and led
+            or part in spec.meridiems
+            and (led or not _is_part_of_day_count(tokens, i, spec)))
+
+
+def counts_days(tokens, b, spec, left, right) -> bool:
+    """Whether "3 дня" at ``b``, an end of a range, is three days and not 15:00.
+    It is a clock only behind "в", "к", "с" or "после", or when the other end,
+    in the tokens ``left`` or ``right`` of it, is a clock."""
+    return (_is_part_of_day_count(tokens, b, spec)
+            and not (b and tokens[b - 1].text in _words(spec, *_CLOCK_LEADS))
+            and not any(_opens_clock(left, i, spec) for i in range(len(left)))
+            and not (right and _opens_clock(right, 0, spec)))
+
+
+def ends_clock_range(tokens, b, spec) -> bool:
+    """Whether "6 вечера" at ``b`` starts or ends a range, so that it needs no
+    "в"."""
+    before = tokens[b - 1].text if b else ""
+    if before in _words(spec, "from", "between"):
+        return not counts_days(tokens, b, spec, (), ())
+    ends = _words(spec, "to", "until")
+    if before in ends or (before in _words(spec, "and") and any(
+            t.text in _words(spec, "between") for t in tokens[:b])):
+        # "по 2 дня" is two days each
+        left = tokens[:b - 1] if before in _words(spec, "until", "and") else ()
+        return not counts_days(tokens, b, spec, left, ())
+    return (b + 2 < len(tokens) and tokens[b + 2].text in ends
+            and not counts_days(tokens, b, spec, (), tokens[b + 3:]))
+
+
 def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
-    """ru "6 вечера" with no "в" is a clock only where a range starts or ends:
-    "осталось 3 дня" is three days.  Behind "до" that count is "3 дней", but
-    "до 1 дня" is up to one day.  "С 1 до 3 дня", where the 1 borrows the word,
-    starts at 13:00, and "с 10 до 12 дня" at 10:00."""
+    """ru "6 вечера" with no "в" is a clock only where a range starts or ends.
+    "С 10 до 12 дня" starts at 10:00, so "10 дня" is no clock."""
     if (not spec.counted_meridiems or match.construction != "clock_time"
             or "MERIDIEM" not in match.slots):
         return False
@@ -1668,11 +1727,9 @@ def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
     hour, part = tokens[b], tokens[b + 1]
     if not hour.is_number or part.text not in spec.meridiems:
         return False
-    if not ends_range or hour.ordinal and not is_ordinal_hour(hour, spec):
-        return True
-    return spec.units.get(part.text) == "day" and (
-        hour.value == 1 and part.char_start is not None
-        or 7 <= hour.value <= 11)
+    return (not ends_range
+            or hour.ordinal and not is_ordinal_hour(hour, spec)
+            or spec.units.get(part.text) == "day" and 7 <= hour.value <= 11)
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
@@ -1710,8 +1767,14 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (not endpoint and _homograph_veto(tokens, match, spec))
             # "с понедельника до пятницы на 7 утра" does not end at 7
             or (endpoint and part_of_day_clock(tokens, match, spec))
-            or _bare_part_of_day_veto(tokens, match, spec,
-                                      endpoint and match.span[0] == 0)
+            or _bare_part_of_day_veto(
+                tokens, match, spec, endpoint and (
+                    match.span[0] == 0
+                    # "завтра 10 утра | до ...", but "до среды 3 дня" is days
+                    or match.span[1] == len(tokens)
+                    and any(tokens[match.span[0] - 1].text in days for days in (
+                        spec.named_days, spec.weekdays, spec.months))
+                    and not _is_part_of_day_count(tokens, match.span[0], spec)))
             or _interjection_weekday_veto(tokens, match, spec)
             or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)

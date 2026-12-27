@@ -1546,6 +1546,12 @@ class ConstructionMatcher:
                     # első péntekje" counts Fridays.  The number is the day after a
                     # comma, when it is no ordinal, and above the five weeks that a
                     # month can hold.
+                    # be "3 дня" is 15:00, and "трэцяга дня" the third day
+                    if (name == "scoped_ordinal" and "SCOPE_UNIT" in slots
+                            and self.spec.counted_meridiems
+                            and slots["SCOPE_UNIT"].text in self.spec.meridiems
+                            and not slots["ORD"].ordinal):
+                        continue
                     if (name == "scoped_ordinal" and "MONTH" in slots
                             and "WEEKDAY" in slots and "ORD" in slots
                             and slots["MONTH"].index == slots["ORD"].index - 1
@@ -1656,6 +1662,9 @@ class ConstructionMatcher:
                             _dated_at = (tokens[_hi].dated_clock
                                          and not slots["HOUR"].ordinal)
                             _hi -= 1
+                        # ru "1 июля 10 утра до 6 вечера"
+                        _dated_at |= ("MERIDIEM" in slots
+                                      and bool(self.spec.counted_meridiems))
                         if (_hi >= 0 and tokens[_hi].text in self.spec.months
                                 and not (_dated_at
                                          and self._has_day(tokens, _hi))):
