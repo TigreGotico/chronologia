@@ -1119,13 +1119,12 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     resolved = _count_from_dates(
         tokens, [(sc.match, sc.resolution) for sc in scored], engine, anchor,
         text, scale_mode)
-    moved = {id(match) for match, _ in resolved if id(match) not in confidence_of}
-    for match, _ in resolved:
+    moved = {id(match): match.span for match, _ in resolved
+             if id(match) not in confidence_of}
+    for key, (lo, hi) in moved.items():
         # a match of more words is as sure as the weakest match in it
-        confidence_of.setdefault(id(match), min(
-            (sc.confidence for sc in scored
-             if match.span[0] <= sc.match.span[0] < match.span[1]),
-            default=1.0))
+        confidence_of[key] = min((sc.confidence for sc in scored
+                                  if lo <= sc.match.span[0] < hi), default=1.0)
 
     # Group matches into clusters of mutually adjacent matches, using the adjacency of
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
