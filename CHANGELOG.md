@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.38a1](https://github.com/TigreGotico/chronologia/tree/0.84.38a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.37a1...0.84.38a1)
+
+**Merged pull requests:**
+
+- fix: read "monday to friday in july" as July [\#2267](https://github.com/TigreGotico/chronologia/pull/2267) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.37a1](https://github.com/TigreGotico/chronologia/tree/0.84.37a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.36a1...0.84.37a1)
+
+**Merged pull requests:**
+
+- fix: extract\_timespans reads "do not forget the meeting tomorrow at 9 am" [\#2280](https://github.com/TigreGotico/chronologia/pull/2280) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.36a1](https://github.com/TigreGotico/chronologia/tree/0.84.36a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.35a1...0.84.36a1)
@@ -736,11 +752,6 @@
 ## [0.67.2a1](https://github.com/TigreGotico/chronologia/tree/0.67.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.1a3...0.67.2a1)
-
-**Merged pull requests:**
-
-- ci: run the coverage report once a day, on every core [\#1945](https://github.com/TigreGotico/chronologia/pull/1945) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: a yearless range that ends on 29 February stays in one leap year [\#1938](https://github.com/TigreGotico/chronologia/pull/1938) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.1a3](https://github.com/TigreGotico/chronologia/tree/0.67.1a3) (2026-12-23)
 
