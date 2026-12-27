@@ -4316,16 +4316,30 @@ def _bare_weekday_endpoint(sub, engine, anchor, backward=False):
 def _borrowable_meridiem(sub, spec):
     """The meridiem a bare left endpoint borrows from the right slice.
 
-    The one ending the slice, else the one ending its first clause: in
-    "six this afternoon, so plan ..." the clause after the comma is not part
-    of the endpoint.
+    The one right behind its hour ("9 pm on friday"), else the one ending the
+    slice, else the one ending its first clause: in "six this afternoon, so
+    plan ..." the clause after the comma is not part of the endpoint.
     """
-    merid = _trailing_meridiem(sub, spec)
+    merid = _meridiem_of_hour(sub, spec) or _trailing_meridiem(sub, spec)
     if merid is None:
         cut = next((i for i, t in enumerate(sub) if i and t.break_before), None)
         if cut is not None:
             merid = _trailing_meridiem(sub[:cut], spec)
     return merid
+
+
+def _meridiem_of_hour(sub, spec):
+    """The am/pm token with only the words of a clock before it, or None."""
+    of_clock = frozenset().union(spec.clock_fractions, *(
+        spec.connectors.get(name, ())
+        for name in ("at", "article", "of", "oclock")))
+    for i, t in enumerate(sub):
+        # es "a las 9 mañana" is tomorrow
+        if i and t.text in spec.meridiems and t.text not in spec.named_days:
+            return t
+        if not (t.is_number or t.text[:1].isdigit() or t.text in of_clock):
+            return None
+    return None
 
 
 def _trailing_meridiem(sub, spec):
