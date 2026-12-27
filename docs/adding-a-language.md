@@ -377,6 +377,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_quarterly.voc` | "quarterly". Every three months |
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
+| `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
 | `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`. `<n>` is 0 for Monday |
 
 ### The recurrence-specific markers

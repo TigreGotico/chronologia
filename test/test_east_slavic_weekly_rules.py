@@ -193,3 +193,43 @@ def test_danish_needs_a_clock_or_the_whole_text(text, expected):
 ])
 def test_an_amount_each_month_is_no_day_of_the_month(text, rest):
     assert rule(text, "ru") == ("FREQ=MONTHLY", rest)
+
+
+@pytest.mark.parametrize("text, expected", [
+    # the count of an interval is no hour, and the spoken clock stays
+    ("раз в две недели по вторникам в 9 утра", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=9", "раз в две недели")),
+    ("раз в три недели по пятницам", ("FREQ=WEEKLY;BYDAY=FR", "раз в три недели")),
+    ("каждый понедельник раз в две недели в 9 утра", ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "раз в две недели")),
+    ("каждые две недели по вторникам в 9 утра", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;BYHOUR=9", "")),
+    ("каждые два часа по будням", (WORK, "каждые два часа")),
+    ("по будням каждые два часа", (WORK, "каждые два часа")),
+    ("по вторникам во второй половине дня", ("FREQ=WEEKLY;BYDAY=TU", "во второй половине дня")),
+    ("каждый вторник в первой половине дня", ("FREQ=WEEKLY;BYDAY=TU", "в первой половине дня")),
+    # an hour with its own word stays the clock
+    ("каждый вторник в два часа", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=2", "")),
+    ("каждый вторник в два часа дня", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=14", "")),
+    ("по вторникам в 8 часов вечера", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=20", "")),
+    ("по вторникам в половине восьмого", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=7;BYMINUTE=30", "")),
+    ("по вторникам в два", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=2", "")),
+])
+def test_an_amount_is_no_hour(text, expected):
+    assert rule(text, "ru") == expected
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2205")
+@pytest.mark.parametrize("text, expected", [
+    ("по субботам я работаю три часа", ("FREQ=WEEKLY;BYDAY=SA", "я работаю три часа")),
+    ("каждый вторник на два часа", ("FREQ=WEEKLY;BYDAY=TU", "на два часа")),
+    ("раз в два часа по будням", (WORK, "раз в два часа")),
+])
+def test_a_length_in_hours_is_no_hour(text, expected):
+    assert rule(text, "ru") == expected
+
+
+@pytest.mark.parametrize("text, lang", [
+    ("каждые первые выходные месяца", "ru"),
+    ("по выходным данным", "ru"), ("проверь мощность по выходным параметрам", "ru"),
+    ("по вихідних даних", "uk"), ("па выхадных даных", "be"), ("па выхадных дадзеных", "be"),
+])
+def test_no_rule_for_one_weekend_a_month_or_for_output_data(text, lang):
+    assert rule(text, lang) is None

@@ -1790,6 +1790,20 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     return rec, consumed
 
 
+def _counts_no_hour(ctx, lo, hi):
+    """Whether the clock that spans ``lo`` to ``hi`` is an amount: a bare number before
+    a unit (ru "раз в две | недели", "во второй | половине дня"), or hours that an
+    "every" word counts ("каждые | два часа").
+    """
+    t = ctx.tokens
+    last = t[hi - 1]
+    if last.is_number and hi < len(t):
+        after = t[hi].text
+        return (ctx.units.get(after, "hour") != "hour"
+                or last.ordinal and ctx.spec.clock_fractions.get(after) == 30)
+    return last.text in ctx.units and lo > 0 and t[lo - 1].text in ctx.every
+
+
 def _apply_clock(rec, consumed, ctx, lang, anchor):
     """Fold a trailing clock ("at 9", "at 9:30", "at noon") -- or a
     comma/"and"-separated LIST of them ("at 9am and 5pm", "at 9am, 12pm and 5pm") --
@@ -1806,7 +1820,8 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
     matches = sorted(
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
-         and not any(i in consumed for i in range(*m.span))),
+         and not any(i in consumed for i in range(*m.span))
+         and not _counts_no_hour(ctx, *m.span)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
@@ -3348,7 +3363,8 @@ def _recur_every(ctx):
             # one-day first weekend), so decline rather than read it weekly.
             if (interval != 1 or num_val is not None) and (
                     _of_month_tail(ctx, j + 1) > j + 1
-                    or (num_val == 1 and _is_ordinal_surface(t[num_idx]))):
+                    or (num_val == 1 and (t[num_idx].ordinal
+                                          or _is_ordinal_surface(t[num_idx])))):
                 return None, frozenset()
             return (_build_every("weekly", byday=_weekend_byday(ctx), **iv),
                     set(range(i, j + 1)))
@@ -3581,8 +3597,11 @@ def _skip_clock_at(ctx, lang, idx):
 def _recur_freq_days(ctx):
     """A word or phrase that alone names every working day, every weekend or every
     such weekday: ru "по будням", "по выходным", uk "щовівторка і щочетверга".
+    A noun of ``marker_no_weekend_noun.voc`` after the weekend is the head of another
+    phrase: "по выходным данным", from the output data.
     """
     t = ctx.tokens
+    other_noun = ctx.spec.connectors.get("no_weekend_noun", ())
     phrases = ((_conn_surfaces(ctx.spec, "freq_workdays", ()),
                 _workweek(ctx.spec)),
                (_conn_surfaces(ctx.spec, "freq_weekends", ()),
@@ -3591,7 +3610,8 @@ def _recur_freq_days(ctx):
     for i in range(len(t)):
         for surfaces, byday in phrases:
             width = _match_conn_at(t, i, surfaces)
-            if width:
+            if width and not (i + width < len(t)
+                              and t[i + width].text in other_noun):
                 return (_build_every("weekly", byday=byday),
                         set(range(i, i + width)))
         got = _collect_weekdays(named, i, False)
