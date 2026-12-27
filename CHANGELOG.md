@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.12a1...0.84.13a1)
+
+**Merged pull requests:**
+
+- fix\(pl\): read "o godzinie" before a clock as "at" [\#2178](https://github.com/TigreGotico/chronologia/pull/2178) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.12a1](https://github.com/TigreGotico/chronologia/tree/0.84.12a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.11a1...0.84.12a1)
@@ -719,10 +727,6 @@
 ## [0.63.1a1](https://github.com/TigreGotico/chronologia/tree/0.63.1a1) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.0a1...0.63.1a1)
-
-**Merged pull requests:**
-
-- fix\(ca\): the spoken day 1, 21 and 31 is «u» [\#1892](https://github.com/TigreGotico/chronologia/pull/1892) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.63.0a1](https://github.com/TigreGotico/chronologia/tree/0.63.0a1) (2026-12-15)
 
