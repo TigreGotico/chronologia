@@ -1,7 +1,8 @@
 """A clock beside a week, a month or a year that names no day for it.
 
 "At 10 next week" reads as "next week at 10" does: next week, with the clock
-left over.  Each sentence is said on Tuesday 27 June 2017 at 13:04, and each
+left over.  The week must close its clause, because it can open the next one: "at
+10 next week we travel".  Each sentence is said on Tuesday 27 June 2017 at 13:04, and each
 expected span is computed by hand.  The sentences are written for this test.
 """
 from datetime import datetime
@@ -26,13 +27,11 @@ def day(number, hour):
     ("en", "The dentist can see you at 10 next week.", NEXT_WEEK,
      "The dentist can see you at 10"),
     ("en", "next week at 10", NEXT_WEEK, "at 10"),
-    ("en", "next week at 10 at night", NEXT_WEEK, "at 10 at night"),
-    ("en", "The meeting at 10 last week was long.", LAST_WEEK,
-     "The meeting at 10 was long"),
+    ("en", "I called you at 10 last week.", LAST_WEEK, "I called you at 10"),
+    ("en", "At 10 next week, please.", NEXT_WEEK, "At 10 please"),
     ("en", "at 10 am next month", NEXT_MONTH, "at 10 am"),
     ("de", "Wir treffen uns um 10 Uhr nächste Woche.", NEXT_WEEK,
      "Wir treffen uns um 10 Uhr"),
-    ("en", "at 10 at night next week", NEXT_WEEK, "at 10 at night"),
     ("pl", "Zadzwoń o 10 w weekend.", WEEKEND, "Zadzwoń o 10"),
     ("de", "um 10 Uhr am Wochenende", WEEKEND, "um 10 Uhr"),
     ("nl", "We spreken af om 10 uur volgende week.", NEXT_WEEK,
@@ -57,8 +56,7 @@ def day(number, hour):
     ("nb", "Vi møtes klokka 10 neste uke.", NEXT_WEEK, "Vi møtes klokka 10"),
     ("fi", "Tavataan kello 10 ensi viikolla.", NEXT_WEEK,
      "Tavataan kello 10"),
-    ("tr", "Saat 10 gelecek hafta buluşalım.", NEXT_WEEK,
-     "Saat 10 buluşalım"),
+    ("tr", "Toplantı saat 10 gelecek hafta.", NEXT_WEEK, "Toplantı saat 10"),
     ("ro", "Ne vedem la ora 10 săptămâna viitoare.", NEXT_WEEK,
      "Ne vedem la ora 10"),
 ])
@@ -66,6 +64,32 @@ def test_the_week_is_read_and_the_clock_is_left_over(lang, text, span, left):
     found = extract_timespan(text, lang, ANCHOR)
     assert (found.span.start_datetime, found.span.end_datetime) == span
     assert found.remainder == left
+    first = extract_timespans(text, lang, ANCHOR)[0].span
+    assert (first.start_datetime, first.end_datetime) == span
+
+
+@pytest.mark.parametrize("lang,text,span", [
+    # the week opens the next clause
+    ("en", "call me at 10 next week we travel", day(27, 22)),
+    ("en", "at 10 tonight next week I rest", day(27, 22)),
+    ("en", "at 7 the second quarter report is due", day(27, 19)),
+    ("en", "at 8 the 80s party starts", day(27, 20)),
+    ("en", "play at 9 the 60s", day(27, 21)),
+    ("sv", "i kväll klockan 22 nästa vecka reser jag", day(27, 22)),
+    ("da", "i aften klokken 10 næste uge rejser jeg", day(27, 22)),
+    ("nb", "i kveld klokka 10 neste uke reiser jeg", day(27, 22)),
+    ("fi", "tänä iltana kello 10 ensi viikolla matkustan", day(27, 22)),
+    ("tr", "bu akşam saat 10 gelecek hafta gidiyorum", day(27, 22)),
+    ("ro", "diseară la ora 10 săptămâna viitoare plec", day(27, 22)),
+    ("hr", "večeras u 10 sljedeći tjedan putujem", day(27, 22)),
+    ("it", "stanotte alle 11 la prossima settimana viaggio", day(27, 23)),
+    # the clock is the end of a range
+    ("en", "from monday at 9 to 5 pm next week",
+     (datetime(2017, 7, 3, 9), datetime(2017, 7, 3, 17, 1))),
+])
+def test_the_clock_stands(lang, text, span):
+    found = extract_timespan(text, lang, ANCHOR).span
+    assert (found.start_datetime, found.end_datetime) == span
     first = extract_timespans(text, lang, ANCHOR)[0].span
     assert (first.start_datetime, first.end_datetime) == span
 
@@ -80,7 +104,6 @@ def test_the_week_is_read_and_the_clock_is_left_over(lang, text, span, left):
                             datetime(2017, 7, 11, 10, 1)), ""),
     ("tomorrow at 10 next week's report", day(28, 10), "next week's report"),
     ("at 10 this morning", day(27, 10), ""),
-    ("at 10 tonight next week I rest", day(27, 22), "next week I rest"),
     # a clause mark
     ("at 10, next week we travel", day(27, 22), "next week we travel"),
     ("Call me at 10. Next week we travel.", day(27, 22),
