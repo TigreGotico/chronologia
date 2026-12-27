@@ -39,6 +39,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
+                                          _is_sub_day,
                                           _is_whole_duration,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
@@ -1290,8 +1291,21 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                     if back is not None and not back[1]:
                         got = back
                 if got is not None:
-                    merged.append(((lead_lo, b_hi), got[0],
-                                   min(a_conf, b_conf)))
+                    conf = min(a_conf, b_conf)
+                    # "on friday | the shop is open | from 9 am to 6 pm"
+                    day_cs = (tokens[merged[-1][0][0]].char_start
+                              if merged and _is_sub_day(got[0]) else None)
+                    if day_cs is not None:
+                        dated = _extract_range(text, _slice(day_cs, ce),
+                                               engine, anchor)
+                        # the same clocks, and not another range of the text
+                        if (dated is not None and dated[2][0] == day_cs
+                                and dated[0].end - dated[0].start
+                                == got[0].end - got[0].start):
+                            got, (lead_lo, _), conf = (
+                                dated, merged[-1][0], min(conf, merged[-1][2]))
+                            merged.pop()
+                    merged.append(((lead_lo, b_hi), got[0], conf))
                     i += 2
                     continue
         merged.append(out[i])
