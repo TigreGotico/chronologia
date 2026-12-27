@@ -4393,11 +4393,13 @@ def _borrowable_meridiem(sub, spec):
 
     The one ending the slice, else the one ending its first clause: in
     "six this afternoon, so plan ..." the clause after the comma is not part
-    of the endpoint.
+    of the endpoint, and neither is what "and" adds: "4 pm and friday".
     """
     merid = _trailing_meridiem(sub, spec)
     if merid is None:
-        cut = next((i for i, t in enumerate(sub) if i and t.break_before), None)
+        joins = spec.connectors.get("and", ())
+        cut = next((i for i, t in enumerate(sub)
+                    if i and (t.break_before or t.text in joins)), None)
         if cut is not None:
             merid = _trailing_meridiem(sub[:cut], spec)
     return merid
