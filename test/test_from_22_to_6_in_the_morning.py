@@ -43,6 +43,12 @@ def _read(text, lang):
     ("nb", "fra 22 til 6 på morgenen"),
     ("de", "von 22 bis 6 Uhr morgens"),
     ("de", "von 22 bis 6 am Morgen"),
+    # a start with its own hour word
+    ("de", "von 22 Uhr bis 6 Uhr morgens"),
+    ("de", "zwischen 22 Uhr und 6 Uhr morgens"),
+    ("cs", "od 22 hodin do 6 ráno"),
+    ("sv", "från klockan 22 till 6 på morgonen"),
+    ("bg", "от 22 до 6 сутринта"),
     ("en", "from 22 to 6 in the morning"),
     ("en", "between 22 and 6 am"),
     ("ca", "de les 22 a les 6 del matí"),
@@ -72,6 +78,9 @@ def test_the_morning_is_of_the_next_day(lang, text):
      ""),
     ("en", "the shop is open from 18 to 2 am", (6, 27, 18), (6, 28, 2, 1),
      "the shop is open"),
+    ("de", "am Freitag von 22 Uhr bis 6 Uhr morgens", (6, 30, 22),
+     (7, 1, 6, 1), ""),
+    ("de", "von 20 Uhr bis 2 Uhr nachts", (6, 27, 20), (6, 28, 2, 1), ""),
     ("de", "Nachtschicht von 21 bis 5 Uhr früh", (6, 27, 21), (6, 28, 5, 1),
      "Nachtschicht"),
     # 14:00 has passed at 14:04

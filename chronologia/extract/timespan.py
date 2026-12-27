@@ -2731,7 +2731,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                      for t in (*left_tok, *right_tok))
     # "from 22 to 6 in the morning", never "from 15 to 20 people in the morning"
     late = (_bare_hour_pos(left_tok, spec, (13, 23))
-            if all(t.is_number or t.text in glue for t in left_tok)
+            if all(t.is_number or t.text in glue
+                   and t.text not in spec.connectors.get("oclock", ())
+                   for t in left_tok)
             and sum(t.is_number for t in right_tok) == 1
             and any(spec.meridiems.get(t.text) == 0 for t in right_tok)
             else None)
