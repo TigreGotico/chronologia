@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.12a1](https://github.com/TigreGotico/chronologia/tree/0.84.12a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.11a1...0.84.12a1)
+
+**Merged pull requests:**
+
+- fix: read "from 2 to 4 pm and ..." from 14:00 [\#2214](https://github.com/TigreGotico/chronologia/pull/2214) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.11a1](https://github.com/TigreGotico/chronologia/tree/0.84.11a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.10a1...0.84.11a1)
