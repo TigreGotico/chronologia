@@ -730,12 +730,16 @@ def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
      dt(2017, 6, 28, 9), dt(2017, 6, 28, 11, 1), "mañana de 3 a 5"),
     ("es", "el viernes de 9 a 11 de la noche. mañana de 3 a 5",
      dt(2017, 6, 30, 21), dt(2017, 6, 30, 23, 1), "mañana de 3 a 5"),
-    pytest.param(
-        "en", "tomorrow between 2 and 4 pm and friday from 9 to 11",
-        dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "and friday from 9 to 11",
-        marks=pytest.mark.xfail(
-            strict=True, raises=AssertionError,
-            reason="https://github.com/TigreGotico/chronologia/issues/2128")),
+    ("en", "tomorrow between 2 and 4 pm and friday from 9 to 11",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1), "and friday from 9 to 11"),
+    ("en", "I am free tomorrow from 2 to 4 pm and friday from 9 to 11",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "I am free and friday from 9 to 11"),
+    ("en", "the plumber comes tomorrow between 2 and 4 pm and I am at home",
+     dt(2017, 6, 28, 14), dt(2017, 6, 28, 16, 1),
+     "the plumber comes and I am at home"),
+    ("en", "from 9 to 5 pm and friday from 9 to 11",
+     dt(2017, 6, 28, 9), dt(2017, 6, 28, 17, 1), "and friday from 9 to 11"),
     # a word stands between the second day and its range
     ("gl", "sábado desde as 2:00 ata as 5:30 o mércores e desde as 4:00 ata "
            "as 4:30",
