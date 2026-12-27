@@ -18,7 +18,7 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
+from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS, ordinal_counts
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
@@ -1118,6 +1118,19 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     scored.sort(key=lambda sc: sc.match.span[0])
     resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
+    counts = ordinal_counts(tokens, spec, anchor)
+    if counts:
+        counted = {i for match, _ in counts for i in range(*match.span)}
+        resolved = [pair for pair in resolved
+                    if counted.isdisjoint(range(*pair[0].span))]
+        resolved += [pair for pair in counts if pair[1] is not None]
+        resolved.sort(key=lambda pair: pair[0].span[0])
+        for match, _ in counts:
+            # a count is as sure as the weakest match in its words
+            confidence_of[id(match)] = min(
+                (sc.confidence for sc in scored
+                 if match.span[0] <= sc.match.span[0] < match.span[1]),
+                default=1.0)
 
     # Group matches into clusters of mutually adjacent matches, using the adjacency of
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,

@@ -1,0 +1,67 @@
+"""extract_timespans reads a count of named days, as extract_timespan does.
+
+The days are counted from Monday 2026-06-01: the Fridays after it are 5, 12 and
+19 June, its own weekend is 6 and 7 June, and the Mondays before it are 25 and
+18 May.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+
+def d(month, day, hour=0, minute=0):
+    return datetime(2026, month, day, hour, minute)
+
+
+def spans(found):
+    return [(m.span.start.datetime(), m.span.end.datetime()) for m in found]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,first,last", [
+    ("en", "3 fridays from now", d(6, 19), d(6, 20)),
+    ("en", "we leave three fridays from now", d(6, 19), d(6, 20)),
+    ("en", "2 mondays ago", d(5, 18), d(5, 19)),
+    ("en", "the friday after next", d(6, 12), d(6, 13)),
+    ("en", "the weekend after next", d(6, 20), d(6, 22)),
+    ("en", "two weekends ago we met", d(5, 23), d(5, 25)),
+    ("es", "3 viernes a partir de ahora", d(6, 19), d(6, 20)),
+    ("es", "el fin de semana después del próximo", d(6, 20), d(6, 22)),
+    ("en", "3 fridays from now at 5 pm", d(6, 19, 17), d(6, 19, 17, 1)),
+])
+def test_a_count_of_days_is_one_mention(lang, text, first, last, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    assert spans(extract_timespans(text, lang, anchor)) == [(first, last)]
+    assert spans([extract_timespan(text, lang, anchor)]) == [(first, last)]
+
+
+@pytest.mark.parametrize("text,days", [
+    ("3 fridays from now and 2 mondays ago", [d(6, 19), d(5, 18)]),
+    ("the weekend after next or 3 fridays from now", [d(6, 20), d(6, 19)]),
+    ("tomorrow, 3 fridays from now and at christmas",
+     [d(6, 2), d(6, 19), d(12, 25)]),
+])
+def test_each_count_of_a_list(text, days):
+    found = extract_timespans(text, "en", datetime(2026, 6, 1, 9))
+    assert [first for first, _last in spans(found)] == days
+
+
+def test_the_mention_holds_the_words_of_the_count():
+    found, = extract_timespans("we leave 3 fridays from now, early", "en",
+                               datetime(2026, 6, 1, 9))
+    assert found.text == "3 fridays from now"
+
+
+@pytest.mark.parametrize("text", [
+    "2 fridays", "not 3 fridays from now", "999999 fridays from now"])
+def test_no_count_from_now(text):
+    assert d(6, 19) not in [first for first, _last in spans(
+        extract_timespans(text, "en", datetime(2026, 6, 1, 9)))]
+
+
+def test_a_long_list_of_counts():
+    found = extract_timespans("3 fridays from now, " * 300, "en",
+                              datetime(2026, 6, 1, 9))
+    assert spans(found) == [(d(6, 19), d(6, 20))] * 300

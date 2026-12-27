@@ -1163,3 +1163,21 @@ def apply_ordinal_count(
             or _weekend_before_last(tokens, spec, anchor)
             or _weekend_ago(tokens, spec, anchor)
             or _nth_weekday_after_daymonth(tokens, spec, anchor))
+
+
+def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
+    """Each count of :func:`apply_ordinal_count` in ``tokens``, in no order."""
+    out, at = [], 0
+    while True:
+        rest = tokens[at:]
+        count = apply_ordinal_count(rest, spec, anchor)
+        if count is None:
+            return out
+        lo, hi = count[0].span
+        # a count of another kind can stand in front of the first one found
+        for m, r in ordinal_counts(rest[:lo], spec, anchor) + [count]:
+            if r is not None:
+                r = Resolution(r.value, tuple(i + at for i in r.consumed))
+            out.append((Match(m.construction,
+                              (m.span[0] + at, m.span[1] + at), {}), r))
+        at += hi
