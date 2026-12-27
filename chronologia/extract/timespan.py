@@ -574,12 +574,86 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k and (_connector_span("bc", tokens, p, spec)
                   or (len(tokens[p].text) == 1 and tokens[p].trailing_dot)):
             k = 0
+        if k == 1 and _is_start_clock(tokens, left_start, p, to_surf, spec):
+            k = 0
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
                 return p, k
         if _dash_between(tokens, p, text):        # dash gap, right is tokens[p:]
             return p, 0
     return None
+
+
+def _is_start_clock(tokens, left_start, p, to_surf, spec):
+    """Whether the "to" word at ``p`` is the "at" of the start: "du 5 juin à 9h
+    jusqu'au 6 juin".  A day with no hour stands before it, only the words of a
+    clock stand between it and the next "to" word, and an end follows that."""
+    words = spec.connectors
+    start = tokens[left_start:p]
+    day = next((i for i, t in enumerate(start) if _is_day_word(t, spec)
+                or t.text in spec.named_days), None)
+    if tokens[p].text not in words.get("at", ()) or day is None:
+        return False
+    # "dalle 9 di sabato alle 18 fino a giugno": the start has its hour
+    numbers = sum(t.is_number or t.text[:1].isdigit() for t in start[:day])
+    if numbers > any(w in spec.months for w in start[day].text.split()):
+        return False
+    of_clock = frozenset().union(
+        spec.clock_landmarks, spec.clock_fractions, spec.meridiems,
+        *(words.get(name, ()) for name in ("article", "oclock", "of", "and")))
+    hour = None
+    for i in range(p + 1, len(tokens) - 1):
+        t = tokens[i]
+        if t.break_before:
+            return False
+        k = _match_bound_at(tokens, i, to_surf, spec) if hour else 0
+        if k:
+            return _is_range_end(tokens, i + k, hour, spec, any(
+                w.text in spec.weekdays for w in start))
+        if (t.is_number or t.mention is not None or t.text[:1].isdigit()
+                or t.text in spec.clock_landmarks):
+            hour = hour or i
+        elif t.text not in of_clock:
+            return False
+    return False
+
+
+def _is_range_end(tokens, i, hour, spec, weekday):
+    """Whether the words from ``i`` name the end of a range whose start has its
+    clock at ``hour``: a date with its month, a weekday when the start has a
+    ``weekday`` too, or a clock.  "au 8 rue des Lilas" and "al 3 piano" do not."""
+    words = spec.connectors
+    marks = words.get("oclock", ())
+    glue = frozenset().union(
+        marks, *(words.get(name, ())
+                 for name in ("article", "at", "date_lead")))
+    first = i
+    while i < len(tokens) and tokens[i].text in glue:
+        i += 1
+    if i < len(tokens) and tokens[i].text in spec.weekdays:
+        if weekday:
+            return True
+        i += 1
+    if i >= len(tokens):
+        return False
+    t = tokens[i]
+    if t.text in spec.clock_landmarks or re.match(r"\d+:\d", t.text):
+        return True
+    if not t.is_number:
+        return False
+    rest = list(tokens[i + 1:i + 4])
+    if rest and rest[0].text in marks:
+        return True
+    if rest and rest[0].char_start == t.char_end:   # "1er juin"
+        del rest[0]
+    elif rest and rest[0].text in words.get("of", ()):
+        del rest[0]
+    if rest and rest[0].text in spec.months:
+        return True
+    # a bare number is an hour behind the word that the start has before its
+    # hour: "a las 9 hasta las 18"
+    return (i > first and tokens[i - 1].text == tokens[hour - 1].text
+            and tokens[hour + 1].text not in marks)
 
 
 def _find_conn(tokens, surfaces):
@@ -1238,14 +1312,15 @@ def _read_words(folded, got):
 def _names_day(tokens, spec):
     """Whether ``tokens`` name a day: "saturday", "tomorrow", "in 3 hours".  A
     word that is also a part of the day (es "de la mañana") is read as that
-    part."""
+    part, except as the first word (es "mañana a las 9")."""
     counts = set(spec.connectors.get("in", ())) - {
         w for key in ("at", "article") for w in spec.connectors.get(key, ())}
     days = set(spec.named_days) - set(spec.meridiems)
     return (any(_is_day_word(t, spec)
                 or i and t.text.isdigit() and tokens[i - 1].text in counts
                 for i, t in enumerate(tokens))
-            or any(p in days for p in _phrases(tokens)))
+            or any(p in days for p in _phrases(tokens))
+            or any(t.text in spec.named_days for t in tokens[:1]))
 
 
 def _is_day_word(token, spec):
@@ -3533,8 +3608,11 @@ def _fold_date_article(folded, consumed, spec, span):
                           and i + 2 < len(folded)
                           and folded[i + 2].text in periods)
         bare_period = dative and t.text in no_deixis and nxt.text in periods
+        # pl "dnia 15 maja", but not the noun of "każdego dnia o 9"
+        noun = (t.text in spec.units and not nxt.is_number
+                and not nxt.text[0].isdigit())
         opens_day = (t.text in articles and nxt.text not in deictic
-                     and not deictic_phrase and not bare_period)
+                     and not deictic_phrase and not bare_period and not noun)
         opens_clock = is_clock and t.text in clock_leads and (
             nxt.is_number or nxt.text in clock_words
             or any(c.isdigit() for c in nxt.text))
@@ -4318,11 +4396,13 @@ def _borrowable_meridiem(sub, spec):
 
     The one ending the slice, else the one ending its first clause: in
     "six this afternoon, so plan ..." the clause after the comma is not part
-    of the endpoint.
+    of the endpoint, and neither is what "and" adds: "4 pm and friday".
     """
     merid = _trailing_meridiem(sub, spec)
     if merid is None:
-        cut = next((i for i, t in enumerate(sub) if i and t.break_before), None)
+        joins = spec.connectors.get("and", ())
+        cut = next((i for i, t in enumerate(sub)
+                    if i and (t.break_before or t.text in joins)), None)
         if cut is not None:
             merid = _trailing_meridiem(sub[:cut], spec)
     return merid
@@ -5390,11 +5470,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "concert at 9pm on june 5 and june 6": the one clock joins the one day
-    # that it touches, and the other dates are left over.  A clock that touches
+    # "concert at 9pm on june 5 and june 6": the first clock joins the one day
+    # that it touches, and what follows is left over.  A clock that touches
     # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
     # the sentence leaves the clock to the range readers
-    if len(clocks) == 1 and len(dates) > 1 and text is not None:
+    if clocks and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
         range_words = {w for key in ("from", "to", "until", "between")
                        for w in spec.connectors.get(key, ())
@@ -5402,10 +5482,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         lists = {w for key in ("and", "or")
                  for w in spec.connectors.get(key, ())}
         said = set(re.findall(r"[\w'’]+", text.lower()))
-        lo, hi = clocks[0][0].span
-        # fr "à 21h et le 6 juin": the clock read the 6 as its minutes
-        took_day = (hi < len(tokens) and tokens[hi].text in spec.months
-                    and sum(t.is_number for t in tokens[lo:hi]) > 1)
+        # it "alle 9 e l'8 giugno": the clock read the 8 as its minutes
+        took_day = any(
+            m.span[1] < len(tokens) and tokens[m.span[1]].text in spec.months
+            and sum(t.is_number for t in tokens[slice(*m.span)]) > 1
+            for m, _r in clocks)
         if not (took_day or said & range_words):
             parts = sorted(resolved, key=lambda part: part[0].span)
             group = parts[:1]
@@ -5426,9 +5507,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             kinds = set(map(_part_kind, group))
             if ("clock_time" in kinds and "period" not in kinds
                     and kinds & {"date", "weekday_ref"}):
-                dates, dayparts, weekdays, non_weekday_dates = (
+                clocks, dates, dayparts, weekdays, non_weekday_dates = (
                     [part for part in found if part in group] for found in
-                    (dates, dayparts, weekdays, non_weekday_dates))
+                    (clocks, dates, dayparts, weekdays, non_weekday_dates))
 
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1
