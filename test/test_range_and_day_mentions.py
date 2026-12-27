@@ -1,0 +1,120 @@
+"""extract_timespans reads a clock range together with its day.
+
+The hours come from the words of each sentence: "from 8 to 10" starts at 08:00,
+and a bare end hour reads as the clock time 10:00, one minute long.  The day is
+counted from Monday 2026-06-01.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+
+def clock(day, first, last):
+    return datetime(2026, 6, day, first), datetime(2026, 6, day, last, 1)
+
+
+def day(n):
+    return datetime(2026, 6, n), datetime(2026, 6, n + 1)
+
+
+def mentions(text, lang, hour):
+    return [(m.span.start.datetime(), m.span.end.datetime()) for m in
+            extract_timespans(text, lang, datetime(2026, 6, 1, hour))]
+
+
+ONE_RANGE = [
+    ("en", "lunch from 8 to 10 tomorrow", clock(2, 8, 10)),
+    ("en", "lunch tomorrow from 8 to 10", clock(2, 8, 10)),
+    ("en", "tomorrow, from 8 to 10", clock(2, 8, 10)),
+    ("en", "lunch from 8 to 10 on friday", clock(5, 8, 10)),
+    ("en", "move it to friday from 8 to 10", clock(5, 8, 10)),
+    ("en", "on 5 june from 8 to 10", clock(5, 8, 10)),
+    ("en", "from 10 to 12 next monday", clock(8, 10, 12)),
+    ("en", "between 8 and 10 tomorrow", clock(2, 8, 10)),
+    ("en", "tomorrow afternoon from 2 to 4", clock(2, 14, 16)),
+    ("en", "from 8 to 10 in the evening tomorrow", clock(2, 20, 22)),
+    ("en", "table for 4 people from 8 to 10 tomorrow", clock(2, 8, 10)),
+    ("es", "mañana por la tarde del 2 al 4", clock(2, 14, 16)),
+    ("es", "reunión de 8 a 10 mañana", clock(2, 8, 10)),
+    ("es", "mañana de 8 a 10", clock(2, 8, 10)),
+    ("it", "tavolo dalle 8 alle 10 domani", clock(2, 8, 10)),
+    ("de", "Treffen von 8 bis 10 Uhr morgen", clock(2, 8, 10)),
+    ("pt", "almoço das 8 às 10 da manhã amanhã", clock(2, 8, 10)),
+    ("cs", "zítra od 8 do 11", clock(2, 8, 11)),
+    ("cs", "zítra od 8 ráno do 11 ráno", clock(2, 8, 11)),
+    ("pl", "jutro od 8 rano do 11 rano", clock(2, 8, 11)),
+    ("sv", "i morgon från 8 på morgonen till 11 på morgonen",
+     clock(2, 8, 11)),
+    ("sv", "från 8 till 10 imorgon", clock(2, 8, 10)),
+    ("da", "i morgen fra 8 til 10", clock(2, 8, 10)),
+]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,span", ONE_RANGE)
+def test_the_range_is_one_mention_on_its_day(lang, text, span, hour):
+    assert mentions(text, lang, hour) == [span]
+    one = extract_timespan(text, lang, datetime(2026, 6, 1, hour)).span
+    assert (one.start.datetime(), one.end.datetime()) == span
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("en", "from 8 to 10 tomorrow and from 2 to 4 on friday",
+     [clock(2, 8, 10), clock(5, 2, 4)]),
+    ("en", "from 8 to 10 on friday and from 8 to 10 on saturday and "
+           "from 1 to 2 on sunday",
+     [clock(5, 8, 10), clock(6, 8, 10), clock(7, 1, 2)]),
+    ("en", "call me at 3 pm tomorrow, lunch from 10 to 12 on friday",
+     [clock(2, 15, 15), clock(5, 10, 12)]),
+    ("en", "tomorrow and friday from 8 to 10", [day(2), clock(5, 8, 10)]),
+    ("cs", "zítra od 8 do 11 a v pátek od 14 do 16",
+     [clock(2, 8, 11), clock(5, 14, 16)]),
+    ("de", "am Freitag von 14 bis 16 Uhr und am Samstag von 9 bis 11 Uhr",
+     [clock(5, 14, 16), clock(6, 9, 11)]),
+])
+def test_each_range_of_a_list_keeps_its_own_day(lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans
+
+
+def test_the_range_takes_one_of_two_days():
+    """The day that extract_timespan takes; the other stays a mention."""
+    assert mentions("monday from 8 to 10 tuesday", "en", 9) == [
+        day(1), clock(2, 8, 10)]
+
+
+def test_the_mention_holds_the_words_of_the_range_and_the_day():
+    text = "lunch from 8 to 10 on friday with Ana"
+    found, = extract_timespans(text, "en", datetime(2026, 6, 1, 9))
+    assert found.text == "from 8 to 10 on friday"
+    assert text[slice(*found.char_span)] == found.text
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("en", "from 10 to 12 people tomorrow", [day(2)]),
+    ("en", "tomorrow from 10 to 12 people", [day(2)]),
+    ("en", "tomorrow between 8 and 10 people", [day(2)]),
+    ("en", "prices from 10 to 20 dollars tomorrow", [day(2)]),
+    ("en", "tomorrow from 10 to 12, 14 or 16", [day(2)]),
+    ("en", "tomorrow scores from 3 to 1", [day(2)]),
+    ("en", "version from 1.2 to 1.4 on friday", [day(5)]),
+    ("en", "from 3 to 5 days on friday", [day(5)]),
+    ("en", "10, 12 and 14 june", [day(10), day(12), day(14)]),
+    ("en", "from monday to friday from 9 to 5",
+     [(datetime(2026, 6, 1), datetime(2026, 6, 6))]),
+    ("en", "between monday and friday from 8 to 10",
+     [(datetime(2026, 6, 1), datetime(2026, 6, 6))]),
+    ("en", "from june 5 to june 12",
+     [(datetime(2026, 6, 5), datetime(2026, 6, 13))]),
+    ("es", "mañana de 3 a 5 personas", [day(2)]),
+    ("es", "de 3 a 5 personas mañana", [day(2)]),
+    ("it", "da 10 a 12 persone domani", [day(2)]),
+    ("fr", "demain de 8 à 10 personnes", [day(2)]),
+    ("pl", "jutro od 10 do 12 stron", [day(2)]),
+    ("pl", "od 10 do 12 osób jutro", [day(2)]),
+])
+def test_numbers_that_are_no_clock_leave_the_day(lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans

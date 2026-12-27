@@ -26,19 +26,20 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
-                                          pretokens, require_text)
+                                          pretokens, render_remainder,
+                                          require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
-from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
+from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _clause_goes_on, _closes_clause,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
                                           _RANGE_TO, _conn_surfaces,
                                           _extract_range,
                                           _resolve_scale_mode,
-                                          _extract_directional_range,
+                                          _extract_directional_range, _is_sub_day,
                                           _is_whole_duration,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
@@ -1235,7 +1236,7 @@ def _merge_ranges(out, tokens, text, engine, anchor):
     A slice the range detector rejects (an "and"/"or" list) leaves both mentions.
     A merged pair consumes both ends, so a range never chains into a third mention.
     """
-    if len(out) < 2:
+    if not out:
         return out
     from chronologia.extract.pipeline import pretokens
 
@@ -1261,10 +1262,13 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                      if t.char_start is not None and t.char_end is not None
                      and t.char_start >= cs and t.char_end <= ce)
 
+    out, clocks = _clocks_with_day(out, tokens, raw, leads, text, engine,
+                                   anchor)
     merged = []
     i = 0
     while i < len(out):
-        if i + 1 < len(out):
+        if i + 1 < len(out) and not clocks.intersection(
+                m[0] for m in out[i:i + 2]):
             (a_lo, a_hi), _, a_conf = out[i]
             (b_lo, b_hi), _, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
@@ -1297,6 +1301,79 @@ def _merge_ranges(out, tokens, text, engine, anchor):
         merged.append(out[i])
         i += 1
     return merged
+
+
+def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
+    """Join each "from 8 to 10" with the mentions that it holds or touches;
+    return the mentions, and the extents of the joined ones.
+
+    A bare hour is no mention, so "from 8 to 10 tomorrow" arrives as "tomorrow".
+    The range reader gets the words around the range too, because they say
+    whether the numbers count something ("from 10 to 12 people").
+    """
+    spec = engine.spec
+    fill = {w for key in ("at", "article")
+            for w in spec.connectors.get(key, ())}
+    to = _conn_surfaces(spec, "to", _RANGE_TO)
+    ands = _conn_surfaces(spec, "and", _RANGE_AND)
+    joined, starts = set(), []
+    for at in range(len(tokens)):
+        k = _match_conn_at(tokens, at, leads)
+        hour = next((t for t in tokens[at + k:] if t.text not in fill), None)
+        if k and hour is not None and tokens[at].char_start is not None \
+                and (hour.is_number or hour.text in spec.clock_landmarks):
+            starts.append(at)
+    for n, at in enumerate(starts):
+        before = [m for m in out if m[0][1] <= at]
+        behind = [m for m in out if m[0][1] > at]
+        if behind and behind[0][0][0] < at:
+            continue        # the word is inside a mention
+        # the mention that touches the range is read with it
+        near = before.pop() if before and before[-1][0][1] == at else None
+        lo = before[-1][0][1] if before else 0
+        joint = [t.text for t in tokens[lo:near[0][0]]] \
+            if near and before else None
+        if joint in to or joint in ands and any(
+                _match_conn_at(tokens, before[-1][0][0] - len(w), [w])
+                for w in _conn_surfaces(spec, "between", _RANGE_BETWEEN)):
+            continue        # "from monday to friday from 9 to 5"
+        hi = len(tokens)
+        if n + 1 < len(starts):
+            hi = starts[n + 1]
+            # "8 to 10 and friday from 2 to 4": friday goes with the next range
+            ahead = next((m[0][0] for m in behind if m[0][1] == hi), hi)
+            while tokens[ahead - 1].text in fill:
+                ahead -= 1
+            if [tokens[ahead - 1].text] in ands:
+                hi = ahead - 1
+        cs, ce = tokens[lo].char_start, tokens[hi - 1].char_end
+        if cs is None or ce is None:
+            continue
+        words = tuple(t for t in raw if t.char_start is not None
+                      and t.char_end is not None
+                      and cs <= t.char_start and t.char_end <= ce)
+        got = _extract_range(text, words, engine, anchor)
+        if got is None or not all(_is_sub_day(b.span) for b in got[3:5]):
+            continue
+        first, last = got[2]
+        begin = near[0][0] if near and tokens[near[0][0]].char_start == first \
+            else at
+        # a word that the reader leaves inside the range is not the range's
+        if tokens[begin].char_start != first or got[1] != render_remainder(
+                text, [t for t in words
+                       if t.char_end <= first or t.char_start >= last]):
+            continue
+        end = hi
+        while (tokens[end - 1].char_start or 0) >= last:
+            end -= 1
+        held = [m for m in out if m[0][0] < end and m[0][1] > begin]
+        if not held or held[0][0][0] < begin or held[-1][0][1] > end:
+            continue
+        joined.add((begin, end))
+        out = sorted([m for m in out if m not in held]
+                     + [((begin, end), got[0], min(m[2] for m in held))],
+                     key=lambda m: m[0][0])
+    return out, joined
 
 
 #: the day/ordinal constructions a shared trailing scope distributes across --
