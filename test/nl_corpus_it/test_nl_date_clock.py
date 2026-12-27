@@ -98,11 +98,12 @@ def test_a_range_with_the_date_inside(text, first, last):
     assert (found.span.start_datetime, found.span.end_datetime) == (first, last)
 
 
-@pytest.mark.xfail(strict=True, reason="#2083")
 @pytest.mark.parametrize("text,day", [
-    ("il 5 giugno alle 20 famiglie danno i pacchi", 5),
+    pytest.param("il 5 giugno alle 20 famiglie danno i pacchi", 5,
+                 marks=pytest.mark.xfail(strict=True, reason="#2083")),
     ("il 5 giugno alle 20 euro", 5),
-    ("domani alle 20 famiglie danno i pacchi", 2),
+    pytest.param("domani alle 20 famiglie danno i pacchi", 2,
+                 marks=pytest.mark.xfail(strict=True, reason="#2083")),
 ])
 def test_a_count_after_alle_is_no_hour(text, day):
     found = extract_timespan(text, "it", ANCHOR)
