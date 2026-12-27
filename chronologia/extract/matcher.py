@@ -5,6 +5,7 @@ import re
 from calendar import monthrange
 from dataclasses import dataclass, replace
 from functools import lru_cache
+from itertools import pairwise
 from typing import Dict, FrozenSet, List, Optional, Tuple
 
 from numtag import Kind, Reason as NumberReason
@@ -1062,10 +1063,13 @@ class ConstructionMatcher:
                     # A bare month that opens an offset after it ("नवंबर पछै", after
                     # November) is not that month, nor is ca "des" in "des de"
                     # (since), where the match holds the "de".
-                    if (slots and not set(slots) - {"MONTH", "CAL_MONTH"}
-                            and any(t.text in self.spec.connectors.get(
-                                "month_refused_next", frozenset())
-                                for t in tokens[start + 1:end + 1])):
+                    refused_next = self.spec.connectors.get(
+                        "month_refused_next", ())
+                    if (refused_next and slots
+                            and not set(slots) - {"MONTH", "CAL_MONTH"}
+                            and any({b.text, f"{a.text} {b.text}"}
+                                    & refused_next for a, b in
+                                    pairwise(tokens[start:end + 1]))):
                         continue
                     # In such a locale a week word right before a weekday
                     # ("आगलै हफ्तै सोमवार सूं", "इण हफ्तै रै सनीचर") is
