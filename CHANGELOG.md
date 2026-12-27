@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.84.18a1](https://github.com/TigreGotico/chronologia/tree/0.84.18a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.17a1...0.84.18a1)
+
+**Merged pull requests:**
+
+- fix: end "od 3 po południu do 5" at 17:00, in ten languages [\#2224](https://github.com/TigreGotico/chronologia/pull/2224) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.17a1](https://github.com/TigreGotico/chronologia/tree/0.84.17a1) (2026-12-27)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.15a1...0.84.17a1)
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.16a1...0.84.17a1)
+
+## [0.84.16a1](https://github.com/TigreGotico/chronologia/tree/0.84.16a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.15a1...0.84.16a1)
 
 **Merged pull requests:**
 
@@ -712,10 +724,6 @@
 ## [0.64.1a1](https://github.com/TigreGotico/chronologia/tree/0.64.1a1) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.0a1...0.64.1a1)
-
-**Merged pull requests:**
-
-- fix: decline an ordinal weekend of the month as a weekly rule [\#1902](https://github.com/TigreGotico/chronologia/pull/1902) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.64.0a1](https://github.com/TigreGotico/chronologia/tree/0.64.0a1) (2026-12-16)
 
