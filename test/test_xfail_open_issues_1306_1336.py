@@ -268,11 +268,11 @@ def test_de_repeat_count_is_no_minute():
     assert (rule.byhour, rule.byminute, rule.count) == ((9,), (), 10)
 
 
-@pytest.mark.parametrize("text", rows(1324, [
-    ("evening at 8 every day",),
-    ("every day evening at 8",),
-    ("every evening at 8",),
-]))
+@pytest.mark.parametrize("text", [
+    "evening at 8 every day",
+    "every day evening at 8",
+    *rows(1052, [("every evening at 8",)]),
+])
 def test_daypart_before_the_clock_in_a_daily_rule(text):
     result = extract_recurrence(text, "en", ANCHOR)
     assert result is not None
@@ -280,7 +280,6 @@ def test_daypart_before_the_clock_in_a_daily_rule(text):
     assert result.remainder == ""
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1324")
 def test_daypart_before_the_clock_event_start():
     event = extract_event("evening at 8 every day", "en", ANCHOR)
     assert event is not None
