@@ -174,3 +174,13 @@ def test_known_failures(lang, text, start, end):
     got = read(text, lang, 9)
     assert got and got[:2] == (datetime(2017, 6, *start),
                                datetime(2017, 6, *end))
+
+
+@pytest.mark.xfail(strict=True, reason=ISSUE + "2281")
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "каждый день с 3 по 10 июля в 9 утра"),
+    ("uk", "кожен день з 3 по 10 липня о 9 ранку"),
+])
+def test_days_with_a_clock_behind_them(lang, text):
+    assert read(text, lang, 9)[:2] == (datetime(2017, 7, 3, 9),
+                                       datetime(2017, 7, 10, 9, 1))
