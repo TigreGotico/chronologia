@@ -176,6 +176,11 @@ def test_a_sign_of_the_hours_keeps_two_hours(lang, text):
     assert (start.hour, end) == (10, start.replace(hour=12, minute=1))
 
 
+def test_a_since_marker_of_two_words_keeps_the_range():
+    assert read("ca", "des de 2 al 4 euros") == (datetime(2026, 6, 2, 2),
+                                                 datetime(2026, 6, 2, 4, 1))
+
+
 def test_days_that_fall_are_hours():
     assert read("es", "mañana de 9 al 5") == (datetime(2026, 6, 2, 9),
                                               datetime(2026, 6, 2, 17, 1))

@@ -648,6 +648,9 @@ def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec,
     before = lead[-1] if lead else ""
     joined = " ".join(t.text for t in tokens[first + 1:last])
     words = spec.connectors
+    if " ".join(lead[-2:]) in words.get("since", ()) and len(lead) > 1:
+        # ca "des de 2 al 4": without the range, "des" is December (#2185)
+        return False
     after = ("" if last + 1 == len(tokens) or tokens[last + 1].break_before
              else tokens[last + 1].text)
     if (not in_band and joined in words.get("day_range_to", ())
