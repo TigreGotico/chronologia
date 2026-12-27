@@ -3447,11 +3447,15 @@ def _recur_every(ctx):
 
 def _weekly_byday_qualifier(ctx, idx):
     """``on <weekday(s)>`` starting right at token *idx* -> ``(byday, end)`` or
-    ``None``; also a habitual preposition with its weekday form (ru "по вторникам").
+    ``None``; also a habitual preposition with its weekday form (ru "по вторникам")
+    and a word that alone names every such weekday (de "dienstags").
     """
     t = ctx.tokens
     n = len(t)
-    if (idx < n and t[idx].text in ctx.habitual_words
+    if idx < n and t[idx].text in ctx.spec.freq_weekdays:
+        ctx = replace(ctx, weekdays=ctx.spec.freq_weekdays)
+        idx -= 1
+    elif (idx < n and t[idx].text in ctx.habitual_words
             and ctx.spec.habitual_weekdays):
         ctx = replace(ctx, weekdays=ctx.spec.habitual_weekdays)
     elif not (idx < n and t[idx].text in ctx.on_words):
@@ -3598,7 +3602,8 @@ def _recur_freq_days(ctx):
     """A word or phrase that alone names every working day, every weekend or every
     such weekday: ru "по будням", "по выходным", uk "щовівторка і щочетверга".
     A noun of ``marker_no_weekend_noun.voc`` after the weekend is the head of another
-    phrase: "по выходным данным", from the output data.
+    phrase: "по выходным данным", from the output data.  A genitive article makes the
+    word a noun: de "bis zum Ablauf des nächsten Werktags".
     """
     t = ctx.tokens
     other_noun = ctx.spec.connectors.get("no_weekend_noun", ())
@@ -3607,7 +3612,15 @@ def _recur_freq_days(ctx):
                (_conn_surfaces(ctx.spec, "freq_weekends", ()),
                 _weekend_byday(ctx)))
     named = replace(ctx, weekdays=ctx.spec.freq_weekdays)
+    genitive = ctx.spec.connectors.get("genitive_article", ())
     for i in range(len(t)):
+        if any(tok.raw in genitive for tok in t[max(0, i - 2):i]):
+            continue
+        # "wöchentlich montags": the weekly word takes the day after it
+        if ctx.freq.get(t[i].text, ("",))[0] == "WEEKLY":
+            hit = _recur_freq_word(ctx)
+            if hit is not None and hit[0].byday:
+                return hit
         for surfaces, byday in phrases:
             width = _match_conn_at(t, i, surfaces)
             if width and not (i + width < len(t)
