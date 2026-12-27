@@ -299,6 +299,13 @@ text or clause ("تا می"), or before "next", "last", "year", "until" or "and"
 ("می آینده", "می سال آینده", "از می تا ژوئن"). Leave the file out if your
 language has no such clash.
 
+Some words need a stricter rule. Czech "pro" is the short form of December and
+also "for", so "next week" and a number can follow it with no month in the text
+("pro příští týden", "pro 4 osoby"). Put such a word in
+`marker_month_after_day.voc`. It is then the month only right after the ordinal
+of the day ("5. pro 2026", "pátého pro"), or after a plain day number in
+"24-pro", "24/pro" and "24 pro 2024".
+
 ### Counting quarters toward the hour ("dos quarts de deu")
 
 Some languages don't just shift the hour. They *count* how many quarters of the coming hour have already struck. Catalan's traditional **sistema de campanar** is the clearest case, and Catalan speaks it alongside the ordinary additive clock, so both have to work at once:
