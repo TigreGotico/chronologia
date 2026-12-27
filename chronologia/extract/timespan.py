@@ -4190,6 +4190,13 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         if ep is not None and build is since_span and moved(tokens[k:]):
             return None
+        if ep is not None and build is since_span and tokens[k].is_number:
+            # pt "desde 2 ao 4": the days 2 to 4, not the time since 2:00
+            words = fold_tokens(tuple(tokens), spec, text)
+            last = next((i for i in range(k + 1, len(words))
+                         if words[i].is_number), None)
+            if last is not None and joins_no_hours(words, last, spec):
+                return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
 

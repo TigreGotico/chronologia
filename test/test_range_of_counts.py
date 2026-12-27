@@ -64,8 +64,10 @@ def test_a_counted_range_has_no_clock(lang, count, tomorrow, first, last):
     ("en", "10 to 12 people"),
     ("es", "entre 20 y 30 personas"),
     ("it", "tra 20 e 30 persone"),
+    ("gl", "desde 2 ao 4"),
+    ("pt", "desde 2 a 4 pessoas"),
 ])
-def test_two_counts_are_no_minutes_of_an_hour(lang, text):
+def test_two_counts_or_days_are_no_clock(lang, text):
     assert read(lang, text) is None
 
 
