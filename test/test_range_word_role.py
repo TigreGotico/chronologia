@@ -150,27 +150,39 @@ def test_a_text_without_an_until_word_runs_no_span_reading(monkeypatch):
     assert recurrence("en", "every monday from june to august at 9am")[1] == ""
 
 
-# The range reads a duration after it as part of its right bound, as a plain
-# until bound does, so UNTIL is the end of August and no COUNT is set.
-@pytest.mark.parametrize("lang, text, rule", [
-    ("en", "every day from june until august for 5 weeks", DAILY + "20270901T000000"),
+# The range sets UNTIL, the end of August, so a duration after it sets no COUNT and
+# stays in the remainder, as it does after a plain until bound.
+@pytest.mark.parametrize("lang, text, rule, rest", [
+    ("en", "every day from june until august for 5 weeks", DAILY + "20270901T000000",
+     "for 5 weeks"),
     ("en", "every monday from june until august for 3 months",
-     WEEKLY + "20270901T000000;BYDAY=MO"),
-    ("en", "every day from 3 june until 5 august for 5 weeks", DAILY + "20270806T000000"),
-    ("pt", "todo dia de junho até agosto por 5 semanas", DAILY + "20270901T000000"),
+     WEEKLY + "20270901T000000;BYDAY=MO",
+     "for 3 months"),
+    ("en", "every day from 3 june until 5 august for 5 weeks", DAILY + "20270806T000000",
+     "for 5 weeks"),
+    ("pt", "todo dia de junho até agosto por 5 semanas", DAILY + "20270901T000000",
+     "por 5 semanas"),
     ("pt", "toda segunda de junho até agosto por 5 semanas",
-     WEEKLY + "20270901T000000;BYDAY=MO"),
-    ("es", "cada día de junio hasta agosto durante 5 semanas", DAILY + "20270901T000000"),
-    ("de", "jeden Tag von Juni bis August für 5 Wochen", DAILY + "20270901T000000"),
-    ("fr", "chaque jour de juin jusqu’à août pendant 5 semaines", DAILY + "20270901T000000"),
-    ("nl", "elke dag van juni tot augustus gedurende 5 weken", DAILY + "20270901T000000"),
+     WEEKLY + "20270901T000000;BYDAY=MO",
+     "por 5 semanas"),
+    ("es", "cada día de junio hasta agosto durante 5 semanas", DAILY + "20270901T000000",
+     "durante 5 semanas"),
+    ("de", "jeden Tag von Juni bis August für 5 Wochen", DAILY + "20270901T000000",
+     "für 5 Wochen"),
+    ("fr", "chaque jour de juin jusqu’à août pendant 5 semaines", DAILY + "20270901T000000",
+     "pendant 5 semaines"),
+    ("nl", "elke dag van juni tot augustus gedurende 5 weken", DAILY + "20270901T000000",
+     "gedurende 5 weken"),
     ("nl", "elke maandag van juni tot augustus voor 5 weken",
-     WEEKLY + "20270901T000000;BYDAY=MO"),
-    ("ca", "cada dia de juny fins a agost durant 5 setmanes", DAILY + "20270901T000000"),
-    ("gl", "cada día de xuño ata agosto durante 5 semanas", DAILY + "20270901T000000"),
+     WEEKLY + "20270901T000000;BYDAY=MO",
+     "voor 5 weken"),
+    ("ca", "cada dia de juny fins a agost durant 5 setmanes", DAILY + "20270901T000000",
+     "durant 5 setmanes"),
+    ("gl", "cada día de xuño ata agosto durante 5 semanas", DAILY + "20270901T000000",
+     "durante 5 semanas"),
 ])
-def test_a_duration_after_a_range_sets_no_count(lang, text, rule):
-    assert recurrence(lang, text) == (rule, "")
+def test_a_duration_after_a_range_sets_no_count(lang, text, rule, rest):
+    assert recurrence(lang, text) == (rule, rest)
 
 
 # UNTIL wins over a duration read before it: RFC 5545 allows one of the two.

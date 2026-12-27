@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.27a1](https://github.com/TigreGotico/chronologia/tree/0.84.27a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.26a1...0.84.27a1)
+
+**Merged pull requests:**
+
+- fix: the end of a rule no longer depends on the hash seed: da "indtil august ring til mor" [\#2251](https://github.com/TigreGotico/chronologia/pull/2251) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.26a1](https://github.com/TigreGotico/chronologia/tree/0.84.26a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.25a1...0.84.26a1)
+
+**Merged pull requests:**
+
+- fix: "every monday i pay the rent twice a month" is every Monday [\#2239](https://github.com/TigreGotico/chronologia/pull/2239) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.25a1](https://github.com/TigreGotico/chronologia/tree/0.84.25a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.24a1...0.84.25a1)
@@ -704,10 +720,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.6a1...0.66.7a1)
 
-**Merged pull requests:**
-
-- fix\(fa\): read the verb prefix "می" as May only where no verb follows [\#1921](https://github.com/TigreGotico/chronologia/pull/1921) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.66.6a1](https://github.com/TigreGotico/chronologia/tree/0.66.6a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.5a1...0.66.6a1)
@@ -723,10 +735,6 @@
 ## [0.66.3a1](https://github.com/TigreGotico/chronologia/tree/0.66.3a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.2a1...0.66.3a1)
-
-**Merged pull requests:**
-
-- fix\(fa\): read a compound written with a space as the compound [\#1922](https://github.com/TigreGotico/chronologia/pull/1922) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.66.2a1](https://github.com/TigreGotico/chronologia/tree/0.66.2a1) (2026-12-22)
 
