@@ -129,6 +129,14 @@ def test_a_start_takes_the_half_of_the_end(lang, text, start, end, hour):
     assert _hours(text, lang, hour) == (start, end, 0)
 
 
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/2296")
+@HOURS
+def test_an_evening_range_passes_midnight(hour):
+    assert _hours("dalle 10 alle 2 di sera", "it", hour) == ("22:00", "02:01", 0)
+
+
 @pytest.mark.parametrize("hour", [9, 14])
 @pytest.mark.parametrize("text,start,end", [
     ("from 8 to 10 in the evening", "20:00", "22:01"),
