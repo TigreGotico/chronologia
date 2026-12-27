@@ -195,7 +195,6 @@ def test_a_length_beside_a_night_is_no_clock(lang, text, length):
     ("every friday at 11 at night", 23),
     ("at 8 o'clock at night every friday", 20),
 ])
-@wrong(2097)
 def test_a_rule_keeps_the_night_of_its_clock(text, hour):
     assert extract_recurrence(text, "en", NOON)[0].to_string() == (
         f"FREQ=WEEKLY;BYDAY=FR;BYHOUR={hour}")
