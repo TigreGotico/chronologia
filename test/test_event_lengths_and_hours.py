@@ -79,7 +79,12 @@ def test_two_lengths_do_not_add_up(text):
     ("en", "yoga from 7 pm to 9 pm on friday and saturday", "FR,SA"),
     ("en", "yoga on friday and saturday from 7 to 9 pm", "FR,SA"),
     ("en", "yoga every friday between 7 and 9 pm", "FR"),
+    ("en", "yoga every friday from 7 to 9 in the evening", "FR"),
     ("de", "yoga von 19 bis 21 uhr am freitag und samstag", "FR,SA"),
+    ("de", "yoga jeden freitag von 7 bis 9 uhr abends", "FR"),
+    ("nl", "yoga elke vrijdag van 7 tot 9 uur 's avonds", "FR"),
+    ("fr", "yoga chaque vendredi de 7 à 9 heures du soir", "FR"),
+    ("es", "yoga cada viernes de 7 a 9 de la tarde", "FR"),
     ("es", "yoga de 19:00 a 21:00 los viernes y sábados", "FR,SA"),
     ("nl", "yoga van 19 tot 21 uur op vrijdag en zaterdag", "FR,SA"),
     ("fr", "yoga chaque vendredi de 19h à 21h", "FR"),
@@ -92,6 +97,15 @@ def test_a_rule_has_the_hours_of_its_range(lang, text, days, hour):
     # an hour range ends one minute after its last hour
     assert _span(extract_event(text, lang, anchor)) == (
         _june(5, 19), _june(5, 21, 1))
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("party every friday from 10 pm to 2 am", _june(5, 22), _june(6, 2, 1)),
+    ("market every saturday from 10 am to 2 pm", _june(6, 10), _june(6, 14, 1)),
+    ("class every friday from 7 to 9", _june(5, 7), _june(5, 9, 1)),
+])
+def test_the_end_of_the_hours_of_a_rule(text, start, end):
+    assert _span(extract_event(text, "en", _june(1, 14, 30))) == (start, end)
 
 
 def test_a_length_goes_before_the_hours_of_a_rule():

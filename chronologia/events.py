@@ -29,8 +29,8 @@ Whatever text survives all three, stripped of the stranded connector words the
 edges leave behind ("for", "at", "on", a trailing article), is the **summary**.
 
 The **span** is the event's first concrete occurrence: for a recurring event it
-is the recurrence expanded once from the anchor; for a one-off it is the parsed
-span.  When a duration is present the span's end is pinned to
+is the recurrence expanded once from the anchor, with the width of the hours of the
+rule ("from 7 to 9 pm"); for a one-off it is the parsed span.  When a duration is present the span's end is pinned to
 ``start + duration`` so the span always carries the real width (and the iCal
 writer's ``DTEND`` is correct).
 """

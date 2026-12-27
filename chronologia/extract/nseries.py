@@ -1579,8 +1579,8 @@ def _read_recurrence(text, lang, anchor):
             if rec is None or _recurs_on_a_cut_day(rec, consumed, ctx):
                 return None
             found = consumed
-            rec, consumed, width = _apply_clock_range(rec, consumed, ctx, lang,
-                                                      anchor)
+            rec, consumed, width = _apply_clock_range(rec, consumed, ctx, text,
+                                                      lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
             rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
@@ -1678,7 +1678,7 @@ def _unread_date_never_occurs(rec, consumed, ctx):
     return False
 
 
-def _apply_clock_range(rec, consumed, ctx, lang, anchor):
+def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
 
@@ -1694,6 +1694,8 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     tokens = ctx.tokens
     spec = ctx.spec
     n = len(tokens)
+    midnight = anchor.replace(hour=0, minute=0)
+    day_parts = set(spec.meridiems) | set(spec.dayparts)
     leads = _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
         + _conn_surfaces(spec, "from", _RANGE_FROM)
     mids = _conn_surfaces(spec, "to", _RANGE_TO) \
@@ -1727,9 +1729,9 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                             or (length == 2 and tokens[start + 1].is_number
                                 and tokens[end].text in ctx.count_words)):
                 continue
-            text = " ".join(t.raw for t in tokens[start:end])
+            words = " ".join(t.raw for t in tokens[start:end])
             for at in ats:
-                got = extract_timespan(f"{at} {text}", lang, anchor=anchor)
+                got = extract_timespan(f"{at} {words}", lang, anchor=anchor)
                 if (got is None or got[1] != ""
                         or got[0].end - got[0].start != timedelta(minutes=1)):
                     continue
@@ -1755,13 +1757,20 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         if right is None:
             continue
         end, _rh, _rm = right
-        # "7 to 9 pm": the first hour takes its half of the day from the end
+        # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
+        # of the day from the end.  Read from midnight, no hour is past.
         width = None
-        clause = " ".join(t.raw for t in tokens[i:end])
-        got = extract_timespan(clause, lang, anchor=anchor)
-        if got is not None and got.remainder == "":
-            hour, minute = got.span.start.hour, got.span.start.minute
-            width = got.span.end - got.span.start
+        for stop in range(min(n, end + 3), end - 1, -1):
+            if stop > end and (tokens[stop - 1].text not in day_parts
+                               or not consumed.isdisjoint(range(end, stop))):
+                continue
+            clause = text[tokens[i].char_start:tokens[stop - 1].char_end]
+            got = extract_timespan(clause, lang, anchor=midnight)
+            if got is not None and got.remainder == "":
+                hour, minute = got.span.start.hour, got.span.start.minute
+                width = got.span.end - got.span.start
+                end = stop
+                break
         rec = _replace(rec, byhour=(hour,),
                        byminute=((minute,) if minute else ()))
         return rec, consumed | set(range(i, end)), width
