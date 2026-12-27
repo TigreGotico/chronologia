@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.34a1](https://github.com/TigreGotico/chronologia/tree/0.84.34a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.33a1...0.84.34a1)
+
+**Merged pull requests:**
+
+- fix: "tomorrow I have a meeting from 6 to 8 pm" is tomorrow [\#2265](https://github.com/TigreGotico/chronologia/pull/2265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.33a1](https://github.com/TigreGotico/chronologia/tree/0.84.33a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.32a1...0.84.33a1)
@@ -643,7 +651,6 @@
 
 - feat\(spoken\): lengths of time in Kabyle, Occitan and Aragonese [\#2008](https://github.com/TigreGotico/chronologia/pull/2008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - feat\(spoken\): write Bulgarian, Croatian, Slovak and Slovenian [\#1990](https://github.com/TigreGotico/chronologia/pull/1990) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: end the named day at twelve in the evening, and repair the listed clock and range readings [\#1932](https://github.com/TigreGotico/chronologia/pull/1932) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.71.0a1](https://github.com/TigreGotico/chronologia/tree/0.71.0a1) (2026-12-24)
 
