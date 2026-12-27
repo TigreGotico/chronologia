@@ -1532,9 +1532,12 @@ def _join_days_apart(clusters, tokens, spec, read_span):
     composer does: "tomorrow | i have a meeting | at 6 pm"."""
     joined = clusters[:1]
     for cluster in clusters[1:]:
-        day, clock, rest = joined[-1], cluster[0][0], cluster[1:]
+        day, (clock, res), rest = joined[-1], cluster[0], cluster[1:]
         day_end = max(m.span[1] for m, _r in day)
-        start = tokens[day[0][0].span[0]].char_start
+        # the words before the day can exclude it
+        front = (max(m.span[1] for m, _r in joined[-2])
+                 if len(joined) > 1 else 0)
+        start = tokens[front].char_start
         end = tokens[clock.span[1] - 1].char_end
         if (clock.construction == "clock_time"
                 and all(m.construction != "clock_time" for m, _r in day)
@@ -1543,7 +1546,9 @@ def _join_days_apart(clusters, tokens, spec, read_span):
                 and start is not None and end is not None
                 and _closes_clause_of(tokens, day_end, *clock.span, spec)):
             got = read_span(start, end)
-            if got is not None and _is_sub_day(got.span):
+            # a bound reads longer: "since monday i work at 9 am"
+            if got is not None and got.span.end - got.span.start \
+                    == res.value.end - res.value.start:
                 joined[-1] = day + cluster[:1]
                 cluster = rest
         if cluster:

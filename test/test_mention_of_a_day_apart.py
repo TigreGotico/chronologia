@@ -84,6 +84,22 @@ def test_a_clock_of_another_clause_stays_apart(text, day):
     assert got[0] == day
 
 
+@pytest.mark.parametrize("lang, text", [
+    ("en", "except friday the shop opens at 9 am"),
+    ("en", "every day except friday the shop opens at 9 am"),
+    ("fr", "tous les jours sauf le vendredi le musée ouvre à 9 heures"),
+    ("es", "todos los días excepto el viernes el museo abre a las 9:00"),
+])
+def test_an_excluded_day_leaves_the_clock(lang, text):
+    assert mentions(text, lang, 8) == [clock(6, 27, 9)]
+
+
+@pytest.mark.parametrize("text", [
+    "since monday i work at 9 am", "until friday the shop opens at 9 am"])
+def test_a_bound_is_not_the_day_of_the_clock(text):
+    assert clock(6, 27, 9) in mentions(text, "en", 8)
+
+
 def test_the_mention_covers_the_words_between():
     text = "tomorrow I have a meeting at 6 pm"
     mention, = extract_timespans(text, "en", datetime(2017, 6, 27, 9, 4))
