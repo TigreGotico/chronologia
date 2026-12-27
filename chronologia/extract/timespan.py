@@ -988,11 +988,12 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             band = bands[lo, hi]
             if band is None:
                 continue
-            # "at night tomorrow": the day after the range, not a band
+            # "at night tomorrow", da "i | morgen" (tomorrow): the day after
+            # the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days
                     and not tokens[m].break_before
-                    for m in range(lo + 1, hi)):
+                    for m in (lo - 1, *range(lo + 1, hi))):
                 continue
             got = stop = None
             if after:
@@ -5688,8 +5689,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
 
     # "concert at 9pm on june 5 and june 6": the first clock joins the one day
     # that it touches, and what follows is left over.  A clock that touches
-    # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
-    # the sentence leaves the clock to the range readers
+    # two ("today at 5 tomorrow") joins none here, and a range word in the tokens
+    # leaves the clock to the range readers
     if clocks and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
         range_words = {w for key in ("from", "to", "until", "between")
@@ -5697,7 +5698,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                        if w not in at_words}
         lists = {w for key in ("and", "or")
                  for w in spec.connectors.get(key, ())}
-        said = set(re.findall(r"[\w'’]+", text.lower()))
+        said = {t.text for t in tokens}
         # it "alle 9 e l'8 giugno": the clock read the 8 as its minutes
         took_day = any(
             m.span[1] < len(tokens) and tokens[m.span[1]].text in spec.months

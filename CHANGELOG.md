@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.84.29a1](https://github.com/TigreGotico/chronologia/tree/0.84.29a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.28a1...0.84.29a1)
+
+**Merged pull requests:**
+
+- fix: a range beside two days keeps the first day [\#2248](https://github.com/TigreGotico/chronologia/pull/2248) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.28a1](https://github.com/TigreGotico/chronologia/tree/0.84.28a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.27a1...0.84.28a1)
+
+**Merged pull requests:**
+
+- fix: keep the day behind a clock range \("fra 8 til 17 i morgen"\) [\#2241](https://github.com/TigreGotico/chronologia/pull/2241) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.27a1](https://github.com/TigreGotico/chronologia/tree/0.84.27a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.26a1...0.84.27a1)
+
+**Merged pull requests:**
+
+- fix: the end of a rule no longer depends on the hash seed: da "indtil august ring til mor" [\#2251](https://github.com/TigreGotico/chronologia/pull/2251) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.26a1](https://github.com/TigreGotico/chronologia/tree/0.84.26a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.25a1...0.84.26a1)
+
+**Merged pull requests:**
+
+- fix: "every monday i pay the rent twice a month" is every Monday [\#2239](https://github.com/TigreGotico/chronologia/pull/2239) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.25a1](https://github.com/TigreGotico/chronologia/tree/0.84.25a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.24a1...0.84.25a1)
@@ -648,7 +680,6 @@
 
 - fix: spoken clock times with a day period in es, ca, gl, an, ast and it [\#1929](https://github.com/TigreGotico/chronologia/pull/1929) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(duration\): read wrong and missing lengths, and give their character spans [\#1928](https://github.com/TigreGotico/chronologia/pull/1928) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(spoken\): write a length of time with spoken\_duration [\#1926](https://github.com/TigreGotico/chronologia/pull/1926) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.2a2](https://github.com/TigreGotico/chronologia/tree/0.67.2a2) (2026-12-23)
 
@@ -692,10 +723,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.8a1...0.66.9a1)
 
-**Merged pull requests:**
-
-- feat\(spoken\): relative day words in spoken\_date; fix a range crash and a style refusal [\#1925](https://github.com/TigreGotico/chronologia/pull/1925) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.66.8a1](https://github.com/TigreGotico/chronologia/tree/0.66.8a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.7a1...0.66.8a1)
@@ -703,10 +730,6 @@
 ## [0.66.7a1](https://github.com/TigreGotico/chronologia/tree/0.66.7a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.6a1...0.66.7a1)
-
-**Merged pull requests:**
-
-- fix\(fa\): read the verb prefix "می" as May only where no verb follows [\#1921](https://github.com/TigreGotico/chronologia/pull/1921) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.66.6a1](https://github.com/TigreGotico/chronologia/tree/0.66.6a1) (2026-12-22)
 
@@ -723,10 +746,6 @@
 ## [0.66.3a1](https://github.com/TigreGotico/chronologia/tree/0.66.3a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.2a1...0.66.3a1)
-
-**Merged pull requests:**
-
-- fix\(fa\): read a compound written with a space as the compound [\#1922](https://github.com/TigreGotico/chronologia/pull/1922) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.66.2a1](https://github.com/TigreGotico/chronologia/tree/0.66.2a1) (2026-12-22)
 

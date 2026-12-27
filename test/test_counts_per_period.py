@@ -94,3 +94,74 @@ def test_a_count_of_another_word_keeps_the_rule(text, lang, expected):
 ])
 def test_a_weekday_after_every_keeps_the_rule(text, lang):
     assert rule(text, lang)[0] == "FREQ=WEEKLY;BYDAY=MO"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("every monday i pay the rent twice a month",
+     ("FREQ=WEEKLY;BYDAY=MO", "i pay the rent twice a month")),
+    ("every monday at 9 i pay the rent twice a month",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "i pay the rent twice a month")),
+    ("every weekday i brush my teeth twice a day",
+     ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "i brush my teeth twice a day")),
+    ("every other monday i pay the rent twice a month",
+     ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO", "i pay the rent twice a month")),
+    ("every 3 days water the plants twice",
+     ("FREQ=DAILY;INTERVAL=3", "water the plants twice")),
+    ("every year on july 4 we meet twice",
+     ("FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=4", "we meet twice")),
+    ("backup daily at 3 and restart twice a week",
+     ("FREQ=DAILY;BYHOUR=3", "backup and restart twice a week")),
+    # "and", a comma or the end of a sentence ends the clause of the count
+    ("pay the rent twice a month and call mom every monday",
+     ("FREQ=WEEKLY;BYDAY=MO", "pay the rent twice a month and call mom")),
+    ("pay the rent twice a month, call mom every monday at 9",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "pay the rent twice a month, call mom")),
+    ("we pay twice a month. every monday we swim",
+     ("FREQ=WEEKLY;BYDAY=MO", "we pay twice a month we swim")),
+])
+def test_twice_of_another_word_keeps_the_rule(text, expected):
+    assert rule(text, "en") == expected
+
+
+@pytest.mark.parametrize("text", [
+    "every monday twice a month", "every monday at 9 twice a month",
+    "every weekend twice a month", "twice a month every monday",
+    "twice a month i swim every monday", "take the pill twice a day every day",
+    "twice a year on july 4", "twice a week", "wash the car twice a month",
+])
+def test_twice_beside_the_rule_gives_no_rule(text):
+    assert rule(text, "en") is None
+
+
+@pytest.mark.parametrize("text, lang", [
+    ("on mondays in the evening twice a month", "en"),
+    ("on mondays from 9 to 10 twice a month", "en"),
+    ("every monday morning twice a month", "en"),
+    ("every monday in the evening twice a month", "en"),
+    ("every monday from 9 to 10 twice a month", "en"),
+    ("every monday until august twice a month", "en"),
+    ("los lunes por la mañana dos veces al mes", "es"),
+    ("montags von 9 bis 10 Uhr zweimal im Monat", "de"),
+])
+def test_a_count_beside_the_time_of_the_rule_gives_no_rule(text, lang):
+    assert rule(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#2217: no reader takes a start, so it "
+                                       "separates the count from the weekday")
+def test_a_count_after_a_start_gives_no_rule():
+    assert rule("every monday starting next week twice a month", "en") is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("take the medicine every day for two weeks 3 times a day",
+     ("FREQ=DAILY;COUNT=14", "take the medicine 3 times a day")),
+    ("every day for two weeks take the medicine twice a day",
+     ("FREQ=DAILY;COUNT=14", "take the medicine twice a day")),
+    ("every monday until august call mom twice",
+     ("FREQ=WEEKLY;UNTIL=20170801T000000;BYDAY=MO", "call mom twice")),
+    ("every monday until august call mom",
+     ("FREQ=WEEKLY;UNTIL=20170801T000000;BYDAY=MO", "call mom")),
+])
+def test_the_words_after_a_bound_stay_in_the_remainder(text, expected):
+    assert rule(text, "en") == expected
