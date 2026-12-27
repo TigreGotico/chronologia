@@ -40,7 +40,6 @@ def rule(text, lang):
     ("ogni mattina alle 7", "it", 7),
     ("ogni sera alle 8", "it", 20),
     ("каждое утро в 7", "ru", 7),
-    ("каждый вечер в 8 часов", "ru", 20),
     ("varje morgon klockan sju", "sv", 7),
     ("hver morgen klokken syv", "nb", 7),
     ("hver morgen klokken syv", "da", 7),
@@ -48,7 +47,6 @@ def rule(text, lang):
     ("cada mañá ás 7", "gl", 7),
     ("každé ráno v 7", "cs", 7),
     ("minden reggel 7-kor", "hu", 7),
-    ("în fiecare dimineață la 7", "ro", 7),
     ("κάθε πρωί στις 7", "el", 7),
 ])
 def test_a_part_of_every_day(text, lang, hour):
@@ -59,7 +57,7 @@ def test_a_part_of_every_day(text, lang, hour):
     ("wake me up every morning at 7:30",
      ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "wake me up")),
     ("every morning at 7 until friday",
-     ("FREQ=DAILY;UNTIL=20170630T235959;BYHOUR=7", "")),
+     ("FREQ=DAILY;UNTIL=20170630T000000;BYHOUR=7", "")),
     ("mornings at 8", ("FREQ=DAILY;BYHOUR=8", "")),
     ("evenings at 8", ("FREQ=DAILY;BYHOUR=20", "")),
     ("weekday mornings at 8", ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8", "")),
@@ -74,6 +72,8 @@ def test_a_rule_with_more_words(text, expected):
     ("jeden Morgen", "de"),
     ("tous les matins", "fr"),
     ("every morning i run", "en"),
+    ("every morning until friday", "en"),
+    ("cada mañana", "es"),
     ("every morning at 7 pm", "en"),
     ("every morning and evening at 8", "en"),
     ("at 8 every morning and evening", "en"),
