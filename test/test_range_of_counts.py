@@ -176,6 +176,18 @@ def test_a_sign_of_the_hours_keeps_two_hours(lang, text):
     assert (start.hour, end) == (10, start.replace(hour=12, minute=1))
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("en", "at the party tomorrow from 10 to 12 people"),
+    ("it", "alla festa domani da 10 a 12 persone"),
+    ("pl", "w restauracji jutro od 10 do 12 osób"),
+])
+def test_a_place_before_the_range_keeps_the_day(lang, text, hour):
+    found = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert found.span.start.datetime() == datetime(2026, 6, 2)
+    assert found.span.end.datetime() == datetime(2026, 6, 3)
+
+
 def test_a_since_marker_of_two_words_keeps_the_range():
     assert read("ca", "des de 2 al 4 euros") == (datetime(2026, 6, 2, 2),
                                                  datetime(2026, 6, 2, 4, 1))

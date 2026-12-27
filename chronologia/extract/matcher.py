@@ -631,8 +631,9 @@ def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec,
 
     A range of days, with a range word that takes the masculine article and
     numbers that rise: es "del 10 al 12".  Or a count, in two frames: "10 to 12
-    people" and "between 10 and 12 people".  No word before the count, up to the
-    start of the clause, names an hour or opens a clock.
+    people" and "between 10 and 12 people".  No word before the count names an
+    hour or opens a clock: up to the start of the clause, or beside the range
+    word that stands before the first number.
 
     ``in_band`` says that a part of the day outside ``tokens`` frames the range,
     so its numbers are no days."""
@@ -667,11 +668,13 @@ def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec,
             joined in words.get("to", ())
             or between and joined in words.get("and", ())):
         return False
-    if (before in words.get("article", ()) and not between
-            and before not in words.get("from", ())):
+    led = between or before in words.get("from", ())
+    if before in words.get("article", ()) and not led:
         return False
     clock = spec.hour_leads.union(words.get("at", ()), words.get("oclock", ()))
-    return not any(w in clock or spec.units.get(w) == "hour" for w in lead)
+    # "at the party tomorrow from 10 to 12 people": "from" cuts the "at" off
+    return not any(w in clock or spec.units.get(w) == "hour"
+                   for w in (lead[-2:] if led else lead))
 
 
 #: an hour after a preposition that opens no clock on its own: "на 6 утра"
