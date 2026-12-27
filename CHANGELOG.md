@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.84.10a1](https://github.com/TigreGotico/chronologia/tree/0.84.10a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.9a1...0.84.10a1)
+
+**Merged pull requests:**
+
+- fix: keep the date of a clock when a second date follows [\#2198](https://github.com/TigreGotico/chronologia/pull/2198) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.9a1](https://github.com/TigreGotico/chronologia/tree/0.84.9a1) (2026-12-27)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.7a1...0.84.9a1)
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.8a1...0.84.9a1)
+
+## [0.84.8a1](https://github.com/TigreGotico/chronologia/tree/0.84.8a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.7a1...0.84.8a1)
 
 **Merged pull requests:**
 
@@ -671,10 +683,6 @@
 ## [0.63.3a1](https://github.com/TigreGotico/chronologia/tree/0.63.3a1) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.2a1...0.63.3a1)
-
-**Merged pull requests:**
-
-- fix: 'every weekday' / 'every weekend' in Scandinavian, Germanic and Romance locales [\#1881](https://github.com/TigreGotico/chronologia/pull/1881) ([andlo](https://github.com/andlo))
 
 ## [0.63.2a1](https://github.com/TigreGotico/chronologia/tree/0.63.2a1) (2026-12-15)
 
