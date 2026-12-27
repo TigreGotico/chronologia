@@ -1888,11 +1888,11 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
 
 def _marker_runs(tokens, surfaces, consumed):
     """Every ``(i, j)`` token span (unconsumed, contiguous) whose words are a marker
-    ``surface``.
+    ``surface``, the longest first and then in the order of the text.
     """
     n = len(tokens)
     runs = []
-    for surf in sorted(surfaces, key=lambda s: -len(s.split())):
+    for surf in surfaces:
         words = surf.lower().split()
         k = len(words)
         if not k:
@@ -1903,7 +1903,7 @@ def _marker_runs(tokens, surfaces, consumed):
                 continue
             if [tokens[x].text for x in span] == words:
                 runs.append((i, i + k))
-    return runs
+    return sorted(runs, key=lambda run: (run[0] - run[1], run[0]))
 
 
 def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
@@ -2009,8 +2009,8 @@ def _ground_until(rec, text, ctx, lang, anchor):
     # as an open range and so would emit UNTIL=anchor. Strip the before-word so it equals "until christmas".
     stripped = text
     low = text.lower().split()
-    for surf in ctx.before_words:
-        words = surf.lower().split()
+    for words in sorted((surf.lower().split() for surf in ctx.before_words),
+                        key=len, reverse=True):
         k = len(words)
         if k and low[:k] == words:
             stripped = " ".join(text.split()[k:])
