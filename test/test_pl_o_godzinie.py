@@ -93,10 +93,8 @@ def test_a_range_with_noon_or_the_afternoon(text, start, end):
 @pytest.mark.parametrize("text,left", [
     ("Spotkamy się o godzinie 10 w przyszłym tygodniu.",
      "Spotkamy się o godzinie 10"),
-    pytest.param("Spotkamy się o godzinie 10 w przyszłym tygodniu w biurze",
-                 "Spotkamy się o godzinie 10 w biurze",
-                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-                     "https://github.com/TigreGotico/chronologia/issues/2206"))),
+    ("Spotkamy się o godzinie 10 w przyszłym tygodniu w biurze",
+     "Spotkamy się o godzinie 10 w biurze"),
 ])
 def test_a_clock_beside_next_week_is_left_over(text, left):
     found = extract_timespan(text, "pl", ANCHOR)

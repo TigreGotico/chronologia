@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.84.17a1](https://github.com/TigreGotico/chronologia/tree/0.84.17a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.15a1...0.84.17a1)
+
+**Merged pull requests:**
+
+- fix: read "встреча завтра по проекту в 6 вечера" as a clock, not as a range [\#2213](https://github.com/TigreGotico/chronologia/pull/2213) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: read the week, not today, in "in the morning next week" [\#2210](https://github.com/TigreGotico/chronologia/pull/2210) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.15a1](https://github.com/TigreGotico/chronologia/tree/0.84.15a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.14a1...0.84.15a1)
+
+**Merged pull requests:**
+
+- fix: read "montags", "hétfőnként", "maanantaisin" and "esmaspäeviti" as weekly rules [\#2209](https://github.com/TigreGotico/chronologia/pull/2209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.14a1](https://github.com/TigreGotico/chronologia/tree/0.84.14a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.13a1...0.84.14a1)
+
+**Merged pull requests:**
+
+- fix: read "monday to friday from 9 to 5" as those five days [\#2200](https://github.com/TigreGotico/chronologia/pull/2200) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.12a1...0.84.13a1)
@@ -676,10 +701,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.2a1...0.65.0a1)
 
-**Merged pull requests:**
-
-- feat: read a zone abbreviation after a clock time in every language [\#1897](https://github.com/TigreGotico/chronologia/pull/1897) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.64.2a1](https://github.com/TigreGotico/chronologia/tree/0.64.2a1) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.1a1...0.64.2a1)
@@ -700,10 +721,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.3a1...0.64.0a1)
 
-**Merged pull requests:**
-
-- feat: accept any spelling of a language tag [\#1896](https://github.com/TigreGotico/chronologia/pull/1896) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.63.3a1](https://github.com/TigreGotico/chronologia/tree/0.63.3a1) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.2a1...0.63.3a1)
@@ -712,17 +729,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.1a2...0.63.2a1)
 
-**Merged pull requests:**
-
-- fix: one weekend after an article is not a weekly rule [\#1894](https://github.com/TigreGotico/chronologia/pull/1894) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.63.1a2](https://github.com/TigreGotico/chronologia/tree/0.63.1a2) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.1a1...0.63.1a2)
-
-**Merged pull requests:**
-
-- test: score benchmark rows that name two dates [\#1893](https://github.com/TigreGotico/chronologia/pull/1893) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.63.1a1](https://github.com/TigreGotico/chronologia/tree/0.63.1a1) (2026-12-15)
 
