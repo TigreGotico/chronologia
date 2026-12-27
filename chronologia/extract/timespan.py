@@ -4888,7 +4888,8 @@ def _for_marker_pattern(spec):
     return pat
 
 
-def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
+def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
+                               anchor):
     """Extend a resolved PINPOINT clock-start span by a trailing bare
     "for <duration>": "next monday at 9am for 2 hours" ends at
     11:00, not a minute after 9am with "for 2 hours" stranded.
@@ -4920,9 +4921,9 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
     it is text ``remainder`` renders correctly -- so it is still read from
     ``remainder``.
 
-    An utterance names one duration bound, so the LAST marker occurrence in
-    each string is used (the tail search additionally skips any marker
-    that falls inside a construction's own already-consumed characters,
+    An utterance names one duration bound for each date, so the LAST marker
+    occurrence before the next date is used (the tail search additionally
+    skips any marker that falls inside a construction's own already-consumed characters,
     e.g. a marker surface that happens to double as part of the resolved
     date/clock's own vocabulary). The tail after the marker must START
     with a bare fixed-width duration reading -- if it does not (a spurious
@@ -4964,18 +4965,25 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
                     if m.start() >= last_consumed_end and not _is_covered(m.start())]
     if not text_matches:
         return span, remainder
+    # "friday at 9 for an hour and saturday at 10 for two hours": the text of
+    # this span ends where the next date starts
+    resolved, _winner = _compose_core(tokens, engine, anchor, text=text)
+    end = min((tokens[m.span[0]].char_start for m, _r in resolved
+               if m.construction in _COMPOSABLE_DATES
+               and tokens[m.span[0]].char_start >= last_consumed_end),
+              default=len(text))
+    after = render_remainder(text, [t for t in tokens if t.char_start >= end])
     from chronologia.extract.nseries import _duration_core
     for rm, tm in zip(reversed(rem_matches), reversed(text_matches)):
-        tail = text[tm.end():]
+        tail = text[tm.end():end]
         if not tail.strip():
             continue
         got = _duration_core(tail, engine)
         if got is None:
             continue
-        prefix = remainder[:rm.start()].strip()
-        suffix = got.remainder.strip()
-        new_remainder = (prefix + " " + suffix).strip() if suffix else prefix
-        return DateSpan(span.start, span.start + got.duration), new_remainder
+        rest = remainder[:rm.start()], got.remainder, after
+        return (DateSpan(span.start, span.start + got.duration),
+                " ".join(part.strip() for part in rest if part.strip()))
     return span, remainder
 
 
@@ -5049,7 +5057,7 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
             and span.end_datetime is not None):
         return None
     span, remainder = _extend_clock_for_duration(
-        span, remainder, tokens, consumed, text, engine)
+        span, remainder, tokens, consumed, text, engine, anchor)
     return span, remainder
 
 

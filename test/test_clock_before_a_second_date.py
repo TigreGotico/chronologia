@@ -267,3 +267,44 @@ def test_the_later_date_stays_in_the_summary_of_an_event():
     got = extract_event("concert at 9pm on june 5 and june 6", "en", ANCHOR)
     assert got.span.start_datetime == _june(5, 21)
     assert "june 6" in got.summary
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,first,one,second,two", [
+    ("en", "friday at 9", "for an hour", "and saturday at 10", "for two hours"),
+    ("de", "am freitag um 9 uhr", "für eine stunde", "und am samstag um 10 uhr",
+     "für zwei stunden"),
+    ("es", "el viernes a las 9", "durante una hora", "y el sábado a las 10",
+     "durante dos horas"),
+    ("fr", "vendredi à 9h", "pendant une heure", "et samedi à 10h",
+     "pendant deux heures"),
+    ("pt", "sexta às 9", "durante uma hora", "e sábado às 10",
+     "durante duas horas"),
+    ("nl", "vrijdag om 9 uur", "gedurende een uur", "en zaterdag om 10 uur",
+     "gedurende twee uur"),
+])
+def test_a_length_belongs_to_the_date_before_it(lang, first, one, second, two, hour):
+    def read(*parts):
+        got = extract_timespan(" ".join(parts), lang, _june(2, hour))
+        assert got.span.start_datetime == _june(5, 9)
+        return got.span.end_datetime, got.remainder
+
+    assert read(first, one, second, two) == (_june(5, 10), f"{second} {two}")
+    assert read(first, second, two) == (_june(5, 9, 1), f"{second} {two}")
+    assert read(first, one, second) == (_june(5, 10), second)
+    assert read(first, two) == (_june(5, 11), "")
+
+
+@pytest.mark.parametrize("text,end,rest", [
+    ("friday at 9 and saturday for two hours", _june(5, 9, 1),
+     "and saturday for two hours"),
+    ("june 5 at 9 for 45 minutes and june 6 at 10 for 30 minutes",
+     _june(5, 9, 45), "and june 6 at 10 for 30 minutes"),
+    ("friday at 9 for 2 hours until 11", _june(5, 11), "until 11"),
+    ("yoga friday at 9 for an hour and saturday at 10 for two hours at the gym",
+     _june(5, 10), "yoga and saturday at 10 for two hours at the gym"),
+])
+def test_the_text_of_a_length_ends_at_the_next_date(text, end, rest):
+    got = extract_timespan(text, "en", ANCHOR)
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        _june(5, 9), end, rest)
