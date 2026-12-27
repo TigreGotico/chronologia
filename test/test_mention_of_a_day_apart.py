@@ -124,3 +124,53 @@ def test_the_mention_covers_the_words_between():
     text = "tomorrow I have a meeting at 6 pm"
     mention, = extract_timespans(text, "en", datetime(2017, 6, 27, 9, 4))
     assert mention.text == text
+
+
+@pytest.mark.parametrize("lang, text, days", [
+    ("en", "tomorrow, not at 9 am", [whole(6, 28)]),
+    ("en", "the meeting is on friday, not at 9 am", [whole(6, 30)]),
+    ("en", "on friday the shop is open except at noon", [whole(6, 30)]),
+    ("en", "tomorrow i can come anytime except at 9 am", [whole(6, 28)]),
+    ("es", "mañana estoy libre excepto a las 9:00", [whole(6, 28)]),
+    ("fr", "demain je suis libre sauf à 9 heures", [whole(6, 28)]),
+    ("it", "domani sono libero tranne alle 9:00", [whole(6, 28)]),
+    ("pt", "amanhã estou livre exceto às 9:00", [whole(6, 28)]),
+    ("de", "morgen bin ich da außer um 9 Uhr", [whole(6, 28)]),
+    # "not" is of the verb
+    ("en", "on friday we do not eat at 8 pm", [clock(6, 30, 20)]),
+])
+def test_an_excluded_clock_leaves_the_day(lang, text, days):
+    assert mentions(text, lang, 8) == days
+
+
+@pytest.mark.parametrize("text, day", [
+    ("christmas dinner is at 8 pm", whole(12, 25)),
+    ("christmas eve we eat at 8 pm", whole(12, 24)),
+    ("halloween party starts at 8 pm", whole(10, 31)),
+    ("every christmas we eat at 8 pm", whole(12, 25)),
+    ("my easter dinner is at 8 pm",
+     (datetime(2018, 4, 1), datetime(2018, 4, 2))),
+])
+def test_a_holiday_that_names_a_dinner_stays(text, day):
+    assert mentions(text, "en", 9) == [day, clock(6, 27, 20)]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_clock_with_a_zone(hour):
+    got, = extract_timespans("tomorrow i have a meeting at 6 pm EST", "en",
+                             datetime(2017, 6, 27, hour, 4))
+    assert got.span.start_datetime.replace(tzinfo=None) \
+        == datetime(2017, 6, 28, 18)
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/"
+                                       "chronologia/issues/2293")
+@pytest.mark.parametrize("text, values", [
+    ("monday to friday i start at 9 am, saturday i start at 10 am",
+     [(datetime(2017, 7, 3), datetime(2017, 7, 8)), clock(6, 27, 9),
+      clock(7, 1, 10)]),
+    ("on christmas we eat at 8 pm, on new year's eve we eat at 9 pm",
+     [clock(12, 25, 20), clock(12, 31, 21)]),
+])
+def test_two_clauses_with_a_range_or_a_holiday(text, values):
+    assert mentions(text, "en", 8) == values

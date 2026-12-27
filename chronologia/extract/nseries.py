@@ -1553,6 +1553,14 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     return clusters
 
 
+def _is_on_day_of(clock, day):
+    """Whether the span ``clock`` starts on a calendar day of the span ``day``.
+    Days are compared without a zone: "tomorrow ... at 6 pm EST"."""
+    first, at, last = ((t.year, t.month, t.day) for t in (
+        day.start, clock.start, day.end - timedelta(microseconds=1)))
+    return first <= at <= last
+
+
 def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
     """Join each day with the clock that closes its clause, as the single-span
     composer does: "tomorrow | i have a meeting | at 6 pm".
@@ -1575,15 +1583,20 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
                 and start is not None and end is not None
                 and _closes_clause_of(tokens, day_end, *clock.span,
                                       engine.spec)
+                # "tomorrow, not at 9 am"
+                and not _exclusion_governing_veto(
+                    tokens, set(range(*clock.span)), text, engine.spec)
                 # "monday to friday the shop opens at 9 am"
                 and not (len(joined) > 1 and len(_merge_ranges(
                     [(m.span, r.value, 1.0)
                      for m, r in (joined[-2][-1], day[0])],
                     tokens, text, engine, anchor)) == 1)):
             got = read_span(start, end)
-            # a bound is no clock: "since monday i work at 9 am"
+            # a bound is no clock ("since monday i work at 9 am"), and
+            # "christmas dinner is at 8 pm" is not read on the holiday
             if got is not None and got.span.end - got.span.start \
-                    == res.value.end - res.value.start:
+                    == res.value.end - res.value.start \
+                    and any(_is_on_day_of(got.span, r.value) for _m, r in day):
                 spans[len(joined) - 1] = got.span
                 joined[-1] = day + cluster[:1]
                 cluster = rest
