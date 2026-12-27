@@ -3613,8 +3613,12 @@ def _recur_freq_days(ctx):
                 _weekend_byday(ctx)))
     named = replace(ctx, weekdays=ctx.spec.freq_weekdays)
     genitive = ctx.spec.connectors.get("genitive_article", ())
+    # from the words of the text, because the number reader folds "eines" to 1
+    words = ctx.pretokens
+    nouns = {word.char_start for k, word in enumerate(words)
+             if any(w.text in genitive for w in words[max(0, k - 2):k])}
     for i in range(len(t)):
-        if any(tok.raw in genitive for tok in t[max(0, i - 2):i]):
+        if t[i].char_start in nouns:
             continue
         # "wöchentlich montags": the weekly word takes the day after it
         if ctx.freq.get(t[i].text, ("",))[0] == "WEEKLY":
