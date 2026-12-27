@@ -3608,8 +3608,11 @@ def _fold_date_article(folded, consumed, spec, span):
                           and i + 2 < len(folded)
                           and folded[i + 2].text in periods)
         bare_period = dative and t.text in no_deixis and nxt.text in periods
+        # pl "dnia 15 maja", but not the noun of "każdego dnia o 9"
+        noun = (t.text in spec.units and not nxt.is_number
+                and not nxt.text[0].isdigit())
         opens_day = (t.text in articles and nxt.text not in deictic
-                     and not deictic_phrase and not bare_period)
+                     and not deictic_phrase and not bare_period and not noun)
         opens_clock = is_clock and t.text in clock_leads and (
             nxt.is_number or nxt.text in clock_words
             or any(c.isdigit() for c in nxt.text))
@@ -4393,11 +4396,13 @@ def _borrowable_meridiem(sub, spec):
 
     The one ending the slice, else the one ending its first clause: in
     "six this afternoon, so plan ..." the clause after the comma is not part
-    of the endpoint.
+    of the endpoint, and neither is what "and" adds: "4 pm and friday".
     """
     merid = _trailing_meridiem(sub, spec)
     if merid is None:
-        cut = next((i for i, t in enumerate(sub) if i and t.break_before), None)
+        joins = spec.connectors.get("and", ())
+        cut = next((i for i, t in enumerate(sub)
+                    if i and (t.break_before or t.text in joins)), None)
         if cut is not None:
             merid = _trailing_meridiem(sub[:cut], spec)
     return merid

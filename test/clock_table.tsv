@@ -563,18 +563,18 @@ pl	jutro o {h} wieczorem	evening	1	2017-06-27T13:04
 pl	o {h} wieczorem jutro	evening	1	2017-06-27T13:04		
 pl	w piątek o {h} wieczorem	evening	3	2017-06-27T13:04		
 pl	o {h} wieczorem w piątek	evening	3	2017-06-27T13:04		
-pl	o godzinie {h} w nocy	night		2017-06-27T13:04	6=06-27T18:00~o_godzinie 7=06-27T19:00~o_godzinie 8=06-27T20:00~o_godzinie	2108:1,2,3,4,5,9,10,11,12
-pl	o godzinie {h} w nocy	night		2017-06-27T00:20	6=06-27T18:00~o_godzinie 7=06-27T19:00~o_godzinie 8=06-27T20:00~o_godzinie	2108:1,2,3,4,5,9,10,11,12
-pl	jutro o godzinie {h} w nocy	night	1	2017-06-27T13:04	6=06-28T00:00/1440~o_godzinie_6_w_nocy 7=06-28T00:00/1440~o_godzinie_7_w_nocy 8=06-28T00:00/1440~o_godzinie_8_w_nocy	2108:1,2,3,4,5,9,10,11,12
-pl	o godzinie {h} w nocy jutro	night	1	2017-06-27T13:04	6=06-28T18:00~o_godzinie 7=06-28T19:00~o_godzinie 8=06-28T20:00~o_godzinie	2108:1,2,3,4,5,9,10,11,12
-pl	w piątek o godzinie {h} w nocy	night	3	2017-06-27T13:04	6=06-30T00:00/1440~o_godzinie_6_w_nocy 7=06-30T00:00/1440~o_godzinie_7_w_nocy 8=06-30T00:00/1440~o_godzinie_8_w_nocy	2108:1,2,3,4,5,9,10,11,12
-pl	o godzinie {h} w nocy w piątek	night	3	2017-06-27T13:04	6=06-30T18:00~o_godzinie 7=06-30T19:00~o_godzinie 8=06-30T20:00~o_godzinie	2108:1,2,3,4,5,9,10,11,12
-pl	o godzinie {h} wieczorem	evening		2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-pl	o godzinie {h} wieczorem	evening		2017-06-27T00:20		2108:5,6,7,8,9,10,11,12
-pl	jutro o godzinie {h} wieczorem	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-pl	o godzinie {h} wieczorem jutro	evening	1	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-pl	w piątek o godzinie {h} wieczorem	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
-pl	o godzinie {h} wieczorem w piątek	evening	3	2017-06-27T13:04		2108:5,6,7,8,9,10,11,12
+pl	o godzinie {h} w nocy	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+pl	o godzinie {h} w nocy	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+pl	jutro o godzinie {h} w nocy	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
+pl	o godzinie {h} w nocy jutro	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
+pl	w piątek o godzinie {h} w nocy	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
+pl	o godzinie {h} w nocy w piątek	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
+pl	o godzinie {h} wieczorem	evening		2017-06-27T13:04		
+pl	o godzinie {h} wieczorem	evening		2017-06-27T00:20		
+pl	jutro o godzinie {h} wieczorem	evening	1	2017-06-27T13:04		
+pl	o godzinie {h} wieczorem jutro	evening	1	2017-06-27T13:04		
+pl	w piątek o godzinie {h} wieczorem	evening	3	2017-06-27T13:04		
+pl	o godzinie {h} wieczorem w piątek	evening	3	2017-06-27T13:04		
 ru	в {h} ночи	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 ru	в {h} ночи	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 ru	завтра в {h} ночи	night	1	2017-06-27T13:04	1=06-28T01:00 2=06-28T02:00 3=06-28T03:00 4=06-28T04:00 5=06-28T05:00 6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
@@ -1301,9 +1301,9 @@ nn	klokka {h} om morgonen på fredag	morning	3	2017-06-27T13:04
 pl	o {h} rano	morning		2017-06-27T13:04		
 pl	jutro o {h} rano	morning	1	2017-06-27T13:04		
 pl	o {h} rano w piątek	morning	3	2017-06-27T13:04		
-pl	o godzinie {h} rano	morning		2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-pl	jutro o godzinie {h} rano	morning	1	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
-pl	o godzinie {h} rano w piątek	morning	3	2017-06-27T13:04		2108:4,5,6,7,8,9,10,11
+pl	o godzinie {h} rano	morning		2017-06-27T13:04		
+pl	jutro o godzinie {h} rano	morning	1	2017-06-27T13:04		
+pl	o godzinie {h} rano w piątek	morning	3	2017-06-27T13:04		
 ru	в {h} утра	morning		2017-06-27T13:04		
 ru	завтра в {h} утра	morning	1	2017-06-27T13:04		
 ru	в {h} утра в пятницу	morning	3	2017-06-27T13:04		

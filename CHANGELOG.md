@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.12a1...0.84.13a1)
+
+**Merged pull requests:**
+
+- fix\(pl\): read "o godzinie" before a clock as "at" [\#2178](https://github.com/TigreGotico/chronologia/pull/2178) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.12a1](https://github.com/TigreGotico/chronologia/tree/0.84.12a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.11a1...0.84.12a1)
+
+**Merged pull requests:**
+
+- fix: read "from 2 to 4 pm and ..." from 14:00 [\#2214](https://github.com/TigreGotico/chronologia/pull/2214) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.11a1](https://github.com/TigreGotico/chronologia/tree/0.84.11a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.10a1...0.84.11a1)
+
+**Merged pull requests:**
+
+- fix: keep the clock of a range's start in fr, es, ca and ro [\#2191](https://github.com/TigreGotico/chronologia/pull/2191) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.10a1](https://github.com/TigreGotico/chronologia/tree/0.84.10a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.9a1...0.84.10a1)
@@ -704,17 +728,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.0a1...0.63.1a1)
 
-**Merged pull requests:**
-
-- fix\(ca\): the spoken day 1, 21 and 31 is «u» [\#1892](https://github.com/TigreGotico/chronologia/pull/1892) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.63.0a1](https://github.com/TigreGotico/chronologia/tree/0.63.0a1) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.19a1...0.63.0a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): Ukrainian writer [\#1884](https://github.com/TigreGotico/chronologia/pull/1884) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.19a1](https://github.com/TigreGotico/chronologia/tree/0.62.19a1) (2026-12-13)
 
