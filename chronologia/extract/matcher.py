@@ -474,6 +474,28 @@ def _follows_day(tokens, index: int, spec) -> bool:
     return day in spec.named_days
 
 
+def _day_before(tokens: Tuple[Token, ...], at: int) -> bool:
+    """Whether the day of a date stands right before the month word at ``at``.
+
+    An ordinal is a day ("5. pro").  A plain number from 1 to 31 is one only
+    in "24-pro", "24/pro" and before a year of four digits ("24 pro 2024"): cs
+    "v 5 pro 2 osoby" is "at 5 for 2 people".
+    """
+    if at == 0:
+        return False
+    day, month = tokens[at - 1], tokens[at]
+    if day.ordinal:
+        return True
+    if not day.is_number or day.value not in range(1, 32):
+        return False
+    if (day.trailing_hyphen or day.trailing_symbol) \
+            and month.char_start == day.char_end + 1:
+        return True
+    year = tokens[at + 1] if at + 1 < len(tokens) else None
+    return (year is not None and year.is_number and len(year.raw) == 4
+            and not month.break_before and not year.break_before)
+
+
 def _named_day_homograph(tokens: Tuple[Token, ...], index: int,
                          spec: LangSpec) -> bool:
     """Is the day-part word at ``index`` a named day that a noun owns?
@@ -1114,6 +1136,12 @@ class ConstructionMatcher:
                             or any(t.text in self.spec.connectors.get(
                                 "weekday_refused_next", frozenset())
                                 for t in tokens[end:end + 2])):
+                        continue
+                    # cs "pro" is December in "5. pro 2026" and "for" elsewhere
+                    if ("MONTH" in slots and slots["MONTH"].text
+                            in self.spec.connectors.get("month_after_day", ())
+                            and not _day_before(tokens,
+                                                slots["MONTH"].index)):
                         continue
                     # A bare month that opens an offset after it ("नवंबर पछै", after
                     # November) is not that month, nor is ca "des" in "des de"
