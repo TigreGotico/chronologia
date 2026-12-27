@@ -99,6 +99,32 @@ def test_a_named_day_keeps_its_clock(lang, text, start):
     _is_clock(extract_timespan(text, lang, ANCHOR), start)
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,start", [
+    ("en", "train at 8 on june 5 and return at 18:00 on june 7", _june(5, 8)),
+    ("en", "at 9 on friday or saturday at 10", _june(5, 9)),
+    ("en", "friday at 9, saturday at 10 and sunday at 11", _june(5, 9)),
+    ("en", "friday at 9 and at 11 and saturday at 10", _june(5, 9)),
+    ("de", "abfahrt am 5. juni um 9:40, ankunft am 6. juni um 7:15",
+     _june(5, 9, 40)),
+    ("fr", "à 9h vendredi à 10h samedi", _june(5, 9)),
+    ("es", "a las 9 el viernes y a las 10 el sábado", _june(5, 9)),
+])
+def test_the_first_of_many_clocks_keeps_its_day(lang, text, start, hour):
+    # a bare clock that has passed is tomorrow
+    _is_clock(extract_timespan(text, lang, _june(2, hour, 30)), start)
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("from 9 on friday to 5 on sunday", _june(5, 9), _june(7, 17, 1)),
+    ("friday at 9 until sunday at 17:00", _june(5, 9), _june(7, 17, 1)),
+    ("between friday at 9 and sunday at 17:00", _june(5, 9), _june(7, 17, 1)),
+])
+def test_a_range_with_a_day_at_each_end_stays_a_range(text, start, end):
+    got = extract_timespan(text, "en", ANCHOR)
+    assert (got.span.start_datetime, got.span.end_datetime) == (start, end)
+
+
 @pytest.mark.parametrize("lang,text,day", [
     ("fr", "concert le 5 juin à 21h et le 6 juin", 5),
     ("it", "domani alle 9 e l'8 giugno", 2),
