@@ -1550,6 +1550,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         # and a date at one of them or both.  An hour with no day stays bare.
         left, right = tokens[lead_at + lead:p], tokens[p + k:]
         led = lead and _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
+        hours = spec.connectors.get("oclock", ())
+        if lead and led != left and left[-1].text in hours:
+            # pt "das 22 horas às 6 da manhã", "das 9 horas às 17 horas"
+            if any(t.text in hours for t in right):
+                right = _with_hour_lead(tokens[p + k - 1], right, spec)
+            return led, right
         if (not lead or led == left
                 or any(t.text in spec.hour_leads for t in left + right)
                 or not any(ep and names_date(side, ep[5], ep[0])
