@@ -227,5 +227,5 @@ def test_one_more_date_costs_no_more_matcher_passes(monkeypatch):
 @pytest.mark.xfail(strict=True, reason="#2184")
 def test_a_clock_of_the_next_sentence_is_no_second_reading():
     found = extract_timespans("il 5 giugno. Alle 9 parto", "it", ANCHOR)
-    assert [(m.value.start_datetime, m.value.end_datetime) for m in found] == [
+    assert [(m.span.start_datetime, m.span.end_datetime) for m in found] == [
         (datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 9, 1))]

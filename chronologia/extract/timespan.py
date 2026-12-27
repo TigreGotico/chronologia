@@ -586,8 +586,8 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
 
 def _is_start_clock(tokens, left_start, p, to_surf, spec):
     """Whether the "to" word at ``p`` is the "at" of the start: "du 5 juin à 9h
-    jusqu'au 6 juin".  A day with no hour stands before it, and only the words
-    of a clock stand between it and the next "to" word."""
+    jusqu'au 6 juin".  A day with no hour stands before it, only the words of a
+    clock stand between it and the next "to" word, and an end follows that."""
     words = spec.connectors
     start = tokens[left_start:p]
     day = next((i for i, t in enumerate(start) if _is_day_word(t, spec)
@@ -601,17 +601,52 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     of_clock = frozenset().union(
         spec.clock_landmarks, spec.clock_fractions, spec.meridiems,
         *(words.get(name, ()) for name in ("article", "oclock", "of", "and")))
-    hour = False
+    hour = None
     for i in range(p + 1, len(tokens) - 1):
         t = tokens[i]
-        if hour and _match_bound_at(tokens, i, to_surf, spec):
-            return True
+        if t.break_before:
+            return False
+        k = _match_bound_at(tokens, i, to_surf, spec) if hour else 0
+        if k:
+            return _is_range_end(tokens, i + k, hour, spec, any(
+                w.text in spec.weekdays for w in start))
         if (t.is_number or t.mention is not None or t.text[:1].isdigit()
                 or t.text in spec.clock_landmarks):
-            hour = True
+            hour = hour or i
         elif t.text not in of_clock:
             return False
     return False
+
+
+def _is_range_end(tokens, i, hour, spec, weekday):
+    """Whether the words from ``i`` name the end of a range whose start has its
+    clock at ``hour``: a date with its month, a weekday when the start has a
+    ``weekday`` too, or a clock.  "au 8 rue des Lilas" and "al 3 piano" do not."""
+    words = spec.connectors
+    marks = words.get("oclock", ())
+    glue = frozenset().union(
+        marks, *(words.get(name, ())
+                 for name in ("article", "at", "date_lead")))
+    first = i
+    while i < len(tokens) and tokens[i].text in glue:
+        i += 1
+    if i < len(tokens) and tokens[i].text in spec.weekdays:
+        if weekday:
+            return True
+        i += 1
+    if i >= len(tokens):
+        return False
+    t = tokens[i]
+    if t.text in spec.clock_landmarks or re.match(r"\d+:\d", t.text):
+        return True
+    after = [a.text for a in tokens[i + 1:i + 3]]
+    if not t.is_number:
+        return False
+    # a bare number is an hour behind the word that the start has before its
+    # hour: "a las 9 hasta las 18"
+    return (any(a in spec.months for a in after) or after and after[0] in marks
+            or i > first and tokens[i - 1].text == tokens[hour - 1].text
+            and tokens[hour + 1].text not in marks)
 
 
 def _find_conn(tokens, surfaces):
