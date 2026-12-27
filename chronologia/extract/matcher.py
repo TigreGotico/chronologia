@@ -1570,16 +1570,16 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
-                    # "június 5-én, pénteken" is a date and its weekday; "június
-                    # első péntekje" counts Fridays.  The number is the day after a
-                    # comma, when it is no ordinal, and above the five weeks that a
-                    # month can hold.
                     # be "3 дня" is 15:00, and "трэцяга дня" the third day
                     if (name == "scoped_ordinal" and "SCOPE_UNIT" in slots
                             and self.spec.counted_meridiems
                             and slots["SCOPE_UNIT"].text in self.spec.meridiems
                             and not slots["ORD"].ordinal):
                         continue
+                    # "június 5-én, pénteken" is a date and its weekday; "június
+                    # első péntekje" counts Fridays.  The number is the day after a
+                    # comma, when it is no ordinal, and above the five weeks that a
+                    # month can hold.
                     if (name == "scoped_ordinal" and "MONTH" in slots
                             and "WEEKDAY" in slots and "ORD" in slots
                             and slots["MONTH"].index == slots["ORD"].index - 1
