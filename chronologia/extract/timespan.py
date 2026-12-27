@@ -1805,6 +1805,15 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         following=following, holding=holding,
                         shared_day=shared_day, ends_day=ends_day,
                         hour_24=hour_24, dates_end_only=dates_end_only)
+            # "tomorrow to the office at 6", "завтра по проекту в 6": with no
+            # lead, the end of a range begins right behind the joint
+            if got is not None and not led and conn_words in bare_to_words:
+                small = {w for k in ("at", "on", "in", "article", "day_label")
+                         for w in spec.connectors.get(k, ())}
+                first = min(got[4].pieces)[0]
+                if any(t.char_end <= first and t.text not in small
+                       for t in right_tok):
+                    got = None
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
