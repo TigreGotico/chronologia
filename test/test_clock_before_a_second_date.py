@@ -348,6 +348,8 @@ def test_a_date_without_a_clock_keeps_the_length(lang, text, rest):
     pytest.param("friday at 9 and saturday for two hours", _june(5, 9, 1), marks=OPEN),
     pytest.param("friday at 9 for an hour and next week for two hours", _june(5, 10),
                  marks=OPEN),
+    pytest.param("friday at 9 for an hour and in 5 days at 10 for two hours", _june(5, 10),
+                 marks=OPEN),
 ])
 def test_a_length_behind_a_date_without_a_clock(text, end):
     got = extract_timespan(text, "en", ANCHOR)
