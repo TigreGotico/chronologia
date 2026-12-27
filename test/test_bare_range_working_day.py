@@ -1,8 +1,8 @@
-"""Two bare hours after "from", with a day beside them or alone.
+"""Two bare hours after "from", with a day beside them.
 
-"Tomorrow from 9 to 5" is a working day in each language.  With any other word
-beside them, the two numbers can be a count: pl "od 10 do 12 stron" (10 to 12
-pages).  A clock end takes in its minute.  The day is Monday 1 June 2026.
+"Tomorrow from 9 to 5" is a working day in each language.  Alone or with any
+other word beside them, the two numbers can be a count: pl "od 10 do 12 stron"
+(10 to 12 pages).  A clock end takes in its minute.  The day is Monday 1 June 2026.
 """
 from datetime import datetime
 
@@ -51,9 +51,13 @@ def test_with_a_day_it_is_in_the_working_day(
             ""), text
 
 
-@pytest.mark.parametrize("lang,span,tomorrow,friday", FRAMES,
-                         ids=[f"{f[0]}-{f[1][:5]}" for f in FRAMES])
-def test_alone_it_is_the_next_working_day(lang, span, tomorrow, friday):
+@pytest.mark.parametrize("lang,span", [
+    pytest.param(lang, span, marks=() if span.startswith("das")
+                 else pytest.mark.xfail(strict=True, raises=AssertionError,
+                                        reason="https://github.com/TigreGotico/chronologia/issues/2302"))
+    for lang, span, _tomorrow, _friday in FRAMES])
+def test_alone_it_is_the_next_working_day(lang, span):
+    """The article of the hours in "das" is a sign of a clock."""
     text = span.format(9, 5)
     for hour, day in ((8, 1), (14, 2), (22, 2)):
         assert read(lang, text, hour) == (
@@ -67,6 +71,10 @@ def test_alone_it_is_the_next_working_day(lang, span, tomorrow, friday):
     ("sv", "från 10 till 12 kilo"),
     ("sl", "od 10 do 12 strani"),
     ("ar", "من 10 إلى 12 كتابا"),
+    ("pl", "od 10 do 12"),
+    ("pl", "od 3 do 1"),
+    ("sv", "från 10 till 12"),
+    ("sl", "od 10 do 12"),
 ])
 def test_a_count_is_no_clock(lang, text, hour):
     anchor = datetime(2026, 6, 1, hour)
