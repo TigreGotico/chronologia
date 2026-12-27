@@ -792,9 +792,9 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     """The day that the words right before a range's lead name.
 
     "monday between 10 and 11 am", "demain entre 10h et 11h": the words before
-    the lead read as one whole calendar day that ends right at the lead.  The
-    result is ``(day, last)``: ``day`` is ``None`` or ``(midnight of that day,
-    the tokens that name it, the tokens before them)``, and ``last`` is the
+    the lead read as one whole calendar day.  The result is ``(day, last)``:
+    ``day`` is ``None`` or ``(midnight of that day, the tokens that name it,
+    the tokens before them, the tokens after them)``, and ``last`` is the
     offset where the first date of ``prefix_tok`` ends.  The words that open
     the day fold as they do for any date (:func:`_fold_date_article`): "on
     monday" takes its "on", and the "on" of "turn the lights on tomorrow"
@@ -812,10 +812,12 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     consumed = _fold_day_label(folded, consumed, engine.spec)
     consumed = _fold_date_article(folded, consumed, engine.spec, span)
     claimed = [p for p, t in enumerate(folded) if t.index in consumed]
-    # the day ends at the lead, and no other word sits inside it
-    if not claimed or claimed != list(range(claimed[0], len(folded))):
+    # no other word sits inside the day
+    if not claimed or claimed != list(range(claimed[0], claimed[-1] + 1)):
         return None, last
-    return (start, folded[claimed[0]:], folded[:claimed[0]]), last
+    end = claimed[-1] + 1
+    return (start, folded[claimed[0]:end], folded[:claimed[0]],
+            folded[end:]), last
 
 
 def _crosses_midnight(span):
@@ -990,11 +992,12 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             band = bands[lo, hi]
             if band is None:
                 continue
-            # "at night tomorrow": the day after the range, not a band
+            # "at night tomorrow", da "i | morgen" (tomorrow): the day after
+            # the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days
                     and not tokens[m].break_before
-                    for m in range(lo + 1, hi)):
+                    for m in (lo - 1, *range(lo + 1, hi))):
                 continue
             got = stop = None
             if after:
@@ -1077,7 +1080,7 @@ def _second_range(text, tokens, engine, anchor):
             front = _day_before_range(text, tokens[:openers[0][0]], engine,
                                       anchor)
             # "monday to friday from 9 to 5, saturday from 10 to 2"
-            if front[0] is None and front[1] is not None:
+            if front[1] is not None and (front[0] is None or front[0][3]):
                 return None
         for i in range(max(openers[0][0] + 1, j - _TAIL_DATE_WORDS), j):
             # "from 9 to 11, on friday, from 2 to 4 people": the first range
@@ -1215,15 +1218,17 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         known = date_end
         if day is None:
             continue
-        start, used, rest = day
+        start, used, rest, apart = day
         got = _range_on_day(text, tokens[i:end], engine, anchor, start,
                             scale_mode, memo)
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
         # lead word in the name of its day
         dated = None
-        if got is not None and _is_clock_pair(text, tokens[i:], got, spec):
+        if (got is not None and _is_clock_pair(text, tokens[i:], got, spec)
+                and (not apart or _is_range_of_day(
+                    text, used, apart, tokens[i:], got, engine, anchor))):
             span, rem, ext, left, right = got
-            before = render_remainder(text, list(rest))
+            before = render_remainder(text, [*rest, *apart])
             if end < len(tokens):
                 a, b = tokens[end - 1], tokens[end]
                 # an unread word before the cut keeps its comma
@@ -1233,6 +1238,22 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             dated = (span, f"{before} {rem.strip()}".strip(),
                      join_extents(ext, consumed_extent(used)), left, right)
     return dated
+
+
+def _is_range_of_day(text, day, apart, tokens, got, engine, anchor):
+    """Whether the range ``got`` that opens ``tokens`` is on the ``day`` that
+    the words ``apart`` keep from it: "tomorrow | I have a meeting | from 6 to
+    8 pm".  It is where one clock is, and no other date is near."""
+    # "closed on sunday, open from 9 to 5": the comma after a day that does not
+    # open the text ends its clause
+    if apart[0].break_before and text[:day[0].char_start].strip():
+        return False
+    size = sum(t.char_start < got[2][1] for t in tokens)
+    return (_closes_clause_of((*apart, *tokens), 0, len(apart),
+                              len(apart) + size, engine.spec)
+            and all(_resolve_core(fold_tokens(tuple(part), engine.spec, text),
+                                  engine, anchor, text) is None
+                    for part in (apart, tokens[size:])))
 
 
 def _is_clock_pair(text, tokens, got, spec):
@@ -5481,10 +5502,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     # doubles as a separator surface (French "du" is also "from", Catalan "al"
     # is also "to") stays glue via its non-separator sense, while "and"/"y" --
     # which appear ONLY under a separator key -- correctly break adjacency.
-    _glue = {s for _k, _vals in spec.connectors.items()
-             if _k not in _SEPARATOR_KEYS
-             and _k not in ("length_noun", "night_phrase")
-             for s in _vals}
+    _glue = _glue_words(spec)
     _covered = set(apposed)
     for m, _r in resolved:
         _covered.update(range(*m.span))
@@ -5522,8 +5540,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not any(tokens[i].break_before
                             for i in range(lo.span[1], hi.span[0] + 1)))
 
-    _separators = {s for _k in _SEPARATOR_KEYS
-                   for s in spec.connectors.get(_k, ())} - _glue
     _clock_at = (spec.connectors.get("at", frozenset())
                  | spec.connectors.get("at_with_unit", frozenset()))
 
@@ -5554,34 +5570,14 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
 
     def _fronted(day, clk):
         # "ce soir, on se retrouve à 21 heures": a day or day part times the
-        # one clock later in its clause.  The clock must close that clause
-        # (a break or the end follows it, or a word of ``clock_tails``), or a
-        # report opens at it ("Monday he said at 3 o'clock he left").  Only
-        # the word after the day may carry a break, and none may precede
-        # the clock.
+        # one clock later in its clause.  Another date between them owns the
+        # clock ("dinner in six days at 10 pm").
         start, end = clk.span
-        if not (day.span[1] < start and _clock_time_marked(clk)
-                and start - day.span[1] <= _FRONTED_GAP
-                and _same_sentence(day, clk) and not _is_length(clk)
-                and not tokens[start].break_before
-                and not _singular_at_hour(clk)):
-            return False
-        if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
-            end += 1
-        if end < len(tokens) and not (
-                tokens[end].break_before
-                or tokens[end].text in spec.clock_tails):
-            return False
-        # another date between them owns the clock ("dinner in six days at 10 pm")
-        if any(day.span[1] <= d.span[0] and d.span[1] <= start
-               for d, _ in eff_dates):
-            return False
-        return not any(
-            tokens[i].text in _separators
-            or tokens[i].text in spec.contrast_words
-            or tokens[i].text in spec.subordinators
-            or (i > day.span[1] and tokens[i].break_before)
-            for i in range(day.span[1], start))
+        return (_clock_time_marked(clk) and not _is_length(clk)
+                and not _singular_at_hour(clk)
+                and not any(day.span[1] <= d.span[0] and d.span[1] <= start
+                            for d, _ in eff_dates)
+                and _closes_clause_of(tokens, day.span[1], start, end, spec))
 
     def _fronted_small_hour(dp, clk):
         # "tonight I sleep at 3": a bare small hour that the night holds as
@@ -5646,8 +5642,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
 
     # "concert at 9pm on june 5 and june 6": the first clock joins the one day
     # that it touches, and what follows is left over.  A clock that touches
-    # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
-    # the sentence leaves the clock to the range readers
+    # two ("today at 5 tomorrow") joins none here, and a range word in the tokens
+    # leaves the clock to the range readers
     if clocks and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
         range_words = {w for key in ("from", "to", "until", "between")
@@ -5655,7 +5651,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                        if w not in at_words}
         lists = {w for key in ("and", "or")
                  for w in spec.connectors.get(key, ())}
-        said = set(re.findall(r"[\w'’]+", text.lower()))
+        said = {t.text for t in tokens}
         # it "alle 9 e l'8 giugno": the clock read the 8 as its minutes
         took_day = any(
             m.span[1] < len(tokens) and tokens[m.span[1]].text in spec.months
@@ -6029,10 +6025,47 @@ _SEPARATOR_KEYS = frozenset({"and", "or", "to", "from", "between", "until",
                              "since", "with"})
 
 
+def _glue_words(spec):
+    """The words that can join a date to its clock."""
+    return {s for k, words in spec.connectors.items()
+            if k not in _SEPARATOR_KEYS
+            and k not in ("length_noun", "night_phrase")
+            for s in words}
+
+
+def _separators(spec):
+    """The words that only join two distinct references."""
+    return {s for k in _SEPARATOR_KEYS
+            for s in spec.connectors.get(k, ())} - _glue_words(spec)
+
+
 def _is_zone_abbreviation(token):
     """Three to five letters written in capitals inside a mixed-case text
     ("CET", "GMT"), as a zone follows a clock."""
     return token.upper and 3 <= len(token.raw) <= 5 and token.raw.isalpha()
+
+
+def _closes_clause_of(tokens, day_end, start, end, spec):
+    """Whether the clock or range ``tokens[start:end]`` closes the clause of
+    the day that ends before ``day_end``: "tomorrow I have a meeting at 6 pm".
+
+    A break or the end follows it, or a word of ``clock_tails``; if not, a
+    report opens at it ("Monday he said at 3 o'clock he left").  Only the word
+    after the day may carry a break, and no word between them joins two
+    references or opens a clause.
+    """
+    if not (day_end < start <= day_end + _FRONTED_GAP) \
+            or tokens[start].break_before \
+            or any(t.sentence_break_before for t in tokens[day_end:start + 1]):
+        return False
+    if end < len(tokens) and _is_zone_abbreviation(tokens[end]):
+        end += 1
+    if end < len(tokens) and not (tokens[end].break_before
+                                  or tokens[end].text in spec.clock_tails):
+        return False
+    stops = (_separators(spec) | spec.contrast_words | spec.subordinators)
+    return not any(t.text in stops or i and t.break_before
+                   for i, t in enumerate(tokens[day_end:start]))
 
 
 def _day_in_span(day, span):

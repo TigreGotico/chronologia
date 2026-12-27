@@ -2167,7 +2167,7 @@ class ConstructionMatcher:
                 or slots["CLOCKDIR"].text not in joints):
             return False
         minute = slots["MINUTE"]
-        in_words = minute.char_end - minute.char_start != len(minute.raw)
+        in_words = bool(minute.spelled)
         return (start == minute.index > 0
                 and tokens[start - 1].text in words.get("from", ())
                 and minute.value < 25
