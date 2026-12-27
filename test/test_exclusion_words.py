@@ -1,0 +1,109 @@
+"""The day behind "except" is not the answer, in each language with a word for it."""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+_NOW = datetime(2017, 6, 27, 14, 4)  # a Tuesday
+_FRIDAY = datetime(2017, 6, 30)
+
+_EXCLUDED = [
+    ("ru", "каждый день кроме пятницы"),
+    ("ru", "каждый день за исключением пятницы"),
+    ("uk", "будь-який день крім п'ятниці"),
+    ("uk", "щодня за винятком п'ятниці"),
+    ("be", "кожны дзень акрамя пятніцы"),
+    ("be", "кожны дзень за выключэннем пятніцы"),
+    ("bg", "всеки ден освен петък"),
+    ("bg", "всеки ден освен в петък"),
+    ("mk", "секој ден освен петок"),
+    ("hr", "svaki dan osim petka"),
+    ("hr", "svaki dan s iznimkom petka"),
+    ("sr", "сваки дан осим петка"),
+    ("sr", "сваки дан са изузетком петка"),
+    ("sr", "svaki dan osim petka"),
+    ("sl", "vsak dan razen v petek"),
+    ("pl", "każdy dzień oprócz piątku"),
+    ("pl", "każdy dzień z wyjątkiem piątku"),
+    ("cs", "každý den kromě pátku"),
+    ("cs", "každý den s výjimkou pátku"),
+    ("sk", "každý deň okrem piatku"),
+    ("sk", "každý deň s výnimkou piatku"),
+    ("sv", "varje dag utom fredag"),
+    ("sv", "varje dag förutom på fredag"),
+    ("da", "hver dag undtagen fredag"),
+    ("nb", "hver dag unntatt fredag"),
+    ("nn", "kvar dag unntatt fredag"),
+    ("nn", "kvar dag unnateke fredag"),
+    ("nl", "elke dag behalve vrijdag"),
+    ("nl", "elke dag behalve op vrijdag"),
+    ("ca", "cada dia excepte divendres"),
+    ("gl", "todos os días agás o venres"),
+    ("gl", "todos os días excepto o venres"),
+    ("gl", "todos os días salvo o venres"),
+    ("el", "κάθε μέρα εκτός από Παρασκευή"),
+    ("el", "κάθε μέρα εκτός από την Παρασκευή"),
+    ("fi", "joka päivä paitsi perjantaina"),
+    ("hu", "minden nap, kivéve pénteken"),
+    ("lt", "kiekvieną dieną, išskyrus penktadienį"),
+    ("lv", "katru dienu, izņemot piektdienu"),
+    ("eo", "ĉiutage krom vendredo"),
+    ("is", "alla daga nema föstudag"),
+    ("ro", "în fiecare zi cu excepția zilei de vineri"),
+    ("it", "tutti i giorni escluso il venerdì"),
+    ("en", "every day excluding friday"),
+]
+
+
+@pytest.mark.parametrize("lang,text", _EXCLUDED)
+def test_the_excluded_day_is_no_reading(lang, text):
+    assert extract_timespan(text, lang, _NOW) is None
+
+
+@pytest.mark.parametrize("lang,text", _EXCLUDED)
+def test_the_excluded_day_is_no_mention(lang, text):
+    assert extract_timespans(text, lang, _NOW) == []
+
+
+@pytest.mark.parametrize("lang,text", [
+    # an exception of a person, or "besides that", says nothing about the day
+    ("ru", "кроме Ивана все придут в пятницу"),
+    ("ru", "кроме того, в пятницу магазин закрыт"),
+    ("uk", "крім того, у п'ятницю магазин зачинений"),
+    ("be", "акрамя таго, у пятніцу крама зачынена"),
+    ("bg", "освен това в петък магазинът е затворен"),
+    ("mk", "освен тоа во петок продавницата е затворена"),
+    ("hr", "osim toga u petak je trgovina zatvorena"),
+    ("sr", "осим тога у петак је радња затворена"),
+    ("sl", "razen tega je v petek trgovina zaprta"),
+    ("pl", "oprócz tego w piątek sklep jest zamknięty"),
+    ("cs", "kromě toho v pátek je obchod zavřený"),
+    ("sk", "okrem toho v piatok je obchod zatvorený"),
+    ("sv", "alla utom Anna kommer på fredag"),
+    ("da", "alle undtagen Anna kommer på fredag"),
+    ("nb", "alle unntatt Anna kommer på fredag"),
+    ("nl", "iedereen behalve Emma komt vrijdag"),
+    ("ca", "tothom excepte en Joan ve divendres"),
+    ("gl", "todos agás Xoán veñen o venres"),
+    ("el", "είμαι εκτός γραφείου την Παρασκευή"),
+    ("fi", "kaikki paitsi Anna tulevat perjantaina"),
+    ("lt", "visi, išskyrus Oną, ateis penktadienį"),
+    ("lv", "visi, izņemot Annu, nāks piektdien"),
+    ("eo", "ĉiu krom Anna venos vendredon"),
+    ("is", "allir nema Anna koma á föstudag"),
+    ("ro", "toți cu excepția Anei vin vineri"),
+    ("it", "escluso Marco vengono tutti venerdì"),
+    ("en", "excluding tax the bill is due on friday"),
+])
+def test_an_exception_of_other_things_keeps_the_day(lang, text):
+    assert extract_timespan(text, lang, _NOW)[0].start_datetime == _FRIDAY
+    assert [m.span.start_datetime for m in extract_timespans(text, lang, _NOW)] \
+        == [_FRIDAY]
+
+
+def test_a_range_of_clocks_is_not_on_the_excluded_day():
+    text = ("alle dage undtagen mandag er museet åbent "
+            "fra klokken 9 til klokken 18")
+    got = extract_timespan(text, "da", _NOW)[0]
+    assert got.start_datetime.date() != datetime(2017, 7, 3).date()
