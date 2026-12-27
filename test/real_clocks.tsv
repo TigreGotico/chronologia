@@ -452,7 +452,7 @@ fr	07:00	morning	du matin				pouvez-vous régler une alarme pour sept heures du 
 fr	17:00	evening	du soir				rappelle-moi à cinq heures du soir
 fr	08:00	morning	du matin				régler l'alarme pour huit heures du matin demain
 fr	08:00	morning	du matin	2145			programme une alarme pour demain lundi à huit heures du matin
-fr	09:00	morning	du matin				régler l'alarme à neuf heures du matin le week-end
+fr	09:00	morning	du matin	2202			régler l'alarme à neuf heures du matin le week-end
 fr	06:00	morning	du matin				retirer mon alarme de six heures du matin
 fr	05:00	morning	du matin				régler une nouvelle alarme à cinq heures du matin
 fr	06:00	morning	du matin				six heures du matin s'il vous plaît
@@ -767,7 +767,7 @@ ru	07:00	morning	утра				ты можешь поставить будильн
 ru	17:00	evening	вечера				напомни мне в пять часов вечера
 ru	08:00	morning	утра				поставить будильник на восемь утра завтра
 ru	08:00	morning	утра	2145			установи будильник на завтра понедельник на восемь часов утра
-ru	09:00	morning	утра				поставить будильник на девять утра в выходные
+ru	09:00	morning	утра	2202			поставить будильник на девять утра в выходные
 ru	21:00	evening	вечера				установленный будильник на девять вечера в четверг вечером
 ru	20:00	evening	вечера				поставь будильник на восемь вечера
 ru	06:00	morning	утра				удали мой будильник на шесть утра
@@ -2023,7 +2023,7 @@ es	07:00	morning	de la mañana				puedes poner una alarma a las siete de la mañ
 es	17:00	evening	de la tarde				recuérdame a las cinco de la tarde
 es	08:00	morning	de la mañana				pon alarma mañana a las ocho de la mañana
 es	08:00	morning	de la mañana	2145			poner una alarma para mañana lunes a las ocho de la mañana
-es	09:00	morning	de la mañana				ponga la alarma para las nueve de la mañana los fines de semana
+es	09:00	morning	de la mañana	2202			ponga la alarma para las nueve de la mañana los fines de semana
 es	21:00	night	de la noche				poner alarma el jueves a las nueve de la noche
 es	20:00	evening	de la tarde				pon una alarma a las ocho de la tarde
 es	06:00	morning	de la mañana				borrar mi alarma a las seis de la mañana

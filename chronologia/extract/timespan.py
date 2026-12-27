@@ -5130,7 +5130,13 @@ def _is_this_day(match, spec) -> bool:
             and spec.rel_markers[match.slots["REL_MARKER"].text] == 0)
 
 
-def _compose(resolved, engine, tokens, anchor=None, text=None):
+#: whether a word follows the text in its clause: ``extract_timespans`` reads
+#: each cluster from a slice that ends before it
+_clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
+
+
+def _compose(resolved, engine, tokens, anchor=None, text=None,
+             endpoint=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
     Returns ``(res, label_consumed, rep)``:
@@ -5660,6 +5666,23 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                          | _composition_glue(day_match, off_match))
     else:
         rep, res = min(resolved, key=lambda mr: mr[0].span[0])
+    if len(clocks) == 1 and rep is clocks[0][0] and not endpoint:
+        # "at 10 next week" names no day for the clock, and the clock of the
+        # anchor's day is not in that week: the week is read and the clock is
+        # left over, as in "next week at 10".  A word after the week can make
+        # it a part of the next clause: "at 10 next week we travel".
+        at = res.value.start.replace(tzinfo=None)
+        period = next(
+            ((m, r) for m, r in resolved
+             if m.construction in ("rel_period", "weekend_ref")
+             and r.value.end - r.value.start > _ONE_DAY_FRAME
+             and not r.value.start <= at < r.value.end
+             and _beside(rep, m, ("on", "in", "at", "article"))
+             and (tokens[m.span[1]].break_before if m.span[1] < len(tokens)
+                  else not _clause_goes_on.get())), None)
+        if period is not None:
+            glue_consumed = _composition_glue(rep, period[0])
+            rep, res = period
     res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep
 
@@ -6209,7 +6232,7 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
     # widen a date carrying the locale's "week of" marker to its whole week
     resolved = _apply_week_of(tokens, resolved, engine.spec)
     res, label_consumed, rep = _compose(resolved, engine, tokens, anchor,
-                                        text)
+                                        text, endpoint)
     if res is None:
         # A day-part+clock meridiem contradiction ("morning at 9pm") --
         # _compose declined the whole reading rather than pick a winner.
