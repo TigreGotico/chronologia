@@ -10,7 +10,7 @@ import pytest
 from chronologia import extract_event, extract_timespan, extract_timespans
 
 ANCHOR = datetime(2026, 6, 1)
-#: two clocks, or a word that the clock takes for its own
+#: a word that the clock takes for its own
 OPEN = pytest.mark.xfail(strict=True, reason="#2147")
 
 
@@ -33,10 +33,8 @@ def _is_day(got, day):
     ("en", "concert at 9pm on june 5 and june 6", "june 6"),
     ("en", "concert on june 5 at 9pm and june 6", "june 6"),
     ("en", "concert at 9pm on friday june 5 and june 6", "june 6"),
-    pytest.param("en", "concert on june 5 at 9pm and june 6 at 10pm", "june 6 at 10pm",
-                 marks=OPEN),
-    pytest.param("en", "concert at 9pm on june 5 and at 10pm on june 6", "at 10pm on june 6",
-                 marks=OPEN),
+    ("en", "concert on june 5 at 9pm and june 6 at 10pm", "june 6 at 10pm"),
+    ("en", "concert at 9pm on june 5 and at 10pm on june 6", "at 10pm on june 6"),
     ("en", "at 9 in the evening on june 5 and june 6", "june 6"),
     ("de", "konzert um 21 uhr am 5. juni und am 6. juni", "am 6. juni"),
     ("de", "konzert am 5. juni um 21 uhr und am 6. juni", "am 6. juni"),
@@ -74,32 +72,28 @@ def test_the_first_date_keeps_its_clock(lang, text, left_over):
 
 
 @pytest.mark.parametrize("lang,text,start", [
-    pytest.param("en", "wake me at 7 tomorrow and at 8 on saturday", _june(2, 7),
-                 marks=OPEN),
-    pytest.param("en", "wake me tomorrow at 7 and saturday at 8", _june(2, 7),
-                 marks=OPEN),
+    ("en", "wake me at 7 tomorrow and at 8 on saturday", _june(2, 7)),
+    ("en", "wake me tomorrow at 7 and saturday at 8", _june(2, 7)),
     ("en", "remind me at 9am tomorrow that marie arrives on friday", _june(2, 9)),
     ("en", "remind me on friday june 5 at 9am about the trip on june 12", _june(5, 9)),
     ("en", "tomorrow evening at 9 and friday morning", _june(2, 21)),
     ("en", "tomorrow at 9 or friday", _june(2, 9)),
     ("en", "train at 9am on june 5, return on june 7", _june(5, 9)),
-    pytest.param("en", "monday at 9, tuesday at 10", _june(1, 9),
-                 marks=OPEN),
+    ("en", "train at 8 on june 5 and return at 18:00 on june 7", _june(5, 8)),
+    ("en", "departure june 5 at 9:40, arrival june 6 at 7:15", _june(5, 9, 40)),
+    ("es", "vuelo el 5 de junio a las 9:40 y regreso el 7 de junio a las 18:00",
+     _june(5, 9, 40)),
+    ("en", "monday at 9, tuesday at 10", _june(1, 9)),
     ("de", "erinnere mich morgen um 9 uhr dass marie am freitag kommt", _june(2, 9)),
-    pytest.param("de", "heute um 9 uhr und morgen um 10 uhr", _june(1, 9),
-                 marks=OPEN),
+    ("de", "heute um 9 uhr und morgen um 10 uhr", _june(1, 9)),
     ("fr", "concert à 21h demain et vendredi", _june(2, 21)),
     ("es", "mañana a las 9 de la mañana y el viernes", _june(2, 9)),
     pytest.param("it", "domani alle 9 e venerdì alle 10", _june(2, 9),
                  marks=OPEN),
-    pytest.param("nl", "morgen om 9 uur en vrijdag om 10 uur", _june(2, 9),
-                 marks=OPEN),
-    pytest.param("sv", "imorgon klockan 9 och fredag klockan 10", _june(2, 9),
-                 marks=OPEN),
-    pytest.param("pl", "jutro o 9 i w piątek o 10", _june(2, 9),
-                 marks=OPEN),
-    pytest.param("ru", "завтра в 9 и в пятницу в 10", _june(2, 9),
-                 marks=OPEN),
+    ("nl", "morgen om 9 uur en vrijdag om 10 uur", _june(2, 9)),
+    ("sv", "imorgon klockan 9 och fredag klockan 10", _june(2, 9)),
+    ("pl", "jutro o 9 i w piątek o 10", _june(2, 9)),
+    ("ru", "завтра в 9 и в пятницу в 10", _june(2, 9)),
 ])
 def test_a_named_day_keeps_its_clock(lang, text, start):
     _is_clock(extract_timespan(text, lang, ANCHOR), start)
@@ -232,7 +226,7 @@ def test_a_refused_clock_is_not_read(lang, text):
     ("es", "mañana de 14:00 a 16:00 viernes de 9 a 11",
      _june(2, 14), _june(2, 16, 1)),
 ])
-def test_two_clocks_or_a_range_word_leave_the_reading(lang, text, start, end):
+def test_two_clocks_of_one_day_or_a_range_word_leave_the_reading(lang, text, start, end):
     got = extract_timespan(text, lang, ANCHOR)
     assert (got.span.start_datetime, got.span.end_datetime) == (start, end)
 

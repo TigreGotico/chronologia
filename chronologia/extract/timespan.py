@@ -5390,11 +5390,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "concert at 9pm on june 5 and june 6": the one clock joins the one day
-    # that it touches, and the other dates are left over.  A clock that touches
+    # "concert at 9pm on june 5 and june 6": the first clock joins the one day
+    # that it touches, and what follows is left over.  A clock that touches
     # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
     # the sentence leaves the clock to the range readers
-    if len(clocks) == 1 and len(dates) > 1 and text is not None:
+    if clocks and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
         range_words = {w for key in ("from", "to", "until", "between")
                        for w in spec.connectors.get(key, ())
@@ -5402,10 +5402,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         lists = {w for key in ("and", "or")
                  for w in spec.connectors.get(key, ())}
         said = set(re.findall(r"[\w'’]+", text.lower()))
-        lo, hi = clocks[0][0].span
-        # fr "à 21h et le 6 juin": the clock read the 6 as its minutes
-        took_day = (hi < len(tokens) and tokens[hi].text in spec.months
-                    and sum(t.is_number for t in tokens[lo:hi]) > 1)
+        # it "alle 9 e l'8 giugno": the clock read the 8 as its minutes
+        took_day = any(
+            m.span[1] < len(tokens) and tokens[m.span[1]].text in spec.months
+            and sum(t.is_number for t in tokens[slice(*m.span)]) > 1
+            for m, _r in clocks)
         if not (took_day or said & range_words):
             parts = sorted(resolved, key=lambda part: part[0].span)
             group = parts[:1]
@@ -5426,9 +5427,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             kinds = set(map(_part_kind, group))
             if ("clock_time" in kinds and "period" not in kinds
                     and kinds & {"date", "weekday_ref"}):
-                dates, dayparts, weekdays, non_weekday_dates = (
+                clocks, dates, dayparts, weekdays, non_weekday_dates = (
                     [part for part in found if part in group] for found in
-                    (dates, dayparts, weekdays, non_weekday_dates))
+                    (clocks, dates, dayparts, weekdays, non_weekday_dates))
 
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1
