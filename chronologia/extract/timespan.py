@@ -1929,6 +1929,16 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         following=following, holding=holding,
                         shared_day=shared_day, ends_day=ends_day,
                         hour_24=hour_24, dates_end_only=dates_end_only)
+            # "завтра по проекту в 6": "по" is also "about", so words that it
+            # governs and a clock with its own "at" behind them end no range
+            if got is not None and not led and conn_words in spec.zone_words:
+                first = min(got[4].pieces)[0]
+                read = [t for t in right_tok if t.char_start >= first]
+                if len(read) < len(right_tok) \
+                        and read[0].text in spec.connectors.get("at", ()) \
+                        and got[4].span.end - got[4].span.start < timedelta(days=1) \
+                        and not _is_day_word(read[1], spec):
+                    got = None
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
@@ -5253,6 +5263,18 @@ def _part_kind(part):
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
 
+def _closes_clause(tokens, i, spec) -> bool:
+    """No new clause starts at token ``i``: the text ends, punctuation or a
+    preposition stands there.  A preposition that is also an article or a verb
+    can open the next clause: es "el jefe viaja", fr "a l'air chargée"."""
+    words = spec.connectors
+    return (i == len(tokens) or tokens[i].break_before
+            or (any(tokens[i].text in words.get(k, ())
+                    for k in ("on", "in", "at"))
+                and not any(tokens[i].text in words.get(k, ())
+                            for k in ("article", "clause_opener"))))
+
+
 def _compose(resolved, engine, tokens, anchor=None, text=None,
              endpoint=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
@@ -5824,11 +5846,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                          | _composition_glue(day_match, off_match))
     else:
         rep, res = min(resolved, key=lambda mr: mr[0].span[0])
-    if len(clocks) == 1 and rep is clocks[0][0] and not endpoint:
-        # "at 10 next week" names no day for the clock, and the clock of the
-        # anchor's day is not in that week: the week is read and the clock is
-        # left over, as in "next week at 10".  A word after the week can make
-        # it a part of the next clause: "at 10 next week we travel".
+    if ([m for m, _r in (clocks or dayparts)] == [rep] and not endpoint
+            and not _names_part_of_today(tokens[:rep.span[1]], spec)):
+        # "at 10 next week" and "in the morning next week" name no day, and
+        # the hour of the anchor's day is not in that week: the week is read
+        # and the hour is left over, as in "next week at 10".  A word after
+        # the week can make it a part of the next clause: "at 10 next week we
+        # travel".
         at = res.value.start.replace(tzinfo=None)
         period = next(
             ((m, r) for m, r in resolved
@@ -5836,10 +5860,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
              and r.value.end - r.value.start > _ONE_DAY_FRAME
              and not r.value.start <= at < r.value.end
              and _beside(rep, m, ("on", "in", "at", "article"))
-             and (tokens[m.span[1]].break_before if m.span[1] < len(tokens)
+             and (_closes_clause(tokens, m.span[1], spec)
+                  if m.span[1] < len(tokens)
                   else not _clause_goes_on.get())), None)
         if period is not None:
-            glue_consumed = _composition_glue(rep, period[0])
+            glue_consumed = set(range(rep.span[1], period[0].span[0]))
             rep, res = period
     res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep
