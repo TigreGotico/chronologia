@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_left
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
@@ -1320,32 +1321,39 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
     joined, starts = set(), []
     for at in range(len(tokens)):
         k = _match_conn_at(tokens, at, leads)
-        hour = next((t for t in tokens[at + k:] if t.text not in fill), None)
-        if k and hour and tokens[at].char_start is not None \
+        hour = k and next((t for t in tokens[at + k:] if t.text not in fill),
+                          None)
+        if hour and tokens[at].char_start is not None \
                 and hour.char_start is not None \
                 and (hour.is_number or hour.text in spec.clock_landmarks):
             starts.append((at, hour))
+    written = [t for t in raw if None not in (t.char_start, t.char_end)]
+    begins = [t.char_start for t in written]
+    out, past = list(out), 0        # ``past``: the mentions before the word
     for n, (at, hour) in enumerate(starts):
-        before = [m for m in out if m[0][1] <= at]
-        behind = [m for m in out if m[0][1] > at]
-        if behind and behind[0][0][0] < at:
+        while past < len(out) and out[past][0][1] <= at:
+            past += 1
+        if past < len(out) and out[past][0][0] < at:
             continue        # the word is inside a mention
         # the mention that touches the range is read with it
-        near = before.pop() if before and before[-1][0][1] == at else None
-        if not near and not behind:
+        near = out[past - 1] if past and out[past - 1][0][1] == at else None
+        if not near and past == len(out):
             continue
-        lo = before[-1][0][1] if before else 0
-        joint = [t.text for t in tokens[lo:near[0][0]]] \
-            if near and before else None
+        before = out[past - 2] if near and past > 1 else None
+        joint = [t.text for t in tokens[before[0][1]:near[0][0]]] \
+            if before else None
         if joint in to or joint in ands and any(
-                _match_conn_at(tokens, before[-1][0][0] - len(w), [w])
+                _match_conn_at(tokens, before[0][0] - len(w), [w])
                 for w in _conn_surfaces(spec, "between", _RANGE_BETWEEN)):
             continue        # "from monday to friday from 9 to 5"
         hi = len(tokens)
         if n + 1 < len(starts):
             hi = starts[n + 1][0]
             # "8 to 10 and friday from 2 to 4": friday goes with the next range
-            ahead = next((m[0][0] for m in behind if m[0][1] == hi), hi)
+            q = past
+            while q < len(out) and out[q][0][1] < hi:
+                q += 1
+            ahead = out[q][0][0] if q < len(out) and out[q][0][1] == hi else hi
             while tokens[ahead - 1].text in fill:
                 ahead -= 1
             if [tokens[ahead - 1].text] in ands:
@@ -1354,9 +1362,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         cs, ce = tokens[begin].char_start, tokens[hi - 1].char_end
         if cs is None or ce is None:
             continue
-        words = tuple(t for t in raw if t.char_start is not None
-                      and t.char_end is not None
-                      and cs <= t.char_start and t.char_end <= ce)
+        words = tuple(
+            t for t in written[bisect_left(begins, cs):bisect_left(begins, ce)]
+            if t.char_end <= ce)
         got = _extract_range(text, words, engine, anchor)
         if got is None or not all(_is_sub_day(b.span) for b in got[3:5]) \
                 or got[2][0] > hour.char_start:
@@ -1373,7 +1381,11 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         end = hi
         while (tokens[end - 1].char_start or 0) >= last:
             end -= 1
-        held = [m for m in out if m[0][0] < end and m[0][1] > begin]
+        first_held = past - 1 if near and begin < at else past
+        stop = first_held
+        while stop < len(out) and out[stop][0][0] < end:
+            stop += 1
+        held = out[first_held:stop]
         if not held or held[-1][0][1] > end:
             continue
         (to_lo, _), clock, _ = held[-1]
@@ -1385,9 +1397,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 and clock.end.time() != got[0].end.time()):
             continue
         joined.add((begin, end))
-        out = sorted([m for m in out if m not in held]
-                     + [((begin, end), got[0], min(m[2] for m in held))],
-                     key=lambda m: m[0][0])
+        out[first_held:stop] = [
+            ((begin, end), got[0], min(m[2] for m in held))]
+        past = first_held
     return out, joined
 
 
