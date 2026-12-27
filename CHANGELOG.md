@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.84.33a1](https://github.com/TigreGotico/chronologia/tree/0.84.33a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.32a1...0.84.33a1)
+
+**Merged pull requests:**
+
+- fix: "14-täglich" is every two weeks, not every day [\#2260](https://github.com/TigreGotico/chronologia/pull/2260) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.32a1](https://github.com/TigreGotico/chronologia/tree/0.84.32a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.31a1...0.84.32a1)
+
+**Merged pull requests:**
+
+- fix\(fr\): read "à 9h le 5 juin" on its day [\#2247](https://github.com/TigreGotico/chronologia/pull/2247) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.31a1](https://github.com/TigreGotico/chronologia/tree/0.84.31a1) (2026-12-27)
 
@@ -564,7 +576,6 @@
 **Merged pull requests:**
 
 - feat: written dates, clock times and lengths for a screen [\#2036](https://github.com/TigreGotico/chronologia/pull/2036) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: day labels, "mar" before a year and an article before a day [\#1931](https://github.com/TigreGotico/chronologia/pull/1931) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.74.5a1](https://github.com/TigreGotico/chronologia/tree/0.74.5a1) (2026-12-25)
 
