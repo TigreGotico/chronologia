@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.14a1](https://github.com/TigreGotico/chronologia/tree/0.84.14a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.13a1...0.84.14a1)
+
+**Merged pull requests:**
+
+- fix: read "monday to friday from 9 to 5" as those five days [\#2200](https://github.com/TigreGotico/chronologia/pull/2200) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.12a1...0.84.13a1)
@@ -719,10 +727,6 @@
 ## [0.63.1a2](https://github.com/TigreGotico/chronologia/tree/0.63.1a2) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.1a1...0.63.1a2)
-
-**Merged pull requests:**
-
-- test: score benchmark rows that name two dates [\#1893](https://github.com/TigreGotico/chronologia/pull/1893) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.63.1a1](https://github.com/TigreGotico/chronologia/tree/0.63.1a1) (2026-12-15)
 
