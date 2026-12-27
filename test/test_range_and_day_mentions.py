@@ -55,6 +55,8 @@ ONE_RANGE = [
     ("da", "i morgen fra 8 til 10", clock(2, 8, 10)),
     ("es", "la jornada de vacunación va de una a cinco de la tarde mañana",
      clock(2, 13, 17)),
+    ("en", "tomorrow evening from 8 to 10", clock(2, 20, 22)),
+    ("en", "from 8 to 10 tomorrow evening", clock(2, 20, 22)),
     ("en", "from 7 to 9 pm on friday", clock(5, 19, 21)),
     ("it", "dalle 7 alle 9 di sera venerdì", clock(5, 19, 21)),
     ("sv", "från 7 till 9 på kvällen på fredag", clock(5, 19, 21)),
@@ -130,3 +132,10 @@ def test_the_mention_holds_the_words_of_the_range_and_the_day():
 ])
 def test_numbers_that_are_no_clock_leave_the_day(lang, text, spans, hour):
     assert mentions(text, lang, hour) == spans
+
+
+@pytest.mark.parametrize("hour", [9, 14])
+def test_words_before_the_range_give_the_half_of_the_day(hour):
+    """No span of the whole range, but no range in the night either."""
+    text = "esta tarde de les cuatro a les siete"
+    assert mentions(text, "ast", hour) == [clock(1, 19, 19)]

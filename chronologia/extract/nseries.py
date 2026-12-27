@@ -1376,8 +1376,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         held = [m for m in out if m[0][0] < end and m[0][1] > begin]
         if not held or held[-1][0][1] > end:
             continue
-        clock = held[-1][1]
-        if begin == at and (
+        (to_lo, _), clock, _ = held[-1]
+        if begin == at and tokens[to_lo].char_start > hour.char_start and (
                 # both hours are mentions: the pair is read as one below
                 tokens[held[0][0][0]].char_start <= hour.char_start
                 # words before the range give the end hour its half of the day
