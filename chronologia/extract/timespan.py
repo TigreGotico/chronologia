@@ -2724,6 +2724,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 for side in (left_tok, right_tok))):
         return None
     borrow = _borrowable_meridiem(right_tok, spec)
+    # "from 7 to 9 pm on friday", but not "from 8 on friday to 10 pm on sunday"
+    if borrow is None and not _names_day(left_tok, spec):
+        borrow = _meridiem_of_hour(right_tok, spec)
     bare = _is_bare_pair(left_tok, right_tok, spec)
     rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare)
     if not rights:
@@ -4453,12 +4456,11 @@ def _bare_weekday_endpoint(sub, engine, anchor, backward=False):
 def _borrowable_meridiem(sub, spec):
     """The meridiem a bare left endpoint borrows from the right slice.
 
-    The one right behind its hour ("9 pm on friday"), else the one ending the
-    slice, else the one ending its first clause: in "six this afternoon, so
-    plan ..." the clause after the comma is not part of the endpoint, and
-    neither is what "and" adds.
+    The one ending the slice, else the one ending its first clause: in
+    "six this afternoon, so plan ..." the clause after the comma is not part
+    of the endpoint, and neither is what "and" adds: "4 pm and friday".
     """
-    merid = _meridiem_of_hour(sub, spec) or _trailing_meridiem(sub, spec)
+    merid = _trailing_meridiem(sub, spec)
     if merid is None:
         joins = spec.connectors.get("and", ())
         cut = next((i for i, t in enumerate(sub)
