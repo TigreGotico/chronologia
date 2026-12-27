@@ -41,6 +41,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_directional_range,
                                           _is_sub_day,
                                           _is_whole_duration,
+                                          _closes_clause_of,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
@@ -1122,7 +1123,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters = _cluster_resolved(resolved, tokens, engine.spec, text)
+    clusters = _join_days_apart(
+        _cluster_resolved(resolved, tokens, engine.spec, text), tokens,
+        engine.spec,
+        lambda start, end: extract_timespan(text[start:end], lang, anchor,
+                                            scale=scale, refuse=refuse))
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
@@ -1517,6 +1522,30 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
         else:
             clusters.append([nxt])
     return clusters
+
+
+def _join_days_apart(clusters, tokens, spec, read_span):
+    """Join each day with the clock that closes its clause, as the single-span
+    composer does: "tomorrow | i have a meeting | at 6 pm"."""
+    joined = clusters[:1]
+    for cluster in clusters[1:]:
+        day, clock, rest = joined[-1], cluster[0][0], cluster[1:]
+        day_end = max(m.span[1] for m, _r in day)
+        start = tokens[day[0][0].span[0]].char_start
+        end = tokens[clock.span[1] - 1].char_end
+        if (clock.construction == "clock_time"
+                and all(m.construction != "clock_time" for m, _r in day)
+                # "at 6 pm, friday ...": friday is of the next clause
+                and (not rest or tokens[rest[0][0].span[0]].break_before)
+                and start is not None and end is not None
+                and _closes_clause_of(tokens, day_end, *clock.span, spec)):
+            got = read_span(start, end)
+            if got is not None and _is_sub_day(got.span):
+                joined[-1] = day + cluster[:1]
+                cluster = rest
+        if cluster:
+            joined.append(cluster)
+    return joined
 
 
 # --------------------------------------------------------------------------

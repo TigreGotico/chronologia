@@ -1,0 +1,90 @@
+"""``extract_timespans`` gives one mention for a day and the clock that closes
+its clause, as ``extract_timespan`` does: "tomorrow I have a meeting at 6 pm".
+
+Said on Tuesday 27 June 2017.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+HOURS = (9, 14, 22)
+MINUTE = timedelta(minutes=1)
+DAY = timedelta(days=1)
+
+
+def mentions(text, lang, hour):
+    return [(m.span.start_datetime, m.span.end_datetime) for m in
+            extract_timespans(text, lang, datetime(2017, 6, 27, hour, 4))]
+
+
+def clock(month, day, hour):
+    start = datetime(2017, month, day, hour)
+    return start, start + MINUTE
+
+
+def whole(month, day):
+    start = datetime(2017, month, day)
+    return start, start + DAY
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang, text, value", [
+    ("en", "tomorrow i have a meeting at 6 pm", (6, 28, 18)),
+    ("en", "tomorrow, we have a party at 6 pm", (6, 28, 18)),
+    ("en", "on friday the shop opens at 9 am", (6, 30, 9)),
+    ("en", "on july 5 we have a party at 6 pm", (7, 5, 18)),
+    ("en", "tomorrow evening we have a party at 7", (6, 28, 19)),
+    ("en", "tonight we eat at 8", (6, 27, 20)),
+    ("en", "yesterday he worked at 9", (6, 26, 9)),
+    ("en", "call mom tomorrow, the shop opens at 9 am", (6, 28, 9)),
+    ("es", "reunión mañana en la oficina a las 6 de la tarde", (6, 28, 18)),
+    ("es", "recuérdame mañana llamar a mamá a las 5 de la tarde",
+     (6, 28, 17)),
+    ("de", "Meeting morgen im Büro um 14 Uhr", (6, 28, 14)),
+    ("fr", "demain on se retrouve à 21 heures", (6, 28, 21)),
+    ("nl", "vergadering morgen op kantoor om 14 uur", (6, 28, 14)),
+    ("pt", "reunião amanhã no escritório às 14 horas", (6, 28, 14)),
+    ("it", "riunione domani in ufficio alle 14", (6, 28, 14)),
+    ("pl", "spotkanie jutro w biurze o 14", (6, 28, 14)),
+    ("ru", "встреча завтра в офисе в 18:00", (6, 28, 18)),
+    ("uk", "зустріч завтра в офісі о 18:00", (6, 28, 18)),
+])
+def test_one_mention_as_extract_timespan(lang, text, value, hour):
+    assert mentions(text, lang, hour) == [clock(*value)]
+    span = extract_timespan(text, lang, datetime(2017, 6, 27, hour, 4)).span
+    assert (span.start_datetime, span.end_datetime) == clock(*value)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text, values", [
+    ("tomorrow i have a meeting at 6 pm, friday i have dinner at 8 pm",
+     [clock(6, 28, 18), clock(6, 30, 20)]),
+    ("tomorrow we meet at 9 am, and friday we meet at 5 pm",
+     [clock(6, 28, 9), clock(6, 30, 17)]),
+    ("tomorrow i work, friday i have dinner at 8 pm",
+     [whole(6, 28), clock(6, 30, 20)]),
+    ("tomorrow i have a meeting at 6 pm, friday",
+     [clock(6, 28, 18), whole(6, 30)]),
+    ("tomorrow at 9 am and friday at 5 pm",
+     [clock(6, 28, 9), clock(6, 30, 17)]),
+])
+def test_each_clause_keeps_its_day(text, values, hour):
+    assert mentions(text, "en", hour) == values
+
+
+@pytest.mark.parametrize("text, day", [
+    ("Monday he said at 3 o'clock he left", whole(7, 3)),
+    ("i saw him on monday and call at 9 am", whole(7, 3)),
+])
+def test_a_clock_of_another_clause_stays_apart(text, day):
+    got = mentions(text, "en", 9)
+    assert len(got) == 2
+    assert got[0] == day
+
+
+def test_the_mention_covers_the_words_between():
+    text = "tomorrow I have a meeting at 6 pm"
+    mention, = extract_timespans(text, "en", datetime(2017, 6, 27, 9, 4))
+    assert mention.text == text
