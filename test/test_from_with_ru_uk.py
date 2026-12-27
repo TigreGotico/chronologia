@@ -164,6 +164,7 @@ def test_a_count_of_days_from_a_weekday_still_adds(lang, text, start):
     ("vacances de juliol del meu fill", (2017, 7, 1), (2017, 8, 1)),
     ("reunió de juny de la junta", (2017, 6, 1), (2017, 7, 1)),
     ("des de gener de 2018", (2018, 1, 1), (2018, 2, 1)),
+    ("des del 3 fins al 5 de març", (2018, 3, 3), (2018, 3, 6)),
 ])
 def test_catalan_since_is_no_december(text, start, end):
     span = _span(text, "ca").span
