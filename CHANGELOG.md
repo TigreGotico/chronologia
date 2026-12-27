@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.84.35a1](https://github.com/TigreGotico/chronologia/tree/0.84.35a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.34a1...0.84.35a1)
+
+**Merged pull requests:**
+
+- fix: read the part of the day behind the clock of a rule: "every friday at 11 at night" [\#2279](https://github.com/TigreGotico/chronologia/pull/2279) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(en, sv, da, nb, nn, de\): "until and including friday" and "till och med fredag" are bounds [\#2276](https://github.com/TigreGotico/chronologia/pull/2276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.34a1](https://github.com/TigreGotico/chronologia/tree/0.84.34a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.33a1...0.84.34a1)
@@ -733,11 +742,6 @@
 ## [0.67.1a2](https://github.com/TigreGotico/chronologia/tree/0.67.1a2) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.1a1...0.67.1a2)
-
-**Merged pull requests:**
-
-- test: a gate that shows each changed reading by language [\#1936](https://github.com/TigreGotico/chronologia/pull/1936) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- ci: test two Python versions on a pull request, four once a day [\#1933](https://github.com/TigreGotico/chronologia/pull/1933) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.1a1](https://github.com/TigreGotico/chronologia/tree/0.67.1a1) (2026-12-23)
 
