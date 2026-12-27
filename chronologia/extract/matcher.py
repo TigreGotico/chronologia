@@ -68,6 +68,14 @@ def _calendar_for_surface(spec: LangSpec, surface: str):
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
+def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
+    """Whether a number is said as an hour: uk "шостої" agrees with "година",
+    and "шостого" ranks a day."""
+    # "дев'яту" is two tokens, so only its mention has the word
+    said = token.spelled or (token.mention.text if token.mention else "")
+    return said.lower().endswith(tuple(spec.hour_endings))
+
+
 @dataclass(frozen=True)
 class MatchCandidate:
     match: Match
@@ -1803,9 +1811,7 @@ class ConstructionMatcher:
         if start and (tokens[start - 1].text in spec.clock_fractions
                       or spec.units.get(tokens[start - 1].text) == "minute"):
             return False
-        # "дев'яту" is two tokens, so only its mention has the word
-        said = token.spelled or (token.mention.text if token.mention else "")
-        if said.lower().endswith(tuple(spec.hour_endings)):
+        if is_ordinal_hour(token, spec):
             return True
         # "на 3 дня" is three days; "к 3 дня" is 15:00, "к 3 дням" is days
         return not token.ordinal and not (

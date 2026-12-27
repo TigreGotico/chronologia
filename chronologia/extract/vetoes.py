@@ -6,7 +6,8 @@ import re
 from contextvars import ContextVar
 from typing import Optional
 
-from chronologia.extract.matcher import follows_place_noun, is_date_part
+from chronologia.extract.matcher import (follows_place_noun, is_date_part,
+                                         is_ordinal_hour)
 from chronologia.extract.anchored import marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
@@ -1655,6 +1656,25 @@ def part_of_day_clock(tokens, match, spec) -> bool:
                         for t in tokens[match.span[0]:match.span[0] + 2])))
 
 
+def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
+    """ru "6 вечера" with no "в" is a clock only where a range starts or ends:
+    "осталось 3 дня" is three days.  Behind "до" that count is "3 дней", but
+    "до 1 дня" is up to one day.  "С 1 до 3 дня", where the 1 borrows the word,
+    starts at 13:00, and "с 10 до 12 дня" at 10:00."""
+    if (not spec.counted_meridiems or match.construction != "clock_time"
+            or "MERIDIEM" not in match.slots):
+        return False
+    b = match.span[0]
+    hour, part = tokens[b], tokens[b + 1]
+    if not hour.is_number or part.text not in spec.meridiems:
+        return False
+    if not ends_range or hour.ordinal and not is_ordinal_hour(hour, spec):
+        return True
+    return spec.units.get(part.text) == "day" and (
+        hour.value == 1 and part.char_start is not None
+        or 7 <= hour.value <= 11)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1690,6 +1710,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (not endpoint and _homograph_veto(tokens, match, spec))
             # "с понедельника до пятницы на 7 утра" does not end at 7
             or (endpoint and part_of_day_clock(tokens, match, spec))
+            or _bare_part_of_day_veto(tokens, match, spec,
+                                      endpoint and match.span[0] == 0)
             or _interjection_weekday_veto(tokens, match, spec)
             or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)

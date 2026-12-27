@@ -42,7 +42,7 @@ from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
                                          _connector_span,
                                          alarm_marker_span, follows_place_noun,
-                                         is_date_part,
+                                         is_date_part, is_ordinal_hour,
                                          is_alarm_bare_range,
                                          joins_no_hours,
                                          week_idiom_state)
@@ -580,8 +580,10 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
                 return p, k
-        if _dash_between(tokens, p, text):        # dash gap, right is tokens[p:]
-            return p, 0
+        # ru "2-3 дня" is two or three days
+        if _dash_between(tokens, p, text) and not (
+                p + 1 < n and tokens[p + 1].text in spec.counted_meridiems):
+            return p, 0                           # right is tokens[p:]
     return None
 
 
@@ -2369,7 +2371,7 @@ def _meridiem_surfaces(spec, bare):
     sign of a clock can be a count (pl "od 10 do 12 stron"), so there only a
     night phrase gives way: hr "od 9 do 5" ends "popodne"."""
     nights = (spec.connectors.get("night_phrase", ()) if bare
-              else spec.night_meridiems)
+              else spec.night_meridiems | spec.am_night_meridiems)
 
     def pick(offset):
         forms = sorted((s for s, off in spec.meridiems.items() if off == offset),
@@ -2464,6 +2466,9 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
         am, pm = _meridiem_surfaces(spec, bare)
         order = [s for s in (borrow, am, pm) if s is not None]
+        # ru "громкость с 10 до 20" and "с 5 друзьями до 6 вечера" have no hour
+        if spec.counted_meridiems and (bare or pos + 1 < len(sub)):
+            order = []
         hour = int(sub[pos].value) % 12
         seen = set()
         for surf in order:
@@ -2501,12 +2506,14 @@ def _cardinals_folded(sub, spec, text):
 
     The range slices come from the pre-fold stream.  A slice whose fold makes
     an ordinal ("fifth") stays as it is: an ordinal is no hour, except before
-    a night phrase (sk "druhej v noci").
+    a night phrase (sk "druhej v noci") and in the form of the hour (uk
+    "шостої").
     """
     folded = fold_tokens(tuple(sub), spec, text)
     nights = spec.connectors.get("night_phrase", ())
     behind = [t.text for t in folded[1:]] + [""]
     return tuple(sub) if any(t.ordinal and word not in nights
+                             and not is_ordinal_hour(t, spec)
                              for t, word in zip(folded, behind)) else folded
 
 
@@ -2728,8 +2735,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # :func:`extract_duration`.  A genuine clock range never carries a duration
     # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
     # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
+    # ru "с 10 до 12 дня" is 12:00, because "to 12 days" has "дней".
     units = ((set(spec.units) | set(spec.singular_units))
-             - spec.connectors.get("minute_noun", frozenset()))
+             - spec.connectors.get("minute_noun", frozenset())
+             - spec.counted_meridiems)
     # The hour word before the number opens a clock: it "dalle ore 9".
     hours = spec.connectors.get("oclock", ())
     for side in (left_tok, right_tok):
@@ -2922,7 +2931,7 @@ def _bare_numeral(text, sub, engine, anchor):
     return None
 
 
-def _shared_context(bare, donor):
+def _shared_context(bare, donor, spec):
     """``donor``'s slice with its numeral swapped for the ``bare`` endpoint's.
 
     Naming the month once for a pair of days is the *default* written form of
@@ -2952,10 +2961,16 @@ def _shared_context(bare, donor):
     lent tokens are synthesised without a character extent, because they belong
     to the *other* endpoint's stretch of the utterance and must never be billed
     to this one's remainder.
+
+    A part of the day that is also a counted noun lends nothing: ru "с 5
+    друзьями до 6 вечера" has no "5 вечера".
     """
     days = [i for i, t in enumerate(donor)
             if t.is_number and t.value is not None and t.value < 100]
     if len(days) != 1 or len(donor) < 2:
+        return None
+    if spec.counted_meridiems and any(t.text in spec.meridiems
+                                      for t in donor[days[0] + 1:days[0] + 2]):
         return None
     # a word donor token (the month, its "de"/"of" glue) is re-synthesised from
     # its text so it re-folds cleanly; a *number* donor token -- the trailing
@@ -3186,13 +3201,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     shared_left = shared_right = False
     if bare_left is not None and bare_right is None \
             and not _labelled_day_keeps_own(left_tok, right_tok, right, spec):
-        shared = _shared_context(bare_left, right_tok)
+        shared = _shared_context(bare_left, right_tok, spec)
         if shared is not None:
             left = borrowed(shared, left_tok) or left
             shared_left = True
     elif bare_right is not None and bare_left is None \
             and not _labelled_day_keeps_own(right_tok, left_tok, left, spec):
-        shared = _shared_context(bare_right, left_tok)
+        shared = _shared_context(bare_right, left_tok, spec)
         if shared is not None:
             right = borrowed(shared, right_tok) or right
             shared_right = True
