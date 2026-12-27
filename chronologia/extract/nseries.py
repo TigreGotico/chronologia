@@ -1270,8 +1270,10 @@ def _merge_ranges(out, tokens, text, engine, anchor):
     merged = []
     i = 0
     while i < len(out):
-        if i + 1 < len(out) and not clocks.intersection(
-                m[0] for m in out[i:i + 2]):
+        # a range that has its day is complete; one without a day can take
+        # the day before it ("tomorrow i have a meeting from 6 to 8 pm")
+        if i + 1 < len(out) and out[i][0] not in clocks \
+                and not clocks.get(out[i + 1][0]):
             (a_lo, a_hi), _, a_conf = out[i]
             (b_lo, b_hi), _, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
@@ -1300,8 +1302,7 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                     conf = min(a_conf, b_conf)
                     # "on friday | the shop is open | from 9 am to 6 pm"
                     day_cs = (tokens[merged[-1][0][0]].char_start
-                              if merged and _is_sub_day(got[0])
-                              and merged[-1][0] not in clocks else None)
+                              if merged and _is_sub_day(got[0]) else None)
                     if day_cs is not None:
                         # the words before the day can exclude it
                         front = (tokens[merged[-2][0][1]].char_start or 0
@@ -1309,7 +1310,9 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                         dated = _extract_range(text, _slice(front, ce),
                                                engine, anchor)
                         # the same clocks, and not another range of the text
+                        # (fr "lundi de 9h à 11h et mardi de 14h à 16h")
                         if (dated is not None and dated[2][0] <= day_cs
+                                and dated[2][1] >= got[2][1]
                                 and dated[0].end - dated[0].start
                                 == got[0].end - got[0].start):
                             got, (lead_lo, _), conf = (
@@ -1325,7 +1328,8 @@ def _merge_ranges(out, tokens, text, engine, anchor):
 
 def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
     """Join each "from 8 to 10" with the mentions that it holds or touches;
-    return the mentions, and the extents of the joined ones.
+    return the mentions, and for the extent of each joined one whether the
+    range has a day.
 
     A bare hour is no mention, so "from 8 to 10 tomorrow" arrives as "tomorrow".
     The range reader gets the words of the clause: the word in front and the
@@ -1341,7 +1345,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             for w in spec.connectors.get(key, ())}
     to = _conn_surfaces(spec, "to", _RANGE_TO)
     ands = _conn_surfaces(spec, "and", _RANGE_AND)
-    joined, starts = set(), []
+    joined, starts = {}, []
     for at in range(len(tokens)):
         k = _match_conn_at(tokens, at, leads)
         hour = k and next((t for t in tokens[at + k:] if t.text not in fill),
@@ -1430,7 +1434,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 or clock.end - clock.start == timedelta(minutes=1)
                 and clock.end.time() != got[0].end.time()):
             continue
-        joined.add((begin, end))
+        joined[begin, end] = not all(_is_sub_day(m[1]) for m in held)
         out[first_held:stop] = [
             ((begin, end), got[0], min(m[2] for m in held))]
         past = first_held

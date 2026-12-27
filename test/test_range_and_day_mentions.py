@@ -114,6 +114,8 @@ def test_the_range_is_one_mention_on_its_day(lang, text, span, hour):
      [clock(1, 9, 12), clock(2, 2, 5)]),
     ("fr", "ouvert de 9h à 12h mercredi, de 14h à 17h jeudi",
      [clock(3, 9, 12), clock(4, 14, 17)]),
+    ("fr", "demain de 8h à 10h et vendredi de 14h à 16h",
+     [clock(2, 8, 10), clock(5, 14, 16)]),
     # the day behind the comma is not the day of the range before it
     ("en", "closed from 9 to 12, tomorrow from 2 to 4", [clock(2, 2, 4)]),
 ])
@@ -127,8 +129,12 @@ def test_the_range_takes_one_of_two_days():
         day(1), clock(2, 8, 10)]
 
 
-def test_a_range_without_a_day_leaves_the_dated_range_before_it():
-    text = "from 9 to 12 on thursday, from 2 pm to 5 pm"
+@pytest.mark.parametrize("text", [
+    "from 9 to 12 on thursday, from 2 to 5 pm",
+    "from 9 to 12 on thursday i work, from 2 pm to 5 pm",
+    "from 9 to 12 on thursday i work, from 2 pm to 5 pm i rest",
+])
+def test_a_range_without_a_day_leaves_the_dated_range_before_it(text):
     assert mentions(text, "en", 9) == [clock(4, 9, 12), clock(1, 14, 17)]
 
 
