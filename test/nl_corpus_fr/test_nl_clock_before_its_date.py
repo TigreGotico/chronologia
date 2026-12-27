@@ -36,6 +36,13 @@ def _read(text):
     ("le lundi à 18h", _june(1, 18), ""),
     ("le 6 juin à 18h", _june(6, 18), ""),
     ("à 20h du 5 juin", _june(5, 20), ""),
+    ("à 9:30 le 6 juin", _june(6, 9, 30), ""),
+    ("train à 9h le 5 juin, retour le 7 juin", _june(5, 9), "train retour le 7 juin"),
+    ("rendez-vous à 9h le 5 juin ou lundi", _june(5, 9), "rendez-vous ou lundi"),
+    ("rappelle-moi à 9h le 5 juin que marie arrive demain", _june(5, 9),
+     "rappelle-moi que marie arrive demain"),
+    ("train à 8h le 5 juin et retour à 18h le 7 juin", _june(5, 8),
+     "train et retour à 18h le 7 juin"),
 ])
 def test_a_clock_joins_the_date_after_it(text, start, rest):
     assert _read(text) == (start, start + timedelta(minutes=1), rest)
