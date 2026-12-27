@@ -1861,9 +1861,22 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         if got is not None:
             return got
 
+    def names_company(at, k):
+        """Whether the lead means "with": ru "созвон с Петей завтра в 10 до 11"
+        has words between "с" and the start of the range."""
+        split = _first_to_split(tokens, at + k, to_surf, text, spec)
+        if split is None or not all(t.text in spec.connectors.get("with", ())
+                                    for t in tokens[at:at + k]):
+            return False
+        start = endpoint(tokens[at + k:split[0]])
+        return (start is not None
+                and start[4][0] > tokens[at + k].char_start)
+
     # -- from A to B -------------------------------------------------------
     at_from = _lead_at(tokens, from_surf, spec)
     at_between = _lead_at(tokens, between_surf, spec)
+    if at_from is not None and names_company(*at_from):
+        at_from = None
     # a "between" lead binds this branch too when the split below lands on a
     # lead-required "to" surface licensed only after a from/between lead (see
     # ``lead_only_to`` -- Hebrew's proclitic ל־ after בין, "בין ... ל...").
@@ -5998,7 +6011,7 @@ _FRONTED_GAP = 16
 
 #: Connector keys that join two distinct references.
 _SEPARATOR_KEYS = frozenset({"and", "or", "to", "from", "between", "until",
-                             "since"})
+                             "since", "with"})
 
 
 def _is_zone_abbreviation(token):
