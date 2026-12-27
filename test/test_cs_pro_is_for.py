@@ -30,6 +30,7 @@ def spans(text, hour):
     "knihovna pro 300 dětí",
     "dárek pro 1 z vás",
     "dárek pro 5. třídu",
+    "5 pro a 3 proti",
 ])
 def test_for_is_no_date(text, hour):
     assert spans(text, hour) == ([], [])
@@ -54,3 +55,34 @@ def test_the_date_beside_it_is_the_only_one(text, start, end, hour):
 def test_the_month_after_its_day(text, hour):
     span = datetime(2026, 12, 5), datetime(2026, 12, 6)
     assert spans(text, hour) == ([span], [span])
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text", [
+    "24 pro 2026", "24-pro-2026", "24/pro/2026", "24-pro", "24/pro",
+    "čtvrtek 24 pro 2026"])
+def test_a_day_without_its_period(text, hour):
+    span = datetime(2026, 12, 24), datetime(2026, 12, 25)
+    assert spans(text, hour) == ([span], [span])
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text", [
+    "stůl v 5 pro 2 osoby", "vstupenky za 24 pro 200 lidí",
+    "v 5 - pro 2 osoby"])
+def test_a_plain_number_before_for_is_no_day(text, hour):
+    one, all_of_them = spans(text, hour)
+    assert all(start.month != 12 for start, _ in one + all_of_them)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2291")
+@pytest.mark.parametrize("text,days", [
+    ("schůzka 5. pro Petra", [(6, 5)]),
+    ("budík na 7. pro děti", [(6, 7)]),
+    ("5. 6. pro Petra", [(6, 5)]),
+    ("plán pro 5. a 6. pro", [(12, 5), (12, 6)]),
+])
+def test_for_behind_an_ordinal(text, days):
+    _, all_of_them = spans(text, 9)
+    assert [(start.month, start.day) for start, _ in all_of_them] == days
