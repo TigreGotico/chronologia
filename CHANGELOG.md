@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.39a1](https://github.com/TigreGotico/chronologia/tree/0.84.39a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.38a1...0.84.39a1)
+
+**Merged pull requests:**
+
+- fix\(cs\): "pro" is "for", and December only right after the day [\#2287](https://github.com/TigreGotico/chronologia/pull/2287) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.38a1](https://github.com/TigreGotico/chronologia/tree/0.84.38a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.37a1...0.84.38a1)
+
+**Merged pull requests:**
+
+- fix: read "monday to friday in july" as July [\#2267](https://github.com/TigreGotico/chronologia/pull/2267) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.37a1](https://github.com/TigreGotico/chronologia/tree/0.84.37a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.36a1...0.84.37a1)
@@ -368,10 +384,6 @@
 ## [0.81.2a1](https://github.com/TigreGotico/chronologia/tree/0.81.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.1a1...0.81.2a1)
-
-**Merged pull requests:**
-
-- fix\(kab\): read more native date and duration forms [\#1948](https://github.com/TigreGotico/chronologia/pull/1948) ([athmanemokraoui](https://github.com/athmanemokraoui))
 
 ## [0.81.1a1](https://github.com/TigreGotico/chronologia/tree/0.81.1a1) (2026-12-26)
 
@@ -744,10 +756,6 @@
 ## [0.67.2a1](https://github.com/TigreGotico/chronologia/tree/0.67.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.1a3...0.67.2a1)
-
-**Merged pull requests:**
-
-- ci: run the coverage report once a day, on every core [\#1945](https://github.com/TigreGotico/chronologia/pull/1945) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.1a3](https://github.com/TigreGotico/chronologia/tree/0.67.1a3) (2026-12-23)
 
