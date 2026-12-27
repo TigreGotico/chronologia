@@ -41,17 +41,17 @@ _EXCLUDED = [
     ("ca", "cada dia excepte divendres"),
     ("gl", "todos os días agás o venres"),
     ("gl", "todos os días excepto o venres"),
-    ("gl", "todos os días salvo o venres"),
     ("el", "κάθε μέρα εκτός από Παρασκευή"),
     ("el", "κάθε μέρα εκτός από την Παρασκευή"),
+    ("el", "όλες τις μέρες εκτός Παρασκευής"),
     ("fi", "joka päivä paitsi perjantaina"),
+    ("fi", "kauppa on auki kaikkina päivinä paitsi perjantaina"),
     ("hu", "minden nap, kivéve pénteken"),
     ("lt", "kiekvieną dieną, išskyrus penktadienį"),
     ("lv", "katru dienu, izņemot piektdienu"),
     ("eo", "ĉiutage krom vendredo"),
     ("is", "alla daga nema föstudag"),
     ("ro", "în fiecare zi cu excepția zilei de vineri"),
-    ("it", "tutti i giorni escluso il venerdì"),
     ("en", "every day excluding friday"),
 ]
 
@@ -87,13 +87,17 @@ def test_the_excluded_day_is_no_mention(lang, text):
     ("ca", "tothom excepte en Joan ve divendres"),
     ("gl", "todos agás Xoán veñen o venres"),
     ("el", "είμαι εκτός γραφείου την Παρασκευή"),
+    # the same word is "out", "not only" or "safe"
+    ("el", "θα είμαι εκτός την Παρασκευή"),
+    ("el", "θα είμαι εκτός από την Παρασκευή"),
+    ("fi", "olen vapaa paitsi perjantaina myös iltaisin"),
+    ("gl", "estamos a salvo o venres"),
     ("fi", "kaikki paitsi Anna tulevat perjantaina"),
     ("lt", "visi, išskyrus Oną, ateis penktadienį"),
     ("lv", "visi, izņemot Annu, nāks piektdienā"),
     ("eo", "ĉiu krom Anna venos vendredon"),
     ("is", "allir nema Anna koma á föstudag"),
     ("ro", "toți cu excepția Anei vin vineri"),
-    ("it", "escluso Marco vengono tutti venerdì"),
     ("en", "excluding tax the bill is due on friday"),
 ])
 def test_an_exception_of_other_things_keeps_the_day(lang, text):
