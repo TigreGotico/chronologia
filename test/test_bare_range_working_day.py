@@ -1,0 +1,87 @@
+"""Two bare hours after "from", with a day beside them or alone.
+
+"Tomorrow from 9 to 5" is a working day in each language.  With any other word
+beside them, the two numbers can be a count: pl "od 10 do 12 stron" (10 to 12
+pages).  A clock end takes in its minute.  The day is Monday 1 June 2026.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+#: language, the range, tomorrow, on friday
+FRAMES = [
+    ("ar", "من {} إلى {}", "غدا", "يوم الجمعة"),
+    ("fa", "از {} تا {}", "فردا", "جمعه"),
+    ("ca", "de {} a {}", "demà", "divendres"),
+    ("fr", "de {} à {}", "demain", "vendredi"),
+    ("gl", "das {} ás {}", "mañá", "o venres"),
+    ("oc", "de {} a {}", "deman", "divendres"),
+    ("pl", "od {} do {}", "jutro", "w piątek"),
+    ("pt", "das {} às {}", "amanhã", "na sexta-feira"),
+    ("pt", "entre as {} e as {}", "amanhã", "na sexta-feira"),
+    ("sl", "od {} do {}", "jutri", "v petek"),
+    ("sq", "nga {} deri në {}", "nesër", "të premten"),
+    ("sv", "från {} till {}", "imorgon", "på fredag"),
+]
+
+
+def read(lang, text, hour):
+    found = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    return found and (found.span.start.datetime(), found.span.end.datetime(),
+                      found.remainder)
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("first,last,start,end", [
+    (9, 5, 9, 17), (10, 2, 10, 14), (8, 3, 8, 15), (9, 12, 9, 12)])
+@pytest.mark.parametrize("lang,span,tomorrow,friday", FRAMES,
+                         ids=[f"{f[0]}-{f[1][:5]}" for f in FRAMES])
+def test_with_a_day_it_is_in_the_working_day(
+        lang, span, tomorrow, friday, first, last, start, end, hour):
+    span = span.format(first, last)
+    rows = [(f"{tomorrow} {span}", 2), (f"{span} {tomorrow}", 2),
+            (f"{friday} {span}", 5), (f"{span} {friday}", 5)]
+    if lang == "gl":
+        del rows[1]     # "mañá" behind an hour is the morning
+    for text, day in rows:
+        assert read(lang, text, hour) == (
+            datetime(2026, 6, day, start), datetime(2026, 6, day, end, 1),
+            ""), text
+
+
+@pytest.mark.parametrize("lang,span,tomorrow,friday", FRAMES,
+                         ids=[f"{f[0]}-{f[1][:5]}" for f in FRAMES])
+def test_alone_it_is_the_next_working_day(lang, span, tomorrow, friday):
+    text = span.format(9, 5)
+    for hour, day in ((8, 1), (14, 2), (22, 2)):
+        assert read(lang, text, hour) == (
+            datetime(2026, 6, day, 9), datetime(2026, 6, day, 17, 1), "")
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("pl", "od 10 do 12 stron"),
+    ("pl", "strony od 10 do 12"),
+    ("sv", "från 10 till 12 kilo"),
+    ("sl", "od 10 do 12 strani"),
+    ("ar", "من 10 إلى 12 كتابا"),
+])
+def test_a_count_is_no_clock(lang, text, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    assert extract_timespan(text, lang, anchor) is None
+    assert extract_timespans(text, lang, anchor) == []
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("pl", "jutro od 10 do 12 stron"),
+    ("pl", "strony od 10 do 12 jutro"),
+    ("sv", "imorgon från 10 till 12 kilo"),
+    ("sl", "jutri od 10 do 12 strani"),
+    ("ar", "غدا من 10 إلى 12 كتابا"),
+])
+def test_a_count_leaves_the_day(lang, text, hour):
+    assert read(lang, text, hour)[:2] == (
+        datetime(2026, 6, 2), datetime(2026, 6, 3))
