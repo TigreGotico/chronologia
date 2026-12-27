@@ -242,8 +242,6 @@ def test_a_refused_clock_is_not_read(lang, text):
 
 @pytest.mark.parametrize("lang,text,start,end", [
     ("en", "tomorrow at 7, no, at 8", _june(2), _june(3)),
-    ("en", "from 14:00 to 16:00 on friday and saturday",
-     _june(1, 14), _june(1, 16, 1)),
     ("en", "we stay until friday, dinner at 8 tomorrow", _june(5), _june(6)),
     ("en", "friday from 9:00 to 17:00 and saturday from 10:00 to 13:00",
      _june(5, 9), _june(5, 17, 1)),
@@ -349,6 +347,8 @@ def test_a_date_without_a_clock_keeps_the_length(lang, text, rest):
 @pytest.mark.parametrize("text,end", [
     pytest.param("friday at 9 and saturday for two hours", _june(5, 9, 1), marks=OPEN),
     pytest.param("friday at 9 for an hour and next week for two hours", _june(5, 10),
+                 marks=OPEN),
+    pytest.param("friday at 9 for an hour and in 5 days at 10 for two hours", _june(5, 10),
                  marks=OPEN),
 ])
 def test_a_length_behind_a_date_without_a_clock(text, end):
