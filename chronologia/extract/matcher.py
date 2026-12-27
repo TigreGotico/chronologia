@@ -964,6 +964,13 @@ class ConstructionMatcher:
                     if name == "spoken_numeric_date" and not (
                             _stands_alone(tokens, start, end, self.spec)):
                         continue
+                    # "каждый день с четверга" / "кожного дня із середи":
+                    # "every day from Thursday" is a recurrence starting on
+                    # Thursday, not a count of one day after Thursday.
+                    if (name == "weekday_offset" and start
+                            and tokens[start - 1].text
+                            in self.spec.connectors.get("every", ())):
+                        continue
                     # "las 8 horas del lunes" is a clock time on Monday, not
                     # an offset from it
                     if (name == "weekday_offset" and start
