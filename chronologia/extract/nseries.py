@@ -49,7 +49,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_vetoes, _greeting_veto,
+from chronologia.extract.vetoes import (_exclusion_governing_veto,
+                                        _exclusion_vetoes, _greeting_veto,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1204,13 +1205,18 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
+    # The word must govern the mention too: "do not forget the meeting tomorrow" names tomorrow.
     kept = []
     prev_end = 0
     for (lo, hi), value, conf in out:
         cs = _char_span(tokens, lo, hi)
         start = cs[0] if cs else None
         if (start is not None
-                and _exclusion_vetoes(text[prev_end:start], engine.spec)):
+                and _exclusion_vetoes(text[prev_end:start], engine.spec)
+                and _exclusion_governing_veto(
+                    tokens, set(range(_excluded_start(
+                        text, tokens, lo, cs, engine, anchor), hi)),
+                    text, engine.spec)):
             if cs:
                 prev_end = cs[1]
             continue
@@ -1230,6 +1236,23 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         mentions.append(TimeMention(value, surface, (lo, hi), cs, conf,
                                     reasons))
     return mentions
+
+
+def _excluded_start(text, tokens, lo, extent, engine, anchor):
+    """The first token of the range that the mention at ``lo`` ends, or ``lo``:
+    "except | between 12 and | 2 pm".  The range opens behind the last
+    exclusion word, where a lead such as fr "du" is trusted."""
+    spec = engine.spec
+    last = max((t.char_start for t in tokens[:lo] if t.char_start is not None
+                and t.text in spec.exclusion_triggers), default=-1)
+    got = _extract_range(text, tuple(
+        t for t in pretokens(text, spec)
+        if t.char_start is not None and t.char_end is not None
+        and last < t.char_start and t.char_end <= extent[1]), engine, anchor)
+    if got is None or not got[2][0] < extent[0] < got[2][1]:
+        return lo
+    return next(i for i, t in enumerate(tokens)
+                if t.char_start is not None and t.char_start >= got[2][0])
 
 
 def _merge_ranges(out, tokens, text, engine, anchor):
@@ -1851,6 +1874,24 @@ def _unread_date_never_occurs(rec, consumed, ctx):
     return False
 
 
+#: The readings that name a time of the day and no day.
+_CLOCKS = ("clock_time", "military_time")
+#: The words of the longest spoken clock: es "las siete y media de la mañana".
+_LONGEST_CLOCK = 7
+
+
+def _spoken_clock(tokens, lang, anchor):
+    """The hour and the minute when ``tokens`` are a clock and no more: "ten in the
+    evening", nl "zeven uur 's ochtends".
+    """
+    got = reading.read(" ".join(t.raw for t in tokens), lang, anchor, first=True,
+                       endpoint=True)
+    if not got or got[0].construction not in _CLOCKS or got[0].remainder:
+        return None
+    c = got[0].span.start
+    return c.hour, c.minute
+
+
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
@@ -2015,14 +2056,34 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
-    for idx, m in enumerate(matches):
-        res = engine.resolver.resolve(m, anchor)
-        if res is None:
-            continue
-        c = res.value.start
-        hours = [c.hour]
-        minutes = [c.minute]
+    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}
+
+    def clock(m):
+        """``(hour, minute, end)`` of the clock ``m`` with the part of the day behind
+        it: "at 11 at night", de "um sieben Uhr am Abend"."""
         lo, hi = m.span
+        for end in range(min(n, lo + _LONGEST_CLOCK), hi, -1):
+            if tokens[end - 1].text not in dayparts or any(
+                    k in consumed or tokens[k].break_before for k in range(hi, end)):
+                continue
+            # "at 7 night shift": the part of the day belongs to the next word
+            if (end == hi + 1 and end < n and end not in consumed
+                    and not tokens[end].break_before):
+                continue
+            spoken = _spoken_clock(tokens[lo:end], lang, anchor)
+            if spoken is not None:
+                return *spoken, end
+        res = engine.resolver.resolve(m, anchor)
+        return res and (res.value.start.hour, res.value.start.minute, hi)
+
+    for idx, m in enumerate(matches):
+        first = clock(m)
+        if first is None:
+            continue
+        hour, minute, hi = first
+        lo = m.span[0]
+        hours = [hour]
+        minutes = [minute]
         j = idx + 1
         while j < len(matches):
             nxt = matches[j]
@@ -2031,13 +2092,12 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                     or tokens[k].text in ctx.at_words
                     for k in range(hi, nxt.span[0])):
                 break
-            nres = engine.resolver.resolve(nxt, anchor)
-            if nres is None:
+            following = clock(nxt)
+            if following is None:
                 break
-            nc = nres.value.start
-            hours.append(nc.hour)
-            minutes.append(nc.minute)
-            hi = nxt.span[1]
+            hour, minute, hi = following
+            hours.append(hour)
+            minutes.append(minute)
             j += 1
         if len(set(minutes)) > 1:
             return None, consumed
