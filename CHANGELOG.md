@@ -1,12 +1,28 @@
 # Changelog
 
+## [0.84.21a1](https://github.com/TigreGotico/chronologia/tree/0.84.21a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.20a1...0.84.21a1)
+
+**Merged pull requests:**
+
+- fix: end "from 22 to 6 in the morning" on the next day, in 15 languages [\#2234](https://github.com/TigreGotico/chronologia/pull/2234) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: read "from 7 to 9 pm on friday" from 19:00 [\#2221](https://github.com/TigreGotico/chronologia/pull/2221) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.20a1](https://github.com/TigreGotico/chronologia/tree/0.84.20a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.19a1...0.84.20a1)
+
+**Merged pull requests:**
+
+- fix: read "happy hour friday from the bar" as Friday [\#2230](https://github.com/TigreGotico/chronologia/pull/2230) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.19a1](https://github.com/TigreGotico/chronologia/tree/0.84.19a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.18a1...0.84.19a1)
 
 **Merged pull requests:**
 
-- fix: read "happy hour friday from the bar" as Friday [\#2230](https://github.com/TigreGotico/chronologia/pull/2230) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: a closed group of days and a count per month give no weekly rule [\#2226](https://github.com/TigreGotico/chronologia/pull/2226) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.18a1](https://github.com/TigreGotico/chronologia/tree/0.84.18a1) (2026-12-27)
@@ -705,10 +721,6 @@
 ## [0.65.1a2](https://github.com/TigreGotico/chronologia/tree/0.65.1a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.65.1a1...0.65.1a2)
-
-**Merged pull requests:**
-
-- feat\(spoken\): write Mirandese dates, years and sourced clock times [\#1910](https://github.com/TigreGotico/chronologia/pull/1910) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.65.1a1](https://github.com/TigreGotico/chronologia/tree/0.65.1a1) (2026-12-16)
 

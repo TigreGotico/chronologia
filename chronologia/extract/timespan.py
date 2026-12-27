@@ -2696,7 +2696,8 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     A bare end that fits in neither half of the day of the start is the am hour
     of the next day: "from 11 pm to 6" is "from 11 pm to 6 am".  It needs a sign
     of a clock on one side: "from 22 to 2" can be a count.
-    ``past_midnight(left_tok, right_tok)`` composes that range.
+    ``past_midnight(left_tok, right_tok)`` composes that range.  A morning word
+    at the end is such a sign: "from 22 to 6 in the morning".
 
     Returns ``None`` -- deliberately, so the generic composition and then the
     plain single-span path (including the subtractive clock, which is correct
@@ -2738,7 +2739,17 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
             | set(spec.connectors.get("oclock", ())))
     hours_only = all(t.is_number or t.text in glue
                      for t in (*left_tok, *right_tok))
-    if all(_bare_hour_pos(side, spec) is None for side in (left_tok, right_tok)) \
+    # "from 22 to 6 in the morning", never "from 15 to 20 people in the morning"
+    late = (_bare_hour_pos(left_tok, spec, (13, 23))
+            if all(t.is_number or t.text in glue
+                   and t.text not in spec.connectors.get("oclock", ())
+                   for t in left_tok)
+            and sum(t.is_number for t in right_tok) == 1
+            and any(spec.meridiems.get(t.text) == 0 for t in right_tok)
+            else None)
+    if late is None \
+            and all(_bare_hour_pos(side, spec) is None
+                    for side in (left_tok, right_tok)) \
             and not (hours_only and any(
                 _bare_hour_pos(side, spec, _BARE_HOUR_24) is not None
                 for side in (left_tok, right_tok))):
@@ -2828,6 +2839,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                         join_extents(lext, rext),
                         RangeBound(lspan, lrem, lpieces),
                         RangeBound(rspan, rrem, rpieces))
+    if (past_midnight is not None and late is not None
+            and rights[0][0].end - rights[0][0].start <= timedelta(minutes=1)):
+        return past_midnight(
+            _with_hour(left_tok, late, int(left_tok[late].value)), right_tok)
     pos = _bare_hour_pos(right_tok, spec)
     if (past_midnight is None or pos is None or bare
             or _bare_hour_pos(left_tok, spec) is not None
