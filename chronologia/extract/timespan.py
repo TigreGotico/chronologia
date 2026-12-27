@@ -6603,7 +6603,7 @@ def _count_from_dates(tokens, resolved, engine, anchor, text, scale_mode,
     # anchored arithmetic: rewrite a date reference carrying a stranded
     # "N units after"/"the weekday before" pre-amble (composition on the
     # already-resolved reference).
-    return apply_anchored_offset(tokens, resolved, engine.spec)
+    return apply_anchored_offset(tokens, resolved, engine.spec, text)
 
 
 def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,

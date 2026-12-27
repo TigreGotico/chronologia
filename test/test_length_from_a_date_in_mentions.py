@@ -157,6 +157,57 @@ def test_a_length_behind_a_date(lang, text, expected, hour):
     assert got[:1] == [expected]
 
 
+def _both(lang, text, hour):
+    one = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    return [one.span.start.datetime()] + [
+        m.span.start.datetime() for m in mentions(text, lang, hour)]
+
+
+def _at(moment, hour=0):
+    return [datetime(moment.year, moment.month, moment.day, hour)] * 2
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text", [
+    'two days before "christmas"', "two days before (christmas)",
+    "two days before - christmas", "two days before: christmas"])
+def test_a_mark_that_opens_the_date_keeps_its_length(text, hour):
+    assert _both("en", text, hour) == _at(CHRISTMAS - days(2))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "remind me on easter two days before to buy eggs",
+     _at(EASTER - days(2))),
+    ("en", "remind me for christmas two days before to buy gifts",
+     _at(CHRISTMAS - days(2))),
+    ("fr", "rappelle-moi à noël deux jours avant pour acheter des cadeaux",
+     _at(CHRISTMAS - days(2))),
+    ("es", "recuérdame en navidad dos días antes para comprar regalos",
+     _at(CHRISTMAS - days(2))),
+    ("pt", "lembra-me no natal dois dias antes para comprar prendas",
+     _at(CHRISTMAS - days(2))),
+    ("it", "ricordami a natale due giorni prima per comprare regali",
+     _at(CHRISTMAS - days(2))),
+    ("en", "friday two weeks after at 5 pm", _at(date(2026, 6, 19), 17)),
+    ("es", "en navidad dos días antes a las 5", _at(CHRISTMAS - days(2), 5)),
+])
+def test_a_purpose_or_a_clock_behind_the_marker_is_no_reference(
+        lang, text, expected, hour):
+    assert _both(lang, text, hour) == expected
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2292")
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "call mom on june 5, one week before that", date(2026, 5, 29)),
+    ("ca", "recorda'm per nadal dos dies abans comprar regals",
+     CHRISTMAS - days(2)),
+])
+def test_other_words_that_are_no_reference(lang, text, expected):
+    assert _both(lang, text, 9) == _at(expected)
+
+
 def test_a_bare_unit_behind_a_date_is_its_attribute():
     """fa: from tuesday to wednesday of the week after, in the library"""
     text = "از سه‌شنبه تا چهارشنبهٔ هفتهٔ بعد در کتابخانه"
