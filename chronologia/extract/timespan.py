@@ -3260,6 +3260,20 @@ def _minutes_bound(sub, spec, text):
         and folded[0].value % 5 == 0
 
 
+def _starts_with_weekday(tokens, pieces, spec):
+    """Whether a range end is a bare weekday and then its period ("friday in
+    july"), not "july, closed on friday", "the last friday in july" or
+    "friday, closed in july".  ``pieces`` are the offsets of the words read."""
+    articles = spec.connectors.get("article", ())
+    first = next(t for t in tokens if t.text not in articles)
+    if first.text not in spec.weekdays:
+        return False
+    # pt "sexta-feira" is one word read, of two tokens
+    end = next((hi for lo, hi in pieces if lo <= first.char_start < hi), None)
+    behind = next((t for t in tokens if end and t.char_start >= end), None)
+    return behind is not None and not behind.break_before
+
+
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
@@ -3380,6 +3394,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    # "monday to friday in july" is the days of July, not this Monday to the
+    # end of July: the month behind the second weekday holds both
+    if (left[2] == "weekday" and len(left[5]) == 1
+            and left[5][0][1] == left_tok[-1].char_end
+            and right[0].end - right[0].start > timedelta(days=7)
+            and _starts_with_weekday(right_tok, right[5], spec)):
+        left = right[:1] + left[1:]
     # A bare 29 February can skip several years. Read the earlier
     # month/day in that leap year too, keeping a crossing of New Year
     # (December to February) and explicitly dated endpoints separate.
