@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.31a1](https://github.com/TigreGotico/chronologia/tree/0.84.31a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.30a1...0.84.31a1)
+
+**Merged pull requests:**
+
+- fix: keep "monday to friday" when "from 3 to 6 people" stands behind it [\#2246](https://github.com/TigreGotico/chronologia/pull/2246) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.30a1](https://github.com/TigreGotico/chronologia/tree/0.84.30a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.29a1...0.84.30a1)
+
+**Merged pull requests:**
+
+- fix: a word lent to the end of a range raises no error [\#2255](https://github.com/TigreGotico/chronologia/pull/2255) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.29a1](https://github.com/TigreGotico/chronologia/tree/0.84.29a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.28a1...0.84.29a1)
@@ -675,11 +691,6 @@
 ## [0.67.3a1](https://github.com/TigreGotico/chronologia/tree/0.67.3a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.2a2...0.67.3a1)
-
-**Merged pull requests:**
-
-- fix: spoken clock times with a day period in es, ca, gl, an, ast and it [\#1929](https://github.com/TigreGotico/chronologia/pull/1929) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(duration\): read wrong and missing lengths, and give their character spans [\#1928](https://github.com/TigreGotico/chronologia/pull/1928) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.2a2](https://github.com/TigreGotico/chronologia/tree/0.67.2a2) (2026-12-23)
 
