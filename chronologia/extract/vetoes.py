@@ -1471,8 +1471,10 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     """
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
-    if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
+    if not words or b == 0 or tokens[b].text not in words:
         return False
+    if any(t.text not in spec.connectors.get("of", ()) for t in tokens[b + 1:e]):
+        return False        # es "un mar de dudas" is one word and its "de"
     if tokens[b].text in spec.connectors.get("noun_homograph_capital", ()) and (
             not tokens[b].cap or not tokens[b].one_space_before
             or all(w.cap for w in tokens if w.raw.isalpha())):

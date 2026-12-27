@@ -1,0 +1,4 @@
+# The indefinite article, which the tokenizer folds into 1.  Right before a
+# month name it is no day: "un mar" is a sea and "un marzo" a month of March.
+# The day has "de" before the month ("uno de marzo").
+un
