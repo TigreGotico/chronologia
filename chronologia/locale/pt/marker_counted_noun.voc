@@ -26,6 +26,7 @@
 # primas: Noun. "plural of prima"
 # gatos: Noun. "plural of gato"
 # gatas: Noun. "plural of gata"
+# euros: Noun. "plural of euro"
 pessoa
 pessoas
 vizinhos
@@ -50,3 +51,4 @@ primos
 primas
 gatos
 gatas
+euros

@@ -44,6 +44,7 @@ from chronologia.extract.matcher import (ConstructionMatcher,
                                          alarm_marker_span, follows_place_noun,
                                          is_date_part,
                                          is_alarm_bare_range,
+                                         joins_no_hours,
                                          week_idiom_state)
 from chronologia.extract.model import (LangSpec, Reason, Resolution, Token)
 from chronologia.extract.normaliser import TemporalNormaliser
@@ -902,7 +903,8 @@ def _on_24_hour_clock(sub, hour, spec):
 def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     """``(span, read)``: the clock range of ``tokens`` moved into ``band``, whose
     word is right ``after`` the end or before the range."""
-    read = _extract_plain_range(text, tokens, engine, anchor, scale_mode)
+    read = _extract_plain_range(text, tokens, engine, anchor, scale_mode,
+                                in_band=True)
     if read is None or not all(
             b is not None and b.span.end - b.span.start < timedelta(days=1)
             for b in read[3:5]):
@@ -1405,7 +1407,7 @@ def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
 
 
 def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
-                         memo=None):
+                         memo=None, in_band=False):
     """A "from A to B" / "between A and B" span, endpoints from two sub-parses.
 
     Token-native: the connector is found on the *pre-fold* token stream (so the
@@ -1432,6 +1434,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         return memo[sub]
 
     def clock_range(left_tok, right_tok):
+        if _is_bare_pair(left_tok, right_tok, spec):
+            number = right_tok[_bare_hour_pos(right_tok, spec, (1, 24))]
+            # the fold can join both numbers ("twenty and two")
+            words = folded(tokens)
+            if any(t.char_start == number.char_start
+                   and joins_no_hours(words, i, spec, in_band)
+                   for i, t in enumerate(words)):
+                return None
         key = (anchor, tuple(left_tok), tuple(right_tok))
         if key not in memo:
             memo[key] = _compose_clock_range(text, left_tok, right_tok,
@@ -4267,6 +4277,13 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         if ep is not None and build is since_span and moved(tokens[k:]):
             return None
+        if ep is not None and build is since_span and tokens[k].is_number:
+            # pt "desde 2 ao 4": the days 2 to 4, not the time since 2:00
+            words = fold_tokens(tuple(tokens), spec, text)
+            last = next((i for i in range(k + 1, len(words))
+                         if words[i].is_number), None)
+            if last is not None and joins_no_hours(words, last, spec):
+                return None
         return marked(build(ep, tokens[k:]), tokens[:k]) \
             if ep is not None else None
 
