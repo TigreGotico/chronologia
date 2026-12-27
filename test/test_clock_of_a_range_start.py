@@ -29,6 +29,8 @@ def _read(text, lang):
     ("fr", "de demain à 9h jusqu'au 6 juin à 18h", _june(2, 9), _june(6, 18, 1)),
     ("fr", "du 5 juin à 9 heures et demie au 6 juin à midi",
      _june(5, 9, 30), _june(6, 12, 1)),
+    ("fr", "du 5 juin à 9h au 1er juillet",
+     _june(5, 9), datetime(2026, 7, 2)),
     ("es", "del 5 de junio a las 9 al 6 de junio a las 12",
      _june(5, 9), _june(6, 12, 1)),
     ("es", "del viernes a las 9 al sábado a las 12", _june(5, 9), _june(6, 12, 1)),
@@ -80,6 +82,9 @@ def test_the_start_keeps_its_clock(lang, text, start, end):
      _june(6, 20), _june(6, 20, 1)),
     ("it", "Riunione lunedì alle 10 al 4 piano.", _june(1, 10), _june(1, 10, 1)),
     ("it", "il 5 giugno alle 9:30 al 6 piano", _june(5, 9, 30), _june(5, 9, 31)),
+    ("it", "Ci vediamo venerdì alle 15 al 12 via Maggio", _june(5), _june(6)),
+    ("it", "Cena il 5 giugno alle 20 al 7 piazza Maggio", _june(5), _june(6)),
+    ("fr", "Rendez-vous vendredi à 9h au 12 rue Avril", _june(5), _june(6)),
     # two events
     ("fr", "Demain à 9h au bureau, à 18h au gymnase", _june(2), _june(3)),
     ("fr", "Vendredi à 9h au bureau à 11h au parc", _june(5), _june(6)),

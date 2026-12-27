@@ -639,13 +639,20 @@ def _is_range_end(tokens, i, hour, spec, weekday):
     t = tokens[i]
     if t.text in spec.clock_landmarks or re.match(r"\d+:\d", t.text):
         return True
-    after = [a.text for a in tokens[i + 1:i + 3]]
     if not t.is_number:
         return False
+    rest = list(tokens[i + 1:i + 4])
+    if rest and rest[0].text in marks:
+        return True
+    if rest and rest[0].char_start == t.char_end:   # "1er juin"
+        del rest[0]
+    elif rest and rest[0].text in words.get("of", ()):
+        del rest[0]
+    if rest and rest[0].text in spec.months:
+        return True
     # a bare number is an hour behind the word that the start has before its
     # hour: "a las 9 hasta las 18"
-    return (any(a in spec.months for a in after) or after and after[0] in marks
-            or i > first and tokens[i - 1].text == tokens[hour - 1].text
+    return (i > first and tokens[i - 1].text == tokens[hour - 1].text
             and tokens[hour + 1].text not in marks)
 
 
