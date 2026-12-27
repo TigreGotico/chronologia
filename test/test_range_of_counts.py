@@ -188,6 +188,20 @@ def test_a_place_before_the_range_keeps_the_day(lang, text, hour):
     assert found.span.end.datetime() == datetime(2026, 6, 3)
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text,day", [
+    ("happy hour friday from 5 to 7 friends welcome", 5),
+    ("opening hours saturday from 9 to 5 kids eat free", 6),
+    ("visiting hours sunday from 2 to 4 children welcome", 7),
+    ("rush hour tomorrow from 5 to 7 people wait", 2),
+    ("office hours friday from 10 to 12 people", 5),
+])
+def test_an_hour_word_before_the_day_keeps_the_day(text, day, hour):
+    found = extract_timespan(text, "en", datetime(2026, 6, 1, hour))
+    assert found.span.start.datetime() == datetime(2026, 6, day)
+    assert found.span.end.datetime() == datetime(2026, 6, day + 1)
+
+
 def test_a_since_marker_of_two_words_keeps_the_range():
     assert read("ca", "des de 2 al 4 euros") == (datetime(2026, 6, 2, 2),
                                                  datetime(2026, 6, 2, 4, 1))
