@@ -1,10 +1,5 @@
-# A count per month or year, "egy hónapban kétszer": the inessive of "hónap" and "év",
-# https://en.wiktionary.org/wiki/hónap, https://en.wiktionary.org/wiki/év.
-# "havonta" and "évente" have their own lists.  "negyedévente", quarterly:
-# https://en.wiktionary.org/wiki/negyedévente; the others join a number to "hetente",
-# "havonta" and "évente" in the same way.
-hónapban
-évben
+# "negyedévente", quarterly: https://en.wiktionary.org/wiki/negyedévente; the others join
+# a number to "hetente", "havonta" and "évente" in the same way.
 háromhetente
 négyhetente
 kéthavonta
