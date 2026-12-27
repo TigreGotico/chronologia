@@ -1,6 +1,7 @@
 """A count per month or year beside a weekday is not a rule for every week.
 
-RFC 5545 has no part for "twice a month", so such a text gives no rule.
+RFC 5545 has no part for "twice a month", so such a text gives no rule.  A count
+that another word separates from the weekday belongs to that word.
 """
 from datetime import datetime
 
@@ -20,6 +21,19 @@ def rule(text, lang):
 @pytest.mark.parametrize("text, lang", [
     ("twice a month on mondays", "en"), ("twice a year on mondays", "en"),
     ("three times a year on fridays at 9", "en"), ("four times per month on mondays", "en"),
+    ("on mondays twice a month", "en"), ("on mondays, twice a month", "en"),
+    ("on mondays at 9 twice a month", "en"), ("twice a month at 9 on mondays", "en"),
+    ("on mondays three times a year", "en"), ("on mondays a few times a year", "en"),
+    ("at 9 on mondays, twice a month", "en"),
+    ("several times a month on saturdays and sundays", "en"),
+    ("montags und donnerstags zweimal im Monat", "de"),
+    ("pazartesi günleri saat 9'da ayda iki kez", "tr"),
+    # an interval counts from any place in the text
+    ("kahden viikon välein siivotaan tiistaisin", "fi"),
+    ("montags einmal im Monat", "de"), ("maanantaisin kerran kuussa", "fi"),
+    ("hétfőnként egyszer egy hónapban", "hu"), ("esmaspäeviti kaks korda kuus", "et"),
+    ("tiistaisin kahden viikon välein", "fi"), ("по средам два раза в месяц", "ru"),
+    ("по вторникам в 9 утра раз в месяц", "ru"), ("щопонеділка раз на місяць", "uk"),
     ("una vez al mes los lunes", "es"), ("dos veces al mes los lunes", "es"),
     ("dos veces al año los lunes a las 9", "es"), ("los lunes una vez por mes", "es"),
     ("duas vezes por mês às segundas-feiras", "pt"), ("duas vezes ao mês às segundas", "pt"),
@@ -45,3 +59,27 @@ def test_a_count_per_month_or_year_gives_no_rule(text, lang):
 ])
 def test_a_count_per_week_or_no_count_keeps_the_rule(text, lang, expected):
     assert rule(text, lang) == expected
+
+
+@pytest.mark.parametrize("text, lang, expected", [
+    ("on mondays i pay the rent twice a month", "en",
+     ("FREQ=WEEKLY;BYDAY=MO", "i pay the rent twice a month")),
+    ("on sundays at 10 call grandma, she visits three times a year", "en",
+     ("FREQ=WEEKLY;BYDAY=SU;BYHOUR=10", "call grandma, she visits three times a year")),
+    ("los lunes a las 9 pagar dos veces al mes", "es",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "pagar dos veces al mes")),
+    ("напоминай по вторникам в 9 платить раз в месяц", "ru",
+     ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=9", "напоминай платить раз в месяц")),
+    ("montags und donnerstags Training, 30 Euro pro Monat", "de",
+     ("FREQ=WEEKLY;BYDAY=MO,TH", "Training, 30 Euro pro Monat")),
+])
+def test_a_count_of_another_word_keeps_the_rule(text, lang, expected):
+    assert rule(text, lang) == expected
+
+
+@pytest.mark.parametrize("text, lang", [
+    ("todos los lunes una vez al mes", "es"), ("chaque lundi deux fois par mois", "fr"),
+    ("каждый понедельник раз в месяц", "ru"),
+])
+def test_a_weekday_after_every_keeps_the_rule(text, lang):
+    assert rule(text, lang)[0] == "FREQ=WEEKLY;BYDAY=MO"

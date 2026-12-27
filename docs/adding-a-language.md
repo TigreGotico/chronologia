@@ -379,7 +379,8 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
 | `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`, German `dienstags`. `<n>` is 0 for Monday |
-| `marker_freq_interval.voc` | an interval or a count per month or year that no reader takes: Finnish `välein` in `kahden viikon välein` (every two weeks), German `im Monat` in `einmal im Monat`. A weekday beside it names no weekly rule |
+| `marker_freq_interval.voc` | an interval that no reader takes: Finnish `välein` in `kahden viikon välein` (every two weeks). A weekday in the same text then names no weekly rule |
+| `marker_freq_count.voc` | a count per month or year: `twice a month`, German `im Monat` in `einmal im Monat`. A weekday beside it, or with only a clock between, names no weekly rule |
 | `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
 | `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
 | `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily |

@@ -3103,8 +3103,6 @@ def _leading_rate_span(ctx, on_idx):
 
 def _recur_on_weekdays(ctx):
     """``on <weekday>[, <weekday> ...]`` -> ``WEEKLY;BYDAY=<days>``."""
-    if _names_other_interval(ctx):
-        return None
     t = ctx.tokens
     n = len(t)
     for i in range(n):
@@ -3117,6 +3115,8 @@ def _recur_on_weekdays(ctx):
         singular_first = t[i + 1].text in ctx.weekdays
         if len(days) < 2 and singular_first and not _leading_rate_span(ctx, i):
             continue  # "on monday": a single coming date, not a rule
+        if _not_every_week(ctx, i, end):
+            return None
         byday = tuple((None, wd) for wd in days)
         consumed = set(range(i, end)) | _leading_rate_span(ctx, i)
         # A bare WEEKLY adverb directly leading into the placement ("weekly
@@ -3630,15 +3630,43 @@ def _freq_days_at(ctx, i):
     return tuple((None, wd) for wd in days), end
 
 
-def _names_other_interval(ctx):
-    """Whether the text has an interval or a count per month or year that no finder
-    reads: fi "kahden viikon välein tiistaisin", de "einmal im Monat montags".  A
-    weekday beside it is not every week.
+def _not_every_week(ctx, start, end):
+    """Whether the weekdays at ``start`` to ``end`` are not the days of every week,
+    because the text has an interval that no finder reads (fi "kahden viikon välein
+    tiistaisin") or a count per month or year beside them (en "twice a month on
+    mondays").
+
+    Only a clock, a number or a unit may stand between the count and the weekdays:
+    "on mondays i pay the rent twice a month" is every Monday.
     """
     # the words of the text, because the number reader folds et "kuus" to 6
     words = ctx.pretokens
-    surfaces = _conn_surfaces(ctx.spec, "freq_interval", ())
-    return any(_match_conn_at(words, k, surfaces) for k in range(len(words)))
+
+    def runs(name):
+        surfaces = _conn_surfaces(ctx.spec, name, ())
+        return [(words[k].char_start, words[k + width - 1].char_end)
+                for k in range(len(words))
+                if (width := _match_conn_at(words, k, surfaces))]
+
+    if runs("freq_interval"):
+        return True
+    counts = runs("freq_count")
+    if not counts:
+        return False
+    t = ctx.tokens
+    clock = {k for m in _timespan_engine(ctx.lang).matcher.match(t)
+             if m.construction in ("clock_time", "military_time")
+             for k in range(*m.span)}
+    filler = (ctx.at_words | ctx.on_words | ctx.articles | ctx.per_words
+              | set(ctx.units))
+    first, last = t[start].char_start, t[end - 1].char_end
+    for lo, hi in counts:
+        between = [k for k in range(len(t)) if hi <= t[k].char_start < first
+                   or last <= t[k].char_start < lo]
+        if all(k in clock or t[k].is_number or t[k].text in filler
+               for k in between):
+            return True
+    return False
 
 
 def _recur_freq_days(ctx):
@@ -3649,8 +3677,6 @@ def _recur_freq_days(ctx):
     következő munkanapokon"), after an exclusion (de "außer sonntags") and after a
     genitive article, which makes it a noun ("des nächsten Werktags").
     """
-    if _names_other_interval(ctx):
-        return None
     t = ctx.tokens
     genitive = ctx.spec.connectors.get("genitive_article", ())
     # from the words of the text, because the number reader folds "eines" to 1
@@ -3679,6 +3705,8 @@ def _recur_freq_days(ctx):
                 or i and t[i - 1].text in ctx.rel_markers):
             i = end
             continue
+        if _not_every_week(ctx, i, end):
+            return None
         # beside another frequency word only the working days or the weekend next to
         # "daily" narrow it: ru "ежедневно, по выходным".  "täglich, sonntags um 10
         # Uhr" and "täglich um 9 Uhr, werktags um 8 Uhr" are two rules
@@ -3784,7 +3812,7 @@ def _recur_weekday_dayword_bare(ctx):
     Turkish: only the plural day-word ("cuma günleri") marks the recurrence;
     the singular "cuma günü" names one date and stays unread.
     """
-    if not ctx.recur_day_word or _names_other_interval(ctx):
+    if not ctx.recur_day_word:
         return None
     t = ctx.tokens
     n = len(t)
@@ -3800,6 +3828,8 @@ def _recur_weekday_dayword_bare(ctx):
         # bookkeeping of what ``_collect_weekdays`` swallowed is needed.
         if end == 0 or t[end - 1].text not in ctx.recur_day_word:
             continue
+        if _not_every_week(ctx, i, end):
+            return None
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))
     return None
@@ -3816,7 +3846,7 @@ def _recur_habitual_weekday(ctx):
     Source: Ciberduvidas da Lingua Portuguesa, «A(s) segunda(s)-feira(s)», Eunice Marta, 1 June 2012,
     https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/as-segundas-feiras/31385
     """
-    if not ctx.habitual_words or _names_other_interval(ctx):
+    if not ctx.habitual_words:
         return None
     t = ctx.tokens
     n = len(t)
@@ -3836,6 +3866,8 @@ def _recur_habitual_weekday(ctx):
         days, end = got
         if needs_clock and end - i < n:
             continue
+        if _not_every_week(ctx, i, end):
+            return None
         byday = tuple((None, wd) for wd in days)
         return _build_every("weekly", byday=byday), set(range(i, end))
     return None
