@@ -868,20 +868,27 @@ def _frame_band(text, frame, engine, anchor, after):
 
 
 def _fit_band(span, band):
-    """``span`` moved onto the day of ``band`` so that it starts inside it.
+    """``span`` moved onto the day of ``band`` so that it starts inside it, or
+    else ends inside it: da "fra 9 til 11 i morgen formiddag", where
+    "formiddag" opens at 10:00.
 
     A bare hour reads the first twelve-hour half; the band picks the half.
     The band end is inclusive: CLDR closes some afternoons at 17:00, and
     speakers still say "this afternoon from five".  Returns ``None`` when
-    neither half starts inside the band or the span is half a day or longer.
+    neither half fits the band or the span is half a day or longer.
     """
     if span.end - span.start >= timedelta(hours=12):
         return None
     moved = _rebase(span, band.start)
-    for shift in (timedelta(0), timedelta(hours=12)):
-        start = moved.start + shift
-        if band.start <= start <= band.end:
-            return DateSpan(start, moved.end + shift)
+    halves = [DateSpan(moved.start + shift, moved.end + shift)
+              for shift in (timedelta(0), timedelta(hours=12))]
+    for half in halves:
+        if band.start <= half.start <= band.end:
+            return half
+    for half in halves:
+        # the end is one minute behind the last clock
+        if band.start <= half.end - timedelta(minutes=1) <= band.end:
+            return half
     return None
 
 
@@ -932,9 +939,11 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     if span is None:
         return None
     # "from 1 in the afternoon to 3 | in the afternoon": the start has its own
-    # half, so the word is of the end and names no day.  A range that is over
-    # is the one of the next day
-    if after and any(t.text in engine.spec.meridiems for t in left) \
+    # half, so the word is of the end and names no day, and "from 11 to 1 | in
+    # the afternoon" starts before its band.  A range that is over is the one
+    # of the next day
+    if after and (span.start < band.start
+                  or any(t.text in engine.spec.meridiems for t in left)) \
             and span.end.replace(tzinfo=None) <= anchor.replace(tzinfo=None):
         return None
     end = _rebase(last, band.start).start
