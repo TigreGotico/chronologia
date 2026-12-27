@@ -1119,6 +1119,8 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 or not _is_whole_days(days[0])):
             # one reading: a long text can hold many such leads
             return None
+        if _count_end(text, tokens, j, spec) is not None:
+            return j
         # hours with no date of their own are hours of the anchor's day: "from 1
         # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates.
         # At 14:00 "from 9 to 5" is tomorrow, so the hours are read at midnight
@@ -1131,6 +1133,45 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
         one_day = end - start <= timedelta(days=1, minutes=1)
         return j if one_day and start.date() == anchor.date() else None
     return None
+
+
+def _count_end(text, tokens, start, spec):
+    """Where the count that opens ``tokens[start:]`` ends, or ``None``: "from 3
+    to 6 people | next week"."""
+    words = fold_tokens(tuple(tokens[start:]), spec, text)
+    if any(t.char_start is None for t in (*words, *tokens[start:])):
+        return None     # a word that another range end lent
+    # the fold takes the "a" out of oc "2 a 4"
+    words = tuple(sorted(words + tuple(
+        t for t in tokens[start:] if not any(
+            w.char_start <= t.char_start < w.char_end for w in words)),
+        key=lambda t: t.char_start))
+    numbers = [i for i, t in enumerate(words) if t.is_number][:2]
+    if len(numbers) < 2 or numbers[1] + 1 == len(words):
+        return None
+    noun = words[numbers[1] + 1]
+    if noun.text not in spec.counted_noun \
+            or not joins_no_hours(words, numbers[1], spec):
+        return None
+    return next(i for i in range(start, len(tokens))
+                if tokens[i].char_end == noun.char_end) + 1
+
+
+def _clause_date(text, tokens, engine, anchor):
+    """The date of a day or longer in the clause that opens ``tokens``: up to
+    a clause mark, an "and" or one more range."""
+    spec = engine.spec
+    stops = _conn_surfaces(spec, "from", _RANGE_FROM) \
+        + _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
+        + _conn_surfaces(spec, "and", _RANGE_AND)
+    end = next((i for i, t in enumerate(tokens)
+                if i and t.break_before or _match_conn_at(tokens, i, stops)),
+               len(tokens))
+    if not end:
+        return None
+    date = _resolve_core(fold_tokens(tuple(tokens[:end]), spec, text), engine,
+                         anchor, text)
+    return None if date is None or _is_sub_day(date[0]) else date[0]
 
 
 def _is_whole_days(span):
@@ -1148,6 +1189,24 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
         cut = _hours_of_days(text, tokens, engine, anchor, scale_mode)
     if cut is not None:
         got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
+        past = _count_end(text, tokens, cut, engine.spec)
+        behind = None if past is None else _clause_date(
+            text, tokens[past:], engine, anchor)
+        if got is not None and behind is not None:
+            # "monday to friday from 3 to 6 people next week": the period after
+            # the count is the period of the days, unless they start before it
+            # ("... in july", said in June)
+            wide = _extract_range(text, tokens[:cut] + tokens[past:], engine,
+                                  anchor, scale_mode)
+            if (wide is not None and _is_whole_days(wide[0])
+                    and behind.start <= wide[0].start
+                    and wide[2][0] == got[2][0]
+                    and wide[2][1] > tokens[past].char_start):
+                count = render_remainder(text, list(tokens[cut:past]))
+                return wide[0], f"{wide[1]} {count}".strip(), *wide[2:]
+            # "from 3 to 6 people in 2028": the days and the year do not join
+            if not tokens[past].break_before:
+                got = None
         if got is not None:
             rest = render_remainder(text, list(tokens[cut:]))
             return got[0], f"{got[1]} {rest}".strip(), *got[2:]
@@ -1225,8 +1284,12 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         # lead word in the name of its day
         dated = None
         if (got is not None and _is_clock_pair(text, tokens[i:], got, spec)
-                and (not apart or _is_range_of_day(
-                    text, used, apart, tokens[i:], got, engine, anchor))):
+                and (not apart
+                     or (_is_read_at(undated, got)
+                         or _has_clock_word(text, tokens[i:], got, spec))
+                     and not _is_excluded_or_bound(text, rest, used, spec)
+                     and _is_range_of_day(text, used, apart, tokens[i:], got,
+                                          engine, anchor))):
             span, rem, ext, left, right = got
             before = render_remainder(text, [*rest, *apart])
             if end < len(tokens):
@@ -1238,6 +1301,47 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             dated = (span, f"{before} {rem.strip()}".strip(),
                      join_extents(ext, consumed_extent(used)), left, right)
     return dated
+
+
+def _is_read_at(undated, got):
+    """Whether the text gives the clock range ``got`` without its day too."""
+    return (undated is not None and undated[2] == got[2]
+            and _is_sub_day(undated[0]))
+
+
+def _has_clock_word(text, tokens, got, spec):
+    """Whether a word of the range ``got`` says that its numbers are clocks:
+    "de 6 a 8 de la tarde", "de 14h à 16h", but not "de 5 a 7"."""
+    joints = {w for key, words in (
+        ("from", _RANGE_FROM), ("between", _RANGE_BETWEEN), ("to", _RANGE_TO),
+        ("until", ()), ("to_clock", ()), ("and", _RANGE_AND))
+        for surface in _conn_surfaces(spec, key, words) for w in surface}
+    pieces = got[3].pieces + got[4].pieces
+    words = [t for t in fold_tokens(tuple(tokens), spec, text)
+             if t.char_end <= got[2][1] and not t.is_number
+             and t.text not in joints]
+    read = [t for t in words
+            if any(a <= t.char_start and t.char_end <= b for a, b in pieces)]
+    # an unread word names what is counted: "from exit 5 to exit 7"
+    return bool(read) and all(
+        t in read or t.text in spec.connectors.get("article", ())
+        for t in words)
+
+
+def _is_excluded_or_bound(text, before, day, spec):
+    """Whether the words ``before`` the ``day`` leave it out or make it a
+    bound: "every day except monday", "until friday"."""
+    tokens = (*before, *day)
+    marks = (_unambiguous_lead(spec, _conn_surfaces(spec, "from", _RANGE_FROM))
+             + _conn_surfaces(spec, "until", _RANGE_UNTIL)
+             + _conn_surfaces(spec, "since", _RANGE_SINCE)
+             + _conn_surfaces(spec, "before", ())
+             + _conn_surfaces(spec, "after", ())
+             + [[w] for w in spec.exclusion_bound_guards])
+    texts = [t.text for t in before]
+    return (any(texts[-len(words):] == words for words in marks)
+            or _exclusion_governing_veto(tokens, {t.index for t in day}, text,
+                                         spec))
 
 
 def _is_range_of_day(text, day, apart, tokens, got, engine, anchor):
