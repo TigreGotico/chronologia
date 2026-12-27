@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.24a1](https://github.com/TigreGotico/chronologia/tree/0.84.24a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.23a1...0.84.24a1)
+
+**Merged pull requests:**
+
+- fix: keep the clock of the first date when more clocks follow [\#2219](https://github.com/TigreGotico/chronologia/pull/2219) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.23a1](https://github.com/TigreGotico/chronologia/tree/0.84.23a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.22a1...0.84.23a1)
@@ -723,7 +731,6 @@
 **Merged pull requests:**
 
 - fix\(kab\): read counted days with seld, mbeɛd and ɣer deffir; refuse seld uzekka [\#1919](https://github.com/TigreGotico/chronologia/pull/1919) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: read working-day recurrences, de «um 8 Uhr ein», gl «dunha» and da «om mandagen» [\#1916](https://github.com/TigreGotico/chronologia/pull/1916) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.66.0a1](https://github.com/TigreGotico/chronologia/tree/0.66.0a1) (2026-12-22)
 
