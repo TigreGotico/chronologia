@@ -1309,7 +1309,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
     return the mentions, and the extents of the joined ones.
 
     A bare hour is no mention, so "from 8 to 10 tomorrow" arrives as "tomorrow".
-    The range reader gets the words around the range too, because they say
+    The range reader gets the words behind the range too, because they say
     whether the numbers count something ("from 10 to 12 people").
     """
     spec = engine.spec
@@ -1332,6 +1332,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             continue        # the word is inside a mention
         # the mention that touches the range is read with it
         near = before.pop() if before and before[-1][0][1] == at else None
+        if not near and not behind:
+            continue
         lo = before[-1][0][1] if before else 0
         joint = [t.text for t in tokens[lo:near[0][0]]] \
             if near and before else None
@@ -1348,33 +1350,31 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 ahead -= 1
             if [tokens[ahead - 1].text] in ands:
                 hi = ahead - 1
-        cs, ce = tokens[lo].char_start, tokens[hi - 1].char_end
+        begin = near[0][0] if near else at
+        cs, ce = tokens[begin].char_start, tokens[hi - 1].char_end
         if cs is None or ce is None:
             continue
         words = tuple(t for t in raw if t.char_start is not None
                       and t.char_end is not None
                       and cs <= t.char_start and t.char_end <= ce)
         got = _extract_range(text, words, engine, anchor)
-        if got is None or not all(_is_sub_day(b.span) for b in got[3:5]):
+        if got is None or not all(_is_sub_day(b.span) for b in got[3:5]) \
+                or got[2][0] > hour.char_start:
             continue
         first, last = got[2]
-        begin = at
-        if near and first <= tokens[near[0][0]].char_start:
-            while begin > lo and tokens[begin - 1].char_start >= first:
-                begin -= 1
-        elif not tokens[at].char_start <= first <= hour.char_start:
-            continue
-        # a word that the reader leaves inside the range is not the range's
-        outside = render_remainder(text, [t for t in words if
-                                          t.char_end <= first
-                                          or t.char_start >= last])
-        if Counter(got[1].split()) - Counter(outside.split()):
+        if near and first >= tokens[at].char_start:
+            begin = at
+        # "12 people tomorrow": the range must hold no unread word but articles
+        outside = render_remainder(text, [
+            t for t in words if t.char_end <= first or t.char_start >= last])
+        if not fill.issuperset(Counter(got[1].lower().split())
+                               - Counter(outside.lower().split())):
             continue
         end = hi
         while (tokens[end - 1].char_start or 0) >= last:
             end -= 1
         held = [m for m in out if m[0][0] < end and m[0][1] > begin]
-        if not held or held[0][0][0] < begin or held[-1][0][1] > end:
+        if not held or held[-1][0][1] > end:
             continue
         joined.add((begin, end))
         out = sorted([m for m in out if m not in held]

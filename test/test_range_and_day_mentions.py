@@ -25,6 +25,10 @@ def mentions(text, lang, hour):
 
 
 ONE_RANGE = [
+    ("en", "book a room for 10 to 12 people from 2 to 4 pm tomorrow",
+     clock(2, 14, 16)),
+    ("en", "table for 4 to 6 people from 8 to 10 tomorrow", clock(2, 8, 10)),
+    ("it", "tavolo per 4 a 6 persone da 8 a 10 domani", clock(2, 8, 10)),
     ("en", "lunch from 8 to 10 tomorrow", clock(2, 8, 10)),
     ("en", "lunch tomorrow from 8 to 10", clock(2, 8, 10)),
     ("en", "tomorrow, from 8 to 10", clock(2, 8, 10)),
@@ -49,6 +53,10 @@ ONE_RANGE = [
      clock(2, 8, 11)),
     ("sv", "från 8 till 10 imorgon", clock(2, 8, 10)),
     ("da", "i morgen fra 8 til 10", clock(2, 8, 10)),
+    ("es", "la jornada de vacunación va de una a cinco de la tarde mañana",
+     clock(2, 13, 17)),
+    ("el", "αύριο το απόγευμα από τις δύο έως τις πέντε", clock(2, 14, 17)),
+    ("sq", "nesër pasdite nga ora dy deri në orën gjashtë", clock(2, 14, 18)),
 ]
 
 
