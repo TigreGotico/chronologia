@@ -1702,6 +1702,24 @@ def _unread_date_never_occurs(rec, consumed, ctx):
     return False
 
 
+#: The readings that name a time of the day and no day.
+_CLOCKS = ("clock_time", "military_time")
+#: The words of the longest spoken clock: es "las siete y media de la mañana".
+_LONGEST_CLOCK = 7
+
+
+def _spoken_clock(tokens, lang, anchor):
+    """The hour and the minute when ``tokens`` are a clock and no more: "ten in the
+    evening", nl "zeven uur 's ochtends".
+    """
+    got = reading.read(" ".join(t.raw for t in tokens), lang, anchor, first=True,
+                       endpoint=True)
+    if not got or got[0].construction not in _CLOCKS or got[0].remainder:
+        return None
+    c = got[0].span.start
+    return c.hour, c.minute
+
+
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
@@ -1866,14 +1884,34 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
-    for idx, m in enumerate(matches):
-        res = engine.resolver.resolve(m, anchor)
-        if res is None:
-            continue
-        c = res.value.start
-        hours = [c.hour]
-        minutes = [c.minute]
+    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}
+
+    def clock(m):
+        """``(hour, minute, end)`` of the clock ``m`` with the part of the day behind
+        it: "at 11 at night", de "um sieben Uhr am Abend"."""
         lo, hi = m.span
+        for end in range(min(n, lo + _LONGEST_CLOCK), hi, -1):
+            if tokens[end - 1].text not in dayparts or any(
+                    k in consumed or tokens[k].break_before for k in range(hi, end)):
+                continue
+            # "at 7 night shift": the part of the day belongs to the next word
+            if (end == hi + 1 and end < n and end not in consumed
+                    and not tokens[end].break_before):
+                continue
+            spoken = _spoken_clock(tokens[lo:end], lang, anchor)
+            if spoken is not None:
+                return *spoken, end
+        res = engine.resolver.resolve(m, anchor)
+        return res and (res.value.start.hour, res.value.start.minute, hi)
+
+    for idx, m in enumerate(matches):
+        first = clock(m)
+        if first is None:
+            continue
+        hour, minute, hi = first
+        lo = m.span[0]
+        hours = [hour]
+        minutes = [minute]
         j = idx + 1
         while j < len(matches):
             nxt = matches[j]
@@ -1882,13 +1920,12 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                     or tokens[k].text in ctx.at_words
                     for k in range(hi, nxt.span[0])):
                 break
-            nres = engine.resolver.resolve(nxt, anchor)
-            if nres is None:
+            following = clock(nxt)
+            if following is None:
                 break
-            nc = nres.value.start
-            hours.append(nc.hour)
-            minutes.append(nc.minute)
-            hi = nxt.span[1]
+            hour, minute, hi = following
+            hours.append(hour)
+            minutes.append(minute)
             j += 1
         if len(set(minutes)) > 1:
             return None, consumed
