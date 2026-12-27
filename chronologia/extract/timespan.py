@@ -1352,8 +1352,12 @@ def _is_excluded_or_bound(text, before, day, spec):
     """Whether the words ``before`` the ``day`` leave it out or make it a
     bound: "every day except monday", "until friday"."""
     tokens = (*before, *day)
+    until = _conn_surfaces(spec, "until", _RANGE_UNTIL)
+    # sv "till och med på fredag" is "even on friday"
+    if day[0].text in spec.connectors.get("date_lead", ()):
+        until = [words for words in until if len(words) == 1]
     marks = (_unambiguous_lead(spec, _conn_surfaces(spec, "from", _RANGE_FROM))
-             + _conn_surfaces(spec, "until", _RANGE_UNTIL)
+             + until
              + _conn_surfaces(spec, "since", _RANGE_SINCE)
              + _conn_surfaces(spec, "before", ())
              + _conn_surfaces(spec, "after", ())
