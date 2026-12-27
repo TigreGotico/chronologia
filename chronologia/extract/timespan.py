@@ -964,9 +964,10 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode,
     the day the bare hours are in.  The range reads without the daypart, then
     moves into the daypart's band.
 
-    A daypart after the range is of the end: "12 to 3 in the morning" ends at
-    03:00.  When the band does not hold the end, and ``plain``, the range with
-    the words of the daypart, ends at another hour, the band gives way.
+    A daypart after the range is of its end.  So ``plain``, the range read with
+    the words of the daypart, stands when it leaves no more unread and the band
+    has not the hours: "12 to 3 in the morning" ends at 03:00, and "9 to 5 in
+    the afternoon" is of the next day once it is over.
     """
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
@@ -1060,12 +1061,17 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode,
             head = render_remainder(text, list(tokens[:i] if after
                                                else tokens[:lo]))
             rem = " ".join(p for p in (head, rest, tail) if p)
-            last, frame = _align_awareness(span, band)
-            if (after and plain is not None and len(plain[1]) <= len(rem)
-                    and plain[0].end.hour != span.end.hour
-                    and not frame.start < last.end
-                    <= frame.end + timedelta(minutes=1)):
-                return None
+            if after and plain is not None and len(plain[1]) <= len(rem):
+                bounds, frame = _align_awareness(span, band)
+                if plain[0].end.hour != span.end.hour:
+                    stands = not (frame.start < bounds.end
+                                  <= frame.end + timedelta(minutes=1))
+                else:
+                    stands = (not frame.start <= bounds.start <= frame.end
+                              and bounds.end.replace(tzinfo=None)
+                              <= anchor.replace(tzinfo=None))
+                if stands:
+                    return None
             return (span, rem,
                     join_extents(got[1][2], consumed_extent(tokens[lo:hi])),
                     got[1][3], got[1][4])
@@ -2587,7 +2593,7 @@ def _numeral_is_free(text, sub, engine, anchor, pos):
 
 
 def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
-                      start=False):
+                      start=False, to_hour=True):
     """Ordered clock readings of one endpoint slice.
 
     The literal reading first, then -- only for a slice whose hour is written
@@ -2598,6 +2604,7 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
     Readings a day or wider are not clocks and are dropped.  ``bare``: the other
     side has no sign of a clock, so a band ("6 abend") is not made one.
     ``start``: the slice is the start of the range, where a bare 12 is noon.
+    ``to_hour``: the other side can be an hour, so this side is one too.
     """
     spec = engine.spec
     out = []
@@ -2627,8 +2634,10 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
                                   engine, anchor)
             # de "6 abend" is the evening and leaves the 6, and nl "9 middags"
             # reads as nothing
-            if not bare and (v is None or (surf != borrow or v[1])
-                             and v[0].end - v[0].start > timedelta(minutes=1)):
+            band = v is not None \
+                and v[0].end - v[0].start > timedelta(minutes=1)
+            if not bare and (band and surf != borrow or to_hour
+                             and (v is None or band and v[1])):
                 v = _variant_endpoint(
                     text, _with_hour(sub, pos, hour + spec.meridiems[surf]),
                     engine, anchor)
@@ -2954,19 +2963,24 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare)
     if not rights:
         return None
-    # "2 vanmiddag" is the band with the 2 unread, so it makes no clock of "9"
-    bare = bare or all(r[1] and r[0].end - r[0].start > timedelta(minutes=1)
-                       for r in rights)
     # "12 in the evening on friday": the midnight after the day of the start
     ended = timedelta(0)
     if _ends_day(text, right_tok, engine, anchor, rights[0][0]):
         ended = timedelta(days=1)
         borrow = borrow or next((t for t in right_tok
                                  if t.text in spec.meridiems), None)
-    lefts = _clock_candidates(text, left_tok, engine, anchor,
-                              borrow.text if borrow is not None else None,
-                              bare, start=True)
+    lefts = _clock_candidates(
+        text, left_tok, engine, anchor,
+        borrow.text if borrow is not None else None, bare, start=True,
+        to_hour=any(r[0].end - r[0].start <= timedelta(minutes=1)
+                    for r in rights))
     if not lefts:
+        return None
+    # "un concert a les nou": the article before a noun is no hour
+    one = next((t for t in left_tok if t.is_number), None)
+    if one is not None and one.value == 1 and all(l[1] for l in lefts) \
+            and one.spelled in {*spec.connectors.get("article", ()),
+                                *spec.quantifiers}:
         return None
     to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
     if from_noon and lefts[0][0].start.hour == 12:

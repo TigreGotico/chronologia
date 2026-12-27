@@ -9,7 +9,7 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_timespan, extract_timespans
+from chronologia import extract_event, extract_timespan, extract_timespans
 
 
 def _friday(hour, minute=0):
@@ -93,7 +93,9 @@ def test_other_ranges_with_a_twelve_stay(lang, text, start, end, hour):
 
 @HOURS
 @pytest.mark.parametrize("lang,text,start,end", [
+    ("en", "from 9 to 5 in the afternoon", "09:00", "17:01"),
     ("en", "from 8 to 5 in the evening", "08:00", "17:01"),
+    ("es", "de 8 a 5 de la tarde", "08:00", "17:01"),
     ("en", "from 10 to 2 pm", "10:00", "14:01"),
     ("nl", "van 9 tot 5 uur 's middags", "09:00", "17:01"),
     ("nl", "van 10 tot 2 uur 's middags", "10:00", "14:01"),
@@ -129,7 +131,6 @@ def test_a_start_takes_the_half_of_the_end(lang, text, start, end, hour):
 
 @pytest.mark.parametrize("hour", [9, 14])
 @pytest.mark.parametrize("text,start,end", [
-    ("from 9 to 5 in the afternoon", "09:00", "17:01"),
     ("from 8 to 10 in the evening", "20:00", "22:01"),
 ])
 def test_the_part_of_the_day_is_of_the_end(text, start, end, hour):
@@ -175,3 +176,22 @@ def test_extract_timespans_reads_the_same_range(lang, text, start, end, hour):
 ])
 def test_a_range_of_a_length_or_a_count_is_no_time(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 14, 30)) is None
+
+
+def test_an_article_before_a_noun_is_no_hour():
+    text = ("Els veïns del barri han organitzat un concert a la plaça a les nou "
+            "del vespre")
+    span = extract_timespan(text, "ca", datetime(2026, 6, 1, 14, 30)).span
+    assert span.start_datetime == datetime(2026, 6, 1, 21)
+    assert span.end_datetime == datetime(2026, 6, 1, 21, 1)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("nl", "overleg vrijdag van 2 tot 4 uur 's middags"),
+    ("fy", "freed fan 2 oant 4 oere middeis"),
+])
+def test_the_hours_of_an_event_are_no_length(lang, text):
+    event = extract_event(text, lang, datetime(2026, 6, 1, 14, 30))
+    assert event.duration is None
+    assert (event.span.start_datetime, event.span.end_datetime) == (
+        _friday(14), _friday(16, 1))
