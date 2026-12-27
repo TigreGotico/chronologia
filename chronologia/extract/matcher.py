@@ -625,6 +625,58 @@ def _connector_targets(surfaces: frozenset) -> Tuple[frozenset, int]:
     return targets, max(map(len, targets), default=0)
 
 
+def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec,
+                   in_band: bool = False) -> bool:
+    """Whether the bare number at ``last`` ends a range that has no clock.
+
+    A range of days, with a range word that takes the masculine article and
+    numbers that rise: es "del 10 al 12".  Or a count, in two frames: "10 to 12
+    people" and "between 10 and 12 people".  No word before the count names an
+    hour or opens a clock: up to the start of the clause, or beside the range
+    word that stands before the first number.
+
+    ``in_band`` says that a part of the day outside ``tokens`` frames the range,
+    so its numbers are no days."""
+    first = last - 1
+    while first >= 0 and not tokens[first].is_number:
+        first -= 1
+    if first < 0 or any(t.break_before for t in tokens[first + 1:last + 1]):
+        return False
+    start = first
+    while start and not tokens[start].break_before:
+        start -= 1
+    lead = [t.text for t in tokens[start:first]]
+    before = lead[-1] if lead else ""
+    joined = " ".join(t.text for t in tokens[first + 1:last])
+    words = spec.connectors
+    if " ".join(lead[-2:]) in words.get("since", ()) and len(lead) > 1:
+        # ca "des de 2 al 4": without the range, "des" is December (#2185)
+        return False
+    after = ("" if last + 1 == len(tokens) or tokens[last + 1].break_before
+             else tokens[last + 1].text)
+    if (not in_band and joined in words.get("day_range_to", ())
+            and before in words.get("from", ())
+            and before not in spec.hour_leads
+            # it "dal 10 al 12 mattina", es "del 10 al 12 de la mañana": hours
+            and after not in {*spec.meridiems, *spec.dayparts, *words.get("of", ())}
+            and tokens[first].value < tokens[last].value):
+        return True
+    if after not in spec.counted_noun:
+        return False
+    between = before in words.get("between", ())
+    if joined in spec.hour_leads or not (
+            joined in words.get("to", ())
+            or between and joined in words.get("and", ())):
+        return False
+    led = between or before in words.get("from", ())
+    if before in words.get("article", ()) and not led:
+        return False
+    clock = spec.hour_leads.union(words.get("at", ()), words.get("oclock", ()))
+    # "at the party tomorrow from 10 to 12 people": "from" cuts the "at" off
+    return not any(w in clock or spec.units.get(w) == "hour"
+                   for w in (lead[-2:] if led else lead))
+
+
 #: an hour after a preposition that opens no clock on its own: "на 6 утра"
 _PART_OF_DAY_ORDERS = frozenset({"na HOUR MERIDIEM ZONE?",
                                  "by HOUR MERIDIEM ZONE?",
@@ -1960,7 +2012,14 @@ class ConstructionMatcher:
                     or (match.construction == "clock_time" and start > 0
                         and tokens[start - 1].text in lengths
                         and self.spec.units.get(tokens[end - 1].text)
-                        == "hour")):
+                        == "hour")
+                    or (match.construction == "clock_time"
+                        and tokens[end - 1].is_number
+                        and joins_no_hours(tokens, end - 1, self.spec))
+                    # it "10 e" is a decade, but not in "tra 10 e 12 persone"
+                    or (match.construction == "decade_ref"
+                        and end < len(tokens) and tokens[end].is_number
+                        and joins_no_hours(tokens, end, self.spec))):
                 cand = MatchCandidate(replace(match, doubt=True),
                                       cand.precedence)
             elif (_is_bare_hour(match) and end < len(tokens)
