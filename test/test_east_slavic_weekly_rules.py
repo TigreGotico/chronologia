@@ -233,3 +233,15 @@ def test_a_length_in_hours_is_no_hour(text, expected):
 ])
 def test_no_rule_for_one_weekend_a_month_or_for_output_data(text, lang):
     assert rule(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2208")
+@pytest.mark.parametrize("text, lang, day, rest", [
+    ("every monday at 9 second floor meeting", "en", "MO", "second floor meeting"),
+    ("ogni lunedì alle 9 secondo piano", "it", "MO", "secondo piano"),
+    ("todos los lunes a las 9 segundo piso", "es", "MO", "segundo piso"),
+    ("cada dilluns a les 9 segon pis", "ca", "MO", "segon pis"),
+    ("каждый вторник в 9 день рождения", "ru", "TU", "день рождения"),
+])
+def test_a_unit_word_after_the_hour_opens_the_next_phrase(text, lang, day, rest):
+    assert rule(text, lang) == (f"FREQ=WEEKLY;BYDAY={day};BYHOUR=9", rest)
