@@ -988,11 +988,12 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             band = bands[lo, hi]
             if band is None:
                 continue
-            # "at night tomorrow": the day after the range, not a band
+            # "at night tomorrow", da "i | morgen" (tomorrow): the day after
+            # the range, not a band
             if after and any(
                     " ".join(t.text for t in tokens[m:hi]) in days
                     and not tokens[m].break_before
-                    for m in range(lo + 1, hi)):
+                    for m in (lo - 1, *range(lo + 1, hi))):
                 continue
             got = stop = None
             if after:
@@ -1153,8 +1154,8 @@ def _count_end(text, tokens, start, spec):
 
 
 def _clause_date(text, tokens, engine, anchor):
-    """Whether ``tokens`` open with a clause that names a date of a day or
-    longer: up to a clause mark, an "and" or one more range."""
+    """The date of a day or longer in the clause that opens ``tokens``: up to
+    a clause mark, an "and" or one more range."""
     spec = engine.spec
     stops = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
@@ -1163,10 +1164,10 @@ def _clause_date(text, tokens, engine, anchor):
                 if i and t.break_before or _match_conn_at(tokens, i, stops)),
                len(tokens))
     if not end:
-        return False
+        return None
     date = _resolve_core(fold_tokens(tuple(tokens[:end]), spec, text), engine,
                          anchor, text)
-    return date is not None and not _is_sub_day(date[0])
+    return None if date is None or _is_sub_day(date[0]) else date[0]
 
 
 def _is_whole_days(span):
@@ -1185,14 +1186,16 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     if cut is not None:
         got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
         past = _count_end(text, tokens, cut, engine.spec)
-        behind = () if past is None else _clause_date(
+        behind = None if past is None else _clause_date(
             text, tokens[past:], engine, anchor)
-        if got is not None and behind:
+        if got is not None and behind is not None:
             # "monday to friday from 3 to 6 people next week": the period after
-            # the count is the period of the days
+            # the count is the period of the days, unless they start before it
+            # ("... in july", said in June)
             wide = _extract_range(text, tokens[:cut] + tokens[past:], engine,
                                   anchor, scale_mode)
             if (wide is not None and _is_whole_days(wide[0])
+                    and behind.start <= wide[0].start
                     and wide[2][0] == got[2][0]
                     and wide[2][1] > tokens[past].char_start):
                 count = render_remainder(text, list(tokens[cut:past]))
@@ -5688,8 +5691,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
 
     # "concert at 9pm on june 5 and june 6": the first clock joins the one day
     # that it touches, and what follows is left over.  A clock that touches
-    # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
-    # the sentence leaves the clock to the range readers
+    # two ("today at 5 tomorrow") joins none here, and a range word in the tokens
+    # leaves the clock to the range readers
     if clocks and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
         range_words = {w for key in ("from", "to", "until", "between")
@@ -5697,7 +5700,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                        if w not in at_words}
         lists = {w for key in ("and", "or")
                  for w in spec.connectors.get(key, ())}
-        said = set(re.findall(r"[\w'’]+", text.lower()))
+        said = {t.text for t in tokens}
         # it "alle 9 e l'8 giugno": the clock read the 8 as its minutes
         took_day = any(
             m.span[1] < len(tokens) and tokens[m.span[1]].text in spec.months
