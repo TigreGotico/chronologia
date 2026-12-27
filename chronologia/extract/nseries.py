@@ -1381,7 +1381,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 # both hours are mentions: the pair is read as one below
                 tokens[held[0][0][0]].char_start <= hour.char_start
                 # words before the range give the end hour its half of the day
-                or _is_sub_day(clock) and clock.end.time() != got[0].end.time()):
+                or clock.end - clock.start == timedelta(minutes=1)
+                and clock.end.time() != got[0].end.time()):
             continue
         joined.add((begin, end))
         out = sorted([m for m in out if m not in held]
