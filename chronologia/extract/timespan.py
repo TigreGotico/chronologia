@@ -1929,6 +1929,16 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         following=following, holding=holding,
                         shared_day=shared_day, ends_day=ends_day,
                         hour_24=hour_24, dates_end_only=dates_end_only)
+            # "завтра по проекту в 6": "по" is also "about", so words that it
+            # governs and a clock with its own "at" behind them end no range
+            if got is not None and not led and conn_words in spec.zone_words:
+                first = min(got[4].pieces)[0]
+                read = [t for t in right_tok if t.char_start >= first]
+                if len(read) < len(right_tok) \
+                        and read[0].text in spec.connectors.get("at", ()) \
+                        and got[4].span.end - got[4].span.start < timedelta(days=1) \
+                        and not _is_day_word(read[1], spec):
+                    got = None
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
