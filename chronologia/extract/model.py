@@ -364,6 +364,10 @@ class Conventions:
     # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
     # the words before the clock unless the recurrence ends the text.
     clock_of_recurrence: bool = False
+    # A ``habitual_weekday_<n>.voc`` form after the habitual preposition can also
+    # name one certain day (da "om mandagen, da ..."), so it is a rule only with a
+    # clock in the text or as the whole text.
+    habitual_weekday_ambiguous: bool = False
     # The singular word for the second is also the ordinal ("un segundo puesto",
     # "a second place"), so it is the unit only after one and at the end of the
     # phrase or before a word of ``marker_postposed_direction.voc``.
@@ -744,6 +748,9 @@ class LangSpec:
     # ``marker_recur_habitual.voc`` (da "om mandagen") -> weekday index.  Facts
     # from the ``habitual_weekday_<n>.voc`` convention.
     habitual_weekdays: Mapping[str, int] = field(default_factory=dict)
+    # one word that names every such day by itself (uk "щовівторка") -> weekday
+    # index.  Facts from the ``freq_weekday_<n>.voc`` convention.
+    freq_weekdays: Mapping[str, int] = field(default_factory=dict)
     # international zone codes ("est", "cet") from ``data/zone_codes.tab``, shared
     # by every locale; read only from a token written in capitals.
     capital_zones: Mapping[str, int] = field(default_factory=dict)
