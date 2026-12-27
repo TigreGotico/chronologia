@@ -36,7 +36,7 @@
     },
     "clock_time": {
       "orders": [
-        "alarm_at HOUR MERIDIEM? ZONE?",
+        "alarm_at HOUR oclock? MERIDIEM? ZONE?",
         "at CLOCK oclock MERIDIEM ZONE?",
         "CLOCK oclock MERIDIEM ZONE?",
         "CLOCK oclock ZONE",

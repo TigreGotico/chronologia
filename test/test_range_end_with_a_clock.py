@@ -234,9 +234,8 @@ def test_a_dated_end_stays_on_its_date_after_a_named_day(lang, text):
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
-    pytest.param("en", "concert at 9pm on june 5 and june 6",
-                 _june(5, 21), _june(5, 21, 1),
-                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    ("en", "concert at 9pm on june 5 and june 6",
+     _june(5, 21), _june(5, 21, 1)),
     pytest.param("fr", "concert à 21h le 5 juin et le 6 juin",
                  _june(5, 21), _june(5, 21, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2147")),
@@ -323,6 +322,9 @@ def test_hour_leads_without_an_at_word_are_a_locale_error():
      _june(1, 22), _june(2, 2, 1)),
     ("it", "dalle 9 di venerdì alle 18 del 5 giugno",
      _june(5, 9), _june(5, 18, 1)),
+    pytest.param("en", "from yesterday 9 to 11am on june 9",
+                 datetime(2026, 5, 31, 9), _june(9, 11, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2163")),
     pytest.param("it", "dalle 9 del 5/6/2026 alle 18 del 7/6/2026",
                  _june(5, 9), _june(7, 18, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2163")),
@@ -347,6 +349,12 @@ def test_a_night_can_have_the_date_of_its_first_day(lang, text, start, end):
     # the date of the end is after the anchor
     ("en", "from yesterday at 9 to june 10 at 18:00",
      _june(9, 9), _june(10, 18, 1)),
+    pytest.param("it", "dalle 22 di ieri alle 2 del 9 giugno",
+                 _june(9, 22), _june(10, 2, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2163")),
+    pytest.param("pt", "das 22 de ontem às 2 de 9 de junho",
+                 _june(9, 22), _june(10, 2, 1),
+                 marks=pytest.mark.xfail(strict=True, reason="#2163")),
     pytest.param("en", "from today at 9 to june 10 2027 at 18:00",
                  _june(10, 9), datetime(2027, 6, 10, 18, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2163")),

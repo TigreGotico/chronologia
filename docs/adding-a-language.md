@@ -191,6 +191,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
 | `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
+| `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. They do so only when that date is the one time in the text, with no range word and no word for "after". Italian `alle` in `il 5 giugno alle 9` |
 | `clause_counted_meridiem.voc` | (needed with the clock order `na HOUR MERIDIEM ZONE?`) words for a part of the day that 2, 3 and 4 also count. Russian `на 3 дня` is three days, so it gives no clock |
 | `clause_hour_ending.voc` | (optional, with `clause_counted_meridiem.voc`) the endings of an hour said as an ordinal. Ukrainian `у` in `на шосту ранку` |
 | `clause_zone_word.voc` | (optional, with `clause_counted_meridiem.voc`) the prepositions and words that can name a time zone, such as Russian `по` in `по Киеву` and `времени`. The zone is not read, so an hour of that order gives no clock when the text holds one of them anywhere |
@@ -374,6 +375,10 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_yearly.voc` | "yearly" / "annually" |
 | `marker_freq_biweekly.voc` | "biweekly" / "fortnightly", read as *every two weeks*, the more common sense (Merriam-Webster's usage note), not "twice a week" |
 | `marker_freq_quarterly.voc` | "quarterly". Every three months |
+| `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
+| `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
+| `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
+| `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`. `<n>` is 0 for Monday |
 
 ### The recurrence-specific markers
 
@@ -389,7 +394,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
 | `marker_recur_habitual.voc` | (optional) a habitual preposition some languages use instead of "every" before a weekday, Portuguese marks it with `à` / `às` / `ao` / `aos` ("**à** segunda" = "on Mondays, habitually") |
-| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. With these files, the rule needs a clock in the text or a phrase that is the whole text |
+| `habitual_weekday_<n>.voc` | (optional) the weekday form that the habitual preposition takes, when only that form means "every". `<n>` is 0 for Monday. Danish puts `mandagen` here for `om mandagen`. Russian puts `вторникам` here for `по вторникам`. When the form can also name one certain day, set `habitual_weekday_ambiguous` in `lang.json`: the rule then needs a clock in the text or a phrase that is the whole text |
 
 `special_weekend.voc` (Tier 3) and the weekday and month files (Tier 1) do double duty here. "Every weekend", "every Friday" and "the third Tuesday of November" all resolve through the weekday and month vocabulary that you already wrote. There is nothing to add for those.
 

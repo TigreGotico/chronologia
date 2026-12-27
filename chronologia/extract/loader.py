@@ -103,6 +103,7 @@ _EXACT = {
     "clause_clock_led": (("clock_led", _SET),),
     "clause_clock_article": (("clock_articles", _SET),),
     "clause_hour_article": (("hour_articles", _SET),),
+    "clause_dated_at": (("dated_at", _SET),),
     "clause_hour_lead": (("hour_leads", _SET),),
     "clause_clock_follow": (("clock_follow", _SET),),
     "clause_number_join": (("number_joins", _SET),),
@@ -178,6 +179,7 @@ _PREFIXED: List[Tuple[str, Tuple[str, ...], Callable[[str], Any]]] = [
     ("daypart_", ("dayparts",), str),
     ("clock_zone_", ("clock_zones",), int),
     ("habitual_weekday_", ("habitual_weekdays",), int),
+    ("freq_weekday_", ("freq_weekdays",), int),
 ]
 
 

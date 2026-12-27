@@ -7,3 +7,6 @@ siècles
 siecles
 millénaires
 millenaires
+# The hour plural makes the number before a fraction a count and no clock hour.
+# Unicode CLDR 47, cldr-units-full, main/fr/units.json, duration-hour (other).
+heures

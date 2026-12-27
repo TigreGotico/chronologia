@@ -136,6 +136,33 @@ def test_standalone_date_comma():
     assert spoken_date("it", weekday=3, standalone=True) == "giovedì"
 
 
+PHRASE = dict(clock="12h", style="phrase")
+
+
+# Berlitz, "How to tell time in Italian": "Sono le 2 di notte", "Sono le nove
+# e zero cinque", "È l'una e diciotto minuti", "È mezzogiorno", "È mezzanotte".
+@pytest.mark.parametrize("clock,fields,expected", [
+    ((1, 0), {}, "l'una"),
+    ((1, 30), {}, "l'una e trenta"),
+    ((0, 0), {}, "le zero"),
+    ((12, 45), {}, "le dodici e quarantacinque"),
+    ((13, 0), {}, "le tredici"),
+    ((21, 0), {}, "le ventuno"),
+    ((2, 0), dict(clock="12h", period=True), "le due di notte"),
+    ((13, 18), PHRASE, "l'una e diciotto"),
+    ((13, 0), dict(PHRASE, period=True), "l'una del pomeriggio"),
+    ((12, 45), dict(PHRASE, period=True), "l'una meno un quarto del pomeriggio"),
+    ((14, 30), dict(PHRASE, period=True), "le due e mezza del pomeriggio"),
+    ((11, 0), dict(PHRASE, period=True), "le undici di mattina"),
+    ((0, 0), dict(PHRASE, period=True), "mezzanotte"),
+    ((12, 0), dict(clock="12h", period=True), "mezzogiorno"),
+    ((0, 30), PHRASE, "mezzanotte e mezza"),
+    ((12, 20), PHRASE, "mezzogiorno e venti"),
+])
+def test_standalone_time(clock, fields, expected):
+    assert spoken_time("it", *clock, standalone=True, **fields) == expected
+
+
 # A phrase that names the next hour takes the period of that hour at :00.
 @pytest.mark.parametrize("tag,clock,expected", [
     ("it", (5, 45), "sei meno un quarto di mattina"),

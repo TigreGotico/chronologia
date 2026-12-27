@@ -1644,12 +1644,15 @@ def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
 
 
 def part_of_day_clock(tokens, match, spec) -> bool:
-    """A clock after "на", "к" or "около": "на 6 вечера"."""
+    """A clock after "на", "к" or "около": "на 6 вечера", or with a half that
+    the fold put in the form of the word list: "на половину седьмого"."""
     leads = frozenset().union(*(spec.connectors.get(k, ())
                                 for k in ("na", "by", "hour_approx")))
     return (bool(spec.counted_meridiems)
             and match.construction == "clock_time"
-            and tokens[match.span[0]].text in leads)
+            and (tokens[match.span[0]].text in leads
+                 or any(t.text in spec.clock_fractions and t.text != t.raw
+                        for t in tokens[match.span[0]:match.span[0] + 2])))
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
