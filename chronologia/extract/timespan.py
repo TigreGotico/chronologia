@@ -2747,6 +2747,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                 for side in (left_tok, right_tok))):
         return None
     borrow = _borrowable_meridiem(right_tok, spec)
+    # "from 7 to 9 pm on friday", but not "from 8 on friday to 10 pm on sunday"
+    if borrow is None and not _names_day(left_tok, spec):
+        borrow = _meridiem_of_hour(right_tok, spec)
     bare = _is_bare_pair(left_tok, right_tok, spec)
     rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare)
     if not rights:
@@ -4488,6 +4491,20 @@ def _borrowable_meridiem(sub, spec):
         if cut is not None:
             merid = _trailing_meridiem(sub[:cut], spec)
     return merid
+
+
+def _meridiem_of_hour(sub, spec):
+    """The am/pm token with only the words of a clock before it, or None."""
+    of_clock = frozenset().union(spec.clock_fractions, *(
+        spec.connectors.get(name, ())
+        for name in ("at", "article", "of", "oclock")))
+    for i, t in enumerate(sub):
+        # es "a las 9 mañana" is tomorrow
+        if i and t.text in spec.meridiems and t.text not in spec.named_days:
+            return t
+        if not (t.is_number or t.text[:1].isdigit() or t.text in of_clock):
+            return None
+    return None
 
 
 def _trailing_meridiem(sub, spec):

@@ -155,6 +155,8 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         # an indefinite article/bare count ("a week after...", "2 weeks
         # after...") which names a plain arithmetic offset -- see
         # ``_try_offset``'s week-widening.
+        counted = explicit_qty or (
+            j > 0 and tokens[j - 1].text in spec.connectors.get("indef", ()))
         definite = (not explicit_qty and start - 1 >= 0
                    and tokens[start - 1].text in articles)
         if start - 1 >= 0 and tokens[start - 1].text in gap:
@@ -165,7 +167,7 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         if start - 1 >= 0 and tokens[start - 1].text in lead:
             start -= 1
         return {"kind": "unit", "unit": unit, "qty": qty, "start": start,
-                "definite": definite}
+                "definite": definite, "counted": counted}
     if tj.text in spec.weekdays:
         start = j
         if start - 1 >= 0 and tokens[start - 1].text in gap:
@@ -360,7 +362,10 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
                 if pre is None:
                     continue
                 lo = pre["start"]
-            if pre["kind"] != "unit":
+            # nothing counts the hour of "happy hour friday from 5".  A bare
+            # week can be a scope: cs "příští týden ve středu"
+            if pre["kind"] != "unit" or (pre["unit"] in _SUB_DAY_UNITS
+                                         and not pre["counted"]):
                 continue
             base = _offset_base(res.value, sign, pre["unit"])
             value = _shift(base, pre["unit"], sign * pre["qty"])
