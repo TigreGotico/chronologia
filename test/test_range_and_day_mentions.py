@@ -55,6 +55,10 @@ ONE_RANGE = [
     ("da", "i morgen fra 8 til 10", clock(2, 8, 10)),
     ("es", "la jornada de vacunación va de una a cinco de la tarde mañana",
      clock(2, 13, 17)),
+    ("en", "from 7 to 9 pm on friday", clock(5, 19, 21)),
+    ("it", "dalle 7 alle 9 di sera venerdì", clock(5, 19, 21)),
+    ("sv", "från 7 till 9 på kvällen på fredag", clock(5, 19, 21)),
+    ("pl", "od 7 do 9 wieczorem w piątek", clock(5, 19, 21)),
     ("el", "αύριο το απόγευμα από τις δύο έως τις πέντε", clock(2, 14, 17)),
     ("sq", "nesër pasdite nga ora dy deri në orën gjashtë", clock(2, 14, 18)),
 ]
