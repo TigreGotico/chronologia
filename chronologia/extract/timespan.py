@@ -5111,10 +5111,13 @@ def _is_this_day(match, spec) -> bool:
 
 def _part_kind(part):
     """What a match of :func:`_compose` names: a weekday beside a date is the
-    label of that date, so it is a kind of its own."""
-    name = part[0].construction
-    return (name if name in ("clock_time", "daypart_ref", "weekday_ref")
-            else "date")
+    label of that date, so it is a kind of its own.  A "date" is one day, and a
+    week, a month or a year is a "period"."""
+    match, value = part[:2]
+    if match.construction in ("clock_time", "daypart_ref", "weekday_ref"):
+        return match.construction
+    return ("date" if value.end - value.start == timedelta(days=1)
+            else "period")
 
 
 def _compose(resolved, engine, tokens, anchor=None, text=None):
@@ -5417,7 +5420,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None):
                     break
                 group.append(part)
             kinds = set(map(_part_kind, group))
-            if "clock_time" in kinds and kinds & {"date", "weekday_ref"}:
+            if ("clock_time" in kinds and "period" not in kinds
+                    and kinds & {"date", "weekday_ref"}):
                 dates, dayparts, weekdays, non_weekday_dates = (
                     [part for part in found if part in group] for found in
                     (dates, dayparts, weekdays, non_weekday_dates))
