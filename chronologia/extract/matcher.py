@@ -931,8 +931,8 @@ class ConstructionMatcher:
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
             *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
-        self._counted = self.spec.counted_noun.union(self.spec.counted_dose,
-                                                     self.spec.months)
+        self._counted = self.spec.counted_noun.union(
+            self.spec.counted_dose, self.spec.months) - self.spec.counted_one
         # plural surfaces of the period nouns: units, weekends, quarters
         connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
@@ -1945,7 +1945,8 @@ class ConstructionMatcher:
     def _counts_next_word(self, tokens: Tuple[Token, ...], i: int) -> bool:
         """Whether the number at ``i``, said after an hour, is no minute because it is
         a percentage or a price, or counts a noun or a month behind it: de "um 10 Uhr
-        zwei Tabletten", "um 8 Uhr 5 Mai".  From ten up, and with a zero ("8 Uhr 05"),
+        zwei Tabletten", "um 8 Uhr 5 Mai".  Only a one counts a singular: "um 8 Uhr 5
+        Spritze geben" is 8:05.  From ten up, and with a zero ("8 Uhr 05"),
         it is always the minutes."""
         number = tokens[i]
         if number.value >= 10 or number.raw.startswith("0"):
@@ -1957,7 +1958,9 @@ class ConstructionMatcher:
                 and after[1].is_number):
             # "2 oder 3 Tabletten"
             after = after[2:]
-        return bool(after) and not after[0].break_before and after[0].text in self._counted
+        return bool(after) and not after[0].break_before and (
+            after[0].text in self._counted
+            or number.value == 1 and after[0].text in self.spec.counted_one)
 
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to

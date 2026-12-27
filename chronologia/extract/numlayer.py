@@ -1187,7 +1187,7 @@ def collapse_phrase(tokens, words, surface):
 
 
 def collapse_h_clock(tokens, governors=frozenset(), followers=frozenset(),
-                     counted=frozenset()):
+                     counted=frozenset(), counted_one=frozenset()):
     """Fold French/Occitan "20h30"/"20h" into one ``HH:MM`` clock literal.
 
     ``governors`` and ``followers`` keep "h" a word: after a counted-offset
@@ -1195,7 +1195,8 @@ def collapse_h_clock(tokens, governors=frozenset(), followers=frozenset(),
     direction ("9 h et quart") it is the hour word the direction counts from.
     Both readings come from "h" being the symbol of "heure", so the grammar
     reads them as it reads "dans 2 heures" and "9 heures et quart".  Before a
-    word of ``counted``, one digit is no minute: "à 8 h 2 comprimés".
+    word of ``counted``, one digit is no minute, and before a word of
+    ``counted_one`` a 1 is none: "à 8 h 2 comprimés", "à 8 h 1 comprimé".
     """
     out = []
     i = 0
@@ -1207,7 +1208,8 @@ def collapse_h_clock(tokens, governors=frozenset(), followers=frozenset(),
         spared = ((out and out[-1].text in governors)
                   or (nn is not None and nn.text in followers))
         counts = (nn is not None and len(nn.raw) == 1 and i + 3 < n
-                  and tokens[i + 3].text in counted)
+                  and tokens[i + 3].text in (
+                      counted | counted_one if nn.raw == "1" else counted))
         if (not spared
                 and t.is_number and t.value is not None and 0 <= t.value <= 24
                 and float(t.value).is_integer() and nxt is not None

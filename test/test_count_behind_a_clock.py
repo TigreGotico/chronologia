@@ -34,6 +34,9 @@ def rule(text, lang):
     ("à 10 heures 2 comprimés", "fr", ((6, 28, 10, 0), "2 comprimés")),
     ("demain à dix heures deux comprimés", "fr", ((6, 28, 10, 0), "deux comprimés")),
     ("à 8 heures 2 ou 3 gouttes", "fr", ((6, 28, 8, 0), "2 ou 3 gouttes")),
+    ("à 8 h 1 comprimé", "fr", ((6, 28, 8, 0), "1 comprimé")),
+    ("tomorrow at eight one injection", "en", ((6, 28, 8, 0), "one injection")),
+    ("um 8 Uhr 5 Tropfen", "de", ((6, 28, 8, 0), "5 Tropfen")),
     ("à 8 h 2 comprimés", "fr", ((6, 28, 8, 0), "2 comprimés")),
     ("tomorrow at 8 2 pills", "en", ((6, 28, 8, 0), "2 pills")),
     ("at 10 two pills", "en", ((6, 27, 22, 0), "two pills")),
@@ -97,6 +100,25 @@ def test_the_count_of_a_rule_stays(text, lang, expected):
     ("je la sepa kvin mi vekiĝas", "eo", ((6, 27, 19, 5), "mi vekiĝas")),
 ])
 def test_minutes_stay_minutes(text, lang, expected):
+    assert clock(text, lang) == expected
+
+
+@pytest.mark.parametrize("text, lang, expected", [
+    ("um 8 Uhr 5 Spritze geben", "de", ((6, 28, 8, 5), "Spritze geben")),
+    ("um 8 Uhr 5 Einheit beginnt", "de", ((6, 28, 8, 5), "Einheit beginnt")),
+    ("um 8 Uhr 5 Einheit 3", "de", ((6, 28, 8, 5), "Einheit 3")),
+    ("à 8 heures 5 injection d'insuline", "fr", ((6, 28, 8, 5), "injection d'insuline")),
+    ("à 8 heures 5 dose de sirop", "fr", ((6, 28, 8, 5), "dose de sirop")),
+    ("à 8 heures 5 goutte", "fr", ((6, 28, 8, 5), "goutte")),
+    ("à 8 heures 5 cachet", "fr", ((6, 28, 8, 5), "cachet")),
+    ("à 8 heures 5 unité 3", "fr", ((6, 28, 8, 5), "unité 3")),
+    ("à 8 h 5 injection", "fr", ((6, 28, 8, 5), "injection")),
+    ("at eight five injection", "en", ((6, 27, 20, 5), "injection")),
+    ("at eight five capsule launch", "en", ((6, 27, 20, 5), "capsule launch")),
+    ("at eight five tablet charging", "en", ((6, 27, 20, 5), "tablet charging")),
+    ("at eight five person", "en", ((6, 27, 20, 5), "person")),
+])
+def test_a_singular_is_counted_by_one_only(text, lang, expected):
     assert clock(text, lang) == expected
 
 

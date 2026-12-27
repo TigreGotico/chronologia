@@ -24,6 +24,7 @@ _WORDS = DateWords(
     articles_are_words=True)
 
 _DOSES = locale_words("fr", "marker_counted_dose")
+_ONE_DOSE = locale_words("fr", "marker_counted_one")
 
 #: The proclitics that elide before a vowel: "d'onze", "l'an", "qu'un".
 _PROCLITICS = frozenset({"d", "l", "j", "n", "s", "c", "m", "t", "qu"})
@@ -101,7 +102,7 @@ def fold_fr(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         tokens = collapse_phrase(tokens, words, surface)
     tokens = _day_phrases(tokens)
     tokens = collapse_h_clock(tokens, frozenset({"dans", "ilya"}),
-                               frozenset({"et", "moins"}), _DOSES)
+                               frozenset({"et", "moins"}), _DOSES, _ONE_DOSE)
     tokens = drop_digit_suffix(tokens, _ORDINAL_SUFFIXES)
     return fold(glue_abbreviations(tokens), _WORDS, _une_heure)
 

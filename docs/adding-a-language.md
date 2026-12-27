@@ -284,7 +284,8 @@ In some languages the word before a clock hour also introduces a counted group: 
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
 | `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
-| `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, singular and plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
+| `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
+| `marker_counted_one.voc` | (with `marker_counted_dose.voc`) counted nouns in a form that is only singular. Behind an hour only a one counts them: `um 8 Uhr 1 Tablette` is 08:00, and `um 8 Uhr 5 Spritze geben` is 08:05. Leave out a word with one form for both numbers, such as `Tropfen` |
 | `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). The first number must be the lower one. It does not need the two files above |
 | `marker_participle_aux.voc` | forms of the auxiliary that a word with a season reading follows as a past participle (fr "avoir" before "été") |
 

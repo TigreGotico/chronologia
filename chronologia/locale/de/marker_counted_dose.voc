@@ -1,36 +1,26 @@
 # The nouns that count a dose of a medicine. A number from one to nine behind an hour
 # and directly before one of them is no minute: "at 10 two tablets". The bare hour
 # before one stays a clock ("at 8 tablets"), so they are not in marker_counted_noun.voc.
-# "Spritzen" is left out, because it is a verb too: "um 8 Uhr 5 spritzen".
-# Source: the German Noun entry of each singular on
+# The forms that are only singular are in marker_counted_one.voc. "Spritzen" is left
+# out, because it is a verb too: "um 8 Uhr 5 spritzen".
+# Source: the German Noun entry of the singular of each word on
 # https://en.wiktionary.org/wiki/<word>. The symbols mg, ml and µg are those of the SI
 # Brochure (BIPM, 9th edition, 2019, tables 4, 7 and 8), the same in each language.
-tablette
 tabletten
-pille
 pillen
-kapsel
 kapseln
-dragee
 dragees
 tropfen
 löffel
 teelöffel
 esslöffel
-hub
 hübe
-sprühstoß
 sprühstöße
-spritze
-injektion
 injektionen
-einheit
 einheiten
 beutel
 beutelchen
-dosis
 dosen
-ampulle
 ampullen
 zäpfchen
 pflaster
