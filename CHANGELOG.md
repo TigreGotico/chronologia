@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.84.9a1](https://github.com/TigreGotico/chronologia/tree/0.84.9a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.7a1...0.84.9a1)
+
+**Merged pull requests:**
+
+- fix: read weekly rules with no "every" word in Russian, Ukrainian and Belarusian [\#2197](https://github.com/TigreGotico/chronologia/pull/2197) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: join the Macedonian night word before a day, and keep greetings out of extract\_timespans [\#2189](https://github.com/TigreGotico/chronologia/pull/2189) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.7a1](https://github.com/TigreGotico/chronologia/tree/0.84.7a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.6a1...0.84.7a1)
+
+**Merged pull requests:**
+
+- fix: read the week, not today, in "at 10 next week" [\#2199](https://github.com/TigreGotico/chronologia/pull/2199) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.6a1](https://github.com/TigreGotico/chronologia/tree/0.84.6a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.5a1...0.84.6a1)
@@ -695,25 +712,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.18a1...0.62.19a1)
 
-**Merged pull requests:**
-
-- fix\(kab\): read ccetwa as the season only with a time cue [\#1880](https://github.com/TigreGotico/chronologia/pull/1880) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.62.18a1](https://github.com/TigreGotico/chronologia/tree/0.62.18a1) (2026-12-12)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.17a1...0.62.18a1)
 
-**Merged pull requests:**
-
-- fix: pt «até hoje» as "to this day" names no date [\#1878](https://github.com/TigreGotico/chronologia/pull/1878) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.62.17a1](https://github.com/TigreGotico/chronologia/tree/0.62.17a1) (2026-12-12)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.16a1...0.62.17a1)
-
-**Merged pull requests:**
-
-- fix: read «primavera» as the plant after a possessive subject \(pt\) [\#1876](https://github.com/TigreGotico/chronologia/pull/1876) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.16a1](https://github.com/TigreGotico/chronologia/tree/0.62.16a1) (2026-12-11)
 
@@ -722,10 +727,6 @@
 ## [0.62.15a1](https://github.com/TigreGotico/chronologia/tree/0.62.15a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.14a1...0.62.15a1)
-
-**Merged pull requests:**
-
-- fix: read «verão» before its object as the verb «ver» \(pt\) [\#1875](https://github.com/TigreGotico/chronologia/pull/1875) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.14a1](https://github.com/TigreGotico/chronologia/tree/0.62.14a1) (2026-12-11)
 

@@ -5463,7 +5463,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     # stands before the clock, or right after the part of the day ("at 11 at
     # night tomorrow").
     _day_after = (len(eff_dates) == 1 and len(dayparts) == 1 and _beside(
-        dayparts[0][0], eff_dates[0][0], ("on", "article")))
+        dayparts[0][0], eff_dates[0][0], ("on", "at", "article")))
     _clock_then_daypart = (
         len(clocks) == 1 and len(dayparts) == 1
         and (_day_after or all(d.span[1] <= clocks[0][0].span[0]
