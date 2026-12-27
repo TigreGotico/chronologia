@@ -1296,10 +1296,13 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                     day_cs = (tokens[merged[-1][0][0]].char_start
                               if merged and _is_sub_day(got[0]) else None)
                     if day_cs is not None:
-                        dated = _extract_range(text, _slice(day_cs, ce),
+                        # the words before the day can exclude it
+                        front = (tokens[merged[-2][0][1]].char_start or 0
+                                 if len(merged) > 1 else 0)
+                        dated = _extract_range(text, _slice(front, ce),
                                                engine, anchor)
                         # the same clocks, and not another range of the text
-                        if (dated is not None and dated[2][0] == day_cs
+                        if (dated is not None and dated[2][0] <= day_cs
                                 and dated[0].end - dated[0].start
                                 == got[0].end - got[0].start):
                             got, (lead_lo, _), conf = (

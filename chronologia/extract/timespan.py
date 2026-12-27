@@ -1223,8 +1223,12 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         # lead word in the name of its day
         dated = None
         if (got is not None and _is_clock_pair(text, tokens[i:], got, spec)
-                and (not apart or _is_range_of_day(
-                    text, used, apart, tokens[i:], got, engine, anchor))):
+                and (not apart
+                     or (_is_read_at(undated, got)
+                         or _has_clock_word(text, tokens[i:], got, spec))
+                     and not _is_excluded_or_bound(text, rest, used, spec)
+                     and _is_range_of_day(text, used, apart, tokens[i:], got,
+                                          engine, anchor))):
             span, rem, ext, left, right = got
             before = render_remainder(text, [*rest, *apart])
             if end < len(tokens):
@@ -1236,6 +1240,47 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             dated = (span, f"{before} {rem.strip()}".strip(),
                      join_extents(ext, consumed_extent(used)), left, right)
     return dated
+
+
+def _is_read_at(undated, got):
+    """Whether the text gives the clock range ``got`` without its day too."""
+    return (undated is not None and undated[2] == got[2]
+            and _is_sub_day(undated[0]))
+
+
+def _has_clock_word(text, tokens, got, spec):
+    """Whether a word of the range ``got`` says that its numbers are clocks:
+    "de 6 a 8 de la tarde", "de 14h à 16h", but not "de 5 a 7"."""
+    joints = {w for key, words in (
+        ("from", _RANGE_FROM), ("between", _RANGE_BETWEEN), ("to", _RANGE_TO),
+        ("until", ()), ("to_clock", ()), ("and", _RANGE_AND))
+        for surface in _conn_surfaces(spec, key, words) for w in surface}
+    pieces = got[3].pieces + got[4].pieces
+    words = [t for t in fold_tokens(tuple(tokens), spec, text)
+             if t.char_end <= got[2][1] and not t.is_number
+             and t.text not in joints]
+    read = [t for t in words
+            if any(a <= t.char_start and t.char_end <= b for a, b in pieces)]
+    # an unread word names what is counted: "from exit 5 to exit 7"
+    return bool(read) and all(
+        t in read or t.text in spec.connectors.get("article", ())
+        for t in words)
+
+
+def _is_excluded_or_bound(text, before, day, spec):
+    """Whether the words ``before`` the ``day`` leave it out or make it a
+    bound: "every day except monday", "until friday"."""
+    tokens = (*before, *day)
+    marks = (_unambiguous_lead(spec, _conn_surfaces(spec, "from", _RANGE_FROM))
+             + _conn_surfaces(spec, "until", _RANGE_UNTIL)
+             + _conn_surfaces(spec, "since", _RANGE_SINCE)
+             + _conn_surfaces(spec, "before", ())
+             + _conn_surfaces(spec, "after", ())
+             + [[w] for w in spec.exclusion_bound_guards])
+    texts = [t.text for t in before]
+    return (any(texts[-len(words):] == words for words in marks)
+            or _exclusion_governing_veto(tokens, {t.index for t in day}, text,
+                                         spec))
 
 
 def _is_range_of_day(text, day, apart, tokens, got, engine, anchor):

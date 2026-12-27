@@ -3,7 +3,7 @@
 
 Said on Tuesday 27 June 2017.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -45,7 +45,7 @@ ROWS = [
      (6, 28, 16, 1), "vergadering op kantoor"),
     ("fr", "réunion demain au bureau de 14h à 16h", (6, 28, 14),
      (6, 28, 16, 1), "réunion au bureau"),
-    ("pt", "reunião amanhã no escritório das 14 às 16", (6, 28, 14),
+    ("pt", "reunião amanhã no escritório das 14h às 16h", (6, 28, 14),
      (6, 28, 16, 1), "reunião no escritório"),
     ("it", "riunione domani in ufficio dalle 14 alle 16", (6, 28, 14),
      (6, 28, 16, 1), "riunione in ufficio"),
@@ -102,6 +102,74 @@ def test_all_spans_give_one_mention(lang, text, start, end, hour):
 def test_a_day_of_another_clause_moves_no_range(text, start):
     got = extract_timespan(text, "en", datetime(2017, 6, 27, 8, 0))
     assert got.span.start_datetime == datetime(2017, 6, *start)
+
+
+# the sentence leaves the day out, or makes it a bound
+OTHER_DAYS = [
+    ("en", "every day except monday the museum is open from 9 am to 6 pm",
+     (27, 9), (27, 18, 1)),
+    ("en", "since monday i work from 9 to 5", (27, 9), (27, 17, 1)),
+    ("en", "before friday i work from 9 to 5", (27, 9), (27, 17, 1)),
+    ("en", "after friday i work from 9 to 5", (27, 9), (27, 17, 1)),
+    ("en", "until friday i work from 9 to 5", (27, 9), (27, 17, 1)),
+    ("en", "the exhibition runs until july 5 at the museum from 9 am to 5 pm",
+     (27, 9), (27, 17, 1)),
+]
+
+
+@pytest.mark.parametrize("lang,text,start,end", OTHER_DAYS)
+def test_an_excluded_day_or_a_bound_is_not_the_day(lang, text, start, end):
+    anchor = datetime(2017, 6, 27, 8, 0)
+    got = extract_timespan(text, lang, anchor)
+    assert (got.span.start_datetime, got.span.end_datetime) \
+        == (datetime(2017, 6, *start), datetime(2017, 6, *end))
+
+
+@pytest.mark.parametrize("text", [
+    "every day except monday the museum is open from 9 am to 6 pm",
+    "the exhibition runs until july 5 at the museum from 9 am to 6 pm",
+    "since monday i work from 9 am to 6 pm",
+])
+def test_all_spans_keep_the_range_behind_an_excluded_day_or_a_bound(text):
+    got = extract_timespans(text, "en", datetime(2017, 6, 27, 8, 0))
+    assert (got[-1].span.start_datetime, got[-1].span.end_datetime) \
+        == (datetime(2017, 6, 27, 9), datetime(2017, 6, 27, 18, 1))
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "tous les jours sauf le lundi le musée est ouvert de 9h à 18h"),
+    ("es", "todos los días excepto el lunes el museo abre de 9 a 18"),
+    ("pt", "todos os dias exceto segunda o museu abre das 9 às 18"),
+])
+def test_an_excluded_day_is_never_read(lang, text):
+    assert extract_timespan(text, lang, datetime(2017, 6, 27, 9, 0)) is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "hasta el viernes la tienda abre de 9 a 18"),
+    ("fr", "jusqu'à vendredi je travaille de 9h à 17h"),
+])
+def test_a_bound_stays_a_bound(lang, text):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 9, 0))
+    assert (got.span.start_datetime, got.span.end_datetime) \
+        == (datetime(2017, 6, 27, 9), datetime(2017, 7, 1))
+
+
+@pytest.mark.parametrize("lang,text,day", [
+    # the numbers name things
+    ("en", "on friday he drove from exit 5 to exit 7", 30),
+    ("en", "tomorrow read from page 10 to page 20", 28),
+    ("fr", "vendredi on passe de la salle 3 à la salle 5", 30),
+    ("de", "morgen lesen wir von Seite 5 bis Seite 7", 28),
+    ("es", "mañana leemos de la página 5 a la 7", 28),
+    # nothing says that the numbers are clocks
+    ("es", "mañana leemos las páginas de 5 a 7", 28),
+    ("es", "mañana la tienda abre de 9 a 18", 28),
+])
+def test_a_pair_that_is_no_clock_range_stays_out(lang, text, day):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 9, 0))
+    assert (got.span.start_datetime, got.span.end_datetime) \
+        == (datetime(2017, 6, day), datetime(2017, 6, day) + timedelta(days=1))
 
 
 def test_all_spans_keep_the_clauses_apart():
