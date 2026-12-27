@@ -205,6 +205,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A weekday or clock range in a recurrence loses its end. Example (reader `extract_recurrence`, lang `en`, anchor 2026-11-22 09:00): `every monday to friday 9 am` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9` and `to friday` left over. [#1321](https://github.com/TigreGotico/chronologia/issues/1321)
 
+- A part of the day behind "every" gives no rule with a clock. Example (reader `extract_recurrence`, lang `en`, anchor 2026-11-22 09:00): `every evening at 8` gives no rule. [#1324](https://github.com/TigreGotico/chronologia/issues/1324)
 
 **Events, zones, business days and the API**
 
