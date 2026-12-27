@@ -1310,8 +1310,13 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
     return the mentions, and the extents of the joined ones.
 
     A bare hour is no mention, so "from 8 to 10 tomorrow" arrives as "tomorrow".
-    The range reader gets the words behind the range too, because they say
-    whether the numbers count something ("from 10 to 12 people").
+    The range reader gets the words of the clause: the word in front and the
+    words behind say whether the numbers count something ("from 10 to 12
+    people", es "niños de 3 a 6").
+
+    A range takes a day of its own clause only, and a clause ends at a break or
+    an "and" in front of the next range's day.  A mention that is joined
+    already, or that is a part of a day, is not free.
     """
     spec = engine.spec
     fill = {w for key in ("at", "article")
@@ -1336,7 +1341,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         if past < len(out) and out[past][0][0] < at:
             continue        # the word is inside a mention
         # the mention that touches the range is read with it
-        near = out[past - 1] if past and out[past - 1][0][1] == at else None
+        near = out[past - 1] if (past and out[past - 1][0][1] == at
+                                 and out[past - 1][0] not in joined) else None
         if not near and past == len(out):
             continue
         before = out[past - 2] if near and past > 1 else None
@@ -1345,7 +1351,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         if joint in to or joint in ands and any(
                 _match_conn_at(tokens, before[0][0] - len(w), [w])
                 for w in _conn_surfaces(spec, "between", _RANGE_BETWEEN)):
-            continue        # "from monday to friday from 9 to 5"
+            if not _is_sub_day(near[1]):
+                continue    # "from monday to friday from 9 to 5"
+            near = None     # "from 9 am to 12 pm on monday, from 2 to 5"
         hi = len(tokens)
         if n + 1 < len(starts):
             hi = starts[n + 1][0]
@@ -1358,7 +1366,13 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 ahead -= 1
             if [tokens[ahead - 1].text] in ands:
                 hi = ahead - 1
+            elif ahead < hi and (near or tokens[ahead].break_before):
+                hi = ahead
         begin = near[0][0] if near else at
+        if (begin == at > 0 and not tokens[at].break_before
+                and [tokens[at - 1].text] not in ands
+                and (not past or out[past - 1][0][1] < at)):
+            begin -= 1
         cs, ce = tokens[begin].char_start, tokens[hi - 1].char_end
         if cs is None or ce is None:
             continue
@@ -1370,7 +1384,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 or got[2][0] > hour.char_start:
             continue
         first, last = got[2]
-        if near and first >= tokens[at].char_start:
+        if first >= tokens[at].char_start:
+            if near and _is_sub_day(near[1]):
+                continue    # "tonight from 7 to 9 pm" is read as a pair below
             begin = at
         # "12 people tomorrow": the range must hold no unread word but articles
         outside = render_remainder(text, [

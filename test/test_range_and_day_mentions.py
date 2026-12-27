@@ -88,6 +88,34 @@ def test_the_range_is_one_mention_on_its_day(lang, text, span, hour):
      [clock(2, 8, 11), clock(5, 14, 16)]),
     ("de", "am Freitag von 14 bis 16 Uhr und am Samstag von 9 bis 11 Uhr",
      [clock(5, 14, 16), clock(6, 9, 11)]),
+    ("es", "de 8 a 10 mañana y de 2 a 4 el viernes",
+     [clock(2, 8, 10), clock(5, 2, 4)]),
+    # a comma, a semicolon or no mark between the ranges
+    ("en", "from 9 to 12 on thursday, from 2 to 5 on friday",
+     [clock(4, 9, 12), clock(5, 2, 5)]),
+    ("en", "from 9 to 12 on thursday; from 2 to 5 on friday",
+     [clock(4, 9, 12), clock(5, 2, 5)]),
+    ("en", "from 9 to 12 on thursday from 2 to 5 on friday",
+     [clock(4, 9, 12), clock(5, 2, 5)]),
+    ("en", "from 9 to 12 on thursday, from 2 to 5 pm on friday",
+     [clock(4, 9, 12), clock(5, 14, 17)]),
+    ("en", "from 7 to 9 pm on friday, from 8 to 10 am on saturday",
+     [clock(5, 19, 21), clock(6, 8, 10)]),
+    ("en", "from 8 to 10 tomorrow, from 2 to 4 on friday and from 1 to 3 on "
+           "sunday", [clock(2, 8, 10), clock(5, 2, 4), clock(7, 1, 3)]),
+    ("en", "from 9 am to 12 pm on wednesday, from 2 to 5 pm on thursday, "
+           "from 1 to 2 pm on friday",
+     [clock(3, 9, 12), clock(4, 14, 17), clock(5, 13, 14)]),
+    ("en", "tomorrow from 8 to 10, friday from 2 to 4, sunday from 1 to 3",
+     [clock(2, 8, 10), clock(5, 2, 4), clock(7, 1, 3)]),
+    ("en", "monday from 9 to 12, tuesday from 2 to 5",
+     [clock(1, 9, 12), clock(2, 2, 5)]),
+    ("en", "monday from 9 to 12 tuesday from 2 to 5",
+     [clock(1, 9, 12), clock(2, 2, 5)]),
+    ("fr", "ouvert de 9h à 12h mercredi, de 14h à 17h jeudi",
+     [clock(3, 9, 12), clock(4, 14, 17)]),
+    # the day behind the comma is not the day of the range before it
+    ("en", "closed from 9 to 12, tomorrow from 2 to 4", [clock(2, 2, 4)]),
 ])
 def test_each_range_of_a_list_keeps_its_own_day(lang, text, spans, hour):
     assert mentions(text, lang, hour) == spans
@@ -139,3 +167,37 @@ def test_words_before_the_range_give_the_half_of_the_day(hour):
     """No span of the whole range, but no range in the night either."""
     text = "esta tarde de les cuatro a les siete"
     assert mentions(text, "ast", hour) == [clock(1, 19, 19)]
+
+
+#: a word in front of the range says what is counted, or the part of the day is
+#: no day of the range
+ONE_DATE = [
+    ("en", "kids from 3 to 6 on saturday"),
+    ("en", "we won from 3 to 1 on friday"),
+    ("en", "tonight from 7 to 9 pm"),
+    ("en", "tonight between 7 and 9 pm"),
+    ("en", "tonight, from 7 to 9 pm"),
+    ("en", "chapters 3 to 5 from 8 to 10 tomorrow"),
+    ("es", "niños de 3 a 6 el sábado"),
+    ("es", "clase de yoga de 3 a 6 el sábado"),
+    ("es", "de 3 a 6 el sábado"),
+    ("es", "abierto mañana de 9 a 14"),
+    ("es", "mesa para 4 personas de 8 a 10 mañana"),
+    ("pt", "o preço subiu de 10 a 20 ontem"),
+    ("pt", "a loja abre de 9 a 18 amanhã"),
+    ("pt", "consulta das 8 às 10 amanhã"),
+    ("de", "Kinder von 3 bis 6 am Samstag"),
+    ("de", "geöffnet von 9 bis 12 am Samstag"),
+    ("it", "pranzo da 12 a 14 domani"),
+    ("it", "bambini dai 3 ai 6 anni sabato"),
+    ("nl", "open van 9 tot 12 op maandag"),
+    ("fr", "ouvert demain de 9h à 12h"),
+] + [(lang, text) for lang, text, _span in ONE_RANGE]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", ONE_DATE)
+def test_a_text_with_one_date_reads_as_in_extract_timespan(lang, text, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    found, = extract_timespans(text, lang, anchor)
+    assert found.span == extract_timespan(text, lang, anchor).span
