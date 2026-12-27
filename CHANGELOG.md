@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.6a1](https://github.com/TigreGotico/chronologia/tree/0.84.6a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.5a1...0.84.6a1)
+
+**Merged pull requests:**
+
+- fix: end a range at the first bare hour after its start [\#2169](https://github.com/TigreGotico/chronologia/pull/2169) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.5a1](https://github.com/TigreGotico/chronologia/tree/0.84.5a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.4a1...0.84.5a1)
@@ -710,10 +718,6 @@
 ## [0.62.16a1](https://github.com/TigreGotico/chronologia/tree/0.62.16a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.15a1...0.62.16a1)
-
-**Merged pull requests:**
-
-- fix: mark the mwr -ै present after «आज भी/ई» as HABITUAL [\#1874](https://github.com/TigreGotico/chronologia/pull/1874) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.62.15a1](https://github.com/TigreGotico/chronologia/tree/0.62.15a1) (2026-12-11)
 
