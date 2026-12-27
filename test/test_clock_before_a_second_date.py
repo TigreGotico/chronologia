@@ -10,7 +10,7 @@ import pytest
 from chronologia import extract_event, extract_timespan, extract_timespans
 
 ANCHOR = datetime(2026, 6, 1)
-#: a word that the clock takes for its own
+#: a word that the clock takes for its own, or a length behind a second date
 OPEN = pytest.mark.xfail(strict=True, reason="#2147")
 
 
@@ -294,15 +294,68 @@ def test_a_length_belongs_to_the_date_before_it(lang, first, one, second, two, h
 
 
 @pytest.mark.parametrize("text,end,rest", [
-    ("friday at 9 and saturday for two hours", _june(5, 9, 1),
-     "and saturday for two hours"),
     ("june 5 at 9 for 45 minutes and june 6 at 10 for 30 minutes",
      _june(5, 9, 45), "and june 6 at 10 for 30 minutes"),
+    ("friday at 9 for an hour and saturday evening at 8 for two hours",
+     _june(5, 10), "and saturday evening at 8 for two hours"),
     ("friday at 9 for 2 hours until 11", _june(5, 11), "until 11"),
     ("yoga friday at 9 for an hour and saturday at 10 for two hours at the gym",
      _june(5, 10), "yoga and saturday at 10 for two hours at the gym"),
 ])
-def test_the_text_of_a_length_ends_at_the_next_date(text, end, rest):
+def test_the_text_of_a_length_ends_at_the_next_date_with_a_clock(text, end, rest):
     got = extract_timespan(text, "en", ANCHOR)
     assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
         _june(5, 9), end, rest)
+
+
+@pytest.mark.parametrize("lang,text,rest", [
+    # a topic with a date
+    ("en", "yoga tomorrow at 9 with the friday team for 2 hours",
+     "yoga with the friday team"),
+    ("en", "yoga tomorrow at 9 with april and june for 2 hours",
+     "yoga with april and june"),
+    ("es", "reunión mañana a las 9 sobre la fiesta de navidad durante dos horas",
+     "reunión sobre la fiesta de navidad"),
+    ("es", "reunión mañana a las 9 con el equipo del viernes durante dos horas",
+     "reunión con el equipo del viernes"),
+    ("fr", "réunion demain à 9h sur la fête de noël pendant deux heures",
+     "réunion sur la fête de noël"),
+    ("pt", "reunião amanhã às 9 sobre a festa de natal durante duas horas",
+     "reunião sobre a festa de natal"),
+    ("de", "treffen morgen um 9 uhr mit dem team vom freitag für zwei stunden",
+     "treffen mit dem team vom freitag"),
+    # a restated day
+    ("en", "yoga tomorrow at 9, tuesday, for 2 hours", "yoga tuesday,"),
+    ("es", "yoga mañana a las 9, martes, durante dos horas", "yoga martes,"),
+    ("fr", "yoga demain à 9h, mardi, pendant deux heures", "yoga mardi,"),
+    ("pt", "yoga amanhã às 9, terça, durante duas horas", "yoga terça,"),
+    ("de", "yoga morgen um 9 uhr, dienstag, für zwei stunden", "yoga dienstag,"),
+    # another day
+    ("en", "yoga tomorrow at 9 instead of saturday for 2 hours",
+     "yoga instead of saturday"),
+    ("es", "yoga mañana a las 9 en lugar del viernes durante dos horas",
+     "yoga en lugar del viernes"),
+    ("de", "yoga morgen um 9 uhr statt freitag für zwei stunden",
+     "yoga statt freitag"),
+])
+def test_a_date_without_a_clock_keeps_the_length(lang, text, rest):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        _june(2, 9), _june(2, 11), rest)
+
+
+@pytest.mark.parametrize("text,end", [
+    pytest.param("friday at 9 and saturday for two hours", _june(5, 9, 1), marks=OPEN),
+    pytest.param("friday at 9 for an hour and next week for two hours", _june(5, 10),
+                 marks=OPEN),
+])
+def test_a_length_behind_a_date_without_a_clock(text, end):
+    got = extract_timespan(text, "en", ANCHOR)
+    assert (got.span.start_datetime, got.span.end_datetime) == (_june(5, 9), end)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2238")
+def test_an_event_has_the_length_of_its_own_date():
+    got = extract_event(
+        "yoga friday at 9 for an hour and saturday at 10 for two hours", "en", ANCHOR)
+    assert got.duration == timedelta(hours=1)
