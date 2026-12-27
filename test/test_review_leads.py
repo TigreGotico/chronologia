@@ -15,7 +15,6 @@ def xfail(issue):
 FR = xfail("1379")
 NL_PT = xfail("1380")
 FA = xfail("1382")
-HOLIDAY_BOUNDS = xfail("1373")
 
 
 @FR
@@ -55,14 +54,12 @@ def test_fa_days_and_nights_is_no_clock():
     assert extract_timespan("سه روز و سه شب", "fa", ANCHOR) is None
 
 
-@HOLIDAY_BOUNDS
 def test_holiday_second_bound_is_not_dropped_silently():
     got = extract_recurrence("every easter until 2030 for 2 times", "en",
                              datetime(2026, 11, 24, 9))
     assert "2 times" in got.remainder
 
 
-@HOLIDAY_BOUNDS
 def test_weekly_second_bound_is_not_dropped_silently():
     got = extract_recurrence("every monday until 2030 for 2 times", "en",
                              datetime(2026, 11, 24, 9))
