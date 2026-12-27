@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.28a1](https://github.com/TigreGotico/chronologia/tree/0.84.28a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.27a1...0.84.28a1)
+
+**Merged pull requests:**
+
+- fix: keep the day behind a clock range \("fra 8 til 17 i morgen"\) [\#2241](https://github.com/TigreGotico/chronologia/pull/2241) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.27a1](https://github.com/TigreGotico/chronologia/tree/0.84.27a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.26a1...0.84.27a1)
@@ -707,10 +715,6 @@
 ## [0.66.9a1](https://github.com/TigreGotico/chronologia/tree/0.66.9a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.8a1...0.66.9a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): relative day words in spoken\_date; fix a range crash and a style refusal [\#1925](https://github.com/TigreGotico/chronologia/pull/1925) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.66.8a1](https://github.com/TigreGotico/chronologia/tree/0.66.8a1) (2026-12-23)
 
