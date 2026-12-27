@@ -72,9 +72,7 @@ def test_a_morning_ends_in_the_afternoon(lang, text):
     ("pl", "od 10 wieczorem do 5", 22, 5),
     ("pl", "od 8 wieczorem do 2", 20, 2),
     ("pl", "od 10 wieczorem do 5 w nocy", 22, 5),
-    pytest.param("pl", "od 22 do 6 rano", 22, 6, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="https://github.com/TigreGotico/chronologia/issues/2223")),
+    ("pl", "od 22 do 6 rano", 22, 6),
     ("pt", "das 10 da noite às 5", 22, 5),
     ("pt", "das 8 da noite às 2", 20, 2),
     ("pt", "das 10 da noite às 5 da manhã", 22, 5),

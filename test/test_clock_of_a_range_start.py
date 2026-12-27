@@ -64,7 +64,7 @@ def test_the_start_keeps_its_clock(lang, text, start, end):
      _june(5), _june(6)),
     ("fr", "réunion vendredi à 14h et retour au 7 juin à 18h", _june(5), _june(6)),
     ("es", "la reunión del 5 de junio a las 9 se pasa al 7 de junio a las 18",
-     _june(5), _june(6)),
+     _june(5, 9), _june(5, 9, 1)),
     # no second "to" word
     ("fr", "le vol de Paris à Lyon demain à 9h", _june(2, 9), _june(2, 9, 1)),
     # the next "to" word opens a place
