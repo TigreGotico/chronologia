@@ -3103,6 +3103,8 @@ def _leading_rate_span(ctx, on_idx):
 
 def _recur_on_weekdays(ctx):
     """``on <weekday>[, <weekday> ...]`` -> ``WEEKLY;BYDAY=<days>``."""
+    if _names_other_interval(ctx):
+        return None
     t = ctx.tokens
     n = len(t)
     for i in range(n):
@@ -3659,6 +3661,7 @@ def _recur_freq_days(ctx):
                              ctx.spec.exclusion_triggers)
     excluded = {k + width for k in range(len(t))
                 if (width := _match_conn_at(t, k, excepts))}
+    closed = _conn_surfaces(ctx.spec, "freq_closed", ())
     freq_at = next((k for k, tok in enumerate(t) if tok.text in ctx.freq), None)
     i = 0
     while i < len(t):
@@ -3683,7 +3686,9 @@ def _recur_freq_days(ctx):
             after = _skip_clock_at(ctx, ctx.lang, freq_at + 1) or freq_at + 1
             beside = (i == freq_at + 1 or end == freq_at
                       or i == after and not t[i].break_before)
-            group = byday in (_workweek(ctx.spec), _weekend_byday(ctx))
+            # "täglich, an Wochenenden geschlossen" is a daily rule with an exception
+            group = (byday in (_workweek(ctx.spec), _weekend_byday(ctx))
+                     and not _match_conn_at(t, end, closed))
             if ctx.freq[t[freq_at].text][0] != "DAILY" or not (beside and group):
                 return None
         return _build_every("weekly", byday=byday), set(range(i, end))
@@ -3779,7 +3784,7 @@ def _recur_weekday_dayword_bare(ctx):
     Turkish: only the plural day-word ("cuma günleri") marks the recurrence;
     the singular "cuma günü" names one date and stays unread.
     """
-    if not ctx.recur_day_word:
+    if not ctx.recur_day_word or _names_other_interval(ctx):
         return None
     t = ctx.tokens
     n = len(t)
