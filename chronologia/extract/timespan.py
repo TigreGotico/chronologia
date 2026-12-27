@@ -922,10 +922,11 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         return None
     # "tonight from 9:30 to 1 CET": the band is on the clock of the range
     bounds, band = _align_awareness(read[0], band)
-    span = _fit_band(bounds, band, after)
-    last = _align_awareness(read[4].span, band)[0]
     left = [t for t in folded if any(a <= t.char_start and t.char_end <= b
                                      for a, b in read[3].pieces)]
+    own_half = any(t.text in engine.spec.meridiems for t in left)
+    span = _fit_band(bounds, band, after and not own_half)
+    last = _align_awareness(read[4].span, band)[0]
     if _hour_24(folded, last, read[4].pieces) \
             and _bare_hour_pos(left, engine.spec) is not None:
         # "friday evening from 8 to 24:00": the end is the midnight that ends
@@ -939,7 +940,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     # "from 1 in the afternoon to 3 | in the afternoon": the start has its own
     # half, so the word is of the end and names no day.  A range that is over
     # is the one of the next day
-    if after and any(t.text in engine.spec.meridiems for t in left) \
+    if after and own_half \
             and span.end.replace(tzinfo=None) <= anchor.replace(tzinfo=None):
         return None
     end = _rebase(last, band.start).start
@@ -2980,11 +2981,12 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                     for r in rights))
     if not lefts:
         return None
-    # "un concert a les nou": the article before a noun is no hour
+    # "un concert a les nou": the article of a noun that stays unread is no hour
     one = next((t for t in left_tok if t.is_number), None)
-    if one is not None and one.value == 1 and all(l[1] for l in lefts) \
+    if one is not None and one.value == 1 and left_tok[-1] is not one \
             and one.spelled in {*spec.connectors.get("article", ()),
-                                *spec.quantifiers}:
+                                *spec.quantifiers} \
+            and all(left_tok[-1].text in rem.split() for _, rem, *_ in lefts):
         return None
     to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
     if from_noon and lefts[0][0].start.hour == 12:

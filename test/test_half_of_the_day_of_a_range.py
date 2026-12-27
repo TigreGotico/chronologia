@@ -187,6 +187,16 @@ def test_an_article_before_a_noun_is_no_hour():
 
 
 @pytest.mark.parametrize("lang,text", [
+    ("el", "Η πρόβα κρατάει σήμερα το απόγευμα από τη μία έως τις τρεις"),
+    ("hi", "बैठक आज दोपहर एक बजे से तीन बजे तक चलेगी"),
+])
+def test_a_range_from_one_keeps_its_start(lang, text):
+    span = extract_timespan(text, lang, datetime(2026, 6, 1, 9, 30)).span
+    assert span.start_datetime == datetime(2026, 6, 1, 13)
+    assert span.end_datetime == datetime(2026, 6, 1, 15, 1)
+
+
+@pytest.mark.parametrize("lang,text", [
     ("nl", "overleg vrijdag van 2 tot 4 uur 's middags"),
     ("fy", "freed fan 2 oant 4 oere middeis"),
 ])
