@@ -5006,7 +5006,8 @@ def _for_marker_pattern(spec):
     return pat
 
 
-def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
+def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
+                               anchor):
     """Extend a resolved PINPOINT clock-start span by a trailing bare
     "for <duration>": "next monday at 9am for 2 hours" ends at
     11:00, not a minute after 9am with "for 2 hours" stranded.
@@ -5038,10 +5039,10 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
     it is text ``remainder`` renders correctly -- so it is still read from
     ``remainder``.
 
-    An utterance names one duration bound, so the LAST marker occurrence in
-    each string is used (the tail search additionally skips any marker
-    that falls inside a construction's own already-consumed characters,
-    e.g. a marker surface that happens to double as part of the resolved
+    An utterance names one duration bound for each date, so the LAST marker
+    occurrence before the next date with a clock is used (the tail search
+    additionally skips any marker that falls inside a construction's own
+    already-consumed characters, e.g. a marker surface that happens to double as part of the resolved
     date/clock's own vocabulary). The tail after the marker must START
     with a bare fixed-width duration reading -- if it does not (a spurious
     "for" that names no duration at all), the slice is left untouched, no
@@ -5082,18 +5083,33 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
                     if m.start() >= last_consumed_end and not _is_covered(m.start())]
     if not text_matches:
         return span, remainder
+    # "friday at 9 for an hour and saturday at 10 for two hours": the text of
+    # this span ends at a date with a clock of its own beside it
+    resolved, _winner = _compose_core(tokens, engine, anchor, text=text)
+    behind = [m for m, _r in resolved
+              if tokens[m.span[0]].char_start >= last_consumed_end]
+    clocks = [m.span for m in behind if m.construction == "clock_time"]
+    between = {t.text for m in behind if m.construction == "daypart_ref"
+               for t in tokens[slice(*m.span)]}.union(
+        *(spec.connectors.get(key, ()) for key in ("at", "on", "of", "article")))
+    end = min((tokens[lo].char_start for lo, hi in
+               (m.span for m in behind if m.construction in _COMPOSABLE_DATES)
+               if any(between.issuperset(
+                   t.text for t in tokens[min(hi, clock[1]):max(lo, clock[0])])
+                   for clock in clocks)),
+              default=len(text))
+    after = render_remainder(text, [t for t in tokens if t.char_start >= end])
     from chronologia.extract.nseries import _duration_core
     for rm, tm in zip(reversed(rem_matches), reversed(text_matches)):
-        tail = text[tm.end():]
+        tail = text[tm.end():end]
         if not tail.strip():
             continue
         got = _duration_core(tail, engine)
         if got is None:
             continue
-        prefix = remainder[:rm.start()].strip()
-        suffix = got.remainder.strip()
-        new_remainder = (prefix + " " + suffix).strip() if suffix else prefix
-        return DateSpan(span.start, span.start + got.duration), new_remainder
+        rest = remainder[:rm.start()], got.remainder, after
+        return (DateSpan(span.start, span.start + got.duration),
+                " ".join(part.strip() for part in rest if part.strip()))
     return span, remainder
 
 
@@ -5167,7 +5183,7 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
             and span.end_datetime is not None):
         return None
     span, remainder = _extend_clock_for_duration(
-        span, remainder, tokens, consumed, text, engine)
+        span, remainder, tokens, consumed, text, engine, anchor)
     return span, remainder
 
 
@@ -5600,11 +5616,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "concert at 9pm on june 5 and june 6": the one clock joins the one day
-    # that it touches, and the other dates are left over.  A clock that touches
+    # "concert at 9pm on june 5 and june 6": the first clock joins the one day
+    # that it touches, and what follows is left over.  A clock that touches
     # two ("today at 5 tomorrow") joins none here, and a range word anywhere in
     # the sentence leaves the clock to the range readers
-    if len(clocks) == 1 and len(dates) > 1 and text is not None:
+    if clocks and len(dates) > 1 and text is not None:
         at_words = spec.connectors.get("at", frozenset()) | _of
         range_words = {w for key in ("from", "to", "until", "between")
                        for w in spec.connectors.get(key, ())
@@ -5612,10 +5628,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         lists = {w for key in ("and", "or")
                  for w in spec.connectors.get(key, ())}
         said = set(re.findall(r"[\w'’]+", text.lower()))
-        lo, hi = clocks[0][0].span
-        # fr "à 21h et le 6 juin": the clock read the 6 as its minutes
-        took_day = (hi < len(tokens) and tokens[hi].text in spec.months
-                    and sum(t.is_number for t in tokens[lo:hi]) > 1)
+        # it "alle 9 e l'8 giugno": the clock read the 8 as its minutes
+        took_day = any(
+            m.span[1] < len(tokens) and tokens[m.span[1]].text in spec.months
+            and sum(t.is_number for t in tokens[slice(*m.span)]) > 1
+            for m, _r in clocks)
         if not (took_day or said & range_words):
             parts = sorted(resolved, key=lambda part: part[0].span)
             group = parts[:1]
@@ -5636,9 +5653,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             kinds = set(map(_part_kind, group))
             if ("clock_time" in kinds and "period" not in kinds
                     and kinds & {"date", "weekday_ref"}):
-                dates, dayparts, weekdays, non_weekday_dates = (
+                clocks, dates, dayparts, weekdays, non_weekday_dates = (
                     [part for part in found if part in group] for found in
-                    (dates, dayparts, weekdays, non_weekday_dates))
+                    (clocks, dates, dayparts, weekdays, non_weekday_dates))
 
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1
