@@ -1476,7 +1476,8 @@ def _sentence_period_between(tokens, lo_idx, hi_idx, text):
 #: reference's own parts together -- the same split
 #: :func:`~chronologia.extract.timespan._compose` uses to decide when a
 #: weekday/daypart/clock/date genuinely fuse into one reading.
-_CLAUSE_SEP_KEYS = {"and", "or", "to", "from", "between", "until", "since"}
+_CLAUSE_SEP_KEYS = {"and", "or", "to", "from", "between", "until", "since",
+                    "with"}
 
 
 def _clause_glue(spec):

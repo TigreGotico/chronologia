@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.25a1](https://github.com/TigreGotico/chronologia/tree/0.84.25a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.24a1...0.84.25a1)
+
+**Merged pull requests:**
+
+- fix\(ru, uk\): "with Petya tomorrow at 10 to 11" keeps its end [\#2231](https://github.com/TigreGotico/chronologia/pull/2231) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.24a1](https://github.com/TigreGotico/chronologia/tree/0.84.24a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.23a1...0.84.24a1)
@@ -727,10 +735,6 @@
 ## [0.66.1a1](https://github.com/TigreGotico/chronologia/tree/0.66.1a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.0a1...0.66.1a1)
-
-**Merged pull requests:**
-
-- fix\(kab\): read counted days with seld, mbeɛd and ɣer deffir; refuse seld uzekka [\#1919](https://github.com/TigreGotico/chronologia/pull/1919) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.66.0a1](https://github.com/TigreGotico/chronologia/tree/0.66.0a1) (2026-12-22)
 
