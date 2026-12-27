@@ -35,6 +35,21 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
      datetime(2018, 5, 15, 9), "Uroczystość odbędzie się"),
     ("o 9 dnia 15 maja", datetime(2018, 5, 15, 9), ""),
     ("dnia 15 maja o godzinie 10", datetime(2018, 5, 15, 10), ""),
+    ("jutro o pierwszej w południe", datetime(2017, 6, 28, 13), ""),
+    ("o godzinie 11 w południe", datetime(2017, 6, 28, 11), ""),
+    ("o wpół do pierwszej w południe", datetime(2017, 6, 28, 12, 30), ""),
+    ("jutro o godzinie trzeciej po południu", datetime(2017, 6, 28, 15), ""),
+    ("jutro po południu o godzinie 4", datetime(2017, 6, 28, 16), ""),
+    ("Przesuńmy spotkanie na trzecią po południu.",
+     datetime(2017, 6, 27, 15), "Przesuńmy spotkanie na"),
+    ("dnia 15.05.2018 o godzinie 10", datetime(2018, 5, 15, 10), ""),
+    # "dnia" with no date behind it is a noun
+    ("Przypomnij każdego dnia o dziewiątej rano", datetime(2017, 6, 28, 9),
+     "Przypomnij każdego dnia"),
+    pytest.param("o godzinie 10 następnego dnia", datetime(2017, 6, 28, 10),
+                 "", marks=pytest.mark.xfail(
+                     strict=True, raises=AssertionError, reason=(
+                         "https://github.com/TigreGotico/chronologia/issues/2206"))),
     pytest.param("jutro w południe o godzinie 12", datetime(2017, 6, 28, 12), "",
                  marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
                      "https://github.com/TigreGotico/chronologia/issues/2195"))),
@@ -53,6 +68,23 @@ def test_o_godzinie_opens_a_clock(text, start, left):
     assert found.span.start_datetime == start
     assert found.span.end_datetime == start + timedelta(minutes=1)
     assert found.remainder == left
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("od 12 w południe do 3 po południu", datetime(2017, 6, 28, 12),
+     datetime(2017, 6, 28, 15, 1)),
+    ("w piątek od 12 w południe do 5 po południu", datetime(2017, 6, 30, 12),
+     datetime(2017, 6, 30, 17, 1)),
+    ("między 12 w południe a 3 po południu", datetime(2017, 6, 27, 12),
+     datetime(2017, 6, 27, 15, 1)),
+    ("Sklep jest otwarty od 9 rano do 3 po południu.",
+     datetime(2017, 6, 28, 9), datetime(2017, 6, 28, 15, 1)),
+    ("jutro od 9 rano do 12 w południe", datetime(2017, 6, 28, 9),
+     datetime(2017, 6, 28, 12, 1)),
+])
+def test_a_range_with_noon_or_the_afternoon(text, start, end):
+    found = extract_timespan(text, "pl", ANCHOR).span
+    assert (found.start_datetime, found.end_datetime) == (start, end)
 
 
 @pytest.mark.parametrize("text,left", [
