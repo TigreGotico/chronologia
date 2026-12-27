@@ -39,13 +39,15 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
+                                          _is_sub_day,
                                           _is_whole_duration,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_vetoes, _greeting_veto,
+from chronologia.extract.vetoes import (_exclusion_governing_veto,
+                                        _exclusion_vetoes, _greeting_veto,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1200,13 +1202,18 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
+    # The word must govern the mention too: "do not forget the meeting tomorrow" names tomorrow.
     kept = []
     prev_end = 0
     for (lo, hi), value, conf in out:
         cs = _char_span(tokens, lo, hi)
         start = cs[0] if cs else None
         if (start is not None
-                and _exclusion_vetoes(text[prev_end:start], engine.spec)):
+                and _exclusion_vetoes(text[prev_end:start], engine.spec)
+                and _exclusion_governing_veto(
+                    tokens, set(range(_excluded_start(
+                        text, tokens, lo, cs, engine, anchor), hi)),
+                    text, engine.spec)):
             if cs:
                 prev_end = cs[1]
             continue
@@ -1226,6 +1233,23 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         mentions.append(TimeMention(value, surface, (lo, hi), cs, conf,
                                     reasons))
     return mentions
+
+
+def _excluded_start(text, tokens, lo, extent, engine, anchor):
+    """The first token of the range that the mention at ``lo`` ends, or ``lo``:
+    "except | between 12 and | 2 pm".  The range opens behind the last
+    exclusion word, where a lead such as fr "du" is trusted."""
+    spec = engine.spec
+    last = max((t.char_start for t in tokens[:lo] if t.char_start is not None
+                and t.text in spec.exclusion_triggers), default=-1)
+    got = _extract_range(text, tuple(
+        t for t in pretokens(text, spec)
+        if t.char_start is not None and t.char_end is not None
+        and last < t.char_start and t.char_end <= extent[1]), engine, anchor)
+    if got is None or not got[2][0] < extent[0] < got[2][1]:
+        return lo
+    return next(i for i, t in enumerate(tokens)
+                if t.char_start is not None and t.char_start >= got[2][0])
 
 
 def _merge_ranges(out, tokens, text, engine, anchor):
@@ -1290,8 +1314,24 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                     if back is not None and not back[1]:
                         got = back
                 if got is not None:
-                    merged.append(((lead_lo, b_hi), got[0],
-                                   min(a_conf, b_conf)))
+                    conf = min(a_conf, b_conf)
+                    # "on friday | the shop is open | from 9 am to 6 pm"
+                    day_cs = (tokens[merged[-1][0][0]].char_start
+                              if merged and _is_sub_day(got[0]) else None)
+                    if day_cs is not None:
+                        # the words before the day can exclude it
+                        front = (tokens[merged[-2][0][1]].char_start or 0
+                                 if len(merged) > 1 else 0)
+                        dated = _extract_range(text, _slice(front, ce),
+                                               engine, anchor)
+                        # the same clocks, and not another range of the text
+                        if (dated is not None and dated[2][0] <= day_cs
+                                and dated[0].end - dated[0].start
+                                == got[0].end - got[0].start):
+                            got, (lead_lo, _), conf = (
+                                dated, merged[-1][0], min(conf, merged[-1][2]))
+                            merged.pop()
+                    merged.append(((lead_lo, b_hi), got[0], conf))
                     i += 2
                     continue
         merged.append(out[i])
@@ -1627,7 +1667,9 @@ def _read_recurrence(text, lang, anchor):
             # RFC 5545 has no part for a count per period ("twice a month"), so a rule
             # that such a count governs is refused.  "twice a week on mondays" names
             # the days that it counts.
-            counts = (_runs(ctx, "freq_count") if finder in _WEEKDAY_FINDERS
+            # "four-weekly on mondays" is not every Monday either
+            counts = (_runs(ctx, "freq_count") + ctx.unread_freq
+                      if finder in _WEEKDAY_FINDERS
                       else [(tok.char_start, tok.char_end) for tok in tokens
                             if tok.text in ctx.rate_words])
             if _count_governs(ctx, counts, found, consumed):
@@ -1674,6 +1716,24 @@ def _unread_date_never_occurs(rec, consumed, ctx):
             decline(reason)
             return True
     return False
+
+
+#: The readings that name a time of the day and no day.
+_CLOCKS = ("clock_time", "military_time")
+#: The words of the longest spoken clock: es "las siete y media de la mañana".
+_LONGEST_CLOCK = 7
+
+
+def _spoken_clock(tokens, lang, anchor):
+    """The hour and the minute when ``tokens`` are a clock and no more: "ten in the
+    evening", nl "zeven uur 's ochtends".
+    """
+    got = reading.read(" ".join(t.raw for t in tokens), lang, anchor, first=True,
+                       endpoint=True)
+    if not got or got[0].construction not in _CLOCKS or got[0].remainder:
+        return None
+    c = got[0].span.start
+    return c.hour, c.minute
 
 
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
@@ -1840,14 +1900,34 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
-    for idx, m in enumerate(matches):
-        res = engine.resolver.resolve(m, anchor)
-        if res is None:
-            continue
-        c = res.value.start
-        hours = [c.hour]
-        minutes = [c.minute]
+    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}
+
+    def clock(m):
+        """``(hour, minute, end)`` of the clock ``m`` with the part of the day behind
+        it: "at 11 at night", de "um sieben Uhr am Abend"."""
         lo, hi = m.span
+        for end in range(min(n, lo + _LONGEST_CLOCK), hi, -1):
+            if tokens[end - 1].text not in dayparts or any(
+                    k in consumed or tokens[k].break_before for k in range(hi, end)):
+                continue
+            # "at 7 night shift": the part of the day belongs to the next word
+            if (end == hi + 1 and end < n and end not in consumed
+                    and not tokens[end].break_before):
+                continue
+            spoken = _spoken_clock(tokens[lo:end], lang, anchor)
+            if spoken is not None:
+                return *spoken, end
+        res = engine.resolver.resolve(m, anchor)
+        return res and (res.value.start.hour, res.value.start.minute, hi)
+
+    for idx, m in enumerate(matches):
+        first = clock(m)
+        if first is None:
+            continue
+        hour, minute, hi = first
+        lo = m.span[0]
+        hours = [hour]
+        minutes = [minute]
         j = idx + 1
         while j < len(matches):
             nxt = matches[j]
@@ -1856,13 +1936,12 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                     or tokens[k].text in ctx.at_words
                     for k in range(hi, nxt.span[0])):
                 break
-            nres = engine.resolver.resolve(nxt, anchor)
-            if nres is None:
+            following = clock(nxt)
+            if following is None:
                 break
-            nc = nres.value.start
-            hours.append(nc.hour)
-            minutes.append(nc.minute)
-            hi = nxt.span[1]
+            hour, minute, hi = following
+            hours.append(hour)
+            minutes.append(minute)
             j += 1
         if len(set(minutes)) > 1:
             return None, consumed
@@ -2503,6 +2582,9 @@ class _RecurCtx:
     #: repeated-numeral interval idiom "de N em N <unit>" ("de quinze em
     #: quinze dias"). See :func:`_recur_repeated_numeral`.
     from_words: set = frozenset()
+    #: the character spans of the frequency words with a number or a prefix written onto them whose
+    #: rhythm the locale does not give ("2- bis 3-täglich"); see :func:`_join_freq_words`.
+    unread_freq: list = field(default_factory=list)
     lang: str = "en"
     anchor: Optional[datetime] = None
     #: the *pre-fold* token stream (numbers not yet merged across ``and``).
@@ -2528,8 +2610,9 @@ def _recur_ctx(text, lang, anchor):
     """Build the recurrence context for ``text`` -- the shared input every finder reads."""
     engine = _timespan_engine(lang)
     spec = engine.spec
-    tokens = engine.tokenize(text)
     C = spec.connectors
+    tokens, freq, unread_freq = _join_freq_words(engine.tokenize(text), text,
+                                                 _freq_map(C), engine)
     ctx = _RecurCtx(
         tokens=tokens,
         every=set(C.get("every", ())),
@@ -2540,7 +2623,8 @@ def _recur_ctx(text, lang, anchor):
         business=set(C.get("business", ())),
         articles=_article_words(spec),
         of_words=set(C.get("of", ())),
-        freq=_freq_map(C),
+        freq=freq,
+        unread_freq=unread_freq,
         units=spec.units,
         weekdays=spec.weekdays,
         months=spec.months,
@@ -2584,6 +2668,10 @@ def _recur_ctx(text, lang, anchor):
     return ctx
 
 
+#: the hyphens that join two parts of one word
+_HYPHENS = ("-", "\u2010", "\u2011")
+
+
 def _freq_map(connectors):
     """Lone frequency adverbs -> ``(FREQ, interval)``.
 
@@ -2601,6 +2689,79 @@ def _freq_map(connectors):
     for s in connectors.get("freq_quarterly", ()):
         out[s] = ("MONTHLY", 3)
     return out
+
+
+def _join_freq_words(tokens, text, freq, engine):
+    """``(tokens, freq, unread)`` with a frequency word and the number or prefix written
+    onto it as one token: de "14-täglich", "2-wöchentlich", en "bi-weekly".
+
+    The number counts the periods when the locale lists the word in ``freq_joined``, as
+    it does in one word: de "dreimonatlich", nl "driemaandelijks".  ``unread`` has the
+    character spans of the other joined words, because "2- bis 3-täglich" and
+    "semi-weekly" are not every day or every week.
+    """
+    from chronologia.extract.numfold_engine import reindex
+    joined = engine.spec.connectors.get("freq_joined", ())
+    prefixes = engine.spec.connectors.get("freq_prefix", ())
+    # "3 bis 4-wöchentlich", "2 oder 3-wöchentlich"
+    joints = (_conn_surfaces(engine.spec, "to", ())
+              + [[word] for word in engine.spec.alarm_joiners])
+    freq, unread, out = dict(freq), [], []
+
+    def gap(a, b):
+        return text[a.char_end:b.char_start]
+
+    def count_in(word):
+        """The whole number that ``word`` spells, or ``None``."""
+        read = engine.tokenize(word)
+        if len(read) == 1 and read[0].is_number and not read[0].ordinal:
+            return _whole(read[0])
+        return None
+
+    def add(word, count, ending):
+        """Put ``word`` in the stream, with its rhythm."""
+        before = out[-1] if out else None
+        # the first number of "1-2-täglich", "2- bis 3-täglich"
+        if before is not None and gap(before, word).strip() \
+                and " " not in gap(before, word):
+            low = before
+        elif len(out) > 1 and gap(out[-2], before).startswith("- "):
+            low = out[-2]
+        else:
+            low = next((out[-len(words) - 1] for words in joints
+                        if len(out) > len(words) and out[-len(words) - 1].is_number
+                        and [t.text for t in out[-len(words):]] == words), None)
+        if word.text not in freq or low is not None:
+            if count and ending in joined and low is None:
+                unit = freq[ending][0]
+                freq[word.text] = (("WEEKLY", count // 7)
+                                   if unit == "DAILY" and count % 7 == 0
+                                   else (unit, count))
+            else:
+                freq.pop(word.text, None)
+                unread.append(((low or word).char_start, word.char_end))
+        out.append(word)
+
+    for t in tokens:
+        ending = next((w for w in joined
+                       if t.text.endswith(w) and t.text != w), None)
+        if ending is not None and t.text not in freq \
+                and (count := count_in(t.text[:-len(ending)])):
+            add(t, count, ending)
+            continue
+        first = out[-1] if t.text in freq and out else None
+        if first is not None and (gap(first, t) in _HYPHENS
+                                  or joined and first.is_number and not gap(first, t)):
+            count = _whole(first) if first.is_number else count_in(first.text)
+            if first.is_number or count or first.text in prefixes:
+                out.pop()
+                add(replace(first, text=f"{first.text}-{t.text}",
+                            raw=text[first.char_start:t.char_end], is_number=False,
+                            value=None, char_end=t.char_end,
+                            trailing_hyphen=t.trailing_hyphen), count, t.text)
+                continue
+        out.append(t)
+    return reindex(out), freq, unread
 
 
 def _weekend_byday(ctx):
@@ -3144,7 +3305,8 @@ def _recur_on_weekdays(ctx):
         # reaches here as a bare freq word.
         if i > 0 and t[i - 1].text in ctx.freq and ctx.freq[t[i - 1].text] == ("WEEKLY", 1):
             consumed.add(i - 1)
-        return _build_every("weekly", byday=byday), consumed
+        interval, words = _weeks_apart(ctx, set(range(i, end)))
+        return _build_every("weekly", interval=interval, byday=byday), consumed | words
     return None
 
 
@@ -3688,6 +3850,19 @@ def _count_governs(ctx, counts, found, read):
     return False
 
 
+def _weeks_apart(ctx, found):
+    """``(interval, words)`` of the word that puts more than one week between the
+    weekdays in the tokens ``found``: en "fortnightly on tuesdays", de "dienstags
+    14-täglich".  ``(1, set())`` when there is none.
+    """
+    for k, tok in enumerate(ctx.tokens):
+        freq, interval = ctx.freq.get(tok.text, (None, 1))
+        if freq == "WEEKLY" and interval > 1 and _count_governs(
+                ctx, [(tok.char_start, tok.char_end)], found, found):
+            return interval, {k}
+    return 1, set()
+
+
 def _recur_freq_days(ctx):
     """A word or phrase that alone names every working day, every weekend or every
     such weekday: ru "по будням", "по выходным", uk "щовівторка і щочетверга".
@@ -3738,7 +3913,9 @@ def _recur_freq_days(ctx):
                      and not _match_conn_at(t, end, closed))
             if ctx.freq[t[freq_at].text][0] != "DAILY" or not (beside and group):
                 return None
-        return _build_every("weekly", byday=byday), set(range(i, end))
+        interval, words = _weeks_apart(ctx, set(range(i, end)))
+        return (_build_every("weekly", interval=interval, byday=byday),
+                set(range(i, end)) | words)
     return None
 
 
