@@ -39,6 +39,14 @@ def whole(month, day):
     ("en", "tonight we eat at 8", (6, 27, 20)),
     ("en", "yesterday he worked at 9", (6, 26, 9)),
     ("en", "call mom tomorrow, the shop opens at 9 am", (6, 28, 9)),
+    # "on" makes the holiday a day
+    ("en", "on christmas we eat at 8 pm", (12, 25, 20)),
+    ("en", "on halloween the party starts at 8 pm", (10, 31, 20)),
+    ("en", "on new year's eve the party starts at 10 pm", (12, 31, 22)),
+    ("de", "an Weihnachten essen wir um 20 Uhr", (12, 25, 20)),
+    ("fr", "à noël on mange à 20 heures", (12, 25, 20)),
+    ("it", "a natale mangiamo alle 20", (12, 25, 20)),
+    ("nl", "met kerstmis eten we om 20 uur", (12, 25, 20)),
     ("es", "reunión mañana en la oficina a las 6 de la tarde", (6, 28, 18)),
     ("es", "recuérdame mañana llamar a mamá a las 5 de la tarde",
      (6, 28, 17)),
@@ -92,6 +100,18 @@ def test_a_clock_of_another_clause_stays_apart(text, day):
 ])
 def test_an_excluded_day_leaves_the_clock(lang, text):
     assert mentions(text, lang, 8) == [clock(6, 27, 9)]
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "from monday to friday the shop opens at 9 am"),
+    ("en", "monday to friday wake me up at 9 am"),
+    ("en", "from july 3 to july 7 i have class at 9 am"),
+    ("es", "de lunes a viernes la tienda abre a las 9:00"),
+    ("ru", "с понедельника по пятницу магазин открывается в 9 утра"),
+])
+def test_a_day_that_ends_a_range_leaves_the_clock(lang, text):
+    assert mentions(text, lang, 8) == [
+        (datetime(2017, 7, 3), datetime(2017, 7, 8)), clock(6, 27, 9)]
 
 
 @pytest.mark.parametrize("text", [
