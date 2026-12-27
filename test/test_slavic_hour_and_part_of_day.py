@@ -296,6 +296,10 @@ def test_the_word_about_opens_no_end_of_a_range(lang, text, start, left):
     ("ru", "с понедельника по пятницу", (7, 8, 0, 0)),
     ("ru", "с 5 по 12 июля", (7, 13, 0, 0)),
     ("uk", "з понеділка по п'ятницю", (7, 8, 0, 0)),
+    # words between "through" and a day
+    ("ru", "со среды по самую пятницу в 6 вечера", (6, 30, 18, 1)),
+    ("ru", "со вторника по самую пятницу", (7, 1, 0, 0)),
+    ("uk", "з середи по саму п'ятницю", (7, 1, 0, 0)),
 ])
 def test_through_ends_a_range(lang, text, end):
     e = extract_timespan(text, lang, ANCHOR).span.end
