@@ -10,7 +10,7 @@ import pytest
 from chronologia import extract_event, extract_timespan, extract_timespans
 
 ANCHOR = datetime(2026, 6, 1)
-#: a word that the clock takes for its own
+#: a word that the clock takes for its own, or a length behind a second date
 OPEN = pytest.mark.xfail(strict=True, reason="#2147")
 
 
@@ -344,3 +344,20 @@ def test_a_date_without_a_clock_keeps_the_length(lang, text, rest):
     got = extract_timespan(text, lang, ANCHOR)
     assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
         _june(2, 9), _june(2, 11), rest)
+
+
+@pytest.mark.parametrize("text,end", [
+    pytest.param("friday at 9 and saturday for two hours", _june(5, 9, 1), marks=OPEN),
+    pytest.param("friday at 9 for an hour and next week for two hours", _june(5, 10),
+                 marks=OPEN),
+])
+def test_a_length_behind_a_date_without_a_clock(text, end):
+    got = extract_timespan(text, "en", ANCHOR)
+    assert (got.span.start_datetime, got.span.end_datetime) == (_june(5, 9), end)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2238")
+def test_an_event_has_the_length_of_its_own_date():
+    got = extract_event(
+        "yoga friday at 9 for an hour and saturday at 10 for two hours", "en", ANCHOR)
+    assert got.duration == timedelta(hours=1)
