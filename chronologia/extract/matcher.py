@@ -931,6 +931,8 @@ class ConstructionMatcher:
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
             *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
+        self._counted = self.spec.counted_noun.union(self.spec.counted_dose,
+                                                     self.spec.months)
         # plural surfaces of the period nouns: units, weekends, quarters
         connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
@@ -1600,7 +1602,6 @@ class ConstructionMatcher:
                             continue
                         if (_m == end - 1 and _m > _h
                                 and not {"MINZERO", "CLOCKDIR"} & set(slots)
-                                and order.raw not in self._lead_orders
                                 and self._counts_next_word(tokens, _m)):
                             continue
                         if order.raw in self._lead_orders and (
@@ -1942,19 +1943,21 @@ class ConstructionMatcher:
         return self._clock_ends(tokens, end)
 
     def _counts_next_word(self, tokens: Tuple[Token, ...], i: int) -> bool:
-        """Whether the number at ``i``, said after an hour, counts the word behind it:
-        de "um 10 Uhr zwei Tabletten".  From ten up it is the minutes ("um 8 Uhr 30
-        aufstehen"), and "8 Uhr 05" has its zero."""
-        if tokens[i].value >= 10 or tokens[i].raw.startswith("0"):
+        """Whether the number at ``i``, said after an hour, is no minute because it is
+        a percentage or a price, or counts a noun or a month behind it: de "um 10 Uhr
+        zwei Tabletten", "um 8 Uhr 5 Mai".  From ten up, and with a zero ("8 Uhr 05"),
+        it is always the minutes."""
+        number = tokens[i]
+        if number.value >= 10 or number.raw.startswith("0"):
             return False
-        if self._clock_ends(tokens, i + 1):
-            return False
-        words = self.spec.connectors
-        text = tokens[i + 1].text
-        return not (self.spec.units.get(text) == "minute"
-                    or text in self.spec.dayparts or text in self.spec.meridiems
-                    or any(text in v for k, v in words.items()
-                           if k == "every" or k.startswith("freq_")))
+        if number.trailing_percent or number.trailing_currency:
+            return True
+        after = tokens[i + 1:i + 4]
+        if (len(after) == 3 and after[0].text in self.spec.number_joins
+                and after[1].is_number):
+            # "2 oder 3 Tabletten"
+            after = after[2:]
+        return bool(after) and not after[0].break_before and after[0].text in self._counted
 
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to

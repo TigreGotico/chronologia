@@ -1,0 +1,58 @@
+# The nouns that count a dose of a medicine. A number from one to nine behind an hour
+# and directly before one of them is no minute: "at 10 two tablets". The bare hour
+# before one stays a clock ("at 8 tablets"), so they are not in marker_counted_noun.voc.
+# The singular of "drop", "puff", "spray", "shot", "spoon", "unit", "dose" and "patch"
+# is left out: "at eight five drop the kids off".
+# Source: the English Noun entry of each singular on
+# https://en.wiktionary.org/wiki/<word>. The symbols mg, ml and µg are those of the SI
+# Brochure (BIPM, 9th edition, 2019, tables 4, 7 and 8), the same in each language.
+tablet
+tablets
+pill
+pills
+capsule
+capsules
+caplet
+caplets
+lozenge
+lozenges
+drops
+spoons
+spoonful
+spoonfuls
+teaspoon
+teaspoons
+teaspoonful
+teaspoonfuls
+tablespoon
+tablespoons
+tablespoonful
+tablespoonfuls
+puffs
+sprays
+injection
+injections
+shots
+units
+sachet
+sachets
+doses
+ampoule
+ampoules
+suppository
+suppositories
+patches
+milligram
+milligrams
+milliliter
+milliliters
+millilitre
+millilitres
+microgram
+micrograms
+gram
+grams
+mg
+ml
+µg
+mcg

@@ -187,8 +187,8 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
-| `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00. In a locale that reads minutes with no `lead_orders`, a minute from one to nine follows the same rule: German `um elf Uhr sieben nach Bonn` is 11:07, and `um elf Uhr sieben Tabletten` is 11:00 |
-| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
+| `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
+| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc` or `marker_counted_dose.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
 | `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
 | `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. They do so only when that date is the one time in the text, with no range word and no word for "after". Italian `alle` in `il 5 giugno alle 9` |
@@ -284,6 +284,7 @@ In some languages the word before a clock hour also introduces a counted group: 
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
 | `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
+| `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, singular and plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
 | `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). The first number must be the lower one. It does not need the two files above |
 | `marker_participle_aux.voc` | forms of the auxiliary that a word with a season reading follows as a past participle (fr "avoir" before "été") |
 
