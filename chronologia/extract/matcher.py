@@ -1598,6 +1598,11 @@ class ConstructionMatcher:
                                 and not (end < len(tokens) and self.spec.units
                                          .get(tokens[end].text) == "minute")):
                             continue
+                        if (_m == end - 1 and _m > _h
+                                and not {"MINZERO", "CLOCKDIR"} & set(slots)
+                                and order.raw not in self._lead_orders
+                                and self._counts_next_word(tokens, _m)):
+                            continue
                         if order.raw in self._lead_orders and (
                                 tokens[_m].ordinal
                                 or any(t.break_before
@@ -1935,6 +1940,21 @@ class ConstructionMatcher:
                            or self.closes_range(tokens, hour.index)):
             return False
         return self._clock_ends(tokens, end)
+
+    def _counts_next_word(self, tokens: Tuple[Token, ...], i: int) -> bool:
+        """Whether the number at ``i``, said after an hour, counts the word behind it:
+        de "um 10 Uhr zwei Tabletten".  From ten up it is the minutes ("um 8 Uhr 30
+        aufstehen"), and "8 Uhr 05" has its zero."""
+        if tokens[i].value >= 10 or tokens[i].raw.startswith("0"):
+            return False
+        if self._clock_ends(tokens, i + 1):
+            return False
+        words = self.spec.connectors
+        text = tokens[i + 1].text
+        return not (self.spec.units.get(text) == "minute"
+                    or text in self.spec.dayparts or text in self.spec.meridiems
+                    or any(text in v for k, v in words.items()
+                           if k == "every" or k.startswith("freq_")))
 
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to

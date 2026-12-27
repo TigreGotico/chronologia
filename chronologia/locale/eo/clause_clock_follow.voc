@@ -1,0 +1,33 @@
+# Words that can follow a clock time with minutes and that no number counts, so
+# the number before them is the minutes: "la trajno de la sepa kvin al Parizo", not "je la
+# sepa kvin tablojdoj".  A closed list: prepositions, conjunctions,
+# articles.
+al
+antaŭ
+apud
+aŭ
+de
+dum
+ekde
+el
+en
+inter
+kaj
+ke
+kun
+la
+per
+por
+post
+pri
+se
+sed
+sen
+sub
+sur
+tra
+trans
+ĉar
+ĉe
+ĉu
+ĝis

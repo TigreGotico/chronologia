@@ -1,0 +1,41 @@
+# Words that can follow a clock time with minutes and that no number counts, so
+# the number before them is the minutes: "le train de sept heures cinq pour Paris", not "à
+# sept heures cinq comprimés".  A closed list: prepositions, conjunctions,
+# articles.
+après
+au
+aux
+avant
+avec
+car
+ce
+cet
+cette
+chez
+dans
+de
+depuis
+des
+du
+en
+et
+jusqu
+jusqu'à
+la
+le
+les
+mais
+ou
+par
+pendant
+pour
+précises
+quand
+que
+qui
+sans
+si
+sous
+sur
+vers
+à
