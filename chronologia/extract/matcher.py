@@ -1948,7 +1948,7 @@ class ConstructionMatcher:
     def _flag_counted_hours(self, tokens: Tuple[Token, ...],
                             cands: List[MatchCandidate]) -> List[MatchCandidate]:
         """Mark each bare-hour clock whose number counts the next noun."""
-        prepositions, nouns = self.spec.at_counts, self.spec.counted_noun
+        nouns = self.spec.counted_noun
         aux = self.spec.connectors.get("participle_aux", frozenset())
         lengths = (self.spec.connectors.get("in", frozenset())
                    | self.spec.connectors.get("during", frozenset()))
@@ -1974,13 +1974,19 @@ class ConstructionMatcher:
                     and not tokens[end - 1].raw.endswith(".")
                     and self._counted_noun_follows(tokens, match, nouns)
                     and (_connector_span("alarm_at", tokens, start, self.spec)
-                         or any(t.text in prepositions for t in
-                                tokens[max(0, start - 1):
-                                       match.slots["HOUR"].index]))):
+                         or self._counting_preposition(
+                             tokens[max(0, start - 1):
+                                    match.slots["HOUR"].index]))):
                 cand = MatchCandidate(replace(match, doubt=True),
                                       cand.precedence)
             flagged.append(cand)
         return flagged
+
+    def _counting_preposition(self, lead: Tuple[Token, ...]) -> bool:
+        """Can the words before the number introduce a count ("at 5 people")?  An
+        hour word among them cannot: sq "në orën 10"."""
+        return (any(t.text in self.spec.at_counts for t in lead)
+                and not any(self.spec.units.get(t.text) == "hour" for t in lead))
 
     def _in_a_range_of_no_hours(self, tokens: Tuple[Token, ...], match: Match,
                                 nouns: FrozenSet[str]) -> bool:
@@ -1992,11 +1998,17 @@ class ConstructionMatcher:
                 or not (tokens[first].is_number and tokens[end - 1].is_number)):
             return False
         connectors = self.spec.connectors
-        days = (first > 0
-                and tokens[end - 2].text in connectors.get("day_range_to", ())
-                and tokens[first - 1].text in connectors.get("from", ()))
-        return days or (end < len(tokens) and not tokens[end].break_before
-                        and tokens[end].text in nouns)
+        before = tokens[first - 1].text if first else ""
+        middle = tokens[end - 2].text
+        if middle in connectors.get("day_range_to", ()):
+            return (before in connectors.get("from", ())
+                    and tokens[first].value < tokens[end - 1].value)
+        # clocks: "at ten to twelve guests come", "ten past twelve people left"
+        return (end < len(tokens) and not tokens[end].break_before
+                and tokens[end].text in nouns
+                and any(middle in connectors.get(k, ()) for k in ("to", "and"))
+                and before not in connectors.get("at", ())
+                and self.spec.units.get(before) != "hour")
 
     def _counted_noun_follows(self, tokens: Tuple[Token, ...], match: Match,
                               nouns: FrozenSet[str]) -> bool:

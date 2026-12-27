@@ -5,7 +5,7 @@ tomorrow.  A range word with the masculine article joins days of the month: "del
 10 al 12" (es) has no clock.  Any other word leaves the clocks.  A clock end
 takes in its minute.  Anchor: Monday 1 June 2026, 13:04.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -116,3 +116,43 @@ def test_any_other_range_keeps_its_clocks(lang, text, day, start, end):
 def test_a_part_of_the_day_after_the_article_ends_the_range():
     assert read("fr", "de 9 h au soir") == (datetime(2026, 6, 2, 9),
                                             datetime(2026, 6, 3))
+
+
+@pytest.mark.parametrize("lang,text,hour,minute", [
+    ("de", "morgen um 10 vor 12 Gäste", 11, 50),
+    ("nl", "morgen om 10 voor 12 gasten", 11, 50),
+    ("sv", "imorgon klockan tio över tolv gäster kommer", 12, 10),
+    ("en", "tomorrow at ten to twelve guests come", 11, 50),
+    ("sq", "nesër në orën 10 fëmijë", 10, 0),
+])
+def test_a_clock_before_a_counted_noun_stays(lang, text, hour, minute):
+    assert read(lang, text)[0] == datetime(2026, 6, 2, hour, minute)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "fünf vor zwölf Gäste gingen"), ("sv", "fem i tolv gäster gick"),
+    ("en", "ten past twelve people left"), ("fr", "dix heures trente personnes"),
+])
+def test_a_minute_clock_is_no_range(lang, text):
+    assert read(lang, text) is not None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("it", "domani dalle 9 alle 12 ragazzi in palestra"),
+    ("ast", "mañana de les 9 a les 12 persones trabayen"),
+    ("es", "mañana de las 9 a las 12 personas trabajan"),
+])
+def test_the_article_of_the_hours_keeps_the_range(lang, text):
+    assert read(lang, text) == (datetime(2026, 6, 2, 9),
+                                datetime(2026, 6, 2, 12, 1))
+
+
+def test_a_count_leaves_the_week_after_it():
+    monday = datetime(2026, 6, 8)
+    assert read("en", "from 10 to 12 people next week") == (
+        monday, monday + timedelta(days=7))
+
+
+def test_days_that_fall_are_hours():
+    assert read("es", "mañana de 9 al 5") == (datetime(2026, 6, 2, 9),
+                                              datetime(2026, 6, 2, 17, 1))

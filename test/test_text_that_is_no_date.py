@@ -52,8 +52,7 @@ NO_DATE = [
         "a whole", "an entire", "a mere", "an extra")]
 
 
-FIXED_NO_DATE = {"ho speso 20 e 30 euro",
-                 "mai vorbim", "vreau mai mult",
+FIXED_NO_DATE = {"mai vorbim", "vreau mai mult",
                  "یک ساعت و پنجاه و هفت و نیم دقیقه طول می کشد"}
 
 
