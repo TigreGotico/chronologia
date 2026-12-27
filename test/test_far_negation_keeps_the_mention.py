@@ -38,6 +38,10 @@ def test_a_negation_of_other_words_keeps_the_mention(lang, text, date):
     assert mentions(text, lang) == [day(*date)]
 
 
+def test_a_count_behind_a_negation_keeps_the_mention():
+    assert mentions("do not invite 5 people tomorrow", "en") == [day(6, 28)]
+
+
 def test_a_clock_behind_a_far_negation():
     assert mentions("do not forget the meeting tomorrow at 9 am", "en") \
         == [(datetime(2017, 6, 28, 9), datetime(2017, 6, 28, 9, 1))]
@@ -53,6 +57,17 @@ def test_a_clock_behind_a_far_negation():
     ("de", "jeden Tag außer Freitag"),
     ("fr", "tous les jours sauf le lundi"),
     ("it", "tutti i giorni tranne lunedì"),
+    # the list reads only the end of these ranges
+    ("en", "every day except from the 5th to the 10th of july"),
+    ("en", "every day except july 5 to 10"),
+    ("en", "every day except between 12 and 2 pm"),
+    ("en", "except between 9 and 5 tomorrow"),
+    ("es", "todos los días salvo del 5 al 10 de julio"),
+    ("fr", "tous les jours sauf du 5 au 10 juillet"),
+    ("fr", "tous les jours sauf de 12 à 14 heures"),
+    ("pt", "todos os dias exceto de 5 a 10 de julho"),
+    ("it", "tutti i giorni tranne dalle 12 alle 14"),
+    ("de", "täglich außer zwischen 12 und 14 Uhr"),
 ])
 def test_a_governed_mention_is_dropped(lang, text):
     assert mentions(text, lang) == []
