@@ -3252,6 +3252,12 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    # "monday to friday in july" is the days of July, not this Monday to the
+    # end of July: the month behind the second weekday holds both
+    if (left[2] == "weekday"
+            and right[0].end - right[0].start > timedelta(days=7)
+            and any(t.text in spec.weekdays for t in right_tok)):
+        left = right[:1] + left[1:]
     # A bare 29 February can skip several years. Read the earlier
     # month/day in that leap year too, keeping a crossing of New Year
     # (December to February) and explicitly dated endpoints separate.
