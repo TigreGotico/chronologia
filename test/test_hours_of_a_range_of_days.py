@@ -52,6 +52,107 @@ def test_the_hours_stay_in_the_remainder(lang, text, days, hours, hour):
     assert _read(text, lang, ANCHOR.replace(hour=hour)) == (days, hours)
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,days,count", [
+    ("en", "monday to friday from 3 to 6 people", WEEK, "from 3 to 6 people"),
+    ("en", "monday to friday between 3 and 6 people", WEEK,
+     "between 3 and 6 people"),
+    ("en", "monday to friday, from three to six people", WEEK,
+     "from three to six people"),
+    ("en", "monday to friday next week from 3 to 6 people", WEEK,
+     "from 3 to 6 people"),
+    ("en", "open monday to friday from 3 to 6 people, saturday closed", WEEK,
+     "open from 3 to 6 people, saturday closed"),
+    ("en", "june 5 to june 9 from 3 to 6 people", JUNE, "from 3 to 6 people"),
+    ("en", "from 5 to 9 june from 10 to 12 people", JUNE,
+     "from 10 to 12 people"),
+    ("en", "january to march from 10 to 12 people",
+     (datetime(2027, 1, 1), datetime(2027, 4, 1)), "from 10 to 12 people"),
+    ("es", "de lunes a viernes de 2 a 4 personas", WEEK, "de 2 a 4 personas"),
+    ("es", "del 5 al 9 de junio de 2 a 4 personas", JUNE,
+     "de 2 a 4 personas"),
+    ("pt", "de segunda a sexta de 2 a 4 pessoas", WEEK, "de 2 a 4 pessoas"),
+    ("pt", "de 5 a 9 de junho de 2 a 4 pessoas", JUNE, "de 2 a 4 pessoas"),
+    ("fr", "du lundi au vendredi de 2 à 4 personnes", WEEK,
+     "de 2 à 4 personnes"),
+    ("fr", "du 5 au 9 juin de 2 à 4 personnes", JUNE, "de 2 à 4 personnes"),
+    ("de", "montag bis freitag zwischen 2 und 4 personen", WEEK,
+     "zwischen 2 und 4 personen"),
+    ("de", "vom 5. bis 9. juni von 2 bis 4 personen", JUNE,
+     "von 2 bis 4 personen"),
+    ("it", "dal lunedì al venerdì da 2 a 4 persone", WEEK, "da 2 a 4 persone"),
+    ("it", "dal 5 al 9 giugno da 2 a 4 persone", JUNE, "da 2 a 4 persone"),
+    ("sv", "måndag till fredag från 2 till 4 personer", WEEK,
+     "från 2 till 4 personer"),
+    ("oc", "del 5 al 9 de junh de 2 a 4 personas", JUNE, "de 2 a 4 personas"),
+])
+def test_a_count_behind_the_days_stays_in_the_remainder(lang, text, days, count,
+                                                        hour):
+    assert _read(text, lang, ANCHOR.replace(hour=hour)) == (days, count)
+
+
+#: next week seen from Monday 1 June 2026
+NEXT = (datetime(2026, 6, 8), datetime(2026, 6, 13))
+JULY = (datetime(2026, 7, 1), datetime(2026, 8, 1))
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,days,rest", [
+    ("en", "monday to friday from 3 to 6 people next week", NEXT,
+     "from 3 to 6 people"),
+    ("en", "open monday through friday between 3 and 6 people next week", NEXT,
+     "open between 3 and 6 people"),
+    ("es", "de lunes a viernes de 2 a 4 personas la próxima semana", NEXT,
+     "de 2 a 4 personas"),
+    ("fr", "du lundi au vendredi de 2 à 4 personnes la semaine prochaine",
+     NEXT, "de 2 à 4 personnes"),
+    ("de", "montag bis freitag von 2 bis 4 personen nächste woche", NEXT,
+     "von 2 bis 4 personen"),
+    ("sv", "måndag till fredag från 2 till 4 personer nästa vecka", NEXT,
+     "från 2 till 4 personer"),
+    # the days do not join these periods, so the period is the span
+    ("en", "monday to friday from 3 to 6 people in may",
+     (datetime(2027, 5, 1), datetime(2027, 6, 1)), "monday to friday 3 6 people"),
+    ("en", "monday to friday from 3 to 6 people in july", JULY,
+     "monday to friday 3 6 people"),
+    ("sv", "måndag till fredag från 2 till 4 personer i juli", JULY,
+     "måndag till fredag 2 4 personer i"),
+    # the days before July stay as they are, with the month left over
+    ("es", "de lunes a viernes de 2 a 4 personas en julio",
+     (datetime(2026, 6, 1), datetime(2026, 6, 6)), "de 2 a 4 personas en julio"),
+    ("en", "monday to friday from 3 to 6 people came last week",
+     (datetime(2026, 5, 25), datetime(2026, 6, 1)),
+     "monday to friday 3 6 people came"),
+    ("en", "january to march from 10 to 12 people in 2028",
+     (datetime(2028, 1, 1), datetime(2029, 1, 1)),
+     "january to march 10 12 people"),
+    ("en", "june 5 to june 9 from 3 to 6 people in 2028",
+     (datetime(2028, 1, 1), datetime(2029, 1, 1)), "june 5 to june 9 3 6 people"),
+    # another day or another range is no period of the days
+    ("en", "monday to friday from 3 to 6 people, saturday from 9 to 11",
+     (datetime(2026, 6, 1), datetime(2026, 6, 6)),
+     "from 3 to 6 people, saturday from 9 to 11"),
+    ("en", "monday to friday from 3 to 6 people and saturday",
+     (datetime(2026, 6, 1), datetime(2026, 6, 6)),
+     "from 3 to 6 people and saturday"),
+])
+def test_a_period_behind_the_count_is_kept(lang, text, days, rest, hour):
+    assert _read(text, lang, datetime(2026, 6, 1, hour)) == (days, rest)
+
+
+@pytest.mark.xfail(strict=True, reason="#2253")
+def test_a_length_behind_the_count_is_the_week_of_the_days():
+    assert _read("monday to friday from 3 to 6 people in two weeks", "en",
+                 datetime(2026, 6, 1, 9))[0] == (
+        datetime(2026, 6, 15), datetime(2026, 6, 20))
+
+
+@pytest.mark.xfail(strict=True, reason="#2253")
+def test_a_period_behind_a_comma_is_kept():
+    assert _read("monday to friday, from 3 to 6 people, next week", "en",
+                 datetime(2026, 6, 1, 9))[0] == NEXT
+
+
 @pytest.mark.parametrize("text,start,end,rest", [
     # one clock ends the range
     ("from june 5 to june 9 at 9 am",
