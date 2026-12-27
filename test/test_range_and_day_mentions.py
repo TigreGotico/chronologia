@@ -265,3 +265,91 @@ def test_a_day_behind_a_break_goes_with_its_own_range(lang, text, spans, hour):
 def test_a_day_behind_a_break_with_no_clock_of_its_own(text, hour):
     start = datetime(2026, 6, 2, 9)
     assert mentions(text, "en", hour) == [(start, start + timedelta(minutes=1))]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("en", "monday from 9 am to 11 am, tuesday 2 june from 2 pm to 4 pm",
+     _two(11, 16)),
+    ("en", "monday, 1 june, from 9 am to 11 am, tuesday, 2 june, "
+           "from 2 pm to 4 pm", _two(11, 16)),
+    ("de", "Montag von 9:00 bis 11:00 Uhr, Dienstag, 2. Juni, "
+           "von 14:00 bis 16:00 Uhr", _two(11, 16)),
+    ("nl", "maandag van 9:00 tot 11:00, dinsdag 2 juni van 14:00 tot 16:00",
+     _two(11, 16)),
+    ("fr", "lundi de 9h à 11h, mardi 2 juin de 14h à 16h", _two(11, 16)),
+    ("es", "lunes de 9:00 a 11:00, martes 2 de junio de 14:00 a 16:00",
+     _two(11, 16)),
+    ("pt", "segunda-feira das 9h às 11h, terça-feira 2 de junho "
+           "das 14h às 16h", _two(11, 16)),
+    ("it", "lunedì dalle 9:00 alle 11:00, martedì 2 giugno "
+           "dalle 14:00 alle 16:00", _two(11, 16)),
+    ("sv", "måndag från 9:00 till 11:00, tisdag 2 juni från 14:00 till 16:00",
+     _two(11, 16)),
+    ("da", "mandag fra 9:00 til 11:00, tirsdag den 2. juni "
+           "fra 14:00 til 16:00", _two(11, 16)),
+    ("pl", "poniedziałek od 9:00 do 11:00, wtorek 2 czerwca "
+           "od 14:00 do 16:00", _two(11, 16)),
+    ("cs", "pondělí od 9:00 do 11:00, úterý 2. června od 14:00 do 16:00",
+     _two(11, 16)),
+    ("ru", "понедельник с 9:00 до 11:00, вторник 2 июня с 14:00 до 16:00",
+     _two(11, 16)),
+    ("uk", "понеділок з 9:00 до 11:00, вівторок 2 червня з 14:00 до 16:00",
+     _two(11, 16)),
+])
+def test_a_weekday_with_its_date_goes_with_its_own_range(
+        lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("en", "monday from 9 am to 11 am tuesday from 2 pm to 4 pm", _two(11, 16)),
+    ("en", "today from 9 am to 11 am tomorrow from 2 pm to 4 pm", _two(11, 16)),
+    ("en", "tomorrow from 9 am to 11 am friday from 2 pm to 4 pm",
+     [clock(2, 9, 11), clock(5, 14, 16)]),
+    ("en", "monday from 9 am to 11 am friday from 2 pm to 4 pm "
+           "saturday from 10 am to 11 am",
+     [clock(1, 9, 11), clock(5, 14, 16), clock(6, 10, 11)]),
+    ("en", "from 9 am to 11 am tuesday from 2 pm to 4 pm friday",
+     [clock(2, 9, 11), clock(5, 14, 16)]),
+    ("de", "Montag von 9:00 bis 11:00 Uhr Dienstag von 14:00 bis 16:00 Uhr",
+     _two(11, 16)),
+    ("nl", "maandag van 9:00 tot 11:00 dinsdag van 14:00 tot 16:00",
+     _two(11, 16)),
+    ("fr", "lundi de 9h à 11h mardi de 14h à 16h", _two(11, 16)),
+    ("es", "lunes de 9:00 a 11:00 martes de 14:00 a 16:00", _two(11, 16)),
+    ("pt", "segunda das 9 às 11 terça das 14 às 16", _two(11, 16)),
+    ("pt", "segunda das 9 às 11, terça das 14 às 16", _two(11, 16)),
+    ("pt", "amanhã das 8 às 10 e sexta das 14 às 16",
+     [clock(2, 8, 10), clock(5, 14, 16)]),
+    ("it", "lunedì dalle 9:00 alle 11:00 martedì dalle 14:00 alle 16:00",
+     _two(11, 16)),
+    ("pl", "poniedziałek od 9:00 do 11:00 wtorek od 14:00 do 16:00",
+     _two(11, 16)),
+    ("cs", "pondělí od 9:00 do 11:00 úterý od 14:00 do 16:00", _two(11, 16)),
+    ("ru", "понедельник с 9:00 до 11:00 вторник с 14:00 до 16:00",
+     _two(11, 16)),
+])
+def test_days_with_no_break_go_with_their_own_ranges(lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,date", [
+    ("en", "at 9 am, tuesday from 2 offices", (6, 2)),
+    ("en", "the call is at 9 am, tuesday between 2 meetings", (6, 2)),
+    ("en", "we open at 9 am, friday from 1 july", (7, 3)),
+    ("en", "swimming at 9 am, saturday from 10 october", (10, 17)),
+    ("de", "um 9:00 Uhr, Dienstag von 2 Kollegen", (6, 2)),
+    ("es", "reunión a las 9:00, martes de 2 horas", (6, 2)),
+    ("es", "a las 9:00, el martes de 3 niños", (6, 2)),
+    ("pt", "reunião às 9:00, terça-feira de 2 horas", (6, 2)),
+    ("fr", "à 9h, mardi de 3 personnes", (6, 2)),
+    ("nl", "om 9:00, dinsdag van 3 mensen", (6, 2)),
+    ("ru", "встреча в 9:00, вторник с 3 коллегами", (6, 2)),
+    ("uk", "об 9:00, вівторок з 2 друзями", (6, 2)),
+])
+def test_a_count_or_a_date_behind_the_day_is_no_clock(lang, text, date, hour):
+    start = datetime(2026, *date, 9)
+    assert mentions(text, lang, hour) == [(start, start + timedelta(minutes=1))]

@@ -15,6 +15,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
+from itertools import takewhile
 from typing import List, NamedTuple, Optional, Tuple, Union
 
 import numtag
@@ -1610,32 +1611,42 @@ def _extend_cluster_for_duration(span, text, end_char, boundary, engine):
     return DateSpan(span.start, span.start + got.duration), consumed_end
 
 
-def _day_opens_clause(ordered, n, tokens, spec, glue):
-    """Whether the day ``ordered[n]`` stands behind a break and has its own
-    clock or range behind it: "from 9 am to 11 am, tuesday from 2 pm to 4 pm".
-    In "at 9 am, tuesday" the day belongs to the clock in front."""
-    match = ordered[n][0]
-    if _cluster_role(match.construction) not in ("weekday", "date") \
-            or not any(t.break_before for t in tokens[
-                ordered[n - 1][0].span[1]:match.span[0] + 1]):
-        return False
-    at = match.span[1]
+def _own_clock_behind(ordered, n, tokens, spec, glue):
+    """Whether the clock or range of the day ``ordered[n]`` stands behind it: only glue,
+    a part of the day and the date of a weekday may come between."""
     leads = (_conn_surfaces(spec, "between", _RANGE_BETWEEN)
              + _conn_surfaces(spec, "from", _RANGE_FROM))
-    clocks = {m.span[0] for m, _r in ordered[n + 1:n + 4]
-              if _cluster_role(m.construction) == "clock"}
-    parts = {m.span[0]: m.span[1] for m, _r in ordered[n + 1:n + 3]
-             if _cluster_role(m.construction) == "daypart"}
-    in_range = False
-    while at < len(tokens) and not tokens[at].break_before:
-        if at in clocks or in_range and (tokens[at].is_number
-                or tokens[at].text in spec.clock_landmarks):
-            return True
+    joins = (_conn_surfaces(spec, "to", _RANGE_TO)
+             + _conn_surfaces(spec, "and", _RANGE_AND))
+    stop = ordered[n + 5][0].span[0] if n + 5 < len(ordered) else len(tokens)
+    behind = {}
+    for k, (m, _r) in enumerate(ordered[n + 1:n + 5]):
+        role = _cluster_role(m.construction)
+        if role == "weekday" or role == "date" and k:
+            stop = m.span[0]
+            break
+        behind[m.span[0]] = role, m.span[1]
+    at, role, in_range = ordered[n][0].span[1], None, False
+    while at < stop:
         lead = _match_conn_at(tokens, at, leads)
-        if not (lead or at in parts or tokens[at].text in glue):
+        dated, (role, end) = role == "date", behind.get(
+            at, (None, at + (lead or 1)))
+        if tokens[at].break_before and not (role == "date" or dated and lead):
+            return False
+        if role == "clock":
+            return True
+        if in_range and not role and (
+                tokens[at].is_number
+                or tokens[at].text in spec.clock_landmarks):
+            # "from 2 offices" counts, "from 2 to 4" is a range
+            clause = takewhile(lambda k: not tokens[k].break_before,
+                               range(end, stop))
+            return any(behind.get(k, ("",))[0] == "clock"
+                       or _match_conn_at(tokens, k, joins) for k in clause)
+        if not (role or lead or tokens[at].text in glue):
             return False
         in_range = in_range or bool(lead)
-        at = parts.get(at, at + (lead or 1))
+        at = end
     return False
 
 
@@ -1654,7 +1665,11 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     for m, _r in ordered:
         covered.update(range(*m.span))
     clusters = [[ordered[0]]]
+    days = ("weekday", "date")
+    day_opens = _cluster_role(ordered[0][0].construction) in days
     for n, (prev, nxt) in enumerate(zip(ordered, ordered[1:]), 1):
+        broken = any(t.break_before for t in
+                     tokens[prev[0].span[1]:nxt[0].span[0] + 1])
         (lo_span, hi_span) = sorted((prev[0].span, nxt[0].span))
         gap = range(lo_span[1], hi_span[0])
         adjacent = all(i in covered or tokens[i].text in glue for i in gap)
@@ -1673,8 +1688,11 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
                         for m, _r in clusters[-1]]
             existing_roles = {r for _m, r in existing}
             if nxt_role in existing_roles or (
-                    "clock" in existing_roles
-                    and _day_opens_clause(ordered, n, tokens, spec, glue)):
+                    # "from 9 to 11 am, tuesday from 2 to 4 pm"; with no break
+                    # only where the clause opens with a day
+                    nxt_role in days and "clock" in existing_roles
+                    and (broken or day_opens)
+                    and _own_clock_behind(ordered, n, tokens, spec, glue)):
                 adjacent = False
             elif nxt_role == "weekday":
                 # a weekday only fuses onto an existing DATE as a LABEL
@@ -1698,6 +1716,8 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
             clusters[-1].append(nxt)
         else:
             clusters.append([nxt])
+        if broken:
+            day_opens = _cluster_role(nxt[0].construction) in days
     return clusters
 
 
