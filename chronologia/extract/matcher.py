@@ -625,13 +625,17 @@ def _connector_targets(surfaces: frozenset) -> Tuple[frozenset, int]:
     return targets, max(map(len, targets), default=0)
 
 
-def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec) -> bool:
+def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec,
+                   in_band: bool = False) -> bool:
     """Whether the bare number at ``last`` ends a range that has no clock.
 
     A range of days, with a range word that takes the masculine article and
     numbers that rise: es "del 10 al 12".  Or a count, in two frames: "10 to 12
     people" and "between 10 and 12 people".  No word before the count, up to the
-    start of the clause, names an hour or opens a clock."""
+    start of the clause, names an hour or opens a clock.
+
+    ``in_band`` says that a part of the day outside ``tokens`` frames the range,
+    so its numbers are no days."""
     first = last - 1
     while first >= 0 and not tokens[first].is_number:
         first -= 1
@@ -644,11 +648,16 @@ def joins_no_hours(tokens: Tuple[Token, ...], last: int, spec: LangSpec) -> bool
     before = lead[-1] if lead else ""
     joined = " ".join(t.text for t in tokens[first + 1:last])
     words = spec.connectors
-    if (joined in words.get("day_range_to", ()) and before in words.get("from", ())
+    after = ("" if last + 1 == len(tokens) or tokens[last + 1].break_before
+             else tokens[last + 1].text)
+    if (not in_band and joined in words.get("day_range_to", ())
+            and before in words.get("from", ())
+            and before not in spec.hour_leads
+            # it "dal 10 al 12 mattina", es "del 10 al 12 de la mañana": hours
+            and after not in {*spec.meridiems, *spec.dayparts, *words.get("of", ())}
             and tokens[first].value < tokens[last].value):
         return True
-    if (last + 1 == len(tokens) or tokens[last + 1].break_before
-            or tokens[last + 1].text not in spec.counted_noun):
+    if after not in spec.counted_noun:
         return False
     between = before in words.get("between", ())
     if joined in spec.hour_leads or not (

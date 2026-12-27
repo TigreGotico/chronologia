@@ -829,7 +829,8 @@ def _on_24_hour_clock(sub, hour, spec):
 def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     """``(span, read)``: the clock range of ``tokens`` moved into ``band``, whose
     word is right ``after`` the end or before the range."""
-    read = _extract_plain_range(text, tokens, engine, anchor, scale_mode)
+    read = _extract_plain_range(text, tokens, engine, anchor, scale_mode,
+                                in_band=True)
     if read is None or not all(
             b is not None and b.span.end - b.span.start < timedelta(days=1)
             for b in read[3:5]):
@@ -1276,7 +1277,7 @@ def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
 
 
 def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
-                         memo=None):
+                         memo=None, in_band=False):
     """A "from A to B" / "between A and B" span, endpoints from two sub-parses.
 
     Token-native: the connector is found on the *pre-fold* token stream (so the
@@ -1308,7 +1309,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
             # the fold can join both numbers ("twenty and two")
             words = folded(tokens)
             if any(t.char_start == number.char_start
-                   and joins_no_hours(words, i, spec)
+                   and joins_no_hours(words, i, spec, in_band)
                    for i, t in enumerate(words)):
                 return None
         key = (anchor, tuple(left_tok), tuple(right_tok))

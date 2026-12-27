@@ -165,6 +165,15 @@ def test_a_count_leaves_the_week_after_it():
         monday, monday + timedelta(days=7))
 
 
+@pytest.mark.parametrize("lang,text", [
+    ("it", "dalle 10 al 12"), ("it", "dal 10 al 12 mattina"),
+    ("es", "del 10 al 12 de la mañana"), ("es", "del 10 al 12 por la tarde"),
+])
+def test_a_sign_of_the_hours_keeps_two_hours(lang, text):
+    start, end = read(lang, text)
+    assert (start.hour, end) == (10, start.replace(hour=12, minute=1))
+
+
 def test_days_that_fall_are_hours():
     assert read("es", "mañana de 9 al 5") == (datetime(2026, 6, 2, 9),
                                               datetime(2026, 6, 2, 17, 1))
