@@ -232,6 +232,8 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
     k = b
     while k - 1 >= 0 and tokens[k - 1].text in gap:      # skip article/of gap
         k -= 1
+    range_starts = spec.connectors.get("from", ())
+    range_ends = spec.connectors.get("to", ())
     for sign, words in dir_phrases:
         n = len(words)
         c0 = k - n
@@ -240,6 +242,9 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
         pre = _parse_preamble(tokens, c0, spec, gap)
         if pre is None:
             continue
+        if (pre["start"] > 0 and " ".join(words) in range_ends
+                and tokens[pre["start"] - 1].text in range_starts):
+            continue        # uk "з понеділка до середи": a range, no length
         sub_day = pre["kind"] == "unit" and pre["unit"] in _SUB_DAY_UNITS
         if is_clock_ref:
             # A bare clock reference ("half an hour before 9am") only takes
@@ -434,7 +439,12 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
     claimed = set()
     refused = set()
     grown = 0
-    for match, res in resolved:
+    # a language that puts its range words last puts "before" last too
+    postposed = {"post", "affix"} & set(spec.positions.values())
+    led = [m.span for m, _r in resolved]
+    # last date first: it takes the length in front of it before an earlier
+    # date can take that length from behind
+    for match, res in sorted(resolved, key=lambda mr: -mr[0].span[0]):
         is_date = match.construction in DATE_CONSTRUCTIONS
         # a bare clock reference ("half an hour before 9am") also takes a
         # sub-day offset -- see ``_try_offset``'s ``is_clock_ref`` branch --
@@ -459,12 +469,19 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
             continue
         if got is not None:
             gained = set(range(*got[0].span)) - set(range(*match.span))
+            if not postposed and any(
+                    match.span[1] <= lo < got[0].span[1] < hi
+                    for lo, hi in led):
+                # "friday two days before christmas": the length belongs to
+                # the date behind its marker
+                continue
             if not gained:
                 # composed but consumed no new token: not real progress -- a
                 # composition that would re-consume the same span would loop
                 # forever, so treat it as a no-op and leave the match be.
                 continue
             composed[id(match)] = got
+            led.append(got[0].span)
             claimed.update(gained)
             grown += len(gained)
     if not composed and not refused:

@@ -33,6 +33,7 @@ from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _clause_goes_on, _closes_clause,
+                                          _count_from_dates,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
                                           _RANGE_TO, _conn_surfaces,
@@ -1114,14 +1115,23 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         lambda m: engine.resolver.resolve(m, anchor, scale_mode), engine.spec,
         tokens))
     scored.sort(key=lambda sc: sc.match.span[0])
-    resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
+    resolved = _count_from_dates(
+        tokens, [(sc.match, sc.resolution) for sc in scored], engine, anchor,
+        text, scale_mode)
+    moved = {id(match) for match, _ in resolved if id(match) not in confidence_of}
+    for match, _ in resolved:
+        # a match of more words is as sure as the weakest match in it
+        confidence_of.setdefault(id(match), min(
+            (sc.confidence for sc in scored
+             if match.span[0] <= sc.match.span[0] < match.span[1]),
+            default=1.0))
 
     # Group matches into clusters of mutually adjacent matches, using the adjacency of
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters = _cluster_resolved(resolved, tokens, engine.spec, text)
+    clusters = _cluster_resolved(resolved, tokens, engine.spec, text, moved)
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
@@ -1445,12 +1455,14 @@ def _extend_cluster_for_duration(span, text, end_char, boundary, engine):
     return DateSpan(span.start, span.start + got.duration), consumed_end
 
 
-def _cluster_resolved(resolved, tokens, spec, text=None):
+def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
     """Group resolved ``(match, res)`` pairs into clusters of matches the single-span
     composer would fuse into ONE reading.
 
     Between two matches only claimed tokens or glue words may stand, and no
     punctuation: a comma leaves an empty token gap ("monday at 9, friday at 5").
+    ``moved``: the ids of the matches that a length moved to another day, which
+    a weekday does not label ("friday two days before christmas").
     """
     if not resolved:
         return []
@@ -1488,15 +1500,16 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
                 # composable pair and must stay two mentions.
                 other_date = next((m for m, r in existing if r == "date"),
                                    None)
-                if (other_date is not None
-                        and other_date.construction
+                if other_date is not None and (
+                        id(other_date) in moved or other_date.construction
                         not in _WEEKDAY_LABELABLE_DATES):
                     adjacent = False
             elif nxt_role == "date":
                 other_weekday = next((m for m, r in existing
                                       if r == "weekday"), None)
-                if (other_weekday is not None
-                        and nxt[0].construction not in _WEEKDAY_LABELABLE_DATES):
+                if other_weekday is not None and (
+                        id(nxt[0]) in moved or nxt[0].construction
+                        not in _WEEKDAY_LABELABLE_DATES):
                     adjacent = False
         if adjacent:
             clusters[-1].append(nxt)

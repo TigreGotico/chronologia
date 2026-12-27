@@ -1,0 +1,123 @@
+"""extract_timespans counts a length from its date, as extract_timespan does.
+
+Each expected day is counted on the calendar from Monday 2026-06-01: Christmas
+is 25 December 2026, the next Easter Sunday is 28 March 2027 and the first
+Friday is 5 June.
+"""
+from datetime import date, datetime, timedelta
+
+import pytest
+
+from chronologia import extract_timespan, extract_timespans
+
+HOURS = (9, 14, 22)
+CHRISTMAS = date(2026, 12, 25)
+EASTER = date(2027, 3, 28)
+
+
+def days(count):
+    return timedelta(days=count)
+
+
+def mentions(text, lang, hour=9):
+    return extract_timespans(text, lang, datetime(2026, 6, 1, hour))
+
+
+ONE_DAY = [
+    ("en", "two days before christmas", CHRISTMAS - days(2)),
+    ("en", "we leave two days before christmas", CHRISTMAS - days(2)),
+    ("en", "a week before christmas", CHRISTMAS - days(7)),
+    ("en", "we meet two days after easter", EASTER + days(2)),
+    ("en", "two days before friday", date(2026, 6, 3)),
+    ("en", "a week after june 5", date(2026, 6, 12)),
+    ("en", "two weeks from tomorrow", date(2026, 6, 16)),
+    ("en", "the day after tomorrow", date(2026, 6, 3)),
+    ("en", "the day after the day after tomorrow", date(2026, 6, 4)),
+    ("es", "dos días antes de navidad", CHRISTMAS - days(2)),
+    ("pt", "dois dias antes do natal", CHRISTMAS - days(2)),
+    ("pt", "três dias depois da páscoa", EASTER + days(3)),
+    ("fr", "deux jours avant noël", CHRISTMAS - days(2)),
+    ("de", "zwei tage vor weihnachten", CHRISTMAS - days(2)),
+    ("it", "due giorni prima di natale", CHRISTMAS - days(2)),
+    ("nl", "twee dagen voor kerst", CHRISTMAS - days(2)),
+    ("ca", "dos dies abans de nadal", CHRISTMAS - days(2)),
+    ("gl", "dous días antes do nadal", CHRISTMAS - days(2)),
+    ("ro", "două zile înainte de crăciun", CHRISTMAS - days(2)),
+    ("el", "δύο μέρες πριν τα χριστούγεννα", CHRISTMAS - days(2)),
+    # the length stands behind its date
+    ("hi", "क्रिसमस से दो दिन पहले", CHRISTMAS - days(2)),
+    # working days: from Monday 1 June, and past the weekend of 26 December
+    ("en", "in 5 business days", date(2026, 6, 8)),
+    ("en", "3 working days after christmas", date(2026, 12, 30)),
+    ("pt", "dentro de quatro dias úteis", date(2026, 6, 5)),
+    ("es", "dentro de tres días hábiles", date(2026, 6, 4)),
+]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,day", ONE_DAY)
+def test_a_length_moves_its_date(lang, text, day, hour):
+    got, = mentions(text, lang, hour)
+    assert got.span.start.datetime() == datetime(day.year, day.month, day.day)
+    assert got.span.end - got.span.start == days(1)
+    assert got.span == extract_timespan(
+        text, lang, datetime(2026, 6, 1, hour)).span
+
+
+def test_the_mention_holds_the_words_of_the_length():
+    text = "we leave two days before christmas and rest"
+    got, = mentions(text, "en")
+    assert got.text == "two days before christmas"
+    assert text[slice(*got.char_span)] == got.text
+    assert 0 < got.confidence < 1
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,first,last", [
+    ("two days before christmas at 5 pm",
+     datetime(2026, 12, 23, 17), datetime(2026, 12, 23, 17, 1)),
+    ("half an hour before 9 am tomorrow",
+     datetime(2026, 6, 2, 8, 30), datetime(2026, 6, 2, 8, 31)),
+    ("from two days before christmas to new year",
+     datetime(2026, 12, 23), datetime(2027, 1, 2)),
+])
+def test_a_length_with_a_clock_or_a_range(text, first, last, hour):
+    got, = mentions(text, "en", hour)
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (first, last)
+
+
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "two days before christmas and three days after easter",
+     [CHRISTMAS - days(2), EASTER + days(3)]),
+    ("de", "drei tage nach ostern und zwei tage vor weihnachten",
+     [EASTER + days(3), CHRISTMAS - days(2)]),
+    # the length goes to the date behind its marker, and Friday stays Friday
+    ("en", "dinner on friday two days before christmas",
+     [date(2026, 6, 5), CHRISTMAS - days(2)]),
+    ("de", "am freitag zwei tage vor weihnachten",
+     [date(2026, 6, 5), CHRISTMAS - days(2)]),
+    ("es", "el viernes dos días antes de navidad",
+     [date(2026, 6, 5), CHRISTMAS - days(2)]),
+    # no length stands at the date here
+    ("en", "two days ago we met before christmas", [date(2026, 5, 30), CHRISTMAS]),
+    ("en", "he was born two days before and christmas was cold", [CHRISTMAS]),
+])
+def test_each_date_keeps_its_own_length(lang, text, expected):
+    assert [m.span.start.datetime().date()
+            for m in mentions(text, lang)] == expected
+
+
+def test_the_whole_text_reading_leaves_friday_alone():
+    got = extract_timespan("dinner on friday two days before christmas", "en",
+                           datetime(2026, 6, 1, 9))
+    assert got.span.start.datetime() == datetime(2026, 6, 5)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("uk", "виставка триватиме з понеділка до середи наступного тижня"),
+    ("ru", "выставка с понедельника до среды следующей недели"),
+])
+def test_a_range_word_that_also_means_before_starts_no_length(lang, text):
+    got, = mentions(text, lang)
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        datetime(2026, 6, 8), datetime(2026, 6, 11))
