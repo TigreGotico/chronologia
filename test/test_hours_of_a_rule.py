@@ -120,3 +120,50 @@ def test_a_part_of_the_day_does_not_end_the_rule(text, lang, rest):
 ])
 def test_a_named_day_ends_the_rule(text, expected):
     assert rule(text, "en") == expected
+
+
+@pytest.mark.parametrize("text, lang, hour", [
+    # the start does not move past midnight
+    ("elke dag van 9 tot 5 uur 's middags", "nl", 9),
+    ("elke dag van negen tot vijf uur 's middags", "nl", 9),
+    ("elke dag van 10 tot 2 uur 's middags", "nl", 10),
+    ("elke dag van 8 tot 12 uur 's middags", "nl", 8),
+    ("každý den od 9 do 5 hodin odpoledne", "cs", 9),
+    ("каждый день с 9 до 6 часов вечера", "ru", 9),
+    ("каждый день с 10 до 2 часов дня", "ru", 10),
+    ("todos os días de 9 a 8 da noite", "gl", 9),
+    ("every day from 9 to 5 in the afternoon", "en", 9),
+    ("every day from 10 at night to 6 in the morning", "en", 22),
+    ("every day from ten at night to six in the morning", "en", 22),
+    ("every day from 11 at night until 5 in the morning", "en", 23),
+])
+def test_office_hours_and_night_hours(text, lang, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
+
+
+@pytest.mark.parametrize("text, lang, expected", [
+    ("jeden Montag von 9 bis 17 Uhr eine Schulung", "de",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "eine Schulung")),
+    ("jeden Tag von 9 bis 10 Uhr zwei Tabletten nehmen", "de",
+     ("FREQ=DAILY;BYHOUR=9", "zwei Tabletten nehmen")),
+    ("jeden Tag von 8 bis 16 Uhr einer Arbeit nachgehen", "de",
+     ("FREQ=DAILY;BYHOUR=8", "einer Arbeit nachgehen")),
+    ("tous les jours de 9 heures à 10 heures un cours", "fr",
+     ("FREQ=DAILY;BYHOUR=9", "un cours")),
+    ("tous les jours de 9 heures à 10 heures 2 comprimés", "fr",
+     ("FREQ=DAILY;BYHOUR=9", "2 comprimés")),
+    ("every day from 9 to 10 in the morning two pills", "en",
+     ("FREQ=DAILY;BYHOUR=9", "two pills")),
+])
+def test_the_number_behind_the_range_stays(text, lang, expected):
+    assert rule(text, lang) == expected
+
+
+def test_a_spoken_half_hour_starts_the_range():
+    assert rule("every day from half past seven in the morning to nine in the evening",
+                "en") == ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "")
+
+
+def test_the_hours_of_another_rule_are_no_second_window():
+    assert rule("jeden Montag von 8 bis 12 Uhr sowie jeden Dienstag von 16 bis 18 Uhr",
+                "de") is None

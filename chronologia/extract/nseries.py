@@ -1580,8 +1580,8 @@ def _read_recurrence(text, lang, anchor):
                 return None
             found = consumed
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
-            two_windows = consumed != found and _apply_clock_range(
-                rec, consumed, ctx, lang, anchor)[1] != consumed
+            two_windows = consumed != found and _another_window_follows(
+                rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
             rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
@@ -1687,6 +1687,17 @@ _CLOCKS = ("clock_time", "military_time")
 _LONGEST_CLOCK = 7
 
 
+def _another_window_follows(rec, consumed, ctx, lang, anchor):
+    """Whether "and from 2 to 6" stands behind the hours that ``rec`` has."""
+    second = _apply_clock_range(rec, consumed, ctx, lang, anchor)[1] - consumed
+    if not second:
+        return False
+    k = min(second) - 1
+    while k >= 0 and k not in consumed and ctx.tokens[k].text in ctx.and_words:
+        k -= 1
+    return k in consumed
+
+
 def _names_no_day(got, spec):
     """Whether the reading ``got`` is a time of any day: "7 pm", "the evening", but not
     "tonight" or "this evening".
@@ -1723,15 +1734,20 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         return i + k if [tokens[i + x].text for x in range(k)] == words else None
 
     ats = (*spec.connectors.get("at", ()), "at")
+    dayparts = {part.split()[-1] for part in spec.dayparts}
+    clock_ends = {m.span[1] for m in _timespan_engine(lang).matcher.match(tokens)
+                  if m.construction in _CLOCKS}
 
     def _spoken_clock(start, end):
-        # "ten in the evening", nl "zeven uur 's ochtends"
-        got = reading.read(" ".join(t.raw for t in tokens[start:end]), lang, anchor,
-                           first=True, endpoint=True)
-        if not got or got[0].construction not in _CLOCKS or got[0].remainder:
-            return None
-        c = got[0].span.start
-        return end, c.hour, c.minute
+        # "ten in the evening", nl "zeven uur 's ochtends"; "10 at night" needs an "at"
+        words = " ".join(t.raw for t in tokens[start:end])
+        for at in ("", *ats):
+            got = reading.read(f"{at} {words}".strip(), lang, anchor, first=True,
+                               endpoint=True)
+            if got and got[0].construction in _CLOCKS and not got[0].remainder:
+                c = got[0].span.start
+                return end, c.hour, c.minute
+        return None
 
     def _clock_span(start, lengths):
         # a clock endpoint is 1 token ("5"), 2 ("9", "am") or more, unless
@@ -1753,6 +1769,14 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                                 and tokens[end].text in ctx.count_words)):
                 continue
             if length > 2:
+                # the right end closes where the reader of one clock closes it or with a
+                # part of the day; de "10 Uhr zwei Tabletten": "zwei" is no minute
+                last = tokens[end - 1]
+                if (last.text not in dayparts
+                        and all(_match(end, mid) is None for mid in mids)
+                        and (end not in clock_ends or last.is_number and any(
+                            t.is_number for t in tokens[start:end - 1]))):
+                    continue
                 clock = _spoken_clock(start, end)
                 if clock is not None:
                     return clock
@@ -1794,12 +1818,19 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         if not right:
             continue
         _, hour, minute = left
-        end, _rh, _rm = right
+        end, end_hour, _ = right
         if end - m_end > 2:
             # "from nine to eleven in the evening" starts at 21:00
             clause = _spoken_range(i, end)
             if clause is not None:
                 hour, minute = clause.hour, clause.minute
+            elif (tokens[end - 1].text in dayparts
+                  and tokens[k - 1].text not in dayparts
+                  and (short := _clock_span(m_end, (2, 1))) is not None
+                  and short[1] != end_hour):
+                # "10 at night" is not 10:00, so the hour of the start is open too:
+                # the part of the day stays in the remainder
+                end = short[0]
         rec = _replace(rec, byhour=(hour,),
                        byminute=((minute,) if minute else ()))
         return rec, consumed | set(range(i, end))
