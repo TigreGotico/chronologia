@@ -5020,6 +5020,34 @@ def _for_marker_pattern(spec):
     return pat
 
 
+def _next_dated_clock(resolved, tokens, spec, text, start):
+    """The offset at or behind ``start`` of a date with a clock of its own
+    beside it, else the end of ``text``: "friday at 9 for an hour and
+    saturday at 10 for two hours" has another event from "saturday" on."""
+    behind = [m for m, _r in resolved if tokens[m.span[0]].char_start >= start]
+    clocks = [m.span for m in behind if m.construction == "clock_time"]
+    between = {t.text for m in behind if m.construction == "daypart_ref"
+               for t in tokens[slice(*m.span)]}.union(
+        *(spec.connectors.get(key, ()) for key in ("at", "on", "of", "article")))
+    return min((tokens[lo].char_start for lo, hi in
+                (m.span for m in behind if m.construction in _COMPOSABLE_DATES)
+                if any(between.issuperset(
+                    t.text for t in tokens[min(hi, clock[1]):max(lo, clock[0])])
+                    for clock in clocks)),
+               default=len(text))
+
+
+def second_event_start(text, engine, anchor):
+    """The offset of the second date with a clock in ``text``, else its end."""
+    tokens = fold_tokens(engine.tokenize(text), engine.spec, text)
+    resolved, winner = _compose_core(tokens, engine, anchor, text=text)
+    if winner is None:
+        return len(text)
+    return _next_dated_clock(
+        resolved, tokens, engine.spec, text,
+        max(t.char_end for t in tokens if t.index in winner[1]))
+
+
 def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
                                anchor):
     """Extend a resolved PINPOINT clock-start span by a trailing bare
@@ -5097,21 +5125,8 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
                     if m.start() >= last_consumed_end and not _is_covered(m.start())]
     if not text_matches:
         return span, remainder
-    # "friday at 9 for an hour and saturday at 10 for two hours": the text of
-    # this span ends at a date with a clock of its own beside it
     resolved, _winner = _compose_core(tokens, engine, anchor, text=text)
-    behind = [m for m, _r in resolved
-              if tokens[m.span[0]].char_start >= last_consumed_end]
-    clocks = [m.span for m in behind if m.construction == "clock_time"]
-    between = {t.text for m in behind if m.construction == "daypart_ref"
-               for t in tokens[slice(*m.span)]}.union(
-        *(spec.connectors.get(key, ()) for key in ("at", "on", "of", "article")))
-    end = min((tokens[lo].char_start for lo, hi in
-               (m.span for m in behind if m.construction in _COMPOSABLE_DATES)
-               if any(between.issuperset(
-                   t.text for t in tokens[min(hi, clock[1]):max(lo, clock[0])])
-                   for clock in clocks)),
-              default=len(text))
+    end = _next_dated_clock(resolved, tokens, spec, text, last_consumed_end)
     after = render_remainder(text, [t for t in tokens if t.char_start >= end])
     from chronologia.extract.nseries import _duration_core
     for rm, tm in zip(reversed(rem_matches), reversed(text_matches)):

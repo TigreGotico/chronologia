@@ -1552,8 +1552,9 @@ _NEVER_OCCURS = object()
 
 @reads_spoken_hours
 def _read_recurrence(text, lang, anchor):
-    """``(result, start)`` for :func:`extract_recurrence`, but a rule that never occurs
-    returns :data:`_NEVER_OCCURS` where the public function returns ``None``.
+    """``(result, start, width)`` for :func:`extract_recurrence`, but a rule that never
+    occurs returns :data:`_NEVER_OCCURS` where the public function returns ``None``.
+    ``width`` is the length of the hours of the rule ("from 7 to 9 pm"), or ``None``.
     """
     require_text(text, "extract_recurrence")
     lang = resolve_tag(lang)
@@ -1578,7 +1579,8 @@ def _read_recurrence(text, lang, anchor):
             if rec is None or _recurs_on_a_cut_day(rec, consumed, ctx):
                 return None
             found = consumed
-            rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
+            rec, consumed, width = _apply_clock_range(rec, consumed, ctx, lang,
+                                                      anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
             rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
@@ -1635,7 +1637,7 @@ def _read_recurrence(text, lang, anchor):
             from chronologia.extract.pipeline import render_remainder
             remainder = render_remainder(text, [t for t in tokens
                                                 if t.index not in consumed])
-            return RecurrenceResult(rec, remainder), start
+            return RecurrenceResult(rec, remainder), start, width
     return None
 
 
@@ -1680,13 +1682,14 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
 
-    RFC 5545 has no window-end part, so only the start is pinned.  Both ends must
+    RFC 5545 has no window-end part, so only the start is pinned, and the width of the
+    window is returned beside the rule.  Both ends must
     read as pure clock times; a date range ("from june to august") is left for
     :func:`_apply_range_bound`, and "9 to 5" is never the "N minutes to H" idiom.
     """
     from dataclasses import replace as _replace
     if isinstance(rec, (HolidayRecurrence, JurisdictionHolidays)) or rec.until is not None:
-        return rec, consumed
+        return rec, consumed, None
 
     tokens = ctx.tokens
     spec = ctx.spec
@@ -1752,9 +1755,16 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         if right is None:
             continue
         end, _rh, _rm = right
+        # "7 to 9 pm": the first hour takes its half of the day from the end
+        width = None
+        clause = " ".join(t.raw for t in tokens[i:end])
+        got = extract_timespan(clause, lang, anchor=anchor)
+        if got is not None and got.remainder == "":
+            hour, minute = got.span.start.hour, got.span.start.minute
+            width = got.span.end - got.span.start
         rec = _replace(rec, byhour=(hour,),
                        byminute=((minute,) if minute else ()))
-        return rec, consumed | set(range(i, end))
+        return rec, consumed | set(range(i, end)), width
 
     # -- H <and> H2 <between> (postposed) -----------------------------------
     # Turkish, Hungarian and Finnish put "between" after the pair ("9 ile 17 arasında"), as
@@ -1792,17 +1802,18 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                 clause = " ".join(t.raw for t in tokens[i:marker_end])
                 got = extract_timespan(clause, lang, anchor=anchor)
                 if got is not None and got[1] == "":
-                    hit = (i, got[0].start)
+                    hit = (i, got.span)
                     break
             if hit is None:
                 continue
-            i, c = hit
+            i, span = hit
+            c = span.start
             if i > lo_bound and tokens[i - 1].text in ats:
                 i -= 1              # tr "saat 9 ile 17 arasında"
             rec = _replace(rec, byhour=(c.hour,),
                            byminute=((c.minute,) if c.minute else ()))
-            return rec, consumed | set(range(i, marker_end))
-    return rec, consumed
+            return rec, consumed | set(range(i, marker_end)), span.end - c
+    return rec, consumed, None
 
 
 def _counts_no_hour(ctx, lo, hi):

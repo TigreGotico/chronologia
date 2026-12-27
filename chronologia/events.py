@@ -259,6 +259,7 @@ def extract_event(
     from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
                                              _read_recurrence)
     from chronologia.extract.pipeline import require_text
+    from chronologia.extract.timespan import second_event_start
 
     require_text(text, "extract_event")
     lang = resolve_tag(lang)
@@ -274,7 +275,7 @@ def extract_event(
     if got_rec is _NEVER_OCCURS:
         return None
     if got_rec is not None:
-        (recurrence, remainder), start = got_rec
+        (recurrence, remainder), start, width = got_rec
         # a rule bounded by a range starts at its left bound
         if start is not None and 1 <= start.year <= 9999:
             rule_start = max(anchor, start.datetime())
@@ -282,6 +283,13 @@ def extract_event(
     duration: Optional[timedelta] = None
     got_dur = extract_duration(remainder, lang)
     if got_dur is not None and recurrence is None:
+        # "friday at 9 for an hour and saturday at 10 for two hours": the
+        # Friday lasts an hour, and the rest of the text keeps its length
+        end = second_event_start(remainder, _timespan_engine(lang), anchor)
+        own = extract_duration(remainder[:end], lang)
+        if own is not None and remainder[end:]:
+            got_dur = own._replace(
+                remainder=f"{own.remainder} {remainder[end:]}")
         # "3 days before christmas": the length is the date's offset, not the
         # event's width, when the span reading of the whole text consumes
         # every word the length took and starts on another date than the text
@@ -354,6 +362,8 @@ def extract_event(
     conf = 1.0
     if recurrence is not None:
         base = first_occurrence(recurrence, rule_start)
+        if base is not None and width is not None:
+            base = DateSpan(base.start, base.start + width)
     else:
         got_span = extract_timespan(remainder, lang, anchor=anchor,
                                     jurisdiction=jurisdiction)

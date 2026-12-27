@@ -1,0 +1,100 @@
+"""The length and the hours of the first event in a text with two days.
+
+Expected values are counted by hand from Monday 1 June 2026: 5 June is the
+Friday, 6 June the Saturday.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_event, extract_recurrence
+
+
+def _june(day, hour=0, minute=0):
+    return datetime(2026, 6, day, hour, minute)
+
+
+def _span(event):
+    return event.span.start_datetime, event.span.end_datetime
+
+
+HOURS = pytest.mark.parametrize("hour", [9, 14, 22])
+FRIDAY_AT_9 = _june(5, 9), _june(5, 10)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text", [
+    ("en", "yoga friday at 9 for an hour and saturday at 10 for two hours"),
+    ("de", "yoga am freitag um 9 uhr für eine stunde und am samstag um 10 uhr "
+           "für zwei stunden"),
+    ("es", "yoga el viernes a las 9 durante una hora y el sábado a las 10 "
+           "durante dos horas"),
+    ("fr", "yoga vendredi à 9h pendant une heure et samedi à 10h pendant deux "
+           "heures"),
+    ("pt", "yoga sexta às 9 durante uma hora e sábado às 10 durante duas horas"),
+])
+def test_an_event_has_the_length_of_its_own_date(lang, text, hour):
+    event = extract_event(text, lang, _june(1, hour, 30))
+    assert _span(event) == FRIDAY_AT_9
+    assert event.duration == timedelta(hours=1)
+    assert event.summary.startswith("yoga")
+
+
+def test_the_length_of_the_second_event_stays_in_the_text():
+    event = extract_event(
+        "yoga friday at 9 for an hour and saturday at 10 for two hours", "en",
+        _june(1))
+    assert event.summary == "yoga and saturday at 10 for 2 hours"
+
+
+@pytest.mark.parametrize("text,start,length", [
+    ("yoga friday at 9 for one hour and thirty minutes", _june(5, 9), 90),
+    ("yoga for an hour friday at 9 and saturday at 10", _june(5, 9), 60),
+    # one length behind two events can be for both
+    ("yoga friday at 9 and saturday at 10 for two hours", _june(5, 9), 120),
+    # the second date is a topic, and the length is for the meeting
+    ("meet tomorrow at 9 about the friday 10 am call for 30 minutes",
+     _june(2, 9), 30),
+])
+def test_one_length_is_for_the_first_event(text, start, length):
+    event = extract_event(text, "en", _june(1, 9, 30))
+    assert _span(event) == (start, start + timedelta(minutes=length))
+
+
+@pytest.mark.xfail(strict=True, reason="#2238")
+@pytest.mark.parametrize("text", [
+    "yoga every friday at 9 for an hour and saturday at 10 for two hours",
+    "yoga friday at 9 for an hour and next week for two hours",
+    "yoga for an hour friday at 9 and for two hours saturday at 10",
+])
+def test_two_lengths_do_not_add_up(text):
+    assert extract_event(text, "en", _june(1)).duration == timedelta(hours=1)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,days", [
+    ("en", "yoga every friday from 7 to 9 pm", "FR"),
+    ("en", "yoga from 7 to 9 pm on fridays", "FR"),
+    ("en", "from 7 to 9 pm on friday and saturday", "FR,SA"),
+    ("en", "yoga from 7 pm to 9 pm on friday and saturday", "FR,SA"),
+    ("en", "yoga on friday and saturday from 7 to 9 pm", "FR,SA"),
+    ("en", "yoga every friday between 7 and 9 pm", "FR"),
+    ("de", "yoga von 19 bis 21 uhr am freitag und samstag", "FR,SA"),
+    ("es", "yoga de 19:00 a 21:00 los viernes y sábados", "FR,SA"),
+    ("nl", "yoga van 19 tot 21 uur op vrijdag en zaterdag", "FR,SA"),
+    ("fr", "yoga chaque vendredi de 19h à 21h", "FR"),
+    ("it", "yoga ogni venerdì dalle 19 alle 21", "FR"),
+])
+def test_a_rule_has_the_hours_of_its_range(lang, text, days, hour):
+    anchor = _june(1, hour, 30)
+    rule = extract_recurrence(text, lang, anchor).recurrence
+    assert rule.to_string() == f"FREQ=WEEKLY;BYDAY={days};BYHOUR=19"
+    # an hour range ends one minute after its last hour
+    assert _span(extract_event(text, lang, anchor)) == (
+        _june(5, 19), _june(5, 21, 1))
+
+
+def test_a_length_goes_before_the_hours_of_a_rule():
+    event = extract_event("yoga every friday from 7 to 9 pm for 30 minutes",
+                          "en", _june(1))
+    assert _span(event) == (_june(5, 19), _june(5, 19, 30))
