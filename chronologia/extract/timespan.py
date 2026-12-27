@@ -1929,6 +1929,16 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         following=following, holding=holding,
                         shared_day=shared_day, ends_day=ends_day,
                         hour_24=hour_24, dates_end_only=dates_end_only)
+            # "завтра по проекту в 6": "по" is also "about", so words that it
+            # governs and a clock with its own "at" behind them end no range
+            if got is not None and not led and conn_words in spec.zone_words:
+                first = min(got[4].pieces)[0]
+                read = [t for t in right_tok if t.char_start >= first]
+                if len(read) < len(right_tok) \
+                        and read[0].text in spec.connectors.get("at", ()) \
+                        and got[4].span.end - got[4].span.start < timedelta(days=1) \
+                        and not _is_day_word(read[1], spec):
+                    got = None
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
@@ -4937,7 +4947,8 @@ def _for_marker_pattern(spec):
     return pat
 
 
-def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
+def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
+                               anchor):
     """Extend a resolved PINPOINT clock-start span by a trailing bare
     "for <duration>": "next monday at 9am for 2 hours" ends at
     11:00, not a minute after 9am with "for 2 hours" stranded.
@@ -4969,9 +4980,9 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
     it is text ``remainder`` renders correctly -- so it is still read from
     ``remainder``.
 
-    An utterance names one duration bound, so the LAST marker occurrence in
-    each string is used (the tail search additionally skips any marker
-    that falls inside a construction's own already-consumed characters,
+    An utterance names one duration bound for each date, so the LAST marker
+    occurrence before the next date is used (the tail search additionally
+    skips any marker that falls inside a construction's own already-consumed characters,
     e.g. a marker surface that happens to double as part of the resolved
     date/clock's own vocabulary). The tail after the marker must START
     with a bare fixed-width duration reading -- if it does not (a spurious
@@ -5013,18 +5024,25 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine):
                     if m.start() >= last_consumed_end and not _is_covered(m.start())]
     if not text_matches:
         return span, remainder
+    # "friday at 9 for an hour and saturday at 10 for two hours": the text of
+    # this span ends where the next date starts
+    resolved, _winner = _compose_core(tokens, engine, anchor, text=text)
+    end = min((tokens[m.span[0]].char_start for m, _r in resolved
+               if m.construction in _COMPOSABLE_DATES
+               and tokens[m.span[0]].char_start >= last_consumed_end),
+              default=len(text))
+    after = render_remainder(text, [t for t in tokens if t.char_start >= end])
     from chronologia.extract.nseries import _duration_core
     for rm, tm in zip(reversed(rem_matches), reversed(text_matches)):
-        tail = text[tm.end():]
+        tail = text[tm.end():end]
         if not tail.strip():
             continue
         got = _duration_core(tail, engine)
         if got is None:
             continue
-        prefix = remainder[:rm.start()].strip()
-        suffix = got.remainder.strip()
-        new_remainder = (prefix + " " + suffix).strip() if suffix else prefix
-        return DateSpan(span.start, span.start + got.duration), new_remainder
+        rest = remainder[:rm.start()], got.remainder, after
+        return (DateSpan(span.start, span.start + got.duration),
+                " ".join(part.strip() for part in rest if part.strip()))
     return span, remainder
 
 
@@ -5098,7 +5116,7 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
             and span.end_datetime is not None):
         return None
     span, remainder = _extend_clock_for_duration(
-        span, remainder, tokens, consumed, text, engine)
+        span, remainder, tokens, consumed, text, engine, anchor)
     return span, remainder
 
 
@@ -5251,6 +5269,18 @@ def _part_kind(part):
 #: whether a word follows the text in its clause: ``extract_timespans`` reads
 #: each cluster from a slice that ends before it
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
+
+
+def _closes_clause(tokens, i, spec) -> bool:
+    """No new clause starts at token ``i``: the text ends, punctuation or a
+    preposition stands there.  A preposition that is also an article or a verb
+    can open the next clause: es "el jefe viaja", fr "a l'air chargée"."""
+    words = spec.connectors
+    return (i == len(tokens) or tokens[i].break_before
+            or (any(tokens[i].text in words.get(k, ())
+                    for k in ("on", "in", "at"))
+                and not any(tokens[i].text in words.get(k, ())
+                            for k in ("article", "clause_opener"))))
 
 
 def _compose(resolved, engine, tokens, anchor=None, text=None,
@@ -5825,11 +5855,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                          | _composition_glue(day_match, off_match))
     else:
         rep, res = min(resolved, key=lambda mr: mr[0].span[0])
-    if len(clocks) == 1 and rep is clocks[0][0] and not endpoint:
-        # "at 10 next week" names no day for the clock, and the clock of the
-        # anchor's day is not in that week: the week is read and the clock is
-        # left over, as in "next week at 10".  A word after the week can make
-        # it a part of the next clause: "at 10 next week we travel".
+    if ([m for m, _r in (clocks or dayparts)] == [rep] and not endpoint
+            and not _names_part_of_today(tokens[:rep.span[1]], spec)):
+        # "at 10 next week" and "in the morning next week" name no day, and
+        # the hour of the anchor's day is not in that week: the week is read
+        # and the hour is left over, as in "next week at 10".  A word after
+        # the week can make it a part of the next clause: "at 10 next week we
+        # travel".
         at = res.value.start.replace(tzinfo=None)
         period = next(
             ((m, r) for m, r in resolved
@@ -5837,10 +5869,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
              and r.value.end - r.value.start > _ONE_DAY_FRAME
              and not r.value.start <= at < r.value.end
              and _beside(rep, m, ("on", "in", "at", "article"))
-             and (tokens[m.span[1]].break_before if m.span[1] < len(tokens)
+             and (_closes_clause(tokens, m.span[1], spec)
+                  if m.span[1] < len(tokens)
                   else not _clause_goes_on.get())), None)
         if period is not None:
-            glue_consumed = _composition_glue(rep, period[0])
+            glue_consumed = set(range(rep.span[1], period[0].span[0]))
             rep, res = period
     res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep
