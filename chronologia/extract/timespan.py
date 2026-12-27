@@ -5114,6 +5114,17 @@ def _is_this_day(match, spec) -> bool:
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
 
+def _closes_clause(tokens, i, spec) -> bool:
+    """No new clause starts at token ``i``: the text ends, punctuation or a
+    preposition stands there.  A preposition that is also an article ("el")
+    can open the subject of the next clause."""
+    words = spec.connectors
+    return (i == len(tokens) or tokens[i].break_before
+            or (any(tokens[i].text in words.get(k, ())
+                    for k in ("on", "in", "at"))
+                and tokens[i].text not in words.get("article", ())))
+
+
 def _compose(resolved, engine, tokens, anchor=None, text=None,
              endpoint=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
@@ -5645,11 +5656,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                          | _composition_glue(day_match, off_match))
     else:
         rep, res = min(resolved, key=lambda mr: mr[0].span[0])
-    if len(clocks) == 1 and rep is clocks[0][0] and not endpoint:
-        # "at 10 next week" names no day for the clock, and the clock of the
-        # anchor's day is not in that week: the week is read and the clock is
-        # left over, as in "next week at 10".  A word after the week can make
-        # it a part of the next clause: "at 10 next week we travel".
+    if ([m for m, _r in (clocks or dayparts)] == [rep] and not endpoint
+            and not _names_part_of_today(tokens[:rep.span[1]], spec)):
+        # "at 10 next week" and "in the morning next week" name no day, and
+        # the hour of the anchor's day is not in that week: the week is read
+        # and the hour is left over, as in "next week at 10".  A word after
+        # the week can make it a part of the next clause: "at 10 next week we
+        # travel".
         at = res.value.start.replace(tzinfo=None)
         period = next(
             ((m, r) for m, r in resolved
@@ -5657,10 +5670,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
              and r.value.end - r.value.start > _ONE_DAY_FRAME
              and not r.value.start <= at < r.value.end
              and _beside(rep, m, ("on", "in", "at", "article"))
-             and (tokens[m.span[1]].break_before if m.span[1] < len(tokens)
+             and (_closes_clause(tokens, m.span[1], spec)
+                  if m.span[1] < len(tokens)
                   else not _clause_goes_on.get())), None)
         if period is not None:
-            glue_consumed = _composition_glue(rep, period[0])
+            glue_consumed = set(range(rep.span[1], period[0].span[0]))
             rep, res = period
     res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep

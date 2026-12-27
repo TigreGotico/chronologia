@@ -32,7 +32,7 @@ from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
-                                          _clause_goes_on,
+                                          _clause_goes_on, _closes_clause,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
                                           _RANGE_TO, _conn_surfaces,
@@ -1166,7 +1166,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
         slice_text = text[start_char:end_char]
         goes_on = _clause_goes_on.set(
-            hi_tok < len(tokens) and not tokens[hi_tok].break_before)
+            not _closes_clause(tokens, hi_tok, engine.spec))
         try:
             result = extract_timespan(slice_text, lang, anchor=anchor,
                                       scale=scale, refuse=refuse)
