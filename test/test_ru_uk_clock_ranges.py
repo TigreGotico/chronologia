@@ -229,3 +229,8 @@ def test_nights_before_a_date_are_no_clock(lang, text):
 def test_a_count_gives_no_hour_to_a_rule(lang, text, hours):
     got = extract_recurrence(text, lang, datetime(2017, 6, 27, 9))
     assert (got.recurrence.byhour or None) == hours
+
+
+def test_the_hour_word_makes_a_clock_with_no_from():
+    assert read("3 часа дня до пятницы", "ru", 9) == (
+        datetime(2017, 6, 27, 15), datetime(2017, 7, 1), "")

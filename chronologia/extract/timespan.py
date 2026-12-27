@@ -2053,8 +2053,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                     and conn_words not in lead_required
                     # ru "10 утра до 6 вечера" has no lead, and "3 дня до
                     # пятницы" is three days before friday
-                    and not (spec.counted_meridiems and left_tok
+                    and not (spec.counted_meridiems and len(left_tok) > 1
                              and left_tok[-1].text in spec.meridiems
+                             and left_tok[-2].text
+                             not in spec.connectors.get("oclock", ())
                              and not (len(left_tok) == 2 and any(
                                  t.text in spec.meridiems
                                  for t in right_tok))))) \
