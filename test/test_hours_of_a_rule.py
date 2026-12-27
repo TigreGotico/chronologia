@@ -159,6 +159,13 @@ def test_the_number_behind_the_range_stays(text, lang, expected):
     assert rule(text, lang) == expected
 
 
+def test_the_part_of_the_day_of_a_bokmal_range():
+    # MASSIVE 1.1, nb
+    assert rule("mellom ti på kvelden og syv om morgenen hver dag må alle eposter "
+                "som mottas besvares", "nb") == (
+        "FREQ=DAILY;BYHOUR=22", "må alle eposter som mottas besvares")
+
+
 def test_a_spoken_half_hour_starts_the_range():
     assert rule("every day from half past seven in the morning to nine in the evening",
                 "en") == ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "")

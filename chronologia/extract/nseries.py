@@ -1736,7 +1736,7 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         return i + k if [tokens[i + x].text for x in range(k)] == words else None
 
     ats = (*spec.connectors.get("at", ()), "at")
-    dayparts = {part.split()[-1] for part in spec.dayparts}
+    dayparts = {part.split()[-1] for part in (*spec.dayparts, *spec.meridiems)}
     clock_ends = {m.span[1] for m in _timespan_engine(lang).matcher.match(tokens)
                   if m.construction in _CLOCKS}
 
