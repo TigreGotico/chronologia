@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.84.32a1](https://github.com/TigreGotico/chronologia/tree/0.84.32a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.31a1...0.84.32a1)
+
 ## [0.84.31a1](https://github.com/TigreGotico/chronologia/tree/0.84.31a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.30a1...0.84.31a1)
@@ -678,7 +682,6 @@
 **Merged pull requests:**
 
 - test: hold the stated examples of eight issues that read right [\#1968](https://github.com/TigreGotico/chronologia/pull/1968) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(pt,fr,ro,it\): read postposed holidays, named-hour minutes, written ranges and to-the-hour clocks [\#1930](https://github.com/TigreGotico/chronologia/pull/1930) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.68.0a1](https://github.com/TigreGotico/chronologia/tree/0.68.0a1) (2026-12-23)
 
