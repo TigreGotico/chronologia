@@ -97,6 +97,7 @@ def test_a_rule_in_a_sentence(text, lang, expected):
     ("päivittäin kello 9, viikonloppuisin kello 10", "fi", ("FREQ=DAILY;BYHOUR=9", "viikonloppuisin kello 10")),
     ("щодня о 9 ранку, щонеділі о 10 ранку", "uk", ("FREQ=DAILY;BYHOUR=9", "щонеділі о 10 ранку")),
     ("ежемесячно по вторникам", "ru", ("FREQ=MONTHLY", "по вторникам")),
+    ("havonta egyszer hétfőnként", "hu", ("FREQ=MONTHLY", "egyszer hétfőnként")),
     ("monatlich montags", "de", ("FREQ=MONTHLY", "montags")),
     ("jährlich montags", "de", ("FREQ=YEARLY", "montags")),
     ("kuukausittain maanantaisin", "fi", ("FREQ=MONTHLY", "maanantaisin")),
@@ -108,6 +109,10 @@ def test_a_rule_in_a_sentence(text, lang, expected):
     ("ежедневно по будням", "ru", (WORK, "ежедневно")),
     ("ежедневно в 9 утра по будням", "ru", (WORK + ";BYHOUR=9", "ежедневно")),
     ("щоденно по буднях", "uk", (WORK, "щоденно")),
+    ("ежедневно, по будням в 9", "ru", (WORK + ";BYHOUR=9", "ежедневно")),
+    ("щодня, по буднях о 9", "uk", (WORK + ";BYHOUR=9", "щодня")),
+    ("täglich, werktags um 9 Uhr", "de", (WORK + ";BYHOUR=9", "täglich")),
+    ("päivittäin, arkisin kello 9", "fi", (WORK + ";BYHOUR=9", "päivittäin")),
 ])
 def test_a_daily_or_monthly_word_beside_the_day(text, lang, expected):
     assert rule(text, lang) == expected
@@ -117,6 +122,18 @@ def test_a_daily_or_monthly_word_beside_the_day(text, lang, expected):
     ("Geöffnet außer samstags und sonntags", "de"), ("nicht montags", "de"),
     ("kivéve vasárnaponként", "hu"), ("paitsi sunnuntaisin", "fi"),
     ("välja arvatud pühapäeviti", "et"),
+    # a count per month or year is not every week
+    ("einmal im Monat montags", "de"), ("zweimal im Jahr montags", "de"),
+    ("einmal pro Monat dienstags um 9 Uhr", "de"), ("einmal in zwei Wochen dienstags", "de"),
+    ("halbjährlich montags", "de"), ("negyedévente hétfőnként", "hu"),
+    ("háromhetente keddenként", "hu"), ("puolivuosittain maanantaisin", "fi"),
+    ("kerran kuussa maanantaisin", "fi"), ("kaksi kertaa vuodessa maanantaisin", "fi"),
+    ("egy hónapban kétszer hétfőnként", "hu"),
+    ("kord kuus esmaspäeviti", "et"), ("kaks korda aastas esmaspäeviti", "et"),
+    ("раз в месяц по понедельникам", "ru"), ("два раза в год по понедельникам в 9 утра", "ru"),
+    ("раз на місяць щопонеділка", "uk"), ("раз на місяць по понеділках", "uk"),
+    ("двічі на рік по буднях", "uk"),
+    ("раз у месяц па панядзелках", "be"), ("раз у год штопанядзелак", "be"),
     ("kahden viikon välein tiistaisin", "fi"), ("üle nädala teisipäeviti", "et"),
     ("Montag", "de"), ("am Montag um 8 Uhr", "de"), ("am Wochenende", "de"),
     ("bis zum Ablauf des nächsten Werktags", "de"), ("innerhalb eines Werktags", "de"),
@@ -150,3 +167,27 @@ def test_the_one_day_still_reads_as_a_date(text, lang):
 ])
 def test_a_second_time_window_ends_no_rule(text, expected):
     assert rule(text, "de") == expected
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2215")
+@pytest.mark.parametrize("text, lang, expected", [
+    ("ежедневно, по воскресеньям в 10", "ru", ("FREQ=DAILY", "по воскресеньям в 10")),
+    ("jeden Tag, sonntags um 10 Uhr", "de", ("FREQ=DAILY", "sonntags um 10 Uhr")),
+    ("täglich sonntags nicht", "de", ("FREQ=DAILY", "sonntags nicht")),
+])
+def test_a_weekday_with_its_own_clock_beside_a_daily_rule(text, lang, expected):
+    assert rule(text, lang) == expected
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2216")
+def test_a_number_joined_to_the_daily_word():
+    assert rule("14-täglich dienstags", "de") == ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2217")
+@pytest.mark.parametrize("text, lang", [
+    ("twice a year on mondays", "en"), ("una vez al mes los lunes", "es"),
+])
+def test_a_count_per_year_is_not_every_week(text, lang):
+    found = extract_recurrence(text, lang, ANCHOR)
+    assert found is None or "WEEKLY" not in found[0].to_string()

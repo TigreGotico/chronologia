@@ -3628,19 +3628,28 @@ def _freq_days_at(ctx, i):
     return tuple((None, wd) for wd in days), end
 
 
+def _names_other_interval(ctx):
+    """Whether the text has an interval or a count per month or year that no finder
+    reads: fi "kahden viikon välein tiistaisin", de "einmal im Monat montags".  A
+    weekday beside it is not every week.
+    """
+    # the words of the text, because the number reader folds et "kuus" to 6
+    words = ctx.pretokens
+    surfaces = _conn_surfaces(ctx.spec, "freq_interval", ())
+    return any(_match_conn_at(words, k, surfaces) for k in range(len(words)))
+
+
 def _recur_freq_days(ctx):
     """A word or phrase that alone names every working day, every weekend or every
     such weekday: ru "по будням", "по выходным", uk "щовівторка і щочетверга".
 
     It names no rule after "next" or "last" ("Ende nächsten Montags", hu "a
     következő munkanapokon"), after an exclusion (de "außer sonntags") and after a
-    genitive article, which makes it a noun ("des nächsten Werktags").  An interval
-    that no finder reads (fi "kahden viikon välein tiistaisin") is not every week.
+    genitive article, which makes it a noun ("des nächsten Werktags").
     """
-    t = ctx.tokens
-    intervals = _conn_surfaces(ctx.spec, "freq_interval", ())
-    if any(_match_conn_at(t, k, intervals) for k in range(len(t))):
+    if _names_other_interval(ctx):
         return None
+    t = ctx.tokens
     genitive = ctx.spec.connectors.get("genitive_article", ())
     # from the words of the text, because the number reader folds "eines" to 1
     words = ctx.pretokens
@@ -3668,12 +3677,15 @@ def _recur_freq_days(ctx):
             i = end
             continue
         # beside another frequency word the days only narrow "daily", and only
-        # right next to it: ru "ежедневно по будням", but "täglich um 9 Uhr,
-        # sonntags um 10 Uhr" is a daily rule
+        # right next to it: ru "ежедневно по выходным".  After a comma only the
+        # working days do ("täglich, werktags um 9 Uhr"), because "täglich um 9
+        # Uhr, sonntags um 10 Uhr" is a daily rule and a second one
         if freq_at is not None and ctx.freq[t[freq_at].text][0] != "WEEKLY":
             after = _skip_clock_at(ctx, ctx.lang, freq_at + 1) or freq_at + 1
-            beside = (i in (freq_at + 1, after) and not t[i].break_before
-                      or end == freq_at and not t[end].break_before)
+            adjacent = i == freq_at + 1 or end == freq_at
+            comma = t[end if end == freq_at else i].break_before
+            beside = ((adjacent or i == after) and not comma
+                      or adjacent and byday == _workweek(ctx.spec))
             if ctx.freq[t[freq_at].text][0] != "DAILY" or not beside:
                 return None
         return _build_every("weekly", byday=byday), set(range(i, end))
@@ -3801,7 +3813,7 @@ def _recur_habitual_weekday(ctx):
     Source: Ciberduvidas da Lingua Portuguesa, «A(s) segunda(s)-feira(s)», Eunice Marta, 1 June 2012,
     https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/as-segundas-feiras/31385
     """
-    if not ctx.habitual_words:
+    if not ctx.habitual_words or _names_other_interval(ctx):
         return None
     t = ctx.tokens
     n = len(t)
