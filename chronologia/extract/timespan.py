@@ -1032,10 +1032,15 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 or not _is_whole_days(days[0])):
             # one reading: a long text can hold many such leads
             return None
-        # "from 1 june to 30 june" is a range of dates
+        # hours with no date of their own are hours of the anchor's day: "from 1
+        # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates
         hours = _extract_range(text, tokens[j:], engine, anchor, scale_mode)
-        return j if hours is not None and all(
-            _is_sub_day(end.span) for end in hours[3:5]) else None
+        if hours is None or not all(_is_sub_day(end.span)
+                                    for end in hours[3:5]):
+            return None
+        start, end = hours[0].start_datetime, hours[0].end_datetime
+        one_day = end - start <= timedelta(days=1, minutes=1)
+        return j if one_day and start.date() == anchor.date() else None
     return None
 
 

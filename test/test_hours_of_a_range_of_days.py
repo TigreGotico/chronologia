@@ -103,3 +103,25 @@ FIRST = (datetime(2026, 6, 1), datetime(2026, 7, 1))
 def test_dates_behind_the_days_are_the_span(lang, text, dates, anchor):
     span = extract_timespan(text, lang, anchor).span
     assert (span.start_datetime, span.end_datetime) == dates
+
+
+@pytest.mark.parametrize("anchor", [
+    datetime(2026, 6, 2, 13, 4), datetime(2026, 6, 7, 13, 4)])
+@pytest.mark.parametrize("text,start,end", [
+    ("the conference runs monday to friday from 9 am on june 15 to 5 pm on june 19",
+     datetime(2026, 6, 15, 9), datetime(2026, 6, 19, 17, 1)),
+    ("the fair is open monday to friday from 10 am june 22 to 6 pm june 26",
+     datetime(2026, 6, 22, 10), datetime(2026, 6, 26, 18, 1)),
+    ("closed monday to wednesday from 6 pm on june 15 to 8 am on june 17",
+     datetime(2026, 6, 15, 18), datetime(2026, 6, 17, 8, 1)),
+])
+def test_clocks_with_their_own_dates_are_the_span(text, start, end, anchor):
+    span = extract_timespan(text, "en", anchor).span
+    assert (span.start_datetime, span.end_datetime) == (start, end)
+
+
+def test_clocks_on_named_days_are_the_span():
+    span = extract_timespan("monday to friday from 9 am tomorrow to 5 pm friday",
+                            "en", datetime(2026, 6, 2, 13, 4)).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2026, 6, 3, 9), datetime(2026, 6, 5, 17, 1))
