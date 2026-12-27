@@ -133,6 +133,29 @@ def test_a_clock_between_two_dates_joins_none(text, second):
         (_june(5), _june(6)), (_june(second), _june(second + 1))]
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2147")
+@pytest.mark.parametrize("text,first", [
+    ("absent demain à 18h le 7 juin", 2),
+    ("appelle-moi demain, à 18h le 7 juin je pars", 2),
+    ("absent aujourd'hui à 18h le 7 juin", 1),
+    ("absent après-demain à 18h le 7 juin", 3),
+])
+def test_a_clock_between_a_relative_day_and_a_date(text, first):
+    got = extract_timespans(text, "fr", ANCHOR)
+    assert [(m.span.start_datetime, m.span.end_datetime) for m in got] == [
+        (_june(first), _june(first + 1)), (_june(7), _june(8))]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2147")
+@pytest.mark.parametrize("text,start", [
+    ("absent ce matin à 18h le 7 juin", _june(1, 4)),
+    ("fermé demain 9h à 18h le 7 juin", _june(2, 9)),
+])
+def test_the_first_time_before_a_clock_and_a_date(text, start):
+    got = extract_timespan(text, "fr", ANCHOR)
+    assert got is not None and got.span.start_datetime == start
+
+
 def test_a_range_of_two_dates_with_clocks():
     assert _read("de 9h le 5 juin à 11h le 6 juin") == (
         _june(5, 9), _june(6, 11, 1), "")
