@@ -84,20 +84,13 @@ def test_a_shared_half_that_is_not_read(lang, text, start, end):
     assert _read(lang, text)[:2] == (start, end)
 
 
-def _after_nine(issue):
-    """At 22:04 the range is over, and its start is read in the morning."""
-    return pytest.param(22, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason=f"https://github.com/TigreGotico/chronologia/issues/{issue}"))
-
-
-@pytest.mark.parametrize("hour", [9, 14, _after_nine(1942)])
+@pytest.mark.parametrize("hour", [9, 14, 22])
 def test_a_start_that_is_a_clock_by_itself(hour):
     assert _read("es", "de las 7 a las 9 de la noche el viernes", hour) == (
         _june(5, 19), _june(5, 21, 1), "")
 
 
-@pytest.mark.parametrize("hour", [9, 14, _after_nine(2156)])
+@pytest.mark.parametrize("hour", [9, 14, 22])
 def test_at_night_before_a_day(hour):
     assert _read("en", "from 7 to 9 at night on friday", hour) == (
         _june(5, 19), _june(5, 21, 1), "")

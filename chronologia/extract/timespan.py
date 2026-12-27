@@ -939,11 +939,10 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
     if span is None:
         return None
     # "from 1 in the afternoon to 3 | in the afternoon": the start has its own
-    # half, so the word is of the end and names no day, and "from 11 to 1 | in
-    # the afternoon" starts before its band.  A range that is over is the one
-    # of the next day
-    if after and (span.start < band.start
-                  or any(t.text in engine.spec.meridiems for t in left)) \
+    # half, so the word is of the end and names no day.  A range that is over
+    # is the one of the next day
+    if after and span.start >= band.start \
+            and any(t.text in engine.spec.meridiems for t in left) \
             and span.end.replace(tzinfo=None) <= anchor.replace(tzinfo=None):
         return None
     end = _rebase(last, band.start).start
@@ -1034,6 +1033,31 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 if dated is not None:
                     return dated
             span, rest = got[0], got[1][1]
+            right = got[1][4]
+            start, opens = (x.start for x in _align_awareness(span, band))
+            if start < opens:
+                # the word tells only the half of the day: "am 5. Juli | abends
+                # von 5 bis 7" leaves a day over
+                if _names_day(tokens[:i if after else lo], spec):
+                    continue
+                if after:
+                    right = right._replace(
+                        pieces=right.pieces + consumed_pieces(tokens[lo:hi]))
+                # "from 9 to 11 | in the morning" names no day: it is today, or
+                # tomorrow when it is over.  A range that runs is on the day
+                # of the clocks alone
+                frame, now = tokens[lo:hi], anchor.replace(tzinfo=None)
+                if (after and start.replace(tzinfo=None) <= now
+                        and not _names_day(frame, spec)
+                        and not any(p in spec.rel_markers
+                                    or p in spec.daypart_today_words
+                                    for p in _phrases(frame))):
+                    if span.end.replace(tzinfo=None) <= now:
+                        span = _rebase(span, span.start + timedelta(days=1))
+                    else:
+                        plain = _extract_plain_range(
+                            text, tokens[i:hi], engine, anchor, scale_mode)
+                        span = _rebase(span, (plain or got)[0].start)
             tail = render_remainder(text, list(tokens[stop:]))
             if not after and stop < n:
                 # a date in the first words after the range: a whole day
@@ -1061,7 +1085,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             rem = " ".join(p for p in (head, rest, tail) if p)
             return (span, rem,
                     join_extents(got[1][2], consumed_extent(tokens[lo:hi])),
-                    got[1][3], got[1][4])
+                    got[1][3], right)
     return None
 
 

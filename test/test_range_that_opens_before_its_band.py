@@ -3,7 +3,7 @@
 
 Said on Tuesday 27 June 2017.
 """
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -33,12 +33,66 @@ def read(text, lang, hour):
     ("da", "fra 10 til 11 i morgen formiddag", 10, 11, ""),
     ("da", "fra 2 til 4 i morgen eftermiddag", 14, 16, ""),
     ("en", "from 8 to 10 tomorrow morning", 8, 10, ""),
+    # the day in front of the range, and its part of the day behind it
+    ("nb", "i morgen fra 9 til 11 om formiddagen", 9, 11, "om"),
+    ("nb", "i morgen fra 11 til 1 om ettermiddagen", 11, 13, "om"),
+    ("nb", "i morgen fra 5 til 7 om kvelden", 17, 19, "om"),
 ])
 def test_hours_of_tomorrow(lang, text, start, end, rest, hour):
     day = datetime(2017, 6, 28)
     assert read(text, lang, hour) == (
         day + timedelta(hours=start), day + timedelta(hours=end, minutes=1),
         rest)
+
+
+@pytest.mark.parametrize("hour", (8, 14, 22))
+@pytest.mark.parametrize("lang, text, day, start, end", [
+    ("nb", "på fredag fra 9 til 11 om formiddagen", (6, 30), 9, 11),
+    ("nb", "5. juli fra 9 til 11 om formiddagen", (7, 5), 9, 11),
+    ("sv", "på fredag från 9 till 11 på förmiddagen", (6, 30), 9, 11),
+    ("de", "am 5. Juli von 9 bis 11 am Vormittag", (7, 5), 9, 11),
+    ("de", "morgen Treffen von 9 bis 11 am Vormittag", (6, 28), 9, 11),
+])
+def test_a_date_in_front(lang, text, day, start, end, hour):
+    midnight = datetime(2017, *day)
+    assert read(text, lang, hour)[:2] == (
+        midnight + timedelta(hours=start),
+        midnight + timedelta(hours=end, minutes=1))
+
+
+@pytest.mark.parametrize("hour", (8, 14, 22))
+@pytest.mark.parametrize("lang, text", [
+    ("de", "am 5. Juli Vormittag von 9 bis 11"),
+    ("de", "am 5. Juli abends von 5 bis 7"),
+    ("es", "el 5 de julio por la noche de 7 a 9"),
+    ("fr", "le 5 juillet au soir de 17 heures à 19 heures"),
+    ("pt", "5 de julho à noite das 5 às 7"),
+])
+def test_a_date_and_a_part_of_the_day_in_front_stay_on_the_date(
+        lang, text, hour):
+    assert read(text, lang, hour)[0].date() == date(2017, 7, 5)
+
+
+@pytest.mark.parametrize("lang, text, day, start, end", [
+    ("pl", "od 9 rano do 3 po południu", 28, 9, 15),
+    ("en", "from 11 to 3 in the afternoon", 27, 11, 15),
+])
+def test_a_range_that_runs_keeps_its_day(lang, text, day, start, end):
+    """The day of a range that runs at the anchor is open: #2229."""
+    day = datetime(2017, 6, day)
+    assert read(text, lang, 13) == (
+        day + timedelta(hours=start), day + timedelta(hours=end, minutes=1), "")
+
+
+def test_tonight_is_today_when_it_is_over():
+    assert read("from 7 to 9 tonight", "en", 22) == (
+        datetime(2017, 6, 27, 19), datetime(2017, 6, 27, 21, 1), "")
+
+
+@pytest.mark.parametrize("hour", (8, 14))
+def test_a_range_that_is_ahead_is_today(hour):
+    assert read("de las 7 a las 9 de la noche", "es", hour) == (
+        datetime(2017, 6, 27, 19), datetime(2017, 6, 27, 21, 1), "")
 
 
 @pytest.mark.parametrize("lang, text, start, end", [
