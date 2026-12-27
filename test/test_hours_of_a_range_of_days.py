@@ -110,16 +110,15 @@ JULY = (datetime(2026, 7, 1), datetime(2026, 8, 1))
      "von 2 bis 4 personen"),
     ("sv", "måndag till fredag från 2 till 4 personer nästa vecka", NEXT,
      "från 2 till 4 personer"),
-    # the days do not join these periods, so the period is the span
     ("en", "monday to friday from 3 to 6 people in may",
-     (datetime(2027, 5, 1), datetime(2027, 6, 1)), "monday to friday 3 6 people"),
+     (datetime(2027, 5, 1), datetime(2027, 6, 1)), "from 3 to 6 people"),
     ("en", "monday to friday from 3 to 6 people in july", JULY,
-     "monday to friday 3 6 people"),
+     "from 3 to 6 people"),
     ("sv", "måndag till fredag från 2 till 4 personer i juli", JULY,
-     "måndag till fredag 2 4 personer i"),
-    # the days before July stay as they are, with the month left over
-    ("es", "de lunes a viernes de 2 a 4 personas en julio",
-     (datetime(2026, 6, 1), datetime(2026, 6, 6)), "de 2 a 4 personas en julio"),
+     "i från 2 till 4 personer"),
+    ("es", "de lunes a viernes de 2 a 4 personas en julio", JULY,
+     "de 2 a 4 personas"),
+    # the days do not join these periods, so the period is the span
     ("en", "monday to friday from 3 to 6 people came last week",
      (datetime(2026, 5, 25), datetime(2026, 6, 1)),
      "monday to friday 3 6 people came"),
