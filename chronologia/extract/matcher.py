@@ -930,6 +930,11 @@ class ConstructionMatcher:
                                     or nxt.text in spec.clock_fractions
                                     or nxt.text in spec.clock_landmarks)
 
+    def _follows_every(self, tokens, i):
+        while i and tokens[i - 1].is_number:
+            i -= 1
+        return i > 0 and tokens[i - 1].text in self.spec.connectors.get("every", ())
+
     def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
         out: List[MatchCandidate] = []
         refused = []
@@ -964,12 +969,11 @@ class ConstructionMatcher:
                     if name == "spoken_numeric_date" and not (
                             _stands_alone(tokens, start, end, self.spec)):
                         continue
-                    # "каждый день с четверга" / "кожного дня із середи":
-                    # "every day from Thursday" is a recurrence starting on
-                    # Thursday, not a count of one day after Thursday.
-                    if (name == "weekday_offset" and start
-                            and tokens[start - 1].text
-                            in self.spec.connectors.get("every", ())):
+                    # "каждый день с четверга", "каждые 2 дня с четверга": the
+                    # recurrence starts on Thursday
+                    if (name == "weekday_offset"
+                            and self.spec.units[slots["UNIT"].text] == "day"
+                            and self._follows_every(tokens, start)):
                         continue
                     # "las 8 horas del lunes" is a clock time on Monday, not
                     # an offset from it
@@ -1056,11 +1060,12 @@ class ConstructionMatcher:
                                 for t in tokens[end:end + 2])):
                         continue
                     # A bare month that opens an offset after it ("नवंबर पछै", after
-                    # November) is not that month.
+                    # November) is not that month, nor is ca "des" in "des de"
+                    # (since), where the match holds the "de".
                     if (slots and not set(slots) - {"MONTH", "CAL_MONTH"}
-                            and end < len(tokens)
-                            and tokens[end].text in self.spec.connectors.get(
-                                "month_refused_next", frozenset())):
+                            and any(t.text in self.spec.connectors.get(
+                                "month_refused_next", frozenset())
+                                for t in tokens[start + 1:end + 1])):
                         continue
                     # In such a locale a week word right before a weekday
                     # ("आगलै हफ्तै सोमवार सूं", "इण हफ्तै रै सनीचर") is

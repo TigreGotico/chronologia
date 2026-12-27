@@ -618,39 +618,6 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     return False
 
 
-def _starts_time_expression(tokens, i, spec):
-    """Whether a date, clock or time-of-day expression starts at ``tokens[i]``.
-
-    A "from" word that also says "with" (ru "с"/"со", uk "з"/"із"/"зі") is
-    the range lead only in front of a time; "с Петей" names a companion.
-    """
-    if i >= len(tokens) or tokens[i].break_before:
-        return False
-    t = tokens[i]
-    if getattr(t, "is_number", False) or t.mention is not None \
-            or t.text[:1].isdigit():
-        return True
-    return (t.text in spec.weekdays or t.text in spec.months
-            or t.text in spec.rel_markers or t.text in spec.named_days
-            or t.text in spec.dayparts or t.text in spec.meridiems
-            or t.text in spec.clock_landmarks
-            or t.text in spec.clock_fractions
-            or t.text in spec.clock_zones or t.text in spec.holidays)
-
-
-def _from_allows(tokens, i, k, spec):
-    """Whether the connector at ``i`` may lead a range here."""
-    if k and " ".join(t.text for t in tokens[i:i + k]).lower() in {
-            w.lower() for w in spec.connectors.get("with", ())}:
-        return _starts_time_expression(tokens, i + k, spec)
-    return True
-
-
-def _match_from_at(tokens, i, surfaces, spec):
-    k = _match_conn_at(tokens, i, surfaces)
-    return k if k and _from_allows(tokens, i, k, spec) else 0
-
-
 def _is_range_end(tokens, i, hour, spec, weekday):
     """Whether the words from ``i`` name the end of a range whose start has its
     clock at ``hour``: a date with its month, a weekday when the start has a
@@ -689,7 +656,7 @@ def _is_range_end(tokens, i, hour, spec, weekday):
             and tokens[hour + 1].text not in marks)
 
 
-def _find_conn(tokens, surfaces, spec=None):
+def _find_conn(tokens, surfaces):
     """``(pos, k)`` of the first connector from ``surfaces``, or ``None``.
 
     The range lead ("from", "between") is not always utterance-initial -- it
@@ -703,8 +670,7 @@ def _find_conn(tokens, surfaces, spec=None):
     belongs.
     """
     for i in range(len(tokens)):
-        k = (_match_from_at(tokens, i, surfaces, spec) if spec is not None
-             else _match_conn_at(tokens, i, surfaces))
+        k = _match_conn_at(tokens, i, surfaces)
         if k:
             return i, k
     return None
@@ -716,10 +682,10 @@ def _lead_at(tokens, surfaces, spec):
     Utterance-initial for any surface, anywhere for a surface that cannot be
     mistaken for a date particle (see :func:`_unambiguous_lead`).
     """
-    k = _match_from_at(tokens, 0, surfaces, spec)
+    k = _match_conn_at(tokens, 0, surfaces)
     if k:
         return 0, k
-    return _find_conn(tokens, _unambiguous_lead(spec, surfaces), spec)
+    return _find_conn(tokens, _unambiguous_lead(spec, surfaces))
 
 
 def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
@@ -1707,7 +1673,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
     # blocks the range.
     if spec.positions.get("from") == "post":
         until_surf = _conn_surfaces(spec, "until", ())
-        found = _find_conn(tokens, from_surf, spec)
+        found = _find_conn(tokens, from_surf)
         if found is not None and until_surf and found[0] > 0:
             p, k = found
             close = _find_conn(tokens[p + k:], until_surf)
@@ -1761,7 +1727,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                    | set(spec.connectors.get("article", ()))
                    | set(spec.connectors.get("oclock", ())))
     for i in range(n - 2):
-        k = _match_from_at(tokens, i, from_surf, spec)
+        k = _match_conn_at(tokens, i, from_surf)
         if not k:
             continue
         split = _first_to_split(tokens, i + k, clock_to, text, spec)
@@ -1879,9 +1845,22 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         if got is not None:
             return got
 
+    def names_company(at, k):
+        """Whether the lead means "with": ru "созвон с Петей завтра в 10 до 11"
+        has words between "с" and the start of the range."""
+        split = _first_to_split(tokens, at + k, to_surf, text, spec)
+        if split is None or not all(t.text in spec.connectors.get("with", ())
+                                    for t in tokens[at:at + k]):
+            return False
+        start = endpoint(tokens[at + k:split[0]])
+        return (start is not None
+                and start[4][0] > tokens[at + k].char_start)
+
     # -- from A to B -------------------------------------------------------
     at_from = _lead_at(tokens, from_surf, spec)
     at_between = _lead_at(tokens, between_surf, spec)
+    if at_from is not None and names_company(*at_from):
+        at_from = None
     # a "between" lead binds this branch too when the split below lands on a
     # lead-required "to" surface licensed only after a from/between lead (see
     # ``lead_only_to`` -- Hebrew's proclitic ל־ after בין, "בין ... ל...").
@@ -4258,8 +4237,6 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         k = _match_bound_at(tokens, 0, surf, spec)
         if not k:
             return None
-        if not _from_allows(tokens, 0, k, spec):
-            return None
         if (k < n and tokens[k].text
                 in spec.connectors.get("until_amount", ())):
             # "hasta cuántos grados": the limit is an amount, not a time
@@ -5958,7 +5935,7 @@ _FRONTED_GAP = 16
 
 #: Connector keys that join two distinct references.
 _SEPARATOR_KEYS = frozenset({"and", "or", "to", "from", "between", "until",
-                             "since"})
+                             "since", "with"})
 
 
 def _is_zone_abbreviation(token):

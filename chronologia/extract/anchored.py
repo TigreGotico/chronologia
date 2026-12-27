@@ -190,7 +190,8 @@ def _offset_glue(spec: LangSpec) -> frozenset:
     needs the same signal early to recognise "before/after DATE at CLOCK" as
     one clock-anchored reference rather than a bare date.
     """
-    sep_keys = {"and", "or", "to", "from", "between", "until", "since"}
+    sep_keys = {"and", "or", "to", "from", "between", "until", "since",
+                "with"}
     return frozenset(s for _k, vals in spec.connectors.items()
                      if _k not in sep_keys for s in vals)
 
