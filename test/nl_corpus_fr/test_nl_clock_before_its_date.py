@@ -79,6 +79,46 @@ def test_the_article_after_a_clock_is_no_part_of_it(text, start, rest):
     assert _read(text) == (start, start + timedelta(minutes=1), rest)
 
 
+@pytest.mark.parametrize("text,day,rest", [
+    ("une réunion de 2h le 5 juin", _june(5), "une réunion de 2h"),
+    ("réunion pendant 2h le 5 juin", _june(5), "réunion pendant 2h"),
+    ("réunion pendant 2h30 le 5 juin", _june(5), "réunion pendant 2h30"),
+    ("une conférence de 1h30 le 10 juin", _june(10), "une conférence de 1h30"),
+    ("un vol de 9h30 le 6 juin", _june(6), "un vol de 9h30"),
+    ("le trajet dure 3h le 5 juin", _june(5), "le trajet dure 3h"),
+    ("marathon en 3h le 5 juin", _june(5), "marathon en 3h"),
+    ("Cours: 2h le 9 juin", _june(9), "Cours: 2h"),
+    ("j'ai travaillé 8h le 5 mai", datetime(2027, 5, 5), "j'ai travaillé 8h"),
+    ("j'ai dormi 8h30 le 5 mai", datetime(2027, 5, 5), "j'ai dormi 8h30"),
+])
+def test_a_length_is_no_clock_of_the_date_after_it(text, day, rest):
+    assert _read(text) == (day, day + timedelta(days=1), rest)
+
+
+def test_a_length_before_a_date_and_its_clock():
+    assert _read("un cours de 2h le 9 juin à 14h") == (
+        _june(9, 14), _june(9, 14, 1), "un cours de 2h")
+
+
+@pytest.mark.parametrize("text,start,end,rest", [
+    ("9h le 5 juin", _june(5, 9), _june(5, 9, 1), ""),
+    ("réunion entre 9h et 11h le 5 juin", _june(5, 9), _june(5, 11, 1),
+     "réunion"),
+    ("après 9h le 5 juin", _june(5), _june(6), "après 9h"),
+    ("à 9h le 5 juin pendant deux heures", _june(5, 9), _june(5, 11), ""),
+    pytest.param("à 9h le 5 juin pendant 2h", _june(5, 9), _june(5, 11), "",
+                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    ("cours : 2h le 9 juin à 14h", _june(9, 14), _june(9, 14, 1), "cours : 2h"),
+    pytest.param("2h le 9 juin à 14h", _june(9, 14), _june(9, 14, 1), "2h",
+                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    pytest.param("8h de travail le 5 mai", datetime(2027, 5, 5),
+                 datetime(2027, 5, 6), "8h de travail",
+                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+])
+def test_a_clock_at_the_start_of_its_text(text, start, end, rest):
+    assert _read(text) == (start, end, rest)
+
+
 @pytest.mark.xfail(strict=True, reason="#2112")
 def test_a_range_before_a_weekday_and_its_date():
     assert _read("réunion de 9h à 18h le lundi 8 juin") == (

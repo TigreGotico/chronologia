@@ -914,6 +914,8 @@ class ConstructionMatcher:
         self.spec = compiled.spec
         self._lead_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("lead_orders", ()))
+        self._opening_orders = frozenset(self.spec.construction_flags.get(
+            "clock_time", {}).get("opening_orders", ()))
         self._closed_orders = frozenset(self.spec.construction_flags.get(
             "month_day_ref", {}).get("closed_orders", ()))
         # the locale reads "HOUR minutes" with no part of the day
@@ -1592,6 +1594,12 @@ class ConstructionMatcher:
                           and order.raw in self._lead_orders
                           and not self._clock_lead(tokens,
                                                    slots["HOUR"].index)):
+                        continue
+                    # fr "9h le 5 juin" is a clock, "un cours de 2h le 5 juin"
+                    # has a length
+                    elif (name == "clock_time"
+                          and order.raw in self._opening_orders
+                          and start and not tokens[start].break_before):
                         continue
                     elif (name == "clock_time"
                           and order.raw in self._hour_word_orders
