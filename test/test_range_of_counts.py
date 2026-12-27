@@ -195,6 +195,7 @@ def test_a_place_before_the_range_keeps_the_day(lang, text, hour):
     ("visiting hours sunday from 2 to 4 children welcome", 7),
     ("rush hour tomorrow from 5 to 7 people wait", 2),
     ("office hours friday from 10 to 12 people", 5),
+    ("office hours monday from 10 to 12 people", 1),
 ])
 def test_an_hour_word_before_the_day_keeps_the_day(text, day, hour):
     found = extract_timespan(text, "en", datetime(2026, 6, 1, hour))
