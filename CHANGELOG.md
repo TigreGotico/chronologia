@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.84.19a1](https://github.com/TigreGotico/chronologia/tree/0.84.19a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.18a1...0.84.19a1)
+
+**Merged pull requests:**
+
+- fix: read "happy hour friday from the bar" as Friday [\#2230](https://github.com/TigreGotico/chronologia/pull/2230) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: a closed group of days and a count per month give no weekly rule [\#2226](https://github.com/TigreGotico/chronologia/pull/2226) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.18a1](https://github.com/TigreGotico/chronologia/tree/0.84.18a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.17a1...0.84.18a1)
@@ -705,10 +714,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.65.0a1...0.65.1a1)
 
-**Merged pull requests:**
-
-- fix\(de\): «nicht» before a time phrase that ends in an infinitive negates the verb [\#1906](https://github.com/TigreGotico/chronologia/pull/1906) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.65.0a1](https://github.com/TigreGotico/chronologia/tree/0.65.0a1) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.2a1...0.65.0a1)
@@ -716,10 +721,6 @@
 ## [0.64.2a1](https://github.com/TigreGotico/chronologia/tree/0.64.2a1) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.1a1...0.64.2a1)
-
-**Merged pull requests:**
-
-- fix: keep a weekend or weekday class word from reading «jul» as July [\#1903](https://github.com/TigreGotico/chronologia/pull/1903) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.64.1a1](https://github.com/TigreGotico/chronologia/tree/0.64.1a1) (2026-12-16)
 
