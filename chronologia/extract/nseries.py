@@ -47,7 +47,8 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_vetoes, _greeting_veto,
+from chronologia.extract.vetoes import (_exclusion_governing_veto,
+                                        _exclusion_vetoes, _greeting_veto,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1202,13 +1203,18 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
+    # The word must govern the mention too: "do not forget the meeting tomorrow" names tomorrow.
     kept = []
     prev_end = 0
     for (lo, hi), value, conf in out:
         cs = _char_span(tokens, lo, hi)
         start = cs[0] if cs else None
         if (start is not None
-                and _exclusion_vetoes(text[prev_end:start], engine.spec)):
+                and _exclusion_vetoes(text[prev_end:start], engine.spec)
+                and _exclusion_governing_veto(
+                    tokens, set(range(_excluded_start(
+                        text, tokens, lo, cs, engine, anchor), hi)),
+                    text, engine.spec)):
             if cs:
                 prev_end = cs[1]
             continue
@@ -1228,6 +1234,23 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         mentions.append(TimeMention(value, surface, (lo, hi), cs, conf,
                                     reasons))
     return mentions
+
+
+def _excluded_start(text, tokens, lo, extent, engine, anchor):
+    """The first token of the range that the mention at ``lo`` ends, or ``lo``:
+    "except | between 12 and | 2 pm".  The range opens behind the last
+    exclusion word, where a lead such as fr "du" is trusted."""
+    spec = engine.spec
+    last = max((t.char_start for t in tokens[:lo] if t.char_start is not None
+                and t.text in spec.exclusion_triggers), default=-1)
+    got = _extract_range(text, tuple(
+        t for t in pretokens(text, spec)
+        if t.char_start is not None and t.char_end is not None
+        and last < t.char_start and t.char_end <= extent[1]), engine, anchor)
+    if got is None or not got[2][0] < extent[0] < got[2][1]:
+        return lo
+    return next(i for i, t in enumerate(tokens)
+                if t.char_start is not None and t.char_start >= got[2][0])
 
 
 def _merge_ranges(out, tokens, text, engine, anchor):
