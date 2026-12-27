@@ -1114,12 +1114,7 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 or not _is_whole_days(days[0])):
             # one reading: a long text can hold many such leads
             return None
-        # "from 3 to 6 people" is no part of the days
-        words = fold_tokens(tuple(tokens[j:]), spec, text)
-        numbers = [i for i, t in enumerate(words) if t.is_number][:2]
-        if (len(numbers) == 2 and numbers[1] + 1 < len(words)
-                and words[numbers[1] + 1].text in spec.counted_noun
-                and joins_no_hours(words, numbers[1], spec)):
+        if _count_end(text, tokens, j, spec) is not None:
             return j
         # hours with no date of their own are hours of the anchor's day: "from 1
         # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates.
@@ -1133,6 +1128,45 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
         one_day = end - start <= timedelta(days=1, minutes=1)
         return j if one_day and start.date() == anchor.date() else None
     return None
+
+
+def _count_end(text, tokens, start, spec):
+    """Where the count that opens ``tokens[start:]`` ends, or ``None``: "from 3
+    to 6 people | next week"."""
+    words = fold_tokens(tuple(tokens[start:]), spec, text)
+    if any(t.char_start is None for t in (*words, *tokens[start:])):
+        return None     # a word that another range end lent
+    # the fold takes the "a" out of oc "2 a 4"
+    words = tuple(sorted(words + tuple(
+        t for t in tokens[start:] if not any(
+            w.char_start <= t.char_start < w.char_end for w in words)),
+        key=lambda t: t.char_start))
+    numbers = [i for i, t in enumerate(words) if t.is_number][:2]
+    if len(numbers) < 2 or numbers[1] + 1 == len(words):
+        return None
+    noun = words[numbers[1] + 1]
+    if noun.text not in spec.counted_noun \
+            or not joins_no_hours(words, numbers[1], spec):
+        return None
+    return next(i for i in range(start, len(tokens))
+                if tokens[i].char_end == noun.char_end) + 1
+
+
+def _clause_date(text, tokens, engine, anchor):
+    """Whether ``tokens`` open with a clause that names a date of a day or
+    longer: up to a clause mark, an "and" or one more range."""
+    spec = engine.spec
+    stops = _conn_surfaces(spec, "from", _RANGE_FROM) \
+        + _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
+        + _conn_surfaces(spec, "and", _RANGE_AND)
+    end = next((i for i, t in enumerate(tokens)
+                if i and t.break_before or _match_conn_at(tokens, i, stops)),
+               len(tokens))
+    if not end:
+        return False
+    date = _resolve_core(fold_tokens(tuple(tokens[:end]), spec, text), engine,
+                         anchor, text)
+    return date is not None and not _is_sub_day(date[0])
 
 
 def _is_whole_days(span):
@@ -1150,6 +1184,22 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
         cut = _hours_of_days(text, tokens, engine, anchor, scale_mode)
     if cut is not None:
         got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
+        past = _count_end(text, tokens, cut, engine.spec)
+        behind = () if past is None else _clause_date(
+            text, tokens[past:], engine, anchor)
+        if got is not None and behind:
+            # "monday to friday from 3 to 6 people next week": the period after
+            # the count is the period of the days
+            wide = _extract_range(text, tokens[:cut] + tokens[past:], engine,
+                                  anchor, scale_mode)
+            if (wide is not None and _is_whole_days(wide[0])
+                    and wide[2][0] == got[2][0]
+                    and wide[2][1] > tokens[past].char_start):
+                count = render_remainder(text, list(tokens[cut:past]))
+                return wide[0], f"{wide[1]} {count}".strip(), *wide[2:]
+            # "from 3 to 6 people in 2028": the days and the year do not join
+            if not tokens[past].break_before:
+                got = None
         if got is not None:
             rest = render_remainder(text, list(tokens[cut:]))
             return got[0], f"{got[1]} {rest}".strip(), *got[2:]
