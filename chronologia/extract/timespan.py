@@ -44,6 +44,7 @@ from chronologia.extract.matcher import (ConstructionMatcher,
                                          alarm_marker_span, follows_place_noun,
                                          is_date_part,
                                          is_alarm_bare_range,
+                                         joins_no_hours,
                                          week_idiom_state)
 from chronologia.extract.model import (LangSpec, Reason, Resolution, Token)
 from chronologia.extract.normaliser import TemporalNormaliser
@@ -1302,9 +1303,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         return memo[sub]
 
     def clock_range(left_tok, right_tok):
-        if (_is_bare_pair(left_tok, right_tok, spec)
-                and _joins_no_hours(tokens, left_tok, right_tok, spec)):
-            return None
+        if _is_bare_pair(left_tok, right_tok, spec):
+            number = right_tok[_bare_hour_pos(right_tok, spec, (1, 24))]
+            # the fold can join both numbers ("twenty and two")
+            words = folded(tokens)
+            if any(t.char_start == number.char_start
+                   and joins_no_hours(words, i, spec)
+                   for i, t in enumerate(words)):
+                return None
         key = (anchor, tuple(left_tok), tuple(right_tok))
         if key not in memo:
             memo[key] = _compose_clock_range(text, left_tok, right_tok,
@@ -2199,24 +2205,6 @@ def _is_bare_pair(left, right, spec):
     return all(_bare_hour_pos(side, spec, (1, 24)) is not None
                and not any(t.text in signs for t in side)
                for side in (left, right))
-
-
-def _joins_no_hours(tokens, left, right, spec):
-    """Whether two bare numbers are days of the month (fr "du 10 au 12") or a
-    count ("from 10 to 12 people")."""
-    first, last = (_bare_hour_pos(side, spec, (1, 24)) for side in (left, right))
-    joined = {t.text for t in tokens
-              if left[-1].char_end <= t.char_start < right[last].char_start}
-    if not joined.isdisjoint(spec.connectors.get("day_range_to", ())):
-        return left[first].value < right[last].value
-    # it "dalle 9 alle 12 ragazzi", sq "nga ora 9 deri në 12 veta": hours
-    if (not joined.isdisjoint(spec.connectors.get("hour_range_to", ()))
-            or any(spec.units.get(t.text) == "hour"
-                   for t in (*left, *right[:last]))):
-        return False
-    after = right[last + 1:]
-    return bool(after) and not after[0].break_before \
-        and after[0].text in spec.counted_noun
 
 
 def _meridiem_surfaces(spec):

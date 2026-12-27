@@ -132,6 +132,10 @@ def test_a_clock_before_a_counted_noun_stays(lang, text, hour, minute):
 @pytest.mark.parametrize("lang,text", [
     ("de", "fünf vor zwölf Gäste gingen"), ("sv", "fem i tolv gäster gick"),
     ("en", "ten past twelve people left"), ("fr", "dix heures trente personnes"),
+    ("en", "at exactly ten to twelve people cheered"),
+    ("pt", "pelas 10 e 20 crianças dormem"),
+    ("pt", "por volta das 10 e 30 pessoas"),
+    ("gl", "polas 10 e 20 persoas"),
 ])
 def test_a_minute_clock_is_no_range(lang, text):
     assert read(lang, text) is not None
@@ -140,11 +144,19 @@ def test_a_minute_clock_is_no_range(lang, text):
 @pytest.mark.parametrize("lang,text", [
     ("it", "domani dalle 9 alle 12 ragazzi in palestra"),
     ("ast", "mañana de les 9 a les 12 persones trabayen"),
+    ("it", "domani tra le 9 e le 12 ragazzi in palestra"),
+    ("sq", "nesër nga ora 9 deri në 12 njerëz"),
     ("es", "mañana de las 9 a las 12 personas trabajan"),
 ])
-def test_the_article_of_the_hours_keeps_the_range(lang, text):
-    assert read(lang, text) == (datetime(2026, 6, 2, 9),
-                                datetime(2026, 6, 2, 12, 1))
+def test_a_word_of_the_hours_keeps_the_range(lang, text):
+    hours = datetime(2026, 6, 2, 9), datetime(2026, 6, 2, 12, 1)
+    assert read(lang, text) == hours
+
+
+def test_a_count_behind_an_hour_word_adds_no_clock():
+    found = extract_timespans("nesër nga ora 9 deri në 12 njerëz", "sq", ANCHOR)
+    assert [f.span.start.datetime() for f in found] == [
+        datetime(2026, 6, 2), datetime(2026, 6, 2, 9)]
 
 
 def test_a_count_leaves_the_week_after_it():
