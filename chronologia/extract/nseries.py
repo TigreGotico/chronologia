@@ -3079,7 +3079,7 @@ def _collect_weekdays(ctx, start, plural_ok, extra_skip=frozenset()):
 
 
 def _leading_rate_span(ctx, on_idx):
-    """Token span of a redundant "<N> times a <period>" rate leading into an ``on
+    """Token span of a redundant "<N> times a week" rate leading into an ``on
     <weekdays>`` placement, or the empty set when there is none.
     """
     t = ctx.tokens
@@ -3087,8 +3087,7 @@ def _leading_rate_span(ctx, on_idx):
         return set()
     seg = range(0, on_idx)
     has_count = any(t[k].is_number or t[k].text in ctx.rate_words for k in seg)
-    has_unit = any(t[k].text in ctx.units
-                   and ctx.units[t[k].text] in _UNIT_FREQ for k in seg)
+    has_unit = any(ctx.units.get(t[k].text) == "week" for k in seg)
     benign = all(
         t[k].is_number or t[k].text in ctx.rate_words
         or t[k].text in ctx.articles or t[k].text in ctx.per_words
@@ -3633,11 +3632,12 @@ def _freq_days_at(ctx, i):
 def _not_every_week(ctx, start, end):
     """Whether the weekdays at ``start`` to ``end`` are not the days of every week,
     because the text has an interval that no finder reads (fi "kahden viikon välein
-    tiistaisin") or a count per month or year beside them (en "twice a month on
-    mondays").
+    tiistaisin") or a count per month or year that governs them.
 
-    Only a clock, a number or a unit may stand between the count and the weekdays:
-    "on mondays i pay the rent twice a month" is every Monday.
+    A count before the weekdays governs its clause: de "einmal im Monat gehe ich
+    montags schwimmen".  A count after them does so only next to them or with a clock,
+    a number or a unit between: "on mondays i pay the rent twice a month" is every
+    Monday.
     """
     # the words of the text, because the number reader folds et "kuus" to 6
     words = ctx.pretokens
@@ -3661,10 +3661,15 @@ def _not_every_week(ctx, start, end):
               | set(ctx.units))
     first, last = t[start].char_start, t[end - 1].char_end
     for lo, hi in counts:
-        between = [k for k in range(len(t)) if hi <= t[k].char_start < first
-                   or last <= t[k].char_start < lo]
-        if all(k in clock or t[k].is_number or t[k].text in filler
-               for k in between):
+        # from the first of the two to the first word of the second
+        reach = [k for k in range(len(t)) if hi <= t[k].char_start <= first
+                 or last <= t[k].char_start <= lo]
+        if any(t[k].sentence_break_before for k in reach):
+            continue
+        clause = hi <= first and not any(
+            t[k].break_before or t[k].text in ctx.and_words for k in reach)
+        if clause or all(k in clock or t[k].is_number or t[k].text in filler
+                         for k in reach if t[k].char_start not in (first, lo)):
             return True
     return False
 

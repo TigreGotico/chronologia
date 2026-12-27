@@ -1,7 +1,8 @@
 """A count per month or year beside a weekday is not a rule for every week.
 
 RFC 5545 has no part for "twice a month", so such a text gives no rule.  A count
-that another word separates from the weekday belongs to that word.
+before the weekday governs its clause.  A count after the weekday belongs to the word
+that separates the two.
 """
 from datetime import datetime
 
@@ -30,6 +31,10 @@ def rule(text, lang):
     ("pazartesi günleri saat 9'da ayda iki kez", "tr"),
     # an interval counts from any place in the text
     ("kahden viikon välein siivotaan tiistaisin", "fi"),
+    ("Einmal im Monat gehe ich montags schwimmen", "de"),
+    ("twice a month i go swimming on mondays", "en"),
+    ("dos veces al mes voy a nadar los lunes", "es"),
+    ("раз в месяц я хожу в бассейн по понедельникам", "ru"),
     ("montags einmal im Monat", "de"), ("maanantaisin kerran kuussa", "fi"),
     ("hétfőnként egyszer egy hónapban", "hu"), ("esmaspäeviti kaks korda kuus", "et"),
     ("tiistaisin kahden viikon välein", "fi"), ("по средам два раза в месяц", "ru"),
@@ -66,6 +71,12 @@ def test_a_count_per_week_or_no_count_keeps_the_rule(text, lang, expected):
      ("FREQ=WEEKLY;BYDAY=MO", "i pay the rent twice a month")),
     ("on sundays at 10 call grandma, she visits three times a year", "en",
      ("FREQ=WEEKLY;BYDAY=SU;BYHOUR=10", "call grandma, she visits three times a year")),
+    ("pay the rent twice a month and remind me on mondays", "en",
+     ("FREQ=WEEKLY;BYDAY=MO", "pay the rent twice a month and remind me")),
+    ("Miete einmal im Monat zahlen, montags schwimmen", "de",
+     ("FREQ=WEEKLY;BYDAY=MO", "Miete einmal im Monat zahlen schwimmen")),
+    ("we pay twice a month. on mondays we swim", "en",
+     ("FREQ=WEEKLY;BYDAY=MO", "we pay twice a month we swim")),
     ("los lunes a las 9 pagar dos veces al mes", "es",
      ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", "pagar dos veces al mes")),
     ("напоминай по вторникам в 9 платить раз в месяц", "ru",
