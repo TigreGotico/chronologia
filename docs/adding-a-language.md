@@ -376,6 +376,8 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_yearly.voc` | "yearly" / "annually" |
 | `marker_freq_biweekly.voc` | "biweekly" / "fortnightly", read as *every two weeks*, the more common sense (Merriam-Webster's usage note), not "twice a week" |
 | `marker_freq_quarterly.voc` | "quarterly". Every three months |
+| `marker_freq_joined.voc` | the frequency words that count periods when a number is written onto them: German `täglich` in `14-täglich` and `dreitäglich`, Dutch `maandelijks` in `driemaandelijks`. Without a row, `14-` before a frequency word gives no rule. Leave out an ending that names a length: German `-tägig` |
+| `marker_freq_prefix.voc` | a word that changes the rhythm when a hyphen joins it to a frequency word: English `semi` in `semi-weekly`. The joined word gives no rule, unless another file lists it, as `marker_freq_biweekly.voc` lists `bi-weekly` |
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
