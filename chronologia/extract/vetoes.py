@@ -1655,6 +1655,23 @@ def part_of_day_clock(tokens, match, spec) -> bool:
                         for t in tokens[match.span[0]:match.span[0] + 2])))
 
 
+def _length_behind_clock_veto(tokens, match, spec) -> bool:
+    """nl "om 9 uur voor een uur": behind a clock with "at" and a word that also
+    means "for", an hour is the length of the event and no second clock."""
+    if match.construction != "clock_time":
+        return False
+    i = match.span[0] - 1
+    if i < 3 or tokens[i].text not in spec.connectors.get("recur_for", ()) \
+            or not any(t.text in spec.units for t in tokens[i:match.span[1]]):
+        return False
+    hour, number = tokens[i - 1], tokens[i - 2]
+    at = i - 3
+    while at > 0 and tokens[at].text in spec.connectors.get("article", ()):
+        at -= 1
+    return (hour.text in spec.connectors.get("oclock", ()) and number.is_number
+            and tokens[at].text in spec.connectors.get("at", ()))
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1701,7 +1718,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _indefinite_frame_veto(tokens, match, spec)
             or _noun_homograph_veto(tokens, match, spec)
             or _land_measure_veto(tokens, match, spec)
-            or _article_month_veto(tokens, match, spec))
+            or _article_month_veto(tokens, match, spec)
+            or _length_behind_clock_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
