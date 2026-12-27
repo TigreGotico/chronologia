@@ -379,7 +379,10 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
-| `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`. `<n>` is 0 for Monday |
+| `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`, German `dienstags`. `<n>` is 0 for Monday |
+| `marker_freq_interval.voc` | an interval or a count per month or year that no reader takes: Finnish `välein` in `kahden viikon välein` (every two weeks), German `im Monat` in `einmal im Monat`. A weekday beside it names no weekly rule |
+| `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
+| `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
 
 ### The recurrence-specific markers
 
@@ -391,6 +394,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_until.voc` | "until" / "till" (as in "every Friday **until** June", bounds the rule with an `UNTIL`) |
 | `marker_weekday.voc` | the class noun "weekday(s)" (as in "every weekday", distinct from any one named weekday). An entry can have more than one word: Spanish `día laborable`, French `jour de semaine` |
 | `marker_weekday_count.voc` | the plural forms of the class noun that name a count ("5 weekdays of the month"), never an ordinal |
+| `marker_clause_opener.voc` | words of `marker_on.voc`, `marker_in.voc` and `marker_at.voc` that can also open a clause, when `marker_article.voc` does not have them: French "a" is also the verb "avoir". "At 10 next week in the office" reads as the week, because a preposition stays in its clause; a word of this list does not |
 | `marker_greeting.voc` | greetings that hold a word for a part of the day or for tomorrow ("good night", German `guten Morgen`). Their words name no time at the start of the text, after a break, and at the end of a clause directly behind a reading. In the middle of a clause they do ("a good night at 9"). A phrase that also starts a time expression stays out: French "bon matin" is in "de bon matin" |
 | `marker_weekend.voc` | the class noun "weekend(s)" (as in "every weekend") |
 | `marker_on_weekend.voc` | the forms of that noun that name a weekly rule after a word of `marker_on.voc` ("on weekends"). Leave out a form that names one weekend after an article ("el fin de semana") |
