@@ -1115,6 +1115,12 @@ class ConstructionMatcher:
                                 "weekday_refused_next", frozenset())
                                 for t in tokens[end:end + 2])):
                         continue
+                    # cs "pro" is December in "5. pro 2026" and "for" elsewhere
+                    if ("MONTH" in slots and slots["MONTH"].text
+                            in self.spec.connectors.get("month_after_day", ())
+                            and not (slots["MONTH"].index > 0 and tokens[
+                                slots["MONTH"].index - 1].ordinal)):
+                        continue
                     # A bare month that opens an offset after it ("नवंबर पछै", after
                     # November) is not that month, nor is ca "des" in "des de"
                     # (since), where the match holds the "de".

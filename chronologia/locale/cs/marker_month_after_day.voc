@@ -1,0 +1,7 @@
+# A short month name that is also a common word. "pro" is December (Unicode
+# CLDR 47, locale cs, months.format.abbreviated), and it is the preposition
+# "for", which also stands alone: "četba pro děti", "kdo je pro?", "důvody pro
+# a proti" (Slovník spisovné češtiny, s.v. "pro",
+# https://prirucka.ujc.cas.cz/?slovo=pro). It reads as the month only right
+# after the ordinal of the day ("5. pro 2026").
+pro
