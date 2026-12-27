@@ -1154,8 +1154,8 @@ def _count_end(text, tokens, start, spec):
 
 
 def _clause_date(text, tokens, engine, anchor):
-    """Whether ``tokens`` open with a clause that names a date of a day or
-    longer: up to a clause mark, an "and" or one more range."""
+    """The date of a day or longer in the clause that opens ``tokens``: up to
+    a clause mark, an "and" or one more range."""
     spec = engine.spec
     stops = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
@@ -1164,10 +1164,10 @@ def _clause_date(text, tokens, engine, anchor):
                 if i and t.break_before or _match_conn_at(tokens, i, stops)),
                len(tokens))
     if not end:
-        return False
+        return None
     date = _resolve_core(fold_tokens(tuple(tokens[:end]), spec, text), engine,
                          anchor, text)
-    return date is not None and not _is_sub_day(date[0])
+    return None if date is None or _is_sub_day(date[0]) else date[0]
 
 
 def _is_whole_days(span):
@@ -1186,14 +1186,16 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     if cut is not None:
         got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
         past = _count_end(text, tokens, cut, engine.spec)
-        behind = () if past is None else _clause_date(
+        behind = None if past is None else _clause_date(
             text, tokens[past:], engine, anchor)
-        if got is not None and behind:
+        if got is not None and behind is not None:
             # "monday to friday from 3 to 6 people next week": the period after
-            # the count is the period of the days
+            # the count is the period of the days, unless they start before it
+            # ("... in july", said in June)
             wide = _extract_range(text, tokens[:cut] + tokens[past:], engine,
                                   anchor, scale_mode)
             if (wide is not None and _is_whole_days(wide[0])
+                    and behind.start <= wide[0].start
                     and wide[2][0] == got[2][0]
                     and wide[2][1] > tokens[past].char_start):
                 count = render_remainder(text, list(tokens[cut:past]))

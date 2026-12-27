@@ -93,6 +93,7 @@ def test_a_count_behind_the_days_stays_in_the_remainder(lang, text, days, count,
 
 #: next week seen from Monday 1 June 2026
 NEXT = (datetime(2026, 6, 8), datetime(2026, 6, 13))
+JULY = (datetime(2026, 7, 1), datetime(2026, 8, 1))
 
 
 @pytest.mark.parametrize("hour", [9, 14, 22])
@@ -110,6 +111,15 @@ NEXT = (datetime(2026, 6, 8), datetime(2026, 6, 13))
     ("sv", "måndag till fredag från 2 till 4 personer nästa vecka", NEXT,
      "från 2 till 4 personer"),
     # the days do not join these periods, so the period is the span
+    ("en", "monday to friday from 3 to 6 people in may",
+     (datetime(2027, 5, 1), datetime(2027, 6, 1)), "monday to friday 3 6 people"),
+    ("en", "monday to friday from 3 to 6 people in july", JULY,
+     "monday to friday 3 6 people"),
+    ("sv", "måndag till fredag från 2 till 4 personer i juli", JULY,
+     "måndag till fredag 2 4 personer i"),
+    # the days before July stay as they are, with the month left over
+    ("es", "de lunes a viernes de 2 a 4 personas en julio",
+     (datetime(2026, 6, 1), datetime(2026, 6, 6)), "de 2 a 4 personas en julio"),
     ("en", "monday to friday from 3 to 6 people came last week",
      (datetime(2026, 5, 25), datetime(2026, 6, 1)),
      "monday to friday 3 6 people came"),
@@ -128,6 +138,13 @@ NEXT = (datetime(2026, 6, 8), datetime(2026, 6, 13))
 ])
 def test_a_period_behind_the_count_is_kept(lang, text, days, rest, hour):
     assert _read(text, lang, datetime(2026, 6, 1, hour)) == (days, rest)
+
+
+@pytest.mark.xfail(strict=True, reason="#2253")
+def test_a_length_behind_the_count_is_the_week_of_the_days():
+    assert _read("monday to friday from 3 to 6 people in two weeks", "en",
+                 datetime(2026, 6, 1, 9))[0] == (
+        datetime(2026, 6, 15), datetime(2026, 6, 20))
 
 
 @pytest.mark.xfail(strict=True, reason="#2253")
