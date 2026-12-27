@@ -1880,7 +1880,9 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed for i in range(*m.span))
-         and not _counts_no_hour(ctx, *m.span)),
+         and not _counts_no_hour(ctx, *m.span)
+         # ru "каждую неделю по 2 дня" is two days each week
+         and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed

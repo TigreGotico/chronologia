@@ -4,12 +4,12 @@
 "3 дня" is also a count (three days), and "2 ночи" two nights.  Said on
 Tuesday 27 June 2017.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import (extract_duration, extract_timespan,
-                         extract_timespans)
+from chronologia import (extract_duration, extract_recurrence,
+                         extract_timespan, extract_timespans)
 
 HOURS = (9, 14, 22)
 ISSUE = "https://github.com/TigreGotico/chronologia/issues/"
@@ -184,3 +184,48 @@ def test_known_failures(lang, text, start, end):
 def test_days_with_a_clock_behind_them(lang, text):
     assert read(text, lang, 9)[:2] == (datetime(2017, 7, 3, 9),
                                        datetime(2017, 7, 10, 9, 1))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,month,day", [
+    # days counted back from a date, with no "from" word
+    ("ru", "3 дня до пятницы", 6, 27),
+    ("ru", "2 дня до пятницы", 6, 28),
+    ("ru", "три дня до пятницы", 6, 27),
+    ("ru", "3 дня до 5 июля", 7, 2),
+    ("ru", "4 дня до 1 сентября", 8, 28),
+    # the first hour of a dash range is not read, and the day stays whole
+    ("ru", "завтра 6-8 вечера", 6, 28),
+    ("ru", "завтра 7-9 утра", 6, 28),
+    ("uk", "завтра 6-8 вечора", 6, 28),
+    ("uk", "у п'ятницю 6-8 вечора", 6, 30),
+    ("uk", "завтра 7-9 ранку", 6, 28),
+    ("uk", "3 липня 6-8 вечора", 7, 3),
+    ("be", "заўтра 6-8 вечара", 6, 28),
+])
+def test_a_count_or_a_dash_leaves_the_whole_day(lang, text, month, day, hour):
+    got = read(text, lang, hour)
+    start = datetime(2017, month, day)
+    assert got[:2] == (start, start + timedelta(days=1))
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("uk", "2 ночі до п'ятниці"),
+    ("be", "2 ночы да пятніцы"),
+])
+def test_nights_before_a_date_are_no_clock(lang, text):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 9))
+    assert got is None or got.span.start_datetime.hour != 2
+
+
+@pytest.mark.parametrize("lang,text,hours", [
+    ("ru", "каждую неделю по 2 дня", None),
+    ("ru", "каждую пятницу 3 дня подряд", None),
+    ("uk", "щотижня 2 ночі", None),
+    ("uk", "щомісяця 2 ночі", None),
+    ("ru", "каждый день в 7 вечера", (19,)),
+    ("ru", "каждый день в 2 часа дня", (14,)),
+])
+def test_a_count_gives_no_hour_to_a_rule(lang, text, hours):
+    got = extract_recurrence(text, lang, datetime(2017, 6, 27, 9))
+    assert (got.recurrence.byhour or None) == hours

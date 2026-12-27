@@ -582,7 +582,9 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
                 return p, k
         # ru "2-3 дня" is two or three days
         if _dash_between(tokens, p, text) and not (
-                p + 1 < n and tokens[p + 1].text in spec.counted_meridiems):
+                spec.counted_meridiems and p + 1 < n
+                and tokens[p + 1].text in spec.meridiems
+                and tokens[p - 1].text not in spec.meridiems):
             return p, 0                           # right is tokens[p:]
     return None
 
@@ -2048,7 +2050,14 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         left_words = " ".join(t.text for t in left_tok)
         conn_words = " ".join(t.text for t in tokens[p:p + k]).lower()
         if (led or (left_words not in fraction_words
-                    and conn_words not in lead_required)) \
+                    and conn_words not in lead_required
+                    # ru "10 утра до 6 вечера" has no lead, and "3 дня до
+                    # пятницы" is three days before friday
+                    and not (spec.counted_meridiems and left_tok
+                             and left_tok[-1].text in spec.meridiems
+                             and not (len(left_tok) == 2 and any(
+                                 t.text in spec.meridiems
+                                 for t in right_tok))))) \
                 and not is_alarm_bare_range(left_tok, spec):
             prefix = render_remainder(text, list(tokens[:lead_at])) \
                 if lead else ""
