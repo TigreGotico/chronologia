@@ -819,9 +819,9 @@ def _names_reference(tokens, at: int, spec: LangSpec) -> bool:
     """Whether the words from ``at`` name what a length in front of them
     counts from: "two days before | the wedding".  The end of the clause, a
     clock ("two weeks after | at 5 pm") and a purpose ("two days before | to
-    buy eggs", ``marker_purpose.voc``) do not."""
+    buy eggs", ``clause_purpose.voc``) do not."""
     if at == len(tokens) or tokens[at].break_before \
-            or tokens[at].text in spec.connectors.get("purpose", ()):
+            or tokens[at].text in spec.purpose_words:
         return False
     hour = at
     while hour < len(tokens) and tokens[hour].text in spec.connectors.get("at", ()):
