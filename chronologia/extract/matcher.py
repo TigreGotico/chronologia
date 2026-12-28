@@ -132,14 +132,17 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     end = i + 1
     if i and tokens[i - 1].text in words.get("of", ()):
         i -= 1
+    if i and _CLOCK.fullmatch(tokens[i - 1].text):  # "6:10 n ddqayeq"
+        return True
     if i < 3:
         return False
     hour, direction, minutes = tokens[i - 3:i]
     if not (hour.is_number and direction.text in spec.clock_dirs
-            and minutes.is_number and minutes.value < 60):
+            and minutes.is_number):
         return False
     # "24 ɣir 10 n ddqayeq" is 23:50, and "24 u 10" is no clock
-    if hour.value > (24 if spec.clock_dirs[direction.text] < 0 else 23):
+    if (hour.value * 60 + spec.clock_dirs[direction.text] * minutes.value
+            > 24 * 60):
         return False
     # "yennayer 12, ɣir 10 n dqayeq": 12 January, only 10 minutes
     if any(t.break_before for t in tokens[i - 2:end]):
@@ -1548,10 +1551,8 @@ class ConstructionMatcher:
                                 in self.spec.connectors.get("article", ()))):
                         continue
                     # "semmus d mraw n ddqayeq" is fifteen minutes
-                    if (name == "clock_time" and "CLOCKDIR" in slots
-                            and "MINUTE" in slots
-                            and self._counts_minutes(
-                                tokens, slots["MINUTE"].index + 1)):
+                    if "MINUTE" in slots and self._counts_minutes(
+                            tokens, slots["MINUTE"].index + 1):
                         continue
                     # A fraction-of-the-hour reading ("половина двадцатого")
                     # whose hour word is followed by a unit or scope-unit noun

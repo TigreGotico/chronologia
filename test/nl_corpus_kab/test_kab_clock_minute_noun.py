@@ -43,6 +43,7 @@ _CLOCKS = [
     ("ɣef 23 u 10 n {}", (23, 23, 10), (23, 23, 10), ""),
     # ten to midnight
     ("ɣef 24 ɣir 10 n {}", (23, 23, 50), (23, 23, 50), ""),
+    ("ɣef 24 u 00 n {}", (24, 0, 0), (24, 0, 0), ""),
     ("azekka ɣef 24 ɣir 10 n {}", (24, 23, 50), (24, 23, 50), ""),
     ("seg 22:00 ar 24 ɣir 5 n {}", (23, 22, 0), (23, 23, 55), ""),
     ("seg lxemsa n tmeddit ar 24 ɣir 10 n {}",
@@ -137,6 +138,7 @@ def test_an_article_hour_makes_a_clock_with_and(word, hour):
     "timlilit ass n 12, ɣir 10 n dqayeq",     # on the 12th
     "Timlilit ɣef 5 u. 10 n dqayeq.",
     "5 u 10, n dqayeq",
+    "5 u 10 n, dqayeq",
 ])
 def test_a_clock_has_no_punctuation_inside(text):
     assert extract_timespan(text, "kab", anchor=NOW) is None
@@ -158,6 +160,7 @@ def test_a_clock_has_no_punctuation_inside(text):
     ("deg 2026 ɣir 10 n dqayeq", 10),         # in 2026 only 10 minutes
     ("ɣir 10 n dqayeq i 5", 10),              # only 10 minutes for 5
     ("5 u 90 n dqayeq", 90),
+    ("seg 5 ar 6 ɣef 10 n dqayeq", 10),       # "ɣef" (at) joins no hour and minutes
 ])
 def test_a_count_of_minutes_is_no_clock(text, minutes):
     assert extract_timespan(text, "kab", anchor=NOW) is None
@@ -221,6 +224,42 @@ def test_the_length_after_another_minute_noun_stays():
     # "tesdatin" is a length unit and no word of marker_minute_noun.voc
     assert extract_duration("ɣef 5 u 10 n tesdatin",
                             "kab").duration == timedelta(minutes=10)
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, rest", [
+    ("D ɛecra n {}.", "D"),                      # it is ten minutes
+    ("Yemmeslay ɣef ɛecra n {}.", "Yemmeslay ɣef"),
+    ("Ṛǧiɣ ɛecra n {} tameddit-a.", "Ṛǧiɣ tameddit-a"),
+])
+def test_minutes_with_no_hour_are_a_length(text, rest, noun):
+    got = extract_duration(text.replace("{}", noun), "kab")
+    assert got is not None
+    assert (got.duration, got.remainder) == (timedelta(minutes=10), rest)
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, start, last", [
+    ("seg lxemsa ar 18:10 n {}", (23, 5, 0), (23, 18, 10)),
+    ("seg 5:10 n {} ar 6", (24, 5, 10), (24, 6, 0)),
+])
+def test_a_range_with_a_digital_clock_and_the_noun(text, start, last, noun):
+    got = extract_timespan(text.replace("{}", noun), "kab", anchor=NOW)
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        datetime(2026, 12, *start),
+        datetime(2026, 12, *last) + timedelta(minutes=1))
+
+
+def test_another_unit_after_the_number_is_no_clock():
+    # "from 5 to 6 and 10 days" is no range from 5:00 to 6:10
+    got = extract_timespan("seg 5 ar 6 u 10 n wussan", "kab", anchor=NOW)
+    assert got is None or got.span.start.datetime() != datetime(2026, 12, 24, 5)
+
+
+def test_a_day_word_before_and_is_no_hour():
+    got = extract_timespan("seg 5 ar azekka u 10 n dqayeq", "kab", anchor=NOW)
+    assert (got.span.start.datetime(), got.span.end.datetime()) == (
+        datetime(2026, 12, 24), datetime(2026, 12, 25))
 
 
 def test_minutes_with_no_number_are_no_clock():

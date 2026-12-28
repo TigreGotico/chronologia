@@ -600,10 +600,15 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     def _clock_minutes(count_at, unit_at):
         # kab "lweḥda u xemsa n ddqayeq" is 1:05.  "tlata" is the number 3 and the hour 3, so "tlata u ɛecrin n
         # ddqayeq" is 23 minutes, and 3:20 after an "at" word or before a part of the day.  "d" is "it is" at the
-        # start of the text and "and" after a length.
+        # start of the text and "and" after a length.  "d ɛecra n ddqayeq" has no hour: "it is ten minutes".
+        if _clock_reads(count_at, unit_at):
+            return True
+        count = tokens[count_at]
+        if spec.clock_dirs.keys().isdisjoint(
+                text[count.char_start:count.char_end].lower().split()):
+            return False
         before = tokens[count_at - 1].text if count_at else None
-        return (_clock_reads(count_at, unit_at)
-                or before in at_words and (count_at == 1 or before not in and_words)
+        return (before in at_words and (count_at == 1 or before not in and_words)
                 or unit_at + 1 < n and tokens[unit_at + 1].text in day_parts)
 
     def _of_a_clock(fraction_at):
