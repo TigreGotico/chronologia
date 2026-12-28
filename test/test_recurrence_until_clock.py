@@ -17,6 +17,8 @@ from chronologia.recurrence import parse_rrule
     ("daily at 9 until january 5 at midnight", datetime(2026, 1, 4, 9)),
     ("daily at 9 until january 5 at 8 am", datetime(2026, 1, 4, 9)),
     ("every friday until june 26", datetime(2026, 6, 26)),
+    ("daily at 9 until before january 5", datetime(2026, 1, 4, 9)),
+    ("every friday at 9 until before june 26", datetime(2026, 6, 19, 9)),
 ])
 def test_last_occurrence_survives_export(text, last):
     start = datetime(2026, 1, 1)

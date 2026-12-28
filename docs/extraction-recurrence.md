@@ -163,7 +163,8 @@ A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable
 When "until" names a single day without a time, the rule includes the last
 scheduled time on that day. For example, "every friday at 9 until june 26"
 in 2026 gives `UNTIL=20260626T090000`. An explicit midnight on 26 June
-would exclude that morning's occurrence. The comparison is inclusive
+would exclude that morning's occurrence. "Until before june 26" and a
+period such as "until july" keep midnight. The comparison is inclusive
 ([RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10)).
 
 These wrong rules are known defects:

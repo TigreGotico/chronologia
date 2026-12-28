@@ -653,7 +653,8 @@ def occurrences(rec: Recurrence, dtstart, until=None,
 
     ``dtstart`` (an :class:`AstroDate`, ``date`` or ``datetime``) fixes the
     interval phase and is emitted only if it matches the rule.  A call-level
-    ``until`` (inclusive) or ``count`` overrides the rule's own.  Raises
+    ``until`` (inclusive) or ``count`` overrides the rule's own.  A plain date
+    as ``until`` is midnight, so a rule with a clock leaves that day out.  Raises
     ``ValueError`` when neither the rule nor the call bounds the expansion.
     """
     dtstart = _as_astro(dtstart)
