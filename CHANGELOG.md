@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.84.48a1](https://github.com/TigreGotico/chronologia/tree/0.84.48a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.47a1...0.84.48a1)
+
+**Merged pull requests:**
+
+- fix: read "from 12 to 1" from noon [\#2294](https://github.com/TigreGotico/chronologia/pull/2294) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.47a1](https://github.com/TigreGotico/chronologia/tree/0.84.47a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.46a1...0.84.47a1)
+
+**Merged pull requests:**
+
+- fix: read "from 8 to 10 tomorrow" as one range in extract\_timespans [\#2266](https://github.com/TigreGotico/chronologia/pull/2266) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.46a1](https://github.com/TigreGotico/chronologia/tree/0.84.46a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.45a1...0.84.46a1)
+
+## [0.84.45a1](https://github.com/TigreGotico/chronologia/tree/0.84.45a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.44a1...0.84.45a1)
+
+**Merged pull requests:**
+
+- fix\(nl, fy\): "om 9 uur voor een uur" is at 9 for an hour [\#2318](https://github.com/TigreGotico/chronologia/pull/2318) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(nl\): read "we zijn morgen thuis" as tomorrow [\#2311](https://github.com/TigreGotico/chronologia/pull/2311) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.44a1](https://github.com/TigreGotico/chronologia/tree/0.84.44a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.43a1...0.84.44a1)
@@ -629,10 +658,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.3a1...0.76.0a1)
 
-**Merged pull requests:**
-
-- feat\(spoken\): Persian, Hebrew, Azerbaijani and West Frisian writers [\#1994](https://github.com/TigreGotico/chronologia/pull/1994) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.75.3a1](https://github.com/TigreGotico/chronologia/tree/0.75.3a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.2a1...0.75.3a1)
@@ -725,7 +750,6 @@
 **Merged pull requests:**
 
 - feat\(spoken\): lengths of time in Kabyle, Occitan and Aragonese [\#2008](https://github.com/TigreGotico/chronologia/pull/2008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(spoken\): write Bulgarian, Croatian, Slovak and Slovenian [\#1990](https://github.com/TigreGotico/chronologia/pull/1990) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.71.0a1](https://github.com/TigreGotico/chronologia/tree/0.71.0a1) (2026-12-24)
 
@@ -734,10 +758,6 @@
 ## [0.70.0a1](https://github.com/TigreGotico/chronologia/tree/0.70.0a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.69.1a1...0.70.0a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): names, day words and the BC era [\#1992](https://github.com/TigreGotico/chronologia/pull/1992) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.69.1a1](https://github.com/TigreGotico/chronologia/tree/0.69.1a1) (2026-12-24)
 
@@ -758,10 +778,6 @@
 ## [0.68.1a1](https://github.com/TigreGotico/chronologia/tree/0.68.1a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.68.0a2...0.68.1a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): Finnish, Estonian, Hungarian and Greek writers [\#1988](https://github.com/TigreGotico/chronologia/pull/1988) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.68.0a2](https://github.com/TigreGotico/chronologia/tree/0.68.0a2) (2026-12-23)
 
