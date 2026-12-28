@@ -63,6 +63,10 @@ def test_a_part_of_every_day(text, lang, hour):
     ("mornings at 8", ("FREQ=DAILY;BYHOUR=8", "")),
     ("evenings at 8", ("FREQ=DAILY;BYHOUR=20", "")),
     ("weekday mornings at 8", ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8", "")),
+    # the small hours of a night are the next day
+    ("monday nights at 2", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=2", "")),
+    ("at 2 monday nights", ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=2", "")),
+    ("weekday nights at 12", ("FREQ=WEEKLY;BYDAY=TU,WE,TH,FR,SA;BYHOUR=0", "")),
     ("monday evenings at 8", ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=20", "")),
 ])
 def test_a_rule_with_more_words(text, expected):
@@ -79,6 +83,7 @@ def test_a_rule_with_more_words(text, expected):
     ("every morning at 7 pm", "en"),
     ("every morning and evening at 8", "en"),
     ("at 8 every morning and evening", "en"),
+    ("every night until tonight at 8", "en"),
     ("i swim every morning, at 8 i eat", "en"),
     ("two mornings at 8", "en"),
     # one date

@@ -42,6 +42,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_directional_range,
                                           _is_sub_day,
                                           _is_whole_duration,
+                                          _closes_clause_of,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
@@ -1124,7 +1125,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters = _cluster_resolved(resolved, tokens, engine.spec, text)
+    clusters, days_with_clock = _join_days_apart(
+        _cluster_resolved(resolved, tokens, engine.spec, text), tokens, text,
+        engine, anchor,
+        lambda start, end: extract_timespan(text[start:end], lang, anchor,
+                                            scale=scale, refuse=refuse))
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
@@ -1140,6 +1145,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         hi_tok = max(m.span[1] for m, _ in cluster)
         start_char = tokens[lo_tok].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
+        if ci in days_with_clock:
+            out.append(((lo_tok, hi_tok), days_with_clock[ci], conf))
+            continue
         if ci + 1 < len(clusters):
             nxt_lo = min(m.span[0] for m, _ in clusters[ci + 1])
             boundary = tokens[nxt_lo].char_start
@@ -1546,6 +1554,72 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     return clusters
 
 
+def _implies_both(joined, day, clock, says_half):
+    """Whether the span ``joined`` says all that the mentions ``day`` and
+    ``clock`` say: ``day`` is no longer than one calendar day, and ``joined``
+    is ``clock`` moved into it.  The move is by whole days, or by 12 hours for
+    a clock that does not say its half of the day: "at 9", and not "at noon".
+    "This evening" is over at 21:00, and "at 9" is still in it.
+
+    A zone is of the clock alone ("tomorrow ... at 6 pm EST"), so the wall
+    clocks are compared.
+    """
+    (start, end), (day_start, day_end), (clock_start, clock_end) = (
+        (span.start.replace(tzinfo=None), span.end.replace(tzinfo=None))
+        for span in (joined, day, clock))
+    moved = start - clock_start
+    return (day_end - day_start <= timedelta(days=1)
+            and day_start <= start <= day_end
+            and end - clock_end == moved
+            and not moved % timedelta(hours=24 if says_half else 12))
+
+
+def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
+    """Join each day with the clock that closes its clause, as the single-span
+    composer does: "tomorrow | i have a meeting | at 6 pm".  They join only
+    when the joined span implies both mentions that it replaces.
+
+    Returns the clusters, and the span of each joined one by its index.
+    """
+    joined, spans = clusters[:1], {}
+    for cluster in clusters[1:]:
+        day, (clock, res), rest = joined[-1], cluster[0], cluster[1:]
+        day_end = max(m.span[1] for m, _r in day)
+        # the words before the day can exclude it, and "on" makes a holiday
+        front = (max(m.span[1] for m, _r in joined[-2])
+                 if len(joined) > 1 else 0)
+        start = tokens[front].char_start
+        end = tokens[clock.span[1] - 1].char_end
+        if (clock.construction == "clock_time"
+                and start is not None and end is not None
+                and _closes_clause_of(tokens, day_end, *clock.span,
+                                      engine.spec)
+                # "tomorrow, not at 9 am"
+                and not _exclusion_governing_veto(
+                    tokens, set(range(*clock.span)), text, engine.spec)
+                # "monday to friday the shop opens at 9 am"
+                and not (len(joined) > 1 and len(_merge_ranges(
+                    [(m.span, r.value, 1.0)
+                     for m, r in (joined[-2][-1], day[0])],
+                    tokens, text, engine, anchor)) == 1)):
+            got = read_span(start, end)
+            # "monday, july 3" is two matches and one day
+            whole = read_span(
+                tokens[min(m.span[0] for m, _r in day)].char_start,
+                tokens[day_end - 1].char_end) if len(day) > 1 else None
+            if got is not None and _implies_both(
+                    got.span, whole.span if whole else day[0][1].value,
+                    res.value,
+                    any(t.text in engine.spec.clock_landmarks
+                        for t in tokens[slice(*clock.span)])):
+                spans[len(joined) - 1] = got.span
+                joined[-1] = day + cluster[:1]
+                cluster = rest
+        if cluster:
+            joined.append(cluster)
+    return joined, spans
+
+
 # --------------------------------------------------------------------------
 # Natural-language recurrence -> RFC 5545.
 # --------------------------------------------------------------------------
@@ -1659,6 +1733,9 @@ def _read_recurrence(text, lang, anchor):
                 return None
             part_of_day = (_part_of_every_day(ctx)[2]
                            if finder is _recur_part_of_day else None)
+            # "every night until tonight at 8": the part of the day is in a bound
+            if part_of_day in consumed:
+                return None
             rec, consumed = _apply_clock(rec, consumed, ctx, lang, anchor,
                                          part_of_day)
             # a BYHOUR list whose items disagree on the minute cannot be
@@ -1744,27 +1821,36 @@ def _spoken_clock(tokens, lang, anchor):
     return c.hour, c.minute
 
 
-def _in_part_of_day(rec, named_by_day, word, hours, spec):
-    """``rec`` with the days that ``hours`` fall on when ``word`` is their part of the
-    day, or None where no rule says it.
+def _clock_of_day(ctx, consumed, words, lang, anchor):
+    """The hour, the minute and the days after the named day when ``words``, a part of the
+    day and a clock, are read with a weekday: "monday night at 2" is 2:00, one day after
+    monday (ruling 40 in ``docs/rulings.md``).
 
-    The night of a day (``named_by_day``) goes on into the next one: "monday night at
-    2" is Tuesday 02:00 (ruling 40 in ``docs/rulings.md``).
+    The weekday is the one of the rule, or any other when the rule has none.
     """
-    band = DAY_PARTS[_part_keys(spec)[word.text]]
-    night = band.crosses_midnight or band.start.hour <= 2 < band.end.hour
-    # de "Nacht um 10 Uhr" is no hour of the morning
-    if night and any(6 <= hour < 12 for hour in hours):
-        return None
-    small = [hour < 6 for hour in hours]
-    if (rec.freq == "DAILY" or not named_by_day or not any(small)
-            or not night and band.start.hour < 12):
+    said = " ".join(t.raw for t in words)
+    own = [t for t in ctx.tokens if t.index in consumed and t.text in ctx.weekdays]
+    others = sorted(ctx.weekdays, key=lambda name: (ctx.weekdays[name], -len(name), name))
+    for name, day in (*((t.raw, ctx.weekdays[t.text]) for t in own[-1:]),
+                      (others[0], ctx.weekdays[others[0]])):
+        got = reading.read(f"{name} {said}", lang, anchor, first=True)
+        if not got or got[0].remainder:
+            continue
+        span = got[0].span
+        if span.end - span.start == timedelta(minutes=1):
+            return span.start.hour, span.start.minute, (span.start.weekday() - day) % 7
+    return None
+
+
+def _on_later_days(rec, days):
+    """``rec`` with its weekdays ``days`` later, or None where no rule says it."""
+    if not any(days) or rec.freq in ("DAILY", "WEEKLY") and not rec.byday:
         return rec
-    if (rec.freq != "WEEKLY" or rec.interval != 1 or not all(small)
+    if (rec.freq != "WEEKLY" or rec.interval != 1 or len(set(days)) > 1
             or any(ordn is not None for ordn, _day in rec.byday)):
         return None
     return replace(rec, byday=tuple(sorted(
-        (None, (day + 1) % 7) for _ordn, day in rec.byday)))
+        (None, (day + days[0]) % 7) for _ordn, day in rec.byday)))
 
 
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
@@ -1971,45 +2057,75 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, part_of_day=None):
         tokens, ctx.spec.connectors.get("greeting", ()), consumed) for k in range(*run)}
     singular = _singular_parts(ctx)
 
+    today = ctx.spec.daypart_today_words
+    this = {word for word, shift in ctx.rel_markers.items() if shift == 0}
+    openers = {*this, *ctx.articles, *ctx.in_words, *ctx.of_words, *ctx.at_words}
+
+    def place(said, m):
+        """The clock ``m`` in the part of the day ``said``, as :func:`_clock_of_day`
+        gives it."""
+        clocked = tokens[slice(*m.span)]
+        if said[0].index != part_of_day or rec.byday:
+            return _clock_of_day(ctx, consumed, [*said, *clocked], lang, anchor)
+        spoken = (_spoken_clock([*said, *clocked], lang, anchor)
+                  or _spoken_clock([*clocked, said[0]], lang, anchor))
+        if spoken is None:
+            # es "mañana a las 7" is tomorrow, and "cada mañana a las 7" is 7:00
+            spoken = clock(m)[:2]
+            band = DAY_PARTS[dayparts[said[0].text]]
+            if not (spoken[0] < 12 and band.start.hour < band.end.hour <= 12):
+                return None
+        return *spoken, 0
+
     def part_before(m):
-        """The token range of a part of the day before the clock ``m``: "monday evening
-        at 8", es "lunes por la noche a las 8"."""
-        lo, hi = m.span
+        """The first token before the clock ``m`` that says its part of the day, the words
+        up to the clock, and the clock as :func:`_clock_of_day` gives it: "monday
+        evening at 8", es "lunes por la noche a las 8".  "tonight" names today, and is no
+        part of the day of the rule."""
+        stop, hi = m.span
+        # nl "'s avonds om 12 uur" is one clock with its part of the day
+        half = m.slots.get("MERIDIEM")
+        if half is not None and any(t.is_number for t in tokens[half.index + 1:hi]):
+            stop = half.index + 1
+        elif half is not None:
+            return None
+        lo = stop
         while lo and tokens[lo - 1].text in ctx.at_words:
             lo -= 1
         if (not lo or lo - 1 in consumed or tokens[lo].break_before
                 or singular[lo - 1].text not in dayparts or lo - 1 in greeted
-                or {"MERIDIEM", "LANDMARK"} & set(m.slots)):
+                or "LANDMARK" in m.slots):
             return None
         if lo - 1 == part_of_day:
-            return range(lo - 1, lo)
+            said = singular[lo - 1:stop]
+            return lo - 1, said, place(said, m)
         for start in range(max(0, lo - 3), lo):
-            if (not any(k in consumed or k > start and tokens[k].break_before
-                        for k in range(start, lo))
-                    and _spoken_clock(singular[start:hi], lang, anchor)):
-                return range(start, lo)
+            if any(k in consumed or tokens[k].text in today or tokens[k].text in this
+                   or k > start and tokens[k].break_before for k in range(start, lo)):
+                continue
+            # a word that opens the part of the day is read with it, or nothing is
+            if start and start - 1 not in consumed and tokens[start - 1].text in openers:
+                continue
+            said = (tokens if half else singular)[start:stop]
+            placed = (_clock_of_day(ctx, consumed, [*said, *tokens[stop:hi]], lang, anchor)
+                      if half else place(said, m))
+            if placed is not None:
+                return start, said, placed
         return None
 
-    def part_of_every(hi):
-        """The token range of the part of the day behind an "every" word that follows
-        the clock which ends at ``hi``: "at 8 every evening"."""
+    def part_of_every(m, hi):
+        """The same as :func:`part_before` for the part of the day behind an "every" word
+        that follows the clocks which end at ``hi``: "at 8 every evening"."""
         k = hi
         while k < n and k in consumed:
             k += 1
-        return range(k, k + 1) if hi < k == part_of_day else None
-
-    def in_part(words, m):
-        """The clock ``m`` in the part of the day ``words``."""
-        said = tokens[m.span[0]:m.span[1]]
-        spoken = (_spoken_clock([*words, *said], lang, anchor)
-                  or _spoken_clock([*said, *words], lang, anchor))
-        if spoken or words[-1].index != part_of_day:
-            return spoken
-        # es "mañana a las 7" is tomorrow, and "cada mañana a las 7" is 7:00
-        hour, minute, _end = clock(m)
-        band = DAY_PARTS[dayparts[words[-1].text]]
-        morning = band.start.hour < band.end.hour <= 12
-        return (hour, minute) if morning and hour < 12 else None
+        if not hi < k == part_of_day:
+            return None
+        lo = m.span[0]
+        while lo and tokens[lo - 1].text in ctx.at_words:
+            lo -= 1
+        said = [singular[k], *tokens[lo:m.span[0]]]
+        return k, said, place(said, m)
 
     for idx, m in enumerate(matches):
         first = clock(m)
@@ -2035,21 +2151,16 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, part_of_day=None):
             clocks.append(nxt)
         part = None
         if hi == clocks[-1].span[1]:
-            part = part_before(m) or part_of_every(hi)
+            part = part_before(m) or part_of_every(m, hi)
         if part:
-            words = singular[part.start:part.stop]
-            placed = [in_part(words, c) for c in clocks]
-            moved = None if None in placed else _in_part_of_day(
-                rec, part.start - 1 in consumed, words[-1],
-                [h for h, _minute in placed], ctx.spec)
+            start, said, placed = part
+            placed = [placed, *(place(said, c) for c in clocks[1:])]
+            moved = None if None in placed else _on_later_days(
+                rec, [days for _hour, _minute, days in placed])
             if moved is not None:
-                rec, lo = moved, min(lo, part.start)
-                consumed = consumed | set(part)
-                hours = [h for h, _minute in placed]
-                while lo and lo - 1 not in consumed and (
-                        tokens[lo - 1].text in ctx.articles
-                        or tokens[lo - 1].text in ctx.in_words):
-                    lo -= 1
+                rec, lo = moved, min(lo, start)
+                consumed = consumed | {start}
+                hours = [hour for hour, _minute, _days in placed]
         if len(set(minutes)) > 1:
             return None, consumed
         rec = _replace(rec, byhour=tuple(hours),
