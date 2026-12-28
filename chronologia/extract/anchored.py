@@ -958,28 +958,6 @@ def marker_names_a_reference(tokens, k: int, spec: LangSpec) -> bool:
                if words)
 
 
-def _ends_the_count(tokens, i: int, k: int, spec: LangSpec) -> bool:
-    """Whether the "next" or "last" at ``k`` closes a count of the day at ``i``:
-    "the weekend after next", in one clause.  In "the friday after next week"
-    and "the weekend after next monday" it belongs to the word behind it.  A
-    month with no day behind it can be a verb: "friday after next may work", and
-    a day with a number is a date: pt "na segunda depois da próxima dia 30".
-    """
-    if any(t.break_before for t in tokens[i + 1:k + 1]):
-        return False
-    if k + 1 == len(tokens) or tokens[k + 1].break_before:
-        return True
-    word = tokens[k + 1].text
-    numbered = k + 2 < len(tokens) and tokens[k + 2].is_number
-    if word in spec.months:
-        return not numbered
-    if numbered and spec.units.get(word) == "day":
-        return True
-    return not (word in spec.units or word in spec.singular_units
-                or word in spec.weekend_words
-                or marker_names_a_reference(tokens, k, spec))
-
-
 def _weekend_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
     """"the weekend after next": skip one weekend, take the following one."""
     after = spec.connectors.get("after", frozenset())
@@ -998,8 +976,7 @@ def _weekend_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 2
         while k < n and tokens[k].text in gap:
             k += 1
-        if k < n and tokens[k].text in nextw \
-                and _ends_the_count(tokens, i, k, spec):
+        if k < n and tokens[k].text in nextw:
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             match = Match("weekend_after_next", (start, k + 1), {})
             return match, Resolution(_weekend_span(anchor, spec, 2),
@@ -1034,8 +1011,10 @@ def _weekday_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 1 + an
         while k < n and tokens[k].text in gap:        # article/of gap before "next"
             k += 1
-        if k < n and tokens[k].text in nextw \
-                and _ends_the_count(tokens, i, k, spec):
+        # "the friday after next, monday is off"
+        ends = k + 1 < n and tokens[k + 1].break_before
+        if k < n and tokens[k].text in nextw and (
+                ends or not marker_names_a_reference(tokens, k, spec)):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             value = _nth_weekday(anchor, wd, 1, 1) + timedelta(days=7)
             match = Match("weekday_after_next", (start, k + 1), {})
@@ -1066,8 +1045,7 @@ def _weekend_before_last(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 2
         while k < n and tokens[k].text in gap:      # article/of gap before "last"
             k += 1
-        if k < n and tokens[k].text in lastw \
-                and _ends_the_count(tokens, i, k, spec):
+        if k < n and tokens[k].text in lastw:
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             match = Match("weekend_before_last", (start, k + 1), {})
             return match, Resolution(_weekend_span(anchor, spec, -2),
@@ -1198,10 +1176,28 @@ def apply_ordinal_count(
             or _nth_weekday_after_daymonth(tokens, spec, anchor))
 
 
+def _is_whole_idiom(tokens, match: Match, spec: LangSpec) -> bool:
+    """Whether "next" or "last" closes the idiom ``match``, "the weekend after
+    next".  In "the friday after next week" and "the weekend before last june"
+    it belongs to the word behind it, and that word is a mention.  A day with a
+    number is a date of its own: pt "na segunda depois da próxima dia 30"."""
+    lo, hi = match.span
+    if any(t.break_before for t in tokens[lo + 1:hi]):
+        return False
+    if hi == len(tokens) or tokens[hi].break_before:
+        return True
+    word = tokens[hi].text
+    if spec.units.get(word) == "day" and hi + 1 < len(tokens) \
+            and tokens[hi + 1].is_number:
+        return True
+    return not (word in spec.units or word in spec.singular_units
+                or word in spec.months or word in spec.weekend_words
+                or marker_names_a_reference(tokens, hi - 1, spec))
+
+
 def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
     """Each count from the anchor in ``tokens``, in no order: "3 fridays from
-    now".  "Friday after 5" is none, because the 5 can be an hour, nor is "the
-    weekend after next june we travel", because June can be a mention."""
+    now".  "Friday after 5" is none, because the 5 can be an hour."""
     out, at = [], 0
     while True:
         rest = tokens[at:]
@@ -1213,8 +1209,8 @@ def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
         for m, r in ordinal_counts(rest[:lo], spec, anchor) + [count]:
             if r is not None:
                 r = Resolution(r.value, tuple(i + at for i in r.consumed))
-            first, end = m.span[0] + at, m.span[1] + at
-            if not (m.construction.endswith("_after_next")
-                    and end < len(tokens) and tokens[end].text in spec.months):
-                out.append((Match(m.construction, (first, end), {}), r))
+            moved = Match(m.construction, (m.span[0] + at, m.span[1] + at), {})
+            if (not m.construction.endswith(("_after_next", "_before_last"))
+                    or _is_whole_idiom(tokens, moved, spec)):
+                out.append((moved, r))
         at += hi

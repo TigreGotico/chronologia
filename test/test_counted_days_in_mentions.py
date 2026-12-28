@@ -4,7 +4,7 @@ The days are counted from Monday 2026-06-01: the Fridays after it are 5, 12 and
 19 June, its own weekend is 6 and 7 June, and the Mondays before it are 25 and
 18 May.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -94,6 +94,9 @@ def test_an_hour_behind_after_moves_no_day(lang, text, day, hour):
     ("en", "the friday after next week", d(6, 8), d(6, 12)),
     ("en", "june 3, fridays from now on", d(6, 3), d(6, 19)),
     ("en", "the weekend after next june 5", d(6, 5), d(6, 20)),
+    ("en", "the weekend after next june we travel", datetime(2027, 6, 1), d(6, 20)),
+    ("en", "the weekend before last week", d(5, 25), d(5, 23)),
+    ("en", "the weekend before last june", datetime(2025, 6, 1), d(5, 23)),
     ("de", "das wochenende nach dem nächsten montag", d(6, 8), d(6, 20)),
     ("fr", "le week-end après le prochain lundi", d(6, 8), d(6, 20)),
     ("es", "el fin de semana después del próximo lunes", d(6, 8), d(6, 20)),
@@ -106,8 +109,6 @@ def test_next_belongs_to_the_word_behind_it(
               spans(extract_timespans(text, lang, anchor))]
     assert end_of_phrase in starts
     assert skipped not in starts
-    one, = spans([extract_timespan(text, lang, anchor)])
-    assert one[0] != skipped
 
 
 @pytest.mark.parametrize("hour", [9, 14, 22])
@@ -131,3 +132,28 @@ def test_next_in_front_of_a_verb_that_is_a_month(hour):
     assert spans([extract_timespan(text, "en", anchor)]) \
         == spans(extract_timespans(text, "en", anchor)) \
         == [(d(6, 12), d(6, 13))]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,day", [
+    ("en", "the weekend after next week", d(6, 20)),
+    ("en", "the weekend after next weekend", d(6, 20)),
+    ("en", "the weekend before last week", d(5, 23)),
+    ("en", "the weekend before last weekend", d(5, 23)),
+    ("en", "the weekend before last monday", d(5, 23)),
+    ("en", "the weekend before last friday", d(5, 23)),
+    ("de", "das wochenende nach der nächsten woche", d(6, 20)),
+    ("de", "das wochenende vor letzter woche", d(5, 23)),
+    ("es", "el fin de semana después de la próxima semana", d(6, 20)),
+    ("pt", "o fim de semana depois da próxima semana", d(6, 20)),
+    ("it", "il weekend dopo la prossima settimana", d(6, 20)),
+])
+def test_the_single_reading_counts_from_the_week(lang, text, day, hour):
+    one = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert spans([one]) == [(day, day + timedelta(days=2))]
+
+
+@pytest.mark.parametrize("anchor", [datetime(2026, 6, 6, 9), datetime(2026, 6, 7, 9)])
+def test_the_friday_after_next_week_said_on_a_weekend(anchor):
+    one = extract_timespan("the friday after next week", "en", anchor)
+    assert spans([one]) == [(d(6, 19), d(6, 20))]
