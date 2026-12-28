@@ -6015,6 +6015,23 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and tokens[i - 1].text in _of
                 and tokens[i - 2].text in _length_nouns)
 
+    _from_words = {w for s in spec.connectors.get("from", ())
+                   for w in s.split()}
+    _end_words = {w for key in ("to", "until")
+                  for w in spec.connectors.get(key, ())}
+
+    def _opens_at(day, clk):
+        # nl "vanavond vanaf 20 uur": "from" between a day and its clock.  With
+        # a "to" on either side of the clock it is a range that has no reading
+        start, end = clk.span
+        return (clk.construction == "clock_time" and day.span[1] < start
+                and all(tokens[i].text in _from_words | _glue
+                        for i in range(day.span[1], start))
+                and not any(tokens[i].break_before
+                            for i in range(day.span[1], start + 1))
+                and _end_words.isdisjoint(
+                    t.text for t in tokens[day.span[1]:end + 1]))
+
     def _adjacent(a, b):
         if _is_length(a) or _is_length(b):
             return False
@@ -6025,7 +6042,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         # between the day and its clock.
         if gap == [lo[1]] and tokens[lo[1] - 1].text.endswith(_POSSESSIVE):
             return True
-        return not gap
+        return not gap or _opens_at(a, b)
 
     def _beside(lo, hi, keys=()):
         """``hi`` follows ``lo`` in one clause, with only the words of the
@@ -6151,7 +6168,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         """
         (lo, hi) = sorted((a.span, b.span))
         glue = {i for i in range(lo[1], hi[0])
-                if i not in _covered and tokens[i].text in _glue}
+                if i not in _covered
+                and tokens[i].text in _glue | _from_words}
         if not _adjacent(a, b):
             # a fronted pair leaves the words of its clause in the remainder
             glue = set()

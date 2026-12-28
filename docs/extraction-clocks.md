@@ -29,6 +29,8 @@ A part of the day after a digit clock joins the clock as it joins a spoken hour:
 
 A part of the day further on in the clause joins the clock too: "see you at 8 in the cinema tonight" is 20:00 today, and "we meet at 9 in the pub on friday evening" is 21:00 on Friday. The clock needs its own mark, such as "at" or "o'clock", and no am/pm word. The part of the day must hold the hour. The two stay apart when a comma, "and", "or", a conjunction or another date stands between them: "wake me at 8 and we leave tonight" keeps 08:00. A part of the day that describes a thing in the same clause is not told apart, so "wake me at 8 to pack for the trip tonight" is 20:00 ([#2391](https://github.com/TigreGotico/chronologia/issues/2391)).
 
+The word for "from" joins a day or a part of the day to the clock behind it: Dutch "vanavond vanaf 20 uur" is 20:00 today, and German "freitag ab 20 uhr" is 20:00 on Friday. The hour must be a clock with no help from that word, so English "tonight from 8" keeps the whole night ([#2402](https://github.com/TigreGotico/chronologia/issues/2402)).
+
 ```python
 from datetime import datetime
 from chronologia import extract_timespan
