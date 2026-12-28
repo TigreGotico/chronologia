@@ -1523,13 +1523,94 @@ def _phrases(tokens):
             for j in range(i + 1, min(i + 3, len(words)) + 1)}
 
 
+def _plain_words(text):
+    """The words of ``text`` in lower case, with no accents."""
+    bare = (c for c in unicodedata.normalize("NFD", text.lower())
+            if not unicodedata.combining(c))
+    return re.findall(r"\w+", "".join(bare))
+
+
+def _says_part_of_day(text, spec):
+    """Whether ``text`` holds a trace of a word for a part of the day or for
+    midnight, also inside a word or with an ending: "nightly", de
+    "freitagnacht", cs "každou noc".  A named day is no trace: es "mañana"."""
+    midnights = [w for w, minute in spec.clock_landmarks.items() if minute != 720]
+    phrases = {tuple(_plain_words(phrase))
+               for phrase in (*spec.dayparts, *spec.meridiems, *spec.tonight_words,
+                              *spec.daypart_today_words, *midnights)}
+    said = _plain_words(text)
+    days = {" ".join(_plain_words(day)) for day in spec.named_days}
+    for phrase in phrases:
+        name = max(phrase, key=len)
+        if len(name) == 1:  # "a.m."
+            if f" {' '.join(phrase)} " in f" {' '.join(said)} ":
+                return True
+            continue
+        stem = name[:-2] if len(name) > 5 else name[:-1]
+        for word in said:
+            if word not in days and (
+                    word == name or len(stem) > 2 and stem in word
+                    or len(word) > 2 and name.startswith(word)
+                    and len(name) - len(word) < 3):
+                return True
+    return False
+
+
+_WRITTEN_12 = re.compile(r"12[:.][0-5]\d")
+_WRITTEN_1_TO_11 = re.compile(r"([1-9]|1[01])[:.][0-5]\d")
+
+
+def _write_clock(tokens, i, clock, spec):
+    """Put ``clock`` in the list ``tokens`` for the hour at ``i`` and its hour
+    word."""
+    behind = i + 1 < len(tokens) and tokens[i + 1].text \
+        in spec.connectors.get("oclock", ())
+    tokens[i:i + 1 + behind] = [replace(
+        tokens[i], text=clock, raw=clock, is_number=False, value=None,
+        mention=None, spelled="", char_end=tokens[i + behind].char_end)]
+
+
+def _from_noon(text, tokens, engine, anchor, scale_mode, got):
+    """The range ``got``, or its reading from noon where a bare 12 begins it, a
+    bare hour from 1 to 11 ends it, and ``text`` names no part of the day:
+    "from 12 to 1".  "12h" and "02:00" are on the 24-hour clock."""
+    if got is None or got[3] is None or got[4] is None:
+        return got
+    start, end = got[3].span.start, got[4].span.start
+    if start.hour not in (0, 12) or not 0 < end.hour < 12:
+        return got
+    spec = engine.spec
+    folded = fold_tokens(tuple(tokens), spec, text)
+
+    def hour_in(bound, hour, written):
+        return next((i for i, t in enumerate(folded)
+                     if any(lo <= t.char_start < hi for lo, hi in bound.pieces)
+                     and (t.is_number and t.value == hour
+                          or spec.clock_landmarks.get(t.text) == hour * 60
+                          or written.fullmatch(text[t.char_start:t.char_end]))),
+                    None)
+    first = hour_in(got[3], 12, _WRITTEN_12)
+    last = hour_in(got[4], end.hour, _WRITTEN_1_TO_11)
+    if first is None or last is None or _says_part_of_day(text, spec):
+        return got
+    later = list(folded)
+    # the end first: a clock takes the hour word behind it, "12 heures"
+    for i, hour, bound in (last, end.hour + 12, end), (first, 12, start):
+        minute = 0 if folded[i].is_number else bound.minute
+        _write_clock(later, i, f"{hour}:{minute:02d}", spec)
+    noon = _extract_plain_range(text, tuple(later), engine, anchor, scale_mode)
+    return noon if noon is not None and noon[1] == got[1] \
+        and noon[0].start.hour == 12 \
+        and noon[0].end.hour == got[0].end.hour + 12 else got
+
+
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
-        return plain
+        return _from_noon(text, tokens, engine, anchor, scale_mode, plain)
     if plain is None or plain[0] != got[0]:
         return got
     return min(plain, got, key=lambda read: len(read[1]))
