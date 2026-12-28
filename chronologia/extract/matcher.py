@@ -68,6 +68,21 @@ def _calendar_for_surface(spec: LangSpec, surface: str):
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
+def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
+    """Whether a number is said as an hour: uk "шостої" agrees with "година",
+    and "шостого" ranks a day."""
+    # "дев'яту" is two tokens, so only its mention has the word
+    said = token.spelled or (token.mention.text if token.mention else "")
+    return said.lower().endswith(tuple(spec.hour_endings))
+
+
+def ranks_day(token: Token, spec: LangSpec) -> bool:
+    """Whether a number is the rank of a day, "третьего", and not an hour."""
+    # numtag does not mark be "трэцяга" as an ordinal
+    return ((token.ordinal or token.spelled.lower() in spec.unread_days)
+            and not is_ordinal_hour(token, spec))
+
+
 @dataclass(frozen=True)
 class MatchCandidate:
     match: Match
@@ -1564,6 +1579,12 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
+                    # be "3 дня" is 15:00, and "трэцяга дня" the third day
+                    if (name == "scoped_ordinal" and "SCOPE_UNIT" in slots
+                            and self.spec.counted_meridiems
+                            and slots["SCOPE_UNIT"].text in self.spec.meridiems
+                            and not slots["ORD"].ordinal):
+                        continue
                     # "június 5-én, pénteken" is a date and its weekday; "június
                     # első péntekje" counts Fridays.  The number is the day after a
                     # comma, when it is no ordinal, and above the five weeks that a
@@ -1682,6 +1703,9 @@ class ConstructionMatcher:
                             _dated_at = (tokens[_hi].dated_clock
                                          and not slots["HOUR"].ordinal)
                             _hi -= 1
+                        # ru "1 июля 10 утра до 6 вечера"
+                        _dated_at |= ("MERIDIEM" in slots
+                                      and bool(self.spec.counted_meridiems))
                         if (_hi >= 0 and tokens[_hi].text in self.spec.months
                                 and not (_dated_at
                                          and self._has_day(tokens, _hi))):
@@ -1849,9 +1873,7 @@ class ConstructionMatcher:
         if start and (tokens[start - 1].text in spec.clock_fractions
                       or spec.units.get(tokens[start - 1].text) == "minute"):
             return False
-        # "дев'яту" is two tokens, so only its mention has the word
-        said = token.spelled or (token.mention.text if token.mention else "")
-        if said.lower().endswith(tuple(spec.hour_endings)):
+        if is_ordinal_hour(token, spec):
             return True
         # "на 3 дня" is three days; "к 3 дня" is 15:00, "к 3 дням" is days
         return not token.ordinal and not (

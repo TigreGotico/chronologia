@@ -46,6 +46,7 @@
         "CLOCK oclock MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?",
         "at HOUR MERIDIEM? ZONE?",
+        "HOUR MERIDIEM ZONE?",
         "na HOUR MERIDIEM ZONE?",
         "by HOUR MERIDIEM ZONE?",
         "hour_approx HOUR MERIDIEM ZONE?",
