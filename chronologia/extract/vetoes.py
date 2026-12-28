@@ -252,17 +252,21 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         cs = tokens[i].char_start
         ce = None
         surface = text[tokens[i].char_start:tokens[i].char_end].lower()
-        dated = not (counted or (day_winner and surface in ordinal_things))
+        dated = not (counted or day_winner)
+        parts = set(engine.spec.months)
+        if surface not in ordinal_things:
+            parts |= engine.spec.units.keys() | engine.spec.singular_units.keys()
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
             ce = t.char_end
             if t.index > tokens[j].index:
-                dated = dated or t.is_number or t.text in engine.spec.months
+                dated = dated or t.is_number or t.text in parts
         # A counted offset takes no day of a month, and neither does a named
-        # day or a weekday beside a listed ordinal, so only a fragment that
-        # names a month or a number is a lost day: "dentro de dos días ... el
-        # cuarto de huéspedes", "amanhã ... o primeiro da fila" keep the date.
+        # day or a weekday, so only a fragment that names a month, a unit or a
+        # number is a lost day: "dentro de dos días ... el cuarto de
+        # huéspedes", ar "الجمعة بعد 5 من فضلك" (please) keep the date.  A
+        # listed ordinal can be a thing beside a unit: "o primeiro do mês".
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
