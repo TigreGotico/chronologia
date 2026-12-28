@@ -161,6 +161,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A number from one to nine behind an hour is the minute, unless the noun behind it is in `marker_counted_dose.voc` or `marker_counted_noun.voc`. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 10 Uhr zwei Briefe schreiben` gives 2026-09-26 10:02 to 2026-09-26 10:03 and `Briefe schreiben` left over. [#2275](https://github.com/TigreGotico/chronologia/issues/2275)
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 8.15` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 
