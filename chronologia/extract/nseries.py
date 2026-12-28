@@ -1108,8 +1108,16 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     spec = engine.spec
 
+    counts = ordinal_counts(tokens, spec, anchor)
+
+    def crosses_a_count(match):
+        """"the friday after next, monday is off": no "next monday"."""
+        return any(count.span[0] < match.span[0] < count.span[1] < match.span[1]
+                   for count, _ in counts)
+
     def veto(match):
-        return (_refused_reason_veto(tokens, match, spec)
+        return (crosses_a_count(match)
+                or _refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec))
 
     scored = list(score_candidates(
@@ -1119,7 +1127,6 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     scored.sort(key=lambda sc: sc.match.span[0])
     resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
-    counts = ordinal_counts(tokens, spec, anchor)
     if counts:
         counted = {i for match, _ in counts for i in range(*match.span)}
         resolved = [pair for pair in resolved

@@ -82,3 +82,52 @@ def test_an_hour_behind_after_moves_no_day(lang, text, day, hour):
     """extract_timespan reads the 5 as a day of the month."""
     found = spans(extract_timespans(text, lang, datetime(2026, 6, 1, hour)))
     assert (d(6, day), d(6, day + 1)) in found
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,end_of_phrase,skipped", [
+    ("en", "the weekend after next monday", d(6, 8), d(6, 20)),
+    ("en", "the weekend after next week", d(6, 8), d(6, 20)),
+    ("en", "the weekend after next month", d(7, 1), d(6, 20)),
+    ("en", "the weekend after next friday we travel", d(6, 5), d(6, 20)),
+    ("en", "friday after next month", d(7, 1), d(6, 12)),
+    ("en", "the friday after next week", d(6, 8), d(6, 12)),
+    ("en", "june 3, fridays from now on", d(6, 3), d(6, 19)),
+    ("en", "the weekend after next june 5", d(6, 5), d(6, 20)),
+    ("de", "das wochenende nach dem nächsten montag", d(6, 8), d(6, 20)),
+    ("fr", "le week-end après le prochain lundi", d(6, 8), d(6, 20)),
+    ("es", "el fin de semana después del próximo lunes", d(6, 8), d(6, 20)),
+    ("es", "el viernes después de la próxima semana", d(6, 8), d(6, 12)),
+])
+def test_next_belongs_to_the_word_behind_it(
+        lang, text, end_of_phrase, skipped, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    starts = [first for first, _last in
+              spans(extract_timespans(text, lang, anchor))]
+    assert end_of_phrase in starts
+    assert skipped not in starts
+    one, = spans([extract_timespan(text, lang, anchor)])
+    assert one[0] != skipped
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+def test_a_count_stops_at_a_comma(hour):
+    one = extract_timespan("june 3, fridays from now on", "en",
+                           datetime(2026, 6, 1, hour))
+    assert spans([one]) == [(d(6, 3), d(6, 4))]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+def test_a_match_does_not_cross_the_end_of_a_count(hour):
+    """No "next monday" over the comma."""
+    mentions = extract_timespans("the friday after next, monday is off", "en",
+                                 datetime(2026, 6, 1, hour))
+    assert [first for first, _last in spans(mentions)] == [d(6, 12), d(6, 1)]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+def test_next_in_front_of_a_verb_that_is_a_month(hour):
+    text, anchor = "friday after next may work for me", datetime(2026, 6, 1, hour)
+    assert spans([extract_timespan(text, "en", anchor)]) \
+        == spans(extract_timespans(text, "en", anchor)) \
+        == [(d(6, 12), d(6, 13))]

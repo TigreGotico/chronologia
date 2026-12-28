@@ -923,6 +923,9 @@ def _count_weekday(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
                 if p >= len(tokens) or tokens[p].text not in fut:
                     continue
                 sign, start, end = 1, i, p + 1
+        # "june 3, fridays from now on"
+        if any(t.break_before for t in tokens[start + 1:end]):
+            continue
         return _counted("weekday_count", start, end, lambda: _day_span(
             _nth_weekday(anchor, wd, int(t.value), sign)))
     return None
@@ -955,6 +958,24 @@ def marker_names_a_reference(tokens, k: int, spec: LangSpec) -> bool:
                if words)
 
 
+def _ends_the_count(tokens, i: int, k: int, spec: LangSpec) -> bool:
+    """Whether the "next" or "last" at ``k`` closes a count of the day at ``i``:
+    "the weekend after next", in one clause.  In "the friday after next week"
+    and "the weekend after next monday" it belongs to the word behind it.  A
+    month with no day behind it can be a verb: "friday after next may work".
+    """
+    if any(t.break_before for t in tokens[i + 1:k + 1]):
+        return False
+    if k + 1 == len(tokens) or tokens[k + 1].break_before:
+        return True
+    word = tokens[k + 1].text
+    if word in spec.months:
+        return k + 2 == len(tokens) or not tokens[k + 2].is_number
+    return not (word in spec.units or word in spec.singular_units
+                or word in spec.weekend_words
+                or marker_names_a_reference(tokens, k, spec))
+
+
 def _weekend_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
     """"the weekend after next": skip one weekend, take the following one."""
     after = spec.connectors.get("after", frozenset())
@@ -973,7 +994,8 @@ def _weekend_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 2
         while k < n and tokens[k].text in gap:
             k += 1
-        if k < n and tokens[k].text in nextw:
+        if k < n and tokens[k].text in nextw \
+                and _ends_the_count(tokens, i, k, spec):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             match = Match("weekend_after_next", (start, k + 1), {})
             return match, Resolution(_weekend_span(anchor, spec, 2),
@@ -1009,7 +1031,7 @@ def _weekday_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         while k < n and tokens[k].text in gap:        # article/of gap before "next"
             k += 1
         if k < n and tokens[k].text in nextw \
-                and not marker_names_a_reference(tokens, k, spec):
+                and _ends_the_count(tokens, i, k, spec):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             value = _nth_weekday(anchor, wd, 1, 1) + timedelta(days=7)
             match = Match("weekday_after_next", (start, k + 1), {})
@@ -1040,7 +1062,8 @@ def _weekend_before_last(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 2
         while k < n and tokens[k].text in gap:      # article/of gap before "last"
             k += 1
-        if k < n and tokens[k].text in lastw:
+        if k < n and tokens[k].text in lastw \
+                and _ends_the_count(tokens, i, k, spec):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             match = Match("weekend_before_last", (start, k + 1), {})
             return match, Resolution(_weekend_span(anchor, spec, -2),
@@ -1173,7 +1196,8 @@ def apply_ordinal_count(
 
 def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
     """Each count from the anchor in ``tokens``, in no order: "3 fridays from
-    now", but not "friday after 5", where the 5 can be an hour."""
+    now".  "Friday after 5" is none, because the 5 can be an hour, nor is "the
+    weekend after next june we travel", because June can be a mention."""
     out, at = [], 0
     while True:
         rest = tokens[at:]
@@ -1185,6 +1209,8 @@ def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
         for m, r in ordinal_counts(rest[:lo], spec, anchor) + [count]:
             if r is not None:
                 r = Resolution(r.value, tuple(i + at for i in r.consumed))
-            out.append((Match(m.construction,
-                              (m.span[0] + at, m.span[1] + at), {}), r))
+            first, end = m.span[0] + at, m.span[1] + at
+            if not (m.construction.endswith("_after_next")
+                    and end < len(tokens) and tokens[end].text in spec.months):
+                out.append((Match(m.construction, (first, end), {}), r))
         at += hi
