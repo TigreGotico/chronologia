@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.48a1](https://github.com/TigreGotico/chronologia/tree/0.84.48a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.47a1...0.84.48a1)
+
+**Merged pull requests:**
+
+- fix: read "from 12 to 1" from noon [\#2294](https://github.com/TigreGotico/chronologia/pull/2294) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.47a1](https://github.com/TigreGotico/chronologia/tree/0.84.47a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.46a1...0.84.47a1)
@@ -649,10 +657,6 @@
 ## [0.76.0a1](https://github.com/TigreGotico/chronologia/tree/0.76.0a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.3a1...0.76.0a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): Persian, Hebrew, Azerbaijani and West Frisian writers [\#1994](https://github.com/TigreGotico/chronologia/pull/1994) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.75.3a1](https://github.com/TigreGotico/chronologia/tree/0.75.3a1) (2026-12-25)
 
