@@ -8,7 +8,8 @@ from typing import Optional
 
 from chronologia.extract.matcher import (follows_place_noun, is_date_part,
                                          ranks_day)
-from chronologia.extract.anchored import _phrases, marker_names_a_reference
+from chronologia.extract.anchored import (_is_ordinal_surface, _phrases,
+                                          marker_names_a_reference)
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
 
@@ -211,6 +212,8 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
     from chronologia.extract.timespan import extract_timespan
     ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
+    places = {w for key in ("in", "at", "on", "during")
+              for w in engine.spec.connectors.get(key, ())}
     starts = None
     for i in range(len(tokens) - 1):
         if not (tokens[i].index not in consumed and tokens[i].is_number):
@@ -252,17 +255,27 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         cs = tokens[i].char_start
         ce = None
         surface = text[tokens[i].char_start:tokens[i].char_end].lower()
-        dated = not (counted or (day_winner and surface in ordinal_things))
+        listed = surface in ordinal_things
+        # beside a named day, a plain number and "of" open a counted group
+        plain = (tokens[j].text not in places
+                 and not _is_ordinal_surface(tokens[i]))
+        dated = not (counted or day_winner and (listed or plain))
+        parts = set(engine.spec.months)
+        if not (listed or counted):
+            parts |= (engine.spec.units.keys() | engine.spec.singular_units.keys()
+                      | engine.spec.meridiems.keys() | engine.spec.dayparts.keys())
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
             ce = t.char_end
             if t.index > tokens[j].index:
-                dated = dated or t.is_number or t.text in engine.spec.months
-        # A counted offset takes no day of a month, and neither does a named
-        # day or a weekday beside a listed ordinal, so only a fragment that
-        # names a month or a number is a lost day: "dentro de dos días ... el
-        # cuarto de huéspedes", "amanhã ... o primeiro da fila" keep the date.
+                dated = dated or t.is_number or t.text in parts
+        # A counted offset ("dentro de dos días ... el cuarto de huéspedes")
+        # and a counted group (ar "الجمعة بعد 5 من فضلك", please) lose no day,
+        # unless a date word or a number follows.  "friday the 12th of
+        # septemer" is a date, and in cs "od tří do pěti v knihovně" the "v" is
+        # also "in": the number is an hour before a place.  A listed ordinal
+        # can be a thing beside a unit: "o primeiro do mês".
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
