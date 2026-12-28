@@ -3,7 +3,7 @@
 Expected values are counted by hand from Monday 1 June 2026: 5 June is the
 Friday, 6 June the Saturday.
 """
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -112,3 +112,45 @@ def test_a_length_goes_before_the_hours_of_a_rule():
     event = extract_event("yoga every friday from 7 to 9 pm for 30 minutes",
                           "en", _june(1))
     assert _span(event) == (_june(5, 19), _june(5, 19, 30))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("en", "lunch every friday from 12 to 1", (12, 0), (13, 1)),
+    ("en", "lunch every friday between 12 and 1", (12, 0), (13, 1)),
+    ("en", "lunch from 12 to 1 on fridays", (12, 0), (13, 1)),
+    ("en", "class every friday from 12 to 5", (12, 0), (17, 1)),
+    ("en", "lunch every friday from 12:30 to 1:30", (12, 30), (13, 31)),
+    ("de", "mittagessen jeden freitag von 12 bis 1 uhr", (12, 0), (13, 1)),
+    ("nl", "lunch elke vrijdag van 12 tot 1 uur", (12, 0), (13, 1)),
+    ("es", "comida cada viernes de 12 a 2", (12, 0), (14, 1)),
+    ("it", "pranzo ogni venerdì dalle 12 alle 2", (12, 0), (14, 1)),
+    ("en", "shift every friday from 12 to 8 am", (0, 0), (8, 1)),
+])
+def test_a_rule_from_twelve(lang, text, start, end, hour):
+    anchor = _june(1, hour, 30)
+    rule = extract_recurrence(text, lang, anchor).recurrence
+    assert rule.byhour == (start[0],)
+    assert _span(extract_event(text, lang, anchor)) == (
+        _june(5, *start), _june(5, *end))
+
+
+@pytest.mark.parametrize("text,length", [
+    ("yoga vrijdag om 9 uur voor een uur en zaterdag om 10 uur voor twee uur", 1),
+    ("yoga vrijdag om 9 uur voor twee uur en zaterdag om 10 uur voor een uur", 2),
+])
+def test_dutch_voor_before_each_length(text, length):
+    assert _span(extract_event(text, "nl", _june(1, 9, 30))) == (
+        _june(5, 9), _june(5, 9 + length))
+
+
+@pytest.mark.parametrize("text", ["every day", "every friday"])
+def test_a_rule_with_no_hours_takes_a_date_as_anchor(text):
+    assert extract_event(text, "en", date(2026, 6, 1)).recurrence is not None
+
+
+@pytest.mark.xfail(strict=True, reason="#2329")
+def test_a_count_behind_a_rule_is_no_range_of_hours():
+    rule = extract_recurrence("every tuesday from 5 to 10 people come", "en",
+                              _june(1)).recurrence
+    assert rule.byhour == ()
