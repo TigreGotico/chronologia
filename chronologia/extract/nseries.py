@@ -2237,6 +2237,17 @@ def _singular_parts(ctx):
             else t for t in ctx.tokens]
 
 
+def _is_count(ctx, clock):
+    """Whether the number of ``clock`` counts the next word: tr "her akşam bir film" is
+    "one film every evening".  A number word is an hour with "at", a clock word or the
+    ending of an hour (tr "yedide"), and never behind a comma."""
+    lo, hi = clock.span
+    word = ctx.tokens[hi - 1].spelled
+    return (any(t.break_before for t in ctx.tokens[lo + 1:hi])
+            or set(clock.slots) == {"MERIDIEM", "HOUR"} and hi - lo == 2
+            and bool(word) and not word.endswith(tuple(ctx.spec.hour_endings)))
+
+
 def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
                  part_of_day=None):
     """Fold a trailing clock ("at 9", "at 9:30", "at noon") -- or a
@@ -2259,6 +2270,8 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
          # ru "каждую неделю по 2 дня" is two days each week
          and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
+    if part_of_day is not None:
+        matches = [m for m in matches if not _is_count(ctx, m)]
     if matches and rec.byhour:
         return None, consumed
     dayparts = _part_keys(ctx.spec)

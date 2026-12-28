@@ -44,9 +44,18 @@ def rule(text, lang):
     ("hver morgen klokken syv", "nb", 7),
     ("hver morgen klokken syv", "da", 7),
     ("cada matí a les 7", "ca", 7),
+    ("cada nit a les 10", "ca", 22),
     ("cada mañá ás 7", "gl", 7),
     ("každé ráno v 7", "cs", 7),
     ("minden reggel 7-kor", "hu", 7),
+    ("minden reggel hétkor", "hu", 7),
+    ("minden reggel hét órakor", "hu", 7),
+    ("her sabah saat yedi", "tr", 7),
+    ("her sabah yedide", "tr", 7),
+    ("her akşam 8", "tr", 20),
+    ("every morning seven o'clock", "en", 7),
+    ("jeden Morgen sieben Uhr", "de", 7),
+    ("каждое утро семь часов", "ru", 7),
     ("κάθε πρωί στις 7", "el", 7),
 ])
 def test_a_part_of_every_day(text, lang, hour):
@@ -84,6 +93,8 @@ def test_a_clock_with_its_own_half_of_the_day(text, lang, hour):
      ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "wake me up")),
     ("every morning at 7 until friday",
      ("FREQ=DAILY;UNTIL=20170630T070000;BYHOUR=7", "")),
+    ("every morning at 7 until the end of june",
+     ("FREQ=DAILY;UNTIL=20170630T070000;BYHOUR=7", "")),
     ("every morning on weekdays at 7",
      ("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=7", "every morning")),
     ("mornings at 8", ("FREQ=DAILY;BYHOUR=8", "")),
@@ -112,6 +123,12 @@ def test_a_rule_with_more_words(text, expected):
     ("every night until tonight at 8", "en"),
     ("i swim every morning, at 8 i eat", "en"),
     ("two mornings at 8", "en"),
+    # a number word with no "at" and no clock word counts the next word
+    ("her akşam bir film izlerim", "tr"),
+    ("her sabah iki yumurta yerim", "tr"),
+    ("Her akşam, bir bülbül bizim için şarkı söyledi.", "tr"),
+    ("minden este egy film", "hu"),
+    ("minden reggel két tojás", "hu"),
     ("mornings and evenings at 8", "en"),
     ("mornings or evenings at 8", "en"),
     # the adverb opens the text or stands behind one weekday
@@ -133,7 +150,7 @@ def test_no_rule(text, lang):
     assert rule(text, lang) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#2337: ca \"nit\" before a clock puts the "
+@pytest.mark.xfail(strict=True, reason="#2337: a night word before a clock puts the "
                                        "hours 1 to 5 in the afternoon")
 def test_the_small_hours_of_a_catalan_night():
     assert rule("cada nit a les 2", "ca") == ("FREQ=DAILY;BYHOUR=2", "")
