@@ -317,7 +317,6 @@ def test_the_ending_of_the_hour(lang, text):
         == (datetime(2017, 6, 27, 13), datetime(2017, 6, 27, 15, 1), "")
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "2326")
 @pytest.mark.parametrize("lang,text", [
     ("ru", "завтра с 9 утра до 6 вечера, в пятницу с 10 утра до 3 дня"),
     ("uk", "завтра з 9 ранку до 6 вечора, у п'ятницю з 10 ранку до 3 дня"),
