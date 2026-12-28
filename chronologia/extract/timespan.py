@@ -1581,7 +1581,7 @@ def _write_clock(tokens, i, clock, spec):
 def _from_noon(text, tokens, engine, anchor, scale_mode, got):
     """The range ``got``, or its reading from noon where a bare 12 begins it, a
     bare hour from 1 to 11 ends it, and ``text`` names no part of the day:
-    "from 12 to 1".  "12h" and "02:00" are on the 24-hour clock."""
+    "from 12 to 1".  "12h", "02:00" and "03" are on the 24-hour clock."""
     if got is None or got[3] is None or got[4] is None:
         return got
     start, end = got[3].span.start, got[4].span.start
@@ -1594,6 +1594,7 @@ def _from_noon(text, tokens, engine, anchor, scale_mode, got):
         return next((i for i, t in enumerate(folded)
                      if any(lo <= t.char_start < hi for lo, hi in bound.pieces)
                      and (t.is_number and t.value == hour
+                          and text[t.char_start] != "0"
                           or spec.clock_landmarks.get(t.text) == hour * 60
                           or written.fullmatch(text[t.char_start:t.char_end]))),
                     None)
@@ -1612,10 +1613,50 @@ def _from_noon(text, tokens, engine, anchor, scale_mode, got):
         and noon[0].end.hour == got[0].end.hour + 12 else got
 
 
+def _from_morning(text, tokens, engine, anchor, scale_mode, got):
+    """The range ``got``, or its reading from the morning where an afternoon
+    word behind it gave its half of the day to a start later than the end: nl
+    "van 9 tot 5 uur 's middags" is 9:00 to 17:00, not 21:00 to 17:00."""
+    if got is None or got[3] is None or got[4] is None:
+        return got
+    start, end = got[3].span.start.hour, got[4].span.start.hour
+    if not 18 <= start < 24 or not 13 <= end <= 18 or start <= end:
+        return got
+    spec = engine.spec
+    folded = list(fold_tokens(tuple(tokens), spec, text))
+    left, right = ([i for i, t in enumerate(folded)
+                    if any(lo <= t.char_start < hi for lo, hi in bound.pieces)]
+                   for bound in got[3:5])
+
+    def halves(bound):
+        return [folded[i].text for i in bound
+                if folded[i].text in spec.meridiems or folded[i].text in spec.dayparts]
+
+    def bare(bound, hour):
+        return next((i for i in bound if folded[i].is_number
+                     and folded[i].value == hour), None)
+    first = bare(left, start - 12)
+    if first is None or bare(right, end - 12) is None or halves(left) \
+            or not halves(right) or any(evening_or_night_word(spec, word)
+                                        for word in halves(right)):
+        return got
+    before = f" {' '.join(_plain_words(text[:folded[first].char_start]))} "
+    if any(evening_or_night_word(spec, word)
+           and f" {' '.join(_plain_words(word))} " in before
+           for word in (*spec.dayparts, *spec.meridiems)):
+        return got
+    _write_clock(folded, first, f"{start - 12}:00", spec)
+    early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
+    return early if early is not None and early[1] == got[1] \
+        and early[0].start.hour == start - 12 \
+        and early[0].end.hour == got[0].end.hour else got
+
+
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
+    plain = _from_morning(text, tokens, engine, anchor, scale_mode, plain)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
         return _from_noon(text, tokens, engine, anchor, scale_mode, plain)
