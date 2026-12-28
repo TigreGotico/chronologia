@@ -110,3 +110,29 @@ def test_an_evening_word_in_front_keeps_the_evening(lang, text, start, end, rest
 ])
 def test_another_word_in_front(lang, text, rest):
     assert _read(lang, text, (9, 0)) == (_june(1, 9), _june(1, 17, 1), rest)
+
+
+@pytest.mark.parametrize("clock", ANCHORS)
+@pytest.mark.parametrize("lang", AFTERNOON)
+def test_the_end_is_at_noon(lang, clock):
+    day = 1 if clock == (9, 0) else 2
+    assert _read(lang, AFTERNOON[lang].format(9, 12), clock) == (
+        _june(day, 9), _june(day, 12, 1), "")
+
+
+@pytest.mark.parametrize("text,start,end", [
+    ("van 9 tot 12 uur 's avonds", _june(1, 21), _june(2, 0, 1)),
+    ("van 9 tot 12 uur 's nachts", _june(1, 21), _june(2, 0, 1)),
+    ("van 11 tot 12 uur", _june(1, 11), _june(1, 12, 1)),
+])
+def test_twelve_with_no_afternoon_word(text, start, end):
+    assert _read("nl", text, (9, 0)) == (start, end, "")
+
+
+@pytest.mark.parametrize("clock", ANCHORS)
+@pytest.mark.parametrize("front", [
+    "de winkel is open van", "elke werkdag van", "op werkdagen van", "ik werk van"])
+def test_words_in_front_of_dutch_hours(front, clock):
+    day = 1 if clock == (9, 0) else 2
+    assert _read("nl", f"{front} 9 tot 5 uur 's middags", clock) == (
+        _june(day, 9), _june(day, 17, 1), front)
