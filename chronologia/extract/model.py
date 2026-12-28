@@ -570,6 +570,10 @@ class LangSpec:
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that may stand between a bare "to" and the end of a range ("9 to
+    # about 5 pm").  With another word there "to" marks an infinitive: "at 8 to
+    # call mum tonight".  Empty where the range word marks no infinitive.
+    range_end_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
