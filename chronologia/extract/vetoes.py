@@ -1324,7 +1324,8 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
         return False
     words = [t.text for t in tokens]
     # bg "24-ти май": the number of the day with its written ending
-    if b > 1 and tokens[b - 2].is_number and tokens[b - 2].trailing_hyphen:
+    if (b > 1 and words[b - 1] in spec.homograph_month_day_endings
+            and tokens[b - 2].is_number and tokens[b - 2].trailing_hyphen):
         return False
     months = spec.months.keys() - spec.homograph_month_shorts
     if short:

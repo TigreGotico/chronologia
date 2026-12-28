@@ -748,12 +748,15 @@ class LangSpec:
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
     # The month names that alone are another word (ro "mai", more), the short
     # forms that are the month only in a date or a list of months (ro "noi",
-    # we), the words in front that make a name the month or the other word, and
-    # "or" between two months; a connector would join a date to its clock.
+    # we), the words in front that make a name the month or the other word, the
+    # endings of a day number (bg "24-ти"), and "or" between two months; a
+    # connector would join a date to its clock.
     homograph_months: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_day_endings: FrozenSet[str] = field(
+        default_factory=frozenset)
     month_or: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)
