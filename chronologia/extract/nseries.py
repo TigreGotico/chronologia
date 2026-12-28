@@ -2091,11 +2091,16 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
                 continue
             clause = text[tokens[i].char_start:tokens[stop - 1].char_end]
             got = extract_timespan(clause, lang, anchor=midnight)
-            if got is not None and got.remainder == "":
+            if got is None or got.remainder != "":
+                continue
+            # nl "van 9 tot 6 uur 's avonds" reads from 21:00 to the next day:
+            # a start that moves needs an end on its own day
+            if got.span.start.hour == hour \
+                    or got.span.start.day == got.span.end.day:
                 hour, minute = got.span.start.hour, got.span.start.minute
                 width = got.span.end - got.span.start
                 end = stop
-                break
+            break
         rec = _replace(rec, byhour=(hour,),
                        byminute=((minute,) if minute else ()))
         return rec, consumed | set(range(i, end)), width

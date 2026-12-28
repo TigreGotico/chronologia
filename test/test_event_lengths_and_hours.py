@@ -154,3 +154,48 @@ def test_a_count_behind_a_rule_is_no_range_of_hours():
     rule = extract_recurrence("every tuesday from 5 to 10 people come", "en",
                               _june(1)).recurrence
     assert rule.byhour == ()
+
+
+@pytest.mark.xfail(strict=True, reason="#2336")
+@pytest.mark.parametrize("text", [
+    "bel ons morgen tussen 12 en 1 uur", "bel ons morgen van 12 tot 1 uur",
+])
+def test_the_end_of_dutch_hours_is_no_length(text):
+    assert _span(extract_event(text, "nl", _june(1, 9, 30))) == (
+        _june(2, 12), _june(2, 13, 1))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,start", [
+    ("nl", "yoga elke vrijdag van 9 tot 6 uur 's avonds", 9),
+    ("nl", "yoga elke vrijdag van 10 tot 2 uur 's nachts", 10),
+    ("ru", "каждую пятницу с 9 до 6 часов вечера", 9),
+    ("cs", "každý pátek od 9 do 6 hodin večer", 9),
+    ("gl", "todos os venres de 9 a 8 da noite", 9),
+])
+def test_a_part_of_the_day_moves_no_start_past_midnight(lang, text, start, hour):
+    anchor = _june(1, hour, 30)
+    assert extract_recurrence(text, lang, anchor).recurrence.byhour == (start,)
+    # the end is not read, so the event has the default hour
+    assert _span(extract_event(text, lang, anchor)) == (
+        _june(5, start), _june(5, start + 1))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text", [
+    ("en", "every friday from 10 pm to 2 am"),
+    ("en", "every friday from 22:00 to 02:00"),
+    ("de", "jeden freitag von 22 bis 2 uhr"),
+])
+def test_a_start_with_its_own_half_runs_past_midnight(lang, text, hour):
+    anchor = _june(1, hour, 30)
+    assert extract_recurrence(text, lang, anchor).recurrence.byhour == (22,)
+    assert _span(extract_event(text, lang, anchor)) == (
+        _june(5, 22), _june(6, 2, 1))
+
+
+@HOURS
+def test_russian_hours_past_midnight_keep_their_start(hour):
+    rule = extract_recurrence("каждую пятницу с 10 вечера до 2 ночи", "ru",
+                              _june(1, hour, 30)).recurrence
+    assert rule.byhour == (22,)
