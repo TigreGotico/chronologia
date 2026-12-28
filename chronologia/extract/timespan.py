@@ -6885,6 +6885,30 @@ def _clock_has_its_day(tokens, resolved, winner, spec, text) -> bool:
     return True
 
 
+def _count_from_dates(tokens, resolved, engine, anchor, text, scale_mode,
+                      enable=(), jurisdiction=None, refused=()):
+    """``resolved`` with each length counted from its date: "two days before
+    christmas", "in 5 business days"."""
+    # business-day counting ("in 5 business days", "the next working day",
+    # "3 working days after christmas"); jurisdiction scopes the holiday lookup.
+    # Runs before the anchored-offset pass so a "N working days after <date>"
+    # phrase composes on the resolved reference here, rather than being read as
+    # a bare "N days after <date>" unit offset.
+    resolve_ref = _make_resolve_ref(tokens, engine, anchor, enable,
+                                     jurisdiction, text, scale_mode)
+    resolved = apply_business_days(tokens, resolved, engine.spec, anchor,
+                                   jurisdiction, resolve_ref, refused)
+    # mixed-grain offset compound ("in 3 months and 2 days"): fold every
+    # further "[and|,] NUM UNIT" chunk into the leading relative_offset match
+    # BEFORE the anchored-offset pass, so a stranded calendar/fixed tail is
+    # never mistaken for its own "N units after <ref>" pre-amble.
+    resolved = apply_compound_offset(tokens, resolved, engine.spec, anchor)
+    # anchored arithmetic: rewrite a date reference carrying a stranded
+    # "N units after"/"the weekday before" pre-amble (composition on the
+    # already-resolved reference).
+    return apply_anchored_offset(tokens, resolved, engine.spec, text)
+
+
 def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
                   scale_mode, whole, endpoint, part_of_day_clocks=True):
     """Match, resolve and post-pass ``tokens``, then compose the winner.
@@ -6938,25 +6962,8 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
            and week_idiom_state(tokens, i, engine.spec) in ("ok", "open")
            for i in range(len(tokens))):
         return WHOLE_REFUSAL, None
-    # business-day counting ("in 5 business days", "the next working day",
-    # "3 working days after christmas"); jurisdiction scopes the holiday lookup.
-    # Runs before the anchored-offset pass so a "N working days after <date>"
-    # phrase composes on the resolved reference here, rather than being read as
-    # a bare "N days after <date>" unit offset.
-    resolve_ref = _make_resolve_ref(tokens, engine, anchor, enable,
-                                     jurisdiction, text, scale_mode)
-    resolved = apply_business_days(tokens, resolved, engine.spec, anchor,
-                                   jurisdiction, resolve_ref, refused)
-    # mixed-grain offset compound ("in 3 months and 2 days"): fold every
-    # further "[and|,] NUM UNIT" chunk into the leading relative_offset match
-    # BEFORE the anchored-offset pass, so a stranded calendar/fixed tail is
-    # never mistaken for its own "N units after <ref>" pre-amble.
-    resolved = apply_compound_offset(tokens, resolved, engine.spec, anchor)
-    # anchored arithmetic: rewrite a date reference carrying a stranded
-    # "N units after"/"the weekday before" pre-amble (composition on the
-    # already-resolved reference), then synthesise any anchor-relative
-    # ordinal-count phrase ("3 fridays from now") the bare matcher missed.
-    resolved = apply_anchored_offset(tokens, resolved, engine.spec)
+    resolved = _count_from_dates(tokens, resolved, engine, anchor, text,
+                                 scale_mode, enable, jurisdiction, refused)
     count = apply_ordinal_count(tokens, engine.spec, anchor)
     if count is not None:
         claimed = set(range(*count[0].span))
