@@ -86,6 +86,17 @@ print(written_date("fi", day=24, month=12, width="long"))                 # 24. 
 
 Some languages write the abbreviated date with digits: Finnish gives `24.12.2026`, and European Portuguese gives `24/12/2026`. A weekday has no digits, so the short form uses its short name.
 
+A screen can have one field for the day and one for the month. `beside_day=True` gives a month alone the form that it has beside a day. In Catalan and Occitan that form has the preposition:
+
+```python
+print(written_date("ru", month=12, width="long"))                    # декабрь
+print(written_date("ru", month=12, width="long", beside_day=True))   # декабря
+print(written_date("cs", month=12, width="long"))                    # prosinec
+print(written_date("cs", month=12, width="long", beside_day=True))   # prosince
+print(written_date("ca", month=4, width="long", beside_day=True))    # d’abril
+print(written_date("oc", month=12, width="long", beside_day=True))   # de decembre
+```
+
 ### The order of the user
 
 `order` is `"DMY"`, `"MDY"`, `"YMD"` or `"YDM"`. It changes the order of the digits. The separator and the zero padding stay those of the locale:
