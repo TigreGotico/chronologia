@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.84.64a1](https://github.com/TigreGotico/chronologia/tree/0.84.64a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.63a1...0.84.64a1)
+
+**Merged pull requests:**
+
+- fix: read da, ro and uk month names that are other words alike in both functions \("nu mai avem"\) [\#2366](https://github.com/TigreGotico/chronologia/pull/2366) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: read "every morning at seven" as a daily rule [\#2307](https://github.com/TigreGotico/chronologia/pull/2307) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.63a1](https://github.com/TigreGotico/chronologia/tree/0.84.63a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.62a1...0.84.63a1)
@@ -477,10 +486,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.1a1...0.84.2a1)
 
-**Merged pull requests:**
-
-- fix\(it\): read a whole hour after a date with its day [\#2074](https://github.com/TigreGotico/chronologia/pull/2074) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.1a1](https://github.com/TigreGotico/chronologia/tree/0.84.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a2...0.84.1a1)
@@ -730,10 +735,6 @@
 ## [0.78.0a2](https://github.com/TigreGotico/chronologia/tree/0.78.0a2) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.0a1...0.78.0a2)
-
-**Merged pull requests:**
-
-- ci: run the suites of the consumers with each change [\#2071](https://github.com/TigreGotico/chronologia/pull/2071) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.0a1](https://github.com/TigreGotico/chronologia/tree/0.78.0a1) (2026-12-25)
 
