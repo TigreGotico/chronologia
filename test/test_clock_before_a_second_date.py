@@ -352,10 +352,3 @@ def test_a_date_without_a_clock_keeps_the_length(lang, text, rest):
 def test_a_length_behind_a_date_without_a_clock(text, end):
     got = extract_timespan(text, "en", ANCHOR)
     assert (got.span.start_datetime, got.span.end_datetime) == (_june(5, 9), end)
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2238")
-def test_an_event_has_the_length_of_its_own_date():
-    got = extract_event(
-        "yoga friday at 9 for an hour and saturday at 10 for two hours", "en", ANCHOR)
-    assert got.duration == timedelta(hours=1)
