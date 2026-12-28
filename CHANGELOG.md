@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.84.62a1](https://github.com/TigreGotico/chronologia/tree/0.84.62a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.61a1...0.84.62a1)
+
+**Merged pull requests:**
+
+- fix: read "every monday evening at 8" as 20:00 [\#2299](https://github.com/TigreGotico/chronologia/pull/2299) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.61a1](https://github.com/TigreGotico/chronologia/tree/0.84.61a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.60a1...0.84.61a1)
+
+**Merged pull requests:**
+
+- fix: read "de winkel is open van 9 tot 5 uur 's middags" and "van 9 tot 12 uur 's middags" from 09:00 [\#2350](https://github.com/TigreGotico/chronologia/pull/2350) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.60a1](https://github.com/TigreGotico/chronologia/tree/0.84.60a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.59a1...0.84.60a1)
+
+**Merged pull requests:**
+
+- fix: "monday to friday from 9 to 5 next week" reads next week [\#2295](https://github.com/TigreGotico/chronologia/pull/2295) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.59a1](https://github.com/TigreGotico/chronologia/tree/0.84.59a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.58a1...0.84.59a1)
@@ -687,10 +711,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.1a1...0.78.2a1)
 
-**Merged pull requests:**
-
-- fix: date a clock range by the day before or after it [\#2065](https://github.com/TigreGotico/chronologia/pull/2065) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.78.1a1](https://github.com/TigreGotico/chronologia/tree/0.78.1a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.0a2...0.78.1a1)
@@ -727,17 +747,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.76.1a1...0.77.0a1)
 
-**Merged pull requests:**
-
-- feat: spoken\_time\(at=True\) says when something happens [\#2064](https://github.com/TigreGotico/chronologia/pull/2064) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.76.1a1](https://github.com/TigreGotico/chronologia/tree/0.76.1a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.76.0a1...0.76.1a1)
-
-**Merged pull requests:**
-
-- fix: read the hour 24 as the end of the named day, and mark the known clock readings [\#2061](https://github.com/TigreGotico/chronologia/pull/2061) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.76.0a1](https://github.com/TigreGotico/chronologia/tree/0.76.0a1) (2026-12-25)
 

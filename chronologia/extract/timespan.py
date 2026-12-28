@@ -1663,7 +1663,7 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
     if got is None or got[3] is None or got[4] is None:
         return got
     start, end = got[3].span.start.hour, got[4].span.start.hour
-    if not 18 <= start < 24 or not 13 <= end <= 18 or start <= end:
+    if not 18 <= start < 24 or not 12 <= end <= 18 or start <= end:
         return got
     spec = engine.spec
     folded = list(fold_tokens(tuple(tokens), spec, text))
@@ -1679,7 +1679,7 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
         return next((i for i in bound if folded[i].is_number
                      and folded[i].value == hour), None)
     first = bare(left, start - 12)
-    if first is None or bare(right, end - 12) is None or halves(left) \
+    if first is None or bare(right, end - 12 or 12) is None or halves(left) \
             or not halves(right) or any(evening_or_night_word(spec, word)
                                         for word in halves(right)):
         return got
@@ -1690,7 +1690,11 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
         return got
     _write_clock(folded, first, f"{start - 12}:00", spec)
     early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
-    return early if early is not None and early[1] == got[1] \
+    # the words of the bounds, not the rest: "de winkel is open van 9 tot 5
+    # uur 's middags" loses the words in front in the reading from 21:00
+    return early if early is not None \
+        and [bound and bound.pieces for bound in early[3:5]] \
+        == [bound.pieces for bound in got[3:5]] \
         and early[0].start.hour == start - 12 \
         and early[0].end.hour == got[0].end.hour else got
 
