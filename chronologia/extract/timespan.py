@@ -2490,13 +2490,47 @@ def _is_bare_pair(left, right, spec):
                for side in (left, right))
 
 
+def _is_lone_pair(text, left, right, engine, anchor):
+    """Whether a day and nothing else stands beside two bare hours: pl "jutro od
+    9 do 5".  Any other word can be what the numbers count ("strony od 10 do 12",
+    "od 10 do 12 stron"), and two numbers alone can be a count or a score.  "12 to
+    12" and "3 to 1" are no hours of work, so they stay a possible score.  A
+    range word with the article of the hours is a sign of a clock itself, so it
+    needs no day: pt "visitas das 10 às 12"."""
+    spec, words = engine.spec, engine.spec.connectors
+    first, last = (side[_bare_hour_pos(side, spec, (1, 24))]
+                   for side in (left, right))
+    if last.value == first.value or last.value < first.value < 5:
+        return False
+    tokens = engine.tokenize(text)
+    before = [t for t in tokens if t.char_end <= first.char_start]
+    after = [t for t in tokens if t.char_start >= last.char_end]
+    of_hours = (before and before[-1].text in spec.hour_leads
+                and any(t.text in spec.hour_leads for t in tokens
+                        if first.char_end <= t.char_start < last.char_start))
+    while before and any(before[-1].text in words.get(key, ()) for key in
+                         ("from", "between", "article", "at", "oclock")):
+        before.pop()
+
+    def is_day(sub):
+        read = _resolve_endpoint(text, sub, engine, anchor) if sub else None
+        # "in two days" starts at the clock of the anchor
+        return (read is not None and not read[1]
+                and read[0].start.hour == read[0].start.minute == 0
+                and read[0].end - read[0].start == timedelta(days=1))
+    if after and not is_day(after):
+        return False
+    return bool(of_hours) or is_day(before) or bool(after and not before)
+
+
 def _meridiem_surfaces(spec, bare):
     """The shortest ``(am, pm)`` surface the language spells a half-day with.
 
     A word for the night is the last choice, because "5 at night" is 05:00: pl
     "od 3 po południu do 5" ends "wieczorem".  ``bare``: two numbers with no
     sign of a clock can be a count (pl "od 10 do 12 stron"), so there only a
-    night phrase gives way: hr "od 9 do 5" ends "popodne"."""
+    night phrase gives way: hr "od 9 do 5" ends "popodne".  A pair with nothing
+    but a day beside it is no count (:func:`_is_lone_pair`)."""
     nights = (spec.connectors.get("night_phrase", ()) if bare
               else spec.night_meridiems)
 
@@ -2573,7 +2607,8 @@ def _numeral_is_free(text, sub, engine, anchor, pos):
     return not numerals or numerals[0].index not in consumed
 
 
-def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
+def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
+                      lone=False):
     """Ordered clock readings of one endpoint slice.
 
     The literal reading first, then -- only for a slice whose hour is written
@@ -2582,7 +2617,8 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
     meridiem stays first, so "between 3 and 5 pm" keeps reading 15:00, and the
     am/pm fallbacks exist only for the pairings the borrow cannot satisfy.
     Readings a day or wider are not clocks and are dropped.  ``bare``: the other
-    side has no sign of a clock, so a band ("6 abend") is not made one.
+    side has no sign of a clock, so a band ("6 abend") is not made one.  ``lone``:
+    that pair is no count.
     """
     spec = engine.spec
     out = []
@@ -2591,7 +2627,7 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False):
         out.append(got)
     pos = _bare_hour_pos(sub, spec)
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
-        am, pm = _meridiem_surfaces(spec, bare)
+        am, pm = _meridiem_surfaces(spec, bare and not lone)
         order = [s for s in (borrow, am, pm) if s is not None]
         hour = int(sub[pos].value) % 12
         seen = set()
@@ -2901,7 +2937,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     if borrow is None and not _names_day(left_tok, spec):
         borrow = _meridiem_of_hour(right_tok, spec)
     bare = _is_bare_pair(left_tok, right_tok, spec)
-    rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare)
+    lone = bare and _is_lone_pair(text, left_tok, right_tok, engine, anchor)
+    rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare,
+                               lone=lone)
     if not rights:
         return None
     # "12 in the evening on friday": the midnight after the day of the start
@@ -2912,7 +2950,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                                  if t.text in spec.meridiems), None)
     lefts = _clock_candidates(text, left_tok, engine, anchor,
                               borrow.text if borrow is not None else None,
-                              bare)
+                              bare, lone)
     if not lefts:
         return None
     to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
@@ -5875,13 +5913,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                  or any(_beside(d, _dp) for d, _ in eff_dates)))
     # "half past seven at night": a day part right after a clock that has no
     # am/pm of its own sets the half of the day and keeps the minutes.  The day
-    # stands before the clock, or right after the part of the day ("at 11 at
-    # night tomorrow").
+    # stands before the clock, right after the part of the day ("at 11 at night
+    # tomorrow"), or behind other words (de "um 5 Uhr am Abend ist es dunkel morgen").
     _day_after = (len(eff_dates) == 1 and len(dayparts) == 1 and _beside(
         dayparts[0][0], eff_dates[0][0], ("on", "at", "article")))
     _clock_then_daypart = (
         len(clocks) == 1 and len(dayparts) == 1
         and (_day_after or all(d.span[1] <= clocks[0][0].span[0]
+                               or d.span[0] > dayparts[0][0].span[1]
+                               and not _adjacent(d, dayparts[0][0])
                                for d, _ in eff_dates))
         and len(eff_dates) <= 1
         and clocks[0][0].slots.get("MERIDIEM") is None
