@@ -77,3 +77,15 @@ def test_the_noun_for_evening_leaves_the_date(lang, text, rest):
 ])
 def test_bare_hours_behind_the_word(lang, text, start, end):
     assert _read(lang, text, _june(1, 9)) == (start, end, "")
+
+
+@pytest.mark.xfail(strict=True, reason="#2359: the zone phrase hides the clock")
+@pytest.mark.parametrize("lang,text,rest", [
+    ("sr", "večeras imamo sastanak u deset sati uveče po londonskom vremenu",
+     "imamo sastanak po londonskom vremenu"),
+    ("sr", "uveče imamo sastanak u deset sati uveče po londonskom vremenu",
+     "imamo sastanak po londonskom vremenu"),
+])
+def test_a_zone_phrase_behind_the_clock(lang, text, rest):
+    assert _read(lang, text, _june(1, 9)) == (
+        _june(1, 22), _june(1, 22, 1), rest)
