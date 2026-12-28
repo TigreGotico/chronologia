@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.54a1](https://github.com/TigreGotico/chronologia/tree/0.84.54a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.53a1...0.84.54a1)
+
+**Merged pull requests:**
+
+- fix: "see you friday after 5" keeps its friday [\#2321](https://github.com/TigreGotico/chronologia/pull/2321) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.53a1](https://github.com/TigreGotico/chronologia/tree/0.84.53a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.52a1...0.84.53a1)
+
+**Merged pull requests:**
+
+- fix\(nl\): read "tien minuten voor negen" as 20:50 [\#2334](https://github.com/TigreGotico/chronologia/pull/2334) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.52a1](https://github.com/TigreGotico/chronologia/tree/0.84.52a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.51a1...0.84.52a1)
@@ -719,10 +735,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.4a1...0.74.5a1)
 
-**Merged pull requests:**
-
-- fix\(kab,an\): read "ddqayeq" and "segundos" as units of length [\#2035](https://github.com/TigreGotico/chronologia/pull/2035) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.74.4a1](https://github.com/TigreGotico/chronologia/tree/0.74.4a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.3a1...0.74.4a1)
@@ -738,10 +750,6 @@
 ## [0.74.2a1](https://github.com/TigreGotico/chronologia/tree/0.74.2a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.1a1...0.74.2a1)
-
-**Merged pull requests:**
-
-- fix: read the minutes of a spoken clock time with no day period in es, ca and gl [\#2033](https://github.com/TigreGotico/chronologia/pull/2033) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.74.1a1](https://github.com/TigreGotico/chronologia/tree/0.74.1a1) (2026-12-25)
 
