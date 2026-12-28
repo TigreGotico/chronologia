@@ -135,7 +135,7 @@ The sign for the days is the narrow unit of CLDR. It is the only part that depen
 
 ## Languages and regions
 
-The data covers each language that chronologia reads, and Bosnian. CLDR has no data for Mirandese (`mwl`) and Marwari (`mwr`), and for Aragonese (`an`) and Azerbaijani in Arabic letters (`az-IR`) it has only the values of the CLDR root. These have the neutral formats of the root: `18:30`, `6:30 PM` and `1 d 2:00:00`, with the 24-hour clock by default. `written_date` raises `UnsupportedForm` for them. Occitan has the root order in its full date, so it has no date with a month name beside a day or a year. Its dates in digits and its names alone work.
+The data covers each language that chronologia reads, and Bosnian and Luxembourgish. CLDR has no data for Mirandese (`mwl`) and Marwari (`mwr`), and for Aragonese (`an`) and Azerbaijani in Arabic letters (`az-IR`) it has only the values of the CLDR root. These have the neutral formats of the root: `18:30`, `6:30 PM` and `1 d 2:00:00`, with the 24-hour clock by default. `written_date` raises `UnsupportedForm` for them. Occitan has the root order in its full date, so it has no date with a month name beside a day or a year. Its dates in digits and its names alone work.
 
 A language that chronologia does not read, such as Latgalian (`ltg`), raises `UnsupportedForm`.
 

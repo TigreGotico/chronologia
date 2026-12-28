@@ -4,6 +4,8 @@ The expected values are written by hand from the sources that
 chronologia/locale/lb/spoken.json quotes: 'den éischten Abrëll', 'Véierel op néng',
 'hallwer dräi', 'dräi Stonne laang', and the n rule of the official orthography.
 """
+from datetime import date
+
 import pytest
 
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_duration,
@@ -39,7 +41,10 @@ def test_day_and_month(day, month, expected):
     (dict(day=4), "véierten"),
     (dict(day=8, month=1, year=1942, weekday=3),
      "Donneschdeg aachte Januar nonzénghonnertzweeavéierzeg"),
-    (dict(day=4, month=4, weekday=1, standalone=True), "Dënschdeg, véierten Abrëll"),
+    (dict(day=4, month=4, weekday=1, standalone=True), "Dënschdeg, de véierten Abrëll"),
+    (dict(day=7, month=4, weekday=1, standalone=True), "Dënschdeg, de siwenten Abrëll"),
+    (dict(day=8, month=1, weekday=3, standalone=True), "Donneschdeg, den aachte Januar"),
+    (dict(day=2, month=6, weekday=1, standalone=True), "Dënschdeg, den zweete Juni"),
 ])
 def test_date(fields, expected):
     assert spoken_date("lb", **fields) == expected
@@ -64,6 +69,7 @@ def test_whole_hour(hour, expected):
 
 @pytest.mark.parametrize("hour,minute,expected", [
     (1, 30, "eng Auer drësseg"), (13, 30, "dräizéng Auer drësseg"), (14, 5, "véierzéng Auer fënnef"),
+    (1, 13, "eng Auer dräizéng"), (2, 3, "zwou Auer dräi"),
 ])
 def test_hour_and_minutes(hour, minute, expected):
     assert spoken_time("lb", hour, minute) == expected
@@ -86,6 +92,10 @@ def test_hour_and_minutes(hour, minute, expected):
     (7, 45, "Véierel vir aacht"),
     (2, 50, "zéng vir dräi"),
     (2, 55, "fënnef vir dräi"),
+    (2, 52, "aacht Minutte vir dräi"),
+    (2, 41, "nonzéng Minutte vir dräi"),
+    (12, 59, "eng Minutt vir eng"),
+    (1, 5, "fënnef op eng"),
 ])
 def test_phrase(hour, minute, expected):
     assert spoken_time("lb", hour, minute, clock="12h", style="phrase") == expected
@@ -93,8 +103,9 @@ def test_phrase(hour, minute, expected):
 
 @pytest.mark.parametrize("hour,minute,options", [
     (0, 0, {}), (0, 30, {}), (10, 1, {}), (10, 2, {}),
+    (1, 3, {}), (1, 12, {}), (13, 5, dict(clock="12h")),
     (2, 28, dict(clock="12h", style="phrase")),
-    (2, 52, dict(clock="12h", style="phrase")),
+    (2, 39, dict(clock="12h", style="phrase")),
     (8, 0, dict(clock="12h", period=True)),
     (8, 5, dict(style="units")),
 ])
@@ -114,3 +125,8 @@ def test_a_time_with_no_source_is_refused(hour, minute, options):
 ])
 def test_duration(seconds, expected):
     assert spoken_duration("lb", seconds) == expected
+
+
+@pytest.mark.parametrize("day,expected", [(27, "gëschter"), (28, "haut"), (29, "muer")])
+def test_the_days_around_now(day, expected):
+    assert spoken_date("lb", day=day, month=12, year=2026, now=date(2026, 12, 28)) == expected

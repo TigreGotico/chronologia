@@ -384,7 +384,7 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             if standalone and date else " "
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
-    return date
+    return _drop_final_n(date, rules)
 
 
 def _date_shape(day: Optional[int], month: Optional[int], year: Optional[int],
@@ -438,12 +438,16 @@ def spoken_date_time(tag: str, hour: int, minute: int = 0, *,
 def _day_word(language: str, day: Optional[int], month: Optional[int],
               year: Optional[int], now: Optional[Date]) -> Optional[str]:
     """The word for the day before, of or after ``now``: the first surface of
-    the reader's ``named_day_<away>.voc``, which is the standard form."""
+    the reader's ``named_day_<away>.voc``, which is the standard form, or
+    ``near_days`` in a language with no reader."""
     if now is None or None in (day, month, year):
         return None
     away = (Date(year, month, day) - Date(now.year, now.month, now.day)).days
     if away not in (-1, 0, 1):
         return None
+    rules = _rules_for(language)
+    if rules and "near_days" in rules:
+        return rules["near_days"][away + 1]
     path = os.path.join(_LOCALE_DIR, language, f"named_day_{away}.voc")
     with open(path, encoding="utf-8") as fh:
         return next(line.strip() for line in fh
@@ -467,7 +471,7 @@ def _join_date(fields: list, rules: dict) -> str:
                 else joiner.get(f"{last} {name}", "")
             date += f" {between} {word}" if between else f" {word}"
         last = name
-    return _drop_final_n(date, rules)
+    return date
 
 
 def _day_period(hour: int, minute: int, rules: dict) -> str:
@@ -675,6 +679,9 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
+        if shown in entry.get("refuse_hour", ()):
+            raise UnsupportedForm(tag, "time", f"the digits style at {shown}:"
+                                  f"{minute:02}, which names another time")
         return _entry_text(entry, hour, shown, rules).format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
