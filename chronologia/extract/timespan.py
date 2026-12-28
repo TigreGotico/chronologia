@@ -2514,8 +2514,10 @@ def _is_lone_pair(text, left, right, engine, anchor):
 
     def is_day(sub):
         read = _resolve_endpoint(text, sub, engine, anchor) if sub else None
-        return read is not None and not read[1] \
-            and read[0].end - read[0].start == timedelta(days=1)
+        # "in two days" starts at the clock of the anchor
+        return (read is not None and not read[1]
+                and read[0].start.hour == read[0].start.minute == 0
+                and read[0].end - read[0].start == timedelta(days=1))
     if after and not is_day(after):
         return False
     return bool(of_hours) or is_day(before) or bool(after and not before)

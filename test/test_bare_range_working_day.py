@@ -4,7 +4,7 @@
 other word beside them, the two numbers can be a count: pl "od 10 do 12 stron"
 (10 to 12 pages).  A clock end takes in its minute.  The day is Monday 1 June 2026.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -118,3 +118,19 @@ def test_only_one_day_beside_the_hours_holds_them(
     assert read(lang, text, hour)[:2] == span
     assert [(m.span.start.datetime(), m.span.end.datetime()) for m in
             extract_timespans(text, lang, datetime(2026, 6, 1, hour))] == [span]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,day", [
+    ("pl", "za 2 dni od 9 do 5", 3),
+    ("pl", "za trzy dni od 10 do 12", 4),
+    ("sv", "om två dagar från 9 till 5", 3),
+    ("sl", "čez dva dni od 9 do 5", 3),
+    ("fa", "دو روز دیگر از 9 تا 5", 3),
+    ("sq", "pas dy ditësh nga 9 deri në 5", 3),
+])
+def test_24_hours_from_now_are_no_calendar_day(lang, text, day, hour):
+    first = datetime(2026, 6, day, hour)
+    assert read(lang, text, hour)[:2] == (first, first + timedelta(days=1))
+    assert first in [m.span.start.datetime() for m in extract_timespans(
+        text, lang, datetime(2026, 6, 1, hour))]
