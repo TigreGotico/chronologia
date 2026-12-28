@@ -1,0 +1,55 @@
+{
+ "source": [
+  "The saved sources are in Papers: Languages/Germanic/Luxembourgish/. LOD is the Lëtzebuerger Online Dictionnaire of the Zenter fir d'Lëtzebuerger Sprooch (lod_2026-12-28_dates_and_times.txt). The article and the preposition before a date or a time ('den', 'ëm', 'um') are the caller's. The numbers are numtag's.",
+  "Date: the day is the masculine ordinal and the month follows with no word between them: LOD, s.v. 'Abrëll', 'haut ass den éischten Abrëll'; D'Lëtzebuerger Orthografie (cpll_zls2019_d_letzebuerger_orthografie_6oplo2024.pdf), 'Äre Rendez-vous ass dënschdes, de véierten Abrëll.' The masculine ordinal is the same in the nominative, the accusative and the dative, with and without an article: LOD, declension of 'véiert' (lod_2026-12-18_numerals_tab_excerpt.xml), 'véierten'.",
+  "final_n_before: a final n is written only before a vowel, d, h, n, t or z: D'Lëtzebuerger Orthografie, § 6.1.1, 'Den n (oder nn) gëtt prinzipiell net virun de Konsonante geschwat a geschriwwen, ausser virun d, h, n, t an z', and before y 'wann en als [i:] geschwat gëtt'; it prints 'den 1. Abrëll', 'fënnef Minutten nodeems'. LOD gives 'dräi Stonne laang' and 'fënnef Minutte laang'. The writer applies it to the ending -en: 'Stonn' and 'Sekonn' keep their nn, LOD 'de Bus muss all Sekonn kommen'. The last word of a text keeps its n, because the next word is the caller's.",
+  "The year is the numtag year form, which counts hundreds up to 1999: Wikipedia (lb), s.v. 'Supermarine Spitfire' (lbwiki_supermarine_spitfire_year_words.txt), 'Nonzénghonnertfënnefandrësseg huet de Loftfaartministère' (1935). No source gives an era name in words, so a year with an era raises UnsupportedForm.",
+  "Months and weekdays: Unicode CLDR 47 ca-gregorian.json for lb, format wide; LOD has the same names. The comma after the weekday of a standalone date is that of dateFormats full in the same file, 'EEEE, d. MMMM y'.",
+  "The digits style reads the hour with 'Auer': LOD, s.v. 'Auer', 'mir treffen eis ëm aacht Auer owes'. The hour takes the feminine numeral: Luxembourgish A1, Class 12 (hossen2025_luxembourgish_a1_class_12_telling_time.html, learner tier), '1:00 = eng Auer', '2:00 = zwou Auer'. The hours after 12 read as numbers: Wikivoyage, 'Luxembourgish phrasebook' (wikivoyage_luxembourgish_phrasebook.html), 'Dräizéng Auer', 'Véierzéng Auer'. The minutes follow 'Auer' with no joiner: Luxembourgish A1, Class 14 (hossen2025_luxembourgish_a1_class_14_working_hours.html), 'Um 1:30 (eng Auer drësseg)'. No source reads the hour 0, or the minutes 1 and 2, whose numeral must show a gender, and the writer refuses these times.",
+  "The phrase style on the 12-hour clock: LOD, s.v. 'op', 'et ass Véierel op néng', 'et ass aacht Minutten op dräi', 'et ass zéng (Minutten) op dräi', 'et ass fënnef op hallwer'; s.v. 'Véierel', 'Véierel vir aacht'; s.v. 'hallef', 'hallwer dräi', the half hour before three. Luxembourgish A1, Class 12, prints each five minutes: '2:20 = zwanzeg op zwou', '2:25 = fënnef vir hallwer dräi', '2:35 = fënnef op hallwer dräi', '2:40 = zwanzeg vir dräi', '2:50 = zéng vir dräi', '2:55 = fënnef vir dräi'. The minutes 1 to 24 follow 'aacht Minutten op dräi', with the feminine numeral of 'Minutt' (LOD, 'eng Minutt'). No source reads the other minutes after 25, and the writer refuses them.",
+  "The part of the day has the words 'mueres' or 'moies', 'mëttes', 'nomëttes', 'owes' and 'nuets' (LOD), and no source gives the hours of each, so a time with a day period raises UnsupportedForm. The units style has no data.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of CLDR 47 units.json for lb and the entries of LOD; the plural category one is the count 1 (CLDR 47 plurals.json). LOD: 'aacht Deeg', 'dräi Stonne laang', 'dräi Sekonnen'. Parts are joined by a bare space, as in the other locales."
+ ],
+ "tags": ["lb", "lb-LU"],
+ "months": ["Januar", "Februar", "Mäerz", "Abrëll", "Mee", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+ "weekdays": ["Méindeg", "Dënschdeg", "Mëttwoch", "Donneschdeg", "Freideg", "Samschdeg", "Sonndeg"],
+ "weekday_separator": ", ",
+ "day_ordinal": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+ "day_case": {"gender": "masculine", "default": "nominative", "default_declension": "weak", "declensions": {"weak": "standard"}},
+ "date_joiner": "",
+ "final_n_before": "aeiouyäëéöüdhntz",
+ "hour_gender": "feminine",
+ "count_gender": "feminine",
+ "year_gender": null,
+ "year_form": "year",
+ "digits": {
+  "hour_word": "Auer",
+  "refuse_hours": [0],
+  "refuse_minutes": [1, 2],
+  "table": [{"at": [0], "text": "{hours}"}, {"n": [1, 0], "text": "{hours} {n}"}]
+ },
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [5, 10, 20], "n": [1, 0], "text": "{n} op {hour}"},
+   {"at": [15], "text": "Véierel op {hour}"},
+   {"at": [25], "text": "fënnef vir hallwer {next}"},
+   {"at": [30], "text": "hallwer {next}"},
+   {"at": [35], "text": "fënnef op hallwer {next}"},
+   {"at": [45], "text": "Véierel vir {next}"},
+   {"at": [40, 50, 55], "n": [-1, 60], "text": "{n} vir {next}"},
+   {"at": [1], "text": "eng Minutt op {hour}"},
+   {"at": [2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24], "n": [1, 0], "text": "{n} Minutten op {hour}"},
+   {"refuse_hour": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "text": "{hour}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} Dag", "other": "{0} Deeg"},
+   "hour": {"gender": "feminine", "one": "{0} Stonn", "other": "{0} Stonnen"},
+   "minute": {"gender": "feminine", "one": "{0} Minutt", "other": "{0} Minutten"},
+   "second": {"gender": "feminine", "one": "{0} Sekonn", "other": "{0} Sekonnen"}
+  }
+ }
+}

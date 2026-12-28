@@ -13,6 +13,7 @@ import calendar
 import json
 import math
 import os
+import re
 from datetime import date as Date, timedelta
 from functools import lru_cache
 from typing import Optional, Union
@@ -187,6 +188,14 @@ def _decline(words: str, endings: list) -> str:
     head, _, last = words.rpartition(" ")
     old, new = next(e for e in endings if last.endswith(e[0]))
     return f"{head} {last.removesuffix(old)}{new}".strip()
+
+
+def _drop_final_n(words: str, rules: dict) -> str:
+    """The n rule of Luxembourgish: the ending -en keeps its n only before some
+    letters, "éischten Abrëll" and "éischte Mäerz"."""
+    keep = rules.get("final_n_before")
+    return re.sub(f"en (?=[^{keep}])", "e ", words, flags=re.IGNORECASE) \
+        if keep else words
 
 
 def _before_noun(words: str, rules: dict) -> str:
@@ -456,7 +465,7 @@ def _join_date(fields: list, rules: dict) -> str:
                 else joiner.get(f"{last} {name}", "")
             date += f" {between} {word}" if between else f" {word}"
         last = name
-    return date
+    return _drop_final_n(date, rules)
 
 
 def _day_period(hour: int, minute: int, rules: dict) -> str:
@@ -719,6 +728,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
         raise ValueError("at takes no standalone and no case")
     speak, lead, rules = _time(tag, hour, minute, second, clock, style,
                                period, case, at)
+    speak = _drop_final_n(speak, rules)
     if at:
         if minute in rules["at_form"].get("refuse_minutes", ()):
             raise UnsupportedForm(tag, "time", f"at=True with the minute"
@@ -931,4 +941,5 @@ def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
              if count]
     if not parts:
         parts = [_length(0, "second", base, rules)]
-    return rules["duration"].get("joiner", " ").join(parts)
+    return _drop_final_n(rules["duration"].get("joiner", " ").join(parts),
+                         rules)

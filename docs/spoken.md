@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian, Luxembourgish and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -642,6 +642,21 @@ print(spoken_time("bg", 7, 55, clock="12h", style="phrase"))                 # �
 print(spoken_time("bg", 14, 0, clock="12h", period=True))                    # два часа следобед
 ```
 
+## Luxembourgish
+
+A Luxembourgish date reads the masculine ordinal of the day, the month and the year, and the caller writes the article (`den éischten Abrëll`). The year counts hundreds up to 1999. The ending `-en` loses its `n` before most consonants, inside a date, a time and a length of time. The digits style reads the hour, `Auer` and the minutes. The phrase style reads each five minutes, with `op`, `vir` and `hallwer`, and `hallwer` names the next hour. The minutes 1 to 24 read `Minutten op`. The writer raises `UnsupportedForm` for the times that no source reads: the hour 0 and the minutes 1 and 2 in the digits style, the other minutes after 25 in the phrase style, a day period and the units style.
+
+```python
+print(spoken_date("lb", day=4, month=3, year=1935))                          # véierte Mäerz nonzénghonnertfënnefandrësseg
+print(spoken_date("lb", day=1, month=4))                                     # éischten Abrëll
+print(spoken_time("lb", 20, 0))                                              # zwanzeg Auer
+print(spoken_time("lb", 13, 30))                                             # dräizéng Auer drësseg
+print(spoken_time("lb", 8, 15, clock="12h", style="phrase"))                 # Véierel op aacht
+print(spoken_time("lb", 2, 30, clock="12h", style="phrase"))                 # hallwer dräi
+print(spoken_time("lb", 3, 8, clock="12h", style="phrase"))                  # aacht Minutten op dräi
+print(spoken_duration("lb", 3 * 3600 + 5 * 60))                              # dräi Stonne fënnef Minutten
+```
+
 ## Croatian
 
 A Croatian date reads the genitive ordinal of the day, the genitive month and the genitive feminine ordinal of the year, and only the last word of a number is declined. The year alone is the nominative ordinal. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The minutes that end in 1 or 2 keep their noun (`dvadeset dvije minute`). The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45, 50 and 55. `Pola devet` is the form of the north for 8:30. The south says `osam i pol`, `osam i kvarat` and `devet manje petnaest`, and the writer does not give these forms. The writer has no units style.
@@ -967,6 +982,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `year_hundreds` | `from`, `to`, `word` and `one`: a year in the range reads as the hundreds, the hundreds word and the rest, in one word. `joiner` goes before the rest: Danish says `nitten hundrede og fjorten`. `skip` is a list of `[first, last]` ranges inside `from` and `to` that read as one cardinal. `low_prefix` goes before a rest below 10 (`nineteen oh-one`). `round` ends a year with no rest (`nineteen hundred`). `pair_low` drops the hundreds word when the rest is that number or more, and writes the hundreds and the rest as two words (`negentien vierentachtig`). `one` is optional. |
 | `day_case` | `gender`, `default` (the case), `default_declension`, `standalone_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `standalone_declension` is the declension of a standalone date when the caller gives no case and no declension. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `day_endings` | A list of `[old, new]` endings. The day takes the first entry that fits its last word: Hungarian `harmadik` gives `harmadika`, and Croatian `prvi` gives `prvog`. It applies to a day with no `day_case`. With `day_endings_each`, each word of the day takes its ending: Slovak `dvadsiaty prvý` gives `dvadsiateho prvého`. |
+| `final_n_before` | The letters before which the ending `-en` of a word keeps its `n`: Luxembourgish `éischten Abrëll` and `éischte Mäerz`. The last word of a text keeps its `n`. |
 | `before_noun` | A list of `[old, new]` endings for a number that stands before its noun: Hungarian `kettő` gives `két óra` and `két perc`, Slovak `dvadsaťjedna` gives `dvadsaťjeden`, and Slovenian `trije` gives `tri`. It applies to `{hours}`, `{next_hours}`, `{n}` and to the counts of `spoken_duration`. An entry `["", ""]` keeps every other number. |
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
 | `months_year` | The month names that stand before a year, when they differ: the Persian `ژانویهٔ` has a written ezafe, and `ژانویه` has none. |
