@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.84.66a1](https://github.com/TigreGotico/chronologia/tree/0.84.66a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.65a1...0.84.66a1)
+
+**Merged pull requests:**
+
+- fix: count "two hours before monday evening at 8" from 20:00 [\#2369](https://github.com/TigreGotico/chronologia/pull/2369) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: extract\_event reads the end of "od 9 do 5 hodin odpoledne" and "van 9 tot 11 uur" as an hour, not as a length [\#2362](https://github.com/TigreGotico/chronologia/pull/2362) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.65a1](https://github.com/TigreGotico/chronologia/tree/0.84.65a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.64a1...0.84.65a1)
@@ -735,10 +744,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.0a2...0.78.1a1)
 
-**Merged pull requests:**
-
-- fix\(hu,eu,fi,et\): read a month, a day and its weekday as a date [\#2077](https://github.com/TigreGotico/chronologia/pull/2077) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.78.0a2](https://github.com/TigreGotico/chronologia/tree/0.78.0a2) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.0a1...0.78.0a2)
@@ -750,10 +755,6 @@
 ## [0.77.1a1](https://github.com/TigreGotico/chronologia/tree/0.77.1a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.77.0a1...0.77.1a1)
-
-**Merged pull requests:**
-
-- fix: read a night word after "twelve o'clock", and 00:30 said at 00:30 [\#2076](https://github.com/TigreGotico/chronologia/pull/2076) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.77.0a1](https://github.com/TigreGotico/chronologia/tree/0.77.0a1) (2026-12-25)
 
