@@ -1151,26 +1151,33 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
     return None
 
 
+def _count_from_anchor(
+        tokens, spec: LangSpec, anchor
+) -> Optional[Tuple[Match, Optional[Resolution]]]:
+    return (_count_weekday(tokens, spec, anchor)
+            or _weekday_after_next(tokens, spec, anchor)
+            or _weekend_after_next(tokens, spec, anchor)
+            or _weekend_before_last(tokens, spec, anchor)
+            or _weekend_ago(tokens, spec, anchor))
+
+
 def apply_ordinal_count(
         tokens, spec: LangSpec, anchor
 ) -> Optional[Tuple[Match, Optional[Resolution]]]:
     """The anchor-relative counting constructions (weekday count, weekend
     after next, Nth weekday after a day-of-month); the first that fires wins.
     A count out of reach still claims its words (:func:`_counted`)."""
-    return (_count_weekday(tokens, spec, anchor)
-            or _weekday_after_next(tokens, spec, anchor)
-            or _weekend_after_next(tokens, spec, anchor)
-            or _weekend_before_last(tokens, spec, anchor)
-            or _weekend_ago(tokens, spec, anchor)
+    return (_count_from_anchor(tokens, spec, anchor)
             or _nth_weekday_after_daymonth(tokens, spec, anchor))
 
 
 def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
-    """Each count of :func:`apply_ordinal_count` in ``tokens``, in no order."""
+    """Each count from the anchor in ``tokens``, in no order: "3 fridays from
+    now", but not "friday after 5", where the 5 can be an hour."""
     out, at = [], 0
     while True:
         rest = tokens[at:]
-        count = apply_ordinal_count(rest, spec, anchor)
+        count = _count_from_anchor(rest, spec, anchor)
         if count is None:
             return out
         lo, hi = count[0].span

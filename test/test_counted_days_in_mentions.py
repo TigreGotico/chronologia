@@ -65,3 +65,20 @@ def test_a_long_list_of_counts():
     found = extract_timespans("3 fridays from now, " * 300, "en",
                               datetime(2026, 6, 1, 9))
     assert spans(found) == [(d(6, 19), d(6, 20))] * 300
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,day", [
+    ("en", "see you friday after 5", 5),
+    ("en", "dinner on saturday after 8", 6),
+    ("en", "friday after 10 minutes", 5),
+    ("pt", "sexta-feira depois das 18 horas", 5),
+    ("it", "venerdì dopo le 17", 5),
+    ("fr", "vendredi après 5", 5),
+    ("ro", "vineri după 17", 5),
+    ("pl", "w piątek po 18 zadzwoń", 5),
+])
+def test_an_hour_behind_after_moves_no_day(lang, text, day, hour):
+    """extract_timespan reads the 5 as a day of the month."""
+    found = spans(extract_timespans(text, lang, datetime(2026, 6, 1, hour)))
+    assert (d(6, day), d(6, day + 1)) in found
