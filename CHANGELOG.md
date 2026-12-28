@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.62a1](https://github.com/TigreGotico/chronologia/tree/0.84.62a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.61a1...0.84.62a1)
+
+**Merged pull requests:**
+
+- fix: read "every monday evening at 8" as 20:00 [\#2299](https://github.com/TigreGotico/chronologia/pull/2299) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.61a1](https://github.com/TigreGotico/chronologia/tree/0.84.61a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.60a1...0.84.61a1)
@@ -702,10 +710,6 @@
 ## [0.78.2a1](https://github.com/TigreGotico/chronologia/tree/0.78.2a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.1a1...0.78.2a1)
-
-**Merged pull requests:**
-
-- fix: date a clock range by the day before or after it [\#2065](https://github.com/TigreGotico/chronologia/pull/2065) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.1a1](https://github.com/TigreGotico/chronologia/tree/0.78.1a1) (2026-12-25)
 
