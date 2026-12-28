@@ -1695,8 +1695,8 @@ def _read_recurrence(text, lang, anchor):
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
-            rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
-                                          range_words)
+            rec, consumed, until_day = _apply_bounds(
+                rec, consumed, ctx, lang, anchor, range_words)
             rec, consumed, start = _apply_range_bound(rec, consumed, ctx, lang,
                                                       anchor, range_words)
             if rec is _NEVER_OCCURS:
@@ -1736,6 +1736,12 @@ def _read_recurrence(text, lang, anchor):
             # _apply_clock -- so it declines the same way the steps above do.
             if rec is None:
                 return None
+            # RFC 5545 §3.3.10 includes the last occurrence. Only a whole
+            # day inherits the rule's last clock, never an explicit midnight.
+            if until_day and isinstance(rec, Recurrence) and rec.byhour and rec.until:
+                last = rec.until.replace(hour=max(rec.byhour),
+                                         minute=max(rec.byminute, default=0))
+                rec = replace(rec, until=last)
             if _unread_date_never_occurs(rec, consumed, ctx):
                 return _NEVER_OCCURS
             # RFC 5545 has no part for a count per period ("twice a month"), so a rule
@@ -2059,7 +2065,7 @@ def _marker_runs(tokens, surfaces, consumed):
     return sorted(runs, key=lambda run: (run[0] - run[1], run[0]))
 
 
-def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
+def _bound_payload(consumed, tokens, marker, grounder):
     """Ground a bound whose ``marker`` (a ``(i, j)`` token span) sits either *before*
     its payload (a leading marker: "until <date>", "timp de <duration>") or *after*
     it (a postposed marker: Estonian "<duration> jooksul", Frisian "<duration>
@@ -2074,9 +2080,9 @@ def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
         lo += 1
     tail = " ".join(t.raw for t in tokens[lo:hi]
                     if t.index not in consumed)
-    hit = grounder(rec, tail.strip()) if tail.strip() else None
+    hit = grounder(tail.strip()) if tail.strip() else None
     if hit is not None:
-        rec, rest = hit
+        bound, rest = hit
         # the words after the bound are not part of it: "for two weeks twice a day"
         rest, unread = rest.split(), set()
         for t in reversed(tokens[lo:hi]):
@@ -2087,7 +2093,7 @@ def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
                 break
             del rest[-len(words):]
             unread.add(t.index)
-        return rec, set(range(i, n)) - unread
+        return bound, set(range(i, n)) - unread
 
     # postposed: payload is the unconsumed run to the left of the marker
     hi2 = i
@@ -2096,7 +2102,7 @@ def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
         lo2 -= 1
     head = " ".join(t.raw for t in tokens[lo2:hi2]
                     if t.index not in consumed)
-    hit = grounder(rec, head.strip()) if head.strip() else None
+    hit = grounder(head.strip()) if head.strip() else None
     if hit is not None:
         return hit[0], set(range(lo2, j))
     return None
@@ -2153,11 +2159,8 @@ def _range_words(rec, consumed, ctx, text, lang, anchor):
         k for k in range(first, gap[0]) if k not in held), span
 
 
-def _ground_until(rec, text, ctx, lang, anchor):
-    """``rec`` bounded by the start of the date ``text`` names, with the words that
-    the date leaves, or ``None``.
-    """
-    from dataclasses import replace as _replace
+def _ground_until(text, ctx, lang, anchor):
+    """The span named by the bound and the words it leaves, or ``None``."""
     # An "until" payload may carry a leading "before" ("until before christmas"), which extract_timespan reads
     # as an open range and so would emit UNTIL=anchor. Strip the before-word so it equals "until christmas".
     stripped = text
@@ -2187,7 +2190,11 @@ def _ground_until(rec, text, ctx, lang, anchor):
         span, rem = res
     if rem and _is_whole_duration(stripped, lang):
         return None
-    return _replace(rec, until=span.start), rem
+    left = f" {rem.lower()} "
+    if stripped != text or any(f" {w.lower()} " in left for w in ctx.before_words):
+        # "until before june 26", "until just before june 26" leave that day out
+        span = DateSpan(span.start, span.start)
+    return span, rem
 
 
 def _has_fraction(token):
@@ -2246,7 +2253,8 @@ def _recurs_on_a_cut_day(rec, consumed, ctx):
 
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a trailing ``until <date>`` (-> UNTIL) or ``for <duration>`` (-> COUNT)
-    bound onto ``rec``, extending ``consumed`` over the words it reads.
+    bound onto ``rec``, extending ``consumed`` over the words it reads. The
+    third result records whether "until" named a single day without a time.
 
     A bound the engine cannot ground stays in the remainder.  Markers may be
     multi-word ("timp de") and postposed (fi "asti"); the leading reading is tried first.
@@ -2271,7 +2279,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                 and (start.year, start.month, start.day)
                 != (anchor.year, anchor.month, anchor.day))
 
-    def _ground_count(rec, text):
+    def _ground_count(text):
         # UNTIL wins over a later COUNT: RFC 5545 allows one of the two
         if rec.until is not None:
             return None
@@ -2287,6 +2295,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             return None
         return _replace(rec, count=count), dur.remainder
 
+    until_day = False
     groups = ((ctx.until_words, ground_until),
               (ctx.before_words, ground_until),
               (ctx.for_words, _ground_count))
@@ -2298,20 +2307,23 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if (surfaces is ctx.before_words and marker[1] < len(tokens)
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
-            got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
-                                 grounder)
+            got = _bound_payload(consumed, tokens, marker, grounder)
             if got is not None:
-                new_rec, extra = got
+                bound, extra = got
+                if grounder is ground_until:
+                    rec = _replace(rec, until=bound.start)
+                    until_day = (surfaces is ctx.until_words
+                                 and bound.end - bound.start == timedelta(days=1))
+                    consumed = consumed | extra
+                    break
                 rest = " ".join(t.raw for t in tokens
                                 if t.index not in consumed | extra)
-                if (grounder is _ground_count
-                        and _calendar(" ".join(tokens[k].raw for k in
-                                               sorted(extra - consumed)))
-                        and _another_start(rest)):
+                length = " ".join(tokens[k].raw for k in sorted(extra - consumed))
+                if _calendar(length) and _another_start(rest):
                     # the calendar length counted from the anchor, but the
                     # text names another start, so the bound stays unread
                     break
-                rec, consumed = new_rec, consumed | extra
+                rec, consumed = bound, consumed | extra
                 break
 
     # A trailing "<N> times" on a complete rule is a total COUNT ("every day 3 times" -> COUNT=3), unlike a rate
@@ -2339,7 +2351,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             consumed = consumed | {p, i}
             break
 
-    return rec, consumed
+    return rec, consumed, until_day
 
 
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
@@ -2510,13 +2522,12 @@ def _apply_range_reading(rec, consumed, ctx, lang, anchor, range_words, left,
     for marker in _marker_runs(tokens, ctx.until_words, consumed):
         if marker[0] not in range_words:
             continue
-        got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
-                             ground_until)
+        got = _bound_payload(consumed, tokens, marker, ground_until)
         if got is None:
             continue
-        rec, extra = got
-        if rec.until != span.right.span.start:
-            return rec, consumed | extra | left, None
+        bound, extra = got
+        if bound.start != span.right.span.start:
+            return _replace(rec, until=bound.start), consumed | extra | left, None
         return (_replace(rec, until=span.span.end), consumed | extra | left,
                 span.span.start)
     return rec, consumed, None
