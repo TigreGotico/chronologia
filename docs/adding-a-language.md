@@ -197,7 +197,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. They do so only when that date is the one time in the text, with no range word and no word for "after". Italian `alle` in `il 5 giugno alle 9` |
 | `clock_meridiem_pm_open.voc` | (optional) words for a part of the day after noon that has a start and no end. They read as the words of `clock_meridiem_pm.voc`, and they also hold each hour from 13 to 23. Add a word only with a dictionary that gives its start and no end. Romanian `după-amiaza` is "de la ora 12 înainte" (from 12 o'clock onwards), so `la ora 18 după-amiaza` is 18:00 |
 | `clause_counted_meridiem.voc` | (needed with the clock order `na HOUR MERIDIEM ZONE?`) words for a part of the day that 2, 3 and 4 also count. Russian `на 3 дня` is three days, so it gives no clock. With this file, an hour with a part of the day and no preposition (`HOUR MERIDIEM ZONE?`) is a clock only at an end of a range: `с 9 утра до 6 вечера` |
-| `clause_hour_ending.voc` | (optional, with `clause_counted_meridiem.voc`) the endings of an hour said as an ordinal. Ukrainian `у` in `на шосту ранку` |
+| `clause_hour_ending.voc` | (optional, with `clause_counted_meridiem.voc`) the endings of an hour said as an ordinal. Ukrainian `у` in `на шосту ранку`. Also the case ending that makes a number word an hour: Turkish `de` in `her sabah yedide` |
 | `clause_not_hour.voc` | (optional) number words that are no hour of a clock, alone or with the word before them. Romanian `o` and `a doua`: `o seara` is an evening and `a doua seara` the second one, but `ora unu` is 1 o'clock |
 | `clause_zone_word.voc` | (optional, with `clause_counted_meridiem.voc`) the prepositions and words that can name a time zone, such as Russian `по` in `по Киеву` and `времени`. The zone is not read, so an hour of that order gives no clock when the text holds one of them anywhere |
 | `clause_unread_day.voc` | (optional, with `clause_counted_meridiem.voc`) the words for a day that no other file reads, such as Russian `среде` in `к среде`. An hour of that order beside one of them gives no clock, because it is not today |
@@ -313,6 +313,16 @@ also "for", so "next week" and a number can follow it with no month in the text
 of the day ("5. pro 2026", "pátého pro"), or after a plain day number in
 "24-pro", "24/pro" and "24 pro 2024".
 
+When the other word also stands behind a preposition's place, as Romanian "mai"
+(May, and "more" in "nu mai avem nimic", we have nothing more), use these files:
+
+| File | Put in it |
+|---|---|
+| `marker_homograph_month.voc` | the month names that alone take the other sense. The word is the month beside a preposition, an article, a number or a year, next to another month, or behind "next", "last" or the word for "month" |
+| `marker_month_or.voc` | the word for "or" between two months: Romanian `sau` in `aprilie sau mai` |
+| `marker_homograph_month_cue.voc` | words that make it the month when they stand right before it, and are in no other file: Danish `senest` in `senest maj` (May at the latest). With a capital the word stays a name: "det handler omkring Maj" |
+| `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best) |
+
 ### Counting quarters toward the hour ("dos quarts de deu")
 
 Some languages don't just shift the hour. They *count* how many quarters of the coming hour have already struck. Catalan's traditional **sistema de campanar** is the clearest case, and Catalan speaks it alongside the ordinary additive clock, so both have to work at once:
@@ -393,12 +403,15 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_joined.voc` | the frequency words that count periods when a number is written onto them: German `täglich` in `14-täglich` and `dreitäglich`, Dutch `maandelijks` in `driemaandelijks`. Without a row, `14-` before a frequency word gives no rule. Leave out an ending that names a length: German `-tägig` |
 | `marker_freq_prefix.voc` | a word that changes the rhythm when a hyphen joins it to a frequency word: English `semi` in `semi-weekly`. The joined word gives no rule, unless another file lists it, as `marker_freq_biweekly.voc` lists `bi-weekly` |
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
+| `marker_recur_part_of_day.voc` | an adverb that names a part of every day: English `mornings`. With a clock it is a daily rule (`mornings at 8`), and behind a weekday it is a weekly one. Leave out a word that also names one certain day: German `abends` |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
 | `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`, German `dienstags`. `<n>` is 0 for Monday |
 | `marker_freq_interval.voc` | an interval that no reader takes: Finnish `välein` in `kahden viikon välein` (every two weeks). A weekday in the same text then names no weekly rule |
 | `marker_freq_count.voc` | a count per month or year: `twice a month`, German `im Monat` in `einmal im Monat`. A weekday after it in the same clause names no weekly rule, and a weekday directly before it does not either |
 | `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
+| `marker_of_bare.voc` | the word of `marker_of.voc` that has no article in it, where `marker_article.voc` lists it too: Italian `di` in `due giorni prima di partire` |
+| `marker_needs_of.voc` | the words of `marker_before.voc` and `marker_after.voc` that need a word of `marker_of.voc` in front of their noun: Spanish `antes` in `dos días antes de la boda` |
 | `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
 | `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily. Directly in front of "every day but Friday" it keeps the Friday: "closed every day but Friday" |
 

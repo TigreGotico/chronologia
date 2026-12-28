@@ -1295,9 +1295,45 @@ def _cued_day_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _month_homograph_veto(tokens, match, spec) -> bool:
+    """True for a month name of ``marker_homograph_month.voc`` that is the other
+    word: ro "nu mai avem" (no more), da "Maj" the name, uk "лютий мороз"
+    (fierce).
+
+    A cue makes it the month: the cues of :func:`_homograph_veto`, and beside
+    those a relative marker or a word of ``marker_homograph_month_cue.voc`` in
+    front (da "næste maj", "senest maj"), the word for "month" on either side
+    (uk "місяць лютий", da "maj måned"), a month next to it or behind one "and",
+    "or", "to" or "until" ("maj eller juni"), and a colon in front of a month
+    that ends its clause ("frist: maj").  Right behind a word of
+    ``marker_homograph_month_no_cue.voc`` it is the other word: ro "cel mai bun"
+    (the best).  A cue word makes no month of a name: da "det handler omkring
+    Maj" (it is about Maj).
+    """
+    b, e = match.span
+    if e - b != 1 or tokens[b].text not in spec.homograph_months:
+        return False
+    words = [t.text for t in tokens]
+    if (_behind_joined_month(words[e:], spec, 1)
+            or _behind_joined_month(words[:b][::-1], spec, -1)):
+        return False
+    if b and words[b - 1] in spec.homograph_month_no_cues:
+        return True
+    if (b and (words[b - 1] in spec.rel_markers
+               or words[b - 1] in spec.homograph_month_cues
+               and not tokens[b].break_before
+               and (tokens[b - 1].cap or not tokens[b].cap))
+            or tokens[b].colon_before and (
+                e == len(tokens) or tokens[e].break_before)
+            or any(spec.units.get(w) == "month"
+                   for w in words[max(0, b - 1):b] + words[e:e + 1])):
+        return False
+    return _homograph_veto(tokens, match, spec)
+
+
 def _homograph_veto(tokens, match, spec) -> bool:
-    """True for a match made only of surfaces in ``marker_homograph.voc`` with
-    no time cue beside it.
+    """True for a match made only of surfaces in ``marker_homograph.voc`` or
+    ``marker_homograph_month.voc`` with no time cue beside it.
 
     Some date words are homographs of a more frequent word: pt "verão" is
     also "they will see", sv "vår" is also "our".  Alone, such a word takes
@@ -1311,7 +1347,8 @@ def _homograph_veto(tokens, match, spec) -> bool:
     consumes ("no verão", "verão de 2027") makes a longer match, which this
     veto leaves alone.  A word that is the whole input keeps the date sense.
     """
-    words = spec.connectors.get("homograph")
+    words = (spec.connectors.get("homograph", frozenset())
+             | spec.homograph_months)
     if not words:
         return False
     b, e = match.span
@@ -1527,9 +1564,11 @@ def _strip_phrase(words, spec, step, *kinds):
 
 def _behind_joined_month(words, spec, step):
     """The words behind a month at the start of ``words``, or behind one "and",
-    "to" or "until": it "al nov", "e il nov"."""
+    "or", "to" or "until": it "al nov", "e il nov"."""
     articles = spec.connectors.get("article", frozenset())
     sides = [words] + _strip_phrase(words, spec, step, "and", "to", "until")
+    if words and words[0] in spec.month_or:
+        sides.append(words[1:])
     sides += [side[1:] for side in sides if side and side[0] in articles]
     return [side[1:] for side in sides if side and side[0] in spec.months]
 
@@ -1559,12 +1598,14 @@ def _is_place_in_month_range(tokens, b, e, spec) -> bool:
 
 
 def _month_noun_veto(tokens, match, spec) -> bool:
-    """:func:`_noun_homograph_veto` for a month name."""
+    """:func:`_month_homograph_veto`, and :func:`_noun_homograph_veto` for a
+    month name."""
     b, e = match.span
-    return (tokens[b].text in spec.months
-            and _noun_homograph_veto(tokens, match, spec)
-            and (_is_month_not_place(tokens, b, spec)
-                 or not _is_place_in_month_range(tokens, b, e, spec)))
+    return _month_homograph_veto(tokens, match, spec) or (
+        tokens[b].text in spec.months
+        and _noun_homograph_veto(tokens, match, spec)
+        and (_is_month_not_place(tokens, b, spec)
+             or not _is_place_in_month_range(tokens, b, e, spec)))
 
 
 def _article_month_veto(tokens, match, spec) -> bool:
@@ -1912,7 +1953,11 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _cued_day_veto(tokens, match, spec)
             or _persistive_today_veto(tokens, match, spec)
             or _persistive_until_today_veto(tokens, match, spec)
-            or (not endpoint and _homograph_veto(tokens, match, spec))
+            or (not endpoint and (
+                _month_homograph_veto(tokens, match, spec)
+                if tokens[match.span[0]].text
+                in spec.homograph_months
+                else _homograph_veto(tokens, match, spec)))
             # "с понедельника до пятницы на 7 утра" does not end at 7
             or (endpoint and part_of_day_clock(tokens, match, spec))
             or _bare_part_of_day_veto(
