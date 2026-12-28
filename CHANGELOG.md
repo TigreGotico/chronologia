@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.59a1](https://github.com/TigreGotico/chronologia/tree/0.84.59a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.58a1...0.84.59a1)
+
+**Merged pull requests:**
+
+- fix\(ro\): read "după-amiaza" behind an hour as after noon [\#2342](https://github.com/TigreGotico/chronologia/pull/2342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.58a1](https://github.com/TigreGotico/chronologia/tree/0.84.58a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.57a1...0.84.58a1)
@@ -738,10 +746,6 @@
 ## [0.75.3a1](https://github.com/TigreGotico/chronologia/tree/0.75.3a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.2a1...0.75.3a1)
-
-**Merged pull requests:**
-
-- fix: read a recurrence at an anchor with a time zone [\#2060](https://github.com/TigreGotico/chronologia/pull/2060) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.75.2a1](https://github.com/TigreGotico/chronologia/tree/0.75.2a1) (2026-12-25)
 
