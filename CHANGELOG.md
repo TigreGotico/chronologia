@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.87.0a1](https://github.com/TigreGotico/chronologia/tree/0.87.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.5a1...0.87.0a1)
+
+**Merged pull requests:**
+
+- feat: spoken and written dates, times and lengths in Luxembourgish [\#2394](https://github.com/TigreGotico/chronologia/pull/2394) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.86.5a1](https://github.com/TigreGotico/chronologia/tree/0.86.5a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a2...0.86.5a1)
@@ -764,10 +772,6 @@
 ## [0.78.4a4](https://github.com/TigreGotico/chronologia/tree/0.78.4a4) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a3...0.78.4a4)
-
-**Merged pull requests:**
-
-- refactor: name each locale setting one time and remove code with no caller [\#2102](https://github.com/TigreGotico/chronologia/pull/2102) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.4a3](https://github.com/TigreGotico/chronologia/tree/0.78.4a3) (2026-12-26)
 
