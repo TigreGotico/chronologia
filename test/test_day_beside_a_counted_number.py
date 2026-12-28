@@ -79,3 +79,8 @@ def test_a_day_the_calendar_rejects_gives_nothing(lang, text, anchor):
 def test_a_lost_hour_gives_no_whole_day(lang, text, anchor):
     """Until the hours are read, an empty answer is better than all of today."""
     assert extract_timespan(text, lang, anchor) is None
+
+
+def test_a_counted_day_takes_no_unit_for_a_date():
+    got = extract_timespan("in 2 days 3 of the hours are free", "en", ANCHORS[0])
+    assert got.span.start_datetime.date() == date(2026, 6, 3)

@@ -258,7 +258,7 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         dated = not (counted or day_winner and (
             listed or tokens[j].text not in places))
         parts = set(engine.spec.months)
-        if not listed:
+        if not (listed or counted):
             parts |= (engine.spec.units.keys() | engine.spec.singular_units.keys()
                       | engine.spec.meridiems.keys() | engine.spec.dayparts.keys())
         for t in tokens[i:]:
