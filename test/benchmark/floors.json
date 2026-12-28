@@ -895,14 +895,14 @@
    "wrong": 21
   },
   "cs": {
-   "correct": 61,
+   "correct": 62,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 3,
    "leftover": 0,
    "none": 0,
-   "wrong": 4
+   "wrong": 3
   },
   "da": {
    "correct": 89,
@@ -1085,14 +1085,14 @@
    "wrong": 2
   },
   "hr": {
-   "correct": 71,
+   "correct": 68,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 2,
    "leftover": 0,
    "none": 0,
-   "wrong": 4
+   "wrong": 7
   },
   "hu": {
    "correct": 86,
@@ -1939,14 +1939,14 @@
    "wrong": 1
   },
   "cs": {
-   "correct": 86,
+   "correct": 88,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 1,
-   "wrong": 20
+   "none": 0,
+   "wrong": 19
   },
   "da": {
    "correct": 82,
@@ -4539,14 +4539,14 @@
    "wrong": 39
   },
   "cs": {
-   "correct": 127,
+   "correct": 128,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 35,
-   "wrong": 39
+   "wrong": 38
   },
   "da": {
    "correct": 129,
@@ -4945,8 +4945,8 @@
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 111,
-   "wrong": 24
+   "none": 112,
+   "wrong": 23
   },
   "sv": {
    "correct": 114,
@@ -7286,14 +7286,14 @@
    "wrong": 3
   },
   "cs": {
-   "correct": 158,
+   "correct": 173,
    "eaten": 1,
    "edge": 4,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 16
+   "wrong": 1
   },
   "da": {
    "correct": 100,
@@ -8188,14 +8188,14 @@
    "wrong": 48
   },
   "sr": {
-   "correct": 45,
+   "correct": 46,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 7,
-   "wrong": 96
+   "wrong": 95
   },
   "sv": {
    "correct": 67,

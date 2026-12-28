@@ -160,3 +160,11 @@ def test_every_day_from_twelve_is_noon(lang, text, rest):
 ])
 def test_tomorrow_behind_a_refused_evening(lang, text):
     assert _read(lang, text, _june(1, 9))[:2] == (_june(2, 9), _june(2, 9, 1))
+
+
+@pytest.mark.xfail(strict=True, reason='#2343: a clock with no "u" does not join the word behind it')
+@THREE_HOURS
+@pytest.mark.parametrize("lang", ["hr", "sr"])
+def test_a_clock_with_no_preposition_in_front_of_the_word(lang, hour):
+    assert _read(lang, "jedanaest sati večeras", _june(1, hour)) == (
+        _june(1, 23), _june(1, 23, 1), "")
