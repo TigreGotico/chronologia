@@ -922,17 +922,12 @@ def _starts_before(span, band):
 
 
 def _ends_in_band(tokens, read, spec):
-    """Whether a part of the day right behind ``tokens`` tells the half of the
-    day of the range ``read``: a clock at its start, and only small words behind
-    it.  In "from 10 to 18, saturday from 10 to 2 | in the afternoon" it is the
-    word of another range, and es "(de 9) de la mañana a 9 | de la noche" starts
-    with a part of the day."""
+    """Whether only small words stand between the range ``read`` and the part of
+    the day right behind ``tokens``.  In "from 10 to 18, saturday from 10 to 2 |
+    in the afternoon" the word is of another range."""
     small = {w for key in ("at", "article", "of", "in", "date_lead")
              for w in spec.connectors.get(key, ())}
-    start = read[3].span
-    return (start.end - start.start < timedelta(hours=2)
-            and all(t.text in small for t in tokens
-                    if t.char_start >= read[2][1]))
+    return all(t.text in small for t in tokens if t.char_start >= read[2][1])
 
 
 def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
@@ -1044,6 +1039,12 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 if got is not None and _starts_before(got[0], band) \
                         and not _ends_in_band(tokens[i:lo], got[1], spec):
                     continue
+                # "from 9:00 to 18:00 on friday, | from 10 to 3 in the
+                # afternoon on saturday": the range in front is the first one
+                if got is not None and i and _starts_before(got[0], band) \
+                        and _extract_plain_range(text, tokens[:i], engine,
+                                                 anchor, scale_mode):
+                    return None
             else:
                 # a daypart before the lead: the range is the shortest slice
                 # that reads, grown while it reads the same clocks and leaves
@@ -1079,10 +1080,9 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                 if after:
                     right = right._replace(
                         pieces=right.pieces + consumed_pieces(tokens[lo:hi]))
-                # "from 9 to 11 | in the morning" names no day: it is today, or
-                # tomorrow when it is over.  A range that runs is on the day
-                # of the clocks alone.  The "i" of da, nb "i dag" (today) is
-                # "this": "fra 5 til 7 | i | aften" keeps the day of the band
+                # "from 9 to 11 | in the morning" names no day: a range that is
+                # over is tomorrow, one that runs is on the day of its clocks.
+                # da "fra 5 til 7 | i | aften" names today, as "i dag" does
                 frame, now = tokens[lo:hi], anchor.replace(tzinfo=None)
                 this = {name.split()[0] for name, day in spec.named_days.items()
                         if day == 0 and " " in name}
@@ -1539,10 +1539,12 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
+    small = {w for key in ("article", "of", "on")
+             for w in spec.connectors.get(key, ())}
     # "da tarde de amanhã": the day may follow an "of"
     skip = tokens[hi].text in spec.connectors.get("of", ())
     for at, end in [(at, end) for at in range(hi, hi + skip + 1)
-                    for end in range(min(len(tokens), at + _TAIL_DATE_WORDS),
+                    for end in range(min(len(tokens), at + _MAX_RANGE_WORDS),
                                      at, -1)]:
         day = _range_endpoint(text, tokens[at:end], engine, anchor)
         if day is None or day[1]:
@@ -1559,6 +1561,12 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
                 scale_mode)
             if behind is not None and behind[2][0] == tokens[end].char_start:
                 return None
+        # de "am freitag | den 7. juli 2017": the date tells which friday
+        for t in tokens[end:]:
+            if t.text in spec.months:
+                return None
+            if not t.is_number and t.text not in small:
+                break
         # "in 3 days" starts at the time of the anchor
         start = start.replace(hour=0, minute=0, second=0, microsecond=0)
         got = _range_on_day(text, tokens[lo:hi], engine, anchor, start,
