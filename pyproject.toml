@@ -62,7 +62,6 @@ chronologia = "chronologia.__main__:main"
 # huggingface_hub and pyarrow load the pinned chronologia-benchmark
 # dataset for test/benchmark;
 # holidays is the reference library for the differential holiday tests;
-# ovos-date-parser is the reference parser for the spoken parity tests;
 # the rest of the suite runs on pytest alone.
 test = [
     "pytest",
@@ -75,7 +74,6 @@ test = [
     "huggingface_hub>=0.25",
     "pyarrow>=14",
     "holidays>=0.109",
-    "ovos-date-parser>=0.41.6a3",
 ]
 
 [dependency-groups]
@@ -88,7 +86,6 @@ dev = [
     "build>=1.0",
     "setuptools>=61",
     "holidays>=0.109",
-    "ovos-date-parser>=0.41.6a3",
     "mypy",
 ]
 
