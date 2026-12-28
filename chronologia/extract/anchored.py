@@ -845,6 +845,8 @@ def _names_reference(tokens, at: int, marker: str, resolved, unit: str,
         noun += 1
     if noun == len(tokens) or tokens[noun].break_before:
         return False
+    if unit in _SUB_DAY_UNITS | {"quarter_hour"} and tokens[noun].is_number:
+        return True     # "friday ten minutes before nine"
     behind = [(match, res.value.end - res.value.start)
               for match, res in resolved
               if match.span[0] <= noun and at < match.span[1]]

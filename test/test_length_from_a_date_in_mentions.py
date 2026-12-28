@@ -384,3 +384,36 @@ def test_the_clock_of_a_counted_day_is_not_the_clock_of_the_day_in_front(
 ])
 def test_the_friday_after_next_is_no_length_from_a_month(text, expected, hour):
     assert _both("en", text, hour) == _at(expected)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "dentist on friday 30 minutes before 9", date(2026, 6, 5)),
+    ("en", "the train leaves friday ten minutes before nine", date(2026, 6, 5)),
+    ("en", "tomorrow half an hour before nine", date(2026, 6, 2)),
+    ("en", "friday an hour after 5", date(2026, 6, 5)),
+    ("en", "friday a quarter of an hour before 8", date(2026, 6, 5)),
+    ("en", "friday ten minutes before 9 people arrive", date(2026, 6, 5)),
+    ("nl", "vrijdag een half uur voor negen", date(2026, 6, 5)),
+    ("nl", "vrijdag een kwartier voor acht", date(2026, 6, 5)),
+    ("nl", "morgen een kwartier voor acht", date(2026, 6, 2)),
+    ("nl", "vrijdag tien minuten voor vier personen", date(2026, 6, 5)),
+    ("de", "freitag zehn minuten vor neun", date(2026, 6, 5)),
+    ("de", "freitag eine halbe stunde vor neun", date(2026, 6, 5)),
+    ("da", "mødet er fredag ti minutter før ni", date(2026, 6, 5)),
+    ("sv", "fredag tio minuter före nio", date(2026, 6, 5)),
+    ("nb", "fredag ti minutter før ni", date(2026, 6, 5)),
+    ("fr", "vendredi une demi-heure avant neuf", date(2026, 6, 5)),
+    ("es", "el viernes media hora antes de nueve", date(2026, 6, 5)),
+])
+def test_minutes_before_a_bare_hour_leave_the_day(lang, text, expected, hour):
+    one = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert one.span.start_datetime.date() == expected
+    assert mentions(text, lang, hour)[0].span.start_datetime.date() == expected
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2358")
+def test_a_quarter_without_an_article_leaves_the_day():
+    assert mentions("vrijdag kwartier voor acht", "nl")[0] \
+        .span.start_datetime.date() == date(2026, 6, 5)
