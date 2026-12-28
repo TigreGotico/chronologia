@@ -58,6 +58,10 @@ def rule(text, lang):
     ("jeden Morgen sieben Uhr", "de", 7),
     ("elke avond om 8 uur", "nl", 20),
     ("tous les soirs à 8h", "fr", 20),
+    # nobody sleeps 20 hours each evening
+    ("tous les soirs 20h", "fr", 20),
+    ("todas las noches 22h", "es", 22),
+    ("elke avond 20 uur", "nl", 20),
     ("κάθε πρωί στις 7", "el", 7),
 ])
 def test_a_part_of_every_day(text, lang, hour):
@@ -148,6 +152,16 @@ def test_a_rule_with_more_words(text, expected):
     ("friday nights 8 to 10", "en"),
     ("tous les soirs 8h - 10h", "fr"),
     ("tous les soirs à 8h - 10h", "fr"),
+    ("tous les soirs à 19h-21h", "fr"),
+    ("tous les soirs à 19h à 21h", "fr"),
+    ("every evening 19:00-21:00", "en"),
+    ("19:00-21:00 every evening", "en"),
+    ("friday evenings 19:00-21:00", "en"),
+    ("weekday mornings 9:00-11:00", "en"),
+    ("todas las noches a las 9-11", "es"),
+    ("todas las noches 21:00 a 23:00", "es"),
+    ("todas as noites às 21h-23h", "pt"),
+    ("ogni sera alle 7-9", "it"),
     # the night of a list of days has its small hours on other days
     ("todas las noches a las 2 de lunes a viernes", "es"),
     ("mornings and evenings at 8", "en"),
@@ -187,6 +201,8 @@ def test_the_event_starts_at_the_hour():
     ("every evening at 10 past 7", "en", 19, 10),
     ("jeden Abend um 5 vor 8", "de", 19, 55),
     ("elke avond om 10 voor 8", "nl", 19, 50),
+    ("tous les soirs 20h30", "fr", 20, 30),
+    ("tous les matins 7h15", "fr", 7, 15),
 ])
 def test_minutes_before_or_after_the_hour(text, lang, hour, minute):
     assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour};BYMINUTE={minute}", "")
@@ -220,3 +236,39 @@ def test_the_span_of_an_adverb(text, start, rest):
 def test_the_mentions_of_monday_evenings():
     got = extract_timespans("monday evenings at 8", "en", datetime(2026, 6, 1, 9))
     assert datetime(2026, 6, 1, 20) in [m.span.start.datetime() for m in got]
+
+
+@pytest.mark.parametrize("text, lang, start, end", [
+    ("every evening 19:00 to 21:00", "en", 19, 21),
+    ("every evening 19:00 until 21:00", "en", 19, 21),
+    ("every evening 19:00 - 21:00", "en", 19, 21),
+    ("every evening at 7-9", "en", 19, 21),
+    ("mornings at 9-11", "en", 9, 11),
+    ("every morning 9:00 to 11:00", "en", 9, 11),
+    ("jeden Abend 19:00 bis 21:00", "de", 19, 21),
+    ("elke avond 19:00 tot 21:00", "nl", 19, 21),
+    ("varje kväll kl 19-21", "sv", 19, 21),
+    ("hver aften kl 19-21", "da", 19, 21),
+    ("hver kveld kl 19-21", "nb", 19, 21),
+])
+def test_a_range_of_hours_is_one_event(text, lang, start, end):
+    anchor = datetime(2026, 6, 1, 8)
+    assert extract_recurrence(text, lang, anchor) is None
+    # a range holds the minute of its last clock
+    span = extract_event(text, lang, anchor).span
+    assert (span.start.datetime(), span.end.datetime()) == (
+        datetime(2026, 6, 1, start), datetime(2026, 6, 1, end, 1))
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("every evening at 8 for 2 hours", ("FREQ=DAILY;BYHOUR=20", "for 2 hours")),
+    ("every evening at 8 for 90 minutes", ("FREQ=DAILY;BYHOUR=20", "for 90 minutes")),
+    ("every evening 19:00 and 21:00", ("FREQ=DAILY;BYHOUR=19,21", "")),
+    ("every evening at 8 until friday",
+     ("FREQ=DAILY;UNTIL=20170630T200000;BYHOUR=20", "")),
+    ("every evening at 8 until july 5",
+     ("FREQ=DAILY;UNTIL=20170705T200000;BYHOUR=20", "")),
+    ("every evening at 8 on friday", ("FREQ=DAILY;BYHOUR=20", "on friday")),
+])
+def test_no_range_of_hours(text, expected):
+    assert rule(text, "en") == expected

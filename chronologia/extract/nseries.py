@@ -2288,8 +2288,8 @@ def _is_no_sure_clock(ctx, text, clock):
     if number is None:
         return False
     said = text[number.char_start:number.char_end]
-    # fr "à 8h - 10h" is one token, 8:10
-    if "CLOCK" in slots and "-" in said:
+    # fr "19h-21h" is one token, 19:21
+    if "CLOCK" in slots and re.search(r"h\s*[^\w\s]", said, re.I):
         return True
     if any(tok.text in ctx.at_words for tok in t[max(0, lo - 1):number.index]):
         return False
@@ -2297,10 +2297,30 @@ def _is_no_sure_clock(ctx, text, clock):
     if (set(slots) == {"MERIDIEM", "HOUR"} and hi - lo == 2 and number.spelled
             and not number.spelled.endswith(tuple(ctx.spec.hour_endings))):
         return True
-    # nl "elke nacht 8 uur slapen", pt "todas as noites 8h de sono"
+    # nl "elke nacht 8 uur slapen", pt "todas as noites 8h de sono"; nobody sleeps
+    # "20 uur" or "20h30" each night
     behind = number.index + 1
+    counts = re.fullmatch(r"(\d+)\s*h?", said, re.I)
+    if counts and int(counts[1]) > 12 or not counts and "CLOCK" in slots:
+        return False
     return (behind < len(t) and ctx.units.get(t[behind].text) == "hour"
-            or "CLOCK" in slots and "h" in said.lower())
+            or "CLOCK" in slots)
+
+
+def _starts_range_of_hours(unread, text, lang, anchor, hour):
+    """Whether :func:`extract_timespan` reads the ``unread`` tokens as a range of clocks
+    from ``hour``: "19:00 to 21:00", "at 7-9"."""
+    from chronologia.extract.pipeline import render_remainder
+    rest = render_remainder(text, unread)
+    got = extract_timespan(rest, lang, anchor=anchor)
+    if got is None or (got.span.start.hour - hour) % 12:
+        return False
+    width = got.span.end - got.span.start
+    if not timedelta(minutes=1) < width < timedelta(days=1):
+        return False
+    # "at 8 for 2 hours" is a clock and a length
+    length = extract_duration(rest, lang)
+    return length is None or length.duration != width
 
 
 def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
@@ -2447,6 +2467,10 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
                     or tokens[k].text in ctx.at_words
                     for k in range(hi, nxt.span[0])):
                 break
+            # "19:00-21:00", fr "à 19h à 21h"
+            if (part_of_day is not None and nxt.span[0] == hi
+                    and not tokens[hi].break_before):
+                return None, consumed
             following = clock(nxt)
             if following is None:
                 break
@@ -2457,6 +2481,10 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
         part = None
         if hi == clocks[-1].span[1]:
             part = part_before(m) or part_of_every(m, hi)
+        if part and part_of_day is not None and _starts_range_of_hours(
+                [t for t in tokens if t.index not in consumed
+                 and t.index != part_of_day], text, lang, anchor, hours[0]):
+            return None, consumed
         if part:
             start, said, placed = part
             placed = [placed, *(place(said, c) for c in clocks[1:])]
