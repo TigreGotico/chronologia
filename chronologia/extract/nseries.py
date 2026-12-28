@@ -1605,7 +1605,8 @@ def _clause_glue(spec):
     the glue set :func:`~chronologia.extract.timespan._compose` computes for its own
     adjacency test.
     """
-    return {s for k, vals in spec.connectors.items() if k not in _CLAUSE_SEP_KEYS
+    return {s for k, vals in spec.connectors.items()
+            if k not in _CLAUSE_SEP_KEYS and k != "recur_part_of_day"
             for s in vals}
 
 
@@ -1956,7 +1957,7 @@ def _read_recurrence(text, lang, anchor):
             # "every night until tonight at 8": the part of the day is in a bound
             if part_of_day in consumed:
                 return None
-            rec, consumed = _apply_clock(rec, consumed, ctx, lang, anchor,
+            rec, consumed = _apply_clock(rec, consumed, ctx, text, lang, anchor,
                                          until_day, part_of_day)
             # a BYHOUR list whose items disagree on the minute cannot be
             # honestly folded onto one RRULE's single BYMINUTE -- see
@@ -2268,18 +2269,41 @@ def _singular_parts(ctx):
             else t for t in ctx.tokens]
 
 
-def _is_count(ctx, clock):
-    """Whether the number of ``clock`` counts the next word: tr "her akşam bir film" is
-    "one film every evening".  A number word is an hour with "at", a clock word or the
-    ending of an hour (tr "yedide"), and never behind a comma."""
+def _is_no_sure_clock(ctx, text, clock):
+    """Whether ``clock`` beside "every evening" can be a count, a length or a range of
+    hours.  Only an hour with "at", a clock word of its own or the ending of an hour (tr
+    "yedide") is sure, and none behind a comma is."""
+    t = ctx.tokens
     lo, hi = clock.span
-    word = ctx.tokens[hi - 1].spelled
-    return (any(t.break_before for t in ctx.tokens[lo + 1:hi])
-            or set(clock.slots) == {"MERIDIEM", "HOUR"} and hi - lo == 2
-            and bool(word) and not word.endswith(tuple(ctx.spec.hour_endings)))
+    if any(tok.break_before for tok in t[lo + 1:hi]):
+        return True
+    slots = clock.slots
+    direction = slots.get("CLOCKDIR")
+    if direction is not None:
+        # "every morning 9 to 11"; "ten to seven" in words is 6:50
+        return ([direction.text] in _conn_surfaces(ctx.spec, "to", _RANGE_TO)
+                and "MINUTE" in slots and "HOUR" in slots
+                and not slots["MINUTE"].spelled and not slots["HOUR"].spelled)
+    number = slots.get("HOUR") or slots.get("CLOCK")
+    if number is None:
+        return False
+    said = text[number.char_start:number.char_end]
+    # fr "à 8h - 10h" is one token, 8:10
+    if "CLOCK" in slots and "-" in said:
+        return True
+    if any(tok.text in ctx.at_words for tok in t[max(0, lo - 1):number.index]):
+        return False
+    # tr "her akşam bir film" is "one film every evening"
+    if (set(slots) == {"MERIDIEM", "HOUR"} and hi - lo == 2 and number.spelled
+            and not number.spelled.endswith(tuple(ctx.spec.hour_endings))):
+        return True
+    # nl "elke nacht 8 uur slapen", pt "todas as noites 8h de sono"
+    behind = number.index + 1
+    return (behind < len(t) and ctx.units.get(t[behind].text) == "hour"
+            or "CLOCK" in slots and "h" in said.lower())
 
 
-def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
+def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
                  part_of_day=None):
     """Fold a trailing clock ("at 9", "at 9:30", "at noon") -- or a
     comma/"and"-separated LIST of them ("at 9am and 5pm", "at 9am, 12pm and 5pm") --
@@ -2303,7 +2327,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
          and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
     if part_of_day is not None:
-        matches = [m for m in matches if not _is_count(ctx, m)]
+        matches = [m for m in matches if not _is_no_sure_clock(ctx, text, m)]
     if matches and rec.byhour:
         return None, consumed
     dayparts = _part_keys(ctx.spec)
@@ -2339,8 +2363,9 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
         gives it."""
         clocked = tokens[slice(*m.span)]
         placed = _clock_of_day(ctx, consumed, [*said, *clocked], lang, anchor)
-        if said[0].index != part_of_day or rec.byday:
+        if said[0].index != part_of_day:
             return placed
+        days = placed[2] if placed else 0
         # es "domingo noche a las 10" keeps the hour as it is said, and "a las 10
         # noche" gives 22:00
         if placed is None or placed[:2] == clock(m)[:2]:
@@ -2352,7 +2377,10 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
             band = DAY_PARTS[dayparts[said[0].text]]
             if not (placed[0] < 12 and band.start.hour < band.end.hour <= 12):
                 return None
-        return *placed[:2], 0
+        # the small hours of a night are the next day (ruling 40)
+        if placed[0] < 6 and said[0].text in ctx.spec.night_meridiems:
+            days = 1
+        return *placed[:2], days
 
     def part_before(m):
         """The first token before the clock ``m`` that says its part of the day, the words
@@ -2536,7 +2564,7 @@ def _range_words(rec, consumed, ctx, text, lang, anchor):
     # a left bound needs a word of its own before the until word
     if all(k in consumed for k in range(last)):
         return frozenset(), frozenset(), None
-    _, held = _apply_clock(rec, consumed, ctx, lang, anchor)
+    _, held = _apply_clock(rec, consumed, ctx, text, lang, anchor)
     if all(k in held for k in range(last)):
         return frozenset(), frozenset(), None
     rest = list(text)

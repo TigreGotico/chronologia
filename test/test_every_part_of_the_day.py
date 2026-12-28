@@ -5,7 +5,8 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_event, extract_recurrence
+from chronologia import (extract_event, extract_recurrence, extract_timespan,
+                         extract_timespans)
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 
@@ -55,7 +56,8 @@ def rule(text, lang):
     ("her akşam 8", "tr", 20),
     ("every morning seven o'clock", "en", 7),
     ("jeden Morgen sieben Uhr", "de", 7),
-    ("каждое утро семь часов", "ru", 7),
+    ("elke avond om 8 uur", "nl", 20),
+    ("tous les soirs à 8h", "fr", 20),
     ("κάθε πρωί στις 7", "el", 7),
 ])
 def test_a_part_of_every_day(text, lang, hour):
@@ -129,6 +131,25 @@ def test_a_rule_with_more_words(text, expected):
     ("Her akşam, bir bülbül bizim için şarkı söyledi.", "tr"),
     ("minden este egy film", "hu"),
     ("minden reggel két tojás", "hu"),
+    # an hour word that is a unit of time, with no "at", can be a length
+    ("elke nacht 8 uur slapen", "nl"),
+    ("elke avond een uur lezen", "nl"),
+    ("elke avond 8 uur", "nl"),
+    ("tous les soirs 2 heures de télé", "fr"),
+    ("je dors 8 heures toutes les nuits", "fr"),
+    ("každý večer 2 hodiny čtení", "cs"),
+    ("каждое утро 2 часа спорта", "ru"),
+    ("her sabah 2 saat spor", "tr"),
+    ("todas as noites 8h de sono", "pt"),
+    # a range of hours, and no minutes to the hour
+    ("every morning 9 to 11", "en"),
+    ("mornings 9 to 11", "en"),
+    ("every morning at 9 to 11", "en"),
+    ("friday nights 8 to 10", "en"),
+    ("tous les soirs 8h - 10h", "fr"),
+    ("tous les soirs à 8h - 10h", "fr"),
+    # the night of a list of days has its small hours on other days
+    ("todas las noches a las 2 de lunes a viernes", "es"),
     ("mornings and evenings at 8", "en"),
     ("mornings or evenings at 8", "en"),
     # the adverb opens the text or stands behind one weekday
@@ -159,3 +180,43 @@ def test_the_small_hours_of_a_catalan_night():
 def test_the_event_starts_at_the_hour():
     start = extract_event("yoga every evening at 8", "en", ANCHOR).span.start
     assert (start.month, start.day, start.hour) == (6, 27, 20)
+
+
+@pytest.mark.parametrize("text, lang, hour, minute", [
+    ("every morning ten to seven", "en", 6, 50),
+    ("every evening at 10 past 7", "en", 19, 10),
+    ("jeden Abend um 5 vor 8", "de", 19, 55),
+    ("elke avond om 10 voor 8", "nl", 19, 50),
+])
+def test_minutes_before_or_after_the_hour(text, lang, hour, minute):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour};BYMINUTE={minute}", "")
+
+
+@pytest.mark.parametrize("text, lang, days, hour", [
+    ("todas las noches a las 10 de lunes a viernes", "es", "MO,TU,WE,TH,FR", 22),
+    ("a las 10 todas las noches de lunes a viernes", "es", "MO,TU,WE,TH,FR", 22),
+    ("todas las tardes a las 5 de lunes a jueves", "es", "MO,TU,WE,TH", 17),
+    ("todas las mañanas a las 7 de lunes a viernes", "es", "MO,TU,WE,TH,FR", 7),
+    ("todas as noites às 10 de segunda a sexta", "pt", "MO,TU,WE,TH,FR", 22),
+    ("cada tarde ás 5 de luns a venres", "gl", "MO,TU,WE,TH,FR", 17),
+    ("every evening at 8 from monday to friday", "en", "MO,TU,WE,TH,FR", 20),
+])
+def test_a_part_of_the_day_on_a_range_of_days(text, lang, days, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYDAY={days};BYHOUR={hour}", "")
+
+
+# the adverbs join no date to a clock
+@pytest.mark.parametrize("text, start, rest", [
+    ("summer evenings at 8", (2026, 6, 1, 20), "summer evenings"),
+    ("june evenings at 8", (2026, 6, 1, 0), "evenings at 8"),
+    ("winter evenings at 7", (2026, 12, 1, 0), "evenings at 7"),
+    ("friday nights in june", (2026, 6, 5, 0), "nights in june"),
+])
+def test_the_span_of_an_adverb(text, start, rest):
+    got = extract_timespan(text, "en", datetime(2026, 6, 1, 9))
+    assert (got.span.start.datetime(), got.remainder) == (datetime(*start), rest)
+
+
+def test_the_mentions_of_monday_evenings():
+    got = extract_timespans("monday evenings at 8", "en", datetime(2026, 6, 1, 9))
+    assert datetime(2026, 6, 1, 20) in [m.span.start.datetime() for m in got]
