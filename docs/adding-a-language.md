@@ -313,6 +313,15 @@ also "for", so "next week" and a number can follow it with no month in the text
 of the day ("5. pro 2026", "pátého pro"), or after a plain day number in
 "24-pro", "24/pro" and "24 pro 2024".
 
+When the other word also stands behind a preposition's place, as Romanian "mai"
+(May, and "more" in "nu mai avem nimic", we have nothing more), use these files:
+
+| File | Put in it |
+|---|---|
+| `marker_homograph_month.voc` | the month names that alone take the other sense. The word is the month beside a preposition, an article, a number or a year, next to another month, or behind "next", "last" or the word for "month" |
+| `marker_month_or.voc` | the word for "or" between two months: Romanian `sau` in `aprilie sau mai` |
+| `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best) |
+
 ### Counting quarters toward the hour ("dos quarts de deu")
 
 Some languages don't just shift the hour. They *count* how many quarters of the coming hour have already struck. Catalan's traditional **sistema de campanar** is the clearest case, and Catalan speaks it alongside the ordinary additive clock, so both have to work at once:
