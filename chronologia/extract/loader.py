@@ -85,6 +85,7 @@ _EXACT = {
     "marker_daypart_future": (("daypart_deictics", "future"),),
     "clock_meridiem_am": (("meridiems", 0),),
     "clock_meridiem_pm": (("meridiems", 12),),
+    "clock_meridiem_pm_open": (("meridiems", 12), ("open_meridiems", _SET)),
     "clock_meridiem_pm_band": (("meridiems", 12), ("band_meridiems", _SET)),
     "clock_meridiem_noon": (("meridiems", 12), ("noon_meridiems", _SET)),
     "clock_meridiem_around_noon": (("meridiems", 12), ("around_noon_meridiems", _SET)),

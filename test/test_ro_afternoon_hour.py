@@ -37,6 +37,44 @@ def test_the_hour_is_after_noon(text, start, end, rest, hour):
         datetime(2017, *start), datetime(2017, *end), rest)
 
 
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,start,end,rest", [
+    ("mâine la 18 după-amiaza", (28, 18), (28, 18, 1), ""),
+    ("mâine la ora 18 dupa-amiaza", (28, 18), (28, 18, 1), ""),
+    ("mâine la optsprezece după-amiază", (28, 18), (28, 18, 1), ""),
+    ("vineri la ora 18 după-amiaza", (30, 18), (30, 18, 1), ""),
+    ("vineri la ora optsprezece după-amiaza", (30, 18), (30, 18, 1), ""),
+    ("vineri la 18:30 după-amiaza", (30, 18, 30), (30, 18, 31), ""),
+    ("vineri la 18 și 30 după-amiaza", (30, 18, 30), (30, 18, 31), ""),
+    ("vineri la 18 și jumătate după-amiaza", (30, 18, 30), (30, 18, 31), ""),
+    ("vineri la ora 15 după-amiaza", (30, 15), (30, 15, 1), ""),
+    ("vineri la ora 21 după-amiaza", (30, 21), (30, 21, 1), ""),
+])
+def test_an_hour_of_the_24_hour_clock(text, start, end, rest, hour):
+    assert read(text, hour) == (
+        datetime(2017, 6, *start), datetime(2017, 6, *end), rest)
+
+
+@pytest.mark.parametrize("text", ["la 18 după-amiaza", "la ora 18 după-amiaza",
+                                  "la optsprezece după-amiaza"])
+def test_eighteen_with_no_day(text):
+    assert read(text, 9) == (
+        datetime(2017, 6, 27, 18), datetime(2017, 6, 27, 18, 1), "")
+
+
+def test_a_label_reads_as_an_hour():
+    # as in "autobuzul 21 seara"
+    assert read("autobuzul 21 după-amiaza", 9) == (
+        datetime(2017, 6, 27, 21), datetime(2017, 6, 27, 21, 1), "autobuzul")
+
+
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/"
+                   "chronologia/issues/1325")
+def test_a_day_of_the_month_is_no_hour():
+    assert read("pe 23 după-amiaza", 9)[:2] == (
+        datetime(2017, 7, 23, 12), datetime(2017, 7, 23, 18))
+
+
 def test_until_an_hour_after_noon():
     assert read("până la 5 după-amiaza", 14) == (
         datetime(2017, 6, 27, 14), datetime(2017, 6, 27, 17, 1), "")
