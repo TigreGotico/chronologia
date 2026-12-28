@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.42a1](https://github.com/TigreGotico/chronologia/tree/0.84.42a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.41a1...0.84.42a1)
+
+**Merged pull requests:**
+
+- fix: a rule with a clock keeps its last day in "until june 26" [\#2320](https://github.com/TigreGotico/chronologia/pull/2320) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.41a1](https://github.com/TigreGotico/chronologia/tree/0.84.41a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.40a1...0.84.41a1)
@@ -744,10 +752,6 @@
 ## [0.68.0a2](https://github.com/TigreGotico/chronologia/tree/0.68.0a2) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.68.0a1...0.68.0a2)
-
-**Merged pull requests:**
-
-- test: hold the stated examples of eight issues that read right [\#1968](https://github.com/TigreGotico/chronologia/pull/1968) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.68.0a1](https://github.com/TigreGotico/chronologia/tree/0.68.0a1) (2026-12-23)
 
