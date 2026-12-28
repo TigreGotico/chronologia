@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.85.0a1](https://github.com/TigreGotico/chronologia/tree/0.85.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.68a1...0.85.0a1)
+
+**Merged pull requests:**
+
+- feat: the written month name that stands beside a day [\#2381](https://github.com/TigreGotico/chronologia/pull/2381) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.68a1](https://github.com/TigreGotico/chronologia/tree/0.84.68a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.67a2...0.84.68a1)
+
+**Merged pull requests:**
+
+- fix\(sv,nb,nn\): a length of days is "dagar", "dager" and "dagar" [\#2380](https://github.com/TigreGotico/chronologia/pull/2380) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.67a2](https://github.com/TigreGotico/chronologia/tree/0.84.67a2) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.67a1...0.84.67a2)
@@ -625,10 +641,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.3a2...0.80.0a1)
 
-**Merged pull requests:**
-
-- feat\(vi\): read Vietnamese numbers through numtag [\#2079](https://github.com/TigreGotico/chronologia/pull/2079) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.79.3a2](https://github.com/TigreGotico/chronologia/tree/0.79.3a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.3a1...0.79.3a2)
@@ -735,10 +747,6 @@
 ## [0.78.4a1](https://github.com/TigreGotico/chronologia/tree/0.78.4a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.3a1...0.78.4a1)
-
-**Merged pull requests:**
-
-- fix: read "eight o'clock at night" and "at 11 at night tomorrow" as the evening [\#2087](https://github.com/TigreGotico/chronologia/pull/2087) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.3a1](https://github.com/TigreGotico/chronologia/tree/0.78.3a1) (2026-12-25)
 
