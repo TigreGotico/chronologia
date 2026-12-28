@@ -42,7 +42,7 @@ The demonstrative `ten` ships across the pronominal paradigm with one form withh
 
 **The eras** are `p.n.e.` and `n.e.`, each with a dot after every element. The vocabulary explains the spelling: the abbreviated elements are followed by words beginning with vowels. PWN's *Wielki słownik ortograficzny* is cited for both. The expanded `przed naszą erą` and `naszej ery` read too.
 
-**Ranges** are `od … do …`. The bounds can be hours in words: `od pierwszej do trzeciej po południu` is 13:00 to 15:01. The `do` of `wpół do trzeciej` joins no range. `między … a …` reads where the endpoints are months or bare days.
+**Ranges** are `od … do …`. The `do` of `wpół do trzeciej` joins no range. `między … a …` reads where the endpoints are months or bare days.
 
 **Quarters, ISO weeks and month parts.** `pierwszy kwartał 2020`, `tydzień 12` and the month-third words `początek`, `połowa` and `koniec` all resolve. `połowa` is also the period noun behind the half-year, cited to PWN's *Słownik języka polskiego*. `pierwsza połowa 2020` reads as the first half of that year.
 

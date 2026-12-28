@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.63a1](https://github.com/TigreGotico/chronologia/tree/0.84.63a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.62a1...0.84.63a1)
+
+**Merged pull requests:**
+
+- fix: extract\_timespans counts "two days before christmas" from its date [\#2289](https://github.com/TigreGotico/chronologia/pull/2289) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.62a1](https://github.com/TigreGotico/chronologia/tree/0.84.62a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.61a1...0.84.62a1)
@@ -730,10 +738,6 @@
 ## [0.78.0a1](https://github.com/TigreGotico/chronologia/tree/0.78.0a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.77.1a1...0.78.0a1)
-
-**Merged pull requests:**
-
-- feat: spoken\_date\(at=True\) and spoken\_date\_time say when something happens [\#2069](https://github.com/TigreGotico/chronologia/pull/2069) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.77.1a1](https://github.com/TigreGotico/chronologia/tree/0.77.1a1) (2026-12-25)
 

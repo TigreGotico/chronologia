@@ -115,6 +115,8 @@ def test_the_hour_noun_alone_is_no_clock(text):
                    reason="https://github.com/TigreGotico/chronologia/issues/2212")
 @pytest.mark.parametrize("text,start,end", [
     ("od południa do 3 po południu", datetime(2017, 6, 27, 12), datetime(2017, 6, 27, 15, 1)),
+    ("od dwunastej do trzeciej po południu",
+     datetime(2017, 6, 27, 12), datetime(2017, 6, 27, 15, 1)),
     ("między pierwszą a trzecią po południu",
      datetime(2017, 6, 27, 13), datetime(2017, 6, 27, 15, 1)),
 ])
