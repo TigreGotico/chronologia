@@ -292,3 +292,8 @@ def test_the_article_is_no_part_of_the_clock(text, lang, expected):
 ])
 def test_a_range_from_an_hour_to_a_day_has_both(text, lang, expected, rest):
     assert rule(text, lang) == (expected, rest)
+
+
+@pytest.mark.xfail(strict=True, reason="#2377")
+def test_the_portuguese_article_before_a_bare_hour_is_no_part_of_the_clock():
+    assert rule("todos os dias entre as 8 e as 10h", "pt") == ("FREQ=DAILY;BYHOUR=8", "")
