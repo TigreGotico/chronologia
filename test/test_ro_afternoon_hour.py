@@ -59,6 +59,10 @@ def test_until_an_hour_after_noon():
     ("prima dupa-amiaza", 12, 18, "prima"),
     ("a doua după-amiază", 12, 18, "a doua"),
     ("a doua dupa-amiaza", 12, 18, "a doua"),
+    ("a unsprezecea după-amiază", 12, 18, "a unsprezecea"),
+    ("a unsprezecea dupa-amiaza", 12, 18, "a unsprezecea"),
+    ("a douăsprezecea după-amiază", 12, 18, "a douăsprezecea"),
+    ("a douasprezecea dupa-amiaza", 12, 18, "a douasprezecea"),
     # a count
     ("cinci zile după-amiaza", 12, 18, "cinci zile"),
 ])
