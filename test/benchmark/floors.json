@@ -835,14 +835,14 @@
    "wrong": 7
   },
   "ar": {
-   "correct": 75,
+   "correct": 85,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 12,
    "leftover": 0,
    "none": 2,
-   "wrong": 29
+   "wrong": 19
   },
   "ast": {
    "correct": 99,
@@ -865,14 +865,14 @@
    "wrong": 24
   },
   "bg": {
-   "correct": 78,
+   "correct": 91,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 9,
    "leftover": 0,
    "none": 0,
-   "wrong": 23
+   "wrong": 10
   },
   "bn": {
    "correct": 82,
@@ -885,14 +885,14 @@
    "wrong": 0
   },
   "ca": {
-   "correct": 75,
+   "correct": 84,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 12,
    "leftover": 0,
    "none": 1,
-   "wrong": 21
+   "wrong": 12
   },
   "cs": {
    "correct": 62,
@@ -925,24 +925,24 @@
    "wrong": 0
   },
   "el": {
-   "correct": 92,
+   "correct": 93,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 1,
    "leftover": 0,
    "none": 3,
-   "wrong": 2
+   "wrong": 1
   },
   "en": {
-   "correct": 97,
+   "correct": 98,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 1
+   "wrong": 0
   },
   "eo": {
    "correct": 99,
@@ -955,24 +955,24 @@
    "wrong": 0
   },
   "es": {
-   "correct": 98,
+   "correct": 101,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 1,
    "leftover": 0,
    "none": 0,
-   "wrong": 4
+   "wrong": 1
   },
   "es-CO": {
-   "correct": 96,
+   "correct": 102,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 7
+   "wrong": 1
   },
   "et": {
    "correct": 94,
@@ -1255,14 +1255,14 @@
    "wrong": 0
   },
   "ro": {
-   "correct": 85,
+   "correct": 89,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 7,
    "leftover": 0,
    "none": 0,
-   "wrong": 11
+   "wrong": 7
   },
   "ru": {
    "correct": 98,
@@ -4579,14 +4579,14 @@
    "wrong": 24
   },
   "en": {
-   "correct": 182,
+   "correct": 183,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 2,
    "leftover": 0,
    "none": 0,
-   "wrong": 9
+   "wrong": 8
   },
   "eo": {
    "correct": 24,
@@ -7326,14 +7326,14 @@
    "wrong": 0
   },
   "en": {
-   "correct": 132,
+   "correct": 133,
    "eaten": 0,
    "edge": 51,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 3
+   "wrong": 2
   },
   "eo": {
    "correct": 87,

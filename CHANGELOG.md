@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.86.2a1](https://github.com/TigreGotico/chronologia/tree/0.86.2a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.1a1...0.86.2a1)
+
+**Merged pull requests:**
+
+- fix\(da\): a year that ends in 01 has the neuter 1, "to tusind og et" [\#2386](https://github.com/TigreGotico/chronologia/pull/2386) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: a weekday or a named day keeps its date beside a counted number [\#2368](https://github.com/TigreGotico/chronologia/pull/2368) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: "fra 9 til 11 i morgen formiddag" keeps its hours [\#2298](https://github.com/TigreGotico/chronologia/pull/2298) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.1a1](https://github.com/TigreGotico/chronologia/tree/0.86.1a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.0a1...0.86.1a1)
+
+**Merged pull requests:**
+
+- fix: the hours of a rule do not end it: "every day from ten in the evening to seven in the morning" [\#2270](https://github.com/TigreGotico/chronologia/pull/2270) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.0a1](https://github.com/TigreGotico/chronologia/tree/0.86.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.85.0a1...0.86.0a1)
+
+**Merged pull requests:**
+
+- feat\(spoken\): give the Russian and Czech at forms that end in one [\#2382](https://github.com/TigreGotico/chronologia/pull/2382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.85.0a1](https://github.com/TigreGotico/chronologia/tree/0.85.0a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.68a1...0.85.0a1)
@@ -635,7 +661,6 @@
 **Merged pull requests:**
 
 - docs: say why Latvian and Lithuanian keep their own number words [\#2135](https://github.com/TigreGotico/chronologia/pull/2135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(sw\): read Swahili numbers through numtag [\#2089](https://github.com/TigreGotico/chronologia/pull/2089) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.80.0a1](https://github.com/TigreGotico/chronologia/tree/0.80.0a1) (2026-12-26)
 
@@ -673,10 +698,6 @@
 ## [0.79.0a1](https://github.com/TigreGotico/chronologia/tree/0.79.0a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a3...0.79.0a1)
-
-**Merged pull requests:**
-
-- feat\(ko\): read Korean numbers through numtag [\#2088](https://github.com/TigreGotico/chronologia/pull/2088) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.6a3](https://github.com/TigreGotico/chronologia/tree/0.78.6a3) (2026-12-26)
 
@@ -739,10 +760,6 @@
 ## [0.78.4a2](https://github.com/TigreGotico/chronologia/tree/0.78.4a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a1...0.78.4a2)
-
-**Merged pull requests:**
-
-- ci: run the spoken tests one time and drop the row counts of the support table [\#2093](https://github.com/TigreGotico/chronologia/pull/2093) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.4a1](https://github.com/TigreGotico/chronologia/tree/0.78.4a1) (2026-12-25)
 

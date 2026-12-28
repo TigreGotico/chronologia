@@ -1,0 +1,94 @@
+"""The word for "from" between a day and a clock: nl "vanavond vanaf 20 uur" is
+20:00 of that evening.
+
+Anchors are Monday 1 June 2026 at 07:00, 14:00 and 22:00.  Tuesday is the 2nd
+and Friday the 5th.
+Issue: https://github.com/TigreGotico/chronologia/issues/2392
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_timespan
+
+ISSUE = "https://github.com/TigreGotico/chronologia/issues/2402"
+HOURS = pytest.mark.parametrize("anchor", [7, 14, 22])
+
+
+def _read(lang, text, anchor):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, anchor))
+    return got.span.start.datetime(), got.span.end.datetime(), got.remainder
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,day,hour,rest", [
+    ("nl", "het concert is vanavond vanaf 20 uur", 1, 20, "het concert is"),
+    ("nl", "morgen vanaf 9 uur ben ik vrij", 2, 9, "ben ik vrij"),
+    ("nl", "vrijdag vanaf 20 uur", 5, 20, ""),
+    ("de", "das konzert ist heute abend ab 20 uhr", 1, 20, "das konzert ist"),
+    ("de", "heute abend ab 8 uhr", 1, 20, ""),
+    ("de", "morgen ab 9 uhr bin ich frei", 2, 9, "bin ich frei"),
+    ("de", "freitag ab 20 uhr", 5, 20, ""),
+    ("da", "i morgen fra klokken 9", 2, 9, ""),
+    ("sv", "konserten är ikväll från klockan 20", 1, 20, "konserten är"),
+    ("hr", "koncert je sutra od 20 sati", 2, 20, "koncert je"),
+    ("hr", "u petak od 20 sati", 5, 20, ""),
+    ("cs", "koncert je dnes večer od 20 hodin", 1, 20, "koncert je"),
+    ("cs", "zítra od 9 hodin", 2, 9, ""),
+    ("sk", "koncert je dnes večer od 20 hodín", 1, 20, "koncert je"),
+    ("pl", "koncert jest dziś wieczorem od 20:00", 1, 20, "koncert jest"),
+    ("ru", "концерт сегодня вечером с 20:00", 1, 20, "концерт"),
+    ("uk", "концерт сьогодні ввечері з 20:00", 1, 20, "концерт"),
+    ("es", "mañana desde las 9", 2, 9, ""),
+    ("es", "el concierto es esta noche desde las 8", 1, 20, "el concierto es"),
+    ("ca", "demà des de les 9", 2, 9, ""),
+])
+def test_an_hour_behind_from(lang, text, day, hour, rest, anchor):
+    start = datetime(2026, 6, day, hour)
+    assert _read(lang, text, anchor) == (start, start + timedelta(minutes=1), rest)
+
+
+@pytest.mark.parametrize("anchor,day", [(7, 1), (14, 1), (22, 2)])
+def test_a_plain_evening_is_the_next_one(anchor, day):
+    start = datetime(2026, 6, day, 20)
+    assert _read("hr", "koncert je navečer od 20 sati", anchor) == (
+        start, start + timedelta(minutes=1), "koncert je")
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("de", "heute abend von 8 bis 10 uhr", (1, 20, 0), (1, 22, 1)),
+    ("it", "il concerto è stasera dalle 20 alle 22", (1, 20, 0), (1, 22, 1)),
+    ("de", "der zug fährt morgen von berlin um 9 uhr", (2, 9, 0), (2, 9, 1)),
+])
+def test_a_range_keeps_its_reading(lang, text, start, end, anchor):
+    assert _read(lang, text, anchor)[:2] == (
+        datetime(2026, 6, *start), datetime(2026, 6, *end))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "репетиция сегодня с часу до трёх часов дня"),
+    ("hr", "koncert je sutra od 20 do 22 sata"),
+])
+def test_an_unread_range_gives_none_of_its_ends(lang, text, anchor):
+    start, end, _ = _read(lang, text, anchor)
+    assert end - start == timedelta(days=1)
+
+
+# an hour that is a clock with no other word: "from", "around" are not enough
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
+@pytest.mark.parametrize("lang,text,day,hour", [
+    ("en", "the concert is tonight from 8", 1, 20),
+    ("en", "the concert is tonight around 8", 1, 20),
+    ("en", "tomorrow from 9 i am free", 2, 9),
+    ("nl", "het concert is vanavond rond 20 uur", 1, 20),
+    ("it", "il concerto è stasera dalle 20", 1, 20),
+    ("it", "domani dalle 9 sono libero", 2, 9),
+    ("pt", "o concerto é hoje à noite a partir das 20 horas", 1, 20),
+    ("pl", "jutro od godziny 9", 2, 9),
+    ("ru", "завтра с 9 утра", 2, 9),
+    ("sl", "koncert je danes zvečer od 20 ure", 1, 20),
+])
+def test_a_bare_hour_behind_from(lang, text, day, hour):
+    assert _read(lang, text, 9)[0] == datetime(2026, 6, day, hour)

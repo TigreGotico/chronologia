@@ -192,19 +192,19 @@ def test_a_length_that_is_said_stays(lang, text, start, length, hour):
 
 
 @HOURS
-@pytest.mark.parametrize("lang,text,start", [
-    ("nl", "yoga elke vrijdag van 9 tot 6 uur 's avonds", 9),
-    ("nl", "yoga elke vrijdag van 10 tot 2 uur 's nachts", 10),
-    ("ru", "каждую пятницу с 9 до 6 часов вечера", 9),
-    ("cs", "každý pátek od 9 do 6 hodin večer", 9),
-    ("gl", "todos os venres de 9 a 8 da noite", 9),
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("nl", "yoga elke vrijdag van 9 tot 6 uur 's avonds", 9, (18, 1)),
+    # the end is not read, so the event has the default hour
+    ("nl", "yoga elke vrijdag van 10 tot 2 uur 's nachts", 10, (11, 0)),
+    ("ru", "каждую пятницу с 9 до 6 часов вечера", 9, (18, 1)),
+    ("cs", "každý pátek od 9 do 6 hodin večer", 9, (18, 1)),
+    ("gl", "todos os venres de 9 a 8 da noite", 9, (20, 1)),
 ])
-def test_a_part_of_the_day_moves_no_start_past_midnight(lang, text, start, hour):
+def test_a_part_of_the_day_moves_no_start_past_midnight(lang, text, start, end, hour):
     anchor = _june(1, hour, 30)
     assert extract_recurrence(text, lang, anchor).recurrence.byhour == (start,)
-    # the end is not read, so the event has the default hour
     assert _span(extract_event(text, lang, anchor)) == (
-        _june(5, start), _june(5, start + 1))
+        _june(5, start), _june(5, *end))
 
 
 @HOURS
