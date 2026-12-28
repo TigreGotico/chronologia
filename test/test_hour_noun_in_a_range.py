@@ -71,6 +71,38 @@ def test_the_start_is_no_day_of_the_month():
     assert "godziny 9" in read("od godziny 9 do 17 lipca", "pl")[2]
 
 
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("text,start,end", [
+    ("od piątku do godziny 17 w niedzielę", (6, 5), (6, 8)),
+    ("od poniedziałku do godziny 17 w piątek", (6, 1), (6, 6)),
+    ("od dziś do godziny 9 jutro", (6, 1), (6, 3)),
+    ("od godziny 9 w piątek do niedzieli", (6, 5), (6, 8)),
+    ("od godziny 22 w piątek do 6 rano w sobotę", (6, 5), (6, 6, 6, 1)),
+    ("od 5 czerwca do godziny 17 10 czerwca", (6, 5), (6, 11)),
+    ("od 1 czerwca do godziny 12 w piątek", (6, 1), (6, 6)),
+    ("od maja do godziny 17 jutro", (5, 1), (6, 3)),
+])
+def test_a_named_day_beside_the_hour(text, start, end, hour):
+    # Monday 1 June 2026
+    got = extract_timespan(text, "pl", datetime(2026, 6, 1, hour))
+    assert (got.span.start_datetime, got.span.end_datetime) \
+        == (datetime(2026, *start), datetime(2026, *end))
+
+
+@pytest.mark.xfail(strict=True, reason=ISSUE + "2340")
+@pytest.mark.parametrize("text,end", [
+    # 9 o'clock today until 17 July
+    ("od godziny 9 do 17 lipca", (7, 18)),
+    # the 17 is no day of July
+    ("między 5 lipca a godziną 17", (7, 6)),
+    ("między godziną 9 a godziną 17 lipca", (7, 18)),
+])
+def test_an_hour_beside_a_date(text, end):
+    start, last, _rest = read(text, "pl")
+    assert last == datetime(2017, *end) and start < datetime(2017, 7, 6)
+    assert start >= datetime(2017, 6, 27)
+
+
 def test_hours_of_work_start_no_range():
     assert read("das 3 horas de trabalho às 5 da tarde", "pt") \
         == (datetime(2017, 6, 27, 17), datetime(2017, 6, 27, 17, 1),

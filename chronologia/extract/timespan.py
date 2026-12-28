@@ -2244,13 +2244,17 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         and _is_sub_day(got[4].span)):
                     got = None
             # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":
-            # the noun makes the number behind it an hour
+            # the noun makes the number behind it an hour and no part of a
+            # date.  In "do godziny 17 w niedzielę" the date is the Sunday
             if got is not None and any(
                     words and spec.units.get(words[-1].text) == "hour"
                     and bound is not None and not _is_sub_day(bound.span)
-                    for words, bound in (
-                        (tokens[lead_at:lead_at + lead], got[3]),
-                        (tokens[p:p + k], got[4]))):
+                    and any(lo <= number.char_start < hi
+                            for lo, hi in bound.pieces)
+                    for words, number, bound in (
+                        (tokens[lead_at:lead_at + lead],
+                         tokens[lead_at + lead], got[3]),
+                        (tokens[p:p + k], tokens[p + k], got[4]))):
                 got = None
             if got is not None and not after_daypart(lead_at, left_tok,
                                                      right_tok, got):
