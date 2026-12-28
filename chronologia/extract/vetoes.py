@@ -1271,6 +1271,19 @@ def _cued_day_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _month_beside(tokens, b, e, spec) -> bool:
+    """Whether a month stands beside ``[b, e)`` or behind one "and" or "to":
+    "August und September", "led-bře"."""
+    joins = spec.connectors.get("and", frozenset()) | spec.connectors.get(
+        "to", frozenset())
+    for step, at in ((-1, b - 1), (1, e)):
+        if 0 <= at < len(tokens) and tokens[at].text in joins:
+            at += step
+        if 0 <= at < len(tokens) and tokens[at].text in spec.months:
+            return True
+    return False
+
+
 def _homograph_veto(tokens, match, spec) -> bool:
     """True for a match made only of surfaces in ``marker_homograph.voc`` with
     no time cue beside it.
@@ -1283,7 +1296,9 @@ def _homograph_veto(tokens, match, spec) -> bool:
     either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
     ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
     ``marker_landmark_cue.voc`` right before a clock landmark (da "i morgen
-    middag", "ved middag"), or a number on either side.  A cue that the match
+    middag", "ved middag"), a number on either side, or for a month another
+    month beside it (:func:`_month_beside`) or the word "month" behind it (da
+    "maj måned").  A cue that the match
     consumes ("no verão", "verão de 2027") makes a longer match, which this
     veto leaves alone.  A word that is the whole input keeps the date sense.
     """
@@ -1292,6 +1307,10 @@ def _homograph_veto(tokens, match, spec) -> bool:
         return False
     b, e = match.span
     if e - b == len(tokens) or any(t.text not in words for t in tokens[b:e]):
+        return False
+    if tokens[b].text in spec.months and (
+            _month_beside(tokens, b, e, spec) or e < len(tokens)
+            and tokens[e].text in spec.connectors.get("month_word", ())):
         return False
     if b > 0:
         prev = tokens[b - 1]
@@ -1316,6 +1335,16 @@ def _homograph_veto(tokens, match, spec) -> bool:
                 or nxt.text in spec.connectors.get("homograph_cue", ())):
             return False
     return True
+
+
+def _month_homograph_veto(tokens, match, spec) -> bool:
+    """:func:`_homograph_veto` for a month name, when no other month stands
+    within two words of it: da "maj eller juni"."""
+    b, e = match.span
+    near = tokens[max(0, b - 2):b] + tokens[e:e + 2]
+    return (tokens[b].text in spec.months
+            and not any(t.text in spec.months for t in near)
+            and _homograph_veto(tokens, match, spec))
 
 
 def _indefinite_frame_veto(tokens, match, spec) -> bool:
