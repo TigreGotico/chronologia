@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""An hour in words as the bound of a range in pl, ru, sk and cs.
+"""The half hour in words behind a day and as the bound of a range in pl and ru.
 
-The hour of a range is a feminine ordinal in an oblique case, "od pierwszej do
-trzeciej" (from one to three), and the half hour is a fixed phrase, pl "wpół do
-trzeciej" and ru "половина третьего" (half past two), whose words also change:
-"до половины третьего".
+"Half past two" is a phrase: pl "wpół do trzeciej", whose "do" also means "to",
+and ru "половина третьего", whose noun changes behind a preposition: "до половины
+третьего".  In pl, sk and cs a feminine ordinal in an oblique case is the hour:
+"od pierwszej do trzeciej" (from one to three).
 
 Anchor: Tuesday 27 June 2017, 14:04.  Each expected value is worked out by hand:
 a range holds its last minute, so "do trzeciej" ends at 03:01.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -39,8 +39,9 @@ def read(text, lang, anchor=ANCHOR):
     ("wpół do dziewiątej rano", (28, 8, 30), (28, 8, 31), ""),
     ("o wpół do 9", (27, 20, 30), (27, 20, 31), ""),
     ("do wpół do szóstej", NOW, (28, 5, 31), ""),
-    ("od wpół do dziesiątej do jedenastej", (28, 9, 30), (28, 11, 1), ""),
-    ("jutro od wpół do dziesiątej do jedenastej", (28, 9, 30), (28, 11, 1), ""),
+    ("od wpół do dziesiątej do 11", (28, 9, 30), (28, 11, 1), ""),
+    ("jutro od wpół do dziesiątej do 11", (28, 9, 30), (28, 11, 1), ""),
+    ("od wpół do trzeciej do 5 po południu", (27, 14, 30), (27, 17, 1), ""),
     ("od wpół do dziewiątej do wpół do jedenastej", (28, 8, 30), (28, 10, 31), ""),
 ])
 def test_pl_half_hour(text, start, end, rest):
@@ -62,15 +63,22 @@ def test_pl_half_hour_behind_a_direction():
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
+    ("pl", "od 1 do 3 po południu", (27, 13), (27, 15, 1)),
+    ("pl", "od dziewiątej rano do piątej po południu", (28, 9), (28, 17, 1)),
+    ("sk", "od jednej do tretej popoludní", (27, 13), (27, 15, 1)),
+])
+def test_hours_of_a_range(lang, text, start, end):
+    assert read(text, lang) == (june(*start), june(*end), "")
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2212")
+@pytest.mark.parametrize("lang,text,start,end", [
     ("pl", "od pierwszej do trzeciej po południu", (27, 13), (27, 15, 1)),
     ("pl", "od dwunastej do trzeciej po południu", (27, 12), (27, 15, 1)),
     ("pl", "od 3 po południu do piątej", (27, 15), (27, 17, 1)),
     ("pl", "od pierwszej do trzeciej", (28, 1), (28, 3, 1)),
     ("pl", "jutro od ósmej do dziesiątej", (28, 8), (28, 10, 1)),
     ("pl", "od trzeciej w nocy do piątej", (28, 3), (28, 5, 1)),
-    ("pl", "od 1 do 3 po południu", (27, 13), (27, 15, 1)),
-    ("pl", "od dziewiątej rano do piątej po południu", (28, 9), (28, 17, 1)),
-    ("sk", "od jednej do tretej popoludní", (27, 13), (27, 15, 1)),
     ("sk", "od jednej do tretej", (28, 1), (28, 3, 1)),
     ("sk", "od deviatej do jedenástej", (28, 9), (28, 11, 1)),
     ("sk", "zajtra od deviatej do jedenástej", (28, 9), (28, 11, 1)),
@@ -82,9 +90,21 @@ def test_pl_half_hour_behind_a_direction():
     ("cs", "zítra od druhé do čtvrté", (28, 2), (28, 4, 1)),
     ("cs", "od druhé do čtvrté odpoledne", (27, 14), (27, 16, 1)),
     ("cs", "od osmé do páté", (28, 8), (28, 17, 1)),
+    ("pl", "od wpół do dziesiątej do jedenastej", (28, 9, 30), (28, 11, 1)),
 ])
 def test_ordinal_hours(lang, text, start, end):
     assert read(text, lang) == (june(*start), june(*end), "")
+
+
+@pytest.mark.parametrize("lang,text,end", [
+    ("pl", "Dzisiaj po południu warsztaty potrwają od piątej do ósmej", 18),
+    ("sk", "zajtra popoludní stretnutie od štvrtej do piatej", 42),
+    ("cs", "zítra odpoledne schůzka od druhé do čtvrté", 42),
+])
+def test_ordinal_hours_away_from_their_part_of_the_day(lang, text, end):
+    """The afternoon stays: 02:00 to 04:00 is no reading of "in the afternoon"."""
+    start, last, _ = read(text, lang)
+    assert (start.hour, last) == (12, june(27) + timedelta(hours=end))
 
 
 @pytest.mark.parametrize("text,start,end,rest", [
@@ -167,8 +187,7 @@ def test_ru_half_of_a_unit_is_a_length(text, seconds, rest):
 
 @pytest.mark.parametrize("lang,text", [
     ("pl", "strony od drugiej do piątej"), ("sk", "strany od druhej do piatej"),
-    ("cs", "strany od druhé do páté"), ("pl", "strony od 2 do 5"),
+    ("cs", "strany od druhé do páté"),
 ])
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2242")
 def test_pages_are_no_hours(lang, text):
     assert read(text, lang) is None

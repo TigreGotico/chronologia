@@ -69,7 +69,6 @@ def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)
     toward = fractions | locale_words(lang, "marker_na.voc")
-    weekdays = locale_words(lang, "weekday_")
 
     def claims(tokens: Tuple[Token, ...]) -> Claims:
         claimed: Set[int] = set()
@@ -98,10 +97,7 @@ def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
                     continue
                 end = mention_end(tokens, i)
                 nxt = tokens[end] if end < n else None
-                # sk "prvej soboty" as the bound of a range ranks the Saturday
-                if first == 0 and end == n - 1 and nxt.text in weekdays:
-                    claimed.update(range(first, i + 1))
-                elif (nxt is not None and not nxt.is_number
+                if (nxt is not None and not nxt.is_number
                         and nxt.mention is None and not nxt.break_before
                         and nxt.text.isalpha()
                         and nxt.text not in vocabulary):
