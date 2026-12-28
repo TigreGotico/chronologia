@@ -924,6 +924,9 @@ def _count_weekday(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
                 if p >= len(tokens) or tokens[p].text not in fut:
                     continue
                 sign, start, end = 1, i, p + 1
+        # "june 3, fridays from now on"
+        if any(t.break_before for t in tokens[start + 1:end]):
+            continue
         return _counted("weekday_count", start, end, lambda: _day_span(
             _nth_weekday(anchor, wd, int(t.value), sign)))
     return None
@@ -1009,8 +1012,10 @@ def _weekday_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 1 + an
         while k < n and tokens[k].text in gap:        # article/of gap before "next"
             k += 1
-        if k < n and tokens[k].text in nextw \
-                and not marker_names_a_reference(tokens, k, spec):
+        # "the friday after next, monday is off"
+        ends = k + 1 < n and tokens[k + 1].break_before
+        if k < n and tokens[k].text in nextw and (
+                ends or not marker_names_a_reference(tokens, k, spec)):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             value = _nth_weekday(anchor, wd, 1, 1) + timedelta(days=7)
             match = Match("weekday_after_next", (start, k + 1), {})
@@ -1195,15 +1200,61 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
     return None
 
 
+def _count_from_anchor(
+        tokens, spec: LangSpec, anchor
+) -> Optional[Tuple[Match, Optional[Resolution]]]:
+    return (_count_weekday(tokens, spec, anchor)
+            or _weekday_after_next(tokens, spec, anchor)
+            or _weekend_after_next(tokens, spec, anchor)
+            or _weekend_before_last(tokens, spec, anchor)
+            or _weekend_ago(tokens, spec, anchor))
+
+
 def apply_ordinal_count(
         tokens, spec: LangSpec, anchor
 ) -> Optional[Tuple[Match, Optional[Resolution]]]:
     """The anchor-relative counting constructions (weekday count, weekend
     after next, Nth weekday after a day-of-month); the first that fires wins.
     A count out of reach still claims its words (:func:`_counted`)."""
-    return (_count_weekday(tokens, spec, anchor)
-            or _weekday_after_next(tokens, spec, anchor)
-            or _weekend_after_next(tokens, spec, anchor)
-            or _weekend_before_last(tokens, spec, anchor)
-            or _weekend_ago(tokens, spec, anchor)
+    return (_count_from_anchor(tokens, spec, anchor)
             or _nth_weekday_after_daymonth(tokens, spec, anchor))
+
+
+def _is_whole_idiom(tokens, match: Match, spec: LangSpec) -> bool:
+    """Whether "next" or "last" closes the idiom ``match``, "the weekend after
+    next".  In "the friday after next week" and "the weekend before last june"
+    it belongs to the word behind it, and that word is a mention.  A day with a
+    number is a date of its own: pt "na segunda depois da próxima dia 30"."""
+    lo, hi = match.span
+    if any(t.break_before for t in tokens[lo + 1:hi]):
+        return False
+    if hi == len(tokens) or tokens[hi].break_before:
+        return True
+    word = tokens[hi].text
+    if spec.units.get(word) == "day" and hi + 1 < len(tokens) \
+            and tokens[hi + 1].is_number:
+        return True
+    return not (word in spec.units or word in spec.singular_units
+                or word in spec.months or word in spec.weekend_words
+                or marker_names_a_reference(tokens, hi - 1, spec))
+
+
+def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
+    """Each count from the anchor in ``tokens``, in no order: "3 fridays from
+    now".  "Friday after 5" is none, because the 5 can be an hour."""
+    out, at = [], 0
+    while True:
+        rest = tokens[at:]
+        count = _count_from_anchor(rest, spec, anchor)
+        if count is None:
+            return out
+        lo, hi = count[0].span
+        # a count of another kind can stand in front of the first one found
+        for m, r in ordinal_counts(rest[:lo], spec, anchor) + [count]:
+            if r is not None:
+                r = Resolution(r.value, tuple(i + at for i in r.consumed))
+            moved = Match(m.construction, (m.span[0] + at, m.span[1] + at), {})
+            if (not m.construction.endswith(("_after_next", "_before_last"))
+                    or _is_whole_idiom(tokens, moved, spec)):
+                out.append((moved, r))
+        at += hi
