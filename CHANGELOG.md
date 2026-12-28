@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.84.40a1](https://github.com/TigreGotico/chronologia/tree/0.84.40a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.39a1...0.84.40a1)
+
+**Merged pull requests:**
+
+- fix: a dose behind a clock is no minute: "um 10 Uhr zwei Tabletten nehmen" [\#2283](https://github.com/TigreGotico/chronologia/pull/2283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.39a1](https://github.com/TigreGotico/chronologia/tree/0.84.39a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.38a1...0.84.39a1)
+
+**Merged pull requests:**
+
+- fix\(cs\): "pro" is "for", and December only right after the day [\#2287](https://github.com/TigreGotico/chronologia/pull/2287) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.38a1](https://github.com/TigreGotico/chronologia/tree/0.84.38a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.37a1...0.84.38a1)
@@ -376,10 +392,6 @@
 ## [0.81.2a1](https://github.com/TigreGotico/chronologia/tree/0.81.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.1a1...0.81.2a1)
-
-**Merged pull requests:**
-
-- fix\(kab\): read more native date and duration forms [\#1948](https://github.com/TigreGotico/chronologia/pull/1948) ([athmanemokraoui](https://github.com/athmanemokraoui))
 
 ## [0.81.1a1](https://github.com/TigreGotico/chronologia/tree/0.81.1a1) (2026-12-26)
 
@@ -764,10 +776,6 @@
 ## [0.67.1a1](https://github.com/TigreGotico/chronologia/tree/0.67.1a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.0a1...0.67.1a1)
-
-**Merged pull requests:**
-
-- fix: require numtag 4.33.0a2, which reads the fused Spanish ordinals [\#1949](https://github.com/TigreGotico/chronologia/pull/1949) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.67.0a1](https://github.com/TigreGotico/chronologia/tree/0.67.0a1) (2026-12-23)
 
