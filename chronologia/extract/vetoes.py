@@ -1490,41 +1490,57 @@ def _is_month_not_place(tokens, b, spec) -> bool:
             not in spec.connectors.get("noun_homograph_place", ()))
 
 
+def _strip_phrase(words, spec, step, *kinds):
+    """``words`` without a connector of ``kinds`` at its start, for each that
+    is there, with and without an article in front of it.  ``step`` is -1 for
+    words that run from right to left."""
+    articles = spec.connectors.get("article", frozenset())
+    bare = words[1:] if words and words[0] in articles else words
+    return [side[len(p):] for side in (words, bare) for kind in kinds
+            for p in _phrases(spec.connectors.get(kind, ()))
+            if side[:len(p)] == p[::step]]
+
+
+def _behind_joined_month(words, spec, step):
+    """The words behind a month at the start of ``words``, or behind one "and",
+    "to" or "until": it "al nov", "e il nov"."""
+    articles = spec.connectors.get("article", frozenset())
+    sides = [words] + _strip_phrase(words, spec, step, "and", "to", "until")
+    sides += [side[1:] for side in sides if side and side[0] in articles]
+    return [side[1:] for side in sides if side and side[0] in spec.months]
+
+
 def _is_month_of_range(tokens, b, e, spec) -> bool:
-    """Whether ``[b, e)`` is a month that opens or ends a range or a bound, articles
-    aside: it "tra il set e il nov", "entro il set", "dal set fino al nov".
-
-    A place (``marker_noun_homograph_place.voc``) can end a way too: es "hasta
-    el mar" is the sea, so there only a second month shows the range."""
-    if tokens[b].text not in spec.months:
-        return False
-    connectors = spec.connectors
-    articles = connectors.get("article", frozenset())
+    """Whether ``[b, e)`` is a month that opens or ends a range or a bound,
+    articles aside: it "tra il set e il nov", "entro il set", "dal set fino al
+    nov".  A place is none: es "vamos al mar hasta junio" goes to the sea."""
     words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    return _is_month_not_place(tokens, b, spec) and bool(
+        _behind_joined_month(words[e:], spec, 1)
+        or _behind_joined_month(before, spec, -1)
+        or _strip_phrase(before, spec, -1, "until", "since", "by"))
 
-    def phrases(*kinds):
-        return [phrase for kind in kinds
-                for phrase in _phrases(connectors.get(kind, ()))]
 
-    def bare(side):
-        return side[1:] if side and side[0] in articles else side
-
-    # the words behind the month, and those before it from right to left
-    for side, step in ((words[e:], 1), (words[:b][::-1], -1)):
-        joined = [side, bare(side)]
-        joined += [bare(rest[len(p):]) for rest in joined
-                   for p in phrases("and", "to", "until") if rest[:len(p)] == p[::step]]
-        if any(rest and rest[0] in spec.months for rest in joined):
-            return True
-    return (_is_month_not_place(tokens, b, spec)
-            and any(rest[:len(p)] == p[::-1] for rest in joined[:2]
-                    for p in phrases("until", "since", "by")))
+def _is_place_in_month_range(tokens, b, e, spec) -> bool:
+    """Whether a place name ``[b, e)`` is a month for once: with a word that
+    opens a range before it and a second month at the other end, ca "del mar al
+    jun", it "dal gen al mar"."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    if _behind_joined_month(words[e:], spec, 1):
+        return bool(_strip_phrase(before, spec, -1, "from", "between"))
+    return any(_strip_phrase(rest, spec, -1, "from", "between")
+               for rest in _behind_joined_month(before, spec, -1))
 
 
 def _month_noun_veto(tokens, match, spec) -> bool:
     """:func:`_noun_homograph_veto` for a month name."""
-    return (tokens[match.span[0]].text in spec.months
-            and _noun_homograph_veto(tokens, match, spec))
+    b, e = match.span
+    return (tokens[b].text in spec.months
+            and _noun_homograph_veto(tokens, match, spec)
+            and (_is_month_not_place(tokens, b, spec)
+                 or not _is_place_in_month_range(tokens, b, e, spec)))
 
 
 def _article_month_veto(tokens, match, spec) -> bool:

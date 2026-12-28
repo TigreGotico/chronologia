@@ -145,3 +145,31 @@ def test_two_months_with_articles_are_two_mentions(lang, text, one, hour):
 ])
 def test_a_way_to_the_sea_is_no_range(lang, text):
     assert spans(lang, text, 9) == ([], [])
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,n", [
+    ("es", "vamos al mar hasta junio", 6),
+    ("es", "nos quedamos en el mar hasta junio", 6),
+    ("es", "una casa frente al mar hasta agosto", 8),
+    ("es", "me gusta el mar, junio y el sol", 6),
+    ("pt", "vamos ao mar até junho", 6),
+    ("pt", "o mar e junho", 6),
+    ("gl", "imos ao mar ata xuño", 6),
+])
+def test_the_sea_in_front_of_a_month(lang, text, n, hour):
+    single, mentions = spans(lang, text, hour)
+    assert single[0][1] == mentions[0][1] == _months(n, n)[0][1]
+    assert mentions == _months(n, n)
+
+
+@pytest.mark.parametrize("lang,text,last", [
+    ("ca", "del mar al jun", 6),
+    ("it", "dal mar al giu", 6),
+    ("pt", "do mar ao jun", 6),
+    ("it", "dal gen al mar 2027", 3),
+])
+def test_mar_in_a_range_of_months(lang, text, last):
+    single, mentions = spans(lang, text, 9)
+    assert single == mentions
+    assert single[0][1].month == last + 1
