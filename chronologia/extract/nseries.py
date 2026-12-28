@@ -2190,8 +2190,9 @@ def _ground_until(text, ctx, lang, anchor):
         span, rem = res
     if rem and _is_whole_duration(stripped, lang):
         return None
-    if stripped != text:
-        # "until before june 26" leaves that day out
+    left = f" {rem.lower()} "
+    if stripped != text or any(f" {w.lower()} " in left for w in ctx.before_words):
+        # "until before june 26", "until just before june 26" leave that day out
         span = DateSpan(span.start, span.start)
     return span, rem
 
