@@ -57,8 +57,8 @@ def _read(text, lang):
     ("sq", "nga ora 22 deri në 6 paradite"),
     known(2223, "fr", "de 22 à 6 heures du matin"),
     known(2223, "nl", "van 22 tot 6 uur 's ochtends"),
-    known(2233, "ru", "с 22 до 6 утра"),
-    known(2233, "uk", "з 22 до 6 ранку"),
+    ("ru", "с 22 до 6 утра"),
+    ("uk", "з 22 до 6 ранку"),
     known(2223, "pl", "od 22 do 6 w nocy"),
 ])
 def test_the_morning_is_of_the_next_day(lang, text):

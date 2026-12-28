@@ -112,6 +112,13 @@ def test_the_small_hours_are_on_the_day_of_the_one_date(text, lang, day, hour):
     ("good morning, wake me at 8 every day", "en",
      ("FREQ=DAILY;BYHOUR=8", "good morning, wake me")),
     ("good evening at 8 every day", "en", ("FREQ=DAILY;BYHOUR=8", "good evening")),
+    # #2337: one date reads "dilluns nit a les 2" as 14:00, which is no night
+    ("cada dilluns a la nit a les 2", "ca", ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=2", "a la nit")),
+    ("todos los viernes por la noche a las 2", "es",
+     ("FREQ=WEEKLY;BYDAY=FR;BYHOUR=2", "por la noche")),
+    ("toda sexta à noite às 2", "pt", ("FREQ=WEEKLY;BYDAY=FR;BYHOUR=2", "à noite")),
+    ("cada venres pola noite ás 2", "gl",
+     ("FREQ=WEEKLY;BYDAY=FR;BYHOUR=2", "pola noite")),
     ("every tuesday evening at noon", "en",
      ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=12", "evening")),
     ("every monday morning at 7 pm", "en",
