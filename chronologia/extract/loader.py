@@ -114,6 +114,7 @@ _EXACT = {
     "clause_clock_tail": (("clock_tails", _SET),),
     "clause_counted_meridiem": (("counted_meridiems", _SET),),
     "clause_hour_ending": (("hour_endings", _SET),),
+    "clause_not_hour": (("not_hours", _SET),),
     "clause_zone_word": (("zone_words", _SET),),
     "clause_unread_day": (("unread_days", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),

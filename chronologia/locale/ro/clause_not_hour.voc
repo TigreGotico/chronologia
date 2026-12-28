@@ -1,0 +1,30 @@
+# The hour is a cardinal, and one o'clock is "unu" ("la ora unu", "pe la unu
+# după-amiază"): https://dexonline.ro/definitie/unu
+# "o" is the feminine article: "o seara", an evening.
+o
+# Ordinals: "prima seara", "a doua seara"
+# https://dexonline.ro/definitie/doilea
+prima
+a doua
+a treia
+a patra
+a cincea
+a șasea
+a sasea
+a șaptea
+a saptea
+a opta
+a noua
+a zecea
+# "a 2-a seara": the number token holds no "-a"
+a 2
+a 3
+a 4
+a 5
+a 6
+a 7
+a 8
+a 9
+a 10
+a 11
+a 12

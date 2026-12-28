@@ -1779,6 +1779,11 @@ class ConstructionMatcher:
         """The locale's word lists against a clock reading with an hour."""
         hour = slots["HOUR"].index
         words = [t.text for t in tokens[start:end]]
+        said = tokens[hour].spelled or tokens[hour].raw
+        if (said in self.spec.not_hours
+                or hour and f"{tokens[hour - 1].text} {said}"
+                in self.spec.not_hours):
+            return False
         opens = start == 0 or tokens[start].break_before
         closes = end == len(tokens) or tokens[end].break_before
         if "MINUTE" in slots:
