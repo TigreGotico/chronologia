@@ -1324,6 +1324,7 @@ def _is_whole_idiom(tokens, match: Match, spec: LangSpec) -> bool:
         return True
     return not (word in spec.units or word in spec.singular_units
                 or word in spec.months or word in spec.weekend_words
+                or word in spec.connectors.get("quarter_word", ())
                 or marker_names_a_reference(tokens, hi - 1, spec))
 
 

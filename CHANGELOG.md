@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.56a1](https://github.com/TigreGotico/chronologia/tree/0.84.56a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.55a1...0.84.56a1)
+
+**Merged pull requests:**
+
+- fix: read "van 9 tot 5 uur 's middags" from 09:00 [\#2338](https://github.com/TigreGotico/chronologia/pull/2338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.55a1](https://github.com/TigreGotico/chronologia/tree/0.84.55a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.54a1...0.84.55a1)
@@ -766,10 +774,6 @@
 ## [0.73.1a2](https://github.com/TigreGotico/chronologia/tree/0.73.1a2) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.73.1a1...0.73.1a2)
-
-**Merged pull requests:**
-
-- test: remove nine clock times that read right from the list of misses [\#2048](https://github.com/TigreGotico/chronologia/pull/2048) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.73.1a1](https://github.com/TigreGotico/chronologia/tree/0.73.1a1) (2026-12-25)
 
