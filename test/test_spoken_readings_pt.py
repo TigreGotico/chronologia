@@ -7,8 +7,11 @@
 - Month names in lowercase: Acordo Ortográfico de 1990, Base XIX 1.º b).
 - "Vinte horas, trinta minutos e vinte e quatro segundos": Ciberdúvidas 14586.
 - "Zero horas" in Portugal: FLiP, Dúvidas Linguísticas, DID 1881.
-- "Um quarto" and "menos um quarto": Ciberdúvidas 38623. "Meia-noite e vinte":
-  Ciberdúvidas 30136.
+- "São três e um quarto": Priberam, "quarto", sense 3. "São três menos dez" and
+  "três menos um quarto": Ciberdúvidas 38623. "Dez e meia da manhã":
+  Ciberdúvidas 31139. "Meia-noite e vinte": Ciberdúvidas 30136.
+- "Mil e trezentos" takes "e" before a round hundred: Gramática do Português
+  (Gulbenkian), p. 932, in Ciberdúvidas 8981.
 - The periods "da madrugada", "da manhã", "da tarde" and "da noite" start at 0,
   6, 12 and 19: Unicode CLDR 49, dayPeriods.xml and pt.xml.
 """
@@ -71,9 +74,12 @@ MINUTES = [
     ((19, 1), dict(clock="12h", period=True), "sete e um da noite"),
     ((14, 30), dict(style="units", clock="12h", period=True),
      "duas horas e trinta minutos da tarde"),
-    ((9, 15), dict(style="phrase", clock="12h"), "nove e um quarto"),
-    ((9, 30), dict(style="phrase", clock="12h"), "nove e meia"),
+    ((3, 15), dict(style="phrase", clock="12h"), "três e um quarto"),
+    ((10, 30), dict(style="phrase", clock="12h", period=True), "dez e meia da manhã"),
     ((14, 45), dict(style="phrase", clock="12h"), "três menos um quarto"),
+    ((14, 50), dict(style="phrase", clock="12h"), "três menos dez"),
+    ((20, 30, 24), dict(style="units"),
+     "vinte horas trinta minutos e vinte e quatro segundos"),
     ((0, 20), dict(style="phrase", clock="12h"), "meia-noite e vinte"),
     ((21, 15), dict(style="phrase", clock="12h", period=True),
      "nove e um quarto da noite"),
