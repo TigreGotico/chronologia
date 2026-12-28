@@ -33,6 +33,16 @@ def bounds(found):
     ("pl", "w piątek po 18 zadzwoń", 5),
     ("cs", "v pátek po 17", 5),
     ("ru", "в пятницу после 17", 5),
+    # an ordinal of the hour
+    ("pl", "w piątek po piątej", 5),
+    ("cs", "v pátek po páté", 5),
+    ("sk", "v piatok po piatej", 5),
+    ("sl", "v petek po peti", 5),
+    ("ru", "в пятницу после пятой", 5),
+    ("uk", "у п'ятницю після п'ятої", 5),
+    ("ar", "يوم الجمعة بعد الخامسة", 5),
+    ("en", "friday after five", 5),
+    ("lt", "penktadienį po 10 dienų", 5),
 ])
 def test_an_hour_or_a_count_moves_no_day(lang, text, n, hour):
     anchor = datetime(2026, 6, 1, hour)
@@ -73,6 +83,40 @@ def test_a_clock_behind_after_joins_the_day(lang, text, hour):
     ("pt", "a sexta-feira depois do 15", 19),
     ("it", "il venerdì dopo il 15", 19),
     ("ru", "в пятницу после 15-го", 19),
+    # the weekday is counted
+    ("en", "the first friday after 15", 19),
+    ("en", "two fridays after 15", 26),
+    ("es", "el primer viernes después de 15", 19),
+    ("pl", "pierwszy piątek po trzynastym", 19),
+    ("pl", "drugi piątek po 15", 26),
+    ("ro", "a doua vineri după 15", 26),
+    ("ro", "prima vineri după 13", 19),
+    ("ru", "первая пятница после 13", 19),
+    # an ordinal in words
+    ("en", "friday after fifteenth", 19),
+    ("pl", "w piątek po piętnastym", 19),
+    ("ru", "в пятницу после пятнадцатого", 19),
+    ("uk", "у п'ятницю після п'ятнадцятого", 19),
+    ("cs", "v pátek po patnáctém", 19),
+    ("sk", "v piatok po pätnástom", 19),
+    ("sl", "v petek po petnajstem", 19),
+    ("hr", "u petak nakon petnaestog", 19),
+    ("sr", "у петак после петнаестог", 19),
+    ("bg", "в петък след петнадесети", 19),
+    ("et", "reedel pärast viieteistkümnendat", 19),
+    ("ar", "يوم الجمعة بعد الخامس عشر", 19),
+    ("fa", "جمعه بعد از پانزدهم", 19),
+    # a word for the day of the month
+    ("ru", "в пятницу после 15 числа", 19),
+    ("uk", "у п'ятницю після 15 числа", 19),
+    ("bg", "в петък след 15 число", 19),
+    ("lt", "penktadienį po 15 dienos", 19),
+    ("pl", "w piątek po 13 bm.", 19),
+    ("be", "у пятніцу пасля 15 чысла", 19),
+    *(pytest.param(lang, text, 19, marks=pytest.mark.xfail(
+        strict=True, reason="#2331")) for lang, text in [
+            ("be", "у пятніцу пасля пятнаццатага"),
+            ("he", "ביום שישי אחרי החמישה עשר")]),
 ])
 def test_a_day_of_the_month_counts_the_weekday(lang, text, n):
     found = extract_timespan(text, lang, datetime(2026, 6, 1, 9))

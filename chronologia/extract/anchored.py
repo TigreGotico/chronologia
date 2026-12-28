@@ -1101,17 +1101,25 @@ def _is_ordinal_surface(tok) -> bool:
 
 def _is_day_of_month(tokens, at: int, counted: bool, spec: LangSpec) -> bool:
     """Whether the bare number ``at`` behind "after" is a day of the month and
-    no hour or count: an ordinal ("after the 5th"), any number when the weekday
-    is counted (es "el primer viernes después del 15"), or a number with an
-    article that is not of the hours (fr "après le 15", but es "después de las
-    5")."""
+    no hour or count: any number when the weekday is counted ("the first friday
+    after 15"), an ordinal ("after the 5th", pl "po piętnastym") that does not
+    end as the hour does (pl "po piątej", after five), a number before a word
+    for the day (ru "15 числа"), or a number with an article that is not of the
+    hours (fr "après le 15", but es "después de las 5")."""
+    tok = tokens[at]
     follow = tokens[at + 1] if at + 1 < len(tokens) else None
-    if (counted or _is_ordinal_surface(tokens[at])
+    said = tok.mention.text if tok.mention else tok.spelled
+    if tok.ordinal or tok.day_ordinal:
+        return counted or not said.lower().endswith(tuple(spec.hour_ordinal_endings))
+    if (counted or _is_ordinal_surface(tok)
             # ru "после 15-го"
-            or (tokens[at].trailing_hyphen and follow is not None
+            or (tok.trailing_hyphen and follow is not None
                 and not follow.is_number)):
         return True
     article, after = tokens[at - 1].text, follow and follow.text
+    if (after in spec.day_number_tails
+            or after in spec.connectors.get("day_label", ())):
+        return True
     return (article in _gap_words(spec)
             and article not in spec.connectors.get("at", ())
             and article not in spec.hour_articles | spec.hour_leads
@@ -1171,8 +1179,10 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
             if val >= 1:
                 count, start = val, j
         # "june 5 friday after 8" counts no Fridays
-        if not _is_day_of_month(
-                tokens, k, start < i and not tokens[j].raw.isdigit(), spec):
+        counted = start < i and not (
+            j > 0 and not tokens[j].break_before
+            and tokens[j - 1].text in spec.months)
+        if not _is_day_of_month(tokens, k, counted, spec):
             continue
         if start - 1 >= 0 and tokens[start - 1].text in gap:  # leading article
             start -= 1

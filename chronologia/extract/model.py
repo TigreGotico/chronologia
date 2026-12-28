@@ -519,6 +519,11 @@ class LangSpec:
     # The article of an hour above one, alone or joined to its preposition
     # (gl "as", "ás")
     hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The endings of an ordinal that is the hour behind "after" (pl "po piątej",
+    # and not "po piętnastym", the fifteenth)
+    hour_ordinal_endings: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a number that make it the day of the month (lt "15 dienos")
+    day_number_tails: FrozenSet[str] = field(default_factory=frozenset)
     # Clock prepositions that hold an article and open a clock after a day of
     # the month (it "alle")
     dated_at: FrozenSet[str] = field(default_factory=frozenset)
