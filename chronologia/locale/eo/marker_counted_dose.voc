@@ -1,0 +1,31 @@
+# The nouns that count a dose of a medicine. A number from one to nine behind an hour
+# and directly before one of them is no minute: "at 10 two tablets". The bare hour
+# before one stays a clock ("at 8 tablets"), so they are not in marker_counted_noun.voc.
+# The forms that are only singular are in marker_counted_one.voc.
+# Source: the Esperanto Noun entry of the singular of each word on
+# https://en.wiktionary.org/wiki/<word>. "Mililitro" is "mili-" and "litro", as
+# "miligramo" is. The symbols mg, ml and µg are those of the SI Brochure (BIPM, 9th
+# edition, 2019, tables 4, 7 and 8), the same in each language.
+tablojdoj
+tablojdojn
+piloloj
+pilolojn
+kapsuloj
+kapsulojn
+gutoj
+gutojn
+kuleroj
+kulerojn
+dozoj
+dozojn
+injektoj
+injektojn
+unuoj
+unuojn
+miligramoj
+miligramojn
+mililitroj
+mililitrojn
+mg
+ml
+µg
