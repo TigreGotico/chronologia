@@ -1123,12 +1123,18 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 or not _is_whole_days(days[0])):
             # one reading: a long text can hold many such leads
             return None
+
+        def period_behind(end):
+            # "from 9 to 5. the week of june 15 we are closed"
+            if any(t.break_before for t in tokens[j + 1:end + 1]):
+                return None
+            return _clause_date(text, tokens[end:], engine, anchor)
+
         end = _count_end(text, tokens, j, spec)
         if end is not None:
-            period = _clause_date(text, tokens[end:], engine, anchor)
+            period = period_behind(end)
             # "from 3 to 6 people in 2028" stays with its year
-            return j, end, period, (period is None
-                                    or tokens[end].break_before)
+            return j, end, period, period is None
         # hours with no date of their own are hours of the anchor's day: "from 1
         # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates.
         # At 14:00 "from 9 to 5" is tomorrow, so the hours are read at midnight
@@ -1146,7 +1152,7 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
             return hours
         # the longest hours: "from 9 am to 5 pm | next week"
         for end in range(min(len(tokens), j + _HOURS_WORDS) - 1, j + k + 2, -1):
-            period = _clause_date(text, tokens[end:], engine, anchor)
+            period = period_behind(end)
             hours = period and hours_of(tokens[j:end])
             if hours and hours[2][1] == tokens[end - 1].char_end:
                 return j, end, period, hours_of(tokens[j:]) is not None

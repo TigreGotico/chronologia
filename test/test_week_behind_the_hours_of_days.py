@@ -202,3 +202,37 @@ def test_a_word_behind_two_ranges_raises_nothing(lang, ranges, tails):
                                      hours_in.format(*pair), tail])
                     extract_timespan(text, lang, datetime(2026, 6, 1, 9))
                     extract_timespans(text, lang, datetime(2026, 6, 1, 9))
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("en", "we are open from monday to friday from 9 to 5. "
+           "the week of june 15 we are closed"),
+    ("en", "i work from monday to friday from 9 to 5, "
+           "the week of june 15 i am off"),
+    ("en", "i work from monday to friday from 9 to 5. "
+           "the week of june 15 i am off"),
+    ("en", "we are open from monday to friday from 9 to 5, "
+           "in two weeks we are closed"),
+    ("en", "we are open from monday to friday from 9 to 5; "
+           "next week we are closed"),
+    ("en", "we are open from monday to friday from 9 to 5 - "
+           "next week we are closed"),
+    ("en", "we are open from monday to friday from 9 to 5 "
+           "(next week we are closed)"),
+    ("en", "we are open from monday to friday from 9 to 5! "
+           "next week we are closed"),
+    ("en", "we are open from monday to friday from 3 to 6 people, "
+           "in two weeks we are closed"),
+    ("de", "geöffnet von montag bis freitag von 9 bis 17 uhr, "
+           "in zwei wochen geschlossen"),
+    ("fr", "ouvert du lundi au vendredi de 9h à 17h. "
+           "la semaine prochaine fermé"),
+    ("it", "aperto da lunedì a venerdì dalle 9 alle 17. "
+           "la prossima settimana chiuso"),
+    ("it", "aperto da lunedì a venerdì dalle 9 alle 17. "
+           "la settimana del 15 giugno chiuso"),
+])
+def test_a_week_behind_a_mark_is_not_the_week_of_the_days(lang, text, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert _days(got) == THIS
