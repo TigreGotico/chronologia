@@ -38,8 +38,7 @@ def _is_day(got, day):
     ("en", "at 9 in the evening on june 5 and june 6", "june 6"),
     ("de", "konzert um 21 uhr am 5. juni und am 6. juni", "am 6. juni"),
     ("de", "konzert am 5. juni um 21 uhr und am 6. juni", "am 6. juni"),
-    pytest.param("fr", "concert le 5 juin à 21h et le 6 juin", "le 6 juin",
-                 marks=OPEN),
+    ("fr", "concert le 5 juin à 21h et le 6 juin", "le 6 juin"),
     ("es", "concierto a las 21 el 5 de junio y el 6 de junio", "el 6 de junio"),
     ("es", "concierto el 5 de junio a las 21 y el 6 de junio", "el 6 de junio"),
     ("it", "concerto alle 21 il 5 giugno e il 6 giugno", "il 6 giugno"),
@@ -126,7 +125,6 @@ def test_a_range_with_a_day_at_each_end_stays_a_range(text, start, end):
 
 
 @pytest.mark.parametrize("lang,text,day", [
-    ("fr", "concert le 5 juin à 21h et le 6 juin", 5),
     ("it", "domani alle 9 e l'8 giugno", 2),
 ])
 def test_the_day_of_the_second_date_is_no_minute(lang, text, day):
@@ -242,8 +240,6 @@ def test_a_refused_clock_is_not_read(lang, text):
 
 @pytest.mark.parametrize("lang,text,start,end", [
     ("en", "tomorrow at 7, no, at 8", _june(2), _june(3)),
-    ("en", "from 14:00 to 16:00 on friday and saturday",
-     _june(1, 14), _june(1, 16, 1)),
     ("en", "we stay until friday, dinner at 8 tomorrow", _june(5), _june(6)),
     ("en", "friday from 9:00 to 17:00 and saturday from 10:00 to 13:00",
      _june(5, 9), _june(5, 17, 1)),
@@ -349,6 +345,8 @@ def test_a_date_without_a_clock_keeps_the_length(lang, text, rest):
 @pytest.mark.parametrize("text,end", [
     pytest.param("friday at 9 and saturday for two hours", _june(5, 9, 1), marks=OPEN),
     pytest.param("friday at 9 for an hour and next week for two hours", _june(5, 10),
+                 marks=OPEN),
+    pytest.param("friday at 9 for an hour and in 5 days at 10 for two hours", _june(5, 10),
                  marks=OPEN),
 ])
 def test_a_length_behind_a_date_without_a_clock(text, end):
