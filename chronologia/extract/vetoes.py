@@ -1462,7 +1462,7 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
 
     Portuguese "mar" is the abbreviation of "março" and the noun "sea".  A
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
-    Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
+    Dutch "morgen" is "tomorrow" and the noun "morning": "mijn morgen".
     A word in ``marker_noun_homograph_capital.voc`` is the noun only with a
     capital and one ASCII space after the determiner: German "einen Morgen
     Wiese", but the adverb "ich brauche einen morgen" and the sentence start
@@ -1581,6 +1581,7 @@ def _land_measure_veto(tokens, match, spec) -> bool:
         return False
     cues = (spec.connectors.get("indef", frozenset())
             | spec.connectors.get("noun_determiner", frozenset())
+            | spec.connectors.get("land_determiner", frozenset())
             | spec.connectors.get("in", frozenset())
             | spec.connectors.get("ordlast", frozenset()))
     rest = tokens[e:e + 2]
