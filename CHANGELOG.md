@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.57a1](https://github.com/TigreGotico/chronologia/tree/0.84.57a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.56a1...0.84.57a1)
+
+**Merged pull requests:**
+
+- fix: a range of clocks before "3 fridays from now" lies on that friday [\#2339](https://github.com/TigreGotico/chronologia/pull/2339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.56a1](https://github.com/TigreGotico/chronologia/tree/0.84.56a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.55a1...0.84.56a1)
@@ -750,10 +758,6 @@
 ## [0.74.4a1](https://github.com/TigreGotico/chronologia/tree/0.74.4a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.3a1...0.74.4a1)
-
-**Merged pull requests:**
-
-- fix: give no exception for a day part until a clock, a zoned range and a very large count [\#2052](https://github.com/TigreGotico/chronologia/pull/2052) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.74.3a1](https://github.com/TigreGotico/chronologia/tree/0.74.3a1) (2026-12-25)
 

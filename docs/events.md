@@ -19,7 +19,7 @@ By the end you can turn a sentence a person might *say* into a structured calend
 An **event** is what you mean by an entry in a calendar. `chronologia` models it as a small, immutable record with four parts:
 
 - **`summary`**: the human label, the "what" ("my weekly meeting"). Free text.
-- **`span`**: *when the first occurrence happens*. A [`DateSpan`](getting-started.md) is a half-open interval `[start, end)`: it carries both edges, so it knows an event is 30 minutes long, or a whole day.
+- **`span`**: *when the first occurrence happens*. A [`DateSpan`](getting-started.md) is a half-open interval `[start, end)`: it carries both edges, so it knows an event is 30 minutes long, or a whole day. A rule with a range of hours gives its width too: «yoga every friday from 7 to 9 pm» starts at 19:00, and its recurrence holds the start only (`BYHOUR=19`).
 - **`duration`**: an explicit length (a `datetime.timedelta`), when the text named one ("for 30 minutes"). It may be `None`. The span still knows its own width.
 - **`recurrence`**: *how often it repeats*, as an RFC 5545 rule (see the [recurrence guide](recurrence.md)), or `None` for a one-off.
 
