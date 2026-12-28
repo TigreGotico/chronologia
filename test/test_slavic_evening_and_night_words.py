@@ -67,3 +67,13 @@ def test_an_hour_beside_the_word_at_22_30(lang, text, day, hour):
 ])
 def test_the_noun_for_evening_leaves_the_date(lang, text, rest):
     assert _read(lang, text, _june(1, 9)) == (_june(5, 0), _june(6, 0), rest)
+
+
+@pytest.mark.xfail(strict=True, reason="#2352: the hours stay unread")
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("ru", "каждый вечер с 8 до 10", _june(1, 20), _june(1, 22, 1)),
+    ("ru", "сегодня вечером с 8 до 10", _june(1, 20), _june(1, 22, 1)),
+    ("uk", "щовечора з 8 до 10", _june(1, 20), _june(1, 22, 1)),
+])
+def test_bare_hours_behind_the_word(lang, text, start, end):
+    assert _read(lang, text, _june(1, 9)) == (start, end, "")
