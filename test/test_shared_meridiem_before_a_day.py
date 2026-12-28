@@ -36,6 +36,8 @@ def _read(lang, text, hour=0):
      _june(2, 17), _june(2, 19, 1), "meeting with marie"),
     ("es", "de 7 a 9 pm el viernes", _june(5, 19), _june(5, 21, 1), ""),
     ("es", "de 7 a 9 de la noche el viernes", _june(5, 19), _june(5, 21, 1), ""),
+    ("ru", "с 7 до 9 вечера в пятницу", _june(5, 19), _june(5, 21, 1), ""),
+    ("uk", "з 6 до 8 вечора завтра", _june(2, 18), _june(2, 20, 1), ""),
 ])
 def test_the_start_is_in_the_same_half_of_the_day(lang, text, start, end, rest, hour):
     assert _read(lang, text, hour) == (start, end, rest)
@@ -72,9 +74,6 @@ def _open(issue, *row):
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
-    # "до 9 вечера" is no clock
-    _open(2156, "ru", "с 7 до 9 вечера в пятницу", _june(5, 19), _june(5, 21, 1)),
-    _open(2156, "uk", "з 6 до 8 вечора завтра", _june(2, 18), _june(2, 20, 1)),
     # behind "between", "p.m." is the two words "p" and "m"
     _open(2156, "en", "between 6 and 7 p.m. tomorrow", _june(2, 18), _june(2, 19, 1)),
     # "mañana" is also the morning
