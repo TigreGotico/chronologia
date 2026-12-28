@@ -247,3 +247,48 @@ def test_the_second_window_stays_in_the_remainder():
 def test_the_hours_of_another_rule_are_no_second_window():
     assert rule("jeden Montag von 8 bis 12 Uhr sowie jeden Dienstag von 16 bis 18 Uhr",
                 "de") is None
+
+
+@pytest.mark.parametrize("text, lang, hour", [
+    ("every day from 8 in the morning to 9 in the evening", "en", "8"),
+    ("every day from 7 in the morning to 10 at night", "en", "7"),
+    ("täglich von 8 Uhr morgens bis 9 Uhr abends", "de", "8"),
+    ("jeden Tag von halb neun morgens bis elf Uhr abends", "de", "8;BYMINUTE=30"),
+    ("tous les jours de 8h du matin à 9h du soir", "fr", "8"),
+    ("todos los días de 8 de la mañana a 9 de la noche", "es", "8"),
+    ("todos os dias entre as 8h da manhã e as 9h da noite", "pt", "8"),
+    ("varje dag från klockan 8 på morgonen till klockan 9 på kvällen", "sv", "8"),
+    ("zilnic de la ora 8 dimineața la ora 9 seara", "ro", "8"),
+    ("každý den od 8 hodin ráno do 9 hodin večer", "cs", "8"),
+    ("ogni giorno dalle 7 di mattina alle 10 di sera", "it", "7"),
+    ("elke dag van 7 uur 's ochtends tot 10 uur 's avonds", "nl", "7"),
+])
+def test_a_start_with_its_own_part_of_the_day_keeps_it(text, lang, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
+
+
+@pytest.mark.parametrize("text, lang, expected", [
+    ("ogni giorno tra le 9 e le 11 di mattina", "it", "9"),
+    ("ogni giorno tra le 9 e le 5 di pomeriggio", "it", "9"),
+    ("ogni giorno tra le 7 e le 9 di sera", "it", "19"),
+    ("todos los días entre las 7 y las 9 de la noche", "es", "19"),
+])
+def test_the_article_is_no_part_of_the_clock(text, lang, expected):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={expected}", "")
+
+
+@pytest.mark.parametrize("text, lang, expected, rest", [
+    ("every day from 9 am to friday", "en", "FREQ=DAILY;UNTIL=20170701T000000;BYHOUR=9", "from"),
+    ("every day from 9 am to july 5", "en", "FREQ=DAILY;UNTIL=20170706T000000;BYHOUR=9", "from"),
+    ("every monday from noon to july 30", "en",
+     "FREQ=WEEKLY;UNTIL=20170731T000000;BYDAY=MO;BYHOUR=12", "from"),
+    ("every day from morning to sunday", "en", "FREQ=DAILY;UNTIL=20170703T000000", "from morning"),
+    ("tous les jours de 9 heures du matin au 5 juillet", "fr",
+     "FREQ=DAILY;UNTIL=20170706T000000;BYHOUR=9", "de"),
+    ("todos los días de 9 de la mañana a viernes", "es",
+     "FREQ=DAILY;UNTIL=20170701T000000;BYHOUR=9", "de"),
+    ("ogni giorno dalle 9 di mattina a venerdì", "it",
+     "FREQ=DAILY;UNTIL=20170701T000000;BYHOUR=9", "dalle"),
+])
+def test_a_range_from_an_hour_to_a_day_has_both(text, lang, expected, rest):
+    assert rule(text, lang) == (expected, rest)
