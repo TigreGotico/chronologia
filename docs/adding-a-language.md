@@ -400,7 +400,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_of_bare.voc` | the word of `marker_of.voc` that has no article in it, where `marker_article.voc` lists it too: Italian `di` in `due giorni prima di partire` |
 | `marker_needs_of.voc` | the words of `marker_before.voc` and `marker_after.voc` that need a word of `marker_of.voc` in front of their noun: Spanish `antes` in `dos días antes de la boda` |
 | `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
-| `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily |
+| `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily. Directly in front of "every day but Friday" it keeps the Friday: "closed every day but Friday" |
 
 ### The recurrence-specific markers
 
