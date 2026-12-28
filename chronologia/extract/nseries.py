@@ -2134,7 +2134,9 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
             # "from nine to eleven in the evening" starts at 21:00
             clause = _spoken_range(i, end)
             if clause is not None:
-                hour, minute = clause.hour, clause.minute
+                # nl "van 9 tot 5 uur 's middags" does not start at 21:00
+                if (end_hour - clause.hour) % 24 < 12:
+                    hour, minute = clause.hour, clause.minute
             elif (tokens[end - 1].text in dayparts
                   and tokens[k - 1].text not in dayparts
                   and (short := _clock_span(m_end, (2, 1))) is not None
