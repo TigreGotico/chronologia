@@ -111,6 +111,21 @@ def test_a_part_of_the_day_does_not_end_the_rule(text, lang, rest):
 
 
 @pytest.mark.parametrize("text, expected", [
+    ("gather every monday at ten o'clock in the morning to water the tomato beds before "
+     "the afternoon heat sets in",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=10",
+      "gather to water the tomato beds before the afternoon heat sets in")),
+    ("every monday at 10 am water the plants before the evening gets cold",
+     ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=10", "water the plants before the evening gets cold")),
+    ("every day at 9 before the morning meeting",
+     ("FREQ=DAILY;BYHOUR=9", "before the morning meeting")),
+])
+def test_a_clause_with_a_part_of_the_day_does_not_end_the_rule(text, expected):
+    # issue 2327
+    assert rule(text, "en") == expected
+
+
+@pytest.mark.parametrize("text, expected", [
     ("every day until tonight", ("FREQ=DAILY;UNTIL=20170627T210000", "")),
     ("every day until friday 5 pm", ("FREQ=DAILY;UNTIL=20170630T170000", "")),
     ("every day from 10 am tomorrow to 5 pm on friday",
