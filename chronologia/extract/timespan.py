@@ -1037,17 +1037,24 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             start, opens = (x.start for x in _align_awareness(span, band))
             if start < opens:
                 # the word tells only the half of the day: "am 5. Juli | abends
-                # von 5 bis 7" leaves a day over
-                if _names_day(tokens[:i if after else lo], spec):
+                # von 5 bis 7", "from 11 am to 1 in the afternoon | every
+                # friday" leave a day over
+                if any(_names_day(fold_tokens(tuple(part), spec, text), spec)
+                       for part in (tokens[:i if after else lo],
+                                    tokens[stop:])):
                     continue
                 if after:
                     right = right._replace(
                         pieces=right.pieces + consumed_pieces(tokens[lo:hi]))
                 # "from 9 to 11 | in the morning" names no day: it is today, or
                 # tomorrow when it is over.  A range that runs is on the day
-                # of the clocks alone
+                # of the clocks alone.  The "i" of da, nb "i dag" (today) is
+                # "this": "fra 5 til 7 | i | aften" keeps the day of the band
                 frame, now = tokens[lo:hi], anchor.replace(tzinfo=None)
+                this = {name.split()[0] for name, day in spec.named_days.items()
+                        if day == 0 and " " in name}
                 if (after and start.replace(tzinfo=None) <= now
+                        and tokens[lo - 1].text not in this
                         and not _names_day(frame, spec)
                         and not any(p in spec.rel_markers
                                     or p in spec.daypart_today_words
@@ -1507,6 +1514,8 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
             if skip and at == hi:
                 continue
             return None
+        # "in 3 days" starts at the time of the anchor
+        start = start.replace(hour=0, minute=0, second=0, microsecond=0)
         got = _range_on_day(text, tokens[lo:hi], engine, anchor, start,
                             scale_mode)
         if got is None:

@@ -115,3 +115,41 @@ def test_two_bare_hours_behind_between(lang, text, start, end):
     day = datetime(2017, 6, 28)
     assert read(text, lang, 14) == (
         day + timedelta(hours=start), day + timedelta(hours=end, minutes=1), "")
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("lang, text, day, start, end", [
+    # "i aften" is this evening, also when it is over
+    ("da", "fra 5 til 7 i aften", 27, 17, 19),
+    ("da", "fra 5 til 7 i aftes", 26, 17, 19),
+    ("da", "fra 9 til 11 i formiddag", 27, 9, 11),
+    ("nb", "fra 5 til 7 i kveld", 27, 17, 19),
+    ("nb", "fra 11 til 1 i ettermiddag", 27, 11, 13),
+    # a length behind the range
+    ("en", "from 11 am to 1 in the afternoon in 3 days", 30, 11, 13),
+    ("en", "from 2 to 4 in the afternoon in 3 days", 30, 14, 16),
+    ("de", "von 9 bis 11 am Vormittag in 3 Tagen", 30, 9, 11),
+    ("da", "fra 9 til 11 om formiddagen om 3 dage", 30, 9, 11),
+    ("es", "de 11 a 1 de la tarde en 3 días", 30, 11, 13),
+    ("it", "dalle 5 alle 7 di sera tra 3 giorni", 30, 17, 19),
+])
+def test_a_part_of_today_and_a_length(lang, text, day, start, end, hour):
+    midnight = datetime(2017, 6, day)
+    assert read(text, lang, hour)[:2] == (
+        midnight + timedelta(hours=start),
+        midnight + timedelta(hours=end, minutes=1))
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("lang, text", [
+    ("en", "from 11 am to 1 in the afternoon every friday"),
+    ("en", "from 11 am to 1 in the afternoon each friday"),
+    ("en", "from 11 am to 1 in the afternoon, on friday"),
+    ("es", "de 7 a 9 de la noche todos los viernes"),
+    ("es", "de 11 a 1 de la tarde cada viernes"),
+    ("it", "dalle 5 alle 7 di sera ogni venerdì"),
+    ("da", "fra 9 til 11 om formiddagen hver fredag"),
+    ("sv", "från 9 till 11 på förmiddagen varje fredag"),
+])
+def test_a_weekday_behind_the_range(lang, text, hour):
+    assert read(text, lang, hour)[0].date() == date(2017, 6, 30)
