@@ -28,7 +28,7 @@ def test_class_word_until_christmas(lang, text, rule):
 @pytest.mark.parametrize("lang, text, rule, rest", [
     ("da", "hver weekend", "FREQ=WEEKLY;BYDAY=SA,SU", ""),
     ("da", "hver weekend kl 9", "FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=9", ""),
-    ("da", "hver weekend kl 9 til jul", f"FREQ=WEEKLY;{XMAS};BYDAY=SA,SU;BYHOUR=9", ""),
+    ("da", "hver weekend kl 9 til jul", "FREQ=WEEKLY;UNTIL=20261225T090000;BYDAY=SA,SU;BYHOUR=9", ""),
     ("da", "hver weekend til nytår", "FREQ=WEEKLY;UNTIL=20270101T000000;BYDAY=SA,SU", ""),
     ("da", "hver mandag til jul", f"FREQ=WEEKLY;{XMAS};BYDAY=MO", ""),
     ("da", "hver lørdag til jul", f"FREQ=WEEKLY;{XMAS};BYDAY=SA", ""),
