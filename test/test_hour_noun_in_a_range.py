@@ -51,6 +51,26 @@ def test_length_is_no_clock(lang, text):
     assert read(text, lang) is None
 
 
+@pytest.mark.parametrize("text,day,rest", [
+    ("10 lipca do godziny 17", 10, "do godziny 17"),
+    ("w środę 5 lipca do godziny 17", 5, "do godziny 17"),
+    ("czynne 5 lipca do godziny 20", 5, "czynne do godziny 20"),
+    ("zgłoszenia 10 lipca do godziny 17", 10, "zgłoszenia do godziny 17"),
+])
+def test_the_end_is_no_day_of_the_month(text, day, rest):
+    assert read(text, "pl") == (datetime(2017, 7, day),
+                                datetime(2017, 7, day + 1), rest)
+
+
+def test_the_hour_behind_a_deadline():
+    assert read("do 10 lipca do godziny 12", "pl") \
+        == (NOW, datetime(2017, 7, 11), "do godziny 12")
+
+
+def test_the_start_is_no_day_of_the_month():
+    assert "godziny 9" in read("od godziny 9 do 17 lipca", "pl")[2]
+
+
 def test_hours_of_work_start_no_range():
     assert read("das 3 horas de trabalho às 5 da tarde", "pt") \
         == (datetime(2017, 6, 27, 17), datetime(2017, 6, 27, 17, 1),
