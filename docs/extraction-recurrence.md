@@ -160,12 +160,18 @@ assert dates[-1].start == AstroDate(2026, 6, 19)
 
 A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable holiday such as "every easter" has its own method: `rule.occurrences(start, count=3)`. When a rule has no `BYHOUR`, its dates start at 00:00, because the rule holds no time.
 
+When "until" names a single day without a time, the rule includes the last
+scheduled time on that day. For example, "every friday at 9 until june 26"
+in 2026 gives `UNTIL=20260626T090000`. An explicit midnight on 26 June
+would exclude that morning's occurrence. "Until before june 26" and a
+period such as "until july" keep midnight. The comparison is inclusive
+([RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10)).
+
 These wrong rules are known defects:
 
 - A half after the unit, in several languages: Spanish *cada dos días y medio* (every two and a half days) gives `FREQ=DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
 - In a text with an interval and a weekday, the rule can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" and "every 2.5 weeks on mondays" give `FREQ=WEEKLY;BYDAY=MO` and leave the interval. Spanish *cada dos semanas los lunes* (every two weeks on Mondays) gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*. The Dutch phrase in check 2 and Portuguese *de duas em duas semanas à segunda* lose the interval and leave nothing.
 - The end of a period after "until" is too early ([#1316](https://github.com/TigreGotico/chronologia/issues/1316)). "Until the end of june" gives `UNTIL=20260621T000000`.
-- A clock with an end date can lose the last day in a calendar ([#2029](https://github.com/TigreGotico/chronologia/issues/2029)). "Every friday at 9 until june 26" gives `UNTIL=20260626T000000`, and 09:00 on that day is later. `occurrences` still lists 26 June, so check 3 does not show this defect. Set `until` of the rule to the start of the last date before you save it.
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 

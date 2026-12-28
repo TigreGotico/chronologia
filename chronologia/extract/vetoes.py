@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from typing import Optional
 
 from chronologia.extract.matcher import follows_place_noun, is_date_part
-from chronologia.extract.anchored import marker_names_a_reference
+from chronologia.extract.anchored import _phrases, marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
 
@@ -1271,19 +1271,6 @@ def _cued_day_veto(tokens, match, spec) -> bool:
     return False
 
 
-def _month_beside(tokens, b, e, spec) -> bool:
-    """Whether a month stands beside ``[b, e)`` or behind one "and" or "to":
-    "August und September", "led-bře"."""
-    joins = spec.connectors.get("and", frozenset()) | spec.connectors.get(
-        "to", frozenset())
-    for step, at in ((-1, b - 1), (1, e)):
-        if 0 <= at < len(tokens) and tokens[at].text in joins:
-            at += step
-        if 0 <= at < len(tokens) and tokens[at].text in spec.months:
-            return True
-    return False
-
-
 def _homograph_veto(tokens, match, spec) -> bool:
     """True for a match made only of surfaces in ``marker_homograph.voc`` with
     no time cue beside it.
@@ -1296,9 +1283,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
     ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
     ``marker_landmark_cue.voc`` right before a clock landmark (da "i morgen
-    middag", "ved middag"), a number on either side, or for a month another
-    month beside it (:func:`_month_beside`) or the word "month" behind it (da
-    "maj måned").  A cue that the match
+    middag", "ved middag"), or a number on either side.  A cue that the match
     consumes ("no verão", "verão de 2027") makes a longer match, which this
     veto leaves alone.  A word that is the whole input keeps the date sense.
     """
@@ -1307,10 +1292,6 @@ def _homograph_veto(tokens, match, spec) -> bool:
         return False
     b, e = match.span
     if e - b == len(tokens) or any(t.text not in words for t in tokens[b:e]):
-        return False
-    if tokens[b].text in spec.months and (
-            _month_beside(tokens, b, e, spec) or e < len(tokens)
-            and tokens[e].text in spec.connectors.get("month_word", ())):
         return False
     if b > 0:
         prev = tokens[b - 1]
@@ -1335,16 +1316,6 @@ def _homograph_veto(tokens, match, spec) -> bool:
                 or nxt.text in spec.connectors.get("homograph_cue", ())):
             return False
     return True
-
-
-def _month_homograph_veto(tokens, match, spec) -> bool:
-    """:func:`_homograph_veto` for a month name, when no other month stands
-    within two words of it: da "maj eller juni"."""
-    b, e = match.span
-    near = tokens[max(0, b - 2):b] + tokens[e:e + 2]
-    return (tokens[b].text in spec.months
-            and not any(t.text in spec.months for t in near)
-            and _homograph_veto(tokens, match, spec))
 
 
 def _indefinite_frame_veto(tokens, match, spec) -> bool:
@@ -1500,15 +1471,76 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     """
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
-    if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
+    if not words or b == 0 or tokens[b].text not in words:
         return False
+    if any(t.text not in spec.connectors.get("of", ()) for t in tokens[b + 1:e]):
+        return False        # es "un mar de dudas" is one word and its "de"
     if tokens[b].text in spec.connectors.get("noun_homograph_capital", ()) and (
             not tokens[b].cap or not tokens[b].one_space_before
             or all(w.cap for w in tokens if w.raw.isalpha())):
         return False
     determiners = spec.connectors.get("noun_determiner", frozenset())
     prev = tokens[b - 1]
-    return prev.text in determiners or prev.spelled in determiners
+    return ((prev.text in determiners or prev.spelled in determiners)
+            and not _is_month_of_range(tokens, b, e, spec))
+
+
+def _is_month_not_place(tokens, b, spec) -> bool:
+    return (tokens[b].text in spec.months and tokens[b].text
+            not in spec.connectors.get("noun_homograph_place", ()))
+
+
+def _strip_phrase(words, spec, step, *kinds):
+    """``words`` without a connector of ``kinds`` at its start, for each that
+    is there, with and without an article in front of it.  ``step`` is -1 for
+    words that run from right to left."""
+    articles = spec.connectors.get("article", frozenset())
+    bare = words[1:] if words and words[0] in articles else words
+    return [side[len(p):] for side in (words, bare) for kind in kinds
+            for p in _phrases(spec.connectors.get(kind, ()))
+            if side[:len(p)] == p[::step]]
+
+
+def _behind_joined_month(words, spec, step):
+    """The words behind a month at the start of ``words``, or behind one "and",
+    "to" or "until": it "al nov", "e il nov"."""
+    articles = spec.connectors.get("article", frozenset())
+    sides = [words] + _strip_phrase(words, spec, step, "and", "to", "until")
+    sides += [side[1:] for side in sides if side and side[0] in articles]
+    return [side[1:] for side in sides if side and side[0] in spec.months]
+
+
+def _is_month_of_range(tokens, b, e, spec) -> bool:
+    """Whether ``[b, e)`` is a month that opens or ends a range or a bound,
+    articles aside: it "tra il set e il nov", "entro il set", "dal set fino al
+    nov".  A place is none: es "vamos al mar hasta junio" goes to the sea."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    return _is_month_not_place(tokens, b, spec) and bool(
+        _behind_joined_month(words[e:], spec, 1)
+        or _behind_joined_month(before, spec, -1)
+        or _strip_phrase(before, spec, -1, "until", "since", "by"))
+
+
+def _is_place_in_month_range(tokens, b, e, spec) -> bool:
+    """Whether a place name ``[b, e)`` is a month for once: with a word that
+    opens a range before it and a second month at the other end, ca "del mar al
+    jun", it "dal gen al mar"."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    if _behind_joined_month(words[e:], spec, 1):
+        return bool(_strip_phrase(before, spec, -1, "from", "between"))
+    return any(_strip_phrase(rest, spec, -1, "from", "between")
+               for rest in _behind_joined_month(before, spec, -1))
+
+
+def _month_noun_veto(tokens, match, spec) -> bool:
+    """:func:`_noun_homograph_veto` for a month name."""
+    b, e = match.span
+    return (tokens[b].text in spec.months
+            and _noun_homograph_veto(tokens, match, spec)
+            and (_is_month_not_place(tokens, b, spec)
+                 or not _is_place_in_month_range(tokens, b, e, spec)))
 
 
 def _article_month_veto(tokens, match, spec) -> bool:
@@ -1728,7 +1760,9 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec)
+            # the end of a range is read without its range word
+            or (_noun_homograph_veto(tokens, match, spec) and not (
+                endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
             or _article_month_veto(tokens, match, spec))
 

@@ -41,6 +41,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_directional_range,
                                           _is_sub_day,
                                           _is_whole_duration,
+                                          _closes_clause_of,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
@@ -48,7 +49,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _reason_flag, extract_timespan)
 from chronologia.extract.vetoes import (_exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
-                                        _month_homograph_veto,
+                                        _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1111,7 +1112,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     def veto(match):
         return (_refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
-                or _month_homograph_veto(tokens, match, spec))
+                or _month_noun_veto(tokens, match, spec))
 
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
@@ -1125,7 +1126,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters = _cluster_resolved(resolved, tokens, engine.spec, text)
+    clusters, days_with_clock = _join_days_apart(
+        _cluster_resolved(resolved, tokens, engine.spec, text), tokens, text,
+        engine, anchor,
+        lambda start, end: extract_timespan(text[start:end], lang, anchor,
+                                            scale=scale, refuse=refuse))
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
@@ -1141,6 +1146,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         hi_tok = max(m.span[1] for m, _ in cluster)
         start_char = tokens[lo_tok].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
+        if ci in days_with_clock:
+            out.append(((lo_tok, hi_tok), days_with_clock[ci], conf))
+            continue
         if ci + 1 < len(clusters):
             nxt_lo = min(m.span[0] for m, _ in clusters[ci + 1])
             boundary = tokens[nxt_lo].char_start
@@ -1547,6 +1555,72 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     return clusters
 
 
+def _implies_both(joined, day, clock, says_half):
+    """Whether the span ``joined`` says all that the mentions ``day`` and
+    ``clock`` say: ``day`` is no longer than one calendar day, and ``joined``
+    is ``clock`` moved into it.  The move is by whole days, or by 12 hours for
+    a clock that does not say its half of the day: "at 9", and not "at noon".
+    "This evening" is over at 21:00, and "at 9" is still in it.
+
+    A zone is of the clock alone ("tomorrow ... at 6 pm EST"), so the wall
+    clocks are compared.
+    """
+    (start, end), (day_start, day_end), (clock_start, clock_end) = (
+        (span.start.replace(tzinfo=None), span.end.replace(tzinfo=None))
+        for span in (joined, day, clock))
+    moved = start - clock_start
+    return (day_end - day_start <= timedelta(days=1)
+            and day_start <= start <= day_end
+            and end - clock_end == moved
+            and not moved % timedelta(hours=24 if says_half else 12))
+
+
+def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
+    """Join each day with the clock that closes its clause, as the single-span
+    composer does: "tomorrow | i have a meeting | at 6 pm".  They join only
+    when the joined span implies both mentions that it replaces.
+
+    Returns the clusters, and the span of each joined one by its index.
+    """
+    joined, spans = clusters[:1], {}
+    for cluster in clusters[1:]:
+        day, (clock, res), rest = joined[-1], cluster[0], cluster[1:]
+        day_end = max(m.span[1] for m, _r in day)
+        # the words before the day can exclude it, and "on" makes a holiday
+        front = (max(m.span[1] for m, _r in joined[-2])
+                 if len(joined) > 1 else 0)
+        start = tokens[front].char_start
+        end = tokens[clock.span[1] - 1].char_end
+        if (clock.construction == "clock_time"
+                and start is not None and end is not None
+                and _closes_clause_of(tokens, day_end, *clock.span,
+                                      engine.spec)
+                # "tomorrow, not at 9 am"
+                and not _exclusion_governing_veto(
+                    tokens, set(range(*clock.span)), text, engine.spec)
+                # "monday to friday the shop opens at 9 am"
+                and not (len(joined) > 1 and len(_merge_ranges(
+                    [(m.span, r.value, 1.0)
+                     for m, r in (joined[-2][-1], day[0])],
+                    tokens, text, engine, anchor)) == 1)):
+            got = read_span(start, end)
+            # "monday, july 3" is two matches and one day
+            whole = read_span(
+                tokens[min(m.span[0] for m, _r in day)].char_start,
+                tokens[day_end - 1].char_end) if len(day) > 1 else None
+            if got is not None and _implies_both(
+                    got.span, whole.span if whole else day[0][1].value,
+                    res.value,
+                    any(t.text in engine.spec.clock_landmarks
+                        for t in tokens[slice(*clock.span)])):
+                spans[len(joined) - 1] = got.span
+                joined[-1] = day + cluster[:1]
+                cluster = rest
+        if cluster:
+            joined.append(cluster)
+    return joined, spans
+
+
 # --------------------------------------------------------------------------
 # Natural-language recurrence -> RFC 5545.
 # --------------------------------------------------------------------------
@@ -1623,8 +1697,8 @@ def _read_recurrence(text, lang, anchor):
             rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
-            rec, consumed = _apply_bounds(rec, consumed, ctx, lang, anchor,
-                                          range_words)
+            rec, consumed, until_day = _apply_bounds(
+                rec, consumed, ctx, lang, anchor, range_words)
             rec, consumed, start = _apply_range_bound(rec, consumed, ctx, lang,
                                                       anchor, range_words)
             if rec is _NEVER_OCCURS:
@@ -1664,6 +1738,12 @@ def _read_recurrence(text, lang, anchor):
             # _apply_clock -- so it declines the same way the steps above do.
             if rec is None:
                 return None
+            # RFC 5545 §3.3.10 includes the last occurrence. Only a whole
+            # day inherits the rule's last clock, never an explicit midnight.
+            if until_day and isinstance(rec, Recurrence) and rec.byhour and rec.until:
+                last = rec.until.replace(hour=max(rec.byhour),
+                                         minute=max(rec.byminute, default=0))
+                rec = replace(rec, until=last)
             if _unread_date_never_occurs(rec, consumed, ctx):
                 return _NEVER_OCCURS
             # RFC 5545 has no part for a count per period ("twice a month"), so a rule
@@ -1987,7 +2067,7 @@ def _marker_runs(tokens, surfaces, consumed):
     return sorted(runs, key=lambda run: (run[0] - run[1], run[0]))
 
 
-def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
+def _bound_payload(consumed, tokens, marker, grounder):
     """Ground a bound whose ``marker`` (a ``(i, j)`` token span) sits either *before*
     its payload (a leading marker: "until <date>", "timp de <duration>") or *after*
     it (a postposed marker: Estonian "<duration> jooksul", Frisian "<duration>
@@ -2002,9 +2082,9 @@ def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
         lo += 1
     tail = " ".join(t.raw for t in tokens[lo:hi]
                     if t.index not in consumed)
-    hit = grounder(rec, tail.strip()) if tail.strip() else None
+    hit = grounder(tail.strip()) if tail.strip() else None
     if hit is not None:
-        rec, rest = hit
+        bound, rest = hit
         # the words after the bound are not part of it: "for two weeks twice a day"
         rest, unread = rest.split(), set()
         for t in reversed(tokens[lo:hi]):
@@ -2015,7 +2095,7 @@ def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
                 break
             del rest[-len(words):]
             unread.add(t.index)
-        return rec, set(range(i, n)) - unread
+        return bound, set(range(i, n)) - unread
 
     # postposed: payload is the unconsumed run to the left of the marker
     hi2 = i
@@ -2024,7 +2104,7 @@ def _bound_payload(rec, consumed, tokens, marker, lang, anchor, grounder):
         lo2 -= 1
     head = " ".join(t.raw for t in tokens[lo2:hi2]
                     if t.index not in consumed)
-    hit = grounder(rec, head.strip()) if head.strip() else None
+    hit = grounder(head.strip()) if head.strip() else None
     if hit is not None:
         return hit[0], set(range(lo2, j))
     return None
@@ -2081,11 +2161,8 @@ def _range_words(rec, consumed, ctx, text, lang, anchor):
         k for k in range(first, gap[0]) if k not in held), span
 
 
-def _ground_until(rec, text, ctx, lang, anchor):
-    """``rec`` bounded by the start of the date ``text`` names, with the words that
-    the date leaves, or ``None``.
-    """
-    from dataclasses import replace as _replace
+def _ground_until(text, ctx, lang, anchor):
+    """The span named by the bound and the words it leaves, or ``None``."""
     # An "until" payload may carry a leading "before" ("until before christmas"), which extract_timespan reads
     # as an open range and so would emit UNTIL=anchor. Strip the before-word so it equals "until christmas".
     stripped = text
@@ -2115,7 +2192,11 @@ def _ground_until(rec, text, ctx, lang, anchor):
         span, rem = res
     if rem and _is_whole_duration(stripped, lang):
         return None
-    return _replace(rec, until=span.start), rem
+    left = f" {rem.lower()} "
+    if stripped != text or any(f" {w.lower()} " in left for w in ctx.before_words):
+        # "until before june 26", "until just before june 26" leave that day out
+        span = DateSpan(span.start, span.start)
+    return span, rem
 
 
 def _has_fraction(token):
@@ -2174,7 +2255,8 @@ def _recurs_on_a_cut_day(rec, consumed, ctx):
 
 def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a trailing ``until <date>`` (-> UNTIL) or ``for <duration>`` (-> COUNT)
-    bound onto ``rec``, extending ``consumed`` over the words it reads.
+    bound onto ``rec``, extending ``consumed`` over the words it reads. The
+    third result records whether "until" named a single day without a time.
 
     A bound the engine cannot ground stays in the remainder.  Markers may be
     multi-word ("timp de") and postposed (fi "asti"); the leading reading is tried first.
@@ -2199,7 +2281,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                 and (start.year, start.month, start.day)
                 != (anchor.year, anchor.month, anchor.day))
 
-    def _ground_count(rec, text):
+    def _ground_count(text):
         # UNTIL wins over a later COUNT: RFC 5545 allows one of the two
         if rec.until is not None:
             return None
@@ -2215,6 +2297,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             return None
         return _replace(rec, count=count), dur.remainder
 
+    until_day = False
     groups = ((ctx.until_words, ground_until),
               (ctx.before_words, ground_until),
               (ctx.for_words, _ground_count))
@@ -2226,20 +2309,23 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if (surfaces is ctx.before_words and marker[1] < len(tokens)
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
-            got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
-                                 grounder)
+            got = _bound_payload(consumed, tokens, marker, grounder)
             if got is not None:
-                new_rec, extra = got
+                bound, extra = got
+                if grounder is ground_until:
+                    rec = _replace(rec, until=bound.start)
+                    until_day = (surfaces is ctx.until_words
+                                 and bound.end - bound.start == timedelta(days=1))
+                    consumed = consumed | extra
+                    break
                 rest = " ".join(t.raw for t in tokens
                                 if t.index not in consumed | extra)
-                if (grounder is _ground_count
-                        and _calendar(" ".join(tokens[k].raw for k in
-                                               sorted(extra - consumed)))
-                        and _another_start(rest)):
+                length = " ".join(tokens[k].raw for k in sorted(extra - consumed))
+                if _calendar(length) and _another_start(rest):
                     # the calendar length counted from the anchor, but the
                     # text names another start, so the bound stays unread
                     break
-                rec, consumed = new_rec, consumed | extra
+                rec, consumed = bound, consumed | extra
                 break
 
     # A trailing "<N> times" on a complete rule is a total COUNT ("every day 3 times" -> COUNT=3), unlike a rate
@@ -2267,7 +2353,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             consumed = consumed | {p, i}
             break
 
-    return rec, consumed
+    return rec, consumed, until_day
 
 
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
@@ -2438,13 +2524,12 @@ def _apply_range_reading(rec, consumed, ctx, lang, anchor, range_words, left,
     for marker in _marker_runs(tokens, ctx.until_words, consumed):
         if marker[0] not in range_words:
             continue
-        got = _bound_payload(rec, consumed, tokens, marker, lang, anchor,
-                             ground_until)
+        got = _bound_payload(consumed, tokens, marker, ground_until)
         if got is None:
             continue
-        rec, extra = got
-        if rec.until != span.right.span.start:
-            return rec, consumed | extra | left, None
+        bound, extra = got
+        if bound.start != span.right.span.start:
+            return _replace(rec, until=bound.start), consumed | extra | left, None
         return (_replace(rec, until=span.span.end), consumed | extra | left,
                 span.span.start)
     return rec, consumed, None
