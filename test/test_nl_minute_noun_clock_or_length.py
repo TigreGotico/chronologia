@@ -154,6 +154,7 @@ def test_a_length_in_an_event_that_recurs(text, hour):
 @pytest.mark.parametrize("text, day", [
     ("vrijdag tien minuten voor negen", 5),
     ("morgen tien minuten voor negen", 2),
+    ("afspraak vrijdag 10 minuten voor 9", 5),
 ])
 def test_a_day_before_the_minutes(text, day):
     assert extract_timespan(text, "nl", ANCHOR).span.start_datetime == at(day, 8, 50)
