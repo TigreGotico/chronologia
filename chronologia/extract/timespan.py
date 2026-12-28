@@ -400,7 +400,7 @@ _NUMERIC_DATE = re.compile(f"{_ISO}|{_NUMDATE_ANY}|{_SLASHFRAC}")
 #: exactly as a matcher-native date does, rather than being second-class to the
 #: ``DATE_CONSTRUCTIONS`` the matcher itself emits.
 _COMPOSABLE_DATES = DATE_CONSTRUCTIONS | {
-    "business_days", "weekday_count", "weekend_after_next",
+    "business_days", "weekday_count", "weekday_after_next", "weekend_after_next",
     "weekend_before_last", "weekend_ago", "after_next", "before_last"}
 
 #: A weekday next to one of these LITERAL calendar dates is read as a restated
@@ -1660,7 +1660,7 @@ def _write_clock(tokens, i, clock, spec):
 def _from_noon(text, tokens, engine, anchor, scale_mode, got):
     """The range ``got``, or its reading from noon where a bare 12 begins it, a
     bare hour from 1 to 11 ends it, and ``text`` names no part of the day:
-    "from 12 to 1".  "12h" and "02:00" are on the 24-hour clock."""
+    "from 12 to 1".  "12h", "02:00" and "03" are on the 24-hour clock."""
     if got is None or got[3] is None or got[4] is None:
         return got
     start, end = got[3].span.start, got[4].span.start
@@ -1673,6 +1673,7 @@ def _from_noon(text, tokens, engine, anchor, scale_mode, got):
         return next((i for i, t in enumerate(folded)
                      if any(lo <= t.char_start < hi for lo, hi in bound.pieces)
                      and (t.is_number and t.value == hour
+                          and text[t.char_start] != "0"
                           or spec.clock_landmarks.get(t.text) == hour * 60
                           or written.fullmatch(text[t.char_start:t.char_end]))),
                     None)
@@ -1691,10 +1692,50 @@ def _from_noon(text, tokens, engine, anchor, scale_mode, got):
         and noon[0].end.hour == got[0].end.hour + 12 else got
 
 
+def _from_morning(text, tokens, engine, anchor, scale_mode, got):
+    """The range ``got``, or its reading from the morning where an afternoon
+    word behind it gave its half of the day to a start later than the end: nl
+    "van 9 tot 5 uur 's middags" is 9:00 to 17:00, not 21:00 to 17:00."""
+    if got is None or got[3] is None or got[4] is None:
+        return got
+    start, end = got[3].span.start.hour, got[4].span.start.hour
+    if not 18 <= start < 24 or not 13 <= end <= 18 or start <= end:
+        return got
+    spec = engine.spec
+    folded = list(fold_tokens(tuple(tokens), spec, text))
+    left, right = ([i for i, t in enumerate(folded)
+                    if any(lo <= t.char_start < hi for lo, hi in bound.pieces)]
+                   for bound in got[3:5])
+
+    def halves(bound):
+        return [folded[i].text for i in bound
+                if folded[i].text in spec.meridiems or folded[i].text in spec.dayparts]
+
+    def bare(bound, hour):
+        return next((i for i in bound if folded[i].is_number
+                     and folded[i].value == hour), None)
+    first = bare(left, start - 12)
+    if first is None or bare(right, end - 12) is None or halves(left) \
+            or not halves(right) or any(evening_or_night_word(spec, word)
+                                        for word in halves(right)):
+        return got
+    before = f" {' '.join(_plain_words(text[:folded[first].char_start]))} "
+    if any(evening_or_night_word(spec, word)
+           and f" {' '.join(_plain_words(word))} " in before
+           for word in (*spec.dayparts, *spec.meridiems)):
+        return got
+    _write_clock(folded, first, f"{start - 12}:00", spec)
+    early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
+    return early if early is not None and early[1] == got[1] \
+        and early[0].start.hour == start - 12 \
+        and early[0].end.hour == got[0].end.hour else got
+
+
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
+    plain = _from_morning(text, tokens, engine, anchor, scale_mode, plain)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
         return _from_noon(text, tokens, engine, anchor, scale_mode, plain)
@@ -1847,6 +1888,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         # and a date at one of them or both.  An hour with no day stays bare.
         left, right = tokens[lead_at + lead:p], tokens[p + k:]
         led = lead and _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
+        hours = spec.connectors.get("oclock", ())
+        if lead and led != left and left[-1].text in hours:
+            # pt "das 22 horas às 6 da manhã", "das 9 horas às 17 horas"
+            if any(t.text in hours for t in right):
+                right = _with_hour_lead(tokens[p + k - 1], right, spec)
+            return led, right
         if (not lead or led == left
                 or any(t.text in spec.hour_leads for t in left + right)
                 or not any(ep and names_date(side, ep[5], ep[0])
@@ -2340,6 +2387,19 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                 and t.text not in spec.units for t in gap)
                         and _is_sub_day(got[4].span)):
                     got = None
+            # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":
+            # the noun makes the number behind it an hour and no part of a
+            # date.  In "do godziny 17 w niedzielę" the date is the Sunday
+            if got is not None and any(
+                    words and spec.units.get(words[-1].text) == "hour"
+                    and bound is not None and not _is_sub_day(bound.span)
+                    and any(lo <= number.char_start < hi
+                            for lo, hi in bound.pieces)
+                    for words, number, bound in (
+                        (tokens[lead_at:lead_at + lead],
+                         tokens[lead_at + lead], got[3]),
+                        (tokens[p:p + k], tokens[p + k], got[4]))):
+                got = None
             if got is not None and not after_daypart(lead_at, left_tok,
                                                      right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
@@ -2888,6 +2948,11 @@ def _clock_head(sub, spec):
             # second one of "2:00 5 july"; "in 3 hours" counts
             if (t.ordinal or (end and not hour) or (hour and linked)
                     or (hour and _CLOCK_LITERAL.fullmatch(sub[i - 1].text))
+                    # "11 am 3 fridays from now" counts; "7 pm 30" and the year
+                    # of "june 5 from 9 am to 11 am 2026" do not
+                    or (hour and sub[i - 1].text in spec.meridiems
+                        and t.is_number and t.value < 1000
+                        and i + 1 < len(sub))
                     or (i and sub[i - 1].text in counts)):
                 break
             end, hour = i + 1, True
