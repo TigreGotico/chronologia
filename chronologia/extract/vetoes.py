@@ -6,7 +6,8 @@ import re
 from contextvars import ContextVar
 from typing import Optional
 
-from chronologia.extract.matcher import follows_place_noun, is_date_part
+from chronologia.extract.matcher import (follows_place_noun, is_date_part,
+                                         ranks_day)
 from chronologia.extract.anchored import _phrases, marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
@@ -69,7 +70,8 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     (``spec.exclusion_coord``, English "but") vetoes only when the run also
     carries a scope word ("every day but Tuesday" -> exclude Tuesday); standing
     alone it is a clause conjunction ("... but Tuesday is free") or a discourse
-    opener ("But Tuesday works") and vetoes nothing.
+    opener ("But Tuesday works") and vetoes nothing.  In "closed every day
+    but Tuesday" the Tuesday is the day that counts, so it is no veto.
 
     Vocabularies are per-locale data; a locale that declares no triggers makes
     the guard a no-op there rather than silently applying English particles.
@@ -81,8 +83,9 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     skippable = set(triggers) | set(spec.exclusion_bound_guards) \
         | set(spec.exclusion_scope) | set(spec.exclusion_coord) \
         | set(spec.exclusion_filler)
-    for forms in spec.connectors.values():
-        skippable |= set(forms)
+    for name, forms in spec.connectors.items():
+        if name != "freq_closed":
+            skippable |= set(forms)
     run = []
     next_start = tokens[span_start].char_start if span_start < len(tokens) else None
     i = span_start - 1
@@ -108,9 +111,19 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     if words & hard:
         return not (words & hard <= spec.exclusion_particles
                     and _negates_final_verb(tokens, consumed, text, spec))
-    if (words & set(spec.exclusion_coord)) and (words & set(spec.exclusion_scope)):
-        return True
-    return False
+    return bool(words & set(spec.exclusion_coord)
+                and words & set(spec.exclusion_scope)
+                and not _is_closed_before(tokens, i + 1, spec))
+
+
+def _is_closed_before(tokens, end, spec) -> bool:
+    """Whether the words in front of ``end`` end with a word for "closed", in
+    the same sentence."""
+    if tokens[end].sentence_break_before:
+        return False
+    before = f" {' '.join(t.text for t in tokens[:end])}"
+    return any(before.endswith(f" {form}")
+               for form in spec.connectors.get("freq_closed", ()))
 
 
 def _negates_final_verb(tokens, consumed, text, spec) -> bool:
@@ -1717,6 +1730,88 @@ def part_of_day_clock(tokens, match, spec) -> bool:
                         for t in tokens[match.span[0]:match.span[0] + 2])))
 
 
+def _words(spec, *keys) -> frozenset:
+    return frozenset().union(*(spec.connectors.get(k, ()) for k in keys))
+
+
+#: Connectors that make "3 дня" behind them 15:00: "в", "к", "с", "между" and
+#: "после".  ru "от" is in "from" only, and "от 3 дня рождения" is no clock.
+_CLOCK_LEADS = ("at", "by", "since", "between", "after")
+
+
+def _is_part_of_day_count(tokens, b, spec) -> bool:
+    """Whether "3 дня" at ``b`` has the form of a count, three days: a word for
+    a day and the words of ``clause_counted_meridiem.voc``, after 1 to 4."""
+    return (b + 1 < len(tokens) and tokens[b].is_number
+            and tokens[b].value in (1, 2, 3, 4)
+            and (tokens[b + 1].text in spec.counted_meridiems
+                 or spec.units.get(tokens[b + 1].text) == "day"))
+
+
+def _opens_clock(tokens, i, spec) -> bool:
+    """Whether a clock that cannot be a count starts at ``tokens[i]``: "18:00",
+    "9 утра", "18 часов", "в 3 дня", "с 10" before "до"."""
+    led = tokens[i].text in _words(spec, *_CLOCK_LEADS)
+    i += led
+    if i == len(tokens):
+        return False
+    hour, part = tokens[i], tokens[i + 1].text if i + 1 < len(tokens) else None
+    if not hour.is_number:
+        return (":" in hour.text or hour.text in spec.clock_landmarks
+                or led and hour.text in spec.meridiems)
+    return (part in spec.connectors.get("oclock", ())
+            or part is None and led
+            or part in spec.meridiems
+            and (led or not _is_part_of_day_count(tokens, i, spec)))
+
+
+def counts_days(tokens, b, spec, left, right) -> bool:
+    """Whether "3 дня" at ``b``, an end of a range, is three days and not 15:00.
+    It is a clock only behind "в", "к", "с" or "после", before a weekday ("3
+    ночи субботы"), or when the other end, in the tokens ``left`` or ``right``
+    of it, is a clock.  In "осталось 3 дня до 18:00" the clock behind it does
+    not decide."""
+    alone = not b or tokens[b - 1].text in _words(spec, "from", "between")
+    return (_is_part_of_day_count(tokens, b, spec)
+            and not (b + 2 < len(tokens)
+                     and tokens[b + 2].text in spec.weekdays)
+            and not (b and tokens[b - 1].text in _words(spec, *_CLOCK_LEADS))
+            and not any(_opens_clock(left, i, spec) for i in range(len(left)))
+            and not (alone and right and _opens_clock(right, 0, spec)))
+
+
+def ends_clock_range(tokens, b, spec) -> bool:
+    """Whether "6 вечера" at ``b`` starts or ends a range, so that it needs no
+    "в"."""
+    before = tokens[b - 1].text if b else ""
+    ends = _words(spec, "to", "until")
+    opens = b + 2 < len(tokens) and tokens[b + 2].text in ends
+    right = tokens[b + 3:] if opens else ()
+    if before in _words(spec, "from", "between"):
+        return not counts_days(tokens, b, spec, (), right)
+    if before in ends or (before in _words(spec, "and") and any(
+            t.text in _words(spec, "between") for t in tokens[:b])):
+        # "по 2 дня" is two days each
+        left = tokens[:b - 1] if before in _words(spec, "until", "and") else ()
+        return not counts_days(tokens, b, spec, left, ())
+    return opens and not counts_days(tokens, b, spec, (), right)
+
+
+def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
+    """ru "6 вечера" with no "в" is a clock only where a range starts or ends.
+    "С 10 до 12 дня" starts at 10:00, so "10 дня" is no clock."""
+    if (not spec.counted_meridiems or match.construction != "clock_time"
+            or "MERIDIEM" not in match.slots):
+        return False
+    b = match.span[0]
+    hour, part = tokens[b], tokens[b + 1]
+    if not hour.is_number or part.text not in spec.meridiems:
+        return False
+    return (not ends_range
+            or ranks_day(hour, spec)
+            or spec.units.get(part.text) == "day" and 7 <= hour.value <= 11)
+
+
 def _length_behind_clock_veto(tokens, match, spec) -> bool:
     """nl "om 9 uur voor een uur": behind a clock with "at" and a word that also
     means "for", an hour is the length of the event and no second clock."""
@@ -1732,6 +1827,46 @@ def _length_behind_clock_veto(tokens, match, spec) -> bool:
         at -= 1
     return (hour.text in spec.connectors.get("oclock", ()) and number.is_number
             and tokens[at].text in spec.connectors.get("at", ()))
+
+
+def _minute_noun_veto(tokens, match, spec) -> bool:
+    """nl "tien minuten voor vier personen" and "tien minuten voor 5 juni": minutes with
+    their noun (``marker_minute.voc``) before a number are a length, and no clock.
+
+    They are a clock behind "om", before a half hour, and where the hour ends the clause
+    or only a part of the day or a day follows it: "tien minuten voor vier op vrijdag".
+    A half hour is less than 30 minutes away.
+    """
+    slots = match.slots
+    count, direction = slots.get("MINUTE"), slots.get("CLOCKDIR")
+    if (match.construction != "clock_time" or "HOUR" not in slots
+            or count is None or direction is None
+            or count.index + 2 != direction.index
+            or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
+        return False
+    if "HALF" in slots:
+        return count.value >= 30
+    begin, end = match.span
+    if ("MERIDIEM" in slots or begin
+            and tokens[begin - 1].text in spec.connectors.get("at", ())):
+        return False
+    if end == len(tokens) or tokens[end].break_before:
+        return False
+    k = end
+    every = spec.connectors.get("every", ())
+    glue = {*every, *(word for name in ("on", "in", "article")
+                      for word in spec.connectors.get(name, ()))}
+    while k < len(tokens) - 1 and tokens[k].text in glue:
+        k += 1
+    word = tokens[k].text
+    return not (word in spec.weekdays or word in spec.named_days
+                or word in spec.dayparts
+                or tokens[k - 1].text in every and (
+                    spec.units.get(word) == "day"
+                    or word in spec.connectors.get("business", ()))
+                or word in spec.connectors.get("oclock", ())
+                or tokens[k].is_number and k + 1 < len(tokens)
+                and tokens[k + 1].text in spec.months)
 
 
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
@@ -1769,6 +1904,14 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (not endpoint and _homograph_veto(tokens, match, spec))
             # "с понедельника до пятницы на 7 утра" does not end at 7
             or (endpoint and part_of_day_clock(tokens, match, spec))
+            or _bare_part_of_day_veto(
+                tokens, match, spec, endpoint and (
+                    match.span[0] == 0
+                    # "завтра 10 утра | до ...", but "до среды 3 дня" is days
+                    or match.span[1] == len(tokens)
+                    and any(tokens[match.span[0] - 1].text in days for days in (
+                        spec.named_days, spec.weekdays, spec.months))
+                    and not _is_part_of_day_count(tokens, match.span[0], spec)))
             or _interjection_weekday_veto(tokens, match, spec)
             or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
@@ -1783,7 +1926,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
                 endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
             or _article_month_veto(tokens, match, spec)
-            or _length_behind_clock_veto(tokens, match, spec))
+            or _length_behind_clock_veto(tokens, match, spec)
+            or _minute_noun_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:

@@ -21,7 +21,8 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS, ordinal_counts
+from chronologia.extract.anchored import (_CALENDAR_UNIT_MONTHS,
+                                          _is_ordinal_surface, ordinal_counts)
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
@@ -51,9 +52,11 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_governing_veto,
+from chronologia.extract.vetoes import (_bare_part_of_day_veto,
+                                        _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
-                                        _month_noun_veto,
+                                        ends_clock_range,
+                                        _minute_noun_veto, _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1129,7 +1132,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         return (crosses_a_count(match)
                 or _refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
-                or _month_noun_veto(tokens, match, spec))
+                or _month_noun_veto(tokens, match, spec)
+                or _minute_noun_veto(tokens, match, spec)
+                or _bare_part_of_day_veto(
+                    tokens, match, spec,
+                    ends_clock_range(tokens, match.span[0], spec)))
 
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
@@ -2182,7 +2189,10 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed for i in range(*m.span))
-         and not _counts_no_hour(ctx, *m.span)),
+         and not _minute_noun_veto(tokens, m, ctx.spec)
+         and not _counts_no_hour(ctx, *m.span)
+         # ru "каждую неделю по 2 дня" is two days each week
+         and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
@@ -3426,17 +3436,6 @@ def _ordinal_list(ctx):
             return _NEVER_OCCURS, consumed
         return _build_every("monthly", byday=byday), consumed
     return None
-
-
-def _is_ordinal_surface(tok):
-    """Whether a folded number token was written as an **ordinal**.
-
-    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
-    """
-    import re
-    if not tok.is_number:
-        return False
-    return bool(re.fullmatch(r"\d+\D+", tok.raw.strip().lower()))
 
 
 def _of_month_tail(ctx, r):

@@ -91,9 +91,6 @@ def test_a_rule_ends_after_that_length(text, rule):
     assert str(event.recurrence) == rule
 
 
-@pytest.mark.xfail(
-    strict=True, raises=(AssertionError, AttributeError),
-    reason="https://github.com/TigreGotico/chronologia/issues/2303")
 @pytest.mark.parametrize("text", [
     "tien minuten voor negen", "om tien minuten voor negen"])
 def test_minutes_before_an_hour_without_its_word(text):
