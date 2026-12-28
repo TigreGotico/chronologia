@@ -8,7 +8,7 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_recurrence
+from chronologia import extract_event, extract_recurrence
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 
@@ -105,6 +105,10 @@ def test_a_clock_behind_another_word_does_not_end_the_rule(text, lang, expected)
     ("every day from morning to evening", "en", "from morning to evening"),
     ("jeden Tag bis zum Abend", "de", "bis zum Abend"),
     ("tous les jours jusqu'au soir", "fr", "jusqu'au soir"),
+    ("todos os dias desde cedo de manhã até tarde da noite", "pt",
+     "desde cedo de manhã até tarde da noite"),
+    ("täglich vom frühen Morgen bis zum späten Abend", "de",
+     "vom frühen Morgen bis zum späten Abend"),
 ])
 def test_a_part_of_the_day_does_not_end_the_rule(text, lang, rest):
     assert rule(text, lang) == ("FREQ=DAILY", rest)
@@ -151,6 +155,9 @@ def test_a_named_day_ends_the_rule(text, expected):
     ("every day from 10 at night to 6 in the morning", "en", 22),
     ("every day from ten at night to six in the morning", "en", 22),
     ("every day from 11 at night until 5 in the morning", "en", 23),
+    # the start is in the last half of the day before its end
+    ("every day from 8 to 10 at night", "en", 20),
+    ("every day from 12 to 9 at night", "en", 12),
 ])
 def test_office_hours_and_night_hours(text, lang, hour):
     assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
@@ -169,6 +176,10 @@ def test_office_hours_and_night_hours(text, lang, hour):
      ("FREQ=DAILY;BYHOUR=9", "2 comprimés")),
     ("every day from 9 to 10 in the morning two pills", "en",
      ("FREQ=DAILY;BYHOUR=9", "two pills")),
+    ("every day from 9 to half past ten a class", "en",
+     ("FREQ=DAILY;BYHOUR=9", "a class")),
+    ("varje dag från klockan 9 till klockan 10 två tabletter", "sv",
+     ("FREQ=DAILY;BYHOUR=9", "två tabletter")),
 ])
 def test_the_number_behind_the_range_stays(text, lang, expected):
     assert rule(text, lang) == expected
@@ -184,6 +195,38 @@ def test_the_part_of_the_day_of_a_bokmal_range():
 def test_a_spoken_half_hour_starts_the_range():
     assert rule("every day from half past seven in the morning to nine in the evening",
                 "en") == ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "")
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("every day from 10 at night to 6 in the morning", (27, 22, 0), (28, 6, 1)),
+    ("every day from half past seven in the evening to nine at night", (27, 19, 30),
+     (27, 21, 1)),
+    ("every day from 8 to 10 at night", (27, 20, 0), (27, 22, 1)),
+])
+def test_an_event_has_the_length_of_the_range(text, start, end):
+    span = extract_event(text, "en", anchor=ANCHOR).span
+    assert (span.start, span.end) == (
+        datetime(2017, 6, *start), datetime(2017, 6, *end))
+
+
+@pytest.mark.parametrize("text, lang, expected", [
+    ("cada lunes antes de navidad", "es", "FREQ=WEEKLY;UNTIL=20171225T000000;BYDAY=MO"),
+    ("cada dilluns de 9 fins al 5 de desembre", "ca",
+     "FREQ=WEEKLY;UNTIL=20171205T000000;BYDAY=MO"),
+])
+def test_a_date_behind_a_word_of_a_range_ends_the_rule(text, lang, expected):
+    assert rule(text, lang)[0] == expected
+
+
+def test_a_list_of_clocks_is_no_range():
+    # pt "ao" is an "at" and a "to"
+    assert rule("todos os dias às seis horas da manhã, ao meio-dia e às seis da tarde",
+                "pt")[0] == "FREQ=DAILY;BYHOUR=6,12,18"
+
+
+def test_the_second_window_stays_in_the_remainder():
+    assert rule("jeden Dienstag von 8 bis 12 Uhr und von 14 bis 18 Uhr", "de") == (
+        "FREQ=WEEKLY;BYDAY=TU;BYHOUR=8", "und von 14 bis 18 Uhr")
 
 
 def test_the_hours_of_another_rule_are_no_second_window():

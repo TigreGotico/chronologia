@@ -2091,29 +2091,31 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
 
     ats = (*spec.connectors.get("at", ()), "at")
 
-    def _clock_span(start):
+    def _is_day_number(end):
+        # "5 december", "5 de desembre"
+        while end < n and tokens[end].text in ctx.of_words:
+            end += 1
+        return end < n and tokens[end].text in ctx.months
+
+    def _clock_span(start, lengths=(2, 1)):
         # a clock endpoint is 1 token ("5") or 2 ("9", "am") -- try the
         # longer reading first so a trailing am/pm word is captured, unless
         # its second token opens the range's "to" word (de "9 bis").
-        for length in (2, 1):
+        for length in lengths:
             end = start + length
             if end > n or any(x in consumed for x in range(start, end)):
                 continue
             if length == 2 and any(_match(start + 1, mid) is not None
                                    for mid in mids):
                 continue
-            # a day number ("5 december", "5 de desembre") or a repeat count
-            # ("5 10 times") is no clock endpoint
-            if end < n and (tokens[end].text in ctx.months
-                            or (tokens[end].text in ctx.of_words
-                                and end + 1 < n
-                                and tokens[end + 1].text in ctx.months)
-                            or (length == 2 and tokens[start + 1].is_number
-                                and tokens[end].text in ctx.count_words)):
+            # a day number or a repeat count ("5 10 times") is no clock endpoint
+            if _is_day_number(end) or end < n and (
+                    length == 2 and tokens[start + 1].is_number
+                    and tokens[end].text in ctx.count_words):
                 continue
             words = " ".join(t.raw for t in tokens[start:end])
-            for at in ats:
-                got = extract_timespan(f"{at} {words}", lang, anchor=anchor)
+            for at in ("", *ats):
+                got = extract_timespan(f"{at} {words}".strip(), lang, anchor=anchor)
                 if (got is None or got[1] != ""
                         or got[0].end - got[0].start != timedelta(minutes=1)):
                     continue
@@ -2126,10 +2128,14 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
         return next((c for at in ("", *ats)
                      if (c := _spoken_clock(words, lang, anchor, at))), None)
 
-    def _with_day_part(start):
+    def _long_end(start, short):
+        # de "10 Uhr zwei Tabletten": "zwei" is no minute, so only a part of the day
+        # makes a short clock longer
         for end in range(min(n, start + _LONGEST_CLOCK), start + 2, -1):
-            if (tokens[end - 1].text in day_parts
+            if ((not short or tokens[end - 1].text in day_parts)
                     and consumed.isdisjoint(range(start, end))
+                    and tokens[end - 1].text not in ctx.of_words
+                    and not _is_day_number(end)
                     and (clock := _long_clock(tokens[start:end]))):
                 return end, *clock
         return None
@@ -2146,11 +2152,15 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
         for k in range(j + 1, min(n, j + _LONGEST_CLOCK + 1)):
             m_end = next((r for mid in mids
                           if (r := _match(k, mid)) is not None), None)
-            if m_end is None or not consumed.isdisjoint(range(j, k)):
+            if (m_end is None or not consumed.isdisjoint(range(j, k))
+                    # pt "da manhã, ao meio-dia e às seis" is a list
+                    or any(t.break_before for t in tokens[j + 1:k])):
                 continue
-            left = _long_clock(tokens[j:k])
-            late = left and _with_day_part(m_end)
-            right = left and (_clock_span(m_end) or late)
+            short = k - j <= 2 and _clock_span(j, (k - j,))
+            left = short[1:] if short else _long_clock(tokens[j:k])
+            right = left and _clock_span(m_end)
+            late = left and _long_end(m_end, right)
+            right = right or late
             if right:
                 break
         if not right:
@@ -2176,12 +2186,14 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
                 width = got.span.end - got.span.start
                 end = stop
             break
-        # "10 at night to 6 in the morning": the part of the day belongs to the end when
-        # the start has its half of the day or no later hour before that end ("9 to 6
-        # in the evening"); "8 to 10 at night" leaves the start open
-        if late and late[0] > end and (hour > 12 or tokens[k - 1].text in day_parts
-                                       or hour < late[1] <= hour + 12):
+        # "10 at night to 6 in the morning": the end has its own part of the day.  A start
+        # with none is in the last half of the day before that end: "8 to 10 at night"
+        # is 20:00, "9 to 6 in the evening" is 9:00
+        own = hour > 12 or tokens[k - 1].text in day_parts
+        if late and late[0] > end and (own or late[1] > hour):
             end = late[0]
+            if not own and (hour + 12, minute) < late[1:]:
+                hour += 12
             width = timedelta(minutes=1 + (
                 60 * (late[1] - hour) + late[2] - minute) % 1440)
         rec = _replace(rec, byhour=(hour,),
@@ -2594,6 +2606,7 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
         return _replace(rec, count=count), dur.remainder
 
     until_day = False
+    start_words = _conn_surfaces(ctx.spec, "from", _RANGE_FROM)
     groups = ((ctx.until_words, ground_until),
               (ctx.before_words, ground_until),
               (ctx.for_words, _ground_count))
@@ -2609,6 +2622,10 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if got is not None:
                 bound, extra = got
                 if grounder is ground_until:
+                    # pt "desde cedo de manhã até": the words before "until" are the start
+                    if any(_match_conn_at(tokens, k, start_words)
+                           for k in range(min(extra - consumed), marker[0])):
+                        continue
                     rec = _replace(rec, until=bound.start)
                     until_day = (surfaces is ctx.until_words
                                  and bound.end - bound.start == timedelta(days=1))
@@ -2774,12 +2791,15 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
 
                 right_text = " ".join(t.raw for t in right)
                 got = extract_timespan(right_text, lang, anchor=anchor)
-                if got is None:
+                # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
+                if got is None or got.span.start == anchor:
                     continue
                 # a time of the day recurs with the rule and does not end it:
                 # "from ten in the evening to seven in the morning"
-                end = reading.read(right_text, lang, anchor, first=True, endpoint=True)
-                if end and _names_no_day(end[0], spec):
+                left_text = " ".join(t.raw for t in left)
+                if any(side and _names_no_day(side[0], spec) for side in (
+                        reading.read(words, lang, anchor, first=True, endpoint=True)
+                        for words in (left_text, right_text))):
                     continue
                 # UNTIL ends with the right bound, at the end of the span
                 # that the whole clause reads; a right bound with a clock
