@@ -93,3 +93,28 @@ def test_a_count_is_no_clock(lang, text, hour):
 def test_a_count_leaves_the_day(lang, text, hour):
     assert read(lang, text, hour)[:2] == (
         datetime(2026, 6, 2), datetime(2026, 6, 3))
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,first,last", [
+    ("pl", "w przyszłym tygodniu od 9 do 5", (6, 8), (6, 15)),
+    ("sv", "nästa vecka från 9 till 5", (6, 8), (6, 15)),
+    ("sl", "naslednji teden od 9 do 5", (6, 8), (6, 15)),
+    ("fa", "هفته آینده از 9 تا 5", (6, 6), (6, 13)),
+    ("pl", "w przyszłym miesiącu od 9 do 5", (7, 1), (8, 1)),
+    ("sv", "nästa månad från 9 till 5", (7, 1), (8, 1)),
+    ("pl", "w lipcu od 9 do 5", (7, 1), (8, 1)),
+    ("sl", "v juliju od 10 do 12", (7, 1), (8, 1)),
+    ("pl", "latem od 9 do 5", (6, 1), (9, 1)),
+    ("pl", "w weekend od 9 do 5", (6, 6), (6, 8)),
+    # no hours of work, but a score
+    ("pl", "jutro od 3 do 1", (6, 2), (6, 3)),
+    ("sv", "imorgon från 3 till 1", (6, 2), (6, 3)),
+    ("pl", "jutro od 12 do 12", (6, 2), (6, 3)),
+])
+def test_only_one_day_beside_the_hours_holds_them(
+        lang, text, first, last, hour):
+    span = datetime(2026, *first), datetime(2026, *last)
+    assert read(lang, text, hour)[:2] == span
+    assert [(m.span.start.datetime(), m.span.end.datetime()) for m in
+            extract_timespans(text, lang, datetime(2026, 6, 1, hour))] == [span]

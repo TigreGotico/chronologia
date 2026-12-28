@@ -2493,12 +2493,15 @@ def _is_bare_pair(left, right, spec):
 def _is_lone_pair(text, left, right, engine, anchor):
     """Whether a day and nothing else stands beside two bare hours: pl "jutro od
     9 do 5".  Any other word can be what the numbers count ("strony od 10 do 12",
-    "od 10 do 12 stron"), and two numbers alone can be a count or a score.  A
+    "od 10 do 12 stron"), and two numbers alone can be a count or a score.  "12 to
+    12" and "3 to 1" are no hours of work, so they stay a possible score.  A
     range word with the article of the hours is a sign of a clock itself, so it
     needs no day: pt "visitas das 10 às 12"."""
     spec, words = engine.spec, engine.spec.connectors
     first, last = (side[_bare_hour_pos(side, spec, (1, 24))]
                    for side in (left, right))
+    if last.value == first.value or last.value < first.value < 5:
+        return False
     tokens = engine.tokenize(text)
     before = [t for t in tokens if t.char_end <= first.char_start]
     after = [t for t in tokens if t.char_start >= last.char_end]
@@ -2512,7 +2515,7 @@ def _is_lone_pair(text, left, right, engine, anchor):
     def is_day(sub):
         read = _resolve_endpoint(text, sub, engine, anchor) if sub else None
         return read is not None and not read[1] \
-            and read[0].end - read[0].start >= timedelta(days=1)
+            and read[0].end - read[0].start == timedelta(days=1)
     if after and not is_day(after):
         return False
     return bool(of_hours) or is_day(before) or bool(after and not before)
