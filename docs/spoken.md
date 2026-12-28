@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Bosnian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -655,6 +655,20 @@ print(spoken_time("hr", 6, 22))                                              # �
 print(spoken_time("hr", 2, 30, clock="12h", style="phrase"))                 # pola tri
 print(spoken_time("hr", 8, 45, clock="12h", style="phrase"))                 # petnaest do devet
 print(spoken_time("hr", 22, 16, clock="12h", period=True))                   # deset i šesnaest navečer
+```
+
+## Bosnian
+
+A Bosnian date reads the genitive ordinal of the day, the genitive month, and the genitive feminine ordinal of the year with `godine`. Only the last word of a number is declined. The year alone is the nominative ordinal with no noun. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45. The writer raises `UnsupportedForm` for three groups of times that no source reads: the hour 0 in the digits style, the minutes that end in 1 or 2, except 11 and 12, and the units style.
+
+```python
+print(spoken_date("bs", day=5, month=5, year=1990))                          # petog maja hiljadu devetsto devedesete godine
+print(spoken_year("bs", 2026))                                               # dvije hiljade dvadeset šesta
+print(spoken_time("bs", 22, 0))                                              # dvadeset dva sata
+print(spoken_time("bs", 14, 15))                                             # četrnaest i petnaest
+print(spoken_time("bs", 2, 30, clock="12h", style="phrase"))                 # pola tri
+print(spoken_time("bs", 8, 45, clock="12h", style="phrase"))                 # petnaest do devet
+print(spoken_time("bs", 20, 0, clock="12h", period=True))                    # osam sati navečer
 ```
 
 ## Slovak

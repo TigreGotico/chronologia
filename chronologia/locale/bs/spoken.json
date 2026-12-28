@@ -1,0 +1,61 @@
+{
+ "source": [
+  "The saved sources are in Papers: Languages/Slavic/Serbo-Croatian/. The words before a date or a time ('od', 'do', 'sada je') are the caller's. The numbers are numtag's, lexicon bs, which writes 'hiljada' and 'milion'.",
+  "Date: Study Bosnian, 'How to Say Dates in Bosnian' (studybosnian_dates.html, a native teacher): the day is an ordinal, '-i as nominative, -og as genitive'; the month by name is 'januar, februar… in nominative, -a in genitive (januara, februara)'; the year is an ordinal, '-a in nominative, -e in genitive', and 'Year will always be in genitive, unless it's on its own'. Its sentences print 'Rođena sam petog maja', 'dvadeset i trećeg oktobra', 'jedanaestog jula', 'Prije trećeg aprila', 'dvije hiljade dvadeset i četvrte godine'. The genitive answers when; the writer gives that case. The year in a date takes 'godine', as in each of those sentences. Only the last word of a number is declined: 'only the last digit will be read as ordinal'.",
+  "The year alone is the nominative feminine ordinal with no noun: Halilović, Pravopis bosanskoga jezika, § 334 (halilovic_pravopis_bosanskoga_jezika_skolski.txt), 'hiljadu devet stotina osamdeset peta (1985.)'. The ordinal of a counted thousand is two words, as numtag spells it: Wikipedia (bs), s.v. 'Milošnik džamija', 'dvije hiljadite godine'.",
+  "Months and weekdays: Unicode CLDR 47 ca-gregorian.json for bs (cldr47_bs_ca-gregorian.json), format wide and stand-alone wide. Its format names are nominative, so the genitives are those of the rule above. Printed genitives: 'maja', 'juna', 'jula', 'septembra', 'oktobra', 'novembra', 'marta', 'aprila', 'januara', 'februara' in Study Bosnian; '14. januara 2004.' and 'U augustu 1879.' in Halilović. 'augusta' and 'decembra' follow the rule. The comma after the weekday of a standalone date is that of dateFormats full. Era: eraNames 0 'prije nove ere' and the pattern Gy of the same file; Halilović lists 'pr. n. e. prije nove ere'.",
+  "The digits style: a whole hour takes 'sat', 'sata' or 'sati', the forms of CLDR 47 units.json for bs (cldr47_bs_units.json) by the plural category; Study Bosnian, 'Months in Bosnian & How to Tell Time' (studybosnian_months_time.html), '1 = sat, 2-4 = sata, 5+ = sati'; Halilović, '8-18 sati'. The minutes follow 'i': Omniglot, 'Telling the time in Bosnian' (omniglot_bosnian_time.html, learner tier), 'Sada je jedan i petnaest'. It prints that pattern for 15 with each hour from 1 to 12; the other minutes and the hours from 13 to 23 use the same pattern. No source reads the hour 0, or a minute that ends in 1 or 2, whose numeral must show a gender. The writer refuses these times.",
+  "The phrase style on the 12-hour clock: Omniglot, 'pola dva' (1:30), 'petnaest do dva' (1:45), 'pola jedan' (12:30), 'petnaest do jedan' (12:45), and the same for each hour; Study Bosnian, 'pola dva', 'half to two = 1:30'. No source counts another minute before the hour, so 50 and 55 read as the digits style.",
+  "Day periods: Study Bosnian (studybosnian_months_time.html) gives 'ujutro', 'podne', 'poslijepodne', 'navečer', 'noću' and 'ponoć', and prints 'Budim se u sedam ujutro' and 'Večeramo u osam navečer'. The hours 4, 12 and 18 are those of Unicode CLDR 47 dayPeriods.json for bs. CLDR and Study Bosnian start the night at 21:00; the writer keeps 'navečer' until midnight, because Wikipedia (bs), s.v. 'Pukovniku nema ko da piše', reads 23:00 as 'jedanaest sati navečer'. Midnight and noon with a day period read 'ponoć' and 'podne' (CLDR, Study Bosnian, Omniglot). The units style has no data and raises UnsupportedForm.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of CLDR 47 units.json for bs; the plural categories of whole numbers are those of CLDR 47 plurals.json. book2, lesson 10 (book2_bosnian_010_the_time.html): 'Jedna minuta ima šezdeset sekundi', 'Jedan sat ima šezdeset minuta', 'Jedan dan ima dvadeset i četiri sata'. numtag names no inanimate gender, so 'dan' and 'sat' take the masculine numeral. Parts are joined by a bare space, as in the other locales."
+ ],
+ "tags": ["bs", "bs-BA"],
+ "months": ["januar", "februar", "mart", "april", "maj", "juni", "juli", "august", "septembar", "oktobar", "novembar", "decembar"],
+ "months_day": ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "augusta", "septembra", "oktobra", "novembra", "decembra"],
+ "weekdays": ["ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja"],
+ "day_ordinal": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],
+ "day_endings": [["ći", "ćeg"], ["i", "og"]],
+ "date_joiner": "",
+ "weekday_separator": ", ",
+ "hour_gender": "masculine",
+ "count_gender": null,
+ "year_gender": "masculine",
+ "year_ordinal": {
+  "gender": "feminine",
+  "default": null,
+  "date_case": "genitive",
+  "nouns": {"genitive": "godine"},
+  "endings": {"genitive": [["a", "e"]]}
+ },
+ "year_era": {"bc": "{year} prije nove ere"},
+ "digits": {
+  "refuse_hours": [0],
+  "refuse_minutes": [1, 2, 21, 22, 31, 32, 41, 42, 51, 52],
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"n": [1, 0], "text": "{hour} i {n}"}
+  ],
+  "hour_word": {"one": "sat", "few": "sata", "other": "sati"}
+ },
+ "exact_periods": {"0": "ponoć", "12": "podne"},
+ "day_periods": [[0, "noću"], [4, "ujutro"], [12, "poslijepodne"], [18, "navečer"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hours}"},
+   {"at": [30], "text": "pola {next}"},
+   {"at": [45], "n": [-1, 60], "text": "{n} do {next}"},
+   {"at": [1, 2, 21, 22, 31, 32, 41, 42, 51, 52], "refuse_hour": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "text": "{hour} i {n}"},
+   {"n": [1, 0], "text": "{hour} i {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dan", "few": "{0} dana", "other": "{0} dana"},
+   "hour": {"gender": "masculine", "one": "{0} sat", "few": "{0} sata", "other": "{0} sati"},
+   "minute": {"gender": "feminine", "one": "{0} minuta", "few": "{0} minute", "other": "{0} minuta"},
+   "second": {"gender": "feminine", "one": "{0} sekunda", "few": "{0} sekunde", "other": "{0} sekundi"}
+  },
+  "plural": [["one", {"mod": 10, "in": [[1, 1]], "not_mod_100": [11]}], ["few", {"mod": 10, "in": [[2, 4]], "not_mod_100": [12, 13, 14]}]]
+ }
+}
