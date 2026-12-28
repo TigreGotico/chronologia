@@ -1100,9 +1100,15 @@ def _second_range(text, tokens, engine, anchor):
     return None
 
 
+#: the most words in the hours of a range of days, with their "from"
+_HOURS_WORDS = 10
+
+
 def _hours_of_days(text, tokens, engine, anchor, scale_mode):
-    """Where the hours of a range of days start: "monday to friday | from 9 to
-    5".  The span is the range of days, and the hours stay in the remainder."""
+    """Where the hours or the count of a range of days start and end, the
+    period behind them, and whether they are cut off: "monday to friday | from
+    9 to 5 | next week".  The span is the range of days, and the hours stay in
+    the remainder."""
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
@@ -1125,19 +1131,42 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 or not _is_whole_days(days[0])):
             # one reading: a long text can hold many such leads
             return None
-        if _count_end(text, tokens, j, spec) is not None:
-            return j
+
+        def period_behind(end):
+            # "from 9 to 5. the week of june 15 we are closed"
+            # a number of pl "od 9 do 17. W lipcu" keeps its dot
+            if any(t.break_before or t.sentence_break_before
+                   for t in tokens[j + 1:end + 1]):
+                return None
+            return _clause_date(text, tokens[end:], engine, anchor)
+
+        end = _count_end(text, tokens, j, spec)
+        if end is not None:
+            period = period_behind(end)
+            # "from 3 to 6 people in 2028" stays with its year
+            return j, end, period, period is None
         # hours with no date of their own are hours of the anchor's day: "from 1
         # june to 30 june" and "from 9 am tomorrow to 5 pm friday" are dates.
         # At 14:00 "from 9 to 5" is tomorrow, so the hours are read at midnight
         midnight = anchor.replace(hour=0, minute=0, second=0, microsecond=0)
-        hours = _extract_range(text, tokens[j:], engine, midnight, scale_mode)
-        if hours is None or not all(_is_sub_day(end.span)
-                                    for end in hours[3:5]):
-            return None
-        start, end = hours[0].start_datetime, hours[0].end_datetime
-        one_day = end - start <= timedelta(days=1, minutes=1)
-        return j if one_day and start.date() == anchor.date() else None
+
+        def hours_of(words):
+            hours = _extract_range(text, words, engine, midnight, scale_mode)
+            if hours is None or not all(_is_sub_day(end.span)
+                                        for end in hours[3:5]):
+                return None
+            start, end = hours[0].start_datetime, hours[0].end_datetime
+            if (start.date() != anchor.date()
+                    or end - start > timedelta(days=1, minutes=1)):
+                return None
+            return hours
+        # the longest hours: "from 9 am to 5 pm | next week"
+        for end in range(min(len(tokens), j + _HOURS_WORDS) - 1, j + k + 2, -1):
+            period = period_behind(end)
+            hours = period and hours_of(tokens[j:end])
+            if hours and hours[2][1] == tokens[end - 1].char_end:
+                return j, end, period, hours_of(tokens[j:]) is not None
+        return (j, None, None, True) if hours_of(tokens[j:]) else None
     return None
 
 
@@ -1164,8 +1193,8 @@ def _count_end(text, tokens, start, spec):
 
 
 def _clause_date(text, tokens, engine, anchor):
-    """The date of a day or longer in the clause that opens ``tokens``: up to
-    a clause mark, an "and" or one more range."""
+    """The date of a day or longer in the clause that opens ``tokens``, and
+    where the clause ends: a clause mark, an "and" or one more range."""
     spec = engine.spec
     stops = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
@@ -1177,7 +1206,7 @@ def _clause_date(text, tokens, engine, anchor):
         return None
     date = _resolve_core(fold_tokens(tuple(tokens[:end]), spec, text), engine,
                          anchor, text)
-    return None if date is None or _is_sub_day(date[0]) else date[0]
+    return None if date is None or _is_sub_day(date[0]) else (date[0], end)
 
 
 def _is_whole_days(span):
@@ -1192,27 +1221,16 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
     """The range of ``tokens``, on the day that frames it."""
     cut = _second_range(text, tokens, engine, anchor)
     if cut is None:
-        cut = _hours_of_days(text, tokens, engine, anchor, scale_mode)
+        hours = _hours_of_days(text, tokens, engine, anchor, scale_mode)
+        if hours is not None:
+            start, end, period, cuts = hours
+            wide = None if period is None else _days_of_period(
+                text, tokens, start, end, period, engine, anchor, scale_mode)
+            if wide is not None:
+                return wide
+            cut = start if cuts else None
     if cut is not None:
         got = _extract_range(text, tokens[:cut], engine, anchor, scale_mode)
-        past = _count_end(text, tokens, cut, engine.spec)
-        behind = None if past is None else _clause_date(
-            text, tokens[past:], engine, anchor)
-        if got is not None and behind is not None:
-            # "monday to friday from 3 to 6 people next week": the period after
-            # the count is the period of the days, unless they start before it
-            # ("... in july", said in June)
-            wide = _extract_range(text, tokens[:cut] + tokens[past:], engine,
-                                  anchor, scale_mode)
-            if (wide is not None and _is_whole_days(wide[0])
-                    and behind.start <= wide[0].start
-                    and wide[2][0] == got[2][0]
-                    and wide[2][1] > tokens[past].char_start):
-                count = render_remainder(text, list(tokens[cut:past]))
-                return wide[0], f"{wide[1]} {count}".strip(), *wide[2:]
-            # "from 3 to 6 people in 2028": the days and the year do not join
-            if not tokens[past].break_before:
-                got = None
         if got is not None:
             rest = render_remainder(text, list(tokens[cut:]))
             return got[0], f"{got[1]} {rest}".strip(), *got[2:]
@@ -1223,6 +1241,31 @@ def _extract_range(text, tokens, engine, anchor, scale_mode="short"):
                                      memo)
     return (_extract_dated_range(text, tokens, engine, anchor, scale_mode,
                                  undated, memo) or undated)
+
+
+def _days_of_period(text, tokens, start, end, period, engine, anchor,
+                    scale_mode):
+    """The range of days in the period behind its hours or its count,
+    ``tokens[start:end]``: "monday to friday from 9 to 5 next week".  ``None``
+    when the days do not join the period, or start before it ("... in july",
+    said in June)."""
+    period, stop = period
+    lo, hi = tokens[start].char_start, tokens[end - 1].char_end
+    # spaces in place of the hours: the days and the period stand together
+    got = _extract_range(text[:lo] + " " * (hi - lo) + text[hi:],
+                         tokens[:start] + tokens[end:end + stop], engine,
+                         anchor, scale_mode)
+    first = period.start.replace(hour=0, minute=0, second=0, microsecond=0)
+    if period.end - period.start == timedelta(days=7):
+        # "in two weeks", said on a Wednesday, is seven days from a Wednesday
+        first = _week_span(first, engine.spec.conventions.week_start).start
+    if (got is None or not _is_whole_days(got[0]) or got[0].start < first
+            or not got[2][0] < tokens[start].char_start
+            or got[2][1] <= tokens[end].char_start):
+        return None
+    rest = render_remainder(
+        text, list(tokens[start:end] + tokens[end + stop:]))
+    return got[0], f"{got[1]} {rest}".strip(), *got[2:]
 
 
 def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
@@ -1620,7 +1663,7 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
     if got is None or got[3] is None or got[4] is None:
         return got
     start, end = got[3].span.start.hour, got[4].span.start.hour
-    if not 18 <= start < 24 or not 13 <= end <= 18 or start <= end:
+    if not 18 <= start < 24 or not 12 <= end <= 18 or start <= end:
         return got
     spec = engine.spec
     folded = list(fold_tokens(tuple(tokens), spec, text))
@@ -1636,7 +1679,7 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
         return next((i for i in bound if folded[i].is_number
                      and folded[i].value == hour), None)
     first = bare(left, start - 12)
-    if first is None or bare(right, end - 12) is None or halves(left) \
+    if first is None or bare(right, end - 12 or 12) is None or halves(left) \
             or not halves(right) or any(evening_or_night_word(spec, word)
                                         for word in halves(right)):
         return got
@@ -1647,7 +1690,11 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
         return got
     _write_clock(folded, first, f"{start - 12}:00", spec)
     early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
-    return early if early is not None and early[1] == got[1] \
+    # the words of the bounds, not the rest: "de winkel is open van 9 tot 5
+    # uur 's middags" loses the words in front in the reading from 21:00
+    return early if early is not None \
+        and [bound and bound.pieces for bound in early[3:5]] \
+        == [bound.pieces for bound in got[3:5]] \
         and early[0].start.hour == start - 12 \
         and early[0].end.hour == got[0].end.hour else got
 
