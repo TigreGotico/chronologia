@@ -21,7 +21,8 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS, ordinal_counts
+from chronologia.extract.anchored import (_CALENDAR_UNIT_MONTHS,
+                                          _is_ordinal_surface, ordinal_counts)
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
@@ -3435,17 +3436,6 @@ def _ordinal_list(ctx):
             return _NEVER_OCCURS, consumed
         return _build_every("monthly", byday=byday), consumed
     return None
-
-
-def _is_ordinal_surface(tok):
-    """Whether a folded number token was written as an **ordinal**.
-
-    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
-    """
-    import re
-    if not tok.is_number:
-        return False
-    return bool(re.fullmatch(r"\d+\D+", tok.raw.strip().lower()))
 
 
 def _of_month_tail(ctx, r):
