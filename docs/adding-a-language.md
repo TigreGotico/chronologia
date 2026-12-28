@@ -320,6 +320,7 @@ When the other word also stands behind a preposition's place, as Romanian "mai"
 |---|---|
 | `marker_homograph_month.voc` | the month names that alone take the other sense. The word is the month beside a preposition, an article, a number or a year, next to another month, or behind "next", "last" or the word for "month" |
 | `marker_month_or.voc` | the word for "or" between two months: Romanian `sau` in `aprilie sau mai` |
+| `marker_homograph_month_cue.voc` | words that make it the month when they stand right before it, and are in no other file: Danish `senest` in `senest maj` (May at the latest). With a capital the word stays a name: "det handler omkring Maj" |
 | `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best) |
 
 ### Counting quarters toward the hour ("dos quarts de deu")

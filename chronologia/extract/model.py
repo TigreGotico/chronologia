@@ -133,6 +133,8 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # a colon stands between the previous token and this one
+    colon_before: bool = False
     # Whether an inverted exclamation mark "¡" stood between the previous
     # token (or the start of the utterance) and this one: the token opens
     # an exclamation.
@@ -744,6 +746,13 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    # The month names that alone are another word (ro "mai", more), the words
+    # in front that make them the month or the other word, and "or" between
+    # two months; a connector would join a date to its clock.
+    homograph_months: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    month_or: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)
     # the forms that only a one counts: "at eight one injection"

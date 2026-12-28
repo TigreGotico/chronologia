@@ -702,6 +702,10 @@ class Tokenizer:
                                    low[tokens[i - 1].char_end:t.char_start])
                                     or (tokens[i - 1].is_number
                                         and tokens[i - 1].raw.endswith(".")))),
+                           colon_before=(
+                               i > 0 and tokens[i - 1].char_end is not None
+                               and t.char_start is not None
+                               and ":" in low[tokens[i - 1].char_end:t.char_start]),
                            exclaim_before=(
                                t.char_start is not None
                                and "\u00a1" in low[(tokens[i - 1].char_end or 0)
