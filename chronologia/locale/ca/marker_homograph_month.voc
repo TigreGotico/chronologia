@@ -1,0 +1,5 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A day number or a year keeps the month: "15 mai",
+# "mai 2027". The full name is "maig".
+# mai: adverb "never, ever" (Wiktionary "mai", Catalan, adverb): "no tornarà mai".
+mai
