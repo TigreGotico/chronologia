@@ -1,7 +1,8 @@
 """A part of every day with a clock is a daily rule: "every morning at 7" is "every day at
-7 in the morning".  With no clock there is no hour to give, and no rule.
+7 in the morning".  A range of hours starts the rule.  With no clock there is no hour to
+give, and no rule.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -151,15 +152,17 @@ def test_a_rule_with_more_words(text, expected):
     ("каждое утро 2 часа спорта", "ru"),
     ("her sabah 2 saat spor", "tr"),
     ("todas as noites 8h de sono", "pt"),
-    # a range of hours, and no minutes to the hour
+    # "9 to 11" can be nine minutes before 11
     ("every morning 9 to 11", "en"),
     ("mornings 9 to 11", "en"),
     ("every morning at 9 to 11", "en"),
     ("friday nights 8 to 10", "en"),
-    ("tous les soirs 8h - 10h", "fr"),
-    ("tous les soirs à 8h - 10h", "fr"),
-    ("tous les soirs à 19h-21h", "fr"),
-    ("tous les soirs à 19h à 21h", "fr"),
+    # a count
+    ("every evening 7-9 pills", "en"),
+    ("tous les soirs 8h-10h de sommeil", "fr"),
+    # the hours are in another part of the day
+    ("every morning from 7 pm to 9 pm", "en"),
+    ("every morning from monday to friday", "en"),
     ("je marche 1h15 tous les matins", "fr"),
     ("tous les soirs 1h30 de sport", "fr"),
     ("toutes les nuits 7h30 de sommeil", "fr"),
@@ -169,19 +172,6 @@ def test_a_rule_with_more_words(text, expected):
     ("her sabah 2 yumurta yerim", "tr"),
     ("her akşam 1 film izlerim", "tr"),
     ("minden reggel 2 tojást eszem", "hu"),
-    ("every evening 19:00 – 21:00", "en"),
-    ("every evening 19:00 — 21:00", "en"),
-    ("jeden Abend 19:00 – 21:00", "de"),
-    ("19:00 – 21:00 jeden Abend", "de"),
-    ("tous les soirs 19:00 – 21:00", "fr"),
-    ("every evening 19:00-21:00", "en"),
-    ("19:00-21:00 every evening", "en"),
-    ("friday evenings 19:00-21:00", "en"),
-    ("weekday mornings 9:00-11:00", "en"),
-    ("todas las noches a las 9-11", "es"),
-    ("todas las noches 21:00 a 23:00", "es"),
-    ("todas as noites às 21h-23h", "pt"),
-    ("ogni sera alle 7-9", "it"),
     # the night of a list of days has its small hours on other days
     ("todas las noches a las 2 de lunes a viernes", "es"),
     ("mornings and evenings at 8", "en"),
@@ -274,11 +264,81 @@ def test_the_mentions_of_monday_evenings():
 ])
 def test_a_range_of_hours_is_one_event(text, lang, start, end):
     anchor = datetime(2026, 6, 1, 8)
-    assert extract_recurrence(text, lang, anchor) is None
+    got = extract_recurrence(text, lang, anchor)
+    assert (got.recurrence.to_string(), got.remainder) == (f"FREQ=DAILY;BYHOUR={start}", "")
     # a range holds the minute of its last clock
     span = extract_event(text, lang, anchor).span
     assert (span.start.datetime(), span.end.datetime()) == (
         datetime(2026, 6, 1, start), datetime(2026, 6, 1, end, 1))
+
+
+@pytest.mark.parametrize("text, lang, start, minutes", [
+    ("every morning from 7 to 9", "en", "BYHOUR=7", 120),
+    ("from 7 to 9 every morning", "en", "BYHOUR=7", 120),
+    ("every morning between 7 and 9", "en", "BYHOUR=7", 120),
+    ("every morning from 7:30 to 9", "en", "BYHOUR=7;BYMINUTE=30", 90),
+    ("every morning from 9 to 5", "en", "BYHOUR=9", 480),
+    ("every morning 9:30 to 11", "en", "BYHOUR=9;BYMINUTE=30", 90),
+    ("every afternoon from 12 to 3", "en", "BYHOUR=12", 180),
+    # the evening opens at 18:00, and "from 5" is before it
+    ("every evening from 5 to 7", "en", "BYHOUR=17", 120),
+    ("every evening from 7 to 9", "en", "BYHOUR=19", 120),
+    ("every evening from 7 pm to 9 pm", "en", "BYHOUR=19", 120),
+    ("every evening from 8 to 12", "en", "BYHOUR=20", 240),
+    ("every evening from 8 to 21:00", "en", "BYHOUR=20", 60),
+    ("every evening 19:00-21:00", "en", "BYHOUR=19", 120),
+    ("every evening 7-9", "en", "BYHOUR=19", 120),
+    ("every night from 10 to 2", "en", "BYHOUR=22", 240),
+    ("every night from 12 to 5", "en", "BYHOUR=0", 300),
+    ("every night from 1 to 5", "en", "BYHOUR=1", 240),
+    ("jeden Morgen von 7 bis 9", "de", "BYHOUR=7", 120),
+    ("jeden Abend von 7 bis 9", "de", "BYHOUR=19", 120),
+    ("jeden Nachmittag von 2 bis 4", "de", "BYHOUR=14", 120),
+    ("jede Nacht von 10 bis 6", "de", "BYHOUR=22", 480),
+    ("jeden Abend 19:00 – 21:00", "de", "BYHOUR=19", 120),
+    ("19:00 – 21:00 jeden Abend", "de", "BYHOUR=19", 120),
+    ("elke ochtend van 7 tot 9", "nl", "BYHOUR=7", 120),
+    ("tous les matins de 7 à 9", "fr", "BYHOUR=7", 120),
+    ("tous les soirs de 19h à 21h", "fr", "BYHOUR=19", 120),
+    ("tous les soirs à 19h à 21h", "fr", "BYHOUR=19", 120),
+    ("tous les soirs de 8h à 10h", "fr", "BYHOUR=20", 120),
+    ("todas las mañanas de 7 a 9", "es", "BYHOUR=7", 120),
+    ("todas las noches de 9 a 11", "es", "BYHOUR=21", 120),
+    ("todas las noches a las 9-11", "es", "BYHOUR=21", 120),
+    ("todas as manhãs das 7 às 9", "pt-PT", "BYHOUR=7", 120),
+    ("todas as noites das 9 às 11", "pt-PT", "BYHOUR=21", 120),
+    ("todas as tardes das 2 às 4", "pt-BR", "BYHOUR=14", 120),
+    ("todas as mañás de 7 a 9", "gl", "BYHOUR=7", 120),
+    ("cada matí de 7 a 9", "ca", "BYHOUR=7", 120),
+    ("ogni mattina dalle 7 alle 9", "it", "BYHOUR=7", 120),
+    ("ogni sera alle 7-9", "it", "BYHOUR=19", 120),
+    ("varje morgon från 7 till 9", "sv", "BYHOUR=7", 120),
+    ("hver morgen fra 7 til 9", "da", "BYHOUR=7", 120),
+    ("hver morgen fra 7 til 9", "nb", "BYHOUR=7", 120),
+    ("každé ráno od 7 do 9", "cs", "BYHOUR=7", 120),
+    ("каждое утро с 7 до 9", "ru", "BYHOUR=7", 120),
+    ("her akşam 19:00 - 21:00", "tr", "BYHOUR=19", 120),
+])
+def test_a_range_of_hours_in_a_part_of_every_day(text, lang, start, minutes):
+    assert rule(text, lang) == (f"FREQ=DAILY;{start}", "")
+    span = extract_event(text, lang, ANCHOR).span
+    # a range holds the minute of its last clock
+    assert span.end - span.start == timedelta(minutes=minutes + 1)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("friday evenings from 7 to 9", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19"),
+    # the small hours of a night are the next day (ruling 40)
+    ("friday nights from 1 to 3", "FREQ=WEEKLY;BYDAY=SA;BYHOUR=1"),
+    ("weekday mornings 9:00-11:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9"),
+    ("every morning from 7 to 9 until friday", "FREQ=DAILY;UNTIL=20170630T070000;BYHOUR=7"),
+])
+def test_a_range_of_hours_on_some_days(text, expected):
+    assert rule(text, "en") == (expected, "")
+
+
+def test_a_portuguese_range_of_hours_on_every_day():
+    assert rule("todos os dias das 7 às 9", "pt-PT") == ("FREQ=DAILY;BYHOUR=7", "")
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -315,7 +375,6 @@ def test_the_span_of_a_range_from_half_past(text, lang):
 
 @UNREAD_RANGE
 @pytest.mark.parametrize("text, lang", [
-    ("every morning 9:30 to 11", "en"),
     ("minden este 7-től 9-ig edzés", "hu"),
 ])
 def test_a_range_that_the_reader_does_not_find(text, lang):
