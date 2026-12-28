@@ -59,3 +59,46 @@ def test_a_quarter_behind_the_idiom_is_a_mention(lang, text, quarter, hour):
     mentions = bounds(extract_timespans(text, lang, datetime(2026, 6, 1, hour)))
     assert len(mentions) == 2
     assert (datetime(2026, quarter, 1), datetime(2026, quarter + 3, 1)) in mentions
+
+
+@pytest.mark.parametrize("hour", [9, 14])
+@pytest.mark.parametrize("lang,text,span,rest", [
+    ("en", "june 5 from 9 am to 11 am 2026", day(6, 5, 9, 11), ""),
+    ("en", "the 5th of june from 9 to 11 am 2026", day(6, 5, 9, 11), ""),
+    ("en", "friday from 9 to 11 am 2026", day(6, 5, 9, 11), ""),
+    ("en", "tomorrow from 9 to 11 am 2026", day(6, 2, 9, 11), ""),
+    ("en", "tomorrow from 9 am to 5 pm 2000 people came", day(6, 2, 9, 17), "people came"),
+    ("en", "tomorrow between 9 am and 11 am 1500 cars passed", day(6, 2, 9, 11),
+     "cars passed"),
+    ("en", "tomorrow from 9 am to 5 pm 500 people came", day(6, 2, 9, 17),
+     "500 people came"),
+    ("es", "el 5 de junio de 9 am a 11 am 2026", day(6, 5, 9, 11), ""),
+    ("es", "mañana de 9 am a 3 pm 2000 personas", day(6, 2, 9, 15), "personas"),
+    ("it", "il 5 giugno dalle 9 di mattina alle 3 di pomeriggio 2026", day(6, 5, 9, 15), ""),
+    ("pl", "5 czerwca od 9 rano do 6 wieczorem 2026", day(6, 5, 9, 18), ""),
+    ("de", "von 9 uhr bis 17 uhr im juli", day(7, 1, 9, 17), ""),
+])
+def test_a_year_or_a_large_count_behind_the_range_is_no_day(lang, text, span, rest, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    found = extract_timespan(text, lang, anchor)
+    assert bounds([found]) == [span]
+    assert found.remainder == rest
+    assert bounds(extract_timespans(text, lang, anchor)) == [span]
+
+
+@pytest.mark.parametrize("lang,text,span", [
+    ("en", "from 9 am to 5 pm 2000 people came", day(6, 1, 9, 17)),
+    ("en", "between 9 am and 11 am 1500 cars passed", day(6, 1, 9, 11)),
+    ("de", "von 9 uhr morgens bis 3 uhr nachmittags 2000 besucher", day(6, 1, 9, 15)),
+])
+def test_a_large_count_leaves_the_range_on_today(lang, text, span):
+    assert bounds([extract_timespan(text, lang, datetime(2026, 6, 1, 8))]) == [span]
+
+
+@pytest.mark.parametrize("text,date", [
+    ("from 7 pm 30 to 9 pm on the 5th", (6, 5)),
+    ("from 7 pm 30 to 9 pm christmas day", (12, 25)),
+])
+def test_minutes_behind_pm_are_no_count(text, date):
+    span = extract_timespan(text, "en", datetime(2026, 6, 1, 9)).span
+    assert (span.start.month, span.start.day) == (span.end.month, span.end.day) == date

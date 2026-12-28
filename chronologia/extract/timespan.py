@@ -2828,8 +2828,11 @@ def _clock_head(sub, spec):
             # second one of "2:00 5 july"; "in 3 hours" counts
             if (t.ordinal or (end and not hour) or (hour and linked)
                     or (hour and _CLOCK_LITERAL.fullmatch(sub[i - 1].text))
-                    # "11 am 3 fridays from now"
-                    or (hour and sub[i - 1].text in spec.meridiems)
+                    # "11 am 3 fridays from now" counts; "7 pm 30" and the year
+                    # of "june 5 from 9 am to 11 am 2026" do not
+                    or (hour and sub[i - 1].text in spec.meridiems
+                        and t.is_number and t.value < 1000
+                        and i + 1 < len(sub))
                     or (i and sub[i - 1].text in counts)):
                 break
             end, hour = i + 1, True
