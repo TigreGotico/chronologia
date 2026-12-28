@@ -1591,8 +1591,11 @@ def _says_part_of_day(text, spec):
                               *spec.daypart_today_words, *midnights)}
     said = _plain_words(text)
     days = {" ".join(_plain_words(day)) for day in spec.named_days}
+    # the "každou" of "každou noc" is no night: "každý den od 12 do 2"
+    every = {word for surface in spec.connectors.get("every", ())
+             for word in _plain_words(surface)}
     for phrase in phrases:
-        name = max(phrase, key=len)
+        name = max((word for word in phrase if word not in every), key=len)
         if len(name) == 1:  # "a.m."
             if f" {' '.join(phrase)} " in f" {' '.join(said)} ":
                 return True
@@ -6295,7 +6298,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             # u ponoć")
             if (small_night_hour and not still_running
                     or merged_clock.value.start.hour == 0
-                    and not _daypart_wraps_midnight(dp_name)
+                    and evening_or_night_word(spec, dp_word)
+                    and not _hour_in_daypart(dp_name, 0)
                     or not night_after_day and ends_named_day(
                         spec, clk_match, merged_clock, dp_word)):
                 res = compose_date_clock(day_res, merged_clock, True)

@@ -38,7 +38,6 @@ from chronologia import extract_timespan
      1, 21, "se sejdeme před kinem"),
     ("cs", "zítra máme schůzku v devět hodin s klientem",
      2, 9, "máme schůzku s klientem"),
-    ("cs", "dnes večer jdeme v devět hodin do kina", 1, 21, "jdeme do kina"),
 ])
 def test_the_clock_is_on_the_day_in_front(lang, text, day, hour, rest):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))

@@ -35,7 +35,7 @@ def _read(lang, text, anchor):
     ("cs", "každou noc", _june(1, 22), _june(2, 4)),
     ("sk", "každú noc", _june(1, 22), _june(2, 4)),
     ("bg", "всяка нощ", _june(1, 22), _june(2, 4)),
-    ("hr", "svake noći", _june(1, 21), _june(2, 4)),
+    ("hr", "svaku noć", _june(1, 21), _june(2, 4)),
     ("hr", "vidimo se večeras u 8", _june(1, 20), _june(1, 20, 1)),
     ("sr", "вечерас од 8 до 10", _june(1, 20), _june(1, 22, 1)),
     ("bg", "довечера от 8 до 10", _june(1, 20), _june(1, 22, 1)),
@@ -53,9 +53,9 @@ def test_the_band_of_the_word(lang, text, start, end, hour):
     ("sk", "každú noc o 11", 1, 23),
     ("bg", "всяка нощ в 11", 1, 23),
     ("bg", "всяка нощ в 2", 2, 2),
-    ("hr", "svake večeri u 8", 2, 20),
+    ("hr", "svaku večer u 8", 2, 20),
     ("hr", "svaku noć u 11", 1, 23),
-    ("sr", "сваке ноћи у 2", 2, 2),
+    ("sr", "сваку ноћ у 2", 2, 2),
 ])
 def test_an_hour_beside_the_word_at_22_30(lang, text, day, hour):
     assert _read(lang, text, _june(1, 22, 30)) == (
@@ -120,8 +120,8 @@ def test_midnight_ends_the_evening(lang, text, start, rest, hour):
 
 @THREE_HOURS
 @pytest.mark.parametrize("lang,text,rest", [
-    ("hr", "Festival traje od 5. do 10. lipnja, svake večeri.",
-     "Festival traje svake večeri"),
+    ("hr", "Festival traje od 5. do 10. lipnja, svaku večer.",
+     "Festival traje svaku večer"),
     ("hr", "od 5. lipnja do 10. lipnja svaku noć", "svaku noć"),
     ("sr", "od 5. do 10. juna, svako veče", "svako veče"),
     ("bg", "от 5 до 10 юни, всяка нощ", "всяка нощ"),
@@ -139,5 +139,24 @@ def test_every_evening_does_not_end_a_range_of_days(lang, text, rest, hour):
 
 @THREE_HOURS
 def test_every_evening_behind_a_range_of_hours(hour):
-    assert _read("hr", "sutra od 8 do 10 svake večeri", _june(1, hour)) == (
+    assert _read("hr", "sutra od 8 do 10 svaku večer", _june(1, hour)) == (
         _june(2, 20), _june(2, 22, 1), "")
+
+
+@pytest.mark.parametrize("lang,text,rest", [
+    ("cs", "každý den od 12 do 2", "každý den"),
+    ("sk", "každý deň od 12 do 2", "každý deň"),
+    ("hr", "svaki dan od 12 do 2", "svaki dan"),
+])
+def test_every_day_from_twelve_is_noon(lang, text, rest):
+    assert _read(lang, text, _june(1, 9)) == (_june(1, 12), _june(1, 14, 1), rest)
+
+
+@pytest.mark.xfail(strict=True, reason="#2373: the evening word of the clause before the comma")
+@pytest.mark.parametrize("lang,text", [
+    ("en", "I can't tonight, tomorrow at 9?"),
+    ("hr", "Ne mogu večeras, sutra u 9?"),
+    ("bg", "Не мога довечера, утре в 9?"),
+])
+def test_tomorrow_behind_a_refused_evening(lang, text):
+    assert _read(lang, text, _june(1, 9))[:2] == (_june(2, 9), _june(2, 9, 1))

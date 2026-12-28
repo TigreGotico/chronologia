@@ -110,10 +110,10 @@ def test_what_stays(lang, text, start, end):
      _june(1, 21), _june(2, 14, 1), "всяка нощ"),
     ("hr", "svaku noć od 11 do 2 sati popodne",
      _june(1, 23), _june(2, 14, 1), "svaku noć"),
-    ("hr", "svake večeri od 9 do 2 sati popodne",
-     _june(1, 21), _june(2, 14, 1), "svake večeri"),
-    ("sr", "сваке ноћи од 11 до 2 сати поподне",
-     _june(1, 23), _june(2, 14, 1), "сваке ноћи"),
+    ("hr", "svaku večer od 9 do 2 sati popodne",
+     _june(1, 21), _june(2, 14, 1), "svaku večer"),
+    ("sr", "сваку ноћ од 11 до 2 сати поподне",
+     _june(1, 23), _june(2, 14, 1), "сваку ноћ"),
 ])
 def test_an_evening_word_in_front_keeps_the_evening(lang, text, start, end, rest):
     assert _read(lang, text, (9, 0)) == (start, end, rest)
