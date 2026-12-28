@@ -329,12 +329,14 @@ def extract_event(
                              for surface in spec.connectors.get("recur_for", ()))
             # cs "od 9 do 5 hodin odpoledne": "5 hodin" is the hour that the
             # range ends on, not five hours.  A length that the date reading
-            # leaves in the text is said beside the range.
+            # leaves in the text is said beside the range, and so is one whose
+            # date reading leaves hours over: nl "van 14 tot 16, 2 uur".
             last = whole.span.end - timedelta(minutes=1)
             is_end_hour = (
                 timedelta() < last - whole.span.start < timedelta(days=1)
                 and last.minute == 0
                 and length_words - words(whole.remainder)
+                and not rest_words - span_words
                 and not (got_dur.duration - timedelta(hours=last.hour))
                 % timedelta(hours=12))
             if not for_marked and not length_words - span_words and (

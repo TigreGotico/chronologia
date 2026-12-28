@@ -181,6 +181,8 @@ def test_the_hour_that_a_range_ends_on_is_no_length(lang, text, start, end,
 @HOURS
 @pytest.mark.parametrize("lang,text,start,length", [
     ("en", "meeting tomorrow from 14:00 to 15:00 for 3 hours", 14, 3),
+    ("nl", "vergadering morgen van 14 tot 16, 2 uur", 14, 2),
+    ("nl", "vergadering morgen van 14 tot 16 (2 uur)", 14, 2),
     ("cs", "schůzka zítra ve 14 hodin na 2 hodiny", 14, 2),
 ])
 def test_a_length_that_is_said_stays(lang, text, start, length, hour):
