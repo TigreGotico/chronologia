@@ -64,6 +64,10 @@ def test_the_day_is_read(lang, text, day, rest, anchor):
     ("pt", "sexta 32 do mês"),
     ("fr", "vendredi 32 du mois"),
     ("de", "freitag der 32. des monats"),
+    # an ordinal is a date, also when its month is misspelt
+    ("en", "friday the 12th of septemer"),
+    ("en", "friday the 32nd of the quarter"),
+    ("nl", "vrijdag de 12e van septemer"),
 ])
 def test_a_day_the_calendar_rejects_gives_nothing(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None

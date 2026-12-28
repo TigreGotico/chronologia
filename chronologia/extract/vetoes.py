@@ -8,7 +8,8 @@ from typing import Optional
 
 from chronologia.extract.matcher import (follows_place_noun, is_date_part,
                                          ranks_day)
-from chronologia.extract.anchored import _phrases, marker_names_a_reference
+from chronologia.extract.anchored import (_is_ordinal_surface, _phrases,
+                                          marker_names_a_reference)
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
 
@@ -255,8 +256,10 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         ce = None
         surface = text[tokens[i].char_start:tokens[i].char_end].lower()
         listed = surface in ordinal_things
-        dated = not (counted or day_winner and (
-            listed or tokens[j].text not in places))
+        # beside a named day, a plain number and "of" open a counted group
+        plain = (tokens[j].text not in places
+                 and not _is_ordinal_surface(tokens[i]))
+        dated = not (counted or day_winner and (listed or plain))
         parts = set(engine.spec.months)
         if not (listed or counted):
             parts |= (engine.spec.units.keys() | engine.spec.singular_units.keys()
@@ -267,13 +270,12 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             ce = t.char_end
             if t.index > tokens[j].index:
                 dated = dated or t.is_number or t.text in parts
-        # A counted offset takes no day of a month, and neither does a named
-        # day or a weekday, so only a fragment that names a month, a unit, a
-        # part of the day or a number is a lost day or hour: "dentro de dos
-        # días ... el cuarto de huéspedes", ar "الجمعة بعد 5 من فضلك" (please)
-        # keep the date.  A listed ordinal can be a thing beside a unit: "o
-        # primeiro do mês".  cs "od tří do pěti v knihovně": "v" is also "in",
-        # and the number is an hour before a place.
+        # A counted offset ("dentro de dos días ... el cuarto de huéspedes")
+        # and a counted group (ar "الجمعة بعد 5 من فضلك", please) lose no day,
+        # unless a date word or a number follows.  "friday the 12th of
+        # septemer" is a date, and in cs "od tří do pěti v knihovně" the "v" is
+        # also "in": the number is an hour before a place.  A listed ordinal
+        # can be a thing beside a unit: "o primeiro do mês".
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
