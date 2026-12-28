@@ -2206,6 +2206,9 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
     # pt "das 7 às 9"
     to_words = (_conn_surfaces(spec, "to_clock", ())
                 + _conn_surfaces(spec, "to", _RANGE_TO))
+    oclock = spec.connectors.get("oclock", ())
+    # "every morning from 7 to 9 in july"
+    follow = {w for key in ("until", "on", "in", "at") for w in spec.connectors.get(key, ())}
     mids = to_words + _conn_surfaces(spec, "and", ("and",))
 
     def _match(i, words):
@@ -2266,10 +2269,29 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                 return end, *clock
         return None
 
+    def _is_other_range(lo, hi):
+        """Whether the range at ``lo`` to ``hi`` beside "every morning" can be no hours:
+        "bus 7-9", "the score was 3-2", "from 2 to 3 coffees".  A clock with no "from",
+        or with two bare numbers, stands right beside the part of the day.  Behind two
+        bare numbers no other word follows."""
+        between = range(part_of_day + 1, lo) if lo > part_of_day else range(hi, part_of_day)
+        apart = any(m not in consumed and tokens[m].text not in ctx.at_words
+                    for m in between)
+        lead = any(_match(lo, words) is not None for words in leads)
+        numbers = [t for t in tokens[lo:hi] if any(c.isdigit() for c in t.raw)]
+        if (any(not t.raw.isdigit() for t in numbers)
+                or any(t.text in day_parts or t.text in oclock
+                       for t in tokens[lo:hi])):
+            return apart and not lead
+        return apart or (hi < n and hi not in consumed and not tokens[hi].break_before
+                         and tokens[hi].text not in follow)
+
     def _in_part(words, hour, minute, width, end):
         """The rule with the hours that start with ``words``, in the part of the day."""
         days = 0
         if part_of_day is not None:
+            if _is_other_range(min(end), max(end) + 1):
+                return unread
             placed = _start_in_part(rec, ctx, consumed, part_of_day, words, hour,
                                     minute, lang, anchor)
             if placed is None:
