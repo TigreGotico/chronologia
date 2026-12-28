@@ -337,6 +337,38 @@ def test_a_range_of_hours_on_some_days(text, expected):
     assert rule(text, "en") == (expected, "")
 
 
+@pytest.mark.parametrize("text, lang, expected", [
+    ("tous les soirs 8h - 10h", "fr", "BYHOUR=20"),
+    ("tous les soirs à 8h - 10h", "fr", "BYHOUR=20"),
+    ("tous les soirs à 19h-21h", "fr", "BYHOUR=19"),
+    ("todas as noites às 21h-23h", "pt-PT", "BYHOUR=21"),
+    ("every day 7-9 pm", "en", "BYHOUR=19"),
+    ("every day 19:00-21:00", "en", "BYHOUR=19"),
+])
+@pytest.mark.xfail(strict=True, reason="#2403: a range of hours with a hyphen behind "
+                                       "\"every\" loses its end or gives no rule")
+def test_a_range_of_hours_with_a_hyphen(text, lang, expected):
+    assert rule(text, lang) == (f"FREQ=DAILY;{expected}", "")
+
+
+@pytest.mark.parametrize("text, lang, hour", [
+    ("każdego ranka o 7", "pl", 7),
+    ("każdego ranka od 7 do 9", "pl", 7),
+    ("joka aamu klo 7", "fi", 7),
+    ("щоранку о 7", "uk", 7),
+    ("каждый вечер в 7", "ru", 19),
+    ("каждую ночь в 2", "ru", 2),
+    ("κάθε πρωί από τις 7 έως τις 9", "el", 7),
+    ("her gün 7 ile 9 arasında", "tr", 7),
+    ("minden nap 7 és 9 között", "hu", 7),
+    ("în fiecare dimineață de la 7 la 9", "ro", 7),
+])
+@pytest.mark.xfail(strict=True, reason="#2404: \"every\" with a clock gives no rule, or "
+                                       "leaves words of the rule unread")
+def test_the_hours_in_more_languages(text, lang, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
+
+
 def test_a_portuguese_range_of_hours_on_every_day():
     assert rule("todos os dias das 7 às 9", "pt-PT") == ("FREQ=DAILY;BYHOUR=7", "")
 
