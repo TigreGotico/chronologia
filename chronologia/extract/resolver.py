@@ -495,7 +495,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     if has_explicit_meridiem or hour >= 13 or hour == 0:
         # already a definite 24-hour reading -- the day-part must agree.
         if hour == 0:
-            if not _daypart_wraps_midnight(name):
+            # midnight and 0:30 follow an evening: hr "navečer u ponoć"
+            if not (_daypart_wraps_midnight(name)
+                    or evening_or_night_word(spec, word)):
                 return None
         elif is_pm_daypart != (hour >= 12) and not (
                 small_hours and _small_night_hour(name, hour)):

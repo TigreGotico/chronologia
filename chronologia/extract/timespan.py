@@ -1777,6 +1777,17 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
 
     if n < 2:
         return None
+    # hr "od 5. do 10. lipnja, svake večeri": every evening ends no range of days
+    every = tuple(spec.connectors.get("every", ()))
+    evenings = [p.split() for p in spec.dayparts if p.startswith(every)]
+    for i in range(3, n):
+        if _match_conn_at(tokens, i, evenings):
+            days = _extract_plain_range(text, tokens[:i], engine, anchor,
+                                        scale_mode)
+            if days is not None and days[4] is not None \
+                    and days[4].span.end - days[4].span.start >= timedelta(days=1):
+                rest = render_remainder(text, list(tokens[i:]))
+                return days[0], f"{days[1]} {rest}".strip(), *days[2:]
     # a language's ``until`` word *is* its closed-range terminator: English
     # says so in the defaults above, where "until"/"till"/"through" are ``to``
     # words as much as "to" is.  Many locales declare their terminator only in
@@ -6280,8 +6291,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and res.value.start.replace(tzinfo=None).datetime()
                 >= anchor.replace(tzinfo=None))
             # the small hours after the evening that the day names, and the
-            # midnight that ends it ("morgen Abend um 12")
+            # midnight that ends it ("morgen Abend um 12", hr "sutra navečer
+            # u ponoć")
             if (small_night_hour and not still_running
+                    or merged_clock.value.start.hour == 0
+                    and not _daypart_wraps_midnight(dp_name)
                     or not night_after_day and ends_named_day(
                         spec, clk_match, merged_clock, dp_word)):
                 res = compose_date_clock(day_res, merged_clock, True)

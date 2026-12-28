@@ -9,6 +9,7 @@ import pytest
 from chronologia import extract_timespan
 
 HOURS = pytest.mark.parametrize("hour", [9, 14])
+THREE_HOURS = pytest.mark.parametrize("hour", [9, 14, 22])
 
 
 def _june(day, hour, minute=0):
@@ -77,3 +78,66 @@ def test_the_noun_for_evening_leaves_the_date(lang, text, rest):
 ])
 def test_bare_hours_behind_the_word(lang, text, start, end):
     assert _read(lang, text, _june(1, 9)) == (start, end, "")
+
+
+@THREE_HOURS
+@pytest.mark.parametrize("lang,text,start,rest", [
+    ("sr", "Vidimo se u 22 sata večeras.", _june(1, 22), "Vidimo se"),
+    ("sr", "видимо се у 22 сата вечерас", _june(1, 22), "видимо се"),
+    ("hr", "Vlak kreće u 23 večeras.", _june(1, 23), "Vlak kreće"),
+    ("hr", "u 21 večeras", _june(1, 21), ""),
+    ("hr", "u 8 večeras", _june(1, 20), ""),
+    ("bg", "Влакът тръгва в 22 часа довечера.", _june(1, 22),
+     "Влакът тръгва"),
+    ("bg", "в 8 часа довечера", _june(1, 20), ""),
+])
+def test_the_clock_in_front_of_the_word(lang, text, start, rest, hour):
+    assert _read(lang, text, _june(1, hour)) == (
+        start, start.replace(minute=1), rest)
+
+
+@THREE_HOURS
+@pytest.mark.parametrize("lang,text,start,rest", [
+    ("hr", "Film počinje večeras u ponoć.", _june(2, 0), "Film počinje"),
+    ("hr", "večeras u 24:00", _june(2, 0), ""),
+    ("hr", "večeras u 0:30", _june(2, 0, 30), ""),
+    ("hr", "svaku večer u ponoć", _june(2, 0), ""),
+    ("hr", "navečer u ponoć", _june(2, 0), ""),
+    ("hr", "danas navečer u ponoć", _june(2, 0), ""),
+    ("hr", "sutra navečer u ponoć", _june(3, 0), ""),
+    ("sr", "свако вече у поноћ", _june(2, 0), ""),
+    ("sr", "uveče u ponoć", _june(2, 0), ""),
+    ("bg", "Филмът започва довечера в полунощ.", _june(2, 0),
+     "Филмът започва"),
+    ("bg", "тази вечер в полунощ", _june(2, 0), ""),
+    ("en", "tomorrow evening at midnight", _june(3, 0), ""),
+    ("en", "june 5 in the evening at midnight", _june(6, 0), ""),
+])
+def test_midnight_ends_the_evening(lang, text, start, rest, hour):
+    assert _read(lang, text, _june(1, hour)) == (
+        start, start.replace(minute=start.minute + 1), rest)
+
+
+@THREE_HOURS
+@pytest.mark.parametrize("lang,text,rest", [
+    ("hr", "Festival traje od 5. do 10. lipnja, svake večeri.",
+     "Festival traje svake večeri"),
+    ("hr", "od 5. lipnja do 10. lipnja svaku noć", "svaku noć"),
+    ("sr", "od 5. do 10. juna, svako veče", "svako veče"),
+    ("bg", "от 5 до 10 юни, всяка нощ", "всяка нощ"),
+    ("ru", "Фестиваль идёт с 5 по 10 июня, каждый вечер.",
+     "Фестиваль идёт каждый вечер"),
+    ("ru", "с 5 по 10 июня, каждое утро", "каждое утро"),
+    ("uk", "з 5 по 10 червня, щовечора", "щовечора"),
+    ("uk", "з 5 по 10 червня, кожного вечора", "кожного вечора"),
+    ("cs", "od 5. do 10. června, každou noc", "každou noc"),
+    ("sk", "od 5. do 10. júna, každú noc", "každú noc"),
+])
+def test_every_evening_does_not_end_a_range_of_days(lang, text, rest, hour):
+    assert _read(lang, text, _june(1, hour)) == (_june(5, 0), _june(11, 0), rest)
+
+
+@THREE_HOURS
+def test_every_evening_behind_a_range_of_hours(hour):
+    assert _read("hr", "sutra od 8 do 10 svake večeri", _june(1, hour)) == (
+        _june(2, 20), _june(2, 22, 1), "")
