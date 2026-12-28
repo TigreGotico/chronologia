@@ -1620,17 +1620,19 @@ def _extend_cluster_for_duration(span, text, end_char, boundary, engine):
 
 
 def _own_clock_behind(ordered, n, tokens, spec, glue):
-    """Whether the clock or range of the day ``ordered[n]`` stands behind it: only glue,
-    a part of the day and the date of a weekday may come between."""
+    """Whether the clock or range of the day ``ordered[n]`` stands behind it: only glue
+    other than "and", a part of the day and the date of a weekday may come between."""
     leads = (_conn_surfaces(spec, "between", _RANGE_BETWEEN)
              + _conn_surfaces(spec, "from", _RANGE_FROM))
-    joins = (_conn_surfaces(spec, "to", _RANGE_TO)
-             + _conn_surfaces(spec, "and", _RANGE_AND))
+    ands = _conn_surfaces(spec, "and", _RANGE_AND)
+    joins = _conn_surfaces(spec, "to", _RANGE_TO) + ands
     stop = ordered[n + 5][0].span[0] if n + 5 < len(ordered) else len(tokens)
     behind = {}
     for k, (m, _r) in enumerate(ordered[n + 1:n + 5]):
         role = _cluster_role(m.construction)
-        if role == "weekday" or role == "date" and k:
+        if role == "weekday" or role == "date" and (
+                k or m.construction not in _WEEKDAY_LABELABLE_DATES
+                or _cluster_role(ordered[n][0].construction) != "weekday"):
             stop = m.span[0]
             break
         behind[m.span[0]] = role, m.span[1]
@@ -1651,7 +1653,8 @@ def _own_clock_behind(ordered, n, tokens, spec, glue):
                                range(end, stop))
             return any(behind.get(k, ("",))[0] == "clock"
                        or _match_conn_at(tokens, k, joins) for k in clause)
-        if not (role or lead or tokens[at].text in glue):
+        if not (role or lead or tokens[at].text in glue) \
+                or not role and _match_conn_at(tokens, at, ands):
             return False
         in_range = in_range or bool(lead)
         at = end

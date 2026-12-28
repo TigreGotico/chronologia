@@ -353,3 +353,73 @@ def test_days_with_no_break_go_with_their_own_ranges(lang, text, spans, hour):
 def test_a_count_or_a_date_behind_the_day_is_no_clock(lang, text, date, hour):
     start = datetime(2026, *date, 9)
     assert mentions(text, lang, hour) == [(start, start + timedelta(minutes=1))]
+
+
+def _at(day, hour):
+    """The clock time ``hour`` of a June day, one minute long."""
+    return clock(day, hour, hour)
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("en", "dentist at 9 am, friday, tomorrow at 5 pm gym",
+     [_at(5, 9), _at(2, 17)]),
+    ("en", "dentist at 9 am, friday, today at 5 pm gym",
+     [_at(5, 9), _at(1, 17)]),
+    ("en", "dentist from 9 am to 10 am, friday, tomorrow at 5 pm gym",
+     [clock(5, 9, 10), _at(2, 17)]),
+    ("en", "dentist at 9 am, friday, tomorrow from 2 pm to 4 pm gym",
+     [_at(5, 9), clock(2, 14, 16)]),
+    ("en", "dentist at 9 am, friday, christmas at 5 pm gym",
+     [_at(5, 9), (datetime(2026, 12, 25, 17), datetime(2026, 12, 25, 17, 1))]),
+    ("de", "Zahnarzt um 9:00 Uhr, Freitag, morgen um 17:00 Uhr Sport",
+     [_at(5, 9), _at(2, 17)]),
+    ("es", "dentista a las 9:00, viernes, mañana a las 17:00 gimnasio",
+     [_at(5, 9), _at(2, 17)]),
+    ("fr", "dentiste à 9h, vendredi, demain à 17h sport",
+     [_at(5, 9), _at(2, 17)]),
+    ("it", "dentista alle 9:00, venerdì, domani alle 17:00 palestra",
+     [_at(5, 9), _at(2, 17)]),
+    ("pt", "dentista às 9:00, sexta, amanhã às 17:00 ginásio",
+     [_at(5, 9), _at(2, 17)]),
+    ("nl", "tandarts om 9:00, vrijdag, morgen om 17:00 sport",
+     [_at(5, 9), _at(2, 17)]),
+    ("ru", "стоматолог в 9:00, пятница, завтра в 17:00 спортзал",
+     [_at(5, 9), _at(2, 17)]),
+    ("pl", "dentysta o 9:00, piątek, jutro o 17:00 siłownia",
+     [_at(5, 9), _at(2, 17)]),
+])
+def test_another_day_behind_a_weekday_is_not_its_date(lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,spans", [
+    ("pt", "dentista às 9:00, quarta e às 17:00, sexta",
+     [_at(3, 9), _at(5, 17)]),
+    ("pt", "reunião às 14:00, amanhã e às 9:00 quinta",
+     [_at(2, 14), _at(4, 9)]),
+    ("pt", "dentista às 9:00, quarta e das 14:00 às 16:00, sexta",
+     [_at(3, 9), clock(5, 14, 16)]),
+    ("it", "dentista alle 9:00, mercoledì e alle 17:00, venerdì",
+     [_at(3, 9), _at(5, 17)]),
+    ("it", "riunione alle 14:00, domani e alle 9:00 giovedì",
+     [_at(2, 14), _at(4, 9)]),
+])
+def test_an_and_behind_the_day_ends_its_clause(lang, text, spans, hour):
+    assert mentions(text, lang, hour) == spans
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "a verb stands between the day and its clock: "
+    "https://github.com/TigreGotico/chronologia/issues/2293"))
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("en", "tomorrow from 9 am to 11 am, friday i work from 2 pm to 4 pm"),
+    ("de", "morgen von 9:00 bis 11:00 Uhr, Freitag arbeite ich "
+           "von 14:00 bis 16:00 Uhr"),
+    ("nl", "morgen van 9:00 tot 11:00, vrijdag werk ik "
+           "van 14:00 tot 16:00"),
+])
+def test_a_verb_between_the_second_day_and_its_range(lang, text, hour):
+    assert mentions(text, lang, hour) == [clock(2, 9, 11), clock(5, 14, 16)]
