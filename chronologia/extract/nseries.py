@@ -21,7 +21,7 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
+from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS, ordinal_counts
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
@@ -51,8 +51,10 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_governing_veto,
+from chronologia.extract.vetoes import (_bare_part_of_day_veto,
+                                        _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
+                                        ends_clock_range,
                                         _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto)
@@ -1118,10 +1120,21 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     spec = engine.spec
 
+    counts = ordinal_counts(tokens, spec, anchor)
+
+    def crosses_a_count(match):
+        """"the friday after next, monday is off": no "next monday"."""
+        return any(count.span[0] < match.span[0] < count.span[1] < match.span[1]
+                   for count, _ in counts)
+
     def veto(match):
-        return (_refused_reason_veto(tokens, match, spec)
+        return (crosses_a_count(match)
+                or _refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
-                or _month_noun_veto(tokens, match, spec))
+                or _month_noun_veto(tokens, match, spec)
+                or _bare_part_of_day_veto(
+                    tokens, match, spec,
+                    ends_clock_range(tokens, match.span[0], spec)))
 
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
@@ -1130,6 +1143,18 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     scored.sort(key=lambda sc: sc.match.span[0])
     resolved = [(sc.match, sc.resolution) for sc in scored]
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
+    if counts:
+        counted = {i for match, _ in counts for i in range(*match.span)}
+        resolved = [pair for pair in resolved
+                    if counted.isdisjoint(range(*pair[0].span))]
+        resolved += [pair for pair in counts if pair[1] is not None]
+        resolved.sort(key=lambda pair: pair[0].span[0])
+        for match, _ in counts:
+            # a count is as sure as the weakest match in its words
+            confidence_of[id(match)] = min(
+                (sc.confidence for sc in scored
+                 if match.span[0] <= sc.match.span[0] < match.span[1]),
+                default=1.0)
 
     # Group matches into clusters of mutually adjacent matches, using the adjacency of
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
@@ -2199,7 +2224,9 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False):
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed for i in range(*m.span))
-         and not _counts_no_hour(ctx, *m.span)),
+         and not _counts_no_hour(ctx, *m.span)
+         # ru "каждую неделю по 2 дня" is two days each week
+         and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
