@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.41a1](https://github.com/TigreGotico/chronologia/tree/0.84.41a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.40a1...0.84.41a1)
+
+**Merged pull requests:**
+
+- fix: extract\_timespans gives "tomorrow I have a meeting at 6 pm" as one mention [\#2278](https://github.com/TigreGotico/chronologia/pull/2278) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.40a1](https://github.com/TigreGotico/chronologia/tree/0.84.40a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.39a1...0.84.40a1)
@@ -712,10 +720,6 @@
 ## [0.69.1a1](https://github.com/TigreGotico/chronologia/tree/0.69.1a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.69.0a2...0.69.1a1)
-
-**Merged pull requests:**
-
-- fix: keep a clock hour out of the length after it, and end a weekday range on its last day [\#1963](https://github.com/TigreGotico/chronologia/pull/1963) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.69.0a2](https://github.com/TigreGotico/chronologia/tree/0.69.0a2) (2026-12-24)
 
