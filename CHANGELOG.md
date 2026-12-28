@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.43a1](https://github.com/TigreGotico/chronologia/tree/0.84.43a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.42a1...0.84.43a1)
+
+**Merged pull requests:**
+
+- fix\(ar, fa, ca, fr, gl, oc, pl, pt, sl, sq, sv\): "tomorrow from 9 to 5" is a working day [\#2304](https://github.com/TigreGotico/chronologia/pull/2304) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.42a1](https://github.com/TigreGotico/chronologia/tree/0.84.42a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.41a1...0.84.42a1)
@@ -723,7 +731,6 @@
 **Merged pull requests:**
 
 - feat\(spoken\): names, day words and the BC era [\#1992](https://github.com/TigreGotico/chronologia/pull/1992) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(spoken\): give the article of the hour in ca, gl and ast standalone times [\#1985](https://github.com/TigreGotico/chronologia/pull/1985) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.69.1a1](https://github.com/TigreGotico/chronologia/tree/0.69.1a1) (2026-12-24)
 
