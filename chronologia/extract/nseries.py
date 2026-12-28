@@ -1737,27 +1737,36 @@ def _spoken_clock(tokens, lang, anchor):
     return c.hour, c.minute
 
 
-def _in_part_of_day(rec, named_by_day, word, hours, spec):
-    """``rec`` with the days that ``hours`` fall on when ``word`` is their part of the
-    day, or None where no rule says it.
+def _clock_of_day(ctx, consumed, words, lang, anchor):
+    """The hour, the minute and the days after the named day when ``words``, a part of the
+    day and a clock, are read with a weekday: "monday night at 2" is 2:00, one day after
+    monday (ruling 40 in ``docs/rulings.md``).
 
-    The night of a day (``named_by_day``) goes on into the next one: "monday night at
-    2" is Tuesday 02:00 (ruling 40 in ``docs/rulings.md``).
+    The weekday is the one of the rule, or any other when the rule has none.
     """
-    band = DAY_PARTS[spec.dayparts[word.text]]
-    night = band.crosses_midnight or band.start.hour <= 2 < band.end.hour
-    # de "Nacht um 10 Uhr" is no hour of the morning
-    if night and any(6 <= hour < 12 for hour in hours):
-        return None
-    small = [hour < 6 for hour in hours]
-    if (rec.freq == "DAILY" or not named_by_day or not any(small)
-            or not night and band.start.hour < 12):
+    said = " ".join(t.raw for t in words)
+    own = [t for t in ctx.tokens if t.index in consumed and t.text in ctx.weekdays]
+    others = sorted(ctx.weekdays, key=lambda name: (ctx.weekdays[name], -len(name), name))
+    for name, day in (*((t.raw, ctx.weekdays[t.text]) for t in own[-1:]),
+                      (others[0], ctx.weekdays[others[0]])):
+        got = reading.read(f"{name} {said}", lang, anchor, first=True)
+        if not got or got[0].remainder:
+            continue
+        span = got[0].span
+        if span.end - span.start == timedelta(minutes=1):
+            return span.start.hour, span.start.minute, (span.start.weekday() - day) % 7
+    return None
+
+
+def _on_later_days(rec, days):
+    """``rec`` with its weekdays ``days`` later, or None where no rule says it."""
+    if not any(days) or rec.freq in ("DAILY", "WEEKLY") and not rec.byday:
         return rec
-    if (rec.freq != "WEEKLY" or rec.interval != 1 or not all(small)
+    if (rec.freq != "WEEKLY" or rec.interval != 1 or len(set(days)) > 1
             or any(ordn is not None for ordn, _day in rec.byday)):
         return None
     return replace(rec, byday=tuple(sorted(
-        (None, (day + 1) % 7) for _ordn, day in rec.byday)))
+        (None, (day + days[0]) % 7) for _ordn, day in rec.byday)))
 
 
 def _apply_clock_range(rec, consumed, ctx, lang, anchor):
@@ -1924,7 +1933,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
-    dayparts = {part.split()[-1] for part in ctx.spec.dayparts}
+    dayparts = {*ctx.spec.dayparts, *(part.split()[-1] for part in ctx.spec.dayparts)}
 
     def clock(m):
         """``(hour, minute, end)`` of the clock ``m`` with the part of the day behind
@@ -1951,21 +1960,40 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                 if t.text not in dayparts and t.text.endswith("s")
                 and t.text[:-1] in dayparts else t for t in tokens]
 
+    today = ctx.spec.daypart_today_words
+    this = {word for word, shift in ctx.rel_markers.items() if shift == 0}
+    openers = {*this, *ctx.articles, *ctx.in_words, *ctx.of_words, *ctx.at_words}
+
     def part_before(m):
-        """The token range of a part of the day before the clock ``m``: "monday evening
-        at 8", es "lunes por la noche a las 8"."""
-        lo, hi = m.span
+        """The first token before the clock ``m`` that says its part of the day, the words
+        up to the clock, and the clock as :func:`_clock_of_day` gives it: "monday evening at 8",
+        es "lunes por la noche a las 8".  "tonight" names today, and no part of the day
+        of the rule."""
+        stop, hi = m.span
+        # nl "'s avonds om 12 uur" is one clock with its part of the day
+        half = m.slots.get("MERIDIEM")
+        if half is not None and any(t.is_number for t in tokens[half.index + 1:hi]):
+            stop = half.index + 1
+        elif half is not None:
+            return None
+        lo = stop
         while lo and tokens[lo - 1].text in ctx.at_words:
             lo -= 1
         if (not lo or lo - 1 in consumed or tokens[lo].break_before
                 or singular[lo - 1].text not in dayparts or lo - 1 in greeted
-                or {"MERIDIEM", "LANDMARK"} & set(m.slots)):
+                or "LANDMARK" in m.slots):
             return None
         for start in range(max(0, lo - 3), lo):
-            if (not any(k in consumed or k > start and tokens[k].break_before
-                        for k in range(start, lo))
-                    and _spoken_clock(singular[start:hi], lang, anchor)):
-                return range(start, lo)
+            if any(k in consumed or tokens[k].text in today or tokens[k].text in this
+                   or k > start and tokens[k].break_before for k in range(start, lo)):
+                continue
+            # a word that opens the part of the day is read with it, or nothing is
+            if start and start - 1 not in consumed and tokens[start - 1].text in openers:
+                continue
+            said = (tokens if half else singular)[start:stop]
+            placed = _clock_of_day(ctx, consumed, [*said, *tokens[stop:hi]], lang, anchor)
+            if placed is not None:
+                return start, said, placed
         return None
 
     for idx, m in enumerate(matches):
@@ -1992,19 +2020,15 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
             clocks.append(nxt)
         part = part_before(m) if hi == clocks[-1].span[1] else None
         if part:
-            words = singular[part.start:part.stop]
-            placed = [_spoken_clock([*words, *tokens[c.span[0]:c.span[1]]], lang, anchor)
-                      for c in clocks]
-            moved = None if None in placed else _in_part_of_day(
-                rec, part.start - 1 in consumed, words[-1],
-                [h for h, _minute in placed], ctx.spec)
+            start, said, placed = part
+            placed = [placed, *(
+                _clock_of_day(ctx, consumed, [*said, *tokens[slice(*c.span)]], lang, anchor)
+                for c in clocks[1:])]
+            moved = None if None in placed else _on_later_days(
+                rec, [days for _hour, _minute, days in placed])
             if moved is not None:
-                rec, lo = moved, part.start
-                hours = [h for h, _minute in placed]
-                while lo and lo - 1 not in consumed and (
-                        tokens[lo - 1].text in ctx.articles
-                        or tokens[lo - 1].text in ctx.in_words):
-                    lo -= 1
+                rec, lo = moved, start
+                hours = [hour for hour, _minute, _days in placed]
         if len(set(minutes)) > 1:
             return None, consumed
         rec = _replace(rec, byhour=tuple(hours),

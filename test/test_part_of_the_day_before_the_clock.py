@@ -51,27 +51,61 @@ def test_monday_evening_at_8(text, lang):
     ("every monday evening at 3", "en", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=15"),
     ("jeden Montag Abend um 20 Uhr", "de", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=20"),
     ("every monday night at 10", "en", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=22"),
+    ("jeden Montag Nacht um 10 Uhr", "de", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=22"),
+    ("elke maandag 's nachts om 11 uur", "nl", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=23"),
+    ("chaque lundi après-midi à 3 heures", "fr", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=15"),
+    ("varje måndag på kvällen klockan 8", "sv", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=20"),
+    ("every other monday evening at 8", "en", "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=20"),
+    ("the last friday of every month at night at 8", "en",
+     "FREQ=MONTHLY;BYDAY=-1FR;BYHOUR=20"),
     ("every day at night at 2", "en", "FREQ=DAILY;BYHOUR=2"),
 ])
 def test_the_hour_is_in_the_part_of_the_day(text, lang, expected):
     assert rule(text, lang) == (expected, "")
 
 
-@pytest.mark.parametrize("text, expected", [
+@pytest.mark.parametrize("text, lang, day, hour", [
     # "monday night at 2" is Tuesday 02:00
-    ("every monday night at 2", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=2"),
-    ("every monday night at 12", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=0"),
-    ("every sunday night at 12", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=0"),
-    ("every monday morning at 2", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=2"),
+    ("every monday night at 2", "en", "TU", 2),
+    ("every monday night at 12", "en", "TU", 0),
+    ("every sunday night at 12", "en", "MO", 0),
+    ("every monday at night at 2", "en", "TU", 2),
+    ("every monday at night at 12", "en", "TU", 0),
+    ("every monday in the evening at 12", "en", "TU", 0),
+    ("jeden Montag in der Nacht um 2 Uhr", "de", "TU", 2),
+    ("jeden Montag in der Nacht um 12 Uhr", "de", "TU", 0),
+    ("chaque lundi dans la nuit à 2 heures", "fr", "TU", 2),
+    ("cada dilluns al vespre a les 12", "ca", "TU", 0),
+    ("cada dilluns a la nit a les 12", "ca", "TU", 0),
+    ("varje måndag på natten klockan 2", "sv", "TU", 2),
+    ("elke maandag 's avonds om 12 uur", "nl", "TU", 0),
+    ("každé pondělí v noci v 2", "cs", "TU", 2),
+    # the early morning is on the named day
+    ("every monday morning at 2", "en", "MO", 2),
+    ("toda segunda de madrugada às 2", "pt", "MO", 2),
+    ("todas as segundas de madrugada às 5", "pt", "MO", 5),
+    ("cada luns de madrugada ás 2", "gl", "MO", 2),
+    ("cada lunes en la madrugada a las 2", "es", "MO", 2),
+    ("elke maandag 's nachts om 2 uur", "nl", "MO", 2),
 ])
-def test_the_small_hours_of_a_night_are_the_next_day(text, expected):
-    assert rule(text, "en") == (expected, "")
+def test_the_small_hours_are_on_the_day_of_the_one_date(text, lang, day, hour):
+    assert rule(text, lang) == (f"FREQ=WEEKLY;BYDAY={day};BYHOUR={hour}", "")
 
 
 @pytest.mark.parametrize("text, lang, expected", [
-    ("jeden Montag Nacht um 10 Uhr", "de", ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=10", "Nacht")),
     ("every other friday night at 12", "en",
      ("FREQ=WEEKLY;INTERVAL=2;BYDAY=FR;BYHOUR=12", "night")),
+    ("every other monday at night at 2", "en",
+     ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=2", "at night")),
+    ("the last friday of every month at night at 2", "en",
+     ("FREQ=MONTHLY;BYDAY=-1FR;BYHOUR=2", "at night")),
+    # "tonight" is one day
+    ("every day until tonight at 8", "en", ("FREQ=DAILY;BYHOUR=8", "until tonight")),
+    ("every day until this evening at 7", "en",
+     ("FREQ=DAILY;BYHOUR=7", "until this evening")),
+    ("todos los días hasta esta noche a las 8", "es",
+     ("FREQ=DAILY;BYHOUR=8", "hasta esta noche")),
+    ("ogni giorno fino a stasera alle 8", "it", ("FREQ=DAILY;BYHOUR=8", "fino a stasera")),
     ("every monday evening, at 8 i swim", "en",
      ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=8", "evening i swim")),
     ("good morning, wake me at 8 every day", "en",
