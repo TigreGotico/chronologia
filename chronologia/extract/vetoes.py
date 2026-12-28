@@ -70,7 +70,7 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     carries a scope word ("every day but Tuesday" -> exclude Tuesday); standing
     alone it is a clause conjunction ("... but Tuesday is free") or a discourse
     opener ("But Tuesday works") and vetoes nothing.  In "closed every day
-    except Tuesday" the Tuesday is the day that counts, so it is no veto.
+    but Tuesday" the Tuesday is the day that counts, so it is no veto.
 
     Vocabularies are per-locale data; a locale that declares no triggers makes
     the guard a no-op there rather than silently applying English particles.
@@ -112,18 +112,16 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
                     and _negates_final_verb(tokens, consumed, text, spec))
     return bool(words & set(spec.exclusion_coord)
                 and words & set(spec.exclusion_scope)
-                and not _is_closed_before(tokens, span_start, spec))
+                and not _is_closed_before(tokens, i + 1, spec))
 
 
 def _is_closed_before(tokens, end, spec) -> bool:
-    """Whether a word for "closed" stands in front of the last word for
-    "except" before ``end``, in the same sentence."""
-    at = max(i for i in range(end)
-             if tokens[i].text.lower() in spec.exclusion_coord)
-    start = next((i for i in range(at, 0, -1)
-                  if tokens[i].sentence_break_before), 0)
-    sentence = f" {' '.join(t.text for t in tokens[start:at])} "
-    return any(f" {form} " in sentence
+    """Whether the words in front of ``end`` end with a word for "closed", in
+    the same sentence."""
+    if tokens[end].sentence_break_before:
+        return False
+    before = f" {' '.join(t.text for t in tokens[:end])}"
+    return any(before.endswith(f" {form}")
                for form in spec.connectors.get("freq_closed", ()))
 
 

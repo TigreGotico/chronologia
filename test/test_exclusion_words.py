@@ -84,6 +84,16 @@ _EXCLUDED = [
     ("en", "any time but friday"),
     # closed in another clause or sentence
     ("en", "we were closed. open every day excluding friday"),
+    ("en", "we are closed. every day but friday"),
+    ("en", "we are closed now, open every day but friday"),
+    ("en", "the shop is closed now and open every day but friday"),
+    ("en", "the office is closed, call me any day but friday"),
+    ("en", "we're closed at the moment, come any day but friday"),
+    ("en", "the case is closed, you can call every day but friday"),
+    ("en", "the ticket is closed call me any day but friday"),
+    ("en", "the ticket is closed, call me any day excluding friday"),
+    ("nl", "de deur is dicht, bel elke dag behalve vrijdag"),
+    ("ru", "телефон не работает, пиши каждый день кроме пятницы"),
 ]
 
 
@@ -174,6 +184,8 @@ def test_the_excluded_day_is_no_mention(lang, text):
     ("en", "closed all week excluding friday"),
     ("en", "we are closed every day, excluding friday"),
     ("en", "closed every day but friday"),
+    ("en", "closed, every day but friday"),
+    ("en", "we are closed on every day but friday"),
     ("cs", "zavřeno: všechny dny, kromě pátku"),
     ("ru", "каждый день закрыто, кроме пятницы"),
     ("ru", "магазин не работает каждый день кроме пятницы"),

@@ -395,7 +395,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_count.voc` | a count per month or year: `twice a month`, German `im Monat` in `einmal im Monat`. A weekday after it in the same clause names no weekly rule, and a weekday directly before it does not either |
 | `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
 | `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
-| `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily. In front of "every day except Friday" it keeps the Friday: "closed every day except Friday" |
+| `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily. Directly in front of "every day but Friday" it keeps the Friday: "closed every day but Friday" |
 
 ### The recurrence-specific markers
 
