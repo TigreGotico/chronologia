@@ -21,7 +21,8 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS, ordinal_counts
+from chronologia.extract.anchored import (_CALENDAR_UNIT_MONTHS,
+                                          _is_ordinal_surface, ordinal_counts)
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
@@ -52,9 +53,11 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_governing_veto,
+from chronologia.extract.vetoes import (_bare_part_of_day_veto,
+                                        _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
-                                        _month_noun_veto,
+                                        ends_clock_range,
+                                        _minute_noun_veto, _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1130,7 +1133,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         return (crosses_a_count(match)
                 or _refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
-                or _month_noun_veto(tokens, match, spec))
+                or _month_noun_veto(tokens, match, spec)
+                or _minute_noun_veto(tokens, match, spec)
+                or _bare_part_of_day_veto(
+                    tokens, match, spec,
+                    ends_clock_range(tokens, match.span[0], spec)))
 
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
@@ -1873,8 +1880,9 @@ _NEVER_OCCURS = object()
 
 @reads_spoken_hours
 def _read_recurrence(text, lang, anchor):
-    """``(result, start)`` for :func:`extract_recurrence`, but a rule that never occurs
-    returns :data:`_NEVER_OCCURS` where the public function returns ``None``.
+    """``(result, start, width)`` for :func:`extract_recurrence`, but a rule that never
+    occurs returns :data:`_NEVER_OCCURS` where the public function returns ``None``.
+    ``width`` is the length of the hours of the rule ("from 7 to 9 pm"), or ``None``.
     """
     require_text(text, "extract_recurrence")
     lang = resolve_tag(lang)
@@ -1899,9 +1907,15 @@ def _read_recurrence(text, lang, anchor):
             if rec is None or _recurs_on_a_cut_day(rec, consumed, ctx):
                 return None
             found = consumed
-            rec, consumed = _apply_clock_range(rec, consumed, ctx, lang, anchor)
+            rec, consumed, width = _apply_clock_range(rec, consumed, ctx, text,
+                                                      lang, anchor)
+            # "saat 12 ile 1 arasında", "de midi à 1h", "from 9:00 to 5:00": from
+            # the morning or noon past midnight, the end is in the wrong half
+            if width is not None and rec.byhour[0] < 13 and width > timedelta(
+                    hours=24 - rec.byhour[0], minutes=1 - (rec.byminute or (0,))[0]):
+                width = None
             two_windows = consumed != found and _another_window_follows(
-                rec, consumed, ctx, lang, anchor)
+                rec, consumed, ctx, text, lang, anchor)
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
             rec, consumed, until_day = _apply_bounds(
@@ -1968,7 +1982,7 @@ def _read_recurrence(text, lang, anchor):
             from chronologia.extract.pipeline import render_remainder
             remainder = render_remainder(text, [t for t in tokens
                                                 if t.index not in consumed])
-            return RecurrenceResult(rec, remainder), start
+            return RecurrenceResult(rec, remainder), start, width
     return None
 
 
@@ -2015,9 +2029,9 @@ _CLOCKS = ("clock_time", "military_time")
 _LONGEST_CLOCK = 7
 
 
-def _another_window_follows(rec, consumed, ctx, lang, anchor):
+def _another_window_follows(rec, consumed, ctx, text, lang, anchor):
     """Whether "and from 2 to 6" stands behind the hours that ``rec`` has."""
-    second = _apply_clock_range(rec, consumed, ctx, lang, anchor)[1] - consumed
+    second = _apply_clock_range(rec, consumed, ctx, text, lang, anchor)[1] - consumed
     if not second:
         return False
     k = min(second) - 1
@@ -2047,21 +2061,23 @@ def _spoken_clock(tokens, lang, anchor, at=""):
     return c.hour, c.minute
 
 
-def _apply_clock_range(rec, consumed, ctx, lang, anchor):
+def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
     """Fold a "from H to H2" / "from Ham to H2pm" clause into a within-day clock WINDOW:
     ``BYHOUR`` (and ``BYMINUTE``) is set to the window's **start** only.
 
-    RFC 5545 has no window-end part, so only the start is pinned.  Both ends must
+    RFC 5545 has no window-end part, so only the start is pinned, and the width of the
+    window is returned beside the rule.  Both ends must
     read as pure clock times; a date range ("from june to august") is left for
     :func:`_apply_range_bound`, and "9 to 5" is never the "N minutes to H" idiom.
     """
     from dataclasses import replace as _replace
     if isinstance(rec, (HolidayRecurrence, JurisdictionHolidays)) or rec.until is not None:
-        return rec, consumed
+        return rec, consumed, None
 
     tokens = ctx.tokens
     spec = ctx.spec
     n = len(tokens)
+    day_parts = set(spec.meridiems) | set(spec.dayparts)
     leads = _conn_surfaces(spec, "between", _RANGE_BETWEEN) \
         + _conn_surfaces(spec, "from", _RANGE_FROM)
     mids = _conn_surfaces(spec, "to", _RANGE_TO) \
@@ -2074,14 +2090,12 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         return i + k if [tokens[i + x].text for x in range(k)] == words else None
 
     ats = (*spec.connectors.get("at", ()), "at")
-    dayparts = {part.split()[-1] for part in (*spec.dayparts, *spec.meridiems)}
-    clock_ends = {m.span[1] for m in _timespan_engine(lang).matcher.match(tokens)
-                  if m.construction in _CLOCKS}
 
-    def _clock_span(start, lengths):
-        # a clock endpoint is 1 token ("5"), 2 ("9", "am") or more, unless
+    def _clock_span(start):
+        # a clock endpoint is 1 token ("5") or 2 ("9", "am") -- try the
+        # longer reading first so a trailing am/pm word is captured, unless
         # its second token opens the range's "to" word (de "9 bis").
-        for length in lengths:
+        for length in (2, 1):
             end = start + length
             if end > n or any(x in consumed for x in range(start, end)):
                 continue
@@ -2097,24 +2111,9 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                             or (length == 2 and tokens[start + 1].is_number
                                 and tokens[end].text in ctx.count_words)):
                 continue
-            if length > 2:
-                # the right end closes where the reader of one clock closes it or with a
-                # part of the day; de "10 Uhr zwei Tabletten": "zwei" is no minute
-                last = tokens[end - 1]
-                if (last.text not in dayparts
-                        and all(_match(end, mid) is None for mid in mids)
-                        and (end not in clock_ends or last.is_number and any(
-                            t.is_number for t in tokens[start:end - 1]))):
-                    continue
-                # "10 at night" needs an "at" before it
-                for at in ("", *ats):
-                    clock = _spoken_clock(tokens[start:end], lang, anchor, at)
-                    if clock is not None:
-                        return end, *clock
-                continue
-            text = " ".join(t.raw for t in tokens[start:end])
-            for at in ("", *ats):
-                got = extract_timespan(f"{at} {text}".strip(), lang, anchor=anchor)
+            words = " ".join(t.raw for t in tokens[start:end])
+            for at in ats:
+                got = extract_timespan(f"{at} {words}", lang, anchor=anchor)
                 if (got is None or got[1] != ""
                         or got[0].end - got[0].start != timedelta(minutes=1)):
                     continue
@@ -2122,11 +2121,17 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                 return end, c.hour, c.minute
         return None
 
-    def _spoken_range(start, end):
-        got = read(" ".join(t.raw for t in tokens[start:end]), lang, anchor,
-                   first=True)
-        if got and got[0].kind == "span" and not got[0].remainder:
-            return got[0].span.start
+    def _long_clock(words):
+        # "10 at night" needs an "at" before it
+        return next((c for at in ("", *ats)
+                     if (c := _spoken_clock(words, lang, anchor, at))), None)
+
+    def _with_day_part(start):
+        for end in range(min(n, start + _LONGEST_CLOCK), start + 2, -1):
+            if (tokens[end - 1].text in day_parts
+                    and consumed.isdisjoint(range(start, end))
+                    and (clock := _long_clock(tokens[start:end]))):
+                return end, *clock
         return None
 
     for i in range(n):
@@ -2135,38 +2140,53 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
         j = next((m for lead in leads if (m := _match(i, lead)) is not None), None)
         if j is None:
             continue
-        # the first joining word with a clock on both sides: "9 to 5 and" is no clock,
-        # and es "las siete y media de la tarde a nueve" does not end at "siete"
+        # the first joining word with a clock on both sides: es "las siete y media
+        # de la tarde a nueve" does not end at "siete"
         right = None
         for k in range(j + 1, min(n, j + _LONGEST_CLOCK + 1)):
             m_end = next((r for mid in mids
                           if (r := _match(k, mid)) is not None), None)
-            left = m_end and _clock_span(j, (k - j,))
-            # the longest reading has the am/pm word and the part of the day
-            right = left and _clock_span(m_end, range(_LONGEST_CLOCK, 0, -1))
+            if m_end is None or not consumed.isdisjoint(range(j, k)):
+                continue
+            left = _long_clock(tokens[j:k])
+            late = left and _with_day_part(m_end)
+            right = left and (_clock_span(m_end) or late)
             if right:
                 break
         if not right:
             continue
-        _, hour, minute = left
-        end, end_hour, _ = right
-        if end - m_end > 2:
-            # "from nine to eleven in the evening" starts at 21:00
-            clause = _spoken_range(i, end)
-            if clause is not None:
-                # nl "van 9 tot 5 uur 's middags" does not start at 21:00
-                if (end_hour - clause.hour) % 24 < 12:
-                    hour, minute = clause.hour, clause.minute
-            elif (tokens[end - 1].text in dayparts
-                  and tokens[k - 1].text not in dayparts
-                  and (short := _clock_span(m_end, (2, 1))) is not None
-                  and short[1] != end_hour):
-                # "10 at night" is not 10:00, so the hour of the start is open too:
-                # the part of the day stays in the remainder
-                end = short[0]
+        hour, minute = left
+        end = right[0]
+        # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
+        # of the day from the end.  Read from midnight, no hour is past.
+        midnight, width = anchor.replace(hour=0, minute=0), None
+        for stop in range(min(n, end + 3), end - 1, -1):
+            if stop > end and (tokens[stop - 1].text not in day_parts
+                               or not consumed.isdisjoint(range(end, stop))):
+                continue
+            clause = text[tokens[i].char_start:tokens[stop - 1].char_end]
+            got = extract_timespan(clause, lang, anchor=midnight)
+            if got is None or got.remainder != "":
+                continue
+            # nl "van 9 tot 6 uur 's avonds" reads from 21:00 to the next day:
+            # a start that moves needs an end on its own day
+            if got.span.start.hour == hour \
+                    or got.span.start.day == got.span.end.day:
+                hour, minute = got.span.start.hour, got.span.start.minute
+                width = got.span.end - got.span.start
+                end = stop
+            break
+        # "10 at night to 6 in the morning": the part of the day belongs to the end when
+        # the start has its half of the day or no later hour before that end ("9 to 6
+        # in the evening"); "8 to 10 at night" leaves the start open
+        if late and late[0] > end and (hour > 12 or tokens[k - 1].text in day_parts
+                                       or hour < late[1] <= hour + 12):
+            end = late[0]
+            width = timedelta(minutes=1 + (
+                60 * (late[1] - hour) + late[2] - minute) % 1440)
         rec = _replace(rec, byhour=(hour,),
                        byminute=((minute,) if minute else ()))
-        return rec, consumed | set(range(i, end))
+        return rec, consumed | set(range(i, end)), width
 
     # -- H <and> H2 <between> (postposed) -----------------------------------
     # Turkish, Hungarian and Finnish put "between" after the pair ("9 ile 17 arasında"), as
@@ -2204,17 +2224,18 @@ def _apply_clock_range(rec, consumed, ctx, lang, anchor):
                 clause = " ".join(t.raw for t in tokens[i:marker_end])
                 got = extract_timespan(clause, lang, anchor=anchor)
                 if got is not None and got[1] == "":
-                    hit = (i, got[0].start)
+                    hit = (i, got.span)
                     break
             if hit is None:
                 continue
-            i, c = hit
+            i, span = hit
+            c = span.start
             if i > lo_bound and tokens[i - 1].text in ats:
                 i -= 1              # tr "saat 9 ile 17 arasında"
             rec = _replace(rec, byhour=(c.hour,),
                            byminute=((c.minute,) if c.minute else ()))
-            return rec, consumed | set(range(i, marker_end))
-    return rec, consumed
+            return rec, consumed | set(range(i, marker_end)), span.end - c
+    return rec, consumed, None
 
 
 def _counts_no_hour(ctx, lo, hi):
@@ -2246,9 +2267,12 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
     n = len(tokens)
     matches = sorted(
         (m for m in engine.matcher.match(tokens)
-         if m.construction in _CLOCKS
+         if m.construction in ("clock_time", "military_time")
          and not any(i in consumed for i in range(*m.span))
-         and not _counts_no_hour(ctx, *m.span)),
+         and not _minute_noun_veto(tokens, m, ctx.spec)
+         and not _counts_no_hour(ctx, *m.span)
+         # ru "каждую неделю по 2 дня" is two days each week
+         and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed
@@ -3501,17 +3525,6 @@ def _ordinal_list(ctx):
     return None
 
 
-def _is_ordinal_surface(tok):
-    """Whether a folded number token was written as an **ordinal**.
-
-    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
-    """
-    import re
-    if not tok.is_number:
-        return False
-    return bool(re.fullmatch(r"\d+\D+", tok.raw.strip().lower()))
-
-
 def _of_month_tail(ctx, r):
     """End index after an optional ``of [the|every] month`` tail at ``r``."""
     t = ctx.tokens
@@ -4140,7 +4153,7 @@ def _skip_clock_at(ctx, lang, idx):
         return None
     engine = _timespan_engine(lang)
     for m in engine.matcher.match(t):
-        if m.construction not in _CLOCKS:
+        if m.construction not in ("clock_time", "military_time"):
             continue
         lo = m.span[0]
         # the clock construction itself may start past a MULTI-token "at"
