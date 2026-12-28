@@ -400,7 +400,7 @@ _NUMERIC_DATE = re.compile(f"{_ISO}|{_NUMDATE_ANY}|{_SLASHFRAC}")
 #: exactly as a matcher-native date does, rather than being second-class to the
 #: ``DATE_CONSTRUCTIONS`` the matcher itself emits.
 _COMPOSABLE_DATES = DATE_CONSTRUCTIONS | {
-    "business_days", "weekday_count", "weekend_after_next",
+    "business_days", "weekday_count", "weekday_after_next", "weekend_after_next",
     "weekend_before_last", "weekend_ago", "after_next", "before_last"}
 
 #: A weekday next to one of these LITERAL calendar dates is read as a restated
@@ -2869,6 +2869,11 @@ def _clock_head(sub, spec):
             # second one of "2:00 5 july"; "in 3 hours" counts
             if (t.ordinal or (end and not hour) or (hour and linked)
                     or (hour and _CLOCK_LITERAL.fullmatch(sub[i - 1].text))
+                    # "11 am 3 fridays from now" counts; "7 pm 30" and the year
+                    # of "june 5 from 9 am to 11 am 2026" do not
+                    or (hour and sub[i - 1].text in spec.meridiems
+                        and t.is_number and t.value < 1000
+                        and i + 1 < len(sub))
                     or (i and sub[i - 1].text in counts)):
                 break
             end, hour = i + 1, True
