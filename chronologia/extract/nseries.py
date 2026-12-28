@@ -2619,13 +2619,14 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
             got = _bound_payload(consumed, tokens, marker, grounder)
+            # pt "desde cedo de manhã até": the words before "until" are the start
+            if got is not None and grounder is ground_until and any(
+                    _match_conn_at(tokens, k, start_words)
+                    for k in range(min(got[1] - consumed), marker[0])):
+                continue
             if got is not None:
                 bound, extra = got
                 if grounder is ground_until:
-                    # pt "desde cedo de manhã até": the words before "until" are the start
-                    if any(_match_conn_at(tokens, k, start_words)
-                           for k in range(min(extra - consumed), marker[0])):
-                        continue
                     rec = _replace(rec, until=bound.start)
                     until_day = (surfaces is ctx.until_words
                                  and bound.end - bound.start == timedelta(days=1))
