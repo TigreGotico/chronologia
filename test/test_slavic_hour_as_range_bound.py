@@ -191,3 +191,13 @@ def test_ru_half_of_a_unit_is_a_length(text, seconds, rest):
 ])
 def test_pages_are_no_hours(lang, text):
     assert read(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2352")
+@pytest.mark.parametrize("lang,text,end", [
+    ("ru", "сегодня вечером встреча с половины восьмого до девяти", (27, 21, 1)),
+    ("ru", "сегодня вечером встреча с 7:30 до 9", (27, 21, 1)),
+    ("pl", "dziś wieczorem spotkanie od wpół do ósmej do 9", (27, 21, 1)),
+])
+def test_a_word_between_the_evening_and_its_range(lang, text, end):
+    assert read(text, lang)[:2] == (june(27, 19, 30), june(*end))
