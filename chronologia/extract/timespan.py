@@ -1134,7 +1134,9 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
 
         def period_behind(end):
             # "from 9 to 5. the week of june 15 we are closed"
-            if any(t.break_before for t in tokens[j + 1:end + 1]):
+            # a number of pl "od 9 do 17. W lipcu" keeps its dot
+            if any(t.break_before or t.sentence_break_before
+                   for t in tokens[j + 1:end + 1]):
                 return None
             return _clause_date(text, tokens[end:], engine, anchor)
 

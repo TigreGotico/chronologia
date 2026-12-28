@@ -232,7 +232,35 @@ def test_a_word_behind_two_ranges_raises_nothing(lang, ranges, tails):
            "la prossima settimana chiuso"),
     ("it", "aperto da lunedì a venerdì dalle 9 alle 17. "
            "la settimana del 15 giugno chiuso"),
+    # the tokenizer keeps the full stop on the number in these languages
+    ("pl", "od poniedziałku do piątku od 9 do 17. w przyszłym tygodniu mam urlop"),
+    ("pl", "Pracuję od poniedziałku do piątku od 9 do 17. "
+           "W przyszłym tygodniu mam urlop."),
+    ("cs", "od pondělí do pátku od 9 do 17. příští týden zavřeno"),
+    ("cs", "Otevřeno od pondělí do pátku od 9 do 17. Příští týden zavřeno."),
+    ("de", "von montag bis freitag von 9 bis 17. nächste woche geschlossen"),
+    ("de", "Ich arbeite von Montag bis Freitag von 9 bis 17. "
+           "In zwei Wochen habe ich Urlaub."),
+    ("de", "von montag bis freitag von 9 bis 17. juni"),
+    ("sk", "Otvorené od pondelka do piatku od 9 do 17. Budúci týždeň zatvorené."),
+    ("es", "de lunes a viernes de 9 a 17. la próxima semana cerrado"),
+    ("es", "De lunes a viernes de 9 a 17. La próxima semana cerrado."),
+    ("pt", "de segunda a sexta das 9 às 17. na próxima semana fechado"),
+    ("pt", "De segunda a sexta das 9 às 17. Na próxima semana fechado."),
 ])
 def test_a_week_behind_a_mark_is_not_the_week_of_the_days(lang, text, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert _days(got) == THIS
+
+
+@pytest.mark.xfail(strict=True, reason="#2351")
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("es", "Abierto de lunes a viernes de 9 a 17. La próxima semana cerrado."),
+    ("es", "abierto de lunes a viernes de 9 a 17. la próxima semana cerrado"),
+    ("pt", "Aberto de segunda a sexta das 9 às 17. Na próxima semana fechado."),
+    ("pt", "aberto de segunda a sexta das 9 às 17. na próxima semana fechado"),
+])
+def test_a_word_in_front_and_a_full_stop(lang, text, hour):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
     assert _days(got) == THIS
