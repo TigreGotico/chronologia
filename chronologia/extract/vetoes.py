@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from typing import Optional
 
 from chronologia.extract.matcher import follows_place_noun, is_date_part
-from chronologia.extract.anchored import marker_names_a_reference
+from chronologia.extract.anchored import _phrases, marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
 
@@ -1481,34 +1481,50 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
         return False
     determiners = spec.connectors.get("noun_determiner", frozenset())
     prev = tokens[b - 1]
-    return prev.text in determiners or prev.spelled in determiners
+    return ((prev.text in determiners or prev.spelled in determiners)
+            and not _is_month_of_range(tokens, b, e, spec))
 
 
-def _month_beside(tokens, b, e, spec) -> bool:
-    """Whether a month stands beside ``[b, e)`` or behind one "and" or "to":
-    it "dal set al nov"."""
-    joins = spec.connectors.get("and", frozenset()) | spec.connectors.get(
-        "to", frozenset())
-    for step, at in ((-1, b - 1), (1, e)):
-        if 0 <= at < len(tokens) and tokens[at].text in joins:
-            at += step
-        if 0 <= at < len(tokens) and tokens[at].text in spec.months:
+def _is_month_not_place(tokens, b, spec) -> bool:
+    return (tokens[b].text in spec.months and tokens[b].text
+            not in spec.connectors.get("noun_homograph_place", ()))
+
+
+def _is_month_of_range(tokens, b, e, spec) -> bool:
+    """Whether ``[b, e)`` is a month that opens or ends a range or a bound, articles
+    aside: it "tra il set e il nov", "entro il set", "dal set fino al nov".
+
+    A place (``marker_noun_homograph_place.voc``) can end a way too: es "hasta
+    el mar" is the sea, so there only a second month shows the range."""
+    if tokens[b].text not in spec.months:
+        return False
+    connectors = spec.connectors
+    articles = connectors.get("article", frozenset())
+    words = [t.text for t in tokens]
+
+    def phrases(*kinds):
+        return [phrase for kind in kinds
+                for phrase in _phrases(connectors.get(kind, ()))]
+
+    def bare(side):
+        return side[1:] if side and side[0] in articles else side
+
+    # the words behind the month, and those before it from right to left
+    for side, step in ((words[e:], 1), (words[:b][::-1], -1)):
+        joined = [side, bare(side)]
+        joined += [bare(rest[len(p):]) for rest in joined
+                   for p in phrases("and", "to", "until") if rest[:len(p)] == p[::step]]
+        if any(rest and rest[0] in spec.months for rest in joined):
             return True
-    return False
+    return (_is_month_not_place(tokens, b, spec)
+            and any(rest[:len(p)] == p[::-1] for rest in joined[:2]
+                    for p in phrases("until", "since", "by")))
 
 
 def _month_noun_veto(tokens, match, spec) -> bool:
-    """:func:`_noun_homograph_veto` for a month name.  A month that opens or
-    ends a range is no noun, though the range word holds an article: it "dal set
-    al nov", "fino al set"."""
-    b, e = match.span
-    if tokens[b].text not in spec.months \
-            or not _noun_homograph_veto(tokens, match, spec) \
-            or _month_beside(tokens, b, e, spec):
-        return False
-    before = " ".join(t.text for t in tokens[max(0, b - 3):b])
-    return not any(f" {before}".endswith(f" {words}")
-                   for words in spec.connectors.get("until", ()))
+    """:func:`_noun_homograph_veto` for a month name."""
+    return (tokens[match.span[0]].text in spec.months
+            and _noun_homograph_veto(tokens, match, spec))
 
 
 def _article_month_veto(tokens, match, spec) -> bool:
@@ -1728,7 +1744,9 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec)
+            # the end of a range is read without its range word
+            or (_noun_homograph_veto(tokens, match, spec) and not (
+                endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
             or _article_month_veto(tokens, match, spec))
 

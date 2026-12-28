@@ -95,3 +95,53 @@ def test_a_month_behind_until_is_no_noun():
 def test_dutch_tomorrow_stays_a_mention(text, start, end, hour):
     """extract_timespan loses it behind "zijn", "ons" and "haar"."""
     assert spans("nl", text, hour)[1] == [(datetime(*start), datetime(*end))]
+
+
+def _months(first, last):
+    end = datetime(2027, 1, 1) if last == 12 else datetime(2026, last + 1, 1)
+    return [(datetime(2026, first, 1), end)]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("it", "dal set fino al nov"),
+    ("it", "dal set fino a nov"),
+])
+def test_a_range_with_two_articles_keeps_both_months(lang, text, hour):
+    assert spans(lang, text, hour) == (_months(9, 11), _months(9, 11))
+
+
+@pytest.mark.parametrize("lang,text,one,many", [
+    ("it", "entro il set", (datetime(2026, 6, 1, 9), datetime(2026, 10, 1)),
+     datetime(2026, 9, 1)),
+    ("pt", "até o set", (datetime(2026, 6, 1, 9), datetime(2026, 10, 1)),
+     datetime(2026, 9, 1)),
+    ("pt", "desde o set", (datetime(2025, 9, 1), datetime(2026, 6, 1, 9)),
+     datetime(2026, 9, 1)),
+])
+def test_a_month_behind_a_bound_word_is_no_noun(lang, text, one, many):
+    single, mentions = spans(lang, text, 9)
+    assert single == [one]
+    assert [start for start, _ in mentions] == [many]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,one", [
+    ("it", "tra il set e il nov", _months(9, 11)),
+    ("pt", "entre o set e o nov", _months(9, 11)),
+    ("it", "il set e il nov", _months(9, 9)),
+])
+def test_two_months_with_articles_are_two_mentions(lang, text, one, hour):
+    assert spans(lang, text, hour) == (one, _months(9, 9) + _months(11, 11))
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "caminamos hasta el mar"),
+    ("es", "entre el mar y la montaña"),
+    ("es", "la vista desde el mar"),
+    ("pt", "da serra até ao mar"),
+    ("it", "siamo andati fino al mar"),
+    ("it", "tra il set e la pausa"),
+])
+def test_a_way_to_the_sea_is_no_range(lang, text):
+    assert spans(lang, text, 9) == ([], [])
