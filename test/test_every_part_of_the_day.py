@@ -53,6 +53,32 @@ def test_a_part_of_every_day(text, lang, hour):
     assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
 
 
+@pytest.mark.parametrize("text, lang", [
+    ("every night at {}", "en"),
+    ("ogni notte alle {}", "it"),
+    ("elke nacht om {} uur", "nl"),
+    ("varje natt klockan {}", "sv"),
+    ("hver nat klokken {}", "da"),
+    ("hver natt klokken {}", "nb"),
+])
+@pytest.mark.parametrize("said, hour", [(9, 21), (10, 22), (11, 23), (3, 3)])
+def test_nine_to_eleven_of_the_night_is_the_evening(text, lang, said, hour):
+    assert rule(text.format(said), lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
+
+
+@pytest.mark.parametrize("text, lang, hour", [
+    ("every morning at 7 am", "en", 7),
+    ("every morning at 7am", "en", 7),
+    ("every evening at 8 pm", "en", 20),
+    ("tous les matins à 7 heures du matin", "fr", 7),
+    ("cada mañana a las 7 de la mañana", "es", 7),
+])
+@pytest.mark.xfail(strict=True, reason="#2333: a clock with its own half of the day "
+                                       "behind the part of the day gives no rule")
+def test_a_clock_with_its_own_half_of_the_day(text, lang, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
+
+
 @pytest.mark.parametrize("text, expected", [
     ("wake me up every morning at 7:30",
      ("FREQ=DAILY;BYHOUR=7;BYMINUTE=30", "wake me up")),
@@ -86,12 +112,31 @@ def test_a_rule_with_more_words(text, expected):
     ("every night until tonight at 8", "en"),
     ("i swim every morning, at 8 i eat", "en"),
     ("two mornings at 8", "en"),
+    ("mornings and evenings at 8", "en"),
+    ("mornings or evenings at 8", "en"),
+    # the adverb opens the text or stands behind one weekday
+    ("tuesday and thursday evenings at 7", "en"),
+    ("monday, wednesday and friday evenings at 8", "en"),
+    ("weekend mornings at 10", "en"),
+    ("christmas mornings at 8", "en"),
+    ("june mornings at 7", "en"),
+    ("some mornings at 7", "en"),
+    ("a few evenings at 8", "en"),
+    ("we spent nights at 3 hotels", "en"),
+    ("the hotel charges nights at 3 different rates", "en"),
+    ("i work nights at 7 eleven", "en"),
     # one date
     ("abends um 8", "de"),
     ("'s avonds om 8 uur", "nl"),
 ])
 def test_no_rule(text, lang):
     assert rule(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#2337: ca \"nit\" before a clock puts the "
+                                       "hours 1 to 5 in the afternoon")
+def test_the_small_hours_of_a_catalan_night():
+    assert rule("cada nit a les 2", "ca") == ("FREQ=DAILY;BYHOUR=2", "")
 
 
 def test_the_event_starts_at_the_hour():

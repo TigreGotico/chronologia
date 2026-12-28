@@ -2262,17 +2262,21 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
         """The clock ``m`` in the part of the day ``said``, as :func:`_clock_of_day`
         gives it."""
         clocked = tokens[slice(*m.span)]
+        placed = _clock_of_day(ctx, consumed, [*said, *clocked], lang, anchor)
         if said[0].index != part_of_day or rec.byday:
-            return _clock_of_day(ctx, consumed, [*said, *clocked], lang, anchor)
-        spoken = (_spoken_clock([*said, *clocked], lang, anchor)
-                  or _spoken_clock([*clocked, said[0]], lang, anchor))
-        if spoken is None:
+            return placed
+        # es "domingo noche a las 10" keeps the hour as it is said, and "a las 10
+        # noche" gives 22:00
+        if placed is None or placed[:2] == clock(m)[:2]:
+            placed = (_spoken_clock([*said, *clocked], lang, anchor)
+                      or _spoken_clock([*clocked, said[0]], lang, anchor))
+        if placed is None:
             # es "mañana a las 7" is tomorrow, and "cada mañana a las 7" is 7:00
-            spoken = clock(m)[:2]
+            placed = clock(m)
             band = DAY_PARTS[dayparts[said[0].text]]
-            if not (spoken[0] < 12 and band.start.hour < band.end.hour <= 12):
+            if not (placed[0] < 12 and band.start.hour < band.end.hour <= 12):
                 return None
-        return *spoken, 0
+        return *placed[:2], 0
 
     def part_before(m):
         """The first token before the clock ``m`` that says its part of the day, the words
@@ -2293,9 +2297,9 @@ def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False,
                 or singular[lo - 1].text not in dayparts or lo - 1 in greeted
                 or "LANDMARK" in m.slots):
             return None
-        if lo - 1 == part_of_day:
+        if part_of_day is not None:
             said = singular[lo - 1:stop]
-            return lo - 1, said, place(said, m)
+            return (lo - 1, said, place(said, m)) if lo - 1 == part_of_day else None
         for start in range(max(0, lo - 3), lo):
             if any(k in consumed or tokens[k].text in today or tokens[k].text in this
                    or k > start and tokens[k].break_before for k in range(start, lo)):
@@ -3812,22 +3816,21 @@ def _part_of_every_day(ctx):
     singular = _singular_parts(ctx)
     parts = _part_keys(ctx.spec)
     adverbs = ctx.spec.connectors.get("recur_part_of_day", ())
+    weekdays = sum(_weekday_here(ctx, tok, True) is not None for tok in t)
     for i, tok in enumerate(t):
         # ru "каждое утро" is one token
         if tok.text in ctx.spec.dayparts and tok.text.split()[0] in ctx.every:
             return Recurrence(freq="DAILY"), set(), i
-        if tok.text in adverbs:
-            before = t[i - 1] if i and not tok.break_before else None
-            if before is None:
+        if tok.text in adverbs and not tok.break_before:
+            if not i:
                 return Recurrence(freq="DAILY"), set(), i
-            weekday = _weekday_here(ctx, before, True)
-            if weekday is not None:
+            weekday = _weekday_here(ctx, t[i - 1], True)
+            # "tuesday and thursday evenings" is no rule of one day
+            if weekday is not None and weekdays == 1:
                 return (Recurrence(freq="WEEKLY", byday=((None, weekday),)),
                         {i - 1}, i)
-            if before.text in ctx.weekday_word:
+            if t[i - 1].text in ctx.weekday_word:
                 return Recurrence(freq="WEEKLY", byday=_workweek(ctx.spec)), {i - 1}, i
-            if not before.is_number:
-                return Recurrence(freq="DAILY"), set(), i
         if tok.text not in ctx.every:
             continue
         k = i + 1
