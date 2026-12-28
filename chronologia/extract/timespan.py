@@ -1809,6 +1809,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         # and a date at one of them or both.  An hour with no day stays bare.
         left, right = tokens[lead_at + lead:p], tokens[p + k:]
         led = lead and _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
+        hours = spec.connectors.get("oclock", ())
+        if lead and led != left and left[-1].text in hours:
+            # pt "das 22 horas às 6 da manhã", "das 9 horas às 17 horas"
+            if any(t.text in hours for t in right):
+                right = _with_hour_lead(tokens[p + k - 1], right, spec)
+            return led, right
         if (not lead or led == left
                 or any(t.text in spec.hour_leads for t in left + right)
                 or not any(ep and names_date(side, ep[5], ep[0])
@@ -2302,6 +2308,19 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                 and t.text not in spec.units for t in gap)
                         and _is_sub_day(got[4].span)):
                     got = None
+            # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":
+            # the noun makes the number behind it an hour and no part of a
+            # date.  In "do godziny 17 w niedzielę" the date is the Sunday
+            if got is not None and any(
+                    words and spec.units.get(words[-1].text) == "hour"
+                    and bound is not None and not _is_sub_day(bound.span)
+                    and any(lo <= number.char_start < hi
+                            for lo, hi in bound.pieces)
+                    for words, number, bound in (
+                        (tokens[lead_at:lead_at + lead],
+                         tokens[lead_at + lead], got[3]),
+                        (tokens[p:p + k], tokens[p + k], got[4]))):
+                got = None
             if got is not None and not after_daypart(lead_at, left_tok,
                                                      right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
