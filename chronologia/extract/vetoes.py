@@ -6,8 +6,9 @@ import re
 from contextvars import ContextVar
 from typing import Optional
 
-from chronologia.extract.matcher import follows_place_noun, is_date_part
-from chronologia.extract.anchored import marker_names_a_reference
+from chronologia.extract.matcher import (follows_place_noun, is_date_part,
+                                         ranks_day)
+from chronologia.extract.anchored import _phrases, marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
 
@@ -1462,7 +1463,7 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
 
     Portuguese "mar" is the abbreviation of "março" and the noun "sea".  A
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
-    Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
+    Dutch "morgen" is "tomorrow" and the noun "morning": "mijn morgen".
     A word in ``marker_noun_homograph_capital.voc`` is the noun only with a
     capital and one ASCII space after the determiner: German "einen Morgen
     Wiese", but the adverb "ich brauche einen morgen" and the sentence start
@@ -1471,15 +1472,76 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     """
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
-    if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
+    if not words or b == 0 or tokens[b].text not in words:
         return False
+    if any(t.text not in spec.connectors.get("of", ()) for t in tokens[b + 1:e]):
+        return False        # es "un mar de dudas" is one word and its "de"
     if tokens[b].text in spec.connectors.get("noun_homograph_capital", ()) and (
             not tokens[b].cap or not tokens[b].one_space_before
             or all(w.cap for w in tokens if w.raw.isalpha())):
         return False
     determiners = spec.connectors.get("noun_determiner", frozenset())
     prev = tokens[b - 1]
-    return prev.text in determiners or prev.spelled in determiners
+    return ((prev.text in determiners or prev.spelled in determiners)
+            and not _is_month_of_range(tokens, b, e, spec))
+
+
+def _is_month_not_place(tokens, b, spec) -> bool:
+    return (tokens[b].text in spec.months and tokens[b].text
+            not in spec.connectors.get("noun_homograph_place", ()))
+
+
+def _strip_phrase(words, spec, step, *kinds):
+    """``words`` without a connector of ``kinds`` at its start, for each that
+    is there, with and without an article in front of it.  ``step`` is -1 for
+    words that run from right to left."""
+    articles = spec.connectors.get("article", frozenset())
+    bare = words[1:] if words and words[0] in articles else words
+    return [side[len(p):] for side in (words, bare) for kind in kinds
+            for p in _phrases(spec.connectors.get(kind, ()))
+            if side[:len(p)] == p[::step]]
+
+
+def _behind_joined_month(words, spec, step):
+    """The words behind a month at the start of ``words``, or behind one "and",
+    "to" or "until": it "al nov", "e il nov"."""
+    articles = spec.connectors.get("article", frozenset())
+    sides = [words] + _strip_phrase(words, spec, step, "and", "to", "until")
+    sides += [side[1:] for side in sides if side and side[0] in articles]
+    return [side[1:] for side in sides if side and side[0] in spec.months]
+
+
+def _is_month_of_range(tokens, b, e, spec) -> bool:
+    """Whether ``[b, e)`` is a month that opens or ends a range or a bound,
+    articles aside: it "tra il set e il nov", "entro il set", "dal set fino al
+    nov".  A place is none: es "vamos al mar hasta junio" goes to the sea."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    return _is_month_not_place(tokens, b, spec) and bool(
+        _behind_joined_month(words[e:], spec, 1)
+        or _behind_joined_month(before, spec, -1)
+        or _strip_phrase(before, spec, -1, "until", "since", "by"))
+
+
+def _is_place_in_month_range(tokens, b, e, spec) -> bool:
+    """Whether a place name ``[b, e)`` is a month for once: with a word that
+    opens a range before it and a second month at the other end, ca "del mar al
+    jun", it "dal gen al mar"."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    if _behind_joined_month(words[e:], spec, 1):
+        return bool(_strip_phrase(before, spec, -1, "from", "between"))
+    return any(_strip_phrase(rest, spec, -1, "from", "between")
+               for rest in _behind_joined_month(before, spec, -1))
+
+
+def _month_noun_veto(tokens, match, spec) -> bool:
+    """:func:`_noun_homograph_veto` for a month name."""
+    b, e = match.span
+    return (tokens[b].text in spec.months
+            and _noun_homograph_veto(tokens, match, spec)
+            and (_is_month_not_place(tokens, b, spec)
+                 or not _is_place_in_month_range(tokens, b, e, spec)))
 
 
 def _article_month_veto(tokens, match, spec) -> bool:
@@ -1520,6 +1582,7 @@ def _land_measure_veto(tokens, match, spec) -> bool:
         return False
     cues = (spec.connectors.get("indef", frozenset())
             | spec.connectors.get("noun_determiner", frozenset())
+            | spec.connectors.get("land_determiner", frozenset())
             | spec.connectors.get("in", frozenset())
             | spec.connectors.get("ordlast", frozenset()))
     rest = tokens[e:e + 2]
@@ -1655,6 +1718,105 @@ def part_of_day_clock(tokens, match, spec) -> bool:
                         for t in tokens[match.span[0]:match.span[0] + 2])))
 
 
+def _words(spec, *keys) -> frozenset:
+    return frozenset().union(*(spec.connectors.get(k, ()) for k in keys))
+
+
+#: Connectors that make "3 дня" behind them 15:00: "в", "к", "с", "между" and
+#: "после".  ru "от" is in "from" only, and "от 3 дня рождения" is no clock.
+_CLOCK_LEADS = ("at", "by", "since", "between", "after")
+
+
+def _is_part_of_day_count(tokens, b, spec) -> bool:
+    """Whether "3 дня" at ``b`` has the form of a count, three days: a word for
+    a day and the words of ``clause_counted_meridiem.voc``, after 1 to 4."""
+    return (b + 1 < len(tokens) and tokens[b].is_number
+            and tokens[b].value in (1, 2, 3, 4)
+            and (tokens[b + 1].text in spec.counted_meridiems
+                 or spec.units.get(tokens[b + 1].text) == "day"))
+
+
+def _opens_clock(tokens, i, spec) -> bool:
+    """Whether a clock that cannot be a count starts at ``tokens[i]``: "18:00",
+    "9 утра", "18 часов", "в 3 дня", "с 10" before "до"."""
+    led = tokens[i].text in _words(spec, *_CLOCK_LEADS)
+    i += led
+    if i == len(tokens):
+        return False
+    hour, part = tokens[i], tokens[i + 1].text if i + 1 < len(tokens) else None
+    if not hour.is_number:
+        return (":" in hour.text or hour.text in spec.clock_landmarks
+                or led and hour.text in spec.meridiems)
+    return (part in spec.connectors.get("oclock", ())
+            or part is None and led
+            or part in spec.meridiems
+            and (led or not _is_part_of_day_count(tokens, i, spec)))
+
+
+def counts_days(tokens, b, spec, left, right) -> bool:
+    """Whether "3 дня" at ``b``, an end of a range, is three days and not 15:00.
+    It is a clock only behind "в", "к", "с" or "после", before a weekday ("3
+    ночи субботы"), or when the other end, in the tokens ``left`` or ``right``
+    of it, is a clock.  In "осталось 3 дня до 18:00" the clock behind it does
+    not decide."""
+    alone = not b or tokens[b - 1].text in _words(spec, "from", "between")
+    return (_is_part_of_day_count(tokens, b, spec)
+            and not (b + 2 < len(tokens)
+                     and tokens[b + 2].text in spec.weekdays)
+            and not (b and tokens[b - 1].text in _words(spec, *_CLOCK_LEADS))
+            and not any(_opens_clock(left, i, spec) for i in range(len(left)))
+            and not (alone and right and _opens_clock(right, 0, spec)))
+
+
+def ends_clock_range(tokens, b, spec) -> bool:
+    """Whether "6 вечера" at ``b`` starts or ends a range, so that it needs no
+    "в"."""
+    before = tokens[b - 1].text if b else ""
+    ends = _words(spec, "to", "until")
+    opens = b + 2 < len(tokens) and tokens[b + 2].text in ends
+    right = tokens[b + 3:] if opens else ()
+    if before in _words(spec, "from", "between"):
+        return not counts_days(tokens, b, spec, (), right)
+    if before in ends or (before in _words(spec, "and") and any(
+            t.text in _words(spec, "between") for t in tokens[:b])):
+        # "по 2 дня" is two days each
+        left = tokens[:b - 1] if before in _words(spec, "until", "and") else ()
+        return not counts_days(tokens, b, spec, left, ())
+    return opens and not counts_days(tokens, b, spec, (), right)
+
+
+def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
+    """ru "6 вечера" with no "в" is a clock only where a range starts or ends.
+    "С 10 до 12 дня" starts at 10:00, so "10 дня" is no clock."""
+    if (not spec.counted_meridiems or match.construction != "clock_time"
+            or "MERIDIEM" not in match.slots):
+        return False
+    b = match.span[0]
+    hour, part = tokens[b], tokens[b + 1]
+    if not hour.is_number or part.text not in spec.meridiems:
+        return False
+    return (not ends_range
+            or ranks_day(hour, spec)
+            or spec.units.get(part.text) == "day" and 7 <= hour.value <= 11)
+
+
+def _length_behind_clock_veto(tokens, match, spec) -> bool:
+    """nl "om 9 uur voor een uur": behind a clock with "at" and a word that also
+    means "for", an hour is the length of the event and no second clock."""
+    if match.construction != "clock_time":
+        return False
+    i = match.span[0] - 1
+    if i < 3 or tokens[i].text not in spec.connectors.get("recur_for", ()) \
+            or not any(t.text in spec.units for t in tokens[i:match.span[1]]):
+        return False
+    hour, number = tokens[i - 1], tokens[i - 2]
+    at = i - 3
+    while at > 0 and tokens[at].text in spec.connectors.get("article", ()):
+        at -= 1
+    return (hour.text in spec.connectors.get("oclock", ()) and number.is_number
+            and tokens[at].text in spec.connectors.get("at", ()))
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1690,6 +1852,14 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (not endpoint and _homograph_veto(tokens, match, spec))
             # "с понедельника до пятницы на 7 утра" does not end at 7
             or (endpoint and part_of_day_clock(tokens, match, spec))
+            or _bare_part_of_day_veto(
+                tokens, match, spec, endpoint and (
+                    match.span[0] == 0
+                    # "завтра 10 утра | до ...", but "до среды 3 дня" is days
+                    or match.span[1] == len(tokens)
+                    and any(tokens[match.span[0] - 1].text in days for days in (
+                        spec.named_days, spec.weekdays, spec.months))
+                    and not _is_part_of_day_count(tokens, match.span[0], spec)))
             or _interjection_weekday_veto(tokens, match, spec)
             or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
@@ -1699,9 +1869,12 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec)
+            # the end of a range is read without its range word
+            or (_noun_homograph_veto(tokens, match, spec) and not (
+                endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
-            or _article_month_veto(tokens, match, spec))
+            or _article_month_veto(tokens, match, spec)
+            or _length_behind_clock_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
