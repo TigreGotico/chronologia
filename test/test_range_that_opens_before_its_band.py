@@ -249,6 +249,13 @@ def test_a_long_day(lang, text, start, end, hour):
     ("da", "fra 9 til 11 om formiddagen på fredag i næste uge", 7, 9, 11),
     ("de", "von 9 bis 11 uhr vormittags am freitag den 7. juli 2017", 7, 9, 11),
     ("de", "von 9 bis 11 uhr vormittags am freitag, dem 7. juli", 7, 9, 11),
+    ("pl", "od 5 do 7 wieczorem w piątek w przyszłym tygodniu", 7, 17, 19),
+    ("pl", "od 5 do 7 wieczorem w piątek przyszłego tygodnia", 7, 17, 19),
+    ("pl", "od 9 rano do 6 po południu w piątek w przyszłym tygodniu", 7, 9, 18),
+    ("pl", "od 9 rano do 6 po południu w piątek przyszłego tygodnia", 7, 9, 18),
+    ("pl", "od 9 do 11 rano w piątek w przyszłym tygodniu", 7, 9, 11),
+    ("pl", "od 2 do 6 po południu w piątek w przyszłym tygodniu", 7, 14, 18),
+    ("sl", "od 5 do 7 zvečer v petek naslednji teden", 7, 17, 19),
 ])
 def test_the_whole_date_behind_the_range(lang, text, day, start, end, hour):
     anchor = datetime(2017, 6, 27, hour)

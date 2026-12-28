@@ -1584,11 +1584,12 @@ def _range_before_day(text, tokens, lo, hi, engine, anchor, scale_mode):
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
     small = {w for key in ("article", "of", "on")
              for w in spec.connectors.get(key, ())}
-    # "da tarde de amanhã": the day may follow an "of"
-    skip = tokens[hi].text in spec.connectors.get("of", ())
-    for at, end in [(at, end) for at in range(hi, hi + skip + 1)
-                    for end in range(min(len(tokens), at + _MAX_RANGE_WORDS),
-                                     at, -1)]:
+    # the day may follow a small word: "da tarde de amanhã", pl "w piątek w
+    # przyszłym tygodniu"
+    skip = tokens[hi].text in small
+    for at, end in [(at, end) for end in range(
+                        min(len(tokens), hi + _MAX_RANGE_WORDS), hi, -1)
+                    for at in range(hi, min(hi + skip + 1, end))]:
         day = _range_endpoint(text, tokens[at:end], engine, anchor)
         if day is None or day[1]:
             continue
