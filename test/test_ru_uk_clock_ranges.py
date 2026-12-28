@@ -228,9 +228,6 @@ def test_half_is_a_duration(text, seconds, rest):
     pytest.param("ru", "завтра с 9 утра до примерно 6 вечера", (28, 9),
                  (28, 18, 1),
                  marks=pytest.mark.xfail(strict=True, reason=ISSUE + "2233")),
-    pytest.param("ru", "завтра с половины десятого утра до 6 вечера",
-                 (28, 9, 30), (28, 18, 1),
-                 marks=pytest.mark.xfail(strict=True, reason=ISSUE + "2252")),
 ])
 def test_known_failures(lang, text, start, end):
     got = read(text, lang, 9)

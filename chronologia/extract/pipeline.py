@@ -562,12 +562,12 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """
     tokens = TemporalNormaliser(spec).normalise(
         Tokenizer(spec.tokenizer).tokenize(text))
+    if any(t.text in spec.zone_words for t in tokens):
+        tokens = tuple(replace(t, zone_said=True) for t in tokens)
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
                                  text, spec)
-    if any(t.text in spec.zone_words for t in tokens):
-        tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(tokens, text, spec.number_lang or spec.lang)
     return _mark_dated_clocks(tokens, text, spec) if spec.dated_at else tokens
 

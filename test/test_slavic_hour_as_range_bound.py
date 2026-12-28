@@ -1,0 +1,174 @@
+# -*- coding: utf-8 -*-
+"""An hour in words as the bound of a range in pl, ru, sk and cs.
+
+The hour of a range is a feminine ordinal in an oblique case, "od pierwszej do
+trzeciej" (from one to three), and the half hour is a fixed phrase, pl "wpół do
+trzeciej" and ru "половина третьего" (half past two), whose words also change:
+"до половины третьего".
+
+Anchor: Tuesday 27 June 2017, 14:04.  Each expected value is worked out by hand:
+a range holds its last minute, so "do trzeciej" ends at 03:01.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_duration, extract_timespan, extract_timespans
+
+ANCHOR = datetime(2017, 6, 27, 14, 4)
+NOW = (27, 14, 4)
+ISSUE = "https://github.com/TigreGotico/chronologia/issues/"
+
+
+def june(*parts):
+    return datetime(2017, 6, *parts)
+
+
+def read(text, lang, anchor=ANCHOR):
+    found = extract_timespan(text, lang, anchor)
+    return found and (found.span.start_datetime, found.span.end_datetime, found.remainder)
+
+
+@pytest.mark.parametrize("text,start,end,rest", [
+    ("dziś o wpół do trzeciej po południu", (27, 14, 30), (27, 14, 31), ""),
+    ("Umówmy się dzisiaj o wpół do czwartej po południu",
+     (27, 15, 30), (27, 15, 31), "Umówmy się"),
+    ("w piątek o wpół do trzeciej po południu", (30, 14, 30), (30, 14, 31), ""),
+    ("jutro o wpół do trzeciej", (28, 2, 30), (28, 2, 31), ""),
+    ("jutro wpół do trzeciej", (28, 2, 30), (28, 2, 31), ""),
+    ("wpół do dziewiątej rano", (28, 8, 30), (28, 8, 31), ""),
+    ("o wpół do 9", (27, 20, 30), (27, 20, 31), ""),
+    ("do wpół do szóstej", NOW, (28, 5, 31), ""),
+    ("od wpół do dziesiątej do jedenastej", (28, 9, 30), (28, 11, 1), ""),
+    ("jutro od wpół do dziesiątej do jedenastej", (28, 9, 30), (28, 11, 1), ""),
+    ("od wpół do dziewiątej do wpół do jedenastej", (28, 8, 30), (28, 10, 31), ""),
+])
+def test_pl_half_hour(text, start, end, rest):
+    assert read(text, "pl") == (june(*start), june(*end), rest)
+
+
+@pytest.mark.parametrize("text", ["dziś o wpół do domu", "na wpół do domu jutro"])
+def test_pl_half_with_no_hour_is_no_clock(text):
+    start, end, _ = read(text, "pl")
+    assert (start.hour, start.minute, (end - start).days) == (0, 0, 1)
+
+
+def test_pl_half_hour_behind_a_direction():
+    # "po" is after the half hour, and "kwadrans po ósmej" is past the hour
+    found = extract_timespans("po wpół do szóstej", "pl", ANCHOR)
+    assert [f.span.start_datetime for f in found] == [june(27, 17, 30)]
+    assert read("kwadrans po ósmej", "pl")[0] == june(27, 20, 15)
+    assert read("za kwadrans dziewiąta", "pl")[0] == june(27, 20, 45)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("pl", "od pierwszej do trzeciej po południu", (27, 13), (27, 15, 1)),
+    ("pl", "od dwunastej do trzeciej po południu", (27, 12), (27, 15, 1)),
+    ("pl", "od 3 po południu do piątej", (27, 15), (27, 17, 1)),
+    ("pl", "od pierwszej do trzeciej", (28, 1), (28, 3, 1)),
+    ("pl", "jutro od ósmej do dziesiątej", (28, 8), (28, 10, 1)),
+    ("pl", "od trzeciej w nocy do piątej", (28, 3), (28, 5, 1)),
+    ("pl", "od 1 do 3 po południu", (27, 13), (27, 15, 1)),
+    ("pl", "od dziewiątej rano do piątej po południu", (28, 9), (28, 17, 1)),
+    ("sk", "od jednej do tretej popoludní", (27, 13), (27, 15, 1)),
+    ("sk", "od jednej do tretej", (28, 1), (28, 3, 1)),
+    ("sk", "od deviatej do jedenástej", (28, 9), (28, 11, 1)),
+    ("sk", "zajtra od deviatej do jedenástej", (28, 9), (28, 11, 1)),
+    ("sk", "od pol desiatej do jedenástej", (28, 9, 30), (28, 11, 1)),
+    ("sk", "od druhej v noci do piatej", (28, 2), (28, 5, 1)),
+    ("sk", "od ôsmej ráno do piatej", (28, 8), (28, 17, 1)),
+    ("cs", "od druhé do páté", (28, 2), (28, 5, 1)),
+    ("cs", "od třetí do páté", (28, 3), (28, 5, 1)),
+    ("cs", "zítra od druhé do čtvrté", (28, 2), (28, 4, 1)),
+    ("cs", "od druhé do čtvrté odpoledne", (27, 14), (27, 16, 1)),
+    ("cs", "od osmé do páté", (28, 8), (28, 17, 1)),
+])
+def test_ordinal_hours(lang, text, start, end):
+    assert read(text, lang) == (june(*start), june(*end), "")
+
+
+@pytest.mark.parametrize("text,start,end,rest", [
+    ("до половины шестого", NOW, (28, 5, 31), ""),
+    ("до половины шестого вечера", NOW, (27, 17, 31), ""),
+    ("завтра до половины шестого", (28, 0), (28, 5, 31), ""),
+    ("с половины десятого", (27, 9, 30), NOW, ""),
+    ("с половины десятого до одиннадцати", (28, 9, 30), (28, 11, 1), ""),
+    ("завтра с половины десятого до одиннадцати", (28, 9, 30), (28, 11, 1), ""),
+    ("с половины десятого утра до 6 вечера", (28, 9, 30), (28, 18, 1), ""),
+    ("от половины десятого до половины двенадцатого",
+     (28, 9, 30), (28, 11, 31), ""),
+    ("с половины восьмого утра до половины четвёртого дня",
+     (28, 7, 30), (28, 15, 31), ""),
+    ("завтра с половины десятого утра до 6 вечера", (28, 9, 30), (28, 18, 1), ""),
+    ("с 9 утра до половины шестого вечера", (28, 9), (28, 17, 31), ""),
+    ("около половины шестого", (27, 17, 30), (27, 17, 31), "около"),
+    ("в половине шестого", (27, 17, 30), (27, 17, 31), ""),
+])
+def test_ru_half_hour(text, start, end, rest):
+    assert read(text, "ru") == (june(*start), june(*end), rest)
+
+
+def test_ru_after_the_half_hour():
+    found = extract_timespans("после половины шестого", "ru", ANCHOR)
+    assert [f.span.start_datetime for f in found] == [june(27, 17, 30)]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("pl", "od pierwszego do trzeciego"),
+    ("pl", "od pierwszej do trzeciej klasy"),
+    ("pl", "między pierwszą a drugą wojną światową"),
+    ("pl", "od pierwszej do ostatniej strony"),
+    ("sk", "od prvej do piatej kapitoly"),
+    ("cs", "od první do třetí třídy"),
+    ("cs", "od druhé světové války"),
+    ("ru", "до половины третьего тома"),
+    ("ru", "до половины шестого года"),
+    ("ru", "до половины шестого десятка"),
+    ("ru", "до половины второго тура"),
+    ("ru", "с половины двенадцатого века"),
+    # the zone is not read, so the clock without it is wrong
+    ("ru", "до половины седьмого по Москве"),
+])
+def test_things_in_order_are_no_hours(lang, text):
+    assert read(text, lang) is None
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    # the first Sunday of June 2018 is the 3rd, the second of May the 13th
+    ("pl", "od drugiej niedzieli maja do pierwszej niedzieli czerwca",
+     datetime(2018, 5, 13), datetime(2018, 6, 4)),
+    ("sk", "od druhej nedele mája do prvej nedele júna",
+     datetime(2018, 5, 13), datetime(2018, 6, 4)),
+])
+def test_a_counted_weekday_stays_a_day(lang, text, start, end):
+    assert read(text, lang)[:2] == (start, end)
+
+
+@pytest.mark.parametrize("lang,text,end", [
+    ("pl", "od pierwszej środy do drugiej soboty", datetime(2017, 7, 2)),
+    ("sk", "od prvej soboty do druhej soboty", datetime(2017, 7, 2)),
+    ("cs", "od první soboty do druhé soboty", datetime(2017, 7, 2)),
+])
+def test_a_counted_weekday_with_no_month_is_no_hour(lang, text, end):
+    start, last, rest = read(text, lang)
+    assert (start.hour, last) == (0, end)
+    assert len(rest.split()) == 2
+
+
+@pytest.mark.parametrize("text,seconds,rest", [
+    ("в течение половины дня", 43200, ""),
+    ("больше половины дня", 43200, "больше"),
+    ("около половины часа", 1800, "около"),
+])
+def test_ru_half_of_a_unit_is_a_length(text, seconds, rest):
+    found = extract_duration(text, "ru")
+    assert (found.duration.total_seconds(), found.remainder) == (seconds, rest)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("pl", "strony od drugiej do piątej"), ("sk", "strany od druhej do piatej"),
+    ("cs", "strany od druhé do páté"), ("pl", "strony od 2 do 5"),
+])
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2242")
+def test_pages_are_no_hours(lang, text):
+    assert read(text, lang) is None
