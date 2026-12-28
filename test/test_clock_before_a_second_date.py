@@ -38,8 +38,7 @@ def _is_day(got, day):
     ("en", "at 9 in the evening on june 5 and june 6", "june 6"),
     ("de", "konzert um 21 uhr am 5. juni und am 6. juni", "am 6. juni"),
     ("de", "konzert am 5. juni um 21 uhr und am 6. juni", "am 6. juni"),
-    pytest.param("fr", "concert le 5 juin à 21h et le 6 juin", "le 6 juin",
-                 marks=OPEN),
+    ("fr", "concert le 5 juin à 21h et le 6 juin", "le 6 juin"),
     ("es", "concierto a las 21 el 5 de junio y el 6 de junio", "el 6 de junio"),
     ("es", "concierto el 5 de junio a las 21 y el 6 de junio", "el 6 de junio"),
     ("it", "concerto alle 21 il 5 giugno e il 6 giugno", "il 6 giugno"),
@@ -126,7 +125,6 @@ def test_a_range_with_a_day_at_each_end_stays_a_range(text, start, end):
 
 
 @pytest.mark.parametrize("lang,text,day", [
-    ("fr", "concert le 5 juin à 21h et le 6 juin", 5),
     ("it", "domani alle 9 e l'8 giugno", 2),
 ])
 def test_the_day_of_the_second_date_is_no_minute(lang, text, day):

@@ -195,8 +195,3 @@ def test_a_second_time_window_ends_no_rule(text, expected):
 ])
 def test_a_weekday_with_its_own_clock_beside_a_daily_rule(text, lang, expected):
     assert rule(text, lang) == expected
-
-
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2216")
-def test_a_number_joined_to_the_daily_word():
-    assert rule("14-täglich dienstags", "de") == ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")

@@ -188,7 +188,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_night.voc` | words for the night band |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
 | `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
-| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
+| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc` or `marker_counted_dose.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
 | `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
 | `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. They do so only when that date is the one time in the text, with no range word and no word for "after". Italian `alle` in `il 5 giugno alle 9` |
@@ -284,6 +284,8 @@ In some languages the word before a clock hour also introduces a counted group: 
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
 | `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
+| `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
+| `marker_counted_one.voc` | (with `marker_counted_dose.voc`) counted nouns in a form that is only singular. Behind an hour only a one counts them: `um 8 Uhr 1 Tablette` is 08:00, and `um 8 Uhr 5 Spritze geben` is 08:05. Leave out a word with one form for both numbers, such as `Tropfen` |
 | `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). The first number must be the lower one. It does not need the two files above |
 | `marker_participle_aux.voc` | forms of the auxiliary that a word with a season reading follows as a past participle (fr "avoir" before "été") |
 
@@ -298,6 +300,13 @@ the word is the month only after the month noun ("ماه می"), at the end of t
 text or clause ("تا می"), or before "next", "last", "year", "until" or "and"
 ("می آینده", "می سال آینده", "از می تا ژوئن"). Leave the file out if your
 language has no such clash.
+
+Some words need a stricter rule. Czech "pro" is the short form of December and
+also "for", so "next week" and a number can follow it with no month in the text
+("pro příští týden", "pro 4 osoby"). Put such a word in
+`marker_month_after_day.voc`. It is then the month only right after the ordinal
+of the day ("5. pro 2026", "pátého pro"), or after a plain day number in
+"24-pro", "24/pro" and "24 pro 2024".
 
 ### Counting quarters toward the hour ("dos quarts de deu")
 
@@ -376,6 +385,8 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_yearly.voc` | "yearly" / "annually" |
 | `marker_freq_biweekly.voc` | "biweekly" / "fortnightly", read as *every two weeks*, the more common sense (Merriam-Webster's usage note), not "twice a week" |
 | `marker_freq_quarterly.voc` | "quarterly". Every three months |
+| `marker_freq_joined.voc` | the frequency words that count periods when a number is written onto them: German `täglich` in `14-täglich` and `dreitäglich`, Dutch `maandelijks` in `driemaandelijks`. Without a row, `14-` before a frequency word gives no rule. Leave out an ending that names a length: German `-tägig` |
+| `marker_freq_prefix.voc` | a word that changes the rhythm when a hyphen joins it to a frequency word: English `semi` in `semi-weekly`. The joined word gives no rule, unless another file lists it, as `marker_freq_biweekly.voc` lists `bi-weekly` |
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
