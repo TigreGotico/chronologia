@@ -962,15 +962,19 @@ def _ends_the_count(tokens, i: int, k: int, spec: LangSpec) -> bool:
     """Whether the "next" or "last" at ``k`` closes a count of the day at ``i``:
     "the weekend after next", in one clause.  In "the friday after next week"
     and "the weekend after next monday" it belongs to the word behind it.  A
-    month with no day behind it can be a verb: "friday after next may work".
+    month with no day behind it can be a verb: "friday after next may work", and
+    a day with a number is a date: pt "na segunda depois da próxima dia 30".
     """
     if any(t.break_before for t in tokens[i + 1:k + 1]):
         return False
     if k + 1 == len(tokens) or tokens[k + 1].break_before:
         return True
     word = tokens[k + 1].text
+    numbered = k + 2 < len(tokens) and tokens[k + 2].is_number
     if word in spec.months:
-        return k + 2 == len(tokens) or not tokens[k + 2].is_number
+        return not numbered
+    if numbered and spec.units.get(word) == "day":
+        return True
     return not (word in spec.units or word in spec.singular_units
                 or word in spec.weekend_words
                 or marker_names_a_reference(tokens, k, spec))
