@@ -864,9 +864,9 @@ print(spoken_time("eu", 15, 30, clock="12h", style="phrase", at=True))          
 | `nn` | klokka eitt | klokka ni | klokka halv ti | ved midnatt, klokka tolv på ettermiddagen | |
 | `sv` | klockan ett | klockan nio | klockan halv tio | vid midnatt, klockan tolv på eftermiddagen | the phrases with counted minutes (`fem över nio`) |
 | `fi` | kello yksi | kello yhdeksän | none | keskiyöllä, keskipäivällä | the phrases with a half, a quarter or counted minutes |
-| `cs` | v jednu | v devět | v půl desáté | o půlnoci, v poledne | on the 24-hour clock the hours 0 and 21, and the minutes 1, 21, 31, 41 and 51 |
+| `cs` | v jednu | v devět | v půl desáté | o půlnoci, v poledne | on the 24-hour clock the hour 0 |
 | `pl` | o pierwszej | o dziewiątej | o wpół do dziesiątej | o dwunastej w nocy, o dwunastej w południe | the phrases with `po` and `za` (`kwadrans po trzeciej`) |
-| `ru` | в один ноль-ноль | в девять ноль-ноль | в половине десятого | в полночь, в полдень | the minutes of the next hour (`пять минут десятого`), and the digits style at the minutes 1, 21, 31, 41 and 51 |
+| `ru` | в один ноль-ноль | в девять ноль-ноль | в половине десятого | в полночь, в полдень | the minutes of the next hour (`пять минут десятого`) |
 | `hu` | egy órakor | kilenc órakor | fél tízkor | éjfélkor, délben | |
 | `eu` | ordu batean | bederatzietan | bederatzi eta erdietan | gaueko hamabietan, eguerdiko hamabietan | |
 | `fa` | ساعت یک | ساعت نه | ساعت نه و نیم | none | midnight, noon and the phrases with `به` |
