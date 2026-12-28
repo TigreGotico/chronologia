@@ -327,13 +327,24 @@ def extract_event(
             bare_offset = not span_words - length_words - offset_words
             for_marked = any(not words(surface) - length_words
                              for surface in spec.connectors.get("recur_for", ()))
-            if not for_marked and not length_words - span_words \
-                    and not (bare_offset and rest_words - span_words) \
-                    and (rest is None or rest.span.start != whole.span.start) \
+            # cs "od 9 do 5 hodin odpoledne": "5 hodin" is the hour that the
+            # range ends on, not five hours.  A length that the date reading
+            # leaves in the text is said beside the range.
+            last = whole.span.end - timedelta(minutes=1)
+            is_end_hour = (
+                timedelta() < last - whole.span.start < timedelta(days=1)
+                and last.minute == 0
+                and length_words - words(whole.remainder)
+                and not (got_dur.duration - timedelta(hours=last.hour))
+                % timedelta(hours=12))
+            if not for_marked and not length_words - span_words and (
+                    is_end_hour
+                    or not (bare_offset and rest_words - span_words)
+                    and (rest is None or rest.span.start != whole.span.start)
                     and not (rest is not None and _is_bare_clock_length(
-                        remainder, lang, anchor, length_words)) \
+                        remainder, lang, anchor, length_words))
                     and not _is_counted_part_of_day(
-                        remainder, lang, anchor, length_words):
+                        remainder, lang, anchor, length_words)):
                 got_dur = None
     if got_dur is not None and recurrence is None:
         # "friday at 9 for an hour and saturday at 10 for two hours": the
