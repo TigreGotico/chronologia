@@ -138,6 +138,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A second hour after `i` can read as minutes. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `les vuit i dues` gives 2017-06-27 20:02 to 2017-06-27 20:03. [#2057](https://github.com/TigreGotico/chronologia/issues/2057)
+
 - A plural, adverbial or recurring part of the day is not read, so the hour reads in the wrong half. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `recorda'm que vagi a la feina els matins a les 8` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `recorda'm que vagi a la feina els matins` left over. [#1009](https://github.com/TigreGotico/chronologia/issues/1009)
 
 - An approximate clock such as `about nine` leaves its marker in the remainder. Example (reader `extract_timespan`, lang `ca`, anchor 2017-06-27 13:04): `avisa'm de dilluns a divendres al matí cap a les 7` gives 2017-06-28 07:00 to 2017-06-28 07:01 and `avisa'm de dilluns a divendres al cap` left over. [#1011](https://github.com/TigreGotico/chronologia/issues/1011)
@@ -156,7 +158,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A day range with a relative-month end reads as the whole month. Example (reader `extract_timespan`, lang `ca`, anchor 2026-01-30 10:00): `entre el dia 3 i el 5 del mes que ve` gives 2026-02-01 00:00 to 2026-03-01 00:00 and `3 el 5 del` left over. [#1230](https://github.com/TigreGotico/chronologia/issues/1230)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `ca`, anchor 2026-11-22 09:00): `un dia de març` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `ca`, anchor 2026-11-22 09:00): `de 14:00 a 16:00 el dia 14` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `el dia 14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

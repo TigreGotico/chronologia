@@ -11,14 +11,15 @@ Every surface comes from the language's vocabulary; the logic is generic.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
-from chronologia.astrodate import AstroDate, DateSpan
+from chronologia.astrodate import AstroDate, DateSpan, _days_in_month
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, _WEEK_START,
-                                              _astro_is_leap,
-                                              _day_span, _midnight, _week_span)
+                                              _day_span, _midnight, _week_span,
+                                              ends_named_day)
 
 Pair = Tuple[Match, Resolution]
 
@@ -37,18 +38,12 @@ def _gap_words(spec: LangSpec) -> frozenset:
             | frozenset(spec.connectors.get("of", ())))
 
 
-def _astro_days_in_month(year: int, month: int) -> int:
-    if month == 2 and _astro_is_leap(year):
-        return 29
-    return (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month - 1]
-
-
 def _astro_add_months(start: AstroDate, months: int) -> AstroDate:
     """``start`` plus whole months in AstroDate space (stdlib datetime overruns BC years)."""
     total = start.month - 1 + months
     year = start.year + total // 12
     month = total % 12 + 1
-    day = min(start.day, _astro_days_in_month(year, month))
+    day = min(start.day, _days_in_month(year, month))
     return start.replace(year=year, month=month, day=day)
 
 
@@ -161,6 +156,8 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         # an indefinite article/bare count ("a week after...", "2 weeks
         # after...") which names a plain arithmetic offset -- see
         # ``_try_offset``'s week-widening.
+        counted = explicit_qty or (
+            j > 0 and tokens[j - 1].text in spec.connectors.get("indef", ()))
         definite = (not explicit_qty and start - 1 >= 0
                    and tokens[start - 1].text in articles)
         if start - 1 >= 0 and tokens[start - 1].text in gap:
@@ -171,7 +168,7 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         if start - 1 >= 0 and tokens[start - 1].text in lead:
             start -= 1
         return {"kind": "unit", "unit": unit, "qty": qty, "start": start,
-                "definite": definite}
+                "definite": definite, "counted": counted}
     if tj.text in spec.weekdays:
         start = j
         if start - 1 >= 0 and tokens[start - 1].text in gap:
@@ -196,7 +193,8 @@ def _offset_glue(spec: LangSpec) -> frozenset:
     needs the same signal early to recognise "before/after DATE at CLOCK" as
     one clock-anchored reference rather than a bare date.
     """
-    sep_keys = {"and", "or", "to", "from", "between", "until", "since"}
+    sep_keys = {"and", "or", "to", "from", "between", "until", "since",
+                "with"}
     return frozenset(s for _k, vals in spec.connectors.items()
                      if _k not in sep_keys for s in vals)
 
@@ -273,6 +271,8 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             c = cr.value.start
             instant = AstroDate(s.year, s.month, s.day, c.hour, c.minute,
                                 c.second, c.microsecond)
+            if ends_named_day(spec, cm, cr):    # "monday at 24:00"
+                instant += timedelta(days=1)
             value = _shift(instant, pre["unit"], sign * pre["qty"])
             span = DateSpan(value, value + timedelta(minutes=1))
             start = pre["start"]
@@ -363,7 +363,10 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
                 if pre is None:
                     continue
                 lo = pre["start"]
-            if pre["kind"] != "unit":
+            # nothing counts the hour of "happy hour friday from 5".  A bare
+            # week can be a scope: cs "příští týden ve středu"
+            if pre["kind"] != "unit" or (pre["unit"] in _SUB_DAY_UNITS
+                                         and not pre["counted"]):
                 continue
             base = _offset_base(res.value, sign, pre["unit"])
             value = _shift(base, pre["unit"], sign * pre["qty"])
@@ -441,17 +444,20 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
         is_clock = match.construction == "clock_time"
         if not is_date and not is_clock:
             continue
-        got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
-                           resolved, is_clock)
-               or (_try_offset_postfix(tokens, match, res, spec,
-                                       dir_phrases, gap) if is_date
-                  else None))
-        if got is None and is_date and from_phrases:
-            got = _try_from_postposed(tokens, match, res, spec,
-                                      from_phrases, gap)
-            if got is False:
-                refused.add(id(match))
-                continue
+        try:
+            got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
+                               resolved, is_clock)
+                   or (_try_offset_postfix(tokens, match, res, spec,
+                                           dir_phrases, gap) if is_date
+                      else None))
+            if got is None and is_date and from_phrases:
+                got = _try_from_postposed(tokens, match, res, spec,
+                                          from_phrases, gap)
+        except OverflowError:       # a count past the reach of a timedelta
+            got = False
+        if got is False:
+            refused.add(id(match))
+            continue
         if got is not None:
             gained = set(range(*got[0].span)) - set(range(*match.span))
             if not gained:
@@ -662,7 +668,9 @@ def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
     out = []
     for m, r in resolved:
         if m.construction == "rel_span":
-            out.append(_fold_rel_span(tokens, m, r, spec))
+            pair = _fold_rel_span(tokens, m, r, spec)
+            if pair is not None:
+                out.append(pair)
             continue
         if m.construction != "relative_offset":
             out.append((m, r))
@@ -718,15 +726,9 @@ def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
                                r.week_widened)
             out.append((m, r))
             continue
-        total_months = sum(sign * qty * _CALENDAR_UNIT_MONTHS[u]
-                           for u, qty in chunks if u in _CALENDAR_UNIT_MONTHS)
-        total_seconds = sum(sign * qty * _FIXED_UNIT_SECONDS[u]
-                            for u, qty in chunks if u in _FIXED_UNIT_SECONDS)
-        base = AstroDate.from_datetime(anchor)
-        cur = _astro_add_months(base, int(round(total_months))) \
-            if total_months else base
-        if total_seconds:
-            cur = cur + timedelta(seconds=total_seconds)
+        cur = _add_chunks(AstroDate.from_datetime(anchor), chunks, sign)
+        if cur is None:
+            continue
         finest = min((u for u, _ in chunks), key=lambda u: _UNIT_RANK[u])
         end_pt = _shift(cur, finest, 1)
         new_res = Resolution(DateSpan(cur, end_pt), tuple(sorted(consumed)),
@@ -735,7 +737,22 @@ def apply_compound_offset(tokens, resolved: List[Pair], spec: LangSpec,
     return out
 
 
-def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
+def _add_chunks(start: AstroDate, chunks, sign: int) -> Optional[AstroDate]:
+    """``start`` moved by every ``(unit, qty)`` chunk, calendar units first,
+    or ``None`` when the fixed-width sum is past the reach of a timedelta."""
+    months = sum(sign * qty * _CALENDAR_UNIT_MONTHS[u]
+                 for u, qty in chunks if u in _CALENDAR_UNIT_MONTHS)
+    seconds = sum(sign * qty * _FIXED_UNIT_SECONDS[u]
+                  for u, qty in chunks if u in _FIXED_UNIT_SECONDS)
+    try:
+        width = timedelta(seconds=seconds)
+    except OverflowError:
+        return None
+    return _astro_add_months(start, int(round(months))) + width
+
+
+def _fold_rel_span(tokens, m: Match, r: Resolution,
+                   spec: LangSpec) -> Optional[Pair]:
     """Extend a resolved ``rel_span`` ("the next/last N units") by any
     trailing ``[and|,] NUM UNIT`` chunk ("the next 2 weeks **and 3 days**"),
     otherwise stranded in the remainder.
@@ -744,7 +761,8 @@ def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
     ``[far, today)`` (``last``) span; a trailing chunk pushes ``far`` further
     in the SAME direction as the ``next``/``last`` marker -- calendar-grain
     chunks first (in :class:`AstroDate` space), fixed-width chunks second,
-    mirroring the point-offset compound's own two-pass convention.
+    mirroring the point-offset compound's own two-pass convention.  ``None``
+    when that end is out of reach (:func:`_add_chunks`).
     """
     rel_tok = m.slots.get("REL_MARKER")
     rel = spec.rel_markers.get(rel_tok.text) if rel_tok is not None else None
@@ -754,16 +772,10 @@ def _fold_rel_span(tokens, m: Match, r: Resolution, spec: LangSpec) -> Pair:
     if not chunks:
         return m, r
     sign = 1 if rel > 0 else -1
-    total_months = sum(sign * qty * _CALENDAR_UNIT_MONTHS[u]
-                       for u, qty in chunks if u in _CALENDAR_UNIT_MONTHS)
-    total_seconds = sum(sign * qty * _FIXED_UNIT_SECONDS[u]
-                        for u, qty in chunks if u in _FIXED_UNIT_SECONDS)
     lo, hi = r.value.start, r.value.end
-    far = hi if rel > 0 else lo
-    if total_months:
-        far = _astro_add_months(far, int(round(total_months)))
-    if total_seconds:
-        far = far + timedelta(seconds=total_seconds)
+    far = _add_chunks(hi if rel > 0 else lo, chunks, sign)
+    if far is None:
+        return None
     new_span = DateSpan(lo, far) if rel > 0 else DateSpan(far, hi)
     consumed = set(r.consumed) | chunk_consumed
     return m, Resolution(new_span, tuple(sorted(consumed)), r.week_widened)
@@ -830,6 +842,19 @@ def _nth_weekday(anchor: datetime, target: int, n: int, sign: int) -> datetime:
         return base + timedelta(days=ahead + 7 * (n - 1))
     back = (anchor.weekday() - target) % 7 or 7
     return base - timedelta(days=back + 7 * (n - 1))
+
+
+def _counted(construction: str, start: int, end: int,
+             span_of: Callable[[], DateSpan]
+             ) -> Tuple[Match, Optional[Resolution]]:
+    """The pair of a count over the tokens ``[start, end)``.  The resolution is
+    ``None`` when the count passes the last or first day of a datetime."""
+    match = Match(construction, (start, end), {})
+    try:
+        span = span_of()
+    except OverflowError:
+        return match, None
+    return match, Resolution(span, tuple(range(start, end)))
 
 
 def _match_at(tokens, i: int, surfaces) -> int:
@@ -899,9 +924,11 @@ def _count_weekday(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
                 if p >= len(tokens) or tokens[p].text not in fut:
                     continue
                 sign, start, end = 1, i, p + 1
-        value = _nth_weekday(anchor, wd, int(t.value), sign)
-        return (Match("weekday_count", (start, end), {}),
-                Resolution(_day_span(value), tuple(range(start, end))))
+        # "june 3, fridays from now on"
+        if any(t.break_before for t in tokens[start + 1:end]):
+            continue
+        return _counted("weekday_count", start, end, lambda: _day_span(
+            _nth_weekday(anchor, wd, int(t.value), sign)))
     return None
 
 
@@ -985,8 +1012,10 @@ def _weekday_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 1 + an
         while k < n and tokens[k].text in gap:        # article/of gap before "next"
             k += 1
-        if k < n and tokens[k].text in nextw \
-                and not marker_names_a_reference(tokens, k, spec):
+        # "the friday after next, monday is off"
+        ends = k + 1 < n and tokens[k + 1].break_before
+        if k < n and tokens[k].text in nextw and (
+                ends or not marker_names_a_reference(tokens, k, spec)):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             value = _nth_weekday(anchor, wd, 1, 1) + timedelta(days=7)
             match = Match("weekday_after_next", (start, k + 1), {})
@@ -1061,10 +1090,47 @@ def _weekend_ago(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
             start = j
         if qty < 1:
             continue
-        match = Match("weekend_ago", (start, end), {})
-        return match, Resolution(_weekend_span(anchor, spec, -qty),
-                                 tuple(range(start, end)))
+        return _counted("weekend_ago", start, end,
+                        lambda: _weekend_span(anchor, spec, -qty))
     return None
+
+
+def _is_ordinal_surface(tok) -> bool:
+    """Whether a folded number token was written as an **ordinal**.
+
+    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
+    """
+    return tok.is_number and bool(
+        re.fullmatch(r"\d+\D+", tok.raw.strip().lower()))
+
+
+def _is_day_of_month(tokens, at: int, counted: bool, spec: LangSpec) -> bool:
+    """Whether the bare number ``at`` behind "after" is a day of the month and
+    no hour or count: any number when the weekday is counted ("the first friday
+    after 15"), an ordinal ("after the 5th", pl "po piętnastym") that does not
+    end as the hour does (pl "po piątej", after five), a number before a word
+    for the day (ru "15 числа"), or a number with an article that is not of the
+    hours (fr "après le 15", he "אחרי החמישה עשר", but es "después de las 5")."""
+    tok = tokens[at]
+    follow = tokens[at + 1] if at + 1 < len(tokens) else None
+    said = (tok.mention.text if tok.mention else tok.spelled).lower()
+    if tok.ordinal or tok.day_ordinal:
+        return counted or not said.endswith(tuple(spec.hour_ordinal_endings))
+    if (counted or _is_ordinal_surface(tok)
+            # ru "после 15-го"
+            or (tok.trailing_hyphen and follow is not None
+                and not follow.is_number)
+            or said.startswith(tuple(spec.day_number_articles))):
+        return True
+    article, after = tokens[at - 1].text, follow and follow.text
+    if (_match_at(tokens, at + 1, spec.day_number_tails)
+            or after in spec.connectors.get("day_label", ())):
+        return True
+    return (article in _gap_words(spec)
+            and article not in spec.connectors.get("at", ())
+            and article not in spec.hour_articles | spec.hour_leads
+            and after not in spec.connectors.get("oclock", ())
+            and after not in spec.units and after not in spec.meridiems)
 
 
 def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
@@ -1118,25 +1184,79 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
             val = int(tokens[j].value)
             if val >= 1:
                 count, start = val, j
+        # "june 5 friday after 8" counts no Fridays
+        counted = start < i and not (
+            j > 0 and not tokens[j].break_before
+            and tokens[j - 1].text in spec.months)
+        if not _is_day_of_month(tokens, k, counted, spec):
+            continue
         if start - 1 >= 0 and tokens[start - 1].text in gap:  # leading article
             start -= 1
         try:
             base = datetime(anchor.year, anchor.month, day)
         except ValueError:                        # no such day this month
             continue
-        value = _nth_weekday(base, wd, count, 1)
-        end = k + 1
-        return (Match("nth_weekday_after", (start, end), {}),
-                Resolution(_day_span(value), tuple(range(start, end))))
+        return _counted("nth_weekday_after", start, k + 1, lambda: _day_span(
+            _nth_weekday(base, wd, count, 1)))
     return None
 
 
-def apply_ordinal_count(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
-    """The anchor-relative counting constructions (weekday count, weekend
-    after next, Nth weekday after a day-of-month); the first that fires wins."""
+def _count_from_anchor(
+        tokens, spec: LangSpec, anchor
+) -> Optional[Tuple[Match, Optional[Resolution]]]:
     return (_count_weekday(tokens, spec, anchor)
             or _weekday_after_next(tokens, spec, anchor)
             or _weekend_after_next(tokens, spec, anchor)
             or _weekend_before_last(tokens, spec, anchor)
-            or _weekend_ago(tokens, spec, anchor)
+            or _weekend_ago(tokens, spec, anchor))
+
+
+def apply_ordinal_count(
+        tokens, spec: LangSpec, anchor
+) -> Optional[Tuple[Match, Optional[Resolution]]]:
+    """The anchor-relative counting constructions (weekday count, weekend
+    after next, Nth weekday after a day-of-month); the first that fires wins.
+    A count out of reach still claims its words (:func:`_counted`)."""
+    return (_count_from_anchor(tokens, spec, anchor)
             or _nth_weekday_after_daymonth(tokens, spec, anchor))
+
+
+def _is_whole_idiom(tokens, match: Match, spec: LangSpec) -> bool:
+    """Whether "next" or "last" closes the idiom ``match``, "the weekend after
+    next".  In "the friday after next week" and "the weekend before last june"
+    it belongs to the word behind it, and that word is a mention.  A day with a
+    number is a date of its own: pt "na segunda depois da próxima dia 30"."""
+    lo, hi = match.span
+    if any(t.break_before for t in tokens[lo + 1:hi]):
+        return False
+    if hi == len(tokens) or tokens[hi].break_before:
+        return True
+    word = tokens[hi].text
+    if spec.units.get(word) == "day" and hi + 1 < len(tokens) \
+            and tokens[hi + 1].is_number:
+        return True
+    return not (word in spec.units or word in spec.singular_units
+                or word in spec.months or word in spec.weekend_words
+                or word in spec.connectors.get("quarter_word", ())
+                or marker_names_a_reference(tokens, hi - 1, spec))
+
+
+def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
+    """Each count from the anchor in ``tokens``, in no order: "3 fridays from
+    now".  "Friday after 5" is none, because the 5 can be an hour."""
+    out, at = [], 0
+    while True:
+        rest = tokens[at:]
+        count = _count_from_anchor(rest, spec, anchor)
+        if count is None:
+            return out
+        lo, hi = count[0].span
+        # a count of another kind can stand in front of the first one found
+        for m, r in ordinal_counts(rest[:lo], spec, anchor) + [count]:
+            if r is not None:
+                r = Resolution(r.value, tuple(i + at for i in r.consumed))
+            moved = Match(m.construction, (m.span[0] + at, m.span[1] + at), {})
+            if (not m.construction.endswith(("_after_next", "_before_last"))
+                    or _is_whole_idiom(tokens, moved, spec)):
+                out.append((moved, r))
+        at += hi

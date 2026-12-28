@@ -57,7 +57,7 @@ def test_pm_explicit_today_daypart_stays_on_anchor_day(daypart, h):
     r = _p(text)
     assert r is not None, f"{text!r} did not parse"
     s = r.span.start
-    if (daypart, h) == ("tonight", 12):
+    if h == 12 and daypart != "this afternoon":
         # the midnight that ends the day (chronologia issue 1002)
         assert (s.year, s.month, s.day, s.hour) == (2026, 8, TODAY + 1, 0)
     elif daypart == "tonight" and h <= 5:
@@ -90,6 +90,18 @@ def test_unambiguous_forms_unaffected(text, hour):
     s = r.span.start
     assert (s.year, s.month, s.day, s.hour) == (2026, 8, TODAY, hour)
     assert r.remainder == ""
+
+
+def test_a_small_hour_with_am_is_in_the_night_to_come():
+    r = _p("tonight at 2 am")
+    s = r.span.start
+    assert (s.year, s.month, s.day, s.hour, r.remainder) == (2026, 8, TODAY + 1, 2, "")
+    assert _p("tonight at 9 am") is None
+
+
+@pytest.mark.parametrize("text", ["last night at 2 am", "last night at 1:30 am", "the night of june 3 at 1 am"])
+def test_a_small_hour_of_a_past_or_dated_night_has_no_reading(text):
+    assert _p(text) is None
 
 
 def test_bare_non_explicit_daypart_takes_the_next_such_time():

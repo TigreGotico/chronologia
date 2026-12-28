@@ -53,7 +53,7 @@ The same review refuses two forms, and the locale does not read them: "deffir si
 | Joining word | The phrase is a clock | Example, read on 2017-06-27 at 13:04 |
 | :--- | :--- | :--- |
 | "u" (past), "ɣir" (to) | yes, but see the merged numbers below | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
-| "d" (past, also "and") | when "ɣef" (at) is directly before the hour | "ɣef 5 d 10 n ddqayeq": 17:10 |
+| "d" (past, also "and" between two counts, in `marker_count_and.voc`) | when "ɣef" (at) is directly before the hour | "ɣef 5 d 10 n ddqayeq": 17:10 |
 | "d" | when the hour is one of the forms with the article in `marker_clock_hour.voc`, such as "lxemsa" or "ttnac". Words such as "tlata" and "tnac" do not have the article | "ttnac d mraw n ddqayeq": 00:10 on the next day |
 | "d" | when a part of the day is directly after the noun | "5 d 10 n ddqayeq n tmeddit": 17:10 |
 | "d", in all other places | no | "semmus d mraw n ddqayeq" (fifteen minutes): no date |
@@ -62,7 +62,7 @@ The same review refuses two forms, and the locale does not read them: "deffir si
 
 With this noun, an hour above twelve and "n tmeddit" give no reading: "ɣef 20 u 10 n ddqayeq n tmeddit". Without "n tmeddit" it is 20:10. The hour alone does the same: "ɣef 20 n tmeddit" gives no reading.
 
-The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so the range gives no reading. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading is wrong: it goes from 17:00 on 2017-06-26 to 13:04 on 2017-06-27. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10.
+The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so `extract_timespan` gives no reading. `extract_event` takes the ten minutes as a length and gives a wrong event, from 05:00 to 05:10. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading is wrong: it goes from 17:00 on 2017-06-26 to 13:04 on 2017-06-27. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10.
 
 A single clock with no part of the day is the next one after the anchor. A range with no part of the day can take the morning hours of the next day: "seg lxemsa ar ssetta u ɛecra n ddqayeq" starts on 2017-06-28 at 05:00.
 
@@ -75,6 +75,8 @@ The clock with "u" and "n ddqayeq" has sources: [kab.wikipedia](https://kab.wiki
 - "d", the minutes and "ddqayeq", such as "ɣef 5 d 10 n ddqayeq". [Tatoeba 13663812](https://tatoeba.org/en/sentences/show/13663812) has "ɣef tnac d mraw n tesdatin" (at ten past twelve), with "tesdatin", another word for the minutes. The reader finds that clock and leaves "n tesdatin" unread
 - the noun without "n", which Dallet's *Dictionnaire kabyle-français* (1982, p. 150) and [Tatoeba 7217026](https://tatoeba.org/en/sentences/show/7217026) have in a length ("xemsa ddqayeq")
 - the spelling "dqayeq", which [Tatoeba 12007743](https://tatoeba.org/en/sentences/show/12007743) has in a length
+
+**Half, quarter and the day before yesterday.** A native speaker gives `send iḍelli` (the day before yesterday), `lexrif` (autumn), `ixef n useggas amaynut` (New Year's Day), `lɛid ameqran` (Eid al-Adha), `ddqayeq` (minutes), `nnefṣ n ssaɛa` (half an hour) and `ṛbeɛ n ssaɛa` (a quarter of an hour) in [#1948](https://github.com/TigreGotico/chronologia/pull/1948). Dallet, *Dictionnaire kabyle-français* (1982), has the other forms. Page 552 gives "ttlata u nnefṣ, trois heures et demi" for the clock and "d argaz u nnefṣ" (a man and a half) for a noun, so `u` joins a half or a quarter to an hour. Page 176 gives "sell-iḍelli / seld-iḍelli, avant-hier". No source has the annexed form "send yiḍelli", so that phrase reads only its second word.
 
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
 
@@ -127,9 +129,9 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A weekday range followed by a clock gives a span that ends on the first day. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `seg letnayen ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` gives 2017-07-03 00:00 to 2017-07-03 09:01 and `smektay-iyi ad ẓreɣ imaylen-iw` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
+- An hour with no numeral before the minutes is dropped. Example (reader `extract_duration`, lang `kab`, anchor 2017-06-27 13:04): `ssaɛa u xemsa n ddqayeq` gives a length of 5 min and `ssaɛa u` left over. [#2040](https://github.com/TigreGotico/chronologia/issues/2040)
 
-- A half past the hour loses the half. [#1021](https://github.com/TigreGotico/chronologia/issues/1021)
+- A weekday range followed by a clock gives a span that ends on the first day. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `seg letnayen ar lǧemɛa ɣef tesɛa n ṣṣbeḥ, smektay-iyi ad ẓreɣ imaylen-iw` gives 2017-07-03 00:00 to 2017-07-03 09:01 and `smektay-iyi ad ẓreɣ imaylen-iw` left over. [#1010](https://github.com/TigreGotico/chronologia/issues/1010)
 
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `kab`, anchor 2017-06-27 13:04): `3 wussan aya` gives no reading. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 

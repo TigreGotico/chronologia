@@ -103,6 +103,29 @@ def test_phrase_with_period(clock, expected):
                        period=True) == expected
 
 
+@pytest.mark.parametrize("clock,fields,expected", [
+    # ALLA grammar: "son les siete", "son les dos", "a les seis de la tarde"
+    ((7, 0), dict(clock="12h", style="phrase"), "les siete"),
+    ((2, 0), dict(clock="12h", style="phrase"), "les dos"),
+    ((18, 0), dict(clock="12h", style="phrase", period=True),
+     "les seis de la tarde"),
+    # Asturian Wikipedia: "Les dos y cuartu", "A les ocho y media",
+    # "ye la una menos cuartu", "a les doce menos cuartu de la nueche"
+    ((2, 15), dict(clock="12h", style="phrase"), "les dos y cuartu"),
+    ((8, 30), dict(clock="12h", style="phrase"), "les ocho y media"),
+    ((12, 45), dict(clock="12h", style="phrase"), "la una menos cuartu"),
+    ((23, 45), dict(clock="12h", style="phrase", period=True),
+     "les doce menos cuartu de la nueche"),
+    ((17, 0), {}, "les diecisiete hores"),
+    # the rule of the article on the other readings
+    ((1, 45), dict(clock="12h", style="phrase"), "les dos menos cuartu"),
+    ((13, 0), dict(clock="12h"), "la una"), ((1, 0), {}, "la una"),
+    ((13, 5), {}, "les trece cero cinco"), ((0, 0), {}, "les cero hores"),
+])
+def test_standalone(clock, fields, expected):
+    assert spoken_time("ast", *clock, standalone=True, **fields) == expected
+
+
 @pytest.mark.parametrize("call", [
     lambda: spoken_time("ast", 14, 30, style="units"),
     lambda: spoken_time("ast", 14, 30, style="phrase"),

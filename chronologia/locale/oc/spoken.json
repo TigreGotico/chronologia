@@ -1,5 +1,7 @@
 {
  "source": [
+  "Length of time: the plural nouns are the long duration-day, -hour, -minute and -second patterns of Unicode CLDR 47 units.json for oc ('{0} jorns', '{0} oras', '{0} minutas', '{0} segondas'; Papers: Reference/Standards/cldr47_units_oc.json). CLDR has the 'other' pattern only and no gender, and CLDR 47 plurals.json has no rule for oc. The singular nouns and the genders are those of Academia Occitana, Diccionari General de la Lenga Occitana (Papers: Languages/Romance/Occitan/academiaoccitana_dglo_2026-12-12.pdf): 'jorn n. m.' (PDF p. 395), 'minuta n. f. (s. XIII...) minute (temps)' (p. 454), 'ora n. f.' (p. 492), 'segonda n. f.' (p. 640). The count 1 takes the singular and every other count the plural: 'ora (es una -) loc. il est une heure' (p. 493), 'sèt oras' (p. 492), 'durant una ora' (p. 57), 'aprèp tres jorns de fèsta' (p. 608). The numeral agrees with the noun in 1 and 2 ('una ora', 'doas oras'); the feminine 'una' and 'doas' are numtag's. Zero with the plural ('zèro segondas') has no printed source: it follows the other counts. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions of days is refused: no source here gives its wording. The numbers are numtag's.",
+  "Era: 'abans Jèsus-Crist' after the year is the form that the reader has in era_bc_suffix.voc. Unicode CLDR has no era name for oc.",
   "Clock phrases: oc.wikipedia.org, 'Lengadocian' (oldid 2493718), section 'Expression de l'ora' (Papers: Languages/Romance/Occitan/ocwiki_lengadocian_oldid2493718.wikitext): 'Es una ora', 'Son cinc oras'; 'Xh15: es/son X ora(s) (passada(s) d'/e) un quart'; 'Xh30: es/son X (oras) e mièja'; 'entre Xh01 e Xh29: es/son X (ora(s)) (passada(s) de/d') + nombre de minutas'; 'entre Xh31 e Xh59: es/son X+1 oras mens/manca + nombre de minutas'; 'Xh45: es/son X+1 oras mens/manca un quart'. The page is a Wikipedia article that gives the Languedocian system without a citation, so every phrase form is wiki tier. Running prose agrees: 'sièis oras e quart' ('Marèa', oldid 2450212), 'dotze oras e mièja' (same), 'Son nau òras manca un quart' ('Gascon', oldid 2512981); see Papers: ocwiki_clock_attestations.md. The writer gives the system for every minute: 'e' and the minutes from 1 to 29, 'e un quart', 'e mièja', 'manca' and the minutes to the next hour from 31 to 59 and 'manca un quart'. It writes 'e' and 'manca' of the two forms of the page ('passadas de' and 'mens' are left out; the old writer has 'e' and 'manca'). The writer says 'e un quart' as the page and not the old writer's 'e quart'. The word 'e' before a quarter or a half and the singular 'ora' with 'una' are part of the form.",
   "The words 'es' and 'son' before a time, and the article of a time, are not the writer's. The writer gives the hour with its noun ('cinc oras', 'una ora') and the minutes.",
   "Noon and midnight: 'miègjorn' and 'mièjanuèch' name the hours 12 and 0 and take 'e mièg' for the half hour ('miègjorn e mièg'). The old writer's module cites occitan-foss.blogspot.com and wordsrus.info/oci for these words; the pages are not saved, so the forms are the usage of the old writer. 'Miègjorn' is also in running prose ('Es a miègjorn del solelh', oc.wikipedia.org 'Le Borg de Sant Bernat', oldid 2514369).",
@@ -42,6 +44,7 @@
  },
  "hour_gender": "feminine",
  "count_gender": null,
+ "year_era": {"bc": "{year} abans Jèsus-Crist"},
  "year_gender": null,
  "hour_names": {
   "0": "mièjanuèch",
@@ -123,5 +126,14 @@
     "text": "{hours} e {n}"
    }
   ]
+ },
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} jorn", "other": "{0} jorns"},
+   "hour": {"gender": "feminine", "one": "{0} ora", "other": "{0} oras"},
+   "minute": {"gender": "feminine", "one": "{0} minuta", "other": "{0} minutas"},
+   "second": {"gender": "feminine", "one": "{0} segonda", "other": "{0} segondas"}
+  },
+  "million_of": true
  }
 }

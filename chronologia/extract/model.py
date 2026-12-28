@@ -99,6 +99,11 @@ class Token:
     # The tokenizer drops the symbol, so this flag is the only record that a
     # currency measures the number.
     trailing_currency: bool = False
+    # Whether a percent, degree, slash, star or dash followed this token with
+    # only spaces between ("5 %", "5 -10").
+    trailing_symbol: bool = False
+    # Whether a percent sign followed this token ("30%", "20 %").
+    trailing_percent: bool = False
     # Whether the token was written in capitals ("USD") in an utterance that
     # also holds lower-case letters.  ``text`` and ``raw`` are lower-cased, so
     # this flag is the only record that a three letter word is an ISO 4217
@@ -152,6 +157,13 @@ class Token:
     # year and no clock, so the year and military-hour slots refuse it.  Set by
     # ``numlayer.mark_counts``.
     count: bool = False
+    # Whether the utterance holds a word of ``clause_zone_word.voc``.  Set on
+    # every token by ``pipeline.pretokens``, so a range endpoint read on its
+    # own knows the words outside its slice.
+    zone_said: bool = False
+    # Whether this word opens the clock of the date before it ("5 giugno alle
+    # 9").  Set by ``pipeline.pretokens`` from the whole utterance.
+    dated_clock: bool = False
     # The numtag mention this token sits inside, for the languages numtag
     # reads (``numlayer.NUMTAG_LANGS``).  A word token keeps its word and
     # carries the mention beside it; a number token folded from a mention
@@ -272,6 +284,9 @@ class Conventions:
     # covers the written digit form only; spelled forms follow the benchmark
     # gold, and spoken German also uses "Uhr" with the 12-hour count.
     clock_word_24h: bool = False
+    # The same for a clock with the clock word and minutes added after it
+    # ("les vint hores i cinc minuts": IEC, Criteris lingüístics 5.1.2).
+    clock_word_minutes_24h: bool = False
     # Bare minutes after a named hour ("midi vingt") end the phrase: a word
     # after them makes the number a count ("midi deux amis").
     landmark_minute_closes: bool = False
@@ -349,6 +364,14 @@ class Conventions:
     # Where it is off ("at 9 of every monday meeting"), the "of" belongs to
     # the words before the clock unless the recurrence ends the text.
     clock_of_recurrence: bool = False
+    # A ``habitual_weekday_<n>.voc`` form after the habitual preposition can also
+    # name one certain day (da "om mandagen, da ..."), so it is a rule only with a
+    # clock in the text or as the whole text.
+    habitual_weekday_ambiguous: bool = False
+    # The singular word for the second is also the ordinal ("un segundo puesto",
+    # "a second place"), so it is the unit only after one and at the end of the
+    # phrase or before a word of ``marker_postposed_direction.voc``.
+    second_ends_phrase: bool = False
     # A word from a noun or adjective connector file (``*_noun.voc``,
     # ``*_adjective.voc``) right before an indefinite business-day count does
     # not make it a count: "com tanto sol, um dia útil custa mais".
@@ -407,7 +430,6 @@ class LangSpec:
     # is unique across calendars within a language (loader enforces).
     calendar_months: Mapping[str, Mapping[str, int]]
     lemmas: Mapping[str, str]
-    suffix_strip: Tuple[Tuple[str, str], ...]
     orders: Mapping[str, Tuple[SlotOrder, ...]]
     construction_flags: Mapping[str, Mapping]
     conventions: Conventions
@@ -458,6 +480,10 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # pm-side day-part words with a start and no end in a dictionary: they
+    # hold each hour from 13 (ro "la ora 18 după-amiaza").  A surface here is
+    # also present in ``meridiems`` with 12.
+    open_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
     # word decides nothing, and the hour reads as if it stood alone.  A
     # surface here is also present in ``meridiems`` with 12.
@@ -482,10 +508,43 @@ class LangSpec:
     # Singular articles after a clock preposition ("a la" in es, ca): they
     # time the hour one only, so a bare number above one behind them is no clock.
     singular_at: FrozenSet[str] = field(default_factory=frozenset)
+    # phrases that end like a clock and mean "at the first try"
+    first_try: FrozenSet[str] = field(default_factory=frozenset)
+    # for a labelled day with no month (``closed_orders``): the words that
+    # refuse it in front, the phrases that may follow it, and the phrases that
+    # may follow it only before a number
+    day_blockers: FrozenSet[str] = field(default_factory=frozenset)
+    day_followers: FrozenSet[str] = field(default_factory=frozenset)
+    day_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that make a lone hour a clock only behind an article or a clock
     # lead ("20 aquest matí" is a count and a day part).
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The article of an hour above one, alone or joined to its preposition
+    # (gl "as", "ás")
+    hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The endings of an ordinal that is the hour behind "after" (pl "po piątej",
+    # and not "po piętnastym", the fifteenth)
+    hour_ordinal_endings: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a number that make it the day of the month (lt "15 dienos")
+    day_number_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # The article joined to the front of a number word that is the day of the
+    # month (he "החמישה עשר", the fifteenth)
+    day_number_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # Clock prepositions that hold an article and open a clock after a day of
+    # the month (it "alle")
+    dated_at: FrozenSet[str] = field(default_factory=frozenset)
+    # A range word joined to the article of an hour, alone or with the hour one
+    # (it "dalle", "dall una")
+    hour_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that can follow a clock time with minutes and that no number counts
+    clock_follow: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that join two numbers which count the same thing ("treinta o
+    # cuarenta personas")
+    number_joins: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that end a count after a joining word ("20 por ciento", "treinta y
+    # pico invitados")
+    count_tails: FrozenSet[str] = field(default_factory=frozenset)
     # Articles that open no clock with minutes: the clock article is another
     # ("el 3 y el 10" are two days).
     clock_not_article: FrozenSet[str] = field(default_factory=frozenset)
@@ -493,6 +552,18 @@ class LangSpec:
     # the clock ("5 di notte", never "hotel 5 notte").
     meridiem_needs_of: FrozenSet[str] = field(default_factory=frozenset)
     meridiem_of: FrozenSet[str] = field(default_factory=frozenset)
+    # For an hour after a preposition that is no clock preposition ("на 6
+    # утра"): the parts of the day that two, three and four count ("на 3 дня"
+    # is three days), the endings of an hour said as an ordinal ("на шосту
+    # ранку"), and the prepositions and words that can name a time zone ("по
+    # Киеву", "6 вечера мск"), and the words of a day that no reader takes
+    # ("к среде").
+    counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    hour_endings: FrozenSet[str] = field(default_factory=frozenset)
+    # Number words that are no hour of a clock (ro "o seara", "a doua seara")
+    not_hours: FrozenSet[str] = field(default_factory=frozenset)
+    zone_words: FrozenSet[str] = field(default_factory=frozenset)
+    unread_days: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
@@ -604,6 +675,12 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # a word for the coming night that keeps the roll of a plain band word (nl
+    # "vannacht"): beside the start of a range it names today.
+    tonight_words: FrozenSet[str] = field(default_factory=frozenset)
+    # the infinitive marker (da "at"): no connector, since da "at" is also
+    # the conjunction "that".
+    infinitive_words: FrozenSet[str] = field(default_factory=frozenset)
     # bare daypart surfaces lexically fused with YESTERDAY (da "aftes"): the
     # band and a clock in it fall on the day before the anchor.  Facts from the
     # ``marker_daypartyesterday.voc`` filename.
@@ -667,6 +744,10 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    # the nouns that count a dose: "at 10 two tablets"
+    counted_dose: FrozenSet[str] = field(default_factory=frozenset)
+    # the forms that only a one counts: "at eight one injection"
+    counted_one: FrozenSet[str] = field(default_factory=frozenset)
     upcoming: FrozenSet[str] = field(default_factory=frozenset)
     # the words that join two alarm hours that share one later meridiem, from
     # ``marker_alarm_joiner.voc``
@@ -685,6 +766,9 @@ class LangSpec:
     # ``marker_recur_habitual.voc`` (da "om mandagen") -> weekday index.  Facts
     # from the ``habitual_weekday_<n>.voc`` convention.
     habitual_weekdays: Mapping[str, int] = field(default_factory=dict)
+    # one word that names every such day by itself (uk "щовівторка") -> weekday
+    # index.  Facts from the ``freq_weekday_<n>.voc`` convention.
+    freq_weekdays: Mapping[str, int] = field(default_factory=dict)
     # international zone codes ("est", "cet") from ``data/zone_codes.tab``, shared
     # by every locale; read only from a token written in capitals.
     capital_zones: Mapping[str, int] = field(default_factory=dict)

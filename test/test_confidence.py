@@ -281,10 +281,12 @@ def _gold_order_holds(gold, rival, first):
     return first.remainder == "" if rival is None else gold > rival
 
 
-def test_gold_outranks_its_partial_readings():
+@pytest.mark.parametrize("lang", all_langs())
+def test_gold_outranks_its_partial_readings(lang):
     checked = 0
     losers = []
-    for gc in collect_gold_cases(all_langs()):
+    cases = collect_gold_cases([lang])
+    for gc in cases:
         if (gc.lang, gc.text) in _SINCE_ENDPOINT_YEAR:
             continue
         got = _gold_scores(gc)
@@ -293,7 +295,8 @@ def test_gold_outranks_its_partial_readings():
         checked += 1
         if not _gold_order_holds(*got):
             losers.append((gc.lang, gc.text, got[0], got[1]))
-    assert checked, "no full-cover gold cases collected"
+    # a corpus can hold no (text, date) case, but the English one holds many
+    assert checked or (not cases and lang != "en"), "no full-cover gold case"
     assert not losers, losers
 
 

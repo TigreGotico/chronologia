@@ -1,0 +1,107 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} e.",
+  "{0} e."
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{year}/{month}/{day}",
+ "long_dmy": "{year}(e)ko {long_month}ren {day}(a)",
+ "long_wdmy": "{year}(e)ko {long_month}ren {day}(a), {long_weekday}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day}, {abbreviated_weekday}",
+ "short_dm": "{month}/{day}",
+ "short_my": "{year}/{month}",
+ "short_wdm": "{month}/{day}, {abbreviated_weekday}",
+ "short_wdmy": "{year}/{month}/{day}, {abbreviated_weekday}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day}, {abbreviated_weekday}",
+ "abbreviated_dm": "{abbreviated_month} {day}(a)",
+ "abbreviated_my": "{year} {abbreviated_month}",
+ "abbreviated_dmy": "{year} {abbreviated_month} {day}(a)",
+ "abbreviated_wdm": "{abbreviated_month} {day}(a), {abbreviated_weekday}",
+ "abbreviated_wdmy": "{year} {abbreviated_month} {day}(a), {abbreviated_weekday}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day}, {long_weekday}",
+ "long_dm": "{long_month}ren {day}(a)",
+ "long_my": "{year}(e)ko {long_month}",
+ "long_wdm": "{long_month}ren {day}(a), {long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "urtarrila",
+  "otsaila",
+  "martxoa",
+  "apirila",
+  "maiatza",
+  "ekaina",
+  "uztaila",
+  "abuztua",
+  "iraila",
+  "urria",
+  "azaroa",
+  "abendua"
+ ],
+ "long_weekday": [
+  "astelehena",
+  "asteartea",
+  "asteazkena",
+  "osteguna",
+  "ostirala",
+  "larunbata",
+  "igandea"
+ ],
+ "abbreviated_month": [
+  "urt.",
+  "ots.",
+  "mar.",
+  "api.",
+  "mai.",
+  "eka.",
+  "uzt.",
+  "abu.",
+  "ira.",
+  "urr.",
+  "aza.",
+  "abe."
+ ],
+ "abbreviated_weekday": [
+  "al.",
+  "ar.",
+  "az.",
+  "og.",
+  "or.",
+  "lr.",
+  "ig."
+ ],
+ "regions": {}
+}

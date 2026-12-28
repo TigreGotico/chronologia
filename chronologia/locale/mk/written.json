@@ -1,0 +1,107 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Cyrl",
+ "region_scripts": {},
+ "days": [
+  "{0} д.",
+  "{0} д."
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "претпл."
+  ],
+  [
+   12,
+   "попл."
+  ]
+ ],
+ "short_dmy": "{day}.{month}.{year}",
+ "long_dmy": "{day} {long_month} {year} г.",
+ "long_wdmy": "{long_weekday}, {day} {long_month} {year} г.",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year} г.",
+ "short_wd": "{abbreviated_weekday}, {day}",
+ "short_dm": "{day}.{month}",
+ "short_my": "{month}.{year} г.",
+ "short_wdm": "{abbreviated_weekday}, {day}.{month}",
+ "short_wdmy": "{abbreviated_weekday}, {day}.{month}.{year} г.",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year} г.",
+ "abbreviated_wd": "{abbreviated_weekday}, {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year} г.",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year} г.",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year} г.",
+ "long_d": "{day}",
+ "long_y": "{year} г.",
+ "long_wd": "{long_weekday}, {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year} г.",
+ "long_wdm": "{long_weekday}, {day} {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "јануари",
+  "февруари",
+  "март",
+  "април",
+  "мај",
+  "јуни",
+  "јули",
+  "август",
+  "септември",
+  "октомври",
+  "ноември",
+  "декември"
+ ],
+ "long_weekday": [
+  "понеделник",
+  "вторник",
+  "среда",
+  "четврток",
+  "петок",
+  "сабота",
+  "недела"
+ ],
+ "abbreviated_month": [
+  "јан.",
+  "фев.",
+  "мар.",
+  "апр.",
+  "мај",
+  "јун.",
+  "јул.",
+  "авг.",
+  "сеп.",
+  "окт.",
+  "ное.",
+  "дек."
+ ],
+ "abbreviated_weekday": [
+  "пон.",
+  "вто.",
+  "сре.",
+  "чет.",
+  "пет.",
+  "саб.",
+  "нед."
+ ],
+ "regions": {}
+}

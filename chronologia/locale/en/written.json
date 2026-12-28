@@ -1,0 +1,1235 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0}d",
+  "{0}d"
+ ],
+ "clock": "12h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{month}/{day}/{year}",
+ "long_dmy": "{long_month} {day}, {year}",
+ "long_wdmy": "{long_weekday}, {long_month} {day}, {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day} {abbreviated_weekday}",
+ "short_dm": "{month}/{day}",
+ "short_my": "{month}/{year}",
+ "short_wdm": "{abbreviated_weekday}, {month}/{day}",
+ "short_wdmy": "{abbreviated_weekday}, {month}/{day}/{year}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day} {abbreviated_weekday}",
+ "abbreviated_dm": "{abbreviated_month} {day}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{abbreviated_month} {day}, {year}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {abbreviated_month} {day}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {abbreviated_month} {day}, {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day} {long_weekday}",
+ "long_dm": "{long_month} {day}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday}, {long_month} {day}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+ ],
+ "long_weekday": [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+ ],
+ "abbreviated_month": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+ ],
+ "abbreviated_weekday": [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun"
+ ],
+ "regions": {
+  "001": {
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "150": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "AE": {
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}"
+  },
+  "AG": "001",
+  "AI": "150",
+  "AT": "150",
+  "AU": {
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day}/{month}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday} {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "June",
+    "July",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "BB": "001",
+  "BE": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+   "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "BI": {
+   "clock": "24h"
+  },
+  "BM": "001",
+  "BS": "001",
+  "BW": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day:02} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day:02} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day:02} {abbreviated_month}",
+   "abbreviated_dmy": "{day:02} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day:02} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day:02} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day:02} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "BZ": "BW",
+  "CA": {
+   "periods": [
+    [
+     0,
+     "a.m."
+    ],
+    [
+     12,
+     "p.m."
+    ]
+   ],
+   "short_dmy": "{year}-{month:02}-{day:02}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{month:02}-{day:02}",
+   "short_my": "{year}-{month:02}",
+   "short_wdm": "{abbreviated_weekday}, {month:02}-{day:02}",
+   "short_wdmy": "{abbreviated_weekday}, {year}-{month:02}-{day:02}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "long_wd": "{long_weekday} {day}"
+  },
+  "CC": "150",
+  "CH": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}.{month:02}.{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}.{month:02}",
+   "short_my": "{month:02}.{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}.{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}.{month:02}.{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "CK": "150",
+  "CM": "150",
+  "CX": "150",
+  "CY": "001",
+  "CZ": "150",
+  "DE": "150",
+  "DG": "150",
+  "DK": {
+   "clock": "24h",
+   "24h": [
+    "{hour:02}",
+    "{hour:02}.{minute:02}",
+    "{hour:02}.{minute:02}.{second:02}"
+   ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}.{minute:02} {period}",
+    "{hour12}.{minute:02}.{second:02} {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "DM": "001",
+  "ER": "001",
+  "ES": "150",
+  "FI": {
+   "clock": "24h",
+   "24h": [
+    "{hour:02}",
+    "{hour}.{minute:02}",
+    "{hour}.{minute:02}.{second:02}"
+   ],
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}.{minute:02} {period}",
+    "{hour12}.{minute:02}.{second:02} {period}"
+   ],
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "FJ": "001",
+  "FK": "150",
+  "FM": "001",
+  "FR": "150",
+  "GB": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday} {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday} {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday} {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "GD": "001",
+  "GG": "150",
+  "GH": "001",
+  "GI": "150",
+  "GM": "001",
+  "GS": "150",
+  "GY": "001",
+  "HK": {
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day}/{month}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "HU": "150",
+  "ID": "DK",
+  "IE": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday} {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+   "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday} {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday} {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "IL": {
+   "clock": "24h",
+   "24h": [
+    "{hour}",
+    "{hour}:{minute:02}",
+    "{hour}:{minute:02}:{second:02}"
+   ],
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "IM": "150",
+  "IN": {
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month}, {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "IO": "150",
+  "IT": "150",
+  "JE": "150",
+  "JM": "001",
+  "KE": "150",
+  "KI": "001",
+  "KN": "001",
+  "KY": "001",
+  "LC": "001",
+  "LR": "001",
+  "LS": "001",
+  "MG": "150",
+  "MO": "001",
+  "MS": "150",
+  "MT": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day:02} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day:02} {abbreviated_month}",
+   "abbreviated_dmy": "{day:02} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day:02} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "MU": "150",
+  "MV": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day}-{month}-{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday} {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday} {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "MW": "001",
+  "MY": "001",
+  "NA": "001",
+  "NF": "150",
+  "NG": "150",
+  "NL": "150",
+  "NO": "150",
+  "NR": "150",
+  "NU": "150",
+  "NZ": {
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day:02}/{month:02}/{year}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {day:02}/{month:02}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "PG": "001",
+  "PK": "001",
+  "PL": "150",
+  "PN": "150",
+  "PT": "150",
+  "PW": "001",
+  "RO": "150",
+  "RW": "150",
+  "SB": "001",
+  "SC": "150",
+  "SD": "001",
+  "SE": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{year}-{month:02}-{day:02}",
+   "long_dmy": "{day} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day:02}/{month:02}",
+   "short_my": "{year}-{month:02}",
+   "short_wdm": "{abbreviated_weekday}, {day:02}/{month:02}",
+   "short_wdmy": "{abbreviated_weekday}, {year}-{month:02}-{day:02}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day} {abbreviated_month}",
+   "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "SG": "HK",
+  "SH": "150",
+  "SI": "150",
+  "SK": "150",
+  "SL": "001",
+  "SS": "001",
+  "SX": "150",
+  "SZ": "001",
+  "TC": "001",
+  "TK": "150",
+  "TO": "001",
+  "TT": "001",
+  "TV": "150",
+  "TZ": "150",
+  "UG": "150",
+  "VC": "001",
+  "VG": "001",
+  "VU": "001",
+  "WS": "001",
+  "ZA": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{year}/{month:02}/{day:02}",
+   "long_dmy": "{day:02} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day:02} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{month:02}/{day:02}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {month:02}/{day:02}",
+   "short_wdmy": "{abbreviated_weekday}, {year}/{month:02}/{day:02}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day:02} {abbreviated_month}",
+   "abbreviated_dmy": "{day:02} {abbreviated_month} {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day:02} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day:02} {abbreviated_month} {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day:02} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "ZM": "001",
+  "ZW": {
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "am"
+    ],
+    [
+     12,
+     "pm"
+    ]
+   ],
+   "short_dmy": "{day}/{month}/{year}",
+   "long_dmy": "{day:02} {long_month} {year}",
+   "long_wdmy": "{long_weekday}, {day:02} {long_month} {year}",
+   "short_wd": "{abbreviated_weekday} {day}",
+   "short_dm": "{day}/{month}",
+   "short_my": "{month:02}/{year}",
+   "short_wdm": "{abbreviated_weekday}, {day}/{month}",
+   "short_wdmy": "{abbreviated_weekday}, {day}/{month}/{year}",
+   "abbreviated_wd": "{abbreviated_weekday} {day}",
+   "abbreviated_dm": "{day:02} {abbreviated_month}",
+   "abbreviated_dmy": "{day:02} {abbreviated_month}, {year}",
+   "abbreviated_wdm": "{abbreviated_weekday}, {day:02} {abbreviated_month}",
+   "abbreviated_wdmy": "{abbreviated_weekday}, {day:02} {abbreviated_month}, {year}",
+   "long_wd": "{long_weekday} {day}",
+   "long_dm": "{day} {long_month}",
+   "long_wdm": "{long_weekday}, {day:02} {long_month}",
+   "abbreviated_month": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sept",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  "Dsrt": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "𐐈𐐣"
+    ],
+    [
+     12,
+     "𐐑𐐣"
+    ]
+   ],
+   "short_dmy": "{year}-{month:02}-{day:02}",
+   "short_wd": "{day}, {abbreviated_weekday}",
+   "short_dm": "{month:02}-{day:02}",
+   "short_my": "{year}-{month:02}",
+   "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
+   "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
+   "abbreviated_wd": "{day}, {abbreviated_weekday}",
+   "long_wd": "{day}, {long_weekday}",
+   "long_month": [
+    "𐐖𐐰𐑌𐐷𐐭𐐯𐑉𐐨",
+    "𐐙𐐯𐐺𐑉𐐭𐐯𐑉𐐨",
+    "𐐣𐐪𐑉𐐽",
+    "𐐁𐐹𐑉𐐮𐑊",
+    "𐐣𐐩",
+    "𐐖𐐭𐑌",
+    "𐐖𐐭𐑊𐐴",
+    "𐐂𐑀𐐲𐑅𐐻",
+    "𐐝𐐯𐐹𐐻𐐯𐑋𐐺𐐲𐑉",
+    "𐐉𐐿𐐻𐐬𐐺𐐲𐑉",
+    "𐐤𐐬𐑂𐐯𐑋𐐺𐐲𐑉",
+    "𐐔𐐨𐑅𐐯𐑋𐐺𐐲𐑉"
+   ],
+   "long_weekday": [
+    "𐐣𐐲𐑌𐐼𐐩",
+    "𐐓𐐭𐑆𐐼𐐩",
+    "𐐎𐐯𐑌𐑆𐐼𐐩",
+    "𐐛𐐲𐑉𐑆𐐼𐐩",
+    "𐐙𐑉𐐴𐐼𐐩",
+    "𐐝𐐰𐐻𐐲𐑉𐐼𐐩",
+    "𐐝𐐲𐑌𐐼𐐩"
+   ],
+   "abbreviated_month": [
+    "𐐖𐐰𐑌",
+    "𐐙𐐯𐐺",
+    "𐐣𐐪𐑉",
+    "𐐁𐐹𐑉",
+    "𐐣𐐩",
+    "𐐖𐐭𐑌",
+    "𐐖𐐭𐑊",
+    "𐐂𐑀",
+    "𐐝𐐯𐐹",
+    "𐐉𐐿𐐻",
+    "𐐤𐐬𐑂",
+    "𐐔𐐨𐑅"
+   ],
+   "abbreviated_weekday": [
+    "𐐣𐐲𐑌",
+    "𐐓𐐭𐑆",
+    "𐐎𐐯𐑌",
+    "𐐛𐐲𐑉",
+    "𐐙𐑉𐐴",
+    "𐐝𐐰𐐻",
+    "𐐝𐐲𐑌"
+   ],
+   "long_dmy": null,
+   "long_wdmy": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null
+  },
+  "Shaw": {
+   "days": [
+    "{0} d",
+    "{0} d"
+   ],
+   "clock": "24h",
+   "periods": [
+    [
+     0,
+     "𐑨𐑥"
+    ],
+    [
+     12,
+     "𐑐𐑥"
+    ]
+   ],
+   "short_dmy": "{year}-{month:02}-{day:02}",
+   "short_wd": "{day}, {abbreviated_weekday}",
+   "short_dm": "{month:02}-{day:02}",
+   "short_my": "{year}-{month:02}",
+   "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
+   "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
+   "abbreviated_wd": "{day}, {abbreviated_weekday}",
+   "long_wd": "{day}, {long_weekday}",
+   "long_month": [
+    "·𐑡𐑨𐑙𐑘𐑭𐑢𐑺𐑰",
+    "·𐑓𐑧𐑚𐑘𐑵𐑢𐑺𐑰",
+    "·𐑥𐑸𐑗",
+    "·𐑱𐑐𐑮𐑭𐑤",
+    "·𐑥𐑱",
+    "·𐑡𐑵𐑯",
+    "·𐑡𐑫𐑤𐑲",
+    "·𐑪𐑜𐑭𐑕𐑑",
+    "·𐑕𐑧𐑐𐑑𐑧𐑥𐑚𐑸",
+    "·𐑷𐑒𐑑𐑴𐑚𐑸",
+    "·𐑯𐑴𐑝𐑧𐑥𐑚𐑸",
+    "·𐑛𐑭𐑕𐑧𐑥𐑚𐑸"
+   ],
+   "long_weekday": [
+    "·𐑥𐑭𐑙𐑛𐑱",
+    "·𐑑𐑵𐑟𐑛𐑱",
+    "·𐑢𐑧𐑙𐑟𐑛𐑱",
+    "·𐑔𐑻𐑟𐑛𐑱",
+    "·𐑓𐑮𐑲𐑛𐑱",
+    "·𐑕𐑨𐑛𐑻𐑛𐑱",
+    "·𐑕𐑭𐑙𐑛𐑱"
+   ],
+   "abbreviated_month": [
+    "·𐑡𐑨",
+    "·𐑓𐑧",
+    "·𐑥𐑸",
+    "·𐑱𐑐",
+    "·𐑥𐑱",
+    "·𐑡𐑵",
+    "·𐑡𐑫",
+    "·𐑪𐑜",
+    "·𐑕𐑧",
+    "·𐑷𐑒",
+    "·𐑯𐑴",
+    "·𐑛𐑭"
+   ],
+   "abbreviated_weekday": [
+    "·𐑥𐑭",
+    "·𐑑𐑵",
+    "·𐑢𐑧",
+    "·𐑔𐑻",
+    "·𐑓𐑮",
+    "·𐑕𐑨",
+    "·𐑕𐑭"
+   ],
+   "long_dmy": null,
+   "long_wdmy": null,
+   "abbreviated_dm": null,
+   "abbreviated_my": null,
+   "abbreviated_dmy": null,
+   "abbreviated_wdm": null,
+   "abbreviated_wdmy": null,
+   "long_dm": null,
+   "long_my": null,
+   "long_wdm": null
+  }
+ }
+}

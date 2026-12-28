@@ -231,3 +231,18 @@ def test_ical_rrule_until_gets_z_for_utc_dtstart():
                   recurrence=every("daily", until=AstroDate(2024, 7, 1, 9, 0)))
     nlines = to_ical(naive).split("\r\n")
     assert "RRULE:FREQ=DAILY;UNTIL=20240701T090000" in nlines
+
+
+@pytest.mark.parametrize("tzid", [
+    "No/Such_Zone", "America", "../etc/passwd", "/etc/passwd", "a\x00b",
+    "\ud800", "Eastern Standard Time",
+])
+def test_from_ical_reads_an_unknown_zone_as_floating(tzid):
+    ev = from_ical(
+        "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n"
+        f"DTSTART;TZID={tzid}:20260615T140000\r\n"
+        f"DTEND;TZID={tzid}:20260615T150000\r\n"
+        "END:VEVENT\r\nEND:VCALENDAR\r\n")
+    assert ev.span == DateSpan(AstroDate(2026, 6, 15, 14),
+                               AstroDate(2026, 6, 15, 15))
+    assert ev.span.start.tzinfo is None

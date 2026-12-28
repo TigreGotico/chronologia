@@ -6,8 +6,9 @@ import re
 from contextvars import ContextVar
 from typing import Optional
 
-from chronologia.extract.matcher import follows_place_noun, is_date_part
-from chronologia.extract.anchored import marker_names_a_reference
+from chronologia.extract.matcher import (follows_place_noun, is_date_part,
+                                         ranks_day)
+from chronologia.extract.anchored import _phrases, marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
 
@@ -69,7 +70,8 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     (``spec.exclusion_coord``, English "but") vetoes only when the run also
     carries a scope word ("every day but Tuesday" -> exclude Tuesday); standing
     alone it is a clause conjunction ("... but Tuesday is free") or a discourse
-    opener ("But Tuesday works") and vetoes nothing.
+    opener ("But Tuesday works") and vetoes nothing.  In "closed every day
+    but Tuesday" the Tuesday is the day that counts, so it is no veto.
 
     Vocabularies are per-locale data; a locale that declares no triggers makes
     the guard a no-op there rather than silently applying English particles.
@@ -81,8 +83,9 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     skippable = set(triggers) | set(spec.exclusion_bound_guards) \
         | set(spec.exclusion_scope) | set(spec.exclusion_coord) \
         | set(spec.exclusion_filler)
-    for forms in spec.connectors.values():
-        skippable |= set(forms)
+    for name, forms in spec.connectors.items():
+        if name != "freq_closed":
+            skippable |= set(forms)
     run = []
     next_start = tokens[span_start].char_start if span_start < len(tokens) else None
     i = span_start - 1
@@ -108,9 +111,19 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     if words & hard:
         return not (words & hard <= spec.exclusion_particles
                     and _negates_final_verb(tokens, consumed, text, spec))
-    if (words & set(spec.exclusion_coord)) and (words & set(spec.exclusion_scope)):
-        return True
-    return False
+    return bool(words & set(spec.exclusion_coord)
+                and words & set(spec.exclusion_scope)
+                and not _is_closed_before(tokens, i + 1, spec))
+
+
+def _is_closed_before(tokens, end, spec) -> bool:
+    """Whether the words in front of ``end`` end with a word for "closed", in
+    the same sentence."""
+    if tokens[end].sentence_break_before:
+        return False
+    before = f" {' '.join(t.text for t in tokens[:end])}"
+    return any(before.endswith(f" {form}")
+               for form in spec.connectors.get("freq_closed", ()))
 
 
 def _negates_final_verb(tokens, consumed, text, spec) -> bool:
@@ -178,27 +191,27 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
         _veto_active.reset(token)
 
 
+def _reading_starts(tokens, engine) -> frozenset:
+    """The index of the first token of each reading in ``tokens``, the winner
+    or not.
+
+    An ordinal that no slot takes ("the 0th weekend of june") leaves
+    "weekend" and "june" as two readings, and the winner can be the one that
+    the ordinal does not touch.
+    """
+    from chronologia.extract.timespan import _reason_flag
+    spec = engine.spec
+    return frozenset(m.span[0] for m in engine.matcher.match(
+        tokens, lambda m: _candidate_veto(tokens, m, spec),
+        _reason_flag(tokens, spec)))
+
+
 def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
                                 counted, day_winner):
-    from chronologia.extract.timespan import extract_timespan, _reason_flag
+    from chronologia.extract.timespan import extract_timespan
     ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
-    # Match-start positions of every construction the matcher recognises
-    # anywhere in the stream (not just the tokens the WINNING reading
-    # consumed): a scoped-ordinal attempt whose ordinal never bound (0,
-    # negative -- the ORD slot requires >=1) leaves its "of <scope>" tail to
-    # be read as an unrelated, independently-resolving reference ("weekend"
-    # alone, ignoring "of june"); composition then picks whichever of the two
-    # readings sits earliest in the text, silently discarding the other
-    # (here "june") rather than the stranded numeral it was actually scoping.
-    # A numeral+unit+"of" run immediately followed by ANY recognised
-    # reference start -- whether or not that reference is the eventual
-    # composition winner -- is the same honest-refusal shape as "abuts
-    # winner" below, just one composition layer further out.
-    veto_cb = lambda m: _candidate_veto(tokens, m, engine.spec)  # noqa: E731
-    flag = _reason_flag(tokens, engine.spec)
-    match_starts = {m.span[0] for m in engine.matcher.match(tokens, veto_cb,
-                                                            flag)}
+    starts = None
     for i in range(len(tokens) - 1):
         if not (tokens[i].index not in consumed and tokens[i].is_number):
             continue
@@ -219,9 +232,13 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         if not (j < len(tokens) and tokens[j].index not in consumed
                 and tokens[j].text in of_surfaces):
             continue
-        if j + 1 < len(tokens) and (tokens[j + 1].index in consumed
-                                    or tokens[j + 1].index in match_starts):
-            return True                              # qualifier abuts winner
+        if j + 1 < len(tokens):
+            if tokens[j + 1].index in consumed:
+                return True                          # qualifier abuts winner
+            if starts is None:
+                starts = _reading_starts(tokens, engine)
+            if j + 1 in starts:
+                return True                          # qualifier abuts a reading
         if skipped_unit:
             # Shape 2 below (a stranded fragment that does not itself resolve
             # to a date) is NOT extended to the unit-skipping case: the
@@ -1274,7 +1291,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     Some date words are homographs of a more frequent word: pt "verão" is
     also "they will see", sv "vår" is also "our".  Alone, such a word takes
     its frequent sense.  A cue keeps the date sense: a connector right before
-    it (a preposition, a demonstrative, an article), a relative marker right
+    it (a preposition, a demonstrative, an article, not "and"), a relative marker right
     after it ("vara trecută"), a word from ``marker_homograph_cue.voc`` on
     either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
     ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
@@ -1292,7 +1309,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
     if b > 0:
         prev = tokens[b - 1]
         if prev.is_number or any(prev.text in v for k, v in spec.connectors.items()
-                                 if k not in ("homograph", "landmark_cue",
+                                 if k not in ("and", "homograph", "landmark_cue",
                                               "day_count_only")
                                  and not k.startswith("cued_day")):
             return False
@@ -1341,7 +1358,9 @@ def _indefinite_frame_veto(tokens, match, spec) -> bool:
     c = match.construction
 
     def article(t):
-        spelled = t.char_start is not None and t.char_end - t.char_start != len(t.raw)
+        # a word lent to a range endpoint has no place in the text
+        spelled = (None not in (t.char_start, t.char_end)
+                   and t.char_end - t.char_start != len(t.raw))
         return t.raw.lower() in articles or (t.value == 1 and spelled)
 
     def frame_head(i):
@@ -1456,7 +1475,7 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
 
     Portuguese "mar" is the abbreviation of "março" and the noun "sea".  A
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
-    Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
+    Dutch "morgen" is "tomorrow" and the noun "morning": "mijn morgen".
     A word in ``marker_noun_homograph_capital.voc`` is the noun only with a
     capital and one ASCII space after the determiner: German "einen Morgen
     Wiese", but the adverb "ich brauche einen morgen" and the sentence start
@@ -1465,15 +1484,76 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
     """
     words = spec.connectors.get("noun_homograph")
     b, e = match.span
-    if not words or e - b != 1 or b == 0 or tokens[b].text not in words:
+    if not words or b == 0 or tokens[b].text not in words:
         return False
+    if any(t.text not in spec.connectors.get("of", ()) for t in tokens[b + 1:e]):
+        return False        # es "un mar de dudas" is one word and its "de"
     if tokens[b].text in spec.connectors.get("noun_homograph_capital", ()) and (
             not tokens[b].cap or not tokens[b].one_space_before
             or all(w.cap for w in tokens if w.raw.isalpha())):
         return False
     determiners = spec.connectors.get("noun_determiner", frozenset())
     prev = tokens[b - 1]
-    return prev.text in determiners or prev.spelled in determiners
+    return ((prev.text in determiners or prev.spelled in determiners)
+            and not _is_month_of_range(tokens, b, e, spec))
+
+
+def _is_month_not_place(tokens, b, spec) -> bool:
+    return (tokens[b].text in spec.months and tokens[b].text
+            not in spec.connectors.get("noun_homograph_place", ()))
+
+
+def _strip_phrase(words, spec, step, *kinds):
+    """``words`` without a connector of ``kinds`` at its start, for each that
+    is there, with and without an article in front of it.  ``step`` is -1 for
+    words that run from right to left."""
+    articles = spec.connectors.get("article", frozenset())
+    bare = words[1:] if words and words[0] in articles else words
+    return [side[len(p):] for side in (words, bare) for kind in kinds
+            for p in _phrases(spec.connectors.get(kind, ()))
+            if side[:len(p)] == p[::step]]
+
+
+def _behind_joined_month(words, spec, step):
+    """The words behind a month at the start of ``words``, or behind one "and",
+    "to" or "until": it "al nov", "e il nov"."""
+    articles = spec.connectors.get("article", frozenset())
+    sides = [words] + _strip_phrase(words, spec, step, "and", "to", "until")
+    sides += [side[1:] for side in sides if side and side[0] in articles]
+    return [side[1:] for side in sides if side and side[0] in spec.months]
+
+
+def _is_month_of_range(tokens, b, e, spec) -> bool:
+    """Whether ``[b, e)`` is a month that opens or ends a range or a bound,
+    articles aside: it "tra il set e il nov", "entro il set", "dal set fino al
+    nov".  A place is none: es "vamos al mar hasta junio" goes to the sea."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    return _is_month_not_place(tokens, b, spec) and bool(
+        _behind_joined_month(words[e:], spec, 1)
+        or _behind_joined_month(before, spec, -1)
+        or _strip_phrase(before, spec, -1, "until", "since", "by"))
+
+
+def _is_place_in_month_range(tokens, b, e, spec) -> bool:
+    """Whether a place name ``[b, e)`` is a month for once: with a word that
+    opens a range before it and a second month at the other end, ca "del mar al
+    jun", it "dal gen al mar"."""
+    words = [t.text for t in tokens]
+    before = words[:b][::-1]
+    if _behind_joined_month(words[e:], spec, 1):
+        return bool(_strip_phrase(before, spec, -1, "from", "between"))
+    return any(_strip_phrase(rest, spec, -1, "from", "between")
+               for rest in _behind_joined_month(before, spec, -1))
+
+
+def _month_noun_veto(tokens, match, spec) -> bool:
+    """:func:`_noun_homograph_veto` for a month name."""
+    b, e = match.span
+    return (tokens[b].text in spec.months
+            and _noun_homograph_veto(tokens, match, spec)
+            and (_is_month_not_place(tokens, b, spec)
+                 or not _is_place_in_month_range(tokens, b, e, spec)))
 
 
 def _article_month_veto(tokens, match, spec) -> bool:
@@ -1514,6 +1594,7 @@ def _land_measure_veto(tokens, match, spec) -> bool:
         return False
     cues = (spec.connectors.get("indef", frozenset())
             | spec.connectors.get("noun_determiner", frozenset())
+            | spec.connectors.get("land_determiner", frozenset())
             | spec.connectors.get("in", frozenset())
             | spec.connectors.get("ordlast", frozenset()))
     rest = tokens[e:e + 2]
@@ -1584,6 +1665,210 @@ def _interjection_weekday_veto(tokens, match, spec) -> bool:
             and tokens[e + 1].text in spec.interjection_dative)
 
 
+def _greeting_veto(tokens, match, spec) -> bool:
+    """True for a reading that takes a word of a greeting or a farewell of
+    ``marker_greeting.voc``: "good night, tomorrow at 9" names no night.
+
+    The phrase greets at the start of the text or after a break, and at the
+    end of a clause directly behind a reading ("tomorrow at 9 good night").
+    Everywhere else it names the part of the day ("a good night at 9").
+    """
+    b, e = match.span
+    words = [t.text for t in tokens]
+    for phrase in spec.connectors.get("greeting", ()):
+        size = phrase.count(" ") + 1
+        for i in range(max(0, b - size + 1), e):
+            # one token can hold two words (fr "après midi")
+            stop = next((j for j in range(i + 1, i + size + 1)
+                         if " ".join(words[i:j]) == phrase), 0)
+            if stop > b and (i == 0 or tokens[i].break_before
+                             or (stop == len(tokens) or tokens[stop].break_before)
+                             and _reading_ends(tokens[:i], spec)):
+                return True
+    return False
+
+
+def _reading_ends(tokens, spec) -> bool:
+    """Whether a reading ends with the last of ``tokens``."""
+    from chronologia.extract.timespan import _timespan_engine
+    return any(m.span[1] == len(tokens)
+               for m in _timespan_engine(spec.lang).matcher.match(tokens))
+
+
+def _era_mark_before_unit_veto(tokens, match, spec) -> bool:
+    """True when the number after a BC mark counts another unit than the year:
+    "MÖ 3. yüzyılda", "eramızdan əvvəl 18-ci əsrdə", "İsa'dan önce 3 gün".
+
+    The case forms of the century and millennium nouns are in
+    ``marker_century_case.voc``.  A month word is no sign of a count, because
+    it has other senses: eu "hil" is "died", tr "ay" is "moon".
+    """
+    e = match.span[1]
+    if match.construction != "era_bc" or not tokens[e - 1].is_number:
+        return False
+    if e + 1 < len(tokens) and tokens[e - 1].trailing_hyphen:
+        e += 1                  # the ordinal suffix of "18-ci"
+    if e >= len(tokens):
+        return False
+    noun = tokens[e]
+    return (noun.text in spec.connectors.get("century_case", ())
+            or spec.scope_units.get(noun.text) in ("century", "millennium")
+            or (not noun.break_before
+                and spec.units.get(noun.text, "year")
+                not in ("year", "month")))
+
+
+def part_of_day_clock(tokens, match, spec) -> bool:
+    """A clock after "на", "к" or "около": "на 6 вечера", or with a half that
+    the fold put in the form of the word list: "на половину седьмого"."""
+    leads = frozenset().union(*(spec.connectors.get(k, ())
+                                for k in ("na", "by", "hour_approx")))
+    return (bool(spec.counted_meridiems)
+            and match.construction == "clock_time"
+            and (tokens[match.span[0]].text in leads
+                 or any(t.text in spec.clock_fractions and t.text != t.raw
+                        for t in tokens[match.span[0]:match.span[0] + 2])))
+
+
+def _words(spec, *keys) -> frozenset:
+    return frozenset().union(*(spec.connectors.get(k, ()) for k in keys))
+
+
+#: Connectors that make "3 дня" behind them 15:00: "в", "к", "с", "между" and
+#: "после".  ru "от" is in "from" only, and "от 3 дня рождения" is no clock.
+_CLOCK_LEADS = ("at", "by", "since", "between", "after")
+
+
+def _is_part_of_day_count(tokens, b, spec) -> bool:
+    """Whether "3 дня" at ``b`` has the form of a count, three days: a word for
+    a day and the words of ``clause_counted_meridiem.voc``, after 1 to 4."""
+    return (b + 1 < len(tokens) and tokens[b].is_number
+            and tokens[b].value in (1, 2, 3, 4)
+            and (tokens[b + 1].text in spec.counted_meridiems
+                 or spec.units.get(tokens[b + 1].text) == "day"))
+
+
+def _opens_clock(tokens, i, spec) -> bool:
+    """Whether a clock that cannot be a count starts at ``tokens[i]``: "18:00",
+    "9 утра", "18 часов", "в 3 дня", "с 10" before "до"."""
+    led = tokens[i].text in _words(spec, *_CLOCK_LEADS)
+    i += led
+    if i == len(tokens):
+        return False
+    hour, part = tokens[i], tokens[i + 1].text if i + 1 < len(tokens) else None
+    if not hour.is_number:
+        return (":" in hour.text or hour.text in spec.clock_landmarks
+                or led and hour.text in spec.meridiems)
+    return (part in spec.connectors.get("oclock", ())
+            or part is None and led
+            or part in spec.meridiems
+            and (led or not _is_part_of_day_count(tokens, i, spec)))
+
+
+def counts_days(tokens, b, spec, left, right) -> bool:
+    """Whether "3 дня" at ``b``, an end of a range, is three days and not 15:00.
+    It is a clock only behind "в", "к", "с" or "после", before a weekday ("3
+    ночи субботы"), or when the other end, in the tokens ``left`` or ``right``
+    of it, is a clock.  In "осталось 3 дня до 18:00" the clock behind it does
+    not decide."""
+    alone = not b or tokens[b - 1].text in _words(spec, "from", "between")
+    return (_is_part_of_day_count(tokens, b, spec)
+            and not (b + 2 < len(tokens)
+                     and tokens[b + 2].text in spec.weekdays)
+            and not (b and tokens[b - 1].text in _words(spec, *_CLOCK_LEADS))
+            and not any(_opens_clock(left, i, spec) for i in range(len(left)))
+            and not (alone and right and _opens_clock(right, 0, spec)))
+
+
+def ends_clock_range(tokens, b, spec) -> bool:
+    """Whether "6 вечера" at ``b`` starts or ends a range, so that it needs no
+    "в"."""
+    before = tokens[b - 1].text if b else ""
+    ends = _words(spec, "to", "until")
+    opens = b + 2 < len(tokens) and tokens[b + 2].text in ends
+    right = tokens[b + 3:] if opens else ()
+    if before in _words(spec, "from", "between"):
+        return not counts_days(tokens, b, spec, (), right)
+    if before in ends or (before in _words(spec, "and") and any(
+            t.text in _words(spec, "between") for t in tokens[:b])):
+        # "по 2 дня" is two days each
+        left = tokens[:b - 1] if before in _words(spec, "until", "and") else ()
+        return not counts_days(tokens, b, spec, left, ())
+    return opens and not counts_days(tokens, b, spec, (), right)
+
+
+def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
+    """ru "6 вечера" with no "в" is a clock only where a range starts or ends.
+    "С 10 до 12 дня" starts at 10:00, so "10 дня" is no clock."""
+    if (not spec.counted_meridiems or match.construction != "clock_time"
+            or "MERIDIEM" not in match.slots):
+        return False
+    b = match.span[0]
+    hour, part = tokens[b], tokens[b + 1]
+    if not hour.is_number or part.text not in spec.meridiems:
+        return False
+    return (not ends_range
+            or ranks_day(hour, spec)
+            or spec.units.get(part.text) == "day" and 7 <= hour.value <= 11)
+
+
+def _length_behind_clock_veto(tokens, match, spec) -> bool:
+    """nl "om 9 uur voor een uur": behind a clock with "at" and a word that also
+    means "for", an hour is the length of the event and no second clock."""
+    if match.construction != "clock_time":
+        return False
+    i = match.span[0] - 1
+    if i < 3 or tokens[i].text not in spec.connectors.get("recur_for", ()) \
+            or not any(t.text in spec.units for t in tokens[i:match.span[1]]):
+        return False
+    hour, number = tokens[i - 1], tokens[i - 2]
+    at = i - 3
+    while at > 0 and tokens[at].text in spec.connectors.get("article", ()):
+        at -= 1
+    return (hour.text in spec.connectors.get("oclock", ()) and number.is_number
+            and tokens[at].text in spec.connectors.get("at", ()))
+
+
+def _minute_noun_veto(tokens, match, spec) -> bool:
+    """nl "tien minuten voor vier personen" and "tien minuten voor 5 juni": minutes with
+    their noun (``marker_minute.voc``) before a number are a length, and no clock.
+
+    They are a clock behind "om", before a half hour, and where the hour ends the clause
+    or only a part of the day or a day follows it: "tien minuten voor vier op vrijdag".
+    A half hour is less than 30 minutes away.
+    """
+    slots = match.slots
+    count, direction = slots.get("MINUTE"), slots.get("CLOCKDIR")
+    if (match.construction != "clock_time" or "HOUR" not in slots
+            or count is None or direction is None
+            or count.index + 2 != direction.index
+            or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
+        return False
+    if "HALF" in slots:
+        return count.value >= 30
+    begin, end = match.span
+    if ("MERIDIEM" in slots or begin
+            and tokens[begin - 1].text in spec.connectors.get("at", ())):
+        return False
+    if end == len(tokens) or tokens[end].break_before:
+        return False
+    k = end
+    every = spec.connectors.get("every", ())
+    glue = {*every, *(word for name in ("on", "in", "article")
+                      for word in spec.connectors.get(name, ()))}
+    while k < len(tokens) - 1 and tokens[k].text in glue:
+        k += 1
+    word = tokens[k].text
+    return not (word in spec.weekdays or word in spec.named_days
+                or word in spec.dayparts
+                or tokens[k - 1].text in every and (
+                    spec.units.get(word) == "day"
+                    or word in spec.connectors.get("business", ()))
+                or word in spec.connectors.get("oclock", ())
+                or tokens[k].is_number and k + 1 < len(tokens)
+                and tokens[k + 1].text in spec.months)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1602,6 +1887,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _stray_capitalized_be_veto(tokens, match, spec)
             or _stray_capitalized_am_veto(tokens, match, spec)
             or _stray_year_zero_veto(tokens, match, spec)
+            or _era_mark_before_unit_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)
@@ -1616,7 +1902,18 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _persistive_today_veto(tokens, match, spec)
             or _persistive_until_today_veto(tokens, match, spec)
             or (not endpoint and _homograph_veto(tokens, match, spec))
+            # "с понедельника до пятницы на 7 утра" does not end at 7
+            or (endpoint and part_of_day_clock(tokens, match, spec))
+            or _bare_part_of_day_veto(
+                tokens, match, spec, endpoint and (
+                    match.span[0] == 0
+                    # "завтра 10 утра | до ...", but "до среды 3 дня" is days
+                    or match.span[1] == len(tokens)
+                    and any(tokens[match.span[0] - 1].text in days for days in (
+                        spec.named_days, spec.weekdays, spec.months))
+                    and not _is_part_of_day_count(tokens, match.span[0], spec)))
             or _interjection_weekday_veto(tokens, match, spec)
+            or _greeting_veto(tokens, match, spec)
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
             or _stranded_year_veto(tokens, match, spec)
@@ -1624,9 +1921,13 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
             or _indefinite_frame_veto(tokens, match, spec)
-            or _noun_homograph_veto(tokens, match, spec)
+            # the end of a range is read without its range word
+            or (_noun_homograph_veto(tokens, match, spec) and not (
+                endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
-            or _article_month_veto(tokens, match, spec))
+            or _article_month_veto(tokens, match, spec)
+            or _length_behind_clock_veto(tokens, match, spec)
+            or _minute_noun_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
@@ -1765,7 +2066,9 @@ def _bare_holiday_modifier_veto(tokens, match, spec) -> bool:
         return False
     # a range or recurrence endpoint is a slice whose connector ("from",
     # "antes") stands before it, outside the slice
-    sliced = tokens[0].char_start > 0
+    # an endpoint can open with a word lent by the other one, which has no
+    # place in the text
+    sliced = tokens[0].char_start != 0
     if i < 0:
         return not sliced
     prev = tokens[i].text

@@ -1,0 +1,4 @@
+# CLDR 47 has only the short mark S.M. for ms.  The full words:
+# https://ms.wikipedia.org/wiki/Tahun_Masihi, second paragraph,
+# "Sebelum Masihi (SM)" (wiki tier).
+sebelum masihi

@@ -91,10 +91,11 @@ def test_digit_clock_midnight_with_pm_declines(text):
 
 
 # A day-period band is a formatting label, not a usage limit, so "evening"
-# keeps a 24-hour clock as written; "12:xx" stays at noon.
+# keeps a 24-hour clock as written; noon is in no evening, so "12:xx" is just
+# past the midnight that ends the day.
 @pytest.mark.parametrize("text,h,mi", [
     ("19:30 evening", 19, 30), ("22:30 evening", 22, 30),
-    ("12:30 evening", 12, 30),
+    ("12:30 evening", 0, 30),
 ])
 def test_digit_clock_with_evening(text, h, mi):
     assert start(text) == clk(h, mi)

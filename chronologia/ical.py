@@ -43,6 +43,7 @@ import hashlib
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Union
+from zoneinfo import ZoneInfo
 
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.events import Event
@@ -271,6 +272,18 @@ def _parse_ical_value(value: str, is_date: bool) -> AstroDate:
                      tzinfo=timezone.utc if is_utc else None)
 
 
+def _zone(tzid: str) -> Optional[ZoneInfo]:
+    """The IANA zone ``tzid`` names, or ``None`` for an unknown name.
+
+    ``ZoneInfo`` raises ``KeyError`` for a name with no file, ``ValueError`` for
+    a name that is no relative path, and ``OSError`` for a folder ("America").
+    """
+    try:
+        return ZoneInfo(tzid)
+    except (KeyError, ValueError, OSError):
+        return None
+
+
 def _zoned(dt: AstroDate, tzid: Optional[str], is_date: bool) -> AstroDate:
     """Anchor a floating ``DATE-TIME`` to its ``TZID`` zone (RFC 5545 3.2.19).
 
@@ -283,11 +296,9 @@ def _zoned(dt: AstroDate, tzid: Optional[str], is_date: bool) -> AstroDate:
     than raising, keeping the parse lenient."""
     if tzid is None or is_date or dt.tzinfo is not None:
         return dt
-    try:
-        from zoneinfo import ZoneInfo
-        zone = ZoneInfo(tzid)
-    except Exception:
-        return dt   # unknown zone: stay floating, never raise
+    zone = _zone(tzid)
+    if zone is None:
+        return dt   # unknown zone: stay floating
     # route through the library's honest DST resolution so the attached zone is
     # always self-consistent with the instant: a unique wall time gets the real
     # IANA zone; an ambiguous fall-back time takes the LATER occurrence (matching
@@ -399,13 +410,9 @@ def from_ical(text: str) -> Event:
     if (not start_is_date and not end_is_date
             and naive_start is not None and naive_end is not None
             and dtend <= dtstart and naive_end > naive_start):
-        end_utc = dtstart.astimezone(timezone.utc) + (naive_end - naive_start)
-        dtend = end_utc
-        if start_tzid is not None:
-            try:
-                from zoneinfo import ZoneInfo
-                dtend = end_utc.astimezone(ZoneInfo(start_tzid))
-            except Exception:
-                dtend = end_utc
+        dtend = dtstart.astimezone(timezone.utc) + (naive_end - naive_start)
+        zone = _zone(start_tzid) if start_tzid is not None else None
+        if zone is not None:
+            dtend = dtend.astimezone(zone)
     span = DateSpan(dtstart, dtend)
     return Event(summary=summary, span=span, duration=None, recurrence=rrule)

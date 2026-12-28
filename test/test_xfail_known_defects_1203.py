@@ -35,7 +35,6 @@ def test_fr_quarter_past_four_in_the_afternoon():
     assert span.start == datetime(2017, 6, 27, 16, 15)
 
 
-@pytest.mark.xfail(strict=True, reason="#1714 en 'twenty to nine in the evening' reads a range, not 20:40")
 def test_en_twenty_to_nine_in_the_evening_is_2040():
     span = _span("twenty to nine in the evening", "en")
     assert span is not None
@@ -81,6 +80,5 @@ def test_en_verb_march_is_not_a_date():
     assert _span("march forward", "en") is None
 
 
-@pytest.mark.xfail(strict=True, reason="#1718 en greeting 'good morning' reads 06:00-12:00; expected no date")
 def test_en_good_morning_is_not_a_date():
     assert _span("good morning", "en") is None

@@ -1,0 +1,116 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Kore",
+ "region_scripts": {},
+ "days": [
+  "{0}일",
+  "{0}일"
+ ],
+ "clock": "12h",
+ "24h": [
+  "{hour}시",
+  "{hour:02}:{minute:02}",
+  "{hour}시 {minute}분 {second}초"
+ ],
+ "12h": [
+  "{period} {hour12}시",
+  "{period} {hour12}:{minute:02}",
+  "{period} {hour12}:{minute:02}:{second:02}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{year}. {month}. {day}.",
+ "long_dmy": "{year}년 {long_month} {day}일",
+ "long_wdmy": "{year}년 {long_month} {day}일 {long_weekday}",
+ "short_d": "{day}일",
+ "short_m": "{month}월",
+ "short_y": "{year}년",
+ "short_wd": "{day}일 ({abbreviated_weekday})",
+ "short_dm": "{month}. {day}.",
+ "short_my": "{year}. {month}.",
+ "short_wdm": "{month}. {day}. ({abbreviated_weekday})",
+ "short_wdmy": "{year}. {month}. {day}. ({abbreviated_weekday})",
+ "abbreviated_d": "{day}일",
+ "abbreviated_y": "{year}년",
+ "abbreviated_wd": "{day}일 ({abbreviated_weekday})",
+ "abbreviated_dm": "{abbreviated_month} {day}일",
+ "abbreviated_my": "{year}년 {abbreviated_month}",
+ "abbreviated_dmy": "{year}년 {abbreviated_month} {day}일",
+ "abbreviated_wdm": "{abbreviated_month} {day}일 ({abbreviated_weekday})",
+ "abbreviated_wdmy": "{year}년 {abbreviated_month} {day}일 ({abbreviated_weekday})",
+ "long_d": "{day}일",
+ "long_y": "{year}년",
+ "long_wd": "{day}일 ({long_weekday})",
+ "long_dm": "{long_month} {day}일",
+ "long_my": "{year}년 {long_month}",
+ "long_wdm": "{long_month} {day}일 {long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "1월",
+  "2월",
+  "3월",
+  "4월",
+  "5월",
+  "6월",
+  "7월",
+  "8월",
+  "9월",
+  "10월",
+  "11월",
+  "12월"
+ ],
+ "long_weekday": [
+  "월요일",
+  "화요일",
+  "수요일",
+  "목요일",
+  "금요일",
+  "토요일",
+  "일요일"
+ ],
+ "abbreviated_month": [
+  "1월",
+  "2월",
+  "3월",
+  "4월",
+  "5월",
+  "6월",
+  "7월",
+  "8월",
+  "9월",
+  "10월",
+  "11월",
+  "12월"
+ ],
+ "abbreviated_weekday": [
+  "월",
+  "화",
+  "수",
+  "목",
+  "금",
+  "토",
+  "일"
+ ],
+ "regions": {
+  "CN": {
+   "clock": "24h",
+   "24h": [
+    "{hour}시",
+    "{hour:02}:{minute:02}",
+    "{hour:02}:{minute:02}:{second:02}"
+   ]
+  }
+ }
+}

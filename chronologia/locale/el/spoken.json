@@ -1,5 +1,6 @@
 {
  "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for el.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for el (Papers: Reference/Standards/cldr47_units_el.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Date: the day is the feminine cardinal, except the day 1, which is the feminine ordinal, and the month is the genitive. elon.io, 'Days, Months, and Dates' (Papers: Languages/Greek/elon_greek_dates.html; learner tier): 'In dates, the day is normally cardinal and the month is genitive', 'στις τρεις Ιουνίου', 'Την πρώτη Μαΐου is common', 'δεκαπέντε Μαρτίου δύο χιλιάδες είκοσι έξι'; greekpod101.com (Papers: greekpod101_dates.html; learner tier): 'είκοσι τέσσερις Ιανουαρίου χίλια εννιακόσια ενενήντα εννιά', 'πρώτη Μαΐου του δύο χιλιάδες ένα'. The second page shows the year with and without 'του'; the writer gives no 'του'. The year is the neuter cardinal. The article and the preposition ('στις', 'την') are the caller's, and a case for the day raises UnsupportedForm.",
   "Month and weekday names: Unicode CLDR 47 ca-gregorian el.json (Papers: Reference/Calendars/cldr47_ca_gregorian/el.json), format wide months 'Ιανουαρίου' ... 'Δεκεμβρίου' beside a day, stand-alone wide months 'Ιανουάριος' ... 'Δεκέμβριος', weekdays 'Δευτέρα' ... 'Κυριακή'. A comma follows the weekday of a standalone date: 'τη Δευτέρα, δεκαπέντε Μαρτίου' (elon.io).",
@@ -18,6 +19,7 @@
  "date_joiner": "",
  "hour_gender": "feminine",
  "count_gender": "neuter",
+ "year_era": {"bc": "{year} προ Χριστού"},
  "year_gender": "neuter",
  "digits": {"hour_word": "", "hour_word_clocks": [], "hour_word_minutes": true, "bare_hours": [], "minute_zero": "", "minute_and": "και"},
  "exact_periods": {"0": "μεσάνυχτα", "12": "μεσημέρι"},
