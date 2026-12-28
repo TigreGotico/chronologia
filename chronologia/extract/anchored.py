@@ -1110,19 +1110,20 @@ def _is_day_of_month(tokens, at: int, counted: bool, spec: LangSpec) -> bool:
     after 15"), an ordinal ("after the 5th", pl "po piętnastym") that does not
     end as the hour does (pl "po piątej", after five), a number before a word
     for the day (ru "15 числа"), or a number with an article that is not of the
-    hours (fr "après le 15", but es "después de las 5")."""
+    hours (fr "après le 15", he "אחרי החמישה עשר", but es "después de las 5")."""
     tok = tokens[at]
     follow = tokens[at + 1] if at + 1 < len(tokens) else None
-    said = tok.mention.text if tok.mention else tok.spelled
+    said = (tok.mention.text if tok.mention else tok.spelled).lower()
     if tok.ordinal or tok.day_ordinal:
-        return counted or not said.lower().endswith(tuple(spec.hour_ordinal_endings))
+        return counted or not said.endswith(tuple(spec.hour_ordinal_endings))
     if (counted or _is_ordinal_surface(tok)
             # ru "после 15-го"
             or (tok.trailing_hyphen and follow is not None
-                and not follow.is_number)):
+                and not follow.is_number)
+            or said.startswith(tuple(spec.day_number_articles))):
         return True
     article, after = tokens[at - 1].text, follow and follow.text
-    if (after in spec.day_number_tails
+    if (_match_at(tokens, at + 1, spec.day_number_tails)
             or after in spec.connectors.get("day_label", ())):
         return True
     return (article in _gap_words(spec)

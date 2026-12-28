@@ -43,6 +43,9 @@ def bounds(found):
     ("ar", "يوم الجمعة بعد الخامسة", 5),
     ("en", "friday after five", 5),
     ("lt", "penktadienį po 10 dienų", 5),
+    ("be", "у пятніцу пасля пятай", 5),
+    ("he", "יום שישי אחרי חמש", 5),
+    ("pl", "w piątek po 5 tego typu spotkaniach", 5),
 ])
 def test_an_hour_or_a_count_moves_no_day(lang, text, n, hour):
     anchor = datetime(2026, 6, 1, hour)
@@ -113,10 +116,21 @@ def test_a_clock_behind_after_joins_the_day(lang, text, hour):
     ("lt", "penktadienį po 15 dienos", 19),
     ("pl", "w piątek po 13 bm.", 19),
     ("be", "у пятніцу пасля 15 чысла", 19),
-    *(pytest.param(lang, text, 19, marks=pytest.mark.xfail(
-        strict=True, reason="#2331")) for lang, text in [
-            ("be", "у пятніцу пасля пятнаццатага"),
-            ("he", "ביום שישי אחרי החמישה עשר")]),
+    ("pl", "w piątek po 15 tego miesiąca", 19),
+    ("lt", "penktadienį po 15 d.", 19),
+    ("he", "יום שישי אחרי 15 בחודש", 19),
+    ("he", "יום שישי אחרי 15 לחודש", 19),
+    ("ms", "Jumaat selepas 15hb", 19),
+    ("ms", "Jumaat selepas 15 hb", 19),
+    ("fa", "جمعه بعد از ۱۵ام", 19),
+    ("ar", "يوم الجمعة بعد 15 من الشهر", 19),
+    ("be", "у пятніцу пасля пятнаццатага", 19),
+    ("be", "у пятніцу пасля дзясятага", 12),
+    ("be", "у пятніцу пасля дваццаць пятага", 26),
+    ("be", "у панядзелак пасля дзясятага", 15),
+    ("he", "ביום שישי אחרי החמישה עשר", 19),
+    ("he", "יום שישי אחרי העשרים וחמישה", 26),
+    ("he", "יום ראשון אחרי האחד עשר", 14),
 ])
 def test_a_day_of_the_month_counts_the_weekday(lang, text, n):
     found = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
