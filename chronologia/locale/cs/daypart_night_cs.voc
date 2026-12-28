@@ -3,3 +3,6 @@
 # transcribed in chronologia/dayparts.py as the night band.
 # Surface: Unicode CLDR 47, common/main/cs.xml, dayPeriod night1 "v noci".
 v noci
+# The phrase "každou noc" (every night) names the same band. Slovník
+# spisovného jazyka českého, s.v. noc: "každou n.".
+každou noc

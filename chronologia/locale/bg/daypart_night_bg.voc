@@ -6,3 +6,6 @@
 нощем
 # Unicode CLDR 47, common/main/bg.xml, dayPeriod night1
 през нощта
+# The phrase "всяка нощ" (every night, https://en.wiktionary.org/wiki/nightly) names the
+# same band.
+всяка нощ

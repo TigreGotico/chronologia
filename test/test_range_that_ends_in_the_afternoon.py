@@ -19,9 +19,6 @@ AFTERNOON = {
     "bg": "от {} до {} часа следобед",
 }
 
-NO_WORD = pytest.mark.xfail(
-    strict=True, reason="chronologia#2343: the locale has no word for tonight")
-
 
 def _june(day, hour, minute=0):
     return datetime(2026, 6, day, hour, minute)
@@ -95,10 +92,28 @@ def test_what_stays(lang, text, start, end):
      _june(1, 21), _june(2, 14, 1), "u petak navečer"),
     ("sr", "у петак увече од 9 до 2 сати поподне",
      _june(1, 21), _june(2, 14, 1), "у петак увече"),
-    pytest.param("hr", "večeras od 9 do 2 sati popodne",
-                 _june(1, 21), _june(2, 14, 1), "večeras", marks=NO_WORD),
-    pytest.param("sr", "вечерас од 9 до 2 сати поподне",
-                 _june(1, 21), _june(2, 14, 1), "вечерас", marks=NO_WORD),
+    ("hr", "večeras od 9 do 2 sati popodne",
+     _june(1, 21), _june(2, 14, 1), "večeras"),
+    ("sr", "вечерас од 9 до 2 сати поподне",
+     _june(1, 21), _june(2, 14, 1), "вечерас"),
+    ("bg", "довечера от 9 до 2 часа следобед",
+     _june(1, 21), _june(2, 14, 1), "довечера"),
+    ("ru", "каждый вечер с 9 до 2 часов дня",
+     _june(1, 21), _june(2, 14, 1), "каждый вечер"),
+    ("uk", "щовечора з 9 до 2 годин дня",
+     _june(1, 21), _june(2, 14, 1), "щовечора"),
+    ("cs", "každou noc od 9 do 2 hodin odpoledne",
+     _june(1, 21), _june(2, 14, 1), "každou noc"),
+    ("sk", "každú noc od 9 do 2 hodín popoludní",
+     _june(1, 21), _june(2, 14, 1), "každú noc"),
+    ("bg", "всяка нощ от 9 до 2 часа следобед",
+     _june(1, 21), _june(2, 14, 1), "всяка нощ"),
+    ("hr", "svaku noć od 11 do 2 sati popodne",
+     _june(1, 23), _june(2, 14, 1), "svaku noć"),
+    ("hr", "svake večeri od 9 do 2 sati popodne",
+     _june(1, 21), _june(2, 14, 1), "svake večeri"),
+    ("sr", "сваке ноћи од 11 до 2 сати поподне",
+     _june(1, 23), _june(2, 14, 1), "сваке ноћи"),
 ])
 def test_an_evening_word_in_front_keeps_the_evening(lang, text, start, end, rest):
     assert _read(lang, text, (9, 0)) == (start, end, rest)

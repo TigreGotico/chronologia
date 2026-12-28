@@ -3,3 +3,6 @@
 # transcribed in chronologia/dayparts.py as the night band.
 # Surface: Unicode CLDR 47, common/main/sk.xml, dayPeriod night1 "v noci".
 v noci
+# The phrase "každú noc" (every night) names the same band. Dvonč et al.,
+# Morfológia slovenského jazyka (1966), p. 330: "ako chodím každú noc tadiaľto".
+každú noc
