@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.84.67a2](https://github.com/TigreGotico/chronologia/tree/0.84.67a2) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.67a1...0.84.67a2)
+
+**Merged pull requests:**
+
+- test: write the pt-PT spoken rows by hand and drop ovos-date-parser [\#2374](https://github.com/TigreGotico/chronologia/pull/2374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.67a1](https://github.com/TigreGotico/chronologia/tree/0.84.67a1) (2026-12-28)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.65a1...0.84.67a1)
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.66a1...0.84.67a1)
+
+## [0.84.66a1](https://github.com/TigreGotico/chronologia/tree/0.84.66a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.65a1...0.84.66a1)
 
 **Merged pull requests:**
 
@@ -731,10 +743,6 @@
 ## [0.78.3a1](https://github.com/TigreGotico/chronologia/tree/0.78.3a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.2a1...0.78.3a1)
-
-**Merged pull requests:**
-
-- fix\(eu\): read the day of the month in words [\#2078](https://github.com/TigreGotico/chronologia/pull/2078) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.2a1](https://github.com/TigreGotico/chronologia/tree/0.78.2a1) (2026-12-25)
 
