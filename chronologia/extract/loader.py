@@ -146,6 +146,8 @@ _EXACT = {
     "marker_verb_season_noun_cue": (("verb_season_noun_cues", _SET),),
     "marker_at_counts": (("at_counts", _SET),),
     "marker_counted_noun": (("counted_noun", _SET),),
+    "marker_counted_dose": (("counted_dose", _SET),),
+    "marker_counted_one": (("counted_one", _SET),),
     "marker_upcoming": (("upcoming", _SET),),
     "marker_alarm_joiner": (("alarm_joiners", _SET),),
     "marker_week_idiom_follow": (("week_idiom_follow", _SET),),

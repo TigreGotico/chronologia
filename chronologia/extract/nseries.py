@@ -42,6 +42,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _extract_directional_range,
                                           _is_sub_day,
                                           _is_whole_duration,
+                                          _closes_clause_of,
                                           _match_conn_at, _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
@@ -1132,7 +1133,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters = _cluster_resolved(resolved, tokens, engine.spec, text, moved)
+    clusters, days_with_clock = _join_days_apart(
+        _cluster_resolved(resolved, tokens, engine.spec, text, moved),
+        tokens, text, engine, anchor,
+        lambda start, end: extract_timespan(text[start:end], lang, anchor,
+                                            scale=scale, refuse=refuse))
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
@@ -1148,6 +1153,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         hi_tok = max(m.span[1] for m, _ in cluster)
         start_char = tokens[lo_tok].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
+        if ci in days_with_clock:
+            out.append(((lo_tok, hi_tok), days_with_clock[ci], conf))
+            continue
         if ci + 1 < len(clusters):
             nxt_lo = min(m.span[0] for m, _ in clusters[ci + 1])
             boundary = tokens[nxt_lo].char_start
@@ -1555,6 +1563,72 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
         else:
             clusters.append([nxt])
     return clusters
+
+
+def _implies_both(joined, day, clock, says_half):
+    """Whether the span ``joined`` says all that the mentions ``day`` and
+    ``clock`` say: ``day`` is no longer than one calendar day, and ``joined``
+    is ``clock`` moved into it.  The move is by whole days, or by 12 hours for
+    a clock that does not say its half of the day: "at 9", and not "at noon".
+    "This evening" is over at 21:00, and "at 9" is still in it.
+
+    A zone is of the clock alone ("tomorrow ... at 6 pm EST"), so the wall
+    clocks are compared.
+    """
+    (start, end), (day_start, day_end), (clock_start, clock_end) = (
+        (span.start.replace(tzinfo=None), span.end.replace(tzinfo=None))
+        for span in (joined, day, clock))
+    moved = start - clock_start
+    return (day_end - day_start <= timedelta(days=1)
+            and day_start <= start <= day_end
+            and end - clock_end == moved
+            and not moved % timedelta(hours=24 if says_half else 12))
+
+
+def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
+    """Join each day with the clock that closes its clause, as the single-span
+    composer does: "tomorrow | i have a meeting | at 6 pm".  They join only
+    when the joined span implies both mentions that it replaces.
+
+    Returns the clusters, and the span of each joined one by its index.
+    """
+    joined, spans = clusters[:1], {}
+    for cluster in clusters[1:]:
+        day, (clock, res), rest = joined[-1], cluster[0], cluster[1:]
+        day_end = max(m.span[1] for m, _r in day)
+        # the words before the day can exclude it, and "on" makes a holiday
+        front = (max(m.span[1] for m, _r in joined[-2])
+                 if len(joined) > 1 else 0)
+        start = tokens[front].char_start
+        end = tokens[clock.span[1] - 1].char_end
+        if (clock.construction == "clock_time"
+                and start is not None and end is not None
+                and _closes_clause_of(tokens, day_end, *clock.span,
+                                      engine.spec)
+                # "tomorrow, not at 9 am"
+                and not _exclusion_governing_veto(
+                    tokens, set(range(*clock.span)), text, engine.spec)
+                # "monday to friday the shop opens at 9 am"
+                and not (len(joined) > 1 and len(_merge_ranges(
+                    [(m.span, r.value, 1.0)
+                     for m, r in (joined[-2][-1], day[0])],
+                    tokens, text, engine, anchor)) == 1)):
+            got = read_span(start, end)
+            # "monday, july 3" is two matches and one day
+            whole = read_span(
+                tokens[min(m.span[0] for m, _r in day)].char_start,
+                tokens[day_end - 1].char_end) if len(day) > 1 else None
+            if got is not None and _implies_both(
+                    got.span, whole.span if whole else day[0][1].value,
+                    res.value,
+                    any(t.text in engine.spec.clock_landmarks
+                        for t in tokens[slice(*clock.span)])):
+                spans[len(joined) - 1] = got.span
+                joined[-1] = day + cluster[:1]
+                cluster = rest
+        if cluster:
+            joined.append(cluster)
+    return joined, spans
 
 
 # --------------------------------------------------------------------------

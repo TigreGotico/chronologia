@@ -224,3 +224,15 @@ def test_a_bare_unit_behind_a_date_is_its_attribute():
 ])
 def test_a_length_is_counted_from_one_date(lang, text, first):
     assert mentions(text, lang)[0].span.start.datetime().date() == first
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,expected", [
+    ("two days before christmas i have a meeting at 6 pm",
+     _at(CHRISTMAS - days(2), 18)),
+    ("in 5 business days i have a meeting at 9 am",
+     _at(date(2026, 6, 8), 9)),
+])
+def test_a_moved_day_joins_the_clock_that_closes_its_clause(
+        text, expected, hour):
+    assert _both("en", text, hour) == expected
