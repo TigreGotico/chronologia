@@ -1523,10 +1523,47 @@ def _phrases(tokens):
             for j in range(i + 1, min(i + 3, len(words)) + 1)}
 
 
+def _from_morning(text, tokens, engine, anchor, scale_mode, got):
+    """The range ``got``, or its reading from the morning where an afternoon
+    word behind it gave its half of the day to a start later than the end: nl
+    "van 9 tot 5 uur 's middags" is 9:00 to 17:00, not 21:00 to 17:00."""
+    if got is None or got[3] is None or got[4] is None:
+        return got
+    start, end = got[3].span.start.hour, got[4].span.start.hour
+    if not 18 <= start < 24 or not 13 <= end <= 18 or start <= end:
+        return got
+    spec = engine.spec
+    folded = list(fold_tokens(tuple(tokens), spec, text))
+    left, right = ([i for i, t in enumerate(folded)
+                    if any(lo <= t.char_start < hi for lo, hi in bound.pieces)]
+                   for bound in got[3:5])
+
+    def halves(bound):
+        return [folded[i].text for i in bound
+                if folded[i].text in spec.meridiems or folded[i].text in spec.dayparts]
+
+    def bare(bound, hour):
+        return next((i for i in bound if folded[i].is_number
+                     and folded[i].value == hour), None)
+    first = bare(left, start - 12)
+    if first is None or bare(right, end - 12) is None or halves(left) \
+            or not halves(right) or any(evening_or_night_word(spec, word)
+                                        for word in halves(right)):
+        return got
+    clock = f"{start - 12}:00"
+    folded[first] = replace(folded[first], text=clock, raw=clock, value=None,
+                            is_number=False, mention=None, spelled="")
+    early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
+    return early if early is not None and early[1] == got[1] \
+        and early[0].start.hour == start - 12 \
+        and early[0].end.hour == got[0].end.hour else got
+
+
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
+    plain = _from_morning(text, tokens, engine, anchor, scale_mode, plain)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
         return plain

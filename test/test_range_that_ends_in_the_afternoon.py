@@ -1,0 +1,73 @@
+"""An afternoon word behind "9 to 5" is of the 5: the range starts at 09:00.
+
+Beside an hour word the start took the afternoon too, and read as 21:00.
+Anchor Monday 1 June 2026; 5 June is the Friday.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_timespan
+
+ANCHORS = [(9, 0), (14, 0), (22, 0), (22, 30)]
+AFTERNOON = {
+    "nl": "van {} tot {} uur 's middags",
+    "fy": "fan {} oant {} oere middeis",
+    "ru": "с {} до {} часов дня",
+    "cs": "od {} do {} hodin odpoledne",
+    "sk": "od {} do {} hodín popoludní",
+    "bg": "от {} до {} часа следобед",
+}
+
+
+def _june(day, hour, minute=0):
+    return datetime(2026, 6, day, hour, minute)
+
+
+def _read(lang, text, clock):
+    got = extract_timespan(text, lang, _june(1, *clock))
+    return got.span.start_datetime, got.span.end_datetime, got.remainder
+
+
+@pytest.mark.parametrize("clock", ANCHORS)
+@pytest.mark.parametrize("start,end", [(9, 5), (8, 4), (10, 2), (11, 1), (7, 6)])
+@pytest.mark.parametrize("lang", AFTERNOON)
+def test_the_start_is_in_the_morning(lang, start, end, clock):
+    day = 1 if clock == (9, 0) and start >= 9 else 2
+    assert _read(lang, AFTERNOON[lang].format(start, end), clock) == (
+        _june(day, start), _june(day, end + 12, 1), "")
+
+
+@pytest.mark.parametrize("clock", ANCHORS)
+@pytest.mark.parametrize("lang,text,rest", [
+    ("nl", "vrijdag van 9 tot 5 uur 's middags", ""),
+    ("nl", "van 9 tot 5 uur 's middags op vrijdag", ""),
+    ("ru", "в пятницу с 9 до 5 часов дня", ""),
+    ("cs", "v pátek od 9 do 5 hodin odpoledne", ""),
+    ("bg", "в петък от 9 до 5 часа следобед", ""),
+])
+
+def test_on_a_named_day(lang, text, rest, clock):
+    assert _read(lang, text, clock) == (_june(5, 9), _june(5, 17, 1), rest)
+
+
+@pytest.mark.parametrize("clock", ANCHORS)
+@pytest.mark.parametrize("lang,text", [
+    ("nl", "morgen tussen 9 en 2 uur 's middags"),
+    ("nl", "morgen van 9 tot 2 uur 's middags"),
+    ("fr", "demain de 9 à 2 heures de l'après-midi"),
+    ("ca", "demà de 9 a 2 hores de la tarda"),
+])
+def test_one_hour_word_for_both_hours(lang, text, clock):
+    assert _read(lang, text, clock) == (_june(2, 9), _june(2, 14, 1), "")
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    # an evening or a night word, or a start with its own half of the day
+    ("nl", "van 9 tot 1 uur 's nachts", _june(1, 21), _june(2, 1, 1)),
+    ("nl", "van 9 uur 's avonds tot 5 uur 's middags", _june(1, 21), _june(2, 17, 1)),
+    ("nl", "van 1 tot 5 uur 's middags", _june(1, 13), _june(1, 17, 1)),
+    ("ru", "с 9 вечера до 5 часов дня", _june(1, 21), _june(2, 17, 1)),
+])
+def test_what_stays(lang, text, start, end):
+    assert _read(lang, text, (9, 0)) == (start, end, "")
