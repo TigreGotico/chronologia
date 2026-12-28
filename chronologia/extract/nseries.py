@@ -51,8 +51,10 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, extract_timespan)
-from chronologia.extract.vetoes import (_exclusion_governing_veto,
+from chronologia.extract.vetoes import (_bare_part_of_day_veto,
+                                        _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
+                                        ends_clock_range,
                                         _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto)
@@ -1129,7 +1131,10 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         return (crosses_a_count(match)
                 or _refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
-                or _month_noun_veto(tokens, match, spec))
+                or _month_noun_veto(tokens, match, spec)
+                or _bare_part_of_day_veto(
+                    tokens, match, spec,
+                    ends_clock_range(tokens, match.span[0], spec)))
 
     scored = list(score_candidates(
         engine.matcher.match(tokens, veto, _reason_flag(tokens, spec)),
@@ -2182,7 +2187,9 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed for i in range(*m.span))
-         and not _counts_no_hour(ctx, *m.span)),
+         and not _counts_no_hour(ctx, *m.span)
+         # ru "каждую неделю по 2 дня" is two days each week
+         and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:
         return None, consumed

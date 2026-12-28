@@ -42,7 +42,7 @@ from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
                                          _connector_span,
                                          alarm_marker_span, follows_place_noun,
-                                         is_date_part,
+                                         is_date_part, ranks_day,
                                          is_alarm_bare_range,
                                          joins_no_hours,
                                          week_idiom_state)
@@ -82,6 +82,7 @@ from chronologia.extract.vetoes import (
     _marks,
     _refused,
     _sentence_boundary_between,
+    counts_days,
     part_of_day_clock,
     persistive_until_today)
 
@@ -580,8 +581,12 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k and p + k < n:                       # word connector, right non-empty
             if not _ntolast_interior(tokens, p, k, spec, text):
                 return p, k
-        if _dash_between(tokens, p, text):        # dash gap, right is tokens[p:]
-            return p, 0
+        # ru "2-3 дня" is two or three days
+        if _dash_between(tokens, p, text) and not (
+                spec.counted_meridiems and p + 1 < n
+                and tokens[p + 1].text in spec.meridiems
+                and tokens[p - 1].text not in spec.meridiems):
+            return p, 0                           # right is tokens[p:]
     return None
 
 
@@ -1070,9 +1075,12 @@ def _second_range(text, tokens, engine, anchor):
                if (k := _match_conn_at(tokens, j, leads))]
     front = None
     for j, k in openers[1:]:
-        numbers = _cardinals_folded(tokens[j + k:j + k + 3], spec, text)
+        numbers = _cardinals_folded(tokens[j + k:j + k + 4], spec, text)
+        # "в пятницу с 10 утра до 18:00"
+        joint = 2 if (len(numbers) > 1
+                      and numbers[1].text in spec.meridiems) else 1
         if not (numbers and numbers[0].is_number
-                and _match_conn_at(numbers, 1, joints)):
+                and _match_conn_at(numbers, joint, joints)):
             continue
         if front is None:
             front = _day_before_range(text, tokens[:openers[0][0]], engine,
@@ -1760,6 +1768,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         # and a date at one of them or both.  An hour with no day stays bare.
         left, right = tokens[lead_at + lead:p], tokens[p + k:]
         led = lead and _with_hour_lead(tokens[lead_at + lead - 1], left, spec)
+        hours = spec.connectors.get("oclock", ())
+        if lead and led != left and left[-1].text in hours:
+            # pt "das 22 horas às 6 da manhã", "das 9 horas às 17 horas"
+            if any(t.text in hours for t in right):
+                right = _with_hour_lead(tokens[p + k - 1], right, spec)
+            return led, right
         if (not lead or led == left
                 or any(t.text in spec.hour_leads for t in left + right)
                 or not any(ep and names_date(side, ep[5], ep[0])
@@ -2082,6 +2096,20 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         return (start is not None
                 and start[4][0] > tokens[at + k].char_start)
 
+    def end_is_days(at, left_tok, p, k, right_tok):
+        """Whether an end counts days: "3 дня до пятницы"."""
+        if not spec.counted_meridiems:
+            return False
+        left = tokens[:at] + fold_tokens(tuple(left_tok), spec, text)
+        right = fold_tokens(tuple(right_tok), spec, text)
+        # "с понедельника по 3 дня" is three days each
+        known = left if k == 0 or tokens[p].text in {
+            *spec.connectors.get("until", ()), *spec.connectors.get("and", ())
+        } else ()
+        # "от 3 дня рождения до пятницы"
+        return (counts_days(left, at, spec, (), right)
+                or counts_days(right, 0, spec, known, ()))
+
     # -- from A to B -------------------------------------------------------
     at_from = _lead_at(tokens, from_surf, spec)
     at_between = _lead_at(tokens, between_surf, spec)
@@ -2128,6 +2156,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         conn_words = " ".join(t.text for t in tokens[p:p + k]).lower()
         if (led or (left_words not in fraction_words
                     and conn_words not in lead_required)) \
+                and not end_is_days(lead_at + lead, left_tok, p, k,
+                                    right_tok) \
                 and not is_alarm_bare_range(left_tok, spec):
             prefix = render_remainder(text, list(tokens[:lead_at])) \
                 if lead else ""
@@ -2237,6 +2267,19 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                 and t.text not in spec.units for t in gap)
                         and _is_sub_day(got[4].span)):
                     got = None
+            # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":
+            # the noun makes the number behind it an hour and no part of a
+            # date.  In "do godziny 17 w niedzielę" the date is the Sunday
+            if got is not None and any(
+                    words and spec.units.get(words[-1].text) == "hour"
+                    and bound is not None and not _is_sub_day(bound.span)
+                    and any(lo <= number.char_start < hi
+                            for lo, hi in bound.pieces)
+                    for words, number, bound in (
+                        (tokens[lead_at:lead_at + lead],
+                         tokens[lead_at + lead], got[3]),
+                        (tokens[p:p + k], tokens[p + k], got[4]))):
+                got = None
             if got is not None and not after_daypart(lead_at, left_tok,
                                                      right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
@@ -2613,7 +2656,7 @@ def _meridiem_surfaces(spec, bare):
     night phrase gives way: hr "od 9 do 5" ends "popodne".  A pair with nothing
     but a day beside it is no count (:func:`_is_lone_pair`)."""
     nights = (spec.connectors.get("night_phrase", ()) if bare
-              else spec.night_meridiems)
+              else spec.night_meridiems | spec.am_night_meridiems)
 
     def pick(offset):
         forms = sorted((s for s, off in spec.meridiems.items() if off == offset),
@@ -2710,6 +2753,9 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
     if pos is not None and _numeral_is_free(text, sub, engine, anchor, pos):
         am, pm = _meridiem_surfaces(spec, bare and not lone)
         order = [s for s in (borrow, am, pm) if s is not None]
+        # ru "громкость с 10 до 20" and "с 5 друзьями до 6 вечера" have no hour
+        if spec.counted_meridiems and (bare or pos + 1 < len(sub)):
+            order = []
         hour = int(sub[pos].value) % 12
         seen = set()
         for surf in order:
@@ -2747,12 +2793,13 @@ def _cardinals_folded(sub, spec, text):
 
     The range slices come from the pre-fold stream.  A slice whose fold makes
     an ordinal ("fifth") stays as it is: an ordinal is no hour, except before
-    a night phrase (sk "druhej v noci").
+    a night phrase (sk "druhej v noci") and in the form of the hour (uk
+    "шостої").
     """
     folded = fold_tokens(tuple(sub), spec, text)
     nights = spec.connectors.get("night_phrase", ())
     behind = [t.text for t in folded[1:]] + [""]
-    return tuple(sub) if any(t.ordinal and word not in nights
+    return tuple(sub) if any(ranks_day(t, spec) and word not in nights
                              for t, word in zip(folded, behind)) else folded
 
 
@@ -2976,8 +3023,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # :func:`extract_duration`.  A genuine clock range never carries a duration
     # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
     # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
+    # ru "с 10 до 12 дня" is 12:00, because "to 12 days" has "дней".
     units = ((set(spec.units) | set(spec.singular_units))
-             - spec.connectors.get("minute_noun", frozenset()))
+             - spec.connectors.get("minute_noun", frozenset())
+             - (set(spec.meridiems) if spec.counted_meridiems else set()))
     # The hour word before the number opens a clock: it "dalle ore 9".
     hours = spec.connectors.get("oclock", ())
     for side in (left_tok, right_tok):
@@ -3172,7 +3221,7 @@ def _bare_numeral(text, sub, engine, anchor):
     return None
 
 
-def _shared_context(bare, donor):
+def _shared_context(bare, donor, spec):
     """``donor``'s slice with its numeral swapped for the ``bare`` endpoint's.
 
     Naming the month once for a pair of days is the *default* written form of
@@ -3202,10 +3251,16 @@ def _shared_context(bare, donor):
     lent tokens are synthesised without a character extent, because they belong
     to the *other* endpoint's stretch of the utterance and must never be billed
     to this one's remainder.
+
+    A part of the day that is also a counted noun lends nothing: ru "с 5
+    друзьями до 6 вечера" has no "5 вечера".
     """
     days = [i for i, t in enumerate(donor)
             if t.is_number and t.value is not None and t.value < 100]
     if len(days) != 1 or len(donor) < 2:
+        return None
+    if spec.counted_meridiems and any(t.text in spec.meridiems
+                                      for t in donor[days[0] + 1:days[0] + 2]):
         return None
     # a word donor token (the month, its "de"/"of" glue) is re-synthesised from
     # its text so it re-folds cleanly; a *number* donor token -- the trailing
@@ -3450,13 +3505,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     shared_left = shared_right = False
     if bare_left is not None and bare_right is None \
             and not _labelled_day_keeps_own(left_tok, right_tok, right, spec):
-        shared = _shared_context(bare_left, right_tok)
+        shared = _shared_context(bare_left, right_tok, spec)
         if shared is not None:
             left = borrowed(shared, left_tok) or left
             shared_left = True
     elif bare_right is not None and bare_left is None \
             and not _labelled_day_keeps_own(right_tok, left_tok, left, spec):
-        shared = _shared_context(bare_right, left_tok)
+        shared = _shared_context(bare_right, left_tok, spec)
         if shared is not None:
             right = borrowed(shared, right_tok) or right
             shared_right = True
@@ -4552,6 +4607,11 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
             return None
         if (k < n and build is until_span
                 and persistive_until_today(tokens, k, spec)):
+            return None
+        # "до 3 дня" with no start is three days
+        if spec.counted_meridiems and k < n and counts_days(
+                tuple(tokens[:k]) + fold_tokens(tuple(tokens[k:]), spec, text),
+                k, spec, (), ()):
             return None
         ep = (since_endpoint if build is since_span else endpoint)(tokens[k:])
         if clause_break(ep, tokens[k:]):
