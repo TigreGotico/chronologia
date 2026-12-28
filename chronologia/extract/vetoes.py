@@ -211,6 +211,8 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
     from chronologia.extract.timespan import extract_timespan
     ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
+    places = {w for key in ("in", "at", "on", "during")
+              for w in engine.spec.connectors.get(key, ())}
     starts = None
     for i in range(len(tokens) - 1):
         if not (tokens[i].index not in consumed and tokens[i].is_number):
@@ -252,10 +254,13 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         cs = tokens[i].char_start
         ce = None
         surface = text[tokens[i].char_start:tokens[i].char_end].lower()
-        dated = not (counted or day_winner)
+        listed = surface in ordinal_things
+        dated = not (counted or day_winner and (
+            listed or tokens[j].text not in places))
         parts = set(engine.spec.months)
-        if surface not in ordinal_things:
-            parts |= engine.spec.units.keys() | engine.spec.singular_units.keys()
+        if not listed:
+            parts |= (engine.spec.units.keys() | engine.spec.singular_units.keys()
+                      | engine.spec.meridiems.keys() | engine.spec.dayparts.keys())
         for t in tokens[i:]:
             if t.index in consumed or t.char_start is None:
                 break
@@ -263,10 +268,12 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             if t.index > tokens[j].index:
                 dated = dated or t.is_number or t.text in parts
         # A counted offset takes no day of a month, and neither does a named
-        # day or a weekday, so only a fragment that names a month, a unit or a
-        # number is a lost day: "dentro de dos días ... el cuarto de
-        # huéspedes", ar "الجمعة بعد 5 من فضلك" (please) keep the date.  A
-        # listed ordinal can be a thing beside a unit: "o primeiro do mês".
+        # day or a weekday, so only a fragment that names a month, a unit, a
+        # part of the day or a number is a lost day or hour: "dentro de dos
+        # días ... el cuarto de huéspedes", ar "الجمعة بعد 5 من فضلك" (please)
+        # keep the date.  A listed ordinal can be a thing beside a unit: "o
+        # primeiro do mês".  cs "od tří do pěti v knihovně": "v" is also "in",
+        # and the number is an hour before a place.
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:

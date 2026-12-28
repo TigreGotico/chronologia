@@ -68,3 +68,14 @@ def test_the_day_is_read(lang, text, day, rest, anchor):
 def test_a_day_the_calendar_rejects_gives_nothing(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
     assert extract_event(text, lang, anchor) is None
+
+
+@pytest.mark.parametrize("anchor", ANCHORS, ids=lambda a: f"{a:%H}h")
+@pytest.mark.parametrize("lang, text", [
+    ("fa", "کارگاه نقاشی امروز بعدازظهر از ساعت سه تا شش در کتابخانه برگزار می‌شود."),
+    ("sk", "Workshop sa koná dnes popoludní od tretej do piatej v malej dielni."),
+    ("mt", "Il-laqgħa ffissajniha għal illum fi kwart għat-tmienja ta' filgħodu."),
+])
+def test_a_lost_hour_gives_no_whole_day(lang, text, anchor):
+    """Until the hours are read, an empty answer is better than all of today."""
+    assert extract_timespan(text, lang, anchor) is None
