@@ -1,13 +1,8 @@
 # Changelog
 
-## [0.84.46a1](https://github.com/TigreGotico/chronologia/tree/0.84.46a1) (2026-12-28)
+## [0.84.45a1](https://github.com/TigreGotico/chronologia/tree/0.84.45a1) (2026-12-28)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.44a1...0.84.46a1)
-
-**Merged pull requests:**
-
-- fix\(nl, fy\): "om 9 uur voor een uur" is at 9 for an hour [\#2318](https://github.com/TigreGotico/chronologia/pull/2318) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(nl\): read "we zijn morgen thuis" as tomorrow [\#2311](https://github.com/TigreGotico/chronologia/pull/2311) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.44a1...0.84.45a1)
 
 ## [0.84.44a1](https://github.com/TigreGotico/chronologia/tree/0.84.44a1) (2026-12-28)
 
