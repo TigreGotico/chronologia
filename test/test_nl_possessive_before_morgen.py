@@ -95,3 +95,14 @@ def test_a_pronoun_before_tomorrow_in_other_languages(text, lang):
 def test_a_pronoun_before_a_verb_and_a_season(text, lang):
     got = extract_timespan(text, lang, ANCHOR)
     assert got is not None and got.span.start.isoformat()[:10] == "2026-06-01"
+
+
+@pytest.mark.parametrize("text, lang", [
+    ("zal er om half zes in de avond zonsondergang zijn morgen", "nl"),
+    ("om half zes in de avond is het donker morgen", "nl"),
+    ("um halb sechs am Abend ist es dunkel morgen", "de"),
+])
+def test_a_day_behind_other_words_leaves_the_part_of_the_day_to_the_clock(text, lang):
+    got = extract_timespan(text, lang, ANCHOR)
+    assert (got.span.start.hour, got.span.start.minute) == (17, 30)
+    assert "avond" not in got.remainder and "Abend" not in got.remainder
