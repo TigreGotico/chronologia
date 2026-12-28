@@ -4,6 +4,8 @@ The expected values are written by hand from the sources that
 chronologia/locale/bs/spoken.json quotes: 'petog maja', 'dvije hiljade dvadeset i
 četvrte godine', 'jedan i petnaest', 'pola dva', 'petnaest do dva'.
 """
+from datetime import date
+
 import pytest
 
 from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_duration,
@@ -73,6 +75,8 @@ def test_the_comma_after_the_weekday_of_a_standalone_date():
     (18, 0, "osamnaest sati"),
     (21, 0, "dvadeset jedan sat"),
     (22, 0, "dvadeset dva sata"),
+    (0, 0, "nula sati"),
+    (0, 5, "nula i pet"),
     (1, 15, "jedan i petnaest"),
     (14, 30, "četrnaest i trideset"),
     (10, 5, "deset i pet"),
@@ -113,10 +117,27 @@ def test_day_period(hour, minute, expected):
     assert spoken_time("bs", hour, minute, clock="12h", period=True) == expected
 
 
+@pytest.mark.parametrize("hour,minute,expected", [
+    (0, 1, "nula i jedna minuta"),
+    (9, 21, "devet i dvadeset jedna minuta"),
+    (14, 1, "četrnaest i jedna minuta"),
+    (14, 22, "četrnaest i dvadeset dvije minute"),
+    (14, 11, "četrnaest i jedanaest"),
+    (14, 12, "četrnaest i dvanaest"),
+])
+def test_a_minute_with_a_gender_keeps_its_noun(hour, minute, expected):
+    assert spoken_time("bs", hour, minute) == expected
+
+
+@pytest.mark.parametrize("hour,minute,expected", [
+    (14, 41, "dva i četrdeset jedna minuta"),
+    (12, 52, "dvanaest i pedeset dvije minute"),
+])
+def test_a_phrase_minute_with_a_gender_keeps_its_noun(hour, minute, expected):
+    assert spoken_time("bs", hour, minute, clock="12h", style="phrase") == expected
+
+
 @pytest.mark.parametrize("hour,minute,options", [
-    (0, 0, {}), (0, 15, {}), (14, 1, {}), (14, 22, {}),
-    (2, 41, dict(clock="12h", style="phrase")),
-    (12, 52, dict(clock="12h", style="phrase")),
     (8, 5, dict(style="units")),
 ])
 def test_a_time_with_no_source_is_refused(hour, minute, options):
@@ -135,3 +156,8 @@ def test_a_time_with_no_source_is_refused(hour, minute, options):
 ])
 def test_duration(seconds, expected):
     assert spoken_duration("bs", seconds) == expected
+
+
+@pytest.mark.parametrize("day,expected", [(27, "jučer"), (28, "danas"), (29, "sutra")])
+def test_the_days_around_now(day, expected):
+    assert spoken_date("bs", day=day, month=12, year=2026, now=date(2026, 12, 28)) == expected

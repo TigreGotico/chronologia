@@ -427,12 +427,16 @@ def spoken_date_time(tag: str, hour: int, minute: int = 0, *,
 def _day_word(language: str, day: Optional[int], month: Optional[int],
               year: Optional[int], now: Optional[Date]) -> Optional[str]:
     """The word for the day before, of or after ``now``: the first surface of
-    the reader's ``named_day_<away>.voc``, which is the standard form."""
+    the reader's ``named_day_<away>.voc``, which is the standard form, or
+    ``near_days`` in a language with no reader."""
     if now is None or None in (day, month, year):
         return None
     away = (Date(year, month, day) - Date(now.year, now.month, now.day)).days
     if away not in (-1, 0, 1):
         return None
+    rules = _rules_for(language)
+    if rules and "near_days" in rules:
+        return rules["near_days"][away + 1]
     path = os.path.join(_LOCALE_DIR, language, f"named_day_{away}.voc")
     with open(path, encoding="utf-8") as fh:
         return next(line.strip() for line in fh

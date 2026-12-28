@@ -659,13 +659,14 @@ print(spoken_time("hr", 22, 16, clock="12h", period=True))                   # d
 
 ## Bosnian
 
-A Bosnian date reads the genitive ordinal of the day, the genitive month, and the genitive feminine ordinal of the year with `godine`. Only the last word of a number is declined. The year alone is the nominative ordinal with no noun. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45. The writer raises `UnsupportedForm` for three groups of times that no source reads: the hour 0 in the digits style, the minutes that end in 1 or 2, except 11 and 12, and the units style.
+A Bosnian date reads the genitive ordinal of the day, the genitive month, and the genitive feminine ordinal of the year with `godine`. Only the last word of a number is declined. The year alone is the nominative ordinal with no noun. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45. The minutes that end in 1 or 2, except 11 and 12, take the noun `minuta` or `minute`. The hour 0 reads `nula`. The writer raises `UnsupportedForm` for the units style, which no source reads.
 
 ```python
 print(spoken_date("bs", day=5, month=5, year=1990))                          # petog maja hiljadu devetsto devedesete godine
 print(spoken_year("bs", 2026))                                               # dvije hiljade dvadeset šesta
 print(spoken_time("bs", 22, 0))                                              # dvadeset dva sata
 print(spoken_time("bs", 14, 15))                                             # četrnaest i petnaest
+print(spoken_time("bs", 9, 22))                                              # devet i dvadeset dvije minute
 print(spoken_time("bs", 2, 30, clock="12h", style="phrase"))                 # pola tri
 print(spoken_time("bs", 8, 45, clock="12h", style="phrase"))                 # petnaest do devet
 print(spoken_time("bs", 20, 0, clock="12h", period=True))                    # osam sati navečer
@@ -975,6 +976,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | Key | Effect |
 | :--- | :--- |
 | `date_order` | The order of the date fields, a list of `day`, `month` and `year`. The default is `day`, `month`, `year`. English en-US says `May first twenty twenty-six`. |
+| `near_days` | The words for yesterday, today and tomorrow, for a language with no reader. The other languages take them from `named_day_-1.voc`, `named_day_0.voc` and `named_day_1.voc`. |
 | `day_words` | A map from a day number to the word that the writer says for that day: Romanian says `întâi` for day 1. |
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
 | `year_era` | The reading of a year with its era: `bc` is a template in which `{year}` is the year (Turkish `milattan önce {year}`). Without this key, `era` raises `UnsupportedForm`. |
