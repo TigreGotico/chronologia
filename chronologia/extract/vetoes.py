@@ -1766,7 +1766,9 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
     word = tokens[k].text
     return not (word in spec.weekdays or word in spec.named_days
                 or word in spec.dayparts
-                or tokens[k - 1].text in every and spec.units.get(word) == "day"
+                or tokens[k - 1].text in every and (
+                    spec.units.get(word) == "day"
+                    or word in spec.connectors.get("business", ()))
                 or word in spec.connectors.get("oclock", ())
                 or tokens[k].is_number and k + 1 < len(tokens)
                 and tokens[k + 1].text in spec.months)

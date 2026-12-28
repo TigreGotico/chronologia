@@ -2183,6 +2183,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed for i in range(*m.span))
+         and not _minute_noun_veto(tokens, m, ctx.spec)
          and not _counts_no_hour(ctx, *m.span)),
         key=lambda m: m.span[0])
     if matches and rec.byhour:

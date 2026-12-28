@@ -112,10 +112,43 @@ def test_over_with_a_subject_is_no_hour():
     assert got.span.start_datetime == at(1, 14, 40)
 
 
-@pytest.mark.parametrize("text", ["elke dag om 5 minuten voor 8", "5 minuten voor 8 elke dag"])
-def test_a_rule(text):
+WORKDAYS = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
+
+
+@pytest.mark.parametrize("text, expected, remainder", [
+    ("elke dag om 5 minuten voor 8", "FREQ=DAILY;BYHOUR=7;BYMINUTE=55", ""),
+    ("5 minuten voor 8 elke dag", "FREQ=DAILY;BYHOUR=7;BYMINUTE=55", ""),
+    ("elke dag tien minuten voor negen", "FREQ=DAILY;BYHOUR=8;BYMINUTE=50", ""),
+    ("tien minuten voor negen iedere werkdag",
+     WORKDAYS + ";BYHOUR=8;BYMINUTE=50", ""),
+    # a length has no hour
+    ("elke dag 10 minuten voor een wandeling", "FREQ=DAILY",
+     "10 minuten voor een wandeling"),
+    ("dagelijks tien minuten voor een meditatie", "FREQ=DAILY",
+     "tien minuten voor een meditatie"),
+    ("elke dag vijf minuten voor een pauze", "FREQ=DAILY", "vijf minuten voor een pauze"),
+    ("elke vrijdag tien minuten voor een gesprek", "FREQ=WEEKLY;BYDAY=FR",
+     "tien minuten voor een gesprek"),
+    ("elke maandag 15 minuten voor een overleg", "FREQ=WEEKLY;BYDAY=MO",
+     "15 minuten voor een overleg"),
+    ("elke dag 10 minuten voor 3 oefeningen", "FREQ=DAILY", "10 minuten voor 3 oefeningen"),
+    ("elke dag tien minuten over een onderwerp praten", "FREQ=DAILY",
+     "tien minuten over een onderwerp praten"),
+    ("elke dag om 9 uur tien minuten voor een wandeling", "FREQ=DAILY;BYHOUR=9",
+     "tien minuten voor een wandeling"),
+])
+def test_a_rule(text, expected, remainder):
     rule, rest = extract_recurrence(text, "nl", ANCHOR)
-    assert (rule.to_string(), rest) == ("FREQ=DAILY;BYHOUR=7;BYMINUTE=55", "")
+    assert (rule.to_string(), rest) == (expected, remainder)
+
+
+@pytest.mark.parametrize("text, hour", [
+    ("elke dag 10 minuten voor een wandeling", None),
+    ("elke dag om 9 uur tien minuten voor een wandeling", 9),
+])
+def test_a_length_in_an_event_that_recurs(text, hour):
+    event = extract_event(text, "nl", ANCHOR)
+    assert (event.recurrence.byhour or (None,))[0] == hour
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
