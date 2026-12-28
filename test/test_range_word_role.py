@@ -121,9 +121,9 @@ def test_two_weekdays_that_no_date_reads_join_as_a_set_in_a_rule(lang, text, rul
     ("en", "every day from monday until before christmas",
      "FREQ=DAILY;UNTIL=20261225T000000", "from monday"),
     ("en", "every monday from 9am until 5 december",
-     "FREQ=WEEKLY;UNTIL=20261205T000000;BYDAY=MO;BYHOUR=9", "from"),
+     "FREQ=WEEKLY;UNTIL=20261205T090000;BYDAY=MO;BYHOUR=9", "from"),
     ("de", "jeden Tag von 9 Uhr bis 5. Dezember",
-     "FREQ=DAILY;UNTIL=20261205T000000;BYHOUR=9", "von"),
+     "FREQ=DAILY;UNTIL=20261205T090000;BYHOUR=9", "von"),
 ])
 def test_the_words_of_the_rule_stay_out_of_the_range(lang, text, rule, remainder):
     assert recurrence(lang, text) == (rule, remainder)
