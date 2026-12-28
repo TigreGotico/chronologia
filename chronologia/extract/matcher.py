@@ -2121,7 +2121,7 @@ class ConstructionMatcher:
     def _flag_counted_hours(self, tokens: Tuple[Token, ...],
                             cands: List[MatchCandidate]) -> List[MatchCandidate]:
         """Mark each bare-hour clock whose number counts the next noun."""
-        prepositions, nouns = self.spec.at_counts, self.spec.counted_noun
+        nouns = self.spec.counted_noun
         aux = self.spec.connectors.get("participle_aux", frozenset())
         lengths = (self.spec.connectors.get("in", frozenset())
                    | self.spec.connectors.get("during", frozenset()))
@@ -2148,13 +2148,19 @@ class ConstructionMatcher:
                     and not tokens[end - 1].raw.endswith(".")
                     and self._counted_noun_follows(tokens, match, nouns)
                     and (_connector_span("alarm_at", tokens, start, self.spec)
-                         or any(t.text in prepositions for t in
-                                tokens[max(0, start - 1):
-                                       match.slots["HOUR"].index]))):
+                         or self._opens_a_count(
+                             tokens[max(0, start - 1):
+                                    match.slots["HOUR"].index]))):
                 cand = MatchCandidate(replace(match, doubt=True),
                                       cand.precedence)
             flagged.append(cand)
         return flagged
+
+    def _opens_a_count(self, before: Tuple[Token, ...]) -> bool:
+        """Whether a preposition in ``before``, the words in front of a number,
+        opens a count.  In sq "në orën 10" the hour word makes it a clock."""
+        return (any(t.text in self.spec.at_counts for t in before)
+                and all(self.spec.units.get(t.text) != "hour" for t in before))
 
     def _counted_noun_follows(self, tokens: Tuple[Token, ...], match: Match,
                               nouns: FrozenSet[str]) -> bool:
