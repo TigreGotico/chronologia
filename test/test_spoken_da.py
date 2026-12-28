@@ -67,9 +67,9 @@ def test_dates(fields, expected):
     (2026, "to tusind og seksogtyve"), (2000, "to tusind"),
     (1999, "nitten hundrede og nioghalvfems"),
     (1914, "nitten hundrede og fjorten"), (1900, "nitten hundrede"),
-    (1901, "nitten hundrede og en"), (1100, "elleve hundrede"),
+    (1901, "nitten hundrede og et"), (2001, "to tusind og et"), (1100, "elleve hundrede"),
     (1066, "tusind og seksogtres"), (1000, "tusind"), (72, "tooghalvfjerds"),
-    (1, "en")])
+    (21, "enogtyve"), (1, "et")])
 def test_years(year, expected):
     assert spoken_year("da-DK", year) == expected
 

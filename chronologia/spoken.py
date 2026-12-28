@@ -338,7 +338,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         if str(day) in rules.get("day_words", {}):
             fields["day"] = rules["day_words"][str(day)]
         elif day_case is None:
-            fields["day"] = _number(day, base, rules["year_gender"], form)
+            # da: "anden maj" beside the neuter year "to tusind og et"
+            gender = rules.get("day_gender", rules["year_gender"])
+            fields["day"] = _number(day, base, gender, form)
             if "day_endings" in rules:
                 # sk declines the ten too: "dvadsiateho prvého"
                 parts = fields["day"].split() \
