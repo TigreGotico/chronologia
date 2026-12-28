@@ -1,0 +1,32 @@
+# Counted nouns in a form that is only singular. Behind an hour, a one before them is a
+# count ("at eight one injection"), and a higher number is the minutes ("at eight five
+# injection"). "Person" is also in marker_counted_noun.voc.
+# Source: the English Noun entry of each word on https://en.wiktionary.org/wiki/<word>.
+tablet
+pill
+capsule
+caplet
+lozenge
+drop
+spoon
+spoonful
+teaspoon
+teaspoonful
+tablespoon
+tablespoonful
+puff
+spray
+injection
+shot
+unit
+sachet
+dose
+ampoule
+suppository
+patch
+milligram
+milliliter
+millilitre
+microgram
+gram
+person
