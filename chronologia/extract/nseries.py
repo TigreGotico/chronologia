@@ -50,6 +50,7 @@ from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
                                           _reason_flag, extract_timespan)
 from chronologia.extract.vetoes import (_exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
+                                        _holiday_cues,
                                         _refused,
                                         _refused_reason_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
@@ -1139,6 +1140,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         lambda start, end: extract_timespan(text[start:end], lang, anchor,
                                             scale=scale, refuse=refuse))
 
+    cues = set().union(*_holiday_cues(engine.spec)[:2])
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
         if len(cluster) == 1:
@@ -1152,6 +1154,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         lo_tok = min(m.span[0] for m, _ in cluster)
         hi_tok = max(m.span[1] for m, _ in cluster)
         start_char = tokens[lo_tok].char_start
+        if (lo_tok and not tokens[lo_tok].break_before
+                and any(id(m) in moved for m, _ in cluster)
+                and tokens[lo_tok - 1].text in cues):
+            # the preposition makes the holiday a date: fr "à noël deux jours avant à midi"
+            start_char = tokens[lo_tok - 1].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
         if ci in days_with_clock:
             out.append(((lo_tok, hi_tok), days_with_clock[ci], conf))

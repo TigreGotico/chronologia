@@ -149,8 +149,17 @@ def test_a_length_stops_at_the_end_of_its_clause(lang, text, expected, hour):
     ("en", "i arrive friday 2 days before the wedding", date(2026, 6, 5)),
     ("de", "ich komme am freitag 2 tage vor der hochzeit", date(2026, 6, 5)),
     ("es", "llego el viernes 2 días antes de la boda", date(2026, 6, 5)),
+    ("es", "llego el viernes 2 días antes de mi boda", date(2026, 6, 5)),
+    ("pt", "chego na sexta 2 dias antes da reunião", date(2026, 6, 5)),
+    ("fr", "j'arrive vendredi 2 jours avant la fête", date(2026, 6, 5)),
+    ("it", "arrivo venerdì 2 giorni prima del matrimonio", date(2026, 6, 5)),
+    ("en", "i arrive friday half an hour before 5 pm", date(2026, 6, 5)),
+    # a length in front of the date, and "for" behind a comma
+    ("nb", "hun fyller nitti år den 13. juli, så vi samles for å feire",
+     date(2026, 7, 13)),
     ("uk", "від понеділка за два дні до різдва", date(2026, 6, 1)),
     ("ru", "с понедельника за два дня до рождества", date(2026, 6, 1)),
+    ("ru", "приеду в пятницу за 2 дня до свадьбы", date(2026, 6, 5)),
 ])
 def test_a_length_behind_a_date(lang, text, expected, hour):
     got = [m.span.start.datetime().date() for m in mentions(text, lang, hour)]
@@ -189,23 +198,48 @@ def test_a_mark_that_opens_the_date_keeps_its_length(text, hour):
      _at(CHRISTMAS - days(2))),
     ("it", "ricordami a natale due giorni prima per comprare regali",
      _at(CHRISTMAS - days(2))),
+    ("it", "ricordami a natale due giorni prima di comprare regali",
+     _at(CHRISTMAS - days(2))),
+    ("en", "remind me for christmas two days before please",
+     _at(CHRISTMAS - days(2))),
+    ("en", "remind me for christmas two days before so i can buy gifts",
+     _at(CHRISTMAS - days(2))),
+    ("en", "remind me for christmas two days before and buy gifts",
+     _at(CHRISTMAS - days(2))),
+    ("en", "call mom on june 5, one week before that", _at(date(2026, 5, 29))),
+    ("ca", "recorda'm per nadal dos dies abans comprar regals",
+     _at(CHRISTMAS - days(2))),
     ("en", "friday two weeks after at 5 pm", _at(date(2026, 6, 19), 17)),
+    ("en", "friday two weeks after 5 pm", _at(date(2026, 6, 19), 17)),
+    ("en", "june 5 one week before 9 am", _at(date(2026, 5, 29), 9)),
+    ("en", "friday two weeks after in the evening", _at(date(2026, 6, 19), 18)),
+    ("pt", "lembra-me no natal dois dias antes às 18h",
+     _at(CHRISTMAS - days(2), 18)),
+    ("fr", "vendredi deux semaines après à 17h", _at(date(2026, 6, 19), 17)),
+    ("fr", "à noël deux jours avant le soir", _at(CHRISTMAS - days(2), 18)),
+    ("ro", "de crăciun două zile înainte la ora 18",
+     _at(CHRISTMAS - days(2), 18)),
+    # the cue of the holiday stands in front of the length
+    ("fr", "à noël deux jours avant à midi", _at(CHRISTMAS - days(2), 12)),
+    ("it", "a natale due giorni prima alle 18", _at(CHRISTMAS - days(2), 18)),
+    ("es", "recuérdame en navidad dos días antes por la mañana",
+     _at(CHRISTMAS - days(2), 6)),
     ("es", "en navidad dos días antes a las 5", _at(CHRISTMAS - days(2), 5)),
 ])
-def test_a_purpose_or_a_clock_behind_the_marker_is_no_reference(
+def test_no_noun_or_date_behind_the_marker_is_no_reference(
         lang, text, expected, hour):
     assert _both(lang, text, hour) == expected
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="https://github.com/TigreGotico/chronologia/issues/2292")
-@pytest.mark.parametrize("lang,text,expected", [
-    ("en", "call mom on june 5, one week before that", date(2026, 5, 29)),
-    ("ca", "recorda'm per nadal dos dies abans comprar regals",
-     CHRISTMAS - days(2)),
+@pytest.mark.parametrize("lang,text", [
+    ("en", "i arrive friday 2 days before my wedding"),
+    ("sv", "jag kommer på fredag 2 dagar före bröllopet"),
+    ("pl", "przyjadę w piątek 2 dni przed weselem"),
 ])
-def test_other_words_that_are_no_reference(lang, text, expected):
-    assert _both(lang, text, 9) == _at(expected)
+def test_a_noun_without_an_article_is_what_the_length_counts_from(lang, text):
+    assert _both(lang, text, 9) == _at(date(2026, 6, 5))
 
 
 def test_a_bare_unit_behind_a_date_is_its_attribute():
@@ -236,3 +270,12 @@ def test_a_length_is_counted_from_one_date(lang, text, first):
 def test_a_moved_day_joins_the_clock_that_closes_its_clause(
         text, expected, hour):
     assert _both("en", text, hour) == expected
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+def test_to_a_place_is_no_length_before(hour):
+    """Next week on Monday I take the bike to the workshop."""
+    text = "наступного тижня в понеділок я віднесу велосипед до майстерні"
+    anchor = datetime(2026, 6, 1, hour)
+    assert extract_timespan(text, "uk", anchor).span.start == datetime(2026, 6, 8)
+    assert extract_timespans(text, "uk", anchor)[0].span.start == datetime(2026, 6, 8)

@@ -495,9 +495,6 @@ class LangSpec:
     # Subordinators and relative words ("that", "que", "dat").  A clock after
     # one belongs to the subordinate clause, not to a day before it.
     subordinators: FrozenSet[str] = field(default_factory=frozenset)
-    # Words that open a purpose before a verb ("to buy eggs"): behind "two days
-    # before" they are not what the length counts from.
-    purpose_words: FrozenSet[str] = field(default_factory=frozenset)
     # pt cues of "até hoje" as "to this day": verbs after a fronted "até
     # hoje", memory verbs directly before it, and the clause words that
     # make a fronted "até hoje" a limit.

@@ -189,7 +189,6 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
 | `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
 | `clause_number_join.voc` | (optional, with `clause_clock_follow.voc` or `marker_counted_dose.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
-| `clause_purpose.voc` | (optional) the word that opens a purpose before a verb. English `to` in `on easter two days before to buy eggs`: the two days count from Easter, not from the words behind `before` |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
 | `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
 | `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. They do so only when that date is the one time in the text, with no range word and no word for "after". Italian `alle` in `il 5 giugno alle 9` |
@@ -395,6 +394,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_interval.voc` | an interval that no reader takes: Finnish `välein` in `kahden viikon välein` (every two weeks). A weekday in the same text then names no weekly rule |
 | `marker_freq_count.voc` | a count per month or year: `twice a month`, German `im Monat` in `einmal im Monat`. A weekday after it in the same clause names no weekly rule, and a weekday directly before it does not either |
 | `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
+| `marker_of_bare.voc` | the word of `marker_of.voc` that has no article in it, where `marker_article.voc` lists it too: Italian `di` in `due giorni prima di partire` |
 | `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
 | `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily |
 

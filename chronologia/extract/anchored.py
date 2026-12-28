@@ -332,7 +332,7 @@ _POSTFIX_SCAN_WINDOW = 24
 
 
 def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
-                        dir_phrases, gap) -> Optional[Pair]:
+                        dir_phrases, gap, resolved) -> Optional[Pair]:
     """Compose an offset onto ``match``/``res`` when the directional marker is
     a **postposition** trailing the reference date, as in Hungarian
     ("3 nappal <date> előtt") and Basque ("<date> baino 3 egun lehenago").
@@ -380,8 +380,9 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
                 if pre is None:
                     continue
                 lo = pre["start"]
+                # nb "fyller nitti år den 13. juli, så møtes vi for ..."
                 broken = (tokens[match.span[0]].break_before
-                          or tokens[k].break_before)
+                          or any(t.break_before for t in tokens[e:k + 1]))
             # nothing counts the hour of "happy hour friday from 5".  A bare
             # week can be a scope: cs "příští týden ve středu"
             if broken or pre["kind"] != "unit" or (
@@ -390,8 +391,12 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
             # "friday two days before the wedding": the words behind the
             # marker are what it counts from.  A bare unit is an attribute of
             # the date: fa "چهارشنبهٔ هفتهٔ بعد", Wednesday of the week after
-            if ((pre["counted"] or pre["definite"]) and not postposed
-                    and _names_reference(tokens, end, spec)):
+            if not postposed and (
+                    # ru "до" is "before" and "to", and needs a word behind it
+                    " ".join(words) in spec.connectors.get("to", ())
+                    or ((pre["counted"] or pre["definite"])
+                        and _names_reference(
+                            tokens, end, resolved, pre["unit"], spec))):
                 continue
             base = _offset_base(res.value, sign, pre["unit"])
             value = _shift(base, pre["unit"], sign * pre["qty"])
@@ -474,7 +479,8 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
             got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
                                resolved, is_clock, stops)
                    or (_try_offset_postfix(tokens, match, res, spec,
-                                           dir_phrases, gap) if is_date
+                                           dir_phrases, gap, resolved)
+                      if is_date
                       else None))
             if got is None and is_date and from_phrases:
                 got = _try_from_postposed(tokens, match, res, spec,
@@ -815,19 +821,38 @@ def _comma_before(tokens, i: int, text: str) -> bool:
     return None not in (lo, hi) and not _COMMAS.isdisjoint(text[lo:hi])
 
 
-def _names_reference(tokens, at: int, spec: LangSpec) -> bool:
+def _names_reference(tokens, at: int, resolved, unit: str,
+                     spec: LangSpec) -> bool:
     """Whether the words from ``at`` name what a length in front of them
-    counts from: "two days before | the wedding".  The end of the clause, a
-    clock ("two weeks after | at 5 pm") and a purpose ("two days before | to
-    buy eggs", ``clause_purpose.voc``) do not."""
-    if at == len(tokens) or tokens[at].break_before \
-            or tokens[at].text in spec.purpose_words:
+    counts from: another date, or a noun with its article ("friday two days
+    before | the wedding").  A clock does for hours and minutes only, a part of
+    the day does not, and no other word does: "two days before | please", "| in
+    the evening", fr "| le soir".
+    """
+    words = spec.connectors
+    articles = words.get("article", frozenset()) | words.get("indef", frozenset())
+    # it "di" is in the list of the articles, and is none
+    determiners = articles.union(
+        words.get("possessive", ()), words.get("this", ())
+        ).difference(words.get("of_bare", ()))
+    of = words.get("of", frozenset())
+    noun = at
+    while (noun < len(tokens) and not tokens[noun].break_before
+           and tokens[noun].text in determiners | of):
+        noun += 1
+    if noun == len(tokens) or tokens[noun].break_before:
         return False
-    hour = at
-    while hour < len(tokens) and tokens[hour].text in spec.connectors.get("at", ()):
-        hour += 1
-    return not (at < hour < len(tokens) and (
-        tokens[hour].is_number or tokens[hour].text in spec.clock_landmarks))
+    starts = {match.construction in DATE_CONSTRUCTIONS
+              or (unit in _SUB_DAY_UNITS and match.construction == "clock_time")
+              for match, _ in resolved
+              if match.span[0] <= noun and at < match.span[1]}
+    if starts or tokens[noun].is_number or tokens[noun].text in spec.dayparts:
+        return True in starts
+    return any(t.text in determiners
+               # an article can melt into "of": pt "antes da reunião"
+               or (t.text in of.difference(words.get("of_bare", ()))
+                   and t.text.endswith(tuple(articles)))
+               for t in tokens[at:noun])
 
 
 def apply_anchored_offset(tokens, resolved: List[Pair],
