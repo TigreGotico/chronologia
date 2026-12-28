@@ -110,11 +110,11 @@ def test_fr_place_name_dates(case):
         assert extract_timespans("J'habite rue du 14 juillet.", "fr", A13, refuse=ALL) == []
 
 
-@pytest.mark.parametrize("text,lang", [
+@pytest.mark.parametrize("text,lang", [("o mar está calmo", "pt")] + [
     pytest.param(t, lang, marks=_x(995, "extract_timespans skips the vetoes of extract_timespan"),
                  id=f"{lang}-{t}")
     for t, lang in [("the christmas spirit", "en"), ("ogni inverno", "it"),
-                    ("o mar está calmo", "pt"), ("numa manhã de inverno", "pt"),
+                    ("numa manhã de inverno", "pt"),
                     ("même en plein été", "fr"), ("one day of winter", "en")]
 ])
 def test_timespans_refuse_matches_timespan(text, lang):
