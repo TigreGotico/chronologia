@@ -1,13 +1,8 @@
 # Changelog
 
-## [0.84.50a1](https://github.com/TigreGotico/chronologia/tree/0.84.50a1) (2026-12-28)
+## [0.84.49a1](https://github.com/TigreGotico/chronologia/tree/0.84.49a1) (2026-12-28)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.48a1...0.84.50a1)
-
-**Merged pull requests:**
-
-- fix\(cs\): "led", "dub", "srp" and "lis" behind "že" are nouns [\#2312](https://github.com/TigreGotico/chronologia/pull/2312) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: extract\_timespans reads "3 fridays from now" [\#2306](https://github.com/TigreGotico/chronologia/pull/2306) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.48a1...0.84.49a1)
 
 ## [0.84.48a1](https://github.com/TigreGotico/chronologia/tree/0.84.48a1) (2026-12-28)
 
