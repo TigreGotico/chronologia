@@ -396,7 +396,8 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
                     " ".join(words) in spec.connectors.get("to", ())
                     or ((pre["counted"] or pre["definite"])
                         and _names_reference(
-                            tokens, end, resolved, pre["unit"], spec))):
+                            tokens, end, " ".join(words), resolved,
+                            pre["unit"], spec))):
                 continue
             base = _offset_base(res.value, sign, pre["unit"])
             value = _shift(base, pre["unit"], sign * pre["qty"])
@@ -821,13 +822,14 @@ def _comma_before(tokens, i: int, text: str) -> bool:
     return None not in (lo, hi) and not _COMMAS.isdisjoint(text[lo:hi])
 
 
-def _names_reference(tokens, at: int, resolved, unit: str,
+def _names_reference(tokens, at: int, marker: str, resolved, unit: str,
                      spec: LangSpec) -> bool:
-    """Whether the words from ``at`` name what a length in front of them
-    counts from: another date, or a noun with its article ("friday two days
-    before | the wedding").  A clock does for hours and minutes only, a part of
-    the day does not, and no other word does: "two days before | please", "| in
-    the evening", fr "| le soir".
+    """Whether the words from ``at``, behind ``marker``, name what a length in
+    front of them counts from: another date, or a noun with its article ("friday
+    two days before | the wedding", "| the weekend").  A clock does for hours and
+    minutes only, a part of the day does not, and no other word does: "two days
+    before | please", "| in the evening", fr "| le soir".  Es "antes" needs its
+    "de" before a noun: "dos días antes | los regalos" names none.
     """
     words = spec.connectors
     articles = words.get("article", frozenset()) | words.get("indef", frozenset())
@@ -842,12 +844,19 @@ def _names_reference(tokens, at: int, resolved, unit: str,
         noun += 1
     if noun == len(tokens) or tokens[noun].break_before:
         return False
-    starts = {match.construction in DATE_CONSTRUCTIONS
-              or (unit in _SUB_DAY_UNITS and match.construction == "clock_time")
-              for match, _ in resolved
-              if match.span[0] <= noun and at < match.span[1]}
-    if starts or tokens[noun].is_number or tokens[noun].text in spec.dayparts:
-        return True in starts
+    behind = [(match, res.value.end - res.value.start)
+              for match, res in resolved
+              if match.span[0] <= noun and at < match.span[1]]
+    if any(match.construction in DATE_CONSTRUCTIONS
+           or (unit in _SUB_DAY_UNITS and match.construction == "clock_time")
+           for match, _ in behind):
+        return True
+    if (tokens[noun].text in spec.dayparts
+            or any(isinstance(width, timedelta) and width < timedelta(days=1)
+                   for _, width in behind)
+            or (marker in words.get("needs_of", ())
+                and tokens[at].text not in of)):
+        return False
     return any(t.text in determiners
                # an article can melt into "of": pt "antes da reunião"
                or (t.text in of.difference(words.get("of_bare", ()))

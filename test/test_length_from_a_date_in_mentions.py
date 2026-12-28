@@ -279,3 +279,99 @@ def test_to_a_place_is_no_length_before(hour):
     anchor = datetime(2026, 6, 1, hour)
     assert extract_timespan(text, "uk", anchor).span.start == datetime(2026, 6, 8)
     assert extract_timespans(text, "uk", anchor)[0].span.start == datetime(2026, 6, 8)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("es", "recuérdame en navidad dos días antes los regalos",
+     CHRISTMAS - days(2)),
+    ("es", "recuérdame en navidad dos días antes la compra",
+     CHRISTMAS - days(2)),
+    ("es", "recuérdame en navidad dos días antes el pavo",
+     CHRISTMAS - days(2)),
+    ("es", "recuérdame el viernes dos semanas después la factura",
+     date(2026, 6, 19)),
+    ("es", "recuérdame el 5 de junio una semana antes mi cita",
+     date(2026, 5, 29)),
+    ("pt", "lembra-me no natal dois dias antes as prendas",
+     CHRISTMAS - days(2)),
+    ("pt", "lembra-me no natal dois dias antes o bacalhau",
+     CHRISTMAS - days(2)),
+    ("pt", "lembra-me no natal dois dias antes a comprar prendas",
+     CHRISTMAS - days(2)),
+    ("pt", "lembra-me sexta duas semanas depois a fatura", date(2026, 6, 19)),
+    ("it", "ricordami a natale due giorni prima i regali",
+     CHRISTMAS - days(2)),
+    ("it", "ricordami a natale due giorni prima il regalo per mamma",
+     CHRISTMAS - days(2)),
+    ("it", "ricordami a natale due giorni prima l'ordine",
+     CHRISTMAS - days(2)),
+    ("it", "ricordami a natale due giorni prima una cosa",
+     CHRISTMAS - days(2)),
+    ("ca", "recorda'm per nadal dos dies abans els regals",
+     CHRISTMAS - days(2)),
+    ("ca", "recorda'm divendres dues setmanes després la factura",
+     date(2026, 6, 19)),
+    ("gl", "lémbrame o venres dúas semanas despois a factura",
+     date(2026, 6, 19)),
+])
+def test_an_article_behind_a_marker_that_needs_of_opens_the_thing_to_remember(
+        lang, text, expected, hour):
+    assert _both(lang, text, hour) == _at(expected)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "i arrive on friday 2 days before the weekend", date(2026, 6, 5)),
+    ("en", "i arrive on friday 2 days before the end of the month",
+     date(2026, 6, 5)),
+    ("en", "the invoice is due june 30, two days before the end of the quarter",
+     date(2026, 6, 30)),
+    ("en", "we meet on friday two days after the first meeting",
+     date(2026, 6, 5)),
+    ("en", "we meet on friday two days after the second meeting",
+     date(2026, 6, 5)),
+    ("en", "the wedding is june 5, two days before the 7th", date(2026, 6, 5)),
+    ("fr", "j'arrive vendredi deux jours avant le week-end", date(2026, 6, 5)),
+    ("fr", "j'arrive vendredi deux jours avant la fin du mois",
+     date(2026, 6, 5)),
+    ("fr", "j'arrive vendredi deux jours avant le 7", date(2026, 6, 5)),
+    ("pt", "chego na sexta dois dias antes do fim de semana",
+     date(2026, 6, 5)),
+    ("pt", "chego na sexta dois dias antes do fim do mês", date(2026, 6, 5)),
+    ("es", "llego el viernes dos días antes del fin de semana",
+     date(2026, 6, 5)),
+    ("es", "llego el viernes dos días antes del 7", date(2026, 6, 5)),
+    ("it", "arrivo venerdì due giorni prima del fine settimana",
+     date(2026, 6, 5)),
+    ("it", "arrivo venerdì due giorni prima della fine del mese",
+     date(2026, 6, 5)),
+    ("it", "arrivo venerdì due giorni prima del 7", date(2026, 6, 5)),
+    ("it", "arrivo venerdì due giorni dopo la riunione", date(2026, 6, 5)),
+    ("pt", "chego na sexta dois dias após a reunião", date(2026, 6, 5)),
+    ("ca", "arribo divendres dos dies abans del 7", date(2026, 6, 5)),
+    ("gl", "chego o venres dous días antes do 7", date(2026, 6, 5)),
+    ("de", "ich komme am freitag zwei tage vor dem wochenende",
+     date(2026, 6, 5)),
+    ("nl", "ik kom vrijdag twee dagen voor het weekend", date(2026, 6, 5)),
+])
+def test_a_weekend_an_end_or_an_ordinal_with_its_article_takes_the_length(
+        lang, text, expected, hour):
+    assert mentions(text, lang, hour)[0].span.start.datetime().date() \
+        == expected
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,friday,other", [
+    ("en", "dentist at 9 am, friday, two days before june 10 at 5 pm gym",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 8, 17)),
+    ("en", "dentist at 9 am, friday, a week after june 5 from 2 pm to 4 pm gym",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 12, 14)),
+    ("de", "Zahnarzt um 9:00 Uhr, Freitag, zwei Tage vor dem 10. Juni "
+           "um 17:00 Uhr Sport",
+     datetime(2026, 6, 5, 9), datetime(2026, 6, 8, 17)),
+])
+def test_the_clock_of_a_counted_day_is_not_the_clock_of_the_day_in_front(
+        lang, text, friday, other, hour):
+    assert [m.span.start_datetime for m in mentions(text, lang, hour)] \
+        == [friday, other]
