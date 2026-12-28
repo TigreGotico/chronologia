@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.84.45a1](https://github.com/TigreGotico/chronologia/tree/0.84.45a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.44a1...0.84.45a1)
+
 ## [0.84.44a1](https://github.com/TigreGotico/chronologia/tree/0.84.44a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.43a1...0.84.44a1)
@@ -725,7 +729,6 @@
 **Merged pull requests:**
 
 - feat\(spoken\): lengths of time in Kabyle, Occitan and Aragonese [\#2008](https://github.com/TigreGotico/chronologia/pull/2008) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(spoken\): write Bulgarian, Croatian, Slovak and Slovenian [\#1990](https://github.com/TigreGotico/chronologia/pull/1990) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.71.0a1](https://github.com/TigreGotico/chronologia/tree/0.71.0a1) (2026-12-24)
 
@@ -758,10 +761,6 @@
 ## [0.68.1a1](https://github.com/TigreGotico/chronologia/tree/0.68.1a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.68.0a2...0.68.1a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): Finnish, Estonian, Hungarian and Greek writers [\#1988](https://github.com/TigreGotico/chronologia/pull/1988) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.68.0a2](https://github.com/TigreGotico/chronologia/tree/0.68.0a2) (2026-12-23)
 

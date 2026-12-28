@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_left
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
+from itertools import takewhile
 from typing import List, NamedTuple, Optional, Tuple, Union
 
 import numtag
@@ -26,12 +29,13 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
-                                          pretokens, require_text)
+                                          pretokens, render_remainder,
+                                          require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
-from chronologia.extract.timespan import (_RANGE_BETWEEN, _RANGE_FROM,
+from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _clause_goes_on, _closes_clause,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
@@ -970,11 +974,16 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     # A duration-marking preposition directly before the duration ("for 90 minutes") is glue: fold it in.
     # It reuses the ``recur_for`` vocabulary and must sit immediately before the earliest consumed token
     # ("meet for lunch in 90 minutes" stays in the remainder). "in" is excluded: it marks an offset.
+    # nl "voor 7 uur" is also "before 7 o'clock", so its "voor" stays out.
     marked = False
     if consumed:
         start = min(consumed)
+        clock = any(tokens[i].text in spec.connectors.get("oclock", ())
+                    for i in consumed)
         for words in _conn_surfaces(spec, "recur_for", ("for",)):
             wlen = len(words)
+            if clock and words in _conn_surfaces(spec, "before", ()):
+                continue
             if wlen and start - wlen >= 0 and [
                     tokens[start - wlen + m].text.lower()
                     for m in range(wlen)] == words:
@@ -1274,7 +1283,7 @@ def _merge_ranges(out, tokens, text, engine, anchor):
     A slice the range detector rejects (an "and"/"or" list) leaves both mentions.
     A merged pair consumes both ends, so a range never chains into a third mention.
     """
-    if len(out) < 2:
+    if not out:
         return out
     from chronologia.extract.pipeline import pretokens
 
@@ -1300,10 +1309,15 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                      if t.char_start is not None and t.char_end is not None
                      and t.char_start >= cs and t.char_end <= ce)
 
+    out, clocks = _clocks_with_day(out, tokens, raw, leads, text, engine,
+                                   anchor)
     merged = []
     i = 0
     while i < len(out):
-        if i + 1 < len(out):
+        # a range that has its day is complete; one without a day can take
+        # the day before it ("tomorrow i have a meeting from 6 to 8 pm")
+        if i + 1 < len(out) and out[i][0] not in clocks \
+                and not clocks.get(out[i + 1][0]):
             (a_lo, a_hi), _, a_conf = out[i]
             (b_lo, b_hi), _, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
@@ -1340,7 +1354,9 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                         dated = _extract_range(text, _slice(front, ce),
                                                engine, anchor)
                         # the same clocks, and not another range of the text
+                        # (fr "lundi de 9h à 11h et mardi de 14h à 16h")
                         if (dated is not None and dated[2][0] <= day_cs
+                                and dated[2][1] >= got[2][1]
                                 and dated[0].end - dated[0].start
                                 == got[0].end - got[0].start):
                             got, (lead_lo, _), conf = (
@@ -1352,6 +1368,121 @@ def _merge_ranges(out, tokens, text, engine, anchor):
         merged.append(out[i])
         i += 1
     return merged
+
+
+def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
+    """Join each "from 8 to 10" with the mentions that it holds or touches;
+    return the mentions, and for the extent of each joined one whether the
+    range has a day.
+
+    A bare hour is no mention, so "from 8 to 10 tomorrow" arrives as "tomorrow".
+    The range reader gets the words of the clause: the word in front and the
+    words behind say whether the numbers count something ("from 10 to 12
+    people", es "niños de 3 a 6").
+
+    A range takes a day of its own clause only, and a clause ends at a break or
+    an "and" in front of the next range's day.  A mention that is joined
+    already, or that is a part of a day, is not free.
+    """
+    spec = engine.spec
+    fill = {w for key in ("at", "article")
+            for w in spec.connectors.get(key, ())}
+    to = _conn_surfaces(spec, "to", _RANGE_TO)
+    ands = _conn_surfaces(spec, "and", _RANGE_AND)
+    joined, starts = {}, []
+    for at in range(len(tokens)):
+        k = _match_conn_at(tokens, at, leads)
+        hour = k and next((t for t in tokens[at + k:] if t.text not in fill),
+                          None)
+        if hour and tokens[at].char_start is not None \
+                and hour.char_start is not None \
+                and (hour.is_number or hour.text in spec.clock_landmarks):
+            starts.append((at, hour))
+    written = [t for t in raw if None not in (t.char_start, t.char_end)]
+    begins = [t.char_start for t in written]
+    out, past = list(out), 0        # ``past``: the mentions before the word
+    for n, (at, hour) in enumerate(starts):
+        while past < len(out) and out[past][0][1] <= at:
+            past += 1
+        if past < len(out) and out[past][0][0] < at:
+            continue        # the word is inside a mention
+        # the mention that touches the range is read with it
+        near = out[past - 1] if (past and out[past - 1][0][1] == at
+                                 and out[past - 1][0] not in joined) else None
+        if not near and past == len(out):
+            continue
+        before = out[past - 2] if near and past > 1 else None
+        joint = [t.text for t in tokens[before[0][1]:near[0][0]]] \
+            if before else None
+        if joint in to or joint in ands and any(
+                _match_conn_at(tokens, before[0][0] - len(w), [w])
+                for w in _conn_surfaces(spec, "between", _RANGE_BETWEEN)):
+            if not _is_sub_day(near[1]):
+                continue    # "from monday to friday from 9 to 5"
+            near = None     # "from 9 am to 12 pm on monday, from 2 to 5"
+        hi = len(tokens)
+        if n + 1 < len(starts):
+            hi = starts[n + 1][0]
+            # "8 to 10 and friday from 2 to 4": friday goes with the next range
+            q = past
+            while q < len(out) and out[q][0][1] < hi:
+                q += 1
+            ahead = out[q][0][0] if q < len(out) and out[q][0][1] == hi else hi
+            while tokens[ahead - 1].text in fill:
+                ahead -= 1
+            if [tokens[ahead - 1].text] in ands:
+                hi = ahead - 1
+            elif ahead < hi and (near or tokens[ahead].break_before):
+                hi = ahead
+        begin = near[0][0] if near else at
+        if (begin == at > 0 and not tokens[at].break_before
+                and [tokens[at - 1].text] not in ands
+                and (not past or out[past - 1][0][1] < at)):
+            begin -= 1
+        cs, ce = tokens[begin].char_start, tokens[hi - 1].char_end
+        if cs is None or ce is None:
+            continue
+        words = tuple(
+            t for t in written[bisect_left(begins, cs):bisect_left(begins, ce)]
+            if t.char_end <= ce)
+        got = _extract_range(text, words, engine, anchor)
+        if got is None or not all(_is_sub_day(b.span) for b in got[3:5]) \
+                or got[2][0] > hour.char_start:
+            continue
+        first, last = got[2]
+        if first >= tokens[at].char_start:
+            if near and _is_sub_day(near[1]):
+                continue    # "tonight from 7 to 9 pm" is read as a pair below
+            begin = at
+        # "12 people tomorrow": the range must hold no unread word but articles
+        outside = render_remainder(text, [
+            t for t in words if t.char_end <= first or t.char_start >= last])
+        if not fill.issuperset(Counter(got[1].lower().split())
+                               - Counter(outside.lower().split())):
+            continue
+        end = hi
+        while (tokens[end - 1].char_start or 0) >= last:
+            end -= 1
+        first_held = past - 1 if near and begin < at else past
+        stop = first_held
+        while stop < len(out) and out[stop][0][0] < end:
+            stop += 1
+        held = out[first_held:stop]
+        if not held or held[-1][0][1] > end:
+            continue
+        (to_lo, _), clock, _ = held[-1]
+        if begin == at and tokens[to_lo].char_start > hour.char_start and (
+                # both hours are mentions: the pair is read as one below
+                tokens[held[0][0][0]].char_start <= hour.char_start
+                # words before the range give the end hour its half of the day
+                or clock.end - clock.start == timedelta(minutes=1)
+                and clock.end.time() != got[0].end.time()):
+            continue
+        joined[begin, end] = not all(_is_sub_day(m[1]) for m in held)
+        out[first_held:stop] = [
+            ((begin, end), got[0], min(m[2] for m in held))]
+        past = first_held
+    return out, joined
 
 
 #: the day/ordinal constructions a shared trailing scope distributes across --
@@ -1500,6 +1631,48 @@ def _extend_cluster_for_duration(span, text, end_char, boundary, engine):
     return DateSpan(span.start, span.start + got.duration), consumed_end
 
 
+def _own_clock_behind(ordered, n, tokens, spec, glue):
+    """Whether the clock or range of the day ``ordered[n]`` stands behind it: only glue
+    other than "and", a part of the day and the date of a weekday may come between."""
+    leads = (_conn_surfaces(spec, "between", _RANGE_BETWEEN)
+             + _conn_surfaces(spec, "from", _RANGE_FROM))
+    ands = _conn_surfaces(spec, "and", _RANGE_AND)
+    joins = _conn_surfaces(spec, "to", _RANGE_TO) + ands
+    stop = ordered[n + 5][0].span[0] if n + 5 < len(ordered) else len(tokens)
+    behind = {}
+    for k, (m, _r) in enumerate(ordered[n + 1:n + 5]):
+        role = _cluster_role(m.construction)
+        if role == "weekday" or role == "date" and (
+                k or m.construction not in _WEEKDAY_LABELABLE_DATES
+                or _cluster_role(ordered[n][0].construction) != "weekday"):
+            stop = m.span[0]
+            break
+        behind[m.span[0]] = role, m.span[1]
+    at, role, in_range = ordered[n][0].span[1], None, False
+    while at < stop:
+        lead = _match_conn_at(tokens, at, leads)
+        dated, (role, end) = role == "date", behind.get(
+            at, (None, at + (lead or 1)))
+        if tokens[at].break_before and not (role == "date" or dated and lead):
+            return False
+        if role == "clock":
+            return True
+        if in_range and not role and (
+                tokens[at].is_number
+                or tokens[at].text in spec.clock_landmarks):
+            # "from 2 offices" counts, "from 2 to 4" is a range
+            clause = takewhile(lambda k: not tokens[k].break_before,
+                               range(end, stop))
+            return any(behind.get(k, ("",))[0] == "clock"
+                       or _match_conn_at(tokens, k, joins) for k in clause)
+        if not (role or lead or tokens[at].text in glue) \
+                or not role and _match_conn_at(tokens, at, ands):
+            return False
+        in_range = in_range or bool(lead)
+        at = end
+    return False
+
+
 def _cluster_resolved(resolved, tokens, spec, text=None):
     """Group resolved ``(match, res)`` pairs into clusters of matches the single-span
     composer would fuse into ONE reading.
@@ -1515,7 +1688,11 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
     for m, _r in ordered:
         covered.update(range(*m.span))
     clusters = [[ordered[0]]]
-    for prev, nxt in zip(ordered, ordered[1:]):
+    days = ("weekday", "date")
+    day_opens = _cluster_role(ordered[0][0].construction) in days
+    for n, (prev, nxt) in enumerate(zip(ordered, ordered[1:]), 1):
+        broken = any(t.break_before for t in
+                     tokens[prev[0].span[1]:nxt[0].span[0] + 1])
         (lo_span, hi_span) = sorted((prev[0].span, nxt[0].span))
         gap = range(lo_span[1], hi_span[0])
         adjacent = all(i in covered or tokens[i].text in glue for i in gap)
@@ -1533,7 +1710,12 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
             existing = [(m, _cluster_role(m.construction))
                         for m, _r in clusters[-1]]
             existing_roles = {r for _m, r in existing}
-            if nxt_role in existing_roles:
+            if nxt_role in existing_roles or (
+                    # "from 9 to 11 am, tuesday from 2 to 4 pm"; with no break
+                    # only where the clause opens with a day
+                    nxt_role in days and "clock" in existing_roles
+                    and (broken or day_opens)
+                    and _own_clock_behind(ordered, n, tokens, spec, glue)):
                 adjacent = False
             elif nxt_role == "weekday":
                 # a weekday only fuses onto an existing DATE as a LABEL
@@ -1557,6 +1739,8 @@ def _cluster_resolved(resolved, tokens, spec, text=None):
             clusters[-1].append(nxt)
         else:
             clusters.append([nxt])
+        if broken:
+            day_opens = _cluster_role(nxt[0].construction) in days
     return clusters
 
 

@@ -1463,7 +1463,7 @@ def _noun_homograph_veto(tokens, match, spec) -> bool:
 
     Portuguese "mar" is the abbreviation of "março" and the noun "sea".  A
     month takes no article, so "o mar", "do mar" and "ao mar" are the sea.
-    Dutch "morgen" is "tomorrow" and the land unit: "zijn morgen weiland".
+    Dutch "morgen" is "tomorrow" and the noun "morning": "mijn morgen".
     A word in ``marker_noun_homograph_capital.voc`` is the noun only with a
     capital and one ASCII space after the determiner: German "einen Morgen
     Wiese", but the adverb "ich brauche einen morgen" and the sentence start
@@ -1582,6 +1582,7 @@ def _land_measure_veto(tokens, match, spec) -> bool:
         return False
     cues = (spec.connectors.get("indef", frozenset())
             | spec.connectors.get("noun_determiner", frozenset())
+            | spec.connectors.get("land_determiner", frozenset())
             | spec.connectors.get("in", frozenset())
             | spec.connectors.get("ordlast", frozenset()))
     rest = tokens[e:e + 2]
@@ -1799,6 +1800,23 @@ def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
             or spec.units.get(part.text) == "day" and 7 <= hour.value <= 11)
 
 
+def _length_behind_clock_veto(tokens, match, spec) -> bool:
+    """nl "om 9 uur voor een uur": behind a clock with "at" and a word that also
+    means "for", an hour is the length of the event and no second clock."""
+    if match.construction != "clock_time":
+        return False
+    i = match.span[0] - 1
+    if i < 3 or tokens[i].text not in spec.connectors.get("recur_for", ()) \
+            or not any(t.text in spec.units for t in tokens[i:match.span[1]]):
+        return False
+    hour, number = tokens[i - 1], tokens[i - 2]
+    at = i - 3
+    while at > 0 and tokens[at].text in spec.connectors.get("article", ()):
+        at -= 1
+    return (hour.text in spec.connectors.get("oclock", ()) and number.is_number
+            and tokens[at].text in spec.connectors.get("at", ()))
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1855,7 +1873,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (_noun_homograph_veto(tokens, match, spec) and not (
                 endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
-            or _article_month_veto(tokens, match, spec))
+            or _article_month_veto(tokens, match, spec)
+            or _length_behind_clock_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:

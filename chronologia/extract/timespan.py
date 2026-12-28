@@ -5954,13 +5954,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                  or any(_beside(d, _dp) for d, _ in eff_dates)))
     # "half past seven at night": a day part right after a clock that has no
     # am/pm of its own sets the half of the day and keeps the minutes.  The day
-    # stands before the clock, or right after the part of the day ("at 11 at
-    # night tomorrow").
+    # stands before the clock, right after the part of the day ("at 11 at night
+    # tomorrow"), or behind other words (de "um 5 Uhr am Abend ist es dunkel morgen").
     _day_after = (len(eff_dates) == 1 and len(dayparts) == 1 and _beside(
         dayparts[0][0], eff_dates[0][0], ("on", "at", "article")))
     _clock_then_daypart = (
         len(clocks) == 1 and len(dayparts) == 1
         and (_day_after or all(d.span[1] <= clocks[0][0].span[0]
+                               or d.span[0] > dayparts[0][0].span[1]
+                               and not _adjacent(d, dayparts[0][0])
                                for d, _ in eff_dates))
         and len(eff_dates) <= 1
         and clocks[0][0].slots.get("MERIDIEM") is None
