@@ -70,7 +70,8 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     (``spec.exclusion_coord``, English "but") vetoes only when the run also
     carries a scope word ("every day but Tuesday" -> exclude Tuesday); standing
     alone it is a clause conjunction ("... but Tuesday is free") or a discourse
-    opener ("But Tuesday works") and vetoes nothing.
+    opener ("But Tuesday works") and vetoes nothing.  In "closed every day
+    but Tuesday" the Tuesday is the day that counts, so it is no veto.
 
     Vocabularies are per-locale data; a locale that declares no triggers makes
     the guard a no-op there rather than silently applying English particles.
@@ -82,8 +83,9 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     skippable = set(triggers) | set(spec.exclusion_bound_guards) \
         | set(spec.exclusion_scope) | set(spec.exclusion_coord) \
         | set(spec.exclusion_filler)
-    for forms in spec.connectors.values():
-        skippable |= set(forms)
+    for name, forms in spec.connectors.items():
+        if name != "freq_closed":
+            skippable |= set(forms)
     run = []
     next_start = tokens[span_start].char_start if span_start < len(tokens) else None
     i = span_start - 1
@@ -109,9 +111,19 @@ def _exclusion_governing_veto(tokens, consumed, text, spec) -> bool:
     if words & hard:
         return not (words & hard <= spec.exclusion_particles
                     and _negates_final_verb(tokens, consumed, text, spec))
-    if (words & set(spec.exclusion_coord)) and (words & set(spec.exclusion_scope)):
-        return True
-    return False
+    return bool(words & set(spec.exclusion_coord)
+                and words & set(spec.exclusion_scope)
+                and not _is_closed_before(tokens, i + 1, spec))
+
+
+def _is_closed_before(tokens, end, spec) -> bool:
+    """Whether the words in front of ``end`` end with a word for "closed", in
+    the same sentence."""
+    if tokens[end].sentence_break_before:
+        return False
+    before = f" {' '.join(t.text for t in tokens[:end])}"
+    return any(before.endswith(f" {form}")
+               for form in spec.connectors.get("freq_closed", ()))
 
 
 def _negates_final_verb(tokens, consumed, text, spec) -> bool:

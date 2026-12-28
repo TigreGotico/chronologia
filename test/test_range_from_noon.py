@@ -125,3 +125,19 @@ def test_hours_with_h_are_on_the_24_hour_clock(lang, text):
 ])
 def test_a_night_word_that_the_locale_has_not(text, month, day):
     assert _read("en", text, (14, 0))[0] == datetime(2026, month, day)
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2325: only the sense is of the night")
+@pytest.mark.parametrize("text", [
+    "i slept from 12 to 8", "set do not disturb from 12 to 7",
+    "lights off from 12 to 6",
+])
+def test_a_night_with_no_night_word(text):
+    assert _read("en", text, (9, 0))[0] == _june(2, 0)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "from 12 to 03"), ("de", "von 12 bis 03 Uhr"),
+])
+def test_an_hour_with_a_leading_zero_is_not_the_afternoon(lang, text):
+    assert _read(lang, text, (9, 0))[1].hour == 3

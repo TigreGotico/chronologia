@@ -400,7 +400,7 @@ _NUMERIC_DATE = re.compile(f"{_ISO}|{_NUMDATE_ANY}|{_SLASHFRAC}")
 #: exactly as a matcher-native date does, rather than being second-class to the
 #: ``DATE_CONSTRUCTIONS`` the matcher itself emits.
 _COMPOSABLE_DATES = DATE_CONSTRUCTIONS | {
-    "business_days", "weekday_count", "weekend_after_next",
+    "business_days", "weekday_count", "weekday_after_next", "weekend_after_next",
     "weekend_before_last", "weekend_ago", "after_next", "before_last"}
 
 #: A weekday next to one of these LITERAL calendar dates is read as a restated
@@ -1581,7 +1581,7 @@ def _write_clock(tokens, i, clock, spec):
 def _from_noon(text, tokens, engine, anchor, scale_mode, got):
     """The range ``got``, or its reading from noon where a bare 12 begins it, a
     bare hour from 1 to 11 ends it, and ``text`` names no part of the day:
-    "from 12 to 1".  "12h" and "02:00" are on the 24-hour clock."""
+    "from 12 to 1".  "12h", "02:00" and "03" are on the 24-hour clock."""
     if got is None or got[3] is None or got[4] is None:
         return got
     start, end = got[3].span.start, got[4].span.start
@@ -1594,6 +1594,7 @@ def _from_noon(text, tokens, engine, anchor, scale_mode, got):
         return next((i for i, t in enumerate(folded)
                      if any(lo <= t.char_start < hi for lo, hi in bound.pieces)
                      and (t.is_number and t.value == hour
+                          and text[t.char_start] != "0"
                           or spec.clock_landmarks.get(t.text) == hour * 60
                           or written.fullmatch(text[t.char_start:t.char_end]))),
                     None)
@@ -1612,10 +1613,50 @@ def _from_noon(text, tokens, engine, anchor, scale_mode, got):
         and noon[0].end.hour == got[0].end.hour + 12 else got
 
 
+def _from_morning(text, tokens, engine, anchor, scale_mode, got):
+    """The range ``got``, or its reading from the morning where an afternoon
+    word behind it gave its half of the day to a start later than the end: nl
+    "van 9 tot 5 uur 's middags" is 9:00 to 17:00, not 21:00 to 17:00."""
+    if got is None or got[3] is None or got[4] is None:
+        return got
+    start, end = got[3].span.start.hour, got[4].span.start.hour
+    if not 18 <= start < 24 or not 13 <= end <= 18 or start <= end:
+        return got
+    spec = engine.spec
+    folded = list(fold_tokens(tuple(tokens), spec, text))
+    left, right = ([i for i, t in enumerate(folded)
+                    if any(lo <= t.char_start < hi for lo, hi in bound.pieces)]
+                   for bound in got[3:5])
+
+    def halves(bound):
+        return [folded[i].text for i in bound
+                if folded[i].text in spec.meridiems or folded[i].text in spec.dayparts]
+
+    def bare(bound, hour):
+        return next((i for i in bound if folded[i].is_number
+                     and folded[i].value == hour), None)
+    first = bare(left, start - 12)
+    if first is None or bare(right, end - 12) is None or halves(left) \
+            or not halves(right) or any(evening_or_night_word(spec, word)
+                                        for word in halves(right)):
+        return got
+    before = f" {' '.join(_plain_words(text[:folded[first].char_start]))} "
+    if any(evening_or_night_word(spec, word)
+           and f" {' '.join(_plain_words(word))} " in before
+           for word in (*spec.dayparts, *spec.meridiems)):
+        return got
+    _write_clock(folded, first, f"{start - 12}:00", spec)
+    early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
+    return early if early is not None and early[1] == got[1] \
+        and early[0].start.hour == start - 12 \
+        and early[0].end.hour == got[0].end.hour else got
+
+
 def _extract_undated_range(text, tokens, engine, anchor, scale_mode, memo=None):
     """The range of ``tokens``, moved into the band of a daypart that frames
     it; of two readings with the same span, the one that leaves less unread."""
     plain = _extract_plain_range(text, tokens, engine, anchor, scale_mode, memo)
+    plain = _from_morning(text, tokens, engine, anchor, scale_mode, plain)
     got = _extract_daypart_range(text, tokens, engine, anchor, scale_mode)
     if got is None:
         return _from_noon(text, tokens, engine, anchor, scale_mode, plain)
@@ -2828,6 +2869,11 @@ def _clock_head(sub, spec):
             # second one of "2:00 5 july"; "in 3 hours" counts
             if (t.ordinal or (end and not hour) or (hour and linked)
                     or (hour and _CLOCK_LITERAL.fullmatch(sub[i - 1].text))
+                    # "11 am 3 fridays from now" counts; "7 pm 30" and the year
+                    # of "june 5 from 9 am to 11 am 2026" do not
+                    or (hour and sub[i - 1].text in spec.meridiems
+                        and t.is_number and t.value < 1000
+                        and i + 1 < len(sub))
                     or (i and sub[i - 1].text in counts)):
                 break
             end, hour = i + 1, True
@@ -5348,6 +5394,34 @@ def _for_marker_pattern(spec):
     return pat
 
 
+def _next_dated_clock(resolved, tokens, spec, text, start):
+    """The offset at or behind ``start`` of a date with a clock of its own
+    beside it, else the end of ``text``: "friday at 9 for an hour and
+    saturday at 10 for two hours" has another event from "saturday" on."""
+    behind = [m for m, _r in resolved if tokens[m.span[0]].char_start >= start]
+    clocks = [m.span for m in behind if m.construction == "clock_time"]
+    between = {t.text for m in behind if m.construction == "daypart_ref"
+               for t in tokens[slice(*m.span)]}.union(
+        *(spec.connectors.get(key, ()) for key in ("at", "on", "of", "article")))
+    return min((tokens[lo].char_start for lo, hi in
+                (m.span for m in behind if m.construction in _COMPOSABLE_DATES)
+                if any(between.issuperset(
+                    t.text for t in tokens[min(hi, clock[1]):max(lo, clock[0])])
+                    for clock in clocks)),
+               default=len(text))
+
+
+def second_event_start(text, engine, anchor):
+    """The offset of the second date with a clock in ``text``, else its end."""
+    tokens = fold_tokens(engine.tokenize(text), engine.spec, text)
+    resolved, winner = _compose_core(tokens, engine, anchor, text=text)
+    if winner is None:
+        return len(text)
+    return _next_dated_clock(
+        resolved, tokens, engine.spec, text,
+        max(t.char_end for t in tokens if t.index in winner[1]))
+
+
 def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
                                anchor):
     """Extend a resolved PINPOINT clock-start span by a trailing bare
@@ -5425,21 +5499,8 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
                     if m.start() >= last_consumed_end and not _is_covered(m.start())]
     if not text_matches:
         return span, remainder
-    # "friday at 9 for an hour and saturday at 10 for two hours": the text of
-    # this span ends at a date with a clock of its own beside it
     resolved, _winner = _compose_core(tokens, engine, anchor, text=text)
-    behind = [m for m, _r in resolved
-              if tokens[m.span[0]].char_start >= last_consumed_end]
-    clocks = [m.span for m in behind if m.construction == "clock_time"]
-    between = {t.text for m in behind if m.construction == "daypart_ref"
-               for t in tokens[slice(*m.span)]}.union(
-        *(spec.connectors.get(key, ()) for key in ("at", "on", "of", "article")))
-    end = min((tokens[lo].char_start for lo, hi in
-               (m.span for m in behind if m.construction in _COMPOSABLE_DATES)
-               if any(between.issuperset(
-                   t.text for t in tokens[min(hi, clock[1]):max(lo, clock[0])])
-                   for clock in clocks)),
-              default=len(text))
+    end = _next_dated_clock(resolved, tokens, spec, text, last_consumed_end)
     after = render_remainder(text, [t for t in tokens if t.char_start >= end])
     from chronologia.extract.nseries import _duration_core
     for rm, tm in zip(reversed(rem_matches), reversed(text_matches)):
