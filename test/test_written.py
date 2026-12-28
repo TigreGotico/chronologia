@@ -216,6 +216,54 @@ def test_parts_alone():
                         width="long") == "março de 2026"
 
 
+# Unicode CLDR 48 through ICU 78.3: the month of Intl.DateTimeFormat with a day
+# and with no day.
+@pytest.mark.parametrize("tag,beside,alone", [
+    ("ru", "декабря", "декабрь"),
+    ("uk", "грудня", "грудень"),
+    ("be", "снежня", "снежань"),
+    ("cs", "prosince", "prosinec"),
+    ("sk", "decembra", "december"),
+    ("pl", "grudnia", "grudzień"),
+    ("hr", "prosinca", "prosinac"),
+    ("lt", "gruodžio", "gruodis"),
+    ("lv", "decembris", "decembris"),
+    ("el", "Δεκεμβρίου", "Δεκέμβριος"),
+    ("fi", "joulukuuta", "joulukuu"),
+    ("hy", "դեկտեմբերի", "դեկտեմբեր"),
+    ("ca", "de desembre", "desembre"),
+    ("oc", "de decembre", "de decembre"),
+    ("az", "dekabr", "dekabr"),
+    ("de", "Dezember", "Dezember"),
+    ("fa", "دسامبر", "دسامبر"),
+])
+def test_a_month_name_beside_a_day(tag, beside, alone):
+    assert written_date(tag, month=12, width="long", beside_day=True) == beside
+    assert written_date(tag, month=12, width="long") == alone
+
+
+def test_an_abbreviated_month_name_beside_a_day():
+    for tag, beside, alone in (("ru", "мая", "май"), ("de", "Mai", "Mai"), ("bg", "май", "май")):
+        assert written_date(tag, month=5, width="abbreviated", beside_day=True) == beside
+        assert written_date(tag, month=5, width="abbreviated") == alone
+
+
+@pytest.mark.parametrize("values", [
+    {"month": 12},
+    {"month": 12, "day": 24, "width": "long"},
+    {"month": 12, "year": 2026, "width": "long"},
+    {"weekday": 3, "width": "long"},
+])
+def test_beside_day_takes_the_name_of_a_month_alone(values):
+    with pytest.raises(ValueError):
+        written_date("ru", **values, beside_day=True)
+
+
+def test_beside_day_in_a_script_with_no_data():
+    with pytest.raises(UnsupportedForm):
+        written_date("az-IR", month=12, width="long", beside_day=True)
+
+
 @pytest.mark.parametrize("tag,dmy,mdy,ymd,ydm", [
     ("en-US", "4/3/2026", "3/4/2026", "2026/3/4", "2026/4/3"),
     ("pt-PT", "04/03/2026", "03/04/2026", "2026/03/04", "2026/04/03"),
