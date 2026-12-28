@@ -199,3 +199,28 @@ def test_russian_hours_past_midnight_keep_their_start(hour):
     rule = extract_recurrence("каждую пятницу с 10 вечера до 2 ночи", "ru",
                               _june(1, hour, 30)).recurrence
     assert rule.byhour == (22,)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("nl", "van vrijdag 9 uur tot zaterdag 17 uur", (5, 9), (6, 17, 1)),
+    ("nl", "congres van vrijdag 18 uur tot zaterdag 12 uur", (5, 18), (6, 12, 1)),
+    ("fr", "de vendredi 18 heures à dimanche 12 heures", (5, 18), (7, 12, 1)),
+    ("cs", "od pátku 9 hodin do soboty 17 hodin", (5, 9), (6, 17, 1)),
+    ("bg", "от петък 9 часа до събота 17 часа", (5, 9), (6, 17, 1)),
+    ("hu", "péntek 9 óra és szombat 17 óra között", (5, 9), (6, 17, 1)),
+])
+def test_the_hour_words_of_two_dates_are_no_length(lang, text, start, end, hour):
+    event = extract_event(text, lang, _june(1, hour, 30))
+    assert _span(event) == (_june(*start), _june(*end))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,start", [
+    ("tr", "her cuma saat 12 ile 1 arasında", 12),
+    ("fr", "déjeuner tous les vendredis entre midi et 1h", 12),
+    ("en", "work every friday from 9:00 to 5:00", 9),
+])
+def test_an_end_in_the_wrong_half_gives_no_width(lang, text, start, hour):
+    assert _span(extract_event(text, lang, _june(1, hour, 30))) == (
+        _june(5, start), _june(5, start + 1))

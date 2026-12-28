@@ -283,13 +283,6 @@ def extract_event(
     duration: Optional[timedelta] = None
     got_dur = extract_duration(remainder, lang)
     if got_dur is not None and recurrence is None:
-        # "friday at 9 for an hour and saturday at 10 for two hours": the
-        # Friday lasts an hour, and the rest of the text keeps its length
-        end = second_event_start(remainder, _timespan_engine(lang), anchor)
-        own = extract_duration(remainder[:end], lang)
-        if own is not None and remainder[end:]:
-            got_dur = own._replace(
-                remainder=f"{own.remainder} {remainder[end:]}")
         # "3 days before christmas": the length is the date's offset, not the
         # event's width, when the span reading of the whole text consumes
         # every word the length took and starts on another date than the text
@@ -342,6 +335,14 @@ def extract_event(
                     and not _is_counted_part_of_day(
                         remainder, lang, anchor, length_words):
                 got_dur = None
+    if got_dur is not None and recurrence is None:
+        # "friday at 9 for an hour and saturday at 10 for two hours": the
+        # Friday lasts an hour, and the rest of the text keeps its length
+        end = second_event_start(remainder, _timespan_engine(lang), anchor)
+        own = extract_duration(remainder[:end], lang)
+        if own is not None and remainder[end:]:
+            got_dur = own._replace(
+                remainder=f"{own.remainder} {remainder[end:]}")
     if got_dur is not None:
         duration, remainder = got_dur
 

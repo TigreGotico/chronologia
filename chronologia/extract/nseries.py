@@ -1907,6 +1907,11 @@ def _read_recurrence(text, lang, anchor):
             found = consumed
             rec, consumed, width = _apply_clock_range(rec, consumed, ctx, text,
                                                       lang, anchor)
+            # "saat 12 ile 1 arasında", "de midi à 1h", "from 9:00 to 5:00": from
+            # the morning or noon past midnight, the end is in the wrong half
+            if width is not None and rec.byhour[0] < 13 and width > timedelta(
+                    hours=24 - rec.byhour[0], minutes=1 - (rec.byminute or (0,))[0]):
+                width = None
             range_words, left, span = _range_words(rec, consumed, ctx, text,
                                                    lang, anchor)
             rec, consumed, until_day = _apply_bounds(
