@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.86.5a1](https://github.com/TigreGotico/chronologia/tree/0.86.5a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a2...0.86.5a1)
+
+**Merged pull requests:**
+
+- fix: a count behind it "a" or sq "në", or before "euro", is no hour [\#2390](https://github.com/TigreGotico/chronologia/pull/2390) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.86.4a2](https://github.com/TigreGotico/chronologia/tree/0.86.4a2) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a1...0.86.4a2)
@@ -718,10 +726,6 @@
 ## [0.78.6a3](https://github.com/TigreGotico/chronologia/tree/0.78.6a3) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a2...0.78.6a3)
-
-**Merged pull requests:**
-
-- perf: read many clock ranges in a time that grows with the text [\#2101](https://github.com/TigreGotico/chronologia/pull/2101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.6a2](https://github.com/TigreGotico/chronologia/tree/0.78.6a2) (2026-12-26)
 
