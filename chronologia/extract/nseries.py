@@ -2606,7 +2606,6 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
         return _replace(rec, count=count), dur.remainder
 
     until_day = False
-    start_words = _conn_surfaces(ctx.spec, "from", _RANGE_FROM)
     groups = ((ctx.until_words, ground_until),
               (ctx.before_words, ground_until),
               (ctx.for_words, _ground_count))
@@ -2619,11 +2618,6 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
             got = _bound_payload(consumed, tokens, marker, grounder)
-            # pt "desde cedo de manhã até": the words before "until" are the start
-            if got is not None and grounder is ground_until and any(
-                    _match_conn_at(tokens, k, start_words)
-                    for k in range(min(got[1] - consumed), marker[0])):
-                continue
             if got is not None:
                 bound, extra = got
                 if grounder is ground_until:

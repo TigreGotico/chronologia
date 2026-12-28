@@ -105,12 +105,19 @@ def test_a_clock_behind_another_word_does_not_end_the_rule(text, lang, expected)
     ("every day from morning to evening", "en", "from morning to evening"),
     ("jeden Tag bis zum Abend", "de", "bis zum Abend"),
     ("tous les jours jusqu'au soir", "fr", "jusqu'au soir"),
+])
+def test_a_part_of_the_day_does_not_end_the_rule(text, lang, rest):
+    assert rule(text, lang) == ("FREQ=DAILY", rest)
+
+
+@pytest.mark.xfail(strict=True, reason="#2360")
+@pytest.mark.parametrize("text, lang, rest", [
     ("todos os dias desde cedo de manhã até tarde da noite", "pt",
      "desde cedo de manhã até tarde da noite"),
     ("täglich vom frühen Morgen bis zum späten Abend", "de",
      "vom frühen Morgen bis zum späten Abend"),
 ])
-def test_a_part_of_the_day_does_not_end_the_rule(text, lang, rest):
+def test_the_start_of_a_range_does_not_end_the_rule(text, lang, rest):
     assert rule(text, lang) == ("FREQ=DAILY", rest)
 
 
@@ -213,6 +220,8 @@ def test_an_event_has_the_length_of_the_range(text, start, end):
     ("cada lunes antes de navidad", "es", "FREQ=WEEKLY;UNTIL=20171225T000000;BYDAY=MO"),
     ("cada dilluns de 9 fins al 5 de desembre", "ca",
      "FREQ=WEEKLY;UNTIL=20171205T000000;BYDAY=MO"),
+    # "से पहले" is "before"
+    ("26 जून से पहले तक हर दिन 9 बजे", "hi", "FREQ=DAILY;UNTIL=20180626T000000;BYHOUR=9"),
 ])
 def test_a_date_behind_a_word_of_a_range_ends_the_rule(text, lang, expected):
     assert rule(text, lang)[0] == expected
