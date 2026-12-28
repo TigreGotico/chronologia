@@ -6363,6 +6363,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             # "eight o'clock at night": "o'clock" is no unit and counts no hours
             _clock_then_daypart = _joined is not None and (
                 _held or _clock_time_marked(clocks[0][0])
+                or _evening and _word in spec.daypart_today_words
                 or _evening
                 and clocks[0][0].span[1] < dayparts[0][0].span[0]
                 and _beside(clocks[0][0], dayparts[0][0], ("at",))

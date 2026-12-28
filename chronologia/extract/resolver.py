@@ -492,6 +492,10 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     c = clock_res.value.start
     hour = c.hour
     is_pm_daypart = _daypart_pm_side(name)
+    # hr "večeras u 2 ujutro": the small hours behind an evening of the anchor
+    after_evening = (force_today and small_hours and has_explicit_meridiem
+                     and 0 < hour < 6 and evening_or_night_word(spec, word)
+                     and not _hour_in_daypart(name, 0))
     if has_explicit_meridiem or hour >= 13 or hour == 0:
         # already a definite 24-hour reading -- the day-part must agree.
         if hour == 0:
@@ -500,7 +504,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                     or evening_or_night_word(spec, word)):
                 return None
         elif is_pm_daypart != (hour >= 12) and not (
-                small_hours and _small_night_hour(name, hour)):
+                after_evening
+                or small_hours and _small_night_hour(name, hour)):
             return None
         new_hour = hour
     else:
@@ -537,6 +542,7 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
         # midnight ends the evening or night that the word names (ruling 10);
         # the other small hours move on only when they have passed
         if (new_hour == 0 and evening_or_night_word(spec, word)
+                or after_evening
                 or _small_night_hour(name, new_hour) and (
                     anchor is None
                     or new_start.replace(tzinfo=None).datetime()
