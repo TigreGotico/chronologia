@@ -13,6 +13,7 @@ import calendar
 import json
 import math
 import os
+import re
 from datetime import date as Date, timedelta
 from functools import lru_cache
 from typing import Optional, Union
@@ -189,6 +190,14 @@ def _decline(words: str, endings: list) -> str:
     return f"{head} {last.removesuffix(old)}{new}".strip()
 
 
+def _drop_final_n(words: str, rules: dict) -> str:
+    """The n rule of Luxembourgish: the ending -en keeps its n only before some
+    letters, "éischten Abrëll" and "éischte Mäerz"."""
+    keep = rules.get("final_n_before")
+    return re.sub(f"en (?=[^{keep}])", "e ", words, flags=re.IGNORECASE) \
+        if keep else words
+
+
 def _before_noun(words: str, rules: dict) -> str:
     """The number as it stands before the noun that it counts: hu "kettő" to
     "két", sk "dvadsaťjedna" to "dvadsaťjeden"."""
@@ -329,7 +338,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         if str(day) in rules.get("day_words", {}):
             fields["day"] = rules["day_words"][str(day)]
         elif day_case is None:
-            fields["day"] = _number(day, base, rules["year_gender"], form)
+            # da: "anden maj" beside the neuter year "to tusind og et"
+            gender = rules.get("day_gender", rules["year_gender"])
+            fields["day"] = _number(day, base, gender, form)
             if "day_endings" in rules:
                 # sk declines the ten too: "dvadsiateho prvého"
                 parts = fields["day"].split() \
@@ -373,7 +384,7 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             if standalone and date else " "
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
-    return date
+    return _drop_final_n(date, rules)
 
 
 def _date_shape(day: Optional[int], month: Optional[int], year: Optional[int],
@@ -668,6 +679,9 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
+        if shown in entry.get("refuse_hour", ()):
+            raise UnsupportedForm(tag, "time", f"the digits style at {shown}:"
+                                  f"{minute:02}, which names another time")
         return _entry_text(entry, hour, shown, rules).format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
@@ -723,6 +737,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
         raise ValueError("at takes no standalone and no case")
     speak, lead, rules = _time(tag, hour, minute, second, clock, style,
                                period, case, at)
+    speak = _drop_final_n(speak, rules)
     if at:
         if minute in rules["at_form"].get("refuse_minutes", ()):
             raise UnsupportedForm(tag, "time", f"at=True with the minute"
@@ -935,4 +950,5 @@ def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
              if count]
     if not parts:
         parts = [_length(0, "second", base, rules)]
-    return rules["duration"].get("joiner", " ").join(parts)
+    return _drop_final_n(rules["duration"].get("joiner", " ").join(parts),
+                         rules)

@@ -135,9 +135,9 @@ The sign for the days is the narrow unit of CLDR. It is the only part that depen
 
 ## Languages and regions
 
-The data covers each language that chronologia reads, and Bosnian. CLDR has no data for Mirandese (`mwl`) and Marwari (`mwr`), and for Aragonese (`an`) and Azerbaijani in Arabic letters (`az-IR`) it has only the values of the CLDR root. These have the neutral formats of the root: `18:30`, `6:30 PM` and `1 d 2:00:00`, with the 24-hour clock by default. `written_date` raises `UnsupportedForm` for them. Occitan has the root order in its full date, so it has no date with a month name beside a day or a year. Its dates in digits and its names alone work.
+The data covers each language that chronologia reads, and Bosnian and Luxembourgish. CLDR has no data for Mirandese (`mwl`) and Marwari (`mwr`), and for Aragonese (`an`) and Azerbaijani in Arabic letters (`az-IR`) it has only the values of the CLDR root. These have the neutral formats of the root: `18:30`, `6:30 PM` and `1 d 2:00:00`, with the 24-hour clock by default. `written_date` raises `UnsupportedForm` for them. Occitan has the root order in its full date, so it has no date with a month name beside a day or a year. Its dates in digits and its names alone work.
 
-A language that chronologia does not read, such as Luxembourgish (`lb`), raises `UnsupportedForm`.
+A language that chronologia does not read, such as Latgalian (`ltg`), raises `UnsupportedForm`.
 
 A region has its own format where CLDR has one: `en-GB`, `pt-BR`, `es-MX`, `fr-CA`. Another region reads as the language. A tag can name a script. The region gives the script when the tag does not: `zh-TW` reads as Traditional Chinese, and `sr-ME` reads as Serbian in Latin letters. A script that CLDR does not have for the language raises `UnsupportedForm`.
 
@@ -148,9 +148,9 @@ print(written_date("sr", day=24, month=12, width="long"))        # 24. деце�
 print(written_date("sr-Latn", day=24, month=12, width="long"))   # 24. decembar
 
 try:
-    written_time("lb", 9, 7)
+    written_time("ltg", 9, 7)
 except UnsupportedForm as err:
-    print(err)   # lb: no written time reading for this language
+    print(err)   # ltg: no written time reading for this language
 ```
 
 ## Digits, spaces and direction marks
