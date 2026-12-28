@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.52a1](https://github.com/TigreGotico/chronologia/tree/0.84.52a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.51a1...0.84.52a1)
+
+**Merged pull requests:**
+
+- fix\(pl, pt, gl\): "od godziny 22 do 6 rano" keeps its start [\#2315](https://github.com/TigreGotico/chronologia/pull/2315) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.51a1](https://github.com/TigreGotico/chronologia/tree/0.84.51a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.50a1...0.84.51a1)
@@ -742,10 +750,6 @@
 ## [0.74.0a1](https://github.com/TigreGotico/chronologia/tree/0.74.0a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.73.1a2...0.74.0a1)
-
-**Merged pull requests:**
-
-- feat\(spoken\): write the clock times that eu, tr, cs, ru and pt-BR refused [\#2015](https://github.com/TigreGotico/chronologia/pull/2015) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.73.1a2](https://github.com/TigreGotico/chronologia/tree/0.73.1a2) (2026-12-25)
 
