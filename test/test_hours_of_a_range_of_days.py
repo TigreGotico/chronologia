@@ -139,14 +139,13 @@ def test_a_period_behind_the_count_is_kept(lang, text, days, rest, hour):
     assert _read(text, lang, datetime(2026, 6, 1, hour)) == (days, rest)
 
 
-@pytest.mark.xfail(strict=True, reason="#2253")
 def test_a_length_behind_the_count_is_the_week_of_the_days():
     assert _read("monday to friday from 3 to 6 people in two weeks", "en",
                  datetime(2026, 6, 1, 9))[0] == (
         datetime(2026, 6, 15), datetime(2026, 6, 20))
 
 
-@pytest.mark.xfail(strict=True, reason="#2253")
+@pytest.mark.xfail(strict=True, reason="#2271")
 def test_a_period_behind_a_comma_is_kept():
     assert _read("monday to friday, from 3 to 6 people, next week", "en",
                  datetime(2026, 6, 1, 9))[0] == NEXT
