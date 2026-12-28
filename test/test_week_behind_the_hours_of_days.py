@@ -86,6 +86,91 @@ def test_the_period_behind_the_hours(lang, text, days, rest, hour):
     assert (_days(got), got.remainder) == (days, rest)
 
 
+# The week of 15 June 2026 is 15 to 21 June; its Tuesday to Thursday is 16 to 18.
+WEEK_OF_15 = datetime(2026, 6, 15), datetime(2026, 6, 20)
+JUNE_DAYS = range(1, 8)
+
+
+@pytest.mark.parametrize("day", JUNE_DAYS)
+@pytest.mark.parametrize("lang,text,days,rest", [
+    ("en", "from monday to friday from 9 to 5 the week of june 15",
+     WEEK_OF_15, "from 9 to 5"),
+    ("en", "monday to friday from 9 am to 5 pm the week of june 17",
+     WEEK_OF_15, "from 9 am to 5 pm"),
+    ("en", "from tuesday to thursday from 9 to 5 the week of june 15",
+     (datetime(2026, 6, 16), datetime(2026, 6, 19)), "from 9 to 5"),
+    ("en", "from tuesday to thursday from 3 to 6 people the week of june 15",
+     (datetime(2026, 6, 16), datetime(2026, 6, 19)), "from 3 to 6 people"),
+    ("it", "da lunedì a venerdì dalle 9 alle 17 la settimana del 15 giugno",
+     WEEK_OF_15, "dalle 9 alle 17 la"),
+])
+def test_the_week_of_a_date(lang, text, days, rest, day):
+    got = extract_timespan(text, lang, datetime(2026, 6, day, 9, 30))
+    assert (_days(got), got.remainder) == (days, rest)
+
+
+# 1 to 5 June are the Monday to the Friday, and two weeks later is 15 to 19 June
+@pytest.mark.parametrize("day,hour", [
+    (1, 9), (2, 22), (3, 9), (3, 14), (3, 22), (4, 9), (5, 22)])
+@pytest.mark.parametrize("lang,text,rest", [
+    ("en", "from monday to friday from 9 to 5 in two weeks", "from 9 to 5"),
+    ("en", "monday to friday from 3 to 6 people in two weeks",
+     "from 3 to 6 people"),
+    ("de", "von montag bis freitag von 9 bis 17 uhr in zwei wochen",
+     "von 9 bis 17 uhr"),
+    ("es", "de lunes a viernes de 9 a 17 en dos semanas", "de 9 a 17"),
+    ("fr", "du lundi au vendredi de 9h à 17h dans deux semaines",
+     "de 9h à 17h"),
+])
+def test_a_length_on_each_working_day(lang, text, rest, day, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, day, hour))
+    assert (_days(got), got.remainder) == (WEEK_OF_15, rest)
+
+
+@pytest.mark.parametrize("day", JUNE_DAYS)
+@pytest.mark.parametrize("lang,days,hours,period", [
+    ("en", "from monday to friday", "from 9 to 5", "this week"),
+    ("en", "from monday to friday", "from 9 to 5", "last week"),
+    ("en", "from saturday to monday", "from 9 to 5", "in two weeks"),
+    ("en", "from wednesday to friday", "between 9 and 5", "in three weeks"),
+    ("de", "von montag bis freitag", "von 9 bis 17 uhr", "in zwei wochen"),
+    ("es", "de lunes a viernes", "de 9 a 17", "en dos semanas"),
+    ("fr", "du lundi au vendredi", "de 9h à 17h", "dans deux semaines"),
+    ("it", "da lunedì a venerdì", "dalle 9 alle 17", "la prossima settimana"),
+])
+def test_the_days_are_read_as_without_the_hours(lang, days, hours, period, day):
+    anchor = datetime(2026, 6, day, 9, 30)
+    got = extract_timespan(f"{days} {hours} {period}", lang, anchor)
+    alone = extract_timespan(f"{days} {period}", lang, anchor)
+    assert got.span == alone.span
+
+
+@pytest.mark.parametrize("lang,text", [
+    pytest.param(lang, text, marks=pytest.mark.xfail(strict=True, reason=issue))
+    for lang, text, issue in [
+        ("en", "from monday to friday from 9 to 5, the week of june 15",
+         "#2271"),
+        ("fr", "du lundi au vendredi de 9h à 17h la semaine du 15 juin",
+         "#2317"),
+        ("de", "von montag bis freitag von 9 bis 17 uhr in der woche vom 15. juni",
+         "#2317"),
+        ("es", "de lunes a viernes de 9 a 17 la semana del 15 de junio",
+         "#2317"),
+        ("it", "da lunedì a venerdì dalle 9 alle 17 tra due settimane",
+         "#2317"),
+    ]])
+def test_the_week_is_not_read_yet(lang, text):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9, 30))
+    assert _days(got) == WEEK_OF_15
+
+
+@pytest.mark.xfail(strict=True, reason="#2316")
+def test_the_mention_is_the_days_of_the_next_week():
+    got = extract_timespans("from monday to friday from 9 to 5 next week", "en",
+                            datetime(2026, 6, 1, 9))
+    assert [_days(m) for m in got] == [NEXT_MONDAY_TO_FRIDAY]
+
+
 @pytest.mark.parametrize("lang,ranges,tails", [
     ("en", ["from {} to {}", "between {} and {}", "{} to {}"],
      ["next week", "tomorrow", "2027", "in the evening"]),

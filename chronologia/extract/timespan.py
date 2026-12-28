@@ -1234,9 +1234,15 @@ def _days_of_period(text, tokens, start, end, period, engine, anchor,
     when the days do not join the period, or start before it ("... in july",
     said in June)."""
     period, stop = period
-    got = _extract_range(text, tokens[:start] + tokens[end:end + stop], engine,
+    lo, hi = tokens[start].char_start, tokens[end - 1].char_end
+    # spaces in place of the hours: the days and the period stand together
+    got = _extract_range(text[:lo] + " " * (hi - lo) + text[hi:],
+                         tokens[:start] + tokens[end:end + stop], engine,
                          anchor, scale_mode)
     first = period.start.replace(hour=0, minute=0, second=0, microsecond=0)
+    if period.end - period.start == timedelta(days=7):
+        # "in two weeks", said on a Wednesday, is seven days from a Wednesday
+        first = _week_span(first, engine.spec.conventions.week_start).start
     if (got is None or not _is_whole_days(got[0]) or got[0].start < first
             or not got[2][0] < tokens[start].char_start
             or got[2][1] <= tokens[end].char_start):
