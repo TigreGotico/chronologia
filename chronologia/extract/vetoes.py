@@ -1315,20 +1315,24 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
     A short form of ``marker_homograph_month_short.voc`` is the month only next
     to another month ("oct - noi") or as the whole input: ro "la noi" is "at our
     place", hr "za svi" "for everyone".  Its date ("15 noi") is a longer match.
-    A short form is no cue for the word beside it: ro "noi mai avem" (we still
-    have).
+    A short form is no cue for the name beside it: ro "noi mai avem" (we still
+    have), unless a mark stands between them: "mai - noi".
     """
     b, e = match.span
     short = tokens[b].text in spec.homograph_month_shorts
     if e - b != 1 or not (short or tokens[b].text in spec.homograph_months):
         return False
     words = [t.text for t in tokens]
+    # bg "24-ти май": the number of the day with its written ending
+    if b > 1 and tokens[b - 2].is_number and tokens[b - 2].trailing_hyphen:
+        return False
     months = spec.months.keys() - spec.homograph_month_shorts
     if short:
         months -= spec.homograph_months
-    if (_behind_joined_month(words[e:], spec, 1, months)
-            or _behind_joined_month(words[:b][::-1], spec, -1, months)):
-        return False
+    for side, step, gap in ((words[e:], 1, e), (words[:b][::-1], -1, b)):
+        marked = 0 < gap < len(tokens) and not tokens[gap].one_space_before
+        if _behind_joined_month(side, spec, step, spec.months if marked else months):
+            return False
     if short:
         return len(tokens) > 1
     if b and words[b - 1] in spec.homograph_month_no_cues:

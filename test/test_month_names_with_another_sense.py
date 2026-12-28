@@ -207,9 +207,14 @@ NOVEMBER = month(2026, 11)
     ("bg", "около май", MAY),
     ("bg", "към май", MAY),
     ("bg", "май", MAY),
+    ("bg", "идния май", MAY),
+    ("bg", "другия май", MAY),
+    ("bg", "24-ти май", MAY),
+    ("bg", "на 1-ви май", MAY),
     ("bg", "от май до юли", (month(2026, 5)[0], month(2026, 7)[1])),
     ("oc", "en mai", MAY),
     ("oc", "vèrs mai", MAY),
+    ("oc", "après mai", MAY),
     ("oc", "15 mai", (datetime(2027, 5, 15), datetime(2027, 5, 16))),
     ("oc", "mai 2027", MAY),
     ("ca", "al maig", MAY),
@@ -220,6 +225,9 @@ NOVEMBER = month(2026, 11)
     ("ro", "noi", NOVEMBER),
     ("ro", "în noiembrie", NOVEMBER),
     ("ro", "oct - noi", (datetime(2026, 10, 1), NOVEMBER[1])),
+    ("ro", "mai - noi", (datetime(2026, 5, 1), NOVEMBER[1])),
+    ("ro", "Program mai - noi", (datetime(2026, 5, 1), NOVEMBER[1])),
+    ("ro", "mai - noi 2027", (MAY[0], datetime(2027, 12, 1))),
     ("hr", "15. svi", (datetime(2027, 5, 15), datetime(2027, 5, 16))),
     ("hr", "svi 2027", MAY),
     ("hr", "u svibnju", MAY),
@@ -244,10 +252,31 @@ def test_an_open_range_to_a_short_form_with_its_date(lang, text):
     ("bg", "май или юни", MAY, month(2026, 6)),
     ("bg", "май и юни", MAY, month(2026, 6)),
     ("oc", "mai o junh", MAY, month(2026, 6)),
+    ("ca", "abr o mai", month(2027, 4), MAY),
     ("ro", "oct sau noi", month(2026, 10), NOVEMBER),
+    ("ro", "mai-noi", MAY, NOVEMBER),
+    ("ro", "mai/noi", MAY, NOVEMBER),
     ("hr", "svi ili lip", MAY, month(2026, 6)),
     ("sq", "tet ose nën", month(2026, 10), NOVEMBER),
 ])
 def test_a_function_word_beside_a_month_is_the_month(lang, text, first, second,
                                                      hour):
     assert _spans(lang, text, hour) == ([first], [first, second])
+
+
+def test_a_catalan_open_range_to_a_short_form_with_its_year():
+    assert _spans("ca", "fins a mai de 2027", 9)[0] == [
+        (datetime(2026, 6, 1, 9), MAY[1])]
+    assert _spans("ca", "des de mai de 2025", 9)[0] == [
+        (datetime(2025, 5, 1), datetime(2026, 6, 1, 9))]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "until"), ("en", "since"), ("de", "bis"), ("ro", "până la"),
+    ("ca", "fins a")])
+def test_a_range_word_alone_is_no_range(lang, text):
+    assert _spans(lang, text, 9) == ([], [])
+
+
+def test_a_quarter_of_an_hour_behind_a_range_word():
+    assert _spans("it", "fra un quarto d'ora", 9)[0][0][0] == datetime(2026, 6, 1, 9, 15)
