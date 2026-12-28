@@ -1916,7 +1916,8 @@ def _read_recurrence(text, lang, anchor):
             # way the two cases above do.
             if rec is None:
                 return None
-            rec, consumed = _apply_clock(rec, consumed, ctx, lang, anchor)
+            rec, consumed = _apply_clock(rec, consumed, ctx, lang, anchor,
+                                         until_day)
             # a BYHOUR list whose items disagree on the minute cannot be
             # honestly folded onto one RRULE's single BYMINUTE -- see
             # _apply_clock -- so it declines the same way the steps above do.
@@ -2023,13 +2024,17 @@ def _clock_of_day(ctx, consumed, words, lang, anchor):
     return None
 
 
-def _on_later_days(rec, days):
-    """``rec`` with its weekdays ``days`` later, or None where no rule says it."""
+def _on_later_days(rec, days, until_day):
+    """``rec`` with its weekdays ``days`` later, or None where no rule says it.  The
+    night of the day that ``until_day`` says is its bound is in the rule too: "every
+    monday night at 2 until june 22" ends on the 23rd."""
     if not any(days) or rec.freq in ("DAILY", "WEEKLY") and not rec.byday:
         return rec
     if (rec.freq != "WEEKLY" or rec.interval != 1 or len(set(days)) > 1
             or any(ordn is not None for ordn, _day in rec.byday)):
         return None
+    if until_day:
+        rec = replace(rec, until=rec.until + timedelta(days=days[0]))
     return replace(rec, byday=tuple(sorted(
         (None, (day + days[0]) % 7) for _ordn, day in rec.byday)))
 
@@ -2177,7 +2182,7 @@ def _counts_no_hour(ctx, lo, hi):
     return last.text in ctx.units and lo > 0 and t[lo - 1].text in ctx.every
 
 
-def _apply_clock(rec, consumed, ctx, lang, anchor):
+def _apply_clock(rec, consumed, ctx, lang, anchor, until_day=False):
     """Fold a trailing clock ("at 9", "at 9:30", "at noon") -- or a
     comma/"and"-separated LIST of them ("at 9am and 5pm", "at 9am, 12pm and 5pm") --
     onto ``rec`` as a ``BYHOUR``/``BYMINUTE`` pin, extending ``consumed`` over the
@@ -2290,7 +2295,7 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
                 _clock_of_day(ctx, consumed, [*said, *tokens[slice(*c.span)]], lang, anchor)
                 for c in clocks[1:])]
             moved = None if None in placed else _on_later_days(
-                rec, [days for _hour, _minute, days in placed])
+                rec, [days for _hour, _minute, days in placed], until_day)
             if moved is not None:
                 rec, lo = moved, start
                 hours = [hour for hour, _minute, _days in placed]

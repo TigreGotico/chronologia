@@ -5,6 +5,7 @@ date: "every monday evening at 8" is 20:00, because "next monday evening at 8" i
 from datetime import datetime
 
 import pytest
+from dateutil.rrule import rrulestr
 
 from chronologia import extract_recurrence
 
@@ -118,3 +119,28 @@ def test_the_small_hours_are_on_the_day_of_the_one_date(text, lang, day, hour):
 ])
 def test_an_unread_part_of_the_day_stays(text, lang, expected):
     assert rule(text, lang) == expected
+
+
+# Monday 1 June 2026; 5, 12, 19 and 26 June are Fridays, and 22 June is a Monday.
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text, lang, last", [
+    ("every friday night at 2 until friday", "en", (6, 6, 2)),
+    ("every friday night at 12 until june 26", "en", (6, 27, 0)),
+    ("every monday night at 12 until june 22", "en", (6, 23, 0)),
+    ("jeden Montag Nacht um 2 Uhr bis 22. Juni", "de", (6, 23, 2)),
+    ("chaque lundi dans la nuit à 2 heures jusqu'au 22 juin", "fr",
+     (6, 23, 2)),
+    # a night before midnight is on its day, and "before" leaves the day out
+    ("every friday night at 11 until june 26", "en", (6, 26, 23)),
+    ("every monday night at 2 until before june 22", "en", (6, 16, 2)),
+    ("every monday night at 12 until before june 23", "en", (6, 23, 0)),
+    pytest.param("every monday night at 2 from june 8 to june 22", "en",
+                 (6, 23, 2),
+                 marks=pytest.mark.xfail(strict=True, reason="#2332")),
+])
+def test_the_night_of_the_last_day_is_in_the_rule(text, lang, last, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    got = extract_recurrence(text, lang, anchor)
+    dates = list(rrulestr(got[0].to_string().removeprefix("RRULE:"),
+                          dtstart=anchor.replace(minute=0)))
+    assert dates[-1] == datetime(2026, *last)
