@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_timespan, extract_timespans
 
 ISSUE = "https://github.com/TigreGotico/chronologia/issues/"
 
@@ -153,3 +153,95 @@ def test_a_part_of_today_and_a_length(lang, text, day, start, end, hour):
 ])
 def test_a_weekday_behind_the_range(lang, text, hour):
     assert read(text, lang, hour)[0].date() == date(2017, 6, 30)
+
+
+def june(day, start, end):
+    midnight = datetime(2017, 6, 1) + timedelta(days=day - 1)
+    return (midnight + timedelta(hours=start),
+            midnight + timedelta(hours=end, minutes=1))
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("lang, text, first, second", [
+    ("es", "el viernes de 9 de la mañana a 6 de la tarde, "
+           "el sábado de 10 de la mañana a 3 de la tarde",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("es", "el viernes de 9 de la mañana a 6 de la tarde "
+           "el sábado de 10 de la mañana a 3 de la tarde",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("es", "mañana de 9 de la mañana a 6 de la tarde, "
+           "el viernes de 10 de la mañana a 2 de la tarde",
+     june(28, 9, 18), june(30, 10, 14)),
+    ("es", "abierto el viernes de 10:00 a 18:00 y "
+           "el sábado de 10:00 a 2 de la tarde",
+     june(30, 10, 18), june(31, 10, 14)),
+    ("es", "el viernes de 9 de la mañana a 6 de la tarde, "
+           "el sábado de 10:00 a 18:00",
+     june(30, 9, 18), june(31, 10, 18)),
+    ("es", "el viernes de 9 de la mañana a 6 de la tarde "
+           "el sábado de 10 de la mañana a 18:00",
+     june(30, 9, 18), june(31, 10, 18)),
+    ("es", "el viernes de 9 de la mañana a 9 de la noche, "
+           "el sábado de 10:00 a 21:00",
+     june(30, 9, 21), june(31, 10, 21)),
+    ("pt", "amanhã das 10:00 às 18:00, sexta das 10 da manhã às 2 da tarde",
+     june(28, 10, 18), june(30, 10, 14)),
+    ("pt", "amanhã das 10:00 às 18:00 sexta das 10 da manhã às 2 da tarde",
+     june(28, 10, 18), june(30, 10, 14)),
+    ("pt", "sexta das 9 da manhã às 6 da tarde "
+           "sábado das 10 da manhã às 3 da tarde",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("ca", "divendres de 9 del matí a 6 de la tarda, "
+           "dissabte de 10 del matí a 3 de la tarda",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("ca", "divendres de 9 del matí a 6 de la tarda "
+           "dissabte de 10 del matí a 3 de la tarda",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("de", "am freitag von 9 uhr morgens bis 6 uhr abends, "
+           "von 10 uhr morgens bis 3 uhr nachmittags am samstag",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("de", "am freitag von 9 uhr morgens bis 6 uhr abends "
+           "von 10 uhr morgens bis 3 uhr nachmittags am samstag",
+     june(30, 9, 18), june(31, 10, 15)),
+    ("de", "am freitag von 9 uhr morgens bis 6 uhr abends "
+           "am samstag von 10 uhr morgens bis 3 uhr nachmittags",
+     june(30, 9, 18), june(31, 10, 15)),
+])
+def test_opening_times_of_two_days(lang, text, first, second, hour):
+    anchor = datetime(2017, 6, 27, hour)
+    got = extract_timespan(text, lang, anchor).span
+    assert (got.start_datetime, got.end_datetime) == first
+    assert [(m.span.start_datetime, m.span.end_datetime)
+            for m in extract_timespans(text, lang, anchor)] == [first, second]
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("es", "el viernes de 9 de la mañana a 9 de la noche", 9, 21),
+    ("ca", "divendres de 9 del matí a 9 del vespre", 9, 21),
+    ("ca", "de 8 del matí a 10 de la nit el divendres", 8, 22),
+    ("en", "on friday from 7 in the morning to 9 in the evening", 7, 21),
+])
+def test_a_long_day(lang, text, start, end, hour):
+    anchor = datetime(2017, 6, 27, hour)
+    for found in ([extract_timespan(text, lang, anchor)],
+                  extract_timespans(text, lang, anchor)):
+        assert [(m.span.start_datetime, m.span.end_datetime)
+                for m in found] == [june(30, start, end)]
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+def test_a_date_with_its_year_is_no_second_range(hour):
+    assert read("de 2 a 6 de la tarde el 30 de junio de 2017", "es", hour) == (
+        *june(30, 14, 18), "")
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("es", "de 9 de la mañana a 1 de la tarde y "
+           "de 2 de la tarde a 6 de la tarde el viernes"),
+    ("pt", "das 9 da manhã à 1 da tarde e das 2 da tarde às 6 da tarde na sexta"),
+])
+def test_two_ranges_before_one_day_are_two_mentions(lang, text):
+    found = extract_timespans(text, lang, datetime(2017, 6, 27, 9))
+    assert [(m.span.start_datetime, m.span.end_datetime) for m in found] == [
+        june(27, 9, 13), june(30, 14, 18)]
