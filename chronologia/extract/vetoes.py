@@ -1743,9 +1743,10 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
     A half hour is less than 30 minutes away.
     """
     slots = match.slots
-    count, hour = slots.get("MINUTE"), slots.get("HOUR")
-    if (match.construction != "clock_time" or hour is None or count is None
-            or "CLOCKDIR" not in slots
+    count, direction = slots.get("MINUTE"), slots.get("CLOCKDIR")
+    if (match.construction != "clock_time" or "HOUR" not in slots
+            or count is None or direction is None
+            or count.index + 2 != direction.index
             or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
         return False
     if "HALF" in slots:
