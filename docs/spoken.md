@@ -10,7 +10,7 @@ see: docs/extraction.md, docs/languages/pt.md
 
 This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. Portuguese, Italian, Dutch, Spanish, French, German, Danish, Catalan, Galician, Swedish, Norwegian Bokmål, Norwegian Nynorsk, English, Aragonese, Asturian, Occitan, Romanian, Indonesian, Malay, Russian, Polish, Czech, Arabic, Kabyle, Turkish, Basque, Ukrainian, Finnish, Estonian, Hungarian, Greek, Bulgarian, Croatian, Slovak, Slovenian, Persian, Hebrew, Azerbaijani, West Frisian, Luxembourgish and Mirandese have writer data. Mirandese has no writer for the 24-hour clock (see [Mirandese](#mirandese)). Every other language raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -642,6 +642,23 @@ print(spoken_time("bg", 7, 55, clock="12h", style="phrase"))                 # �
 print(spoken_time("bg", 14, 0, clock="12h", period=True))                    # два часа следобед
 ```
 
+## Luxembourgish
+
+A Luxembourgish date reads the masculine ordinal of the day, the month and the year, and the caller writes the article (`den éischten Abrëll`). The year counts hundreds up to 1999. The ending `-en` loses its `n` before most consonants, inside a date, a time and a length of time. The digits style reads the hour, `Auer` and the minutes. The phrase style reads each five minutes, with `op`, `vir` and `hallwer`, and `hallwer` names the next hour. The other minutes from 1 to 24 read `Minutten op`, and those from 41 to 59 read `Minutte vir`. The writer raises `UnsupportedForm` for the times that no source reads: the hour 0 and the minutes 1 and 2 in the digits style, the other minutes from 26 to 39 in the phrase style, a day period and the units style. It also refuses 1:03 to 1:12 in the digits style, because `eng Auer dräi` means about three o'clock.
+
+```python
+print(spoken_date("lb", day=4, month=3, year=1935))                          # véierte Mäerz nonzénghonnertfënnefandrësseg
+print(spoken_date("lb", day=1, month=4))                                     # éischten Abrëll
+print(spoken_time("lb", 20, 0))                                              # zwanzeg Auer
+print(spoken_time("lb", 13, 30))                                             # dräizéng Auer drësseg
+print(spoken_time("lb", 8, 15, clock="12h", style="phrase"))                 # Véierel op aacht
+print(spoken_time("lb", 2, 30, clock="12h", style="phrase"))                 # hallwer dräi
+print(spoken_time("lb", 3, 8, clock="12h", style="phrase"))                  # aacht Minutten op dräi
+print(spoken_time("lb", 2, 52, clock="12h", style="phrase"))                 # aacht Minutte vir dräi
+print(spoken_date("lb", day=7, month=4, weekday=1, standalone=True))         # Dënschdeg, de siwenten Abrëll
+print(spoken_duration("lb", 3 * 3600 + 5 * 60))                              # dräi Stonne fënnef Minutten
+```
+
 ## Croatian
 
 A Croatian date reads the genitive ordinal of the day, the genitive month and the genitive feminine ordinal of the year, and only the last word of a number is declined. The year alone is the nominative ordinal. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The minutes that end in 1 or 2 keep their noun (`dvadeset dvije minute`). The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45, 50 and 55. `Pola devet` is the form of the north for 8:30. The south says `osam i pol`, `osam i kvarat` and `devet manje petnaest`, and the writer does not give these forms. The writer has no units style.
@@ -961,6 +978,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | Key | Effect |
 | :--- | :--- |
 | `date_order` | The order of the date fields, a list of `day`, `month` and `year`. The default is `day`, `month`, `year`. English en-US says `May first twenty twenty-six`. |
+| `near_days` | The words for yesterday, today and tomorrow, for a language with no reader. The other languages take them from `named_day_-1.voc`, `named_day_0.voc` and `named_day_1.voc`. |
 | `day_words` | A map from a day number to the word that the writer says for that day: Romanian says `întâi` for day 1. |
 | `date_joiner` | The word between the date fields. Empty means one space. A map from two field names (`day month`) to a word puts the word between those two fields only: en-GB says `first of May twenty twenty-six`. |
 | `year_era` | The reading of a year with its era: `bc` is a template in which `{year}` is the year (Turkish `milattan önce {year}`). Without this key, `era` raises `UnsupportedForm`. |
@@ -968,6 +986,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `day_gender` | The gender of the day ordinal, when it differs from the gender of the year (`year_gender`): Danish says `anden maj` and `to tusind og et`. |
 | `day_case` | `gender`, `default` (the case), `default_declension`, `standalone_declension` and `declensions`: the day is declined for the case that `spoken_date` gets, or for `default` when it gets none. `standalone_declension` is the declension of a standalone date when the caller gives no case and no declension. `declensions` maps `weak` and `strong` to the numtag spelling reason that each one takes. Without this key, a case or a declension raises `UnsupportedForm`. |
 | `day_endings` | A list of `[old, new]` endings. The day takes the first entry that fits its last word: Hungarian `harmadik` gives `harmadika`, and Croatian `prvi` gives `prvog`. It applies to a day with no `day_case`. With `day_endings_each`, each word of the day takes its ending: Slovak `dvadsiaty prvý` gives `dvadsiateho prvého`. |
+| `final_n_before` | The letters before which the ending `-en` of a word keeps its `n`: Luxembourgish `éischten Abrëll` and `éischte Mäerz`. The last word of a text keeps its `n`. |
 | `before_noun` | A list of `[old, new]` endings for a number that stands before its noun: Hungarian `kettő` gives `két óra` and `két perc`, Slovak `dvadsaťjedna` gives `dvadsaťjeden`, and Slovenian `trije` gives `tri`. It applies to `{hours}`, `{next_hours}`, `{n}` and to the counts of `spoken_duration`. An entry `["", ""]` keeps every other number. |
 | `months_day` | The month names that stand beside a day, when they differ from `months`: the Russian genitive `мая` beside a day and `май` alone. |
 | `months_year` | The month names that stand before a year, when they differ: the Persian `ژانویهٔ` has a written ezafe, and `ژانویه` has none. |
@@ -988,7 +1007,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `period_of` | `named_hour` gives a phrase that names the next hour (`{next}`, `{next_ord}`, `{next_hours}`, `{half}`, `{article_next}` in `phrase.table`, or a minute in `phrase.before_minutes`) the day period of that hour at minute 0. With no key, the period is the one of the clock time. |
 | `period_first` | `true` puts the day period before the time (Turkish `sabah altı otuz`, Hungarian `délután negyed hat`, Azerbaijani `axşamüstü yeddinin yarısı`, Basque `arratsaldeko hirurak`). With no key, it follows the time. |
 | `exact_periods` | The whole reading of an exact hour on the 12-hour clock with a day period, keyed by the 24-hour number. |
-| `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. An entry with `named` uses that text when the hour is in `hour_names`, as in `phrase.table`. Arabic and Mirandese use it. `hour_case` and `hour_texts` work as in `phrase.table`: the Slovenian `"0": "{hour} {n}"` gives `nič nič`. |
+| `digits.table` | A list of entries as in `phrase.table`. The digits style reads the table with the hour of the clock in use. `{hour}` is the 24-hour number on the 24-hour clock. An entry with `named` uses that text when the hour is in `hour_names`, as in `phrase.table`. Arabic and Mirandese use it. `refuse_hour`, `hour_case` and `hour_texts` work as in `phrase.table`: the Slovenian `"0": "{hour} {n}"` gives `nič nič`. |
 | `phrase.table` | The phrase style as a list of entries. An entry holds the minutes in `at`, or the range `from` to `to`, or neither (the last entry). `text` names `{hour}`, `{next}`, `{ord}`, `{next_ord}`, `{hours}`, `{next_hours}`, `{half}`, `{article}`, `{article_next}` and `{n}`. `{hours}` and `{next_hours}` are the hour with its noun from `digits.hour_word`, or the word in `hour_names`. An entry with `named` uses that text when the hour is in `hour_names`. `n` is `[scale, offset]`, and the minute count is `scale * minute + offset`; `n_case` declines it. `hour_case` is the case in which numtag spells `{hour}` and `{next}` in that entry: Basque `absolutive-plural` gives `bostak laurden gutxi`, and the entry with no `hour_case` gives `bost eta erdiak`. `hour_texts` maps an hour as the clock shows it (1 to 12 in the phrase style) to the text of the entry at that hour, for a reading that is not the numeral of the hour: at 12:45 the Russian `"12": "без четверти час"`, at 12:30 the Czech `"12": "půl jedné"`. The text can name the fields of `text`. When `phrase.hour_endings` lists that case, its endings give the form. `refuse_hour` and `refuse_next` list the hours (1 to 12) for which the entry raises `UnsupportedForm`: the hour or the next hour has a form that numtag cannot spell. Without a `phrase` key, the phrase style raises `UnsupportedForm`. |
 | `phrase.ordinal` | `gender` and `case` of the ordinal that `{ord}` and `{next_ord}` name: the Russian `половина девятого` is the genitive. A table entry with `ord_case` uses that case: the Polish `wpół do ósmej` is the genitive and `kwadrans po ósmej` the locative. `cardinal_hours` lists the hours that stay cardinals (Slovak `pol jednej`). |
 | `phrase.hour_gender` | The gender of the hour numeral in the phrase style, when it differs from `hour_gender`: German says `ein Uhr` and `Viertel nach eins`. |
