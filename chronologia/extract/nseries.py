@@ -968,11 +968,16 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     # A duration-marking preposition directly before the duration ("for 90 minutes") is glue: fold it in.
     # It reuses the ``recur_for`` vocabulary and must sit immediately before the earliest consumed token
     # ("meet for lunch in 90 minutes" stays in the remainder). "in" is excluded: it marks an offset.
+    # nl "voor 7 uur" is also "before 7 o'clock", so its "voor" stays out.
     marked = False
     if consumed:
         start = min(consumed)
+        clock = any(tokens[i].text in spec.connectors.get("oclock", ())
+                    for i in consumed)
         for words in _conn_surfaces(spec, "recur_for", ("for",)):
             wlen = len(words)
+            if clock and words in _conn_surfaces(spec, "before", ()):
+                continue
             if wlen and start - wlen >= 0 and [
                     tokens[start - wlen + m].text.lower()
                     for m in range(wlen)] == words:
