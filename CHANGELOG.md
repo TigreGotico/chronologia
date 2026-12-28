@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.84.61a1](https://github.com/TigreGotico/chronologia/tree/0.84.61a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.60a1...0.84.61a1)
+
+**Merged pull requests:**
+
+- fix: read "de winkel is open van 9 tot 5 uur 's middags" and "van 9 tot 12 uur 's middags" from 09:00 [\#2350](https://github.com/TigreGotico/chronologia/pull/2350) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.84.60a1](https://github.com/TigreGotico/chronologia/tree/0.84.60a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.59a1...0.84.60a1)
@@ -734,10 +742,6 @@
 ## [0.77.0a1](https://github.com/TigreGotico/chronologia/tree/0.77.0a1) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.76.1a1...0.77.0a1)
-
-**Merged pull requests:**
-
-- feat: spoken\_time\(at=True\) says when something happens [\#2064](https://github.com/TigreGotico/chronologia/pull/2064) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.76.1a1](https://github.com/TigreGotico/chronologia/tree/0.76.1a1) (2026-12-25)
 
