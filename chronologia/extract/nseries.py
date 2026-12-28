@@ -2071,11 +2071,12 @@ def _another_window_follows(rec, consumed, ctx, text, lang, anchor):
 
 def _names_no_day(got, spec):
     """Whether the reading ``got`` is a time of any day: "7 pm", "the evening", but not
-    "tonight" or "this evening".
+    "tonight", "this evening" or "the next morning".
     """
     return got.construction in _CLOCKS or (
         got.construction == "daypart_ref"
-        and not _names_part_of_today(got.tokens, spec))
+        and not _names_part_of_today(got.tokens, spec)
+        and not any(t.text in spec.rel_markers for t in got.tokens))
 
 
 def _spoken_clock(tokens, lang, anchor, at=""):
@@ -2174,8 +2175,9 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor):
             end = start + length
             if end > n or any(x in consumed for x in range(start, end)):
                 continue
-            if length == 2 and any(_match(start + 1, mid) is not None
-                                   for mid in mids):
+            # and fr "à 17 h du lundi au vendredi" opens the next range
+            if length == 2 and any(_match(start + 1, words) is not None
+                                   for words in (*mids, *leads)):
                 continue
             # a day number or a repeat count ("5 10 times") is no clock endpoint
             if _is_day_number(end) or end < n and (

@@ -138,6 +138,7 @@ def test_a_clause_with_a_part_of_the_day_does_not_end_the_rule(text, expected):
 
 @pytest.mark.parametrize("text, expected", [
     ("every day until tonight", ("FREQ=DAILY;UNTIL=20170627T210000", "")),
+    ("every day until the next morning", ("FREQ=DAILY;UNTIL=20170628T060000", "")),
     ("every day until friday 5 pm", ("FREQ=DAILY;UNTIL=20170630T170000", "")),
     ("every day from 10 am tomorrow to 5 pm on friday",
      ("FREQ=DAILY;UNTIL=20170630T170000", "")),
@@ -225,6 +226,11 @@ def test_an_event_has_the_length_of_the_range(text, start, end):
 ])
 def test_a_date_behind_a_word_of_a_range_ends_the_rule(text, lang, expected):
     assert rule(text, lang)[0] == expected
+
+
+def test_the_range_of_days_behind_the_hours_opens_with_its_own_word():
+    assert rule("le bureau du service est ouvert tous les jours de 8 h à 17 h du lundi au "
+                "vendredi", "fr")[1] == "le bureau du service est ouvert"
 
 
 def test_a_list_of_clocks_is_no_range():
