@@ -38,8 +38,6 @@ def test_an_afternoon_ends_in_the_afternoon(lang, text):
     assert _read(text, lang) == (_at(27, 15), _at(27, 17, 1), "")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2222")
 @pytest.mark.parametrize("lang,text", [
     ("pl", "jutro od 9 do 5"),
     ("pt", "amanhã das 9 às 5"),
