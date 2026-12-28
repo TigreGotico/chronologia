@@ -3071,6 +3071,8 @@ class Resolver:
                     # the hour 0 is in the morning half: "0 Uhr 30 am Morgen"
                     if dp_name is not None and (
                             _hour_in_daypart(dp_name, hour)
+                            or hour >= 13
+                            and meridiem.text in self.spec.open_meridiems
                             or hour == 0
                             and self.spec.meridiems[meridiem.text] == 0):
                         return hour, minute, second
