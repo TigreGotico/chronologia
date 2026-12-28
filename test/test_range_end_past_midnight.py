@@ -181,17 +181,15 @@ def test_two_bare_numbers_do_not_cross_midnight(lang, text):
     assert found is None or found.span.end.datetime() != at(28, 2) + MINUTE
 
 
-HOUR_WORD = pytest.mark.xfail(
+@pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason="https://github.com/TigreGotico/chronologia/issues/2168")
-
-
 @pytest.mark.parametrize("lang,text", [
     ("nl", "van 11 uur 's avonds tot 6"),
     ("fy", "fan 11 oere jûns oant 6"),
     ("fi", "kello 11 illalla - 6"),
-    pytest.param("id", "dari jam 11 malam sampai 6", marks=HOUR_WORD),
-    pytest.param("fa", "از ساعت 11 شب تا 6", marks=HOUR_WORD),
+    ("id", "dari jam 11 malam sampai 6"),
+    ("fa", "از ساعت 11 شب تا 6"),
 ])
 def test_an_hour_word_in_the_start(lang, text):
     assert ends(lang, text) == (at(27, 23), at(28, 6) + MINUTE, "")
