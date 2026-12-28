@@ -23,6 +23,8 @@ def _read(lang, text, hour=0):
 @pytest.mark.parametrize("lang,text,start,end,rest", [
     ("en", "from 7 to 9 pm on friday", _june(5, 19), _june(5, 21, 1), ""),
     ("en", "from 7 to 9 pm friday", _june(5, 19), _june(5, 21, 1), ""),
+    ("en", "from 7 to 9 at night on friday", _june(5, 19), _june(5, 21, 1), ""),
+    ("es", "de 7 a 9 de la noche mañana", _june(2, 19), _june(2, 21, 1), ""),
     ("en", "from 7 to 9 pm tomorrow", _june(2, 19), _june(2, 21, 1), ""),
     ("en", "from 7 to 9 pm on june 5", _june(5, 19), _june(5, 21, 1), ""),
     ("en", "from 7 until 9 pm next friday", _june(5, 19), _june(5, 21, 1), ""),
@@ -77,13 +79,24 @@ def _open(issue, *row):
     _open(2156, "uk", "з 6 до 8 вечора завтра", _june(2, 18), _june(2, 20, 1)),
     # behind "between", "p.m." is the two words "p" and "m"
     _open(2156, "en", "between 6 and 7 p.m. tomorrow", _june(2, 18), _june(2, 19, 1)),
-    # "mañana" is also the morning
-    _open(2156, "es", "de 7 a 9 de la noche mañana", _june(2, 19), _june(2, 21, 1)),
-    _open(2156, "en", "from 7 to 9 at night on friday", _june(5, 19), _june(5, 21, 1)),
     _open(2156, "en", "from 11 to 1 am on saturday", _june(6, 23), _june(7, 1, 1)),
-    # "las 7" reads as a clock by itself
-    _open(1942, "es", "de las 7 a las 9 de la noche el viernes",
-          _june(5, 19), _june(5, 21, 1)),
 ])
 def test_a_shared_half_that_is_not_read(lang, text, start, end):
     assert _read(lang, text)[:2] == (start, end)
+
+
+SPANISH_FRIDAY = "de las 7 a las 9 de la noche el viernes"
+
+
+@pytest.mark.parametrize("hour", [0, 9, 14])
+def test_a_start_with_an_article(hour):
+    assert _read("es", SPANISH_FRIDAY, hour) == (
+        _june(5, 19), _june(5, 21, 1), "")
+
+
+# "las 7" reads as a clock by itself, and at 22:00 the next one is 07:00
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/1942")
+def test_a_start_with_an_article_late_in_the_evening():
+    assert _read("es", SPANISH_FRIDAY, 22)[:2] == (_june(5, 19), _june(5, 21, 1))

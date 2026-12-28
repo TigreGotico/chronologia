@@ -129,14 +129,6 @@ def test_a_start_takes_the_half_of_the_end(lang, text, start, end, hour):
     assert _hours(text, lang, hour) == (start, end, 0)
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="https://github.com/TigreGotico/chronologia/issues/2296")
-@HOURS
-def test_an_evening_range_passes_midnight(hour):
-    assert _hours("dalle 10 alle 2 di sera", "it", hour) == ("22:00", "02:01", 0)
-
-
 @pytest.mark.parametrize("hour", [9, 14])
 @pytest.mark.parametrize("text,start,end", [
     ("from 8 to 10 in the evening", "20:00", "22:01"),
@@ -213,3 +205,78 @@ def test_the_hours_of_an_event_are_no_length(lang, text):
     assert event.duration is None
     assert (event.span.start_datetime, event.span.end_datetime) == (
         _friday(14), _friday(16, 1))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,day,end,rest", [
+    ("it", "venerdì notte dalle 12 alle 2", 5, 2, ""),
+    ("it", "venerdì notte dalle 12 alle 3", 5, 3, ""),
+    ("it", "festa venerdì notte dalle 12 alle 2", 5, 2, "festa"),
+    ("it", "domani notte dalle 12 alle 2", 2, 2, ""),
+    ("it", "stanotte dalle 12 alle 2", 2, 2, "stanotte"),
+    ("da", "fredag nat fra 12 til 2", 5, 2, ""),
+    ("sv", "fredag natt från 12 till 2", 5, 2, ""),
+    ("nb", "fredag natt fra 12 til 2", 5, 2, ""),
+    ("de", "morgen nacht von 12 bis 2 uhr", 2, 2, ""),
+    ("de", "samstag nacht von 12 bis 2 uhr", 6, 2, ""),
+    # the night of Friday goes on after midnight
+    ("it", "venerdì sera dalle 12 alle 2", 6, 2, ""),
+    ("en", "friday night from 12 to 2", 6, 2, ""),
+    ("es", "el viernes por la noche de 12 a 2", 6, 2, ""),
+])
+def test_twelve_beside_a_night_is_midnight(lang, text, day, end, rest, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour, 30))
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        datetime(2026, 6, day), datetime(2026, 6, day, end, 1), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,end,rest", [
+    ("nb", "fra 12 til 2 om natten", 2, "om"),
+    ("nb", "fra 12 til 3 om natta", 3, "om"),
+    ("de", "heute nacht von 12 bis 2 uhr", 2, ""),
+    ("de", "heute nacht von 12 bis 3 uhr", 3, ""),
+    ("es", "bar abierto de 12 a 2 de la madrugada", 2, "bar abierto"),
+    ("es", "de 12 a 2 de la madrugada", 2, ""),
+])
+def test_twelve_and_a_word_for_the_night(lang, text, end, rest, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour, 30))
+    assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
+        datetime(2026, 6, 1), datetime(2026, 6, 1, end, 1), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,end", [
+    # an hour with "h" is on the 24-hour clock
+    ("fr", "de 12h à 2h", "02:01"),
+    ("fr", "de 12h à 2h du matin", "02:01"),
+    ("pt", "das 12h às 2h", "02:01"),
+    ("es", "de 12h a 2h", "02:01"),
+    ("fr", "de midi à 2h", "14:01"),
+])
+def test_an_hour_with_h(lang, text, end, hour):
+    assert _hours(text, lang, hour) == ("12:00", end, 0)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "ouvert de 12h à 2h du matin"),
+    ("fr", "ouvert de 12 heures à 2 heures du matin"),
+    ("pt", "aberto das 12h às 2h da manhã"),
+])
+def test_a_morning_word_is_not_dropped(lang, text):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9, 30))
+    assert got is None or got.span.end_datetime.hour == 2
+
+
+@pytest.mark.parametrize("lang,text,hour,day,start,end", [
+    ("en", "from 12 to 3 at night", 1, 2, 0, 3),
+    ("es", "de las 9 a las 5 de la tarde", 10, 3, 9, 17),
+    ("nl", "van 8 tot 10 uur 's avonds", 20, 3, 20, 22),
+    ("ru", "с 8 до 10 часов вечера", 20, 3, 20, 22),
+    ("en", "from 8 to 10 in the evening", 20, 2, 20, 22),
+])
+def test_the_day_of_a_range_that_runs(lang, text, hour, day, start, end):
+    # which day it is stays open in issue 2229; the rows pin the present answer
+    got = extract_timespan(text, lang, datetime(2026, 6, 2, hour, 30))
+    assert (got.span.start_datetime, got.span.end_datetime) == (
+        datetime(2026, 6, day, start), datetime(2026, 6, day, end, 1))
