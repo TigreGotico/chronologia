@@ -143,7 +143,7 @@ A number of years in words can be a whole number of months: "every two and a hal
 2. Do not trust an empty remainder. Dutch *om de twee weken op maandag* (every two weeks on Monday) gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves nothing.
 3. Show dates from `occurrences` to the user, and ask if they are right. Show the first dates with their times, and the last date, or "no end" for a rule with no `UNTIL` and no `COUNT`. If there are no dates, do not save the rule.
 
-The first dates alone do not show a wrong end. "Every friday until the end of june" leaves nothing and starts on the right day, but it loses 26 June:
+The first dates alone do not show a wrong end. "Every friday until july" leaves nothing and starts on the right day, but it ends before July, and the speaker can mean July too:
 
 ```python
 from datetime import datetime
@@ -151,11 +151,11 @@ from chronologia import extract_recurrence, occurrences
 from chronologia.astrodate import AstroDate
 
 rule, remainder = extract_recurrence(
-    "every friday until the end of june", "en", datetime(2026, 1, 1))
+    "every friday until july", "en", datetime(2026, 1, 1))
 dates = list(occurrences(rule, AstroDate(2026, 1, 1)))
 assert remainder == ""
 assert dates[0].start == AstroDate(2026, 1, 2)
-assert dates[-1].start == AstroDate(2026, 6, 19)
+assert dates[-1].start == AstroDate(2026, 6, 26)
 ```
 
 A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable holiday such as "every easter" has its own method: `rule.occurrences(start, count=3)`. When a rule has no `BYHOUR`, its dates start at 00:00, because the rule holds no time.
@@ -163,7 +163,8 @@ A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable
 When "until" names a single day without a time, the rule includes the last
 scheduled time on that day. For example, "every friday at 9 until june 26"
 in 2026 gives `UNTIL=20260626T090000`. An explicit midnight on 26 June
-would exclude that morning's occurrence. "Until before june 26" and a
+would exclude that morning's occurrence. The end of a period is its last day,
+so "until the end of june" includes 30 June. "Until before june 26" and a
 period such as "until july" keep midnight. The comparison is inclusive
 ([RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10)).
 
@@ -171,7 +172,6 @@ These wrong rules are known defects:
 
 - A half after the unit, in several languages: Spanish *cada dos días y medio* (every two and a half days) gives `FREQ=DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
 - In a text with an interval and a weekday, the rule can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" and "every 2.5 weeks on mondays" give `FREQ=WEEKLY;BYDAY=MO` and leave the interval. Spanish *cada dos semanas los lunes* (every two weeks on Mondays) gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*. The Dutch phrase in check 2 and Portuguese *de duas em duas semanas à segunda* lose the interval and leave nothing.
-- The end of a period after "until" is too early ([#1316](https://github.com/TigreGotico/chronologia/issues/1316)). "Until the end of june" gives `UNTIL=20260621T000000`.
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 
