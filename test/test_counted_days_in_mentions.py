@@ -79,9 +79,10 @@ def test_a_long_list_of_counts():
     ("pl", "w piątek po 18 zadzwoń", 5),
 ])
 def test_an_hour_behind_after_moves_no_day(lang, text, day, hour):
-    """extract_timespan reads the 5 as a day of the month."""
-    found = spans(extract_timespans(text, lang, datetime(2026, 6, 1, hour)))
-    assert (d(6, day), d(6, day + 1)) in found
+    """A bare 5 behind "after" is an hour, in both functions."""
+    anchor, span = datetime(2026, 6, 1, hour), (d(6, day), d(6, day + 1))
+    assert span in spans(extract_timespans(text, lang, anchor))
+    assert spans([extract_timespan(text, lang, anchor)]) == [span]
 
 
 @pytest.mark.parametrize("hour", [9, 14, 22])

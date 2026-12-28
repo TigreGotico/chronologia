@@ -11,6 +11,7 @@ Every surface comes from the language's vocabulary; the logic is generic.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from typing import Callable, List, Optional, Tuple
 
@@ -1181,6 +1182,44 @@ def _weekend_ago(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
     return None
 
 
+def _is_ordinal_surface(tok) -> bool:
+    """Whether a folded number token was written as an **ordinal**.
+
+    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
+    """
+    return tok.is_number and bool(
+        re.fullmatch(r"\d+\D+", tok.raw.strip().lower()))
+
+
+def _is_day_of_month(tokens, at: int, counted: bool, spec: LangSpec) -> bool:
+    """Whether the bare number ``at`` behind "after" is a day of the month and
+    no hour or count: any number when the weekday is counted ("the first friday
+    after 15"), an ordinal ("after the 5th", pl "po piętnastym") that does not
+    end as the hour does (pl "po piątej", after five), a number before a word
+    for the day (ru "15 числа"), or a number with an article that is not of the
+    hours (fr "après le 15", he "אחרי החמישה עשר", but es "después de las 5")."""
+    tok = tokens[at]
+    follow = tokens[at + 1] if at + 1 < len(tokens) else None
+    said = (tok.mention.text if tok.mention else tok.spelled).lower()
+    if tok.ordinal or tok.day_ordinal:
+        return counted or not said.endswith(tuple(spec.hour_ordinal_endings))
+    if (counted or _is_ordinal_surface(tok)
+            # ru "после 15-го"
+            or (tok.trailing_hyphen and follow is not None
+                and not follow.is_number)
+            or said.startswith(tuple(spec.day_number_articles))):
+        return True
+    article, after = tokens[at - 1].text, follow and follow.text
+    if (_match_at(tokens, at + 1, spec.day_number_tails)
+            or after in spec.connectors.get("day_label", ())):
+        return True
+    return (article in _gap_words(spec)
+            and article not in spec.connectors.get("at", ())
+            and article not in spec.hour_articles | spec.hour_leads
+            and after not in spec.connectors.get("oclock", ())
+            and after not in spec.units and after not in spec.meridiems)
+
+
 def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
     """"the <ordinal> <weekday> after the <day-of-month>": the N-th weekday dated after the day of the anchor's own month.
 
@@ -1232,6 +1271,12 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
             val = int(tokens[j].value)
             if val >= 1:
                 count, start = val, j
+        # "june 5 friday after 8" counts no Fridays
+        counted = start < i and not (
+            j > 0 and not tokens[j].break_before
+            and tokens[j - 1].text in spec.months)
+        if not _is_day_of_month(tokens, k, counted, spec):
+            continue
         if start - 1 >= 0 and tokens[start - 1].text in gap:  # leading article
             start -= 1
         try:
