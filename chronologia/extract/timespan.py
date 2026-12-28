@@ -1640,6 +1640,11 @@ def _from_morning(text, tokens, engine, anchor, scale_mode, got):
             or not halves(right) or any(evening_or_night_word(spec, word)
                                         for word in halves(right)):
         return got
+    before = f" {' '.join(_plain_words(text[:folded[first].char_start]))} "
+    if any(evening_or_night_word(spec, word)
+           and f" {' '.join(_plain_words(word))} " in before
+           for word in (*spec.dayparts, *spec.meridiems)):
+        return got
     _write_clock(folded, first, f"{start - 12}:00", spec)
     early = _extract_plain_range(text, tuple(folded), engine, anchor, scale_mode)
     return early if early is not None and early[1] == got[1] \

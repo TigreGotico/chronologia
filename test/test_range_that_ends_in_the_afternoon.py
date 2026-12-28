@@ -19,6 +19,9 @@ AFTERNOON = {
     "bg": "от {} до {} часа следобед",
 }
 
+NO_WORD = pytest.mark.xfail(
+    strict=True, reason="chronologia#NNNN: the locale has no word for tonight")
+
 
 def _june(day, hour, minute=0):
     return datetime(2026, 6, day, hour, minute)
@@ -46,7 +49,6 @@ def test_the_start_is_in_the_morning(lang, start, end, clock):
     ("cs", "v pátek od 9 do 5 hodin odpoledne", ""),
     ("bg", "в петък от 9 до 5 часа следобед", ""),
 ])
-
 def test_on_a_named_day(lang, text, rest, clock):
     assert _read(lang, text, clock) == (_june(5, 9), _june(5, 17, 1), rest)
 
@@ -71,3 +73,41 @@ def test_one_hour_word_for_both_hours(lang, text, clock):
 ])
 def test_what_stays(lang, text, start, end):
     assert _read(lang, text, (9, 0)) == (start, end, "")
+
+
+@pytest.mark.parametrize("lang,text,start,end,rest", [
+    ("nl", "vrijdag 's avonds van 9 tot 2 uur 's middags",
+     _june(5, 21), _june(6, 14, 1), "'s avonds"),
+    ("nl", "zaterdag 's nachts van 11 tot 1 uur 's middags",
+     _june(6, 23), _june(7, 13, 1), "'s nachts"),
+    ("ru", "сегодня вечером с 9 до 2 часов дня",
+     _june(1, 21), _june(2, 14, 1), "сегодня вечером"),
+    ("cs", "dnes večer od 9 do 2 hodin odpoledne",
+     _june(1, 21), _june(2, 14, 1), "dnes večer"),
+    ("cs", "v sobotu v noci od 11 do 2 hodin odpoledne",
+     _june(6, 23), _june(7, 14, 1), "v noci"),
+    ("sk", "v sobotu v noci od 11 do 2 hodín popoludní",
+     _june(6, 23), _june(7, 14, 1), "v noci"),
+    ("bg", "тази вечер от 9 до 2 часа следобед",
+     _june(1, 21), _june(2, 14, 1), "тази вечер"),
+    ("hr", "u petak navečer od 9 do 2 sati popodne",
+     _june(1, 21), _june(2, 14, 1), "u petak navečer"),
+    ("sr", "у петак увече од 9 до 2 сати поподне",
+     _june(1, 21), _june(2, 14, 1), "у петак увече"),
+    pytest.param("hr", "večeras od 9 do 2 sati popodne",
+                 _june(1, 21), _june(2, 14, 1), "večeras", marks=NO_WORD),
+    pytest.param("sr", "вечерас од 9 до 2 сати поподне",
+                 _june(1, 21), _june(2, 14, 1), "вечерас", marks=NO_WORD),
+])
+def test_an_evening_word_in_front_keeps_the_evening(lang, text, start, end, rest):
+    assert _read(lang, text, (9, 0)) == (start, end, rest)
+
+
+@pytest.mark.parametrize("lang,text,rest", [
+    ("ru", "каждый день с 9 до 5 часов дня", "каждый день"),
+    ("uk", "кожного дня з 9 до 5 годин дня", "кожного дня"),
+    ("nl", "elke dag van 9 tot 5 uur 's middags", "elke dag"),
+    ("nl", "goedemorgen, van 9 tot 5 uur 's middags", "goedemorgen,"),
+])
+def test_another_word_in_front(lang, text, rest):
+    assert _read(lang, text, (9, 0)) == (_june(1, 9), _june(1, 17, 1), rest)
