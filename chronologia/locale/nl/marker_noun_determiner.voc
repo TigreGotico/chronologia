@@ -1,7 +1,7 @@
-# Possessives that make a word in marker_noun_homograph.voc the noun: "zijn morgen weiland".
+# Possessives that make a word in marker_noun_homograph.voc the noun: "mijn morgen".
+# "Zijn", "haar" and "hun" are in marker_land_determiner.voc, because each is also a
+# verb or a pronoun. "Ons" is in neither: it "becomes onze before masculines"
+# (https://en.wiktionary.org/wiki/ons, Dutch, Usage notes), and the noun "morgen" is
+# masculine.
 mijn
-zijn
-haar
-hun
-ons
 onze
