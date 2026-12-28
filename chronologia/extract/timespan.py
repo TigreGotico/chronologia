@@ -2017,9 +2017,10 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
             *spec.connectors.get("until", ()), *spec.connectors.get("and", ())
         } else ()
         # "завтра 3 дня до 18:00" is not read
-        return (len(left) > 1
-                and counts_days(left, len(left) - 2, spec, (),
-                                right if len(left) == at + 2 else ())
+        beside = right if len(left) == at + 2 else ()
+        return (any(counts_days(left, b, spec, (), beside)
+                    # "от 3 дня рождения", "завтра 3 дня"
+                    for b in {at, max(at, len(left) - 2)})
                 or counts_days(right, 0, spec, known, ()))
 
     # -- from A to B -------------------------------------------------------

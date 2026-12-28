@@ -1693,9 +1693,12 @@ def _opens_clock(tokens, i, spec) -> bool:
 
 def counts_days(tokens, b, spec, left, right) -> bool:
     """Whether "3 дня" at ``b``, an end of a range, is three days and not 15:00.
-    It is a clock only behind "в", "к", "с" or "после", or when the other end,
-    in the tokens ``left`` or ``right`` of it, is a clock."""
+    It is a clock only behind "в", "к", "с" or "после", before a weekday ("3
+    ночи субботы"), or when the other end, in the tokens ``left`` or ``right``
+    of it, is a clock."""
     return (_is_part_of_day_count(tokens, b, spec)
+            and not (b + 2 < len(tokens)
+                     and tokens[b + 2].text in spec.weekdays)
             and not (b and tokens[b - 1].text in _words(spec, *_CLOCK_LEADS))
             and not any(_opens_clock(left, i, spec) for i in range(len(left)))
             and not (right and _opens_clock(right, 0, spec)))
