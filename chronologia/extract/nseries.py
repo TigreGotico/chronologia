@@ -2037,6 +2037,7 @@ def _clock_of_day(ctx, consumed, words, lang, anchor):
     """
     said = " ".join(t.raw for t in words)
     own = [t for t in ctx.tokens if t.index in consumed and t.text in ctx.weekdays]
+    night = any(t.text in ctx.spec.night_meridiems for t in words)
     others = sorted(ctx.weekdays, key=lambda name: (ctx.weekdays[name], -len(name), name))
     for name, day in (*((t.raw, ctx.weekdays[t.text]) for t in own[-1:]),
                       (others[0], ctx.weekdays[others[0]])):
@@ -2045,6 +2046,9 @@ def _clock_of_day(ctx, consumed, words, lang, anchor):
             continue
         span = got[0].span
         if span.end - span.start == timedelta(minutes=1):
+            # ca "dilluns nit a les 2" reads as 14:00, and no night has that hour
+            if night and 13 <= span.start.hour <= 17:
+                return None
             return span.start.hour, span.start.minute, (span.start.weekday() - day) % 7
     return None
 
@@ -2614,9 +2618,15 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if got is not None:
                 bound, extra = got
                 if grounder is ground_until:
-                    rec = _replace(rec, until=bound.start)
+                    until, day = bound.start, timedelta(days=1)
+                    # "until the end of june" is until the last day of june
+                    if bound.end - until > day and any(
+                            ctx.spec.period_parts.get(tokens[k].text) == "late"
+                            for k in extra - consumed - set(range(*marker))):
+                        until = bound.end - day
+                    rec = _replace(rec, until=until)
                     until_day = (surfaces is ctx.until_words
-                                 and bound.end - bound.start == timedelta(days=1))
+                                 and bound.end - until == day)
                     consumed = consumed | extra
                     break
                 rest = " ".join(t.raw for t in tokens
