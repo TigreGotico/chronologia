@@ -1298,14 +1298,26 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
     ``marker_homograph_month_no_cue.voc`` it is the other word: ro "cel mai bun"
     (the best).  A cue word makes no month of a name: da "det handler omkring
     Maj" (it is about Maj).
+
+    A short form of ``marker_homograph_month_short.voc`` is the month only next
+    to another month ("oct - noi") or as the whole input: ro "la noi" is "at our
+    place", hr "za svi" "for everyone".  Its date ("15 noi") is a longer match.
+    A short form is no cue for the word beside it: ro "noi mai avem" (we still
+    have).
     """
     b, e = match.span
-    if e - b != 1 or tokens[b].text not in spec.homograph_months:
+    short = tokens[b].text in spec.homograph_month_shorts
+    if e - b != 1 or not (short or tokens[b].text in spec.homograph_months):
         return False
     words = [t.text for t in tokens]
-    if (_behind_joined_month(words[e:], spec, 1)
-            or _behind_joined_month(words[:b][::-1], spec, -1)):
+    months = spec.months.keys() - spec.homograph_month_shorts
+    if short:
+        months -= spec.homograph_months
+    if (_behind_joined_month(words[e:], spec, 1, months)
+            or _behind_joined_month(words[:b][::-1], spec, -1, months)):
         return False
+    if short:
+        return len(tokens) > 1
     if b and words[b - 1] in spec.homograph_month_no_cues:
         return True
     if (b and (words[b - 1] in spec.rel_markers
@@ -1551,15 +1563,15 @@ def _strip_phrase(words, spec, step, *kinds):
             if side[:len(p)] == p[::step]]
 
 
-def _behind_joined_month(words, spec, step):
-    """The words behind a month at the start of ``words``, or behind one "and",
-    "or", "to" or "until": it "al nov", "e il nov"."""
+def _behind_joined_month(words, spec, step, months):
+    """The words behind one of ``months`` at the start of ``words``, or behind
+    one "and", "or", "to" or "until": it "al nov", "e il nov"."""
     articles = spec.connectors.get("article", frozenset())
     sides = [words] + _strip_phrase(words, spec, step, "and", "to", "until")
     if words and words[0] in spec.month_or:
         sides.append(words[1:])
     sides += [side[1:] for side in sides if side and side[0] in articles]
-    return [side[1:] for side in sides if side and side[0] in spec.months]
+    return [side[1:] for side in sides if side and side[0] in months]
 
 
 def _is_month_of_range(tokens, b, e, spec) -> bool:
@@ -1569,8 +1581,8 @@ def _is_month_of_range(tokens, b, e, spec) -> bool:
     words = [t.text for t in tokens]
     before = words[:b][::-1]
     return _is_month_not_place(tokens, b, spec) and bool(
-        _behind_joined_month(words[e:], spec, 1)
-        or _behind_joined_month(before, spec, -1)
+        _behind_joined_month(words[e:], spec, 1, spec.months)
+        or _behind_joined_month(before, spec, -1, spec.months)
         or _strip_phrase(before, spec, -1, "until", "since", "by"))
 
 
@@ -1580,10 +1592,10 @@ def _is_place_in_month_range(tokens, b, e, spec) -> bool:
     jun", it "dal gen al mar"."""
     words = [t.text for t in tokens]
     before = words[:b][::-1]
-    if _behind_joined_month(words[e:], spec, 1):
+    if _behind_joined_month(words[e:], spec, 1, spec.months):
         return bool(_strip_phrase(before, spec, -1, "from", "between"))
     return any(_strip_phrase(rest, spec, -1, "from", "between")
-               for rest in _behind_joined_month(before, spec, -1))
+               for rest in _behind_joined_month(before, spec, -1, spec.months))
 
 
 def _month_noun_veto(tokens, match, spec) -> bool:
@@ -1945,7 +1957,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (not endpoint and (
                 _month_homograph_veto(tokens, match, spec)
                 if tokens[match.span[0]].text
-                in spec.homograph_months
+                in spec.homograph_months | spec.homograph_month_shorts
                 else _homograph_veto(tokens, match, spec)))
             # "с понедельника до пятницы на 7 утра" does not end at 7
             or (endpoint and part_of_day_clock(tokens, match, spec))

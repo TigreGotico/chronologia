@@ -152,6 +152,7 @@ _EXACT = {
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_counted_dose": (("counted_dose", _SET),),
     "marker_homograph_month": (("homograph_months", _SET),),
+    "marker_homograph_month_short": (("homograph_month_shorts", _SET),),
     "marker_homograph_month_cue": (("homograph_month_cues", _SET),),
     "marker_homograph_month_no_cue": (("homograph_month_no_cues", _SET),),
     "marker_month_or": (("month_or", _SET),),

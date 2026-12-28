@@ -1,6 +1,0 @@
-# Month names that alone take a more frequent sense, in extract_timespan and in
-# extract_timespans. A day number or a year keeps the month: "15. svi",
-# "svi 2027".
-# svi: pronoun "everyone, all" (Wiktionary "svi", Serbo-Croatian, etymology 1,
-# pronoun): "molim da svi budu spremni".
-svi

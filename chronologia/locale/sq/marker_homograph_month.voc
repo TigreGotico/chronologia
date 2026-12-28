@@ -1,6 +1,0 @@
-# Month names that alone take a more frequent sense, in extract_timespan and in
-# extract_timespans. A day number or a year keeps the month: "15 nën",
-# "nën 2027".
-# nën: preposition "under" (Wiktionary "nën", Albanian, etymology 1,
-# preposition): "nën stivën e druve".
-nën

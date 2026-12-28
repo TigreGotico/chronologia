@@ -746,10 +746,12 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
-    # The month names that alone are another word (ro "mai", more), the words
-    # in front that make them the month or the other word, and "or" between
-    # two months; a connector would join a date to its clock.
+    # The month names that alone are another word (ro "mai", more), the short
+    # forms that are the month only in a date or a list of months (ro "noi",
+    # we), the words in front that make a name the month or the other word, and
+    # "or" between two months; a connector would join a date to its clock.
     homograph_months: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
     month_or: FrozenSet[str] = field(default_factory=frozenset)
