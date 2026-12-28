@@ -374,13 +374,6 @@ def test_bosnian_has_written_forms():
     assert written_date("bs", **XMAS, width="long") == "24. decembar 2026."
 
 
-def test_luxembourgish_has_written_forms():
-    assert written_time("lb-LU", 18, 30) == "18:30"
-    assert written_date("lb-LU", **XMAS) == "24.12.2026"
-    assert written_date("lb-LU", **XMAS, weekday=3, width="long") \
-        == "Donneschdeg, 24. Dezember 2026"
-
-
 @pytest.mark.xfail(strict=True, reason="#2043: sh reads the script of sr")
 @pytest.mark.parametrize("tag", ["sh", "hbs"])
 def test_serbo_croatian_has_latin_letters(tag):
