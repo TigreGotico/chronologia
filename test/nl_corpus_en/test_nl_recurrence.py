@@ -404,14 +404,15 @@ def test_until_grounds_from_rightmost_range_clause(text, rrule, remainder):
 #   authored.
 #
 # Bare numbers are read literally -- the same "at 9"/"at 5" convention
-# :func:`_apply_clock` already uses -- no am/pm disambiguation is invented.
+# :func:`_apply_clock` already uses.  The "pm" of "8 to 10pm" is for both hours,
+# as in :func:`extract_timespan`.
 @pytest.mark.parametrize("text,rrule,remainder", [
     ("every monday from 9 to 5",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", ""),
     ("every monday from 9am to 5pm",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9", ""),
     ("every day from 8 to 10pm",
-     "FREQ=DAILY;BYHOUR=8", ""),
+     "FREQ=DAILY;BYHOUR=20", ""),
     ("every weekday from 9am to 5pm",
      "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9", ""),
     # "between A and B" is the same range grammar as "from A to B".
