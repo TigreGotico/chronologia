@@ -1,0 +1,20 @@
+# Counted nouns in a form that is only singular. Behind an hour, a one before them is a
+# count ("um 8 Uhr 1 Tablette"), and a higher number is the minutes ("um 8 Uhr 5 Spritze
+# geben"). A word with one form for both numbers ("Tropfen", "Löffel") is not here.
+# "Person", "Terz", "Stufe" and "Sekunde" are also in marker_counted_noun.voc.
+# Source: the German Noun entry of each word on https://en.wiktionary.org/wiki/<word>.
+tablette
+pille
+kapsel
+dragee
+hub
+sprühstoß
+spritze
+injektion
+einheit
+dosis
+ampulle
+person
+terz
+stufe
+sekunde
