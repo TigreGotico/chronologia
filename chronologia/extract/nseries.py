@@ -21,7 +21,8 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS, ordinal_counts
+from chronologia.extract.anchored import (_CALENDAR_UNIT_MONTHS,
+                                          _weekday_after_next, ordinal_counts)
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
 from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
@@ -1138,9 +1139,17 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         tokens))
     scored.sort(key=lambda sc: sc.match.span[0])
     confidence_of = {id(sc.match): sc.confidence for sc in scored}
-    resolved = _count_from_dates(
-        tokens, [(sc.match, sc.resolution) for sc in scored], engine, anchor,
-        text, scale_mode)
+    pairs = [(sc.match, sc.resolution) for sc in scored]
+    resolved = []
+    for match, res in _count_from_dates(tokens, pairs, engine, anchor, text,
+                                        scale_mode):
+        lo, hi = match.span
+        if id(match) in confidence_of or _weekday_after_next(
+                tokens[lo:hi], spec, anchor) is None:
+            resolved.append((match, res))
+        else:
+            # "friday after next may work for me": extract_timespan reads it
+            resolved += [pair for pair in pairs if lo <= pair[0].span[0] < hi]
     moved = {id(match): match.span for match, _ in resolved
              if id(match) not in confidence_of}
     for key, (lo, hi) in moved.items():

@@ -375,3 +375,12 @@ def test_the_clock_of_a_counted_day_is_not_the_clock_of_the_day_in_front(
         lang, text, friday, other, hour):
     assert [m.span.start_datetime for m in mentions(text, lang, hour)] \
         == [friday, other]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,expected", [
+    ("see you friday after next may i call you", date(2026, 6, 12)),
+    ("the friday after next monday", date(2026, 6, 12)),
+])
+def test_the_friday_after_next_is_no_length_from_a_month(text, expected, hour):
+    assert _both("en", text, hour) == _at(expected)
