@@ -48,25 +48,33 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
-**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). It belongs to the clock when three things come before it: an hour, a joining word and a number of minutes. Punctuation inside the phrase ends it: `extract_event` reads "timlilit yennayer 12, ɣir 10 n dqayeq" as a meeting of 10 minutes on 12 January, and `extract_timespan` gives no reading for it. The hour is from 0 to 23. Before "ɣir" it can also be 24: "ɣef 24 ɣir 10 n ddqayeq" is 23:50. "n" before the noun is optional. The joining word decides:
+**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). It belongs to the clock when three things come before it: an hour, a joining word and a number of minutes. "n" before the noun is optional. The clock can not be later than 24:00: "ɣef 24 ɣir 10 n ddqayeq" is 23:50, and "24 u 10 n ddqayeq" is no clock.
 
-| Joining word | The phrase is a clock | Example, read on 2017-06-27 at 13:04 |
+Punctuation inside the phrase ends the clock, so "ɣef lxemsa, u ɛecra n ddqayeq" gives no time. `extract_event` reads "timlilit yennayer 12, ɣir 10 n dqayeq" as a meeting of 10 minutes on 12 January, and `extract_timespan` gives no reading for it.
+
+The joining word decides. Each result in the table is from `extract_timespan`, for a text that is read on 2017-06-27 at 13:04:
+
+| Joining word | The phrase is a clock | Example |
 | :--- | :--- | :--- |
 | "u" (past), "ɣir" (to) | yes, but see the merged numbers below | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
 | "d" (past, also "and" between two counts, in `marker_count_and.voc`) | when "ɣef" (at) is directly before the hour | "ɣef 5 d 10 n ddqayeq": 17:10 |
-| "d" | when the hour is one of the forms with the article in `marker_clock_hour.voc`, such as "lxemsa" or "ttnac". Words such as "tlata" and "tnac" do not have the article | "ttnac d mraw n ddqayeq": 00:10 on the next day |
+| "d" | when the hour has the article (see the list below) | "ttnac d mraw n ddqayeq": 00:10 on the next day |
 | "d" | when a part of the day is directly after the noun | "5 d 10 n ddqayeq n tmeddit": 17:10 |
 | "d", in all other places | no | "semmus d mraw n ddqayeq" (fifteen minutes): no date |
 
-**Merged numbers.** Some hours and minutes also make one number, and then there is no clock. "tlata u ɛecrin" is 23, so "tlata u ɛecrin n ddqayeq" is not 3:20. "mraw d semmus" is 15, so "ɣef mraw d semmus n ddqayeq" is not 10:05. This occurs with most plain numbers from one to nine before "u" or "d" and twenty, thirty, forty or fifty. It also occurs with "mraw d" (ten and) before most Berber numbers from one to nine, such as "yiwen" or "semmus". Digits and an hour with the article read as a clock: "3 u 20 n ddqayeq" is 15:20 and "lxemsa u ɛecrin n ddqayeq" is 17:20.
+**Hours with the article** name a clock hour, and the plain word is also a count: "lxemsa" is five o'clock and "xemsa" is five. The list is lweḥda, ssaɛtin, ṛṛebɛa, lxemsa, ssetta, ssebɛa, ttmanya, ttesɛa, lɛecṛa, leḥdac and ttnac, for one, two and four to twelve o'clock. `marker_clock_hour.voc` also has their other spellings. "ttlata" (three o'clock) is not read as an hour before the minutes ([#2032](https://github.com/TigreGotico/chronologia/issues/2032)).
 
-With this noun, an hour above twelve and "n tmeddit" give no reading: "ɣef 20 u 10 n ddqayeq n tmeddit". Without "n tmeddit" it is 20:10. The hour alone does the same: "ɣef 20 n tmeddit" gives no reading.
+With a plain hour and "d", put "ɣef" before the hour: "azekka 5 d 10 n ddqayeq" gives no time, and "azekka ɣef 5 d 10 n ddqayeq" is 05:10 on the next day.
 
-The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so `extract_timespan` gives no reading. `extract_event` takes the ten minutes as a length and gives a wrong event, from 05:00 to 05:10. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading is wrong: it goes from 17:00 on 2017-06-26 to 13:04 on 2017-06-27. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10.
+**Merged numbers.** Some hours and minutes also make one number, and then there is no clock. "tlata u ɛecrin" is 23, so "tlata u ɛecrin n ddqayeq" is not 3:20. "mraw d semmus" is 15, so "ɣef mraw d semmus n ddqayeq" is not 10:05. This occurs with most plain numbers from one to nine before "u" or "d" and twenty, thirty, forty or fifty. It also occurs with "mraw d" (ten and) before most Berber numbers from one to nine, such as "yiwen" or "semmus". Digits and an hour with the article do not merge: "3 u 20 n ddqayeq" is 15:20 and "lxemsa u ɛecrin n ddqayeq" is 17:20.
+
+With this noun, an hour above twelve and "n tmeddit" give no reading: "ɣef 20 u 10 n ddqayeq n tmeddit". Without "n tmeddit" it is 20:10. "ɣef 20 n tmeddit", with no minutes, gives no reading either.
+
+The rule for "d" looks at one clock at a time, and a range has two. In "seg lxemsa ar tmanya d ɛecra n ddqayeq" the second clock has none of the three signs, so `extract_timespan` gives no reading. `extract_event` takes the ten minutes as a length and gives a wrong event, from 05:00 to 05:10. With "ttmanya", the hour with the article, it is 05:00 to 08:10. When only the first clock has a part of the day ("seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq"), the reading of `extract_timespan` is wrong: it goes from 17:00 on 2017-06-26 to 13:04 on 2017-06-27. Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10. The last minute is part of a range, so the `end` of this span is 20:11.
 
 A single clock with no part of the day is the next one after the anchor. A range with no part of the day can take the morning hours of the next day: "seg lxemsa ar ssetta u ɛecra n ddqayeq" starts on 2017-06-28 at 05:00.
 
-`extract_duration` reads no length from a clock with this noun. It does not read "semmus d mraw" as fifteen: "semmus d mraw n dqayeq" gives 10 minutes.
+`extract_duration` reads no length from a clock with this noun. With no hour before them, the minutes are a length: "D ɛecra n ddqayeq" (it is ten minutes). It does not read "semmus d mraw" as fifteen: "semmus d mraw n dqayeq" gives 10 minutes.
 
 The clock with "u" and "n ddqayeq" has sources: [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) ("ɣef lxemsa u xemsin n ddqayeq", 5:50) and [Tatoeba 8239869](https://tatoeba.org/en/sentences/show/8239869) ("ɣef lεacra u sebεa n ddqayeq", 10:07). The hour has the article in both. [Tatoeba 11866128](https://tatoeba.org/en/sentences/show/11866128) has "semmus d mraw n ddqayeq" for fifteen minutes. Five forms of the clock are inferred:
 
