@@ -5660,7 +5660,7 @@ def _make_resolve_ref(tokens, engine, anchor, enable, jurisdiction, text,
     only sees *matcher-native* references.  This callback is the additive
     fallback for a reference that is itself a **composed** construction (an
     offset "the monday after christmas", an nth-weekday-of-month, ...): it
-    recurses the token slice starting at ``start`` through the single-span
+    recurses the token slice from ``start`` to ``end`` through the single-span
     core -- the identical path a whole utterance takes -- and returns
     ``(start_datetime, consumed_positions)`` where ``consumed_positions`` are
     indices into the *original* ``tokens`` stream, or ``None``.
@@ -5674,8 +5674,8 @@ def _make_resolve_ref(tokens, engine, anchor, enable, jurisdiction, text,
     if text is None:
         return None
 
-    def resolve_ref(start):
-        sub = tokens[start:]
+    def resolve_ref(start, end=None):
+        sub = tokens[start:end]
         if not sub:
             return None
         folded = fold_tokens(sub, engine.spec, text)
@@ -6450,7 +6450,7 @@ def _glue_words(spec):
     """The words that can join a date to its clock."""
     return {s for k, words in spec.connectors.items()
             if k not in _SEPARATOR_KEYS
-            and k not in ("length_noun", "night_phrase")
+            and k not in ("length_noun", "night_phrase", "recur_part_of_day")
             for s in words}
 
 
@@ -6910,7 +6910,8 @@ def _count_from_dates(tokens, resolved, engine, anchor, text, scale_mode,
     # anchored arithmetic: rewrite a date reference carrying a stranded
     # "N units after"/"the weekday before" pre-amble (composition on the
     # already-resolved reference).
-    return apply_anchored_offset(tokens, resolved, engine.spec, text)
+    return apply_anchored_offset(tokens, resolved, engine.spec, text,
+                                 resolve_ref)
 
 
 def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
