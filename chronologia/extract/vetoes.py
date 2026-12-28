@@ -1734,6 +1734,43 @@ def _length_behind_clock_veto(tokens, match, spec) -> bool:
             and tokens[at].text in spec.connectors.get("at", ()))
 
 
+def _minute_noun_veto(tokens, match, spec) -> bool:
+    """nl "tien minuten voor vier personen" and "tien minuten voor 5 juni": minutes with
+    their noun (``marker_minute.voc``) before a number are a length, and no clock.
+
+    They are a clock behind "om", before a half hour, and where the hour ends the clause
+    or only a part of the day or a day follows it: "tien minuten voor vier op vrijdag".
+    A half hour is less than 30 minutes away.
+    """
+    slots = match.slots
+    count, hour = slots.get("MINUTE"), slots.get("HOUR")
+    if (match.construction != "clock_time" or hour is None or count is None
+            or "CLOCKDIR" not in slots
+            or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
+        return False
+    if "HALF" in slots:
+        return count.value >= 30
+    begin, end = match.span
+    if ("MERIDIEM" in slots or begin
+            and tokens[begin - 1].text in spec.connectors.get("at", ())):
+        return False
+    if end == len(tokens) or tokens[end].break_before:
+        return False
+    k = end
+    every = spec.connectors.get("every", ())
+    glue = {*every, *(word for name in ("on", "in", "article")
+                      for word in spec.connectors.get(name, ()))}
+    while k < len(tokens) - 1 and tokens[k].text in glue:
+        k += 1
+    word = tokens[k].text
+    return not (word in spec.weekdays or word in spec.named_days
+                or word in spec.dayparts
+                or tokens[k - 1].text in every and spec.units.get(word) == "day"
+                or word in spec.connectors.get("oclock", ())
+                or tokens[k].is_number and k + 1 < len(tokens)
+                and tokens[k + 1].text in spec.months)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -1783,7 +1820,8 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
                 endpoint and _is_month_not_place(tokens, match.span[0], spec)))
             or _land_measure_veto(tokens, match, spec)
             or _article_month_veto(tokens, match, spec)
-            or _length_behind_clock_veto(tokens, match, spec))
+            or _length_behind_clock_veto(tokens, match, spec)
+            or _minute_noun_veto(tokens, match, spec))
 
 
 def _habitual_holiday_veto(tokens, match, spec) -> bool:
