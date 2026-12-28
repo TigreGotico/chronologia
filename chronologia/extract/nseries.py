@@ -18,7 +18,6 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 import numtag
 
 from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
-from chronologia.dayparts import DAY_PARTS
 from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
@@ -2040,9 +2039,9 @@ def _apply_clock(rec, consumed, ctx, lang, anchor):
 
     def part_before(m):
         """The first token before the clock ``m`` that says its part of the day, the words
-        up to the clock, and the clock as :func:`_clock_of_day` gives it: "monday evening at 8",
-        es "lunes por la noche a las 8".  "tonight" names today, and no part of the day
-        of the rule."""
+        up to the clock, and the clock as :func:`_clock_of_day` gives it: "monday
+        evening at 8", es "lunes por la noche a las 8".  "tonight" names today, and is no
+        part of the day of the rule."""
         stop, hi = m.span
         # nl "'s avonds om 12 uur" is one clock with its part of the day
         half = m.slots.get("MERIDIEM")
