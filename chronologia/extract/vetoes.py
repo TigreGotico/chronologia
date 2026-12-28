@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from typing import Optional
 
 from chronologia.extract.matcher import (follows_place_noun, is_date_part,
-                                         is_ordinal_hour)
+                                         ranks_day)
 from chronologia.extract.anchored import marker_names_a_reference
 from chronologia.extract.model import Reason
 from chronologia.extract.pipeline import consumed_pieces
@@ -1695,29 +1695,32 @@ def counts_days(tokens, b, spec, left, right) -> bool:
     """Whether "3 дня" at ``b``, an end of a range, is three days and not 15:00.
     It is a clock only behind "в", "к", "с" or "после", before a weekday ("3
     ночи субботы"), or when the other end, in the tokens ``left`` or ``right``
-    of it, is a clock."""
+    of it, is a clock.  In "осталось 3 дня до 18:00" the clock behind it does
+    not decide."""
+    alone = not b or tokens[b - 1].text in _words(spec, "from", "between")
     return (_is_part_of_day_count(tokens, b, spec)
             and not (b + 2 < len(tokens)
                      and tokens[b + 2].text in spec.weekdays)
             and not (b and tokens[b - 1].text in _words(spec, *_CLOCK_LEADS))
             and not any(_opens_clock(left, i, spec) for i in range(len(left)))
-            and not (right and _opens_clock(right, 0, spec)))
+            and not (alone and right and _opens_clock(right, 0, spec)))
 
 
 def ends_clock_range(tokens, b, spec) -> bool:
     """Whether "6 вечера" at ``b`` starts or ends a range, so that it needs no
     "в"."""
     before = tokens[b - 1].text if b else ""
-    if before in _words(spec, "from", "between"):
-        return not counts_days(tokens, b, spec, (), ())
     ends = _words(spec, "to", "until")
+    opens = b + 2 < len(tokens) and tokens[b + 2].text in ends
+    right = tokens[b + 3:] if opens else ()
+    if before in _words(spec, "from", "between"):
+        return not counts_days(tokens, b, spec, (), right)
     if before in ends or (before in _words(spec, "and") and any(
             t.text in _words(spec, "between") for t in tokens[:b])):
         # "по 2 дня" is two days each
         left = tokens[:b - 1] if before in _words(spec, "until", "and") else ()
         return not counts_days(tokens, b, spec, left, ())
-    return (b + 2 < len(tokens) and tokens[b + 2].text in ends
-            and not counts_days(tokens, b, spec, (), tokens[b + 3:]))
+    return opens and not counts_days(tokens, b, spec, (), right)
 
 
 def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
@@ -1731,7 +1734,7 @@ def _bare_part_of_day_veto(tokens, match, spec, ends_range) -> bool:
     if not hour.is_number or part.text not in spec.meridiems:
         return False
     return (not ends_range
-            or hour.ordinal and not is_ordinal_hour(hour, spec)
+            or ranks_day(hour, spec)
             or spec.units.get(part.text) == "day" and 7 <= hour.value <= 11)
 
 

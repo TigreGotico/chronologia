@@ -153,6 +153,9 @@ COUNTS = [
     # the third day, and not the third hour
     ("ru", "до третьего дня"), ("uk", "до третього дня"),
     ("uk", "з першого до третього дня"),
+    ("be", "з першага да трэцяга дня"), ("be", "да пятага дня"),
+    ("be", "з другога да чацвёртага дня"), ("be", "з трэцяга дня"),
+    ("be", "канферэнцыя з першага да трэцяга дня"),
     ("uk", "залишилось 3 дні"), ("uk", "з 10 до 12 людей"),
     ("uk", "2 ночі"), ("be", "3 дня"), ("be", "2 ночы"),
     # "по 2 дня" is two days each
@@ -185,6 +188,21 @@ def test_count_is_no_clock(lang, text, hour):
     ("ru", "с пятницы до 3 ночи субботы", (6, 30), (7, 1, 3, 1), ""),
     ("ru", "от 3 дня рождения до пятницы", (6, 30), (7, 1),
      "от 3 дня рождения до"),
+    # three days, although a clock stands behind them
+    ("ru", "завтра 3 дня до 18:00", (6, 28), (6, 28, 18, 1), "3 дня"),
+    ("uk", "завтра 3 дня до 18:00", (6, 28), (6, 28, 18, 1), "3 дня"),
+    ("be", "заўтра 3 дня да 18:00", (6, 28), (6, 28, 18, 1), "3 дня"),
+    ("ru", "завтра 3 дня до 6 вечера", (6, 28), (6, 28, 18, 1), "3 дня"),
+    ("ru", "в пятницу 3 дня до 6 вечера", (6, 30), (6, 30, 18, 1), "3 дня"),
+    ("ru", "осталось 3 дня до 18 часов пятницы", (6, 30, 18),
+     (6, 30, 18, 1), "осталось 3 дня до"),
+    ("ru", "билет действует 3 дня до 18:00", (6, 27, 18), (6, 27, 18, 1),
+     "билет действует 3 дня до"),
+    # the second range has its own day
+    ("ru", "завтра с 9 утра до 6 вечера, в пятницу с 10 утра до 3 дня",
+     (6, 28, 9), (6, 28, 18, 1), "в пятницу с 10 утра до 3 дня"),
+    ("uk", "завтра з 9 ранку до 6 вечора, у п'ятницю з 10 ранку до 3 дня",
+     (6, 28, 9), (6, 28, 18, 1), "у п'ятницю з 10 ранку до 3 дня"),
     ("ru", "через 3 дня вечером", (6, 30, 18), (7, 1), ""),
     ("uk", "з 5 до 10 гривень завтра", (6, 28), (6, 29), "5 10 гривень"),
 ])
@@ -275,6 +293,41 @@ def test_nights_before_a_date_are_no_clock(lang, text):
 def test_a_count_gives_no_hour_to_a_rule(lang, text, hours):
     got = extract_recurrence(text, lang, datetime(2017, 6, 27, 9))
     assert (got.recurrence.byhour or None) == hours
+
+
+@pytest.mark.parametrize("lang,text,hour", [
+    ("ru", "осталось 2 дня до 6 вечера", 18),
+    ("ru", "на 3 дня до 6 вечера", 18),
+    ("ru", "за 3 дня до 9 утра", 9),
+    ("ru", "болел 3 дня. до 6 вечера работаю", 18),
+    ("ru", "гостиница на 2 ночи до 12 дня", 12),
+    ("ru", "осталось 3 дня до 18 часов пятницы", 18),
+    ("ru", "билет действует 3 дня до 18:00", 18),
+])
+def test_a_count_before_until_is_no_mention(lang, text, hour):
+    got = extract_timespans(text, lang, datetime(2017, 6, 27, 8))
+    assert [m.span.start_datetime.hour for m in got] == [hour]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("be", "з першай да трэцяй дня"), ("be", "з 1 да 3 дня"),
+])
+def test_the_ending_of_the_hour(lang, text):
+    assert read(text, lang, 9) \
+        == (datetime(2017, 6, 27, 13), datetime(2017, 6, 27, 15, 1), "")
+
+
+@pytest.mark.xfail(strict=True, reason=ISSUE + "2326")
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "завтра с 9 утра до 6 вечера, в пятницу с 10 утра до 3 дня"),
+    ("uk", "завтра з 9 ранку до 6 вечора, у п'ятницю з 10 ранку до 3 дня"),
+    ("en", "tomorrow from 9 am to 6 pm, on friday from 10 am to 3 pm"),
+])
+def test_two_ranges_with_their_days(lang, text):
+    got = extract_timespans(text, lang, datetime(2017, 6, 27, 9))
+    assert [(m.span.start_datetime, m.span.end_datetime) for m in got] == [
+        (datetime(2017, 6, 28, 9), datetime(2017, 6, 28, 18, 1)),
+        (datetime(2017, 6, 30, 10), datetime(2017, 6, 30, 15, 1))]
 
 
 def test_the_hour_word_makes_a_clock_with_no_from():

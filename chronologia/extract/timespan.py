@@ -42,7 +42,7 @@ from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
                                          _connector_span,
                                          alarm_marker_span, follows_place_noun,
-                                         is_date_part, is_ordinal_hour,
+                                         is_date_part, ranks_day,
                                          is_alarm_bare_range,
                                          joins_no_hours,
                                          week_idiom_state)
@@ -1075,9 +1075,12 @@ def _second_range(text, tokens, engine, anchor):
                if (k := _match_conn_at(tokens, j, leads))]
     front = None
     for j, k in openers[1:]:
-        numbers = _cardinals_folded(tokens[j + k:j + k + 3], spec, text)
+        numbers = _cardinals_folded(tokens[j + k:j + k + 4], spec, text)
+        # "в пятницу с 10 утра до 18:00"
+        joint = 2 if (len(numbers) > 1
+                      and numbers[1].text in spec.meridiems) else 1
         if not (numbers and numbers[0].is_number
-                and _match_conn_at(numbers, 1, joints)):
+                and _match_conn_at(numbers, joint, joints)):
             continue
         if front is None:
             front = _day_before_range(text, tokens[:openers[0][0]], engine,
@@ -2016,11 +2019,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         known = left if k == 0 or tokens[p].text in {
             *spec.connectors.get("until", ()), *spec.connectors.get("and", ())
         } else ()
-        # "завтра 3 дня до 18:00" is not read
-        beside = right if len(left) == at + 2 else ()
-        return (any(counts_days(left, b, spec, (), beside)
-                    # "от 3 дня рождения", "завтра 3 дня"
-                    for b in {at, max(at, len(left) - 2)})
+        # "от 3 дня рождения до пятницы"
+        return (counts_days(left, at, spec, (), right)
                 or counts_days(right, 0, spec, known, ()))
 
     # -- from A to B -------------------------------------------------------
@@ -2663,8 +2663,7 @@ def _cardinals_folded(sub, spec, text):
     folded = fold_tokens(tuple(sub), spec, text)
     nights = spec.connectors.get("night_phrase", ())
     behind = [t.text for t in folded[1:]] + [""]
-    return tuple(sub) if any(t.ordinal and word not in nights
-                             and not is_ordinal_hour(t, spec)
+    return tuple(sub) if any(ranks_day(t, spec) and word not in nights
                              for t, word in zip(folded, behind)) else folded
 
 

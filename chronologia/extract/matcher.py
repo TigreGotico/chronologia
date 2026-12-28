@@ -76,6 +76,13 @@ def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
     return said.lower().endswith(tuple(spec.hour_endings))
 
 
+def ranks_day(token: Token, spec: LangSpec) -> bool:
+    """Whether a number is the rank of a day, "третьего", and not an hour."""
+    # numtag does not mark be "трэцяга" as an ordinal
+    return ((token.ordinal or token.spelled.lower() in spec.unread_days)
+            and not is_ordinal_hour(token, spec))
+
+
 @dataclass(frozen=True)
 class MatchCandidate:
     match: Match
