@@ -254,12 +254,10 @@ def extract_event(
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that carries no event, the empty string included, returns ``None``.
     """
-    from chronologia.extract import (_timespan_engine, extract_candidates,
-                                     extract_duration, extract_timespan)
-    from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
-                                             _read_recurrence)
-    from chronologia.extract.pipeline import require_text
-    from chronologia.extract.timespan import second_event_start
+    from chronologia.extract import _timespan_engine
+    from chronologia.extract.pipeline import (clockless_read,
+                                              reads_clockless_daypart,
+                                              require_text)
 
     require_text(text, "extract_event")
     lang = resolve_tag(lang)
@@ -267,6 +265,22 @@ def extract_event(
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
+
+    token = clockless_read.set(
+        reads_clockless_daypart(text, _timespan_engine(lang).spec))
+    try:
+        return _read_event(text, lang, anchor, jurisdiction)
+    finally:
+        clockless_read.reset(token)
+
+
+def _read_event(text: str, lang: str, anchor: datetime,
+                jurisdiction: Optional[str]) -> Optional[Event]:
+    from chronologia.extract import (_timespan_engine, extract_candidates,
+                                     extract_duration, extract_timespan)
+    from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
+                                             _read_recurrence)
+    from chronologia.extract.timespan import second_event_start
 
     recurrence: Optional[RecurrenceLike] = None
     remainder = text
