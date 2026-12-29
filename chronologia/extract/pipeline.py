@@ -565,16 +565,27 @@ def _join_dotted_meridiems(tokens: Tuple[Token, ...], text: str,
                            spec: LangSpec) -> Tuple[Token, ...]:
     """"p.m." as one word that owns its last dot, which then ends no sentence:
     "at 6 p.m. tomorrow".  Before a capital letter the dot ends the sentence too,
-    except before the name of a day, a month or a zone: "at 6 p.m. Friday".
+    except before the name of a day, a zone or a month with a number: "at 6 p.m.
+    Friday", "at 6 p.m. May 6", not "at 6 p.m. May I ...".  Between two days the
+    dot is an end too: "monday at 9 a.m. tuesday at 10 a.m.".
     """
     dotted = tuple(s for s in spec.meridiems
                    if " " in s and all(len(letter) == 1 for letter in s.split()))
+    days = spec.weekdays.keys() | spec.named_days.keys()
+    day_leads = spec.connectors.get("on", frozenset()) | spec.connectors.get("article", frozenset())
     out = list(merge_multiword(tokens, dotted, spec))
+    clause = 0
     for i, (word, after) in enumerate(pairwise(out)):
+        if out[i].break_before:
+            clause = i
         if word.text not in dotted or text[word.char_end:word.char_end + 1] != "." \
                 or after.cap and not (after.text in spec.weekdays
                                       or after.text in spec.months
+                                      and i + 2 < len(out) and out[i + 2].is_number
                                       or after.text in spec.clock_zones):
+            continue
+        behind = next((t.text for t in out[i + 1:] if t.text not in day_leads), None)
+        if behind in days and any(t.text in days for t in out[clause:i]):
             continue
         gap = text[word.char_end + 1:after.char_start]
         out[i] = replace(out[i], char_end=word.char_end + 1)
