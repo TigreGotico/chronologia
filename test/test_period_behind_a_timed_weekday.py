@@ -164,3 +164,73 @@ def test_the_first_day_keeps_its_part(text, lang, day, start, end, left, hour):
     got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
     assert (got.span.start_datetime, got.span.end_datetime) == (june(day, start), june(day, end))
     assert got.remainder == left
+
+
+@pytest.mark.parametrize("text,lang,day,said,left", [
+    ("tomorrow at 8 and friday evening in october", "en", 11, 8,
+     "and friday evening in october"),
+    ("dentist tomorrow at 3 pm, party friday evening in october", "en", 11, 15,
+     "dentist party friday evening in october"),
+    ("today at 9 i booked a table for friday evening in december", "en", 10, 9,
+     "i booked a table for friday evening in december"),
+    ("the meeting is on june 20 at 7 pm, not friday evening in july", "en",
+     20, 19, "the meeting is not friday evening in july"),
+    ("the shop is closed today at 5 pm and every friday evening in summer",
+     "en", 10, 17,
+     "the shop is closed and every friday evening in summer"),
+    ("tomorrow at 8, and friday evening next year", "en", 11, 8,
+     "and friday evening next year"),
+    ("morgen um 8 und Freitag Abend im Oktober", "de", 11, 8,
+     "und Freitag Abend im Oktober"),
+    ("завтра в 8 часов и в пятницу вечером в октябре", "ru", 11, 8,
+     "и в пятницу вечером в октябре"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_another_day_keeps_its_clock(text, lang, day, said, left, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert got.span.start_datetime == june(day, said)
+    assert got.span.end_datetime == june(day, said) + timedelta(minutes=1)
+    assert got.remainder == left
+
+
+@pytest.mark.parametrize("text,lang,month,left", [
+    ("at 8 on friday evening in october", "en", 10, "at 8 on friday evening"),
+    ("friday at 8 in the evening in october", "en", 10,
+     "friday at 8 in the evening"),
+    ("friday evening this june", "en", 6, "friday evening"),
+    ("um 8 am Freitag Abend im Oktober", "de", 10, "um 8 am Freitag Abend"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_each_time_of_the_weekday_goes_with_it(text, lang, month, left, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert (got.span.start_datetime, got.span.end_datetime) == (
+        datetime(2026, month, 1), datetime(2026, month + 1, 1))
+    assert got.remainder == left
+
+
+@pytest.mark.parametrize("text,lang,start,end", [
+    ("from friday evening to sunday evening next week", "en",
+     (19, 18), (21, 21)),
+    ("friday evening to sunday evening next week", "en", (19, 18), (21, 21)),
+    ("from friday evening to sunday next week", "en", (19, 18), (22, 0)),
+    ("thursday 6 pm to friday 9 am next week", "en",
+     (18, 18), (19, 9 + 1 / 60)),
+    ("from friday evening to sunday evening last week", "en",
+     (5, 18), (7, 21)),
+    ("von Freitag Abend bis Sonntag Abend nächste Woche", "de",
+     (19, 18), (22, 0)),
+    ("de vendredi soir à dimanche soir la semaine prochaine", "fr",
+     (19, 18), (22, 0)),
+    # the week holds the end alone
+    ("from friday evening to monday evening next week", "en",
+     (12, 18), (15, 21)),
+    ("from friday evening next week to sunday", "en", (19, 18), (22, 0)),
+    ("from friday 12 june at 6 pm to sunday evening next week", "en",
+     (12, 18), (21, 21)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_week_behind_a_range_of_timed_weekdays(text, lang, start, end, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert (got.span.start_datetime, got.span.end_datetime) == (
+        june(*start), june(*end))
+    assert got.remainder == ""

@@ -3735,6 +3735,25 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             scoped = borrowed(tuple(left_tok) + lent)
             if scoped is not None:
                 left = scoped[:4] + left[4:]
+    # "from friday evening to sunday evening next week": a left weekday with its
+    # time borrows the week alone, when that leaves it before the end
+    elif (left is not None and left[2] == "clock" and right is not None
+          and any(t.text in spec.weekdays for t in left_tok)
+          and not any(spec.units.get(t.text) == "week" for t in left_tok)):
+        scope = _trailing_week_scope(right_tok, spec)
+        for k in range(len(scope)):
+            week = endpoint(scope[k:])
+            if (week is None or week[1]
+                    or week[0].end - week[0].start != timedelta(days=7)):
+                continue
+            scoped = borrowed(tuple(left_tok) + tuple(
+                replace(t, index=-1 - len(left_tok) - n,
+                        char_start=None, char_end=None)
+                for n, t in enumerate(scope[k:])))
+            if (scoped is not None
+                    and week[0].start <= scoped[0].start < right[0].end):
+                left = scoped[:4] + left[4:]
+            break
     # a bare left endpoint ("3" in "between 3 and 5 pm") borrows the right
     # endpoint's trailing meridiem so both read on the same clock
     if left is None and right is not None and left_tok:
@@ -5925,10 +5944,12 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
                 and not any(tokens[i].break_before
                             for i in range(a.span[1], b.span[0] + 1)))
 
+    def _is_time(part):
+        return _part_kind(part) in ("daypart_ref", "clock_time")
+
     for i, (day, day_res) in enumerate(parts):
         last = i
-        while (last + 1 < len(parts)
-               and _part_kind(parts[last + 1]) in ("daypart_ref", "clock_time")
+        while (last + 1 < len(parts) and _is_time(parts[last + 1])
                and _joined(parts[last][0], parts[last + 1][0], glue)):
             last += 1
         if (day.construction != "weekday_ref" or last == i
@@ -5953,18 +5974,28 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
         if (endpoint or length < timedelta(days=7) or period.construction
                 not in ("rel_period", "calendar_date", "season_ref", "year_ref")):
             continue
-        if "REL_MARKER" in period.slots:
+        if period.construction == "calendar_date":
+            holds = True
+        elif "REL_MARKER" in period.slots:
             # "friday evening this month", "friday evening next month we move"
             holds = (_ends_its_clause(tokens, period.span[1], spec)
                      and not _day_in_span(day_res.value, res.value))
         else:
             # "friday evening the summer party"
-            lead = tokens[parts[last][0].span[1]:period.span[0] + 1]
-            holds = (period.construction == "calendar_date"
-                     or any(t.text in framing for t in lead))
+            holds = any(t.text in framing for t in tokens[
+                parts[last][0].span[1]:period.span[0] + 1])
         if holds:
-            return [p for p in resolved if p is not parts[i] and _part_kind(p)
-                    not in ("daypart_ref", "clock_time")], set()
+            # its times go with the weekday, on both sides of the phrase: "at 8
+            # on friday evening in october", "friday evening in october at 8"
+            first, end = i, last + 1
+            while (first and _is_time(parts[first - 1])
+                   and _joined(parts[first - 1][0], parts[first][0], glue)):
+                first -= 1
+            while (end + 1 < len(parts) and _is_time(parts[end + 1])
+                   and _joined(parts[end][0], parts[end + 1][0], glue)):
+                end += 1
+            unread = {id(m) for m, _r in parts[first:end + 1]} - {id(period)}
+            return [p for p in resolved if id(p[0]) not in unread], set()
     return resolved, set()
 
 

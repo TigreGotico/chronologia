@@ -342,7 +342,7 @@ A bare marker with no offset in front of it is **not** anchored arithmetic: "aft
 
 ## A weekday with its time and a period
 
-A weekday can carry its time in front of the period. A week names the week of that weekday: "friday evening next week" is the Friday of next week, from 18:00 to 21:00, and "friday at 8 last week" is the Friday of last week at 08:00. A month, a season or a year holds many such days. So the period is the reading, and the weekday stays in the remainder: "friday evening in october" is October, with "friday evening" left.
+A weekday can carry its time in front of the period. A week names the week of that weekday: "friday evening next week" is the Friday of next week, from 18:00 to 21:00, and "friday at 8 last week" is the Friday of last week at 08:00. A month, a season or a year holds many such days. So the period is the reading, and the weekday stays in the remainder: "friday evening in october" is October, with "friday evening" left. A week behind a range of two weekdays holds both: "from friday evening to sunday evening next week" starts on the Friday of next week.
 
 When two days each have a part, the first day keeps its own: "yesterday evening and this morning" is yesterday from 18:00 to 21:00. "tomorrow morning and evening" is both parts of one day, so it reads as the whole day.
 
