@@ -6183,10 +6183,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not _hour_in_daypart(name, hour + 12))
 
     _articles = frozenset(spec.connectors.get("article", ()))
-    # tr "saat 9'da bu akşam hariç" (except this evening), hu "9-kor ma este
-    # helyett" (instead of): a word behind the evening can take it off the clock
-    _postpositional = (spec.conventions.postpositional
-                       or spec.positions.get("until") in ("post", "affix"))
     _day_leads = {w for k in ("on", "at", "article")
                   for w in spec.connectors.get(k, ())}
     _in_words = spec.connectors.get("in", frozenset())
@@ -6345,7 +6341,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                                   _joined.value.start.hour)
                  or ends_named_day(spec, clocks[0][0], _joined, _word)
                  or "LANDMARK" not in clocks[0][0].slots
-                 and not _postpositional
+                 and not spec.conventions.evening_apart
+                 and not _postposition_at(tokens, dayparts[0][0].span[1], spec)
                  # "at 10 on friday evening"
                  and (all(t.text in _day_leads for t in tokens[
                          clocks[0][0].span[1]:_named_at(eff_dates[0][0])])
@@ -6383,12 +6380,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         and _adjacent(clocks[0][0], dayparts[0][0])
         and _same_sentence(clocks[0][0], dayparts[0][0])
         and ("REL_MARKER" not in dayparts[0][0].slots
-             or not _postpositional
+             or not spec.conventions.evening_apart
              and _is_part_of_today(dayparts[0][0], spec)
              and _beside(clocks[0][0], dayparts[0][0],
                          ("of", "article", "in"))
              and not any(t.text in _to_words for t in tokens[
-                 clocks[0][0].span[1]:dayparts[0][0].span[0]]))
+                 clocks[0][0].span[1]:dayparts[0][0].span[0]])
+             and not _postposition_at(tokens, dayparts[0][0].span[1], spec))
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_then_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
@@ -6672,6 +6670,16 @@ def _is_zone_abbreviation(token):
     return token.upper and 3 <= len(token.raw) <= 5 and token.raw.isalpha()
 
 
+def _postposition_at(tokens, end, spec):
+    """How many words the postposition at ``end`` has.  It takes the part of the
+    day in front of it off the clock: tr "saat 9'da bu akşam hariç" (except), hu
+    "9-kor ma este helyett" (instead of).
+    """
+    if end == len(tokens) or tokens[end].break_before:
+        return 0
+    return _match_conn_at(tokens, end, [w.split() for w in spec.postpositions])
+
+
 def _is_place_phrase(tokens, start, end, spec):
     """Whether ``tokens[start:end]``, the words between a clock and a later part
     of the day, are one phrase of place or company: a lead, at most one article
@@ -6687,6 +6695,11 @@ def _is_place_phrase(tokens, start, end, spec):
         return False
     if tokens[start - 1].text in spec.place_leads:
         start -= 1  # it "alle 7 al bar": the clock holds the "al"
+    said = [t.spelled or t.text for t in tokens[start:end]]
+    whole = max((len(p) for p in map(str.split, spec.place_phrases)
+                 if said[:len(p)] == p), default=0)
+    if whole:
+        return all(t.text in glue for t in tokens[start + whole:end])
     leads = [w.split() for w in sorted(spec.place_leads, key=len, reverse=True)]
     size = _match_conn_at(tokens, start, leads)
     if not size:
@@ -6736,8 +6749,8 @@ def _is_request(matches, tokens, spec):
             and hour is not None
             and 1 <= int(re.match(r"\d+", hour.text)[0]) <= 11
             and _is_part_of_today(dp, spec)
-            # "to finish the report by this evening"
-            and not _opened_by(tokens, dp.span[0], {
+            # "to finish the report by this evening", "to eat except tonight"
+            and not _opened_by(tokens, dp.span[0], spec.exclusion_triggers | {
                 w for k in ("by", "until", "before", "after", "from")
                 for w in spec.connectors.get(k, ())})
             and _daypart_pm_side(spec.dayparts[dp.slots["DAYPART"].text])

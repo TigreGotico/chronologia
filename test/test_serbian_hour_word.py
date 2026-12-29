@@ -198,3 +198,21 @@ def test_a_count_that_reads_as_a_clock(text, start):
     assert (got and (got.span.start, got.span.end)) == (
         start and (start, start + (timedelta(days=1) if start.hour == 0
                                    else timedelta(minutes=1))))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2463")
+@pytest.mark.parametrize("text,start", [
+    ("oko 5 časova popodne", _at(1, 17)),
+    ("sutra oko 14 časova", _at(2, 14)),
+])
+def test_about_an_hour(text, start):
+    assert _start(text) == start
+
+
+@pytest.mark.parametrize("text,start", [
+    ("čekao sam oko dva časa danas", _at(1, 0)),
+    ("put traje oko 3 časa u petak", _at(5, 0)),
+])
+def test_about_a_number_of_hours(text, start):
+    assert _start(text) == start
