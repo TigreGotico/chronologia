@@ -47,7 +47,7 @@ _DATE_PREPOSITIONS = locale_words(
     "ro", "marker_from", "marker_date_lead", "marker_after", "marker_until",
     "marker_at", "marker_of")
 #: What a clock, a part of the day or a weekday starts with, behind a date.
-_CLOCK = locale_words("ro", "marker_oclock")
+_CLOCK = locale_words("ro", "marker_oclock", "clock_landmark_")
 _DAY_WORDS = locale_words("ro", "daypart_", "weekday_") | _CLOCK
 
 
@@ -63,11 +63,14 @@ def _first_of_month(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 
     "Întâi mai mergem" is "first we still go", so before "mai" it is the day
     only behind a preposition of a date, before a year, a clock, a part of the
-    day or a weekday, or when "mai" ends the clause.
+    day or a weekday, or when "mai" ends the clause. "Mai întâi" is "first of
+    all" (dexonline "întâi": "în primul rând"), and never a day.
     """
     out = list(tokens)
     for i, (first, month) in enumerate(zip(tokens, tokens[1:])):
         if first.text not in _SPOKEN_FIRST or month.break_before:
+            continue
+        if i and tokens[i - 1].text == "mai" and not first.break_before:
             continue
         behind = tokens[i + 2] if i + 2 < len(tokens) else None
         at_clock = (tuple(t.text for t in tokens[i + 2:i + 4])
