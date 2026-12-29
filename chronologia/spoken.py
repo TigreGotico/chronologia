@@ -318,6 +318,8 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         # Its other keys replace those of the language: the weekdays in a case.
         rules = {**rules, **rules["at_date"]}
         case = rules.get("case")
+    if standalone:
+        rules = {**rules, **rules.get("standalone_date", {})}
     if standalone and rules.get("refuse_standalone_date") \
             and (day is not None or month is not None or year is not None):
         raise UnsupportedForm(tag, "date", "a standalone date")

@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_duration,
+from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_date_time, spoken_duration,
                                 spoken_time, spoken_year, writes)
 
 
@@ -64,7 +64,62 @@ def test_date(fields, expected):
 
 
 def test_the_comma_after_the_weekday_of_a_standalone_date():
-    assert spoken_date("bs", day=1, month=5, weekday=4, standalone=True) == "petak, prvog maja"
+    assert spoken_date("bs", day=1, month=5, weekday=4, standalone=True) == "petak, prvi maj"
+
+
+@pytest.mark.parametrize("fields,expected", [
+    (dict(day=5, month=3), "peti mart"),
+    (dict(day=3, month=6), "treći juni"),
+    (dict(day=1, month=1, year=1990), "prvi januar hiljadu devetsto devedesete godine"),
+    (dict(day=23, month=10, year=2026, weekday=4),
+     "petak, dvadeset treći oktobar dvije hiljade dvadeset šeste godine"),
+])
+def test_a_standalone_date_is_nominative(fields, expected):
+    assert spoken_date("bs", **fields, standalone=True) == expected
+
+
+@pytest.mark.parametrize("month,expected", enumerate([
+    "u januaru", "u februaru", "u martu", "u aprilu", "u maju", "u junu", "u julu",
+    "u augustu", "u septembru", "u oktobru", "u novembru", "u decembru"], 1))
+def test_in_a_month(month, expected):
+    assert spoken_date("bs", month=month, at=True) == expected
+
+
+@pytest.mark.parametrize("fields,expected", [
+    (dict(weekday=0), "u ponedjeljak"),
+    (dict(weekday=2), "u srijedu"),
+    (dict(weekday=6), "u nedjelju"),
+    (dict(day=5, month=3), "petog marta"),
+    (dict(day=4, month=3, weekday=3), "u četvrtak, četvrtog marta"),
+    (dict(month=5, year=1990), "u maju hiljadu devetsto devedesete godine"),
+    (dict(year=1978), "hiljadu devetsto sedamdeset osme godine"),
+])
+def test_when_a_date_is(fields, expected):
+    assert spoken_date("bs", **fields, at=True) == expected
+
+
+@pytest.mark.parametrize("hour,minute,options,expected", [
+    (9, 7, {}, "u devet i sedam"),
+    (0, 0, {}, "u nula sati"),
+    (13, 1, {}, "u trinaest i jednu minutu"),
+    (13, 21, {}, "u trinaest i dvadeset jednu minutu"),
+    (13, 22, {}, "u trinaest i dvadeset dvije minute"),
+    (7, 0, dict(clock="12h", period=True), "u sedam sati ujutro"),
+    (12, 0, dict(clock="12h", period=True), "u podne"),
+    (0, 0, dict(clock="12h", period=True), "u ponoć"),
+    (13, 30, dict(clock="12h", style="phrase", period=True), "u pola dva poslijepodne"),
+    (8, 1, dict(clock="12h", style="phrase"), "u osam i jednu minutu"),
+    (8, 41, dict(clock="12h", style="phrase"), "u osam i četrdeset jednu minutu"),
+])
+def test_when_a_clock_time_is(hour, minute, options, expected):
+    assert spoken_time("bs", hour, minute, at=True, **options) == expected
+
+
+def test_a_date_with_a_time():
+    assert spoken_date_time("bs", 9, 7, day=4, month=3, weekday=3, at=True) \
+        == "u četvrtak, četvrtog marta u devet i sedam"
+    assert spoken_date_time("bs", 9, 7, day=29, month=12, year=2026,
+                            now=date(2026, 12, 28)) == "sutra u devet i sedam"
 
 
 @pytest.mark.parametrize("hour,minute,expected", [

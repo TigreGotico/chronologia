@@ -676,10 +676,12 @@ print(spoken_time("hr", 22, 16, clock="12h", period=True))                   # d
 
 ## Bosnian
 
-A Bosnian date reads the genitive ordinal of the day, the genitive month, and the genitive feminine ordinal of the year with `godine`. Only the last word of a number is declined. The year alone is the nominative ordinal with no noun. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45. The minutes that end in 1 or 2, except 11 and 12, take the noun `minuta` or `minute`. The hour 0 reads `nula`. The writer raises `UnsupportedForm` for the units style, which no source reads.
+A Bosnian date reads the genitive ordinal of the day, the genitive month, and the genitive feminine ordinal of the year with `godine`. In a standalone date the day and the month are nominative (`Danas je peti maj`). Only the last word of a number is declined. The year alone is the nominative ordinal with no noun. The digits style reads the hour, `i` and the minutes, and a whole hour takes `sat`, `sata` or `sati`. The phrase style reads `pola` with the next hour at 30, and `do` with the next hour at 45. The minutes that end in 1 or 2, except 11 and 12, take the noun `minuta` or `minute`. The hour 0 reads `nula`. The writer raises `UnsupportedForm` for the units style, which no source reads.
 
 ```python
 print(spoken_date("bs", day=5, month=5, year=1990))                          # petog maja hiljadu devetsto devedesete godine
+print(spoken_date("bs", day=5, month=5, standalone=True))                    # peti maj
+print(spoken_date("bs", month=5, at=True))                                   # u maju
 print(spoken_year("bs", 2026))                                               # dvije hiljade dvadeset šesta
 print(spoken_time("bs", 22, 0))                                              # dvadeset dva sata
 print(spoken_time("bs", 14, 15))                                             # četrnaest i petnaest
@@ -899,6 +901,7 @@ print(spoken_time("eu", 15, 30, clock="12h", style="phrase", at=True))          
 | `cs` | v jednu | v devět | v půl desáté | o půlnoci, v poledne | on the 24-hour clock the hour 0 |
 | `pl` | o pierwszej | o dziewiątej | o wpół do dziesiątej | o dwunastej w nocy, o dwunastej w południe | the phrases with `po` and `za` (`kwadrans po trzeciej`) |
 | `ru` | в один ноль-ноль | в девять ноль-ноль | в половине десятого | в полночь, в полдень | the minutes of the next hour (`пять минут десятого`) |
+| `bs` | u jedan sat | u devet sati | u pola deset | u ponoć, u podne | |
 | `hu` | egy órakor | kilenc órakor | fél tízkor | éjfélkor, délben | |
 | `eu` | ordu batean | bederatzietan | bederatzi eta erdietan | gaueko hamabietan, eguerdiko hamabietan | |
 | `fa` | ساعت یک | ساعت نه | ساعت نه و نیم | none | midnight, noon and the phrases with `به` |
@@ -939,6 +942,7 @@ print(spoken_date("cs", weekday=2, at=True))                    # ve středu
 | `cs` | v pátek | v pátek pátého června | none | pátého června | v červnu | v roce dva tisíce dvacet šest |
 | `pl` | w piątek | w piątek piątego czerwca | none | piątego czerwca | w czerwcu | none |
 | `ru` | в пятницу | в пятницу, пятого июня | none | пятого июня | в июне | none |
+| `bs` | u petak | u petak, petog juna | none | petog juna | u junu | dvije hiljade dvadeset šeste godine |
 | `hu` | pénteken | június ötödikén, pénteken | ötödikén | június ötödikén | júniusban | none |
 | `eu` | ostiralean | ekainaren bostean, ostiralean | hilaren bostean | ekainaren bostean | ekainean | none |
 
@@ -1033,6 +1037,7 @@ Each `chronologia/locale/<lang>/spoken.json` file lists the names, the day perio
 | `weekday_separator` | The text between the weekday and the rest of a standalone date (`standalone=True`): `, ` gives `Mittwoch, vierter März`, and ` den ` gives Danish `onsdag den fjerde marts`. Without this key, a space. |
 | `at_date` | The form of a date for `at=True`. `templates` maps the fields of the date (`weekday`, `weekday day month`, `day`, `month year`) to a template. `{date}` is the date with no weekday, `{Date}` the same with a capital, and `{weekday}` the weekday. A map in place of a template is keyed by the number of the first field, with a `default`: Portuguese `"5": "no {weekday}"`. A set of fields that is absent raises `UnsupportedForm`. The year is not named when there is a day. `case` is the case of the day. `weekdays`, `months` and `day_endings` replace those of the language: Czech `ve středu`, Hungarian `ötödikén`. |
 | `date_time` | A map from the fields of a date, or `day word`, to the text between the date and the time. The default is one space. Portuguese has `, ` after `na sexta-feira, dia cinco de junho`, because the comma closes what the first comma opens. A language with no `date_time` raises `UnsupportedForm` in `spoken_date_time`. |
+| `standalone_date` | The keys that replace those of the language in a standalone date (`standalone=True`): the Bosnian nominative month `maj` in `months_day`, and `day_endings` that leave the ordinal as it is. |
 | `at_form` | The form for `at=True`. `templates` maps a reading to a template, where `{}` is the reading: Italian `"una": "all'{}"`. The writer takes the first key that it finds: the whole reading, then its first word (or `phrase` when the phrase holds its own article: Spanish `un cuarto para las seis`), then `default`. A `null` template raises `UnsupportedForm`. `hour_words` and `digits` hold keys that replace those of the language. `entries` maps the `text` of a `phrase.table` entry to the keys that replace those of the entry, and `"text": null` raises `UnsupportedForm`. `refuse_minutes` lists the minutes that raise it in every style. A language with no `at_form` raises it for every time. |
 | `phrase.articles` | The article of the next hour (`{article_next}`) or of the hour itself (`{article}`), by number, with a `default`. |
 | `weekday_alone` | When true, a weekday reads only alone: a weekday with a day, a month or a year raises `UnsupportedForm`. Mirandese has no source that joins them. |
