@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.92.3a1](https://github.com/TigreGotico/chronologia/tree/0.92.3a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.2a1...0.92.3a1)
+
+**Merged pull requests:**
+
+- fix: join an evening to the clock in Turkish, Hungarian and Finnish [\#2468](https://github.com/TigreGotico/chronologia/pull/2468) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.92.2a1](https://github.com/TigreGotico/chronologia/tree/0.92.2a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.1a1...0.92.2a1)
+
+**Merged pull requests:**
+
+- fix\(sr\): read "čas / časa / časova" as the hour word [\#2454](https://github.com/TigreGotico/chronologia/pull/2454) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.92.1a1](https://github.com/TigreGotico/chronologia/tree/0.92.1a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.0a1...0.92.1a1)
@@ -697,10 +713,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.2a1...0.84.0a1)
 
-**Merged pull requests:**
-
-- feat: give the article of the hour in Italian and Aragonese standalone times [\#2144](https://github.com/TigreGotico/chronologia/pull/2144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.83.2a1](https://github.com/TigreGotico/chronologia/tree/0.83.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.1a1...0.83.2a1)
@@ -764,10 +776,6 @@
 ## [0.81.1a1](https://github.com/TigreGotico/chronologia/tree/0.81.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.0a1...0.81.1a1)
-
-**Merged pull requests:**
-
-- fix: keep the fraction of a clock out of the length beside it [\#2142](https://github.com/TigreGotico/chronologia/pull/2142) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.81.0a1](https://github.com/TigreGotico/chronologia/tree/0.81.0a1) (2026-12-26)
 
