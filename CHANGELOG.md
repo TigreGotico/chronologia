@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.93.0a1](https://github.com/TigreGotico/chronologia/tree/0.93.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.3a1...0.93.0a1)
+
+**Merged pull requests:**
+
+- feat: the month beside a rule of days is part of the rule [\#2444](https://github.com/TigreGotico/chronologia/pull/2444) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.92.3a1](https://github.com/TigreGotico/chronologia/tree/0.92.3a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.2a1...0.92.3a1)
@@ -764,10 +772,6 @@
 ## [0.81.2a2](https://github.com/TigreGotico/chronologia/tree/0.81.2a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.2a1...0.81.2a2)
-
-**Merged pull requests:**
-
-- test: read 2,514 real sentences with a clock beside a part of the day [\#2146](https://github.com/TigreGotico/chronologia/pull/2146) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.81.2a1](https://github.com/TigreGotico/chronologia/tree/0.81.2a1) (2026-12-26)
 
