@@ -134,6 +134,32 @@ def test_a_range(text, start, end):
     assert [(s.start_datetime, s.end_datetime) for s in spans] == [expected] * 4
 
 
+@pytest.mark.parametrize("anchor", [datetime(2026, 3, 4, 9), AFTERNOON])
+@pytest.mark.parametrize("text, start, end", [
+    ("from 6:30 to 10 minutes to 8 pm", (4, 18, 30), (4, 19, 51)),
+    ("from 5:30 till 10 minutes to 6 pm", (4, 17, 30), (4, 17, 51)),
+    ("from 6:30 until 10 minutes past 8 pm", (4, 18, 30), (4, 20, 11)),
+    ("tomorrow from 6:30 to 10 minutes to 8 pm", (5, 18, 30), (5, 19, 51)),
+    ("friday from 6:30 to 10 minutes to 8 pm", (6, 18, 30), (6, 19, 51)),
+])
+def test_the_start_shares_the_pm_of_the_end(text, start, end, anchor):
+    expected = datetime(2026, 3, *start), datetime(2026, 3, *end)
+    spans = [extract_timespan(text, "en", anchor).span,
+             *(m.span for m in extract_timespans(text, "en", anchor))]
+    assert [(s.start_datetime, s.end_datetime) for s in spans] == [expected] * 2
+    # the event is ten minutes long, which is wrong; its start is right
+    assert extract_event(text, "en", anchor).span.start_datetime == expected[0]
+
+
+@pytest.mark.parametrize("text", [
+    "from 6:30 to 5 minutes to 8 people at 9 pm",
+    "from 6:30 to 10 minutes of yoga at 8 pm",
+])
+def test_a_length_lends_no_pm(text):
+    span = extract_timespan(text, "en", AFTERNOON).span
+    assert span.start_datetime == datetime(2026, 3, 5, 6, 30)
+
+
 @pytest.mark.parametrize("text, hour, minute, rest", [
     ("every day at ten minutes to six pm", 17, 50, ""),
     ("every friday ten minutes to six pm", 17, 50, ""),

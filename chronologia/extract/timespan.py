@@ -3081,6 +3081,10 @@ def _clock_head(sub, spec):
             end, hour = i + 1, True
         elif t.text in spec.clock_landmarks or t.text in spec.clock_fractions:
             end, hour = i + 1, True
+        elif (hour and t.text in words.get("minute", ())
+                and any(w.text in spec.clock_dirs for w in sub[i + 1:i + 2])):
+            # "10 minutes to 8"
+            end = i + 1
         elif t.text in spec.daypart_today_words:
             break
         elif hour and (
