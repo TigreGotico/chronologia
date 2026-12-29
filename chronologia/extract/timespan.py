@@ -3368,12 +3368,12 @@ def _in_half_of_end(left_tok, right_tok, start, end, extent, read, spec):
             or any(t.text in spec.meridiems or t.text in spec.dayparts
                    or t.text.startswith("0") for t in left_tok):
         return None
+    half = next((i for i, t in enumerate(right_tok)
+                 if t.text in spec.meridiems), 0)
     if _names_day(left_tok, spec):
         # "friday 6:30 to 8 pm and saturday 9:30 to 5 pm": the saturday is
         # behind the end
         joins = _separators(spec)
-        half = next((i for i, t in enumerate(right_tok)
-                     if t.text in spec.meridiems), 0)
         behind = next((i for i, t in enumerate(right_tok) if i > half
                        and (t.break_before or t.text in joins)), None)
         if _names_day(right_tok[:behind], spec):
@@ -3381,6 +3381,13 @@ def _in_half_of_end(left_tok, right_tok, start, end, extent, read, spec):
     merid = _borrowable_meridiem(right_tok, spec) \
         or _meridiem_of_hour(right_tok, spec)
     if merid is None or right_tok[0].char_start < extent[0]:
+        return None
+    # "tomorrow from 6:30 to friday 8 pm": the "pm" is of another day.  The
+    # clock is the last number before the "pm" ("march 6 at 8 pm")
+    clocks = [i for i, t in enumerate(right_tok)
+              if t.is_number or _CLOCK_LITERAL.fullmatch(t.text)]
+    clock = max((i for i in clocks if i < half), default=min(clocks, default=half))
+    if _names_day(right_tok[:clock], spec):
         return None
     lent = read((*left_tok, replace(merid, index=-1 - len(left_tok),
                                     char_start=None, char_end=None)))
