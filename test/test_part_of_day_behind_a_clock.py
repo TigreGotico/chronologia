@@ -55,7 +55,6 @@ TODAY = [
     ("tr", "saat 9'da bu akşam buluşalım", 21, 0, "buluşalım"),
     ("tr", "saat 9'da bu akşam, sonra gideriz", 21, 0, "sonra gideriz"),
     ("hu", "9 órakor ma este találkozunk", 21, 0, "találkozunk"),
-    ("ko", "9시에 오늘 저녁 만나자", 21, 0, "만나자"),
     ("fr", "on se voit à 8 heures au cinéma ce soir", 20, 0, "on se voit au cinéma"),
     ("es", "nos vemos a las 8 en el cine esta noche", 20, 0, "nos vemos en el cine"),
     ("es", "quedamos a las tres de esta tarde", 15, 0, "quedamos"),

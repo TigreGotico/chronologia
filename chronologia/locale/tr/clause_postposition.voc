@@ -14,3 +14,11 @@ için
 # TDK, Güncel Türkçe Sözlük, s.v. değil: the word that negates a noun,
 # "bu akşam değil", not this evening.
 değil
+değilse
+# https://en.wiktionary.org/wiki/hakkında, "about", and /yüzünden, "because of":
+# postpositions.  "bu akşam ile ilgili" is "related to this evening"
+# (/ilgili), and "bu akşam öncesi" the time before it.
+hakkında
+ile ilgili
+yüzünden
+öncesi

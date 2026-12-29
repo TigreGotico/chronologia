@@ -39,7 +39,7 @@ from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
-                                          _before_postposition,
+                                          _postposition_at,
                                           _clause_goes_on, _closes_clause,
                                           _count_from_dates,
                                           _lone_spoken_hour,
@@ -1246,13 +1246,15 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
         slice_text = text[start_char:end_char]
         behind = tokens[hi_tok] if hi_tok < len(tokens) else None
-        if (behind and engine.spec.rel_markers.get(behind.text, 0) < 0
+        words = _postposition_at(tokens, hi_tok, engine.spec)
+        if words:  # tr "saat 9'da bu akşam hariç" names no evening of the clock
+            slice_text = text[start_char:tokens[hi_tok + words - 1].char_end]
+        elif (behind and engine.spec.rel_markers.get(behind.text, 0) < 0
                 and not behind.break_before and behind.char_end is not None
                 and max(cluster, key=lambda c: c[0].span)[0].construction
-                == "daypart_ref"
-                or _before_postposition(tokens, hi_tok, engine.spec)):
+                == "daypart_ref"):
             # "last" behind a night gives it a day of its own: ro "la ora 7
-            # vineri noaptea trecută".  tr "saat 9'da bu akşam hariç" is no evening
+            # vineri noaptea trecută"
             slice_text = text[start_char:behind.char_end]
         goes_on = _clause_goes_on.set(
             not _closes_clause(tokens, hi_tok, engine.spec))
@@ -2648,7 +2650,7 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
                     k in consumed or tokens[k].break_before
                     # "at 9 before the morning meeting"
                     or tokens[k].text in ctx.before_words for k in range(hi, end)) \
-                    or _before_postposition(tokens, end, ctx.spec):
+                    or _postposition_at(tokens, end, ctx.spec):
                 continue
             # "at 7 night shift": the part of the day belongs to the next word
             if (end == hi + 1 and end < n and end not in consumed

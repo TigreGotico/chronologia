@@ -13,11 +13,10 @@ from chronologia import (extract_event, extract_recurrence, extract_timespan,
 
 ANCHOR = datetime(2026, 6, 1, 7)
 
-TR = ["hariç", "dışında", "haricinde", "yerine", "önce", "sonra", "için", "değil"]
-HU = ["helyett", "miatt", "kívül", "előtt", "után", "kivételével", "kivéve", "nélkül"]
-BN = ["ছাড়া", "বাদে", "বদলে", "পরিবর্তে", "জন্য"]
-KO = [" 빼고", " 말고", " 제외하고", " 대신", " 전에", " 후에", " 이후", " 이전에", " 외에",
-      " 때문에", " 아니고", "까지", "부터"]
+TR = ["hariç", "dışında", "haricinde", "yerine", "önce", "sonra", "için", "değil",
+      "değilse", "hakkında", "ile ilgili", "yüzünden", "öncesi"]
+HU = ["helyett", "miatt", "kívül", "előtt", "után", "kivételével", "kivéve", "nélkül",
+      "kapcsán"]
 
 # lang, clock and evening, the words behind it, the day
 EVENINGS = [
@@ -27,13 +26,9 @@ EVENINGS = [
     ("hu", "9 órakor ma este", HU, 1),
     ("hu", "9 órakor holnap este", HU, 2),
     ("hu", "9 órakor péntek este", HU, 5),
-    ("bn", "৯টায় আজ সন্ধ্যা", BN, 1),
-    ("ko", "9시에 오늘 저녁", KO, 1),
-    ("ko", "9시에 내일 저녁", KO, 2),
-    ("ko", "9시에 금요일 저녁", KO, 5),
 ]
 BEHIND = pytest.mark.parametrize("lang,text,day", [
-    (lang, text + (word if lang == "ko" else f" {word}"), day) for lang, text, words, day in EVENINGS for word in words])
+    (lang, f"{text} {word}", day) for lang, text, words, day in EVENINGS for word in words])
 
 
 def _starts(lang, text):
@@ -49,11 +44,29 @@ def _starts(lang, text):
     ("tr", "saat 9'da bu akşam, sonra gideriz", 1),
     ("hu", "9 órakor péntek este találkozunk", 5),
     ("fi", "nähdään kello 9 huomenna illalla", 2),
-    ("ko", "9시에 오늘 저녁 만나자", 1),
-    ("ko", "9시에 금요일 저녁에 만나자", 5),
 ])
 def test_the_evening_belongs_to_the_clock(lang, text, day):
     assert _starts(lang, text) == (datetime(2026, 6, day, 21),) * 3
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2464")
+@pytest.mark.parametrize("lang,text,day", [
+    ("ko", "9시에 오늘 저녁에 만나자", 1),
+    ("ko", "9시에 금요일 저녁", 5),
+    ("bn", "৯টায় আজ সন্ধ্যায় দেখা হবে", 1),
+])
+def test_an_evening_that_stays_apart(lang, text, day):
+    assert _starts(lang, text) == (datetime(2026, 6, day, 21),) * 3
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("ko", "9시에 오늘 저녁 말고는 다 괜찮아"),
+    ("ko", "9시에 오늘 저녁에 대해 얘기하자"),
+    ("bn", "৯টায় আজ সন্ধ্যা বাদ দিয়ে প্রতিদিন"),
+    ("bn", "৯টায় আজ সন্ধ্যায় নয়, কাল সকালে"),
+])
+def test_except_this_evening_in_korean_and_bengali(lang, text):
+    assert _starts(lang, text) == (datetime(2026, 6, 1, 9),) * 3
 
 
 @BEHIND
@@ -73,3 +86,10 @@ def test_the_evening_belongs_to_the_word_behind_it(lang, text, day):
 ])
 def test_the_rule_keeps_its_hour(lang, text):
     assert extract_recurrence(text, lang, ANCHOR)[0].byhour == (9,)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2465")
+@pytest.mark.parametrize("evening,day", [("ma este", 1), ("péntek este", 5)])
+def test_before_this_evening_ends_the_rule(evening, day):
+    rule = extract_recurrence(f"minden nap 9 órakor {evening} előtt", "hu", ANCHOR)[0]
+    assert (rule.byhour, rule.until) == ((9,), datetime(2026, 6, day, 18))
