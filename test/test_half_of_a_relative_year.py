@@ -57,7 +57,7 @@ def test_a_macedonian_half_of_another_period_keeps_the_period(text, lo, hi):
 def test_a_macedonian_half_of_a_year(text, lo, hi):
     for span in spans(text):
         assert (span.start, span.end) == (datetime(*lo, 1), datetime(*hi, 1))
-    assert extract_duration(text, "mk") is None
+    assert extract_duration(text, "mk", ANCHOR) is None
 
 
 @pytest.mark.parametrize("text", [
@@ -65,5 +65,10 @@ def test_a_macedonian_half_of_a_year(text, lo, hi):
     "у трох гадзінах ад Мінска",
 ])
 def test_a_belarusian_locative_count_is_no_length_and_no_clock(text):
-    assert extract_duration(text, "be") is None
+    assert extract_duration(text, "be", ANCHOR) is None
     assert extract_timespan(text, "be", ANCHOR) is None
+
+
+def test_half_of_a_count_of_years_is_a_length():
+    # 500 years of 365.2425 days
+    assert extract_duration("half of 1000 years", "en", ANCHOR).duration.days == 182621

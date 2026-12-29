@@ -443,35 +443,39 @@ def _be_stays(mention: NumberMention, before: str,
 # field.
 _MK_YEAR_ADVERBS = {"лани": ("минатата", "година"),
                     "догодина": ("следната", "година")}
-_MK_ORDINAL_BEFORE = (locale_words("mk", "month_", "weekday_", "unit",
-                                   "marker_year_word", "marker_quarter_word")
-                      - locale_words("mk", "unit_hour", "unit1_hour"))
-
-
 _MK_MONTHS = locale_words("mk", "month_")
+_MK_WEEKDAYS = locale_words("mk", "weekday_")
 _MK_RELATIVE = locale_words("mk", "marker_last", "marker_next", "marker_this")
+_MK_EVERY = locale_words("mk", "marker_every")
+_MK_REPEATED = _MK_WEEKDAYS | locale_words("mk", "unit")
 
 
-def _mk_half_of_a_date(after: Tuple[str, ...]) -> bool:
-    """Whether "половина на" and a month, a year or a relative year follow an
-    ordinal.  "во првата половина на натпреварот" is the half of a match."""
-    if len(after) < 3 or after[0] not in ("половина", "половината") \
-            or after[1] not in ("на", "од"):
+def _mk_rank_in_a_date(after: Tuple[str, ...]) -> bool:
+    """Whether the words after an ordinal make it the rank of a date: "мај",
+    "петок на мај", "половина на 2027".  In front of any other word the ordinal
+    after "во" would be a clock: "во петтата минута", "во вториот петок"."""
+    if after and after[0] in _MK_MONTHS:
+        return True
+    if len(after) < 3:
         return False
-    whole = after[2]
-    return (whole in _MK_MONTHS or whole == "годината"
-            or len(whole) == 4 and whole.isdigit()
-            or whole in _MK_RELATIVE and after[3:4] == ("година",))
+    part, link, whole = after[:3]
+    if part in _MK_WEEKDAYS:
+        return link == "на" and whole in _MK_MONTHS | _MK_RELATIVE
+    return (part in ("половина", "половината") and link in ("на", "од")
+            and (whole in _MK_MONTHS or whole == "годината"
+                 or len(whole) == 4 and whole.isdigit()
+                 or whole in _MK_RELATIVE and after[3:4] == ("година",)))
 
 
 def _mk_stays(mention: NumberMention, before: str,
               after: Tuple[str, ...]) -> bool:
     """An ordinal names a day or a year and no hour: "прв час" is a first
-    lesson.  A cardinal with the article counts known things: "двата правца"."""
+    lesson.  In "секој втор петок" it is the interval.  A cardinal with the
+    article counts known things: "двата правца"."""
     if mention.kind is Kind.ORDINAL:
-        return not (Fraction(mention.value) > 1000
-                    or after and after[0] in _MK_ORDINAL_BEFORE
-                    or _mk_half_of_a_date(after))
+        return not (Fraction(mention.value) > 1000 or _mk_rank_in_a_date(after)
+                    or before in _MK_EVERY and after
+                    and after[0] in _MK_REPEATED)
     return (mention.kind is Kind.CARDINAL and Fraction(mention.value) < 100
             and mention.text.lower().endswith(("та", "те")))
 
