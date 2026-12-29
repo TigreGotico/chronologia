@@ -31,6 +31,8 @@ A part of the day further on in the clause joins the clock too: "see you at 8 in
 
 In Turkish and Hungarian the word for "except" or "instead of" stands behind the evening. It takes the evening off the clock: "saat 9'da bu akşam" is 21:00, and "saat 9'da bu akşam hariç" is 09:00. The words are in `clause_postposition.voc`. In the locales with the convention `evening_apart` (`ko`, `bn`, `az`, `eu`, `hi`, `mwr`) an evening behind a clock never joins it ([#2464](https://github.com/TigreGotico/chronologia/issues/2464)).
 
+`extract_timespans` gives such a clock and its evening as one mention: "at 8 in the cinema tonight and at 10 in the bar tomorrow night" is 20:00 today and 22:00 tomorrow. With a comma, "tonight, at 10 in the bar" takes the second clock, and the first one keeps its hour.
+
 A phrase of `clause_place_phrase.voc` may stand there too: Croatian "vidimo se u 8 na trgu navečer" and Bulgarian "запази маса в 8 за двама тази вечер" are 20:00.
 
 In English the verb of a request may stand there too: "remind me at 8 to call mum tonight" is 20:00. The hour is a number from 1 to 11, or a written clock in that half of the day. "to" stands right behind it, and "tonight" or "this evening" closes the clause. The sentence has no other day, clock or length. "for", "about" and "of" keep the hour: "remind me at 8 to buy wine for tonight" is 08:00. "except", "but not" and the other words of `marker_exclusion.voc` do so too, directly in front of the evening: "remind me at 8 to take the pill except tonight" is 08:00. "unless it is tonight" does not ([#2484](https://github.com/TigreGotico/chronologia/issues/2484)). Noon and midnight never join.
