@@ -323,6 +323,8 @@ When the other word also stands behind a preposition's place, as Romanian "mai"
 | File | Put in it |
 |---|---|
 | `marker_homograph_month.voc` | the month names that alone take the other sense. The word is the month beside a preposition, an article, a number or a year, next to another month, or behind "next", "last" or the word for "month" |
+| `marker_homograph_month_short.voc` | the short month forms that are a frequent word: Romanian `noi` (Nov, and "we"). The word is the month only in a date ("15 noi"), in a list of months ("oct - noi") or as the whole input. `la noi` is "at our place" |
+| `marker_homograph_month_day_ending.voc` | the endings of an ordinal behind a hyphen that make a day number of the digits: Bulgarian `ти` in `24-ти май` |
 | `marker_month_or.voc` | the word for "or" between two months: Romanian `sau` in `aprilie sau mai` |
 | `marker_homograph_month_cue.voc` | words that make it the month when they stand right before it, and are in no other file: Danish `senest` in `senest maj` (May at the latest). With a capital the word stays a name: "det handler omkring Maj" |
 | `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best) |

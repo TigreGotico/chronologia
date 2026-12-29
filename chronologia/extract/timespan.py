@@ -4694,6 +4694,14 @@ def _extract_open_range(text, tokens, engine, anchor, scale_mode="short"):
         spec, "to", _RANGE_TO + tuple(spec.connectors.get("until", ())))
 
     def endpoint(sub):
+        # ro "până la noi" is "as far as our place": the short form of
+        # November needs its year ("până la noi 2027", ca "fins a mai de
+        # 2027") or a day in front
+        if sub and sub[0].text in spec.homograph_month_shorts:
+            of = spec.connectors.get("of", ())
+            year = [t for t in sub[1:3] if t.text not in of][:1]
+            if not (year and year[0].is_number):
+                return None
         return (_resolve_endpoint(text, sub, engine, anchor, scale_mode=scale_mode)
                 or _bare_weekday_endpoint(sub, engine, anchor))
 

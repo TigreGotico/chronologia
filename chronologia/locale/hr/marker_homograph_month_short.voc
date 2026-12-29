@@ -1,0 +1,6 @@
+# Short month forms that are a frequent word, in extract_timespan and in
+# extract_timespans. A day number, a year or another month makes the month:
+# "15. svi", "svi 2027".
+# svi: pronoun "everyone, all", and the abbreviation of "svibanj" (Wiktionary
+# "svi", Serbo-Croatian, etymologies 1 and 2): "molim da svi budu spremni".
+svi
