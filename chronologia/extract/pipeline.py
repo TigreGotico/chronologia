@@ -330,6 +330,14 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 if surface in night_phrases and not _beside_clock(
                         tokens, i, i + n, spec):
                     continue
+                if spec is not None and surface in spec.relative_phrases and (
+                        opens_clause(tokens, i, i + n)
+                        and not tokens[i].sentence_break_before
+                        or i + n < len(tokens)
+                        and not tokens[i + n].break_before
+                        and (tokens[i + n].text in spec.dayparts
+                             or tokens[i + n].text in spec.clock_landmarks)):
+                    continue
                 raw = " ".join(t.raw for t in run)
                 # the merged token spans the whole surface run: its extent runs
                 # from the first constituent's start to the last's end.
