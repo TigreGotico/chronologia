@@ -40,7 +40,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The clock** reads `klokka` or `kl` as the "at" marker, with `midnatt` and `middag` as the landmark points. `kl 14` reads as a bare 24-hour hour.
 
-**The meridiem after a clock.** A day-part word after the hour fixes its half of the day. The phrases `klokka åtte om kvelden` and `klokka åtte i kveld` read 20:00. The phrase `klokka seks om morgonen` reads 06:00. The file `clock_meridiem_am.voc` lists `morgonen`, `føremiddagen` and `formiddagen`.
+**The meridiem after a clock.** A day-part word after the hour fixes its half of the day. The phrases `klokka åtte om kvelden` and `klokka åtte i kveld` read 20:00. The phrase `klokka seks om morgonen` reads 06:00. The file `clock_meridiem_am.voc` lists `morgonen`, `føremiddagen` and `formiddagen`. A fraction or a minute count takes the same words: `halv åtte om kvelden` reads 19:30 and `halv åtte om morgonen` 07:30. The night word is a band: `klokka elleve om natta` reads 23:00.
 
 The file `clock_meridiem_pm.voc` lists `ettermiddagen`, `ettermiddag`, `kvelden` and `kveld`. Each comes from a Nynorskordboka example such as "klokka sju om morgonen" or "om kvelden i dag". The bare `morgon` stays out of both lists because it also names tomorrow. The clock orders take `om` or `i` between the hour and the word.
 
@@ -68,11 +68,9 @@ Outside the weekday and month names, the day parts, the named days, `siste`, the
 
 ## The half hour toward one
 
-A bare toward-hour phrase for one o'clock names the half hour before one, 00:30 or 12:30. It resolves to whichever of the two comes next after the anchor (ruling 17 in [the rulings](../rulings.md)): `halv eitt` is 00:30 at 13:04 and 12:30 at 06:05. `toward_hour_12h` only renames hour 0 as 12 on that path. It changes no bare reading. The fraction orders take no meridiem word, so `halv eitt om ettermiddagen` returns 00:30 and leaves `om ettermiddagen` in the remainder. `kvart på eitt` and `fem på eitt` follow the same rule.
+A bare toward-hour phrase for one o'clock names the half hour before one, 00:30 or 12:30. It resolves to whichever of the two comes next after the anchor (ruling 17 in [the rulings](../rulings.md)): `halv eitt` is 00:30 at 13:04 and 12:30 at 06:05. `toward_hour_12h` only renames hour 0 as 12 on that path. It changes no bare reading. A part of the day decides: `halv eitt om ettermiddagen` is 12:30. `kvart på eitt` and `fem på eitt` follow the same rule.
 
 ## What refuses
-
-**A day-part word after a fraction or a night hour.** `halv åtte om kvelden` returns 07:30 and leaves `om kvelden`. `klokka elleve om natta` returns 11:00 and leaves `om natta`. The band words resolve on their own (`kvelden` alone is 18:00 to midnight). But the fraction orders bind no meridiem, and the night word is on no meridiem list. Such a time comes back as its morning twin with the day-part word stranded.
 
 **The morning band.** `morgonen` returns nothing. `chronologia/dayparts.py` declares a `morgon` band at `[06:00, 10:00)` for this locale. But no vocabulary file supplies its surfaces, so the band is unreachable. The tomorrow vocabulary claims the bare `morgon` instead.
 
@@ -93,8 +91,6 @@ Each returns a wrong or partial answer rather than nothing.
 `god morgon` → 28 June, tomorrow, with remainder `god`. `måndag morgon` returns Monday and strands `morgon`. The bare `morgon` ships as a tomorrow surface. In Nynorsk it is also, and more basically, the morning. CLDR gives `i morgon`.
 
 `tolv om natta` → the night band 00:00 to 06:00 of the anchor day, with remainder `tolv om`. The hour is dropped and a six-hour band is returned in place of a point in time.
-
-`halv åtte om kvelden` → 07:30 with remainder `om kvelden`. The meridiem gap of the fraction orders.
 
 `i forgårs` → 25 June with remainder `i`. The vocabulary ships `forgårs` and `i førgår` but not `i forgårs`, so the commonest spelling of the phrase parses with its preposition stranded. `i førgår` parses clean.
 
