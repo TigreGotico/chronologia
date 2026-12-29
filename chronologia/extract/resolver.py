@@ -474,7 +474,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                           force_today: bool = False,
                           anchor: Optional[datetime] = None,
                           own_night: bool = False,
-                          small_hours: bool = True
+                          small_hours: bool = True,
+                          late_hours: bool = False
                           ) -> Optional[Resolution]:
     """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
@@ -485,8 +486,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     at night" is 03:00, "9 at night" is 21:00), whatever the order of the two words
     (ruling 40).  ``own_night`` says that the night word belongs to the clock, so
     that 9, 10 and 11 are in the evening also where the band starts at midnight.
-    ``small_hours`` says that the small hours of the night, and the late ones of
-    a band that starts at midnight, agree with its word: "tonight at 2 am"."""
+    ``small_hours`` says that the small hours of the night agree with its word:
+    "tonight at 2 am", and ``late_hours`` that 21, 22 and 23 do so where the band
+    starts at midnight: de "heute Nacht um 23 Uhr", as "heute Nacht um 11"."""
     name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
@@ -497,10 +499,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
             if not _daypart_wraps_midnight(name):
                 return None
         elif is_pm_daypart != (hour >= 12) and not (
-                small_hours and (
-                    _small_night_hour(name, hour)
-                    # de "heute Nacht um 23 Uhr", as "heute Nacht um 11"
-                    or hour >= 13 and _late_night_hour(spec, word, hour - 12))):
+                small_hours and _small_night_hour(name, hour)
+                or late_hours and hour >= 13
+                and _late_night_hour(spec, word, hour - 12)):
             return None
         new_hour = hour
     else:

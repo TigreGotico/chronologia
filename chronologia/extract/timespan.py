@@ -6267,6 +6267,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     # the week stands and the clock/daypart stays UNCOMPOSED in the remainder
     # (a non-empty remainder honestly signals the un-placed time).
     _week = len(eff_dates) == 1 and eff_dates[0][1].week_widened
+    _late_night = (len(clocks) == 1 and len(dayparts) == 1
+                   and _is_night_of_clock(clocks[0][0], dayparts[0][0],
+                                          [m for m, _ in resolved], tokens, spec))
     glue_consumed = set()
     # "at 7:03 tomorrow evening": the day part names the half of the day for
     # the clock across the date between them.  The join holds only when the
@@ -6286,7 +6289,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     if _clock_date_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
         _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
-                                        _word, False, False, anchor)
+                                        _word, False, False, anchor,
+                                        late_hours=_late_night)
         _clock_date_daypart = (
             _joined is not None
             and (_hour_in_daypart(spec.dayparts[_word],
@@ -6343,7 +6347,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     if _clock_then_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
         _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
-                                        _word, False, False, anchor, _own_night)
+                                        _word, False, False, anchor, _own_night,
+                                        late_hours=_late_night)
         # "twelve o'clock at night": an hour word with no "at" can count hours
         # too, so the part of the day has to hold the hour
         _held = _joined is not None and (
@@ -6373,7 +6378,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     if _clock_apart_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
         _joined = compose_daypart_clock(spec, clocks[0][1], dayparts[0][1],
-                                        _word, False, False, anchor)
+                                        _word, False, False, anchor,
+                                        late_hours=_late_night)
         _clock_apart_daypart = (_joined is not None
                                 and _holds(clocks[0][0], _joined, dayparts[0][0]))
     if (not _week and len(clocks) == 1 and len(dayparts) == 1
@@ -6410,17 +6416,16 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         force_today = dp_is_this or dp_is_today_word
         # the small hours of a past or a dated night have no day here: "last
         # night at 2 am", "the night of june 3 at 1 am", ro "noaptea trecută"
-        # A late hour of a dated night has one: de "am 5. Juni in der Nacht um 23 Uhr"
         past_night = dp_word in spec.daypart_yesterday_words or any(
             spec.rel_markers.get(t.text, 0) < 0
             for t in tokens[max(dp_match.span[0] - 1, 0):dp_match.span[1] + 1])
         small_hours = (
             not past_night
-            and (clk_res.value.start.hour > 12
-                 or all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates)))
+            and all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates))
         merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,
-                                             anchor, _own_night, small_hours)
+                                             anchor, _own_night, small_hours,
+                                             _late_night)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
@@ -6713,6 +6718,30 @@ def _is_request(matches, tokens, spec):
                                   ("and", "or"))
             and spec.request_topics.isdisjoint(behind)
             and spec.units.keys().isdisjoint(t.text for t in tokens))
+
+
+def _is_night_of_clock(clk, dp, matches, tokens, spec):
+    """Whether the night ``dp`` has no day, or stands directly beside its one day:
+    de "in der Nacht um 23 Uhr", "am 5. Juni in der Nacht", fr "la nuit de
+    vendredi".  "In der Nacht auf Freitag" is the night before Friday, and in
+    "morgen Dienst in der Nacht" the day is not that of the night.  A past night
+    has its own day."""
+    if dp.slots["DAYPART"].text in spec.daypart_yesterday_words or any(
+            spec.rel_markers.get(t.text, 0) < 0
+            for t in tokens[max(dp.span[0] - 1, 0):dp.span[1] + 1]):
+        return False
+    # "heute Nacht um 23 Uhr Dienst, morgen frei"
+    days = [m for m in matches if m is not clk and m is not dp
+            and not dp.span[0] < clk.span[0] < m.span[0]]
+    if len(days) != 1:
+        return not days
+    if days[0].span[0] < dp.span[0]:
+        lo, hi, links = days[0].span[1], dp.span[0], _glue_words(spec)
+    else:
+        lo, hi, links = dp.span[1], days[0].span[0], {
+            w for k in ("of", "article") for w in spec.connectors.get(k, ())}
+    return (all(t.text in links for t in tokens[lo:hi])
+            and not any(t.break_before for t in tokens[lo:hi + 1]))
 
 
 def _is_part_of_today(dp, spec):
