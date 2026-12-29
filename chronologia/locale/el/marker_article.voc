@@ -4,6 +4,8 @@
 # accusative singular of "ο", used before a word that does not start with a
 # vowel or a plosive consonant (κ ξ π τ ψ γκ ντ μπ) -- "την" is the
 # alternative form used otherwise (https://en.wiktionary.org/wiki/τη).
+# "τις": feminine accusative plural of "ο"
+# (https://en.wiktionary.org/wiki/τις), before a clock hour: "από τις 9".
 ο
 η
 το
@@ -12,3 +14,4 @@
 τον
 την
 τη
+τις

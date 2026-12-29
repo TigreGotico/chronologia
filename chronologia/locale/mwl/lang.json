@@ -5,6 +5,11 @@
     "ordinal_dot": true
   },
   "constructions": {
+    "decade_bc": {
+      "orders": [
+        "in? article? year_plural NUM bc"
+      ]
+    },
     "relative_offset": {
       "orders": [
         "MARKER of? NUM UNIT",
@@ -22,7 +27,8 @@
     },
     "clock_time": {
       "orders": [
-        "at? HOUR CLOCKDIR FRACTION of? article? MERIDIEM? ZONE?",
+        "at? HOUR CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
+        "at? at HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?",
         "at HOUR of? article? MERIDIEM? ZONE?"
       ],

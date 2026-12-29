@@ -1,5 +1,7 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ar.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for ar, in lower case inside a sentence.",
   "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ar; the plural categories are those of CLDR 47 plurals.json. The other pattern is that of CLDR 47. A count above 100 that ends in 01 or 02 is refused: its spoken wording has no source here. So is a number that ends in a dual (مئتان, ألفان, مليونان), which drops its nun before the noun. The numbers are numtag's. The units are joined by 'و' (Wright, A Grammar of the Arabic Language, vol. II, the conjunction wa).",
   "The article and the preposition before a date or a time are not the writer's: 'في الساعة الثامنة', 'يوم الثالث من يونيو'. The word 'الساعة' is the noun that the hour ordinal describes ('the hour, the third'), so it is part of the reading and stays, as 'Uhr' stays in the German writer.",
   "Numbers come from numtag.spell: the ordinal for the day and the hour, the cardinal for the minutes and the year. Wright, A Grammar of the Arabic Language, vol. 2, §111 (Papers: Languages/Semitic/Arabic/wright1898_arabic_grammar_vol2.pdf, p. 248, English text): 'The Arabs have two ways of stating the day of the month. They count either from the first day to the last, as we do ... Thursday the twenty-second of Muharram'. The Arabic of that page is garbled in the saved scan, so the joiner 'من' between the day and the month rests on the text2spoken rows ar-047 to ar-060 (they cite Ryding 2005, A Reference Grammar of Modern Standard Arabic, pp. 357-358, which the library does not hold). Indirect tier.",
@@ -24,6 +26,8 @@
  "hour_words": {"1": "الواحدة"},
  "count_gender": "feminine",
  "count_case": "genitive",
+ "year_era": {"bc": "{year} قبل الميلاد"},
+ "weekday_separator": "، ",
  "year_gender": null,
  "year_spelling": ["joined"],
  "digits": {

@@ -35,7 +35,7 @@ assert extract_recurrence("next friday", "en") is None
 
 The return is a `RecurrenceResult`, a named 2-tuple. Unpack it as `recurrence, remainder`, index it (`[0]`/`[1]`), or read `result.recurrence` / `result.remainder`.
 
-**Every working day** is a weekly rule for Monday to Friday. The words come from `marker_weekday.voc`, and an entry can have more than one word:
+**Every working day** is a weekly rule for the days outside the weekend of the locale: Monday to Friday in most locales, Sunday to Thursday in Hebrew and Arabic, Saturday to Wednesday in Persian. The words come from `marker_weekday.voc`, and an entry can have more than one word:
 
 ```python
 workweek = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
@@ -45,6 +45,11 @@ for lang, phrase in [("en", "every weekday"), ("en", "every working day"),
                      ("gl", "cada día laborable"), ("fr", "tous les jours de semaine")]:
     assert extract_recurrence(phrase, lang)[0].to_string() == workweek
 
+assert extract_recurrence("כל יום עבודה", "he")[0].to_string() == (
+    "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,SU")
+assert extract_recurrence("هر روز کاری", "fa")[0].to_string() == (
+    "FREQ=WEEKLY;BYDAY=MO,TU,WE,SA,SU")
+
 # a count of a multi-word working-day noun gives no rule; the one-word class
 # noun keeps its interval reading
 assert extract_recurrence("cada 3 días laborables", "es") is None
@@ -52,7 +57,7 @@ assert extract_recurrence("every other weekday", "en")[0].to_string() == (
     "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR")
 ```
 
-The dictionaries define a working day as a day of work that is not a holiday. Monday to Friday is the business day of this library ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule. For a count of two you can build the rule yourself: `FREQ=DAILY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR` ([ruling 41](rulings.md)). "Every 2 weekdays" is a different rule: all five days of every second week. A rule after "and" still reads, and the count stays in the remainder: "every 2 working days and every monday" is every Monday.
+The dictionaries define a working day as a day of work that is not a holiday. The business day of this library is a day outside the weekend ([ruling 39](rulings.md)), and the rule does not skip public holidays. A count or an ordinal before the multi-word noun gives no rule. For a count of two you can build the rule yourself: `FREQ=DAILY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR` ([ruling 41](rulings.md)). "Every 2 weekdays" is a different rule: all five days of every second week. A rule after "and" still reads, and the count stays in the remainder: "every 2 working days and every monday" is every Monday.
 
 A working day can also include Saturday, and this reader never counts it. French labour law counts it as a `jour ouvrable`. Italian `feriale` has both uses: the opening days of an office are Monday to Friday, and a parking sign for `giorni feriali` includes Saturday ([LeGes 2019/3](https://leges.weblaw.ch/it/legesissues/2019/3/l-aggettivo--sabatal_9eeef47eaa.html)). To include it, say "every monday to saturday".
 
@@ -62,6 +67,22 @@ A working day can also include Saturday, and this reader never counts it. French
 assert extract_recurrence("todos los días laborables y festivos", "es")[0].to_string() == "FREQ=DAILY"
 assert extract_recurrence("every weekday and weekend", "en")[0].to_string() == "FREQ=DAILY"
 assert extract_recurrence("todos los días laborables y no festivos", "es")[0].to_string() == workweek
+```
+
+**A phrase with no "every" word** is a weekly rule in the languages that have a fixed form for it. Russian uses "по" with the dative plural, and Ukrainian and Belarusian also have one word for each weekday. The word lists are `habitual_weekday_<n>.voc`, `freq_weekday_<n>.voc`, `marker_freq_workdays.voc` and `marker_freq_weekends.voc`:
+
+```python
+for lang, phrase, rule in [
+        ("ru", "по вторникам и четвергам", "FREQ=WEEKLY;BYDAY=TU,TH"),
+        ("uk", "щовівторка", "FREQ=WEEKLY;BYDAY=TU"),
+        ("be", "па аўторках", "FREQ=WEEKLY;BYDAY=TU"),
+        ("ru", "по будням", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+        ("uk", "щовихідних", "FREQ=WEEKLY;BYDAY=SA,SU")]:
+    assert extract_recurrence(phrase, lang)[0].to_string() == rule
+
+# "until Tuesday", "Monday to Friday" and "this weekend" are no rules
+for phrase in ("по вторник", "с понедельника по пятницу", "в выходные"):
+    assert extract_recurrence(phrase, "ru") is None
 ```
 
 **Date-anchored recurrence** reuses the single-span engine to read the date part. So "every 10th of may" and "every year on may 10" both fold into a `BYMONTH`/`BYMONTHDAY` yearly rule. "the 10th of every month" into a monthly one, no extra date grammar, only composition:
@@ -126,13 +147,13 @@ assert extract_duration(text, "en").duration == timedelta(days=2, hours=12)
 
 A number of years in words can be a whole number of months: "every two and a half years" is 30 months, so it gives `FREQ=MONTHLY;INTERVAL=30`. "Every 2.5 years" gives no rule. A number of times that is not whole ("every day 2.5 times") stays in the remainder, and the rule has no `COUNT`.
 
-**A rule can be wrong.** Always pass the anchor, because an end after "until" needs one ([#2020](https://github.com/TigreGotico/chronologia/issues/2020)). Do three checks before you save an event:
+**A rule can be wrong.** Pass the anchor when the text was not said now: an end after "until" and a calendar length count from it, and it defaults to the current time. Do three checks before you save an event:
 
 1. Look for time words in the remainder. If there is one, do not use the rule, because it does not hold all of the request. A time word is a date, a weekday, a part of the day, an interval, a length, a unit such as "hour", a fraction or a number, and also a word such as "starting", "except" or "not". "Every day starting march 1 for a month" gives `FREQ=DAILY`, which has no end, and leaves "starting march 1 for a month". "Every monday evening" leaves "evening". The other words in the remainder, such as a title, do no harm: "remind me every friday to take out the trash" leaves "remind me to take out the trash".
 2. Do not trust an empty remainder. Dutch *om de twee weken op maandag* (every two weeks on Monday) gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves nothing.
 3. Show dates from `occurrences` to the user, and ask if they are right. Show the first dates with their times, and the last date, or "no end" for a rule with no `UNTIL` and no `COUNT`. If there are no dates, do not save the rule.
 
-The first dates alone do not show a wrong end. "Every friday until the end of june" leaves nothing and starts on the right day, but it loses 26 June:
+The first dates alone do not show a wrong end. "Every friday until july" leaves nothing and starts on the right day, but it ends before July, and the speaker can mean July too:
 
 ```python
 from datetime import datetime
@@ -140,21 +161,27 @@ from chronologia import extract_recurrence, occurrences
 from chronologia.astrodate import AstroDate
 
 rule, remainder = extract_recurrence(
-    "every friday until the end of june", "en", datetime(2026, 1, 1))
+    "every friday until july", "en", datetime(2026, 1, 1))
 dates = list(occurrences(rule, AstroDate(2026, 1, 1)))
 assert remainder == ""
 assert dates[0].start == AstroDate(2026, 1, 2)
-assert dates[-1].start == AstroDate(2026, 6, 19)
+assert dates[-1].start == AstroDate(2026, 6, 26)
 ```
 
 A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable holiday such as "every easter" has its own method: `rule.occurrences(start, count=3)`. When a rule has no `BYHOUR`, its dates start at 00:00, because the rule holds no time.
+
+When "until" names a single day without a time, the rule includes the last
+scheduled time on that day. For example, "every friday at 9 until june 26"
+in 2026 gives `UNTIL=20260626T090000`. An explicit midnight on 26 June
+would exclude that morning's occurrence. The end of a period is its last day,
+so "until the end of june" includes 30 June. "Until before june 26" and a
+period such as "until july" keep midnight. The comparison is inclusive
+([RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10)).
 
 These wrong rules are known defects:
 
 - A half after the unit, in several languages: Spanish *cada dos días y medio* (every two and a half days) gives `FREQ=DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
 - In a text with an interval and a weekday, the rule can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" and "every 2.5 weeks on mondays" give `FREQ=WEEKLY;BYDAY=MO` and leave the interval. Spanish *cada dos semanas los lunes* (every two weeks on Mondays) gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*. The Dutch phrase in check 2 and Portuguese *de duas em duas semanas à segunda* lose the interval and leave nothing.
-- The end of a period after "until" is too early ([#1316](https://github.com/TigreGotico/chronologia/issues/1316)). "Until the end of june" gives `UNTIL=20260621T000000`.
-- A clock with an end date can lose the last day in a calendar ([#2029](https://github.com/TigreGotico/chronologia/issues/2029)). "Every friday at 9 until june 26" gives `UNTIL=20260626T000000`, and 09:00 on that day is later. `occurrences` still lists 26 June, so check 3 does not show this defect. Set `until` of the rule to the start of the last date before you save it.
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 

@@ -1,0 +1,166 @@
+name: Consumer suites
+
+# Each consumer takes the latest chronologia alpha, so a chronologia change
+# reaches its users at once. This job runs each consumer's own suite
+# against chronologia dev, each day and on a pull request that changes the
+# package. The daily run fails when a suite fails. On a pull request a
+# failed suite runs again with the dev parent of the merge commit. The job
+# fails on a test that fails only with the pull request, and warns about a
+# test that fails on both sides. A strict xfail that passes is a repair:
+# the job lists it apart and warns. The label "consumer-change" turns a new
+# failure into a warning: use it for a change of chronologia that the
+# consumer must follow, then run the failed job again.
+
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [dev]
+    paths:
+      - '.github/workflows/consumers.yml'
+      - '.github/failed_tests.py'
+      - 'chronologia/**'
+
+permissions:
+  contents: read
+
+# A newer push cancels the older run of the same pull request.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  consumer:
+    name: ${{ matrix.repo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TESTS: ${{ github.event_name == 'pull_request' && matrix.pr_test_path || matrix.test_path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: OpenVoiceOS/ovos-date-parser
+            test_path: test
+            system_deps: ''
+          # the spoken dates and times: the whole suite takes 13 minutes
+          - repo: TigreGotico/text2spoken
+            test_path: tests/test_date_writers.py tests/test_say_as_dates.py tests/test_lang_pt.py tests/test_nofile_numtag.py tests/test_revision.py tests/test_public_contract.py tests/test_properties.py
+            system_deps: ''
+          - repo: TigreGotico/simple_NER
+            test_path: test
+            system_deps: ''
+          - repo: OpenVoiceOS/ovos-typed-slots-transformer
+            test_path: tests
+            system_deps: ''
+          - repo: OpenVoiceOS/ovos-skill-date-time
+            test_path: test/unittests
+            system_deps: ''
+          # the whole suite takes 18 minutes: a pull request runs one of its end-to-end files
+          - repo: OpenVoiceOS/ovos-skill-alerts
+            test_path: test
+            pr_test_path: test/test_*.py test/unittests test/end2end/test_spoken_numbers.py --deselect test/test_scheduler_adoption.py
+            system_deps: ''
+          # the whole suite takes 17 minutes
+          - repo: OpenVoiceOS/ovos-skill-weather
+            test_path: test
+            pr_test_path: test/unittests
+            system_deps: ''
+          - repo: OpenVoiceOS/ovos-skill-days-in-history
+            test_path: test
+            system_deps: swig libfann-dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: chronologia
+          fetch-depth: 2  # the merge commit of a pull request and its dev parent
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ matrix.repo }}
+          ref: dev
+          path: consumer
+      - name: Install system packages
+        if: matrix.system_deps != ''
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.system_deps }}
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: '3.12'
+      - name: Install the consumer, then chronologia from this checkout
+        run: |
+          uv venv
+          uv pip install --prerelease=allow "./consumer[test]" pytest  # ovos-date-parser has no test extra
+          uv pip install --no-deps ./chronologia
+          uv pip show chronologia
+      - name: Run the consumer suite
+        id: suite
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        working-directory: consumer
+        env:
+          FAILED_TESTS: ${{ github.workspace }}/head.log
+          PYTHONPATH: ${{ github.workspace }}/chronologia/.github
+        run: |
+          code=0
+          ../.venv/bin/python -m pytest -p failed_tests ${{ env.TESTS }} || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+      - name: Compare a failed suite with chronologia dev
+        if: github.event_name == 'pull_request' && steps.suite.outcome == 'failure'
+        shell: bash  # with pipefail
+        env:
+          FAILED_TESTS: ${{ github.workspace }}/base.log
+          PYTHONPATH: ${{ github.workspace }}/chronologia/.github
+          HEAD_CODE: ${{ steps.suite.outputs.code }}
+          GH_TOKEN: ${{ github.token }}
+          LABELS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+          REPO: ${{ matrix.repo }}
+        run: |
+          version="$(uv pip show "${REPO##*/}" | sed -n 's/^Version: //p') ($(git -C consumer rev-parse --short HEAD))"
+          report() {  # <error or warning> <text> [<file with the tests>]
+            echo "::$1 title=$REPO::$2"
+            { echo "### $REPO $version"; echo; echo "$2"; } >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "${3:-}" ]; then { echo; echo '```'; cat "$3"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          }
+          # pytest ends with 1 when tests failed. With a higher code, or with no line "finished", it left tests out.
+          touch head.log base.log
+          grep -vE '^(repaired .*|finished)$' head.log | LC_ALL=C sort > head.txt || true
+          if [ "$HEAD_CODE" != 1 ] || ! grep -qx finished head.log; then
+            report error "no comparison: the run with this pull request left tests out (code $HEAD_CODE). The failed tests that it names" head.txt
+            exit 1
+          fi
+          grep '^repaired ' head.log | LC_ALL=C sort > repaired.txt || true
+          if [ -s repaired.txt ]; then
+            report warning "$(wc -l < repaired.txt) strict xfails pass, repaired: remove the xfail in $REPO" repaired.txt
+            if [ ! -s head.txt ]; then exit 0; fi
+          fi
+          if [ ! -s head.txt ]; then
+            report error "no comparison: the run with this pull request names no failed test"
+            exit 1
+          fi
+          if ! { git -C chronologia worktree add ../base HEAD^1 && uv pip install --no-deps --reinstall ./base; }; then
+            report error "no comparison: chronologia dev does not install. These tests fail with this pull request" head.txt
+            exit 1
+          fi
+          code=0
+          (cd consumer && ../.venv/bin/python -m pytest -p failed_tests ${{ env.TESTS }}) > base.out 2>&1 || code=$?
+          tail -n 3 base.out
+          grep -vE '^(repaired .*|finished)$' base.log | LC_ALL=C sort > base.txt || true
+          if [ "$code" -gt 1 ] || ! grep -qx finished base.log; then
+            tail -n 50 base.out
+            report error "no comparison: the run with chronologia dev left tests out (code $code). These tests fail with this pull request" head.txt
+            exit 1
+          fi
+          LC_ALL=C comm -12 head.txt base.txt > shared.txt
+          LC_ALL=C comm -23 head.txt base.txt > new.txt
+          if [ -s shared.txt ]; then
+            report warning "$(wc -l < shared.txt) tests fail with this pull request and with chronologia dev" shared.txt
+          fi
+          if [ -s new.txt ]; then
+            text="$(wc -l < new.txt) tests fail with this pull request and not with chronologia dev"
+            if [ "$(gh api "$LABELS" --jq 'any(.[]; .name == "consumer-change")')" = true ]; then
+              report warning "$text (label consumer-change)" new.txt
+            else
+              report error "$text" new.txt
+              exit 1
+            fi
+          fi

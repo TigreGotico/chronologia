@@ -1,5 +1,6 @@
 {
  "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for et.",
   "Length of time: the unit nouns and their plural forms are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for et (Papers: Reference/Standards/cldr47_units_et.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Date: Rehemaa, Arvukirjutus (EKI, 2020), pp. 32-33 (Papers: Languages/Uralic/Estonian/eki_rehemaa2020_arvukirjutus.pdf): 'Araabia numbriga kirjutatud daatumid on järgarvud', 'Eesti keeles kirjutatakse kuupäev ette ja kuunimetus järele, nt 5. detsember'; 'Teine võimalus on paigutada aastaarv põhiarvuna kuunimetuse järele', 'aastaks 2015 (loe: aastaks kaks tuhat viisteist)'. So the day is the nominative ordinal, the month the nominative and the year one cardinal. 'pidu toimub 12. juunil (loe: kaheteistkümnendal juunil)' puts the day and the month in the adessive: the data has no case forms of the months, so a case raises UnsupportedForm.",
   "Month and weekday names: Unicode CLDR 47 ca-gregorian et.json (Papers: Reference/Calendars/cldr47_ca_gregorian/et.json), wide months 'jaanuar' ... 'detsember', weekdays 'esmaspäev' ... 'pühapäev'; the full pattern is 'EEEE, d. MMMM y'.",
@@ -16,6 +17,7 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "{year} enne Kristust"},
  "year_gender": null,
  "digits": {
   "table": [

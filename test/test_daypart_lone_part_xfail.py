@@ -19,7 +19,6 @@ def _start(text, lang):
     return datetime(s.year, s.month, s.day, s.hour, s.minute)
 
 
-@pytest.mark.xfail(strict=True, reason="chronologia#1465: de 'am Morgen' reads as tomorrow")
 def test_de_am_morgen_is_the_morning():
     assert _start("Am Morgen hat mich meine Schwester angerufen", "de") == TODAY + timedelta(hours=5)
 

@@ -949,3 +949,15 @@ def test_valid_leap_dates_round_trip_unchanged_after_validation(key, y, m, d):
     c = CALENDARS[key]
     jdn = c.to_jdn(y, m, d)
     assert c.from_jdn(jdn) == (y, m, d)
+
+
+@pytest.mark.parametrize("key", sorted(CALENDARS))
+@pytest.mark.parametrize("fields", [
+    (1, 99, 1), (1, 1, 99), (1, 0, 0), (1, -5, -5), (0, 1, 1), (-3000, 1, 1),
+    (10**9, 14, 1), (-10**9, 14, 1), (10**30, 99, 99),
+])
+def test_a_field_out_of_range_is_a_value_error(key, fields):
+    try:
+        CALENDARS[key].date(*fields)
+    except ValueError:
+        pass

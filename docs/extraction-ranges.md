@@ -34,6 +34,23 @@ Both endpoints resolve in the **same** frame: the future preference is applied t
 
 A cross-year span like "from december 28 to january 3" simply rolls the *end* into the following year so it never inverts. Any endpoint that resolves to a date works. Bare dates, dates with years and holidays ("from christmas to new year's day") all compose, in dash form too ("july 20 - july 25").
 
+**A day after two clocks dates both**. "from 2pm to 4pm tomorrow" is 14:00 to 16:01 tomorrow, and "from 14:00 to 16:00 on the 14th" starts and ends on the 14th. When the start clock is not before the end clock, a weekday or a date is the day of the start: "from 22:00 to 2:00 on the 14th" ends on the 15th. The day dates the right end only in four cases:
+
+- The day is before the right clock: "from 14:00 until christmas at 16:00". When that clock is the midnight that ends the day, the range starts on the day too: "from 20:00 until christmas at 12 at night".
+- The left end has a day or a word of its own: "from tonight at 8 to 4pm on the 14th" starts today.
+- The left end has no clock of its own, as a word for the present moment.
+- The day moves with the anchor, and the start clock is not before the end clock: "from 10pm to 6am tomorrow" starts today. A night word after the clocks makes it the day of the start: "from 10 to 2 at night tomorrow" starts tomorrow. A range that ends at midnight starts on that day too: "from 10 to 12 in the evening tomorrow".
+
+**The "to" of a request can mark a verb**. "remind me at 8 to call mum tonight" is 20:00 and no range, where [the clock and "tonight" are the only times](extraction-clocks.md). Beside another day, clock or length the "to" keeps its range: "remind me at 9 to about 5 pm" ends at 17:01, and "remind me tomorrow to end of day friday" ends with Friday.
+
+**A bare end hour is the first one after the start**. It stays on the day of the start where one half of that day fits: "from 9 to 5" ends at 17:01, and "from 10 pm to 11" ends at 23:01. Where none fits, the range ends the next day: "from 11 pm to 6" and "from 22:00 to 6" end at 06:01, and "from 11 pm to 12" ends at 00:01. This needs one sign of a clock on either side: a half or part of the day, an hour word or minutes. Two bare numbers can be a count ("the temperature fell from 22 to 2"), so "open from 22 to 2" does not end the next day. A weekday before or behind such a range is the day of the start.
+
+**Two bare numbers can be a count or two days**. Before a noun of `marker_counted_noun.voc` they are a count: "from 10 to 12 people tomorrow" is tomorrow, and "from 10 to 12 people" reads nothing ([ruling 22](rulings.md)). There are two frames: a "to" word between the numbers, or "between" before them and "and" between them. Each number is bare. An article of the hours (it "tra le 9 e le 12 ragazzi", `clause_hour_lead.voc` for "dalle" and "alle"), an hour word or a clock preposition earlier in the clause keeps the clocks. "From" or "between" right before the first number cuts such a word off: "at the party tomorrow from 10 to 12 people" is tomorrow. English has no article that marks the hours, so "from 9 to 5 people work" has no clock. With nothing beside them they can be a count too, so say the day or the part of the day: Polish "jutro od 9 do 5" is tomorrow from 9:00 to 17:00, and "od 9 do 5" alone has no reading.
+
+A range word with the masculine article joins days of the month, because the noun for "hour" is feminine: es "del 10 al 12", fr "du 10 au 12" and it "dal 10 al 12" have no clock, and with a month they are dates. `marker_day_range_to.voc` holds these words. "De 10 a 12" and "dalle 10 alle 12" stay clocks, and so does "de 9 al 5", because days rise.
+
+**A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday". A part of a named day before the range says which half of the day the hours are in: "friday evening from 8 to 24:00" is 20:00 on Friday to midnight.
+
 Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name. A clock is one minute wide, so "10am" ends at 10:01:
 
 ```python
@@ -42,7 +59,9 @@ span, _ = extract_timespan("from monday 9am to friday 10am", "en",
 print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
 ```
 
-Give each weekday its own clock. "monday to friday 9 to 5" does not read as the hours of five days. With "today" or "tomorrow" at one end and a clock at both, one end loses its day ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
+In a part of every day, `extract_recurrence` puts the hours in that part: "every evening from 7 to 9" is daily at 19:00, and "every night from 12 to 5" is daily at 00:00. Bare numbers are hours only when the sentence holds nothing but the range and the rule: "rate your mood every evening from 1 to 5" gives no rule. With "from" and a sign of a clock, the range reads beside other words: "yoga every evening from 7 pm to 9 pm", "from 7:00 to 9:00", es "de las 7 a las 9". So does "open every morning 7:00-9:00". The small hours need "am" or a leading zero: "every night from 1 to 5" gives no rule, and "every night from 1 am to 5 am" is daily at 01:00.
+
+Give each weekday its own clock. "monday to friday from 9 to 5" gives the whole five days, and "from 9 to 5" stays in the remainder. The hours of each day belong to `extract_recurrence` ([#1425](https://github.com/TigreGotico/chronologia/issues/1425)). Without "from", "monday to friday 9 to 5" does not read as the hours of five days. The Danish "fra i morgen kl. 9 til fredag kl. 17" loses the Friday ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
 
 **The month may be named once for the pair**. These all read as 5-12 June: "del 5 al 12 de junio" (es), "du 5 au 12 juin" (fr), "dal 5 al 12 giugno" (it) and "с 5 по 12 июня" (ru). So does the English "June 5 to 12". The endpoint that carries only a bare day is read through the words of its partner, so the day is never dropped. This is one rule over the token stream.
 

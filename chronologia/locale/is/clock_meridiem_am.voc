@@ -2,3 +2,5 @@
 # cldr-dates-full/main/is/ca-gregorian.json).
 # dayPeriod "am" (fyrir hádegi, before noon).
 f.h.
+# "klukkan átta um morguninn" (Tatoeba 475056)
+um morguninn

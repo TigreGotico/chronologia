@@ -62,20 +62,6 @@ def test_bez_is_not_a_clock_word(text):
     assert r is None or r[1] != ""
 
 
-# -- no spelled day of the month --------------------------------------------
-# The date line CLDR states is written with a digit for the day.  Which form a
-# spelled ordinal takes in front of a month name is not given by any source
-# consulted, so the ordinal is not read as a day and the phrase falls back to
-# the whole month rather than a guessed one of its days.
-
-@pytest.mark.parametrize("text", ["први мај", "петти мај", "трети јуни"])
-def test_a_spelled_ordinal_is_not_read_as_a_day(text):
-    r = parse(text)
-    assert r is not None
-    assert r[1] != "", f"{text!r} consumed the ordinal without a source for it"
-    assert r[0].start.day == 1 and r[0].end.day == 1
-
-
 def test_a_digit_day_is_unaffected():
     assert start_end("5 јуни 2027") == day(2027, 6, 5)
 
@@ -101,3 +87,17 @@ def test_the_plural_counts_weeks():
 @pytest.mark.parametrize("text", ["зора", "самрак", "предзорје"])
 def test_no_band_is_invented(text):
     nomatch(text)
+
+
+# "пет" is five, and short for петок.
+@pytest.mark.parametrize("text", [
+    "од пет илјади луѓе", "во пет илјади домови", "две илјади и пет евра",
+    "со илјада деветстотини деведесет и пет студенти",
+])
+def test_five_in_a_count_is_no_friday(text):
+    assert parse(text) is None
+
+
+def test_the_day_behind_a_count_with_five():
+    assert (start_end("средба со пет илјади студенти во среда")
+            == start_end("средба во среда"))

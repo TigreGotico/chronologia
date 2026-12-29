@@ -40,6 +40,7 @@ The suite prints the counts per jurisdiction and tier. `test/holiday_golds/_tier
 ```bash
 python scripts/gate.py                    # readings, then marks
 python scripts/gate.py readings           # the recorded sentences only
+python scripts/gate.py readings --lang de # the recorded sentences of one locale
 python scripts/gate.py readings --write   # record the current readings
 python scripts/gate.py marks              # the test files with an xfail mark
 python scripts/gate.py --tree ../other    # the code and tests of another checkout

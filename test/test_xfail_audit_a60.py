@@ -21,12 +21,10 @@ def _clock(issue, cause, rows):
 
 
 CLOCK_ROWS = (
-    _clock(1771, "de day period applied to the next hour", [
+    [pytest.param(t, lang, hm, id=f"{lang}-{t}") for t, lang, hm in [
         ("um Viertel vor zwölf vormittags", "de", (11, 45)),
         ("um halb zwölf vormittags", "de", (11, 30)),
         ("um halb zwölf abends", "de", (23, 30)),
-    ])
-    + [pytest.param(t, lang, hm, id=f"{lang}-{t}") for t, lang, hm in [
         ("om drie uur dertig 's nachts", "nl", (3, 30)),
         ("om zeven uur vijf 's ochtends", "nl", (7, 5)),
         ("om tien uur dertig 's avonds", "nl", (22, 30)),
@@ -85,7 +83,7 @@ def test_contracted_from_one_keeps_range_start(text, lang, end_hour):
 
 
 @pytest.mark.parametrize("text", [
-    pytest.param("a day in may", marks=_x(1778, "indefinite 'a day' read as an offset")),
+    "a day in may",
 ])
 def test_indefinite_day_is_no_offset(text):
     r = extract_timespan(text, "en", A09)
@@ -112,11 +110,11 @@ def test_fr_place_name_dates(case):
         assert extract_timespans("J'habite rue du 14 juillet.", "fr", A13, refuse=ALL) == []
 
 
-@pytest.mark.parametrize("text,lang", [
+@pytest.mark.parametrize("text,lang", [("o mar está calmo", "pt")] + [
     pytest.param(t, lang, marks=_x(995, "extract_timespans skips the vetoes of extract_timespan"),
                  id=f"{lang}-{t}")
     for t, lang in [("the christmas spirit", "en"), ("ogni inverno", "it"),
-                    ("o mar está calmo", "pt"), ("numa manhã de inverno", "pt"),
+                    ("numa manhã de inverno", "pt"),
                     ("même en plein été", "fr"), ("one day of winter", "en")]
 ])
 def test_timespans_refuse_matches_timespan(text, lang):

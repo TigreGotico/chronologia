@@ -1,0 +1,117 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0}d",
+  "{0}d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "fm"
+  ],
+  [
+   12,
+   "em"
+  ]
+ ],
+ "short_dmy": "{year}-{month:02}-{day:02}",
+ "long_dmy": "{day} {long_month} {year}",
+ "long_wdmy": "{long_weekday} {day} {long_month} {year}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{abbreviated_weekday} {day}",
+ "short_dm": "{day}/{month}",
+ "short_my": "{year}-{month:02}",
+ "short_wdm": "{abbreviated_weekday} {day}/{month}",
+ "short_wdmy": "{abbreviated_weekday}, {year}-{month:02}-{day:02}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{abbreviated_weekday} {day}",
+ "abbreviated_dm": "{day} {abbreviated_month}",
+ "abbreviated_my": "{abbreviated_month} {year}",
+ "abbreviated_dmy": "{day} {abbreviated_month} {year}",
+ "abbreviated_wdm": "{abbreviated_weekday} {day} {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday} {day} {abbreviated_month} {year}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{long_weekday} {day}",
+ "long_dm": "{day} {long_month}",
+ "long_my": "{long_month} {year}",
+ "long_wdm": "{long_weekday} {day} {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "januari",
+  "februari",
+  "mars",
+  "april",
+  "maj",
+  "juni",
+  "juli",
+  "augusti",
+  "september",
+  "oktober",
+  "november",
+  "december"
+ ],
+ "long_weekday": [
+  "måndag",
+  "tisdag",
+  "onsdag",
+  "torsdag",
+  "fredag",
+  "lördag",
+  "söndag"
+ ],
+ "abbreviated_month": [
+  "jan.",
+  "feb.",
+  "mars",
+  "apr.",
+  "maj",
+  "juni",
+  "juli",
+  "aug.",
+  "sep.",
+  "okt.",
+  "nov.",
+  "dec."
+ ],
+ "abbreviated_weekday": [
+  "mån",
+  "tis",
+  "ons",
+  "tors",
+  "fre",
+  "lör",
+  "sön"
+ ],
+ "regions": {
+  "FI": {
+   "12h": [
+    "{hour12} {period}",
+    "{hour12}.{minute:02} {period}",
+    "{hour12}.{minute:02}.{second:02} {period}"
+   ],
+   "short_dm": "{day}.{month}",
+   "short_wdm": "{abbreviated_weekday} {day}.{month}"
+  }
+ }
+}

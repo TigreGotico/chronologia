@@ -7,6 +7,7 @@
   "constructions": {
     "decade_bc": {
       "orders": [
+        "in? article? year_plural NUM bc",
         "article? NUM plural bc"
       ]
     },
@@ -76,25 +77,40 @@
         "CLOCK oclock of? article? MERIDIEM ZONE?",
         "at CLOCK article? MERIDIEM ZONE?",
         "CLOCK article? MERIDIEM ZONE?",
-        "at? CLOCK article? MERIDIEM? ZONE?",
-        "at HOUR oclock CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
-        "HOUR oclock CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
-        "at HOUR oclock CLOCKDIR article? MINUTE of? article? MERIDIEM? ZONE?",
-        "HOUR oclock CLOCKDIR article? MINUTE of? article? MERIDIEM? ZONE?",
-        "at HOUR oclock MINUTE of? article? MERIDIEM? ZONE?",
-        "HOUR oclock MINUTE of? article? MERIDIEM? ZONE?",
+        "at CLOCK ZONE?",
+        "CLOCK ZONE?",
+        "CLOCK article? ZONE?",
+        "at HOUR oclock CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "at HOUR oclock CLOCKDIR article? FRACTION ZONE?",
+        "HOUR oclock CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "HOUR oclock CLOCKDIR article? FRACTION ZONE?",
+        "at HOUR oclock CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at HOUR oclock CLOCKDIR MINUTE ZONE?",
+        "HOUR oclock CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "HOUR oclock CLOCKDIR MINUTE ZONE?",
+        "at HOUR oclock MINUTE of? article? MERIDIEM ZONE?",
+        "at HOUR oclock MINUTE ZONE?",
+        "HOUR oclock MINUTE of? article? MERIDIEM ZONE?",
+        "HOUR oclock MINUTE ZONE?",
         "at HOUR oclock of? article? MERIDIEM ZONE?",
         "at HOUR oclock ZONE?",
         "HOUR oclock of? article? MERIDIEM ZONE?",
         "HOUR oclock ZONE?",
         "at HOUR article? MERIDIEM? ZONE?",
         "HOUR article? MERIDIEM ZONE?",
-        "at? LANDMARK CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
-        "at? LANDMARK CLOCKDIR article? MINUTE of? article? MERIDIEM? ZONE?",
+        "at? LANDMARK CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "at? LANDMARK CLOCKDIR article? FRACTION ZONE?",
+        "at? LANDMARK CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? LANDMARK CLOCKDIR MINUTE ZONE?",
         "at? LANDMARK ZONE?",
-        "at? LANDMARK MINUTE of? article? MERIDIEM? ZONE?",
+        "at? LANDMARK MINUTE of? article? MERIDIEM ZONE?",
+        "at? LANDMARK MINUTE ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
         "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
+      ],
+      "article_free_orders": [
+        "at CLOCK ZONE?",
+        "CLOCK ZONE?"
       ],
       "prefer_future": true
     },

@@ -46,6 +46,11 @@
         "CLOCK oclock MERIDIEM ZONE?",
         "at? CLOCK MERIDIEM? ZONE?",
         "at HOUR MERIDIEM? ZONE?",
+        "HOUR MERIDIEM ZONE?",
+        "na HOUR MERIDIEM ZONE?",
+        "by HOUR MERIDIEM ZONE?",
+        "hour_approx HOUR MERIDIEM ZONE?",
+        "na HOUR",
         "at HOUR HOURSPAN MERIDIEM?",
         "HOURSPAN at HOUR MERIDIEM?",
         "at HOUR oclock MERIDIEM? ZONE?",
@@ -61,7 +66,8 @@
     },
     "era_bc": {
       "orders": [
-        "NUM bc"
+        "NUM bc",
+        "NUM year_word bc"
       ]
     },
     "era_ad": {

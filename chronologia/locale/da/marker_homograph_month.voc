@@ -1,0 +1,7 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "i august", "den 3. maj", "maj 2020".
+# august, maj: first names on Familieretshuset, «Godkendte fornavne»
+# (navneapi.familieretshuset.dk): "August" Male, "Maj" Unisex.
+august
+maj

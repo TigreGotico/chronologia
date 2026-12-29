@@ -1,0 +1,125 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} d.",
+  "{0} d."
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}:{minute:02} {period}",
+  "{hour12}:{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "priekšp."
+  ],
+  [
+   12,
+   "pēcp."
+  ]
+ ],
+ "short_dmy": "{day:02}.{month:02}.{year}",
+ "long_dmy": "{year}. gada {day}. {long_month}",
+ "long_wdmy": "{long_weekday}, {year}. gada {day}. {long_month}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}. g.",
+ "short_wd": "{abbreviated_weekday}, {day}.",
+ "short_dm": "{day:02}.{month:02}.",
+ "short_my": "{month:02}.{year}.",
+ "short_wdm": "{abbreviated_weekday}, {day:02}.{month:02}.",
+ "short_wdmy": "{abbreviated_weekday}, {day}.{month:02}.{year}.",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}. g.",
+ "abbreviated_wd": "{abbreviated_weekday}, {day}.",
+ "abbreviated_dm": "{day}. {abbreviated_month}",
+ "abbreviated_my": "{year}. g. {abbreviated_month}",
+ "abbreviated_dmy": "{year}. g. {day}. {abbreviated_month}",
+ "abbreviated_wdm": "{abbreviated_weekday}, {day}. {abbreviated_month}",
+ "abbreviated_wdmy": "{abbreviated_weekday}, {year}. g. {day}. {abbreviated_month}",
+ "long_d": "{day}",
+ "long_y": "{year}. g.",
+ "long_wd": "{long_weekday}, {day}.",
+ "long_dm": "{day}. {long_month}",
+ "long_my": "{year}. g. {long_month}",
+ "long_wdm": "{long_weekday}, {day}. {long_month}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday_alone}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday_alone}",
+ "short_w": "{abbreviated_weekday_alone}",
+ "long_month": [
+  "janvāris",
+  "februāris",
+  "marts",
+  "aprīlis",
+  "maijs",
+  "jūnijs",
+  "jūlijs",
+  "augusts",
+  "septembris",
+  "oktobris",
+  "novembris",
+  "decembris"
+ ],
+ "long_weekday": [
+  "pirmdiena",
+  "otrdiena",
+  "trešdiena",
+  "ceturtdiena",
+  "piektdiena",
+  "sestdiena",
+  "svētdiena"
+ ],
+ "long_weekday_alone": [
+  "Pirmdiena",
+  "Otrdiena",
+  "Trešdiena",
+  "Ceturtdiena",
+  "Piektdiena",
+  "Sestdiena",
+  "Svētdiena"
+ ],
+ "abbreviated_month": [
+  "janv.",
+  "febr.",
+  "marts",
+  "apr.",
+  "maijs",
+  "jūn.",
+  "jūl.",
+  "aug.",
+  "sept.",
+  "okt.",
+  "nov.",
+  "dec."
+ ],
+ "abbreviated_weekday": [
+  "pirmd.",
+  "otrd.",
+  "trešd.",
+  "ceturtd.",
+  "piektd.",
+  "sestd.",
+  "svētd."
+ ],
+ "abbreviated_weekday_alone": [
+  "Pirmd.",
+  "Otrd.",
+  "Trešd.",
+  "Ceturtd.",
+  "Piektd.",
+  "Sestd.",
+  "Svētd."
+ ],
+ "regions": {}
+}

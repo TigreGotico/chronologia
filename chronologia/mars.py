@@ -242,10 +242,6 @@ def _darian_leap(year: int) -> bool:
     return leap
 
 
-def _darian_year_sols(year: int) -> int:
-    return _LEAP_YEAR_SOLS if _darian_leap(year) else _COMMON_YEAR_SOLS
-
-
 def _cumleap(n: int) -> int:
     """Leap years in 1..n (closed form of the intercalation)."""
     if n <= 0:
