@@ -235,6 +235,18 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
     return run
 
 
+def _behind_other_words(tokens: Tuple[Token, ...], at: int,
+                        parts: Collection[str]) -> bool:
+    """Whether a part of the day stands in the clause of ``at`` and not right
+    before it.  The range reader does not join the two, so a bound at ``at``
+    is a morning: "сегодня вечером встреча | с половины восьмого"."""
+    clause = []
+    while at and not tokens[at].break_before:
+        at -= 1
+        clause.append(tokens[at].text)
+    return any(word in parts for word in clause[1:]) and clause[0] not in parts
+
+
 # -- Russian ---------------------------------------------------------------
 # The genitive units that "пол" (half) joins into one word: "полчаса" is half
 # an hour, "полминуты", "полдня", "полнедели" (unit_hour.voc, unit_minute.voc,
@@ -252,6 +264,9 @@ _RU_NOT_AFTER_HALF = (locale_words("ru", "unit_", "month_") | {"десятка"}
 _RU_HALF_CASES = {("на", "половину"), ("до", "половины"), ("с", "половины"),
                   ("от", "половины"), ("после", "половины"),
                   ("около", "половины")}
+_RU_BOUNDS = frozenset({"с", "от", "до"})
+# "каждый вечер" has the nominative
+_RU_AFTER_NOON = locale_words("ru", "daypart_den_", "daypart_vecher_") | {"вечер"}
 
 
 def ru_half_in_case(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -266,7 +281,9 @@ def ru_half_in_case(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         lead = tokens[i - 1].text
         if ((lead, t.text) not in _RU_HALF_CASES or t.zone_said
                 or t.break_before or hour.break_before
-                or not hour.text.endswith(("ого", "его"))):
+                or not hour.text.endswith(("ого", "его"))
+                or lead in _RU_BOUNDS
+                and _behind_other_words(tokens, i - 1, _RU_AFTER_NOON)):
             continue
         read = _read((hour,), "ru")
         if (read is None or not read.ordinal or not 1 <= read.value <= 12
@@ -347,13 +364,22 @@ def _cs_spelling(word: str) -> str:
 
 
 # -- Polish ----------------------------------------------------------------
+_PL_BOUNDS = locale_words("pl", "marker_from", "marker_since", "marker_to",
+                          "marker_until", "marker_between")
+# the last word of "po południu"
+_PL_AFTER_NOON = {phrase.split()[-1] for phrase in locale_words(
+    "pl", "daypart_afternoon_", "daypart_evening_")}
+
+
 def join_pl_half(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     """The Polish ``pre_hook``: join "wpół do" into one word, because its "do"
     ends no range: "dziś o wpół do trzeciej" is one clock."""
     out = []
-    for t in tokens:
-        if (out and t.text == "do" and out[-1].text == "wpół"
-                and not t.break_before):
+    for i, t in enumerate(tokens):
+        if (t.text == "do" and i and tokens[i - 1].text == "wpół"
+                and not t.break_before
+                and not (i > 1 and tokens[i - 2].text in _PL_BOUNDS
+                         and _behind_other_words(tokens, i - 2, _PL_AFTER_NOON))):
             half = out.pop()
             t = replace(half, text="wpół do", raw=half.raw + " " + t.raw,
                         char_end=t.char_end, after=t.after)

@@ -193,6 +193,31 @@ def test_pages_are_no_hours(lang, text):
     assert read(text, lang) is None
 
 
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("ru", "сегодня вечером встреча с половины восьмого до девяти", (27, 18), (28, 0)),
+    ("ru", "сегодня вечером ужин от половины восьмого до девяти", (27, 18), (28, 0)),
+    ("ru", "вчера вечером мы работали с половины восьмого до девяти", (26, 18), (27, 0)),
+    ("ru", "завтра днём встреча с половины третьего до четырёх", (28, 12), (28, 18)),
+    ("ru", "в пятницу вечером работаем с половины восьмого", (30, 18), (31, 0)),
+    ("ru", "завтра вечером буду дома до половины восьмого", (28, 18), (29, 0)),
+    ("pl", "jutro wieczorem spotkanie od wpół do ósmej do 9", (28, 18), (28, 21)),
+    ("pl", "jutro po południu warsztaty od wpół do trzeciej do 5", (28, 12), (28, 18)),
+    # beside the part of the day, and behind a morning
+    ("ru", "завтра вечером с половины восьмого до девяти", (28, 19, 30), (28, 21, 1)),
+    ("pl", "jutro wieczorem od wpół do ósmej do 9", (28, 19, 30), (28, 21, 1)),
+    ("ru", "завтра утром встреча с половины восьмого до девяти", (28, 7, 30), (28, 9, 1)),
+    ("pl", "jutro rano spotkanie od wpół do ósmej do 9", (28, 7, 30), (28, 9, 1)),
+    # another clause
+    ("ru", "вечером гости, работаем с половины девятого до одиннадцати",
+     (28, 8, 30), (28, 11, 1)),
+])
+def test_a_half_hour_behind_words_is_no_morning(lang, text, start, end):
+    """The evening stays, and 19:30 stays unread."""
+    begin, last = (june(1) + timedelta(days=d - 1, hours=h, minutes=sum(m))
+                   for d, h, *m in (start, end))
+    assert read(text, lang)[:2] == (begin, last)
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2352")
 @pytest.mark.parametrize("lang,text,end", [
     ("ru", "сегодня вечером встреча с половины восьмого до девяти", (27, 21, 1)),

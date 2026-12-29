@@ -2043,48 +2043,6 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 and _bare_hour_pos(folded(left_tok), spec) is not None
                 and hour_24(right_tok, got[4]))
 
-    def names_evening(token):
-        """Whether a word names a part of the day after noon that holds no
-        small hours."""
-        name = spec.dayparts.get(token.text)
-        return (name is not None and _daypart_pm_side(name)
-                and not _hour_in_daypart(name, 1))
-
-    def is_open_hour(own, bound):
-        """Whether the words of a bound leave its half of the day open."""
-        return (_is_sub_day(bound.span) and not hour_24(own, bound)
-                and not any(t.text in spec.meridiems or t.text.startswith("0")
-                            for t in folded(own)))
-
-    def leaves_evening(lead_at, left_tok, right_tok, got):
-        """Whether a morning range leaves the afternoon or evening of its own
-        clause unread: pl "jutro wieczorem spotkanie od 5 do 8"."""
-        clause = folded(tokens[:lead_at])
-        if (not clause or names_evening(clause[-1])
-                or got[3].span.start.hour >= 12
-                or not is_open_hour(left_tok, got[3])
-                or not is_open_hour(right_tok, got[4])):
-            return False
-        for token in reversed(clause):
-            if names_evening(token):
-                return True
-            if token.break_before:
-                return False
-        return False
-
-    def ends_in_evening(left_tok, right_tok, got):
-        """``got`` with its end moved to the evening that starts it: "tomorrow
-        evening i am home until 7:30".  An hour before the start stays on the
-        next day: "tomorrow evening until 2:30"."""
-        start, end = got[3].span.start, got[4].span.start
-        if (any(names_evening(t) for t in folded(left_tok))
-                and _crosses_midnight(got[0]) and end.hour < 12
-                and start.hour < end.hour + 12
-                and is_open_hour(right_tok, got[4])):
-            span = DateSpan(got[0].start, got[0].end - timedelta(hours=12))
-            return (span, *got[1:])
-        return got
-
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
 
@@ -2505,11 +2463,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         (tokens[p:p + k], tokens[p + k], got[4]))):
                 got = None
             if got is not None and not after_daypart(lead_at, left_tok,
-                                                     right_tok, got) \
-                    and not leaves_evening(lead_at, left_tok,
-                                           right_tok, got):
-                return _with_lead(ends_in_evening(left_tok, right_tok, got),
-                                  prefix, tokens[lead_at:lead_at + lead])
+                                                     right_tok, got):
+                return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
 
     # -- between A and B ---------------------------------------------------
     if at_between is not None:
@@ -2530,9 +2485,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                      hour_24=hour_24,
                                      dates_end_only=dates_end_only)
             if got is not None and not after_daypart(lead_at, left_tok,
-                                                     right_tok, got) \
-                    and not leaves_evening(lead_at, left_tok,
-                                           right_tok, got):
+                                                     right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
 
     # -- A <and> B <between> (postposed) ------------------------------------
