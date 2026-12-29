@@ -578,9 +578,14 @@ class LangSpec:
     # cinema tonight".  Another word there keeps the clock and the part of the
     # day apart.
     place_leads: FrozenSet[str] = field(default_factory=frozenset)
-    # A verb and its person that open a request whose "to" marks a verb and no
-    # range: "remind me at 8 to call mum tonight".
+    # Whole phrases of place or company, where the first word alone can open
+    # another one: hr "na trgu" (in the square) beside "na koncert" (to the
+    # concert), "za dvoje" (for two).
+    place_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # A verb and its person that open a request: "remind me at 8 to call mum
+    # tonight".  The opener is the word in front of the verb: "to", hr "da".
     requests: FrozenSet[str] = field(default_factory=frozenset)
+    request_openers: FrozenSet[str] = field(default_factory=frozenset)
     # Articles and possessives that stand before the noun of such a phrase: "at
     # my place".
     determiners: FrozenSet[str] = field(default_factory=frozenset)

@@ -1,5 +1,5 @@
-# Each word of clause_place_lead.voc in a sentence written for this file, with
-# the hour that the evening or afternoon word gives to the clock.
+# Each entry of clause_place_lead.voc and clause_place_phrase.voc in a sentence
+# written for this file, with the hour that the evening or afternoon word gives to the clock.
 lang	word	hour	text
 en	at	20	see you at 8 at the station tonight
 en	in	19	the game starts at 7 in boston tonight
@@ -114,3 +114,43 @@ el	με	20	δείπνο στις 8 με την άννα το βράδυ
 el	στη	20	τα λέμε στις 8 στη στάση το βράδυ
 el	στην	20	τα λέμε στις 8 στην πλατεία το βράδυ
 el	στο	20	τα λέμε στις 8 στο σινεμά το βράδυ
+hr	na trgu	20	vidimo se u 8 na trgu navečer
+hr	na plaži	20	vidimo se u 8 na plaži navečer
+hr	na kolodvoru	20	vidimo se u 8 na kolodvoru navečer
+hr	na poslu	20	ostajem u 8 na poslu navečer
+hr	za dvoje	20	rezerviraj stol u 8 za dvoje navečer
+hr	za troje	20	rezerviraj stol u 8 za troje navečer
+hr	za četvero	20	rezerviraj stol u 8 za četvero navečer
+hr	za nas dvoje	20	rezerviraj stol u 8 za nas dvoje navečer
+hr	za dvije osobe	20	rezerviraj stol u 8 za dvije osobe navečer
+hr	za tri osobe	20	rezerviraj stol u 8 za tri osobe navečer
+hr	za četiri osobe	20	rezerviraj stol u 8 za četiri osobe navečer
+sr	na trgu	20	vidimo se u 8 na trgu uveče
+sr	na plaži	20	vidimo se u 8 na plaži uveče
+sr	na stanici	20	vidimo se u 8 na stanici uveče
+sr	na poslu	20	ostajem u 8 na poslu uveče
+sr	za dvoje	20	večera u 8 za dvoje uveče
+sr	za troje	20	večera u 8 za troje uveče
+sr	za četvoro	20	večera u 8 za četvoro uveče
+sr	za nas dvoje	20	večera u 8 za nas dvoje uveče
+sr	za dve osobe	20	večera u 8 za dve osobe uveče
+sr	za tri osobe	20	večera u 8 za tri osobe uveče
+sr	za četiri osobe	20	večera u 8 za četiri osobe uveče
+sr	на тргу	20	видимо се у 8 на тргу увече
+sr	на плажи	20	видимо се у 8 на плажи увече
+sr	на станици	20	видимо се у 8 на станици увече
+sr	на послу	20	остајем у 8 на послу увече
+sr	за двоје	20	вечера у 8 за двоје увече
+sr	за троје	20	вечера у 8 за троје увече
+sr	за четворо	20	вечера у 8 за четворо увече
+sr	за нас двоје	20	вечера у 8 за нас двоје увече
+sr	за две особе	20	вечера у 8 за две особе увече
+sr	за три особе	20	вечера у 8 за три особе увече
+sr	за четири особе	20	вечера у 8 за четири особе увече
+bg	на площада	20	чакам те в 8 на площада тази вечер
+bg	на гарата	20	чакам те в 8 на гарата тази вечер
+bg	за двама	20	запази маса в 8 за двама тази вечер
+bg	за трима	20	запази маса в 8 за трима тази вечер
+bg	за четирима	20	запази маса в 8 за четирима тази вечер
+bg	за нас двамата	20	запази маса в 8 за нас двамата тази вечер
+bg	за двама души	20	запази маса в 8 за двама души тази вечер

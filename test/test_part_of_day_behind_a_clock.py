@@ -141,7 +141,8 @@ def test_a_phrase_of_place_or_company_stands_between(row):
 @pytest.mark.parametrize("lang", sorted(
     path.parent.name for path in Path(LOCALE_DIR).glob("*/clause_place_lead.voc")))
 def test_each_word_of_place_has_a_sentence(lang):
-    assert load_lang_spec(lang).place_leads == {
+    spec = load_lang_spec(lang)
+    assert spec.place_leads | spec.place_phrases == {
         row["word"] for row in PLACES if row["lang"] == lang}
 
 
@@ -206,19 +207,46 @@ def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
 
 
 @HOURS
-@pytest.mark.parametrize("text,hour,rest", [
-    ("remind me at 8 to call mum tonight", 20, "remind me to call mum"),
-    ("remind me at 9 to take the bins out tonight", 21,
+@pytest.mark.parametrize("lang,text,hour,rest", [
+    ("en", "remind me at 8 to call mum tonight", 20, "remind me to call mum"),
+    ("en", "remind me at 9 to take the bins out tonight", 21,
      "remind me to take the bins out"),
-    ("remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
+    ("en", "remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
+    ("bg", "напомни ми в 8 да се обадя на мама тази вечер", 20,
+     "напомни ми да се обадя на мама"),
+    ("bg", "напомнете ни в 9 да изключим фурната тази вечер", 21,
+     "напомнете ни да изключим фурната"),
 ])
-def test_the_to_of_a_verb_is_no_range(text, hour, rest, anchor):
-    assert _read("en", text, anchor) == (*_minute(1, hour), rest)
+def test_the_word_before_a_verb_is_no_range(lang, text, hour, rest, anchor):
+    assert _read(lang, text, anchor) == (*_minute(1, hour), rest)
+
+
+# a collective numeral counts people: "a table for two in the evening"
+@pytest.mark.parametrize("lang,text,end,rest", [
+    ("hr", "stol za dvoje navečer", 21, "stol za dvoje"),
+    ("sr", "сто за двоје увече", 21, "сто за двоје"),
+    ("bg", "маса за двама тази вечер", 22, "маса за двама"),
+])
+def test_a_number_of_people_is_no_hour(lang, text, end, rest):
+    assert _read(lang, text, 9) == (
+        datetime(2026, 6, 1, 18), datetime(2026, 6, 1, end), rest)
 
 
 def test_a_request_names_no_morning_that_is_over():
     assert _read("en", "remind me at 9 to email the notes from this morning", 14)[:2] == (
         *_minute(2, 9),)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,hour", [
+    ("bg", "напомни ми в 8 за концерта тази вечер", 8),
+    ("bg", "напомни ми в 8 да купя вино за тази вечер", 8),
+    ("bg", "напомни ми в 8 да изляза преди тази вечер", 8),
+    ("hr", "podsjeti me u 8 da kupim vino za navečer", 8),
+])
+def test_the_evening_of_a_thing_in_another_language(lang, text, hour, anchor):
+    start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
+    assert _read(lang, text, anchor)[0] == start
 
 
 @HOURS

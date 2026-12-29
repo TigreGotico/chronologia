@@ -1,0 +1,10 @@
+# A whole phrase of place or company between a clock and a later part of the day.
+# Each one has its sentence in test/place_leads.tsv.
+на площада
+на гарата
+# The numerals in -ма count people (https://en.wiktionary.org/wiki/двама).
+за двама
+за трима
+за четирима
+за нас двамата
+за двама души
