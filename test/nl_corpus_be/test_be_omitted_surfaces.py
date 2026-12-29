@@ -59,9 +59,8 @@ def test_the_fraction_form_of_the_first_half_does_read():
 def test_the_official_hour_plus_minutes_register(text):
     """The announcement register spells the hour as an ordinal and the
     minutes as a bare cardinal after it.  No construction order binds a
-    trailing minute count onto an hour, so the minutes would be silently
-    dropped and the hour returned on the dot.  The digit form of the same
-    time (16:30) is what reads."""
+    trailing minute count onto an hour, so the minutes stay in the
+    remainder.  The digit form of the same time (16:30) reads whole."""
     r = parse(text)
     assert r is None or "хвілін" in r[1]
 
