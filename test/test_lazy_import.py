@@ -60,7 +60,7 @@ DEV_ALL = frozenset({
     "jdn_to_julian", "julian_to_jdn", "last_weekday_of_month",
     "load_calendar", "load_translations", "local_mean_time",
     "lookback_gyr", "lookback_time", "lookup", "ltc_offset",
-    "lunation_number", "mission_sol", "moon_phase", "movable_feast",
+    "lunation_number", "mission_sol", "moment", "moon_phase", "movable_feast",
     "msd_from_tt", "next_phase", "nth_weekday_of_month", "occurrences",
     "parse_edtf", "parse_name_cell", "parse_rrule", "prayer_times",
     "previous_phase", "proleptic", "register_event_provider",
