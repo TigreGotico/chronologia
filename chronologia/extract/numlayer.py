@@ -44,6 +44,7 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "fi": "fi", "hu": "hu", "eu": "eu", "tr": "tr", "az": "az", "an": "an", "ast": "ast",
                 "mwl": "mwl", "oc": "oc", "ro": "ro", "bg": "bg", "cs": "cs", "hr": "hr",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
+                "be": "be", "mk": "mk",
                 "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko",
                 "sw": "sw"}
 
