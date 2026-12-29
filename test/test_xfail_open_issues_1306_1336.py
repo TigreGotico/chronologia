@@ -226,7 +226,6 @@ def test_weekday_range_before_a_clock(lang, text):
     assert (result.recurrence.byday, result.recurrence.byhour) == (WEEKDAYS, (9,))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1321")
 def test_de_month_after_a_clock_range_limits_the_rule():
     result = extract_recurrence("jeden Montag von 9 bis 17 Uhr im Dezember", "de", ANCHOR)
     assert result is not None

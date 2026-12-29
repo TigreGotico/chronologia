@@ -1,0 +1,28 @@
+# A whole phrase of place or company between a clock and a later part of the day.
+# Each one has its sentence in test/place_leads.tsv.
+# "na" with the locative is a place; "na koncert", with the accusative, is a topic.
+na trgu
+na plaži
+na poslu
+na stanici
+на тргу
+на плажи
+на послу
+на станици
+# Collective numerals count people (https://en.wiktionary.org/wiki/četvoro).
+za dvoje
+za troje
+za četvoro
+za petoro
+za nas dvoje
+za dve osobe
+za tri osobe
+za četiri osobe
+за двоје
+за троје
+за четворо
+за петоро
+за нас двоје
+за две особе
+за три особе
+за четири особе

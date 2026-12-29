@@ -6691,6 +6691,11 @@ def _is_place_phrase(tokens, start, end, spec):
         return False
     if tokens[start - 1].text in spec.place_leads:
         start -= 1  # it "alle 7 al bar": the clock holds the "al"
+    said = [t.spelled or t.text for t in tokens[start:end]]
+    whole = max((len(p) for p in map(str.split, spec.place_phrases)
+                 if said[:len(p)] == p), default=0)
+    if whole:
+        return all(t.text in glue for t in tokens[start + whole:end])
     leads = [w.split() for w in sorted(spec.place_leads, key=len, reverse=True)]
     size = _match_conn_at(tokens, start, leads)
     if not size:
@@ -6740,8 +6745,8 @@ def _is_request(matches, tokens, spec):
             and hour is not None
             and 1 <= int(re.match(r"\d+", hour.text)[0]) <= 11
             and _is_part_of_today(dp, spec)
-            # "to finish the report by this evening"
-            and not _opened_by(tokens, dp.span[0], {
+            # "to finish the report by this evening", "to eat except tonight"
+            and not _opened_by(tokens, dp.span[0], spec.exclusion_triggers | {
                 w for k in ("by", "until", "before", "after", "from")
                 for w in spec.connectors.get(k, ())})
             and _daypart_pm_side(spec.dayparts[dp.slots["DAYPART"].text])

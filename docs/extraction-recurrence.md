@@ -95,6 +95,22 @@ assert extract_recurrence("every wednesday at 9:30", "en")[0].to_string() == (
     "FREQ=WEEKLY;BYDAY=WE;BYHOUR=9;BYMINUTE=30")
 ```
 
+**One month** beside a rule of days or weeks goes into the rule as `BYMONTH`, before or after the clock. The rule has no end, so "every monday in june" comes back in June of the next year. The month must stand beside the words of the rule. The remainder keeps a month with a year, two months, a season and a month in a name. It also keeps the month beside an interval above one, because the count from the first day would give a start that the text does not tell:
+
+```python
+for phrase, want in [
+        ("every monday in june", ("FREQ=WEEKLY;BYMONTH=6;BYDAY=MO", "")),
+        ("every evening in june at 7", ("FREQ=DAILY;BYMONTH=6;BYHOUR=19", "")),
+        ("every day in june 2027", ("FREQ=DAILY", "in june 2027")),
+        ("every day in june and july", ("FREQ=DAILY", "in june and july")),
+        ("every day in august street", ("FREQ=DAILY", "in august street")),
+        ("every other monday in june", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO", "in june"))]:
+    rule, remainder = extract_recurrence(phrase, "en")
+    assert (rule.to_string(), remainder) == want
+```
+
+The month needs a word for "in" or "of" before it, also with the noun ("in the month of june"). `marker_month_in.voc` adds a preposition that only a month takes, such as Italian "a giugno".
+
 **A trailing bound** folds onto the rule: an `until` marker plus a date sets `UNTIL` ("every friday until june"). A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule: "daily for two weeks" → `COUNT=14` and "every monday for 6 weeks" → `COUNT=6`. An interval steps through the duration from its first day: "every 2 days for 10 days" is days 0, 2, 4, 6 and 8, so `COUNT=5`.
 
 A calendar length ("daily for a month") counts from `anchor`. When the text names another start day ("every day starting march 1 for a month"), that count would be wrong. So the bound stays in the remainder and the rule has no `COUNT`. Both markers may be **multi-word** and **postposed**, the marker following the date/duration rather than leading it, because languages express these bounds either way:
