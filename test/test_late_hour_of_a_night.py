@@ -201,32 +201,80 @@ def test_a_night_of_a_longer_span_is_not_named(lang, text, start):
         datetime(2026, *start))
 
 
-@pytest.mark.parametrize("lang,text,date", [
-    ("de", "in einer woche in der nacht um 23 uhr", (2026, 6, 8)),
-    ("de", "in zwei wochen in der nacht um 23 uhr", (2026, 6, 15)),
-    ("de", "in der nacht in einer woche um 23 uhr", (2026, 6, 8)),
-    ("de", "in einem monat in der nacht um 23 uhr", (2026, 7, 1)),
-    ("de", "in einem jahr in der nacht um 23 uhr", (2027, 6, 1)),
-    ("de", "vor einer woche in der nacht um 23 uhr", (2026, 5, 25)),
-    ("nl", "over een week in de nacht om 23 uur", (2026, 6, 8)),
-    ("fr", "dans une semaine dans la nuit à 23 heures", (2026, 6, 8)),
-    ("it", "fra una settimana di notte alle 23", (2026, 6, 8)),
-    ("da", "om en uge om natten klokken 23", (2026, 6, 8)),
-    ("sv", "om en vecka på natten klockan 23", (2026, 6, 8)),
-    ("nb", "om en uke om natten klokken 23", (2026, 6, 8)),
-    ("nn", "om ei veke om natta klokka 23", (2026, 6, 8)),
+@pytest.mark.parametrize("order", ["{0} {1} {2}", "{1} {2} {0}", "{1} {0} {2}"])
+@pytest.mark.parametrize("lang,span,night,clock", [
+    ("de", "in einer woche", "in der nacht", "um 23 uhr"),
+    ("de", "in einem monat", "in der nacht", "um 23 uhr"),
+    ("de", "vor zwei tagen", "in der nacht", "um 23 uhr"),
+    ("de", "seit einer woche", "in der nacht", "um 23 uhr"),
+    ("de", "für zwei wochen", "in der nacht", "um 23 uhr"),
+    ("de", "in ein paar tagen", "in der nacht", "um 23 uhr"),
+    ("de", "übernächste woche", "in der nacht", "um 23 uhr"),
+    ("de", "am 24.", "in der nacht", "um 23 uhr"),
+    ("de", "am vierundzwanzigsten", "in der nacht", "um 23 uhr"),
+    ("nl", "over een week", "in de nacht", "om 23 uur"),
+    ("nl", "sinds een week", "in de nacht", "om 23 uur"),
+    ("nl", "op de 24e", "in de nacht", "om 23 uur"),
+    ("fr", "dans une semaine", "dans la nuit", "à 23 heures"),
+    ("fr", "depuis une semaine", "dans la nuit", "à 23 heures"),
+    ("fr", "le 24", "dans la nuit", "à 23 heures"),
+    ("it", "fra una settimana", "di notte", "alle 23"),
+    ("it", "entro una settimana", "di notte", "alle 23"),
+    ("it", "il 24", "di notte", "alle 23"),
+    ("da", "om en uge", "om natten", "klokken 23"),
+    ("da", "inden for en uge", "om natten", "klokken 23"),
+    ("da", "den 24.", "om natten", "klokken 23"),
+    ("sv", "om en vecka", "på natten", "klockan 23"),
+    ("sv", "inom en vecka", "på natten", "klockan 23"),
+    ("sv", "den 24", "på natten", "klockan 23"),
+    ("nb", "om en uke", "om natten", "klokken 23"),
+    ("nb", "innen en uke", "om natten", "klokken 23"),
+    ("nb", "den 24.", "om natten", "klokken 23"),
+    ("nn", "om ei veke", "om natta", "klokka 23"),
+    ("nn", "innan ei veke", "om natta", "klokka 23"),
+    ("nn", "den 24.", "om natta", "klokka 23"),
 ])
-def test_a_night_a_week_from_now(lang, text, date):
-    anchor, start = datetime(2026, 6, 1, 9), datetime(*date, 23)
-    assert _read(lang, text, anchor)[:2] == _minute(start)
-    assert [m.span.start.datetime() for m in extract_timespans(text, lang, anchor)] == [start]
-    assert extract_event(text, lang, anchor).span.start.datetime() == start
+def test_a_night_beside_an_unclear_day_is_not_tonight(lang, span, night, clock, order):
+    text, anchor = order.format(span, night, clock), datetime(2026, 6, 1, 9)
+    for read in extract_timespan, extract_event:
+        found = read(text, lang, anchor)
+        assert found is None or found.span.start.datetime() != datetime(2026, 6, 1, 23)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "nimm 2 tabletten in der nacht um 23 uhr"),
+    ("de", "wecker 2 in der nacht um 23 uhr"),
+    ("de", "in einer woche in der nacht um 23 uhr"),
+    ("de", "alle zwei wochen in der nacht um 23 uhr"),
+])
+def test_an_unread_number_keeps_the_clock_apart(lang, text):
+    assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "stelle einen wecker in der nacht um 23 uhr"),
+    ("nl", "zet een wekker in de nacht om 23 uur"),
+    ("fr", "mets une alarme dans la nuit à 23 heures"),
+    ("fr", "cette nuit à partir de 23 heures"),
+    ("it", "metti una sveglia di notte alle 23"),
+    ("sv", "ställ ett larm på natten klockan 23"),
+    ("da", "sæt en alarm om natten klokken 23"),
+    ("nb", "sett en alarm om natten klokken 23"),
+    ("nn", "set ein alarm om natta klokka 23"),
+])
+def test_an_article_is_no_number(lang, text):
+    assert _read(lang, text, datetime(2026, 6, 1, 9))[:2] == _minute(
+        datetime(2026, 6, 1, 23))
 
 
 @pytest.mark.parametrize("lang,text", [
     ("de", "in der nacht des samstags um 23 uhr"),
     ("de", "am 24. in der nacht um 23 uhr"),
     ("de", "am vierundzwanzigsten in der nacht um 23 uhr"),
+    ("de", "am ersten in der nacht um 23 uhr"),
+    ("de", "am 1. in der nacht um 23 uhr"),
+    ("nl", "op de eerste in de nacht om 23 uur"),
+    ("nb", "den første om natten klokken 23"),
     ("nl", "in de nacht van de 24e om 23 uur"),
     ("nl", "op de 24e in de nacht om 23 uur"),
     ("nl", "op de vierentwintigste in de nacht om 23 uur"),
@@ -239,7 +287,9 @@ def test_a_night_a_week_from_now(lang, text, date):
     ("it", "il ventiquattro di notte alle 23"),
     ("sv", "natten den 24 klockan 23"),
     ("nb", "den 24. om natten klokken 23"),
+    ("sv", "den 24:e på natten klockan 23"),
     ("ar", "ليلة 24 في 23:00"),
+    ("ar", "ليلة رأس السنة في 23:00"),
 ])
 def test_a_night_of_a_day_that_is_not_read(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
@@ -349,8 +399,6 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
 @pytest.mark.parametrize("lang,text", [
     ("de", "samstags in der nacht um 23 uhr"),
     ("sv", "på lördagar på natten klockan 23"),
-    ("sv", "den 24:e på natten klockan 23"),
-    ("ar", "ليلة رأس السنة في 23:00"),
 ])
 def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None

@@ -321,7 +321,12 @@ def _read_event(text: str, lang: str, anchor: datetime,
             rest = extract_timespan(got_dur.remainder, lang, anchor=anchor,
                                     jurisdiction=jurisdiction)
         except (KeyError, ValueError):
-            whole = None
+            whole = rest = None
+        # de "in einer Woche in der Nacht um 23 Uhr": with no date in the whole
+        # text, a week is no length of the date in the rest
+        if (whole is None and rest is not None
+                and got_dur.duration >= timedelta(days=1)):
+            return None
         if whole is not None:
             engine = _timespan_engine(lang)
 

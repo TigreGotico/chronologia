@@ -6895,55 +6895,52 @@ def _is_request(matches, tokens, spec):
             and spec.units.keys().isdisjoint(t.text for t in tokens))
 
 
+_UNITS_IN_A_DAY = frozenset({"second", "minute", "quarter_hour", "hour"})
+
+
 def _is_night_of_clock(clk, dp, resolved, tokens, spec):
-    """Whether the text names no day, or its one day is directly beside the night
-    ``dp``: de "in der Nacht um 23 Uhr", "am 5. Juni in der Nacht", fr "la nuit
-    de vendredi".  "In der Nacht auf Freitag" is the night before Friday, and in
-    "morgen Dienst in der Nacht" the day is not that of the night.  A past night
-    has its own day."""
+    """Whether the clock surely belongs to the night ``dp``.  A night with a
+    name, de "heute Nacht" or "Freitag Nacht", takes no other day.  "In der
+    Nacht" takes one day beside it, or none, in a text with no unread number and
+    no unread word for a day or longer.  A past night has its own day."""
     if dp.slots["DAYPART"].text in spec.daypart_yesterday_words or any(
             spec.rel_markers.get(t.text, 0) < 0
             for t in tokens[max(dp.span[0] - 1, 0):dp.span[1] + 1]):
         return False
-    of = spec.connectors.get("of", ())
-    # nl "vannacht om 23 uur, vrijdag vrij": the clock would take the day behind it
+    of, at, articles = (spec.connectors.get(k, ()) for k in ("of", "at", "article"))
     others = [(m, r) for m, r in resolved if m is not clk and m is not dp]
     # fr "cette nuit de 23 heures à 5 heures": "à" opens a clock too, and the
-    # range does not join its night
-    to = {" ".join(words) for words in _conn_surfaces(spec, "to", _RANGE_TO)}
-    if (to & set(spec.connectors.get("at", ()))
-            and tokens[clk.span[0] - 1].text in of
-            and any(m.span[1] == clk.span[0] - 1
-                    for m in (dp, *(m for m, _ in others)))):
-        return False
-    if not others:
-        # A day that no rule reads: de "in der Nacht des Samstags"
-        if (dp.span[1] not in (len(tokens), clk.span[0] - 1)
-                and tokens[dp.span[1]].text in of):
+    # range does not join its night.  "La nuit de Noël" is an unread day.
+    if tokens[max(clk.span[0] - 1, 0)].text in of and any(
+            m.span[1] == clk.span[0] - 1 for m, _ in resolved):
+        if {" ".join(w) for w in _conn_surfaces(spec, "to", _RANGE_TO)} & set(at):
             return False
-        # and "am 24. in der Nacht", ar "ليلة 24".  "Zimmer 24 heute Nacht" is tonight.
-        glue = _glue_words(spec)
-        beside = [next((t for t in side if t.text not in glue), None)
-                  for side in (tokens[:dp.span[0]][::-1], tokens[dp.span[1]:])]
-        return _is_part_of_today(dp, spec) or not any(
-            t and (t.is_number or t.raw[:1].isdigit())
-            and not clk.span[0] <= t.index < clk.span[1] for t in beside)
-    (day, res), *more = others
-    # "am Wochenende nachts um 23 Uhr" does not say which night; "in einer Woche"
-    # is a day
-    if more or (day.construction != "relative_offset"
-                and res.value.end - res.value.start > timedelta(days=1)):
+    elif not others and any(t.text in of for t in tokens[dp.span[1]:dp.span[1] + 1]):
         return False
-    if day.span[0] < dp.span[0]:
-        lo, hi, links = day.span[1], dp.span[0], _glue_words(spec)
-    else:
-        lo, hi, links = dp.span[1], day.span[0], {
-            *of, *spec.connectors.get("article", ())}
-        # ar "ليلة الجمعة" is also the night before Friday
-        if lo == hi and day.construction not in ("named_day", "relative_offset"):
+    if _is_part_of_today(dp, spec) or len(others) > 1:
+        return not others
+    for day, res in others:
+        # "in der Nacht auf Freitag" is the night before Friday, and so can be
+        # ar "ليلة الجمعة"
+        behind = day.span[0] > dp.span[0]
+        lo, hi = (dp.span[1], day.span[0]) if behind else (day.span[1], dp.span[0])
+        links = {*of, *articles} if behind else _glue_words(spec)
+        if (day.construction == "relative_offset"
+                or res.value.end - res.value.start > timedelta(days=1)
+                or behind and lo == hi and day.construction != "named_day"
+                or any(t.text not in links for t in tokens[lo:hi])
+                or any(t.break_before for t in tokens[lo:hi + 1])):
             return False
-    return (all(t.text in links for t in tokens[lo:hi])
-            and not any(t.break_before for t in tokens[lo:hi + 1]))
+        if lo == hi and not behind:
+            return True
+    read = {i for m, _ in resolved for i in range(*m.span)}
+    return not any(t.is_number or t.raw[:1].isdigit()
+                   or spec.units.get(t.text, "hour") not in _UNITS_IN_A_DAY
+                   for i, t in enumerate(tokens)
+                   if i not in read and t.text not in articles
+                   # the article "einen", which folds to 1
+                   and not (t.value == 1 and not t.ordinal
+                            and (t.char_end or 0) - (t.char_start or 0) > 1))
 
 
 def _is_part_of_today(dp, spec):
