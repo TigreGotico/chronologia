@@ -31,11 +31,15 @@ A part of the day further on in the clause joins the clock too: "see you at 8 in
 
 In Turkish and Hungarian the word for "except" or "instead of" stands behind the evening. It takes the evening off the clock: "saat 9'da bu akşam" is 21:00, and "saat 9'da bu akşam hariç" is 09:00. The words are in `clause_postposition.voc`. In the locales with the convention `evening_apart` (`ko`, `bn`, `az`, `eu`, `hi`, `mwr`) an evening behind a clock never joins it ([#2464](https://github.com/TigreGotico/chronologia/issues/2464)).
 
+`extract_timespans` gives such a clock and its evening as one mention: "at 8 in the cinema tonight and at 10 in the bar tomorrow night" is 20:00 today and 22:00 tomorrow. With a comma, "tonight, at 10 in the bar" takes the second clock, and the first one keeps its hour.
+
 A phrase of `clause_place_phrase.voc` may stand there too: Croatian "vidimo se u 8 na trgu navečer" and Bulgarian "запази маса в 8 за двама тази вечер" are 20:00.
 
 In English the verb of a request may stand there too: "remind me at 8 to call mum tonight" is 20:00. The hour is a number from 1 to 11, or a written clock in that half of the day. "to" stands right behind it, and "tonight" or "this evening" closes the clause. The sentence has no other day, clock or length. "for", "about" and "of" keep the hour: "remind me at 8 to buy wine for tonight" is 08:00. "except", "but not" and the other words of `marker_exclusion.voc` do so too, directly in front of the evening: "remind me at 8 to take the pill except tonight" is 08:00. "unless it is tonight" does not ([#2484](https://github.com/TigreGotico/chronologia/issues/2484)). Noon and midnight never join.
 
 A request does not tell the evening of the reminder from the evening of the thing. "remind me at 10 to cancel the dinner tonight" and "remind me at 9 to buy tickets to the game tonight" are 22:00 and 21:00 ([#2391](https://github.com/TigreGotico/chronologia/issues/2391)). Requests in other languages, and places with a case ending, keep the hour as said ([#2414](https://github.com/TigreGotico/chronologia/issues/2414)).
+
+The word for "from" joins a day or a part of the day to the clock behind it: Dutch "vanavond vanaf 20 uur" is 20:00 today, and German "freitag ab 20 uhr" is 20:00 on Friday. The last day of a range, a span of more than one day, and a part of the day that does not hold the hour stay apart from it: "von montag bis freitag ab 9 uhr" is Monday to the end of Friday, and "ab 9 uhr" is in the remainder. "today" joins only an hour that can be in one half of the day: "heute ab 20 uhr" is 20:00, and "heute ab 9 uhr" is the day, because the text does not say whether an hour that has passed is meant ([#2229](https://github.com/TigreGotico/chronologia/issues/2229)). The hour must be a clock with no help from that word, so English "tonight from 8" keeps the whole night ([#2402](https://github.com/TigreGotico/chronologia/issues/2402)).
 
 ```python
 from datetime import datetime
