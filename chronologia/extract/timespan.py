@@ -1400,6 +1400,9 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         # before the clock (ru "с Анной | с 8 до 10", with Anna from 8 to 10)
         if not k or i + k >= len(tokens):
             continue
+        # ca "des | de les 2 a les 4": "des" is no December
+        if _match_conn_at(tokens, i - 1, leads) > 1:
+            continue
         last = min(i + _MAX_RANGE_WORDS, len(tokens))
         if not (any(_match_conn_at(tokens, j, joints)
                     for j in range(i + k + 1, last))
@@ -1433,6 +1436,10 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         if day is None:
             continue
         frame, used, rest, apart = day
+        # "friday evening from 8 to 24:00" has its evening in it
+        if (_is_sub_day(frame) and undated is not None
+                and undated[2][0] <= used[0].char_start):
+            continue
         whole = frame.end - frame.start == timedelta(days=1)
         # "friday a meeting | in the evening from 7 to 9": the range opens at
         # the part of the day that says its half

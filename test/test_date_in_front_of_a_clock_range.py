@@ -36,6 +36,8 @@ def read(text, lang, hour=9, day=3):
     ("en", "in two days from 14:00 to 16:00", (5, 14), (5, 16, 1), ""),
     ("en", "tomorrow in the morning from 14:00 to 16:00", (4, 14), (4, 16, 1),
      ""),
+    ("en", "friday evening from 8 to 24:00", (5, 20), (6, 0, 1), ""),
+    ("ca", "des de les 2 fins a les 4 de la tarda", (3, 14), (3, 16, 1), ""),
     ("en", "two days ago he worked from 9 am to 5 pm", (1, 9), (1, 17, 1),
      "he worked"),
     ("fr", "dans deux jours réunion de 14h à 16h", (5, 14), (5, 16, 1),
