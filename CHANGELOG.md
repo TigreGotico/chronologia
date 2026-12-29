@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.92.2a1](https://github.com/TigreGotico/chronologia/tree/0.92.2a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.1a1...0.92.2a1)
+
+**Merged pull requests:**
+
+- fix\(sr\): read "čas / časa / časova" as the hour word [\#2454](https://github.com/TigreGotico/chronologia/pull/2454) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.92.1a1](https://github.com/TigreGotico/chronologia/tree/0.92.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.0a1...0.92.1a1)
+
+**Merged pull requests:**
+
+- fix: read a part of the day behind its clock [\#2400](https://github.com/TigreGotico/chronologia/pull/2400) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.92.0a1](https://github.com/TigreGotico/chronologia/tree/0.92.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.91.1a1...0.92.0a1)
@@ -757,17 +773,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.0a1...0.81.1a1)
 
-**Merged pull requests:**
-
-- fix: keep the fraction of a clock out of the length beside it [\#2142](https://github.com/TigreGotico/chronologia/pull/2142) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.81.0a1](https://github.com/TigreGotico/chronologia/tree/0.81.0a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.80.0a1...0.81.0a1)
-
-**Merged pull requests:**
-
-- docs: say why Latvian and Lithuanian keep their own number words [\#2135](https://github.com/TigreGotico/chronologia/pull/2135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.80.0a1](https://github.com/TigreGotico/chronologia/tree/0.80.0a1) (2026-12-26)
 
