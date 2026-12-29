@@ -40,6 +40,7 @@ from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _clause_goes_on, _closes_clause,
+                                          _fold_period_of_timed_weekday,
                                           _count_from_dates,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
@@ -1741,6 +1742,9 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
     covered = set()
     for m, _r in ordered:
         covered.update(range(*m.span))
+    # "friday evening next week": the week is the week of that friday
+    folded = {id(m) for m, _r in
+              _fold_period_of_timed_weekday(resolved, spec, tokens)[0]}
     clusters = [[ordered[0]]]
     days = ("weekday", "date")
     day_opens = _cluster_role(ordered[0][0].construction) in days
@@ -1786,7 +1790,7 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
             elif nxt_role == "date":
                 other_weekday = next((m for m, r in existing
                                       if r == "weekday"), None)
-                if other_weekday is not None and (
+                if other_weekday is not None and id(nxt[0]) in folded and (
                         id(nxt[0]) in moved or nxt[0].construction
                         not in _WEEKDAY_LABELABLE_DATES):
                     adjacent = False

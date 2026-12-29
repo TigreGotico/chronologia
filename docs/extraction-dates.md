@@ -340,6 +340,12 @@ assert (span.start.year, span.start.month, span.start.day) == (1992, 1, 1)
 
 A bare marker with no offset in front of it is **not** anchored arithmetic: "after easter" is still just Easter, unchanged. The pass only fires when a resolvable reference carries an offset pre-amble.
 
+## A weekday with its time and a period
+
+A weekday can carry its time in front of the period. A week names the week of that weekday: "friday evening next week" is the Friday of next week, from 18:00 to 21:00, and "friday at 8 last week" is the Friday of last week at 08:00. A month, a season or a year holds many such days. So the period is the reading, and the weekday stays in the remainder: "friday evening in october" is October, with "friday evening" left.
+
+When two days each have a part, the first day keeps its own: "yesterday evening and this morning" is yesterday from 18:00 to 21:00. "tomorrow morning and evening" is both parts of one day, so it reads as the whole day.
+
 ## Ordinal counting from the anchor
 
 A weekday can also be *counted* from the anchor. The Portuguese "3 sextas a partir de agora" is the third Friday strictly after the anchor, and the English "2 mondays ago" is the second Monday strictly before it. "The weekend after next" skips the next weekend and takes the one following. These do not lean on a reference date. They count occurrences from the anchor, so they resolve straight from the words.

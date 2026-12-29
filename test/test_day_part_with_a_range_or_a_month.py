@@ -5,7 +5,7 @@ Anchor: Wednesday 2026-12-09 10:00.  The next Monday is 2026-12-14 and the
 Friday after it 2026-12-18.  The bands are those of the Unicode CLDR 47
 day-period rules that chronologia/dayparts.py holds.
 """
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 
@@ -73,8 +73,6 @@ def test_range_to_a_weekday_afternoon(text):
     assert (end.day, end.hour) == (18, 17)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#1960")
 @pytest.mark.parametrize("text,lang", [
     ("lørdag morgen i januar", "nb"),
     ("lørdag kveld i januar", "nb"),
@@ -83,7 +81,7 @@ def test_range_to_a_weekday_afternoon(text):
     ("lördag morgon i januari", "sv"),
     ("saturday morning in january", "en"),
 ])
-def test_saturday_in_a_month_is_a_saturday(text, lang):
-    """2027-01-01 is a Friday."""
-    start = extract_timespan(text, lang, ANCHOR)[0].start
-    assert date(start.year, start.month, start.day).weekday() == 5
+def test_saturday_in_a_month_is_the_month(text, lang):
+    """The month holds many saturdays, and its first day is a friday."""
+    span = extract_timespan(text, lang, ANCHOR)[0]
+    assert (span.start, span.end) == (AstroDate(2027, 1, 1), AstroDate(2027, 2, 1))

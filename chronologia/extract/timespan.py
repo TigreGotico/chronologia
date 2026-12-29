@@ -5896,6 +5896,78 @@ def _closes_clause(tokens, i, spec) -> bool:
                             for k in ("article", "clause_opener"))))
 
 
+def _ends_its_clause(tokens, end, spec) -> bool:
+    """:func:`_closes_clause` at ``end``, also for a slice of a longer text."""
+    return (_closes_clause(tokens, end, spec) if end < len(tokens)
+            else not _clause_goes_on.get())
+
+
+def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
+    """The period behind a weekday and its time of day.
+
+    A week names the week of that weekday: "friday evening next week", as in
+    "friday next week".  A longer period holds many such days, so it is the
+    reading and the weekday stays unread: "friday evening in october".  At the
+    end of a range (``endpoint``) the weekday stays the end.
+
+    Returns ``(resolved, week)``: the matches that are left, and the token
+    positions of the week, which the reading of the weekday consumes.
+    """
+    glue = _glue_words(spec)
+    links = {w for key in ("of", "article", "in", "on", "at", "during")
+             for w in spec.connectors.get(key, ())}
+    framing = {w for key in ("of", "in") for w in spec.connectors.get(key, ())}
+    parts = sorted(resolved, key=lambda part: part[0].span)
+
+    def _joined(a, b, words):
+        gap = range(a.span[1], b.span[0])
+        return (all(tokens[i].text in words for i in gap)
+                and not any(tokens[i].break_before
+                            for i in range(a.span[1], b.span[0] + 1)))
+
+    for i, (day, day_res) in enumerate(parts):
+        last = i
+        while (last + 1 < len(parts)
+               and _part_kind(parts[last + 1]) in ("daypart_ref", "clock_time")
+               and _joined(parts[last][0], parts[last + 1][0], glue)):
+            last += 1
+        if (day.construction != "weekday_ref" or last == i
+                or last + 1 == len(parts)
+                or not _joined(parts[last][0], parts[last + 1][0], links)):
+            continue
+        period, res = parts[last + 1]
+        length = res.value.end - res.value.start
+        if length == timedelta(days=7):
+            if "REL_MARKER" in day.slots:
+                continue
+            start = res.value.start + timedelta(
+                days=(day_res.value.start.weekday()
+                      - res.value.start.weekday()) % 7)
+            week = set(range(parts[last][0].span[1], period.span[1]))
+            named = replace(
+                day_res, consumed=tuple(sorted(week | set(day_res.consumed))),
+                value=replace(day_res.value, start=start,
+                              end=start + timedelta(days=1)))
+            return ([(m, named if m is day else r) for m, r in resolved
+                     if m is not period], week)
+        if (endpoint or length < timedelta(days=7) or period.construction
+                not in ("rel_period", "calendar_date", "season_ref", "year_ref")):
+            continue
+        if "REL_MARKER" in period.slots:
+            # "friday evening this month", "friday evening next month we move"
+            holds = (_ends_its_clause(tokens, period.span[1], spec)
+                     and not _day_in_span(day_res.value, res.value))
+        else:
+            # "friday evening the summer party"
+            lead = tokens[parts[last][0].span[1]:period.span[0] + 1]
+            holds = (period.construction == "calendar_date"
+                     or any(t.text in framing for t in lead))
+        if holds:
+            return [p for p in resolved if p is not parts[i] and _part_kind(p)
+                    not in ("daypart_ref", "clock_time")], set()
+    return resolved, set()
+
+
 def _compose(resolved, engine, tokens, anchor=None, text=None,
              endpoint=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
@@ -5927,6 +5999,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     resolved, counted = _fold_count_weekday(resolved, spec, tokens, text)
     if resolved is None:
         return None, set(), None
+    resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens,
+                                                   endpoint)
     apposed |= counted
 
     def _is_first_try(m):
@@ -6000,7 +6074,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     # is also "to") stays glue via its non-separator sense, while "and"/"y" --
     # which appear ONLY under a separator key -- correctly break adjacency.
     _glue = _glue_words(spec)
-    _covered = set(apposed)
+    _covered = apposed | week
     for m, _r in resolved:
         _covered.update(range(*m.span))
     _length_nouns = spec.connectors.get("length_noun", frozenset())
@@ -6200,18 +6274,26 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             touching = [d for d in dates if _adjacent(d[0], dayparts[0][0])]
             if len(touching) == 1 and touching[0] is dates[0]:
                 eff_dates = touching
-    # a later day part in another clause does not take the band off the day
-    # part that touches the date: "i morgen tidlig, ... i aften"
-    eff_dayparts = dayparts
-    if len(eff_dates) == 1 and len(dayparts) > 1 and not clocks:
-        date = eff_dates[0][0]
-        touching = [p for p in dayparts if _adjacent(date, p[0])]
-        if (len(touching) == 1 and date.span[1] <= touching[0][0].span[0]
-                and all(p is touching[0] or any(
-                    tokens[i].break_before
-                    for i in range(touching[0][0].span[1], p[0].span[0] + 1))
-                    for p in dayparts)):
-            eff_dayparts = touching
+    # another day with a part or a clause of its own does not take the band off
+    # the day part behind the first date: "yesterday evening and this morning at
+    # 8", "i morgen tidlig, ... i aften".  "tomorrow morning and evening" is both
+    # parts of one day
+    if eff_dates and len(dayparts) > 1:
+        day = min(eff_dates, key=lambda d: d[0].span)
+        part, other = sorted(dayparts, key=lambda p: p[0].span)[:2]
+        between = range(part[0].span[1], other[0].span[0] + 1)
+        other_day = min((d.span[0] for d, _ in eff_dates
+                         if d.span[0] in between), default=None)
+        if other_day is None and (
+                "REL_MARKER" in other[0].slots
+                or other[0].slots["DAYPART"].text in spec.daypart_today_words
+                or not clocks and any(tokens[i].break_before for i in between)
+                and not _adjacent(day[0], other[0])):
+            other_day = other[0].span[0]
+        if (other_day is not None and day[0].span[1] <= part[0].span[0]
+                and _adjacent(day[0], part[0])):
+            eff_dates, dayparts = [day], [part]
+            clocks = [c for c in clocks if c[0].span[0] < other_day]
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
     # week back to one minute (or one band) on its Monday and swallow the clock
@@ -6408,15 +6490,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             night_after or ends_named_day(spec, clk_match, clk_res))
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], clk_match)
-    elif (not _week and len(eff_dayparts) == 1 and len(eff_dates) == 1
+    elif (not _week and len(dayparts) == 1 and len(eff_dates) == 1
             and not clocks
-            and _adjacent(eff_dates[0][0], eff_dayparts[0][0])):
-        name = engine.spec.dayparts[eff_dayparts[0][0].slots["DAYPART"].text]
+            and _adjacent(eff_dates[0][0], dayparts[0][0])):
+        name = engine.spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
         res = compose_date_daypart(
-            eff_dates[0][1], eff_dayparts[0][1], name,
+            eff_dates[0][1], dayparts[0][1], name,
             after_evening=eff_dates[0][0].construction in _NIGHT_AFTER_DAYS)
         rep = eff_dates[0][0]
-        glue_consumed = _composition_glue(eff_dates[0][0], eff_dayparts[0][0])
+        glue_consumed = _composition_glue(eff_dates[0][0], dayparts[0][0])
     elif (len(clocks) == 1 and len(eff_dates) == 1
             and eff_dates[0][0].construction == "season_ref"
             and not _framed_by_in(eff_dates[0][0])
@@ -6459,13 +6541,12 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
              and r.value.end - r.value.start > _ONE_DAY_FRAME
              and not r.value.start <= at < r.value.end
              and _beside(rep, m, ("on", "in", "at", "article"))
-             and (_closes_clause(tokens, m.span[1], spec)
-                  if m.span[1] < len(tokens)
-                  else not _clause_goes_on.get())), None)
+             and _ends_its_clause(tokens, m.span[1], spec)), None)
         if period is not None:
             glue_consumed = set(range(rep.span[1], period[0].span[0]))
             rep, res = period
-    res = _roll_bare_weekday_time(res, rep, anchor)
+    if not week or not week.issubset(res.consumed):
+        res = _roll_bare_weekday_time(res, rep, anchor)
     return res, label_consumed | glue_consumed | apposed, rep
 
 
@@ -6631,7 +6712,11 @@ def _fold_count_weekday(resolved, spec, tokens, text):
               for s in spec.connectors.get(key, ())}
              - {s for key in _SEPARATOR_KEYS
                 for s in spec.connectors.get(key, ())})
-    between = range(lo[1], hi[0])
+    # "friday evening in two weeks": the time of the weekday stands between
+    timed = {i for m, _r in resolved
+             if m.construction in ("daypart_ref", "clock_time")
+             for i in range(*m.span)}
+    between = [i for i in range(lo[1], hi[0]) if i not in timed]
     if any(tokens[i].text not in links for i in between):
         return resolved, set()
     if text is not None and _sentence_boundary_between(
