@@ -41,6 +41,7 @@ from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
+                                          _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
@@ -1407,9 +1408,15 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                 since_lo = _since_marker_before(a_lo, tokens, spec)
                 since_cs = None if since_lo is None \
                     else tokens[since_lo].char_start
-                got = _extract_range(
-                    text, _slice(cs if since_cs is None else since_cs, ce),
-                    engine, anchor)
+                more_words = _more_words_behind.set(
+                    b_hi < len(tokens) and not tokens[b_hi].break_before
+                    and tokens[b_hi].text not in spec.connectors.get("and", ()))
+                try:
+                    got = _extract_range(
+                        text, _slice(cs if since_cs is None else since_cs, ce),
+                        engine, anchor)
+                finally:
+                    _more_words_behind.reset(more_words)
                 if got is not None and since_cs is not None:
                     part = text[since_cs:ce]
                     back = _extract_directional_range(
@@ -2579,7 +2586,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         hour, minute = left
         end = right[0]
         # "7 in the morning to 9 in the evening": each end has its own part of the day
-        own = hour > 12 or tokens[k - 1].text in day_parts
+        # ("every friday morning from 6:30 to 8 pm" too)
+        before = tokens[i - 1].text if i else ""
+        # "am" beside "a.m." in the locale can be a usual word: "i am from 6 to 8 pm"
+        own = hour > 12 or tokens[k - 1].text in day_parts or (
+            spec.meridiems.get(before) == 0 and before not in spec.named_days
+            and ".".join(before) + "." not in spec.meridiems)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
