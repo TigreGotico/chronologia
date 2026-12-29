@@ -5174,12 +5174,16 @@ def _recur_date_anchored(ctx):
     # year unit, and one optional filler such as "on") -- otherwise a date
     # buried in a trailing bound clause ("every friday *until june*") would be
     # misread as the anchor.
+    singular, parts = _singular_parts(ctx), _part_keys(ctx.spec)
     for i in range(n):
         if t[i].text not in ctx.every:
             continue
         j = i + 1
         while j < n and t[j].text in ctx.articles:
             j += 1
+        # "every morning in june" is a rule of the mornings, not of the date
+        if j < n and singular[j].text in parts:
+            continue
         # tolerate an explicit interval count before the year unit -- "every
         # 3 YEARS on may 10" -- same as the plain-holiday reading above; only
         # bound as an interval when a year unit immediately follows.

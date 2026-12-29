@@ -202,6 +202,86 @@ def test_the_small_hours_of_a_catalan_night():
     assert rule("cada nit a les 2", "ca") == ("FREQ=DAILY;BYHOUR=2", "")
 
 
+MONTH_BEHIND_A_PART = [
+    ("en", "every morning in june at 7", 7),
+    ("en", "every evening in june at 7", 19),
+    ("en", "every night in june at 10", 22),
+    ("de", "jeden Morgen im Juni um 7 Uhr", 7),
+    ("de", "jeden Abend im Juni um 7 Uhr", 19),
+    ("fr", "tous les matins en juin à 7h", 7),
+    ("fr", "tous les soirs en juin à 7h", 19),
+    ("es", "todas las mañanas en junio a las 7", 7),
+    ("es", "todas las noches en junio a las 10", 22),
+    ("pt", "todas as manhãs em junho às 7", 7),
+    ("pt", "todas as noites em junho às 10", 22),
+    ("it", "ogni mattina a giugno alle 7", 7),
+    ("it", "ogni sera a giugno alle 7", 19),
+    ("nl", "elke ochtend in juni om 7 uur", 7),
+    ("nl", "elke avond in juni om 7 uur", 19),
+    ("gl", "todas as mañás en xuño ás 7", 7),
+    ("gl", "todas as noites en xuño ás 10", 22),
+]
+
+
+@pytest.mark.parametrize("lang, text", [
+    *((lang, text) for lang, text, _ in MONTH_BEHIND_A_PART),
+    # no clock
+    ("en", "every morning in june"),
+    ("de", "jeden Abend im Juni"),
+    ("fr", "tous les matins en juin"),
+    ("es", "todas las mañanas en junio"),
+    ("pt", "todas as noites em junho"),
+    ("it", "ogni sera a giugno"),
+    ("nl", "elke ochtend in juni"),
+    ("gl", "todas as mañás en xuño"),
+    # the date is one end of a range, or one month of two
+    ("en", "every morning until july at 7"),
+    ("en", "every morning until july 5 at 7"),
+    ("en", "every evening from july 5 to july 10 at 7"),
+    ("en", "every morning in june and july at 7"),
+    ("de", "jeden Morgen bis Juli um 7 Uhr"),
+    ("de", "jeden Abend von Juni bis August"),
+    ("fr", "tous les soirs jusqu'en juillet à 7h"),
+    ("es", "todas las mañanas de junio a agosto"),
+    ("pt", "todas as manhãs até julho às 7"),
+    ("it", "ogni mattina da giugno ad agosto"),
+    ("nl", "elke avond tot juli om 7 uur"),
+    ("gl", "todas as mañás ata xullo ás 7"),
+])
+def test_a_part_of_every_day_is_no_yearly_date(lang, text):
+    assert rule(text, lang) is None
+
+
+@pytest.mark.xfail(strict=True, reason="#2431: the month behind a part of every day is "
+                                       "no part of the rule")
+@pytest.mark.parametrize("lang, text, hour", MONTH_BEHIND_A_PART)
+def test_a_part_of_every_day_in_a_month(lang, text, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYMONTH=6;BYHOUR={hour}", "")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("every june at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=7", "")),
+    ("every year in june at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=7", "")),
+    ("every june 5 at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=5;BYHOUR=7", "")),
+    ("every year on june 5 in the morning",
+     ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=5", "in the morning")),
+    ("every first monday in june", ("FREQ=MONTHLY;BYDAY=1MO", "in june")),
+    ("every morning at 7 in june", ("FREQ=DAILY;BYHOUR=7", "in june")),
+])
+def test_a_yearly_date_stays(text, expected):
+    assert rule(text, "en") == expected
+
+
+@pytest.mark.parametrize("text, hour", [
+    ("every morning in march at 7", 7),
+    ("every evening in march at 7", 19),
+    ("every night in march at 10", 22),
+])
+def test_the_event_of_a_part_of_every_day_in_a_month(text, hour):
+    start = extract_event(text, "en", datetime(2026, 6, 1, 9)).span.start
+    assert start.datetime() == datetime(2027, 3, 1, hour)
+
+
 def test_the_event_starts_at_the_hour():
     start = extract_event("yoga every evening at 8", "en", ANCHOR).span.start
     assert (start.month, start.day, start.hour) == (6, 27, 20)
