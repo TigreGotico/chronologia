@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time,
+from chronologia.spoken import (UnsupportedForm, spoken_date, spoken_time, _number,
                                 spoken_year, writes)
 
 _GOLD = os.path.join(os.path.dirname(__file__), "data",
@@ -212,3 +212,9 @@ def test_unsupported(call):
 def test_impossible_dates(fields):
     with pytest.raises(ValueError):
         spoken_date("ar", **fields)
+
+
+def test_a_spelling_with_two_variant_names_has_each_of_them():
+    # numtag names the Hijazi 13 "emphatic" and "colloquial"
+    assert _number(13, "acw", "masculine", names=["colloquial"]) == "تلطعش"
+    assert _number(13, "acw", "masculine", names=["emphatic"]) == "تلطعش"

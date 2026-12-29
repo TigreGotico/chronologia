@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.88.1a1](https://github.com/TigreGotico/chronologia/tree/0.88.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.88.0a1...0.88.1a1)
+
+**Merged pull requests:**
+
+- fix: a spelling with two variant names has each of them [\#2407](https://github.com/TigreGotico/chronologia/pull/2407) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.88.0a1](https://github.com/TigreGotico/chronologia/tree/0.88.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.87.1a1...0.88.0a1)
@@ -733,7 +741,6 @@
 **Merged pull requests:**
 
 - fix: end a rule that never occurs after one cycle of the calendar [\#2129](https://github.com/TigreGotico/chronologia/pull/2129) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(he,ar,fa\): read "every working day" as the working week of the locale [\#2113](https://github.com/TigreGotico/chronologia/pull/2113) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.79.1a1](https://github.com/TigreGotico/chronologia/tree/0.79.1a1) (2026-12-26)
 
