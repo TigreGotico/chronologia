@@ -84,6 +84,26 @@ print(span.start_datetime, "->", span.end_datetime)  # 2024-03-05 06:00:00 -> 20
 print(span.basis)                                    # reconstructed
 ```
 
+A program that needs one instant and not a stretch, such as an alarm or a forecast, passes the span to `moment`. A part of the day gives its middle, as rulings [10 and 10a](rulings.md) say, and every other span gives its start:
+
+```python
+from chronologia import moment
+
+anchor = datetime(2026, 3, 11, 10, 0)                # a Wednesday
+span, _ = extract_timespan("tomorrow morning", "en", anchor)
+print(moment(span, "en", anchor))                    # 2026-03-12 09:00:00
+```
+
+| phrase | said at | `moment` | why |
+|---|---|---|---|
+| "tomorrow morning" | 10:00 | 12 March 09:00 | the middle of 06:00 to 12:00 |
+| "tonight" | 10:00 | 11 March 22:30 | 21:00 to 06:00, cut at midnight |
+| "tonight" | 23:00 | 11 March 23:00 | the middle has passed, so the anchor |
+| "tomorrow at 5 pm" | 10:00 | 12 March 17:00 | a clock time is its start |
+| fr "demain matin" | 10:00 | 12 March 08:00 | the French band is 04:00 to 12:00 |
+
+A band that is over stays in the past: "this morning" said at 22:00 is 09:00 of that day. "until friday" gives the anchor, because its span starts there. Take the mention "friday" from `extract_timespans` for the day that it names. The part of the day is known by its hours, so a span that you build with the hours of a band is that part of the day. A range said with two clock times gives its start: the span of "from 6 am to 12" ends at 12:01.
+
 `noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
 
 A lone hour before "mediodía", "migdia", "aquest" or "di notte" is a clock only behind an article or a clock word, or when it opens its clause. So "el menú 3 del mediodía" and "hem venut 20 aquest matí" read no clock. A masculine article is no clock article, so "el 3 del mediodía" reads no clock. A range end that borrows its part of the day from the other end is not held to these rules.

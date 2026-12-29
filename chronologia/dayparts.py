@@ -647,3 +647,49 @@ def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
                 f"intersect the given span {date_or_span}")
         return composed
     return span
+
+
+def moment(span: DateSpan, lang: str, anchor: datetime) -> Optional[datetime]:
+    """The one instant that ``span`` stands for, for a program that needs an
+    instant and not a stretch: an alarm, a forecast, a calendar entry.
+
+    A part of the day in ``lang`` ("tomorrow morning", "tonight") gives the
+    middle of its band. A band that crosses midnight is cut at midnight first,
+    so an English "tonight", 21:00 to 06:00, gives 22:30. When ``anchor`` lies
+    in the band after the middle, the answer is ``anchor``: "tonight" said at
+    23:00 is 23:00 (docs/rulings.md, 10 and 10a). A band that is over stays in
+    the past: "this morning" said at 22:00 is 09:00 of that day.
+
+    Every other span gives its start: a day its midnight, a clock time that
+    time, noon and midnight themselves. This holds for a range said with two
+    clock times too, because the extractors put its end one minute after the
+    second time: "from 6 am to 12" gives 06:00. "until friday", "until tonight"
+    and "before christmas" start at the anchor, so they give the anchor. The day
+    or the part of the day that they name is a mention of its own in
+    :func:`~chronologia.extract_timespans`, and its span gives the instant.
+
+    ``span`` is a span of an extractor or of :func:`daypart_span`, ``lang`` and
+    ``anchor`` are the ones of that call. The part of the day is known by its
+    hours, so a span built by hand with the hours of a band is that part of
+    the day. The answer is a naive wall-clock time, also when ``anchor`` has a
+    zone: ``moment(...).replace(tzinfo=anchor.tzinfo)`` puts it back. It is
+    ``None`` when the start is outside the years of :class:`datetime`
+    ("44 BC").
+    """
+    start, end = span.start_datetime, span.end_datetime
+    if start is None:
+        return None
+    start = start.replace(tzinfo=None)
+    if end is None:
+        return start
+    end, now = end.replace(tzinfo=None), anchor.replace(tzinfo=None)
+    base = resolve_tag(lang).partition("-")[0]
+    rows = ([p for p in DAY_PARTS.values() if p.lang == base]
+            or [p for p in DAY_PARTS.values() if p.lang is None])
+    if (end - start <= _ANCHOR_WIDTH or end - start >= timedelta(days=1)
+            or (start.time(), end.time()) not in {(p.start, p.end) for p in rows}):
+        return start
+    if end.date() > start.date():
+        end = datetime.combine(end.date(), time())
+    middle = start + (end - start) / 2
+    return now if middle < now < end else middle
