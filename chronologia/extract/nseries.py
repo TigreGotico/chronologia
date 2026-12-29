@@ -1938,8 +1938,80 @@ def _read_recurrence(text, lang, anchor):
     require_text(text, "extract_recurrence")
     lang = resolve_tag(lang)
     ctx = _recur_ctx(text, lang, anchor)
-    tokens = ctx.tokens
+    got = (_read_rule_in_a_month(ctx, text, lang, anchor)
+           or _read_rule(ctx, text, lang, anchor))
+    return got if got is None or got is _NEVER_OCCURS else got[:3]
 
+
+def _month_phrase(ctx, k):
+    """The index of the word that opens the phrase of the month at ``k``: "in june", it
+    "a giugno", "in the month of june", fr "au mois de juin".  ``None`` for a month with
+    no such word."""
+    t = ctx.tokens
+    opens = ctx.in_words | ctx.of_words
+    noun = k
+    while noun and t[noun - 1].text in ctx.of_words:
+        noun -= 1
+    if noun and ctx.units.get(t[noun - 1].text) == "month":
+        lo = noun - 1
+        while lo and t[lo - 1].text in opens | ctx.articles:
+            lo -= 1
+        return lo if lo < noun - 1 else None
+    month_in = ctx.spec.connectors.get("month_in", ())
+    return k - 1 if k and (t[k - 1].text in opens or t[k - 1].text in month_in) else None
+
+
+def _read_rule_in_a_month(ctx, text, lang, anchor):
+    """The rule of days in one month of the year: "every monday in june at 7".
+
+    The rule is read from the text without the phrase of the month.  The phrase must
+    open the text or follow a word of the rule, with no other word behind it: "every day
+    in august street" and "study every day for the exam in june" name no month of the
+    rule.
+    """
+    t = ctx.tokens
+    months = [tok.index for tok in t if tok.text in ctx.months]
+    lo = _month_phrase(ctx, months[0]) if len(months) == 1 else None
+    if lo is None:
+        return None
+    month, begin = t[months[0]], t[lo].char_start
+    after = t[month.index + 1] if month.index + 1 < len(t) else None
+    if after is not None and after.is_number:
+        return None
+    # es "del 6 de enero", ca "al 5 de desembre" and "the 4th in july" are one day;
+    # es "a las 7 de agosto" and da "kl 7 i august" are an hour
+    if lo and t[lo - 1].is_number:
+        hour = lo > 1 and t[lo - 2].text in ctx.at_words - ctx.to_words
+        if t[lo - 1].ordinal or not hour and t[lo].text in ctx.of_words - ctx.in_words:
+            return None
+    rest = text[:begin] + text[month.char_end:].lstrip()
+    got = _read_rule(_recur_ctx(rest, lang, anchor), rest, lang, anchor)
+    if got is None or got is _NEVER_OCCURS:
+        return None
+    (rec, remainder), start, width, read = got
+    # RFC 5545 counts an interval from the first day, so "every other monday in june"
+    # would start on a day that the text does not tell
+    if (not isinstance(rec, Recurrence) or rec.freq not in ("DAILY", "WEEKLY")
+            or rec.interval > 1 or rec.until or rec.count or start is not None):
+        return None
+    closed = after is None or after.break_before
+    joined = after is not None and after.char_start - len(text) + len(rest) in read
+    if lo == 0:
+        beside = joined
+    else:
+        # not "a partir de junio todos los días", and not "i run every day. in june, i rest"
+        beside = t[lo - 1].char_start in read and (
+            joined or closed and not t[lo].break_before)
+    if not beside:
+        return None
+    return RecurrenceResult(replace(rec, bymonth=(ctx.months[month.text],)),
+                            remainder), None, width
+
+
+def _read_rule(ctx, text, lang, anchor):
+    """:func:`_read_recurrence` with no month of the rule, and the start of each word that
+    the rule reads."""
+    tokens = ctx.tokens
 
     # first match wins; the order of ``_FINDERS`` is load-bearing -- see the
     # constraints recorded where it is defined.
@@ -2047,7 +2119,8 @@ def _read_recurrence(text, lang, anchor):
             from chronologia.extract.pipeline import render_remainder
             remainder = render_remainder(text, [t for t in tokens
                                                 if t.index not in consumed])
-            return RecurrenceResult(rec, remainder), start, width
+            read = {tokens[k].char_start for k in consumed}
+            return RecurrenceResult(rec, remainder), start, width, read
     return None
 
 

@@ -579,6 +579,10 @@ class LangSpec:
     # cinema tonight".  Another word there keeps the clock and the part of the
     # day apart.
     place_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # Whole phrases of place or company, where the first word alone can open
+    # another one: hr "na trgu" (in the square) beside "na koncert" (to the
+    # concert), "za dvoje" (for two).
+    place_phrases: FrozenSet[str] = field(default_factory=frozenset)
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
     requests: FrozenSet[str] = field(default_factory=frozenset)
