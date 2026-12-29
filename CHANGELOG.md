@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.1a1](https://github.com/TigreGotico/chronologia/tree/0.94.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.0a1...0.94.1a1)
+
+**Merged pull requests:**
+
+- fix: join a day to the clock behind "from" [\#2405](https://github.com/TigreGotico/chronologia/pull/2405) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.0a1](https://github.com/TigreGotico/chronologia/tree/0.94.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.93.0a1...0.94.0a1)
@@ -740,10 +748,6 @@
 ## [0.83.1a1](https://github.com/TigreGotico/chronologia/tree/0.83.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.0a1...0.83.1a1)
-
-**Merged pull requests:**
-
-- fix: read the Czech, Slovak, Bulgarian and Croatian "at night" beside a clock [\#2153](https://github.com/TigreGotico/chronologia/pull/2153) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.83.0a1](https://github.com/TigreGotico/chronologia/tree/0.83.0a1) (2026-12-26)
 
