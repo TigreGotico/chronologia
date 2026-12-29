@@ -310,6 +310,35 @@ def test_the_other_readers_leave_the_week_of_a_range():
     assert str(rule[0]) == "FREQ=DAILY;UNTIL=20260614T180000"
 
 
+@pytest.mark.parametrize("text,lang,anchor,mentions", [
+    ("meeting monday morning next week from 9 am to 11 am", "en", WEDNESDAY,
+     [((15, 6), (15, 12)), ((15, 0), (22, 0)), ((10, 9), (10, 11, 1))]),
+    ("book the room monday morning next week from 9:00 to 11:00", "en",
+     WEDNESDAY, [((15, 6), (15, 12)), ((15, 0), (22, 0)), ((10, 9), (10, 11, 1))]),
+    ("training on tuesday afternoon next week from 2 pm to 4 pm", "en",
+     WEDNESDAY, [((16, 12), (16, 18)), ((15, 0), (22, 0)), ((10, 14), (10, 16, 1))]),
+    ("friday evening next week from 8 pm to 9 pm", "en", SUNDAY,
+     [((19, 18), (19, 21)), ((15, 0), (22, 0)), ((14, 20), (14, 21, 1))]),
+    # one of the two clocks has no mark of a clock
+    ("monday morning next week from 9 to 11 am", "en", WEDNESDAY,
+     [((15, 6), (15, 12)), ((10, 9), (10, 11, 1))]),
+    ("monday morning next week, from 9 am to 11", "en", WEDNESDAY,
+     [((15, 6), (15, 12)), ((10, 9), (10, 11, 1))]),
+    ("monday morning next week at the gym from 9 to 11 am", "en", WEDNESDAY,
+     [((15, 6), (15, 12)), ((10, 9), (10, 11, 1))]),
+    ("lunedì mattina la prossima settimana dalle 9 alle 11", "it", WEDNESDAY,
+     [((15, 6), (15, 12)), ((10, 9), (10, 11, 1))]),
+    ("mandag morgen næste uge fra klokken 9 til 11", "da", WEDNESDAY,
+     [((15, 5), (15, 10)), ((10, 9), (10, 11, 1))]),
+])
+def test_a_clock_range_behind_the_week_keeps_the_day(text, lang, anchor, mentions):
+    assert [(m.span.start_datetime, m.span.end_datetime)
+            for m in extract_timespans(text, lang, anchor)] == [
+        (june(*start[:2]) + timedelta(minutes=sum(start[2:])),
+         june(*end[:2]) + timedelta(minutes=sum(end[2:])))
+        for start, end in mentions]
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="chronologia#1453")
 @pytest.mark.parametrize("text,start,end", [
@@ -364,6 +393,7 @@ def test_and_does_not_join_a_clock_to_the_next_weekday(lang):
     "evening of friday in october",
     "at 8 on friday in october",
     "on friday evening, october",
+    "in october on friday evening",
 ])
 def test_a_time_apart_from_the_weekday_or_the_month(text):
     span = extract_timespan(text, "en", datetime(2026, 6, 10, 9)).span
