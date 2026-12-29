@@ -569,11 +569,97 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
                                  text, spec)
     if any(t.text in spec.zone_words for t in tokens):
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
-    tokens = attach(tokens, text, spec.number_lang or spec.lang)
+    tokens = attach(_mark_counted_nouns(tokens, spec), text,
+                    spec.number_lang or spec.lang)
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
         tokens = _name_clockless_dayparts(tokens, text, spec)
     return _mark_dated_clocks(tokens, text, spec) if spec.dated_at else tokens
+
+
+#: the connectors that open a year ("in 2000", "since 2000")
+_YEAR_SIGNS = ("in", "during", "since", "until", "by", "before", "after")
+
+
+def _mark_counted_nouns(tokens: Tuple[Token, ...],
+                        spec: LangSpec) -> Tuple[Token, ...]:
+    """Mark a round hundred directly before a counted noun as a count: "a town
+    with 1000 people" (ruling 22).
+
+    A sign of a year before the number keeps the year: "in 2000 people left".
+    A range is a count as a whole, or years as a whole: "from 1000 to 2000
+    people", but "from 1990 to 2000 people left"."""
+    counts = set()
+    for i, noun in enumerate(tokens):
+        if noun.text not in spec.counted_noun or noun.break_before:
+            continue
+        numbers = _joined_numbers(tokens, i, spec)
+        if (numbers and all(map(_is_round_year, (tokens[k] for k in numbers)))
+                and not _opens_a_year(tokens, numbers[0], len(numbers) > 1,
+                                      noun.text in spec.counted_genitive,
+                                      spec)):
+            counts.update(numbers)
+    return tuple(replace(t, count=True) if i in counts else t
+                 for i, t in enumerate(tokens)) if counts else tokens
+
+
+def _is_round_year(token: Token) -> bool:
+    return (token.raw.isdigit() and len(token.raw) == 4
+            and token.raw[0] != "0" and token.raw.endswith("00")
+            and not token.apostrophe)
+
+
+def _joined_numbers(tokens: Tuple[Token, ...], end: int,
+                    spec: LangSpec) -> List[int]:
+    """The number that ends before ``end``, and the number that a range word or
+    "and" joins to it."""
+    last = end - 1
+    if last < 0 or not tokens[last].is_number:
+        return []
+    joints = {word for name in ("to", "until", "to_after_from", "and")
+              for word in spec.connectors.get(name, ())}
+    for first in range(last - 2, max(last - 5, -1), -1):
+        if (tokens[first].is_number
+                and " ".join(t.text for t in tokens[first + 1:last]) in joints
+                and not any(t.break_before for t in tokens[first + 1:last + 1])):
+            return [first, last]
+    return [last]
+
+
+def _opens_a_year(tokens: Tuple[Token, ...], at: int, ranged: bool,
+                  genitive: bool, spec: LangSpec) -> bool:
+    """Whether the words before the number ``at`` make it a year: a calendar
+    word ("the end of 2000"), or a preposition that opens a year.  A genitive
+    after the number shows the count, so there a preposition is no sign: ru "с
+    2000 рублей" is "from 2000 roubles".  The "from" of a range is none
+    either."""
+    words = spec.connectors
+    articles = words.get("article", ())
+    of = words.get("of", ())
+    lead: List[str] = []
+    while at and not tokens[at].break_before and len(lead) < 4:
+        at -= 1
+        lead.insert(0, tokens[at].text)
+    bare = lead[:-1] if lead and lead[-1] in articles else lead
+    head = bare[:-1] if bare and bare[-1] in of else bare
+    head = head[:-1] if head and head[-1] in articles else head
+    if head and _is_calendar_word(head[-1], spec):
+        return True
+    if genitive:
+        return False
+    openers = set(words.get("from", ()))
+    signs = spec.year_leads.union(*(words.get(name, ()) for name in _YEAR_SIGNS))
+    signs = signs - openers if ranged else signs | (openers - set(of))
+    return any(" ".join(said[k:]) in signs
+               for said in (lead, bare) for k in range(len(said)))
+
+
+def _is_calendar_word(word: str, spec: LangSpec) -> bool:
+    return (word.isdigit() or word in spec.months or word in spec.seasons
+            or word in spec.units or word in spec.period_parts
+            or any(word in spec.connectors.get(name, ())
+                   for name in ("year_word", "half", "quarter_word", "eve",
+                                "ordlast")))
 
 
 #: whether a clockless daypart may be read: ``extract_event`` reads a text

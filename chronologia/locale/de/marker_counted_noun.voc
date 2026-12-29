@@ -37,3 +37,28 @@ euro
 terz
 stufe
 sekunde
+# Nouns that a round number before them counts, also a number that reads as a
+# year ("1000 residents").  Each word is quoted from its Wiktionary entry
+# (https://en.wiktionary.org/wiki/<word>).
+# Menschen: Noun. "plural of Mensch" (person)
+# Einwohner: Noun. "inhabitant"
+# Einwohnern: Noun. "dative plural of Einwohner"
+# Besucher: Noun. "visitor"
+# Besuchern: Noun. "dative plural of Besucher"
+# Studenten: Noun. form of Student
+# Soldaten: Noun. form of Soldat
+# Mitglieder: Noun. "nominative/accusative/genitive plural of Mitglied"
+# Mitgliedern: Noun. "dative plural of Mitglied"
+# Zuschauer: Noun. "spectator, viewer"
+# Dollar: Noun. "dollar"
+menschen
+einwohner
+einwohnern
+besucher
+besuchern
+studenten
+soldaten
+mitglieder
+mitgliedern
+zuschauer
+dollar

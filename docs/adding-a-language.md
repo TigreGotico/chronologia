@@ -294,12 +294,14 @@ In some languages the word before a clock hour also introduces a counted group: 
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
 | `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
+| `marker_counted_genitive.voc` | (optional) counted nouns in a form that only a number asks for, such as the Russian genitive plural `жителей`. Before one of them a round hundred is a count also behind a word that opens a year: `с 2000 рублей`. Leave out a form that is a subject too, such as `человек` |
+| `marker_year_lead.voc` | (optional) words that open a year and are in no list for "in", "since", "from", "until", "by", "before", "after" or "during". They keep the year before a counted noun: Macedonian `во 2000 луѓе`, Catalan `el 2000 persones` |
 | `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
 | `marker_counted_one.voc` | (with `marker_counted_dose.voc`) counted nouns in a form that is only singular. Behind an hour only a one counts them: `um 8 Uhr 1 Tablette` is 08:00, and `um 8 Uhr 5 Spritze geben` is 08:05. Leave out a word with one form for both numbers, such as `Tropfen` |
 | `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). The first number must be the lower one. It does not need the two files above |
 | `marker_participle_aux.voc` | forms of the auxiliary that a word with a season reading follows as a past participle (fr "avoir" before "été") |
 
-A bare hour behind one of those prepositions and directly before one of those nouns is read as a count. Any other word after the hour, a verb included, leaves the clock as it is ("a las 8 llegamos" is 08:00). Cite a dictionary entry that shows the class of each noun in the file header, and keep the fetched page with your audit.
+A bare hour behind one of those prepositions and directly before one of those nouns is read as a count. Any other word after the hour, a verb included, leaves the clock as it is ("a las 8 llegamos" is 08:00). The nouns also stop a year: `1000 residents` is a count and no year, with or without `marker_at_counts.voc`. Cite a dictionary entry that shows the class of each noun in the file header, and keep the fetched page with your audit.
 
 ### When a month name is also a common word ("می")
 

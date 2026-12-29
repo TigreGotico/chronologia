@@ -157,7 +157,7 @@ class Token:
     # Whether this number token counts what a unit word after it names ("mil e
     # quinhentas horas", "two thousand five hundred minutes").  A count is no
     # year and no clock, so the year and military-hour slots refuse it.  Set by
-    # ``numlayer.mark_counts``.
+    # ``numlayer.mark_counts``, and by the pre-match pipeline for "1000 people".
     count: bool = False
     # Whether the utterance holds a word of ``clause_zone_word.voc``.  Set on
     # every token by ``pipeline.pretokens``, so a range endpoint read on its
@@ -767,6 +767,11 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    # the counted nouns whose form only a number asks for (ru "жителей"), and
+    # the prepositions that open a year and are in no connector of their own (mk
+    # "во")
+    counted_genitive: FrozenSet[str] = field(default_factory=frozenset)
+    year_leads: FrozenSet[str] = field(default_factory=frozenset)
     # The month names that alone are another word (ro "mai", more), the short
     # forms that are the month only in a date or a list of months (ro "noi",
     # we), the words in front that make a name the month or the other word, the
