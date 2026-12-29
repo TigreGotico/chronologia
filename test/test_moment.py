@@ -1,13 +1,14 @@
 """``moment``: the one instant of a span. Every expected value is worked out by
 hand from the hours of the bands (CLDR 47, and the English set of the module)
 and rulings 10 and 10a."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from chronologia import (AstroDate, DateSpan, daypart_span, extract_timespan,
-                         extract_timespans, moment)
+from chronologia import (AstroDate, DateSpan, daypart_span, equinox,
+                         extract_event, extract_timespan, extract_timespans,
+                         moment)
 
 HOURS = (3, 9, 14, 19, 23)
 #: Wednesday 11 March 2026 at five hours
@@ -33,7 +34,7 @@ MIDDLES = {
 
 
 def _said(text, lang, anchor):
-    return moment(extract_timespan(text, lang, anchor).span, lang, anchor)
+    return moment(extract_timespan(text, lang, anchor).span, anchor)
 
 
 @pytest.mark.parametrize("lang, name, clock", [
@@ -42,7 +43,7 @@ def _said(text, lang, anchor):
 def test_each_part_of_another_day_gives_its_middle(lang, name, clock):
     span = daypart_span(date(2026, 3, 12), name, lang)
     for anchor in ANCHORS:
-        assert moment(span, lang, anchor) == datetime(2026, 3, 12, *clock)
+        assert moment(span, anchor) == datetime(2026, 3, 12, *clock)
 
 
 @pytest.mark.parametrize("lang, text, clock", [
@@ -93,7 +94,7 @@ def test_noon_and_midnight_are_themselves(lang, noon, midnight, noon_tomorrow):
 
 def test_the_one_minute_rows_of_the_table_are_themselves():
     for name, hour in (("noon", 12), ("midnight", 0)):
-        assert (moment(daypart_span(date(2026, 3, 12), name), "en", ANCHORS[0])
+        assert (moment(daypart_span(date(2026, 3, 12), name), ANCHORS[0])
                 == datetime(2026, 3, 12, hour))
 
 
@@ -112,26 +113,50 @@ def test_every_other_span_gives_its_start(lang, text, expected):
     assert _said(text, lang, datetime(2026, 3, 11, 9)) == expected
 
 
+#: Each length ends on the hour where a part of the day ends in that language.
+LENGTHS = [
+    ("en", "meeting tomorrow at 6 pm for 3 hours", 18),
+    ("en", "tomorrow at noon for six hours", 12),
+    ("en", "remind me tomorrow at 9 pm for 9 hours", 21),
+    ("de", "Termin morgen um 10 Uhr für zwei Stunden", 10),
+    ("de", "morgen um 12 Uhr für eine Stunde", 12),
+    ("fr", "demain à 18h pendant 6 heures", 18),
+    ("it", "domani alle 12 per sei ore", 12),
+    ("pt", "reunião amanhã às 12h durante 7 horas", 12),
+    ("es", "reunión mañana a las 12 durante 8 horas", 12)]
+
+
+@pytest.mark.parametrize("lang, text, hour", LENGTHS)
+def test_a_clock_time_with_a_length_gives_the_clock_time(lang, text, hour):
+    for anchor in ANCHORS:
+        assert _said(text, lang, anchor) == datetime(2026, 3, 12, hour)
+        event = extract_event(text, lang, anchor)
+        assert moment(event.span, anchor) == datetime(2026, 3, 12, hour)
+
+
 def test_until_gives_the_anchor_and_the_mention_gives_the_day():
     anchor = datetime(2026, 3, 11, 9)
     for text, named in (("until friday", datetime(2026, 3, 13)),
                         ("until tonight", datetime(2026, 3, 11, 22, 30))):
         assert _said(text, "en", anchor) == anchor
         mention, = extract_timespans(text, "en", anchor)
-        assert moment(mention.span, "en", anchor) == named
+        assert moment(mention.span, anchor) == named
 
 
-def test_a_hand_built_span_with_the_hours_of_a_band_is_that_band():
+def test_a_hand_built_stretch_gives_its_start():
     span = DateSpan(AstroDate(2026, 3, 12, 6), AstroDate(2026, 3, 12, 12))
-    assert moment(span, "en", ANCHORS[0]) == datetime(2026, 3, 12, 9)
-    # no German band has these hours
-    assert moment(span, "de", ANCHORS[0]) == datetime(2026, 3, 12, 6)
+    assert moment(span, ANCHORS[0]) == datetime(2026, 3, 12, 6)
 
 
-def test_any_spelling_of_the_tag_selects_the_bands():
-    span = daypart_span(date(2026, 3, 12), "noite", "pt")
-    for lang in ("pt", "pt-BR", "pt_pt"):
-        assert moment(span, lang, ANCHORS[0]) == datetime(2026, 3, 12, 21, 30)
+def test_a_day_part_span_is_reconstructed():
+    for name in ("morning", "night", "noon"):
+        assert daypart_span(date(2026, 3, 12), name).basis == "reconstructed"
+
+
+def test_an_equinox_gives_its_computed_instant():
+    # Meeus, table 27.A: the March equinox of 2026 is on 20 March, 14:46 UTC
+    instant = moment(equinox(2026, "march"), ANCHORS[0])
+    assert abs(instant - datetime(2026, 3, 20, 14, 46)) < timedelta(minutes=2)
 
 
 def test_a_night_when_the_clock_changes():
@@ -147,12 +172,12 @@ def test_a_night_when_the_clock_changes():
     for day in (date(2026, 3, 29), date(2026, 10, 25)):
         span = daypart_span(day, "madrugada", "pt", zone=lisbon)
         anchor = datetime(2026, 3, 1, tzinfo=lisbon)
-        assert moment(span, "pt", anchor) == datetime(day.year, day.month, day.day, 3)
+        assert moment(span, anchor) == datetime(day.year, day.month, day.day, 3)
 
 
 def test_the_limits_of_datetime():
     anchor = datetime(2026, 3, 11, 9)
     assert _said("44 BC", "en", anchor) is None
-    assert moment(daypart_span(AstroDate(-43, 3, 15), "morning"), "en", anchor) is None
-    assert (moment(daypart_span(date(9999, 12, 31), "night"), "en", anchor)
+    assert moment(daypart_span(AstroDate(-43, 3, 15), "morning"), anchor) is None
+    assert (moment(daypart_span(date(9999, 12, 31), "night"), anchor)
             == datetime(9999, 12, 31, 21))

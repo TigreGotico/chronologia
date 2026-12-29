@@ -52,8 +52,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone, tzinfo as _tzinfo
 from typing import Dict, List, Optional, Tuple, Union
 
-from chronologia.astrodate import (AstroDate, DateSpan, _fold_offsets,
-                                   civil_add, resolve_wall_clock)
+from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
+                                   _fold_offsets, civil_add, resolve_wall_clock)
 from chronologia.langtag import resolve_tag
 from chronologia.timelines import NeverExisted
 
@@ -611,7 +611,7 @@ def _span_on_date(part: DayPart, y: int, m: int, d: int,
     else:
         start = _resolve_boundary(y, m, d, part.start, zone)
         end = _resolve_boundary(y2, m2, d2, part.end, zone)
-    return DateSpan(start, end)
+    return DateSpan(start, end, BASIS_RECONSTRUCTED)
 
 
 def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
@@ -628,6 +628,9 @@ def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
     ``daypart_span(tuesday, "night")`` is Tue 21:00 to Wed 06:00.  When
     ``date_or_span`` is a :class:`DateSpan` the result is clipped to it with
     :meth:`DateSpan.intersect`; a disjoint day-part raises :class:`ValueError`.
+
+    The basis is ``reconstructed``: the hours are a convention, not a clock
+    reading.
 
     ``zone=None`` keeps both endpoints naive wall-clock readings.  A ``tzinfo``
     makes them aware :class:`AstroDate` instants, resolved as in
@@ -649,45 +652,34 @@ def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
     return span
 
 
-def moment(span: DateSpan, lang: str, anchor: datetime) -> Optional[datetime]:
+def moment(span: DateSpan, anchor: datetime) -> Optional[datetime]:
     """The one instant that ``span`` stands for, for a program that needs an
     instant and not a stretch: an alarm, a forecast, a calendar entry.
 
-    A part of the day in ``lang`` ("tomorrow morning", "tonight") gives the
-    middle of its band. A band that crosses midnight is cut at midnight first,
-    so an English "tonight", 21:00 to 06:00, gives 22:30. When ``anchor`` lies
-    in the band after the middle, the answer is ``anchor``: "tonight" said at
-    23:00 is 23:00 (docs/rulings.md, 10 and 10a). A band that is over stays in
-    the past: "this morning" said at 22:00 is 09:00 of that day.
+    A part of the day ("tomorrow morning", "tonight") gives the middle of its
+    band. A band that crosses midnight is cut at midnight first, so an English
+    "tonight", 21:00 to 06:00, gives 22:30. When ``anchor`` lies in the part
+    before midnight, after the middle, the answer is ``anchor``: "tonight" said
+    at 23:00 is 23:00 (docs/rulings.md, 10 and 10a). A band that is over stays
+    in the past: "this morning" said at 22:00 is 09:00 of that day.
 
-    Every other span gives its start: a day its midnight, a clock time that
-    time, noon and midnight themselves. This holds for a range said with two
-    clock times too, because the extractors put its end one minute after the
-    second time: "from 6 am to 12" gives 06:00. "until friday", "until tonight"
-    and "before christmas" start at the anchor, so they give the anchor. The day
-    or the part of the day that they name is a mention of its own in
-    :func:`~chronologia.extract_timespans`, and its span gives the instant.
+    Every other span gives its start: a day its midnight, "at 6 pm for 3 hours"
+    18:00, and "until friday" the anchor. A part of the day is a span narrower
+    than a day with the basis ``reconstructed``; an equinox is one too, and its
+    middle is the computed instant.
 
-    ``span`` is a span of an extractor or of :func:`daypart_span`, ``lang`` and
-    ``anchor`` are the ones of that call. The part of the day is known by its
-    hours, so a span built by hand with the hours of a band is that part of
-    the day. The answer is a naive wall-clock time, also when ``anchor`` has a
-    zone: ``moment(...).replace(tzinfo=anchor.tzinfo)`` puts it back. It is
-    ``None`` when the start is outside the years of :class:`datetime`
-    ("44 BC").
+    ``anchor`` is the anchor of the extractor. The answer is a naive wall-clock
+    time, also when ``anchor`` has a zone. It is ``None`` when the start is
+    outside the years of :class:`datetime` ("44 BC").
     """
     start, end = span.start_datetime, span.end_datetime
     if start is None:
         return None
     start = start.replace(tzinfo=None)
-    if end is None:
+    if end is None or span.basis != BASIS_RECONSTRUCTED:
         return start
     end, now = end.replace(tzinfo=None), anchor.replace(tzinfo=None)
-    base = resolve_tag(lang).partition("-")[0]
-    rows = ([p for p in DAY_PARTS.values() if p.lang == base]
-            or [p for p in DAY_PARTS.values() if p.lang is None])
-    if (end - start <= _ANCHOR_WIDTH or end - start >= timedelta(days=1)
-            or (start.time(), end.time()) not in {(p.start, p.end) for p in rows}):
+    if not _ANCHOR_WIDTH < end - start < timedelta(days=1):
         return start
     if end.date() > start.date():
         end = datetime.combine(end.date(), time())

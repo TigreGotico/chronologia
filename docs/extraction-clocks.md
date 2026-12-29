@@ -92,7 +92,7 @@ from chronologia import moment
 
 anchor = datetime(2026, 3, 11, 10, 0)                # a Wednesday
 span, _ = extract_timespan("tomorrow morning", "en", anchor)
-print(moment(span, "en", anchor))                    # 2026-03-12 09:00:00
+print(moment(span, anchor))                          # 2026-03-12 09:00:00
 ```
 
 | phrase | said at | `moment` | why |
@@ -103,7 +103,11 @@ print(moment(span, "en", anchor))                    # 2026-03-12 09:00:00
 | "tomorrow at 5 pm" | 10:00 | 12 March 17:00 | a clock time is its start |
 | fr "demain matin" | 10:00 | 12 March 08:00 | the French band is 04:00 to 12:00 |
 
-A band that is over stays in the past: "this morning" said at 22:00 is 09:00 of that day. "until friday" gives the anchor, because its span starts there. Take the mention "friday" from `extract_timespans` for the day that it names. The part of the day is known by its hours, so a span that you build with the hours of a band is that part of the day. A range said with two clock times gives its start: the span of "from 6 am to 12" ends at 12:01.
+"tonight" gives the anchor only in the part before midnight. A band that is over stays in the past: "this morning" said at 22:00 is 09:00 of that day. "until friday" gives the anchor, because its span starts there. Take the mention "friday" from `extract_timespans` for the day that it names.
+
+`moment` knows a part of the day by its basis, `reconstructed`, and a width under one day. A clock time with a length is `exact`, so "tomorrow at 6 pm for 3 hours" gives 18:00. `extract_event` reads "tomorrow morning for two hours" as a clock-like span that starts at 06:00, and `moment` gives 06:00 for it.
+
+The answer has no zone. `moment(...).replace(tzinfo=anchor.tzinfo)` adds the zone of the anchor. In the hour that a clock change repeats, this names the first of the two instants.
 
 `noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
 
