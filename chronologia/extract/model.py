@@ -759,6 +759,8 @@ class LangSpec:
     homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_counts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_ranks: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_day_endings: FrozenSet[str] = field(
         default_factory=frozenset)
     month_or: FrozenSet[str] = field(default_factory=frozenset)
