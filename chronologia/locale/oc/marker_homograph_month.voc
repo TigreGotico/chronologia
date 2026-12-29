@@ -1,0 +1,6 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "en mai", "15 de mai", "mai 2027".
+# mai: adverb "more", and "but" (Wiktionary "mai", Occitan, etymology 1, adverb):
+# "las frutas mai rojas".
+mai

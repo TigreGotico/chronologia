@@ -48,7 +48,7 @@ PACKAGES = {
         "8b3d2bbb904668097370e63d0e673cbed4724400b645f085a9bfdc8cd7efab94",
 }
 #: a language with written forms and no reader
-WRITTEN_ONLY = {"bs"}
+WRITTEN_ONLY = {"bs", "lb"}
 #: the languages whose 12-hour clock names the part of the day
 DAY_PERIODS = {"az", "de", "ru", "uk"}
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
