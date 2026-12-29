@@ -85,13 +85,14 @@ def test_a_standalone_weekday_reads():
     (1999, "mil nuobecientos i nobenta i nuobe"),
     # Ferreira, numarales: «mil duzientos i trinta i trés»
     (1233, "mil duzientos i trinta i trés"),
-    # TigreGotico/numtag#930: numtag writes 'mil duzientos' and 'uitocientos'
+    # TigreGotico/numtag#930: a numtag without that fix writes 'mil duzientos' and
+    # 'uitocientos', so these two rows follow the installed numtag
     pytest.param(1200, "mil i duzientos", marks=pytest.mark.xfail(
-        strict=True, reason="numtag#930; Ferreira, numarales: "
+        strict=False, reason="numtag#930; Ferreira, numarales: "
         "«mil i duzientos»")),
     pytest.param(1892, "mil uitecientos i nobenta i dous",
                  marks=pytest.mark.xfail(
-                     strict=True, reason="numtag#930; Ferreira, numarales: "
+                     strict=False, reason="numtag#930; Ferreira, numarales: "
                      "«uitecientos / uito cientos»")),
 ])
 def test_years(year, expected):
