@@ -304,10 +304,10 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
-    # The words for "except" and "instead of" stand behind their noun: ko
-    # "오늘 저녁 빼고", except this evening.  For a locale with no "until" word;
-    # another one says it with ``positions``.
-    postpositional: bool = False
+    # An evening behind a clock stays apart from it, because the words for
+    # "except" and "instead of" stand behind their noun and no list closes them:
+    # ko "9시에 오늘 저녁 빼고", at 9 except this evening.
+    evening_apart: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not
@@ -585,6 +585,9 @@ class LangSpec:
     # Articles and possessives that stand before the noun of such a phrase: "at
     # my place".
     determiners: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a part of the day that take it off the clock in front of it:
+    # tr "bu akşam hariç".
+    postpositions: FrozenSet[str] = field(default_factory=frozenset)
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
