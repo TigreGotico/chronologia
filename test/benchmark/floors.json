@@ -3475,13 +3475,13 @@
    "wrong": 0
   },
   "bg": {
-   "correct": 67,
+   "correct": 86,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 20,
+   "none": 1,
    "wrong": 0
   },
   "bn": {
@@ -3695,14 +3695,14 @@
    "wrong": 0
   },
   "hr": {
-   "correct": 56,
+   "correct": 67,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 42,
-   "wrong": 1
+   "none": 32,
+   "wrong": 0
   },
   "hu": {
    "correct": 93,
@@ -3915,13 +3915,13 @@
    "wrong": 1
   },
   "sr": {
-   "correct": 61,
+   "correct": 78,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 30,
+   "none": 13,
    "wrong": 0
   },
   "sv": {
