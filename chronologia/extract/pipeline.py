@@ -22,6 +22,7 @@ import unicodedata
 from contextvars import ContextVar
 from dataclasses import replace
 from fractions import Fraction
+from itertools import pairwise
 from typing import List, Optional, Tuple
 
 from numtag import Kind
@@ -33,7 +34,8 @@ from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
 from chronologia.extract.numlayer import (LENGTH_LEADS, attach,
                                           follows_clock_word, locale_words)
-from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
+from chronologia.extract.tokenizer import (VULGAR_FRACTION, _SENTENCE_END,
+                                             _gap_breaks_clause, Tokenizer)
 
 _WS = re.compile(r"\s+")
 
@@ -551,6 +553,28 @@ def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
     return reindex(tuple(out)) if len(out) != len(tokens) else tokens
 
 
+def _join_dotted_meridiems(tokens: Tuple[Token, ...], text: str,
+                           spec: LangSpec) -> Tuple[Token, ...]:
+    """"p.m." as one word that owns its last dot, which then ends no sentence:
+    "at 6 p.m. tomorrow".  Before a capital letter the dot ends the sentence too,
+    except before the name of a day, a month or a zone: "at 6 p.m. Friday".
+    """
+    dotted = tuple(s for s in spec.meridiems
+                   if " " in s and all(len(letter) == 1 for letter in s.split()))
+    out = list(merge_multiword(tokens, dotted, spec))
+    for i, (word, after) in enumerate(pairwise(out)):
+        if word.text not in dotted or text[word.char_end:word.char_end + 1] != "." \
+                or after.cap and not (after.text in spec.weekdays
+                                      or after.text in spec.months
+                                      or after.text in spec.clock_zones):
+            continue
+        gap = text[word.char_end + 1:after.char_start]
+        out[i] = replace(out[i], char_end=word.char_end + 1)
+        out[i + 1] = replace(after, break_before=_gap_breaks_clause(gap),
+                             sentence_break_before=not _SENTENCE_END.isdisjoint(gap))
+    return tuple(out)
+
+
 def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """The pre-match stream *before* number folding: tokenize + normalise,
     with the number layer attached (:func:`~chronologia.extract.numlayer.attach`).
@@ -564,9 +588,7 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     tokens = TemporalNormaliser(spec).normalise(
         Tokenizer(spec.tokenizer).tokenize(text))
     # a range splits this stream, and its end lends "p.m." to its start
-    tokens = merge_multiword(tokens, tuple(
-        s for s in spec.meridiems
-        if " " in s and all(len(letter) == 1 for letter in s.split())), spec)
+    tokens = _join_dotted_meridiems(tokens, text, spec)
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),

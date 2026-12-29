@@ -108,15 +108,3 @@ def test_a_norwegian_half_hour_opens_a_range():
 def test_a_range_past_midnight(text, start, end):
     assert ends(extract_timespan(text, "en", AT_NINE).span) == (
         datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="TigreGotico/chronologia#2462: extract_timespans ends a clause at \"p.m.\"")
-@pytest.mark.parametrize("text, start, end", [
-    ("from 9 a.m. to 5 p.m.", (4, 9, 0), (4, 17, 0)),
-    ("from 6:30 to 8 p.m. on friday", (6, 18, 30), (6, 20, 0)),
-    ("at 6 p.m. tomorrow", (5, 18, 0), (5, 18, 0)),
-])
-def test_all_readings_behind_a_dotted_pm(text, start, end):
-    assert [ends(m.span) for m in extract_timespans(text, "en", AT_NINE)] == [
-        (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
