@@ -1918,6 +1918,11 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
     if "HALF" in slots:
         return count.value >= 30
     begin, end = match.span
+    # en "extend it by 10 minutes to 6 pm", "from 30 minutes to 5"
+    if (begin and tokens[direction.index].text in spec.connectors.get("to", ())
+            and any(tokens[begin - 1].text in spec.connectors.get(name, ())
+                    for name in ("by", "every", "from", "and"))):
+        return True
     if ("MERIDIEM" in slots or begin
             and tokens[begin - 1].text in spec.connectors.get("at", ())):
         return False

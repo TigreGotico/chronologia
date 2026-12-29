@@ -576,6 +576,11 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k and (_connector_span("bc", tokens, p, spec)
                   or (len(tokens[p].text) == 1 and tokens[p].trailing_dot)):
             k = 0
+        # "at ten minutes to six" is one clock time, "in 10 minutes to call" is not
+        if k and tokens[p - 1].text in spec.connectors.get("minute", ()) \
+                and (_names_hour(tokens[p + k:p + k + 1], spec, text)
+                     or any(t.text in spec.clock_landmarks for t in tokens[p + k:p + k + 1])):
+            k = 0
         if k == 1 and _is_start_clock(tokens, left_start, p, to_surf, spec):
             k = 0
         if k and p + k < n:                       # word connector, right non-empty
