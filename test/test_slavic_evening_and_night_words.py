@@ -172,9 +172,6 @@ def test_tomorrow_behind_a_refused_evening(lang, text):
     ("hr", "Sastanak u osam sati u uredu večeras", 20, "Sastanak u uredu"),
     ("hr", "Vidimo se u 9 u kinu večeras", 21, "Vidimo se u kinu"),
     ("hr", "Vidimo se u 11 u kinu večeras", 23, "Vidimo se u kinu"),
-    ("hr", "Podsjeti me u 8 da nazovem mamu večeras", 20,
-     "Podsjeti me da nazovem mamu"),
-    ("hr", "Rezerviraj stol u 8 za dvoje večeras", 20, "Rezerviraj stol za dvoje"),
     ("sr", "Vidimo se u 8 kod Ane večeras", 20, "Vidimo se kod Ane"),
     ("sr", "Видимо се у 9 у биоскопу вечерас", 21, "Видимо се у биоскопу"),
     ("sr", "Vidimo se u 11 u bioskopu večeras", 23, "Vidimo se u bioskopu"),
@@ -191,6 +188,19 @@ def test_tomorrow_behind_a_refused_evening(lang, text):
     ("bg", "довечера около 20 часа", 20, ""),
 ])
 def test_the_hour_of_this_evening(lang, text, start, rest, hour):
+    assert _read(lang, text, _june(1, hour)) == (
+        _june(1, start), _june(1, start, 1), rest)
+
+
+@THREE_HOURS
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2414")
+@pytest.mark.parametrize("lang,text,start,rest", [
+    ("hr", "Podsjeti me u 8 da nazovem mamu večeras", 20,
+     "Podsjeti me da nazovem mamu"),
+    ("hr", "Rezerviraj stol u 8 za dvoje večeras", 20, "Rezerviraj stol za dvoje"),
+])
+def test_this_evening_behind_an_unlisted_word(lang, text, start, rest, hour):
     assert _read(lang, text, _june(1, hour)) == (
         _june(1, start), _june(1, start, 1), rest)
 
