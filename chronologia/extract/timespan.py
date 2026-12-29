@@ -6194,7 +6194,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     for off in [m for m, _r in dates if m.construction == "relative_offset"]:
         if any(d.construction != "relative_offset"
                and d.span[1] <= p.span[0] and p.span[1] <= off.span[0]
-               and _adjacent(d, p) and not _opens_range(p, tokens, spec)
+               and _adjacent(d, p)
                for d, _r in dates for p in pins):
             dates = [(m, r) for m, r in dates if m is not off]
             clocks = [(m, r) for m, r in clocks if m.span[1] <= off.span[0]]
@@ -6764,15 +6764,6 @@ _WEEK_COUNT_UNITS = frozenset({"week", "fortnight"})
 _COUNT_WEEKDAY_LINKS = ("on", "article", "date_article")
 
 
-def _opens_range(match, tokens, spec):
-    """Whether a "from" or "between" word stands before ``match``: "9 to 5" in
-    "from 9 to 5" is two hours, not nine minutes to five."""
-    i = match.span[0] - 1
-    return i >= 0 and any(
-        tokens[i].text in spec.connectors.get(key, ())
-        for key in ("from", "between"))
-
-
 def _punctuated(tokens, i, text):
     """Whether punctuation stands in the text before token ``i``.
 
@@ -6837,7 +6828,6 @@ def _fold_count_weekday(resolved, spec, tokens, text, endpoint=False):
                 for s in spec.connectors.get(key, ())})
     timed = {i for m, _r in resolved
              if m.construction in ("clock_time", "daypart_ref")
-             and not _opens_range(m, tokens, spec)
              for i in range(*m.span)}
     gap = range(lo[1], hi[0])
     between = [i for i in gap if i not in timed]
@@ -6850,13 +6840,18 @@ def _fold_count_weekday(resolved, spec, tokens, text, endpoint=False):
         # "friday at 7, in two weeks we leave": the comma starts another
         # clause.  A range binds the count to one of its ends only.
         edges = {hi[0]} if off_match is hi_match else {lo[1], hi[0]}
-        # "friday at 10 two weeks ago": the clock 10:02 holds the count
-        first = off_match.span[0]
-        count_in_clock = (off_match.slots["UNIT"].index == first
-                          and first - 1 in timed
-                          and tokens[first - 1].is_number)
+        # "in two weeks at 9 friday gym at 10": the weekday has a time of its own
+        if hi_match is wd_match and any(
+                m.span[0] >= hi[1] and (
+                    m.construction == "clock_time"
+                    # "friday in the morning" is one time
+                    or m.construction == "daypart_ref" and any(
+                        t.text not in _glue_words(spec)
+                        for t in tokens[hi[1]:m.span[0]]))
+                for m, _r in resolved):
+            return resolved, set()
         # the full stop of "kl. 7" stands inside the clock
-        if endpoint or count_in_clock or any(
+        if endpoint or any(
                 _punctuated(tokens, i, text) for i in edges) or any(
                 tokens[i].break_before for i in gap
                 if i not in timed or i - 1 not in timed):

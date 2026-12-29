@@ -110,7 +110,6 @@ def test_a_part_of_the_day_does_not_end_the_rule(text, lang, rest):
     assert rule(text, lang) == ("FREQ=DAILY", rest)
 
 
-@pytest.mark.xfail(strict=True, reason="#2360")
 @pytest.mark.parametrize("text, lang, rest", [
     ("todos os dias desde cedo de manhã até tarde da noite", "pt",
      "desde cedo de manhã até tarde da noite"),

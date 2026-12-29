@@ -2834,11 +2834,11 @@ def _marker_runs(tokens, surfaces, consumed):
     return sorted(runs, key=lambda run: (run[0] - run[1], run[0]))
 
 
-def _bound_payload(consumed, tokens, marker, grounder):
+def _bound_payload(consumed, tokens, marker, grounder, postposed=True):
     """Ground a bound whose ``marker`` (a ``(i, j)`` token span) sits either *before*
     its payload (a leading marker: "until <date>", "timp de <duration>") or *after*
     it (a postposed marker: Estonian "<duration> jooksul", Frisian "<duration>
-    lang").
+    lang").  Without ``postposed`` the words before the marker are not read.
     """
     i, j = marker
     n = len(tokens)
@@ -2863,6 +2863,8 @@ def _bound_payload(consumed, tokens, marker, grounder):
             del rest[-len(words):]
             unread.add(t.index)
         return bound, set(range(i, n)) - unread
+    if not postposed:
+        return None
 
     # postposed: payload is the unconsumed run to the left of the marker
     hi2 = i
@@ -3055,8 +3057,6 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
         if any(len(days[0]) > 1 for k in range(len(words.tokens))
                if (days := _collect_weekdays(words, k, True)) is not None):
             return False
-        if anchor is None:
-            return True
         start, end = got.span.start, got.span.end
         return (end - start >= timedelta(days=1)
                 and (start.year, start.month, start.day)
@@ -3090,7 +3090,11 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if (surfaces is ctx.before_words and marker[1] < len(tokens)
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
-            got = _bound_payload(consumed, tokens, marker, grounder)
+            # "from january i run until the park" does not end in january
+            got = _bound_payload(
+                consumed, tokens, marker, grounder,
+                surfaces is not ctx.until_words
+                or ctx.spec.positions.get("until", "pre") != "pre")
             if got is not None:
                 bound, extra = got
                 if grounder is ground_until:
@@ -3379,12 +3383,10 @@ def _count_from_duration(rec, td, anchor):
     """Occurrences of ``rec`` in a length that starts on the anchor day.
 
     DAILY counts day 0, so ``ceil(d / interval)``: "every 2 days for a year" is
-    183.  A rule with weekdays counts each of them, and a length that is no
-    whole number of its cycles depends on the anchor's weekday, so it needs an
-    anchor.  ``None`` leaves the length unread: MONTHLY and YEARLY (a length in
-    days is no count of months), less than a week on a WEEKLY rule ("a workshop
-    every monday for 2 days" is the length of the workshop), and a count that a
-    rule cannot hold.
+    183.  A rule with weekdays counts each of them.  ``None`` leaves the length
+    unread: MONTHLY and YEARLY (a length in days is no count of months), less
+    than a week on a WEEKLY rule ("a workshop every monday for 2 days" is the
+    length of the workshop), and a count that a rule cannot hold.
     """
     days, interval = td.days, rec.interval
     weekdays = {day for _, day in rec.byday}
@@ -3396,9 +3398,7 @@ def _count_from_duration(rec, td, anchor):
         count = -(-(days if rec.freq == "DAILY" else days // 7 * 7) // step)
     else:
         cycle = 7 * interval
-        if anchor is None and days % cycle:
-            return None
-        today = 0 if anchor is None else (anchor.weekday() - rec.wkst) % 7
+        today = (anchor.weekday() - rec.wkst) % 7
 
         def hits(length):
             # at most seven days or weeks of one cycle hold a date
@@ -4303,6 +4303,12 @@ def _phrase_ends(ctx, k):
         return True
     while first < len(t) - 1 and t[first].text in ctx.articles:
         first += 1
+    if t[k].text in ctx.of_words:
+        # "de" is also "of": "el fin de semana de navidad" is one weekend, and
+        # "fines de semana de 9 a 12" gives the hours of every one
+        return k in _apply_clock_range(
+            Recurrence(freq="DAILY"), set(range(k)), ctx, ctx.text, ctx.lang,
+            ctx.anchor)[1]
     # "per 2 settimane" is a bound; "da casa" and "per divertimento" are not
     clause = [tok.raw for tok in t[k:]]
     got = (extract_duration(" ".join(clause), ctx.lang, anchor=ctx.anchor)
@@ -5139,7 +5145,7 @@ def _clocked_habit(ctx, start, end, days):
         if led_by in ctx.from_words or led_by in since or last == lo and (
                 _new_clause(ctx, lo) or led_by in ctx.until_words):
             continue
-        res = engine.resolver.resolve(m, ctx.anchor or datetime.now())
+        res = engine.resolver.resolve(m, ctx.anchor)
         if res is None or res.value.end - res.value.start > _ONE_WEEK:
             continue
         # "om mandagen kl 18, i morgen ..." and "om mandagen kl 18 onsdag kl 19"
