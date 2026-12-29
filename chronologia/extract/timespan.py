@@ -3871,6 +3871,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     parts = spec.meridiems.keys() | spec.dayparts
     number = left_tok[-1]
     if (right[2] == "clock" and len(left_tok) > 1
+            and right[0].end - right[0].start == timedelta(minutes=1)
             and left_tok[-2].text in parts
             and _bare_hour_pos((number,), spec) == 0
             and not _words_at((number,), left[5])):
@@ -3978,8 +3979,8 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 and _half_is_open(
                     [t for t in first_words if t.text not in parts],
                     left_span.start.hour, spec)
-                and not _names_day(last_words, spec)
-                and _half_is_open(last_words, right_span.start.hour, spec)):
+                and _half_is_open(last_words, right_span.start.hour, spec)
+                and (_lone_numeral(last_words) or daily(right_tok))):
             # "friday evening 6:30 to 8:00", "10 pm to 2:30"
             rolled = _next_face(right_span, start)
         else:

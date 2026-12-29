@@ -1,0 +1,95 @@
+"""A range that starts in a named part of the day ends at the next time that its
+end clock shows: "friday evening 6:30 to 8:00" ends at 20:00 of the same day.
+
+An end with its own half of the day keeps it, and an end that lies before the
+start on the dial is past midnight.  A clock end lasts until the next minute."""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import (
+    extract_candidates, extract_event, extract_timespan, extract_timespans)
+
+# Wednesday; the 6th is a friday
+DAY = datetime(2026, 3, 4)
+MINUTE = timedelta(minutes=1)
+
+SAME_DAY = [
+    ("en", "friday evening 6:30 to 8:00", (6, 18, 30), (6, 20, 0)),
+    ("en", "6:30 to 8:00 friday evening", (6, 18, 30), (6, 20, 0)),
+    ("en", "friday 6:30 in the evening to 8:00", (6, 18, 30), (6, 20, 0)),
+    ("en", "friday evening 7:00 to half past eight", (6, 19, 0), (6, 20, 30)),
+    ("en", "friday evening 7 to 9 o'clock", (6, 19, 0), (6, 21, 0)),
+    ("en", "friday afternoon 2:30 to 3:30", (6, 14, 30), (6, 15, 30)),
+    ("en", "friday night 9:30 to 11:00", (6, 21, 30), (6, 23, 0)),
+    ("en", "friday morning 9:30 to 1:00", (6, 9, 30), (6, 13, 0)),
+    ("en", "friday 9:30 pm to 11:00", (6, 21, 30), (6, 23, 0)),
+    ("de", "Freitag Abend 6:30 bis 8:00", (6, 18, 30), (6, 20, 0)),
+    ("de", "Freitag Abend 7 bis 9 Uhr", (6, 19, 0), (6, 21, 0)),
+    ("nl", "vrijdagavond 6:30 tot 8:00", (6, 18, 30), (6, 20, 0)),
+    ("nl", "vrijdagavond 7 tot 9 uur", (6, 19, 0), (6, 21, 0)),
+    ("sv", "fredag kväll 6:30 till 8:00", (6, 18, 30), (6, 20, 0)),
+    ("da", "fredag aften 6:30 til 8:00", (6, 18, 30), (6, 20, 0)),
+    ("pl", "w piątek wieczorem 6:30 do 8:00", (6, 18, 30), (6, 20, 0)),
+    ("es", "el viernes de 6:30 de la tarde a 8:00", (6, 18, 30), (6, 20, 0)),
+    ("fr", "vendredi de 6:30 du soir à 8:00", (6, 18, 30), (6, 20, 0)),
+    ("it", "venerdì dalle 6:30 di sera alle 8:00", (6, 18, 30), (6, 20, 0)),
+    ("pt", "sexta das 6:30 da tarde às 8:00", (6, 18, 30), (6, 20, 0)),
+    ("hi", "शुक्रवार शाम 6:30 से 8:00 तक", (6, 18, 30), (6, 20, 0)),
+]
+OWN_END = [
+    ("en", "friday morning from 6:30 to 8 pm", (6, 6, 30), (6, 20, 0)),
+    ("en", "friday morning from 6 to 8 pm", (6, 6, 0), (6, 20, 0)),
+    ("en", "friday morning from 6:30 to 8 in the evening", (6, 6, 30), (6, 20, 0)),
+    ("de", "Freitag Vormittag von 9:30 bis 8 Uhr abends", (6, 9, 30), (6, 20, 0)),
+    ("nl", "vrijdagochtend van 6:30 tot 8 uur 's avonds", (6, 6, 30), (6, 20, 0)),
+    ("fr", "vendredi matin de 6:30 à 8 heures du soir", (6, 6, 30), (6, 20, 0)),
+    ("es", "el viernes por la mañana de 6:30 a 8 de la tarde", (6, 6, 30), (6, 20, 0)),
+    ("it", "venerdì mattina dalle 6:30 alle 8 di sera", (6, 6, 30), (6, 20, 0)),
+    ("pt", "sexta de manhã das 6:30 às 8 da noite", (6, 6, 30), (6, 20, 0)),
+    ("sv", "fredag morgon från 6:30 till 8 på kvällen", (6, 6, 30), (6, 20, 0)),
+    ("da", "fredag morgen fra 6:30 til 8 om aftenen", (6, 6, 30), (6, 20, 0)),
+    ("pl", "w piątek rano od 6:30 do 8 wieczorem", (6, 6, 30), (6, 20, 0)),
+]
+PAST_MIDNIGHT = [
+    ("en", "friday evening from 10 to 2", (6, 22, 0), (7, 2, 0)),
+    ("en", "friday evening 10:00 to 2:00", (6, 22, 0), (7, 2, 0)),
+    ("en", "friday evening 8:00 to 12:00", (6, 20, 0), (7, 0, 0)),
+    ("en", "friday night 11:30 to 6:00", (6, 23, 30), (7, 6, 0)),
+    ("en", "friday night from 11:30 to 6:00", (6, 23, 30), (7, 6, 0)),
+    ("en", "from friday evening 8 to 9 in the morning", (6, 20, 0), (7, 9, 0)),
+    ("en", "friday evening from 7 to 9 am", (6, 19, 0), (7, 9, 0)),
+    ("en", "friday evening 18:30 to 8:00", (6, 18, 30), (7, 8, 0)),
+    ("en", "friday evening 6:30 to noon", (6, 18, 30), (7, 12, 0)),
+    ("en", "friday evening 7:00 to 09:00", (6, 19, 0), (7, 9, 0)),
+    ("en", "friday evening 8:00 to saturday 9:00", (6, 20, 0), (7, 9, 0)),
+    ("de", "Freitag Abend 11:30 bis 6:00", (6, 23, 30), (7, 6, 0)),
+    ("nl", "vrijdagavond 10 tot 2 uur", (6, 22, 0), (7, 2, 0)),
+    ("es", "el viernes por la noche de 10 a 2", (6, 22, 0), (7, 2, 0)),
+    ("fr", "vendredi soir de 10h à 2h", (6, 22, 0), (7, 2, 0)),
+]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, start, end", SAME_DAY + OWN_END + PAST_MIDNIGHT)
+def test_the_end_of_a_range_in_a_part_of_the_day(lang, text, start, end, hour):
+    anchor = DAY.replace(hour=hour)
+    expected = datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE
+    found = extract_timespan(text, lang, anchor)
+    spans = [found.span, extract_event(text, lang, anchor).span,
+             extract_candidates(text, lang, anchor)[0].span]
+    if lang != "hi":  # reads the two clocks alone
+        spans += [m.span for m in extract_timespans(text, lang, anchor)]
+    assert {(s.start_datetime, s.end_datetime) for s in spans} == {expected}
+    assert found.remainder == ""
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("hi", "शाम 6:30 से 8:00 तक"),
+    ("bn", "সন্ধ্যা 6:30 থেকে 8:00 পর্যন্ত"),
+    ("mwr", "सांझ 6:30 सूं 8:00 ताई"),
+])
+def test_a_from_word_behind_the_start(lang, text):
+    span = extract_timespan(text, lang, DAY.replace(hour=9)).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2026, 3, 4, 18, 30), datetime(2026, 3, 4, 20, 1))
