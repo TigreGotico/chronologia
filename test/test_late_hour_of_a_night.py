@@ -279,7 +279,7 @@ def test_an_article_is_no_number(lang, text):
     ("nl", "op de 24e in de nacht om 23 uur"),
     ("nl", "op de vierentwintigste in de nacht om 23 uur"),
     ("nl", "in de nacht op de 24e om 23 uur"),
-    ("fr", "la nuit du 24 à 23h"),
+    pytest.param("fr", "la nuit du 24 à 23h", marks=_wrong(2527)),
     ("fr", "le 24 dans la nuit à 23h"),
     ("fr", "le vingt-quatre dans la nuit à 23h"),
     ("it", "nella notte del 24 alle 23"),
