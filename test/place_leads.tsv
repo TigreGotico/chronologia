@@ -100,18 +100,37 @@ sk	vo	20	stretneme sa o 8 vo dvore dnes večer
 hr	kod	20	večera u 8 kod ane navečer
 hr	s	20	večera u 8 s anom navečer
 hr	u	20	vidimo se u 8 u kinu navečer
+hr	na trgu	20	vidimo se u 8 na trgu navečer
+hr	za dvoje	20	rezerviraj stol u 8 za dvoje navečer
+hr	za troje	20	rezerviraj stol u 8 za troje navečer
+hr	za četvero	20	rezerviraj stol u 8 za četvero navečer
+hr	za nas dvoje	20	rezerviraj stol u 8 za nas dvoje navečer
 sr	kod	20	večera u 8 kod ane uveče
 sr	s	20	večera u 8 s anom uveče
 sr	u	20	vidimo se u 8 u bioskopu uveče
 sr	код	20	вечера у 8 код ане увече
 sr	с	20	вечера у 8 с аном увече
 sr	у	20	видимо се у 8 у биоскопу увече
+sr	na trgu	20	vidimo se u 8 na trgu uveče
+sr	za dvoje	20	večera u 8 za dvoje uveče
+sr	на тргу	20	видимо се у 8 на тргу увече
+sr	за двоје	20	вечера у 8 за двоје увече
+sr	za troje	20	večera u 8 za troje uveče
+sr	za četvoro	20	večera u 8 za četvoro uveče
+sr	за троје	20	вечера у 8 за троје увече
+sr	за четворо	20	вечера у 8 за четворо увече
+sr	za nas dvoje	20	večera u 8 za nas dvoje uveče
+sr	за нас двоје	20	вечера у 8 за нас двоје увече
 sl	pri	20	večerja ob 8 pri ani zvečer
 sl	v	20	dobimo se ob 8 v kinu zvečer
 bg	в	20	ще се видим в 8 в киното тази вечер
 bg	във	20	ще се видим в 8 във варна тази вечер
 bg	при	20	вечеря в 8 при анна тази вечер
 bg	с	20	вечеря в 8 с анна тази вечер
+bg	за двама	20	запази маса в 8 за двама тази вечер
+bg	за трима	20	запази маса в 8 за трима тази вечер
+bg	за четирима	20	запази маса в 8 за четирима тази вечер
+bg	за нас двамата	20	запази маса в 8 за нас двамата тази вечер
 id	dengan	20	makan jam 8 dengan anna malam ini
 id	di	20	rapat jam 8 di kantor malam ini
 el	με	20	δείπνο στις 8 με την άννα το βράδυ

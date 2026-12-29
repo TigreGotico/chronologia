@@ -6144,7 +6144,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         # thing: "remind me at 9 to email the notes from this morning"
         behind = [t.text for t in tokens[clk.span[1]:start]]
         return (_opened_by(tokens, clk.span[0], spec.requests)
-                and bool(behind) and behind[0] == "to"
+                and bool(behind) and behind[0] in spec.request_openers
                 and (evening_or_night_word(
                         spec, dayparts[0][0].slots["DAYPART"].text)
                      or dayparts[0][1].value.end.replace(tzinfo=None)
@@ -6338,8 +6338,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             and (_hour_in_daypart(spec.dayparts[_word],
                                   _joined.value.start.hour)
                  or ends_named_day(spec, clocks[0][0], _joined, _word)
-                 or _place_phrases(tokens, clocks[0][0].span[1],
-                                   eff_dates[0][0].span[0], spec)
+                 or (_place_phrases(tokens, clocks[0][0].span[1],
+                                    eff_dates[0][0].span[0], spec)
+                     or _asked_for(clocks[0][0], eff_dates[0][0].span[0]))
                  and _holds(clocks[0][0], _joined, dayparts[0][0])))
     # The night word belongs to the clock: "um elf Uhr in der Nacht", or a night
     # with a day of its own right before the clock ("vannacht om 11 uur",
@@ -6682,14 +6683,21 @@ def _place_phrases(tokens, start, end, spec):
         return True
     if tokens[start - 1].text in spec.place_leads:
         start -= 1  # it "alle 7 al bar": the clock holds the "al"
+    # "za dvoje" is "za 2" in the tokens
+    said = [t.spelled or t.text for t in tokens[:end]]
     leads = [w.split() for w in sorted(spec.place_leads, key=len, reverse=True)]
-    size = _match_conn_at(tokens, start, leads)
+
+    def lead_at(i):
+        return next((len(p) for p in leads if said[i:i + len(p)] == p), 0)
+
+    size = lead_at(start)
     if not size:
         return False
-    i, words = start + size, 0
+    # a phrase of two words is whole: hr "na trgu", "za dvoje"
+    i, words = start + size, size - 1
     while i < end:
-        size = _match_conn_at(tokens, i, leads)
-        words = 0 if size else words + 1
+        size = lead_at(i)
+        words = size - 1 if size else words + 1
         if words > _PLACE_WORDS:
             return False
         i += size or 1

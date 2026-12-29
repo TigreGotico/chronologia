@@ -577,6 +577,8 @@ class LangSpec:
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
     requests: FrozenSet[str] = field(default_factory=frozenset)
+    # The word that opens the verb of a request behind its clock: "to", hr "da".
+    request_openers: FrozenSet[str] = field(default_factory=frozenset)
     # The requests whose clock no later part of the day changes ("wake me").
     alarm_requests: FrozenSet[str] = field(default_factory=frozenset)
     # Words behind that "to" that give the part of the day to a thing: "remind
