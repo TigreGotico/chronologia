@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.87.1a1](https://github.com/TigreGotico/chronologia/tree/0.87.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.87.0a1...0.87.1a1)
+
+**Merged pull requests:**
+
+- fix\(bg,ca,hr,oc,ro,sq\): a month name that is a function word needs a date beside it [\#2393](https://github.com/TigreGotico/chronologia/pull/2393) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.87.0a1](https://github.com/TigreGotico/chronologia/tree/0.87.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.5a1...0.87.0a1)
+
+**Merged pull requests:**
+
+- feat: spoken and written dates, times and lengths in Luxembourgish [\#2394](https://github.com/TigreGotico/chronologia/pull/2394) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.5a1](https://github.com/TigreGotico/chronologia/tree/0.86.5a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a2...0.86.5a1)
+
+**Merged pull requests:**
+
+- fix: a count behind it "a" or sq "në", or before "euro", is no hour [\#2390](https://github.com/TigreGotico/chronologia/pull/2390) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.4a2](https://github.com/TigreGotico/chronologia/tree/0.86.4a2) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a1...0.86.4a2)
+
+**Merged pull requests:**
+
+- docs\(cs\): cite the language handbook for the at forms that end in one [\#2389](https://github.com/TigreGotico/chronologia/pull/2389) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.4a1](https://github.com/TigreGotico/chronologia/tree/0.86.4a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.3a1...0.86.4a1)
+
+## [0.86.3a1](https://github.com/TigreGotico/chronologia/tree/0.86.3a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.2a1...0.86.3a1)
+
 ## [0.86.2a1](https://github.com/TigreGotico/chronologia/tree/0.86.2a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.1a1...0.86.2a1)
@@ -703,10 +743,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a2...0.78.6a3)
 
-**Merged pull requests:**
-
-- perf: read many clock ranges in a time that grows with the text [\#2101](https://github.com/TigreGotico/chronologia/pull/2101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.78.6a2](https://github.com/TigreGotico/chronologia/tree/0.78.6a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a1...0.78.6a2)
@@ -737,25 +773,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a4...0.78.5a1)
 
-**Merged pull requests:**
-
-- fix: read a range bound that takes a word from the other bound [\#2106](https://github.com/TigreGotico/chronologia/pull/2106) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.78.4a4](https://github.com/TigreGotico/chronologia/tree/0.78.4a4) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a3...0.78.4a4)
 
-**Merged pull requests:**
-
-- refactor: name each locale setting one time and remove code with no caller [\#2102](https://github.com/TigreGotico/chronologia/pull/2102) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.78.4a3](https://github.com/TigreGotico/chronologia/tree/0.78.4a3) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a2...0.78.4a3)
-
-**Merged pull requests:**
-
-- perf: run the matcher again only for a number left before "of" [\#2094](https://github.com/TigreGotico/chronologia/pull/2094) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.4a2](https://github.com/TigreGotico/chronologia/tree/0.78.4a2) (2026-12-26)
 

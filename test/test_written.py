@@ -374,13 +374,19 @@ def test_bosnian_has_written_forms():
     assert written_date("bs", **XMAS, width="long") == "24. decembar 2026."
 
 
+def test_luxembourgish_has_its_own_names():
+    assert written_date("lb", **XMAS, width="long") == "24. Dezember 2026"
+    assert written_date("lb", **XMAS) == "24.12.2026"
+    assert written_time("lb", 18, 30) == "18:30"
+
+
 @pytest.mark.xfail(strict=True, reason="#2043: sh reads the script of sr")
 @pytest.mark.parametrize("tag", ["sh", "hbs"])
 def test_serbo_croatian_has_latin_letters(tag):
     assert written_date(tag, **XMAS, width="long") == "24. decembar 2026."
 
 
-@pytest.mark.parametrize("tag", ["lb", "ltg", "gsw", "de-Cyrl"])
+@pytest.mark.parametrize("tag", ["ltg", "gsw", "de-Cyrl"])
 def test_no_data(tag):
     with pytest.raises(UnsupportedForm):
         written_time(tag, 9, 7)

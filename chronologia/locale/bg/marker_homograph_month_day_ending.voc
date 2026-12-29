@@ -1,0 +1,14 @@
+# The endings of a masculine ordinal behind digits and a hyphen, which make a day
+# number in front of a month of marker_homograph_month.voc: "24-ти май".
+# CLDR RBNF bg, %digits-ordinal-masculine:
+# "#,##0=-$(ordinal,one{ви}two{ри}few{ти}other{и})$".
+ви
+ри
+ти
+и
+# SILVER: the ending of "седми" and "осми" (7th, 8th).
+ми
+# The definite forms. Institute for Bulgarian Language, answers on numerals: "12-ия"
+# and "20-ият" are the right forms.
+ия
+ият

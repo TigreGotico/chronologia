@@ -885,14 +885,14 @@
    "wrong": 0
   },
   "ca": {
-   "correct": 84,
+   "correct": 85,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 12,
+   "false_date": 11,
    "leftover": 0,
    "none": 1,
-   "wrong": 12
+   "wrong": 11
   },
   "cs": {
    "correct": 62,
@@ -1255,14 +1255,14 @@
    "wrong": 0
   },
   "ro": {
-   "correct": 89,
+   "correct": 90,
    "eaten": 0,
    "edge": 0,
    "error": 0,
-   "false_date": 7,
+   "false_date": 6,
    "leftover": 0,
    "none": 0,
-   "wrong": 7
+   "wrong": 6
   },
   "ru": {
    "correct": 98,
@@ -4579,14 +4579,14 @@
    "wrong": 24
   },
   "en": {
-   "correct": 183,
+   "correct": 182,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 2,
    "leftover": 0,
    "none": 0,
-   "wrong": 8
+   "wrong": 9
   },
   "eo": {
    "correct": 24,

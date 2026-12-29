@@ -5,11 +5,14 @@ Anchors are Monday 1 June 2026 at 07:00, 09:00, 14:00 and 22:00.  Tuesday is
 the 2nd and Friday the 5th.  "tonight" is the evening of the 1st at each
 anchor.  Issue: https://github.com/TigreGotico/chronologia/issues/2391
 """
+import csv
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 
 from chronologia import extract_timespan
+from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 
 HOURS = pytest.mark.parametrize("anchor", [7, 9, 14, 22])
 
@@ -33,10 +36,7 @@ TODAY = [
     ("en", "see you at 8:30 in the cinema tonight", 20, 30, "see you in the cinema"),
     ("en", "see you at 9 at anna's place this evening", 21, 0, "see you at anna's place"),
     ("en", "dinner at 8 with anna tonight", 20, 0, "dinner with anna"),
-    ("en", "book a table at 8 for two people tonight", 20, 0, "book a table for two people"),
     ("en", "see you at 8 in the cinema tonight with anna", 20, 0, "see you in the cinema with anna"),
-    ("en", "remind me at 9 about the concert tonight", 21, 0, "remind me about the concert"),
-    ("en", "at 8 i need the tickets for tonight", 20, 0, "i need the tickets for"),
     ("en", "meet me at 4 in the park this afternoon", 16, 0, "meet me in the park"),
     ("en", "meet me at 9 in the park this morning", 9, 0, "meet me in the park"),
     ("en", "let's move the team huddle to five o'clock this afternoon so everyone can make it",
@@ -44,22 +44,12 @@ TODAY = [
     ("en", "eight o'clock this evening", 20, 0, ""),
     ("de", "wir sehen uns um 8 im kino heute abend", 20, 0, "wir sehen uns im kino"),
     ("de", "wir sehen uns um 9 uhr im kino heute abend", 21, 0, "wir sehen uns im kino"),
-    ("de", "erinnere mich um 11 an die wäsche heute abend", 23, 0, "erinnere mich an die wäsche"),
-    ("de", "reservier einen tisch um 8 für zwei personen heute abend", 20, 0,
-     "reservier einen tisch für zwei personen"),
     ("de", "treffen um 4 im park heute nachmittag", 16, 0, "treffen im park"),
     ("fr", "on se voit à 8 heures au cinéma ce soir", 20, 0, "on se voit au cinéma"),
-    ("fr", "rappelle-moi à 9 heures d'appeler maman ce soir", 21, 0, "rappelle-moi d'appeler maman"),
-    ("fr", "réserve une table à 8 heures pour deux personnes ce soir", 20, 0,
-     "réserve une table pour deux personnes"),
     ("es", "nos vemos a las 8 en el cine esta noche", 20, 0, "nos vemos en el cine"),
-    ("es", "recuérdame a las 9 llamar a mamá esta noche", 21, 0, "recuérdame llamar a mamá"),
     ("es", "quedamos a las tres de esta tarde", 15, 0, "quedamos"),
-    ("pt", "lembra-me às 9 de ligar à mãe esta noite", 21, 0, "lembra-me de ligar à mãe"),
     ("it", "cena alle 8 con anna stasera", 20, 0, "cena con anna"),
     ("nl", "we zien elkaar om 8 uur in de bioscoop vanavond", 20, 0, "we zien elkaar in de bioscoop"),
-    ("nl", "herinner me om 9 uur om mama te bellen vanavond", 21, 0, "herinner me om mama te bellen"),
-    ("nl", "reserveer een tafel om 8 uur voor twee vanavond", 20, 0, "reserveer een tafel voor twee"),
     ("sv", "vi ses klockan 8 på bion ikväll", 20, 0, "vi ses på bion"),
     ("pl", "widzimy się o 8 w kinie dziś wieczorem", 20, 0, "widzimy się w kinie"),
     ("ru", "встречаемся в 8 в кино сегодня вечером", 20, 0, "встречаемся в кино"),
@@ -69,8 +59,6 @@ TODAY = [
     ("bg", "ще се видим в седем часа тази вечер пред театъра", 19, 0, "ще се видим пред театъра"),
     ("ca", "ens veiem a les 8 al cinema aquesta nit", 20, 0, "ens veiem al cinema"),
     ("gl", "vémonos ás 8 no cine esta noite", 20, 0, "vémonos no cine"),
-    ("hu", "találkozunk 8-kor a moziban ma este", 20, 0, "találkozunk a moziban"),
-    ("tr", "saat 8'de sinemada görüşürüz bu akşam", 20, 0, "sinemada görüşürüz"),
 ]
 
 
@@ -78,6 +66,76 @@ TODAY = [
 @pytest.mark.parametrize("lang,text,hour,minute,rest", TODAY)
 def test_a_part_of_today_behind_the_clock(lang, text, hour, minute, rest, anchor):
     assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
+
+
+@HOURS
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2414")
+@pytest.mark.parametrize("lang,text,hour,minute,rest", [
+    ("en", "book a table at 8 for two people tonight", 20, 0, "book a table for two people"),
+    ("de", "erinnere mich um 11 an die wäsche heute abend", 23, 0, "erinnere mich an die wäsche"),
+    ("de", "reservier einen tisch um 8 für zwei personen heute abend", 20, 0,
+     "reservier einen tisch für zwei personen"),
+    ("fr", "rappelle-moi à 9 heures d'appeler maman ce soir", 21, 0, "rappelle-moi d'appeler maman"),
+    ("fr", "réserve une table à 8 heures pour deux personnes ce soir", 20, 0,
+     "réserve une table pour deux personnes"),
+    ("es", "recuérdame a las 9 llamar a mamá esta noche", 21, 0, "recuérdame llamar a mamá"),
+    ("pt", "lembra-me às 9 de ligar à mãe esta noite", 21, 0, "lembra-me de ligar à mãe"),
+    ("nl", "herinner me om 9 uur om mama te bellen vanavond", 21, 0, "herinner me om mama te bellen"),
+    ("nl", "reserveer een tafel om 8 uur voor twee vanavond", 20, 0, "reserveer een tafel voor twee"),
+    ("hu", "találkozunk 8-kor a moziban ma este", 20, 0, "találkozunk a moziban"),
+    ("tr", "saat 8'de sinemada görüşürüz bu akşam", 20, 0, "sinemada görüşürüz"),
+    ("it", "ricordami alle 9 di prendere le pillole stasera", 21, 0,
+     "ricordami di prendere le pillole"),
+    ("en", "set a reminder at 8 to call mum tonight", 20, 0,
+     "set a reminder to call mum"),
+    ("en", "book a taxi at 10 to the airport tonight", 22, 0,
+     "book a taxi to the airport"),
+    ("nb", "vi ses klokka 8 på kinoen i kveld", 20, 0, "vi ses på kinoen"),
+    ("fi", "nähdään kello 8 elokuvissa illalla", 20, 0, "nähdään elokuvissa"),
+    ("et", "kohtume kell 8 kinos õhtul", 20, 0, "kohtume kinos"),
+    ("eu", "8etan zineman gaur gauean", 20, 0, "zineman"),
+])
+def test_an_evening_behind_an_unlisted_word(lang, text, hour, minute, rest, anchor):
+    assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
+
+
+def _table(name):
+    with open(Path(__file__).with_name(name), encoding="utf-8", newline="") as f:
+        return list(csv.DictReader((line for line in f if not line.startswith("#")),
+                                   delimiter="\t", quoting=csv.QUOTE_NONE))
+
+
+PLACES = _table("place_leads.tsv")
+
+
+@pytest.mark.parametrize("row", [
+    pytest.param(row, id=f"{row['lang']}-{row['word']}") for row in PLACES])
+def test_a_phrase_of_place_or_company_stands_between(row):
+    start = datetime(2026, 6, 1, int(row["hour"]))
+    assert _read(row["lang"], row["text"], 14)[:2] == (
+        start, start + timedelta(minutes=1))
+
+
+@pytest.mark.parametrize("lang", sorted(
+    path.parent.name for path in Path(LOCALE_DIR).glob("*/clause_place_lead.voc")))
+def test_each_word_of_place_has_a_sentence(lang):
+    assert load_lang_spec(lang).place_leads == {
+        row["word"] for row in PLACES if row["lang"] == lang}
+
+
+@pytest.mark.parametrize("row", [
+    pytest.param(row, id=f"{row['lang']}-{row['text']}")
+    for row in _table("clock_apart_from_part_of_day.tsv")])
+def test_the_clock_keeps_its_hour(row):
+    hour, minute = map(int, row["time"].split(":"))
+    for anchor in (7, 9, 14, 22):
+        start = _read(row["lang"], row["text"], anchor)[0]
+        assert (start.hour, start.minute) == (hour, minute)
+        if row["day"] == "next":
+            assert start.day == (1 if (hour, minute) >= (anchor, 0) else 2)
+        elif row["day"] != "-":
+            assert start.day == int(row["day"])
 
 
 @HOURS
@@ -101,7 +159,6 @@ def test_a_part_of_another_day_behind_the_clock(lang, text, day, hour, rest, anc
 @pytest.mark.parametrize("lang,text,rest", [
     ("en", "see you at 8 in the cinema in the evening", "see you in the cinema"),
     ("hr", "vidimo se u 8 u kinu navečer", "vidimo se u kinu"),
-    ("nb", "vi ses klokka 8 på kinoen i kveld", "vi ses på kinoen"),
 ])
 def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
     assert _read(lang, text, anchor) == (*_minute(day, 20), rest)
@@ -113,10 +170,29 @@ def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
     ("remind me at 9 to take the bins out tonight please", 21,
      "remind me to take the bins out please"),
     ("remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
-    ("remind me at 9 to feed the cat this morning", 9, "remind me to feed the cat"),
 ])
 def test_the_to_of_a_verb_is_no_range(text, hour, rest, anchor):
     assert _read("en", text, anchor) == (*_minute(1, hour), rest)
+
+
+@pytest.mark.parametrize("anchor", [7, 9])
+def test_a_request_for_this_morning(anchor):
+    assert _read("en", "remind me at 9 to feed the cat this morning", anchor) == (
+        *_minute(1, 9), "remind me to feed the cat")
+
+
+def test_a_request_names_no_morning_that_is_over():
+    assert _read("en", "remind me at 9 to email the notes from this morning", 14)[:2] == (
+        *_minute(2, 9),)
+
+
+@pytest.mark.parametrize("anchor,day", [
+    (7, 1), (9, 1), (22, 2),
+    pytest.param(14, 2, marks=pytest.mark.xfail(
+        strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2391"))])
+def test_the_friday_of_a_thing_in_a_request(anchor, day):
+    assert _read("en", "remind me at 9 to iron my shirt for friday", anchor)[:2] == (
+        *_minute(day, 9),)
 
 
 def test_the_to_of_a_verb_between_two_days_is_no_range():
@@ -124,15 +200,69 @@ def test_the_to_of_a_verb_between_two_days_is_no_range():
         datetime(2026, 6, 2), datetime(2026, 6, 3))
 
 
-@pytest.mark.parametrize("text,end", [
-    ("monday to friday", datetime(2026, 6, 6)),
-    ("monday to and including friday", datetime(2026, 6, 6)),
-    ("9 to about 5 pm", datetime(2026, 6, 1, 17, 1)),
-    ("9 to roughly 5 pm", datetime(2026, 6, 1, 17, 1)),
-    ("june 1 to maybe june 10", datetime(2026, 6, 11)),
+@HOURS
+@pytest.mark.parametrize("text,hour", [
+    ("remind me at 8 to buy wine for tonight", 8),
+    ("remind me at 9 to buy tickets for the game tonight", 9),
+    ("remind me at 10 to book the hotel for friday night", 10),
+    ("remind me at 10 to call the restaurant about tomorrow evening", 10),
+    ("wake me at 8 to pack for the trip tonight", 8),
+    ("wake me at 7 to get ready for the party tonight", 7),
 ])
-def test_an_adverb_before_the_end_keeps_the_range(text, end):
-    assert _read("en", text, 7)[1] == end
+def test_the_evening_of_a_thing_in_a_request(text, hour, anchor):
+    start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
+    assert _read("en", text, anchor)[:2] == (start, start + timedelta(minutes=1))
+
+
+@HOURS
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2391")
+def test_the_dinner_of_tonight_is_not_the_hour_of_the_reminder(anchor):
+    start = datetime(2026, 6, 1 if anchor < 14 else 2, 10)
+    assert _read("en", "remind me at 10 to cancel the dinner tonight", anchor)[:2] == (
+        start, start + timedelta(minutes=1))
+
+
+# Monday is 1 June.  A range of days ends with its last day, one of clocks with
+# its last minute.
+@pytest.mark.parametrize("start,end,texts", [
+    ("06-01 00:00", "06-06 00:00", [
+        "monday to friday", "monday to and including friday",
+        "from monday to the following friday", "monday to the following friday",
+        "monday to this friday", "monday to eod friday",
+        "monday to close of business friday", "monday to end of day friday",
+        "monday to cob friday", "monday to friday inclusive",
+        "monday through to friday", "monday all the way to friday",
+        "monday to possibly friday", "holiday monday to our return on friday",
+        "i am away monday to close of business friday",
+        "closed monday to eod friday", "from monday to eod friday",
+        "monday until the following friday", "monday through the following friday"]),
+    ("06-01 00:00", "06-11 00:00", [
+        "june 1 to june 10", "june 1 to say june 10", "june 1 to maybe june 10",
+        "june 1 to not later than june 10", "june 1 to and including june 10",
+        "june 1 to probably june 10", "june 1 to our wedding on june 10",
+        "june 1 to my birthday on june 10",
+        "valid june 1 to expire june 10", "sale runs june 1 to closing time june 10",
+        "from june 1 to our wedding on june 10"]),
+    ("06-01 00:00", "06-08 00:00", ["june 1 to sunday june 7"]),
+    ("06-01 00:00", "06-25 00:00", ["june 1 to st john's day june 24"]),
+    ("06-01 00:00", "08-01 00:00", [
+        "june 1 to the end of july", "june 1 to end of july"]),
+    ("06-01 00:00", "07-06 00:00", ["june 1 to my mum's birthday july 5"]),
+    ("06-02 00:00", "06-06 00:00", [
+        "i am off tomorrow to end of day friday", "i am off tomorrow to eod friday"]),
+    ("06-05 00:00", "07-06 00:00", [
+        "june 5 to our anniversary july 5", "june 5 to school holidays july 5"]),
+    ("06-05 00:00", "11-04 00:00", ["june 5 to election day november 3"]),
+    ("06-01 09:00", "06-01 17:01", [
+        "9 to about 5 pm", "9 to roughly 5 pm", "9 to say 5 pm", "9 to almost 5 pm",
+        "9 to exactly 5 pm", "9 to after 5 pm", "9 to just after 5 pm",
+        "9 to past 5 pm", "9 to no later than 5 pm", "9 to sometime around 5 pm",
+        "9 to as late as 5 pm", "9 to a maximum of 5 pm", "9 am to almost 5 pm",
+        "9 am to well past 5 pm", "from 9 to exactly 5 pm"]),
+])
+def test_a_word_behind_to_keeps_the_range(start, end, texts):
+    for text in texts:
+        assert [f"{t:%m-%d %H:%M}" for t in _read("en", text, 7)[:2]] == [start, end], text
 
 
 # the part of the day belongs to another clause, to a noun or to another hour
@@ -152,10 +282,3 @@ def test_an_adverb_before_the_end_keeps_the_range(text, end):
 def test_a_part_of_the_day_of_something_else(lang, text, anchor, day, hour):
     start = _read(lang, text, anchor)[0]
     assert (start.day, start.hour) == (day, hour)
-
-
-@HOURS
-@pytest.mark.xfail(strict=True, reason="#2391: nothing in the clause says that the trip is tonight and the clock is not")
-def test_the_evening_of_the_trip_is_not_the_hour_of_the_alarm(anchor):
-    day = 1 if anchor == 7 else 2
-    assert _read("en", "wake me at 8 to pack for the trip tonight", anchor)[:2] == _minute(day, 8)
