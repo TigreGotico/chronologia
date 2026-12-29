@@ -235,16 +235,23 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
     return run
 
 
+# "каждый вечер", "co wieczór": the range reader does not join the noun
+_EVENING_NOUNS = frozenset({"вечер", "wieczór"})
+
+
 def _behind_other_words(tokens: Tuple[Token, ...], at: int,
                         parts: Collection[str]) -> bool:
     """Whether a part of the day stands in the clause of ``at`` and not right
     before it.  The range reader does not join the two, so a bound at ``at``
-    is a morning: "сегодня вечером встреча | с половины восьмого"."""
+    is a morning: "сегодня вечером встреча | с половины восьмого".  A comma
+    directly before ``at`` does not end the clause."""
     clause = []
-    while at and not tokens[at].break_before:
+    while at and not (tokens[at].break_before
+                      and (clause or tokens[at].sentence_break_before)):
         at -= 1
         clause.append(tokens[at].text)
-    return any(word in parts for word in clause[1:]) and clause[0] not in parts
+    return (any(word in parts or word in _EVENING_NOUNS for word in clause)
+            and clause[0] not in parts)
 
 
 # -- Russian ---------------------------------------------------------------
@@ -265,8 +272,7 @@ _RU_HALF_CASES = {("на", "половину"), ("до", "половины"), ("
                   ("от", "половины"), ("после", "половины"),
                   ("около", "половины")}
 _RU_BOUNDS = frozenset({"с", "от", "до"})
-# "каждый вечер" has the nominative
-_RU_AFTER_NOON = locale_words("ru", "daypart_den_", "daypart_vecher_") | {"вечер"}
+_RU_AFTER_NOON = locale_words("ru", "daypart_den_", "daypart_vecher_")
 
 
 def ru_half_in_case(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
