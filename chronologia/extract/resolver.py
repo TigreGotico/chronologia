@@ -1836,6 +1836,9 @@ class Resolver:
             # already identifies them.
             y = (_pivot_two_digit_year(year_tok, anchor.year)
                  if year_tok is not None else anchor.year)
+            rel_tok = match.slots.get("REL_MARKER")
+            if rel_tok is not None:
+                y += self.spec.rel_markers[rel_tok.text]
             if n == 1:
                 span = DateSpan(AstroDate(y, 1, 1), AstroDate(y, 7, 1))
             else:

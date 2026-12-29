@@ -149,7 +149,7 @@ SPANS = [
     ("de", "heute Nacht um 9 Uhr", at(27, 21), at(27, 21, 1), None),
     ("de", "um 9 Uhr heute Nacht", at(27, 21), at(27, 21, 1), OPEN),
     ("fr", "cette nuit à 11 heures", at(27, 23), at(27, 23, 1), None),
-    ("fr", "à 11 heures cette nuit", at(27, 23), at(27, 23, 1), OPEN),
+    ("fr", "à 11 heures cette nuit", at(27, 23), at(27, 23, 1), None),
     ("en", "tonight from 11 to 2", at(27, 23), at(28, 2, 1), None),
     ("de", "heute Nacht von 11 bis 2 Uhr", at(27, 23), at(28, 2, 1), OPEN),
     ("nl", "vannacht van 11 tot 2", at(27, 23), at(28, 2, 1), OPEN),

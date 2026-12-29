@@ -78,7 +78,7 @@ def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
 
 def ranks_day(token: Token, spec: LangSpec) -> bool:
     """Whether a number is the rank of a day, "третьего", and not an hour."""
-    # numtag does not mark be "трэцяга" as an ordinal
+    # uk "двадцяти восьми" leaves the word "восьми" after the 20
     return ((token.ordinal or token.spelled.lower() in spec.unread_days)
             and not is_ordinal_hour(token, spec))
 
@@ -1579,11 +1579,13 @@ class ConstructionMatcher:
                     if (name == "scoped_ordinal" and start > 0
                             and tokens[start - 1].text in self.spec.rel_markers):
                         continue
-                    # be "3 дня" is 15:00, and "трэцяга дня" the third day
+                    # be "3 дня" and "трэцяй дня" are 15:00, and "трэцяга дня"
+                    # the third day
                     if (name == "scoped_ordinal" and "SCOPE_UNIT" in slots
                             and self.spec.counted_meridiems
                             and slots["SCOPE_UNIT"].text in self.spec.meridiems
-                            and not slots["ORD"].ordinal):
+                            and (not slots["ORD"].ordinal
+                                 or is_ordinal_hour(slots["ORD"], self.spec))):
                         continue
                     # "június 5-én, pénteken" is a date and its weekday; "június
                     # első péntekje" counts Fridays.  The number is the day after a

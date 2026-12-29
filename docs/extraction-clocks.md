@@ -27,6 +27,14 @@ Dutch "om 8:00 's ochtends" is 08:00 and "om 8:00 's avonds" is 20:00. Only a cl
 
 A part of the day after a digit clock joins the clock as it joins a spoken hour: Spanish "a las 6:30 de la tarde" said at 13:04 is 18:30. "a las 6:30 de la mañana" is 06:30 the next day. This holds for `extract_timespan`, `extract_timespans` and the top `extract_candidates` reading, in every language whose vocabulary has meridiem words (`clock_meridiem_*.voc`). The locales `bn`, `eo`, `ja`, `ka`, `lv`, `mwl`, `sw`, `ta`, `th` and `zh` ship none. A recurrence pin names an hour of the day, so `extract_recurrence("daily at 7")` stays `BYHOUR=7`.
 
+A part of the day further on in the clause joins the clock too: "see you at 8 in the cinema tonight" is 20:00 today, and "we meet at 9 in the pub on friday evening" is 21:00 on Friday. The clock needs its own mark, such as "at" or "o'clock", and no am/pm word, and the part of the day must hold the hour. One phrase of place or company may stand between the two, and nothing else: a word of `clause_place_lead.voc` ("in", "at", "with"), at most one article or possessive of `clause_determiner.voc`, and one word. The part of the day stands directly behind that word and closes the clause. A pronoun or a name with 's is a whole phrase, so "at 9 with her except tonight" and "at 9 at anna's place tonight" stay 09:00. The part of the day has no "of" of its own: Spanish "a las 9 en vez de la noche" stays 09:00. In every other case the clock keeps its hour: "at 9 with anna about tonight", "at 8 at the park hotel in york tonight" and "at 8 in the park tonight please" are the next 09:00 and 08:00. The shape does not see what the word means, so "the bill is at 8 in total tonight" is 20:00.
+
+In Turkish, Hungarian and Korean a word behind the evening can mean "except" or "instead of": "saat 9'da bu akşam hariç". So an evening behind such a clock does not join, and "saat 9'da bu akşam" is 09:00 ([#2186](https://github.com/TigreGotico/chronologia/issues/2186)).
+
+In English the verb of a request may stand there too: "remind me at 8 to call mum tonight" is 20:00. The hour is a number from 1 to 11, or a written clock in that half of the day. "to" stands right behind it, and "tonight" or "this evening" closes the clause. The sentence has no other day, clock or length. "for", "about" and "of" keep the hour: "remind me at 8 to buy wine for tonight" is 08:00. Noon and midnight never join.
+
+A request does not tell the evening of the reminder from the evening of the thing. "remind me at 10 to cancel the dinner tonight" and "remind me at 9 to buy tickets to the game tonight" are 22:00 and 21:00 ([#2391](https://github.com/TigreGotico/chronologia/issues/2391)). Requests in other languages, and places with a case ending, keep the hour as said ([#2414](https://github.com/TigreGotico/chronologia/issues/2414)).
+
 ```python
 from datetime import datetime
 from chronologia import extract_timespan
