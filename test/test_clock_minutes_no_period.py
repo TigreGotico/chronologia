@@ -416,10 +416,14 @@ def test_hours_after_the_end_of_a_day():
         datetime(2017, 7, 4, 2), "")
 
 
-@pytest.mark.xfail(strict=True, reason="#2057: a part of the day before a "
-                                       "range does not reach its hours")
+OPEN_2057 = pytest.mark.xfail(strict=True, reason="#2057: a part of the day before "
+                                                  "a range does not reach its hours")
+
+
 @pytest.mark.parametrize("text,day,hour", [
-    ("tonight", 27, 23), ("tonight", 27, 24), ("friday evening", 30, 23)])
+    pytest.param("tonight", 27, 23, marks=OPEN_2057),
+    pytest.param("tonight", 27, 24, marks=OPEN_2057),
+    ("friday evening", 30, 23)])
 def test_part_of_the_day_before_a_range_2057(text, day, hour):
     span = extract_timespan(f"{text} from 8 to {hour}:00", "en",
                             AFTERNOON).span
