@@ -53,6 +53,19 @@ COUNTS = [
     ("ar", "مدينة بها 1000 شخص", "غدا"),
     ("en", "1900 or 2000 people", "tomorrow"),
     ("de", "1900 oder 2000 Einwohner", "morgen"),
+    ("it", "1500 o 2000 persone", "domani"),
+    ("ar", "1500 أو 2000 شخص", "غدا"),
+    ("ast", "1500 o 2000 persones", "mañana"),
+    ("pt", "1500 ou 2000 pessoas", "amanhã"),
+    ("nl", "1500 of 2000 mensen", "morgen"),
+    ("sv", "1500 eller 2000 personer", "imorgon"),
+    ("pl", "1500 lub 2000 osób", "jutro"),
+    ("ru", "1500 или 2000 человек", "завтра"),
+    ("be", "1500 або 2000 жыхароў", "заўтра"),
+    ("sl", "1500 ali 2000 oseb", "jutri"),
+    ("mk", "1500 или 2000 луѓе", "утре"),
+    ("en", "circa 2000 people", "tomorrow"),
+    ("fr", "dès 1000 personnes", "demain"),
     ("en", "1900/2000 people", "tomorrow"),
     ("en", "1000-2000 people", "tomorrow"),
     ("en", "1000\u20132000 people", "tomorrow"),
@@ -91,10 +104,7 @@ YEARS = [
     ("en", "prior to 1900 people used horses", 1900, 1901,
      "prior to people used horses"),
     ("en", "throughout 2000 people left", 2000, 2001, "throughout people left"),
-    ("en", "circa 1900 people used horses", 1900, 1901,
-     "circa people used horses"),
     ("fr", "vers 1900 personnes", 1900, 1901, "vers personnes"),
-    ("fr", "dès 2000 personnes", 2000, 2001, "dès personnes"),
     ("uk", "наприкінці 2000 студентів", 2000, 2001, "наприкінці студентів"),
     ("mk", "на почетокот на 1900 луѓе", 1900, 1901, "на почетокот на луѓе"),
 ]
@@ -211,3 +221,15 @@ def test_a_complete_clock_before_a_listed_noun_stays(lang, text, hour, left,
     found = extract_timespan(text, lang, anchor)
     assert found.span.start.datetime() == datetime(2026, 6, 2, hour)
     assert found.remainder == left
+
+
+@pytest.mark.parametrize("anchor", ANCHORS)
+@pytest.mark.parametrize("lang, text", [
+    ("de", "bis zu 2000 Menschen morgen"), ("de", "bis zu 50 Menschen morgen"),
+    ("uk", "до 2000 людей завтра"), ("uk", "до 50 людей завтра"),
+])
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#2500: \"up to\" before a count reads as \"until\"")
+def test_up_to_a_count_is_no_end_of_a_range(lang, text, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert days(got.span) == (date(2026, 6, 2), date(2026, 6, 3))
