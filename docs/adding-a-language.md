@@ -334,7 +334,7 @@ When the other word also stands behind a preposition's place, as Romanian "mai"
 | `marker_homograph_month_day_ending.voc` | the endings of an ordinal behind a hyphen that make a day number of the digits: Bulgarian `ти` in `24-ти май` |
 | `marker_homograph_month_rank.voc` | the articles in front of an ordinal, and the ordinals without one, that make it the other word in front of a further word: Romanian `al` in `al 2-lea mai mare` (the second largest) |
 | `marker_homograph_month_count.voc` | words in front of a number that do the same: Romanian `cele` in `cele 3 mai mari orașe` (the three largest cities) |
-| `marker_month_or.voc` | the word for "or" between two months or two counts: Romanian `sau` in `aprilie sau mai`, Italian `o` in `1500 o 2000 persone` |
+| `marker_month_or.voc` | the word for "or" between two months or two counts: Romanian `sau` in `aprilie sau mai`, Italian `o` in `1500 o 2000 persone`. be, pl, ru and sl have no such file: there an ordinal before a word of a `.voc` file becomes a number, and a title such as `первый или второй том` loses its word |
 | `marker_homograph_month_cue.voc` | words that make it the month when they stand right before it, and are in no other file: Danish `senest` in `senest maj` (May at the latest). With a capital the word stays a name: "det handler omkring Maj" |
 | `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best) |
 
