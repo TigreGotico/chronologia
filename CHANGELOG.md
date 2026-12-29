@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.91.1a1](https://github.com/TigreGotico/chronologia/tree/0.91.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.91.0a1...0.91.1a1)
+
+**Merged pull requests:**
+
+- fix: read Romanian "întâi mai" as 1 May [\#2439](https://github.com/TigreGotico/chronologia/pull/2439) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.91.0a1](https://github.com/TigreGotico/chronologia/tree/0.91.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.90.1a1...0.91.0a1)
@@ -7,7 +15,6 @@
 **Merged pull requests:**
 
 - feat: read a clock in the time of a city in hr, sr, bg and cs [\#2440](https://github.com/TigreGotico/chronologia/pull/2440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: read Romanian "întâi mai" as 1 May [\#2439](https://github.com/TigreGotico/chronologia/pull/2439) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.90.1a1](https://github.com/TigreGotico/chronologia/tree/0.90.1a1) (2026-12-29)
 
