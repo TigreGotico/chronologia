@@ -224,6 +224,18 @@ def test_the_month_with_another_word_for_in(lang, text):
     assert rule(text, lang) == (MONDAY, "")
 
 
+@pytest.mark.parametrize("lang, text, expected, rest", [
+    # one day of the year; "a las 7 de agosto" is an hour, "a 6 de janeiro" is a date
+    ("en", "every day on the 4th in july", "DAILY", "on the 4th in july"),
+    ("es", "cada mañana del 6 de enero a las 8",
+     "YEARLY;BYMONTH=1;BYMONTHDAY=6;BYHOUR=8", ""),
+    ("es", "cada mañana a las 7 de agosto", "DAILY;BYMONTH=8;BYHOUR=7", ""),
+    ("pt", "todas as manhãs a 6 de janeiro", "YEARLY;BYMONTH=1;BYMONTHDAY=6", ""),
+])
+def test_a_number_before_the_month(lang, text, expected, rest):
+    assert rule(text, lang) == (expected, rest)
+
+
 @pytest.mark.xfail(strict=True, reason="#2457: a night at 22 o'clock gives no rule")
 @pytest.mark.parametrize("lang, text", [
     ("de", "jede Nacht um 22 Uhr im Juni"),

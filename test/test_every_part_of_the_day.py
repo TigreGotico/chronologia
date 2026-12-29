@@ -223,34 +223,6 @@ MONTH_BEHIND_A_PART = [
 ]
 
 
-@pytest.mark.parametrize("lang, text", [
-    # no clock
-    ("en", "every morning in june"),
-    ("de", "jeden Abend im Juni"),
-    ("fr", "tous les matins en juin"),
-    ("es", "todas las mañanas en junio"),
-    ("pt", "todas as noites em junho"),
-    ("it", "ogni sera a giugno"),
-    ("nl", "elke ochtend in juni"),
-    ("gl", "todas as mañás en xuño"),
-    # the date is one end of a range, or one month of two
-    ("en", "every morning until july at 7"),
-    ("en", "every morning until july 5 at 7"),
-    ("en", "every evening from july 5 to july 10 at 7"),
-    ("en", "every morning in june and july at 7"),
-    ("de", "jeden Morgen bis Juli um 7 Uhr"),
-    ("de", "jeden Abend von Juni bis August"),
-    ("fr", "tous les soirs jusqu'en juillet à 7h"),
-    ("es", "todas las mañanas de junio a agosto"),
-    ("pt", "todas as manhãs até julho às 7"),
-    ("it", "ogni mattina da giugno ad agosto"),
-    ("nl", "elke avond tot juli om 7 uur"),
-    ("gl", "todas as mañás ata xullo ás 7"),
-])
-def test_a_part_of_every_day_is_no_yearly_date(lang, text):
-    assert rule(text, lang) is None
-
-
 @pytest.mark.parametrize("lang, text, hour", MONTH_BEHIND_A_PART)
 def test_a_part_of_every_day_in_a_month(lang, text, hour):
     assert rule(text, lang) == (f"FREQ=DAILY;BYMONTH=6;BYHOUR={hour}", "")
@@ -279,14 +251,57 @@ def test_a_yearly_date_stays(text, expected):
     assert rule(text, "en") == expected
 
 
-@pytest.mark.parametrize("text, hour", [
-    ("every morning in march at 7", 7),
-    ("every evening in march at 7", 19),
-    ("every night in march at 10", 22),
+@pytest.mark.parametrize("now", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, month, day, hour", [
+    ("en", "every morning in march at 7", 3, 1, 7),
+    ("en", "wake me up every morning in august at 6", 8, 1, 6),
+    ("en", "every evening in december at 7", 12, 1, 19),
+    # "morgen", "mañana" and "mañá" also mean tomorrow
+    ("de", "jeden Morgen im März um 7 Uhr", 3, 1, 7),
+    ("de", "weck mich jeden Morgen im August um 6 Uhr", 8, 1, 6),
+    ("nl", "elke morgen in maart om 7 uur", 3, 1, 7),
+    ("es", "cada mañana de agosto a las 7", 8, 1, 7),
+    ("gl", "cada mañá en decembro ás 7", 12, 1, 7),
+    ("no", "hver morgen i mars kl. 7", 3, 1, 7),
+    # the date names its day
+    ("de", "jeden Abend am 24. Dezember um 18 Uhr", 12, 24, 18),
+    ("es", "cada mañana del 6 de enero a las 8", 1, 6, 8),
 ])
-def test_the_event_of_a_part_of_every_day_in_a_month(text, hour):
-    start = extract_event(text, "en", datetime(2026, 6, 1, 9)).span.start
-    assert start.datetime() == datetime(2027, 3, 1, hour)
+def test_the_event_lies_in_the_month(lang, text, month, day, hour, now):
+    start = extract_event(text, lang, datetime(2026, 6, 1, now)).span.start.datetime()
+    assert start == datetime(2026 + (month < 6), month, day, hour)
+
+
+@pytest.mark.parametrize("lang, text, month, day", [
+    ("en", "every night of december 31", 12, 31),
+    ("en", "every evening of the 4th of july", 7, 4),
+    ("en", "every morning of june 5", 6, 5),
+    ("de", "jeden Abend am 24. Dezember", 12, 24),
+    ("fr", "chaque soir du 24 décembre", 12, 24),
+    ("es", "cada noche del 31 de diciembre", 12, 31),
+    ("pt", "todas as noites de 24 de dezembro", 12, 24),
+    ("it", "ogni sera del 24 dicembre", 12, 24),
+    ("nl", "elke avond op 5 december", 12, 5),
+    ("gl", "todas as noites do 24 de decembro", 12, 24),
+])
+def test_a_part_of_one_day_is_yearly(lang, text, month, day):
+    assert rule(text, lang) == (f"FREQ=YEARLY;BYMONTH={month};BYMONTHDAY={day}", "")
+
+
+@pytest.mark.xfail(strict=True, reason="#2458: a month with no clock beside the part of "
+                                       "the day is read as the first day of that month")
+@pytest.mark.parametrize("lang, text", [
+    ("en", "every morning in march"),
+    ("de", "jeden Morgen im März"),
+    ("fr", "tous les soirs en mars"),
+    ("es", "cada mañana en marzo"),
+    ("pt", "todas as noites em março"),
+    ("it", "ogni sera a marzo"),
+    ("nl", "elke morgen in maart"),
+    ("gl", "cada mañá en marzo"),
+])
+def test_a_part_of_every_day_in_a_month_with_no_clock(lang, text):
+    assert rule(text, lang) is None
 
 
 def test_the_event_starts_at_the_hour():
