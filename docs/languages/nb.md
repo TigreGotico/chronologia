@@ -52,7 +52,7 @@ The numeral `to` is a homograph of the English default range connector `to`, whi
 
 The file `clock_meridiem_pm.voc` lists `ettermiddagen`, `ettermiddag`, `kvelden` and `kveld`. Each comes from a Bokmålsordboka example such as "klokka sju om morgenen" or "klokka ni om kvelden". The bare `morgen` stays out of both lists because it also names tomorrow. The clock orders take `om` or `i` between the hour and the word.
 
-A fraction or a minute count before the hour takes the same words. The phrase `halv åtte om kvelden` reads 19:30, `kvart over tre om ettermiddagen` 15:15 and `halv sju om morgenen` 06:30. The night word is a band: `klokka elleve om natta` reads 23:00.
+A fraction or a minute count before the hour takes the same words. The phrase `halv åtte om kvelden` reads 19:30, `kvart over tre om ettermiddagen` 15:15 and `halv sju om morgenen` 06:30. The night word is a band: `klokka elleve om natta` reads 23:00. Twelve `om formiddagen` is noon: `kvart over tolv om formiddagen` reads 12:15.
 
 **Day parts** take their band boundaries from the Unicode CLDR 47 day-period chart. The chart's Bokmål rows carry the period codes with no example words at all (every `nb` cell reads "missing") so the boundaries are read off the Norwegian (`no`) rows, which both written standards share: `natt` from 00:00, `morgen` from 06:00, `formiddag` from 10:00, `ettermiddag` from 12:00 and `kveld` from 18:00. The words are supplied per standard, and `chronologia/ dayparts.py` records that reasoning.
 

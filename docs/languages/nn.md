@@ -40,7 +40,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The clock** reads `klokka` or `kl` as the "at" marker, with `midnatt` and `middag` as the landmark points. `kl 14` reads as a bare 24-hour hour.
 
-**The meridiem after a clock.** A day-part word after the hour fixes its half of the day. The phrases `klokka åtte om kvelden` and `klokka åtte i kveld` read 20:00. The phrase `klokka seks om morgonen` reads 06:00. The file `clock_meridiem_am.voc` lists `morgonen`, `føremiddagen` and `formiddagen`. A fraction or a minute count takes the same words: `halv åtte om kvelden` reads 19:30 and `halv åtte om morgonen` 07:30. The night word is a band: `klokka elleve om natta` reads 23:00.
+**The meridiem after a clock.** A day-part word after the hour fixes its half of the day. The phrases `klokka åtte om kvelden` and `klokka åtte i kveld` read 20:00. The phrase `klokka seks om morgonen` reads 06:00. The file `clock_meridiem_am.voc` lists `morgonen`, `føremiddagen` and `formiddagen`. A fraction or a minute count takes the same words: `halv åtte om kvelden` reads 19:30 and `halv åtte om morgonen` 07:30. The night word is a band: `klokka elleve om natta` reads 23:00. Twelve `om føremiddagen` is noon: `kvart over tolv om føremiddagen` reads 12:15.
 
 The file `clock_meridiem_pm.voc` lists `ettermiddagen`, `ettermiddag`, `kvelden` and `kveld`. Each comes from a Nynorskordboka example such as "klokka sju om morgonen" or "om kvelden i dag". The bare `morgon` stays out of both lists because it also names tomorrow. The clock orders take `om` or `i` between the hour and the word.
 
