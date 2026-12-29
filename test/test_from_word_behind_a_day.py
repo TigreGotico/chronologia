@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_recurrence, extract_timespan
 
 ISSUE = "https://github.com/TigreGotico/chronologia/issues/2402"
 HOURS = pytest.mark.parametrize("anchor", [7, 14, 22])
@@ -76,6 +76,69 @@ def test_an_unread_range_gives_none_of_its_ends(lang, text, anchor):
     assert end - start == timedelta(days=1)
 
 
+@HOURS
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("de", "von montag bis freitag ab 9 uhr", 1, 6),
+    ("de", "jeden tag bis freitag ab 9 uhr", 5, 6),
+    ("nl", "van maandag tot en met vrijdag vanaf 9 uur", 1, 6),
+    ("cs", "od pondělí do pátku od 9 hodin", 1, 6),
+    ("ru", "с понедельника по пятницу с 9:00", 1, 6),
+    ("es", "de lunes a viernes desde las 9:00", 1, 6),
+    ("es", "del 1 al 5 de junio desde las 9:00", 1, 6),
+    ("it", "dal 1 al 5 giugno dalle 9:00", 1, 6),
+    ("de", "im juni ab 9 uhr geöffnet", 1, 31),
+    ("nl", "in juni vanaf 9 uur open", 1, 31),
+    ("cs", "v červnu od 9 hodin", 1, 31),
+])
+def test_days_with_an_opening_hour(lang, text, start, end, anchor):
+    assert _read(lang, text, anchor)[:2] == (
+        datetime(2026, 6, start), datetime(2026, 6, 1) + timedelta(days=end - 1))
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "bis freitag ab 9 uhr"),
+    ("cs", "do pátku od 9 hodin"),
+    ("es", "hasta el viernes desde las 9:00"),
+])
+def test_until_a_day_with_an_opening_hour(lang, text):
+    assert _read(lang, text, 9)[:2] == (
+        datetime(2026, 6, 1, 9), datetime(2026, 6, 6))
+
+
+def test_a_rule_until_a_day_keeps_its_hour():
+    rule = extract_recurrence("bis freitag täglich ab 9 uhr", "de",
+                              datetime(2026, 6, 1, 14))[0]
+    assert (rule.freq, rule.byhour, rule.until) == (
+        "DAILY", (9,), datetime(2026, 6, 5, 9))
+
+
+# the band of these nights ends in the morning, and "tonight" of a word of its
+# own reads as that band
+@HOURS
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("de", "wartung heute nacht ab 23 uhr", (1, 0), (2, 0)),
+    ("de", "freitag nacht ab 23 uhr", (5, 0), (6, 0)),
+    ("nl", "vannacht vanaf 23 uur", (1, 0), (1, 6)),
+    ("sv", "i natt från klockan 23", (1, 0), (1, 5)),
+    ("ru", "сегодня ночью с 23:00", (1, 0), (2, 0)),
+    ("de", "heute abend ab 1 uhr", (1, 0), (2, 0)),
+    ("es", "esta noche desde las 1:00", (1, 20), (2, 0)),
+])
+def test_a_part_of_the_day_that_does_not_hold_the_hour(
+        lang, text, start, end, anchor):
+    assert _read(lang, text, anchor)[:2] == (
+        datetime(2026, 6, *start), datetime(2026, 6, *end))
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text", [
+    ("de", "heute nacht ab 1 uhr"),
+    ("nl", "vannacht vanaf 1 uur"),
+])
+def test_a_small_hour_of_the_night(lang, text, anchor):
+    assert _read(lang, text, anchor)[0] == datetime(2026, 6, 2, 1)
+
+
 # an hour that is a clock with no other word: "from", "around" are not enough
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
 @pytest.mark.parametrize("lang,text,day,hour", [
@@ -92,3 +155,27 @@ def test_an_unread_range_gives_none_of_its_ends(lang, text, anchor):
 ])
 def test_a_bare_hour_behind_from(lang, text, day, hour):
     assert _read(lang, text, 9)[0] == datetime(2026, 6, day, hour)
+
+
+@pytest.mark.xfail(strict=True, raises=AttributeError, reason="https://github.com/TigreGotico/chronologia/issues/2470")
+@pytest.mark.parametrize("lang,text,day,hour", [
+    ("de", "heute nacht um 23 uhr", 1, 23),
+    ("de", "freitag nacht um 22 uhr", 5, 22),
+    ("nl", "vannacht om 23 uur", 1, 23),
+    ("sv", "i natt klockan 23", 1, 23),
+    ("fr", "cette nuit à 23 heures", 1, 23),
+    ("ru", "сегодня ночью в 23:00", 1, 23),
+])
+def test_a_late_hour_of_the_night(lang, text, day, hour):
+    assert _read(lang, text, 14)[0] == datetime(2026, 6, day, hour)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2471")
+@pytest.mark.parametrize("lang,text", [
+    ("cs", "od 20 hodin v pátek"),
+    ("pl", "od 20:00 w piątek"),
+    ("ru", "с 20:00 в пятницу"),
+    ("es", "desde las 20:00 el viernes"),
+])
+def test_from_an_hour_and_then_the_day(lang, text):
+    assert _read(lang, text, 14)[0] == datetime(2026, 6, 5, 20)

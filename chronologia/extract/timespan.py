@@ -5903,7 +5903,7 @@ def _closes_clause(tokens, i, spec) -> bool:
 
 
 def _compose(resolved, engine, tokens, anchor=None, text=None,
-             endpoint=False):
+             endpoint=False, from_joins=True):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
     Returns ``(res, label_consumed, rep)``:
@@ -5926,6 +5926,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     public APIs never disagree on the composed primary.
     """
     spec = engine.spec
+    given = resolved
     resolved = _fold_year_holiday(resolved, engine, tokens)
     resolved, apposed = _fold_apposed_weekday(resolved, spec, tokens, text)
     if resolved is None:
@@ -6028,9 +6029,18 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
 
     def _opens_at(day, clk):
         # nl "vanavond vanaf 20 uur": "from" between a day and its clock.  With
-        # a "to" on either side of the clock it is a range that has no reading
+        # a "to" on either side of the clock it is a range that has no reading,
+        # and the last day of a range keeps its end: "von montag bis freitag ab
+        # 9 uhr" are the opening hours of five days, "im juni ab 9 uhr" of thirty
         start, end = clk.span
-        return (clk.construction == "clock_time" and day.span[1] < start
+        front = day.span[0]
+        while front and tokens[front - 1].text in _glue:
+            front -= 1
+        return (from_joins and not endpoint
+                and clk.construction == "clock_time" and day.span[1] < start
+                and all(r.value.end - r.value.start <= timedelta(days=1)
+                        for m, r in resolved if m is day)
+                and (not front or tokens[front - 1].text not in _end_words)
                 and all(tokens[i].text in _from_words | _glue
                         for i in range(day.span[1], start))
                 and not any(tokens[i].break_before
@@ -6439,6 +6449,14 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,
                                              anchor, _own_night, small_hours)
+        if _opens_at(dp_match, clk_match) and (
+                merged_clock is None
+                or not has_meridiem
+                and not _holds(clk_match, merged_clock, dp_match)):
+            # de "heute nacht ab 23 uhr", "heute abend ab 1 uhr": the part of
+            # the day does not hold that hour, so the two stay apart
+            return _compose(given, engine, tokens, anchor, text, endpoint,
+                            from_joins=False)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
