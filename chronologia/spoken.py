@@ -129,12 +129,12 @@ def _number(value: int, tag: str, gender: str,
             form: SpokenForm = SpokenForm.CARDINAL,
             case: Optional[str] = None, reason: Optional[str] = None,
             names: Optional[list] = None) -> str:
-    """The spelling whose variant names equal ``names``, else the first one
-    with the given reason, else the best spelling."""
+    """The first spelling that has all of ``names``, else the first one with
+    the given reason, else the best spelling."""
     spellings = spell(str(value), tag, form=form, gender=gender, case=case)
     if names is not None:
         wanted = frozenset(names)
-        named = next((s.text for s in spellings if s.names == wanted), None)
+        named = next((s.text for s in spellings if wanted <= s.names), None)
         if named is not None:
             return named
     return next((s.text for s in spellings if s.reason.value == reason),
