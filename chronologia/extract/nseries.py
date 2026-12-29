@@ -2245,9 +2245,7 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
     read as pure clock times; a date range ("from june to august") is left for
     :func:`_apply_range_bound`, and "9 to 5" is never the "N minutes to H" idiom.
     ``part_of_day`` is the index that :func:`_part_of_every_day` found.  The hours go in
-    that part and consume it, also with no "from": "every evening 19:00-21:00".  Beside
-    another rule a range with no "from" starts with a written clock: "every friday 6:30
-    to 8 pm".
+    that part and consume it, also with no "from": "every evening 19:00-21:00".
 
     Returns the rule, the consumed words, the width, and the words of an unsure range: one
     that is no hours, where no clock is read, or one that is hours only when the rule leaves
@@ -2401,19 +2399,18 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         j = next((m for lead in leads if (m := _match(i, lead)) is not None), None)
         bare = j is None
         if bare:
+            if part_of_day is None:
+                continue
             j = i
             while j < n and tokens[j].text in ctx.at_words and j not in consumed:
                 j += 1
-            # "every friday 6:30 to 8 pm", but "every friday 6 to 8 friends"
-            if part_of_day is None and (j == n or ":" not in tokens[j].text):
-                continue
         # it "tra le 9 e le 11": the article is no part of the clock
         j += j < n and tokens[j].text in spec.hour_articles
         # the first joining word with a clock on both sides: es "las siete y media
         # de la tarde a nueve" does not end at "siete"
         right = None
         for k in range(j + 1, min(n, j + _LONGEST_CLOCK + 1)):
-            dash = part_of_day is not None and bare and _dash_before(k)
+            dash = bare and _dash_before(k)
             # "at 8 5-10 minutes": the first hour is not "8 5"
             if dash and k - j > 1 and tokens[k - 2].is_number and tokens[k - 1].is_number:
                 continue
@@ -2440,7 +2437,10 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         hour, minute = left
         end = right[0]
         # "7 in the morning to 9 in the evening": each end has its own part of the day
-        own = hour > 12 or tokens[k - 1].text in day_parts
+        # ("every friday morning from 6:30 to 8 pm" too)
+        own = hour > 12 or tokens[k - 1].text in day_parts or (
+            i > 0 and spec.meridiems.get(tokens[i - 1].text) == 0
+            and tokens[i - 1].text not in spec.named_days)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
@@ -2471,13 +2471,6 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             end = last[0]
             width = timedelta(minutes=1 + (
                 60 * (last[1] - hour) + last[2] - minute) % 1440)
-        if bare and part_of_day is None and (
-                width is None or not _has_clock_sign(i, k, end)
-                # "every friday 8:30 to 5 pm and every sunday 9:00" is two rules
-                or any(m.construction in _CLOCKS
-                       and (m.span[0] >= end or m.span[1] <= i)
-                       for m in _timespan_engine(lang).matcher.match(tokens))):
-            continue
         return _in_part(tokens[j:k], hour, minute, width, set(range(i, end)))
 
     # -- H <and> H2 <between> (postposed) -----------------------------------
