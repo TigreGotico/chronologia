@@ -6356,7 +6356,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     _late_night = (len(clocks) == 1 and len(dayparts) == 1
                    and clocks[0][1].value.start.hour >= 21
                    and _is_night_of_clock(clocks[0][0], dayparts[0][0],
-                                          [m for m, _ in resolved], tokens, spec))
+                                          resolved, tokens, spec))
     glue_consumed = set()
     # "at 7:03 tomorrow evening": the day part names the half of the day for
     # the clock across the date between them.  The join holds only when the
@@ -6815,7 +6815,7 @@ def _is_request(matches, tokens, spec):
             and spec.units.keys().isdisjoint(t.text for t in tokens))
 
 
-def _is_night_of_clock(clk, dp, matches, tokens, spec):
+def _is_night_of_clock(clk, dp, resolved, tokens, spec):
     """Whether the text names no day, or its one day is directly beside the night
     ``dp``: de "in der Nacht um 23 Uhr", "am 5. Juni in der Nacht", fr "la nuit
     de vendredi".  "In der Nacht auf Freitag" is the night before Friday, and in
@@ -6825,25 +6825,32 @@ def _is_night_of_clock(clk, dp, matches, tokens, spec):
             spec.rel_markers.get(t.text, 0) < 0
             for t in tokens[max(dp.span[0] - 1, 0):dp.span[1] + 1]):
         return False
+    of = spec.connectors.get("of", ())
     # nl "vannacht om 23 uur, vrijdag vrij": the clock would take the day behind it
-    days = [m for m in matches if m is not clk and m is not dp]
+    others = [(m, r) for m, r in resolved if m is not clk and m is not dp]
     # fr "cette nuit de 23 heures à 5 heures": "à" opens a clock too, and the
     # range does not join its night
     to = {" ".join(words) for words in _conn_surfaces(spec, "to", _RANGE_TO)}
     if (to & set(spec.connectors.get("at", ()))
-            and tokens[clk.span[0] - 1].text in spec.connectors.get("of", ())
-            and any(m.span[1] == clk.span[0] - 1 for m in (dp, *days))):
+            and tokens[clk.span[0] - 1].text in of
+            and any(m.span[1] == clk.span[0] - 1
+                    for m in (dp, *(m for m, _ in others)))):
         return False
-    if len(days) != 1:
-        return not days
-    if days[0].span[0] < dp.span[0]:
-        lo, hi, links = days[0].span[1], dp.span[0], _glue_words(spec)
+    if not others:
+        # fr "la nuit du 24 à 23 h": a day that no rule reads
+        return (dp.span[1] in (len(tokens), clk.span[0] - 1)
+                or tokens[dp.span[1]].text not in of)
+    (day, res), *more = others
+    # "am Wochenende nachts um 23 Uhr" does not say which night
+    if more or res.value.end - res.value.start > timedelta(days=1):
+        return False
+    if day.span[0] < dp.span[0]:
+        lo, hi, links = day.span[1], dp.span[0], _glue_words(spec)
     else:
-        lo, hi, links = dp.span[1], days[0].span[0], {
-            w for k in ("of", "article") for w in spec.connectors.get(k, ())}
+        lo, hi, links = dp.span[1], day.span[0], {
+            *of, *spec.connectors.get("article", ())}
         # ar "ليلة الجمعة" is also the night before Friday
-        if lo == hi and (days[0].construction == "weekday_ref"
-                         or "DAY" in days[0].slots):
+        if lo == hi and day.construction != "named_day":
             return False
     return (all(t.text in links for t in tokens[lo:hi])
             and not any(t.break_before for t in tokens[lo:hi + 1]))
