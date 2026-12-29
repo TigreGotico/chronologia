@@ -706,29 +706,48 @@ def follows_clock_word(tokens: Tuple[Token, ...], at: int, lang: str) -> bool:
     return k >= 0 and tokens[k].text in locale_words(lang, "marker_at.")
 
 
-def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: str,
+#: The files whose words can stand before a length: "for", "in", "before",
+#: "after", "to", "and" and "on".
+LENGTH_LEADS = ("marker_recur_for.", "marker_in.", "marker_before.",
+                "marker_after.", "marker_to.", "marker_and.",
+                "marker_date_lead.")
+
+
+def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: int,
                           lang: str) -> bool:
     """Do the minutes of a clock stand before the number at ``at``, so that it
-    is an hour and "and a half ``unit``" after it a length of its own?
+    is an hour and the half before the unit ``tokens[unit]`` is a length of its
+    own?
 
     Only a locale where a half points to the next hour has such phrases:
-    "halv tre", "kvart over fem", "ti over fem".  The direction words also
-    stand between a number and a length (Swedish "på 21 i två och en halv
-    timme", Dutch "kamer 12 over twee en een half uur"), so a number of
-    minutes needs a clock word before it, or is a spelled multiple of five
-    before a word that opens no offset.  The length is at most some days.
+    "halv tre", "kvart over fem", "ti over fem".  The length is at most some
+    days.  A number before a direction word can also be an hour, a room or a
+    temperature, so the direction word decides:
+
+    * Swedish "i", Dutch "voor", Bokmål "på" and Croatian "do" also stand
+      before a length.  "Klockan 10 i två och en halv timme" is two and a half
+      hours from ten o'clock.  Without the "and", a multiple of five is the
+      minutes: Danish "ti i fem en halv time".  So is a number above 24 after a
+      clock word, because it is no hour.
+    * "over" also means "more than", but after a clock word the clock wins:
+      "klokka 10 over fem og en halv time" is 17:10.  A comma or a full stop
+      ends the clock: "klokka 19, over to og en halv time".  With no clock
+      word, the minutes are a spelled multiple of five, and the word is no
+      "in" (Dutch "kamer tien over twee en een half uur").
     """
     if (at == 0 or tokens[at].break_before or not half_before_hour(lang)
-            or unit not in locale_words(
+            or tokens[unit].text not in locale_words(
                 lang, "unit_second.", "unit_minute.", "unit_quarter_hour.",
                 "unit_hour.", "unit_day.")):
         return False
     before = tokens[at - 1].text
+    and_words = locale_words(lang, "marker_and.")
     if before in locale_words(lang, "clock_fraction_30."):
         # Czech "hodina a půl" is an hour and a half
-        return at == 1 or tokens[at - 2].text not in locale_words(
-            lang, "marker_and.")
-    if at == 1 or before not in locale_words(lang, "clock_dir_"):
+        return at == 1 or tokens[at - 2].text not in and_words
+    if (at == 1 or tokens[at - 1].break_before
+            or tokens[at - 1].sentence_break_before
+            or before not in locale_words(lang, "clock_dir_")):
         return False
     minutes = tokens[at - 2]
     if minutes.text in locale_words(lang, "clock_fraction_15."):
@@ -738,11 +757,16 @@ def follows_clock_minutes(tokens: Tuple[Token, ...], at: int, unit: str,
         and minutes.mention.kind is Kind.CARDINAL else None)
     if value is None:
         return False
-    return (follows_clock_word(tokens, at - 2, lang)
-            or (minutes.spelled or not minutes.raw.isdigit())
-            and float(value) in (5, 10, 20, 25)
-            and before not in locale_words(lang, "marker_future.",
-                                           "marker_in."))
+    after_clock_word = follows_clock_word(tokens, at - 2, lang)
+    by_fives = float(value) in (5, 10, 20, 25)
+    spelled = minutes.spelled or not minutes.raw.isdigit()
+    if before in locale_words(lang, *LENGTH_LEADS):
+        return after_clock_word and float(value) > 24 or (
+            by_fives and (after_clock_word or spelled)
+            and not any(t.text in and_words for t in tokens[at + 1:unit]))
+    return after_clock_word or (
+        by_fives and spelled
+        and before not in locale_words(lang, "marker_future."))
 
 
 def stands_alone(tokens: Tuple[Token, ...], at: int, i: int, lang: str
@@ -763,7 +787,7 @@ def stands_alone(tokens: Tuple[Token, ...], at: int, i: int, lang: str
                     lang, "marker_week_num.")):
             return True
     return (follows_clock_word(tokens, at, lang)
-            or follows_clock_minutes(tokens, at, tokens[i + 1].text, lang))
+            or follows_clock_minutes(tokens, at, i + 1, lang))
 
 
 def counts_unit(tokens: Tuple[Token, ...], i: int, words: DateWords) -> bool:

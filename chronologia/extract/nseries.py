@@ -21,9 +21,9 @@ from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
 from chronologia.extract.anchored import _CALENDAR_UNIT_MONTHS
 from chronologia.extract.impossible import (bad_day, decline, ordinal_cap,
                                             reports_impossible)
-from chronologia.extract.numlayer import (NUMTAG_LANGS,
+from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
-                                          follows_clock_word)
+                                          follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.pipeline import fold_tokens, pretokens, require_text
 from chronologia.extract import reading
@@ -415,7 +415,16 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     indef = frozenset(spec.connectors.get("indef", ()))
     article_nouns = frozenset(spec.connectors.get("article_noun", ()))
     filler = articles | of_words
+    # the words between a fraction and its whole: nb "av", and not "i", which is also "for"
+    parts_words = of_words - locale_words(spec.lang, "marker_at.", *LENGTH_LEADS)
     n = len(tokens)
+
+    def _is_fraction(count):
+        """Is the written ``count`` a fraction: "5/4", "1.5", "quattro terzi"? The clocks
+        "17,30" and "cinque e mezza" are none."""
+        words = count.lower().split()
+        return (re.search(r"/|^\d+[.,]\d$", count) is not None
+                or len(words) > 1 and and_words.isdisjoint(words))
 
     def _read_scale(k):
         """A thousand-scale count at ``k`` -> ``(value, end)`` or ``None``.
@@ -722,7 +731,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if add is not None:
             # the number is a clock hour: "halv tre og en halv time"
             if (count_tok is not None and end < n and follows_clock_minutes(
-                    tokens, count_tok.index, tokens[end].text, spec.lang)):
+                    tokens, count_tok.index, end, spec.lang)):
                 i = j
                 continue
             count, j = count + add, end
@@ -730,8 +739,12 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         while j < n and tokens[j].text in filler:
             j += 1
         # The article starts a count of its own: in nb "klokka 17 et kvarter" and "klokka to i et kvarter" the number
-        # is the hour.
-        if (count_tok is not None and any(t.text in indef for t in tokens[adjacent:j])
+        # is the hour, and so in it "alle 17 di un'ora". A fraction of the unit is no hour: "a 5/4 di un'ora".
+        between = {t.text for t in tokens[adjacent:j]}
+        if (count_tok is not None and not 0 < counted < 1
+                and between & indef
+                and not (between & parts_words and _is_fraction(
+                    text[count_tok.char_start:tokens[adjacent - 1].char_end]))
                 and follows_clock_word(tokens, count_tok.index, spec.lang)):
             i = adjacent
             continue

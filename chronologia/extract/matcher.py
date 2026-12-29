@@ -1012,6 +1012,37 @@ class ConstructionMatcher:
                             in self.spec.connectors.get(
                                 "rel_preposed", frozenset())):
                         continue
+                    # A marker after a holiday that a period noun follows opens
+                    # that period: "no Natal este ano" is this year.
+                    if (name == "holiday_ref" and "REL_MARKER" in slots
+                            and slots["REL_MARKER"].index
+                            > slots["HOLIDAY"].index
+                            and end < len(tokens)
+                            and tokens[end].text in self.spec.units):
+                        continue
+                    # Minutes after a named hour ("midi vingt") close the
+                    # phrase: "à midi 20 juin" and "à midi deux amis" count
+                    # something else.
+                    if (name == "clock_time" and "LANDMARK" in slots
+                            and "MINUTE" in slots
+                            and (self.spec.conventions.landmark_dir_minute_closes
+                                 if "CLOCKDIR" in slots else
+                                 self.spec.conventions.landmark_minute_closes)
+                            and self._no_landmark_minute(tokens, slots, end)):
+                        continue
+                    # "passou de 6 para 8 horas" changes a length, "dez para
+                    # as três horas de aula" counts one, and "um quarto para
+                    # o meio-dia e meia" names a later hour.
+                    if (name == "clock_time" and "CLOCKDIR" in slots
+                            and ("HOUR" in slots or "LANDMARK" in slots)
+                            and self._no_to_clock(tokens, slots, end)):
+                        continue
+                    if (name == "holiday_ref" and "REL_MARKER" in slots
+                            and "holiday_postposed" in self.spec.connectors
+                            and slots["REL_MARKER"].index
+                            > slots["HOLIDAY"].index
+                            and not self._postposed_holiday(tokens, slots, end)):
+                        continue
                     # An ISO week of a year is one week: a plural week noun
                     # ("duas semanas de 2026", "the last weeks of 2026")
                     # counts weeks or names a stretch of them.
@@ -1241,11 +1272,19 @@ class ConstructionMatcher:
                     # whose hour is immediately followed by a DURATION unit is not a
                     # clock at all: "6 to 8 hours" / "5 to 10 minutes" name an
                     # interval length, not a time of day.
+                    # The hour word after an hour with its article is no
+                    # length: "dez para as três horas".
                     if (name == "clock_time" and "CLOCKDIR" in slots
                             and end < len(tokens)
                             and tokens[end].text in (
                                 set(self.spec.units)
-                                | set(self.spec.singular_units))):
+                                | set(self.spec.singular_units))
+                            and not (
+                                tokens[end].text
+                                in self.spec.connectors.get("oclock", ())
+                                and "HOUR" in slots
+                                and tokens[slots["HOUR"].index - 1].text
+                                in self.spec.connectors.get("article", ()))):
                         continue
                     # A fraction-of-the-hour reading ("половина двадцатого")
                     # whose hour word is followed by a unit or scope-unit noun
@@ -1635,6 +1674,83 @@ class ConstructionMatcher:
             chosen.append(cand)
         chosen.sort(key=lambda c: c.match.span[0])
         return chosen
+
+    def _postposed_holiday(self, tokens, slots, end):
+        """Whether a marker after a holiday dates it: "o Natal passado", not
+        "postais de Natal passados" or "o Natal, passado um mês"."""
+        words = self.spec.connectors
+        marker, holiday = slots["REL_MARKER"], slots["HOLIDAY"].index
+        if (marker.text not in words["holiday_postposed"]
+                or marker.break_before
+                or (holiday and tokens[holiday - 1].text
+                    not in words["holiday_postposed_cue"])):
+            return False
+        if end == len(tokens) or tokens[end].break_before:
+            return True
+        block = words.get("holiday_postposed_block")
+        if block is None:
+            return False
+        after = [t.text for t in tokens[end:end + 2]]
+        counted = (len(after) == 2 and after[1] in self.spec.units
+                   and (tokens[end].is_number
+                        or after[0] in words.get("indef", ())))
+        return not counted and " ".join(after) not in block
+
+    def _no_landmark_minute(self, tokens, slots, end):
+        words = self.spec.connectors
+        landmark, minute = slots["LANDMARK"].index, slots["MINUTE"].index
+        # "à midi, 20" and "menu à midi 13€" give no minute
+        if (tokens[minute].trailing_currency
+                or any(t.break_before
+                       for t in tokens[landmark + 1:minute + 1])):
+            return True
+        if (end < len(tokens) and not tokens[end].break_before
+                and tokens[end].text not in self.spec.meridiems
+                and tokens[end].text not in self.spec.named_days
+                and tokens[end].text not in self.spec.weekdays):
+            return True
+        before = landmark - 1
+        if before >= 0 and tokens[before].text in words.get("article", ()):
+            before -= 1
+        lead = tokens[before].text if before >= 0 else None
+        if "CLOCKDIR" in slots:
+            # "tra mezzogiorno e due" is a range
+            return (slots["CLOCKDIR"].text in words.get("and", ())
+                    and lead in words.get("between", ()))
+        # "midi 5": bare digits are minutes only after "à"
+        return tokens[minute].raw.isdigit() and lead not in words.get("at", ())
+
+    def _no_to_clock(self, tokens, slots, end):
+        words = self.spec.connectors
+        tail = None
+        if end < len(tokens) and not tokens[end].break_before:
+            tail = tokens[end]
+        if ("LANDMARK" in slots and tail is not None
+                and tail.text in self.spec.clock_dirs
+                and end + 1 < len(tokens)
+                and tokens[end + 1].text in self.spec.clock_fractions):
+            return slots["LANDMARK"].index > slots["CLOCKDIR"].index
+        target = slots.get("LANDMARK") or slots.get("HOUR")
+        count = slots.get("MINUTE") or slots.get("FRACTION")
+        if count is None or count.index > target.index:
+            return False
+        if "LANDMARK" not in slots and not any(
+                t.text in words.get("oclock", ())
+                for t in tokens[target.index + 1:end]):
+            return False
+        cues = words.get("to_clock_cue")
+        if cues is None:
+            return False
+        if tail is not None and tail.text in words.get("of", ()):
+            return True
+        first = count.index
+        if first and tokens[first - 1].text in words.get("indef", ()):
+            first -= 1
+        if not first or tokens[first].break_before:
+            return False
+        lead = tokens[first - 1].text
+        return not (lead in cues or lead in self.spec.named_days
+                    or lead in self.spec.weekdays)
 
     def _final_of(self, tokens: Tuple[Token, ...], marker: int,
                   end: int) -> bool:

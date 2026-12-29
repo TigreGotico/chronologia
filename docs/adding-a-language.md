@@ -224,12 +224,14 @@ The fix is to **license the day-part reading positionally**: leave the bare `DAY
 
 Bare "mañana" then keeps its tomorrow reading, and "mañana por la tarde" still reads as tomorrow afternoon.
 
-A second way is `marker_daypart_after_day.voc`. Use one way only: the second way needs the bare `DAYPART` order that the first way removes. List the word in two files: in the `daypart_*.voc` file of its band, which gives it the band, and in `marker_daypart_after_day.voc`, which limits the place where it names the band. The second file alone changes nothing. A band of your own, such as `daypart_morgen_nb.voc`, also needs its row in `chronologia/dayparts.py`. Without the row the file has no effect and no error shows.
+A second way is `marker_daypart_after_day.voc`. For one day-part word, use one way only: the second way needs the bare `DAYPART` order that the first way removes. List the day-part word in two files: in the `daypart_*.voc` file of its band, which gives it the band, and in `marker_daypart_after_day.voc`, which limits the place where it names the band. For a day-part word, the second file alone changes nothing. A band of your own, such as `daypart_morgen_nb.voc`, also needs its row in `chronologia/dayparts.py`. Without the row the file has no effect and no error shows.
 
 The word before it decides:
 
 - A word that is not in a `named_day_*.voc` file needs a word from such a file directly before it, such as *today* or *tomorrow*. Danish and Norwegian list *tidlig*, so *i morgen tidlig* is tomorrow morning and *for tidlig* is no date. It does not read after a weekday or a date: *lørdag tidlig* is the whole Saturday, with *tidlig* in the remainder.
 - A word that is also in a `named_day_*.voc` file needs a weekday. Norwegian *lørdag morgen* is Saturday morning, and *morgen* alone is tomorrow.
+
+The file can also hold a preposition that opens a day-part phrase. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow. List such a word in `marker_of.voc` too, and keep the `of DAYPART` order of the first way. Do not put it in a `daypart_*.voc` file. It opens the day part only directly after a weekday or a word from a `named_day_*.voc` file, not after a date.
 
 The second way does not read a word for tomorrow after *today*. German says *heute Morgen*, and that phrase is the whole day, with *Morgen* in the remainder. German lists *früh* in the two files, so *heute früh* is this morning, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
 
@@ -257,6 +259,8 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `bare_quarter_to` | a bare quarter counts *toward* the coming hour (Hungarian/Estonian: "quarter nine" = 8:15) |
 | `lone_twelve_noon` | a lone spoken twelve with no am/pm word and no part of the day is noon, not the next of noon and midnight (ruling 17). German sets it: "um 12 Uhr" is 12:00. A night word still gives midnight ("um zwölf Uhr nachts") |
 | `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German and French set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
+| `landmark_minute_closes` | minutes with no direction word after a named hour are read only at the end of a phrase. French sets it: "à midi deux amis" names noon |
+| `landmark_dir_minute_closes` | the same for minutes with a direction word. Italian sets it: "a mezzogiorno e venti persone" names noon |
 | `toward_hour_12h` | in a toward-the-hour system, renames the hour before one as *twelve* on the toward-hour path. A bare "half toward one" still resolves to the next of 00:30 and 12:30, whichever comes first after the anchor (ruling 17). The locales Slovenian, Russian, Polish and Czech set it |
 
 Pick the one that matches how *your* language actually speaks. If none applies, because your language always says the direction word out loud, leave them all off (the default). The plain-language question to ask yourself is: *"In my language, does 'half nine' mean 8:30 or 9:30?"*, and set the flag accordingly.

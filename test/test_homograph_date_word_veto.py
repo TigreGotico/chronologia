@@ -92,9 +92,6 @@ def test_time_cue_keeps_the_date(lang, text, start):
     assert found.span.start.datetime() == start
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="ro '<season> anului <year>' drops the year, also for "
-                          "non-homograph seasons")
 @pytest.mark.parametrize("text", ["vara anului 2027", "primăvara anului 2027"])
 def test_season_of_the_year_keeps_the_year(text):
     found = extract_timespan(text, "ro", ANCHOR)
