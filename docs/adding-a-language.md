@@ -187,6 +187,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
+| `clause_clock_led.voc` | (optional) words that make a lone hour a clock only behind a clock lead, an article or a day, or at the start of the text: Serbian `časova` in `u 8 časova`, and not in `radim 8 časova`. An ordinal with one of them is never a clock: `3. čas` is the third lesson |
 | `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
 | `clause_number_join.voc` | (optional, with `clause_clock_follow.voc` or `marker_counted_dose.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |

@@ -43,6 +43,7 @@ def _start(text, anchor=ANCHOR):
     ("za 48 časova", _at(3, 14)),
     ("pre dva časa", _at(1, 12)),
     ("pre pet časova", _at(1, 9)),
+    ("sastanak je zakazan za petak u 18 časova", _at(5, 18)),
     # a clock in another zone; the anchor is naive, so the hour stays as written
     ("sutra u 14 časova po njujorškom vremenu", _at(2, 14)),
 ])
@@ -71,6 +72,14 @@ def test_the_zone_of_a_city(script):
     got = extract_timespan(script("sutra u 14 časova po njujorškom vremenu"), "sr", ANCHOR)
     assert got.span.start.replace(tzinfo=None) == _at(2, 14)
     assert got.span.start.utcoffset() == timedelta(hours=-4)
+
+
+@SCRIPTS
+def test_a_zone_behind_a_clock_with_za(script):
+    got = extract_timespan(script("sastanak je zakazan za 16 časova po moskovskom vremenu"),
+                           "sr", ANCHOR)
+    assert got.span.start.replace(tzinfo=None) == _at(1, 16)
+    assert got.span.start.utcoffset() == timedelta(hours=3)
 
 
 @SCRIPTS
@@ -104,33 +113,75 @@ def test_a_lesson_or_a_moment(text, start, script):
     assert _start(script(text)) == start
 
 
-def _sat(text):
-    return text.replace("časova", "sati").replace("časa", "sata")
+# a count of hours or an ordinal is a lesson or a length
+@SCRIPTS
+@pytest.mark.parametrize("text,start", [
+    ("imam dva časa danas", _at(1, 0)),
+    ("imam tri časa u sredu", _at(3, 0)),
+    ("imam 5 časova u petak", _at(5, 0)),
+    ("otvoreno 24 časa u nedelju", _at(7, 0)),
+    ("film traje dva časa i počinje u 8", _at(1, 20)),
+    ("voz kasni 2 časa, dolazi u 18", _at(1, 18)),
+    ("petak u 18, trajanje 2 časa", _at(5, 18)),
+    ("sastanak sutra u 10, dva časa", _at(2, 10)),
+    ("sastanak sutra u 10 časova traje dva časa", _at(2, 10)),
+    ("traje dva časa", None),
+    ("radim 8 časova dnevno", None),
+    ("svakih 8 časova", None),
+    ("1. čas je u 8", _at(1, 20)),
+    ("3. čas u petak", _at(5, 0)),
+    ("u petak 3. čas", _at(5, 0)),
+    ("u sredu 1. čas istorija", _at(3, 0)),
+    ("3. čas srpski u sredu", _at(3, 0)),
+    ("posle 5. časa u petak", _at(5, 0)),
+    ("5. čas", None),
+])
+def test_a_count_or_an_ordinal_is_no_clock(text, start, script):
+    assert _start(script(text)) == start
+
+
+@SCRIPTS
+@pytest.mark.parametrize("text,rule", [
+    ("učim dva časa svaki dan u 17", "FREQ=DAILY;BYHOUR=17"),
+    ("vežbam dva časa svaki dan", "FREQ=DAILY"),
+    ("podseti me svaki dan da vežbam dva časa", "FREQ=DAILY"),
+    ("svaki dan 8 časova", "FREQ=DAILY"),
+])
+def test_a_count_gives_a_rule_no_hour(text, rule, script):
+    assert extract_recurrence(script(text), "sr", ANCHOR)[0].to_string() == rule
 
 
 COUNTS = pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason="https://github.com/TigreGotico/chronologia/issues/2447")
-HOUR_WORDS = pytest.mark.parametrize("word", [str, _sat], ids=["čas", "sat"])
 
 
 @COUNTS
-@HOUR_WORDS
-@pytest.mark.parametrize("text,start,end", [
-    ("imam dva časa danas", _at(1, 0), _at(2, 0)),
-    ("imam tri časa u sredu", _at(3, 0), _at(4, 0)),
-    ("imam 5 časova u petak", _at(5, 0), _at(6, 0)),
-    ("dva časa klavira sutra", _at(2, 0), _at(3, 0)),
-    ("film traje dva časa i počinje u 8", _at(1, 20), _at(1, 20, 1)),
-    ("sastanak sutra u 10 časova traje dva časa", _at(2, 10), _at(2, 10, 1)),
+@pytest.mark.parametrize("text,start", [
+    # at the start of the text
+    ("dva časa klavira sutra", _at(2, 0)),
+    ("dva časa", None),
+    ("24 časa dnevno", None),
+    # a length before or after an event
+    ("dva časa pre leta sutra", _at(2, 0)),
+    ("dva časa posle ručka sutra", _at(2, 0)),
+    ("podseti me 2 časa pre sastanka u petak", _at(5, 0)),
+    ("pre 2 časa sutra", _at(2, 0)),
+    ("posle 2 časa sutra", _at(2, 0)),
+    ("za dva časa sutra", _at(2, 0)),
+    ("rok je 24 časa od petka", _at(5, 0)),
+    # behind a word that can also lead a clock
+    ("svaki petak dva časa u 18", _at(5, 18)),
+    ("kurs od 20 časova počinje u ponedeljak", _at(1, 0)),
+    ("od drugog časa sutra", _at(2, 0)),
+    # "sat" is a clock with no lead
+    ("imam dva sata danas", _at(1, 0)),
+    ("imam 5 sati u petak", _at(5, 0)),
+    ("film traje dva sata i počinje u 8", _at(1, 20)),
+    ("traje dva sata", None),
 ])
-def test_a_count_of_hours_is_no_clock(text, start, end, word):
-    got = extract_timespan(word(text), "sr", ANCHOR)
-    assert (got.span.start, got.span.end) == (start, end)
-
-
-@COUNTS
-@HOUR_WORDS
-@pytest.mark.parametrize("text", ["dva časa", "traje dva časa"])
-def test_a_count_of_hours_alone_is_no_date(text, word):
-    assert _start(word(text)) is None
+def test_a_count_that_reads_as_a_clock(text, start):
+    got = extract_timespan(text, "sr", ANCHOR)
+    assert (got and (got.span.start, got.span.end)) == (
+        start and (start, start + (timedelta(days=1) if start.hour == 0
+                                   else timedelta(minutes=1))))

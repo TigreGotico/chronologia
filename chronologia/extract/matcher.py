@@ -1836,11 +1836,12 @@ class ConstructionMatcher:
         lone = not ({"MINUTE", "FRACTION", "CLOCK", "CLOCKDIR", "QUARTS"}
                     & set(slots))
         if (lone and self.spec.clock_led.intersection(words)
-                and not (hour == 0 or tokens[hour].break_before)
-                and tokens[hour - 1].text not in self._lead_words
-                and tokens[hour - 1].text not in self.spec.clock_articles
-                and tokens[hour - 1].text
-                not in self.spec.connectors.get("oclock", ())):
+                and (tokens[hour].ordinal
+                     or not (hour == 0 or tokens[hour].break_before)
+                     and tokens[hour - 1].text not in self._lead_words
+                     and tokens[hour - 1].text not in self.spec.clock_articles
+                     and tokens[hour - 1].text
+                     not in self.spec.connectors.get("oclock", ()))):
             return False
         if (night is not None and night.text in self.spec.meridiem_needs_of
                 and tokens[night.index - 1].text not in self.spec.meridiem_of
