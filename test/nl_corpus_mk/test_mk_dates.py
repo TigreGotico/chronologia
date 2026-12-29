@@ -161,6 +161,17 @@ def test_a_year_in_words_alone(text, year):
     assert start_end(text) == (day(year, 1, 1)[0], day(year + 1, 1, 1)[0])
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2432")
+@pytest.mark.parametrize("text", [
+    "во мај 1995 година", "во мај илјада деветстотини деведесет и петта година",
+])
+def test_a_month_before_a_year_in_words(text):
+    got = parse(text)
+    assert got is not None
+    assert start_end(text) == (day(1995, 5, 1)[0], day(1995, 6, 1)[0])
+
+
 @pytest.mark.parametrize("text,year", [
     # the year the span starts in: 2027 less the count
     ("пред една година", 2026), ("пред дваесет и една година", 2006),

@@ -87,3 +87,17 @@ def test_the_plural_counts_weeks():
 @pytest.mark.parametrize("text", ["зора", "самрак", "предзорје"])
 def test_no_band_is_invented(text):
     nomatch(text)
+
+
+# "пет" is five, and short for петок.
+@pytest.mark.parametrize("text", [
+    "од пет илјади луѓе", "во пет илјади домови", "две илјади и пет евра",
+    "со илјада деветстотини деведесет и пет студенти",
+])
+def test_five_in_a_count_is_no_friday(text):
+    assert parse(text) is None
+
+
+def test_the_day_behind_a_count_with_five():
+    assert (start_end("средба со пет илјади студенти во среда")
+            == start_end("средба во среда"))

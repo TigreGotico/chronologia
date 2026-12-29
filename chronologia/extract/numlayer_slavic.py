@@ -219,7 +219,9 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
             end = mention_end(tokens, i)
             after = tuple(w.text for w in takewhile(
                 lambda w: not w.break_before, tokens[end:]))
-            if stays(t.mention, tokens[i - 1].text if i else "", after):
+            # the end of a range is folded on its own
+            before = tokens[i - 1].text if i else (t.before or ("",))[-1]
+            if stays(t.mention, before, after):
                 claimed.update(range(i, end))
         return claimed, kept, scales
 
@@ -426,16 +428,23 @@ def _be_minutes_to_hour(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 
 # "у аднаго", "адным словам": these forms of one name no hour.
 _BE_ONE = frozenset({"аднаго", "аднаму", "адным", "адны", "адных", "аднымі"})
+_BE_RANGE = locale_words("be", "marker_since", "marker_until")
+_BE_UNITS = locale_words("be", "unit")
 
 
 def _be_stays(mention: NumberMention, before: str,
               after: Tuple[str, ...]) -> bool:
     """A count in the locative names no hour: "у двух словах", "у сямі
-    гарадах".  The hour is an ordinal, "а сёмай"."""
+    гарадах".  The hour is an ordinal, "а сёмай".  So is the year, and "з" is
+    "with" and "of" as well as "since": "з тысячай студэнтаў" is a count."""
     said = mention.text.lower()
-    return said in _BE_ONE or (before in ("у", "ў")
-                               and mention.kind is Kind.CARDINAL
-                               and said.endswith(("і", "х")))
+    if said in _BE_ONE:
+        return True
+    if mention.kind is not Kind.CARDINAL:
+        return False
+    return (before in _BE_RANGE and Fraction(mention.value) >= 1000
+            and not (after and after[0] in _BE_UNITS)
+            or before in ("у", "ў") and said.endswith(("і", "х")))
 
 
 # -- Macedonian ------------------------------------------------------------
@@ -489,6 +498,20 @@ def _mk_stays(mention: NumberMention, before: str,
             and mention.text.lower().endswith(("та", "те")))
 
 
+_mk_numbers = make_fold(
+    "mk", pre=lambda t: split_year_adverbs(t, _MK_YEAR_ADVERBS),
+    stays=_mk_stays, single_years=("година", "г"))
+
+
+def fold_mk(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """The Macedonian fold.  "пет" is five and short for Friday, and in the
+    words of a count it is five: "пет илјади луѓе"."""
+    return tuple(replace(t, text=t.mention.text)
+                 if (t.text in _MK_WEEKDAYS and not t.is_number
+                     and t.mention is not None and " " in t.mention.text)
+                 else t for t in _mk_numbers(tokens))
+
+
 fold_be = make_fold("be", pre=lambda t: split_year_adverbs(
     _be_minutes_to_hour(_be_half_after_a(t)), _BE_YEAR_ADVERBS),
                     stays=_be_stays)
@@ -496,8 +519,6 @@ fold_bg = make_fold("bg", spelling=_bg_spelling)
 fold_cs = make_fold("cs", pre=_glue_cs_three_quarters,
                     spelling=_cs_spelling)
 fold_hr = make_fold("hr", spelling=_hr_spelling)
-fold_mk = make_fold("mk", pre=lambda t: split_year_adverbs(t, _MK_YEAR_ADVERBS),
-                    stays=_mk_stays, single_years=("година", "г"))
 fold_pl = make_fold("pl")
 fold_ru = make_fold("ru", pre=lambda t: _split_ru_half(_ru_half_after_na(t)))
 fold_sk = make_fold("sk")

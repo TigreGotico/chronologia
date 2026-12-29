@@ -13,6 +13,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from chronologia import extract_duration
 from ._corpus import ANCHOR, parse, start, start_end
 
 #: (stand-alone nominative, format genitive, month number) -- CLDR 47, be.
@@ -190,6 +191,48 @@ def test_two_and_a_half_hours():
 ])
 def test_a_number_beside_a_thing_is_no_time(text):
     assert parse(text) is None
+
+
+@pytest.mark.parametrize("text", [
+    "канцэрт з тысячай гледачоў", "сябар з тысячай", "з дзвюх тысяч людзей",
+    "толькі сто з дзвюх тысяч удзельнікаў прыйшлі",
+    "пайшоў з двума тысячамі рублёў", "з двума тысячамі рублёў у кішэні",
+    "горад з пяццю тысячамі жыхароў", "адзін з тысячы", "са тысячы дамоў",
+    "адзін з дзвюх тысяч пяцісот чалавек",
+    "спіс з тысячы дзевяцісот дзевяноста пяці слоў",
+    "з дзвюх тысяч да трох тысяч рублёў", "з дзвюх тысяч да трох тысяч людзей",
+])
+def test_with_or_of_a_thousand_is_no_year(text):
+    assert parse(text) is None
+
+
+@pytest.mark.parametrize("text,day", [
+    ("вёска з дзвюма тысячамі жыхароў заўтра святкуе", date(2017, 6, 28)),
+    ("сустрэча з тысячай студэнтаў у пятніцу", date(2017, 6, 30)),
+    ("з дзвюма тысячамі пяццюстамі рублямі заўтра", date(2017, 6, 28)),
+])
+def test_the_day_behind_a_count(text, day):
+    lo, hi = start_end(text)
+    assert (lo.date(), hi.date()) == (day, day + timedelta(days=1))
+
+
+@pytest.mark.parametrize("text,year", [
+    ("з тысяча дзевяцьсот дзевяноста пятага", 1995),
+    ("з дзве тысячы дзясятага", 2010),
+    ("з красавіка 1995", 1995),
+])
+def test_since_a_year(text, year):
+    assert start(text).year == year
+
+
+@pytest.mark.parametrize("text", ["з тысячай дзён", "да тысячы дзён"])
+def test_a_thousand_days_is_a_length(text):
+    got = extract_duration(text, "be", ANCHOR)
+    assert got.duration == timedelta(days=1000)
+
+
+def test_a_count_of_years_ago():
+    assert start("дзве тысячы гадоў таму").year == 17
 
 
 @pytest.mark.parametrize("text,lo,hi", [
