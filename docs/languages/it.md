@@ -48,6 +48,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Non-Gregorian calendars.** Italian carries month names for the Hebrew and Islamic civil calendars and for the French Republican calendar. It also carries the Japanese nengō era names. `15 ramadan 1440` resolves to its Gregorian day.
 
+**Working days.** `giorno di lavoro` is not in the working-day vocabulary. `ogni giorno di lavoro alle 9` gives `FREQ=DAILY;BYHOUR=9` and `di lavoro` left over. `giorno feriale` and `giorno lavorativo` read as Monday to Friday, without the Saturday that a parking sign for `giorni feriali` includes ([LeGes 2019/3](https://leges.weblaw.ch/it/legesissues/2019/3/l-aggettivo--sabatal_9eeef47eaa.html)). The missing nouns are part of [#1310](https://github.com/TigreGotico/chronologia/issues/1310).
+
 ## Dates dictated as numbers
 
 Dictation says a date as three plain numbers: day, month and year, in that order, with no word between them. `del cinque tre duemilaventisei` is 5 March 2026. The day can be `primo` or `uno`, and a `zero` can come before a one-digit day or month. The three numbers can also be digits. All three are required, and the year has four digits from 1000 to 2999.

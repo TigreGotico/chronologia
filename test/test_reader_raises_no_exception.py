@@ -149,10 +149,14 @@ def test_next_span_with_a_second_count():
 
 
 @pytest.mark.xfail(strict=True, raises=ValueError, reason=ISSUE + "2046")
-@pytest.mark.parametrize("text", ["every 2 weeks for 9999999 times",
-                                  "every monday for 9999999 weeks"])
-def test_recurrence_count_past_the_ceiling(text):
-    extract_recurrence(text, "en", ANCHOR)
+def test_recurrence_count_past_the_ceiling():
+    extract_recurrence("every 2 weeks for 9999999 times", "en", ANCHOR)
+
+
+def test_a_length_with_more_dates_than_a_rule_can_hold_stays_unread():
+    rule, rest = extract_recurrence("every monday for 9999999 weeks", "en",
+                                    ANCHOR)
+    assert (rule.count, rest) == (None, "for 9999999 weeks")
 
 
 @pytest.mark.xfail(strict=True, raises=OverflowError, reason=ISSUE + "2047")

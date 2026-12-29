@@ -114,10 +114,11 @@ def test_two_weekdays_that_no_date_reads_join_as_a_set_in_a_rule(lang, text, rul
 
 
 @pytest.mark.parametrize("lang, text, rule, remainder", [
+    # the 3rd is the start, so it does not end the rule
     ("pt", "do dia 3 até à última sexta-feira do mês",
-     "FREQ=MONTHLY;UNTIL=20261203T000000;BYDAY=-1FR", ""),
+     "FREQ=MONTHLY;BYDAY=-1FR", "do dia 3 até à"),
     ("pt", "todos os meses do dia 3 até à terceira terça-feira do mês",
-     "FREQ=MONTHLY;UNTIL=20261203T000000;BYDAY=3TU", ""),
+     "FREQ=MONTHLY;BYDAY=3TU", "todos os meses do dia 3 até à"),
     ("en", "every day from monday until before christmas",
      "FREQ=DAILY;UNTIL=20261225T000000", "from monday"),
     ("en", "every monday from 9am until 5 december",

@@ -60,6 +60,8 @@ The `migdia` band ships no day-part vocabulary of its own, so `al migdia` reache
 
 **Habitual recurrence** is `cada dilluns` or `tots els dilluns`. Answered as a recurrence, these are the repeating Mondays. Asked for a span, they come back as the next Monday with the quantifier left in the remainder.
 
+**Working days.** `dia hàbil` and `dia obrer` are not in the working-day vocabulary. `cada dia hàbil a les 9` gives `FREQ=DAILY;BYHOUR=9` and `hàbil` left over. `dia feiner`, `dia laborable` and `dia de feina` read as Monday to Friday. The missing nouns are part of [#1310](https://github.com/TigreGotico/chronologia/issues/1310).
+
 ## Weaker provenance
 
 The seasons carry no recorded source. The weekday and month names cite Unicode CLDR 47. The locale sets `hemisphere` to null, so a season never resolves to a southern-hemisphere reading.
