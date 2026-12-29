@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.91.1a1](https://github.com/TigreGotico/chronologia/tree/0.91.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.91.0a1...0.91.1a1)
+
+**Merged pull requests:**
+
+- fix: read Romanian "întâi mai" as 1 May [\#2439](https://github.com/TigreGotico/chronologia/pull/2439) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.91.0a1](https://github.com/TigreGotico/chronologia/tree/0.91.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.90.1a1...0.91.0a1)
+
+**Merged pull requests:**
+
+- feat: read a clock in the time of a city in hr, sr, bg and cs [\#2440](https://github.com/TigreGotico/chronologia/pull/2440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.90.1a1](https://github.com/TigreGotico/chronologia/tree/0.90.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.90.0a1...0.90.1a1)
+
+**Merged pull requests:**
+
+- fix: read a range of hours in a part of every day [\#2412](https://github.com/TigreGotico/chronologia/pull/2412) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.90.0a1](https://github.com/TigreGotico/chronologia/tree/0.90.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.89.1a1...0.90.0a1)
@@ -697,10 +721,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.3a1...0.81.4a1)
 
-**Merged pull requests:**
-
-- fix: read the date and the end of a clock range [\#2131](https://github.com/TigreGotico/chronologia/pull/2131) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.81.3a1](https://github.com/TigreGotico/chronologia/tree/0.81.3a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.2a3...0.81.3a1)
@@ -720,7 +740,6 @@
 **Merged pull requests:**
 
 - test: read 2,514 real sentences with a clock beside a part of the day [\#2146](https://github.com/TigreGotico/chronologia/pull/2146) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: compare the whole reading of a clock beside a part of the day [\#2130](https://github.com/TigreGotico/chronologia/pull/2130) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.81.2a1](https://github.com/TigreGotico/chronologia/tree/0.81.2a1) (2026-12-26)
 
@@ -761,10 +780,6 @@
 ## [0.79.2a1](https://github.com/TigreGotico/chronologia/tree/0.79.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.1a1...0.79.2a1)
-
-**Merged pull requests:**
-
-- fix: end a rule that never occurs after one cycle of the calendar [\#2129](https://github.com/TigreGotico/chronologia/pull/2129) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.79.1a1](https://github.com/TigreGotico/chronologia/tree/0.79.1a1) (2026-12-26)
 

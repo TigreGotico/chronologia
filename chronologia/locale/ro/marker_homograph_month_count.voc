@@ -1,9 +1,25 @@
 # Words before a number that count things. Between the number and another word, a word
 # of marker_homograph_month.voc is the common word: "cele 3 mai mari orașe".
 # The plural article (Wikipedia, "Romanian numbers": "toți cei șapte pitici", "toate
-# cele trei fiice").
+# cele trei fiice", "tuturor celor șapte pitici").
 cei
 cele
+celor
 # "The first" in the plural (Wiktionary "prim", Romanian, definite forms).
 primii
 primele
+primilor
+primelor
+# "The last" in the plural (Wiktionary "ultim", Romanian, definite forms).
+ultimii
+ultimele
+ultimilor
+ultimelor
+# "These" (Wiktionary "acest", Romanian).
+acești
+aceste
+acestor
+# "Other" in the plural (Wiktionary "alt", Romanian).
+alți
+alte
+altor
