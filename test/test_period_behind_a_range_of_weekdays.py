@@ -171,6 +171,8 @@ def test_these_ranges_leave_the_week(text, anchor, start, end, left):
      (19, 18), (21, 21), ""),
     ("from friday evening until sunday evening of next week", "en",
      (19, 18), (21, 21), ""),
+    ("from friday morning to friday evening next week", "en",
+     (19, 6), (19, 21), ""),
     # one of the two ends has no time
     ("from friday evening to sunday next week", "en", (19, 18), (22, 0), ""),
     ("from friday to sunday evening next week", "en", (19, 0), (21, 21), ""),

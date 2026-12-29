@@ -3791,7 +3791,8 @@ def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
         replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
         for n, t in enumerate(period)), [])
     if start is None or not is_month and not (
-            0 < end[0].start.toordinal() - start[0].start.toordinal()
+            start[0].start < end[0].start
+            and end[0].start.toordinal() - start[0].start.toordinal()
             <= end[0].start.weekday()):
         return None
     return start[:4] + left[4:], end
