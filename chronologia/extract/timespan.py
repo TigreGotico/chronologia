@@ -2043,6 +2043,46 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 and _bare_hour_pos(folded(left_tok), spec) is not None
                 and hour_24(right_tok, got[4]))
 
+    def ends_in_evening(left_tok, right_tok, got):
+        """``got`` with its end moved into the afternoon or the evening that it
+        starts in: "this evening until 9:30" ends at 21:30.
+
+        Behind an evening only an end from 9 to 11 moves: "until 7:30" can also
+        end a night shift.  The next day stays when the end is before the start
+        ("this afternoon at 3 until 2:30"), when it is past ("this evening until 9:30"
+        said at 22:00), and when the end has more words than its clock, because
+        an unread one can name a day: "jusqu'à 9 heures le lendemain"."""
+        start, end = got[3].span.start, got[4].span.start
+        parts = [name for t in folded(left_tok)
+                 if (name := spec.dayparts.get(t.text)) is not None
+                 and _daypart_pm_side(name) and not _hour_in_daypart(name, 1)]
+        in_afternoon = all(_hour_in_daypart(name, 15) for name in parts)
+        if (not parts or not _crosses_midnight(got[0])
+                or got[0].end - got[0].start >= timedelta(days=1)
+                or not _is_sub_day(got[4].span) or hour_24(right_tok, got[4])
+                or not (0 if in_afternoon else 9) <= end.hour < 12
+                or start.hour >= end.hour + 12 or _more_words_behind.get()):
+            return got
+        words = folded(right_tok)
+        words = words[:next((i for i, t in enumerate(words) if i and t.break_before), len(words))]
+        clock = next((i for i in range(1, len(words) + 1)
+                      if (at := endpoint(words[:i])) and not at[1]
+                      and (at[0].start.hour, at[0].start.minute) == (end.hour, end.minute)), None)
+        if (clock is None
+                or words[clock:] and words[clock].text not in spec.connectors.get("and", ())):
+            return got
+        words = words[:clock]
+        if (_names_day(words, spec)
+                or any(t.text in spec.meridiems or t.text in spec.dayparts
+                       or t.text.startswith("0")
+                       or spec.units.get(t.text) == "day" for t in words)):
+            return got
+        span = DateSpan(got[0].start, got[0].end - timedelta(hours=12))
+        now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
+        if span.end.replace(tzinfo=None) <= now < got[0].end.replace(tzinfo=None):
+            return got
+        return (span, *got[1:])
+
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
 
@@ -2464,7 +2504,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 got = None
             if got is not None and not after_daypart(lead_at, left_tok,
                                                      right_tok, got):
-                return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
+                return _with_lead(ends_in_evening(left_tok, right_tok, got),
+                                  prefix, tokens[lead_at:lead_at + lead])
 
     # -- between A and B ---------------------------------------------------
     if at_between is not None:
@@ -5898,6 +5939,10 @@ _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
 #: whether the text is the end of a range that ``extract_recurrence`` cut out
 _ends_a_range: ContextVar[bool] = ContextVar("ends_a_range", default=False)
+#: whether a word that is no "and" follows a range in its clause ("bis 9 uhr
+#: am morgen"): ``extract_timespans`` reads the range from a slice that ends
+#: before it
+_more_words_behind: ContextVar[bool] = ContextVar("more_words_behind", default=False)
 
 
 def _closes_clause(tokens, i, spec) -> bool:
