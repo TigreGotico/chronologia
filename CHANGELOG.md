@@ -1,12 +1,19 @@
 # Changelog
 
+## [0.94.6a1](https://github.com/TigreGotico/chronologia/tree/0.94.6a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.5a1...0.94.6a1)
+
+**Merged pull requests:**
+
+- fix: German "an dem", "von dem" and "zu dem" read as "am", "vom" and "zum" [\#2508](https://github.com/TigreGotico/chronologia/pull/2508) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.5a1](https://github.com/TigreGotico/chronologia/tree/0.94.5a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.4a1...0.94.5a1)
 
 **Merged pull requests:**
 
-- fix: German "an dem", "von dem" and "zu dem" read as "am", "vom" and "zum" [\#2508](https://github.com/TigreGotico/chronologia/pull/2508) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: a round number before a counted noun is no year [\#2503](https://github.com/TigreGotico/chronologia/pull/2503) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.94.4a1](https://github.com/TigreGotico/chronologia/tree/0.94.4a1) (2026-12-29)
