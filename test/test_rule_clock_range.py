@@ -2,11 +2,13 @@
 
 The range starts where the event starts, also with no "from", and a part of the day beside
 the weekday is its part of the day."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_recurrence
+from chronologia import (
+    extract_candidates, extract_event, extract_recurrence, extract_timespan,
+    extract_timespans)
 
 # Wednesday
 AT_NINE = datetime(2026, 3, 4, 9)
@@ -93,3 +95,130 @@ def rule_of(text, lang, anchor=AT_NINE):
 ])
 def test_no_new_range(lang, text, rule, rest):
     assert rule_of(text, lang) == (rule, rest)
+
+
+FRIDAY = "FREQ=WEEKLY;BYDAY=FR;"
+MONDAY = "FREQ=WEEKLY;BYDAY=MO;"
+WEEKDAYS = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;"
+
+#: The day in march 2026 and the clock of the first range from Wednesday the 4th at 09:00.
+RANGES = [
+    # with no "from"
+    ("en", "every friday evening 6:30 to 8:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("en", "every friday evening at 6:30 to 8:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("en", "7:00 to 8:30 every tuesday evening", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=19", "",
+     (10, 19, 0), (10, 20, 30)),
+    ("en", "every friday 6:30 to 8 pm", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("en", "6:30 to 8 pm every friday", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("en", "every weekday 8:30 to 5 pm", WEEKDAYS + "BYHOUR=8;BYMINUTE=30", "",
+     (4, 8, 30), (4, 17, 0)),
+    ("en", "every friday 7 to 9 pm", FRIDAY + "BYHOUR=19", "", (6, 19, 0), (6, 21, 0)),
+    ("en", "every friday evening 7 to 9 pm", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("en", "every monday 10 to 7 pm", MONDAY + "BYHOUR=10", "", (9, 10, 0), (9, 19, 0)),
+    ("en", "every monday 9:00 to 17:00", MONDAY + "BYHOUR=9", "", (9, 9, 0), (9, 17, 0)),
+    ("en", "every friday morning 6:30 to 8 pm", FRIDAY + "BYHOUR=6;BYMINUTE=30", "",
+     (6, 6, 30), (6, 20, 0)),
+    ("en", "every friday 8 pm to midnight", FRIDAY + "BYHOUR=20", "",
+     (6, 20, 0), (7, 0, 0)),
+    ("en", "every friday 7:00 to half past eight", FRIDAY + "BYHOUR=7", "",
+     (6, 7, 0), (6, 8, 30)),
+    ("en", "every monday and friday 6:30 to 8 pm",
+     "FREQ=WEEKLY;BYDAY=MO,FR;BYHOUR=18;BYMINUTE=30", "", (6, 18, 30), (6, 20, 0)),
+    ("en", "the first monday of every month 6:30 to 8 pm",
+     "FREQ=MONTHLY;BYDAY=1MO;BYHOUR=18;BYMINUTE=30", "", None, None),
+    ("en", "every friday 2 to 3 pm meetings", FRIDAY + "BYHOUR=14", "meetings",
+     (6, 14, 0), (6, 15, 0)),
+    # a dose, too, is read as an end
+    ("en", "every day 8:30 to 9:15 dose", "FREQ=DAILY;BYHOUR=8;BYMINUTE=30", "dose",
+     (4, 8, 30), (4, 9, 15)),
+    ("de", "jeden Freitag 6:30 bis 8 Uhr abends", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("de", "jeden Freitag Abend 7 bis 9 Uhr", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("de", "jeden Freitag 9 bis 17 Uhr", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
+    ("nl", "elke vrijdagavond 6:30 tot 8:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("nl", "elke vrijdag 9 tot 17 uur", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
+    ("fr", "tous les vendredis 9h à 17h", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
+    ("fr", "tous les vendredis soir 18h30 à 20h", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("es", "todos los viernes 6:30 a 8 de la tarde", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("es", "todos los viernes 9:00 a 17:00", FRIDAY + "BYHOUR=9", "",
+     (6, 9, 0), (6, 17, 0)),
+    ("es", "todos los viernes por la noche 9:30 a 11:00", FRIDAY + "BYHOUR=21;BYMINUTE=30",
+     "", (6, 21, 30), (6, 23, 0)),
+    ("es", "todos los viernes por la mañana de 6:30 a 8 de la tarde",
+     FRIDAY + "BYHOUR=6;BYMINUTE=30", "", (6, 6, 30), (6, 20, 0)),
+    # the part of the day beside a range with "from"
+    ("en", "every friday evening from 7 to 9", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("en", "from 7 to 9 every friday evening", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("en", "every friday night from 11 to 2", FRIDAY + "BYHOUR=23", "",
+     (6, 23, 0), (7, 2, 0)),
+    ("en", "every weekday evening from 7 to 9", WEEKDAYS + "BYHOUR=19", "",
+     (4, 19, 0), (4, 21, 0)),
+    ("en", "every friday afternoon from 11 to 2", FRIDAY + "BYHOUR=11", "",
+     (6, 11, 0), (6, 14, 0)),
+    ("de", "jeden Freitag Abend von 7 bis 9 Uhr", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("nl", "elke vrijdagavond van 7 tot 9 uur", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("fr", "tous les vendredis soir de 7h à 9h", FRIDAY + "BYHOUR=19", "",
+     (6, 19, 0), (6, 21, 0)),
+    ("es", "todos los viernes por la tarde de 4 a 6", FRIDAY + "BYHOUR=16", "",
+     (6, 16, 0), (6, 18, 0)),
+    # a bound or an exception beside the range
+    ("en", "every friday 6:30 to 8 pm until 5 june",
+     "FREQ=WEEKLY;UNTIL=20260605T183000;BYDAY=FR;BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("en", "every friday until 5 june 6:30 to 8 pm",
+     "FREQ=WEEKLY;UNTIL=20260605T183000;BYDAY=FR;BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (6, 20, 0)),
+    ("en", "every friday from june to august 6:30 to 8 pm",
+     "FREQ=WEEKLY;UNTIL=20260901T000000;BYDAY=FR;BYHOUR=18;BYMINUTE=30", "", None, None),
+    ("en", "every friday 6:30 to 8 pm except in august", FRIDAY + "BYHOUR=18;BYMINUTE=30",
+     "except in august", (6, 18, 30), (6, 20, 0)),
+    ("en", "every friday 8:00 to 10:00 and 14:00 to 16:00", FRIDAY + "BYHOUR=8",
+     "and 14:00 to 16:00", (6, 8, 0), (6, 10, 0)),
+]
+
+
+@pytest.mark.parametrize("lang, text, rule, rest, start, end", RANGES)
+def test_a_range(lang, text, rule, rest, start, end):
+    assert rule_of(text, lang) == (rule, rest)
+    if start:
+        span = extract_event(text, lang, AT_NINE).span
+        # a range holds the minute of its last clock
+        assert (span.start_datetime, span.end_datetime) == (
+            datetime(2026, 3, *start), datetime(2026, 3, *end) + timedelta(minutes=1))
+
+
+@pytest.mark.parametrize("day", [4, 6, 8])
+@pytest.mark.parametrize("clock", [(0, 30), (9, 0), (14, 0), (19, 0), (22, 0)])
+@pytest.mark.parametrize("lang, text", [
+    ("en", "every friday evening 6:30 to 8:00"),
+    ("en", "every friday 6:30 to 8 pm"),
+    ("en", "every friday evening from 6:30 to 8:00"),
+    ("de", "jeden Freitag 6:30 bis 8 Uhr abends"),
+    ("nl", "elke vrijdagavond 6:30 tot 8:00"),
+])
+def test_the_readers_agree(lang, text, day, clock):
+    """From a Wednesday, a Friday and a Sunday, before, in and after the range."""
+    anchor = datetime(2026, 3, day, *clock)
+    got = extract_recurrence(text, lang, anchor).recurrence
+    assert (got.byhour, got.byminute) == ((18,), (30,))
+    span = extract_event(text, lang, anchor).span
+    spans = [extract_timespan(text, lang, anchor).span,
+             extract_timespans(text, lang, anchor)[0].span,
+             extract_candidates(text, lang, anchor)[0].span]
+    for read in (span, *spans):
+        assert read.start.weekday() == 4
+        assert (read.start.hour, read.start.minute) == (18, 30)
+        assert read.end - read.start == timedelta(minutes=91)
