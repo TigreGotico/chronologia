@@ -1916,6 +1916,52 @@ def _read_recurrence(text, lang, anchor):
     occurs returns :data:`_NEVER_OCCURS` where the public function returns ``None``.
     ``width`` is the length of the hours of the rule ("from 7 to 9 pm"), or ``None``.
     """
+    got = _read_rule_in_a_month(text, lang, anchor) or _read_rule(text, lang, anchor)
+    return got if got is None or got is _NEVER_OCCURS else got[:3]
+
+
+def _read_rule_in_a_month(text, lang, anchor):
+    """The rule of days that one month limits: "every monday in june at 7".
+
+    The rule is read without the words of the month, which must stand directly beside
+    it: "every day in august street" and "study every day for the exam in june" name no
+    month of the rule.
+    """
+    require_text(text, "extract_recurrence")
+    ctx = _recur_ctx(text, resolve_tag(lang), anchor)
+    t = ctx.tokens
+    for k in range(1, len(t)):
+        lo = k
+        while lo and t[lo - 1].text in ctx.articles:
+            lo -= 1
+        if (t[k].text not in ctx.months or not lo
+                or t[lo - 1].text not in ctx.in_words | ctx.of_words):
+            continue
+        lo -= 1
+        start, end = t[lo].char_start, t[k].char_end
+        got = _read_rule(text[:start] + text[end:].lstrip(), lang, anchor)
+        if got is None or got is _NEVER_OCCURS:
+            continue
+        (rec, remainder), first, width, read = got
+        if (not isinstance(rec, Recurrence) or rec.freq not in ("DAILY", "WEEKLY")
+                or rec.until or rec.count or first is not None):
+            continue
+        shift = len(text) - len(text[:start] + text[end:].lstrip())
+        behind = lo > 0 and t[lo - 1].char_start in read
+        before = k + 1 < len(t) and t[k + 1].char_start - shift in read
+        closed = k + 1 == len(t) or t[k + 1].break_before
+        if k + 1 < len(t) and t[k + 1].is_number:
+            continue
+        if (behind and (before or closed)
+                or before and not (lo and t[k + 1].break_before)):
+            return (RecurrenceResult(replace(rec, bymonth=(ctx.months[t[k].text],)),
+                                     remainder), None, width)
+    return None
+
+
+def _read_rule(text, lang, anchor):
+    """:func:`_read_recurrence` with no month of the rule, and the start of each word that
+    the rule reads."""
     require_text(text, "extract_recurrence")
     lang = resolve_tag(lang)
     ctx = _recur_ctx(text, lang, anchor)
@@ -2028,7 +2074,8 @@ def _read_recurrence(text, lang, anchor):
             from chronologia.extract.pipeline import render_remainder
             remainder = render_remainder(text, [t for t in tokens
                                                 if t.index not in consumed])
-            return RecurrenceResult(rec, remainder), start, width
+            read = {tokens[k].char_start for k in consumed}
+            return RecurrenceResult(rec, remainder), start, width, read
     return None
 
 
