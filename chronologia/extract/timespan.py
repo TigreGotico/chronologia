@@ -5875,6 +5875,13 @@ def _is_this_day(match, spec) -> bool:
             and spec.rel_markers[match.slots["REL_MARKER"].text] == 0)
 
 
+def _is_today(match, spec) -> bool:
+    """True for "today" and "this day"."""
+    return _is_this_day(match, spec) or (
+        "DAY_WORD" in match.slots
+        and spec.named_days.get(match.slots["DAY_WORD"].text) == 0)
+
+
 def _part_kind(part):
     """What a match of :func:`_compose` names: a weekday beside a date is the
     label of that date, so it is a kind of its own.  A "date" is one day; a week,
@@ -6040,6 +6047,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and clk.construction == "clock_time" and day.span[1] < start
                 and all(r.value.end - r.value.start <= timedelta(days=1)
                         for m, r in resolved if m is day)
+                # nl "vandaag vanaf 9 uur", said at 14:00: nothing says whether
+                # the hour that has passed is meant
+                and not (_is_today(day, spec)
+                         and any(_hour_is_open(m, r, spec)
+                                 for m, r in resolved if m is clk))
                 and (not front or tokens[front - 1].text not in _end_words)
                 and all(tokens[i].text in _from_words | _glue
                         for i in range(day.span[1], start))
@@ -6944,6 +6956,16 @@ def _decides_half(meridiem, match, spec):
     return hour is not None and hour.is_number and hour.value == 12
 
 
+def _hour_is_open(clk, res, spec):
+    """Whether the clock ``clk`` can be in both halves of the day: "9", "9:30"
+    and "half past nine", and not "20", "09:30", "9 am" or "noon"."""
+    written = clk.slots.get("CLOCK")
+    return (1 <= res.value.start.hour <= 12 and "LANDMARK" not in clk.slots
+            and not _decides_half(clk.slots.get("MERIDIEM"), clk, spec)
+            and (written is None
+                 or _DIGIT_CLOCK.fullmatch(written.raw) is not None))
+
+
 def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     """A lone spoken hour takes the next of its two twelve-hour readings.
 
@@ -6981,11 +7003,7 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
     if rep.construction == "named_day" or _is_this_day(rep, spec):
         # "at 3:30 today": the day word is the representative of the pair
         clocks = [m for m in matches if m.construction == "clock_time"]
-        today = (len(clocks) == 1
-                 and (_is_this_day(rep, spec)
-                      or ("DAY_WORD" in rep.slots
-                          and spec.named_days.get(
-                              rep.slots["DAY_WORD"].text) == 0)))
+        today = len(clocks) == 1 and _is_today(rep, spec)
         if not today:
             return res
         clock_match = clocks[0]

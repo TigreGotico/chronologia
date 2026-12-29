@@ -105,6 +105,50 @@ def test_until_a_day_with_an_opening_hour(lang, text):
         datetime(2026, 6, 1, 9), datetime(2026, 6, 6))
 
 
+# Said at 14:00, "today from 9" can be the shop that opened in the morning or the
+# evening that comes: no source settles it, so the sentence is the day (#2229).
+@pytest.mark.parametrize("anchor", [9, 14, 22])
+@pytest.mark.parametrize("lang,text", [
+    ("nl", "de winkel is vandaag vanaf 9 uur open"),
+    ("nl", "vandaag vanaf half negen"),
+    ("nl", "vandaag vanaf 2 uur rijden"),
+    ("de", "der laden hat heute ab 9 uhr geöffnet"),
+    ("de", "der laden hat heute ab 9:30 geöffnet"),
+    ("es", "la tienda está abierta hoy desde las 9"),
+    ("ca", "la botiga està oberta avui des de les 9"),
+    ("it", "il negozio è aperto oggi dalle 9:00"),
+    ("da", "butikken er åben i dag fra klokken 9"),
+    ("sv", "affären är öppen idag från klockan 9"),
+    ("nb", "butikken er åpen i dag fra klokken 9"),
+    ("pl", "sklep czynny dziś od 9:00"),
+    ("ru", "магазин открыт сегодня с 9:00"),
+    ("uk", "магазин відчинено сьогодні з 9:00"),
+    ("cs", "dnes od 9 hodin otevřeno"),
+    ("sk", "dnes od 9 hodín otvorené"),
+    ("hr", "trgovina je otvorena danas od 9 sati"),
+    ("sr", "продавница је отворена данас од 9 часова"),
+    ("bg", "магазинът е отворен днес от 9 часа"),
+])
+def test_today_from_an_hour_of_two_halves(lang, text, anchor):
+    assert _read(lang, text, anchor)[:2] == (
+        datetime(2026, 6, 1), datetime(2026, 6, 2))
+
+
+@pytest.mark.parametrize("anchor", [9, 14, 22])
+@pytest.mark.parametrize("lang,text,hour", [
+    ("nl", "de winkel is vandaag vanaf 13 uur open", 13),
+    ("de", "heute ab 20 uhr", 20),
+    ("de", "heute ab 9 uhr abends", 21),
+    ("pl", "sklep czynny dziś od 09:00", 9),
+    ("ru", "магазин открыт сегодня с 20:00", 20),
+    ("cs", "dnes od 20 hodin", 20),
+    ("hr", "trgovina je otvorena danas od 20 sati", 20),
+    ("sv", "affären är öppen idag från klockan 20", 20),
+])
+def test_today_from_an_hour_of_one_half(lang, text, hour, anchor):
+    assert _read(lang, text, anchor)[0] == datetime(2026, 6, 1, hour)
+
+
 def test_a_rule_until_a_day_keeps_its_hour():
     rule = extract_recurrence("bis freitag täglich ab 9 uhr", "de",
                               datetime(2026, 6, 1, 14))[0]
