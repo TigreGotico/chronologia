@@ -32,7 +32,7 @@ MINUTES = (0, 5, 15, 20, 30, 45)
 FORMS = (("digits", "12h", True), ("phrase", "12h", True))
 FORMS_24H = dict.fromkeys(("an", "ca", "es", "gl", "it"), (("digits", "24h", False),))
 
-# A locale with no lang.json (lb) has a writer and no reader.
+# A locale with no lang.json (bs, lb) has a writer and no reader.
 TAGS = sorted({tag
                for path in glob.glob(os.path.join(
                    _ROOT, "chronologia", "locale", "*", "spoken.json"))
