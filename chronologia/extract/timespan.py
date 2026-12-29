@@ -3365,9 +3365,8 @@ def _in_half_of_end(left_tok, right_tok, start, end, extent, read, spec):
     """
     if not (start.start.minute or any(":" in t.text for t in left_tok)) \
             or start.start.hour > 12 \
-            or right_tok[0].char_start < extent[0] \
-            or any(t.text in spec.meridiems or t.text.startswith("0")
-                   for t in left_tok):
+            or any(t.text in spec.meridiems or t.text in spec.dayparts
+                   or t.text.startswith("0") for t in left_tok):
         return None
     if _names_day(left_tok, spec):
         # "friday 6:30 to 8 pm and saturday 9:30 to 5 pm": the saturday is
@@ -3381,7 +3380,7 @@ def _in_half_of_end(left_tok, right_tok, start, end, extent, read, spec):
             return None
     merid = _borrowable_meridiem(right_tok, spec) \
         or _meridiem_of_hour(right_tok, spec)
-    if merid is None:
+    if merid is None or right_tok[0].char_start < extent[0]:
         return None
     lent = read((*left_tok, replace(merid, index=-1 - len(left_tok),
                                     char_start=None, char_end=None)))

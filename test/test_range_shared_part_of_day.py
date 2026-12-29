@@ -91,6 +91,9 @@ KEPT = [
     ("en", "between 11 and 1 p.m.", (4, 11, 0), (4, 13, 0)),
     ("en", "between 6 and 7 pm", (4, 18, 0), (4, 19, 0)),
     ("en", "between 11 and 1 pm", (4, 11, 0), (4, 13, 0)),
+    # the end borrows the part of the day of the start
+    ("hi", "सुबह 6:30 से 8 बजे तक", (5, 6, 30), (5, 8, 0)),
+    ("mwr", "3:30 दिनूगै सूं 10 बज्या ताई", (5, 3, 30), (5, 10, 0)),
 ]
 
 
@@ -133,6 +136,17 @@ def test_words_before_the_clock_of_the_end(text, start, end):
     assert [ends(m.span) for m in extract_timespans(text, "en", AT_NINE)] == [expected]
     assert ends(extract_event(text, "en", AT_NINE).span) == expected
     assert ends(extract_candidates(text, "en", AT_NINE)[0].span) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "3:30 दिनूगै सूं 10h ताई",
+    "सनीसरवार सूं वज्या 3 ताई बज्या 3:30 दिनूगै सूं 10h ताई 4 सांम 14 अक्टूबर",
+])
+def test_an_end_with_only_the_borrowed_part_of_the_day(text):
+    """mwr "10h" is no clock, so the end reads only the "दिनूगै" (morning) of the start."""
+    start = datetime(2026, 3, 5, 3, 30)
+    assert extract_timespan(text, "mwr", AT_NINE).span.start_datetime == start
+    assert extract_timespans(text, "mwr", AT_NINE)[0].span.start_datetime == start
 
 
 def _check_rule(lang, text, rule, start, end, rest):
