@@ -118,7 +118,7 @@ _EXACT = {
     "clause_clock_tail": (("clock_tails", _SET),),
     "clause_place_lead": (("place_leads", _SET),),
     "clause_request": (("requests", _SET),),
-    "clause_alarm_request": (("alarm_requests", _SET),),
+    "clause_determiner": (("determiners", _SET),),
     "clause_request_topic": (("request_topics", _SET),),
     "clause_counted_meridiem": (("counted_meridiems", _SET),),
     "clause_hour_ending": (("hour_endings", _SET),),

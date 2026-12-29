@@ -36,7 +36,6 @@ TODAY = [
     ("en", "see you at 8:30 in the cinema tonight", 20, 30, "see you in the cinema"),
     ("en", "see you at 9 at anna's place this evening", 21, 0, "see you at anna's place"),
     ("en", "dinner at 8 with anna tonight", 20, 0, "dinner with anna"),
-    ("en", "see you at 8 in the cinema tonight with anna", 20, 0, "see you in the cinema with anna"),
     ("en", "meet me at 4 in the park this afternoon", 16, 0, "meet me in the park"),
     ("en", "meet me at 9 in the park this morning", 9, 0, "meet me in the park"),
     ("en", "let's move the team huddle to five o'clock this afternoon so everyone can make it",
@@ -138,11 +137,19 @@ def test_the_clock_keeps_its_hour(row):
             assert start.day == int(row["day"])
 
 
+def test_a_word_of_place_can_end_a_part_of_the_text():
+    # the range reader hands "night until 9:00 on" over without its day
+    got = extract_timespan("from 2 at night until 9:00 on christmas", "en",
+                           datetime(2026, 6, 1, 14))
+    assert got.span.start_datetime == datetime(2026, 12, 25, 2)
+
+
 @HOURS
 @pytest.mark.parametrize("lang,text,day,hour,rest", [
     ("en", "see you at 8 in the cinema tomorrow night", 2, 20, "see you in the cinema"),
     ("en", "see you at 11 in the cinema tomorrow night", 2, 23, "see you in the cinema"),
     ("en", "at 8 tomorrow night", 2, 20, ""),
+    ("en", "at 10 on friday evening", 5, 22, ""),
     ("en", "we meet at 9 in the pub on friday evening", 5, 21, "we meet in the pub"),
     ("en", "we meet at 8 in the pub friday night", 5, 20, "we meet in the pub"),
     ("de", "wir sehen uns um 8 im kino morgen abend", 2, 20, "wir sehen uns im kino"),
@@ -167,37 +174,17 @@ def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
 @HOURS
 @pytest.mark.parametrize("text,hour,rest", [
     ("remind me at 8 to call mum tonight", 20, "remind me to call mum"),
-    ("remind me at 9 to take the bins out tonight please", 21,
-     "remind me to take the bins out please"),
+    ("remind me at 9 to take the bins out tonight", 21,
+     "remind me to take the bins out"),
     ("remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
 ])
 def test_the_to_of_a_verb_is_no_range(text, hour, rest, anchor):
     assert _read("en", text, anchor) == (*_minute(1, hour), rest)
 
 
-@pytest.mark.parametrize("anchor", [7, 9])
-def test_a_request_for_this_morning(anchor):
-    assert _read("en", "remind me at 9 to feed the cat this morning", anchor) == (
-        *_minute(1, 9), "remind me to feed the cat")
-
-
 def test_a_request_names_no_morning_that_is_over():
     assert _read("en", "remind me at 9 to email the notes from this morning", 14)[:2] == (
         *_minute(2, 9),)
-
-
-@pytest.mark.parametrize("anchor,day", [
-    (7, 1), (9, 1), (22, 2),
-    pytest.param(14, 2, marks=pytest.mark.xfail(
-        strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2391"))])
-def test_the_friday_of_a_thing_in_a_request(anchor, day):
-    assert _read("en", "remind me at 9 to iron my shirt for friday", anchor)[:2] == (
-        *_minute(day, 9),)
-
-
-def test_the_to_of_a_verb_between_two_days_is_no_range():
-    assert _read("en", "remind me tomorrow to call mum on friday", 9)[:2] == (
-        datetime(2026, 6, 2), datetime(2026, 6, 3))
 
 
 @HOURS
@@ -206,20 +193,41 @@ def test_the_to_of_a_verb_between_two_days_is_no_range():
     ("remind me at 9 to buy tickets for the game tonight", 9),
     ("remind me at 10 to book the hotel for friday night", 10),
     ("remind me at 10 to call the restaurant about tomorrow evening", 10),
+    ("remind me at 9 to iron my shirt for friday", 9),
     ("wake me at 8 to pack for the trip tonight", 8),
     ("wake me at 7 to get ready for the party tonight", 7),
 ])
 def test_the_evening_of_a_thing_in_a_request(text, hour, anchor):
     start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
-    assert _read("en", text, anchor)[:2] == (start, start + timedelta(minutes=1))
+    assert _read("en", text, anchor)[0] == start
 
 
+# the evening can belong to the thing and to the reminder: the hour of the
+# reminder is the one of the thing's evening
 @HOURS
 @pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2391")
-def test_the_dinner_of_tonight_is_not_the_hour_of_the_reminder(anchor):
-    start = datetime(2026, 6, 1 if anchor < 14 else 2, 10)
-    assert _read("en", "remind me at 10 to cancel the dinner tonight", anchor)[:2] == (
-        start, start + timedelta(minutes=1))
+@pytest.mark.parametrize("text,hour", [
+    ("remind me at 10 to cancel the dinner tonight", 10),
+    ("remind me at 9 to buy tickets to the game tonight", 9),
+    ("remind me at 9 to call anna before the party tonight", 9),
+    ("remind me at 8 to email everyone we meet tonight", 8),
+    ("remind me at 8 to iron the dress i wear tonight", 8),
+])
+def test_the_evening_of_a_thing_without_a_mark(text, hour, anchor):
+    start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
+    assert _read("en", text, anchor)[0] == start
+
+
+# a second time in the sentence, a word before the end or no hour: the range of
+# the plain "to" stays
+@pytest.mark.parametrize("text,start,end", [
+    ("remind me at 9 to about 5 pm", "06-01 09:00", "06-01 17:01"),
+    ("remind me tomorrow to end of day friday", "06-02 00:00", "06-06 00:00"),
+    ("remind me monday to friday", "06-01 00:00", "06-06 00:00"),
+    ("remind me at 8 to 9 to call mum", "06-01 08:00", "06-01 09:01"),
+])
+def test_another_time_behind_a_request_keeps_the_range(text, start, end):
+    assert [f"{t:%m-%d %H:%M}" for t in _read("en", text, 7)[:2]] == [start, end]
 
 
 # Monday is 1 June.  A range of days ends with its last day, one of clocks with

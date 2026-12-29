@@ -577,8 +577,8 @@ class LangSpec:
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
     requests: FrozenSet[str] = field(default_factory=frozenset)
-    # The requests whose clock no later part of the day changes ("wake me").
-    alarm_requests: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles that no connector holds, and possessives: "at my place".
+    determiners: FrozenSet[str] = field(default_factory=frozenset)
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
