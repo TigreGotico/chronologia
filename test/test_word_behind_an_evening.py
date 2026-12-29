@@ -14,7 +14,10 @@ from chronologia import (extract_event, extract_recurrence, extract_timespan,
 ANCHOR = datetime(2026, 6, 1, 7)
 
 TR = ["hariç", "dışında", "haricinde", "yerine", "önce", "sonra", "için", "değil",
-      "değilse", "hakkında", "ile ilgili", "yüzünden", "öncesi"]
+      "değilse", "hakkında", "ile ilgili", "yüzünden", "öncesi",
+      "öncesinde", "sonrası", "sonrasında", "konusunda", "nedeniyle", "sebebiyle",
+      "yemeği için", "yemeği hakkında", "yemeği ile ilgili", "yemeği yerine", "yemeği hariç",
+      "yemeğini", "yemeğinden önce"]
 HU = ["helyett", "miatt", "kívül", "előtt", "után", "kivételével", "kivéve", "nélkül",
       "kapcsán"]
 
@@ -42,6 +45,10 @@ def _starts(lang, text):
     # another word behind the evening
     ("tr", "saat 9'da bu akşam buluşalım", 1),
     ("tr", "saat 9'da bu akşam, sonra gideriz", 1),
+    # dinner this evening, at the clock
+    ("tr", "saat 9'da bu akşam yemeği var", 1),
+    ("tr", "saat 9'da bu akşam yemeğinde buluşalım", 1),
+    ("tr", "saat 9'da bu akşam yemeğinden sonra ara", 1),
     ("hu", "9 órakor péntek este találkozunk", 5),
     ("fi", "nähdään kello 9 huomenna illalla", 2),
 ])
