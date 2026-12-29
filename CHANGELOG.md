@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.94.3a1](https://github.com/TigreGotico/chronologia/tree/0.94.3a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.2a1...0.94.3a1)
+
+**Merged pull requests:**
+
+- fix: an evening until 9 ends on the same evening [\#2499](https://github.com/TigreGotico/chronologia/pull/2499) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.2a1](https://github.com/TigreGotico/chronologia/tree/0.94.2a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.1a1...0.94.2a1)
+
+**Merged pull requests:**
+
+- fix: a clock in a list takes the evening of its own clause [\#2502](https://github.com/TigreGotico/chronologia/pull/2502) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.1a1](https://github.com/TigreGotico/chronologia/tree/0.94.1a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.0a1...0.94.1a1)
@@ -741,10 +757,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.1a1...0.83.2a1)
 
-**Merged pull requests:**
-
-- fix: read Greek "στις 2 το βράδυ" as 02:00 [\#2154](https://github.com/TigreGotico/chronologia/pull/2154) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.83.1a1](https://github.com/TigreGotico/chronologia/tree/0.83.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.0a1...0.83.1a1)
@@ -768,10 +780,6 @@
 ## [0.81.3a1](https://github.com/TigreGotico/chronologia/tree/0.81.3a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.2a3...0.81.3a1)
-
-**Merged pull requests:**
-
-- fix\(sq\): read the part of the day after an hour, "në orën" and "sonte" [\#2155](https://github.com/TigreGotico/chronologia/pull/2155) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.81.2a3](https://github.com/TigreGotico/chronologia/tree/0.81.2a3) (2026-12-26)
 
