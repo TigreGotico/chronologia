@@ -1,0 +1,116 @@
+# Each word of clause_place_lead.voc in a sentence written for this file, with
+# the hour that the evening or afternoon word gives to the clock.
+lang	word	hour	text
+en	at	20	see you at 8 at the station tonight
+en	in	19	the game starts at 7 in boston tonight
+en	on	21	what's on at 9 on tv tonight
+en	with	20	dinner at 8 with anna tonight
+en	near	20	meet at 8 near the bridge tonight
+de	im	20	wir sehen uns um 8 im kino heute abend
+de	in	20	das spiel beginnt um 8 in münchen heute abend
+de	am	20	treffen um 8 am bahnhof heute abend
+de	an der	19	treffen um 7 an der bar heute abend
+de	auf dem	20	treffen um 8 auf dem markt heute abend
+de	auf der	20	wir spielen um 8 auf der bühne heute abend
+de	bei	20	essen um 8 bei anna heute abend
+de	beim	19	treffen um 7 beim italiener heute abend
+de	mit	20	essen um 8 mit anna heute abend
+de	vor dem	20	treffen um 8 vor dem kino heute abend
+de	vor der	20	treffen um 8 vor der oper heute abend
+fr	à l	21	rendez-vous à 9 heures à l'hôtel ce soir
+fr	à la	20	rendez-vous à 8 heures à la gare ce soir
+fr	au	19	rendez-vous à 7 heures au bar ce soir
+fr	aux	20	rendez-vous à 8 heures aux halles ce soir
+fr	avec	20	dîner à 8 heures avec anna ce soir
+fr	chez	20	dîner à 8 heures chez anna ce soir
+fr	dans	20	rendez-vous à 8 heures dans le parc ce soir
+es	con	21	cena a las 9 con ana esta noche
+es	en	19	quedamos a las 7 en el bar esta noche
+pt	com	20	jantar às 8 com a ana esta noite
+pt	em	21	o jogo começa às 9 em lisboa hoje à noite
+pt	na	20	encontramo-nos às 8 na praia esta noite
+pt	nas	20	encontramo-nos às 8 nas termas esta noite
+pt	no	19	encontramo-nos às 7 no bar esta noite
+pt	nos	20	encontramo-nos às 8 nos jardins esta noite
+pt	num	20	encontramo-nos às 8 num bar esta noite
+pt	numa	20	encontramo-nos às 8 numa esplanada esta noite
+gl	con	20	cea ás 8 con ana esta noite
+gl	en	20	o partido empeza ás 8 en vigo esta noite
+gl	na	20	vémonos ás 8 na praia esta noite
+gl	no	20	vémonos ás 8 no cine esta noite
+ca	a l	20	ens veiem a les 8 a l'hotel aquesta nit
+ca	a la	20	ens veiem a les 8 a la platja aquesta nit
+ca	al	20	ens veiem a les 8 al cinema aquesta nit
+ca	amb	20	sopar a les 8 amb anna aquesta nit
+ca	en	20	ens veiem a les 8 en un bar aquesta nit
+it	al	19	ci vediamo alle 7 al bar stasera
+it	alla	20	ci vediamo alle 8 alla stazione stasera
+it	con	20	cena alle 8 con anna stasera
+it	da	20	cena alle 8 da anna stasera
+it	in	20	ci vediamo alle 8 in centro stasera
+it	nel	20	ci vediamo alle 8 nel parco stasera
+it	nella	20	ci vediamo alle 8 nella palestra stasera
+ro	cu	20	cina la 8 cu ana diseară
+ro	la	20	ne vedem la 8 la cinema diseară
+ro	în	20	ne vedem la 8 în parc diseară
+nl	bij	20	eten om 8 uur bij anna vanavond
+nl	in	19	we spreken af om 7 uur in de bar vanavond
+nl	met	20	eten om 8 uur met anna vanavond
+nl	op	20	we zien elkaar om 8 uur op het plein vanavond
+da	hos	20	møde klokken 8 hos anna i aften
+da	i	20	vi ses klokken 8 i biografen i aften
+da	med	20	møde klokken 8 med anna i aften
+nb	hos	20	møte klokka 8 hos anna i kveld
+nb	i	20	vi ses klokka 8 i parken i kveld
+nb	med	20	møte klokka 8 med anna i kveld
+nn	hos	20	møte klokka 8 hos anna i kveld
+nn	i	20	vi sjåast klokka 8 i parken i kveld
+nn	med	20	møte klokka 8 med anna i kveld
+sv	hos	20	möte klockan 8 hos anna ikväll
+sv	i	20	vi ses klockan 8 i parken ikväll
+sv	med	20	möte klockan 8 med anna ikväll
+sv	på	20	vi ses klockan 8 på bion ikväll
+pl	przy	20	spotkanie o 8 przy fontannie dziś wieczorem
+pl	u	20	kolacja o 8 u anny dziś wieczorem
+pl	w	20	widzimy się o 8 w kinie dziś wieczorem
+pl	we	20	mecz o 8 we wrocławiu dziś wieczorem
+pl	z	20	kolacja o 8 z anną dziś wieczorem
+ru	в	20	встречаемся в 8 в кино сегодня вечером
+ru	во	20	встречаемся в 8 во дворе сегодня вечером
+ru	на	20	встречаемся в 8 на вокзале сегодня вечером
+ru	с	20	ужин в 8 с анной сегодня вечером
+ru	у	20	встречаемся в 8 у метро сегодня вечером
+uk	біля	20	зустрічаємося о 8 біля метро сьогодні ввечері
+uk	в	20	зустрічаємося о 8 в кіно сьогодні ввечері
+uk	з	20	вечеря о 8 з анною сьогодні ввечері
+uk	на	20	зустрічаємося о 8 на вокзалі сьогодні ввечері
+uk	у	20	зустрічаємося о 8 у парку сьогодні ввечері
+cs	s	20	večeře v 8 s annou dnes večer
+cs	u	20	sejdeme se v 8 u kina dnes večer
+cs	v	21	sejdeme se v 9 v kině dnes večer
+cs	ve	20	sejdeme se v 8 ve městě dnes večer
+sk	s	20	večera o 8 s annou dnes večer
+sk	u	20	večera o 8 u anny dnes večer
+sk	v	20	stretneme sa o 8 v kine dnes večer
+sk	vo	20	stretneme sa o 8 vo dvore dnes večer
+hr	kod	20	večera u 8 kod ane navečer
+hr	s	20	večera u 8 s anom navečer
+hr	u	20	vidimo se u 8 u kinu navečer
+sr	kod	20	večera u 8 kod ane uveče
+sr	s	20	večera u 8 s anom uveče
+sr	u	20	vidimo se u 8 u bioskopu uveče
+sr	код	20	вечера у 8 код ане увече
+sr	с	20	вечера у 8 с аном увече
+sr	у	20	видимо се у 8 у биоскопу увече
+sl	pri	20	večerja ob 8 pri ani zvečer
+sl	v	20	dobimo se ob 8 v kinu zvečer
+bg	в	20	ще се видим в 8 в киното тази вечер
+bg	във	20	ще се видим в 8 във варна тази вечер
+bg	при	20	вечеря в 8 при анна тази вечер
+bg	с	20	вечеря в 8 с анна тази вечер
+id	dengan	20	makan jam 8 dengan anna malam ini
+id	di	20	rapat jam 8 di kantor malam ini
+el	με	20	δείπνο στις 8 με την άννα το βράδυ
+el	στη	20	τα λέμε στις 8 στη στάση το βράδυ
+el	στην	20	τα λέμε στις 8 στην πλατεία το βράδυ
+el	στο	20	τα λέμε στις 8 στο σινεμά το βράδυ
