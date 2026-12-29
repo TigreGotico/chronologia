@@ -1,0 +1,51 @@
+# Plurals of the words of the calendar and the day, where no other file lists
+# them: in "one of the mondays" the number counts days and no things.  Each one is
+# quoted from Wiktionary (https://en.wiktionary.org/wiki/<word>).
+# "marches" and "falls" are left out: they are mostly protest marches and accidents.
+# The parts of the day are in marker_recur_part_of_day.voc.
+# Mondays: plural of Monday
+# Tuesdays: plural of Tuesday
+# Wednesdays: plural of Wednesday
+# Thursdays: plural of Thursday
+# Fridays: plural of Friday
+# Saturdays: plural of Saturday
+# Sundays: plural of Sunday
+# Januaries: plural of January
+# Februaries: plural of February
+# Aprils: plural of April
+# Mays: plural of May
+# Junes: plural of June
+# Julys: plural of July
+# Julies: plural of July
+# Augusts: plural of August
+# Septembers: plural of September
+# Octobers: plural of October
+# Novembers: plural of November
+# Decembers: plural of December
+# springs: plural of spring
+# summers: plural of summer
+# autumns: plural of autumn
+# winters: plural of winter
+mondays
+tuesdays
+wednesdays
+thursdays
+fridays
+saturdays
+sundays
+januaries
+februaries
+aprils
+mays
+junes
+julys
+julies
+augusts
+septembers
+octobers
+novembers
+decembers
+springs
+summers
+autumns
+winters

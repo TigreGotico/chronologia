@@ -1,0 +1,46 @@
+# Plurals of the words of the calendar and the day, where no other file lists
+# them: in "one of the mondays" the number counts days and no things.  Each one is
+# quoted from Wiktionary (https://en.wiktionary.org/wiki/<word>).
+# "mais" is left out: it is also "but".  The parts of the day are in
+# marker_daypart_across_days.voc.
+# lundis: plural of lundi
+# mardis: plural of mardi
+# mercredis: plural of mercredi
+# jeudis: plural of jeudi
+# vendredis: plural of vendredi
+# samedis: plural of samedi
+# dimanches: plural of dimanche
+# janviers: plural of janvier
+# févriers: plural of février
+# avrils: plural of avril
+# juins: plural of juin
+# juillets: plural of juillet
+# aoûts: plural of août
+# septembres: plural of septembre
+# octobres: plural of octobre
+# novembres: plural of novembre
+# décembres: plural of décembre
+# étés: plural of été
+# automnes: plural of automne
+# hivers: plural of hiver
+lundis
+mardis
+mercredis
+jeudis
+vendredis
+samedis
+dimanches
+janviers
+févriers
+avrils
+juins
+juillets
+aoûts
+septembres
+octobres
+novembres
+décembres
+étés
+etes
+automnes
+hivers

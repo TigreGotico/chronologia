@@ -57,8 +57,12 @@ KEPT = [
     ("en", "all four of my grandparents died in 2013",
      (datetime(2013, 1, 1), datetime(2014, 1, 1)),
      "all four of my grandparents died"),
-    ("pt", "em 2005 a cidade tinha 5 de suas escolas", Y2005,
-     "a cidade tinha 5 de suas escolas"),
+    # a date before a plural that is no word of the calendar
+    ("pt", "Em 2005, uma das quintas ardeu", Y2005, "uma das quintas ardeu"),
+    ("en", "In 2005, one of the marches was banned", Y2005,
+     "one of the marches was banned"),
+    ("en", "In 2005, one of the maps was lost", Y2005,
+     "one of the maps was lost"),
     ("sv", "2005 lämnade två av eleverna staden", Y2005,
      "lämnade två av eleverna staden"),
 ]
@@ -112,6 +116,20 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("fr", "deux des lundis de mai"), ("it", "due delle notti di maggio"),
     ("de", "einer der Montage im Jahr 2005"),
     ("nl", "twee van de maandagen in mei"),
+    ("pt", "um dos verões de 2005"), ("fr", "deux des étés de 2005"),
+    ("fr", "deux des soirs de mai"), ("de", "eine der Nächte im Mai"),
+    ("de", "zwei von den Abenden im Mai"),
+    ("ca", "una de les nits de maig"), ("ca", "un dels diumenges de maig"),
+    ("gl", "un dos sábados de maio"), ("es", "una de las noches de mayo"),
+    ("it", "due delle domeniche di maggio"), ("nl", "een van de avonden in mei"),
+    ("pt", "um dos junhos de 2005"),
+    # a day of the month in digits, away from the date
+    ("en", "5 of septemer we meet at 9 am"), ("en", "in 2005 we meet 5 of septemer"),
+    ("en", "at 9 am we meet on the 5th of septemer"),
+    ("en", "32 of february we meet at 9 am"),
+    ("pt", "5 de septimbro temos reunião em 2005"),
+    ("es", "a las 9 de la mañana hay reunión 5 de septimbre"),
+    ("sv", "5 av septemer ses vi 2005"), ("eo", "je la 9a, 5 de septemro"),
 ])
 def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
@@ -123,28 +141,22 @@ def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
     ("es", "En 2005, seis de cada diez mexicanos están casados"),
     ("en", "In 2005, one of the 32 schools closed"),
     ("de", "Amédée baute 2005 eines der ersten dampfgetriebenen Automobile"),
+    ("en", "15 of the 31 children that were arrested in 2005 are free"),
+    ("pt", "em 2005 a cidade tinha 5 de suas escolas"),
 ])
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="#2485: a group beside the date with a number in it, "
-                          "or with no \"of the\" before a plural")
+                          "or with no \"of the\" before a plural, or a day of "
+                          "the month in digits that counts things")
 def test_a_group_with_no_plural_of_the(lang, text, anchor):
     got = extract_timespan(text, lang, anchor)
     assert got is not None
     assert (got.span.start_datetime, got.span.end_datetime) == Y2005
 
 
-@pytest.mark.parametrize("anchor", ANCHORS)
-@pytest.mark.parametrize("lang, text", [
-    ("pt", "um dos verões de 2005"),
-    ("fr", "deux des étés de 2005"),
-    ("de", "eine der Nächte im Mai"),
-    ("ca", "una de les nits de maig"),
-    ("de", "5 der Septemer 2005"),
-    ("eo", "je la 9a, 5 de septemro"),
-])
+@at_each_hour
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#2485: a plural of a calendar word that no locale "
-                          "file lists, a misspelt month behind a plural "
-                          "article, and a letter that ends an hour")
-def test_a_calendar_word_that_the_locale_does_not_list(lang, text, anchor):
-    assert extract_timespan(text, lang, anchor) is None
+                   reason="#2485: \"der\" is also a singular article, so a "
+                          "misspelt month behind it looks like a group")
+def test_a_misspelt_month_behind_a_german_article(anchor):
+    assert extract_timespan("5 der Septemer 2005", "de", anchor) is None

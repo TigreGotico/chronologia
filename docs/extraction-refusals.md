@@ -90,7 +90,7 @@ It holds for a weekend that does not occur a sixth time in a short month. It hol
 
 Chronologia treats a stranded ordinal or unit word next to a resolved date as proof that the parse is *incomplete*. It refuses the whole reading. It does not present the truncated remainder as the answer.
 
-A number before "of" is such a sign only when it could be the day of that date. It must stand beside the date, and it must not open a group. "5 of septemer 2005" is refused. "In 2005, one of the schools closed" is 2005, and so is "She left in 2005. She was one of six children". "One of the mondays in 2005" is refused, because a word of the calendar is not a thing to count.
+A number before "of" is such a sign only when it could be the day of that date. It must stand beside the date, or be a number from 1 to 31 in digits, and it must not open a group. "5 of septemer 2005" is refused. "In 2005, one of the schools closed" is 2005, and so is "She left in 2005. She was one of six children". "One of the mondays in 2005" is refused, because a word of the calendar is not a thing to count.
 
 **The rationale is trust**. A caller that acts on a date span cannot tell two cases apart. One is "the library computed this on purpose". The other is "the library dropped a piece it could not place."
 

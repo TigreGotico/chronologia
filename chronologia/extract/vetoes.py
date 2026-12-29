@@ -279,7 +279,7 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         # Another winner loses its date only to a number that could be its day.
         if (dated and cs is not None and ce is not None
                 and (day_winner or _could_be_its_day(tokens, consumed, i, j,
-                                                     engine.spec))):
+                                                     text, engine.spec))):
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
                 return True                          # impossible stranded date
@@ -306,11 +306,14 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
     return False
 
 
-def _could_be_its_day(tokens, consumed, i, j, spec) -> bool:
+def _could_be_its_day(tokens, consumed, i, j, text, spec) -> bool:
     """Whether the number ``i`` and its "of" ``j`` could be the day of the date
-    in ``consumed``: they stand beside the date ("5 of septemer 2005"), and
-    what follows is no group ("in 2005 one of the schools closed")."""
-    return (_stands_beside(tokens, consumed, i, j, spec)
+    in ``consumed``: they stand beside the date ("5 of septemer 2005"), or the
+    number is a day of the month in digits ("5 of septemer we meet at 9 am"),
+    and what follows is no group ("in 2005 one of the schools closed")."""
+    return ((_stands_beside(tokens, consumed, i, j, spec)
+             or text[tokens[i].char_start].isdigit()
+             and 1 <= tokens[i].value <= 31)
             and not _is_group(tokens, consumed, i, j, spec))
 
 
@@ -356,16 +359,14 @@ def _is_group(tokens, consumed, i, j, spec) -> bool:
 
 
 def _is_date_word(word, spec) -> bool:
-    """Whether ``word`` is a word of the calendar or the clock, or its plural
-    ("mondays", it "notti"): the locales list few plurals, so an ending of
-    three letters at most may follow the stem of a word."""
-    listed = (spec.months, spec.weekdays, spec.seasons, spec.units,
-              spec.singular_units, spec.meridiems, spec.dayparts)
-    if any(word in words for words in listed):
-        return True
-    return any(len(known) > 4 and word.startswith(known[:-1])
-               and len(word) <= len(known) + 2
-               for words in listed for known in words)
+    """Whether ``word`` is a word of the calendar or the clock, or a plural that
+    the locale lists ("mondays", fr "soirs")."""
+    return (any(word in words for words in (
+                spec.months, spec.weekdays, spec.seasons, spec.units,
+                spec.singular_units, spec.meridiems, spec.dayparts))
+            or any(word in spec.connectors.get(key, ()) for key in (
+                "calendar_plural", "daypart_plural", "daypart_across_days",
+                "recur_part_of_day")))
 
 
 def _trailing_scope_veto(tokens, consumed, spec):
