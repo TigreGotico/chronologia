@@ -1959,9 +1959,8 @@ def _read_rule_in_a_month(ctx, text, lang, anchor):
     if after is not None and after.is_number:
         return None
     # es "del 6 de enero", "on the 4th in july" are one day; da "kl 7 i juli" is an hour
-    day = t[lo - 1] if lo and t[lo - 1].is_number else None
-    if day is not None and (day.ordinal or t[lo].text not in ctx.in_words and not (
-            lo > 1 and t[lo - 2].text in ctx.at_words)):
+    if lo and t[lo - 1].is_number and (
+            t[lo - 1].ordinal or t[lo].text in ctx.of_words - ctx.in_words):
         return None
     rest = text[:begin] + text[month.char_end:].lstrip()
     got = _read_rule(_recur_ctx(rest, lang, anchor), rest, lang, anchor)

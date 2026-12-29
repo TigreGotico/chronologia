@@ -225,11 +225,15 @@ def test_the_month_with_another_word_for_in(lang, text):
 
 
 @pytest.mark.parametrize("lang, text, expected, rest", [
-    # one day of the year; "a las 7 de agosto" is an hour, "a 6 de janeiro" is a date
+    # one day of the year, or an hour before a word for "in"
     ("en", "every day on the 4th in july", "DAILY", "on the 4th in july"),
     ("es", "cada mañana del 6 de enero a las 8",
      "YEARLY;BYMONTH=1;BYMONTHDAY=6;BYHOUR=8", ""),
-    ("es", "cada mañana a las 7 de agosto", "DAILY;BYMONTH=8;BYHOUR=7", ""),
+    ("es", "todos los días a las 7 de agosto", "DAILY", "a las 7 de agosto"),
+    ("ca", "cada dilluns de 9 fins al 5 de desembre",
+     "WEEKLY;UNTIL=20261205T000000;BYDAY=MO", "de 9"),
+    ("es", "cada mañana a las 7 en agosto", "DAILY;BYMONTH=8;BYHOUR=7", ""),
+    ("da", "hver dag kl. 7 i august", "DAILY;BYMONTH=8;BYHOUR=7", ""),
     ("pt", "todas as manhãs a 6 de janeiro", "YEARLY;BYMONTH=1;BYMONTHDAY=6", ""),
 ])
 def test_a_number_before_the_month(lang, text, expected, rest):
