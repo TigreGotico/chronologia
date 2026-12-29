@@ -104,15 +104,33 @@ def test_a_lesson_or_a_moment(text, start, script):
     assert _start(script(text)) == start
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2447")
-@pytest.mark.parametrize("word", ["čas", "sat"])
+def _sat(text):
+    return text.replace("časova", "sati").replace("časa", "sata")
+
+
+COUNTS = pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/2447")
+HOUR_WORDS = pytest.mark.parametrize("word", [str, _sat], ids=["čas", "sat"])
+
+
+@COUNTS
+@HOUR_WORDS
 @pytest.mark.parametrize("text,start,end", [
-    ("imam dva {}a danas", _at(1, 0), _at(2, 0)),
-    ("dva {}a klavira sutra", _at(2, 0), _at(3, 0)),
-    ("film traje dva {}a i počinje u 8", _at(1, 20), _at(1, 20, 1)),
-    ("sastanak sutra u podne traje dva {}a", _at(2, 12), _at(2, 12, 1)),
+    ("imam dva časa danas", _at(1, 0), _at(2, 0)),
+    ("imam tri časa u sredu", _at(3, 0), _at(4, 0)),
+    ("imam 5 časova u petak", _at(5, 0), _at(6, 0)),
+    ("dva časa klavira sutra", _at(2, 0), _at(3, 0)),
+    ("film traje dva časa i počinje u 8", _at(1, 20), _at(1, 20, 1)),
+    ("sastanak sutra u 10 časova traje dva časa", _at(2, 10), _at(2, 10, 1)),
 ])
 def test_a_count_of_hours_is_no_clock(text, start, end, word):
-    got = extract_timespan(text.format(word), "sr", ANCHOR)
+    got = extract_timespan(word(text), "sr", ANCHOR)
     assert (got.span.start, got.span.end) == (start, end)
+
+
+@COUNTS
+@HOUR_WORDS
+@pytest.mark.parametrize("text", ["dva časa", "traje dva časa"])
+def test_a_count_of_hours_alone_is_no_date(text, word):
+    assert _start(word(text)) is None
