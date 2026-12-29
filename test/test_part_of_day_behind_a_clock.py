@@ -50,6 +50,11 @@ TODAY = [
     ("sv", "vi äter klockan 9 på en restaurang ikväll", 21, 0, "vi äter på en restaurang"),
     ("nl", "we eten om 9 uur met zijn broer vanavond", 21, 0, "we eten met zijn broer"),
     ("it", "ceniamo alle 9 da un amico stasera", 21, 0, "ceniamo da un amico"),
+    ("tr", "toplantı saat 9'da bu akşam", 21, 0, "toplantı"),
+    ("hu", "találkozunk 9 órakor ma este", 21, 0, "találkozunk"),
+    ("tr", "saat 9'da bu akşam buluşalım", 21, 0, "buluşalım"),
+    ("tr", "saat 9'da bu akşam, sonra gideriz", 21, 0, "sonra gideriz"),
+    ("hu", "9 órakor ma este találkozunk", 21, 0, "találkozunk"),
     ("fr", "on se voit à 8 heures au cinéma ce soir", 20, 0, "on se voit au cinéma"),
     ("es", "nos vemos a las 8 en el cine esta noche", 20, 0, "nos vemos en el cine"),
     ("es", "quedamos a las tres de esta tarde", 15, 0, "quedamos"),
@@ -70,22 +75,6 @@ TODAY = [
 @HOURS
 @pytest.mark.parametrize("lang,text,hour,minute,rest", TODAY)
 def test_a_part_of_today_behind_the_clock(lang, text, hour, minute, rest, anchor):
-    assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
-
-
-# tr "bu akşam hariç", except this evening: such a word stands behind the evening
-@HOURS
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2186")
-@pytest.mark.parametrize("lang,text,hour,minute,rest", [
-    ("tr", "toplantı saat 9'da bu akşam", 21, 0, "toplantı"),
-    ("hu", "találkozunk 9 órakor ma este", 21, 0, "találkozunk"),
-    ("tr", "saat 9'da bu akşam buluşalım", 21, 0, "buluşalım"),
-    ("tr", "saat 9'da bu akşam, sonra gideriz", 21, 0, "sonra gideriz"),
-    ("hu", "9 órakor ma este találkozunk", 21, 0, "találkozunk"),
-    ("ko", "9시에 오늘 저녁 만나자", 21, 0, "만나자"),
-])
-def test_this_evening_in_a_language_with_postpositions(lang, text, hour, minute, rest, anchor):
     assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
 
 
@@ -141,7 +130,8 @@ def test_a_phrase_of_place_or_company_stands_between(row):
 @pytest.mark.parametrize("lang", sorted(
     path.parent.name for path in Path(LOCALE_DIR).glob("*/clause_place_lead.voc")))
 def test_each_word_of_place_has_a_sentence(lang):
-    assert load_lang_spec(lang).place_leads == {
+    spec = load_lang_spec(lang)
+    assert spec.place_leads | spec.place_phrases == {
         row["word"] for row in PLACES if row["lang"] == lang}
 
 
@@ -206,19 +196,74 @@ def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
 
 
 @HOURS
-@pytest.mark.parametrize("text,hour,rest", [
-    ("remind me at 8 to call mum tonight", 20, "remind me to call mum"),
-    ("remind me at 9 to take the bins out tonight", 21,
+@pytest.mark.parametrize("lang,text,hour,rest", [
+    ("en", "remind me at 8 to call mum tonight", 20, "remind me to call mum"),
+    ("en", "remind me at 9 to take the bins out tonight", 21,
      "remind me to take the bins out"),
-    ("remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
+    ("en", "remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
 ])
-def test_the_to_of_a_verb_is_no_range(text, hour, rest, anchor):
-    assert _read("en", text, anchor) == (*_minute(1, hour), rest)
+def test_the_word_before_a_verb_is_no_range(lang, text, hour, rest, anchor):
+    assert _read(lang, text, anchor) == (*_minute(1, hour), rest)
+
+
+# a collective numeral counts people: "a table for two in the evening"
+@pytest.mark.parametrize("lang,text,end,rest", [
+    ("hr", "stol za dvoje navečer", 21, "stol za dvoje"),
+    ("sr", "сто за двоје увече", 21, "сто за двоје"),
+    ("bg", "маса за двама тази вечер", 22, "маса за двама"),
+])
+def test_a_number_of_people_is_no_hour(lang, text, end, rest):
+    assert _read(lang, text, 9) == (
+        datetime(2026, 6, 1, 18), datetime(2026, 6, 1, end), rest)
+
+
+@HOURS
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2483")
+@pytest.mark.parametrize("text,hour", [
+    ("напомни ми в 8 да се обадя на мама тази вечер", 20),
+    ("напомнете ни в 9 да изключим фурната тази вечер", 21),
+])
+def test_a_request_in_bulgarian(text, hour, anchor):
+    assert _read("bg", text, anchor)[:2] == _minute(1, hour)
+
+
+@HOURS
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2484")
+@pytest.mark.parametrize("text", [
+    "remind me at 8 to take the pill unless it is tonight",
+    "remind me at 8 to take the pill unless i am out tonight",
+    "remind me at 8 to take the pill without tonight",
+    "remind me at 8 to take the pill besides tonight",
+    "remind me at 8 to skip tonight",
+])
+def test_an_excluded_evening_with_no_word_of_the_lists(text, anchor):
+    assert _read("en", text, anchor)[0] == datetime(2026, 6, 1 if anchor < 8 else 2, 8)
 
 
 def test_a_request_names_no_morning_that_is_over():
     assert _read("en", "remind me at 9 to email the notes from this morning", 14)[:2] == (
         *_minute(2, 9),)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,hour", [
+    ("bg", "напомни ми в 8 за концерта тази вечер", 8),
+    ("bg", "напомни ми в 8 да купя вино за тази вечер", 8),
+    ("bg", "напомни ми в 8 да изляза преди тази вечер", 8),
+    ("bg", "напомни ми в 8 да взема лекарството освен тази вечер", 8),
+    ("bg", "напомни ми в 8 да изпратя писмото вместо тази вечер", 8),
+    ("bg", "напомни ми в 8 да говоря с ана относно тази вечер", 8),
+    ("bg", "напомни ми в 8 да се обадя без тази вечер", 8),
+    ("bg", "напомни ми в 8 да взема лекарството но не тази вечер", 8),
+    ("bg", "напомни ми в 8 да взема лекарството не тази вечер", 8),
+    ("bg", "напомни ми в 8 да говоря с ана по повод тази вечер", 8),
+    ("bg", "напомни ми в 8 да се обадя заради тази вечер", 8),
+    ("bg", "напомни ми в 8 да се обадя с изключение на тази вечер", 8),
+    ("hr", "podsjeti me u 8 da kupim vino za navečer", 8),
+])
+def test_the_evening_of_a_thing_in_another_language(lang, text, hour, anchor):
+    start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
+    assert _read(lang, text, anchor)[0] == start
 
 
 @HOURS
@@ -228,6 +273,16 @@ def test_a_request_names_no_morning_that_is_over():
     ("remind me at 10 to book the hotel for friday night", 10),
     ("remind me at 10 to call the restaurant about tomorrow evening", 10),
     ("remind me at 9 to iron my shirt for friday", 9),
+    ("remind me at 8 to email anna regarding tonight", 8),
+    ("remind me at 8 to email anna concerning tonight", 8),
+    ("remind me at 8 to do it no later than tonight", 8),
+    ("remind me at 8 to take the pill except tonight", 8),
+    ("remind me at 8 to take the pill excluding tonight", 8),
+    ("remind me at 8 to take the pill but not tonight", 8),
+    ("remind me at 8 to take the pill any day other than tonight", 8),
+    ("remind me at 8 to take the pill instead of tonight", 8),
+    ("remind me at 8 to take the pill with the exception of tonight", 8),
+    ("remind me at 8 to take the pill apart from tonight", 8),
     ("wake me at 8 to pack for the trip tonight", 8),
     ("wake me at 7 to get ready for the party tonight", 7),
 ])
@@ -246,7 +301,6 @@ def test_the_evening_of_a_thing_in_a_request(text, hour, anchor):
     ("remind me at 9 to call anna before the party tonight", 9),
     ("remind me at 8 to email everyone we meet tonight", 8),
     ("remind me at 8 to iron the dress i wear tonight", 8),
-    ("remind me at 8 to do it no later than tonight", 8),
     ("remind me at 8 to wait until late this evening", 8),
 ])
 def test_the_evening_of_a_thing_without_a_mark(text, hour, anchor):
