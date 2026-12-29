@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.0a1](https://github.com/TigreGotico/chronologia/tree/0.94.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.93.0a1...0.94.0a1)
+
+**Merged pull requests:**
+
+- feat: join a clock to its evening behind "for two" and a place in hr, sr and bg [\#2469](https://github.com/TigreGotico/chronologia/pull/2469) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.93.0a1](https://github.com/TigreGotico/chronologia/tree/0.93.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.3a1...0.93.0a1)
@@ -748,10 +756,6 @@
 ## [0.82.0a1](https://github.com/TigreGotico/chronologia/tree/0.82.0a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.4a1...0.82.0a1)
-
-**Merged pull requests:**
-
-- feat\(ru,uk,be\): read an hour and a part of the day after "на" [\#2149](https://github.com/TigreGotico/chronologia/pull/2149) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.81.4a1](https://github.com/TigreGotico/chronologia/tree/0.81.4a1) (2026-12-26)
 
