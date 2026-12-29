@@ -2638,7 +2638,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         hour, minute = left
         end = right[0]
         # "7 in the morning to 9 in the evening": each end has its own part of the day
-        own = hour > 12 or tokens[k - 1].text in day_parts
+        # ("every friday morning from 6:30 to 8 pm" too)
+        before = tokens[i - 1].text if i else ""
+        # "am" beside "a.m." in the locale can be a usual word: "i am from 6 to 8 pm"
+        own = hour > 12 or tokens[k - 1].text in day_parts or (
+            spec.meridiems.get(before) == 0 and before not in spec.named_days
+            and ".".join(before) + "." not in spec.meridiems)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
