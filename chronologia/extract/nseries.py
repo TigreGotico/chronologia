@@ -1958,6 +1958,11 @@ def _read_rule_in_a_month(ctx, text, lang, anchor):
     after = t[month.index + 1] if month.index + 1 < len(t) else None
     if after is not None and after.is_number:
         return None
+    # es "del 6 de enero", "on the 4th in july" are one day; da "kl 7 i juli" is an hour
+    day = t[lo - 1] if lo and t[lo - 1].is_number else None
+    if day is not None and (day.ordinal or t[lo].text not in ctx.in_words and not (
+            lo > 1 and t[lo - 2].text in ctx.at_words)):
+        return None
     rest = text[:begin] + text[month.char_end:].lstrip()
     got = _read_rule(_recur_ctx(rest, lang, anchor), rest, lang, anchor)
     if got is None or got is _NEVER_OCCURS:
@@ -5241,16 +5246,12 @@ def _recur_date_anchored(ctx):
     # year unit, and one optional filler such as "on") -- otherwise a date
     # buried in a trailing bound clause ("every friday *until june*") would be
     # misread as the anchor.
-    singular, parts = _singular_parts(ctx), _part_keys(ctx.spec)
     for i in range(n):
         if t[i].text not in ctx.every:
             continue
         j = i + 1
         while j < n and t[j].text in ctx.articles:
             j += 1
-        # "every morning in june" is a rule of the mornings, not of the date
-        if j < n and singular[j].text in parts:
-            continue
         # tolerate an explicit interval count before the year unit -- "every
         # 3 YEARS on may 10" -- same as the plain-holiday reading above; only
         # bound as an interval when a year unit immediately follows.
