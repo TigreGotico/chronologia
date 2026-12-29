@@ -42,7 +42,6 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
                                           _ends_a_range,
-                                          _fold_period_of_timed_weekday,
                                           _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
@@ -51,7 +50,6 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
-                                          _extract_open_range,
                                           _is_sub_day,
                                           _is_whole_duration,
                                           _closes_clause_of,
@@ -1199,9 +1197,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     clusters, joined_spans = _join_evenings_apart(
         *_join_days_apart(
-            _cluster_resolved(resolved, tokens, engine.spec, text, moved,
-                              lambda match: _before_range_end(
-                                  match, tokens, text, engine, anchor)),
+            _cluster_resolved(resolved, tokens, engine.spec, text, moved),
             tokens, text, engine, anchor, read_span),
         tokens, engine.spec, read_span)
 
@@ -1772,25 +1768,7 @@ def _own_clock_behind(ordered, n, tokens, spec, glue, moved):
     return False
 
 
-def _before_range_end(match, tokens, text, engine, anchor):
-    """Whether a range reader finds a range that holds ``match`` or follows it."""
-    at = tokens[match.span[0]].char_start
-    raw = pretokens(text, engine.spec)
-    while raw and at is not None:
-        got = next((got for got in (find(text, raw, engine, anchor) for find in (
-            _extract_directional_range, _extract_range, _extract_open_range))
-            if got is not None and got[2] is not None), None)
-        if got is None:
-            return False
-        if at < got[2][1]:
-            return True
-        raw = tuple(t for t in raw if t.char_start is not None
-                    and t.char_start >= got[2][1])
-    return False
-
-
-def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset(),
-                      before_range_end=lambda match: False):
+def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
     """Group resolved ``(match, res)`` pairs into clusters of matches the single-span
     composer would fuse into ONE reading.
 
@@ -1798,7 +1776,6 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset(),
     punctuation: a comma leaves an empty token gap ("monday at 9, friday at 5").
     ``moved``: the ids of the matches that a length moved to another day, which
     a weekday does not label ("friday two days before christmas").
-    ``before_range_end(match)``: whether a range holds the match or follows it.
     """
     if not resolved:
         return []
@@ -1807,17 +1784,6 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset(),
     covered = set()
     for m, _r in ordered:
         covered.update(range(*m.span))
-    # "friday evening next week": the week is the week of that friday.  Not with
-    # a range: "monday morning next week from 9 am to 11 am" is read as the
-    # range alone, and the monday is lost
-    folded = {id(m) for m, _r in
-              _fold_period_of_timed_weekday(resolved, spec, tokens)[0]}
-    gone = max((m.span for m, _r in ordered if id(m) not in folded),
-               default=None)
-    if gone is not None and before_range_end([
-            m for m, _r in ordered if m.construction == "weekday_ref"
-            and m.span[0] < gone[1]][-1]):
-        folded = {id(m) for m, _r in ordered}
     clusters = [[ordered[0]]]
     days = ("weekday", "date")
     day_opens = _cluster_role(ordered[0][0].construction) in days
@@ -1863,7 +1829,7 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset(),
             elif nxt_role == "date":
                 other_weekday = next((m for m, r in existing
                                       if r == "weekday"), None)
-                if other_weekday is not None and id(nxt[0]) in folded and (
+                if other_weekday is not None and (
                         id(nxt[0]) in moved or nxt[0].construction
                         not in _WEEKDAY_LABELABLE_DATES):
                     adjacent = False
@@ -1978,20 +1944,6 @@ def _read_evening_of(clock, evening, tokens, spec, start, end, read_span):
     roles = {_cluster_role(m.construction) for m, _r in evening}
     if "daypart" not in roles or "clock" in roles:
         return None
-    # "friday evening next week": the clause ends in front of the week, which
-    # moves the friday
-    moved_by = timedelta()
-    week = next((m for m, r in evening
-                 if r.value.end - r.value.start == timedelta(days=7)), None)
-    if week is not None:
-        day = tokens[min(m.span[0] for m, _r in evening)].char_start
-        end = week.span[0]
-        named = [read_span(day, tokens[i - 1].char_end)
-                 for i in (end, week.span[1])]
-        if None in named:
-            return None
-        moved_by = named[1].span.start - named[0].span.start
-        evening = [(m, r) for m, r in evening if m is not week]
     last = max(m.span[1] for m, _r in evening)
     stops = _separators(spec, _SEPARATOR_KEYS)
     # the words behind the evening can exclude it, or name the zone
@@ -2008,10 +1960,7 @@ def _read_evening_of(clock, evening, tokens, spec, start, end, read_span):
         return None
     moved = (got.span.start.replace(tzinfo=None)
              - value.start.replace(tzinfo=None))
-    if moved % timedelta(hours=12):
-        return None
-    return DateSpan(got.span.start + moved_by, got.span.end + moved_by,
-                    got.span.basis)
+    return None if moved % timedelta(hours=12) else got.span
 
 
 # --------------------------------------------------------------------------

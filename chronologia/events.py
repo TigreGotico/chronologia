@@ -190,13 +190,13 @@ def _is_week(text: str, lang: str, anchor: datetime) -> bool:
     26", "of next week"."""
     from chronologia.extract import _timespan_engine, extract_timespan
 
-    engine = _timespan_engine(lang)
+    spec = _timespan_engine(lang).spec
     links = {word for key in ("in", "of", "article")
-             for word in engine.spec.connectors.get(key, ())}
-    got = extract_timespan(text, lang, anchor=anchor)
-    return (got is not None
-            and all(t.text in links
-                    for t in engine.tokenize(got.remainder))
+             for word in spec.connectors.get(key, ())}
+    # nl "van deze week" alone is "since this week"
+    got = extract_timespan(
+        " ".join(w for w in text.split() if w not in links), lang, anchor=anchor)
+    return (got is not None and not got.remainder
             and got.span.end - got.span.start == timedelta(days=7))
 
 
