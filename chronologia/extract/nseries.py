@@ -1432,8 +1432,8 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                                         or got[0].start == a_span.start):
                     # "friday evening | to sunday evening | next week"
                     behind = out[i + 2] if i + 2 < len(out) else None
-                    if (since_cs is None and behind and _is_sub_day(
-                            out[i + 1][1]) and not _is_sub_day(behind[1])):
+                    if (since_cs is None and behind and behind[1].end
+                            - behind[1].start == timedelta(days=7)):
                         week_ce = tokens[behind[0][1] - 1].char_end
                         whole = week_ce and _extract_range(
                             text, _slice(cs, week_ce), engine, anchor)

@@ -3778,7 +3778,8 @@ def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
     end = read(right_tok, period)
     if end is None or left[2] == end[2] == "weekday":
         return None
-    if end[0].end - end[0].start > timedelta(days=7):
+    is_month = end[0].end - end[0].start > timedelta(days=7)
+    if is_month:
         period = words(right_tok, end)
     elif end[2] == "weekday" and not period:
         # a bare weekday has read its week
@@ -3789,7 +3790,7 @@ def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
     start = read(tuple(left_tok) + tuple(
         replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
         for n, t in enumerate(period)), [])
-    if start is None or start[0] != end[0] and not (
+    if start is None or not is_month and not (
             0 < end[0].start.toordinal() - start[0].start.toordinal()
             <= end[0].start.weekday()):
         return None

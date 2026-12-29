@@ -137,6 +137,8 @@ def test_a_range_over_the_weekend_leaves_the_week(lang, period, hour):
      (12, 18), (14, 21), "next week i work"),
     ("from friday evening to friday next week", WEDNESDAY, (12, 18), (20, 0), ""),
     ("from friday evening to friday next week", SUNDAY, (19, 18), (20, 0), ""),
+    ("from friday evening to friday evening next week", WEDNESDAY,
+     (12, 18), (12, 21), "next week"),
     ("from friday evening to sunday evening every week", WEDNESDAY,
      (12, 18), (14, 21), "every week"),
     ("from friday evening to sunday evening the week after next", WEDNESDAY,
@@ -205,7 +207,7 @@ def test_a_range_to_a_date_keeps_its_start(text, end):
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#UNTIL")
+                   reason="chronologia#2519")
 @pytest.mark.parametrize("text", [
     "every day until sunday evening next week",
     "every day from friday evening to sunday evening next week",
@@ -216,7 +218,7 @@ def test_a_rule_ends_in_the_week_that_is_named(text):
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#FRWEEK")
+                   reason="chronologia#2520")
 @pytest.mark.parametrize("text,start,end", [
     ("de lundi matin à mercredi soir la semaine prochaine", (15, 4), (18, 0)),
     ("de lundi à mercredi la semaine prochaine", (15, 0), (18, 0)),
