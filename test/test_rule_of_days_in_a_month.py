@@ -263,6 +263,8 @@ def test_a_number_before_the_month(lang, text, expected, rest):
 @pytest.mark.parametrize("lang, text", [
     ("de", "jede Nacht um 22 Uhr im Juni"),
     ("nl", "elke nacht om 22 uur in juni"),
+    ("de", "jede Nacht im Juni um 22 Uhr"),
+    ("nl", "elke nacht in juni om 22 uur"),
 ])
 def test_the_night_at_22(lang, text):
     assert rule(text, lang) == (f"{DAY};BYHOUR=22", "")
