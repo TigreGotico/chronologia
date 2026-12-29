@@ -414,6 +414,7 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_prefix.voc` | a word that changes the rhythm when a hyphen joins it to a frequency word: English `semi` in `semi-weekly`. The joined word gives no rule, unless another file lists it, as `marker_freq_biweekly.voc` lists `bi-weekly` |
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
 | `marker_recur_part_of_day.voc` | an adverb that names a part of every day: English `mornings`. With a clock it is a daily rule (`mornings at 8`), and behind a weekday it is a weekly one. Leave out a word that also names one certain day: German `abends` |
+| `marker_oclock_sure.voc` | the words of `marker_oclock.voc` that also count hours, but name a clock behind a range: Dutch `uur` in `elke avond van 7 tot 9 uur`. Leave out a word that more often gives a length there: Spanish `horas` in `de 7 a 9 horas` |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
 | `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`, German `dienstags`. `<n>` is 0 for Monday |

@@ -25,6 +25,8 @@ print(result.span.basis)            # exact
 
 The result is a `DateSpanResult`. It unpacks as `(span, remainder)`. The span starts at the first instant of the reading and ends at the first instant after it. A clock time without seconds is a one-minute span. When the sentence holds no date, the result is `None`.
 
+A program that needs one instant for a part of the day uses `moment`, which gives the middle of "tomorrow morning". [Time-of-day dayparts](extraction-clocks.md#time-of-day-dayparts-this-morning-yesterday-morning-tonight) shows it.
+
 [extraction](extraction.md) gives the full detail.
 
 ---
