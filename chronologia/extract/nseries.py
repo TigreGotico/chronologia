@@ -1430,6 +1430,16 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                         got = back
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):
+                    # "friday evening | to sunday evening | next week"
+                    behind = out[i + 2] if i + 2 < len(out) else None
+                    if (since_cs is None and behind and _is_sub_day(
+                            out[i + 1][1]) and not _is_sub_day(behind[1])):
+                        week_ce = tokens[behind[0][1] - 1].char_end
+                        whole = week_ce and _extract_range(
+                            text, _slice(cs, week_ce), engine, anchor)
+                        if whole and whole[2][1] == week_ce:
+                            got, b_hi = whole, behind[0][1]
+                            i += 1
                     conf = min(a_conf, b_conf)
                     # "on friday | the shop is open | from 9 am to 6 pm"
                     day_cs = (tokens[merged[-1][0][0]].char_start

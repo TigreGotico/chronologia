@@ -3676,6 +3676,52 @@ def _starts_with_weekday(tokens, pieces, spec):
     return behind is not None and not behind.break_before
 
 
+def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
+    """The two ends of a range of weekdays, one of them with a time of day,
+    read in the week or the month behind the second one, or ``None``.
+
+    A week holds both days: "from friday evening to sunday evening next week".
+    A start that comes later in the week than the end can be in the week before
+    or in the same one ("from saturday evening to monday morning next week"),
+    so it is left alone.  A month holds many such days, so it is the reading.
+    """
+    if not {left[2], right[2]} <= {"clock", "weekday"} \
+            or right[0].end - right[0].start > timedelta(days=1):
+        return None
+
+    def read(sub, found):
+        token = _week_of_end.set(found)
+        try:
+            return borrowed(sub)
+        finally:
+            _week_of_end.reset(token)
+
+    def words(tokens, end):
+        return [t for t in tokens if t.char_start is not None
+                and any(lo <= t.char_start < hi for lo, hi in end[5])]
+
+    period = []
+    end = read(right_tok, period)
+    if end is None or left[2] == end[2] == "weekday":
+        return None
+    if end[0].end - end[0].start > timedelta(days=7):
+        period = words(right_tok, end)
+    elif end[2] == "weekday" and not period:
+        # a bare weekday has read its week
+        period = words(_trailing_week_scope(right_tok, spec), end)
+    # the start is a weekday with no date of its own
+    if not period or not daily(left_tok, days=7) or daily(left_tok):
+        return None
+    start = read(tuple(left_tok) + tuple(
+        replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
+        for n, t in enumerate(period)), [])
+    if start is None or start[0] != end[0] and not (
+            0 < end[0].start.toordinal() - start[0].start.toordinal()
+            <= end[0].start.weekday()):
+        return None
+    return start[:4] + left[4:], end
+
+
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
@@ -3769,10 +3815,14 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             new_right = borrowed(lent)
             if new_right is not None:
                 right, right_lent = new_right, True
+    in_period = left and right and daily and _in_period_of_end(
+        left_tok, left, right_tok, right, borrowed, daily, spec)
+    if in_period:
+        left, right = in_period
     # a bare left weekday borrows the week scope that trails the right
     # weekday, so "from wednesday to thursday next week" reads both days in
     # next week; a left end with a scope of its own keeps it
-    if left is not None and left[2] == "weekday" and right is not None:
+    elif left is not None and left[2] == "weekday" and right is not None:
         scope = _trailing_week_scope(right_tok, spec)
         if scope and not any(spec.units.get(t.text) == "week"
                              for t in left_tok):
@@ -5939,6 +5989,9 @@ _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
 #: whether the text is the end of a range that ``extract_recurrence`` cut out
 _ends_a_range: ContextVar[bool] = ContextVar("ends_a_range", default=False)
+#: a list for the tokens of the week behind a weekday and its time, when the end
+#: of a range is read with the week or the month there
+_week_of_end: ContextVar[Optional[list]] = ContextVar("week_of_end", default=None)
 #: whether a word that is no "and" follows a range in its clause ("bis 9 uhr
 #: am morgen"): ``extract_timespans`` reads the range from a slice that ends
 #: before it
@@ -6051,15 +6104,19 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     resolved, apposed = _fold_apposed_weekday(resolved, spec, tokens, text)
     if resolved is None:
         return None, set(), None
+    week_of_end = _week_of_end.get()
+    no_range = no_range or week_of_end is not None
     resolved, counted = _fold_count_weekday(resolved, spec, tokens, text,
                                             no_range)
     if resolved is None:
         return None, set(), None
-    # the week behind the end of a range can be the week of both ends, so it
-    # stays unread there
+    # the week behind the end of a range can be the week of both ends, so
+    # _in_period_of_end reads it there
     week = set()
     if no_range:
         resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens)
+    if week_of_end is not None:
+        week_of_end[:] = [tokens[i] for i in sorted(week | counted)]
     apposed |= counted
 
     def _is_first_try(m):
