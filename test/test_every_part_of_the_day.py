@@ -224,7 +224,6 @@ MONTH_BEHIND_A_PART = [
 
 
 @pytest.mark.parametrize("lang, text", [
-    *((lang, text) for lang, text, _ in MONTH_BEHIND_A_PART),
     # no clock
     ("en", "every morning in june"),
     ("de", "jeden Abend im Juni"),
@@ -252,8 +251,6 @@ def test_a_part_of_every_day_is_no_yearly_date(lang, text):
     assert rule(text, lang) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#2431: the month behind a part of every day is "
-                                       "no part of the rule")
 @pytest.mark.parametrize("lang, text, hour", MONTH_BEHIND_A_PART)
 def test_a_part_of_every_day_in_a_month(lang, text, hour):
     assert rule(text, lang) == (f"FREQ=DAILY;BYMONTH=6;BYHOUR={hour}", "")
@@ -277,7 +274,6 @@ def test_a_part_of_every_day_up_to_a_month(text, until):
     ("every year on june 5 in the morning",
      ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=5", "in the morning")),
     ("every first monday in june", ("FREQ=MONTHLY;BYDAY=1MO", "in june")),
-    ("every morning at 7 in june", ("FREQ=DAILY;BYHOUR=7", "in june")),
 ])
 def test_a_yearly_date_stays(text, expected):
     assert rule(text, "en") == expected
