@@ -563,3 +563,49 @@ ro	09:00	next	la 9 în afară de vineri seara
 en	08:00	next	remind me at 8 to finish before tonight
 en	08:00	next	remind me at 8 to finish the report by this evening
 en	08:00	next	remind me at 8 to clean until this evening
+# A pronoun, or a name with 's, is a whole phrase, and the word behind it is no
+# noun.
+en	09:00	next	we eat at 9 with her except tonight
+en	09:00	next	we meet at 9 with her not tonight
+en	09:00	next	we meet at 9 with her before tonight
+en	09:00	next	we eat at 9 with her not on friday evening
+en	09:00	next	we eat at 9 at anna's except tonight
+de	09:00	next	wir essen um 9 bei ihr außer heute Abend
+de	09:00	next	wir essen um 9 bei ihr nicht Freitag Abend
+nl	09:00	next	we eten om 9 uur bij ons behalve vanavond
+nl	09:00	next	we eten om 9 uur met haar behalve vanavond
+nl	09:00	next	we eten om 9 uur met jullie behalve vanavond
+nl	09:00	next	we eten om 9 uur met je behalve vanavond
+it	09:00	next	ceniamo alle 9 da loro tranne stasera
+it	09:00	next	ceniamo alle 9 con loro tranne stasera
+da	09:00	next	vi spiser klokken 9 med den undtagen i aften
+sv	09:00	next	vi äter klockan 9 med den utom i kväll
+nb	09:00	next	vi spiser klokken 9 med den unntatt i kveld
+# A postposition behind the evening takes it off the clock.
+tr	09:00	-	saat 9'da bu akşam yerine
+tr	09:00	-	saat 9'da bu akşam hariç
+tr	09:00	-	saat 9'da bu akşam dışında
+tr	09:00	-	saat 9'da bu akşam haricinde
+tr	09:00	-	saat 9'da bu akşam önce
+tr	09:00	-	saat 9'da bu akşam sonra
+tr	09:00	-	saat 9'da bu akşam için
+tr	09:00	-	saat 9'da cuma akşamı yerine
+tr	09:00	-	saat 9'da cuma akşamı hariç
+tr	09:00	-	saat 9'da cuma akşamı dışında
+tr	09:00	-	saat 9'da cuma akşamı haricinde
+tr	09:00	-	saat 9'da cuma akşamı önce
+tr	09:00	-	saat 9'da cuma akşamı sonra
+tr	09:00	-	saat 9'da cuma akşamı için
+hu	09:00	-	9 órakor ma este helyett
+hu	09:00	-	9 órakor ma este kivételével
+hu	09:00	-	9 órakor ma este kívül
+hu	09:00	-	9 órakor ma este előtt
+hu	09:00	-	9 órakor ma este után
+hu	09:00	-	9 órakor ma este miatt
+hu	09:00	-	9 órakor péntek este helyett
+hu	09:00	-	9 órakor péntek este kivételével
+hu	09:00	-	9 órakor péntek este kívül
+hu	09:00	-	9 órakor péntek este előtt
+hu	09:00	-	9 órakor péntek este után
+hu	09:00	-	9 órakor péntek este miatt
+en	08:00	-	remind me at 8 to do it after tonight

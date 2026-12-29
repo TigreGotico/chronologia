@@ -6096,6 +6096,13 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not (eff_dates and own_day)
                 and hour >= 12 + spec.conventions.night_pm_floor)
 
+    def _stands_free(dp):
+        # tr "saat 9'da bu akşam hariç" (except), hu "9-kor ma este helyett"
+        # (instead of): the evening belongs to the postposition behind it
+        end = dp.span[1]
+        return (end == len(tokens) or tokens[end].break_before
+                or tokens[end].text not in _postpositions)
+
     def _is_past(dp):
         return (dp.slots["DAYPART"].text in spec.daypart_yesterday_words
                 or any(spec.rel_markers.get(t.text, 0) < 0
@@ -6135,6 +6142,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not _hour_in_daypart(name, hour + 12))
 
     _articles = frozenset(spec.connectors.get("article", ()))
+    _postpositions = spec.postpositions and spec.postpositions.union(
+        *(spec.connectors.get(k, ()) for k in ("before", "after")))
     _day_leads = {w for k in ("on", "at", "article")
                   for w in spec.connectors.get(k, ())}
     _in_words = spec.connectors.get("in", frozenset())
@@ -6293,6 +6302,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                                   _joined.value.start.hour)
                  or ends_named_day(spec, clocks[0][0], _joined, _word)
                  or "LANDMARK" not in clocks[0][0].slots
+                 and _stands_free(dayparts[0][0])
                  # "at 10 on friday evening"
                  and (all(t.text in _day_leads for t in tokens[
                          clocks[0][0].span[1]:_named_at(eff_dates[0][0])])
@@ -6334,7 +6344,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
              and _beside(clocks[0][0], dayparts[0][0],
                          ("of", "article", "in"))
              and not any(t.text in _to_words for t in tokens[
-                 clocks[0][0].span[1]:dayparts[0][0].span[0]]))
+                 clocks[0][0].span[1]:dayparts[0][0].span[0]])
+             and _stands_free(dayparts[0][0]))
         and not tokens[dayparts[0][0].span[0]].break_before)
     if _clock_then_daypart:
         _word = dayparts[0][0].slots["DAYPART"].text
@@ -6638,11 +6649,8 @@ def _is_place_phrase(tokens, start, end, spec):
     if not size:
         return False
     start += size
-    determiners = {*spec.connectors.get("article", ()),
-                   *spec.connectors.get("indef", ()), *spec.determiners}
     if start < end - 1:
-        word = tokens[start].spelled or tokens[start].text
-        start += word in determiners or word.endswith(_POSSESSIVE)
+        start += (tokens[start].spelled or tokens[start].text) in spec.determiners
     return start < end and all(t.text in glue for t in tokens[start + 1:end])
 
 
@@ -6687,7 +6695,7 @@ def _is_request(matches, tokens, spec):
             and _is_part_of_today(dp, spec)
             # "to finish the report by this evening"
             and not _opened_by(tokens, dp.span[0], {
-                w for k in ("by", "until", "before", "from")
+                w for k in ("by", "until", "before", "after", "from")
                 for w in spec.connectors.get(k, ())})
             and _daypart_pm_side(spec.dayparts[dp.slots["DAYPART"].text])
             and (dp.span[1] == len(tokens) or tokens[dp.span[1]].break_before)

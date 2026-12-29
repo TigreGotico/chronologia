@@ -1,5 +1,17 @@
 # An article or a possessive that may stand behind a word of clause_place_lead.voc.
-# duden.de, s.v. mein, dein, sein, ihr, unser: Possessivpronomen.
+# duden.de, s.v. mein, dein, sein, ihre, unser: Possessivpronomen.
+# A word that is also an object pronoun is not listed: "bei ihr außer heute Abend".
+der
+die
+das
+den
+dem
+des
+ein
+eine
+einen
+einem
+einer
 mein
 meine
 meinen
@@ -15,7 +27,6 @@ seine
 seinen
 seinem
 seiner
-ihr
 ihre
 ihren
 ihrem
