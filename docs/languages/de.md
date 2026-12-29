@@ -48,7 +48,7 @@ Two consequences of that table are worth naming. The Nachmittag opens at 13:00, 
 
 Only four of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` has no day-part vocabulary, because `morgen` already means "tomorrow". A locale cannot read the same token both ways without guessing. The four that do ship (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. `abends` reads as well as `Abend`.
 
-**The long form of a contraction.** DWDS notes that `am` can be replaced by `an dem`, and `vom` is `von dem`. So `an dem Freitag`, `die Woche von dem 5. Mai` and `von dem 5. bis zu dem 7. Mai` read as `am Freitag`, `die Woche vom 5. Mai` and `vom 5. bis zum 7. Mai`, and leave no word of the frame in the remainder.
+**The long form of a contraction.** DWDS notes that `am` can be replaced by `an dem`, and `vom` is `von dem`. So `an dem Freitag`, `die Woche von dem 5. Mai` and `von dem 5. bis zu dem 7. Mai` read as `am Freitag`, `die Woche vom 5. Mai` and `vom 5. bis zum 7. Mai`, and leave no word of the frame in the remainder. `an dem Morgen` is the part of the day, as `am Morgen` is, and `morgen` alone is tomorrow.
 
 **The month framing marker** is `im`, the fusion of `in` and `dem`, which is the standard frame for a calendar month in `im Januar`. The vocabulary cites Wiktionary's German entry for *im*. `während` covers the explicit "during" reading. It ships in the umlauted and the ASCII spelling, as several German surfaces do.
 
