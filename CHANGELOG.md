@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.4a1](https://github.com/TigreGotico/chronologia/tree/0.94.4a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.3a1...0.94.4a1)
+
+**Merged pull requests:**
+
+- fix: give a range start with minutes the am or pm of the end [\#2467](https://github.com/TigreGotico/chronologia/pull/2467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.3a1](https://github.com/TigreGotico/chronologia/tree/0.94.3a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.2a1...0.94.3a1)
@@ -735,10 +743,6 @@
 ## [0.84.1a1](https://github.com/TigreGotico/chronologia/tree/0.84.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a2...0.84.1a1)
-
-**Merged pull requests:**
-
-- fix: keep a clock hour out of the fraction of an hour after it [\#2164](https://github.com/TigreGotico/chronologia/pull/2164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.0a2](https://github.com/TigreGotico/chronologia/tree/0.84.0a2) (2026-12-26)
 
