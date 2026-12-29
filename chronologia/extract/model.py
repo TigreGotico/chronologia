@@ -580,6 +580,9 @@ class LangSpec:
     # Articles and possessives that stand before the noun of such a phrase: "at
     # my place".
     determiners: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a part of the day that take it off the clock in front of it:
+    # tr "bu akşam hariç".
+    postpositions: FrozenSet[str] = field(default_factory=frozenset)
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
