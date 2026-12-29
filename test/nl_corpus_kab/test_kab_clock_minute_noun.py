@@ -103,6 +103,18 @@ _CLOCKS = [
      (24, 5, 0), (24, 6, 10), "Mazal ɛecra n {}"),
     ("azekka seg ttesɛa ar lɛecṛa u xemsa n {} kra n {}",
      (24, 9, 0), (24, 10, 5), "kra n {}"),
+    # the count behind the range follows a digital clock or noon
+    ("Timlilit seg xemsa ar 5:15. Mazal xemsa n {}.",
+     (24, 5, 0), (24, 5, 15), "Timlilit Mazal xemsa n {}"),
+    ("si xemsa ar 10:15, 5 n {} i yal yiwen",
+     (23, 5, 0), (23, 10, 15), "5 n {} i yal yiwen"),
+    ("seg xemsa ar 10:15 xemsa n {}",
+     (23, 5, 0), (23, 10, 15), "xemsa n {}"),
+    ("azekka seg ttesɛa ar azal. Ad nesteɛfu 10 n {}.",
+     (24, 9, 0), (24, 12, 0), "Ad nesteɛfu 10 n {}"),
+    # the noun opens the next sentence: "The minutes run."
+    ("seg lxemsa ar tmanya. {} ttazzalent.",
+     (24, 5, 0), (24, 8, 0), "{} ttazzalent"),
     # "from 9 to 10 we have no minutes", "from 5 to six and some minutes"
     ("seg 9 ar 10 ur nesɛi ara {}",
      (23, 9, 0), (23, 10, 0), "ur nesɛi ara {}"),
@@ -215,6 +227,9 @@ def test_two_counts_joined_by_and_are_no_clock(text, noun):
     ("timlilit seg lxemsa u ɛecra n {} ar ssetta", (24, 5, 10), (24, 6, 0)),
     ("timlilit azekka ɣef lxemsa u xemsa n {}", (24, 5, 5), (24, 5, 5)),
     ("timlilit azekka ttnac d mraw n {}", (24, 12, 10), (24, 12, 10)),
+    # a unit word behind the part of the day: "on Monday"
+    ("timlilit seg 9 ar 10 u 15 n {} n ṣṣbeḥ ass n letnayen",
+     (28, 9, 0), (28, 10, 15)),
 ])
 def test_the_minutes_of_a_clock_are_not_the_length_of_the_event(
         text, start, last, noun):
@@ -291,6 +306,8 @@ def test_a_day_word_before_and_is_no_hour():
 @pytest.mark.parametrize("text", [
     "seg 5 ar 6 n {}",                        # from 5 to 6 minutes
     "seg 5 n {} ar 6",
+    "azekka, 5 n {} ar ttesɛa",
+    "25 dujembeṛ, 5 n {} ar ttesɛa",
     "azekka seg lxemsa u 10 n {} ar 11 n {}",
     "letnayen seg lxemsa ar 11 n {} kra n {}",
 ])

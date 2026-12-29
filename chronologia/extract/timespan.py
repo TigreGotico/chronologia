@@ -3162,8 +3162,8 @@ def _hour_24(sub, span, pieces):
         for t in sub if t.char_start in read)
 
 
-def _is_minute_count(side, spec, text):
-    """Whether the first number of ``side`` counts minutes and names no hour:
+def _is_minute_count(clause, spec):
+    """Whether the first number of ``clause`` counts minutes and names no hour:
     Kabyle "seg 5 ar 6 n ddqayeq" is from 5 to 6 minutes.
 
     A later noun ends the clock ("ssetta u ɛecra n ddqayeq", 6:10) or counts
@@ -3171,17 +3171,13 @@ def _is_minute_count(side, spec, text):
     no minutes).
     """
     words = spec.connectors
-    nouns = words.get("minute_noun", frozenset())
-    if nouns.isdisjoint(t.text for t in side):
-        return False
-    side = _cardinals_folded(side, spec, text)
-    numbers = [i for i, t in enumerate(side) if t.is_number]
-    if not numbers:
-        return False
-    behind = side[numbers[0] + 1:]
+    first = next((i for i, t in enumerate(clause) if t.is_number
+                  or _CLOCK_LITERAL.fullmatch(t.text)), len(clause))
+    behind = clause[first + 1:]
     if behind and behind[0].text in words.get("of", ()):
         behind = behind[1:]
-    return bool(behind) and behind[0].text in nouns
+    return (bool(behind) and clause[first].is_number
+            and behind[0].text in words.get("minute_noun", ()))
 
 
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
@@ -3235,7 +3231,13 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
         if any(t.text in units and not (t.text in hours and counted)
                for t, counted in zip(side, before_number)):
             return None
-        if _is_minute_count(side, spec, text):
+    if "minute_noun" in spec.connectors:
+        left, right = (_cardinals_folded(side, spec, text)
+                       for side in (left_tok, right_tok))
+        # "seg 5 ar 6:15. Mazal 5 n ddqayeq.": the range ends at the full stop
+        end = next((i for i, t in enumerate(right) if i and t.break_before),
+                   len(right))
+        if _is_minute_count(left, spec) or _is_minute_count(right[:end], spec):
             return None
     # the number behind a day label ("el día 3") is a day, never an hour
     day_labels = spec.connectors.get("day_label", ())

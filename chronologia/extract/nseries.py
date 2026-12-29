@@ -31,6 +31,7 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
+from chronologia.extract.matcher import ends_clock_minutes
 from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
                                           pretokens, render_remainder,
                                           require_text)
@@ -606,7 +607,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         # kab "lweḥda u xemsa n ddqayeq" is 1:05.  "tlata" is the number 3 and the hour 3, so "tlata u ɛecrin n
         # ddqayeq" is 23 minutes, and 3:20 after an "at" word or before a part of the day.  "d" is "it is" at the
         # start of the text and "and" after a length.  "d ɛecra n ddqayeq" has no hour: "it is ten minutes".
-        if _clock_reads(count_at, unit_at):
+        if _clock_reads(count_at, unit_at) or ends_clock_minutes(tokens, unit_at, spec):
             return True
         count = tokens[count_at]
         if spec.clock_dirs.keys().isdisjoint(

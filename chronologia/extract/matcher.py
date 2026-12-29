@@ -138,7 +138,7 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
         return False
     hour, direction, minutes = tokens[i - 3:i]
     if not (hour.is_number and direction.text in spec.clock_dirs
-            and minutes.is_number):
+            and minutes.is_number and minutes.value < 60):
         return False
     # "24 ɣir 10 n ddqayeq" is 23:50, and "24 u 10" is no clock
     if (hour.value * 60 + spec.clock_dirs[direction.text] * minutes.value
