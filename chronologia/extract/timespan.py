@@ -6410,12 +6410,14 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         force_today = dp_is_this or dp_is_today_word
         # the small hours of a past or a dated night have no day here: "last
         # night at 2 am", "the night of june 3 at 1 am", ro "noaptea trecută"
+        # A late hour of a dated night has one: de "am 5. Juni in der Nacht um 23 Uhr"
         past_night = dp_word in spec.daypart_yesterday_words or any(
             spec.rel_markers.get(t.text, 0) < 0
             for t in tokens[max(dp_match.span[0] - 1, 0):dp_match.span[1] + 1])
         small_hours = (
             not past_night
-            and all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates))
+            and (clk_res.value.start.hour > 12
+                 or all(d.construction in _NIGHT_AFTER_DAYS for d, _ in eff_dates)))
         merged_clock = compose_daypart_clock(spec, clk_res, dp_res, dp_word,
                                              has_meridiem, force_today,
                                              anchor, _own_night, small_hours)
