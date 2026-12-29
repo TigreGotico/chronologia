@@ -93,8 +93,8 @@ def test_a_range_of_hours_gives_the_hour_of_its_start(text, lang, hour, rest):
      ("FREQ=DAILY;BYHOUR=8", "mettre du travail sur mon calendrier cette semaine")),
     ("por favor programe la reunión de trabajo a las doce por la noche para todos los "
      "jueves de febrero", "es",
-     ("FREQ=WEEKLY;BYDAY=TH;BYHOUR=0",
-      "por favor programe la reunión de trabajo para de febrero")),
+     ("FREQ=WEEKLY;BYMONTH=2;BYDAY=TH;BYHOUR=0",
+      "por favor programe la reunión de trabajo para")),
 ])
 def test_a_clock_behind_another_word_does_not_end_the_rule(text, lang, expected):
     assert rule(text, lang) == expected
