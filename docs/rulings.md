@@ -244,5 +244,17 @@ An hour without a ruling is open, and an open hour keeps its reading: `test/cloc
 
 **41. A count before a multi-word working-day noun gives no rule**. "cada 3 días laborables", "a cada 3 dias úteis" and "every other working day" step over the weekend, and no RFC 5545 rule part expresses that step, so `extract_recurrence` returns None. An ordinal with no period names no rule either: "every first business day" and "cada primer día laborable" return None. The one-word class noun keeps the interval reading it had before the multi-word nouns existed: "every other weekday" is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR`, and "every first weekday" is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`.
 
+**42. An afternoon or an evening and its end are on the same day**. This is about an end with no half of the day of its own. An evening with an end from 9 to 11 stops in the evening: de "heute abend bis 9 uhr" stops at 21:00, and en "tomorrow evening i am home until 10:30" at 22:30 of tomorrow. An afternoon stops at any later hour: "this afternoon until 5:30" stops at 17:30.
+
+The end stays on the next morning in these cases:
+
+- An evening has an end at 7 or 8, because the clock alone does not tell a visit from a night shift: "do not disturb from this evening until 7:30". `test/test_end_in_the_evening_of_its_start.py` holds the evening readings that this misses ([#2493](https://github.com/TigreGotico/chronologia/issues/2493)).
+- Other words stand behind the clock in its clause, because an unread one can name a day: fr "ce soir jusqu'à 9 heures le lendemain" (this evening until 9 the next day). "And" with a new clause is no such word.
+- The end names a day or its half, or has a zero in front: "until 9 am", "until 09:00", "bis morgen 9 uhr".
+- The hour is before the start, or it is past: "heute abend bis 9 uhr" said at 22:00.
+- The start is a word for the night: "tonight until 7:30".
+
+The rule has a cost. A stay, a journey or a night duty that ends at 9, 10 or 11 of the next morning stops on the first day: de "übernachtung freitag abend bis 10 uhr" (overnight stay) stops on Friday at 22:00. A night duty from an afternoon does so at every hour: de "nachtschicht von heute nachmittag bis 7 uhr" stops at 19:00. No dictionary rules on this. A bare 9, 10 or 11 behind an evening is the evening far more often.
+
 ---
 [← EDTF: how archives write dates they're not sure about](edtf.md) · [Home](index.md) · [Calendars →](calendars.md)
