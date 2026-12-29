@@ -441,7 +441,7 @@ def _mk_stays(mention: NumberMention, after: str) -> bool:
     lesson.  A cardinal with the article counts known things: "двата правца"."""
     if mention.kind is Kind.ORDINAL:
         return after not in _MK_ORDINAL_BEFORE
-    return (mention.kind is Kind.CARDINAL
+    return (mention.kind is Kind.CARDINAL and Fraction(mention.value) < 100
             and mention.text.lower().endswith(("та", "те")))
 
 
