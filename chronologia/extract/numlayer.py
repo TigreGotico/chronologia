@@ -526,6 +526,20 @@ class CountWords:
     amounts: Mapping[str, Collection[str]] = field(default_factory=dict)
     #: The words that name a year after an ordinal: "дваццатым годзе".
     years: Collection[str] = frozenset()
+    #: The singular of these words where a count takes the plural: mk "2025
+    #: година" is a year and "2000 години" is a count.
+    single_years: Collection[str] = frozenset()
+
+    def names_year(self, mention: NumberMention, after: str) -> bool:
+        """Whether the word ``after`` a number with a scale word makes it a
+        year.  A count that ends in one takes the singular too, "илјада и една
+        година", so such a number is a year only from 1100 to 2999."""
+        if mention.kind is Kind.ORDINAL:
+            return after in self.years
+        if mention.kind is not Kind.CARDINAL or after not in self.single_years:
+            return False
+        value = Fraction(mention.value)
+        return value % 10 != 1 or value % 100 == 11 or 1100 <= value < 3000
 
     def measures(self, word: str) -> bool:
         """Whether ``word`` is a unit or a currency."""
@@ -616,8 +630,7 @@ def is_count(tokens: Tuple[Token, ...], end: int, words: CountWords) -> bool:
     if not any(w in words.scales for w in said):
         return False
     nxt = tokens[end] if end < len(tokens) else None
-    if (mention.kind is Kind.ORDINAL and nxt is not None
-            and nxt.text in words.years):
+    if nxt is not None and words.names_year(mention, nxt.text):
         return False
     if words.measured(words_after(tokens, end)):
         return True
@@ -997,6 +1010,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             claimed.add(i)
         elif (word in words.counts.scales
               and tok.mention.kind is not Kind.ORDINAL
+              and not words.counts.names_year(tok.mention, after)
               and tok.char_start != tok.mention.char_span[0]
               and not any(t.text in words.counts.scales
                           for t in tokens[i + 1:end])

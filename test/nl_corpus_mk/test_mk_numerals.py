@@ -119,3 +119,8 @@ def test_a_count_past_a_hundred(text, minutes):
 ])
 def test_a_number_beside_a_thing_is_no_time(text):
     nomatch(text)
+
+
+def test_half_an_hour():
+    # Tatoeba: "Ќе се вратам за половина час."
+    assert span("Ќе се вратам за половина час.").start == ANCHOR + timedelta(minutes=30)

@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from fractions import Fraction
-from typing import Callable, Dict, List, Optional, Set, Tuple
+from typing import Callable, Collection, Dict, List, Optional, Set, Tuple
 
 from numtag import Form, Kind, NumberMention, Role
 
@@ -193,16 +193,19 @@ def split_year_adverbs(tokens: Tuple[Token, ...],
 
 def make_fold(lang: str, pre: Optional[Fold] = None,
               spelling: Optional[Callable[[str], str]] = None,
-              stays: Optional[Callable[[NumberMention, str], bool]] = None
+              stays: Optional[Callable[[NumberMention, str, str], bool]] = None,
+              single_years: Collection[str] = ()
               ) -> Fold:
     """The number fold of the Slavic locale ``lang``.  ``pre`` runs on the
     tokens before the fold, and ``spelling`` names the spelling numtag reads
     for a word it does not read (:func:`read_unread`).  ``stays`` says
-    whether a mention before a word names no date and keeps its words."""
+    whether a mention between two words names no date and keeps its words.
+    ``single_years`` are those of :class:`CountWords`."""
     words = DateWords(lang=lang, fractions=frozenset(),
                       counts=replace(
                           count_words(lang),
-                          years=locale_words(lang, "marker_year_word")))
+                          years=locale_words(lang, "marker_year_word"),
+                          single_years=single_years))
     date_words = _date_words(lang)
 
     def extra(tokens: Tuple[Token, ...]) -> Claims:
@@ -212,7 +215,8 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
                 continue
             end = mention_end(tokens, i)
             follows = end < len(tokens) and not tokens[end].break_before
-            if stays(t.mention, tokens[end].text if follows else ""):
+            if stays(t.mention, tokens[i - 1].text if i else "",
+                     tokens[end].text if follows else ""):
                 claimed.add(i)
         return claimed, kept, scales
 
@@ -421,17 +425,27 @@ def _be_minutes_to_hour(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 _BE_ONE = frozenset({"аднаго", "аднаму", "адным", "адны", "адных", "аднымі"})
 
 
+def _be_stays(mention: NumberMention, before: str, after: str) -> bool:
+    """A count in the locative names no hour: "у двух словах", "у сямі
+    гарадах".  The hour is an ordinal, "а сёмай"."""
+    said = mention.text.lower()
+    return said in _BE_ONE or (before in ("у", "ў")
+                               and mention.kind is Kind.CARDINAL
+                               and said.endswith(("і", "х")))
+
+
 # -- Macedonian ------------------------------------------------------------
 # CLDR gives лани and догодина as the relative types -1 and 1 of the mk year
 # field.
 _MK_YEAR_ADVERBS = {"лани": ("минатата", "година"),
                     "догодина": ("следната", "година")}
 _MK_ORDINAL_BEFORE = (locale_words("mk", "month_", "weekday_", "unit",
-                                   "marker_year_word")
+                                   "marker_year_word", "marker_half",
+                                   "marker_quarter_word")
                       - locale_words("mk", "unit_hour", "unit1_hour"))
 
 
-def _mk_stays(mention: NumberMention, after: str) -> bool:
+def _mk_stays(mention: NumberMention, before: str, after: str) -> bool:
     """An ordinal names a day or a year and no hour: "прв час" is a first
     lesson.  A cardinal with the article counts known things: "двата правца"."""
     if mention.kind is Kind.ORDINAL:
@@ -442,13 +456,13 @@ def _mk_stays(mention: NumberMention, after: str) -> bool:
 
 fold_be = make_fold("be", pre=lambda t: split_year_adverbs(
     _be_minutes_to_hour(_be_half_after_a(t)), _BE_YEAR_ADVERBS),
-                    stays=lambda m, _: m.text.lower() in _BE_ONE)
+                    stays=_be_stays)
 fold_bg = make_fold("bg", spelling=_bg_spelling)
 fold_cs = make_fold("cs", pre=_glue_cs_three_quarters,
                     spelling=_cs_spelling)
 fold_hr = make_fold("hr", spelling=_hr_spelling)
 fold_mk = make_fold("mk", pre=lambda t: split_year_adverbs(t, _MK_YEAR_ADVERBS),
-                    stays=_mk_stays)
+                    stays=_mk_stays, single_years=("година", "г"))
 fold_pl = make_fold("pl")
 fold_ru = make_fold("ru", pre=lambda t: _split_ru_half(_ru_half_after_na(t)))
 fold_sk = make_fold("sk")

@@ -44,6 +44,8 @@ Year is the one unit where Macedonian prefers a dedicated word to a periphrasis.
 
 **A day in words** is an ordinal before the month: `петти октомври` is 5 October. The examples are Tatoeba 4088183 and 4291263. An ordinal before another noun is a rank, so `прв час` gives no clock.
 
+**A year in words** reads before `година`: `5 мај две илјади дваесет и пет година` is 5 May 2025. The plural `години` counts years. A number that ends in one takes the singular as a count too (`дваесет и една година`), so such a number is a year only from 1100 to 2999.
+
 **Markers** are split between CLDR and the Macedonian Wikipedia article "Предлози во македонскиот јазик", which catalogues the prepositions sense by sense. `до` for "until" is its §До ("достигнување до извесен временски момент", worked example `до полноќ`). `за` for a measured extent is its §За. `по` for temporal succession is its §По. `меѓу` and `помеѓу` for "between" are its §Меѓу. The rest (`пред`, `секој`, `овој`, `минат`, `следн-`) are Wiktionary entries or CLDR relative-time patterns.
 
 ## Weaker provenance
