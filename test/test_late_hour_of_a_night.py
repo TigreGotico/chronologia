@@ -10,7 +10,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_candidates, extract_recurrence, extract_timespan, extract_timespans
+from chronologia import (extract_candidates, extract_event, extract_recurrence,
+                         extract_timespan, extract_timespans)
 
 URL = "https://github.com/TigreGotico/chronologia/issues/"
 #: the night is running at 00:30 and 03:00, and has not begun at the others
@@ -200,14 +201,58 @@ def test_a_night_of_a_longer_span_is_not_named(lang, text, start):
         datetime(2026, *start))
 
 
+@pytest.mark.parametrize("lang,text,date", [
+    ("de", "in einer woche in der nacht um 23 uhr", (2026, 6, 8)),
+    ("de", "in zwei wochen in der nacht um 23 uhr", (2026, 6, 15)),
+    ("de", "in der nacht in einer woche um 23 uhr", (2026, 6, 8)),
+    ("de", "in einem monat in der nacht um 23 uhr", (2026, 7, 1)),
+    ("de", "in einem jahr in der nacht um 23 uhr", (2027, 6, 1)),
+    ("de", "vor einer woche in der nacht um 23 uhr", (2026, 5, 25)),
+    ("nl", "over een week in de nacht om 23 uur", (2026, 6, 8)),
+    ("fr", "dans une semaine dans la nuit à 23 heures", (2026, 6, 8)),
+    ("it", "fra una settimana di notte alle 23", (2026, 6, 8)),
+    ("da", "om en uge om natten klokken 23", (2026, 6, 8)),
+    ("sv", "om en vecka på natten klockan 23", (2026, 6, 8)),
+    ("nb", "om en uke om natten klokken 23", (2026, 6, 8)),
+    ("nn", "om ei veke om natta klokka 23", (2026, 6, 8)),
+])
+def test_a_night_a_week_from_now(lang, text, date):
+    anchor, start = datetime(2026, 6, 1, 9), datetime(*date, 23)
+    assert _read(lang, text, anchor)[:2] == _minute(start)
+    assert [m.span.start.datetime() for m in extract_timespans(text, lang, anchor)] == [start]
+    assert extract_event(text, lang, anchor).span.start.datetime() == start
+
+
 @pytest.mark.parametrize("lang,text", [
     ("de", "in der nacht des samstags um 23 uhr"),
-    ("fr", "la nuit du 24 à 23h"),
-    ("it", "nella notte del 24 alle 23"),
+    ("de", "am 24. in der nacht um 23 uhr"),
+    ("de", "am vierundzwanzigsten in der nacht um 23 uhr"),
     ("nl", "in de nacht van de 24e om 23 uur"),
+    ("nl", "op de 24e in de nacht om 23 uur"),
+    ("nl", "op de vierentwintigste in de nacht om 23 uur"),
+    ("nl", "in de nacht op de 24e om 23 uur"),
+    ("fr", "la nuit du 24 à 23h"),
+    ("fr", "le 24 dans la nuit à 23h"),
+    ("fr", "le vingt-quatre dans la nuit à 23h"),
+    ("it", "nella notte del 24 alle 23"),
+    ("it", "il 24 di notte alle 23"),
+    ("it", "il ventiquattro di notte alle 23"),
+    ("sv", "natten den 24 klockan 23"),
+    ("nb", "den 24. om natten klokken 23"),
+    ("ar", "ليلة 24 في 23:00"),
 ])
 def test_a_night_of_a_day_that_is_not_read(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "raum 12 heute nacht um 23 uhr"),
+    ("nl", "kamer 5 vannacht om 23 uur"),
+    ("fr", "bus 12 cette nuit à 23h"),
+])
+def test_a_number_beside_tonight_is_no_day(lang, text):
+    assert _read(lang, text, datetime(2026, 6, 1, 9))[:2] == _minute(
+        datetime(2026, 6, 1, 23))
 
 
 @pytest.mark.parametrize("lang,text,day", [
@@ -302,14 +347,13 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
 
 @_wrong(2511)
 @pytest.mark.parametrize("lang,text", [
-    ("de", "am 24. in der nacht um 23 uhr"),
-    ("fr", "le 24 dans la nuit à 23h"),
-    ("it", "il 24 di notte alle 23"),
-    ("nl", "op de 24e in de nacht om 23 uur"),
+    ("de", "samstags in der nacht um 23 uhr"),
+    ("sv", "på lördagar på natten klockan 23"),
+    ("sv", "den 24:e på natten klockan 23"),
+    ("ar", "ليلة رأس السنة في 23:00"),
 ])
-def test_a_day_of_the_month_in_front_of_its_night(lang, text):
-    assert _read(lang, text, datetime(2026, 6, 1, 14))[:2] == _minute(
-        datetime(2026, 6, 24, 23))
+def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
+    assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
 
 
 @_wrong(2084)

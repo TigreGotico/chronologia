@@ -6917,12 +6917,22 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
                     for m in (dp, *(m for m, _ in others)))):
         return False
     if not others:
-        # fr "la nuit du 24 à 23 h": a day that no rule reads
-        return (dp.span[1] in (len(tokens), clk.span[0] - 1)
-                or tokens[dp.span[1]].text not in of)
+        # A day that no rule reads: de "in der Nacht des Samstags"
+        if (dp.span[1] not in (len(tokens), clk.span[0] - 1)
+                and tokens[dp.span[1]].text in of):
+            return False
+        # and "am 24. in der Nacht", ar "ليلة 24".  "Zimmer 24 heute Nacht" is tonight.
+        glue = _glue_words(spec)
+        beside = [next((t for t in side if t.text not in glue), None)
+                  for side in (tokens[:dp.span[0]][::-1], tokens[dp.span[1]:])]
+        return _is_part_of_today(dp, spec) or not any(
+            t and (t.is_number or t.raw[:1].isdigit())
+            and not clk.span[0] <= t.index < clk.span[1] for t in beside)
     (day, res), *more = others
-    # "am Wochenende nachts um 23 Uhr" does not say which night
-    if more or res.value.end - res.value.start > timedelta(days=1):
+    # "am Wochenende nachts um 23 Uhr" does not say which night; "in einer Woche"
+    # is a day
+    if more or (day.construction != "relative_offset"
+                and res.value.end - res.value.start > timedelta(days=1)):
         return False
     if day.span[0] < dp.span[0]:
         lo, hi, links = day.span[1], dp.span[0], _glue_words(spec)
@@ -6930,7 +6940,7 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
         lo, hi, links = dp.span[1], day.span[0], {
             *of, *spec.connectors.get("article", ())}
         # ar "ليلة الجمعة" is also the night before Friday
-        if lo == hi and day.construction != "named_day":
+        if lo == hi and day.construction not in ("named_day", "relative_offset"):
             return False
     return (all(t.text in links for t in tokens[lo:hi])
             and not any(t.break_before for t in tokens[lo:hi + 1]))
