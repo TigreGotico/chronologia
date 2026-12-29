@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.90.1a1](https://github.com/TigreGotico/chronologia/tree/0.90.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.90.0a1...0.90.1a1)
+
+**Merged pull requests:**
+
+- fix: read a range of hours in a part of every day [\#2412](https://github.com/TigreGotico/chronologia/pull/2412) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.90.0a1](https://github.com/TigreGotico/chronologia/tree/0.90.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.89.1a1...0.90.0a1)
@@ -761,10 +769,6 @@
 ## [0.79.2a1](https://github.com/TigreGotico/chronologia/tree/0.79.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.1a1...0.79.2a1)
-
-**Merged pull requests:**
-
-- fix: end a rule that never occurs after one cycle of the calendar [\#2129](https://github.com/TigreGotico/chronologia/pull/2129) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.79.1a1](https://github.com/TigreGotico/chronologia/tree/0.79.1a1) (2026-12-26)
 
