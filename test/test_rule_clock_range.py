@@ -127,6 +127,8 @@ RANGES = [
      (6, 20, 0), (7, 0, 0)),
     ("en", "every friday 7:00 to half past eight", FRIDAY + "BYHOUR=7", "",
      (6, 7, 0), (6, 8, 30)),
+    ("en", "every day 7-9 pm", "FREQ=DAILY;BYHOUR=19", "", (4, 19, 0), (4, 21, 0)),
+    ("en", "every day 19:00-21:00", "FREQ=DAILY;BYHOUR=19", "", (4, 19, 0), (4, 21, 0)),
     ("en", "every monday and friday 6:30 to 8 pm",
      "FREQ=WEEKLY;BYDAY=MO,FR;BYHOUR=18;BYMINUTE=30", "", (6, 18, 30), (6, 20, 0)),
     ("en", "the first monday of every month 6:30 to 8 pm",
@@ -187,6 +189,16 @@ RANGES = [
      "except in august", (6, 18, 30), (6, 20, 0)),
     ("en", "every friday 8:00 to 10:00 and 14:00 to 16:00", FRIDAY + "BYHOUR=8",
      "and 14:00 to 16:00", (6, 8, 0), (6, 10, 0)),
+    # a clock behind the range is no clock of the rule
+    ("en", "every friday 6:30 to 8 pm, remind me at 5", FRIDAY + "BYHOUR=18;BYMINUTE=30",
+     "remind me at 5", (6, 18, 30), (6, 20, 0)),
+    ("en", "every friday 8:30 to 5 pm and every sunday 9:00 to 1 pm",
+     FRIDAY + "BYHOUR=8;BYMINUTE=30", "and every sunday 9:00 to 1 pm",
+     (6, 8, 30), (6, 17, 0)),
+    ("en", "every tuesday in the evening 7:00 to 8:30", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=19",
+     "", (10, 19, 0), (10, 20, 30)),
+    ("fr", "tous les lundis après-midi 2:30 à 3:30", MONDAY + "BYHOUR=14;BYMINUTE=30", "",
+     (9, 14, 30), (9, 15, 30)),
 ]
 
 

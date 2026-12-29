@@ -2547,7 +2547,6 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             continue
         j = next((m for lead in leads if (m := _match(i, lead)) is not None), None)
         bare = j is None
-        # beside "every friday", and not beside "every evening"
         unled = bare and part_of_day is None
         if bare:
             j = i
@@ -2577,8 +2576,9 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             m_end += m_end < n and tokens[m_end].text in spec.hour_articles
             # not "until 5 june 6:30 to 8 pm"
             short = (not unled and k - j <= 2) and _clock_span(j, (k - j,))
-            # es "por la noche | 9:30 a 11:00"
-            if unled and any(t.text in day_parts for t in tokens[j:k - 1]):
+            # es "por la noche | 9:30 a 11:00", and not "to call bob"
+            if unled and (any(t.text in day_parts for t in tokens[j:k - 1]) or not any(
+                    t.is_number or t.text in clock_words for t in tokens[m_end:m_end + 3])):
                 continue
             left = short[1:] if short else _long_clock(tokens[j:k])
             right = left and _clock_span(m_end)
