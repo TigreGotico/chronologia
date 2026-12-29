@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.7a1](https://github.com/TigreGotico/chronologia/tree/0.94.7a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.6a1...0.94.7a1)
+
+**Merged pull requests:**
+
+- fix: "ten minutes to six" is a clock time in English [\#2510](https://github.com/TigreGotico/chronologia/pull/2510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.6a1](https://github.com/TigreGotico/chronologia/tree/0.94.6a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.5a1...0.94.6a1)
@@ -776,10 +784,6 @@
 ## [0.83.0a1](https://github.com/TigreGotico/chronologia/tree/0.83.0a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.82.0a1...0.83.0a1)
-
-**Merged pull requests:**
-
-- feat\(ru,be\): read the half hour after "на" and "а" \(«на половину седьмого»\) [\#2170](https://github.com/TigreGotico/chronologia/pull/2170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.82.0a1](https://github.com/TigreGotico/chronologia/tree/0.82.0a1) (2026-12-26)
 
