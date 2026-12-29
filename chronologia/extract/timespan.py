@@ -3357,15 +3357,26 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
 def _in_half_of_end(left_tok, right_tok, start, end, read, spec):
     """The start of a range with minutes, ``read`` with the am/pm of the end.
 
-    "between 6:30 and 7:15 pm" is 18:30 to 19:15. ``None`` when that start is
-    not before the end ("between 11:30 and 1:15 pm"), when the start has its
-    own half of the day or a leading zero, and when both ends name a day.
+    "between 6:30 and 7:15 pm" is 18:30 to 19:15, and "6:00 to 8:00 pm" is
+    18:00 to 20:00. ``None`` when that start is not before the end ("between
+    11:30 and 1:15 pm"), when the start has its own half of the day or a
+    leading zero, and when both ends name a day.
     """
-    if not start.start.minute or start.start.hour > 12 \
+    if not (start.start.minute or any(":" in t.text for t in left_tok)) \
+            or start.start.hour > 12 \
             or any(t.text in spec.meridiems or t.text.startswith("0")
-                   for t in left_tok) \
-            or _names_day(left_tok, spec) and _names_day(right_tok, spec):
+                   for t in left_tok):
         return None
+    if _names_day(left_tok, spec):
+        # "friday 6:30 to 8 pm and saturday 9:30 to 5 pm": the saturday is
+        # behind the end
+        joins = _separators(spec)
+        half = next((i for i, t in enumerate(right_tok)
+                     if t.text in spec.meridiems), 0)
+        behind = next((i for i, t in enumerate(right_tok) if i > half
+                       and (t.break_before or t.text in joins)), None)
+        if _names_day(right_tok[:behind], spec):
+            return None
     merid = _borrowable_meridiem(right_tok, spec) \
         or _meridiem_of_hour(right_tok, spec)
     if merid is None:
