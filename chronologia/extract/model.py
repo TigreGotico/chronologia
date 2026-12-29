@@ -583,6 +583,9 @@ class LangSpec:
     # another one: hr "na trgu" (in the square) beside "na koncert" (to the
     # concert), "za dvoje" (for two).
     place_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # Phrases that also open a relative clause with a day word: German
+    # "an dem morgen" ("ein Tisch, an dem morgen gegessen wird").
+    relative_phrases: FrozenSet[str] = field(default_factory=frozenset)
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
     requests: FrozenSet[str] = field(default_factory=frozenset)
@@ -795,6 +798,9 @@ class LangSpec:
     homograph_month_day_endings: FrozenSet[str] = field(
         default_factory=frozenset)
     month_or: FrozenSet[str] = field(default_factory=frozenset)
+    # The words that "ten minutes to six" follows as a clock time: kept out of
+    # ``connectors``, which other rules read as the set of function words.
+    minutes_to_after: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)
     # the forms that only a one counts: "at eight one injection"

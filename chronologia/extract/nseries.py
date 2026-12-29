@@ -2839,10 +2839,10 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
     tokens = ctx.tokens
     n = len(tokens)
     matches = sorted(
-        (m for m in engine.matcher.match(tokens)
+        (m for m in engine.matcher.match(
+            tokens, lambda m: _minute_noun_veto(tokens, m, ctx.spec))
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed or i in unsure for i in range(*m.span))
-         and not _minute_noun_veto(tokens, m, ctx.spec)
          and not _counts_no_hour(ctx, *m.span)
          # ru "каждую неделю по 2 дня" is two days each week
          and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
