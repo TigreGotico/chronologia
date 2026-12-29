@@ -422,6 +422,24 @@ def evening_or_night_word(spec: LangSpec, word: str) -> bool:
         or _hour_in_daypart(name, 0))
 
 
+def is_abbreviated_meridiem(spec: LangSpec, word: str) -> bool:
+    """Whether ``word`` is a mark such as "am", and not a word such as
+    "morning": the locale also lists its letters with dots, "a.m."."""
+    letters = word.replace(".", "").replace(" ", "")
+    return any("." in form and form.replace(".", "").replace(" ", "") == letters
+               for form in spec.meridiems)
+
+
+def _names_hour_only(spec: LangSpec, word: str) -> bool:
+    """Whether the am ``word`` belongs to the hour that is said and not to the
+    time that is meant: "a quarter to twelve am" is 23:45.  A mark does, and a
+    word of the small hours (es "madrugada")."""
+    name = spec.dayparts.get(word)
+    return (is_abbreviated_meridiem(spec, word)
+            or name is not None and _hour_in_daypart(name, 1)
+            or word in spec.connectors.get("meridiem_named_hour", ()))
+
+
 def _late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
     """Whether the written ``hour`` beside the night ``word`` is 9, 10 or 11 of the
     evening, which a band that starts at midnight leaves out (de "Nacht", nl
@@ -3061,14 +3079,15 @@ class Resolver:
                 # hour.  A day-part word is not an am/pm marker: Finnish "kello 21
                 # illalla" is 21:00, refused only when the hour is outside the band.
                 dp_name = self.spec.dayparts.get(meridiem.text)
-                # A day-part word places the time that is meant: "halb zwölf
-                # abends" is 23:30, counted back from twelve.  An am/pm mark
-                # stays with the named hour ("a quarter to twelve pm", 11:45), and so
-                # does a word that is no evening, no night and whose band does not
-                # hold 11:00 ("in the afternoon").
-                if (dp_name is not None and spoken_hour == 12 and hour == 11
-                        and (_hour_in_daypart(dp_name, 11)
-                             or evening_or_night_word(
+                # A morning, evening or night word places the time that is meant:
+                # "halb zwölf abends" is 23:30, counted back from twelve.  An am/pm
+                # mark stays with the named hour ("a quarter to twelve pm", 11:45),
+                # and so does an afternoon word.
+                if (spoken_hour == 12 and hour == 11
+                        and (dp_name is not None and _hour_in_daypart(dp_name, 11)
+                             or evening_or_night_word(self.spec, meridiem.text)
+                             or self.spec.meridiems[meridiem.text] == 0
+                             and not _names_hour_only(
                                  self.spec, meridiem.text))):
                     spoken_hour = hour
                 if bare_12h and not 1 <= spoken_hour <= 12:
