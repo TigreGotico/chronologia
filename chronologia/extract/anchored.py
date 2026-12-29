@@ -226,10 +226,12 @@ def _adjacent_match(tokens, resolved, ref_match: Match, spec: LangSpec,
 
 def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
                 dir_phrases, gap, resolved=(),
-                is_clock_ref: bool = False, stops=frozenset()) -> Optional[Pair]:
+                resolve_ref=None, stops=frozenset()) -> Optional[Pair]:
     """Compose an offset onto the reference ``match``/``res`` when a
     directional marker (with a stranded pre-amble) sits just before it.
 
+    ``resolve_ref``: the reader of a reference of several matches (see
+    :func:`apply_anchored_offset`).
     ``stops``: the tokens behind a comma or the end of a sentence."""
     b = match.span[0]
     k = b
@@ -254,7 +256,31 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
                 and tokens[pre["start"] - 1].text in range_starts):
             continue        # uk "з понеділка до середи": a range, no length
         sub_day = pre["kind"] == "unit" and pre["unit"] in _SUB_DAY_UNITS
-        if is_clock_ref:
+        clock_pair = _adjacent_match(tokens, resolved, match, spec,
+                                     "clock_time") if sub_day else None
+        is_daypart = match.construction == "daypart_ref"
+        part = (match, res) if is_daypart else _adjacent_match(
+            tokens, resolved, match, spec, "daypart_ref") if sub_day else None
+        # "an hour before monday, evening shows start at 8"
+        if part is not None and any(
+                tokens[i].break_before
+                for i in range(match.span[1], part[0].span[0] + 1)):
+            part = None
+        if part is not None and (clock_pair or sign < 0 and not is_daypart):
+            # "monday evening at 8" is 20:00, and "monday evening" begins at 18:00
+            spans = [m.span for m, _r in filter(None, (part, clock_pair))]
+            end = max(hi for _lo, hi in spans)
+            read = resolve_ref(b, end)
+            if read is not None and not any(read[1].isdisjoint(range(*span))
+                                            for span in spans):
+                value = _shift(read[0], pre["unit"], sign * pre["qty"])
+                return (Match(match.construction, (pre["start"], end),
+                              match.slots, match.calendar),
+                        Resolution(DateSpan(value, value + timedelta(minutes=1)),
+                                   tuple(range(pre["start"], end))))
+        if is_daypart:
+            continue
+        if match.construction == "clock_time":
             # A bare clock reference ("half an hour before 9am") only takes
             # a sub-day offset: "3 weeks before 9am" names no calendar day
             # to shift, so it is left unhandled (falls through untouched).
@@ -270,8 +296,6 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             new_match = Match(match.construction, (start, match.span[1]),
                               match.slots, match.calendar)
             return new_match, Resolution(span, consumed)
-        clock_pair = _adjacent_match(tokens, resolved, match, spec,
-                                     "clock_time") if sub_day else None
         if clock_pair is not None:
             # The reference RESOLVES WITH a time-of-day (an adjacent, not-yet
             # -composed ``clock_time`` match): a sub-day offset must do exact
@@ -293,8 +317,7 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             new_match = Match(match.construction, (start, cm.span[1]),
                               match.slots, match.calendar)
             return new_match, Resolution(span, consumed)
-        if sub_day and _adjacent_match(tokens, resolved, match, spec,
-                                       "daypart_ref") is not None:
+        if part is not None:
             # "an hour after tomorrow morning": the part of the day attaches
             # to the shifted day, so a sub-day offset stays on the
             # reference's own day instead of counting from its end
@@ -457,7 +480,7 @@ def _try_from_postposed(tokens, match: Match, res: Resolution, spec: LangSpec,
 
 def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
                      dir_phrases, gap, from_phrases=(),
-                     stops=frozenset()) -> Tuple[List[Pair], int]:
+                     resolve_ref=None, stops=frozenset()) -> Tuple[List[Pair], int]:
     """A single composition pass over ``resolved``.
 
     Returns ``(out, grown)`` where ``grown`` is the number of tokens the
@@ -470,16 +493,16 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
     grown = 0
     for match, res in resolved:
         is_date = match.construction in DATE_CONSTRUCTIONS
-        # a bare clock reference ("half an hour before 9am") also takes a
-        # sub-day offset -- see ``_try_offset``'s ``is_clock_ref`` branch --
+        # a bare clock ("half an hour before 9am") and a part of the day with
+        # a clock ("an hour before tonight at 8") also take a sub-day offset,
         # but never the postfix form (out of scope: no locale under test
         # trails a directional postposition off a bare clock).
-        is_clock = match.construction == "clock_time"
-        if not is_date and not is_clock:
+        if not is_date and match.construction not in ("clock_time",
+                                                      "daypart_ref"):
             continue
         try:
             got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
-                               resolved, is_clock, stops)
+                               resolved, resolve_ref, stops)
                    or (_try_offset_postfix(tokens, match, res, spec,
                                            dir_phrases, gap, resolved)
                       if is_date
@@ -868,8 +891,11 @@ def _names_reference(tokens, at: int, marker: str, resolved, unit: str,
 
 
 def apply_anchored_offset(tokens, resolved: List[Pair],
-                          spec: LangSpec, text: str) -> List[Pair]:
+                          spec: LangSpec, text: str, resolve_ref) -> List[Pair]:
     """Rewrite every date reference that carries a stranded offset pre-amble, repeating to a fixpoint.
+
+    ``resolve_ref(start, end)`` reads these tokens as one date and gives its first
+    instant and the tokens it takes, or ``None``.
 
     One pass composes one outer layer ("the day after the day after
     tomorrow" needs two). A stray sub-match over a pre-amble is dropped so
@@ -903,7 +929,7 @@ def apply_anchored_offset(tokens, resolved: List[Pair],
     for _ in range(_FIXPOINT_CAP):
         resolved, grown = _one_offset_pass(tokens, resolved, spec,
                                            dir_phrases, gap, from_phrases,
-                                           stops)
+                                           resolve_ref, stops)
         if grown == 0:
             break
     return resolved

@@ -72,6 +72,7 @@ A daypart is a cultural boundary, not a clock reading the speaker gave, so its s
 Two ways a daypart resolves:
 
 - **Deictic on its own**. "this morning" is today's morning band. "Tonight" is today's night band (running into tomorrow's small hours). "Last night" is the night that just ended, yesterday's night band, `[yesterday 21:00, today 06:00)`. A bare "morning" defaults to today.
+- **Only with no clock**. Croatian and Serbian `večeras` and Bulgarian `довечера` (this evening) are read where they are the only time in the text. Beside a number, a clock, a unit of time or another day they stay in the remainder, and `u 8 igra Hajduk večeras` is the next eight o'clock. A range word in front blocks them too, also where it is no range: `idemo do bake večeras` is unread, and `Večeras idemo do bake` reads.
 - **Bound to a named day**. "yesterday morning" is the morning band of *yesterday*. "Tomorrow night" is tomorrow's night band. The composition pass folds a lone daypart onto a lone date construction as it folds a lone clock. It narrows the whole day that the date names down to the band. It does not leave the daypart word stranded in the remainder.
 
 ```python
@@ -83,6 +84,30 @@ span, _ = extract_timespan("yesterday morning", "en", anchor)
 print(span.start_datetime, "->", span.end_datetime)  # 2024-03-05 06:00:00 -> 2024-03-05 12:00:00
 print(span.basis)                                    # reconstructed
 ```
+
+A program that needs one instant and not a stretch, such as an alarm or a forecast, passes the span to `moment`. A part of the day gives its middle, as rulings [10 and 10a](rulings.md) say, and every other span gives its start:
+
+```python
+from chronologia import moment
+
+anchor = datetime(2026, 3, 11, 10, 0)                # a Wednesday
+span, _ = extract_timespan("tomorrow morning", "en", anchor)
+print(moment(span, anchor))                          # 2026-03-12 09:00:00
+```
+
+| phrase | said at | `moment` | why |
+|---|---|---|---|
+| "tomorrow morning" | 10:00 | 12 March 09:00 | the middle of 06:00 to 12:00 |
+| "tonight" | 10:00 | 11 March 22:30 | 21:00 to 06:00, cut at midnight |
+| "tonight" | 23:00 | 11 March 23:00 | the middle has passed, so the anchor |
+| "tomorrow at 5 pm" | 10:00 | 12 March 17:00 | a clock time is its start |
+| fr "demain matin" | 10:00 | 12 March 08:00 | the French band is 04:00 to 12:00 |
+
+"tonight" gives the anchor only in the part before midnight. A band that is over stays in the past: "this morning" said at 22:00 is 09:00 of that day. "until friday" gives the anchor, because its span starts there. Take the mention "friday" from `extract_timespans` for the day that it names.
+
+`moment` knows a part of the day by its basis, `reconstructed`, and a width under one day. A clock time with a length is `exact`, so "tomorrow at 6 pm for 3 hours" gives 18:00. `extract_event` reads "tomorrow morning for two hours" as a clock-like span that starts at 06:00, and `moment` gives 06:00 for it.
+
+The answer has no zone. `moment(...).replace(tzinfo=anchor.tzinfo)` adds the zone of the anchor. In the hour that a clock change repeats, this names the first of the two instants.
 
 `noon` and `midnight` remain clock *landmarks* (minute-wide, `exact`), not dayparts. And `at dawn` / `at dusk` are deliberately **not** dayparts: they are astronomical solar events, location-dependent. So the engine does not fake them with a nominal civil-twilight hour, the [solar machinery](../chronologia/solar.py) places them once a location is supplied.
 

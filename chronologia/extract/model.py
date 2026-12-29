@@ -133,6 +133,8 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # a colon stands between the previous token and this one
+    colon_before: bool = False
     # Whether an inverted exclamation mark "¡" stood between the previous
     # token (or the start of the utterance) and this one: the token opens
     # an exclamation.
@@ -675,6 +677,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words for a part of today (hr "večeras") that are read only where the
+    # text holds no number and no clock word.  Facts from the
+    # ``clockless_daypart_<band>.voc`` filenames.
+    clockless_dayparts: Mapping[str, str] = field(default_factory=dict)
     # a word for the coming night that keeps the roll of a plain band word (nl
     # "vannacht"): beside the start of a range it names today.
     tonight_words: FrozenSet[str] = field(default_factory=frozenset)
@@ -744,6 +750,20 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    # The month names that alone are another word (ro "mai", more), the short
+    # forms that are the month only in a date or a list of months (ro "noi",
+    # we), the words in front that make a name the month or the other word, the
+    # endings of a day number (bg "24-ти"), and "or" between two months; a
+    # connector would join a date to its clock.
+    homograph_months: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_counts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_ranks: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_day_endings: FrozenSet[str] = field(
+        default_factory=frozenset)
+    month_or: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)
     # the forms that only a one counts: "at eight one injection"
