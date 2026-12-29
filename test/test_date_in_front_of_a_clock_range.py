@@ -34,6 +34,8 @@ def read(text, lang, hour=9, day=3):
     ("en", "in two days a meeting from 8:30 to 11", (5, 8, 30), (5, 11, 1),
      "a meeting"),
     ("en", "in two days from 14:00 to 16:00", (5, 14), (5, 16, 1), ""),
+    ("en", "tomorrow in the morning from 14:00 to 16:00", (4, 14), (4, 16, 1),
+     ""),
     ("en", "two days ago he worked from 9 am to 5 pm", (1, 9), (1, 17, 1),
      "he worked"),
     ("fr", "dans deux jours réunion de 14h à 16h", (5, 14), (5, 16, 1),
@@ -62,6 +64,9 @@ def read(text, lang, hour=9, day=3):
      "ужин"),
     ("pl", "w piątek wieczorem kolacja od 19:00 do 21:00", (5, 19), (5, 21, 1),
      "kolacja"),
+    # the evening of the locale ends at 21:00
+    ("en", "friday evening a party from 22:00 to 23:00", (5, 22), (5, 23, 1),
+     "a party"),
     # the part of the day beside the range says its half
     ("ru", "завтра встреча вечером с 7:30 до 9", (4, 19, 30), (4, 21, 1),
      "встреча"),
@@ -102,8 +107,10 @@ JULY = datetime(2026, 7, 1), datetime(2026, 8, 1)
 
 @pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("lang,text,span,rest", [
-    ("en", "next week i work from 9 am to 5 pm", WEEK, "i work from 9 am to 5 pm"),
-    ("en", "at the weekend from 14:00 to 16:00", WEEKEND, "from 14:00 to 16:00"),
+    ("en", "next week i work from 9 am to 5 pm", WEEK,
+     "i work from 9 am to 5 pm"),
+    ("en", "at the weekend from 14:00 to 16:00", WEEKEND,
+     "from 14:00 to 16:00"),
     ("en", "in july the shop is open from 9 am to 5 pm", JULY,
      "the shop is open from 9 am to 5 pm"),
     ("de", "nächste Woche arbeite ich von 9 bis 17 Uhr", WEEK,
@@ -114,12 +121,13 @@ JULY = datetime(2026, 7, 1), datetime(2026, 8, 1)
      "встреча с 8:30 до 11"),
     ("pl", "w przyszłym tygodniu spotkanie od 8:30 do 11", WEEK,
      "spotkanie od 8:30 do 11"),
-    ("cs", "příští měsíc schůzka od 8:30 do 10", JULY, "schůzka od 8:30 do 10"),
+    ("cs", "příští měsíc schůzka od 8:30 do 10", JULY,
+     "schůzka od 8:30 do 10"),
     # the part of the day does not hold the hours
     ("en", "friday evening dinner from 7 to 9", (june(5, 18), june(5, 21)),
      "dinner from 7 to 9"),
-    ("en", "tomorrow in the morning from 14:00 to 16:00",
-     (june(4, 6), june(4, 12)), "from 14:00 to 16:00"),
+    ("en", "tomorrow afternoon a meeting from 2 to 4",
+     (june(4, 12), june(4, 18)), "a meeting from 2 to 4"),
 ])
 def test_the_hours_stay_in_the_remainder(lang, text, span, rest, hour):
     assert read(text, lang, hour) == (*span, rest)
@@ -202,5 +210,5 @@ def test_a_comma_behind_a_weekend_with_an_unread_preposition():
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2262")
 def test_words_behind_the_range():
-    assert read("in two days a meeting from 14:00 to 16:00 with anna", "en")[0] \
-        == june(5, 14)
+    text = "in two days a meeting from 14:00 to 16:00 with anna"
+    assert read(text, "en")[0] == june(5, 14)

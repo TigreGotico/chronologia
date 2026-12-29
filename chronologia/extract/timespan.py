@@ -1363,7 +1363,8 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
     "monday between 10 and 11 am", "in two days a meeting from 8 to 10".  A
     date longer than a day, or a part of a day without these hours, is the
     span itself, and the hours stay in the remainder: "next week I work from
-    9 to 5".  ``None`` when there is no such date, or when ``undated`` is in it.
+    9 to 5".  ``None`` when there is no such date, or when ``undated`` is in
+    it.
 
     ``undated`` is the range that the whole of ``tokens`` reads, and ``memo``
     holds the readings of its slices."""
@@ -1444,31 +1445,34 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             if _has_own_day(tokens[at:i], spec):
                 continue
             apart = [t for t in apart if t.char_start < undated[2][0]]
-        got = _range_on_day(text, tokens[at:end], engine, anchor,
-                            frame.start_datetime.replace(
-                                hour=0, minute=0, second=0, microsecond=0),
+        midnight = frame.start_datetime.replace(hour=0, minute=0, second=0,
+                                                microsecond=0)
+        got = _range_on_day(text, tokens[at:end], engine, anchor, midnight,
                             scale_mode, memo)
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
         # lead word in the name of its day
         dated = None
         if (got is not None and _is_clock_pair(text, tokens[i:], got, spec)
                 and (whole and not apart
-                     or not _is_excluded_or_bound(text, rest, used, spec))
-                and (not apart
-                     or (_is_read_at(undated, got)
+                     or (not apart or _is_read_at(undated, got)
                          or _has_clock_word(text, tokens[i:], got, spec))
+                     and not _is_excluded_or_bound(text, rest, used, spec)
                      and _is_range_of_day(text, used, apart, tokens[at:], got,
                                           engine, anchor))):
             span, rem, ext, left, right = got
             before = render_remainder(text, [*rest, *apart])
             hours = _part_apart(text, apart, engine, frame.start_datetime) \
                 if whole else frame
+            # "friday evening ... from 7 to 9": 07:00 is before the evening
             if hours is not None and (
                     frame.end - frame.start > timedelta(days=1)
-                    or not _overlap(span, hours)):
-                if (undated is None or not _overlap(undated[0], frame)
-                        or not all(_is_sub_day(b.span)
-                                   for b in undated[3:5])):
+                    or span.end <= hours.start):
+                past_day = max(frame.end, midnight + timedelta(days=1))
+                # "this evening from 9 to 2 pm", "this week I work from 9 to 5"
+                if not (undated is not None
+                        and frame.start < undated[0].end
+                        and undated[0].start < past_day
+                        and all(_is_sub_day(b.span) for b in undated[3:5])):
                     rem = render_remainder(text, list(tokens[at:]))
                     dated = (frame, f"{before} {rem}".strip(),
                              consumed_extent(used), None, None)
@@ -1491,11 +1495,6 @@ def _part_apart(text, apart, engine, day):
     part = _resolve_core(fold_tokens(tuple(apart), engine.spec, text), engine,
                          day, text)
     return part and part[0]
-
-
-def _overlap(a, b):
-    """Whether the spans ``a`` and ``b`` share time."""
-    return a.start < b.end and b.start < a.end
 
 
 def _is_read_at(undated, got):
@@ -1550,20 +1549,21 @@ def _is_range_of_day(text, day, apart, tokens, got, engine, anchor):
     that day."""
     # "closed on sunday, open from 9 to 5": the comma after a day that does not
     # open the text ends its clause
-    if apart[0].break_before and text[:day[0].char_start].strip():
+    if (apart and apart[0].break_before
+            and text[:day[0].char_start].strip()):
         return False
     size = sum(t.char_start < got[2][1] for t in tokens)
     # de "von 14:00 bis 16:00 | Uhr"
     size += (size < len(tokens) and tokens[size].text
              in engine.spec.connectors.get("oclock", ()))
     # ru "с" is "from", "since" and "with": "встреча с Анной с 8 до 10"
-    return (_closes_clause_of((*apart, *tokens), 0, len(apart),
-                              len(apart) + size, engine.spec,
-                              ("and", "or", "to", "between", "until"))
+    return ((not apart or _closes_clause_of(
+                (*apart, *tokens), 0, len(apart), len(apart) + size,
+                engine.spec, ("and", "or", "to", "between", "until")))
             and all(date is None or words is apart
                     and _is_day_part(date[0], apart, engine.spec)
                     and not _has_own_day(apart, engine.spec)
-                    for words in (apart, tokens[size:])
+                    for words in filter(None, (apart, tokens[size:]))
                     for date in [_resolve_core(
                         fold_tokens(tuple(words), engine.spec, text), engine,
                         anchor, text)]))
