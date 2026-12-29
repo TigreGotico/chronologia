@@ -129,12 +129,12 @@ def _number(value: int, tag: str, gender: str,
             form: SpokenForm = SpokenForm.CARDINAL,
             case: Optional[str] = None, reason: Optional[str] = None,
             names: Optional[list] = None) -> str:
-    """The spelling whose variant names equal ``names``, else the first one
-    with the given reason, else the best spelling."""
+    """The first spelling that has all of ``names``, else the first one with
+    the given reason, else the best spelling."""
     spellings = spell(str(value), tag, form=form, gender=gender, case=case)
     if names is not None:
         wanted = frozenset(names)
-        named = next((s.text for s in spellings if s.names == wanted), None)
+        named = next((s.text for s in spellings if wanted <= s.names), None)
         if named is not None:
             return named
     return next((s.text for s in spellings if s.reason.value == reason),
@@ -318,6 +318,8 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         # Its other keys replace those of the language: the weekdays in a case.
         rules = {**rules, **rules["at_date"]}
         case = rules.get("case")
+    if standalone:
+        rules = {**rules, **rules.get("standalone_date", {})}
     if standalone and rules.get("refuse_standalone_date") \
             and (day is not None or month is not None or year is not None):
         raise UnsupportedForm(tag, "date", "a standalone date")
