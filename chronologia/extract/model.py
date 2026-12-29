@@ -304,6 +304,10 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
+    # The words for "except" and "instead of" stand behind their noun: ko
+    # "오늘 저녁 빼고", except this evening.  For a locale with no "until" word;
+    # another one says it with ``positions``.
+    postpositional: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not

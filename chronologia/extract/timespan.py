@@ -6137,7 +6137,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     _articles = frozenset(spec.connectors.get("article", ()))
     # tr "saat 9'da bu akşam hariç" (except this evening), hu "9-kor ma este
     # helyett" (instead of): a word behind the evening can take it off the clock
-    _postpositional = spec.positions.get("until") in ("post", "affix")
+    _postpositional = (spec.conventions.postpositional
+                       or spec.positions.get("until") in ("post", "affix"))
     _day_leads = {w for k in ("on", "at", "article")
                   for w in spec.connectors.get(k, ())}
     _in_words = spec.connectors.get("in", frozenset())
