@@ -4330,9 +4330,12 @@ def _and_weekend(ctx, start):
     k = start + 1
     while k < len(t) and t[k].text in ctx.articles:
         k += 1
-    # "and weekends off", "y fines de semana alternos"
-    return k + 1 if (k < len(t) and t[k].text in ctx.weekend_word
-                     and _phrase_ends(ctx, k + 1)) else None
+    # "and weekends off", "y fines de semana alternos", and "and the weekend
+    # (december 19)"
+    return k + 1 if (
+        k < len(t) and t[k].text in ctx.weekend_word
+        and not ctx.text[t[k].char_end:].lstrip().startswith("(")
+        and _phrase_ends(ctx, k + 1)) else None
 
 
 def _other_days(ctx, start):
@@ -4341,10 +4344,11 @@ def _other_days(ctx, start):
     t = ctx.tokens
     end = start + _match_conn_at(t, start, ctx.weekday_rest)
     if end > start:
-        # "y festivos no" leaves them out, and "y festivos menos el domingo"
-        # does not
+        # "y festivos no", "e festivi esclusi" and "y festivos cerrado" leave
+        # them out, and "y festivos menos el domingo" does not
         negations = {words[-1] for words in ctx.weekday_or_not}
-        return None if end < len(t) and t[end].text in negations else end
+        return end if _phrase_ends(ctx, end) or (
+            t[end].text in ctx.spec.exclusion_triggers - negations) else None
     end = start + _match_conn_at(t, start, ctx.weekday_or_not)
     if end == start or not _phrase_ends(ctx, end):
         return None

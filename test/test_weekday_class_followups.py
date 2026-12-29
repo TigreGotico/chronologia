@@ -280,15 +280,28 @@ def test_da_a_cancelled_meeting_is_no_weekly_rule():
 @pytest.mark.parametrize("lang,text,rule", [
     ("es", "todos los días laborables y no laborables", "FREQ=DAILY"),
     ("it", "tutti i giorni lavorativi e non lavorativi", "FREQ=DAILY"),
-    ("es", "abierto todos los días laborables y festivos cerrado",
-     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
-    ("it", "tutti i giorni feriali e festivi esclusi",
-     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
-    ("fr", "tous les jours ouvrables et fériés exclus",
-     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
 ])
 def test_words_after_the_working_days(lang, text, rule):
     assert extract_recurrence(text, lang, ANCHOR)[0].to_string() == rule
+
+
+@pytest.mark.parametrize("lang,text,rest", [
+    ("es", "abierto todos los días laborables y festivos cerrado",
+     "abierto y festivos cerrado"),
+    ("it", "tutti i giorni feriali e festivi esclusi", "e festivi esclusi"),
+    ("fr", "tous les jours ouvrables et fériés exclus", "et fériés exclus"),
+    ("pt", "todos os dias úteis e feriados excluídos", "e feriados excluídos"),
+    ("en", "every weekday and the weekend (december 19)",
+     "and the weekend (december 19"),
+])
+def test_other_days_that_a_word_leaves_out(lang, text, rest):
+    """The rows of chronologia#1999 on holidays that are closed or excluded."""
+    assert _rule(text, lang) == (WORKWEEK, rest)
+
+
+def test_an_exception_after_the_holidays_keeps_the_daily_rule():
+    assert _rule("todos los días laborables y festivos menos el domingo",
+                 "es") == ("FREQ=DAILY", "menos el domingo")
 
 
 def test_a_weekday_range_after_a_length_limits_the_days():
