@@ -2043,6 +2043,23 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 and _bare_hour_pos(folded(left_tok), spec) is not None
                 and hour_24(right_tok, got[4]))
 
+    def leaves_evening(lead_at, left_tok, right_tok, got):
+        """Whether a morning range leaves an afternoon or evening word of its
+        own clause unread: pl "jutro wieczorem spotkanie od 5 do 8"."""
+        clause = folded(tokens[:lead_at])
+        for i in range(len(clause) - 1, -1, -1):
+            name = spec.dayparts.get(clause[i].text)
+            if name and _daypart_pm_side(name) and not _daypart_wraps_midnight(name):
+                break
+            if clause[i].break_before:
+                return False
+        else:
+            return False
+        return (got[3].span.start.hour < 12 and _is_sub_day(got[3].span)
+                and not hour_24(right_tok, got[4])
+                and not any(t.text in spec.meridiems or t.text.startswith("0")
+                            for t in (*folded(left_tok), *folded(right_tok))))
+
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
 
@@ -2457,7 +2474,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         (tokens[p:p + k], tokens[p + k], got[4]))):
                 got = None
             if got is not None and not after_daypart(lead_at, left_tok,
-                                                     right_tok, got):
+                                                     right_tok, got) \
+                    and not leaves_evening(lead_at, left_tok,
+                                           right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
 
     # -- between A and B ---------------------------------------------------
@@ -2479,7 +2498,9 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                      hour_24=hour_24,
                                      dates_end_only=dates_end_only)
             if got is not None and not after_daypart(lead_at, left_tok,
-                                                     right_tok, got):
+                                                     right_tok, got) \
+                    and not leaves_evening(lead_at, left_tok,
+                                           right_tok, got):
                 return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
 
     # -- A <and> B <between> (postposed) ------------------------------------
