@@ -95,7 +95,6 @@ def test_the_month_is_in_the_rule(lang, text, expected):
 
 @pytest.mark.parametrize("text, expected, rest", [
     ("take pills every day in june at 7", f"{DAY};BYHOUR=7", "take pills"),
-    ("pay rent in june every monday", MONDAY, "pay rent"),
     ("every day in june, call mom", DAY, "call mom"),
     ("every day in june at 7, call mom", f"{DAY};BYHOUR=7", "call mom"),
 ])
@@ -132,6 +131,7 @@ def test_the_other_words_stay(text, expected, rest):
     ("call june every monday at 7", "WEEKLY;BYDAY=MO;BYHOUR=7", "call june"),
     ("visit augusta every monday", "WEEKLY;BYDAY=MO", "visit augusta"),
     # the month belongs to other words
+    ("pay rent in june every monday", "WEEKLY;BYDAY=MO", "pay rent in june"),
     ("study every day for the exam in june", "DAILY", "study for the exam in june"),
     ("study every day for the exam in june at 7", "DAILY;BYHOUR=7",
      "study for the exam in june"),
@@ -162,9 +162,28 @@ def test_no_month_of_the_rule(text, expected, rest):
     ("it", "ogni giorno da giugno ad agosto", "20260901"),
     ("it", "da giugno ad agosto ogni giorno", "20260901"),
     ("it", "ogni giorno fino ad agosto", "20260801"),
+    ("it", "fino a luglio ogni giorno", "20260701"),
 ])
 def test_a_range_of_months_stays(lang, text, until):
     assert rule(text, lang) == (f"DAILY;UNTIL={until}T000000", "")
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("es", "a partir de agosto todos los días a las 7"),
+    ("es", "antes de agosto todos los días a las 7"),
+    ("es", "todos los días antes de agosto"),
+    ("pt", "a partir de agosto todos os dias às 7"),
+    ("pt", "todos os dias a partir de agosto"),
+    ("fr", "à partir d'août tous les jours à 7h"),
+    ("fr", "fin août tous les jours"),
+    ("it", "prima di agosto ogni giorno alle 7"),
+    ("it", "a metà di agosto ogni giorno"),
+    ("ca", "a partir d'agost cada dia a les 7"),
+    ("de", "Anfang im August jeden Tag"),
+])
+def test_another_side_of_a_month(lang, text):
+    got = extract_recurrence(text, lang, datetime(2026, 6, 1, 9))
+    assert got.recurrence.bymonth == ()
 
 
 @pytest.mark.parametrize("anchor, first", [

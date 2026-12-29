@@ -1946,8 +1946,9 @@ def _read_rule_in_a_month(ctx, text, lang, anchor):
     """The rule of days in one month of the year: "every monday in june at 7".
 
     The rule is read from the text without the phrase of the month.  The phrase must
-    stand beside the words of the rule, with no other word behind it: "every day in
-    august street" and "study every day for the exam in june" name no month of the rule.
+    open the text or follow a word of the rule, with no other word behind it: "every day
+    in august street" and "study every day for the exam in june" name no month of the
+    rule.
     """
     t = ctx.tokens
     months = [tok.index for tok in t if tok.text in ctx.months]
@@ -1976,13 +1977,12 @@ def _read_rule_in_a_month(ctx, text, lang, anchor):
         return None
     closed = after is None or after.break_before
     joined = after is not None and after.char_start - len(text) + len(rest) in read
-    if lo and t[lo - 1].char_start in read:
-        # "i run every day. in june, i rest"
-        beside = joined or closed and not t[lo].break_before
+    if lo == 0:
+        beside = joined
     else:
-        # "pay rent in june every monday", but not "it is due in june, every day i work"
-        # and not "study every day for the exam in june at 7"
-        beside = joined and begin <= min(read) and not (lo and closed)
+        # not "a partir de junio todos los días", and not "i run every day. in june, i rest"
+        beside = t[lo - 1].char_start in read and (
+            joined or closed and not t[lo].break_before)
     if not beside:
         return None
     return RecurrenceResult(replace(rec, bymonth=(ctx.months[month.text],)),
