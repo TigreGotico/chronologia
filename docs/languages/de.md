@@ -46,7 +46,7 @@ It reads all three components or none. A run like `15.13.2020` or `31.02.2020` n
 
 Two consequences of that table are worth naming. The Nachmittag opens at 13:00, after an hour-wide Mittag, and not at noon the way the English afternoon does. And the Nacht is the small hours of the day named, not the evening. The Abend holds the evening through to midnight on its own, so `heute Nacht` is 00:00-05:00 of today.
 
-Only four of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` has no day-part vocabulary, because `morgen` already means "tomorrow". A locale cannot read the same token both ways without guessing. The four that do ship (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. `abends` reads as well as `Abend`.
+Five of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` names its band only after a weekday or a day that is not in the future, because `morgen` alone means "tomorrow". The other four (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. A weekday and a part in one word read as two words: `Freitagabend`, `Montagmorgen`, and `freitagabends` for every Friday evening. `abends` reads as well as `Abend`.
 
 **The month framing marker** is `im`, the fusion of `in` and `dem`, which is the standard frame for a calendar month in `im Januar`. The vocabulary cites Wiktionary's German entry for *im*. `während` covers the explicit "during" reading. It ships in the umlauted and the ASCII spelling, as several German surfaces do.
 
@@ -75,7 +75,7 @@ The weekday and month names cite Unicode CLDR 47.
 
 **`halb` on its own.** With no hour and no landmark after it, `halb` is not a time.
 
-**The morning as a day part.** `morgens` returns nothing. `heute Morgen` resolves the whole of today with `Morgen` left in the remainder rather than narrowing to 05:00-10:00. The collision with `morgen` "tomorrow" is the reason. The band exists in the CLDR table but has no surface bound to it.
+**The morning as a day part.** `morgens` returns nothing. `Morgen` is the morning, 05:00-10:00, only directly after a weekday or a day that is not in the future: `Freitag Morgen`, `heute Morgen`, `gestern Morgen`. Alone, and in the list `heute, morgen und übermorgen`, it is tomorrow.
 
 **A bare holiday offset marker.** `nach Ostern` returns nothing on its own. A holiday offset needs a measured distance: `zwei Wochen nach Ostern` and `vierzehn Tage nach Ostern` both resolve to the same day.
 

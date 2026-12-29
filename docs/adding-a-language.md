@@ -248,7 +248,7 @@ The word before it decides:
 
 The file can also hold a preposition that opens a day-part phrase. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow. List such a word in `marker_of.voc` too, and keep the `of DAYPART` order of the first way. Do not put it in a `daypart_*.voc` file. It opens the day part only directly after a weekday or a word from a `named_day_*.voc` file, not after a date.
 
-The second way does not read a word for tomorrow after *today*. German says *heute Morgen*, and that phrase is the whole day, with *Morgen* in the remainder. German lists *früh* in the two files, so *heute früh* is this morning, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
+The second way does not read a word for tomorrow after *today*. For that, use the `after_day` rows of `number_fold` (below). German *heute Morgen* is this morning, and *morgen* stays tomorrow in all other places.
 
 ### The clock-fraction words and the convention flags
 
@@ -488,7 +488,8 @@ The object lists what the `.voc` files cannot say. Every key is optional:
 - `word_numbers`: rows `{"words": {word: value}, "ordinal": bool}` for words numtag does not read, as in `{"words": {"annen": 2, "annet": 2}, "ordinal": true}`.
 - `ordinal_suffixes`: the lone suffixes of a digit ordinal. The tokenizer reads "21e" as "21" and "e", and a suffix in this list merges back into an ordinal.
 - `phrase_numbers`: rows `{"words": "een paar", "value": 2}` for two words that name one number.
-- `compounds`: rows `{"heads": {head: reading}, "tails": [...]}`. A word that is exactly a head and a tail splits into two tokens before range detection, so "morgenochtend" reads as "morgen" and "ochtend".
+- `compounds`: rows `{"heads": {head: reading}, "tails": [...]}`. A word that is exactly a head and a tail splits into two tokens before range detection, so "morgenochtend" reads as "morgen" and "ochtend". `tails` can also be an object `{tail: reading}` for a tail that reads as another word: German "Montagmorgen" is "Montag" and "am morgen", because "morgen" alone is tomorrow.
+- `after_day`: rows `{"days": [...], "words": {word: reading}}` for a word that has another reading right after a day: German "heute Morgen" reads as "heute am morgen". A word after a comma keeps its own reading. `not_in_list_with` holds the days that make the phrase a list, as in "heute morgen und übermorgen".
 - `fraction_counts`: rows that fold the count 1 and a fraction word into the fraction. A row names `word` and `value`. A row with `unit` makes the fraction word name that unit ("en kvart" is a quarter of an hour), unless the next word is in `not_before`.
 - `h_clock_markers`: the words before which "21h30" is a clock time. Without a marker "21h30" is a duration.
 

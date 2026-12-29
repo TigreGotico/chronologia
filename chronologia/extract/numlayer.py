@@ -23,7 +23,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
-from typing import (Callable, Collection, Dict, FrozenSet, Mapping,
+from typing import (Callable, Collection, Dict, FrozenSet, List, Mapping,
                     Optional, Set, Tuple, Union)
 
 from numtag import Form, Kind, NumberMention, Scale, tag_numbers
@@ -1314,7 +1314,7 @@ def with_marked_h_clock(fold, markers):
 #: The keys of the ``number_fold`` object of a ``lang.json``.
 NUMBER_FOLD_KEYS = frozenset({
     "word_numbers", "ordinal_suffixes", "phrase_numbers", "compounds",
-    "fraction_counts", "h_clock_markers"})
+    "after_day", "fraction_counts", "h_clock_markers"})
 
 #: The keys of a row of each knob that holds rows: the required keys, then the
 #: optional ones.  Every row may carry a ``source``, the citation of its data.
@@ -1322,20 +1322,29 @@ NUMBER_FOLD_ROWS = {
     "word_numbers": (("words", "ordinal"), ("source",)),
     "phrase_numbers": (("words", "value"), ("source",)),
     "compounds": (("heads", "tails"), ("source",)),
+    "after_day": (("days", "words"), ("not_in_list_with", "source")),
     "fraction_counts": (("word", "value"), ("unit", "not_before", "source")),
 }
 
 Fold = Callable[[Tuple[Token, ...]], Tuple[Token, ...]]
 
 
+def _read_as(t: Token, reading: str) -> List[Token]:
+    """The token ``t`` as the words of ``reading``.  The last word holds the
+    span, so the words before it take no text."""
+    *lead, last = reading.split()
+    return [replace(t, text=word, raw="", char_end=t.char_start)
+            for word in lead] + [replace(t, text=last)]
+
+
 def split_compounds(tokens: Tuple[Token, ...],
-                    heads: Tuple[Tuple[str, str, FrozenSet[str]], ...]
+                    heads: Tuple[Tuple[str, str, Mapping[str, str]], ...]
                     ) -> Tuple[Token, ...]:
     """Split a word that is a head and a tail into two tokens.
 
     ``heads`` holds, longest head first, each head surface, the word the head
-    token reads as, and the tails that may follow it.  Only a whole word that
-    is exactly a head and a tail splits.
+    token reads as, and the tails that may follow it with the words they read
+    as.  Only a whole word that is exactly a head and a tail splits.
     """
     out = []
     changed = False
@@ -1348,14 +1357,34 @@ def split_compounds(tokens: Tuple[Token, ...],
                 out.append(Token(text=canonical, raw=t.raw[:len(stem)],
                                  index=t.index, char_start=cs, char_end=mid,
                                  cap=t.cap))
-                out.append(Token(text=t.text[len(stem):],
-                                 raw=t.raw[len(stem):], index=t.index,
-                                 char_start=mid, char_end=ce))
+                tail = Token(text=t.text[len(stem):], raw=t.raw[len(stem):],
+                             index=t.index, char_start=mid, char_end=ce)
+                out += _read_as(tail, tails[tail.text])
                 changed = True
                 break
         else:
             out.append(t)
     return reindex(out) if changed else tokens
+
+
+def words_after_day(tokens: Tuple[Token, ...],
+                    rows: Tuple[Mapping, ...]) -> Tuple[Token, ...]:
+    """Give a word right after a day the reading that it has only there.
+
+    A row names the ``days`` and the ``words`` with their readings.  The word
+    keeps its own reading when the word after the next one is in
+    ``not_in_list_with``: "heute morgen und übermorgen" is a list of days.
+    """
+    out = list(tokens[:1])
+    for i, (day, t) in enumerate(zip(tokens, tokens[1:]), 1):
+        reading = next((
+            row["words"][t.text] for row in rows
+            if day.text in row["days"] and t.text in row["words"]
+            and not t.break_before
+            and not (i + 2 < len(tokens) and tokens[i + 2].text
+                     in row.get("not_in_list_with", ()))), t.text)
+        out += _read_as(t, reading) if reading != t.text else [t]
+    return reindex(out) if len(out) != len(tokens) else tuple(out)
 
 
 def fraction_counts(tokens: Tuple[Token, ...],
@@ -1426,7 +1455,10 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
     ``compounds``
         Rows ``{"heads": {head: reading}, "tails": [...]}``.  A word that is
         a head and a tail splits in two before the grammar reads the stream
-        (:func:`split_compounds`).
+        (:func:`split_compounds`).  ``tails`` is a list, or an object
+        ``{tail: reading}`` when a tail reads as another word.
+    ``after_day``
+        Rows for :func:`words_after_day`.
     ``fraction_counts``
         Rows for :func:`fraction_counts`.
     ``h_clock_markers``
@@ -1448,11 +1480,13 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
     fractions = tuple(cfg.get("fraction_counts", ()))
     markers = frozenset(cfg.get("h_clock_markers", ()))
     heads = tuple(sorted(
-        ((head, reading, frozenset(row["tails"]))
+        ((head, reading, row["tails"] if isinstance(row["tails"], Mapping)
+          else {tail: tail for tail in row["tails"]})
          for row in cfg.get("compounds", ())
          for head, reading in row["heads"].items()),
         key=lambda h: len(h[0]), reverse=True))
-    tails = frozenset(t for _, _, ts in heads for t in ts)
+    tails = frozenset(w for _, _, ts in heads for t in ts.values()
+                      for w in t.split())
 
     def split_tails(tokens: Tuple[Token, ...]) -> Claims:
         # numtag reads the whole word "তিনটে" as one number, so the tail split
@@ -1468,6 +1502,8 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
                       table=table, ordinal_suffixes=suffixes, phrases=phrases)
         return fraction_counts(folded, fractions) if fractions else folded
 
-    if not heads:
+    after_day = tuple(cfg.get("after_day", ()))
+    if not heads and not after_day:
         return run, None
-    return run, lambda tokens: split_compounds(tokens, heads)
+    return run, lambda tokens: words_after_day(
+        split_compounds(tokens, heads), after_day)

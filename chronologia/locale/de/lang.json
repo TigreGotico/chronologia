@@ -198,6 +198,76 @@
     "bare_year_min_digits": 4
   },
   "number_fold": {
+    "after_day": [
+      {
+        "days": [
+          "montag",
+          "dienstag",
+          "mittwoch",
+          "donnerstag",
+          "freitag",
+          "samstag",
+          "sonnabend",
+          "sonntag",
+          "heute",
+          "gestern",
+          "vorgestern"
+        ],
+        "words": {
+          "morgen": "am morgen"
+        },
+        "not_in_list_with": [
+          "übermorgen",
+          "uebermorgen"
+        ],
+        "source": "Duden \"heute\": \"heute Morgen\" (https://www.duden.de/rechtschreibung/heute). \"morgen\" alone is tomorrow."
+      }
+    ],
+    "compounds": [
+      {
+        "heads": {
+          "montag": "montag",
+          "dienstag": "dienstag",
+          "mittwoch": "mittwoch",
+          "donnerstag": "donnerstag",
+          "freitag": "freitag",
+          "samstag": "samstag",
+          "sonnabend": "sonnabend",
+          "sonntag": "sonntag"
+        },
+        "tails": {
+          "abend": "abend",
+          "vormittag": "vormittag",
+          "mittag": "mittag",
+          "nachmittag": "nachmittag",
+          "nacht": "nacht",
+          "morgen": "am morgen",
+          "früh": "am morgen"
+        },
+        "source": "DWDS \"Freitagabend\": \"Wortzerlegung Freitag Abend\"; \"Montagmorgen\": \"Wortzerlegung Montag Morgen\" (https://www.dwds.de/wb/Freitagabend). \"morgen\" alone is tomorrow, so the tail reads as \"am morgen\"."
+      },
+      {
+        "heads": {
+          "montag": "montags",
+          "dienstag": "dienstags",
+          "mittwoch": "mittwochs",
+          "donnerstag": "donnerstags",
+          "freitag": "freitags",
+          "samstag": "samstags",
+          "sonnabend": "sonnabends",
+          "sonntag": "sonntags"
+        },
+        "tails": [
+          "abends",
+          "morgens",
+          "vormittags",
+          "mittags",
+          "nachmittags",
+          "nachts"
+        ],
+        "source": "\"freitagabends\" is \"freitags abends\", every Friday evening; Tatoeba has \"freitagabends\" and \"samstagabends\"."
+      }
+    ],
     "word_numbers": [
       {
         "words": {
