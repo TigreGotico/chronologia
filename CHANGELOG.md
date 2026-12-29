@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.94.7a1](https://github.com/TigreGotico/chronologia/tree/0.94.7a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.6a1...0.94.7a1)
+
+**Merged pull requests:**
+
+- fix: "ten minutes to six" is a clock time in English [\#2510](https://github.com/TigreGotico/chronologia/pull/2510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.6a1](https://github.com/TigreGotico/chronologia/tree/0.94.6a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.5a1...0.94.6a1)
+
+**Merged pull requests:**
+
+- fix: German "an dem", "von dem" and "zu dem" read as "am", "vom" and "zum" [\#2508](https://github.com/TigreGotico/chronologia/pull/2508) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.5a1](https://github.com/TigreGotico/chronologia/tree/0.94.5a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.4a1...0.94.5a1)
+
+**Merged pull requests:**
+
+- fix: a round number before a counted noun is no year [\#2503](https://github.com/TigreGotico/chronologia/pull/2503) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.4a1](https://github.com/TigreGotico/chronologia/tree/0.94.4a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.3a1...0.94.4a1)
+
+**Merged pull requests:**
+
+- fix: give a range start with minutes the am or pm of the end [\#2467](https://github.com/TigreGotico/chronologia/pull/2467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.3a1](https://github.com/TigreGotico/chronologia/tree/0.94.3a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.2a1...0.94.3a1)
@@ -700,10 +732,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.5a1...0.84.6a1)
 
-**Merged pull requests:**
-
-- fix: end a range at the first bare hour after its start [\#2169](https://github.com/TigreGotico/chronologia/pull/2169) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.5a1](https://github.com/TigreGotico/chronologia/tree/0.84.5a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.4a1...0.84.5a1)
@@ -724,10 +752,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.2a1...0.84.3a1)
 
-**Merged pull requests:**
-
-- fix: read "from 9 to 11" as a range and no nine minutes to eleven [\#2166](https://github.com/TigreGotico/chronologia/pull/2166) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.2a1](https://github.com/TigreGotico/chronologia/tree/0.84.2a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.1a1...0.84.2a1)
@@ -735,10 +759,6 @@
 ## [0.84.1a1](https://github.com/TigreGotico/chronologia/tree/0.84.1a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a2...0.84.1a1)
-
-**Merged pull requests:**
-
-- fix: keep a clock hour out of the fraction of an hour after it [\#2164](https://github.com/TigreGotico/chronologia/pull/2164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.0a2](https://github.com/TigreGotico/chronologia/tree/0.84.0a2) (2026-12-26)
 
@@ -764,10 +784,6 @@
 ## [0.83.0a1](https://github.com/TigreGotico/chronologia/tree/0.83.0a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.82.0a1...0.83.0a1)
-
-**Merged pull requests:**
-
-- feat\(ru,be\): read the half hour after "на" and "а" \(«на половину седьмого»\) [\#2170](https://github.com/TigreGotico/chronologia/pull/2170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.82.0a1](https://github.com/TigreGotico/chronologia/tree/0.82.0a1) (2026-12-26)
 
