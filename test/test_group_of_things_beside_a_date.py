@@ -1,0 +1,150 @@
+"""A number and "of" that name no day leave the date of the sentence (#2485).
+
+"Em 2005, Lisboa sofreu um dos desastres" is 2005.  A number that could be the
+day of the date still refuses it: "5 of septemer 2005", "the 32nd of february
+2017".
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import (extract_candidates, extract_event, extract_recurrence,
+                         extract_timespan, extract_timespans)
+
+ANCHORS = [datetime(2026, 6, 1, hour) for hour in (9, 14, 22)]
+at_each_hour = pytest.mark.parametrize("anchor", ANCHORS, ids=lambda a: f"{a:%H}h")
+
+Y2005 = (datetime(2005, 1, 1), datetime(2006, 1, 1))
+MAY_2005 = (datetime(2005, 5, 1), datetime(2005, 6, 1))
+MAY_5 = (datetime(2027, 5, 5), datetime(2027, 5, 6))
+
+#: language, text, span, words left over
+KEPT = [
+    # a group: "one of the"
+    ("pt", "Em 2005, Lisboa sofreu um dos desastres", Y2005,
+     "Lisboa sofreu um dos desastres"),
+    ("pt", "Lisboa sofreu um dos desastres em 2005", Y2005,
+     "Lisboa sofreu um dos desastres"),
+    ("pt", "Em 2005, uma das escolas fechou", Y2005, "uma das escolas fechou"),
+    ("pt", "Em maio de 2005, Lisboa sofreu um dos desastres", MAY_2005,
+     "Em Lisboa sofreu um dos desastres"),
+    ("pt", "No dia 5 de maio, um dos desastres", MAY_5, "um dos desastres"),
+    ("es", "En 2005, Lisboa sufrió uno de los desastres", Y2005,
+     "Lisboa sufrió uno de los desastres"),
+    ("es", "El 5 de mayo, uno de los desastres", MAY_5, "uno de los desastres"),
+    ("gl", "En 2005, un dos desastres", Y2005, "un dos desastres"),
+    ("ca", "El 2005, un dels desastres", Y2005, "un dels desastres"),
+    ("fr", "En 2005, deux des désastres", Y2005, "deux des désastres"),
+    ("it", "Nel 2005, due dei disastri", Y2005, "due dei disastri"),
+    ("it", "Nel 2005, due delle scuole", Y2005, "due delle scuole"),
+    ("de", "Im Jahr 2005 eine der Katastrophen", Y2005,
+     "eine der Katastrophen"),
+    ("nl", "in 2005 verliet een van de leerlingen de stad", Y2005,
+     "verliet een van de leerlingen de stad"),
+    ("en", "In 2005, Lisbon suffered one of the disasters", Y2005,
+     "Lisbon suffered one of the disasters"),
+    ("en", "In May 2005, one of the shops closed", MAY_2005,
+     "one of the shops closed"),
+    ("en", "On May 5, one of the shops closes", MAY_5,
+     "one of the shops closes"),
+    ("en", "at christmas one of the students left",
+     (datetime(2026, 12, 25), datetime(2026, 12, 26)),
+     "one of the students left"),
+    # a number that does not stand beside the date
+    ("en", "She was born in 1750. She was one of six children.",
+     (datetime(1750, 1, 1), datetime(1751, 1, 1)),
+     "She was born She was one of six children"),
+    ("en", "all four of my grandparents died in 2013",
+     (datetime(2013, 1, 1), datetime(2014, 1, 1)),
+     "all four of my grandparents died"),
+    ("pt", "em 2005 a cidade tinha 5 de suas escolas", Y2005,
+     "a cidade tinha 5 de suas escolas"),
+    ("sv", "2005 lämnade två av eleverna staden", Y2005,
+     "lämnade två av eleverna staden"),
+]
+
+
+@at_each_hour
+@pytest.mark.parametrize("lang, text, span, rest", KEPT)
+def test_the_date_is_read(lang, text, span, rest, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert (got.span.start_datetime, got.span.end_datetime) == span
+    assert got.remainder == rest
+    event = extract_event(text, lang, anchor)
+    assert (event.span.start_datetime, event.span.end_datetime) == span
+    best = extract_candidates(text, lang, anchor)[0]
+    assert (best.span.start_datetime, best.span.end_datetime) == span
+    mention, = extract_timespans(text, lang, anchor)
+    assert (mention.span.start_datetime, mention.span.end_datetime) == span
+    assert extract_recurrence(text, lang, anchor) is None
+
+
+@at_each_hour
+@pytest.mark.parametrize("lang, text", [
+    # no such day
+    ("en", "the 32nd of february 2017"), ("en", "the 32nd, of february 2017"),
+    ("en", "the 32nd of the month, 2005"), ("en", "in 2005 on the 32nd of the month"),
+    ("en", "On the 31st of June, we met one of them."),
+    ("en", "one of them came on the 31st of june"),
+    ("pt", "32 de fevereiro de 2017"), ("pt", "em 2017, 32 de fevereiro"),
+    ("pt", "32 de fevereiro temos reunião às 9 da manhã"),
+    ("es", "32 de febrero de 2017"), ("ca", "32 de febrer de 2017"),
+    ("fr", "32 de février 2017"), ("it", "32 di febbraio 2017"),
+    ("pt", "no dia 32 dos meses de 2005"),
+    # "der" is also the feminine singular
+    ("de", "der 32. der Woche"), ("de", "im Jahr 2005 der 32. der Woche"),
+    ("de", "der 32. der Woche im Mai"), ("de", "32 der Woche im Mai 2005"),
+    ("de", "der 32. der Stunde im Jahr 2005"),
+    # a misspelt month beside the date
+    ("en", "5 of septemer 2005"), ("en", "5 of septemer in 2005"),
+    ("en", "5, of septemer 2005"), ("en", "In 2005. 5 of septemer"),
+    ("en", "at 9 am, 5 of septemer"), ("en", "5 of septemer at 9 am"),
+    ("pt", "5 de septimbro de 2005"), ("pt", "às 9 da manhã, 5 de septimbro"),
+    ("es", "5 de septimbre de 2005"), ("gl", "5 de setembrio de 2005"),
+    ("ca", "5 de setenbre de 2005"), ("fr", "5 de septenbre 2005"),
+    ("it", "5 di setembre 2005"), ("de", "5 des septemer im Jahr 2005"),
+    ("nl", "5 van septemer 2005"), ("nl", "om 9 uur, 5 van septemer"),
+    ("sv", "5 av septemer år 2005"), ("eo", "5 de septemro en 2005"),
+    # a word of the calendar is no thing to count
+    ("en", "one of the mondays in 2005"), ("en", "one of the evenings in may"),
+    ("pt", "um dos domingos de maio"), ("pt", "uma das noites de maio"),
+    ("es", "uno de los lunes de mayo"), ("es", "uno de los veranos de 2005"),
+    ("fr", "deux des lundis de mai"), ("it", "due delle notti di maggio"),
+    ("de", "einer der Montage im Jahr 2005"),
+    ("nl", "twee van de maandagen in mei"),
+])
+def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
+    assert extract_timespan(text, lang, anchor) is None
+
+
+@at_each_hour
+@pytest.mark.parametrize("lang, text", [
+    ("en", "In 2005 two of them left"),
+    ("es", "En 2005, seis de cada diez mexicanos están casados"),
+    ("en", "In 2005, one of the 32 schools closed"),
+    ("de", "Amédée baute 2005 eines der ersten dampfgetriebenen Automobile"),
+])
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#2485: a group beside the date with a number in it, "
+                          "or with no \"of the\" before a plural")
+def test_a_group_with_no_plural_of_the(lang, text, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert got is not None
+    assert (got.span.start_datetime, got.span.end_datetime) == Y2005
+
+
+@pytest.mark.parametrize("anchor", ANCHORS)
+@pytest.mark.parametrize("lang, text", [
+    ("pt", "um dos verões de 2005"),
+    ("fr", "deux des étés de 2005"),
+    ("de", "eine der Nächte im Mai"),
+    ("ca", "una de les nits de maig"),
+    ("de", "5 der Septemer 2005"),
+    ("eo", "je la 9a, 5 de septemro"),
+])
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#2485: a plural of a calendar word that no locale "
+                          "file lists, a misspelt month behind a plural "
+                          "article, and a letter that ends an hour")
+def test_a_calendar_word_that_the_locale_does_not_list(lang, text, anchor):
+    assert extract_timespan(text, lang, anchor) is None

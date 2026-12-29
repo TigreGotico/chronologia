@@ -276,7 +276,10 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         # septemer" is a date, and in cs "od tří do pěti v knihovně" the "v" is
         # also "in": the number is an hour before a place.  A listed ordinal
         # can be a thing beside a unit: "o primeiro do mês".
-        if dated and cs is not None and ce is not None:
+        # Another winner loses its date only to a number that could be its day.
+        if (dated and cs is not None and ce is not None
+                and (day_winner or _could_be_its_day(tokens, consumed, i, j,
+                                                     engine.spec))):
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
                 return True                          # impossible stranded date
@@ -301,6 +304,68 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         if abuts and extract_timespan(t.text, engine.spec.lang, anchor) is None:
             return True                              # impossible day-of-month
     return False
+
+
+def _could_be_its_day(tokens, consumed, i, j, spec) -> bool:
+    """Whether the number ``i`` and its "of" ``j`` could be the day of the date
+    in ``consumed``: they stand beside the date ("5 of septemer 2005"), and
+    what follows is no group ("in 2005 one of the schools closed")."""
+    return (_stands_beside(tokens, consumed, i, j, spec)
+            and not _is_group(tokens, consumed, i, j, spec))
+
+
+def _stands_beside(tokens, consumed, i, j, spec) -> bool:
+    """Whether only small words and date words part the number and the date.
+    Two other words may follow the "of": a misspelt month, and a preposition
+    that the locale does not list (eo "5 de septemro en 2005")."""
+    small = {w for key in ("of", "article", "in", "on", "at", "during",
+                           "year_word", "oclock")
+             for w in spec.connectors.get(key, ())}
+
+    def past_small_words(k, step):
+        while (0 <= k < len(tokens) and tokens[k].index not in consumed
+               and (tokens[k].text in small
+                    or _is_date_word(tokens[k].text, spec))):
+            k += step
+        return k
+
+    before = past_small_words(i - 1, -1)
+    if before >= 0 and tokens[before].index in consumed:
+        return True
+    after = past_small_words(j + 1, 1)
+    for _ in range(2):
+        if after < len(tokens) and tokens[after].index not in consumed:
+            after = past_small_words(after + 1, 1)
+    return after < len(tokens) and tokens[after].index in consumed
+
+
+def _is_group(tokens, consumed, i, j, spec) -> bool:
+    """Whether a plain number and "of the" count things: "one of the schools",
+    and not "one of the mondays"."""
+    of_the = (tokens[j].text in spec.connectors.get("of_the_plural", ())
+              or j + 1 < len(tokens)
+              and tokens[j + 1].text in spec.connectors.get("article", ()))
+    if not of_the or _is_ordinal_surface(tokens[i]):
+        return False
+    for t in tokens[j + 1:]:
+        if t.index in consumed:
+            break
+        if t.is_number or _is_date_word(t.text, spec):
+            return False
+    return True
+
+
+def _is_date_word(word, spec) -> bool:
+    """Whether ``word`` is a word of the calendar or the clock, or its plural
+    ("mondays", it "notti"): the locales list few plurals, so an ending of
+    three letters at most may follow the stem of a word."""
+    listed = (spec.months, spec.weekdays, spec.seasons, spec.units,
+              spec.singular_units, spec.meridiems, spec.dayparts)
+    if any(word in words for words in listed):
+        return True
+    return any(len(known) > 4 and word.startswith(known[:-1])
+               and len(word) <= len(known) + 2
+               for words in listed for known in words)
 
 
 def _trailing_scope_veto(tokens, consumed, spec):
