@@ -575,15 +575,10 @@ def test_a_clock_before_a_second_number(text, lang, expected, rest):
 @pytest.mark.parametrize("text, lang, event, hour", [
     # nobody says "evening" for the hours from 4 to 11
     ("every evening from 4 to 10", "en", 4, 16),
-    ("every evening from 6 to 6", "en", 6, 18),
-    ("every evening from 8 to 21:00", "en", 8, 20),
-    ("every evening from 10 to 2", "en", 10, 22),
     ("every evening from 10 to 6", "en", 10, 22),
-    ("every evening from 11 to 1", "en", 11, 23),
     ("tous les soirs entre 7 et 9", "fr", 7, 19),
     # nor "night" for the hours from 6 to 11
     ("every night from 6 to 8", "en", 6, 18),
-    ("every night from 11:30 to 5:30", "en", 11, 23),
     ("todas las noches de 7 a 9", "es", 7, 19),
     ("todas las noches de las 11 a las 6", "es", 11, 23),
     ("todas as noites das 11 às 6", "pt-PT", 11, 23),
@@ -605,6 +600,20 @@ def test_the_hours_that_leave_the_event(text, lang, event, hour):
     assert extract_timespan(text, lang, ANCHOR).span.start.hour == event
     assert f"BYHOUR={hour}" in rule(text, lang)[0].split(";")
     assert extract_event(text, lang, ANCHOR).span.start.hour == hour
+
+
+@pytest.mark.parametrize("text, hour, end", [
+    ("every evening from 6 to 6", 18, (6, 1)),
+    ("every evening from 8 to 21:00", 20, (21, 1)),
+    ("every evening from 10 to 2", 22, (2, 1)),
+    ("every evening from 11 to 1", 23, (1, 1)),
+    ("every night from 11:30 to 5:30", 23, (5, 31)),
+])
+def test_the_range_starts_with_its_rule(text, hour, end):
+    span = extract_timespan(text, "en", ANCHOR).span
+    assert (span.start.hour, (span.end.hour, span.end.minute)) == (hour, end)
+    assert timedelta(0) < span.end - span.start < timedelta(hours=13)
+    assert f"BYHOUR={hour}" in rule(text, "en")[0].split(";")
 
 
 @pytest.mark.parametrize("text, lang, hour", [

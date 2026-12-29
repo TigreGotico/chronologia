@@ -3989,7 +3989,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             and right_span.start.date() != start.date()
             and _names_date(right_tok, right[5], right_span, endpoint, daily))
         first_words = _words_at(left_tok, left[5])
-        last_words = _words_at(right_tok, right[5])
+        last_words = _words_at(fold(right_tok), right[5])
         if (left[2] == "clock" and right_span.end - right_span.start
                 == left_span.end - left_span.start == timedelta(minutes=1)
                 and any(t.text in parts for t in first_words)
@@ -3997,7 +3997,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                     [t for t in first_words if t.text not in parts],
                     left_span.start.hour, spec)
                 and _half_is_open(last_words, right_span.start.hour, spec)
-                and (_lone_numeral(last_words) or daily(right_tok))):
+                and _clock_head(last_words, spec) == (len(last_words), True)):
             # "friday evening 6:30 to 8:00", "10 pm to 2:30"
             rolled = _next_face(right_span, start)
         else:

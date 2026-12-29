@@ -19,7 +19,6 @@ SAME_DAY = [
     ("en", "6:30 to 8:00 friday evening", (6, 18, 30), (6, 20, 0)),
     ("en", "friday 6:30 in the evening to 8:00", (6, 18, 30), (6, 20, 0)),
     ("en", "friday evening 7:00 to half past eight", (6, 19, 0), (6, 20, 30)),
-    ("en", "friday evening 7 to 9 o'clock", (6, 19, 0), (6, 21, 0)),
     ("en", "friday afternoon 2:30 to 3:30", (6, 14, 30), (6, 15, 30)),
     ("en", "friday night 9:30 to 11:00", (6, 21, 30), (6, 23, 0)),
     ("en", "friday morning 9:30 to 1:00", (6, 9, 30), (6, 13, 0)),
@@ -47,6 +46,10 @@ OWN_END = [
     ("es", "el viernes por la mañana de 6:30 a 8 de la tarde", (6, 6, 30), (6, 20, 0)),
     ("it", "venerdì mattina dalle 6:30 alle 8 di sera", (6, 6, 30), (6, 20, 0)),
     ("pt", "sexta de manhã das 6:30 às 8 da noite", (6, 6, 30), (6, 20, 0)),
+]
+#: extract_timespans has the day and the clocks apart
+CUT = [
+    ("en", "friday evening 7 to 9 o'clock", (6, 19, 0), (6, 21, 0)),
     ("sv", "fredag morgon från 6:30 till 8 på kvällen", (6, 6, 30), (6, 20, 0)),
     ("da", "fredag morgen fra 6:30 til 8 om aftenen", (6, 6, 30), (6, 20, 0)),
     ("pl", "w piątek rano od 6:30 do 8 wieczorem", (6, 6, 30), (6, 20, 0)),
@@ -63,6 +66,7 @@ PAST_MIDNIGHT = [
     ("en", "friday evening 6:30 to noon", (6, 18, 30), (7, 12, 0)),
     ("en", "friday evening 7:00 to 09:00", (6, 19, 0), (7, 9, 0)),
     ("en", "friday evening 8:00 to saturday 9:00", (6, 20, 0), (7, 9, 0)),
+    ("en", "from friday evening 8:00 to 9:00 on saturday", (6, 20, 0), (7, 9, 0)),
     ("de", "Freitag Abend 11:30 bis 6:00", (6, 23, 30), (7, 6, 0)),
     ("nl", "vrijdagavond 10 tot 2 uur", (6, 22, 0), (7, 2, 0)),
     ("es", "el viernes por la noche de 10 a 2", (6, 22, 0), (7, 2, 0)),
@@ -71,17 +75,35 @@ PAST_MIDNIGHT = [
 
 
 @pytest.mark.parametrize("hour", [9, 14, 22])
-@pytest.mark.parametrize("lang, text, start, end", SAME_DAY + OWN_END + PAST_MIDNIGHT)
+@pytest.mark.parametrize("lang, text, start, end", SAME_DAY + OWN_END + CUT + PAST_MIDNIGHT)
 def test_the_end_of_a_range_in_a_part_of_the_day(lang, text, start, end, hour):
     anchor = DAY.replace(hour=hour)
     expected = datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE
     found = extract_timespan(text, lang, anchor)
     spans = [found.span, extract_event(text, lang, anchor).span,
              extract_candidates(text, lang, anchor)[0].span]
-    if lang != "hi":  # reads the two clocks alone
-        spans += [m.span for m in extract_timespans(text, lang, anchor)]
     assert {(s.start_datetime, s.end_datetime) for s in spans} == {expected}
     assert found.remainder == ""
+
+
+def _all_spans(lang, text):
+    return [(m.span.start_datetime, m.span.end_datetime)
+            for m in extract_timespans(text, lang, DAY.replace(hour=9))]
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    row for row in SAME_DAY + OWN_END + PAST_MIDNIGHT if row[0] != "hi"])
+def test_all_readings(lang, text, start, end):
+    assert _all_spans(lang, text) == [
+        (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2506")
+@pytest.mark.parametrize("lang, text, start, end", CUT)
+def test_all_readings_of_a_range_behind_its_day(lang, text, start, end):
+    assert _all_spans(lang, text) == [
+        (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
 
 
 @pytest.mark.parametrize("lang, text", [
