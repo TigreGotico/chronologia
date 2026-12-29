@@ -129,7 +129,7 @@ In Italian, "notte" is a clock word after "di" or "della", or with an at-word. "
 
 ## Timezone-qualified clock times
 
-A clock time trailed by `UTC` or `GMT` (optionally with a fixed signed offset) resolves to an **aware** span. Its `tzinfo` carries the offset. So the same wall time in two zones is two different instants. A city with a time cue ("New York time", "hora de Londres", "Londoner Zeit") resolves to the IANA zone of the city. The offset is the one on the target date, so DST applies. Each language lists its cities and cue patterns in `chronologia/locale/<lang>/zone_cities.json`. A city word with no time cue ("3pm Berlin", "I flew to New York at 3 pm") does not change the zone: the word stays in the remainder and the time stays naive.
+A clock time trailed by `UTC` or `GMT` (optionally with a fixed signed offset) resolves to an **aware** span. Its `tzinfo` carries the offset. So the same wall time in two zones is two different instants. A city with a time cue ("New York time", "hora de Londres", "Londoner Zeit", Croatian "po londonskom vremenu", Czech "londýnského času") resolves to the IANA zone of the city. The offset is the one on the target date, so DST applies. Each language lists its cities and cue patterns in `chronologia/locale/<lang>/zone_cities.json`. A city word with no time cue ("3pm Berlin", "I flew to New York at 3 pm") does not change the zone: the word stays in the remainder and the time stays naive.
 
 The day roll compares wall times on the anchor clock, because `extract_timespan` drops the tzinfo of the anchor.
 

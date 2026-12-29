@@ -1,0 +1,56 @@
+{
+ "source": "City adjectives: Hrvatski pravopis (IHJJ), pravopis.hr/rjecnik, entries njujorški, losanđeleski, čikaški, torontski, pariški, lisabonski, moskovski, tokijski, londonski, madridski, singapurski, šangajski, hongkonški. Hrvatski jezični portal (hjp.znanje.hr), entries berlinski, rimski, sidnejski. The locative in -om is the declension that the portal gives for these adjectives. Pattern: \"po\" with the locative, \"po londonskom vremenu\".",
+ "patterns": [
+  "po {city} vremenu"
+ ],
+ "cities": {
+  "Europe/London": [
+   "londonskom"
+  ],
+  "America/New_York": [
+   "njujorškom"
+  ],
+  "America/Los_Angeles": [
+   "losanđeleskom"
+  ],
+  "America/Chicago": [
+   "čikaškom"
+  ],
+  "America/Toronto": [
+   "torontskom"
+  ],
+  "Europe/Paris": [
+   "pariškom"
+  ],
+  "Europe/Berlin": [
+   "berlinskom"
+  ],
+  "Europe/Madrid": [
+   "madridskom"
+  ],
+  "Europe/Rome": [
+   "rimskom"
+  ],
+  "Europe/Lisbon": [
+   "lisabonskom"
+  ],
+  "Europe/Moscow": [
+   "moskovskom"
+  ],
+  "Asia/Shanghai": [
+   "šangajskom"
+  ],
+  "Asia/Hong_Kong": [
+   "hongkonškom"
+  ],
+  "Asia/Singapore": [
+   "singapurskom"
+  ],
+  "Asia/Tokyo": [
+   "tokijskom"
+  ],
+  "Australia/Sydney": [
+   "sidnejskom"
+  ]
+ }
+}

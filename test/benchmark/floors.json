@@ -7768,14 +7768,14 @@
    "wrong": 66
   },
   "bg": {
-   "correct": 73,
+   "correct": 93,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 68
+   "wrong": 48
   },
   "ca": {
    "correct": 86,
@@ -7788,14 +7788,14 @@
    "wrong": 61
   },
   "cs": {
-   "correct": 95,
+   "correct": 122,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 53
+   "wrong": 26
   },
   "da": {
    "correct": 98,
@@ -7968,14 +7968,14 @@
    "wrong": 54
   },
   "hr": {
-   "correct": 56,
+   "correct": 83,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 0,
-   "wrong": 85
+   "wrong": 58
   },
   "hu": {
    "correct": 73,
@@ -8188,14 +8188,14 @@
    "wrong": 48
   },
   "sr": {
-   "correct": 46,
+   "correct": 60,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
    "none": 7,
-   "wrong": 95
+   "wrong": 81
   },
   "sv": {
    "correct": 67,
