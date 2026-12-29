@@ -304,6 +304,10 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
+    # The words for "except" and "instead of" stand behind their noun: ko
+    # "오늘 저녁 빼고", except this evening.  For a locale with no "until" word;
+    # another one says it with ``positions``.
+    postpositional: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not
@@ -570,6 +574,19 @@ class LangSpec:
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that open a phrase of place or company behind a clock: "at 8 in the
+    # cinema tonight".  Another word there keeps the clock and the part of the
+    # day apart.
+    place_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # A verb and its person that open a request whose "to" marks a verb and no
+    # range: "remind me at 8 to call mum tonight".
+    requests: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles and possessives that stand before the noun of such a phrase: "at
+    # my place".
+    determiners: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind that "to" that give the part of the day to a thing: "remind
+    # me at 8 to buy wine for tonight".
+    request_topics: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in

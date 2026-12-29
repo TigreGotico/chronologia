@@ -1244,6 +1244,14 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             continue
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
         slice_text = text[start_char:end_char]
+        behind = tokens[hi_tok] if hi_tok < len(tokens) else None
+        if (behind and engine.spec.rel_markers.get(behind.text, 0) < 0
+                and not behind.break_before and behind.char_end is not None
+                and max(cluster, key=lambda c: c[0].span)[0].construction
+                == "daypart_ref"):
+            # "last" behind a night gives it a day of its own: ro "la ora 7
+            # vineri noaptea trecută"
+            slice_text = text[start_char:behind.char_end]
         goes_on = _clause_goes_on.set(
             not _closes_clause(tokens, hi_tok, engine.spec))
         try:
