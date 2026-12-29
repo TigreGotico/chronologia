@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from fractions import Fraction
+from itertools import takewhile
 from typing import Callable, Collection, Dict, List, Optional, Set, Tuple
 
 from numtag import Form, Kind, NumberMention, Role
@@ -193,13 +194,15 @@ def split_year_adverbs(tokens: Tuple[Token, ...],
 
 def make_fold(lang: str, pre: Optional[Fold] = None,
               spelling: Optional[Callable[[str], str]] = None,
-              stays: Optional[Callable[[NumberMention, str, str], bool]] = None,
+              stays: Optional[Callable[[NumberMention, str, Tuple[str, ...]],
+                                       bool]] = None,
               single_years: Collection[str] = ()
               ) -> Fold:
     """The number fold of the Slavic locale ``lang``.  ``pre`` runs on the
     tokens before the fold, and ``spelling`` names the spelling numtag reads
     for a word it does not read (:func:`read_unread`).  ``stays`` says
-    whether a mention between two words names no date and keeps its words.
+    whether a mention names no date and keeps its words, from the word before
+    it and the words after it up to a clause mark.
     ``single_years`` are those of :class:`CountWords`."""
     words = DateWords(lang=lang, fractions=frozenset(),
                       counts=replace(
@@ -214,10 +217,10 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
             if t.mention is None or t.is_number:
                 continue
             end = mention_end(tokens, i)
-            follows = end < len(tokens) and not tokens[end].break_before
-            if stays(t.mention, tokens[i - 1].text if i else "",
-                     tokens[end].text if follows else ""):
-                claimed.add(i)
+            after = tuple(w.text for w in takewhile(
+                lambda w: not w.break_before, tokens[end:]))
+            if stays(t.mention, tokens[i - 1].text if i else "", after):
+                claimed.update(range(i, end))
         return claimed, kept, scales
 
     def run(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -425,7 +428,8 @@ def _be_minutes_to_hour(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
 _BE_ONE = frozenset({"аднаго", "аднаму", "адным", "адны", "адных", "аднымі"})
 
 
-def _be_stays(mention: NumberMention, before: str, after: str) -> bool:
+def _be_stays(mention: NumberMention, before: str,
+              after: Tuple[str, ...]) -> bool:
     """A count in the locative names no hour: "у двух словах", "у сямі
     гарадах".  The hour is an ordinal, "а сёмай"."""
     said = mention.text.lower()
@@ -440,16 +444,34 @@ def _be_stays(mention: NumberMention, before: str, after: str) -> bool:
 _MK_YEAR_ADVERBS = {"лани": ("минатата", "година"),
                     "догодина": ("следната", "година")}
 _MK_ORDINAL_BEFORE = (locale_words("mk", "month_", "weekday_", "unit",
-                                   "marker_year_word", "marker_half",
-                                   "marker_quarter_word")
+                                   "marker_year_word", "marker_quarter_word")
                       - locale_words("mk", "unit_hour", "unit1_hour"))
 
 
-def _mk_stays(mention: NumberMention, before: str, after: str) -> bool:
+_MK_MONTHS = locale_words("mk", "month_")
+_MK_RELATIVE = locale_words("mk", "marker_last", "marker_next", "marker_this")
+
+
+def _mk_half_of_a_date(after: Tuple[str, ...]) -> bool:
+    """Whether "половина на" and a month, a year or a relative year follow an
+    ordinal.  "во првата половина на натпреварот" is the half of a match."""
+    if len(after) < 3 or after[0] not in ("половина", "половината") \
+            or after[1] not in ("на", "од"):
+        return False
+    whole = after[2]
+    return (whole in _MK_MONTHS or whole == "годината"
+            or len(whole) == 4 and whole.isdigit()
+            or whole in _MK_RELATIVE and after[3:4] == ("година",))
+
+
+def _mk_stays(mention: NumberMention, before: str,
+              after: Tuple[str, ...]) -> bool:
     """An ordinal names a day or a year and no hour: "прв час" is a first
     lesson.  A cardinal with the article counts known things: "двата правца"."""
     if mention.kind is Kind.ORDINAL:
-        return after not in _MK_ORDINAL_BEFORE
+        return not (Fraction(mention.value) > 1000
+                    or after and after[0] in _MK_ORDINAL_BEFORE
+                    or _mk_half_of_a_date(after))
     return (mention.kind is Kind.CARDINAL and Fraction(mention.value) < 100
             and mention.text.lower().endswith(("та", "те")))
 
