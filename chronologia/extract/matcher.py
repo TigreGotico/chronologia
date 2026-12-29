@@ -1837,12 +1837,18 @@ class ConstructionMatcher:
             return True
         lone = not ({"MINUTE", "FRACTION", "CLOCK", "CLOCKDIR", "QUARTS"}
                     & set(slots))
+        # a day leads such a clock only where nothing follows: "sutra 8 časova",
+        # and not "sutra dva časa vožnje", two hours of driving tomorrow
+        leads = self._lead_words
+        if night is None and not closes:
+            leads = leads.difference(self.spec.weekdays, self.spec.named_days)
         if (lone and self.spec.clock_led.intersection(words)
-                and not (hour == 0 or tokens[hour].break_before)
-                and tokens[hour - 1].text not in self._lead_words
-                and tokens[hour - 1].text not in self.spec.clock_articles
-                and tokens[hour - 1].text
-                not in self.spec.connectors.get("oclock", ())):
+                and (tokens[hour].ordinal
+                     or not (hour == 0 or tokens[hour].break_before)
+                     and tokens[hour - 1].text not in leads
+                     and tokens[hour - 1].text not in self.spec.clock_articles
+                     and tokens[hour - 1].text
+                     not in self.spec.connectors.get("oclock", ()))):
             return False
         if (night is not None and night.text in self.spec.meridiem_needs_of
                 and tokens[night.index - 1].text not in self.spec.meridiem_of
