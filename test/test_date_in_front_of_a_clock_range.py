@@ -1,8 +1,8 @@
-"""The one date in front of a clock range, in its clause, is the date of the
+"""The one day in front of a clock range, in its clause, is the day of the
 range: "in two days a meeting from 8:30 to 11".
 
-One day takes the range.  A longer period, or a part of a day without these
-hours, is the reading, and the hours stay in the remainder.
+A longer period, or a part of a day that starts after these hours, does not
+take the range.
 
 Said on Wednesday 3 June 2026.  Each expected value is counted by hand; a range
 holds its last minute.
@@ -11,8 +11,7 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import (extract_candidates, extract_event, extract_timespan,
-                         extract_timespans)
+from chronologia import extract_candidates, extract_event, extract_timespan
 
 HOURS = (9, 14, 22)
 ISSUE = "https://github.com/TigreGotico/chronologia/issues/"
@@ -103,57 +102,58 @@ def test_the_part_of_the_day_of_the_range(text, start, end):
     assert read(text, "en")[:2] == (june(*start), june(*end))
 
 
-WEEK, WEEKEND = (june(8), june(15)), (june(6), june(8))
-JULY = datetime(2026, 7, 1), datetime(2026, 8, 1)
-
-
-@pytest.mark.parametrize("hour", HOURS)
-@pytest.mark.parametrize("lang,text,span,rest", [
-    ("en", "next week i work from 9 am to 5 pm", WEEK,
-     "i work from 9 am to 5 pm"),
-    ("en", "at the weekend from 14:00 to 16:00", WEEKEND,
-     "from 14:00 to 16:00"),
-    ("en", "in july the shop is open from 9 am to 5 pm", JULY,
-     "the shop is open from 9 am to 5 pm"),
-    ("de", "nächste Woche arbeite ich von 9 bis 17 Uhr", WEEK,
-     "arbeite ich von 9 bis 17 Uhr"),
-    ("it", "la prossima settimana riunione dalle 8:30 alle 10", WEEK,
-     "riunione dalle 8:30 alle 10"),
-    ("ru", "на следующей неделе встреча с 8:30 до 11", WEEK,
-     "встреча с 8:30 до 11"),
-    ("pl", "w przyszłym tygodniu spotkanie od 8:30 do 11", WEEK,
-     "spotkanie od 8:30 do 11"),
-    ("cs", "příští měsíc schůzka od 8:30 do 10", JULY,
-     "schůzka od 8:30 do 10"),
-    # the part of the day does not hold the hours
-    ("en", "friday evening dinner from 7 to 9", (june(5, 18), june(5, 21)),
-     "dinner from 7 to 9"),
-    ("en", "tomorrow afternoon a meeting from 2 to 4",
-     (june(4, 12), june(4, 18)), "a meeting from 2 to 4"),
+@pytest.mark.parametrize("lang,text,start,end", [
+    # a week, a weekend and a month are no day
+    ("en", "the weekend report from 9 to 10", 9, 10),
+    ("en", "i work on the weekend report from 9 to 10", 9, 10),
+    ("en", "plan next week from 9 to 11", 9, 11),
+    ("en", "plan the weekend from 9 to 11", 9, 11),
+    ("en", "remind me about next week from 9 to 10", 9, 10),
+    ("en", "work on the july report from 9 to 11", 9, 11),
+    ("it", "preparare la prossima settimana dalle 9:00 alle 10:00", 9, 10),
+    ("en", "the exam is in july i study from 7 to 9 pm", 19, 21),
+    ("en", "mom arrives next week i work from 9 am to 5 pm", 9, 17),
+    ("en", "i am on vacation next week call me from 9 to 5", 9, 17),
+    # a word that is a month in other sentences
+    ("en", "may i work from 9 to 5", 9, 17),
+    ("en", "i may work from 9 to 5", 9, 17),
+    ("en", "you may call me from 9 to 5", 9, 17),
+    ("en", "april works from 9 to 5", 9, 17),
+    ("en", "call april about the shift from 9 to 5", 9, 17),
+    ("en", "we march downtown from 9 to 11", 9, 11),
+    ("en", "march with us from 9 to 11", 9, 11),
+    ("en", "august is on duty from 9 to 5", 9, 17),
+    # the hours are before the part of the day
+    ("en", "i slept badly last night i work from 9 to 5", 9, 17),
+    ("en", "yesterday evening i heard the shop is open from 9 am to 5 pm", 9,
+     17),
+    ("en", "the party is tomorrow evening i work from 9 to 5", 9, 17),
+    ("en", "mom arrives tomorrow evening i work from 9 am to 5 pm", 9, 17),
+    ("en", "book a table for tomorrow evening call them from 9 to 5", 9, 17),
+    ("en", "the friday evening report from 9 to 10", 9, 10),
+    ("en", "yesterday i slept in the evening i work from 9 am to 5 pm", 9, 17),
+    ("sv", "igår sov jag på kvällen jag jobbar från 9:00 till 17:00", 9, 17),
+    ("it", "ieri sera ho dormito male lavoro dalle 9:00 alle 17:00", 9, 17),
 ])
-def test_the_hours_stay_in_the_remainder(lang, text, span, rest, hour):
-    assert read(text, lang, hour) == (*span, rest)
+def test_other_dates_leave_the_range_today(lang, text, start, end):
+    assert read(text, lang)[:2] == (june(3, start), june(3, end, 1))
 
 
-def test_a_count_of_weeks_starts_at_the_time_of_the_anchor():
-    assert read("in a week a meeting from 8:30 to 11", "en") \
-        == (june(10, 9), june(17, 9), "a meeting from 8:30 to 11")
-
-
-@pytest.mark.parametrize("lang,text", [
-    ("en", "this week i work from 9 am to 5 pm"),
-    ("en", "in june the shop is open from 9 am to 5 pm"),
-    ("ru", "на этой неделе я работаю с 9:00 до 17:00"),
-    ("pl", "w tym tygodniu pracuję od 9:00 do 17:00"),
+@pytest.mark.parametrize("lang,text,start,end,rest", [
+    # chronologia issue 2495: a period, and an evening with bare hours
+    ("de", "nächste Woche arbeite ich von 9 bis 17 Uhr", (8, 0), (8, 17, 1),
+     "arbeite ich von 9"),
+    ("de", "diese Woche arbeite ich von 9 bis 17 Uhr", (1, 0), (3, 17, 1),
+     "arbeite ich von 9"),
+    ("nl", "volgende week vergadering van 9 tot 10 uur", (8, 0), (8, 10, 1),
+     "vergadering van 9"),
+    ("en", "friday evening dinner from 7 to 9", (4, 7), (4, 9, 1),
+     "friday evening dinner"),
+    ("en", "tomorrow afternoon a meeting from 2 to 4", (4, 2), (4, 4, 1),
+     "tomorrow afternoon a meeting"),
 ])
-def test_hours_in_the_period_keep_their_day(lang, text):
-    assert read(text, lang)[:2] == (june(3, 9), june(3, 17, 1))
-
-
-def test_the_hours_of_the_next_monday_are_not_this_week():
-    """Said on Sunday at 22:00: the next 9 am is in the week behind."""
-    assert read("this week i work from 9 am to 5 pm", "en", 22, day=7)[:2] \
-        == (june(1), june(8))
+def test_other_dates_change_nothing(lang, text, start, end, rest):
+    assert read(text, lang) == (june(*start), june(*end), rest)
 
 
 @pytest.mark.parametrize("text", [
@@ -189,10 +189,6 @@ def test_the_other_readers():
         == (june(5, 14), june(5, 16, 1))
     assert extract_candidates(text, "en", now)[0].span.start_datetime \
         == june(5, 14)
-    # a period has no bounds of hours
-    assert [m.span.start_datetime for m in extract_timespans(
-        "next week i work from 14:00 to 16:00", "en", now)] \
-        == [june(8), june(3, 14)]
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2495")
@@ -203,11 +199,6 @@ def test_the_other_readers():
 ])
 def test_known_ranges_without_their_day(lang, text, start):
     assert read(text, lang)[0] == june(*start)
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2495")
-def test_a_comma_behind_a_weekend_with_an_unread_preposition():
-    assert read("w weekend, spotkanie od 8:30 do 10", "pl")[0] == june(6)
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2262")
