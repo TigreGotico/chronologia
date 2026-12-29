@@ -6664,7 +6664,8 @@ def _glue_words(spec):
     """The words that can join a date to its clock."""
     return {s for k, words in spec.connectors.items()
             if k not in _SEPARATOR_KEYS
-            and k not in ("length_noun", "night_phrase", "recur_part_of_day")
+            and k not in ("length_noun", "minutes_to_after", "night_phrase",
+                          "recur_part_of_day")
             for s in words}
 
 

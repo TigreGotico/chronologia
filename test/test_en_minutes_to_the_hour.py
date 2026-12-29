@@ -3,7 +3,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_event, extract_timespans
+from chronologia import (
+    extract_candidates, extract_event, extract_recurrence, extract_timespan,
+    extract_timespans)
 
 # Wednesday
 AFTERNOON = datetime(2026, 3, 4, 14, 7)
@@ -98,3 +100,42 @@ def test_the_end_of_a_range():
 ])
 def test_a_length_is_no_time(text):
     assert starts(text) == []
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("5 pm until friday", (4, 17, 0), (7, 0, 0)),
+    ("at 6 pm until friday", (4, 18, 0), (7, 0, 0)),
+    ("9 am till monday", (5, 9, 0), (10, 0, 0)),
+    ("6 pm to monday", (4, 18, 0), (10, 0, 0)),
+    ("noon to monday", (5, 12, 0), (10, 0, 0)),
+    ("tonight until midnight", (4, 21, 0), (5, 0, 1)),
+    ("tonight to midnight", (4, 21, 0), (5, 0, 1)),
+    ("march 5 to 24:00", (5, 0, 0), (6, 0, 1)),
+    ("between ten minutes to six and seven pm", (4, 17, 50), (4, 19, 1)),
+    ("between five minutes past six and seven pm", (4, 18, 5), (4, 19, 1)),
+])
+def test_a_range(text, start, end):
+    expected = datetime(2026, 3, *start), datetime(2026, 3, *end)
+    spans = [extract_timespan(text, "en", AFTERNOON).span,
+             *(m.span for m in extract_timespans(text, "en", AFTERNOON)),
+             extract_event(text, "en", AFTERNOON).span,
+             extract_candidates(text, "en", AFTERNOON)[0].span]
+    assert [(s.start_datetime, s.end_datetime) for s in spans] == [expected] * 4
+
+
+@pytest.mark.parametrize("text, hour, minute, rest", [
+    ("every day at ten minutes to six pm", 17, 50, ""),
+    ("every friday ten minutes to six pm", 17, 50, ""),
+    ("every day at ten minutes past six pm", 18, 10, ""),
+    # a length before a clock time
+    ("every day ten minutes to six pm", 18, None, "ten minutes to"),
+    ("train every day 30 minutes to 6 pm", 18, None, "train 30 minutes to"),
+    ("every weekday 10 minutes to 6 am", 6, None, "10 minutes to"),
+    ("every 2 weeks 10 minutes to 6 pm", 18, None, "10 minutes to"),
+])
+def test_a_rule(text, hour, minute, rest):
+    got = extract_recurrence(text, "en", AFTERNOON)
+    assert (got.recurrence.byhour, got.recurrence.byminute, got.remainder) == (
+        (hour,), () if minute is None else (minute,), rest)
+    start = extract_event(text, "en", AFTERNOON).span.start_datetime
+    assert (start.hour, start.minute) == (hour, minute or 0)
