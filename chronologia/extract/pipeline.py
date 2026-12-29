@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from contextvars import ContextVar
 from dataclasses import replace
 from fractions import Fraction
 from typing import List, Optional, Tuple
@@ -569,7 +570,48 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     if any(t.text in spec.zone_words for t in tokens):
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(tokens, text, spec.number_lang or spec.lang)
+    if clockless_read.get() and any(t.text in spec.clockless_dayparts
+                                    for t in tokens):
+        tokens = _name_clockless_dayparts(tokens, text, spec)
     return _mark_dated_clocks(tokens, text, spec) if spec.dated_at else tokens
+
+
+#: whether a clockless daypart may be read: ``extract_event`` reads a text
+#: again without its length, where hr "večeras" would be the only time
+clockless_read: ContextVar[bool] = ContextVar("clockless_read", default=True)
+
+
+def reads_clockless_daypart(text: str, spec: LangSpec) -> bool:
+    """Whether a clockless daypart is the only time in ``text``."""
+    return bool(spec.clockless_dayparts) and any(
+        t.raw.lower() in spec.clockless_dayparts
+        and t.text not in spec.clockless_dayparts
+        for t in pretokens(text, spec))
+
+
+def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
+                             spec: LangSpec) -> Tuple[Token, ...]:
+    """Read hr "večeras" as "navečer" where it is the only time in the text.
+
+    Beside a clock the word stays unread: a known evening keeps a bare hour as
+    it is written, and "u 8 igra Hajduk večeras" would be 08:00.  A length can
+    be an offset from now: "za pola sata večeras".  A range word in front
+    ("do ponoći večeras") makes it an end with no start."""
+    from chronologia.extract.timespan import _timespan_engine
+
+    at = next(i for i, t in enumerate(tokens)
+              if t.text in spec.clockless_dayparts)
+    ranges = {word for key in ("from", "to", "until", "since", "before", "after")
+              for word in spec.connectors.get(key, ())}
+    folded = fold_tokens(tokens, spec, text)
+    if (any(t.text in ranges for t in tokens[:at])
+            or any(t.is_number or t.text in spec.units
+                   or any(c.isdigit() for c in t.raw) for t in folded)
+            or _timespan_engine(spec.lang).matcher.match(folded)):
+        return tokens
+    band = spec.clockless_dayparts[tokens[at].text]
+    known = next(w for w, name in spec.dayparts.items() if name == band)
+    return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
 
 
 def _mark_dated_clocks(tokens: Tuple[Token, ...], text: str,

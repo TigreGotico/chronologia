@@ -1,0 +1,5 @@
+# A clock word that is a sign of a clock behind a range of hours, although it also
+# counts hours: "elke avond van 7 tot 9 uur" is 19:00 to 21:00.
+# Source: https://en.wiktionary.org/wiki/uur, Dutch noun, sense "o'clock": "Het is
+# twaalf uur."
+uur
