@@ -49,7 +49,7 @@ A cross-year span like "from december 28 to january 3" simply rolls the *end* in
 
 A range word with the masculine article joins days of the month, because the noun for "hour" is feminine: es "del 10 al 12", fr "du 10 au 12" and it "dal 10 al 12" have no clock, and with a month they are dates. `marker_day_range_to.voc` holds these words. "De 10 a 12" and "dalle 10 alle 12" stay clocks, and so does "de 9 al 5", because days rise.
 
-**The start takes the half of the day of the end**. "from 6:30 to 8 pm" and "from 6:00 to 8:00 pm" start in the evening, as "from 6 to 8 pm" does. The start keeps its own half where the "pm" puts it after the end ("from 11:30 to 1 pm" starts at 11:30), and where it has a leading zero, a half or a part of the day of its own. So the opening hours "from 9:30 to 10 pm" are 21:30 to 22:01, and "from 9:30 am to 10 pm" starts in the morning. A range past midnight keeps the morning: "from 10:30 to 1:15 am" starts at 10:30.
+**The start takes the half of the day of the end**. "from 6:30 to 8 pm" and "from 6:00 to 8:00 pm" start in the evening, as "from 6 to 8 pm" does. The start keeps its own half where the "pm" puts it after the end ("from 11:30 to 1 pm" starts at 11:30), and where it has a leading zero, a half or a part of the day of its own. So the opening hours "from 9:30 to 10 pm" are 21:30 to 22:00, and "from 9:30 am to 10 pm" starts in the morning. A range past midnight keeps the morning: "from 10:30 to 1:15 am" starts at 10:30. Words before the clock of the end keep the start too: "wake me up at 6:30 to run, dinner at 8 pm" starts at 06:30.
 
 **A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday". A part of a named day before the range says which half of the day the hours are in: "friday evening from 8 to 24:00" is 20:00 on Friday to midnight.
 
@@ -60,8 +60,6 @@ span, _ = extract_timespan("from monday 9am to friday 10am", "en",
                            datetime(2026, 12, 9, 10))
 print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
 ```
-
-Beside a rule, a range with no "from" gives the hours when its start is written with a colon: "every friday 6:30 to 8 pm" is weekly at 18:30. With a second clock in the text, only the first clock reads: "every friday 6:30 to 8 pm and every sunday 9:00" is weekly at 06:30.
 
 In a part of every day, `extract_recurrence` puts the hours in that part: "every evening from 7 to 9" is daily at 19:00, and "every night from 12 to 5" is daily at 00:00. Bare numbers are hours only when the sentence holds nothing but the range and the rule: "rate your mood every evening from 1 to 5" gives no rule. With "from" and a sign of a clock, the range reads beside other words: "yoga every evening from 7 pm to 9 pm", "from 7:00 to 9:00", es "de las 7 a las 9". So does "open every morning 7:00-9:00". The small hours need "am" or a leading zero: "every night from 1 to 5" gives no rule, and "every night from 1 am to 5 am" is daily at 01:00.
 

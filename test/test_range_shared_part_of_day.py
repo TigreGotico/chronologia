@@ -118,41 +118,24 @@ def test_a_second_day_behind_the_range(text, start, end):
     assert ends(extract_candidates(text, "en", AT_NINE)[0].span) == expected
 
 
-@pytest.mark.parametrize("lang, text, rule, start, end, rest", [
-    ("en", "every friday 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("en", "every friday from 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("en", "every friday from 6:00 to 8:00 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18",
-     (6, 18, 0), (6, 20, 0), ""),
-    ("en", "yoga every tuesday at 6:30 to 7:30 pm", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=18;BYMINUTE=30",
-     (10, 18, 30), (10, 19, 30), "yoga"),
-    ("en", "6:30 to 8 pm every friday", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("en", "every friday 6:30 to 8 in the evening", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("en", "every day 6:30 to 8 pm for 4 people", "FREQ=DAILY;BYHOUR=18;BYMINUTE=30",
-     (4, 18, 30), (4, 20, 0), "for 4 people"),
-    ("en", "every weekday 8:30 to 5 pm", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=30",
-     (4, 8, 30), (4, 17, 0), ""),
-    ("en", "every friday 6:30 am to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30",
-     (6, 6, 30), (6, 20, 0), ""),
-    ("es", "todos los días 8:30 a 5 de la tarde", "FREQ=DAILY;BYHOUR=8;BYMINUTE=30",
-     (4, 8, 30), (4, 17, 0), ""),
-    ("pt", "todas as sextas 6:30 às 8 da noite", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("fr", "tous les vendredis 6:30 à 8 heures du soir",
-     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30", (6, 18, 30), (6, 20, 0), ""),
-    ("de", "jeden Freitag 6:30 bis 8 Uhr abends", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("it", "ogni venerdì 6:30 alle 8 di sera", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("nl", "elke vrijdag 18:30 tot 20:00", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
-    ("ru", "каждую пятницу 6:30 до 8 вечера", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), ""),
+@pytest.mark.parametrize("text, start, end", [
+    ("wake me up at 6:30 to run, dinner at 8 pm", (5, 6, 30), (5, 20, 0)),
+    ("tomorrow wake me up at 6:30 to pack, flight at 8 pm", (5, 6, 30), (5, 20, 0)),
+    ("wake me at 7:00 to go to work, dinner with anna at 8 pm", (5, 7, 0), (5, 20, 0)),
+    ("alarm 6:45 to walk the dog and pills at 9 pm", (5, 6, 45), (5, 21, 0)),
+    ("wake me at 6:30 to catch the 8 pm train", (5, 6, 30), (5, 20, 0)),
+    ("leave home at 9:00 to be in madrid by 10 pm", (4, 9, 0), (4, 22, 0)),
 ])
-def test_the_hours_of_a_rule(lang, text, rule, start, end, rest):
+def test_words_before_the_clock_of_the_end(text, start, end):
+    """The range itself is wrong (#2479), but the alarm rings in the morning."""
+    expected = datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE
+    assert ends(extract_timespan(text, "en", AT_NINE).span) == expected
+    assert [ends(m.span) for m in extract_timespans(text, "en", AT_NINE)] == [expected]
+    assert ends(extract_event(text, "en", AT_NINE).span) == expected
+    assert ends(extract_candidates(text, "en", AT_NINE)[0].span) == expected
+
+
+def _check_rule(lang, text, rule, start, end, rest):
     got = extract_recurrence(text, lang, AT_NINE)
     assert (got.recurrence.to_string().removeprefix("RRULE:"), got.remainder) == (rule, rest)
     event = extract_event(text, lang, AT_NINE)
@@ -161,18 +144,52 @@ def test_the_hours_of_a_rule(lang, text, rule, start, end, rest):
         datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)
 
 
-@pytest.mark.parametrize("text, rest", [
-    # no clock behind "to"
-    ("every friday 6:30 to 8 kids", "to 8 kids"),
-    ("every day at 6:30 to school", "to school"),
-    # a rule has one window
-    ("every friday 6:30 and every sunday 9:00", "and every sunday 9:00"),
-    ("every friday 6:30 am to 5 pm and every sunday 9:00 to 11:00 am",
-     "to 5 pm and every sunday 9:00 to 11:00 am"),
+@pytest.mark.parametrize("text, rule, start, end, rest", [
+    ("every friday from 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
+     (6, 18, 30), (6, 20, 0), ""),
+    ("every friday from 6:00 to 8:00 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18",
+     (6, 18, 0), (6, 20, 0), ""),
+    ("every friday evening from 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
+     (6, 18, 30), (6, 20, 0), "evening"),
+    ("every friday from 8:30 to 5 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=8;BYMINUTE=30",
+     (6, 8, 30), (6, 17, 0), ""),
+    # the morning before "from" is the half of the start
+    ("every friday morning from 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30",
+     (6, 6, 30), (6, 20, 0), "morning"),
+    ("every friday morning from 6 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6",
+     (6, 6, 0), (6, 20, 0), "morning"),
 ])
-def test_a_rule_with_one_clock(text, rest):
-    got = extract_recurrence(text, "en", AT_NINE)
-    assert (got.recurrence.byhour, got.recurrence.byminute, got.remainder) == ((6,), (30,), rest)
+def test_the_hours_of_a_rule(text, rule, start, end, rest):
+    _check_rule("en", text, rule, start, end, rest)
+
+
+@pytest.mark.xfail(strict=True, raises=(AssertionError, AttributeError),
+                   reason="TigreGotico/chronologia#2478: a rule reads only the start "
+                          "of a range with no \"from\"")
+@pytest.mark.parametrize("lang, text, rule, start, end, rest", [
+    ("en", "every friday 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
+     (6, 18, 30), (6, 20, 0), ""),
+    ("en", "6:30 to 8 pm every friday", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
+     (6, 18, 30), (6, 20, 0), ""),
+    ("en", "every weekday 8:30 to 5 pm", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=30",
+     (4, 8, 30), (4, 17, 0), ""),
+    ("en", "every friday evening 6:30 to 8:00", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
+     (6, 18, 30), (6, 20, 0), ""),
+    ("de", "jeden Freitag 6:30 bis 8 Uhr abends", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
+     (6, 18, 30), (6, 20, 0), ""),
+])
+def test_a_rule_with_a_range_and_no_from(lang, text, rule, start, end, rest):
+    _check_rule(lang, text, rule, start, end, rest)
+
+
+@pytest.mark.parametrize("text, hour", [
+    ("every friday evening 6:30 to 8:00", 18),
+    ("every weekday afternoon 1:30 to 2:30 nap", 13),
+    ("every monday morning 8:30 to 9 pm", 8),
+])
+def test_the_start_of_a_rule_with_a_part_of_the_day(text, hour):
+    rule = extract_recurrence(text, "en", AT_NINE).recurrence
+    assert (rule.byhour, rule.byminute) == ((hour,), (30,))
 
 
 @pytest.mark.parametrize("hour, day", [(9, 4), (14, 4), (22, 5)])

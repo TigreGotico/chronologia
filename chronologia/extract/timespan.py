@@ -3271,7 +3271,7 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     if not lefts:
         return None
     lent = _in_half_of_end(
-        left_tok, right_tok, lefts[0][0], rights[0][0],
+        left_tok, right_tok, lefts[0][0], rights[0][0], rights[0][2],
         lambda sub: _variant_endpoint(text, sub, engine, anchor), spec)
     if lent is not None:
         lefts.insert(0, lent)
@@ -3354,16 +3354,18 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     return past_midnight(left_tok, _with_hour(right_tok, pos, hour))
 
 
-def _in_half_of_end(left_tok, right_tok, start, end, read, spec):
+def _in_half_of_end(left_tok, right_tok, start, end, extent, read, spec):
     """The start of a range with minutes, ``read`` with the am/pm of the end.
 
     "between 6:30 and 7:15 pm" is 18:30 to 19:15, and "6:00 to 8:00 pm" is
     18:00 to 20:00. ``None`` when that start is not before the end ("between
     11:30 and 1:15 pm"), when the start has its own half of the day or a
-    leading zero, and when both ends name a day.
+    leading zero, when both ends name a day, and when words stand before the
+    clock of the end, at ``extent``: "wake me at 6:30 to pack, flight at 8 pm".
     """
     if not (start.start.minute or any(":" in t.text for t in left_tok)) \
             or start.start.hour > 12 \
+            or right_tok[0].char_start < extent[0] \
             or any(t.text in spec.meridiems or t.text.startswith("0")
                    for t in left_tok):
         return None
@@ -3798,7 +3800,8 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     if left is None or right is None:
         return None
     if left[2] == right[2] == "clock":
-        lent = _in_half_of_end(left_tok, right_tok, left[0], right[0], endpoint, spec)
+        lent = _in_half_of_end(
+            left_tok, right_tok, left[0], right[0], right[4], endpoint, spec)
         if lent is not None and lent[2] == "clock":
             left = lent[:4] + left[4:]
     # "monday to friday in july" is the days of July, not this Monday to the
