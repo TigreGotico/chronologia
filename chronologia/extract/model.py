@@ -523,7 +523,8 @@ class LangSpec:
     day_followers: FrozenSet[str] = field(default_factory=frozenset)
     day_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that make a lone hour a clock only behind an article or a clock
-    # lead ("20 aquest matí" is a count and a day part).
+    # lead ("20 aquest matí" is a count and a day part), and no ordinal: sr
+    # "3. čas", the third lesson.
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
     # The article of an hour above one, alone or joined to its preposition
