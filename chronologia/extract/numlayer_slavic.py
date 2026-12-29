@@ -447,7 +447,12 @@ _MK_MONTHS = locale_words("mk", "month_")
 _MK_WEEKDAYS = locale_words("mk", "weekday_")
 _MK_RELATIVE = locale_words("mk", "marker_last", "marker_next", "marker_this")
 _MK_EVERY = locale_words("mk", "marker_every")
-_MK_REPEATED = _MK_WEEKDAYS | locale_words("mk", "unit")
+_MK_REPEATED = (_MK_WEEKDAYS | locale_words("mk", "unit", "marker_quarter_word")
+                - locale_words("mk", "unit_hour", "unit1_hour"))
+_MK_RANKED = _MK_WEEKDAYS | locale_words("mk", "unit_day", "unit1_day",
+                                         "unit_week", "unit1_week")
+_MK_MONTH_OR_YEAR = locale_words("mk", "unit_month", "unit1_month",
+                                 "unit_year", "unit1_year")
 
 
 def _mk_rank_in_a_date(after: Tuple[str, ...]) -> bool:
@@ -459,8 +464,12 @@ def _mk_rank_in_a_date(after: Tuple[str, ...]) -> bool:
     if len(after) < 3:
         return False
     part, link, whole = after[:3]
-    if part in _MK_WEEKDAYS:
-        return link == "на" and whole in _MK_MONTHS | _MK_RELATIVE
+    if part in _MK_RANKED:
+        return link == "на" and (
+            whole in _MK_MONTHS or whole == "годината"
+            or len(whole) == 4 and whole.isdigit()
+            or whole in _MK_RELATIVE | _MK_EVERY
+            and bool(_MK_MONTH_OR_YEAR & set(after[3:4])))
     return (part in ("половина", "половината") and link in ("на", "од")
             and (whole in _MK_MONTHS or whole == "годината"
                  or len(whole) == 4 and whole.isdigit()
