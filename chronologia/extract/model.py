@@ -771,9 +771,10 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
-    # the counted nouns whose form only a number asks for (ru "жителей"), and
-    # the prepositions that open a year and are in no connector of their own (mk
-    # "во")
+    # Nouns that a round year before them counts and that stand in no clock
+    # rule, those whose form only a number asks for (ru "жителей"), and the words
+    # that open a year and are in no connector of their own (mk "во")
+    year_counted_noun: FrozenSet[str] = field(default_factory=frozenset)
     counted_genitive: FrozenSet[str] = field(default_factory=frozenset)
     year_leads: FrozenSet[str] = field(default_factory=frozenset)
     # The month names that alone are another word (ro "mai", more), the short

@@ -569,7 +569,7 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
                                  text, spec)
     if any(t.text in spec.zone_words for t in tokens):
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
-    tokens = attach(_mark_counted_nouns(tokens, spec), text,
+    tokens = attach(_mark_counted_nouns(tokens, text, spec), text,
                     spec.number_lang or spec.lang)
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
@@ -581,7 +581,7 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
 _YEAR_SIGNS = ("in", "during", "since", "until", "by", "before", "after")
 
 
-def _mark_counted_nouns(tokens: Tuple[Token, ...],
+def _mark_counted_nouns(tokens: Tuple[Token, ...], text: str,
                         spec: LangSpec) -> Tuple[Token, ...]:
     """Mark a round hundred directly before a counted noun as a count: "a town
     with 1000 people" (ruling 22).
@@ -589,11 +589,12 @@ def _mark_counted_nouns(tokens: Tuple[Token, ...],
     A sign of a year before the number keeps the year: "in 2000 people left".
     A range is a count as a whole, or years as a whole: "from 1000 to 2000
     people", but "from 1990 to 2000 people left"."""
+    nouns = spec.counted_noun | spec.year_counted_noun | spec.counted_genitive
     counts = set()
     for i, noun in enumerate(tokens):
-        if noun.text not in spec.counted_noun or noun.break_before:
+        if noun.text not in nouns or noun.break_before:
             continue
-        numbers = _joined_numbers(tokens, i, spec)
+        numbers = _joined_numbers(tokens, i, text, spec)
         if (numbers and all(map(_is_round_year, (tokens[k] for k in numbers)))
                 and not _opens_a_year(tokens, numbers[0], len(numbers) > 1,
                                       noun.text in spec.counted_genitive,
@@ -609,15 +610,20 @@ def _is_round_year(token: Token) -> bool:
             and not token.apostrophe)
 
 
-def _joined_numbers(tokens: Tuple[Token, ...], end: int,
+def _joined_numbers(tokens: Tuple[Token, ...], end: int, text: str,
                     spec: LangSpec) -> List[int]:
-    """The number that ends before ``end``, and the number that a range word or
-    "and" joins to it."""
+    """The number that ends before ``end``, and the number that a range word,
+    "and", "or", a slash or a dash joins to it."""
     last = end - 1
     if last < 0 or not tokens[last].is_number:
         return []
-    joints = {word for name in ("to", "until", "to_after_from", "and")
-              for word in spec.connectors.get(name, ())}
+    if (last and tokens[last - 1].is_number
+            and text[tokens[last - 1].char_end:tokens[last].char_start].strip()
+            in ("/", "-", "\u2013", "\u2014")):
+        return [last - 1, last]
+    joints = spec.number_joins | spec.month_or | {
+        word for name in ("to", "until", "to_after_from", "and")
+        for word in spec.connectors.get(name, ())}
     for first in range(last - 2, max(last - 5, -1), -1):
         if (tokens[first].is_number
                 and " ".join(t.text for t in tokens[first + 1:last]) in joints
@@ -645,13 +651,14 @@ def _opens_a_year(tokens: Tuple[Token, ...], at: int, ranged: bool,
     head = head[:-1] if head and head[-1] in articles else head
     if head and _is_calendar_word(head[-1], spec):
         return True
-    if genitive:
-        return False
-    openers = set(words.get("from", ()))
-    signs = spec.year_leads.union(*(words.get(name, ()) for name in _YEAR_SIGNS))
-    signs = signs - openers if ranged else signs | (openers - set(of))
+    signs = set(spec.year_leads)
+    if not genitive:
+        openers = set(words.get("from", ()))
+        signs.update(*(words.get(name, ()) for name in _YEAR_SIGNS))
+        signs = signs - openers if ranged else signs | (openers - set(of))
+    # with and without the article and the "of": it "nel 2000", es "antes de 2000"
     return any(" ".join(said[k:]) in signs
-               for said in (lead, bare) for k in range(len(said)))
+               for said in (lead, bare, head) for k in range(len(said)))
 
 
 def _is_calendar_word(word: str, spec: LangSpec) -> bool:

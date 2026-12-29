@@ -51,6 +51,11 @@ COUNTS = [
     ("sq", "një qytet me 1000 veta", "nesër"),
     ("sv", "en stad med 1000 personer", "imorgon"),
     ("ar", "مدينة بها 1000 شخص", "غدا"),
+    ("en", "1900 or 2000 people", "tomorrow"),
+    ("de", "1900 oder 2000 Einwohner", "morgen"),
+    ("en", "1900/2000 people", "tomorrow"),
+    ("en", "1000-2000 people", "tomorrow"),
+    ("en", "1000\u20132000 people", "tomorrow"),
 ]
 
 #: language, text, first day, day after the last, words left over
@@ -61,6 +66,8 @@ YEARS = [
     ("en", "the year 2000 people left", 2000, 2001, "people left"),
     ("en", "people left in 2000", 2000, 2001, "people left"),
     ("en", "in 2000, people left", 2000, 2001, "people left"),
+    ("en", "in 1900, 2000 people left", 1900, 1901, "2000 people left"),
+    ("en", "1990/2000 people left", 1990, 2001, "people left"),
     ("en", "the 1990 election", 1990, 1991, "the election"),
     ("en", "the 2000 election", 2000, 2001, "the election"),
     ("en", "the world cup 2026 tickets", 2026, 2027, "the world cup tickets"),
@@ -77,6 +84,19 @@ YEARS = [
     ("fr", "en 2000 personnes", 2000, 2001, "personnes"),
     ("sq", "në 2000 veta", 2000, 2001, "në veta"),
     ("pl", "w 2000 dzieci", 2000, 2001, "w dzieci"),
+    ("es", "antes de 1900 personas usaban caballos", 1900, 1901,
+     "antes de personas usaban caballos"),
+    ("es", "después de 2000 personas", 2000, 2001, "después de personas"),
+    ("pt", "depois de 2000 pessoas", 2000, 2001, "depois de pessoas"),
+    ("en", "prior to 1900 people used horses", 1900, 1901,
+     "prior to people used horses"),
+    ("en", "throughout 2000 people left", 2000, 2001, "throughout people left"),
+    ("en", "circa 1900 people used horses", 1900, 1901,
+     "circa people used horses"),
+    ("fr", "vers 1900 personnes", 1900, 1901, "vers personnes"),
+    ("fr", "dès 2000 personnes", 2000, 2001, "dès personnes"),
+    ("uk", "наприкінці 2000 студентів", 2000, 2001, "наприкінці студентів"),
+    ("mk", "на почетокот на 1900 луѓе", 1900, 1901, "на почетокот на луѓе"),
 ]
 
 
@@ -140,13 +160,42 @@ def test_a_calendar_word_before_the_number_keeps_its_year():
 
 
 @pytest.mark.parametrize("anchor", ANCHORS)
-@pytest.mark.parametrize("lang,text", [
-    ("en", "at 5 residents"), ("en", "meet at 6 students"),
-    ("de", "um 5 Einwohner"), ("de", "um 6 Studenten"),
+@pytest.mark.parametrize("lang,text,day,hour,end,left", [
+    ("en", "tomorrow at 9 visitors arrive", 2, 9, None, "visitors arrive"),
+    ("en", "friday from 2 to 4 students meet", 5, 2, 4, "students meet"),
+    ("de", "morgen um 9 Besucher empfangen", 2, 9, None, "Besucher empfangen"),
+    ("de", "morgen um 8 Besucher abholen", 2, 8, None, "Besucher abholen"),
+    ("de", "freitag um 6 Studenten treffen", 5, 6, None, "Studenten treffen"),
+    ("pl", "jutro od 9 do 17 widzów wpuszczają", 2, 9, 17, "widzów wpuszczają"),
 ])
-def test_an_hour_before_a_listed_noun_is_a_count(lang, text, anchor):
-    assert extract_timespan(text, lang, anchor) is None
-    assert extract_timespans(text, lang, anchor) == []
+def test_an_hour_before_a_noun_of_the_year_list_is_a_clock(
+        lang, text, day, hour, end, left, anchor):
+    found = extract_timespan(text, lang, anchor)
+    assert found.span.start.datetime() == datetime(2026, 6, day, hour)
+    if end:
+        assert found.span.end.datetime() == datetime(2026, 6, day, end, 1)
+    assert found.remainder == left
+
+
+@pytest.mark.parametrize("anchor,day,hour", [
+    (ANCHORS[0], 1, 20), (ANCHORS[1], 1, 20), (ANCHORS[2], 2, 8)])
+def test_the_object_of_a_german_reminder_stands_behind_the_hour(anchor, day, hour):
+    found = extract_timespan("um 8 Besucher abholen", "de", anchor)
+    assert found.span.start.datetime() == datetime(2026, 6, day, hour)
+    assert found.remainder == "Besucher abholen"
+
+
+@pytest.mark.parametrize("anchor", ANCHORS)
+@pytest.mark.parametrize("lang,text,title", [
+    ("ru", "завтра в 9 встреча для первых гостей", "встреча для первых гостей"),
+    ("ru", "завтра урок для третьих учеников", "урок для третьих учеников"),
+    ("uk", "завтра урок для третіх учнів", "урок для третіх учнів"),
+    ("be", "заўтра ўрок для першых вучняў", "ўрок для першых вучняў"),
+    ("pl", "jutro spotkanie dla drugich uczniów", "spotkanie dla drugich uczniów"),
+    ("pl", "jutro spotkanie dla pierwszych gości", "spotkanie dla pierwszych gości"),
+])
+def test_an_ordinal_before_a_listed_noun_stays_a_word(lang, text, title, anchor):
+    assert extract_event(text, lang, anchor).summary == title
 
 
 @pytest.mark.parametrize("anchor", ANCHORS)
