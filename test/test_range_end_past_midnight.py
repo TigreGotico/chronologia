@@ -181,9 +181,6 @@ def test_two_bare_numbers_do_not_cross_midnight(lang, text):
     assert found is None or found.span.end.datetime() != at(28, 2) + MINUTE
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="https://github.com/TigreGotico/chronologia/issues/2168")
 @pytest.mark.parametrize("lang,text", [
     ("nl", "van 11 uur 's avonds tot 6"),
     ("fy", "fan 11 oere jûns oant 6"),
