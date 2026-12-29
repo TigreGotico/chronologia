@@ -6017,8 +6017,11 @@ def _part_kind(part):
 #: each cluster from a slice that ends before it
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
-#: whether the text is the end of a range that ``extract_recurrence`` cut out
-_ends_a_range: ContextVar[bool] = ContextVar("ends_a_range", default=False)
+#: whether a week or a month behind a weekday and its time stays apart: in the
+#: mentions of ``extract_timespans``, and at the end of a range that
+#: ``extract_recurrence`` cut out
+_period_stays_apart: ContextVar[bool] = ContextVar("period_stays_apart",
+                                                   default=False)
 #: whether a word that is no "and" follows a range in its clause ("bis 9 uhr
 #: am morgen"): ``extract_timespans`` reads the range from a slice that ends
 #: before it
@@ -7067,12 +7070,18 @@ def _fold_count_weekday(resolved, spec, tokens, text, no_range):
              - {s for key in _SEPARATOR_KEYS
                 for s in spec.connectors.get(key, ())})
     # "friday evening in two weeks": the time of the weekday stands between, but
-    # not at the end of a range
+    # not at the end of a range.  In "in two days at 9 friday evening" it is the
+    # time of the count
     timed = {i for m, _r in resolved
-             if no_range and m.construction in ("daypart_ref", "clock_time")
+             if no_range and hi == off_match.span
+             and m.construction in ("daypart_ref", "clock_time")
              for i in range(*m.span)}
     between = [i for i in range(lo[1], hi[0]) if i not in timed]
     if any(tokens[i].text not in links for i in between):
+        return resolved, set()
+    # "friday evening, in two weeks we move"
+    if len(between) < hi[0] - lo[1] and any(
+            tokens[i].break_before for i in range(lo[1], hi[0] + 1)):
         return resolved, set()
     if text is not None and _sentence_boundary_between(
             text, tokens[lo[1] - 1].char_end, tokens[hi[0]].char_start):
@@ -7507,7 +7516,7 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
     res, label_consumed, rep = _compose(resolved, engine, tokens, anchor,
                                         text, endpoint,
                                         no_range=whole and not endpoint
-                                        and not _ends_a_range.get())
+                                        and not _period_stays_apart.get())
     if res is None:
         # A day-part+clock meridiem contradiction ("morning at 9pm") --
         # _compose declined the whole reading rather than pick a winner.

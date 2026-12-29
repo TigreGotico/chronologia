@@ -123,6 +123,19 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
+    ("friday evening, in two weeks we move", 12, 18, 21, "in two weeks we move"),
+    ("friday evening; in two weeks we move", 12, 18, 21, "in two weeks we move"),
+    ("friday evening. in two weeks we move", 12, 18, 21, ". in two weeks we move"),
+    ("friday evening and in two weeks", 12, 18, 21, "and in two weeks"),
+    ("friday evening then in two weeks", 12, 18, 21, "then in two weeks"),
+    ("friday evening, two weeks ago we met", 12, 18, 21, "two weeks ago we met"),
+    ("friday evening, last week i worked", 12, 18, 21, "last week i worked"),
+    ("friday evening; last week i worked", 12, 18, 21, "last week i worked"),
+    ("friday evening, in week 26 we travel", 12, 18, 21, "in week 26 we travel"),
+    ("friday evening, the week after we travel", 12, 18, 21,
+     "the week after we travel"),
+    ("friday evening, in october we move", 12, 18, 21, "in october we move"),
+    ("friday evening then in october", 12, 18, 21, "then in october"),
     ("friday evening not next week", 12, 18, 21, "not next week"),
     ("tomorrow evening next week", 11, 18, 21, "next week"),
     ("friday evening june 12", 12, 18, 21, ""),
@@ -132,6 +145,31 @@ def test_the_day_keeps_its_reading(text, day, start, end, left, hour):
     got = extract_timespan(text, "en", datetime(2026, 6, 10, hour))
     assert (got.span.start_datetime, got.span.end_datetime) == (june(day, start), june(day, end))
     assert got.remainder == left
+
+
+@pytest.mark.parametrize("text,lang,start", [
+    ("dinner friday at 8, in two weeks i have an exam", "en", (12, 8)),
+    ("dinner friday evening at 8, in two weeks i have an exam", "en", (12, 20)),
+    ("dinner friday at 8 pm, in three weeks we move", "en", (12, 20)),
+    ("Essen Freitag um 20 Uhr, in zwei Wochen habe ich Prüfung", "de", (12, 20)),
+    ("dinner friday evening, in two months i have an exam", "en", (12, 18)),
+    ("dinner friday evening, in a year we marry", "en", (12, 18)),
+    # the count in front has the time
+    ("exam in two weeks at 9, friday at 8 dinner", "en", (24, 9)),
+    ("in two days at 8 friday at 9 dentist", "en", (12, 0)),
+    # a weekday with no time takes the count
+    ("dinner friday, in two weeks i have an exam", "en", (26, 0)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_count_behind_a_break(text, lang, start, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert got.span.start_datetime == june(*start)
+
+
+def test_a_count_of_days_with_a_clock_in_front():
+    got = extract_timespan("exam in two days at 9, friday evening dinner", "en",
+                           datetime(2026, 6, 14, 22))
+    assert got.span.start_datetime == june(16, 9)
 
 
 @pytest.mark.parametrize("text,lang,day,start,end,left", [
@@ -387,6 +425,33 @@ def test_the_first_of_two_clocks_is_that_of_the_evening(text, lang, day, hour):
 def test_the_list_gives_the_week_to_the_weekday(text, lang, day, hour):
     assert [m.span.start_datetime for m in extract_timespans(
         text, lang, WEDNESDAY)] == [june(day, hour)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2523")
+def test_the_list_gives_the_month_for_the_weekday():
+    # 1 October 2026 is a Thursday
+    first = extract_timespans("friday evening in october", "en", WEDNESDAY)[0].span
+    assert first.start_datetime != datetime(2026, 10, 1, 18)
+
+
+@pytest.mark.parametrize("text,said", [
+    ("friday at 8 pm in october", datetime(2026, 10, 1, 20)),
+    ("tomorrow at 8 and friday evening in october", june(11, 8)),
+])
+def test_the_list_keeps_the_clock_beside_a_month(text, said):
+    assert extract_timespans(text, "en", WEDNESDAY)[0].span.start_datetime == said
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2526")
+@pytest.mark.parametrize("text", [
+    "friday evening at 8 tomorrow at 9 dentist",
+    "friday evening this week at 8 pm tomorrow at 9 am dentist",
+])
+def test_the_clock_of_the_next_event_leaves_the_first_one(text):
+    span = extract_timespan(text, "en", WEDNESDAY).span
+    assert span.start_datetime == june(12, 20)
 
 
 def test_a_length_behind_the_week_stays():
