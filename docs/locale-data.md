@@ -121,7 +121,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `bare_at_markers` (default empty) | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
 | `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
 | `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
-| `habitual_weekday_ambiguous` | a form of `habitual_weekday_<n>.voc` after the habitual preposition can also name one certain day, so it is a rule only with a clock in the text or as the whole text. Danish sets it for "om mandagen" |
+| `habitual_weekday_ambiguous` | a form of `habitual_weekday_<n>.voc` after the habitual preposition can also name one certain day, so it is a rule only with a clock in the same clause or as the whole text. Danish sets it for "om mandagen" |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
 | `second_ends_phrase` | the singular word for the second is also the ordinal, so it is a unit only after one and at the end of the phrase or before a word of `marker_postposed_direction.voc`. Aragonese "en un segundo" is one second, and "un segundo puesto" is a second place |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
