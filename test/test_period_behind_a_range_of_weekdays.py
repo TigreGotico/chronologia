@@ -135,6 +135,10 @@ def test_a_range_over_the_weekend_leaves_the_week(lang, period, hour):
      (12, 18), (14, 21), "and back next week"),
     ("from friday evening to sunday evening, next week i work", WEDNESDAY,
      (12, 18), (14, 21), "next week i work"),
+    ("from friday evening to sunday evening, in two weeks i work", WEDNESDAY,
+     (12, 18), (15, 0), "evening, in two weeks i work"),
+    ("from friday evening to sunday evening. next week i work", WEDNESDAY,
+     (12, 18), (14, 21), "next week i work"),
     ("from friday evening to friday next week", WEDNESDAY, (12, 18), (20, 0), ""),
     ("from friday evening to friday next week", SUNDAY, (19, 18), (20, 0), ""),
     ("from friday evening to friday evening next week", WEDNESDAY,
@@ -196,6 +200,12 @@ def test_two_ranges_with_a_week_each():
             " morning to tuesday evening in two weeks")
     assert [ends(m) for m in extract_timespans(text, "en", WEDNESDAY)] == [
         (june(19, 18), june(21, 21)), (june(22, 6), june(23, 21))]
+
+
+def test_a_count_behind_a_comma_is_a_mention_of_its_own():
+    text = "from friday evening to sunday, in two weeks i work"
+    assert [ends(m) for m in extract_timespans(text, "en", WEDNESDAY)] == [
+        (june(12, 18), june(15)), (june(24, 9), june(31, 9))]
 
 
 @pytest.mark.parametrize("text,end", [
