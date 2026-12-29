@@ -157,6 +157,19 @@ def test_an_end_on_another_day_stays(lang, text, start, end):
     assert reads(text, lang) == times(start, end)
 
 
+@pytest.mark.parametrize("text, end", [
+    ("De vergadering over het nieuwe parkeerbeleid duurt vanmiddag van drie tot zes uur.",
+     (4, 18, 1)),
+    ("De vergadering over het nieuwe parkeerbeleid duurt vanmiddag van vier tot vijf uur.",
+     (4, 17, 1)),
+    ("Het zomerfeest in de buurttuin duurt vanmiddag van vier tot acht uur, dus neem "
+     "gerust je buren mee.", (4, 20, 1)),
+])
+def test_the_end_of_an_afternoon_in_a_sentence(text, end):
+    """Only the end: the start in words ("van drie") stays unread."""
+    assert extract_timespan(text, "nl", NOW).span.end_datetime == datetime(2026, 3, *end)
+
+
 def test_two_evenings():
     text = "heute abend bis 9 uhr und morgen abend bis 10 uhr"
     spans = [m.span for m in extract_timespans(text, "de", NOW)]
