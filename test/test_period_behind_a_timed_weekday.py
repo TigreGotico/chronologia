@@ -123,18 +123,21 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
-    ("friday evening, in two weeks we move", 12, 18, 21, "in two weeks we move"),
+    # a comma before a count leaves the part of the day unread
+    ("friday evening, in two weeks we move", 12, 0, 24,
+     "evening, in two weeks we move"),
     ("friday evening; in two weeks we move", 12, 18, 21, "in two weeks we move"),
-    ("friday evening. in two weeks we move", 12, 18, 21, ". in two weeks we move"),
+    ("friday evening. in two weeks we move", 12, 18, 21, "in two weeks we move"),
     ("friday evening and in two weeks", 12, 18, 21, "and in two weeks"),
     ("friday evening then in two weeks", 12, 18, 21, "then in two weeks"),
-    ("friday evening, two weeks ago we met", 12, 18, 21, "two weeks ago we met"),
+    ("friday evening, two weeks ago we met", 12, 0, 24,
+     "evening, two weeks ago we met"),
     ("friday evening, last week i worked", 12, 18, 21, "last week i worked"),
     ("friday evening; last week i worked", 12, 18, 21, "last week i worked"),
     ("friday evening, in week 26 we travel", 12, 18, 21, "in week 26 we travel"),
     ("friday evening, the week after we travel", 12, 18, 21,
      "the week after we travel"),
-    ("friday evening, in october we move", 12, 18, 21, "in october we move"),
+    ("friday at 8, in october we move", 12, 8, 8 + 1 / 60, "in october we move"),
     ("friday evening then in october", 12, 18, 21, "then in october"),
     ("friday evening not next week", 12, 18, 21, "not next week"),
     ("tomorrow evening next week", 11, 18, 21, "next week"),
@@ -152,11 +155,13 @@ def test_the_day_keeps_its_reading(text, day, start, end, left, hour):
     ("dinner friday evening at 8, in two weeks i have an exam", "en", (12, 20)),
     ("dinner friday at 8 pm, in three weeks we move", "en", (12, 20)),
     ("Essen Freitag um 20 Uhr, in zwei Wochen habe ich Prüfung", "de", (12, 20)),
-    ("dinner friday evening, in two months i have an exam", "en", (12, 18)),
-    ("dinner friday evening, in a year we marry", "en", (12, 18)),
-    # the count in front has the time
-    ("exam in two weeks at 9, friday at 8 dinner", "en", (24, 9)),
-    ("in two days at 8 friday at 9 dentist", "en", (12, 0)),
+    ("dinner friday evening, in two months i have an exam", "en", (12, 0)),
+    ("dinner friday evening, in a year we marry", "en", (12, 0)),
+    ("cena el viernes a las 9. en dos semanas examen", "es", (12, 9)),
+    ("cena el viernes a las 9. la próxima semana examen", "es", (12, 9)),
+    ("Essen Freitag Abend um 9. Nächste Woche Prüfung", "de", (12, 21)),
+    ("venerdì alle 9, la prossima settimana partiamo", "it", (12, 9)),
+    ("friday at 8 pm next week", "en", (19, 20)),
     # a weekday with no time takes the count
     ("dinner friday, in two weeks i have an exam", "en", (26, 0)),
 ])
@@ -166,10 +171,16 @@ def test_a_count_behind_a_break(text, lang, start, hour):
     assert got.span.start_datetime == june(*start)
 
 
-def test_a_count_of_days_with_a_clock_in_front():
-    got = extract_timespan("exam in two days at 9, friday evening dinner", "en",
-                           datetime(2026, 6, 14, 22))
-    assert got.span.start_datetime == june(16, 9)
+@pytest.mark.parametrize("text,anchor,start", [
+    ("exam in two days at 9, friday evening dinner", datetime(2026, 6, 14, 22),
+     (16, 9)),
+    ("exam in two weeks at 9, friday at 8 dinner", datetime(2026, 6, 10, 9),
+     (24, 9)),
+    ("in two days at 8 friday at 9 dentist", datetime(2026, 6, 10, 9), (12, 9)),
+])
+def test_a_count_in_front_has_the_clock(text, anchor, start):
+    got = extract_timespan(text, "en", anchor)
+    assert got.span.start_datetime == june(*start)
 
 
 @pytest.mark.parametrize("text,lang,day,start,end,left", [

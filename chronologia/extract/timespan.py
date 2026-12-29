@@ -6160,7 +6160,7 @@ def _closes_clause(tokens, i, spec) -> bool:
                             for k in ("article", "clause_opener"))))
 
 
-def _fold_period_of_timed_weekday(resolved, spec, tokens):
+def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
     """The week or the month behind a weekday and its time of day.
 
     A week names the week of that weekday: "friday evening next week".  A month
@@ -6178,9 +6178,14 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens):
 
     def _joined(a, b, words):
         gap = range(a.span[1], b.span[0])
-        return (all(tokens[i].text in words for i in gap)
+        hour = tokens[a.span[1] - 1]
+        # de "um 9. Nächste Woche": the token of an ordinal takes the full stop
+        ended = (text is not None and hour.text.isdigit() and hour.char_end
+                 and text[hour.char_end - 1] == ".")
+        return (not ended and all(tokens[i].text in words for i in gap)
+                # it "alle 9, la": the clock takes the article behind the comma
                 and not any(tokens[i].break_before
-                            for i in range(a.span[1], b.span[0] + 1)))
+                            for i in range(a.span[0] + 1, b.span[0] + 1)))
 
     def _is_time(part):
         return _part_kind(part) in ("daypart_ref", "clock_time")
@@ -6196,7 +6201,9 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens):
             continue
         period, res = parts[last + 1]
         length = res.value.end - res.value.start
-        if length == timedelta(days=7) and "REL_MARKER" not in day.slots:
+        # _fold_count_weekday reads "in two weeks"
+        if (length == timedelta(days=7) and "REL_MARKER" not in day.slots
+                and period.construction != "relative_offset"):
             start = res.value.start + timedelta(
                 days=(day_res.value.start.weekday()
                       - res.value.start.weekday()) % 7)
@@ -6262,7 +6269,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     # stays unread there
     week = set()
     if no_range:
-        resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens)
+        resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens,
+                                                       text)
     apposed |= counted
 
     def _is_first_try(m):
