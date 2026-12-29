@@ -159,3 +159,8 @@ def test_a_time_behind_but_its(text, day, hour):
 def test_dutch_tot_ends_a_range(text, end):
     mention, = extract_timespans(text, "nl", AFTERNOON)
     assert mention.span.end_datetime == datetime(2026, 3, *end)
+
+
+@pytest.mark.xfail(strict=True, reason="#2482: the exclusion rule reads \"minute\" as a function word")
+def test_a_day_behind_every_minute_but():
+    assert starts("i counted every minute but friday was fine") == [datetime(2026, 3, 6)]
