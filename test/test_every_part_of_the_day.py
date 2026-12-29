@@ -522,6 +522,18 @@ def test_a_bare_range_beside_other_words(text, lang, hour):
     assert got and f"BYHOUR={hour}" in got[0].split(";")
 
 
+@pytest.mark.parametrize("text, lang, expected", [
+    ("todas as madrugadas das 2 às 4", "pt-PT", ("FREQ=DAILY;BYHOUR=2", "")),
+    ("hver nat fra kl. 01 til 05", "da", ("FREQ=DAILY;BYHOUR=1", "")),
+    ("every morning from 0:30 to 6:30", "en", ("FREQ=DAILY;BYHOUR=0;BYMINUTE=30", "")),
+    ("note mon humeur de un à dix tous les soirs", "fr", None),
+])
+@pytest.mark.xfail(strict=True, reason="#2429: signs of a clock that are missed, and a "
+                                       "scale in words that is read as a clock")
+def test_the_signs_that_are_missed(text, lang, expected):
+    assert rule(text, lang) == expected
+
+
 @pytest.mark.parametrize("text", [
     "every night from 5 to 7", "every night from 5 to 8", "every night 5-7",
 ])
