@@ -1297,6 +1297,30 @@ def _cued_day_veto(tokens, match, spec) -> bool:
     return False
 
 
+def _ranked_month_veto(tokens, match, spec) -> bool:
+    """True for a month name of ``marker_homograph_month.voc`` between a rank or
+    a count and another word: ro "al 2-lea mai mare oraș" (the second largest
+    city), "cele 3 mai mari orașe" (the three largest cities).
+
+    A rank is an ordinal behind a word of ``marker_homograph_month_rank.voc``,
+    or itself such a word ("prima mai bună").  A count is a number behind a word
+    of ``marker_homograph_month_count.voc``.  Before a number or at the end of
+    the clause the name stays the month.
+    """
+    for k in range(max(match.span[0], 1), min(match.span[1], len(tokens) - 1)):
+        number, name, behind = tokens[k - 1:k + 2]
+        if (name.text not in spec.homograph_months or not number.is_number
+                or behind.is_number or behind.break_before):
+            continue
+        apart = k < 2 or number.break_before or tokens[k - 2].trailing_symbol
+        front = "" if apart else tokens[k - 2].text
+        if front in spec.homograph_month_counts or number.ordinal and (
+                front in spec.homograph_month_ranks
+                or number.spelled in spec.homograph_month_ranks):
+            return True
+    return False
+
+
 def _month_homograph_veto(tokens, match, spec) -> bool:
     """True for a month name of ``marker_homograph_month.voc`` that is the other
     word: ro "nu mai avem" (no more), da "Maj" the name, uk "лютий мороз"
@@ -1617,10 +1641,11 @@ def _is_place_in_month_range(tokens, b, e, spec) -> bool:
 
 
 def _month_noun_veto(tokens, match, spec) -> bool:
-    """:func:`_month_homograph_veto`, and :func:`_noun_homograph_veto` for a
-    month name."""
+    """:func:`_ranked_month_veto`, :func:`_month_homograph_veto`, and
+    :func:`_noun_homograph_veto` for a month name."""
     b, e = match.span
-    return _month_homograph_veto(tokens, match, spec) or (
+    return _ranked_month_veto(tokens, match, spec) or _month_homograph_veto(
+            tokens, match, spec) or (
         tokens[b].text in spec.months
         and _noun_homograph_veto(tokens, match, spec)
         and (_is_month_not_place(tokens, b, spec)
@@ -1967,6 +1992,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)
+            or _ranked_month_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
             or _season_modifier_veto(tokens, match, spec)

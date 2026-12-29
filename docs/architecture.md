@@ -66,7 +66,7 @@ The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `numbe
 - `numlayer_semitic.py` serves Arabic and Hebrew.
 - `numlayer_turkic.py` serves Turkish and Azerbaijani.
 - `numlayer_agglutinative.py` serves Estonian, Finnish, Hungarian and Basque.
-- `numlayer_slavic.py` serves Bulgarian, Croatian, Czech, Polish, Russian, Slovak, Slovene and Ukrainian.
+- `numlayer_slavic.py` serves Belarusian, Bulgarian, Croatian, Czech, Macedonian, Polish, Russian, Slovak, Slovene and Ukrainian.
 
 Examples of number words that the grammar reads as words:
 
@@ -85,7 +85,7 @@ When another date word cuts a mention, numtag reads each side again on its own w
 
 Some regional tags read their own lexicons. The tag `pt-BR` uses the Brazilian lexicon of numtag, where "bilhão" is 10^9. The tag `pt` uses the European lexicon, where it is 10^12. The tags `fr-BE` and `fr-CH` read "septante" and "nonante" (and `fr-CH` "huitante") with the Belgian and Swiss lexicons. The tag `fr` reads the lexicon of France.
 
-The remaining locales read through their own `numfold_*` modules, for example `numfold_be.py`, `numfold_macedonian.py` and `numfold_slavic.py` for `be`, `mk` and `sr`.
+The remaining locales read through their own `numfold_*` modules, for example `numfold_slavic.py` for `sr` and `numfold_icelandic.py` for `is`.
 
 **4. Multiword merge** (`chronologia.extract.pipeline.merge_multiword`, reached through `fold_tokens`). Vocabulary surfaces that contain spaces ("bronze age") get glued back into a single token, longest phrase first, so one slot can bind them.
 
