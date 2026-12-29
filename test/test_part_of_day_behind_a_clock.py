@@ -55,6 +55,7 @@ TODAY = [
     ("tr", "saat 9'da bu akşam buluşalım", 21, 0, "buluşalım"),
     ("tr", "saat 9'da bu akşam, sonra gideriz", 21, 0, "sonra gideriz"),
     ("hu", "9 órakor ma este találkozunk", 21, 0, "találkozunk"),
+    ("ko", "9시에 오늘 저녁 만나자", 21, 0, "만나자"),
     ("fr", "on se voit à 8 heures au cinéma ce soir", 20, 0, "on se voit au cinéma"),
     ("es", "nos vemos a las 8 en el cine esta noche", 20, 0, "nos vemos en el cine"),
     ("es", "quedamos a las tres de esta tarde", 15, 0, "quedamos"),
@@ -146,6 +147,18 @@ def test_the_clock_keeps_its_hour(row):
             assert start.day == (1 if (hour, minute) >= (anchor, 0) else 2)
         elif row["day"] != "-":
             assert start.day == int(row["day"])
+
+
+@pytest.mark.parametrize("lang,text,day,hours", [
+    ("en", "at 9 London time in the pub tonight", 1, 1),
+    ("en", "see you at 9 New York time in the pub on friday evening", 5, -4),
+    ("bg", "в 9 лондонско време тази вечер", 1, 1),
+    ("bg", "в 9 часа лондонско време тази вечер", 1, 1),
+])
+def test_the_clock_keeps_the_zone_of_its_city(lang, text, day, hours):
+    start = extract_timespan(text, lang, datetime(2026, 6, 1, 14)).span.start
+    assert start.replace(tzinfo=None) == datetime(2026, 6, day, 21)
+    assert start.utcoffset() == timedelta(hours=hours)
 
 
 def test_a_word_of_place_can_end_a_part_of_the_text():

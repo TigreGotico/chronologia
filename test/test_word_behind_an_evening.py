@@ -16,6 +16,8 @@ ANCHOR = datetime(2026, 6, 1, 7)
 TR = ["hariç", "dışında", "haricinde", "yerine", "önce", "sonra", "için", "değil"]
 HU = ["helyett", "miatt", "kívül", "előtt", "után", "kivételével", "kivéve", "nélkül"]
 BN = ["ছাড়া", "বাদে", "বদলে", "পরিবর্তে", "জন্য"]
+KO = [" 빼고", " 말고", " 제외하고", " 대신", " 전에", " 후에", " 이후", " 이전에", " 외에",
+      " 때문에", " 아니고", "까지", "부터"]
 
 # lang, clock and evening, the words behind it, the day
 EVENINGS = [
@@ -26,9 +28,12 @@ EVENINGS = [
     ("hu", "9 órakor holnap este", HU, 2),
     ("hu", "9 órakor péntek este", HU, 5),
     ("bn", "৯টায় আজ সন্ধ্যা", BN, 1),
+    ("ko", "9시에 오늘 저녁", KO, 1),
+    ("ko", "9시에 내일 저녁", KO, 2),
+    ("ko", "9시에 금요일 저녁", KO, 5),
 ]
 BEHIND = pytest.mark.parametrize("lang,text,day", [
-    (lang, f"{text} {word}", day) for lang, text, words, day in EVENINGS for word in words])
+    (lang, text + (word if lang == "ko" else f" {word}"), day) for lang, text, words, day in EVENINGS for word in words])
 
 
 def _starts(lang, text):
@@ -44,6 +49,8 @@ def _starts(lang, text):
     ("tr", "saat 9'da bu akşam, sonra gideriz", 1),
     ("hu", "9 órakor péntek este találkozunk", 5),
     ("fi", "nähdään kello 9 huomenna illalla", 2),
+    ("ko", "9시에 오늘 저녁 만나자", 1),
+    ("ko", "9시에 금요일 저녁에 만나자", 5),
 ])
 def test_the_evening_belongs_to_the_clock(lang, text, day):
     assert _starts(lang, text) == (datetime(2026, 6, day, 21),) * 3
