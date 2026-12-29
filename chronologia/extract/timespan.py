@@ -2043,22 +2043,47 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 and _bare_hour_pos(folded(left_tok), spec) is not None
                 and hour_24(right_tok, got[4]))
 
-    def leaves_evening(lead_at, left_tok, right_tok, got):
-        """Whether a morning range leaves an afternoon or evening word of its
-        own clause unread: pl "jutro wieczorem spotkanie od 5 do 8"."""
-        clause = folded(tokens[:lead_at])
-        for i in range(len(clause) - 1, -1, -1):
-            name = spec.dayparts.get(clause[i].text)
-            if name and _daypart_pm_side(name) and not _daypart_wraps_midnight(name):
-                break
-            if clause[i].break_before:
-                return False
-        else:
-            return False
-        return (got[3].span.start.hour < 12 and _is_sub_day(got[3].span)
-                and not hour_24(right_tok, got[4])
+    def names_evening(token):
+        """Whether a word names a part of the day after noon that holds no
+        small hours."""
+        name = spec.dayparts.get(token.text)
+        return (name is not None and _daypart_pm_side(name)
+                and not _hour_in_daypart(name, 1))
+
+    def is_open_hour(own, bound):
+        """Whether the words of a bound leave its half of the day open."""
+        return (_is_sub_day(bound.span) and not hour_24(own, bound)
                 and not any(t.text in spec.meridiems or t.text.startswith("0")
-                            for t in (*folded(left_tok), *folded(right_tok))))
+                            for t in folded(own)))
+
+    def leaves_evening(lead_at, left_tok, right_tok, got):
+        """Whether a morning range leaves the afternoon or evening of its own
+        clause unread: pl "jutro wieczorem spotkanie od 5 do 8"."""
+        clause = folded(tokens[:lead_at])
+        if (not clause or names_evening(clause[-1])
+                or got[3].span.start.hour >= 12
+                or not is_open_hour(left_tok, got[3])
+                or not is_open_hour(right_tok, got[4])):
+            return False
+        for token in reversed(clause):
+            if names_evening(token):
+                return True
+            if token.break_before:
+                return False
+        return False
+
+    def ends_in_evening(left_tok, right_tok, got):
+        """``got`` with its end moved to the evening that starts it: "tomorrow
+        evening i am home until 7:30".  An hour before the start stays on the
+        next day: "tomorrow evening until 2:30"."""
+        start, end = got[3].span.start, got[4].span.start
+        if (any(names_evening(t) for t in folded(left_tok))
+                and _crosses_midnight(got[0]) and end.hour < 12
+                and start.hour < end.hour + 12
+                and is_open_hour(right_tok, got[4])):
+            span = DateSpan(got[0].start, got[0].end - timedelta(hours=12))
+            return (span, *got[1:])
+        return got
 
     def bare_of(sub):
         return _bare_numeral(text, sub, engine, anchor)
@@ -2483,7 +2508,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                                      right_tok, got) \
                     and not leaves_evening(lead_at, left_tok,
                                            right_tok, got):
-                return _with_lead(got, prefix, tokens[lead_at:lead_at + lead])
+                return _with_lead(ends_in_evening(left_tok, right_tok, got),
+                                  prefix, tokens[lead_at:lead_at + lead])
 
     # -- between A and B ---------------------------------------------------
     if at_between is not None:
@@ -6510,8 +6536,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         rep = eff_dates[0][0]
         glue_consumed = _composition_glue(eff_dates[0][0], clk_match)
     elif (not _week and len(eff_dayparts) == 1 and len(eff_dates) == 1
-            and not clocks
+            and all(c.span[0] >= eff_dates[0][0].span[1] for c, _ in clocks)
             and _adjacent(eff_dates[0][0], eff_dayparts[0][0])):
+        # a clock that no rule above joins, behind the day, stays unread:
+        # "tomorrow evening dinner, 7:30 is too early"
         name = engine.spec.dayparts[eff_dayparts[0][0].slots["DAYPART"].text]
         res = compose_date_daypart(
             eff_dates[0][1], eff_dayparts[0][1], name,
