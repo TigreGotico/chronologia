@@ -305,6 +305,19 @@ def test_a_quarter_of_an_hour_behind_a_range_word():
     "cei 2 mai mari frați",
     "primele 10 mai bune filme",
     "primii doi mai buni",
+    "locuitorii celor 3 mai mari orașe",
+    "lista primilor 3 mai buni elevi",
+    "cifra de afaceri a primelor 10 mai mari firme",
+    "ultimii 2 mai slabi elevi",
+    "ultimele 3 mai mari orașe",
+    "scorul ultimilor 2 mai slabi elevi",
+    "valoarea ultimelor 3 mai mici firme",
+    "acești 2 mai mari rivali",
+    "aceste două mai mari probleme",
+    "rolul acestor 2 mai mari orașe",
+    "alți 3 mai buni jucători",
+    "alte 2 mai mari orașe",
+    "numele altor 2 mai mari orașe",
 ])
 def test_a_romanian_rank_or_count_before_mai_is_no_day(text, hour):
     assert _spans("ro", text, hour) == ([], [])
@@ -338,6 +351,10 @@ def test_the_date_beside_a_romanian_rank_or_count_stays(text, expected, hour):
 @pytest.mark.parametrize("text,expected", [
     ("cele 3 mai", MAY_3),
     ("am văzut cele 3 mai.", MAY_3),
+    ("programul celor 3 mai 2027", MAY_3),
+    ("programul primelor zile, 3 mai mergem", MAY_3),
+    ("aceste zile, pe 3 mai mergem la mare", MAY_3),
+    ("ultimele știri din 2 mai seara", (datetime(2027, 5, 2, 18), datetime(2027, 5, 2, 22))),
     ("cele 3 mai 2027", MAY_3),
     ("al 2-lea mai", MAY_2),
     ("al 2-lea mai 2027", MAY_2),
