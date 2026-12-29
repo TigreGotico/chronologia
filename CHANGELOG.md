@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.89.1a1](https://github.com/TigreGotico/chronologia/tree/0.89.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.89.0a1...0.89.1a1)
+
+**Merged pull requests:**
+
+- fix\(ro\): "mai" behind a rank or a count is no month [\#2425](https://github.com/TigreGotico/chronologia/pull/2425) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.89.0a1](https://github.com/TigreGotico/chronologia/tree/0.89.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.88.1a1...0.89.0a1)
@@ -777,7 +785,6 @@
 **Merged pull requests:**
 
 - test: clock ranges made of the words of each locale raise no exception [\#2121](https://github.com/TigreGotico/chronologia/pull/2121) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: refuse a year of more than 4000 digits in EDTF and deep-time text [\#2120](https://github.com/TigreGotico/chronologia/pull/2120) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.5a2](https://github.com/TigreGotico/chronologia/tree/0.78.5a2) (2026-12-26)
 
