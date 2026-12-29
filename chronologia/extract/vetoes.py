@@ -2010,6 +2010,20 @@ def _length_behind_clock_veto(tokens, match, spec) -> bool:
             and tokens[at].text in spec.connectors.get("at", ()))
 
 
+def _opens_minutes_to(tokens, count, spec) -> bool:
+    """Whether "ten minutes to six", with its number at ``count``, is a clock time.
+
+    It is one at the start of a clause, behind a day, and behind a word of
+    ``marker_minutes_to_after.voc``. "delayed 30 minutes to 8 pm" is a length.
+    """
+    if not count or tokens[count].break_before:
+        return True
+    before = tokens[count - 1].text
+    return (before in spec.weekdays or before in spec.named_days
+            or any([t.text for t in tokens[:count]][-len(lead.split()):] == lead.split()
+                   for lead in spec.minutes_to_after))
+
+
 def _minute_noun_veto(tokens, match, spec) -> bool:
     """nl "tien minuten voor vier personen" and "tien minuten voor 5 juni": minutes with
     their noun (``marker_minute.voc``) before a number are a length, and no clock.
@@ -2020,10 +2034,17 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
     """
     slots = match.slots
     count, direction = slots.get("MINUTE"), slots.get("CLOCKDIR")
-    if (match.construction != "clock_time" or "HOUR" not in slots
+    if (match.construction != "clock_time"
             or count is None or direction is None
             or count.index + 2 != direction.index
             or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
+        return False
+    if (spec.minutes_to_after
+            and spec.clock_dirs.get(tokens[direction.index].text, 0) < 0
+            and tokens[direction.index].text not in spec.connectors.get("before", ())
+            and not _opens_minutes_to(tokens, count.index, spec)):
+        return True
+    if "HOUR" not in slots:
         return False
     if "HALF" in slots:
         return count.value >= 30
