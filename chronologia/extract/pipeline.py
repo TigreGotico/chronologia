@@ -563,6 +563,10 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """
     tokens = TemporalNormaliser(spec).normalise(
         Tokenizer(spec.tokenizer).tokenize(text))
+    # a range splits this stream, and its end lends "p.m." to its start
+    tokens = merge_multiword(tokens, tuple(
+        s for s in spec.meridiems
+        if " " in s and all(len(letter) == 1 for letter in s.split())), spec)
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
