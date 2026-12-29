@@ -39,6 +39,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Optional, Union
 
 from chronologia.astrodate import DateSpan
@@ -371,7 +372,22 @@ def _read_event(text: str, lang: str, anchor: datetime,
                 and not (got_dur.duration - timedelta(hours=last.hour))
                 % timedelta(hours=12)
                 and (not left_over or _is_week(left_over, lang, anchor)))
-            if not for_marked and not length_words - span_words and (
+            # "the alarm for ten minutes to six", not "for 10 minutes after six"
+            to_the_hour = {*spec.connectors.get("to", ()), *spec.clock_dirs} \
+                - {*spec.connectors.get("before", ()), *spec.connectors.get("after", ())}
+            length_marks = Counter({
+                word: len(all_words)
+                for surface in spec.connectors.get("recur_for", ())
+                for word in words(surface)})
+            is_clock = (
+                not length_words - span_words - length_marks
+                and whole.span.end - whole.span.start == timedelta(minutes=1)
+                and (rest is None or abs(rest.span.start - whole.span.start)
+                     == got_dur.duration)
+                and any(noun.text in spec.connectors.get("minute", ())
+                        and word.text in to_the_hour
+                        for noun, word in pairwise(engine.tokenize(remainder))))
+            if is_clock or not for_marked and not length_words - span_words and (
                     is_end_hour
                     or not (bare_offset and rest_words - span_words)
                     and (rest is None or rest.span.start != whole.span.start)
