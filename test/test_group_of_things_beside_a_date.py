@@ -74,6 +74,11 @@ KEPT = [
      "one of the maps was lost"),
     ("sv", "2005 lämnade två av eleverna staden", Y2005,
      "lämnade två av eleverna staden"),
+    ("sv", "2005 stängde en av de gamla skolorna", Y2005,
+     "stängde en av de gamla skolorna"),
+    # "every" with no unit behind it is a share
+    ("en", "40 of every 100 patients died in 2005", Y2005,
+     "40 of every 100 patients died"),
 ]
 
 
@@ -182,6 +187,29 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("en", "one of the next days"), ("es", "uno de los próximos días"),
     ("nl", "een van de volgende dagen"),
     ("en", "one of the 2005 schools closed"),
+    # a cardinal above 31, in digits and in words
+    ("en", "the 32 of every month we meet at 9 am"),
+    ("en", "the 45 of each month pay rent at 9 am"),
+    ("es", "el 32 de cada mes tenemos reunión a las 9 de la mañana"),
+    ("es", "el treinta y dos de cada mes tenemos reunión a las 9 de la mañana"),
+    ("pt", "o 32 de cada mês temos reunião às 9 da manhã"),
+    ("pt", "o dia trinta e dois de cada mês temos reunião às 9 da manhã"),
+    ("fr", "le trente-deux de chaque mois nous avons réunion à 9 heures"),
+    ("it", "il trentadue di ogni mese abbiamo riunione alle 9 di mattina"),
+    ("ca", "el trenta-dos de cada mes tenim reunió a les 9 del matí"),
+    ("gl", "o día trinta e dous de cada mes temos reunión ás 9 da mañá"),
+    # a locale with no list of calendar plurals: days and evenings
+    ("sv", "en av de närmaste dagarna klockan 9 ringer jag"),
+    ("sv", "en av de här dagarna klockan 9"),
+    ("sv", "en av de sista dagarna i maj"),
+    ("sv", "en av de lediga måndagarna i juni"),
+    ("sv", "en av de sista kvällarna i maj"),
+    ("nb", "en av de nærmeste dagene klokka 9 ringer jeg"),
+    ("nb", "en av de siste dagene i mai"), ("nb", "en av de siste kveldene i mai"),
+    ("nn", "ein av dei næraste dagane klokka 9 ringjer eg"),
+    ("nn", "ein av dei siste dagane i mai"), ("nn", "ein av dei siste kveldane i mai"),
+    ("da", "en af de nærmeste dage klokken 9 ringer jeg"),
+    ("da", "en af de sidste dage i maj"), ("da", "en af de sidste aftener i maj"),
 ])
 def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None

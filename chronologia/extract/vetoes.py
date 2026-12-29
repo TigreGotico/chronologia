@@ -318,17 +318,19 @@ def _could_be_its_day(tokens, consumed, i, j, text, spec) -> bool:
 
 def _is_written_as_day(tokens, i, j, text, spec) -> bool:
     """Whether the number ``i`` with its "of" ``j`` is a day of the month in its
-    form alone: an ordinal, a number before a month, or a number of at most 31
-    in digits, before a unit ("cinco de cada mes"), behind a word for the day
+    form alone: an ordinal, a number before a month or "every" and a unit ("the
+    32 of every month"), or a number of at most 31 in digits, before a unit
+    ("cinco del mes"), behind a word for the day
     ("dia cinco de") or, from 2 up, behind an article ("el cinco de")."""
     follow = [t.text for t in tokens[j + 1:j + 3]]
-    if tokens[i].ordinal or any(word in spec.months for word in follow):
+    of_unit = any(word in spec.units or word in spec.singular_units
+                  for word in follow)
+    if (tokens[i].ordinal or any(word in spec.months for word in follow)
+            or of_unit and follow[0] in spec.connectors.get("every", ())):
         return True
     if not 1 <= tokens[i].value <= 31:
         return False
-    if (text[tokens[i].char_start].isdigit()
-            or any(word in spec.units or word in spec.singular_units
-                   for word in follow)):
+    if of_unit or text[tokens[i].char_start].isdigit():
         return True
     before = tokens[i - 1].text if i else ""
     return (before in spec.units or before in spec.singular_units
@@ -363,11 +365,14 @@ def _stands_beside(tokens, consumed, i, j, spec) -> bool:
 
 def _is_group(tokens, consumed, i, j, spec) -> bool:
     """Whether a plain number and "of the" count things: "one of the schools",
-    and not "one of the mondays" or nl "de vijfde van de volgende maand"."""
+    and not "one of the mondays" or nl "de vijfde van de volgende maand".  A
+    locale with no list of calendar plurals opens none, because sv "en av de
+    närmaste dagarna" would look like one."""
     of_the = (tokens[j].text in spec.of_the_plurals
               or j + 1 < len(tokens)
               and tokens[j + 1].text in spec.connectors.get("article", ()))
-    if not of_the or _is_ordinal_surface(tokens[i]):
+    if (not of_the or not spec.calendar_plurals
+            or _is_ordinal_surface(tokens[i])):
         return False
     things = False
     for t in tokens[j + 1:]:
