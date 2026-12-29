@@ -583,6 +583,9 @@ class LangSpec:
     # another one: hr "na trgu" (in the square) beside "na koncert" (to the
     # concert), "za dvoje" (for two).
     place_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # Phrases that also open a relative clause with a day word: German
+    # "an dem morgen" ("ein Tisch, an dem morgen gegessen wird").
+    relative_phrases: FrozenSet[str] = field(default_factory=frozenset)
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
     requests: FrozenSet[str] = field(default_factory=frozenset)
