@@ -849,7 +849,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 j = scaled[1]
                 while j < n and tokens[j].text in filler:
                     j += 1
-            elif tokens[j].is_number and tokens[j].value is not None:
+            elif (tokens[j].is_number and tokens[j].value is not None
+                  and not (j + 1 < n and tokens[j + 1].text in year_forms
+                           and _written_year(_unit_of(tokens[j + 1]),
+                                             tokens[j], tokens[j + 1]))):
                 try:
                     count *= float(tokens[j].value)
                     j += 1
