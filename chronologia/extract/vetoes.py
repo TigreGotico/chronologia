@@ -318,22 +318,22 @@ def _could_be_its_day(tokens, consumed, i, j, text, spec) -> bool:
 
 def _is_written_as_day(tokens, i, j, text, spec) -> bool:
     """Whether the number ``i`` with its "of" ``j`` is a day of the month in its
-    form alone: a month follows, or it is at most 31 and in digits, an ordinal,
-    before a unit ("cinco de cada mes"), or behind an article or a word for the
-    day ("el cinco de", "dia cinco de")."""
+    form alone: an ordinal, a number before a month, or a number of at most 31
+    in digits, before a unit ("cinco de cada mes"), behind a word for the day
+    ("dia cinco de") or, from 2 up, behind an article ("el cinco de")."""
     follow = [t.text for t in tokens[j + 1:j + 3]]
-    if any(word in spec.months for word in follow):
+    if tokens[i].ordinal or any(word in spec.months for word in follow):
         return True
     if not 1 <= tokens[i].value <= 31:
         return False
-    if (text[tokens[i].char_start].isdigit() or tokens[i].ordinal
+    if (text[tokens[i].char_start].isdigit()
             or any(word in spec.units or word in spec.singular_units
                    for word in follow)):
         return True
     before = tokens[i - 1].text if i else ""
-    return tokens[i].value > 1 and (
-        before in spec.connectors.get("article", ())
-        or before in spec.units or before in spec.singular_units)
+    return (before in spec.units or before in spec.singular_units
+            or tokens[i].value > 1
+            and before in spec.connectors.get("article", ()))
 
 
 def _stands_beside(tokens, consumed, i, j, spec) -> bool:
@@ -363,18 +363,20 @@ def _stands_beside(tokens, consumed, i, j, spec) -> bool:
 
 def _is_group(tokens, consumed, i, j, spec) -> bool:
     """Whether a plain number and "of the" count things: "one of the schools",
-    and not "one of the mondays"."""
-    of_the = (tokens[j].text in spec.connectors.get("of_the_plural", ())
+    and not "one of the mondays" or nl "de vijfde van de volgende maand"."""
+    of_the = (tokens[j].text in spec.of_the_plurals
               or j + 1 < len(tokens)
               and tokens[j + 1].text in spec.connectors.get("article", ()))
     if not of_the or _is_ordinal_surface(tokens[i]):
         return False
+    things = False
     for t in tokens[j + 1:]:
         if t.index in consumed:
             break
         if t.is_number or _is_date_word(t.text, spec):
             return False
-    return True
+        things = things or t.text not in spec.connectors.get("article", ())
+    return things
 
 
 def _is_date_word(word, spec) -> bool:
@@ -382,9 +384,10 @@ def _is_date_word(word, spec) -> bool:
     the locale lists ("mondays", fr "soirs")."""
     return (any(word in words for words in (
                 spec.months, spec.weekdays, spec.seasons, spec.units,
-                spec.singular_units, spec.meridiems, spec.dayparts))
+                spec.singular_units, spec.meridiems, spec.dayparts,
+                spec.calendar_plurals))
             or any(word in spec.connectors.get(key, ()) for key in (
-                "calendar_plural", "daypart_plural", "daypart_across_days",
+                "daypart_plural", "daypart_across_days",
                 "recur_part_of_day")))
 
 

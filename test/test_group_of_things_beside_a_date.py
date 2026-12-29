@@ -166,9 +166,76 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("it", "il cinque di setembre abbiamo riunione alle 9 di mattina"),
     ("ca", "el cinc de cada mes tenim reunió a les 9 del matí"),
     ("gl", "o cinco de setenbro temos reunión ás 9 da mañá"),
+    # ... no month has such a day
+    ("en", "remind me on the 32nd of every month to pay the rent at 9 am"),
+    ("en", "the fortieth of each month we meet at 9 am"),
+    # ... the first, behind a word for the day
+    ("es", "el día uno de septimbre tenemos reunión a las 9 de la mañana"),
+    ("gl", "o día un de setenbro temos reunión ás 9 da mañá"),
+    # an article before the date itself opens no group
+    ("nl", "op de vijfde van de volgende maand hebben we vergadering"),
+    ("nl", "op de eerste van de komende maand hebben we vergadering"),
+    ("nl", "op de eerste van de volgende week"),
+    ("es", "el cinco de la próxima semana"),
+    ("sv", "den femte av den kommande månaden"),
+    ("da", "den femte af den kommende måned"),
+    ("en", "one of the next days"), ("es", "uno de los próximos días"),
+    ("nl", "een van de volgende dagen"),
+    ("en", "one of the 2005 schools closed"),
 ])
 def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
+
+
+def upcoming(anchor, hours):
+    """The next time the clock shows one of ``hours``."""
+    return min(start for day in (1, 2) for hour in hours
+               if (start := datetime(2026, 6, day, hour)) >= anchor)
+
+
+#: The plurals of calendar words are no small words: "except" does not reach the
+#: clock through "saturdays".
+@at_each_hour
+@pytest.mark.parametrize("lang, text, hours", [
+    ("en", "set an alarm for every day except saturdays and sundays at 7 am", (7,)),
+    ("en", "wake me every day but sundays at 7 am", (7,)),
+    ("en", "every weekday except mondays at 9 am", (9,)),
+    ("es", "todos los días menos los domingos a las 9", (9, 21)),
+    ("pt", "acorda-me todos os dias exceto aos sábados às 7", (7, 19)),
+    ("fr", "réveille-moi tous les jours sauf les samedis à 7 heures", (7,)),
+    ("it", "svegliami tutti i giorni tranne i sabati alle 7", (7, 19)),
+    ("de", "weck mich jeden Tag außer Samstagen um 7 Uhr", (7,)),
+    ("nl", "wek me elke dag behalve zaterdagen om 7 uur", (7, 19)),
+    ("ca", "desperta'm cada dia excepte els dissabtes a les 7", (7, 19)),
+    ("gl", "espértame todos os días agás os sábados ás 7", (7, 19)),
+])
+def test_an_excluded_plural_day_keeps_the_clock(lang, text, hours, anchor):
+    start = upcoming(anchor, hours)
+    assert extract_timespan(text, lang, anchor).span.start_datetime == start
+    mention, = extract_timespans(text, lang, anchor)
+    assert mention.span.start_datetime == start
+    assert start in [c.span.start_datetime
+                     for c in extract_candidates(text, lang, anchor)]
+
+
+@at_each_hour
+@pytest.mark.parametrize("lang, text", [
+    ("en", "not on mondays, on friday at 9 am"),
+    ("pt", "não aos sábados, na sexta às 9"),
+])
+def test_an_excluded_plural_day_keeps_the_named_day(lang, text, anchor):
+    friday = datetime(2026, 6, 5, 9)
+    assert extract_timespan(text, lang, anchor).span.start_datetime == friday
+    assert friday in [c.span.start_datetime
+                      for c in extract_candidates(text, lang, anchor)]
+
+
+@at_each_hour
+def test_a_plural_day_joins_no_clock_to_another_date(anchor):
+    text = "my birthday is june 7, mondays at 9 am i swim"
+    got = extract_timespan(text, "en", anchor).span
+    assert (got.start_datetime, got.end_datetime) == (
+        datetime(2026, 6, 7), datetime(2026, 6, 8))
 
 
 @at_each_hour
