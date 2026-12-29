@@ -677,6 +677,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words for a part of today (hr "večeras") that are read only where the
+    # text holds no number and no clock word.  Facts from the
+    # ``clockless_daypart_<band>.voc`` filenames.
+    clockless_dayparts: Mapping[str, str] = field(default_factory=dict)
     # a word for the coming night that keeps the roll of a plain band word (nl
     # "vannacht"): beside the start of a range it names today.
     tonight_words: FrozenSet[str] = field(default_factory=frozenset)
