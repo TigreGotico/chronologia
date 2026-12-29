@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_recurrence, extract_timespan, extract_timespans
+from chronologia import extract_candidates, extract_recurrence, extract_timespan, extract_timespans
 
 URL = "https://github.com/TigreGotico/chronologia/issues/"
 #: the night is running at 00:30 and 03:00, and has not begun at the others
@@ -53,7 +53,6 @@ _NEXT_NIGHT = {"um 23 uhr in der nacht", "vannacht om 23 uur", "klokken 23 i nat
     ("de", "heute nacht um 11 uhr abends", 1, 23, ""),
     ("de", "in der nacht des 5. juni um 22 uhr", 5, 22, "in"),
     ("de", "in der nacht am freitag um 23 uhr", 5, 23, "in"),
-    ("de", "heute nacht um 22 uhr dienst, morgen frei", 1, 22, "dienst, morgen frei"),
     ("de", "erinnere mich heute nacht um 23 uhr an die wäsche", 1, 23,
      "erinnere mich an die wäsche"),
     ("nl", "vannacht om 23 uur", 1, 23, ""),
@@ -152,6 +151,49 @@ def test_a_night_that_is_not_of_the_day_is_refused(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
 
 
+@pytest.mark.parametrize("sep", [", ", " "])
+@pytest.mark.parametrize("day,date", [(0, 2), (1, 5)])
+@pytest.mark.parametrize("lang,night,days", [
+    ("nl", "vannacht om 23 uur", ("morgen vrij", "vrijdag vrij")),
+    ("da", "i nat klokken 23", ("i morgen fri", "fredag fri")),
+    ("sv", "i natt klockan 23", ("i morgon ledig", "fredag ledig")),
+    ("nb", "i natt klokken 23", ("i morgen fri", "fredag fri")),
+    ("nn", "i natt klokka 23", ("i morgon fri", "fredag fri")),
+    ("fr", "cette nuit à 23 heures", ("demain congé", "vendredi congé")),
+    ("it", "questa notte alle 23", ("domani libero", "venerdì libero")),
+    ("de", "in der nacht um 23 uhr", ("morgen frei", "freitag frei")),
+    ("de", "heute nacht um 23 uhr", ("morgen frei", "freitag frei")),
+])
+def test_a_day_in_the_next_clause_takes_no_night_clock(lang, night, days, day, date, sep):
+    text, anchor = night + sep + days[day], datetime(2026, 6, 1, 9)
+    tonight = datetime(2026, 6, 1, 23)
+    assert extract_timespan(text, lang, anchor) is None
+    starts = [m.span.start.datetime() for m in extract_timespans(text, lang, anchor)]
+    assert starts[-2:] == [tonight, datetime(2026, 6, date)]
+    starts = [c.span.start.datetime() for c in extract_candidates(text, lang, anchor)]
+    assert tonight in starts and datetime(2026, 6, date, 23) not in starts
+
+
+@pytest.mark.parametrize("lang,text,day", [
+    ("fy", "nacht om 23:00", 1),
+    ("fy", "freed yn de nacht om 23:00", 5),
+    ("hy", "ուրբաթ գիշեր ժամը 23:00", 5),
+    ("is", "í nótt klukkan 23:00", 1),
+    ("lt", "penktadienio naktį 23:00", 5),
+    ("sq", "të premten e natës në 23:00", 5),
+])
+def test_the_other_nights_that_start_at_midnight(lang, text, day):
+    assert _read(lang, text, datetime(2026, 6, 1, 14))[:2] == _minute(
+        datetime(2026, 6, day, 23))
+
+
+# Ben Sedira, Dictionnaire français-arabe (1882), "veille": "leilet elkhemis" is
+# the eve of Thursday, and under "nuit" the night of Thursday
+@pytest.mark.parametrize("text", ["ليلة الجمعة في 23:00", "ليلة 5 يونيو في 23:00"])
+def test_an_arabic_night_of_a_day_can_be_the_one_before_it(text):
+    assert extract_timespan(text, "ar", datetime(2026, 6, 1, 14)) is None
+
+
 @ANCHORS
 @_wrong(2080)
 @pytest.mark.parametrize("lang,text,day,hour", [
@@ -187,9 +229,26 @@ def test_a_range_of_a_named_night(lang, text, start, end):
     assert _read(lang, text, datetime(2026, 6, 1, 14)) == (start, end, "")
 
 
-@pytest.mark.parametrize("lang,text", [("nb", "sist natt"), ("nn", "sist natt")])
-def test_the_norwegian_last_night(lang, text):
-    assert _read(lang, text, datetime(2026, 6, 1, 14))[0] == datetime(2026, 5, 31)
+@pytest.mark.parametrize("lang,text,start", [
+    ("nb", "sist natt", datetime(2026, 5, 31)),
+    ("nn", "sist natt", datetime(2026, 5, 31)),
+    ("nb", "til sist mandag", datetime(2026, 5, 25)),
+    ("nb", "til sist mandag klokken 9", datetime(2026, 5, 25, 9)),
+])
+def test_the_norwegian_word_for_last(lang, text, start):
+    assert _read(lang, text, datetime(2026, 6, 1, 14))[0] == start
+
+
+def test_first_friday_and_last_monday():
+    spans = [m.span for m in extract_timespans(
+        "først fredag, sist mandag", "nb", datetime(2026, 6, 1, 14))]
+    assert [s.start.datetime() for s in spans] == [
+        datetime(2026, 6, 5), datetime(2026, 5, 25)]
+
+
+def test_a_range_of_every_night():
+    assert _read("de", "jede nacht von 23 uhr bis 5 uhr", datetime(2026, 6, 1, 14)) == (
+        datetime(2026, 6, 1, 23), datetime(2026, 6, 2, 5, 1), "jede")
 
 
 @ANCHORS
