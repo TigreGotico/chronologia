@@ -1662,6 +1662,8 @@ class Resolver:
         """The Gregorian year a decade phrase begins on."""
         if decade_tok is not None:
             tens = self.spec.decade_words[decade_tok.text]
+        elif num_tok.count:                     # it "tra 1000 e 2000 persone"
+            return None
         else:
             n = int(num_tok.value)
             if n >= 1000:                       # explicit 4-digit decade
