@@ -139,3 +139,23 @@ def test_a_rule(text, hour, minute, rest):
         (hour,), () if minute is None else (minute,), rest)
     start = extract_event(text, "en", AFTERNOON).span.start_datetime
     assert (start.hour, start.minute) == (hour, minute or 0)
+
+
+@pytest.mark.parametrize("text, day, hour", [
+    ("the class is every week but it's on friday", 6, 0),
+    ("we train every day but it's at 6 pm on friday", 6, 18),
+    ("i waited all day but it's 6 pm now", 4, 18),
+])
+def test_a_time_behind_but_its(text, day, hour):
+    start = datetime(2026, 3, day, hour)
+    assert extract_timespan(text, "en", AFTERNOON).span.start_datetime == start
+    assert starts(text) == [start]
+
+
+@pytest.mark.parametrize("text, end", [
+    ("morgen tien minuten tot zes uur", (5, 6, 1)),
+    ("vrijdag 10 minuten tot 5 uur 's middags", (6, 17, 1)),
+])
+def test_dutch_tot_ends_a_range(text, end):
+    mention, = extract_timespans(text, "nl", AFTERNOON)
+    assert mention.span.end_datetime == datetime(2026, 3, *end)

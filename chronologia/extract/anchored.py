@@ -194,7 +194,7 @@ def _offset_glue(spec: LangSpec) -> frozenset:
     one clock-anchored reference rather than a bare date.
     """
     sep_keys = {"and", "or", "to", "from", "between", "until", "since",
-                "with", "minutes_to_after"}
+                "with"}
     return frozenset(s for _k, vals in spec.connectors.items()
                      if _k not in sep_keys for s in vals)
 

@@ -1644,8 +1644,7 @@ def _clause_glue(spec):
     adjacency test.
     """
     return {s for k, vals in spec.connectors.items()
-            if k not in _CLAUSE_SEP_KEYS
-            and k not in ("minutes_to_after", "recur_part_of_day")
+            if k not in _CLAUSE_SEP_KEYS and k != "recur_part_of_day"
             for s in vals}
 
 

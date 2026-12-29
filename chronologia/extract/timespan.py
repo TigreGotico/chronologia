@@ -578,7 +578,8 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
                   or (len(tokens[p].text) == 1 and tokens[p].trailing_dot)):
             k = 0
         # "at ten minutes to six" is one clock time, "in 10 minutes to call" is not
-        if k and tokens[p - 1].text in spec.connectors.get("minute", ()) \
+        if k and spec.minutes_to_after \
+                and tokens[p - 1].text in spec.connectors.get("minute", ()) \
                 and (_names_hour(tokens[p + k:p + k + 1], spec, text)
                      or any(t.text in spec.clock_landmarks for t in tokens[p + k:p + k + 1])):
             count = p - 2
@@ -6664,8 +6665,7 @@ def _glue_words(spec):
     """The words that can join a date to its clock."""
     return {s for k, words in spec.connectors.items()
             if k not in _SEPARATOR_KEYS
-            and k not in ("length_noun", "minutes_to_after", "night_phrase",
-                          "recur_part_of_day")
+            and k not in ("length_noun", "night_phrase", "recur_part_of_day")
             for s in words}
 
 

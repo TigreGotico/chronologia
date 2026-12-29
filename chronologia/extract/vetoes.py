@@ -1936,7 +1936,7 @@ def _opens_minutes_to(tokens, count, spec) -> bool:
     before = tokens[count - 1].text
     return (before in spec.weekdays or before in spec.named_days
             or any([t.text for t in tokens[:count]][-len(lead.split()):] == lead.split()
-                   for lead in spec.connectors.get("minutes_to_after", ())))
+                   for lead in spec.minutes_to_after))
 
 
 def _minute_noun_veto(tokens, match, spec) -> bool:
@@ -1954,7 +1954,7 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
             or count.index + 2 != direction.index
             or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
         return False
-    if (spec.connectors.get("minutes_to_after")
+    if (spec.minutes_to_after
             and tokens[direction.index].text in spec.connectors.get("to", ())
             and not _opens_minutes_to(tokens, count.index, spec)):
         return True
