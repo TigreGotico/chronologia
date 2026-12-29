@@ -304,6 +304,10 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
+    # An evening behind a clock stays apart from it, because the words for
+    # "except" and "instead of" stand behind their noun and no list closes them:
+    # ko "9시에 오늘 저녁 빼고", at 9 except this evening.
+    evening_apart: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not
@@ -519,7 +523,8 @@ class LangSpec:
     day_followers: FrozenSet[str] = field(default_factory=frozenset)
     day_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that make a lone hour a clock only behind an article or a clock
-    # lead ("20 aquest matí" is a count and a day part).
+    # lead ("20 aquest matí" is a count and a day part), and no ordinal: sr
+    # "3. čas", the third lesson.
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
     # The article of an hour above one, alone or joined to its preposition
@@ -570,6 +575,26 @@ class LangSpec:
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that open a phrase of place or company behind a clock: "at 8 in the
+    # cinema tonight".  Another word there keeps the clock and the part of the
+    # day apart.
+    place_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # Whole phrases of place or company, where the first word alone can open
+    # another one: hr "na trgu" (in the square) beside "na koncert" (to the
+    # concert), "za dvoje" (for two).
+    place_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # A verb and its person that open a request whose "to" marks a verb and no
+    # range: "remind me at 8 to call mum tonight".
+    requests: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles and possessives that stand before the noun of such a phrase: "at
+    # my place".
+    determiners: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a part of the day that take it off the clock in front of it:
+    # tr "bu akşam hariç".
+    postpositions: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind that "to" that give the part of the day to a thing: "remind
+    # me at 8 to buy wine for tonight".
+    request_topics: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
@@ -677,6 +702,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words for a part of today (hr "večeras") that are read only where the
+    # text holds no number and no clock word.  Facts from the
+    # ``clockless_daypart_<band>.voc`` filenames.
+    clockless_dayparts: Mapping[str, str] = field(default_factory=dict)
     # a word for the coming night that keeps the roll of a plain band word (nl
     # "vannacht"): beside the start of a range it names today.
     tonight_words: FrozenSet[str] = field(default_factory=frozenset)
@@ -755,6 +784,8 @@ class LangSpec:
     homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_counts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_ranks: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_day_endings: FrozenSet[str] = field(
         default_factory=frozenset)
     month_or: FrozenSet[str] = field(default_factory=frozenset)

@@ -284,3 +284,99 @@ def test_a_range_word_alone_is_no_range(lang, text):
 
 def test_a_quarter_of_an_hour_behind_a_range_word():
     assert _spans("it", "fra un quarto d'ora", 9)[0][0][0] == datetime(2026, 6, 1, 9, 15)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text", [
+    "al 2-lea mai mare oraș din România",
+    "orașul Cluj, al 2-lea mai mare din România",
+    "al 2 lea mai mare oras",
+    "al doilea mai mare oraș din România",
+    "al 21-lea mai mare",
+    "al 32-lea mai mare",
+    "a 3-a mai bună echipă",
+    "este a treia mai bună echipă",
+    "a noua mai mare economie",
+    "clasa a 2-a mai merge la mare",
+    "primul mai bun",
+    "prima mai bună opțiune",
+    "cele 3 mai mari orașe",
+    "toate cele trei mai mari orașe",
+    "cei 2 mai mari frați",
+    "primele 10 mai bune filme",
+    "primii doi mai buni",
+    "locuitorii celor 3 mai mari orașe",
+    "lista primilor 3 mai buni elevi",
+    "cifra de afaceri a primelor 10 mai mari firme",
+    "ultimii 2 mai slabi elevi",
+    "ultimele 3 mai mari orașe",
+    "scorul ultimilor 2 mai slabi elevi",
+    "valoarea ultimelor 3 mai mici firme",
+    "acești 2 mai mari rivali",
+    "aceste două mai mari probleme",
+    "rolul acestor 2 mai mari orașe",
+    "alți 3 mai buni jucători",
+    "alte 2 mai mari orașe",
+    "numele altor 2 mai mari orașe",
+])
+def test_a_romanian_rank_or_count_before_mai_is_no_day(text, hour):
+    assert _spans("ro", text, hour) == ([], [])
+
+
+MAY_2, MAY_3, MAY_5 = ((datetime(2027, 5, d), datetime(2027, 5, d + 1))
+                       for d in (2, 3, 5))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,expected", [
+    ("pe 5 mai vizităm al 2-lea mai mare oraș", MAY_5),
+    ("al 2-lea mai mare oraș vizitat pe 5 mai", MAY_5),
+    ("pe 5 mai vin cei 5 mai buni", MAY_5),
+    ("cei 5 mai buni sunt aici pe 5 mai", MAY_5),
+    ("mâine vizităm al 2-lea mai mare oraș", TOMORROW),
+    ("al 2-lea mai mare oraș e aici mâine", TOMORROW),
+    ("al 5-lea mai mare producător din lume în 2026",
+     (datetime(2026, 1, 1), datetime(2027, 1, 1))),
+    ("în 2026, primele 10 mai bune filme",
+     (datetime(2026, 1, 1), datetime(2027, 1, 1))),
+    ("al 3-lea mai popular nume în mai 2025", month(2025, 5)),
+    ("în mai 2027 al 2-lea mai mare târg", MAY),
+    ("cele 3 mai mari orașe din mai 2027", MAY),
+])
+def test_the_date_beside_a_romanian_rank_or_count_stays(text, expected, hour):
+    assert _spans("ro", text, hour) == ([expected], [expected])
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,expected", [
+    ("cele 3 mai", MAY_3),
+    ("am văzut cele 3 mai.", MAY_3),
+    ("programul celor 3 mai 2027", MAY_3),
+    ("programul primelor zile, 3 mai mergem", MAY_3),
+    ("aceste zile, pe 3 mai mergem la mare", MAY_3),
+    ("ultimele știri din 2 mai seara", (datetime(2027, 5, 2, 18), datetime(2027, 5, 2, 22))),
+    ("cele 3 mai 2027", MAY_3),
+    ("al 2-lea mai", MAY_2),
+    ("al 2-lea mai 2027", MAY_2),
+    ("al 2-lea 2 mai liber", MAY_2),
+    ("al 2-lea meci e pe 3 mai", MAY_3),
+    ("primele 2 mai, vineri", MAY_2),
+    ("primele: 3 mai mergem la mare", MAY_3),
+    ("cele - 3 mai mergem la mare", MAY_3),
+    ("cele – trei mai mergem la mare", MAY_3),
+    ("primele: trei mai mergem la mare", MAY_3),
+    ("cele 5 zile, 5 mai mergem", MAY_5),
+    ("primii pe 3 mai mergem", MAY_3),
+    ("cele din 2 mai sunt bune", MAY_2),
+    ("pe 2 mai mari probleme", MAY_2),
+    ("a 2-a zi de mai", MAY_2),
+])
+def test_a_romanian_day_of_may_beside_a_rank_or_count_stays(text, expected,
+                                                            hour):
+    assert _spans("ro", text, hour) == ([expected], [expected])
+
+
+@pytest.mark.xfail(strict=True, reason="chronologia#2424")
+def test_prima_mai_before_another_word_is_the_first_of_may():
+    assert _spans("ro", "pe prima mai mergem la mare", 9)[0] == [
+        (datetime(2027, 5, 1), datetime(2027, 5, 2))]
