@@ -5913,11 +5913,11 @@ def _closes_clause(tokens, i, spec) -> bool:
 
 
 def _fold_period_of_timed_weekday(resolved, spec, tokens):
-    """The week or the month behind a weekday and its time of day.
+    """The week behind a weekday and its time of day, or the month beside them.
 
     A week names the week of that weekday: "friday evening next week".  A month
     holds many such days, so it is the reading and the weekday stays unread:
-    "friday evening in october".
+    "friday evening in october", "in october on friday evening".
 
     Returns ``(resolved, week)``: the matches that are left, and the token
     positions of the week, which the reading of the weekday consumes.
@@ -5937,18 +5937,27 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens):
     def _is_time(part):
         return _part_kind(part) in ("daypart_ref", "clock_time")
 
+    def _length(part):
+        return part[1].value.end - part[1].value.start
+
+    def _is_week(part):
+        return _length(part) == timedelta(days=7)
+
+    def _is_month(part):
+        return (part[0].construction == "calendar_date"
+                and _length(part) > timedelta(days=7))
+
     for i, (day, day_res) in enumerate(parts):
         last = i
         while (last + 1 < len(parts) and _is_time(parts[last + 1])
                and _joined(parts[last][0], parts[last + 1][0], glue)):
             last += 1
-        if (day.construction != "weekday_ref" or last == i
-                or last + 1 == len(parts)
-                or not _joined(parts[last][0], parts[last + 1][0], links)):
+        if day.construction != "weekday_ref" or last == i:
             continue
-        period, res = parts[last + 1]
-        length = res.value.end - res.value.start
-        if length == timedelta(days=7) and "REL_MARKER" not in day.slots:
+        behind = (last + 1 < len(parts)
+                  and _joined(parts[last][0], parts[last + 1][0], links))
+        if behind and _is_week(parts[last + 1]) and "REL_MARKER" not in day.slots:
+            period, res = parts[last + 1]
             start = res.value.start + timedelta(
                 days=(day_res.value.start.weekday()
                       - res.value.start.weekday()) % 7)
@@ -5959,18 +5968,24 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens):
                               end=start + timedelta(days=1)))
             return ([(m, named if m is day else r) for m, r in resolved
                      if m is not period], week)
-        if (length > timedelta(days=7)
-                and period.construction == "calendar_date"):
+        if behind and _is_month(parts[last + 1]):
+            first, month, end = i, last + 1, last + 1
+        elif (i and _is_month(parts[i - 1])
+              and _joined(parts[i - 1][0], day, links)):
+            first, month, end = i - 1, i - 1, last
+        else:
+            month = None
+        if month is not None:
             # its times go with the weekday, on both sides of the phrase: "at 8
             # on friday evening in october", "friday evening in october at 8"
-            first, end = i, last + 1
             while (first and _is_time(parts[first - 1])
                    and _joined(parts[first - 1][0], parts[first][0], glue)):
                 first -= 1
             while (end + 1 < len(parts) and _is_time(parts[end + 1])
                    and _joined(parts[end][0], parts[end + 1][0], glue)):
                 end += 1
-            unread = {id(m) for m, _r in parts[first:end + 1]} - {id(period)}
+            unread = {id(m) for m, _r in parts[first:end + 1]} - {
+                id(parts[month][0])}
             return [p for p in resolved if id(p[0]) not in unread], set()
     return resolved, set()
 

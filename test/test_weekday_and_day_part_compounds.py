@@ -1,10 +1,14 @@
-"""A weekday and a part of the day in one word, said on Tuesday 27 June 2017 at
-13:04.  The bands are those of CLDR 47."""
+"""A weekday and a part of the day in one word.  The bands are those of CLDR 47.
+
+The first tests are said on Tuesday 27 June 2017 at 13:04.  The tests of a week,
+a month and a range are said on Wednesday 10 June 2026.
+"""
 from datetime import datetime
 
 import pytest
 
-from chronologia import extract_recurrence, extract_timespan
+from chronologia import (extract_event, extract_recurrence, extract_timespan,
+                         extract_timespans)
 
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 
@@ -102,3 +106,115 @@ def test_the_weekly_rule(text, weekday, hour):
 ])
 def test_morgen_is_the_morning_after_a_day_and_tomorrow_alone(text, start, end, left):
     assert read("de", text) == (start, end, left)
+
+
+HOURS = (9, 14, 22)
+OCTOBER = (datetime(2026, 10, 1), datetime(2026, 11, 1))
+
+
+def june(day, hour=0, minute=0):
+    return datetime(2026, 6, day, hour, minute)
+
+
+def span(got):
+    return got.span.start_datetime, got.span.end_datetime
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("de", "Freitagabend nächste Woche", june(19, 18), june(20)),
+    ("de", "nächste Woche Freitagabend", june(19, 18), june(20)),
+    ("de", "Freitagabend nächste Woche um 8", june(19, 20), june(19, 20, 1)),
+    ("de", "um 8 Freitagabend nächste Woche", june(19, 20), june(19, 20, 1)),
+    ("de", "Freitagabend letzte Woche", june(5, 18), june(6)),
+    ("de", "Montagabend dieser Woche", june(8, 18), june(9)),
+    ("de", "Freitag Morgen nächste Woche", june(19, 5), june(19, 10)),
+    ("nb", "fredagskveld neste uke", june(19, 18), june(20)),
+    ("nl", "vrijdagmorgen volgende week", june(19, 6), june(19, 12)),
+    ("nn", "fredagskveld neste veke", june(19, 18), june(20)),
+    ("sv", "fredagskväll nästa vecka", june(19, 18), june(20)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_week_names_the_week_of_the_compound(lang, text, start, end, hour):
+    anchor = june(10, hour)
+    for got in (extract_timespan(text, lang, anchor),
+                extract_event(text, lang, anchor),
+                *extract_timespans(text, lang, anchor)):
+        assert span(got) == (start, end)
+    assert extract_timespan(text, lang, anchor).remainder == ""
+
+
+@pytest.mark.parametrize("lang,text,left", [
+    ("de", "Freitagabend im Oktober", "Freitagabend"),
+    ("de", "im Oktober Freitagabend", "Freitagabend"),
+    ("nb", "fredagskveld i oktober", "fredagskveld i"),
+    ("nb", "i oktober fredagskveld", "i fredagskveld"),
+    ("nl", "vrijdagmorgen in oktober", "vrijdagmorgen"),
+    ("nl", "in oktober vrijdagmorgen", "vrijdagmorgen"),
+    ("nn", "fredagskveld i oktober", "fredagskveld i"),
+    ("nn", "i oktober fredagskveld", "i fredagskveld"),
+    ("sv", "fredagskväll i oktober", "fredagskväll i"),
+    ("sv", "i oktober fredagskväll", "i fredagskväll"),
+    # two words, and the month first
+    ("en", "in october on friday evening", "on friday evening"),
+    ("en", "in october friday evening at 8", "friday evening at 8"),
+    ("en", "at 8 in october on friday evening", "at 8 on friday evening"),
+    ("es", "en octubre el viernes por la noche", "el viernes por la noche"),
+    ("fr", "en octobre vendredi soir", "vendredi soir"),
+    ("ru", "в октябре в пятницу вечером", "в пятницу вечером"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_month_beside_the_weekday_is_the_reading(lang, text, left, hour):
+    got = extract_timespan(text, lang, june(10, hour))
+    assert (*span(got), got.remainder) == (*OCTOBER, left)
+
+
+def test_a_day_of_the_month_keeps_the_part_of_the_day():
+    got = extract_timespan("october 5 friday evening", "en", june(10, 9))
+    assert span(got) == (datetime(2026, 10, 5, 18), datetime(2026, 10, 5, 21))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_two_days_that_each_have_a_part(hour):
+    text, anchor = "gestern abend und heute morgen", june(10, hour)
+    got = extract_timespan(text, "de", anchor)
+    assert (*span(got), got.remainder) == (june(9, 18), june(10),
+                                           "und heute morgen")
+    assert [span(m) for m in extract_timespans(text, "de", anchor)] == [
+        (june(9, 18), june(10)), (june(10, 5), june(10, 10))]
+
+
+@pytest.mark.parametrize("lang,text,until", [
+    ("de", "jeden Tag bis Freitagabend", june(12, 18)),
+    ("de", "jeden Tag von Montagmorgen bis Freitagabend", june(20)),
+    ("nb", "hver dag til fredagskveld", june(12, 18)),
+    ("nl", "elke dag tot vrijdagmorgen", june(12, 6)),
+    ("nl", "elke dag van maandagmorgen tot vrijdagmorgen", june(19, 12)),
+    ("nn", "kvar dag til fredagskveld", june(12, 18)),
+    ("sv", "varje dag till fredagskväll", june(12, 18)),
+    ("sv", "varje dag från söndagskväll till fredagskväll", june(20)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_rule_that_ends_at_a_compound(lang, text, until, hour):
+    rule = extract_recurrence(text, lang, june(10, hour)).recurrence
+    assert (rule.freq, rule.until.datetime()) == ("DAILY", until)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    pytest.param(lang, text, *want, marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="chronologia#1453"))
+    for lang, text, want in (
+        ("de", "von Freitagabend bis Sonntagabend nächste Woche",
+         (june(19, 18), june(22))),
+        ("nb", "fra fredagskveld til søndagskveld neste uke",
+         (june(19, 18), june(22))),
+        ("nl", "van vrijdagmorgen tot zondagmorgen volgende week",
+         (june(19, 6), june(21, 12))),
+        ("nn", "frå fredagskveld til sundagskveld neste veke",
+         (june(19, 18), june(22))),
+        ("sv", "från fredagskväll till söndagskväll nästa vecka",
+         (june(19, 18), june(22))),
+        ("de", "von Freitagabend bis Sonntagabend im Oktober", OCTOBER),
+    )
+])
+def test_the_week_or_the_month_behind_a_range(lang, text, start, end):
+    assert span(extract_timespan(text, lang, june(10, 9))) == (start, end)

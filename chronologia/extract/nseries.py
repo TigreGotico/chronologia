@@ -2949,8 +2949,7 @@ def _bound_payload(consumed, tokens, marker, grounder):
     lo, hi = j, n
     while lo < hi and lo in consumed:
         lo += 1
-    tail = " ".join(t.raw for t in tokens[lo:hi]
-                    if t.index not in consumed)
+    tail = _as_written(t for t in tokens[lo:hi] if t.index not in consumed)
     hit = grounder(tail.strip()) if tail.strip() else None
     if hit is not None:
         bound, rest = hit
@@ -3234,6 +3233,17 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
     return rec, consumed, until_day
 
 
+def _as_written(tokens) -> str:
+    """The text of ``tokens``.  The parts of one word have no space between
+    them: "fredagskväll" is no compound when it reads "fredags kväll"."""
+    out, end = "", None
+    for t in tokens:
+        out += t.raw if t.char_start is not None and t.char_start == end \
+            else f" {t.raw}"
+        end = t.char_end
+    return out.strip()
+
+
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a stranded "from A to B" / "between A and B" range clause onto ``rec``,
     extending ``consumed`` over the words it reads.
@@ -3354,7 +3364,7 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 if all(t.is_number for t in left) and all(t.is_number for t in right):
                     continue
 
-                right_text = " ".join(t.raw for t in right)
+                right_text = _as_written(right)
                 ends = _ends_a_range.set(True)
                 try:
                     got = extract_timespan(right_text, lang, anchor=anchor)
@@ -3367,7 +3377,7 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 # "from ten in the evening to seven in the morning"
                 opens, ends = (
                     any(_names_no_day(side, spec) for side in reading.read(
-                        " ".join(t.raw for t in words), lang, anchor, first=True,
+                        _as_written(words), lang, anchor, first=True,
                         endpoint=True) or ())
                     for words in (left, right))
                 if ends:
@@ -3379,8 +3389,8 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 u = got.span.start
                 if not any((u.hour, u.minute, u.second, u.microsecond)):
                     clause = extract_timespan(
-                        " ".join(t.raw for x, t in enumerate(tokens[i:right_end])
-                                 if (i + x) not in consumed),
+                        _as_written(t for x, t in enumerate(tokens[i:right_end])
+                                    if (i + x) not in consumed),
                         lang, anchor=anchor)
 
                 # R98: a second genuine date-range candidate claiming UNTIL for the same rule ("every day from june to
