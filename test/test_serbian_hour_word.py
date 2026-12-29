@@ -38,6 +38,8 @@ def _start(text, anchor=ANCHOR):
     ("sutra u 21 čas", _at(2, 21)),
     ("u 9 časova ujutru", _at(2, 9)),
     ("sutra 8 časova", _at(2, 8)),
+    ("sutra 8 časova ujutru", _at(2, 8)),
+    ("petak, 20 časova, bioskop", _at(5, 20)),
     # a length
     ("za dva časa", _at(1, 16)),
     ("za 48 časova", _at(3, 14)),
@@ -134,6 +136,13 @@ def test_a_lesson_or_a_moment(text, start, script):
     ("u sredu 1. čas istorija", _at(3, 0)),
     ("3. čas srpski u sredu", _at(3, 0)),
     ("posle 5. časa u petak", _at(5, 0)),
+    # behind a day, with more words
+    ("sutra dva časa matematike", _at(2, 0)),
+    ("u petak dva časa klavira", _at(5, 0)),
+    ("danas dva časa klavira", _at(1, 0)),
+    ("sutra dva časa vožnje u 15", _at(2, 15)),
+    ("u sredu dva časa plivanja u 17", _at(3, 17)),
+    ("svaki petak dva časa u 18", _at(5, 18)),
     ("5. čas", None),
 ])
 def test_a_count_or_an_ordinal_is_no_clock(text, start, script):
@@ -146,6 +155,8 @@ def test_a_count_or_an_ordinal_is_no_clock(text, start, script):
     ("vežbam dva časa svaki dan", "FREQ=DAILY"),
     ("podseti me svaki dan da vežbam dva časa", "FREQ=DAILY"),
     ("svaki dan 8 časova", "FREQ=DAILY"),
+    ("svaki ponedeljak 3 časa fizike", "FREQ=WEEKLY;BYDAY=MO"),
+    ("svaki petak dva časa u 18", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18"),
 ])
 def test_a_count_gives_a_rule_no_hour(text, rule, script):
     assert extract_recurrence(script(text), "sr", ANCHOR)[0].to_string() == rule
@@ -166,12 +177,14 @@ COUNTS = pytest.mark.xfail(
     ("dva časa pre leta sutra", _at(2, 0)),
     ("dva časa posle ručka sutra", _at(2, 0)),
     ("podseti me 2 časa pre sastanka u petak", _at(5, 0)),
-    ("pre 2 časa sutra", _at(2, 0)),
-    ("posle 2 časa sutra", _at(2, 0)),
+    ("sutra pre 9 časova", _at(2, 0)),
+    ("posle 17 časova u petak", _at(5, 0)),
     ("za dva časa sutra", _at(2, 0)),
     ("rok je 24 časa od petka", _at(5, 0)),
     # behind a word that can also lead a clock
-    ("svaki petak dva časa u 18", _at(5, 18)),
+    ("zakaži sastanak od 2 časa u petak u 10", _at(5, 10)),
+    ("predavanje od dva časa u sredu u 12", _at(3, 12)),
+    ("sastanak sutra u 10 od dva časa", _at(2, 10)),
     ("kurs od 20 časova počinje u ponedeljak", _at(1, 0)),
     ("od drugog časa sutra", _at(2, 0)),
     # "sat" is a clock with no lead
