@@ -3749,6 +3749,24 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    # "between 6:30 and 7:15 pm": the start with minutes takes the "pm" too,
+    # when it then comes before the end.  "between 11:30 and 1:15 pm" does not.
+    if left[2] == right[2] == "clock" and left[0].start.minute \
+            and left[0].start.hour <= 12 and not left[1] \
+            and not left_tok[0].text.startswith("0") \
+            and not any(t.text in spec.meridiems for t in left_tok) \
+            and not _names_day(left_tok, spec):
+        merid = _borrowable_meridiem(right_tok, spec) \
+            or _meridiem_of_hour(right_tok, spec)
+        lent = endpoint((*left_tok, replace(
+            merid, index=-1 - len(left_tok), char_start=None,
+            char_end=None))) if merid is not None else None
+        if lent is not None and lent[2] == "clock" \
+                and lent[0].start.minute == left[0].start.minute \
+                and lent[0].start.hour != left[0].start.hour \
+                and (lent[0].start.hour, lent[0].start.minute) \
+                < (right[0].start.hour, right[0].start.minute):
+            left = lent[:4] + left[4:]
     # "monday to friday in july" is the days of July, not this Monday to the
     # end of July: the month behind the second weekday holds both
     if (left[2] == "weekday" and len(left[5]) == 1
