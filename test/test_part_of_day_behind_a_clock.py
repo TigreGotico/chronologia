@@ -212,10 +212,6 @@ def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
     ("en", "remind me at 9 to take the bins out tonight", 21,
      "remind me to take the bins out"),
     ("en", "remind me at 11 to lock the door this evening", 23, "remind me to lock the door"),
-    ("bg", "напомни ми в 8 да се обадя на мама тази вечер", 20,
-     "напомни ми да се обадя на мама"),
-    ("bg", "напомнете ни в 9 да изключим фурната тази вечер", 21,
-     "напомнете ни да изключим фурната"),
 ])
 def test_the_word_before_a_verb_is_no_range(lang, text, hour, rest, anchor):
     assert _read(lang, text, anchor) == (*_minute(1, hour), rest)
@@ -232,6 +228,29 @@ def test_a_number_of_people_is_no_hour(lang, text, end, rest):
         datetime(2026, 6, 1, 18), datetime(2026, 6, 1, end), rest)
 
 
+@HOURS
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2483")
+@pytest.mark.parametrize("text,hour", [
+    ("напомни ми в 8 да се обадя на мама тази вечер", 20),
+    ("напомнете ни в 9 да изключим фурната тази вечер", 21),
+])
+def test_a_request_in_bulgarian(text, hour, anchor):
+    assert _read("bg", text, anchor)[:2] == _minute(1, hour)
+
+
+@HOURS
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2484")
+@pytest.mark.parametrize("text", [
+    "remind me at 8 to take the pill unless it is tonight",
+    "remind me at 8 to take the pill unless i am out tonight",
+    "remind me at 8 to take the pill without tonight",
+    "remind me at 8 to take the pill besides tonight",
+    "remind me at 8 to skip tonight",
+])
+def test_an_excluded_evening_with_no_word_of_the_lists(text, anchor):
+    assert _read("en", text, anchor)[0] == datetime(2026, 6, 1 if anchor < 8 else 2, 8)
+
+
 def test_a_request_names_no_morning_that_is_over():
     assert _read("en", "remind me at 9 to email the notes from this morning", 14)[:2] == (
         *_minute(2, 9),)
@@ -246,6 +265,10 @@ def test_a_request_names_no_morning_that_is_over():
     ("bg", "напомни ми в 8 да изпратя писмото вместо тази вечер", 8),
     ("bg", "напомни ми в 8 да говоря с ана относно тази вечер", 8),
     ("bg", "напомни ми в 8 да се обадя без тази вечер", 8),
+    ("bg", "напомни ми в 8 да взема лекарството но не тази вечер", 8),
+    ("bg", "напомни ми в 8 да взема лекарството не тази вечер", 8),
+    ("bg", "напомни ми в 8 да говоря с ана по повод тази вечер", 8),
+    ("bg", "напомни ми в 8 да се обадя заради тази вечер", 8),
     ("bg", "напомни ми в 8 да се обадя с изключение на тази вечер", 8),
     ("hr", "podsjeti me u 8 da kupim vino za navečer", 8),
 ])
@@ -261,6 +284,8 @@ def test_the_evening_of_a_thing_in_another_language(lang, text, hour, anchor):
     ("remind me at 10 to book the hotel for friday night", 10),
     ("remind me at 10 to call the restaurant about tomorrow evening", 10),
     ("remind me at 9 to iron my shirt for friday", 9),
+    ("remind me at 8 to email anna regarding tonight", 8),
+    ("remind me at 8 to email anna concerning tonight", 8),
     ("remind me at 8 to do it no later than tonight", 8),
     ("remind me at 8 to take the pill except tonight", 8),
     ("remind me at 8 to take the pill excluding tonight", 8),

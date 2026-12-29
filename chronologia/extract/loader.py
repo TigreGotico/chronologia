@@ -119,7 +119,6 @@ _EXACT = {
     "clause_place_lead": (("place_leads", _SET),),
     "clause_place_phrase": (("place_phrases", _SET),),
     "clause_request": (("requests", _SET),),
-    "clause_request_opener": (("request_openers", _SET),),
     "clause_determiner": (("determiners", _SET),),
     "clause_request_topic": (("request_topics", _SET),),
     "clause_counted_meridiem": (("counted_meridiems", _SET),),

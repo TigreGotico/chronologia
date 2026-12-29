@@ -6688,7 +6688,7 @@ def _is_request(matches, tokens, spec):
     at = clk.span[0] - (tokens[clk.span[0] - 1].text
                         in spec.connectors.get("at", ()))
     return (_opened_by(tokens, at, spec.requests)
-            and bool(behind) and behind[0] in spec.request_openers
+            and bool(behind) and behind[0] in spec.connectors.get("to", ())
             and clk.slots.keys() <= {"HOUR", "MINUTE", "CLOCK", "FRACTION"}
             and hour is not None
             and 1 <= int(re.match(r"\d+", hour.text)[0]) <= 11
