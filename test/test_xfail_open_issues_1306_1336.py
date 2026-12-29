@@ -138,8 +138,6 @@ def test_meridiem_after_abbreviated_hour_word(lang, text, start):
 
 # (lang, text, byhour, byminute)
 CLOCK_RANGES = rows(1315, [
-    ("pt", "todas as segundas das 9 às 17", (9,), ()),
-    ("gl", "cada luns das 9 ás 17", (9,), ()),
     ("es", "todos los lunes a las 9 a 17", (9,), ()),
     ("en", "every monday at 9 to 5", (9,), ()),
     ("en", "every monday 9 to 5", (9,), ()),
@@ -148,6 +146,8 @@ CLOCK_RANGES = rows(1315, [
 
 @pytest.mark.parametrize("lang,text,byhour,byminute", [
     ("es", "cada lunes de 9 a 17 horas", (9,), ()),
+    ("pt", "todas as segundas das 9 às 17", (9,), ()),
+    ("gl", "cada luns das 9 ás 17", (9,), ()),
     *CLOCK_RANGES,
 ])
 def test_clock_range_in_a_recurrence(lang, text, byhour, byminute):

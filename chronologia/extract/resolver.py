@@ -14,7 +14,7 @@ from typing import Optional
 
 from numtag import Reason as NumberReason
 
-from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
+from chronologia.astrodate import (AstroDate, DateSpan,
                                    _days_in_month, civil_add, is_leap_year)
 from chronologia.extract.impossible import (bad_day, decline, no_such, ordinal,
                                           ordinal_cap, recorded, scope_name)
@@ -350,8 +350,7 @@ def _daypart_band(day: AstroDate, name: str,
     day)."""
     if after_evening and daypart_lookup(name).follows_evening:
         day = civil_add(day, days=1)
-    band = daypart_span(AstroDate(day.year, day.month, day.day), name)
-    return DateSpan(band.start, band.end, BASIS_RECONSTRUCTED)
+    return daypart_span(AstroDate(day.year, day.month, day.day), name)
 
 
 def compose_date_daypart(date_res: Resolution, daypart_res: Resolution,
