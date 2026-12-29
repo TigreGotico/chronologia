@@ -1,6 +1,7 @@
 # Plurals of the words of the calendar and the day, where no other file lists
 # them: in "one of the mondays" the number counts days and no things.  Each one is
 # quoted from Wiktionary (https://en.wiktionary.org/wiki/<word>).
+# "see" names the page of the singular that holds the quote.
 # "maarten" is left out: it is also a name.
 # maandagen: plural of maandag
 # dinsdagen: plural of dinsdag

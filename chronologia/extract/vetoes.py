@@ -308,13 +308,32 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
 
 def _could_be_its_day(tokens, consumed, i, j, text, spec) -> bool:
     """Whether the number ``i`` and its "of" ``j`` could be the day of the date
-    in ``consumed``: they stand beside the date ("5 of septemer 2005"), or the
-    number is a day of the month in digits ("5 of septemer we meet at 9 am"),
-    and what follows is no group ("in 2005 one of the schools closed")."""
+    in ``consumed``: they stand beside the date ("5 of septemer 2005") or are
+    written as a day ("the fifth of septemer we meet at 9 am"), and what
+    follows is no group ("in 2005 one of the schools closed")."""
     return ((_stands_beside(tokens, consumed, i, j, spec)
-             or text[tokens[i].char_start].isdigit()
-             and 1 <= tokens[i].value <= 31)
+             or _is_written_as_day(tokens, i, j, text, spec))
             and not _is_group(tokens, consumed, i, j, spec))
+
+
+def _is_written_as_day(tokens, i, j, text, spec) -> bool:
+    """Whether the number ``i`` with its "of" ``j`` is a day of the month in its
+    form alone: a month follows, or it is at most 31 and in digits, an ordinal,
+    before a unit ("cinco de cada mes"), or behind an article or a word for the
+    day ("el cinco de", "dia cinco de")."""
+    follow = [t.text for t in tokens[j + 1:j + 3]]
+    if any(word in spec.months for word in follow):
+        return True
+    if not 1 <= tokens[i].value <= 31:
+        return False
+    if (text[tokens[i].char_start].isdigit() or tokens[i].ordinal
+            or any(word in spec.units or word in spec.singular_units
+                   for word in follow)):
+        return True
+    before = tokens[i - 1].text if i else ""
+    return tokens[i].value > 1 and (
+        before in spec.connectors.get("article", ())
+        or before in spec.units or before in spec.singular_units)
 
 
 def _stands_beside(tokens, consumed, i, j, spec) -> bool:

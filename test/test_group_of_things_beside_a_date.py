@@ -57,6 +57,15 @@ KEPT = [
     ("en", "all four of my grandparents died in 2013",
      (datetime(2013, 1, 1), datetime(2014, 1, 1)),
      "all four of my grandparents died"),
+    # an ordinal and "of the" open a group too
+    ("en", "the second of the meetings took place in 2005", Y2005,
+     "the second of the meetings took place"),
+    ("pt", "o primeiro dos concertos foi em 2005", Y2005,
+     "o primeiro dos concertos foi"),
+    ("es", "el primero de los conciertos fue en 2005", Y2005,
+     "el primero de los conciertos fue"),
+    ("fr", "cinq de mes amis sont partis en 2005", Y2005,
+     "cinq de mes amis sont partis"),
     # a date before a plural that is no word of the calendar
     ("pt", "Em 2005, uma das quintas ardeu", Y2005, "uma das quintas ardeu"),
     ("en", "In 2005, one of the marches was banned", Y2005,
@@ -130,6 +139,33 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("pt", "5 de septimbro temos reunião em 2005"),
     ("es", "a las 9 de la mañana hay reunión 5 de septimbre"),
     ("sv", "5 av septemer ses vi 2005"), ("eo", "je la 9a, 5 de septemro"),
+    # a day in words, away from the date: an ordinal
+    ("en", "remind me on the fifth of every month to pay the rent at 9 am"),
+    ("en", "remind me on the thirtieth of february to call mum at 9 am"),
+    ("en", "set an alarm for the thirty first of september and wake me at 7 am"),
+    ("en", "at 9 am we meet on the fifth of septmber"),
+    ("en", "the fifth of septmber we have a meeting at 9 am"),
+    ("nl", "herinner me op de vijfde van elke maand de huur te betalen om 9 uur"),
+    ("nl", "herinner me op de vijfde van septemer de huur te betalen om 9 uur"),
+    ("nl", "op de dertigste van februari hebben we vergadering om 9 uur"),
+    ("pt", "lembra-me no primeiro de cada mês de pagar a renda às 9 da manhã"),
+    ("pt", "no primeiro do mês tenho de ligar ao banco às 9 da manhã"),
+    ("pt", "no primeiro de septimbro temos reunião às 9 da manhã"),
+    ("es", "recuérdame el primero de septimbre pagar el alquiler a las 9 de la mañana"),
+    ("fr", "le premier de septenbre nous avons réunion à 9 heures"),
+    ("it", "il primo di setembre abbiamo riunione alle 9 di mattina"),
+    # ... and a cardinal
+    ("es", "recuérdame el cinco de cada mes pagar el alquiler a las 9 de la mañana"),
+    ("es", "el treinta y uno de abril tenemos reunión a las 20 horas"),
+    ("es", "el cinco de septimbre tenemos reunión a las 9 de la mañana"),
+    ("pt", "trinta e um de abril temos reunião às 20 horas"),
+    ("pt", "às 9 da manhã temos reunião no dia cinco de septimbro"),
+    ("fr", "rappelle-moi le cinq de chaque mois de payer le loyer à 9 heures"),
+    ("fr", "le cinq de septenbre nous avons réunion à 9 heures"),
+    ("it", "ricordami il cinque di ogni mese di pagare l'affitto alle 9 di mattina"),
+    ("it", "il cinque di setembre abbiamo riunione alle 9 di mattina"),
+    ("ca", "el cinc de cada mes tenim reunió a les 9 del matí"),
+    ("gl", "o cinco de setenbro temos reunión ás 9 da mañá"),
 ])
 def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
@@ -143,11 +179,14 @@ def test_a_number_that_could_be_the_day_refuses_the_date(lang, text, anchor):
     ("de", "Amédée baute 2005 eines der ersten dampfgetriebenen Automobile"),
     ("en", "15 of the 31 children that were arrested in 2005 are free"),
     ("pt", "em 2005 a cidade tinha 5 de suas escolas"),
+    ("en", "the first of my books came out in 2005"),
+    ("pt", "o primeiro de muitos prémios chegou em 2005"),
 ])
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="#2485: a group beside the date with a number in it, "
                           "or with no \"of the\" before a plural, or a day of "
-                          "the month in digits that counts things")
+                          "the month in digits, or an ordinal, that counts "
+                          "things")
 def test_a_group_with_no_plural_of_the(lang, text, anchor):
     got = extract_timespan(text, lang, anchor)
     assert got is not None
@@ -158,5 +197,7 @@ def test_a_group_with_no_plural_of_the(lang, text, anchor):
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="#2485: \"der\" is also a singular article, so a "
                           "misspelt month behind it looks like a group")
-def test_a_misspelt_month_behind_a_german_article(anchor):
-    assert extract_timespan("5 der Septemer 2005", "de", anchor) is None
+@pytest.mark.parametrize("text", [
+    "5 der Septemer 2005", "am fünften der Septemer treffen wir uns um 9 Uhr"])
+def test_a_misspelt_month_behind_a_german_article(text, anchor):
+    assert extract_timespan(text, "de", anchor) is None
