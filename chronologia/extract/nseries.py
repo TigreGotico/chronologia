@@ -1511,7 +1511,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             t for t in written[bisect_left(begins, cs):bisect_left(begins, ce)]
             if t.char_end <= ce)
         got = _extract_range(text, words, engine, anchor)
-        if got is None or not all(_is_sub_day(b.span) for b in got[3:5]) \
+        if got is None or got[3] is None \
+                or not all(_is_sub_day(b.span) for b in got[3:5]) \
                 or got[2][0] > hour.char_start:
             continue
         first, last = got[2]
