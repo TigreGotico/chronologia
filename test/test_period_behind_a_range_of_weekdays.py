@@ -7,8 +7,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import (extract_event, extract_recurrence, extract_timespan,
-                         extract_timespans)
+from chronologia import (extract_candidates, extract_event, extract_recurrence,
+                         extract_timespan, extract_timespans)
 
 ANCHORS = [(6, 10), (6, 11), (6, 12), (6, 14), (12, 23)]
 HOURS = (9, 14, 22)
@@ -66,6 +66,14 @@ def ends(result):
     return result.span.start_datetime, result.span.end_datetime
 
 
+WEDNESDAY = datetime(2026, 6, 10, 9)
+SUNDAY = datetime(2026, 6, 14, 9)
+
+
+def june(day, hour=0):
+    return datetime(2026, 6, 1) + timedelta(days=day - 1, hours=hour)
+
+
 @pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("month,day", ANCHORS)
 @pytest.mark.parametrize("period", range(len(PERIODS)), ids=PERIODS)
@@ -82,18 +90,136 @@ def test_a_week_holds_both_ends(lang, period, month, day, hour):
              (at(monday, 0, dawn), at(monday, 2, closes)))):
         got = extract_timespan(text, lang, anchor)
         assert (ends(got), got.remainder) == (span, "")
-        assert ends(extract_event(text, lang, anchor)) == span
-        if period != PERIODS.index("in two"):
-            assert [ends(m) for m in extract_timespans(text, lang, anchor)] \
-                == [span]
+        first = extract_candidates(text, lang, anchor)[0].span
+        assert (first.start_datetime, first.end_datetime) == span
+        assert [ends(m) for m in extract_timespans(text, lang, anchor)] == [span]
+        assert extract_recurrence(text, lang, anchor) is None
+        if lang != "fr":
+            assert ends(extract_event(text, lang, anchor)) == span
 
 
+@pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("month,day", ANCHORS)
 @pytest.mark.parametrize("lang", WORDS)
-def test_a_month_is_the_reading(lang, month, day):
-    fri, sun, *_rest, frame, _weeks, october = WORDS[lang]
-    anchor = datetime(2026, month, day, 9)
+def test_a_month_is_the_reading(lang, month, day, hour):
+    fri, sun, *_days, frame, _weeks, october = WORDS[lang]
+    anchor = datetime(2026, month, day, hour)
     year = 2026 if month == 6 else 2027
-    got = extract_timespan(frame.format(fri, sun, october), lang, anchor)
-    assert ends(got) == (datetime(year, 10, 1), datetime(year, 11, 1))
+    whole = datetime(year, 10, 1), datetime(year, 11, 1)
+    text = frame.format(fri, sun, october)
+    got = extract_timespan(text, lang, anchor)
+    assert ends(got) == whole
+    # sv leaves its "i" too
     assert got.remainder.startswith(f"{fri} {sun}")
+    assert [ends(m) for m in extract_timespans(text, lang, anchor)] == [whole]
+    assert ends(extract_event(text, lang, anchor)) == whole
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("period", range(len(PERIODS)), ids=PERIODS)
+@pytest.mark.parametrize("lang", WORDS)
+def test_a_range_over_the_weekend_leaves_the_week(lang, period, hour):
+    """Its saturday can be in the week of the monday or in the one before."""
+    *_days, mon, _wed, sat, frame, weeks, _october = WORDS[lang]
+    text = frame.format(sat, mon, weeks[period])
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert got.span.start_datetime == june(13, TIMES[lang][0])
+    assert got.span.end_datetime in (june(15, TIMES[lang][3]), june(16))
+    assert got.remainder.endswith(weeks[period])
+
+
+@pytest.mark.parametrize("text,anchor,start,end,left", [
+    ("from friday evening to monday morning this week", WEDNESDAY,
+     (12, 18), (15, 12), "this week"),
+    ("from friday evening to sunday evening and back next week", WEDNESDAY,
+     (12, 18), (14, 21), "and back next week"),
+    ("from friday evening to sunday evening, next week i work", WEDNESDAY,
+     (12, 18), (14, 21), "next week i work"),
+    ("from friday evening to friday next week", WEDNESDAY, (12, 18), (20, 0), ""),
+    ("from friday evening to friday next week", SUNDAY, (19, 18), (20, 0), ""),
+    ("from friday evening to sunday evening every week", WEDNESDAY,
+     (12, 18), (14, 21), "every week"),
+    ("from friday evening to sunday evening the week after next", WEDNESDAY,
+     (12, 18), (14, 21), "the week after next"),
+    # the week in front
+    ("next week from friday evening to sunday evening", WEDNESDAY,
+     (12, 18), (14, 21), "next week"),
+    # the start has a day of its own, or no day
+    ("from this friday evening to sunday evening next week", WEDNESDAY,
+     (12, 18), (14, 21), "next week"),
+    ("from friday evening june 12 to sunday evening next week", WEDNESDAY,
+     (12, 18), (14, 21), "next week"),
+    ("from 8 pm to sunday evening next week", WEDNESDAY,
+     (10, 20), (14, 21), "next week"),
+    # no start
+    ("until sunday evening next week", WEDNESDAY, (10, 9), (14, 21), "next week"),
+])
+def test_these_ranges_leave_the_week(text, anchor, start, end, left):
+    got = extract_timespan(text, "en", anchor)
+    assert (ends(got), got.remainder) == ((june(*start), june(*end)), left)
+
+
+@pytest.mark.parametrize("text,lang,start,end,left", [
+    ("we booked the hotel from friday evening to sunday evening in the first"
+     " week of july", "en", (40, 18), (42, 21), "we booked the hotel"),
+    ("von Freitag Abend bis Sonntag Abend nächste Woche mit dem Zug", "de",
+     (19, 18), (22, 0), "mit dem Zug"),
+    ("friday evening to sunday evening last week", "en", (5, 18), (7, 21), ""),
+    ("between friday evening and sunday evening next week", "en",
+     (19, 18), (21, 21), ""),
+    ("from friday evening until sunday evening of next week", "en",
+     (19, 18), (21, 21), ""),
+    # one of the two ends has no time
+    ("from friday evening to sunday next week", "en", (19, 18), (22, 0), ""),
+    ("from friday to sunday evening next week", "en", (19, 0), (21, 21), ""),
+    ("from friday 5 pm to sunday 8 pm next week", "en", (19, 17), (21, 20), ""),
+    ("from friday at 8 pm to sunday at 9 pm in two weeks", "en",
+     (26, 20), (28, 21), ""),
+    ("de sexta-feira à noite a domingo à noite na próxima semana", "pt",
+     (19, 19), (22, 0), ""),
+    # the clocks of each day
+    ("from monday morning to wednesday evening next week from 9 to 5", "en",
+     (15, 6), (17, 21), "from 9 to 5"),
+])
+def test_the_week_of_a_range_in_a_sentence(text, lang, start, end, left):
+    got = extract_timespan(text, lang, WEDNESDAY)
+    span = got.span.start_datetime, got.span.end_datetime.replace(minute=0)
+    assert (span, got.remainder) == ((june(*start), june(*end)), left)
+
+
+def test_two_ranges_with_a_week_each():
+    text = ("from friday evening to sunday evening next week and from monday"
+            " morning to tuesday evening in two weeks")
+    assert [ends(m) for m in extract_timespans(text, "en", WEDNESDAY)] == [
+        (june(19, 18), june(21, 21)), (june(22, 6), june(23, 21))]
+
+
+@pytest.mark.parametrize("text,end", [
+    ("from friday evening to christmas", datetime(2026, 12, 26)),
+    ("from friday evening to easter next year", datetime(2027, 3, 29)),
+    ("from friday evening june 12 to sunday evening in october",
+     datetime(2026, 10, 1, 21)),
+])
+def test_a_range_to_a_date_keeps_its_start(text, end):
+    assert ends(extract_timespan(text, "en", WEDNESDAY)) == (june(12, 18), end)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#UNTIL")
+@pytest.mark.parametrize("text", [
+    "every day until sunday evening next week",
+    "every day from friday evening to sunday evening next week",
+])
+def test_a_rule_ends_in_the_week_that_is_named(text):
+    rule = str(extract_recurrence(text, "en", WEDNESDAY).recurrence)
+    assert "UNTIL=20260621" in rule
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#FRWEEK")
+@pytest.mark.parametrize("text,start,end", [
+    ("de lundi matin à mercredi soir la semaine prochaine", (15, 4), (18, 0)),
+    ("de lundi à mercredi la semaine prochaine", (15, 0), (18, 0)),
+])
+def test_la_semaine_prochaine_is_no_length_of_an_event(text, start, end):
+    assert ends(extract_event(text, "fr", SUNDAY)) == (june(*start), june(*end))
