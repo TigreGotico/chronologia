@@ -6627,6 +6627,10 @@ def _is_place_phrase(tokens, start, end, spec):
     glue = {w for k in ("on", "at", "in", "of")
             for w in spec.connectors.get(k, ()) if w in spec.place_leads}
     glue |= spec.connectors.get("article", frozenset()) - of
+    # es "en vez de la noche", pt "com exceção desta noite"
+    if tokens[end].text in (of | spec.connectors.get(
+            "rel_preposed", frozenset())) - spec.place_leads:
+        return False
     if tokens[start - 1].text in spec.place_leads:
         start -= 1  # it "alle 7 al bar": the clock holds the "al"
     leads = [w.split() for w in sorted(spec.place_leads, key=len, reverse=True)]
@@ -6681,6 +6685,10 @@ def _is_request(matches, tokens, spec):
             and hour is not None
             and 1 <= int(re.match(r"\d+", hour.text)[0]) <= 11
             and _is_part_of_today(dp, spec)
+            # "to finish the report by this evening"
+            and not _opened_by(tokens, dp.span[0], {
+                w for k in ("by", "until", "before", "from")
+                for w in spec.connectors.get(k, ())})
             and _daypart_pm_side(spec.dayparts[dp.slots["DAYPART"].text])
             and (dp.span[1] == len(tokens) or tokens[dp.span[1]].break_before)
             and _closes_clause_of(tokens, clk.span[1], *dp.span, spec,

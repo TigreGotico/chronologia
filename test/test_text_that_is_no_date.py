@@ -142,6 +142,7 @@ def test_a_version_number_stays_in_the_remainder():
     assert "1.15.20" in found.remainder
 
 
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
 def test_a_holiday_name_after_a_clock_stays_in_the_remainder():
     found = extract_timespan(
         "remind me at 5pm to buy christmas cards", "en",

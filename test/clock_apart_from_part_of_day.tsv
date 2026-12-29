@@ -485,3 +485,81 @@ en	09:00	next	call me at 9 in case tonight fails
 en	08:00	next	at 8 at the park hotel in york tonight
 ru	09:00	next	в 9 с билетами на пятницу вечером
 uk	09:00	next	о 9 з квитками на п'ятницю ввечері
+en	08:00	next	we eat at 8 outside not tonight
+en	08:00	next	we eat at 8 inside not tonight
+en	08:00	next	we train at 8 outside except tonight
+en	07:00	next	we train at 7 outside but tonight
+en	08:00	next	we meet at 8 outside or tonight
+en	08:00	next	we meet at 8 outside and tonight
+en	08:00	next	every day at 8 in the park in the evening
+en	09:00	next	at 9 at home. tonight we sleep
+en	09:00	next	at 9 at home tonight we sleep
+en	07:00	next	i wake at 7 and at the gym tonight
+en	09:00	-	the train at 9 in friday evening traffic
+en	10:00	next	remind me at 10 to see who is playing tonight
+en	09:00	next	remind me at 9 to ask who is coming tonight
+en	09:00	next	remind me at 9 to find out where we eat tonight
+fr	09:00	next	à 9 heures à part ce soir
+fr	08:00	next	on mange à 8 heures à part ce soir
+fr	09:00	next	on part à 9 heures au lieu de ce soir
+fr	09:00	next	à 9 heures à la place de ce soir
+fr	09:00	next	à 9 heures dans l'attente de ce soir
+it	09:00	next	ci vediamo alle 9 a parte stasera
+it	08:00	next	si mangia alle 8 a parte venerdì sera
+it	08:00	next	alle 8 a partire da stasera
+it	09:00	next	chiamami alle 9 in vista di venerdì sera
+it	09:00	next	alle 9 in tempo per stasera
+pt	09:00	next	às 9 em vez desta noite
+pt	09:00	next	às 9 em lugar desta noite
+pt	09:00	next	às 9 em preparação desta noite
+pt	09:00	next	às 9 na véspera desta noite
+pt	09:00	next	às 9 no lugar desta noite
+pt	09:00	next	às 9 com exceção desta noite
+es	08:00	next	a las 8 con vistas a esta noche
+es	08:00	next	a las 8 en cuanto a esta noche
+es	09:00	next	a las 9 en camino a esta noche
+de	09:00	next	um 9 in bezug auf heute abend
+de	09:00	next	um 9 im hinblick auf heute abend
+de	09:00	next	um 9 bei anna vor heute abend
+de	09:00	next	um 9 mit anna nicht heute abend
+nl	09:00	next	om 9 uur met uitzondering van vanavond
+sv	09:00	next	klockan 9 med undantag för ikväll
+en	08:00	next	we eat at 8 outside except friday evening
+en	08:00	next	we eat at 8 inside except friday evening
+en	09:00	next	the class starts at 9 outside unless tonight
+en	09:00	next	we open at 9 inside before friday evening
+en	09:00	next	we open at 9 inside after friday evening
+pt	09:00	next	marca às 9 em vez desta noite
+pt	09:00	next	reunião às 9 em vez desta tarde
+pt	08:00	next	às 8 com exceção de sexta à noite
+pt	08:00	next	janta-se às 8 com exceção desta noite
+pt	08:00	next	às 8 no trabalho menos esta noite
+fr	08:00	next	le dîner est à 8 heures à part vendredi soir
+fr	09:00	next	on ouvre à 9 heures à part ce soir
+fr	09:00	next	on ouvre à 9 heures à partir de ce soir
+fr	09:00	next	on ouvre à 9 heures à compter de ce soir
+fr	08:00	next	on mange à 8 heures chez nous sauf ce soir
+fr	09:00	next	à 9 heures au lieu du soir
+it	09:00	next	apriamo alle 9 a parte stasera
+it	08:00	next	la cena è alle 8 a parte domani sera
+it	09:00	next	alle 9 a partire da venerdì sera
+it	09:00	next	alle 9 al posto della sera
+es	09:00	next	a las 9 en vez de la noche
+es	09:00	next	a las 9 en vez de la tarde
+es	09:00	next	a las 9 en lugar de la noche
+es	08:00	next	a las 8 en casa menos esta noche
+gl	09:00	next	ás 9 en vez da noite
+ca	09:00	next	a les 9 a part d'aquesta nit
+ca	09:00	next	a les 9 en comptes d'aquesta nit
+ca	09:00	next	a les 9 en lloc de la nit
+de	08:00	next	um 8 im dienst außer heute abend
+de	08:00	next	um 8 bei uns außer heute abend
+sv	08:00	next	klockan 8 hos oss utom ikväll
+da	08:00	next	klokken 8 hos os undtagen i aften
+pl	08:00	next	o 8 w pracy poza dziś wieczorem
+ru	09:00	next	в 9 на работе не сегодня вечером
+hr	09:00	next	u 9 na poslu ne navečer
+ro	09:00	next	la 9 în afară de vineri seara
+en	08:00	next	remind me at 8 to finish before tonight
+en	08:00	next	remind me at 8 to finish the report by this evening
+en	08:00	next	remind me at 8 to clean until this evening
