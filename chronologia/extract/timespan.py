@@ -41,8 +41,7 @@ from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
                                          _connector_span,
-                                         alarm_marker_span, ends_clock_minutes,
-                                         follows_place_noun,
+                                         alarm_marker_span, follows_place_noun,
                                          is_date_part, ranks_day,
                                          is_alarm_bare_range,
                                          joins_no_hours,
@@ -3163,6 +3162,28 @@ def _hour_24(sub, span, pieces):
         for t in sub if t.char_start in read)
 
 
+def _is_minute_count(side, spec, text):
+    """Whether the first number of ``side`` counts minutes and names no hour:
+    Kabyle "seg 5 ar 6 n ddqayeq" is from 5 to 6 minutes.
+
+    A later noun ends the clock ("ssetta u ɛecra n ddqayeq", 6:10) or counts
+    something else: "seg 9 ar 10 ur nesɛi ara ddqayeq" (from 9 to 10 we have
+    no minutes).
+    """
+    words = spec.connectors
+    nouns = words.get("minute_noun", frozenset())
+    if nouns.isdisjoint(t.text for t in side):
+        return False
+    side = _cardinals_folded(side, spec, text)
+    numbers = [i for i, t in enumerate(side) if t.is_number]
+    if not numbers:
+        return False
+    behind = side[numbers[0] + 1:]
+    if behind and behind[0].text in words.get("of", ()):
+        behind = behind[1:]
+    return bool(behind) and behind[0].text in nouns
+
+
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                          shared_day=None, names_date=None, past_midnight=None):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
@@ -3200,18 +3221,21 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # ("cook for 6 to 8 hours" -> 07:54) and stranded the unit in the
     # remainder.  A unit anywhere in either endpoint slice vetoes the clock
     # reading, so the phrase falls through to ``None`` and defers to
-    # :func:`extract_duration`.  A genuine clock range carries a duration unit
-    # only as the noun after its minutes: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
+    # :func:`extract_duration`.  A genuine clock range carries no duration unit
+    # ("6 to 8 pm", "from 9 to 5"), except an hour word (it "dalle ore 9") and
+    # the noun after its minutes (kab "ar lxemsa u ɛecra n ddqayeq", "to 5:10").
     # ru "с 10 до 12 дня" is 12:00, because "to 12 days" has "дней".
     units = ((set(spec.units) | set(spec.singular_units))
+             - spec.connectors.get("minute_noun", frozenset())
              - (set(spec.meridiems) if spec.counted_meridiems else set()))
     # The hour word before the number opens a clock: it "dalle ore 9".
     hours = spec.connectors.get("oclock", ())
     for side in (left_tok, right_tok):
         before_number = [*(t.is_number for t in side[1:]), False]
         if any(t.text in units and not (t.text in hours and counted)
-               and not ends_clock_minutes(side, i, spec)
-               for i, (t, counted) in enumerate(zip(side, before_number))):
+               for t, counted in zip(side, before_number)):
+            return None
+        if _is_minute_count(side, spec, text):
             return None
     # the number behind a day label ("el día 3") is a day, never an hour
     day_labels = spec.connectors.get("day_label", ())

@@ -614,7 +614,8 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             return False
         before = tokens[count_at - 1].text if count_at else None
         return (before in at_words and (count_at == 1 or before not in and_words)
-                or unit_at + 1 < n and tokens[unit_at + 1].text in day_parts)
+                or unit_at + 1 < n and tokens[unit_at + 1].text in day_parts
+                and not tokens[unit_at + 1].break_before)
 
     def _of_a_clock(fraction_at):
         # "a las cinco y cuarto, tres horas": the quarter belongs to the hour
