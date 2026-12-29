@@ -67,9 +67,9 @@ def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     fractions = locale_words(lang, "clock_fraction_", "marker_half",
                              "period_part_")
     decades = locale_words(lang, "decade_word_")
-    # The names of things in these files are no words of a date.
+    # The names of things and the "or" in these files are no words of a date.
     vocabulary = locale_words(lang, "") - locale_words(
-        lang, "marker_counted_", "marker_year_counted_noun")
+        lang, "marker_counted_", "marker_year_counted_noun", "marker_month_or")
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)
     toward = fractions | locale_words(lang, "marker_na.voc")

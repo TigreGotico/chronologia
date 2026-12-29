@@ -203,8 +203,16 @@ def test_the_object_of_a_german_reminder_stands_behind_the_hour(anchor, day, hou
     ("be", "заўтра ўрок для першых вучняў", "ўрок для першых вучняў"),
     ("pl", "jutro spotkanie dla drugich uczniów", "spotkanie dla drugich uczniów"),
     ("pl", "jutro spotkanie dla pierwszych gości", "spotkanie dla pierwszych gości"),
+    ("ru", "завтра купить первый или второй том", "купить первый или второй том"),
+    ("uk", "завтра купити перший або другий том", "купити перший або другий том"),
+    ("be", "заўтра прачытаць трэці ці чацвёрты раздзел",
+     "прачытаць трэці ці чацвёрты раздзел"),
+    ("pl", "jutro obejrzeć trzeci lub czwarty odcinek",
+     "obejrzeć trzeci lub czwarty odcinek"),
+    ("sl", "jutri kupiti prvi ali drugi zvezek", "kupiti prvi ali drugi zvezek"),
 ])
-def test_an_ordinal_before_a_listed_noun_stays_a_word(lang, text, title, anchor):
+def test_an_ordinal_before_a_listed_noun_or_an_or_stays_a_word(lang, text, title,
+                                                              anchor):
     assert extract_event(text, lang, anchor).summary == title
 
 
@@ -221,6 +229,23 @@ def test_a_complete_clock_before_a_listed_noun_stays(lang, text, hour, left,
     found = extract_timespan(text, lang, anchor)
     assert found.span.start.datetime() == datetime(2026, 6, 2, hour)
     assert found.remainder == left
+
+
+@pytest.mark.parametrize("anchor", ANCHORS)
+def test_an_ordinal_before_an_or_is_no_hour(anchor):
+    text, tomorrow = "позвонить завтра в третью или пятую школу", (
+        date(2026, 6, 2), date(2026, 6, 3))
+    left = "позвонить в третью или пятую школу"
+    got = extract_timespan(text, "ru", anchor)
+    assert (days(got.span), got.remainder) == (tomorrow, left)
+    assert [days(r.span) for r in extract_timespans(text, "ru", anchor)] == [tomorrow]
+    assert days(extract_candidates(text, "ru", anchor)[0].span) == tomorrow
+    event = extract_event(text, "ru", anchor)
+    assert (days(event.span), event.summary) == (tomorrow, left)
+    assert extract_recurrence(text, "ru", anchor) is None
+
+    for vague in ("в пятом или шестом часу", "в восьмом или девятом часу"):
+        assert extract_timespan(vague, "ru", anchor) is None
 
 
 @pytest.mark.parametrize("anchor", ANCHORS)
