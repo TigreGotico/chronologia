@@ -2044,37 +2044,38 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 and hour_24(right_tok, got[4]))
 
     def ends_in_evening(left_tok, right_tok, got):
-        """``got`` with its end moved into the evening that it starts in:
-        "tomorrow evening i am home until 7:30" ends at 19:30.  An hour before
-        the start stays on the next day ("until 2:30"), and so does an end
-        that names a day or its half ("until 9 on monday", "until 9 am") and
-        "tonight until 9" said at 22:00."""
+        """``got`` with its end moved into the afternoon or the evening that it
+        starts in: "this evening until 9:30" ends at 21:30.
+
+        Behind an evening only an end from 9 to 11 moves: "until 7:30" can also
+        end a night shift.  The next day stays when the end is before the start
+        ("this afternoon at 3 until 2:30"), when it is past ("this evening until 9:30"
+        said at 22:00), and when the end has more words than its clock, because
+        an unread one can name a day: "jusqu'à 9 heures le lendemain"."""
         start, end = got[3].span.start, got[4].span.start
-        if (not _crosses_midnight(got[0]) or not _is_sub_day(got[4].span)
+        parts = [name for t in folded(left_tok)
+                 if (name := spec.dayparts.get(t.text)) is not None
+                 and _daypart_pm_side(name) and not _hour_in_daypart(name, 1)]
+        in_afternoon = all(_hour_in_daypart(name, 15) for name in parts)
+        if (not parts or not _crosses_midnight(got[0])
                 or got[0].end - got[0].start >= timedelta(days=1)
-                or _day_word_behind.get()
-                or end.hour >= 12 or start.hour >= end.hour + 12
-                or hour_24(right_tok, got[4])
-                or not any(name is not None and _daypart_pm_side(name)
-                           and not _hour_in_daypart(name, 1)
-                           for name in (spec.dayparts.get(t.text)
-                                        for t in folded(left_tok)))):
+                or not _is_sub_day(got[4].span) or hour_24(right_tok, got[4])
+                or not (0 if in_afternoon else 9) <= end.hour < 12
+                or start.hour >= end.hour + 12 or _more_words_behind.get()):
             return got
         words = folded(right_tok)
         words = words[:next((i for i, t in enumerate(words) if i and t.break_before), len(words))]
+        clock = next((i for i in range(1, len(words) + 1)
+                      if (at := endpoint(words[:i])) and not at[1]
+                      and (at[0].start.hour, at[0].start.minute) == (end.hour, end.minute)), None)
+        if (clock is None
+                or words[clock:] and words[clock].text not in spec.connectors.get("and", ())):
+            return got
+        words = words[:clock]
         if (_names_day(words, spec)
                 or any(t.text in spec.meridiems or t.text in spec.dayparts
                        or t.text.startswith("0")
                        or spec.units.get(t.text) == "day" for t in words)):
-            return got
-        # the clock opens the end, and the words behind it name no holiday
-        clock = next((i for i in range(1, len(words) + 1)
-                      if (at := endpoint(words[:i])) and not at[1]
-                      and (at[0].start.hour, at[0].start.minute) == (end.hour, end.minute)), None)
-        if clock is None or any(t.text in spec.rel_markers for t in words[clock:]):
-            return got
-        behind = endpoint(words[clock:])
-        if behind and not _is_sub_day(behind[0]):
             return got
         span = DateSpan(got[0].start, got[0].end - timedelta(hours=12))
         now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
@@ -5936,9 +5937,10 @@ def _part_kind(part):
 #: each cluster from a slice that ends before it
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
-#: whether a word for "day" follows a range in its clause ("until 9 the day
-#: after"): ``extract_timespans`` reads the range from a slice that ends before it
-_day_word_behind: ContextVar[bool] = ContextVar("day_word_behind", default=False)
+#: whether a word that is no "and" follows a range in its clause ("bis 9 uhr
+#: am morgen"): ``extract_timespans`` reads the range from a slice that ends
+#: before it
+_more_words_behind: ContextVar[bool] = ContextVar("more_words_behind", default=False)
 
 
 def _closes_clause(tokens, i, spec) -> bool:

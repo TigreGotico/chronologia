@@ -41,7 +41,7 @@ from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
-                                          _day_word_behind,
+                                          _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
@@ -1399,17 +1399,15 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                 since_lo = _since_marker_before(a_lo, tokens, spec)
                 since_cs = None if since_lo is None \
                     else tokens[since_lo].char_start
-                clause_end = next((n for n in range(b_hi, len(tokens))
-                                   if tokens[n].break_before), len(tokens))
-                day_word = _day_word_behind.set(
-                    any(spec.units.get(t.text) == "day"
-                        for t in tokens[b_hi:clause_end]))
+                more_words = _more_words_behind.set(
+                    b_hi < len(tokens) and not tokens[b_hi].break_before
+                    and tokens[b_hi].text not in spec.connectors.get("and", ()))
                 try:
                     got = _extract_range(
                         text, _slice(cs if since_cs is None else since_cs, ce),
                         engine, anchor)
                 finally:
-                    _day_word_behind.reset(day_word)
+                    _more_words_behind.reset(more_words)
                 if got is not None and since_cs is not None:
                     part = text[since_cs:ce]
                     back = _extract_directional_range(
