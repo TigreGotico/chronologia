@@ -8,7 +8,8 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_candidates, extract_timespan, extract_timespans
+from chronologia import (extract_candidates, extract_event, extract_timespan,
+                         extract_timespans)
 
 ANCHOR = datetime(2026, 6, 1, 14)
 
@@ -82,3 +83,42 @@ def test_beside_another_day_the_day_is_read(lang, text, day):
 ])
 def test_an_end_of_a_range_or_a_number_leaves_it_unread(lang, text):
     assert _read(text, lang) is None
+
+
+@pytest.mark.parametrize("lang,text,hour,minute", [
+    ("hr", "utakmica 20 sati večeras", 20, 0),
+    ("hr", "utakmica večeras 20 sati", 20, 0),
+    ("hr", "osam sati večeras", 20, 0),
+    ("hr", "podsjeti me za dva sata da večeras nazovem mamu", 16, 0),
+    ("hr", "probudi me za 30 minuta večeras", 14, 30),
+    ("sr", "utakmica 20 sati večeras", 20, 0),
+    ("sr", "podseti me za sat vremena da večeras pozovem mamu", 15, 0),
+    ("bg", "мач 20 часа довечера", 20, 0),
+    ("bg", "довечера от 20 часа мач", 20, 0),
+    ("bg", "събуди ме след 30 минути довечера", 14, 30),
+])
+def test_an_event_keeps_its_clock(lang, text, hour, minute):
+    assert extract_event(text, lang, ANCHOR).span.start_datetime == datetime(
+        2026, 6, 1, hour, minute)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("hr", "sastanak u 21 sat večeras"),
+    ("hr", "sastanak večeras od 2 sata"),
+    ("sr", "za pola sata večeras"),
+    ("bg", "половин час довечера"),
+    ("hr", "film večeras dva sata"),
+])
+def test_an_event_with_a_length_leaves_it_unread(lang, text):
+    assert extract_event(text, lang, ANCHOR) is None
+
+
+@pytest.mark.parametrize("lang,text,summary", [
+    ("hr", "večeras koncert u parku", "koncert u parku"),
+    ("sr", "вечерас концерт", "концерт"),
+    ("bg", "довечера концерт", "концерт"),
+])
+def test_an_event_of_this_evening(lang, text, summary):
+    got = extract_event(text, lang, ANCHOR)
+    assert (got.span.start_datetime, got.summary) == (
+        datetime(2026, 6, 1, 18), summary)
