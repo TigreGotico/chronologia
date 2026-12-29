@@ -1,0 +1,185 @@
+text	lang	rule	minutes
+every morning from 7 to 9	en	BYHOUR=7	120
+every morning from 9 to 11	en	BYHOUR=9	120
+every morning from 9 to 5	en	BYHOUR=9	480
+every morning from 1 to 10	en	BYHOUR=1	540
+every morning from 5 to 7	en	BYHOUR=5	120
+every morning from 10 to 12	en	BYHOUR=10	120
+every morning from 11 to 1	en	BYHOUR=11	120
+every morning from 6 to 7	en	BYHOUR=6	60
+every morning from 4 to 6	en	BYHOUR=4	120
+every morning from 3 to 5	en	BYHOUR=3	120
+every morning from 7:30 to 8:15	en	BYHOUR=7;BYMINUTE=30	45
+every morning from 7:45 to 9	en	BYHOUR=7;BYMINUTE=45	75
+every morning from 0 to 6	en	BYHOUR=0	360
+every morning from 06:00 to 08:00	en	BYHOUR=6	120
+every morning from 9 to 14	en	BYHOUR=9	300
+every morning from 11 to 13	en	BYHOUR=11	120
+every morning from 2 to 3	en	BYHOUR=2	60
+every morning from 10 to 9	en	BYHOUR=10	660
+every morning from 24 to 6	en	BYHOUR=0	360
+every morning from 00:00 to 6:00	en	BYHOUR=0	360
+every afternoon from 2 to 4	en	BYHOUR=14	120
+every afternoon from 11 to 1	en	BYHOUR=11	120
+every afternoon from 12 to 3	en	BYHOUR=12	180
+every afternoon from 1 to 5	en	BYHOUR=13	240
+every afternoon from 4 to 7	en	BYHOUR=16	180
+every afternoon from 5 to 7	en	BYHOUR=17	120
+every afternoon from 6 to 8	en	BYHOUR=18	120
+every afternoon from 3 to 9	en	BYHOUR=15	360
+every afternoon from 14 to 16	en	BYHOUR=14	120
+every afternoon from 14:00 to 16:00	en	BYHOUR=14	120
+every afternoon from 1:30 to 3	en	BYHOUR=13;BYMINUTE=30	90
+every afternoon from 9 to 12	en	BYHOUR=9	180
+every afternoon from 7 to 9	en	BYHOUR=19	120
+every afternoon from 10 to 2	en	BYHOUR=10	240
+every afternoon from 12:30 to 1:30	en	BYHOUR=12;BYMINUTE=30	60
+every afternoon from 17 to 19	en	BYHOUR=17	120
+every afternoon from 18 to 20	en	BYHOUR=18	120
+every afternoon from 11:30 to 1:30	en	BYHOUR=11;BYMINUTE=30	120
+every evening from 7 to 9	en	BYHOUR=19	120
+every evening 7-9	en	BYHOUR=19	120
+every evening from 5 to 7	en	BYHOUR=17	120
+every evening 5-7	en	BYHOUR=17	120
+every evening from 4 to 6	en	BYHOUR=16	120
+every evening 4-6	en	BYHOUR=16	120
+every evening from 6 to 8	en	BYHOUR=18	120
+every evening 6-8	en	BYHOUR=18	120
+every evening from 10 to 2	en	BYHOUR=22	240
+every evening 10-2	en	BYHOUR=22	240
+every evening from 8 to 12	en	BYHOUR=20	240
+every evening 8-12	en	BYHOUR=20	240
+every evening from 11 to 1	en	BYHOUR=23	120
+every evening 11-1	en	BYHOUR=23	120
+every evening from 7:30 to 9	en	BYHOUR=19;BYMINUTE=30	90
+every evening 7:30-9	en	BYHOUR=19;BYMINUTE=30	90
+every evening from 19 to 21	en	BYHOUR=19	120
+every evening 19-21	en	BYHOUR=19	120
+every evening from 19:30 to 21:00	en	BYHOUR=19;BYMINUTE=30	90
+every evening 19:30-21:00	en	BYHOUR=19;BYMINUTE=30	90
+every evening from 8 to 21:00	en	BYHOUR=20	60
+every evening 8-21:00	en	BYHOUR=20	60
+every evening from 9 to 7	en	BYHOUR=21	600
+every evening 9-7	en	BYHOUR=21	600
+every evening from 5:30 to 7	en	BYHOUR=17;BYMINUTE=30	90
+every evening 5:30-7	en	BYHOUR=17;BYMINUTE=30	90
+every evening from 16 to 18	en	BYHOUR=16	120
+every evening 16-18	en	BYHOUR=16	120
+every evening from 23 to 1	en	BYHOUR=23	120
+every evening 23-1	en	BYHOUR=23	120
+every evening from 10 to 6	en	BYHOUR=22	480
+every evening 10-6	en	BYHOUR=22	480
+every night from 10 to 2	en	BYHOUR=22	240
+every night 10-2	en	BYHOUR=22	240
+every night from 11 to 6	en	BYHOUR=23	420
+every night 11-6	en	BYHOUR=23	420
+every night from 12 to 5	en	BYHOUR=0	300
+every night 12-5	en	BYHOUR=0	300
+every night from 1 to 5	en	BYHOUR=1	240
+every night 1-5	en	BYHOUR=1	240
+every night from 9 to 11	en	BYHOUR=21	120
+every night 9-11	en	BYHOUR=21	120
+every night from 10 to 6	en	BYHOUR=22	480
+every night 10-6	en	BYHOUR=22	480
+every night from 8 to 10	en	BYHOUR=20	120
+every night 8-10	en	BYHOUR=20	120
+every night from 7 to 9	en	BYHOUR=19	120
+every night 7-9	en	BYHOUR=19	120
+every night from 6 to 8	en	BYHOUR=18	120
+every night 6-8	en	BYHOUR=18	120
+every night from 22 to 6	en	BYHOUR=22	480
+every night 22-6	en	BYHOUR=22	480
+every night from 23:00 to 06:00	en	BYHOUR=23	420
+every night 23:00-06:00	en	BYHOUR=23	420
+every night from 22:30 to 6:30	en	BYHOUR=22;BYMINUTE=30	480
+every night 22:30-6:30	en	BYHOUR=22;BYMINUTE=30	480
+every night from 11:30 to 5:30	en	BYHOUR=23;BYMINUTE=30	360
+every night 11:30-5:30	en	BYHOUR=23;BYMINUTE=30	360
+every night from 5 to 7	en	BYHOUR=5	120
+every night 5-7	en	BYHOUR=5	120
+every night from 4 to 8	en	BYHOUR=4	240
+every night 4-8	en	BYHOUR=4	240
+every night from 3 to 11	en	BYHOUR=3	480
+every night 3-11	en	BYHOUR=3	480
+every night from 0 to 5	en	BYHOUR=0	300
+every night 0-5	en	BYHOUR=0	300
+every night from 00:00 to 05:00	en	BYHOUR=0	300
+every night 00:00-05:00	en	BYHOUR=0	300
+every night from 24 to 5	en	BYHOUR=0	300
+every night 24-5	en	BYHOUR=0	300
+every night from 21 to 23	en	BYHOUR=21	120
+every night 21-23	en	BYHOUR=21	120
+every night from 2 to 3	en	BYHOUR=2	60
+every night 2-3	en	BYHOUR=2	60
+every night between 11 and 6	en	BYHOUR=23	420
+every night 23:00 to 06:00	en	BYHOUR=23	420
+every evening between 7 and 9	en	BYHOUR=19	120
+every morning from 7 until 9	en	BYHOUR=7	120
+every morning from 7 till 9	en	BYHOUR=7	120
+every morning from 7 through 9	en	BYHOUR=7	120
+every morning from 7 o'clock to 9 o'clock	en	BYHOUR=7	120
+each morning from 7 to 9	en	BYHOUR=7	120
+every day from 7 to 9 in the evening	en	BYHOUR=19	120
+jeden Morgen von 7 bis 9 Uhr	de	BYHOUR=7	120
+jeden Morgen von 9 bis 17 Uhr	de	BYHOUR=9	480
+jeden Morgen zwischen 7 und 9	de	BYHOUR=7	120
+jeden Morgen 7-9 Uhr	de	BYHOUR=7	120
+jeden Abend 19-21 Uhr	de	BYHOUR=19	120
+jede Nacht von 23 bis 6 Uhr	de	BYHOUR=23	420
+jede Nacht von 11 bis 6	de	BYHOUR=23	420
+jeden Vormittag von 9 bis 11	de	BYHOUR=9	120
+elke avond van 7 tot 9	nl	BYHOUR=19	120
+elke nacht van 11 tot 6	nl	BYHOUR=23	420
+elke avond tussen 7 en 9	nl	BYHOUR=19	120
+tous les soirs de 7 à 9	fr	BYHOUR=19	120
+tous les soirs de 19 à 21	fr	BYHOUR=19	120
+tous les soirs de 19 h à 21 h	fr	BYHOUR=19	120
+tous les soirs entre 19h et 21h	fr	BYHOUR=19	120
+tous les soirs entre 7 et 9	fr	BYHOUR=19	120
+chaque soir de 7 à 9	fr	BYHOUR=19	120
+chaque matin de 7h30 à 9h	fr	BYHOUR=7;BYMINUTE=30	90
+chaque nuit de 23h à 6h	fr	BYHOUR=23	420
+toutes les nuits de 11 à 6	fr	BYHOUR=23	420
+tous les après-midi de 2 à 4	fr	BYHOUR=14	120
+tous les après-midi de 14h à 16h	fr	BYHOUR=14	120
+todas las tardes de 4 a 6	es	BYHOUR=16	120
+todas las tardes de 7 a 9	es	BYHOUR=19	120
+todas las noches de 11 a 6	es	BYHOUR=23	420
+todas las noches de las 11 a las 6	es	BYHOUR=23	420
+cada mañana de 7 a 9	es	BYHOUR=7	120
+todas las mañanas entre las 7 y las 9	es	BYHOUR=7	120
+todas las mañanas desde las 7 hasta las 9	es	BYHOUR=7	120
+todas as noites das 11 às 6	pt	BYHOUR=23	420
+todas as noites das 23h às 6h	pt	BYHOUR=23	420
+todas as tardes das 14h às 16h	pt	BYHOUR=14	120
+cada manhã das 7 às 9	pt	BYHOUR=7	120
+todas as manhãs das 7 até às 9	pt	BYHOUR=7	120
+todas as manhãs de 7 a 9	pt	BYHOUR=7	120
+todos os dias das 7 às 9 da noite	pt	BYHOUR=19	120
+todas as noites das 9 ás 11	gl	BYHOUR=21	120
+ogni sera dalle 7 alle 9	it	BYHOUR=19	120
+ogni sera dalle 19 alle 21	it	BYHOUR=19	120
+ogni sera tra le 7 e le 9	it	BYHOUR=19	120
+ogni notte dalle 11 alle 6	it	BYHOUR=23	420
+ogni pomeriggio dalle 2 alle 4	it	BYHOUR=14	120
+cada vespre de 7 a 9	ca	BYHOUR=19	120
+cada nit de 11 a 6	ca	BYHOUR=23	420
+cada tarda de 4 a 6	ca	BYHOUR=16	120
+totes les nits de les 11 a les 6	ca	BYHOUR=23	420
+varje kväll från 7 till 9	sv	BYHOUR=19	120
+varje kväll 19-21	sv	BYHOUR=19	120
+varje natt från 11 till 6	sv	BYHOUR=23	420
+varje eftermiddag mellan 2 och 4	sv	BYHOUR=14	120
+hver aften fra 7 til 9	da	BYHOUR=19	120
+hver nat fra 23 til 6	da	BYHOUR=23	420
+hver kveld fra 7 til 9	nb	BYHOUR=19	120
+hver natt fra 11 til 6	nb	BYHOUR=23	420
+každý večer od 7 do 9	cs	BYHOUR=19	120
+každé ráno od 7 do 9	sk	BYHOUR=7	120
+každý večer od 7 do 9	sk	BYHOUR=19	120
+каждый день с 7 до 9 вечера	ru	BYHOUR=19	120
+всяка сутрин от 7 до 9	bg	BYHOUR=7	120
+всяка вечер от 7 до 9	bg	BYHOUR=19	120
+her akşam 19:00-21:00	tr	BYHOUR=19	120
+every afternoon from 11:00 to 13:00	en	BYHOUR=11	120
+tous les après-midi de 11h à 13h	fr	BYHOUR=11	120

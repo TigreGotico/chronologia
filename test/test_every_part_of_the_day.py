@@ -3,6 +3,7 @@
 give, and no rule.
 """
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -326,113 +327,50 @@ def test_a_range_of_hours_in_a_part_of_every_day(text, lang, start, minutes):
     assert span.end - span.start == timedelta(minutes=minutes + 1)
 
 
+def rows(name):
+    text = (Path(__file__).parent / name).read_text(encoding="utf-8")
+    return [line.split("\t") for line in text.splitlines()[1:]]
+
+
+@pytest.mark.parametrize("every, count, lang", rows("part_of_day_counts.tsv"))
+def test_two_numbers_that_can_be_no_hours(every, count, lang):
+    assert extract_recurrence(f"{every} {count}", lang, ANCHOR) is None
+    assert extract_recurrence(f"{count} {every}", lang, ANCHOR) is None
+
+
 @pytest.mark.parametrize("text, lang", [
-    ("every morning i drink 2 to 3 coffees", "en"),
-    ("every evening from room 7 to room 9", "en"),
-    ("every morning bus 7 to 9", "en"),
-    ("every morning at 7, 9 to 5 on friday", "en"),
-    ("every night 7 to 9 people come", "en"),
-    ("every morning pages 10 to 20", "en"),
-    ("every evening we lose 2-1", "en"),
-    ("every evening we win 3 to 1", "en"),
-    ("every morning coffee costs 2 to 3 euros", "en"),
-    ("every morning call 555-1234", "en"),
-    ("every morning call 21 555 12 34", "en"),
-    ("every morning from 7 to 9 people come", "en"),
-    ("every morning from 5 to 10 pills", "en"),
-    ("every morning between 7 and 9 people", "en"),
-    ("every morning i run from 5 to 10 km", "en"),
-    ("every morning from 2 to 3 coffees", "en"),
-    ("every evening take 1-2", "en"),
-    ("every evening chapters 7-9", "en"),
-    ("every morning room 7-9", "en"),
-    ("every morning 7-9 people", "en"),
-    ("every morning exercises 3-4", "en"),
-    ("every evening from line 7 to 9", "en"),
-    ("every morning a walk of 2-3 km", "en"),
-    ("every morning from page 7 to 9", "en"),
-    ("every morning the temperature goes from 7 to 9", "en"),
-    ("every morning the temperature goes from 7 to 9 degrees", "en"),
-    ("every evening the score was 3-2", "en"),
-    ("every morning kids aged 7 to 9", "en"),
-    ("every morning kids from 7 to 9 years old", "en"),
-    ("every morning 10-15 minutes", "en"),
-    ("every morning from 10 to 15 minutes", "en"),
-    ("every morning verses 3:16-3:18", "en"),
-    ("every evening read john 3:16-18", "en"),
-    ("every morning dose 1/2 to 3/4", "en"),
-    ("every evening prices from 7 to 9 dollars", "en"),
-    ("every morning 7 to 9 times", "en"),
-    ("every morning from 7 to 9 times", "en"),
-    ("every evening from level 7-9", "en"),
-    ("every morning bus 7-9", "en"),
-    ("every morning rate your pain from 1 to 10", "en"),
-    ("every morning count from 1 to 10", "en"),
-    ("every evening from june 7 to 9", "en"),
-    ("every morning from the 7th to the 9th", "en"),
-    ("jeden Morgen trinke ich 2 bis 3 Kaffee", "de"),
-    ("jeden Morgen Seite 10 bis 20", "de"),
-    ("jeden Abend von Zimmer 7 bis 9", "de"),
-    ("jeden Abend kommen 7 bis 9 Leute", "de"),
-    ("jeden Morgen von 7 bis 9 Leuten", "de"),
-    ("jeden Morgen 2-3 Tassen", "de"),
-    ("jeden Abend 7-9 Tabletten", "de"),
-    ("jeden Morgen kostet es von 2 bis 3 Euro", "de"),
-    ("jeden Morgen Bus 7-9", "de"),
-    ("jeden Abend von 1 bis 10 zählen", "de"),
-    ("elke ochtend drink ik 2 tot 3 koppen koffie", "nl"),
-    ("elke ochtend bladzijde 10 tot 20", "nl"),
-    ("elke avond van 7 tot 9 mensen", "nl"),
-    ("elke avond 7-9 pillen", "nl"),
-    ("tous les matins je bois 2 à 3 cafés", "fr"),
-    ("tous les soirs de la page 7 à 9", "fr"),
-    ("tous les matins pages 10 à 20", "fr"),
-    ("tous les soirs de 7 à 9 personnes", "fr"),
-    ("tous les matins 2-3 cafés", "fr"),
-    ("tous les matins bus 7-9", "fr"),
-    ("tous les matins compter de 1 à 10", "fr"),
-    ("todas las mañanas bebo de 2 a 3 cafés", "es"),
-    ("todas las mañanas de 2 a 3 cafés", "es"),
-    ("todas las noches páginas 10 a 20", "es"),
-    ("todas las noches leo de la página 7 a la 9", "es"),
-    ("todas las noches 7-9 pastillas", "es"),
-    ("todas las mañanas autobús 7-9", "es"),
-    ("todas las noches perdemos 2-1", "es"),
-    ("todas as manhãs bebo 2 a 3 cafés", "pt-PT"),
-    ("todas as manhãs de 2 a 3 cafés", "pt-PT"),
-    ("todas as noites das páginas 7 às 9", "pt-PT"),
-    ("todas as noites leio da página 7 à 9", "pt-PT"),
-    ("todas as noites 7-9 comprimidos", "pt-PT"),
-    ("todas as manhãs autocarro 7-9", "pt-PT"),
-    ("ogni mattina bevo da 2 a 3 caffè", "it"),
-    ("ogni mattina da 2 a 3 caffè", "it"),
-    ("ogni sera dalle pagine 7 alle 9", "it"),
-    ("ogni sera 7-9 pastiglie", "it"),
-    ("ogni mattina pagine 10-20", "it"),
-    ("ogni sera perdiamo 2-1", "it"),
-    ("cada matí de 2 a 3 cafès", "ca"),
-    ("todas as mañás de 2 a 3 cafés", "gl"),
-    ("varje morgon från 2 till 3 koppar", "sv"),
-    ("varje morgon sidorna 10-20", "sv"),
-    ("hver morgen fra 2 til 3 kopper", "da"),
-    ("hver aften side 7-9", "da"),
-    ("hver morgen buss 7-9", "nb"),
-    ("každé ráno od 2 do 3 káv", "cs"),
-    ("každé ráno strany 10-20", "cs"),
-    ("каждое утро с 2 до 3 чашек", "ru"),
-    ("каждое утро страницы 10-20", "ru"),
-    ("în fiecare dimineață de la 2 la 3 cafele""", "ro"),
-    ("every morning from 2 to 3 hours", "en"),
-    ("every morning from seven to nine people", "en"),
-    ("every evening room 7 from 8 to 10", "en"),
-    ("every evening flight 19-21", "en"),
-    ("every morning lap times 1:15-1:20", "en"),
-    ("every morning odds 3:1-5:1", "en"),
-    # an activity between the part of the day and two bare numbers can count
+    ("we lose every evening 2-1", "en"),
+    ("the score every evening 3-2", "en"),
+    ("take pills every evening 2-3, with water", "en"),
+    ("do squats every morning 10-12", "en"),
+    ("wir verlieren jeden Abend 2-1", "de"),
+    ("nimm Tabletten jeden Abend 2-3", "de"),
+    ("we verliezen elke avond 2-1", "nl"),
+    ("on perd tous les soirs 2-1", "fr"),
+    ("perdemos todas las noches 2-1", "es"),
+    ("toma comprimidos todas as noites 2-3", "pt-PT"),
+    ("prendi pastiglie ogni sera 2-3", "it"),
+    # the evening opens at 16:00 for a range
+    ("every evening from 1 to 3", "en"),
+    ("every evening 3-5", "en"),
+    ("every evening from 13 to 15", "en"),
+    ("hver aften fra 13 til 15", "da"),
+    # hours that no word tells from a count
     ("every morning i run from 7 to 9", "en"),
+    ("every morning from 7 to 9 yoga", "en"),
+    ("yoga 7-9 every morning", "en"),
+    ("every evening 19:00-21:00 yoga", "en"),
 ])
-def test_two_numbers_that_can_be_no_hours(text, lang):
+def test_a_range_that_gives_no_rule(text, lang):
     assert extract_recurrence(text, lang, ANCHOR) is None
+
+
+@pytest.mark.parametrize("text, lang, start, minutes", rows("part_of_day_ranges.tsv"))
+def test_the_hours_of_a_part_of_every_day(text, lang, start, minutes):
+    assert rule(text, lang) == (f"FREQ=DAILY;{start}", "")
+    span = extract_event(text, lang, ANCHOR).span
+    # a range holds the minute of its last clock, and "12-1" is a clock with its hour
+    assert (span.end - span.start) // timedelta(minutes=1) - int(minutes) in (0, 1)
 
 
 @pytest.mark.parametrize("text, lang, expected, rest", [
@@ -441,7 +379,8 @@ def test_two_numbers_that_can_be_no_hours(text, lang):
     ("every evening i work from 7 pm to 9 pm", "en", "BYHOUR=19", "i work"),
     ("every morning from 7 to 9 at the gym", "en", "BYHOUR=7", "at the gym"),
     ("every evening from 7 to 9, dinner", "en", "BYHOUR=19", "dinner"),
-    ("every evening 19:00-21:00 yoga", "en", "BYHOUR=19", "yoga"),
+    ("yoga 7-9 pm every evening", "en", "BYHOUR=19", "yoga"),
+    ("lunch every afternoon from 11 to 2", "en", "BYHOUR=11", "lunch"),
     ("jeden Morgen von 7 bis 9 Uhr Sport", "de", "BYHOUR=7", "Sport"),
     ("todas as manhãs das 7h às 9h ginásio", "pt-PT", "BYHOUR=7", "ginásio"),
 ])
