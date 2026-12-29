@@ -344,6 +344,8 @@ def test_a_clock_range_behind_the_week_keeps_the_day(text, lang, anchor, mention
     ("vergadering dinsdagmiddag volgende week van 14 tot 16 uur", (16, 12), (16, 16)),
     # the weekday is that of this week, as a range leaves the week unread
     ("maandagochtend in week 26 van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vergadering maandagochtend van volgende week van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vergadering maandagochtend de volgende week van 9 tot 11 uur", (15, 6), (15, 11)),
     ("vrijdagavond volgende week van 20 tot 22 uur", (12, 18), (12, 22)),
 ])
 @pytest.mark.parametrize("hour", HOURS)
@@ -352,6 +354,46 @@ def test_the_end_hour_is_no_length_of_the_event(text, start, end, hour):
     assert (event.span.start_datetime, event.span.end_datetime) == (
         june(*start), june(*end) + timedelta(minutes=1))
     assert event.duration is None
+
+
+@pytest.mark.parametrize("anchor", [WEDNESDAY, SUNDAY])
+@pytest.mark.parametrize("text,lang,day,hour", [
+    ("see you at 8 in the cinema tuesday evening next week", "en", 16, 20),
+    ("see you at 8 in the cinema friday evening next week", "en", 19, 20),
+    ("see you at 8 in the cinema friday evening this week", "en", 12, 20),
+    ("see you at 20:00 in the cinema friday evening this week", "en", 12, 20),
+    ("see you at 8 in the cinema friday evening in two weeks", "en", 26, 20),
+    ("wake me at 7 with the radio monday morning next week", "en", 15, 7),
+    ("meet bob at 3 in the office monday afternoon next week", "en", 15, 15),
+    # the hour after midnight is that of the saturday
+    ("see you at 1 in the club friday night next week", "en", 20, 1),
+    ("um 8 Uhr im Kino Dienstag Abend nächste Woche", "de", 16, 20),
+    ("om 8 uur in de bioscoop dinsdagavond volgende week", "nl", 16, 20),
+    ("om 8 uur in de bioscoop vrijdagavond volgende week", "nl", 19, 20),
+    ("às 8 no cinema sexta à noite na próxima semana", "pt", 19, 20),
+    ("в 8 в кино во вторник вечером на следующей неделе", "ru", 16, 20),
+    ("o 8 w kinie we wtorek wieczorem w przyszłym tygodniu", "pl", 16, 20),
+    ("klockan 8 på bio fredag kväll nästa vecka", "sv", 19, 20),
+])
+def test_a_clock_apart_from_an_evening_with_a_week(text, lang, day, hour, anchor):
+    mentions = extract_timespans(text, lang, anchor)
+    assert [(m.span.start_datetime, m.span.end_datetime) for m in mentions] == [
+        (june(day, hour), june(day, hour) + timedelta(minutes=1))]
+    assert extract_recurrence(text, lang, anchor) is None
+
+
+def test_a_clock_that_an_on_keeps_apart_from_the_evening():
+    # "on" keeps the clock and the evening apart with no week, too
+    text = "see you at 8 in the cinema on friday evening of this week"
+    assert [m.span.start_datetime for m in
+            extract_timespans(text, "en", WEDNESDAY)] == [june(11, 8), june(12, 18)]
+
+
+def test_an_evening_with_a_week_and_a_second_event():
+    text = ("see you at 8 in the cinema friday evening next week "
+            "and at 10 in the bar tomorrow night")
+    assert [m.span.start_datetime for m in
+            extract_timespans(text, "en", WEDNESDAY)] == [june(19, 20), june(11, 22)]
 
 
 def test_a_length_behind_the_week_stays():
