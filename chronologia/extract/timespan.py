@@ -931,6 +931,12 @@ def _half_is_open(sub, hour, spec):
                 or any(p in fixed for p in _phrases(sub)))
 
 
+def _names_part_of_day(word, spec):
+    """Whether ``word`` is an evening or the like, not an am/pm in two letters."""
+    return word in spec.dayparts or word in spec.meridiems \
+        and sum(map(str.isalpha, word)) > 2
+
+
 def _next_face(span, start):
     """The clock ``span`` at the first time after ``start`` that a dial with
     twelve hours shows it: "8:00" after 18:30 is 20:00."""
@@ -995,6 +1001,9 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         span = None if after else _from_band(folded, read, bounds, band,
                                              engine.spec)
         return None if span is None else (span, read)
+    if not after and span.start < band.start:
+        # "friday evening from 10 to 7": 22:00 is in the evening too
+        span = _from_band(folded, read, bounds, band, engine.spec) or span
     parts = engine.spec.meridiems.keys() | engine.spec.dayparts
     # ca "de 8 del matí a 10 | de la nit": the start keeps its own half
     if any(t.text in parts for t in left) \
@@ -1022,18 +1031,21 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
 def _from_band(folded, read, bounds, band, spec):
     """The range ``read`` of ``folded`` with only its start in the ``band`` in
     front of it: "friday morning from 6:30 to 8 pm", "friday night from 11:30
-    to 6:00".  ``None`` when the start has its own half of the day."""
+    to 6:00".  ``None`` when the start is not in the band."""
     first, last = (_align_awareness(b.span, band)[0] for b in read[3:5])
     left, right = (_words_at(folded, bound.pieces) for bound in read[3:5])
     minute = timedelta(minutes=1)
-    if not first.end - first.start == last.end - last.start == minute \
-            or not _half_is_open(left, first.start.hour, spec):
+    if not first.end - first.start == last.end - last.start == minute:
         return None
     half, day = timedelta(hours=12), timedelta(days=1)
     first = _rebase(first, band.start)
     # "friday evening from 10": an evening lasts until midnight
     midnight = band.start.replace(hour=0, minute=0, second=0) + day
     until = max(band.end, midnight) if band.start.hour >= 17 else band.end
+    if not _half_is_open(left, first.start.hour, spec):
+        # "friday evening from 7 pm to 9 am"
+        span = _rebase(bounds, band.start)
+        return span if band.start <= span.start <= until else None
     start = next((at for shift in (-half, timedelta(0), half)
                   if band.start <= (at := first.start + shift) <= until), None)
     if start is None:
@@ -1092,6 +1104,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                     for m in (lo - 1, *range(lo + 1, hi))):
                 continue
             got = stop = None
+            closed = False
             if after:
                 got = _read_framed(text, tokens[i:lo], engine, anchor,
                                    scale_mode, band, after=True)
@@ -1121,11 +1134,18 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                     if read is not None:
                         got, stop = read, end
                 # "friday morning from 6:30 to 8 | in the evening": the word
-                # behind the end is the half of the end
+                # behind the end is the half of the end.  In "from 7 to 9 |
+                # morning run saturday" it is of the next phrase
                 for end in range(stop + 1, min(n, stop + 4) + 1) if got else ():
-                    if tokens[end - 1].break_before:
+                    word = tokens[end - 1]
+                    if word.break_before:
                         break
-                    if tokens[end - 1].text in words:
+                    closed = (end == stop + 1 and word.text in spec.dayparts
+                              and (_more_words_behind.get() if end == n
+                                   else not tokens[end].break_before))
+                    if closed:
+                        break
+                    if word.text in words:
                         read = _read_framed(text, tokens[i:end], engine, anchor,
                                             scale_mode, band)
                         if read is not None and not read[1][1]:
@@ -1169,7 +1189,7 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                             text, tokens[i:hi], engine, anchor, scale_mode)
                         span = _rebase(span, (plain or got)[0].start)
             tail = render_remainder(text, list(tokens[stop:]))
-            if not after and stop < n:
+            if not after and stop < n and not closed:
                 # a date in the first words after the range: a whole day
                 # dates the range ("in 2 days"); anything else may hold the
                 # bounds ("de mayo"), so no range is read.
@@ -4031,6 +4051,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             and _names_date(right_tok, right[5], right_span, endpoint, daily))
         first_words = _words_at(left_tok, left[5])
         last_words = _words_at(fold(right_tok), right[5])
+        rolled = None
         if (left[2] == "clock" and right_span.end - right_span.start
                 == left_span.end - left_span.start == timedelta(minutes=1)
                 and any(t.text in parts for t in first_words)
@@ -4041,7 +4062,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 and _clock_head(last_words, spec) == (len(last_words), True)):
             # "friday evening 6:30 to 8:00", "10 pm to 2:30"
             rolled = _next_face(right_span, start)
-        else:
+            # "sleep from 9 pm to 10:00": only a "pm" does not say that the
+            # range is over before midnight
+            if start.hour >= 12 and rolled.start.date() == start.date() \
+                    and not any(_names_part_of_day(t.text, spec)
+                                for t in first_words):
+                rolled = None
+        if rolled is None:
             rolled = right_span if clock_on_date else _roll_after(
                 right_span, start, timedelta(days=7 if weekly else 1))
         end = rolled.end
