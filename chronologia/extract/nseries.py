@@ -56,7 +56,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
-                                          _reason_flag, extract_timespan)
+                                          _reason_flag, _SEPARATOR_KEYS,
+                                          _separators, extract_timespan)
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
@@ -1188,11 +1189,15 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters, days_with_clock = _join_days_apart(
-        _cluster_resolved(resolved, tokens, engine.spec, text, moved),
-        tokens, text, engine, anchor,
-        lambda start, end: extract_timespan(text[start:end], lang, anchor,
-                                            scale=scale, refuse=refuse))
+    def read_span(start, end):
+        return extract_timespan(text[start:end], lang, anchor, scale=scale,
+                                refuse=refuse)
+
+    clusters, joined_spans = _join_evenings_apart(
+        *_join_days_apart(
+            _cluster_resolved(resolved, tokens, engine.spec, text, moved),
+            tokens, text, engine, anchor, read_span),
+        tokens, engine.spec, read_span)
 
     cues = set().union(*_holiday_cues(engine.spec)[:2])
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
@@ -1214,8 +1219,8 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             # the preposition makes the holiday a date: fr "à noël deux jours avant à midi"
             start_char = tokens[lo_tok - 1].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
-        if ci in days_with_clock:
-            out.append(((lo_tok, hi_tok), days_with_clock[ci], conf))
+        if ci in joined_spans:
+            out.append(((lo_tok, hi_tok), joined_spans[ci], conf))
             continue
         if ci + 1 < len(clusters):
             nxt_lo = min(m.span[0] for m, _ in clusters[ci + 1])
@@ -1287,7 +1292,8 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # A "from A to B" / "between A and B" pair of mentions is one range span: collapse adjacent mentions
     # the single-span range detector accepts ("monday and wednesday" stays two).
-    out = _merge_ranges(out, tokens, text, engine, anchor)
+    out = _merge_ranges(out, tokens, text, engine, anchor,
+                        joined_spans.values())
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
@@ -1341,12 +1347,15 @@ def _excluded_start(text, tokens, lo, extent, engine, anchor):
                 if t.char_start is not None and t.char_start >= got[2][0])
 
 
-def _merge_ranges(out, tokens, text, engine, anchor):
+def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
     """Collapse each adjacent mention pair the single-span range detector reads as one
     "from A to B" / "between A and B" span into a single range mention.
 
     A slice the range detector rejects (an "and"/"or" list) leaves both mentions.
     A merged pair consumes both ends, so a range never chains into a third mention.
+    ``joined_spans`` are the spans of clocks that already have their day or their
+    evening, and a range opens there: fr "à 8 heures au cinéma ce soir et à 9
+    heures demain" is no range from 08:00 to 09:00.
     """
     if not out:
         return out
@@ -1383,7 +1392,7 @@ def _merge_ranges(out, tokens, text, engine, anchor):
         # the day before it ("tomorrow i have a meeting from 6 to 8 pm")
         if i + 1 < len(out) and out[i][0] not in clocks \
                 and not clocks.get(out[i + 1][0]):
-            (a_lo, a_hi), _, a_conf = out[i]
+            (a_lo, a_hi), a_span, a_conf = out[i]
             (b_lo, b_hi), _, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
             cs = tokens[lead_lo].char_start
@@ -1407,7 +1416,8 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
-                if got is not None:
+                if got is not None and (a_span not in joined_spans
+                                        or got[0].start == a_span.start):
                     conf = min(a_conf, b_conf)
                     # "on friday | the shop is open | from 9 am to 6 pm"
                     day_cs = (tokens[merged[-1][0][0]].char_start
@@ -1879,6 +1889,61 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
         if cluster:
             joined.append(cluster)
     return joined, spans
+
+
+def _join_evenings_apart(clusters, spans, tokens, spec, read_span):
+    """Join each clock with the part of the day further on in its clause, as the
+    single-span composer does: "at 8 | in the cinema | tonight".  A part of the
+    day that has a clock of its own holds it in its cluster, and does not join.
+
+    ``clusters`` and ``spans`` are those of :func:`_join_days_apart`.
+    """
+    joined, joined_spans, n = [], {}, 0
+    while n < len(clusters):
+        cluster = clusters[n]
+        if n in spans:
+            joined_spans[len(joined)] = spans[n]
+        elif n + 1 < len(clusters) and [_cluster_role(m.construction)
+                                        for m, _r in cluster] == ["clock"]:
+            got = _read_evening_of(cluster[0], clusters[n + 1], tokens, spec,
+                                   max((m.span[1] for m, _r in clusters[n - 1]),
+                                       default=0) if n else 0,
+                                   min(m.span[0] for m, _r in clusters[n + 2])
+                                   if n + 2 < len(clusters) else len(tokens),
+                                   read_span)
+            if got is not None:
+                joined_spans[len(joined)] = got
+                cluster = cluster + clusters[n + 1]
+                n += 1
+        joined.append(cluster)
+        n += 1
+    return joined, joined_spans
+
+
+def _read_evening_of(clock, evening, tokens, spec, start, end, read_span):
+    """The span of the match ``clock`` in the part of the day that the cluster
+    ``evening`` names, or ``None`` when their clause does not say so.  The clause
+    lies in ``tokens[start:end]``."""
+    roles = {_cluster_role(m.construction) for m, _r in evening}
+    if "daypart" not in roles or "clock" in roles:
+        return None
+    last = max(m.span[1] for m, _r in evening)
+    stops = _separators(spec, _SEPARATOR_KEYS)
+    # the words behind the evening can exclude it, or name the zone
+    end = next((i for i in range(last, end)
+                if tokens[i].break_before or tokens[i].text in stops), end)
+    start_char, end_char = tokens[start].char_start, tokens[end - 1].char_end
+    if start_char is None or end_char is None:
+        return None
+    got = read_span(start_char, end_char)
+    said = {t.raw for m, _r in evening for t in m.slots.values()}
+    value = clock[1].value
+    if (got is None or not said.isdisjoint(got.remainder.lower().split())
+            or got.span.end - got.span.start != value.end - value.start):
+        return None
+    moved = (got.span.start.replace(tzinfo=None)
+             - value.start.replace(tzinfo=None))
+    return None if moved % timedelta(hours=12) else got.span
 
 
 # --------------------------------------------------------------------------
