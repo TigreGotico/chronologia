@@ -57,7 +57,7 @@ span, _ = extract_timespan("from monday 9am to friday 10am", "en",
 print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
 ```
 
-In a part of every day, `extract_recurrence` puts the hours in that part: "every evening from 7 to 9" is daily at 19:00, and "every night from 12 to 5" is daily at 00:00.
+In a part of every day, `extract_recurrence` puts the hours in that part: "every evening from 7 to 9" is daily at 19:00, and "every night from 12 to 5" is daily at 00:00. Bare numbers are hours only when the sentence holds nothing but the range and the rule: "rate your mood every evening from 1 to 5" gives no rule. With "from" and a sign of a clock, the range reads beside other words: "yoga every evening from 7 pm to 9 pm", "from 7:00 to 9:00", es "de las 7 a las 9".
 
 Give each weekday its own clock. "monday to friday from 9 to 5" gives the whole five days, and "from 9 to 5" stays in the remainder. The hours of each day belong to `extract_recurrence` ([#1425](https://github.com/TigreGotico/chronologia/issues/1425)). Without "from", "monday to friday 9 to 5" does not read as the hours of five days. The Danish "fra i morgen kl. 9 til fredag kl. 17" loses the Friday ([#1970](https://github.com/TigreGotico/chronologia/issues/1970)).
 

@@ -350,14 +350,39 @@ def test_two_numbers_that_can_be_no_hours(every, count, lang):
     ("perdemos todas las noches 2-1", "es"),
     ("toma comprimidos todas as noites 2-3", "pt-PT"),
     ("prendi pastiglie ogni sera 2-3", "it"),
-    # the evening opens at 16:00 for a range
+    # "from 1", "from 2" and "from 3" are no hours of an evening
     ("every evening from 1 to 3", "en"),
     ("every evening 3-5", "en"),
     ("every evening from 13 to 15", "en"),
     ("hver aften fra 13 til 15", "da"),
-    # hours that no word tells from a count
-    ("every morning i run from 7 to 9", "en"),
-    ("every morning from 7 to 9 yoga", "en"),
+    # an alarm at 01:00 is worse than no answer
+    ("rate your pain every morning from 1 to 10", "en"),
+    ("every morning from 1 to 10", "en"),
+    ("every morning from 1 to 3", "en"),
+    ("every night from 1 to 10", "en"),
+    ("every evening from 12 to 2", "en"),
+    # a length of time
+    ("duerme de 7 a 9 horas todas las noches", "es"),
+    ("todas las noches de 7 a 9 horas", "es"),
+    ("durma de 7 a 9 horas todas as noites", "pt-PT"),
+    ("marcher de 1 à 2 heures tous les matins", "fr"),
+    ("dormir de 7 à 9 heures toutes les nuits", "fr"),
+    ("sleep every night from 7 to 9 hours", "en"),
+    # an amount
+    ("every evening from $7 to $9", "en"),
+    ("sell from $7 to $9 every evening", "en"),
+    ("every evening from 7% to 9%", "en"),
+    ("sell from 7€ to 9€ every evening", "en"),
+    ("every evening from 7th to 9th", "en"),
+    ("clean from 7th to 9th floor every evening", "en"),
+    ("von 7. bis 9. Klasse jeden Abend", "de"),
+    ("jeden Abend von 7. bis 9.", "de"),
+    ("jeden Abend von 7,5 bis 9,5", "de"),
+    # a refused range has no clock at its end
+    ("note mon humeur de 1 à 10 tous les soirs", "fr"),
+    ("tous les soirs de 1 à 10", "fr"),
+    ("valuta il dolore da 1 a 10 ogni sera", "it"),
+    ("valora el dolor de 1 a 10 cada nit", "ca"),
     ("yoga 7-9 every morning", "en"),
     ("every evening 19:00-21:00 yoga", "en"),
 ])
@@ -373,19 +398,120 @@ def test_the_hours_of_a_part_of_every_day(text, lang, start, minutes):
     assert (span.end - span.start) // timedelta(minutes=1) - int(minutes) in (0, 1)
 
 
+# a sign of a clock at one of the two numbers
 @pytest.mark.parametrize("text, lang, expected, rest", [
-    ("i run every morning from 7 to 9", "en", "BYHOUR=7", "i run"),
     ("every morning i run from 7:00 to 9:00", "en", "BYHOUR=7", "i run"),
+    ("lunch every afternoon from 11:45 to 12:30", "en", "BYHOUR=11;BYMINUTE=45", "lunch"),
     ("every evening i work from 7 pm to 9 pm", "en", "BYHOUR=19", "i work"),
-    ("every morning from 7 to 9 at the gym", "en", "BYHOUR=7", "at the gym"),
-    ("every evening from 7 to 9, dinner", "en", "BYHOUR=19", "dinner"),
     ("yoga 7-9 pm every evening", "en", "BYHOUR=19", "yoga"),
-    ("lunch every afternoon from 11 to 2", "en", "BYHOUR=11", "lunch"),
+    ("yoga every evening from 7 to 9 o'clock", "en", "BYHOUR=19", "yoga"),
+    ("run every morning from 7 to noon", "en", "BYHOUR=7", "run"),
+    ("read every evening from 8 to midnight", "en", "BYHOUR=20", "read"),
     ("jeden Morgen von 7 bis 9 Uhr Sport", "de", "BYHOUR=7", "Sport"),
+    ("elke avond van 7 tot 9 uur yoga", "nl", "BYHOUR=19", "yoga"),
+    ("yoga tous les soirs de 7h à 9h", "fr", "BYHOUR=19", "yoga"),
     ("todas as manhãs das 7h às 9h ginásio", "pt-PT", "BYHOUR=7", "ginásio"),
+    # the article of the hour
+    ("yoga todas as noites das 7 às 9", "pt-PT", "BYHOUR=19", "yoga"),
+    ("ioga todas as noites das 7 ás 9", "gl", "BYHOUR=19", "ioga"),
+    ("yoga todas las noches de las 7 a las 9", "es", "BYHOUR=19", "yoga"),
+    ("ioga cada vespre de les 7 a les 9", "ca", "BYHOUR=19", "ioga"),
+    ("yoga ogni sera dalle 7 alle 9", "it", "BYHOUR=19", "yoga"),
 ])
 def test_a_range_of_hours_beside_other_words(text, lang, expected, rest):
     assert rule(text, lang) == (f"FREQ=DAILY;{expected}", rest)
+
+
+# The hours of a rule are those of the event, but for these.  The event is in the first half
+# of the day, and the part of the day is not.
+@pytest.mark.parametrize("text, lang, event, hour", [
+    # nobody says "evening" for the hours from 4 to 11
+    ("every evening from 4 to 10", "en", 4, 16),
+    ("every evening from 6 to 6", "en", 6, 18),
+    ("every evening from 8 to 21:00", "en", 8, 20),
+    ("every evening from 10 to 2", "en", 10, 22),
+    ("every evening from 10 to 6", "en", 10, 22),
+    ("every evening from 11 to 1", "en", 11, 23),
+    ("tous les soirs entre 7 et 9", "fr", 7, 19),
+    # nor "night" for the hours from 6 to 11
+    ("every night from 6 to 8", "en", 6, 18),
+    ("every night from 11:30 to 5:30", "en", 11, 23),
+    ("todas las noches de 7 a 9", "es", 7, 19),
+    ("todas las noches de las 11 a las 6", "es", 11, 23),
+    ("todas as noites das 11 às 6", "pt-PT", 11, 23),
+    ("todas as noites das 9 ás 11", "gl", 9, 21),
+    ("totes les nits de les 11 a les 6", "ca", 11, 23),
+    ("ogni notte dalle 11 alle 6", "it", 11, 23),
+    ("varje natt från 11 till 6", "sv", 11, 23),
+    ("hver natt fra 11 til 6", "nb", 11, 23),
+    # nor "afternoon" for the hours from 1 to 8
+    ("every afternoon from 7 to 9", "en", 7, 19),
+    ("todas las tardes de 4 a 6", "es", 4, 16),
+    # 12 is noon in an afternoon, and midnight opens a morning
+    ("todas las tardes de 12 a 2", "es", 0, 12),
+    ("todas as tardes das 12 às 2", "pt-PT", 0, 12),
+    ("every morning from midnight to 6", "en", 12, 0),
+    ("every morning from 00:00 to 6:00", "en", 12, 0),
+])
+def test_the_hours_that_leave_the_event(text, lang, event, hour):
+    assert extract_timespan(text, lang, ANCHOR).span.start.hour == event
+    assert f"BYHOUR={hour}" in rule(text, lang)[0].split(";")
+    assert extract_event(text, lang, ANCHOR).span.start.hour == hour
+
+
+@pytest.mark.parametrize("text, lang, hour", [
+    ("yoga every morning from 7 to 9", "en", 7),
+    ("every morning i run from 7 to 9", "en", 7),
+    ("remind me every evening from 7 to 9", "en", 19),
+    ("every evening from 7 to 9, dinner", "en", 19),
+    ("lunch every afternoon from 11 to 2", "en", 11),
+    ("every morning from 7 to 9 at the gym", "en", 7),
+    ("every evening from 7 to 9 except friday", "en", 19),
+    ("yoga todas las noches de 7 a 9", "es", 19),
+])
+@pytest.mark.xfail(strict=True, reason="#2429: a bare range of hours beside other words "
+                                       "gives no rule")
+def test_a_bare_range_beside_other_words(text, lang, hour):
+    got = rule(text, lang)
+    assert got and f"BYHOUR={hour}" in got[0].split(";")
+
+
+@pytest.mark.parametrize("text", [
+    "every night from 5 to 7", "every night from 5 to 8", "every night 5-7",
+])
+@pytest.mark.xfail(strict=True, reason="#2415: a night from 5 to 8 starts at 05:00")
+def test_a_night_that_ends_in_the_evening(text):
+    assert rule(text, "en") == ("FREQ=DAILY;BYHOUR=17", "")
+
+
+@pytest.mark.parametrize("text, lang, hour, minutes", [
+    ("every afternoon from 11:45 to 12:30", "en", 11, 45),
+    ("sunday afternoons from 11:30 to 12:15", "en", 11, 45),
+    ("jeden Nachmittag von 11:30 bis 13 Uhr", "de", 11, 90),
+    ("every afternoon from 11 to 7", "en", 11, 480),
+    ("every afternoon from 9 to 5", "en", 9, 480),
+    ("ogni pomeriggio dalle 11 alle 19", "it", 11, 480),
+    ("every night from 5 to 10", "en", 17, 300),
+    ("every night from 5 to 12", "en", 17, 420),
+    ("every night from 4 to 11", "en", 16, 420),
+    ("every night from 1 to 5", "en", 1, 240),
+    ("tous les après-midi de midi à 2h", "fr", 12, 120),
+    ("tous les après-midi de 12h à 2h", "fr", 12, 120),
+    ("tous les après-midi de 11h à 13h", "fr", 11, 120),
+])
+def test_the_hours_of_the_event(text, lang, hour, minutes):
+    at = extract_timespan(text, lang, ANCHOR).span
+    span = extract_event(text, lang, ANCHOR).span
+    assert f"BYHOUR={hour}" in rule(text, lang)[0].split(";")
+    # a range holds the minute of its last clock
+    assert at.start.hour == span.start.hour == hour
+    assert at.end - at.start == span.end - span.start == timedelta(minutes=minutes + 1)
+
+
+def test_the_end_of_an_afternoon():
+    # the event ends at 01:30 on the next day
+    span = extract_event("every afternoon from 11:30 to 1:30", "en", ANCHOR).span
+    assert (span.start.hour, span.end - span.start) == (11, timedelta(minutes=121))
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -394,6 +520,8 @@ def test_a_range_of_hours_beside_other_words(text, lang, expected, rest):
     ("friday nights from 1 to 3", "FREQ=WEEKLY;BYDAY=SA;BYHOUR=1"),
     ("weekday mornings 9:00-11:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9"),
     ("every morning from 7 to 9 until friday", "FREQ=DAILY;UNTIL=20170630T070000;BYHOUR=7"),
+    ("every evening from 7 to 9 from monday to friday",
+     "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=19"),
 ])
 def test_a_range_of_hours_on_some_days(text, expected):
     assert rule(text, "en") == (expected, "")

@@ -1941,8 +1941,8 @@ def _read_recurrence(text, lang, anchor):
             found = consumed
             part_of_day = (_part_of_every_day(ctx)[2]
                            if finder is _recur_part_of_day else None)
-            rec, consumed, width = _apply_clock_range(rec, consumed, ctx, text,
-                                                      lang, anchor, part_of_day)
+            rec, consumed, width, unsure = _apply_clock_range(
+                rec, consumed, ctx, text, lang, anchor, part_of_day)
             hours_in_part = part_of_day in consumed
             # "saat 12 ile 1 arasında", "de midi à 1h", "from 9:00 to 5:00": from
             # the morning or noon past midnight, the end is in the wrong half
@@ -1994,7 +1994,7 @@ def _read_recurrence(text, lang, anchor):
             # a rule has one window: the words of a second one stay unread
             if not two_windows:
                 rec, consumed = _apply_clock(rec, consumed, ctx, text, lang, anchor,
-                                             until_day, part_of_day)
+                                             until_day, part_of_day, unsure)
             # a BYHOUR list whose items disagree on the minute cannot be
             # honestly folded onto one RRULE's single BYMINUTE -- see
             # _apply_clock -- so it declines the same way the steps above do.
@@ -2009,6 +2009,9 @@ def _read_recurrence(text, lang, anchor):
             # "every morning" with no clock in the morning has no hour to give
             if part_of_day is not None and not (
                     rec.byhour and part_of_day in consumed):
+                return None
+            # "every morning from 7 to 9 people come"
+            if unsure and unsure <= consumed and len(consumed) < len(tokens):
                 return None
             if _unread_date_never_occurs(rec, consumed, ctx):
                 return _NEVER_OCCURS
@@ -2145,56 +2148,76 @@ def _on_later_days(rec, days, until_day):
         (None, (day + days[0]) % 7) for _ordn, day in rec.byday)))
 
 
-#: The first hour of a range of hours in the evening: "every evening from 5 to 7" is
-#: 17:00, and "from 1 to 3" is no evening.
-_EVENING_RANGE_OPENS = 16
+#: The hours that a speaker says for the second half of the day in a range in each part
+#: of the day: "every afternoon from 2", "every evening from 7", "every night from 10".
+#: "every afternoon from 11 to 1" and "every night from 5 to 8" keep the hour.
+_SECOND_HALF = {"afternoon": range(1, 9), "evening": range(4, 12), "night": range(6, 12)}
+
+#: "rate your pain every morning from 1 to 10" is no alarm at 01:00.
+_BARE_MORNING_OPENS = 4
 
 
-def _start_in_part(rec, ctx, consumed, part, words, hour, minute, width, lang, anchor):
-    """The hour of a range of hours that starts with the clock ``words``, read as ``hour``,
-    in the part of the day at the index ``part``, the days after the named day and the
-    length of the range, ``width`` before: "every evening from 7 to 9" starts at 19:00.
-    ``None`` when the clock is in another part of the day.
+def _hours_in_part(rec, ctx, text, consumed, part, words, end_words, clock, width,
+                   signed, lang, anchor):
+    """``(hour, days, width)`` of the range of hours ``clock`` with the length ``width``
+    in the part of the day at the index ``part``, with the days after the named day.
+    ``None`` when the range is in another part of the day.
+
+    The hours are those of the event that :func:`extract_timespan` gives.  Only an event
+    in the first half of the day moves, when the part is in the second:
+    "every evening from 10 to 2" is 22:00.  ``signed`` tells that the range has a sign of
+    a clock.
     """
     said = _singular_parts(ctx)[part]
     band = DAY_PARTS[_part_keys(ctx.spec)[said.text]]
     start, end = band.start.hour, band.end.hour or 24
-    evening = _EVENING_RANGE_OPENS <= start < end
-    if evening:
-        start, end = _EVENING_RANGE_OPENS, 24
-    hours = {h % 24 for h in range(start, end if start < end else end + 24)}
-
-    def read():
-        """The clock behind the part of the day, with and without an "at"."""
-        return next((clock for at in ("", *ctx.spec.connectors.get("at", ()))
-                     if (clock := _clock_of_day(
-                         ctx, consumed, [replace(said, raw=f"{said.raw} {at}"), *words],
-                         lang, anchor))), None)
-
-    has_half = any(t.text in ctx.spec.meridiems or t.text in ctx.spec.dayparts
-                   for t in words)
-    # the same range with its end in the next half of the day
-    short = width - timedelta(hours=12) if width > timedelta(hours=12, minutes=1) else width
-    if hour in hours:
-        short = width
-    elif 0 < start < end <= 12:
-        # "every morning from 5" opens before the part does
-        return (hour, 0, width) if hour < 12 else None
-    elif hour <= 12 and not has_half and (hour + 12) % 24 in hours:
+    # pt "noite" and es "noche" run to midnight, as nl "avond" does from 18:00
+    kind = ("night" if start == 0 and end <= 6 or end < start or start > 18 and end == 24
+            else "morning" if end <= 14 and start < 11
+            else "afternoon" if start < 16 else "evening")
+    hour, minute = clock
+    half, day = timedelta(hours=12), timedelta(days=1)
+    event = extract_timespan(text, lang, anchor=anchor)
+    if event is not None:
+        at, length = event.span.start, event.span.end - event.span.start
+        if (length < day and (at.hour - hour) % 12 == 0 and at.minute == minute
+                and not (length - width) % half):
+            hour, width = at.hour, length
+    if kind == "morning":
+        # the event of "every morning from midnight to 6" opens at noon
+        hour = 0 if clock[0] == 0 else hour
+        opens = 0 if signed else _BARE_MORNING_OPENS
+        return (hour, 0, width) if opens <= hour < 12 else None
+    spec = ctx.spec
+    own, own_end = (any(t.text in spec.meridiems or t.text in spec.dayparts for t in side)
+                    for side in (words, end_words))
+    if kind == "evening" and clock[0] == 12 and not own:
+        return None             # noon or midnight
+    if kind == "afternoon" and hour == 0:
+        hour = 12               # es "todas las tardes de 12 a 2"
+    elif not own and (hour == 12 and kind != "afternoon" or hour in _SECOND_HALF[kind]):
         hour = (hour + 12) % 24
-    elif evening:
-        return None
-    elif hour < start <= hour + short // timedelta(hours=1) <= end:
-        pass    # "every afternoon from 11 to 1" is 11:00 to 13:00
-    elif hour <= 12:
-        # es "todas las tardes de 7 a 9"
-        clock = read()
-        if clock is None or clock[:2] != (hour + 12, minute):
+        # the end is the next such hour: "every evening from 8 to 21:00", "from 6 to 6"
+        last_minute = timedelta(minutes=1)
+        width = ((width - last_minute) % half or half) + last_minute
+    last = (timedelta(hours=hour, minutes=minute) + width) % day
+    if kind == "afternoon":
+        if hour < 9:
             return None
-        hour += 12
+        # "every afternoon from 11:30 to 1:30" ends in the afternoon
+        if not own_end and width > half and last < half:
+            width -= half
+    elif (0 if kind == "evening" else 5) < hour < 16:
+        return None
     # the small hours of a night are the next day (ruling 40)
-    clock = read() if hour < 6 and rec.byday else None
-    return hour, clock[2] if clock and clock[0] == hour else 0, short
+    days = 0
+    if hour < 6 and rec.byday:
+        clock = next((c for at in ("", *spec.connectors.get("at", ()))
+                      if (c := _clock_of_day(
+                          ctx, consumed, [replace(said, raw=f"{said.raw} {at}"), *words],
+                          lang, anchor))), None)
+        days = clock[2] if clock and clock[0] == hour else 0
+    return hour, days, width
 
 
 def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None):
@@ -2207,11 +2230,15 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
     :func:`_apply_range_bound`, and "9 to 5" is never the "N minutes to H" idiom.
     ``part_of_day`` is the index that :func:`_part_of_every_day` found.  The hours go in
     that part and consume it, also with no "from": "every evening 19:00-21:00".
+
+    Returns the rule, the consumed words, the width, and the words of an unsure range: one
+    that is no hours, where no clock is read, or one that is hours only when the rule leaves
+    no word of the text.
     """
     from dataclasses import replace as _replace
-    unread = rec, consumed, None
+    unread = rec, consumed, None, frozenset()
     if isinstance(rec, (HolidayRecurrence, JurisdictionHolidays)) or rec.until is not None:
-        return rec, consumed, None
+        return unread
 
     tokens = ctx.tokens
     spec = ctx.spec
@@ -2224,9 +2251,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
     # pt "das 7 às 9"
     to_words = (_conn_surfaces(spec, "to_clock", ())
                 + _conn_surfaces(spec, "to", _RANGE_TO))
-    oclock = spec.connectors.get("oclock", ())
-    # "every morning from 7 to 9 in july"
-    follow = {w for key in ("until", "on", "in", "at") for w in spec.connectors.get(key, ())}
+    to_clock = spec.connectors.get("to_clock", ())
+    # es "de 7 a 9 horas" is a length, nl "van 7 tot 9 uur" more often a clock
+    lengths = {w for w, unit in ctx.units.items() if unit == "hour"}
+    clock_words = {*day_parts, *spec.clock_landmarks,
+                   *(set(spec.connectors.get("oclock", ())) - lengths),
+                   *spec.connectors.get("oclock_sure", ())}
     mids = to_words + _conn_surfaces(spec, "and", ("and",))
 
     def _match(i, words):
@@ -2287,42 +2317,52 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                 return end, *clock
         return None
 
-    def _is_other_range(lo, hi):
-        """Whether the range at ``lo`` to ``hi`` beside "every morning" can be no hours:
-        "bus 7-9", "john 3:16-3:18", "from 2 to 3 coffees".  With no "from" it has "pm",
-        "o'clock" or a part of the day, or no other word is in the text.  With "from", two
-        bare numbers stand beside the part of the day and no other word follows."""
-        others = [m for m in range(n) if not lo <= m < hi and m not in consumed
-                  and tokens[m].text not in ctx.at_words]
+    def _has_clock_sign(lo, hi):
+        """Whether the range at ``lo`` to ``hi`` beside "every morning" has a sign of a
+        clock: "pm", "o'clock", "noon" or the article of an hour (es "de las 7 a las 9",
+        pt "das 7 às 9"), and "7:00" or "7h".  ``None`` when it can be no hours: "bus 7-9",
+        "john 3:16-3:18", "from $7 to $9".
+        """
         words = tokens[lo:hi]
-        named = any(t.text in day_parts or t.text in oclock for t in words)
-        if all(_match(lo, lead) is None for lead in leads):
-            # "4-5-6" is no range of hours
-            return (bool(others) and not named
-                    or sum(_dash_before(m) for m in range(lo + 1, hi)) > 1)
-        if named or any(not t.raw.isdigit() for t in words
-                        if any(c.isdigit() for c in t.raw)):
-            return False
-        return (any(part_of_day < m < lo or hi <= m < part_of_day for m in others)
-                or hi in others and not tokens[hi].break_before
-                and tokens[hi].text not in follow)
+        if any(t.text in clock_words or t.text in to_clock
+               or not (t.is_number or t.text in lengths)
+               and t.text.endswith(tuple(spec.hour_articles))
+               for t in words):
+            return True
+        written = text[words[0].char_start:words[-1].char_end]
+        timed = re.search(r"\d(:\d\d|\s?h(?![^\W\d_]))", written, re.I) is not None
+        led = any(_match(lo, lead) is not None for lead in leads)
+        if timed and led:
+            return True
+        if (not led and any(m not in consumed for m in range(n) if not lo <= m < hi)
+                or any(t.text in lengths for t in words)
+                # "4-5-6" is no range of hours
+                or sum(_dash_before(m) for m in range(lo + 1, hi)) > 1
+                # "from $7 to $9", de "von 7. bis 9.", "from 7th to 9th"
+                or re.search(r"[^\w\s:.,;!?()\u2013\u2014-]|\d\.\s+\S", text)
+                or not timed and re.search(r"\d[^\W\d_]|\d[.,]\d", written)):
+            return None
+        return timed
 
     def _in_part(words, hour, minute, width, end):
         """The rule with the hours that start with ``words``, in the part of the day."""
-        days = 0
+        days, unsure = 0, frozenset()
         if part_of_day is not None:
-            if _is_other_range(min(end), max(end) + 1):
-                return unread
-            placed = _start_in_part(rec, ctx, consumed, part_of_day, words, hour,
-                                    minute, width, lang, anchor)
-            if placed is None:
-                return unread
+            lo, hi = min(end), max(end) + 1
+            signed = _has_clock_sign(lo, hi)
+            placed = signed is not None and _hours_in_part(
+                rec, ctx, text, consumed, part_of_day, words,
+                tokens[words[-1].index + 1:hi], (hour, minute), width, signed,
+                lang, anchor)
+            if not placed:
+                return *unread[:3], frozenset(end)
             hour, days, width = placed
+            unsure = unsure if signed else frozenset(end)
         moved = _on_later_days(rec, [days], False)
         if moved is None:
             return unread
         return (_replace(moved, byhour=(hour,), byminute=((minute,) if minute else ())),
-                consumed | end, width)
+                consumed | end, width, unsure)
 
     def _dash_before(k):
         return any(c in text[tokens[k - 1].char_end:tokens[k].char_start]
@@ -2543,12 +2583,13 @@ def _starts_range_of_hours(unread, text, lang, anchor, hour):
 
 
 def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
-                 part_of_day=None):
+                 part_of_day=None, unsure=frozenset()):
     """Fold a trailing clock ("at 9", "at 9:30", "at noon") -- or a
     comma/"and"-separated LIST of them ("at 9am and 5pm", "at 9am, 12pm and 5pm") --
     onto ``rec`` as a ``BYHOUR``/``BYMINUTE`` pin, extending ``consumed`` over the
     clock(s) (and a leading ``at`` marker, repeated before each list item: "a las 9am
-    y a las 5pm").  ``part_of_day`` is the index that :func:`_part_of_every_day` found.
+    y a las 5pm").  ``part_of_day`` is the index that :func:`_part_of_every_day` found, and
+    ``unsure`` the words of the unsure range of :func:`_apply_clock_range`.
     """
     from dataclasses import replace as _replace
     if isinstance(rec, (HolidayRecurrence, JurisdictionHolidays)):
@@ -2559,7 +2600,7 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
     matches = sorted(
         (m for m in engine.matcher.match(tokens)
          if m.construction in ("clock_time", "military_time")
-         and not any(i in consumed for i in range(*m.span))
+         and not any(i in consumed or i in unsure for i in range(*m.span))
          and not _minute_noun_veto(tokens, m, ctx.spec)
          and not _counts_no_hour(ctx, *m.span)
          # ru "каждую неделю по 2 дня" is two days each week

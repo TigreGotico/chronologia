@@ -2,22 +2,17 @@ text	lang	rule	minutes
 every morning from 7 to 9	en	BYHOUR=7	120
 every morning from 9 to 11	en	BYHOUR=9	120
 every morning from 9 to 5	en	BYHOUR=9	480
-every morning from 1 to 10	en	BYHOUR=1	540
 every morning from 5 to 7	en	BYHOUR=5	120
 every morning from 10 to 12	en	BYHOUR=10	120
 every morning from 11 to 1	en	BYHOUR=11	120
 every morning from 6 to 7	en	BYHOUR=6	60
 every morning from 4 to 6	en	BYHOUR=4	120
-every morning from 3 to 5	en	BYHOUR=3	120
 every morning from 7:30 to 8:15	en	BYHOUR=7;BYMINUTE=30	45
 every morning from 7:45 to 9	en	BYHOUR=7;BYMINUTE=45	75
-every morning from 0 to 6	en	BYHOUR=0	360
 every morning from 06:00 to 08:00	en	BYHOUR=6	120
 every morning from 9 to 14	en	BYHOUR=9	300
 every morning from 11 to 13	en	BYHOUR=11	120
-every morning from 2 to 3	en	BYHOUR=2	60
 every morning from 10 to 9	en	BYHOUR=10	660
-every morning from 24 to 6	en	BYHOUR=0	360
 every morning from 00:00 to 6:00	en	BYHOUR=0	360
 every afternoon from 2 to 4	en	BYHOUR=14	120
 every afternoon from 11 to 1	en	BYHOUR=11	120
@@ -95,11 +90,8 @@ every night from 22:30 to 6:30	en	BYHOUR=22;BYMINUTE=30	480
 every night 22:30-6:30	en	BYHOUR=22;BYMINUTE=30	480
 every night from 11:30 to 5:30	en	BYHOUR=23;BYMINUTE=30	360
 every night 11:30-5:30	en	BYHOUR=23;BYMINUTE=30	360
-every night from 5 to 7	en	BYHOUR=5	120
-every night 5-7	en	BYHOUR=5	120
 every night from 4 to 8	en	BYHOUR=4	240
 every night 4-8	en	BYHOUR=4	240
-every night from 3 to 11	en	BYHOUR=3	480
 every night 3-11	en	BYHOUR=3	480
 every night from 0 to 5	en	BYHOUR=0	300
 every night 0-5	en	BYHOUR=0	300
