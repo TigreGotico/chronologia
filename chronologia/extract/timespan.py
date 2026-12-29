@@ -3264,6 +3264,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                               bare, lone)
     if not lefts:
         return None
+    lent = _in_half_of_end(
+        left_tok, right_tok, lefts[0][0], rights[0][0],
+        lambda sub: _variant_endpoint(text, sub, engine, anchor), spec)
+    if lent is not None:
+        lefts.insert(0, lent)
     to_24 = _hour_24(right_tok, rights[0][0], rights[0][3])
     # "von 12 bis 14 Uhr": an end past 12 is on the 24-hour clock, so a bare
     # 12 before it that reads as midnight is noon; the end of "from 12 to 2 at
@@ -3341,6 +3346,32 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
         return None
     hour = int(right_tok[pos].value) % 12
     return past_midnight(left_tok, _with_hour(right_tok, pos, hour))
+
+
+def _in_half_of_end(left_tok, right_tok, start, end, read, spec):
+    """The start of a range with minutes, ``read`` with the am/pm of the end.
+
+    "between 6:30 and 7:15 pm" is 18:30 to 19:15. ``None`` when that start is
+    not before the end ("between 11:30 and 1:15 pm"), when the start has its
+    own half of the day or a leading zero, and when both ends name a day.
+    """
+    if not start.start.minute or start.start.hour > 12 \
+            or any(t.text in spec.meridiems or t.text.startswith("0")
+                   for t in left_tok) \
+            or _names_day(left_tok, spec) and _names_day(right_tok, spec):
+        return None
+    merid = _borrowable_meridiem(right_tok, spec) \
+        or _meridiem_of_hour(right_tok, spec)
+    if merid is None:
+        return None
+    lent = read((*left_tok, replace(merid, index=-1 - len(left_tok),
+                                    char_start=None, char_end=None)))
+    if lent is None:
+        return None
+    first, last = lent[0].start, end.start
+    return lent if first.minute == start.start.minute \
+        and first.hour != start.start.hour \
+        and (first.hour, first.minute) < (last.hour, last.minute) else None
 
 
 def _lone_numeral(sub):
@@ -3749,23 +3780,9 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
-    # "between 6:30 and 7:15 pm": the start with minutes takes the "pm" too,
-    # when it then comes before the end.  "between 11:30 and 1:15 pm" does not.
-    if left[2] == right[2] == "clock" and left[0].start.minute \
-            and left[0].start.hour <= 12 and not left[1] \
-            and not left_tok[0].text.startswith("0") \
-            and not any(t.text in spec.meridiems for t in left_tok) \
-            and not _names_day(left_tok, spec):
-        merid = _borrowable_meridiem(right_tok, spec) \
-            or _meridiem_of_hour(right_tok, spec)
-        lent = endpoint((*left_tok, replace(
-            merid, index=-1 - len(left_tok), char_start=None,
-            char_end=None))) if merid is not None else None
-        if lent is not None and lent[2] == "clock" \
-                and lent[0].start.minute == left[0].start.minute \
-                and lent[0].start.hour != left[0].start.hour \
-                and (lent[0].start.hour, lent[0].start.minute) \
-                < (right[0].start.hour, right[0].start.minute):
+    if left[2] == right[2] == "clock":
+        lent = _in_half_of_end(left_tok, right_tok, left[0], right[0], endpoint, spec)
+        if lent is not None and lent[2] == "clock":
             left = lent[:4] + left[4:]
     # "monday to friday in july" is the days of July, not this Monday to the
     # end of July: the month behind the second weekday holds both
