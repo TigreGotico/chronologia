@@ -2,7 +2,7 @@
 """The long form of a German contraction reads as the short form.
 
 "am" can be replaced by "an dem" (DWDS, "am", 1.) and "vom" is "von dem"
-(Duden, "von").  ovos-utterance-normalizer writes the long form, with the case
+(Duden, "vom").  ovos-utterance-normalizer writes the long form, with the case
 of the speaker's text.  Expected values are worked out by hand from the
 calendar of 2026: 4 March is a Wednesday, 6 March a Friday, 5 May a Tuesday.
 """
@@ -43,7 +43,7 @@ def _readings(text, hour):
     ("ruf mich an dem Freitag an", (3, 6), (3, 7), "ruf mich an"),
     ("an dem 5. Mai", (5, 5), (5, 6), ""),
     ("an dem nächsten Tag", (3, 5), (3, 6), ""),
-    ("Messe von dem 5. bis zu dem 7. Mai", (5, 5), (5, 8), "Messe"),
+    ("Messe von dem 5. bis zu dem 7. Mai", (5, 5), (5, 8), ""),
 ])
 def test_long_form_of_a_day(text, start, end, remainder, hour):
     expected = datetime(2026, *start), datetime(2026, *end)
@@ -66,6 +66,40 @@ def test_all_mentions_of_the_long_form(short, long, hour):
     a, b = ([m.span for m in extract_timespans(text, "de", _anchor(hour))]
             for text in (short, long))
     assert a and a == b
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,day,end", [
+    ("hat die Bank an dem Montag von dem Morgen bis zu dem Mittag offen",
+     (3, 9), (3, 9, 12, 1)),
+    ("an dem Samstag von dem Morgen bis zu dem Mittag", (3, 7), (3, 7, 12, 1)),
+    ("Seminar an dem Freitag von dem Morgen bis zu dem Abend", (3, 6), (3, 7)),
+    ("an dem Freitag von dem Vormittag bis zu dem Abend", (3, 6), (3, 7)),
+    ("an dem 5. Mai von dem Morgen bis zu dem Abend", (5, 5), (5, 6)),
+    ("an dem 5. Mai von dem Vormittag bis zu dem Abend", (5, 5), (5, 6)),
+    ("heute von dem Morgen bis zu dem Abend", (3, 4), (3, 5)),
+    ("heute von dem Vormittag bis zu dem Abend", (3, 4), (3, 5)),
+])
+def test_day_before_a_range_of_parts(text, day, end, hour):
+    for start, stop in _readings(text, hour):
+        assert (start.month, start.day) == day
+        assert stop == datetime(2026, *end)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_evening_that_opens_a_range(hour):
+    text = "an dem Montag von dem Abend bis zu dem Morgen"
+    assert [s for s, _ in _readings(text, hour)] == [datetime(2026, 3, 9, 18)] * 3
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,day,clock", [
+    ("Kurs von dem 5. bis zu dem 7. Mai um 9 Uhr", 7, 9),
+    ("Tabletten von dem 5. bis zu dem 10. Mai um 8 Uhr", 10, 8),
+])
+def test_clock_behind_a_range_of_dates(text, day, clock, hour):
+    assert _readings(text, hour)[0] == (datetime(2026, 5, day, clock),
+                                        datetime(2026, 5, day, clock, 1))
 
 
 @pytest.mark.parametrize("text,clock", [
