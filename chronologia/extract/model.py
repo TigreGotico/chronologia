@@ -304,6 +304,10 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
+    # The words for "except" and "instead of" stand behind their noun: ko
+    # "오늘 저녁 빼고", except this evening.  For a locale with no "until" word;
+    # another one says it with ``positions``.
+    postpositional: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not
@@ -570,10 +574,19 @@ class LangSpec:
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
-    # Words that may stand between a bare "to" and the end of a range ("9 to
-    # about 5 pm").  With another word there "to" marks an infinitive: "at 8 to
-    # call mum tonight".  Empty where the range word marks no infinitive.
-    range_end_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that open a phrase of place or company behind a clock: "at 8 in the
+    # cinema tonight".  Another word there keeps the clock and the part of the
+    # day apart.
+    place_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # A verb and its person that open a request whose "to" marks a verb and no
+    # range: "remind me at 8 to call mum tonight".
+    requests: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles and possessives that stand before the noun of such a phrase: "at
+    # my place".
+    determiners: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind that "to" that give the part of the day to a thing: "remind
+    # me at 8 to buy wine for tonight".
+    request_topics: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
@@ -681,6 +694,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words for a part of today (hr "večeras") that are read only where the
+    # text holds no number and no clock word.  Facts from the
+    # ``clockless_daypart_<band>.voc`` filenames.
+    clockless_dayparts: Mapping[str, str] = field(default_factory=dict)
     # a word for the coming night that keeps the roll of a plain band word (nl
     # "vannacht"): beside the start of a range it names today.
     tonight_words: FrozenSet[str] = field(default_factory=frozenset)
@@ -750,12 +767,19 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
-    # The month names that alone are another word (ro "mai", more), the words
-    # in front that make them the month or the other word, and "or" between
-    # two months; a connector would join a date to its clock.
+    # The month names that alone are another word (ro "mai", more), the short
+    # forms that are the month only in a date or a list of months (ro "noi",
+    # we), the words in front that make a name the month or the other word, the
+    # endings of a day number (bg "24-ти"), and "or" between two months; a
+    # connector would join a date to its clock.
     homograph_months: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_counts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_ranks: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_day_endings: FrozenSet[str] = field(
+        default_factory=frozenset)
     month_or: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)

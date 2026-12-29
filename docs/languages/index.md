@@ -86,7 +86,7 @@ python tools/language_support.py write
 | [Asturian](ast.md) | ast | ast | numtag | yes | yes | yes | yes | yes | yes | no | yes | no |
 | [Azerbaijani](az.md) | az | az | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Basque](eu.md) | eu | eu | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Belarusian](be.md) | be | be | numfold_be | yes | yes | partial | yes | partial | partial | no | no | not measured |
+| [Belarusian](be.md) | be | be | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Bulgarian](bg.md) | bg | bg | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Catalan](ca.md) | ca | ca | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Chinese](zh.md) | zh | zh | numtag | partial | partial | partial | partial | no | no | no | no | no |
@@ -110,7 +110,7 @@ python tools/language_support.py write
 | [Korean](ko.md) | ko | ko | numtag | yes | yes | yes | yes | no | no | no | no | not measured |
 | [Latvian](lv.md) | lv | lv | numfold_latvian | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Lithuanian](lt.md) | lt | lt | numfold_baltic | yes | yes | partial | yes | yes | partial | no | no | no |
-| [Macedonian](mk.md) | mk | mk | numfold_macedonian | yes | yes | partial | yes | partial | partial | no | no | not measured |
+| [Macedonian](mk.md) | mk | mk | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Malay](ms.md) | ms | ms | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Maltese](mt.md) | mt | mt | numfold_maltese | yes | yes | partial | partial | partial | partial | no | no | no |
 | [Mirandese](mwl.md) | mwl | mwl | numtag | yes | yes | yes | yes | yes | yes | no | partial | no |

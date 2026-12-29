@@ -1,0 +1,6 @@
+# Short month forms that are a frequent word, in extract_timespan and in
+# extract_timespans. A day number, a year or another month makes the month:
+# "15 noi", "oct - noi".
+# noi: pronoun "we, us" (Wiktionary "noi", Romanian, etymology 1, pronoun):
+# "noi plecăm mâine", "la noi". The full name is "noiembrie".
+noi

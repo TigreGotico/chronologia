@@ -26,13 +26,13 @@ classifiers = [
 # Natural-language date extraction (chronologia.extract / extract_timespan)
 # needs two runtime helpers: numtag reads the spelled numbers of the
 # languages it has a lexicon for and spells the numbers of chronologia.spoken
-# (1.12 has the year form that German years take),
+# (5.8 reads Belarusian and Macedonian, and spells Bosnian and Hijazi "تلطعش"),
 # and ovos-spec-tools loads the per-language
 # .voc vocabulary bundles under chronologia/locale/. The calendrical core
 # (dates, spans, calendars, eras) runs on the standard library alone.
 dependencies = [
     "linguatag>=7.5.1a1",
-    "numtag>=4.41.1a3",
+    "numtag>=5.8.0a1",
     "ovos-spec-tools>=1.5.0a1",
 ]
 
