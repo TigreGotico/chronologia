@@ -39,11 +39,11 @@
  },
  "conventions": {
   "week_start": "monday",
+  "evening_apart": true,
   "dmy": false,
   "hemisphere": "north",
   "prefer_future": true,
-  "bare_half_past": true,
-  "postpositional": true
+  "bare_half_past": true
  },
  "quantifiers": {
   "0.5": [
