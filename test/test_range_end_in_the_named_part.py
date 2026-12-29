@@ -132,13 +132,18 @@ def _reads(lang, text, hour):
 @pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("lang, text, start, end, rest", [
     ("en", "friday sleep from 9 pm to 10:00", (6, 21, 0), (7, 10, 0), "sleep"),
-    ("en", "night shift on friday from 7 pm to 7:30", (6, 19, 0), (7, 7, 30), "night shift"),
+    ("en", "lights on friday from 6:30 pm to 7:00", (6, 18, 30), (7, 7, 0), "lights"),
     ("en", "parking friday from 6 pm to 8:00", (6, 18, 0), (7, 8, 0), "parking"),
     ("es", "el viernes de 6 pm a 8:00", (6, 18, 0), (7, 8, 0), ""),
 ])
 def test_an_end_behind_only_pm(lang, text, start, end, rest, hour):
     assert _reads(lang, text, hour) == (
         datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE, rest)
+
+
+def test_a_night_shift_behind_only_pm():
+    assert _reads("en", "night shift from 7 pm to 7:30", 9) == (
+        datetime(2026, 3, 4, 19), datetime(2026, 3, 5, 7, 31), "night shift")
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/chronologia#2513")

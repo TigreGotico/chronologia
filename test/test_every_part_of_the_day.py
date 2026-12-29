@@ -575,7 +575,6 @@ def test_a_clock_before_a_second_number(text, lang, expected, rest):
 @pytest.mark.parametrize("text, lang, event, hour", [
     # nobody says "evening" for the hours from 4 to 11
     ("every evening from 4 to 10", "en", 4, 16),
-    ("every evening from 10 to 6", "en", 10, 22),
     ("tous les soirs entre 7 et 9", "fr", 7, 19),
     # nor "night" for the hours from 6 to 11
     ("every night from 6 to 8", "en", 6, 18),
@@ -606,6 +605,7 @@ def test_the_hours_that_leave_the_event(text, lang, event, hour):
     ("every evening from 6 to 6", 18, (6, 1)),
     ("every evening from 8 to 21:00", 20, (21, 1)),
     ("every evening from 10 to 2", 22, (2, 1)),
+    ("every evening from 10 to 6", 22, (6, 1)),
     ("every evening from 11 to 1", 23, (1, 1)),
     ("every night from 11:30 to 5:30", 23, (5, 31)),
 ])
