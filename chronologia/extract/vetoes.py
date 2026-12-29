@@ -1955,7 +1955,8 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
             or tokens[count.index + 1].text not in spec.connectors.get("minute", ())):
         return False
     if (spec.minutes_to_after
-            and tokens[direction.index].text in spec.connectors.get("to", ())
+            and spec.clock_dirs.get(tokens[direction.index].text, 0) < 0
+            and tokens[direction.index].text not in spec.connectors.get("before", ())
             and not _opens_minutes_to(tokens, count.index, spec)):
         return True
     if "HOUR" not in slots:

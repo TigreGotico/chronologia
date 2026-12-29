@@ -39,6 +39,7 @@ def starts(text):
     ("tomorrow ten minutes to six pm", 5, 17, 50),
     ("on friday ten minutes to six pm", 6, 17, 50),
     ("dinner, ten minutes to six pm", 4, 17, 50),
+    ("it's 10 minutes till 6 pm", 4, 17, 50),
     # a length before a clock time
     ("the game was delayed 30 minutes to 8 pm", 4, 20, 0),
     ("kickoff was pushed back 30 minutes to 6 pm", 4, 18, 0),
@@ -47,6 +48,10 @@ def starts(text):
     ("snooze 10 minutes to 7 am", 5, 7, 0),
     ("delayed 10 minutes to midnight", 5, 0, 0),
     ("2 hours 10 minutes to 6 pm", 4, 18, 0),
+    ("the game was delayed 30 minutes till 8 pm", 4, 20, 0),
+    ("we still have 30 minutes till 8 pm", 4, 20, 0),
+    ("snooze 30 minutes 'til 8 pm", 4, 20, 0),
+    ("i have less than 30 minutes till 8 pm", 4, 20, 0),
     ("extend the meeting by 10 minutes to 6 pm", 4, 18, 0),
     ("every 5 minutes to 6 pm", 4, 18, 0),
     ("an hour and 10 minutes to 6 pm", 4, 18, 0),
@@ -66,6 +71,12 @@ def test_the_time(text, day, hour, minute):
 def test_an_event(text):
     event = extract_event(text, "en", AFTERNOON)
     assert event.span.start_datetime == datetime(2026, 3, 4, 17, 50)
+
+
+def test_the_length_before_till():
+    event = extract_event("play music 30 minutes till 8 pm", "en", AFTERNOON)
+    assert (event.span.start_datetime, event.duration) == (
+        datetime(2026, 3, 4, 20), timedelta(minutes=30))
 
 
 def test_a_reminder_after_a_length():
@@ -130,6 +141,7 @@ def test_a_range(text, start, end):
     # a length before a clock time
     ("every day ten minutes to six pm", 18, None, "ten minutes to"),
     ("train every day 30 minutes to 6 pm", 18, None, "train 30 minutes to"),
+    ("every day 30 minutes till 8 pm", 20, None, "30 minutes till"),
     ("every weekday 10 minutes to 6 am", 6, None, "10 minutes to"),
     ("every 2 weeks 10 minutes to 6 pm", 18, None, "10 minutes to"),
 ])
@@ -162,5 +174,10 @@ def test_dutch_tot_ends_a_range(text, end):
 
 
 @pytest.mark.xfail(strict=True, reason="#2482: the exclusion rule reads \"minute\" as a function word")
-def test_a_day_behind_every_minute_but():
-    assert starts("i counted every minute but friday was fine") == [datetime(2026, 3, 6)]
+@pytest.mark.parametrize("text", [
+    "i counted every minute but friday was fine",
+    "there are no minutes for the friday meeting",
+    "not a minute on friday",
+])
+def test_a_day_behind_the_word_minute(text):
+    assert starts(text) == [datetime(2026, 3, 6)]
