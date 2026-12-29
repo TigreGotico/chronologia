@@ -186,13 +186,15 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
 
 def _is_week(text: str, lang: str, anchor: datetime) -> bool:
     """Whether ``text`` names a week and nothing else: "next week", "in week
-    26"."""
+    26", "of next week"."""
     from chronologia.extract import _timespan_engine, extract_timespan
 
     engine = _timespan_engine(lang)
+    links = {word for key in ("in", "of", "article")
+             for word in engine.spec.connectors.get(key, ())}
     got = extract_timespan(text, lang, anchor=anchor)
     return (got is not None
-            and all(t.text in engine.spec.connectors.get("in", ())
+            and all(t.text in links
                     for t in engine.tokenize(got.remainder))
             and got.span.end - got.span.start == timedelta(days=7))
 

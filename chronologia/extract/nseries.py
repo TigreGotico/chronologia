@@ -1978,6 +1978,20 @@ def _read_evening_of(clock, evening, tokens, spec, start, end, read_span):
     roles = {_cluster_role(m.construction) for m, _r in evening}
     if "daypart" not in roles or "clock" in roles:
         return None
+    # "friday evening next week": the clause ends in front of the week, which
+    # moves the friday
+    moved_by = timedelta()
+    week = next((m for m, r in evening
+                 if r.value.end - r.value.start == timedelta(days=7)), None)
+    if week is not None:
+        day = tokens[min(m.span[0] for m, _r in evening)].char_start
+        end = week.span[0]
+        named = [read_span(day, tokens[i - 1].char_end)
+                 for i in (end, week.span[1])]
+        if None in named:
+            return None
+        moved_by = named[1].span.start - named[0].span.start
+        evening = [(m, r) for m, r in evening if m is not week]
     last = max(m.span[1] for m, _r in evening)
     stops = _separators(spec, _SEPARATOR_KEYS)
     # the words behind the evening can exclude it, or name the zone
@@ -1994,7 +2008,10 @@ def _read_evening_of(clock, evening, tokens, spec, start, end, read_span):
         return None
     moved = (got.span.start.replace(tzinfo=None)
              - value.start.replace(tzinfo=None))
-    return None if moved % timedelta(hours=12) else got.span
+    if moved % timedelta(hours=12):
+        return None
+    return DateSpan(got.span.start + moved_by, got.span.end + moved_by,
+                    got.span.basis)
 
 
 # --------------------------------------------------------------------------
@@ -2631,7 +2648,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         hour, minute = left
         end = right[0]
         # "7 in the morning to 9 in the evening": each end has its own part of the day
-        own = hour > 12 or tokens[k - 1].text in day_parts
+        # ("every friday morning from 6:30 to 8 pm" too)
+        before = tokens[i - 1].text if i else ""
+        # "am" beside "a.m." in the locale can be a usual word: "i am from 6 to 8 pm"
+        own = hour > 12 or tokens[k - 1].text in day_parts or (
+            spec.meridiems.get(before) == 0 and before not in spec.named_days
+            and ".".join(before) + "." not in spec.meridiems)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
