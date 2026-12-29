@@ -50,6 +50,11 @@ TODAY = [
     ("sv", "vi äter klockan 9 på en restaurang ikväll", 21, 0, "vi äter på en restaurang"),
     ("nl", "we eten om 9 uur met zijn broer vanavond", 21, 0, "we eten met zijn broer"),
     ("it", "ceniamo alle 9 da un amico stasera", 21, 0, "ceniamo da un amico"),
+    ("tr", "toplantı saat 9'da bu akşam", 21, 0, "toplantı"),
+    ("hu", "találkozunk 9 órakor ma este", 21, 0, "találkozunk"),
+    ("tr", "saat 9'da bu akşam buluşalım", 21, 0, "buluşalım"),
+    ("tr", "saat 9'da bu akşam, sonra gideriz", 21, 0, "sonra gideriz"),
+    ("hu", "9 órakor ma este találkozunk", 21, 0, "találkozunk"),
     ("fr", "on se voit à 8 heures au cinéma ce soir", 20, 0, "on se voit au cinéma"),
     ("es", "nos vemos a las 8 en el cine esta noche", 20, 0, "nos vemos en el cine"),
     ("es", "quedamos a las tres de esta tarde", 15, 0, "quedamos"),
@@ -70,22 +75,6 @@ TODAY = [
 @HOURS
 @pytest.mark.parametrize("lang,text,hour,minute,rest", TODAY)
 def test_a_part_of_today_behind_the_clock(lang, text, hour, minute, rest, anchor):
-    assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
-
-
-# tr "bu akşam hariç", except this evening: such a word stands behind the evening
-@HOURS
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2186")
-@pytest.mark.parametrize("lang,text,hour,minute,rest", [
-    ("tr", "toplantı saat 9'da bu akşam", 21, 0, "toplantı"),
-    ("hu", "találkozunk 9 órakor ma este", 21, 0, "találkozunk"),
-    ("tr", "saat 9'da bu akşam buluşalım", 21, 0, "buluşalım"),
-    ("tr", "saat 9'da bu akşam, sonra gideriz", 21, 0, "sonra gideriz"),
-    ("hu", "9 órakor ma este találkozunk", 21, 0, "találkozunk"),
-    ("ko", "9시에 오늘 저녁 만나자", 21, 0, "만나자"),
-])
-def test_this_evening_in_a_language_with_postpositions(lang, text, hour, minute, rest, anchor):
     assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
 
 

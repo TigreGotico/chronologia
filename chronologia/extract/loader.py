@@ -120,6 +120,7 @@ _EXACT = {
     "clause_place_phrase": (("place_phrases", _SET),),
     "clause_request": (("requests", _SET),),
     "clause_determiner": (("determiners", _SET),),
+    "clause_postposition": (("postpositions", _SET),),
     "clause_request_topic": (("request_topics", _SET),),
     "clause_counted_meridiem": (("counted_meridiems", _SET),),
     "clause_hour_ending": (("hour_endings", _SET),),
