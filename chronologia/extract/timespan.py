@@ -80,6 +80,7 @@ from chronologia.extract.vetoes import (
     _is_day_month_name,
     _mark,
     _marks,
+    _opens_minutes_to,
     _refused,
     _sentence_boundary_between,
     counts_days,
@@ -580,7 +581,11 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k and tokens[p - 1].text in spec.connectors.get("minute", ()) \
                 and (_names_hour(tokens[p + k:p + k + 1], spec, text)
                      or any(t.text in spec.clock_landmarks for t in tokens[p + k:p + k + 1])):
-            k = 0
+            count = p - 2
+            while count > left_start and tokens[count - 1].is_number:
+                count -= 1
+            if _opens_minutes_to(tokens, count, spec):
+                k = 0
         if k == 1 and _is_start_clock(tokens, left_start, p, to_surf, spec):
             k = 0
         if k and p + k < n:                       # word connector, right non-empty

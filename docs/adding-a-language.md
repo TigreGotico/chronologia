@@ -186,6 +186,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_morning.voc` | words for the morning band |
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
+| `marker_minutes_to_after.voc` | (optional, with `marker_minute.voc`) the words that "ten minutes to six" follows as a clock time, where the word "to" also ends a range. Behind any other word it is a length and a time: English `delayed 30 minutes to 8 pm` is 20:00. The start of a clause and a day word need no entry |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
 | `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
 | `clause_number_join.voc` | (optional, with `clause_clock_follow.voc` or `marker_counted_dose.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
