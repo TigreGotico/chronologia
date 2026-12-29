@@ -1,9 +1,11 @@
 """Month names whose frequent sense is another word: ro "mai" (more), da "Maj"
-and "August" (first names), uk "лютий" (fierce).
+and "August" (first names), uk "лютий" (fierce), bg "май" (probably), oc "mai"
+(more).  Short forms that are a function word: ro "noi" (we), ca "mai" (never),
+hr "svi" (all), sq "nën" (under).
 
-Both readers need a time cue beside such a word.  The anchor is 1 June 2026, so
-the next May is May 2027, the next August is August 2026 and the next February
-is February 2027.
+Both readers need a time cue beside such a word.  A short form needs a date or
+another month.  The anchor is 1 June 2026, so the next May is May 2027, the next
+August is August 2026 and the next February is February 2027.
 """
 from datetime import datetime
 
@@ -146,3 +148,139 @@ def test_three_months():
                                   "August war heiß"])
 def test_german_august_alone_is_a_mention(text, hour):
     assert _spans("de", text, hour)[1] == [AUGUST]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text", [
+    ("bg", "май съм забравил ключовете"),
+    ("bg", "Ключовете май останаха на масата"),
+    ("bg", "той май е болен"),
+    ("bg", "15-годишният май е болен"),
+    ("da", "min 5-årige Maj"),
+    ("uk", "надворі 20-градусний лютий мороз"),
+    ("ro", "top 10-uri mai bune"),
+    ("oc", "las frutas mai rojas"),
+    ("oc", "es mai longa e mai penosa"),
+    ("oc", "un pauc mai"),
+    ("ca", "no tornarà mai"),
+    ("ca", "ningú no ha aconseguit mai el trofeu"),
+    ("ca", "mai més"),
+    ("ro", "noi suntem gata"),
+    ("ro", "noi mai avem timp"),
+    ("ro", "haine noi"),
+    ("ro", "la noi"),
+    ("ro", "cu noi"),
+    ("ro", "până la noi"),
+    ("ro", "unul din noi"),
+    ("ro", "înainte de noi"),
+    ("hr", "molim da svi budu spremni"),
+    ("hr", "to je za svi narod"),
+    ("hr", "svi osim petka"),
+    ("sq", "nën stivën e druve"),
+    ("sq", "nga nën shtrati"),
+    ("sq", "15 gradë nën zero"),
+])
+def test_a_function_word_is_no_month(lang, text, hour):
+    assert _spans(lang, text, hour) == ([], [])
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text", [
+    ("bg", "той май ще дойде утре"),
+    ("ca", "més que mai demà"),
+    ("ro", "noi plecăm mâine"),
+    ("ro", "vino la noi mâine"),
+    ("hr", "svi dolaze sutra"),
+    ("sq", "flinte nën shtrat nesër"),
+])
+def test_the_date_beside_a_function_word_stays(lang, text, hour):
+    assert _spans(lang, text, hour) == ([TOMORROW], [TOMORROW])
+
+
+NOVEMBER = month(2026, 11)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,expected", [
+    ("bg", "през май ще пътуваме", MAY),
+    ("bg", "15 май", (datetime(2027, 5, 15), datetime(2027, 5, 16))),
+    ("bg", "май 2027", MAY),
+    ("bg", "месец май", MAY),
+    ("bg", "следващия май", MAY),
+    ("bg", "целия май", MAY),
+    ("bg", "около май", MAY),
+    ("bg", "към май", MAY),
+    ("bg", "май", MAY),
+    ("bg", "идния май", MAY),
+    ("bg", "другия май", MAY),
+    ("bg", "24-ти май", MAY),
+    ("bg", "на 1-ви май", MAY),
+    ("bg", "от май до юли", (month(2026, 5)[0], month(2026, 7)[1])),
+    ("oc", "en mai", MAY),
+    ("oc", "vèrs mai", MAY),
+    ("oc", "après mai", MAY),
+    ("oc", "15 mai", (datetime(2027, 5, 15), datetime(2027, 5, 16))),
+    ("oc", "mai 2027", MAY),
+    ("ca", "al maig", MAY),
+    ("ca", "15 mai", (datetime(2027, 5, 15), datetime(2027, 5, 16))),
+    ("ca", "mai 2027", MAY),
+    ("ro", "15 noi", (datetime(2026, 11, 15), datetime(2026, 11, 16))),
+    ("ro", "noi 2026", NOVEMBER),
+    ("ro", "noi", NOVEMBER),
+    ("ro", "în noiembrie", NOVEMBER),
+    ("ro", "oct - noi", (datetime(2026, 10, 1), NOVEMBER[1])),
+    ("ro", "mai - noi", (datetime(2026, 5, 1), NOVEMBER[1])),
+    ("ro", "Program mai - noi", (datetime(2026, 5, 1), NOVEMBER[1])),
+    ("ro", "mai - noi 2027", (MAY[0], datetime(2027, 12, 1))),
+    ("hr", "15. svi", (datetime(2027, 5, 15), datetime(2027, 5, 16))),
+    ("hr", "svi 2027", MAY),
+    ("hr", "u svibnju", MAY),
+    ("sq", "15 nën", (datetime(2026, 11, 15), datetime(2026, 11, 16))),
+    ("sq", "nën 2026", NOVEMBER),
+    ("sq", "në nëntor", NOVEMBER),
+    ("sq", "tet - nën", (datetime(2026, 10, 1), NOVEMBER[1])),
+])
+def test_the_month_of_a_function_word_stays(lang, text, expected, hour):
+    assert _spans(lang, text, hour) == ([expected], [expected])
+
+
+@pytest.mark.parametrize("lang,text", [("ro", "până la noi 2026"),
+                                       ("ro", "până la 30 noi")])
+def test_an_open_range_to_a_short_form_with_its_date(lang, text):
+    assert _spans(lang, text, 9)[0] == [(datetime(2026, 6, 1, 9), NOVEMBER[1])]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,first,second", [
+    ("bg", "април или май", month(2027, 4), MAY),
+    ("bg", "май или юни", MAY, month(2026, 6)),
+    ("bg", "май и юни", MAY, month(2026, 6)),
+    ("oc", "mai o junh", MAY, month(2026, 6)),
+    ("ca", "abr o mai", month(2027, 4), MAY),
+    ("ro", "oct sau noi", month(2026, 10), NOVEMBER),
+    ("ro", "mai-noi", MAY, NOVEMBER),
+    ("ro", "mai/noi", MAY, NOVEMBER),
+    ("hr", "svi ili lip", MAY, month(2026, 6)),
+    ("sq", "tet ose nën", month(2026, 10), NOVEMBER),
+])
+def test_a_function_word_beside_a_month_is_the_month(lang, text, first, second,
+                                                     hour):
+    assert _spans(lang, text, hour) == ([first], [first, second])
+
+
+def test_a_catalan_open_range_to_a_short_form_with_its_year():
+    assert _spans("ca", "fins a mai de 2027", 9)[0] == [
+        (datetime(2026, 6, 1, 9), MAY[1])]
+    assert _spans("ca", "des de mai de 2025", 9)[0] == [
+        (datetime(2025, 5, 1), datetime(2026, 6, 1, 9))]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "until"), ("en", "since"), ("de", "bis"), ("ro", "până la"),
+    ("ca", "fins a")])
+def test_a_range_word_alone_is_no_range(lang, text):
+    assert _spans(lang, text, 9) == ([], [])
+
+
+def test_a_quarter_of_an_hour_behind_a_range_word():
+    assert _spans("it", "fra un quarto d'ora", 9)[0][0][0] == datetime(2026, 6, 1, 9, 15)
