@@ -91,6 +91,9 @@ KEPT = [
     ("en", "between 11 and 1 p.m.", (4, 11, 0), (4, 13, 0)),
     ("en", "between 6 and 7 pm", (4, 18, 0), (4, 19, 0)),
     ("en", "between 11 and 1 pm", (4, 11, 0), (4, 13, 0)),
+    # the end borrows the part of the day of the start
+    ("hi", "सुबह 6:30 से 8 बजे तक", (5, 6, 30), (5, 8, 0)),
+    ("mwr", "3:30 दिनूगै सूं 10 बज्या ताई", (5, 3, 30), (5, 10, 0)),
 ]
 
 
@@ -135,6 +138,38 @@ def test_words_before_the_clock_of_the_end(text, start, end):
     assert ends(extract_candidates(text, "en", AT_NINE)[0].span) == expected
 
 
+@pytest.mark.parametrize("lang, text, end", [
+    ("en", "tomorrow from 6:30 to friday 8 pm", (6, 20, 0)),
+    ("en", "tomorrow from 6:30 to friday evening at 8", (6, 20, 0)),
+    ("en", "tomorrow from 6:30 to march 6 at 8 pm", (6, 20, 0)),
+    ("en", "tomorrow from 6:30 to friday 8:15 pm", (6, 20, 15)),
+    ("en", "from 6:30 to tomorrow 8 pm", (5, 20, 0)),
+    ("fr", "demain de 6h30 à vendredi 8h du soir", (6, 20, 0)),
+    ("es", "mañana de 6:30 a viernes a las 8 pm", (6, 20, 0)),
+    ("it", "domani dalle 6:30 a venerdì alle 8 di sera", (6, 20, 0)),
+    ("de", "morgen von 6:30 bis Freitag 8 Uhr abends", (6, 20, 0)),
+])
+@pytest.mark.parametrize("hour", [9, 22])
+def test_an_end_with_a_day_before_its_clock(lang, text, end, hour):
+    """The "pm" is of the other day, so the start keeps its morning."""
+    anchor = AT_NINE.replace(hour=hour)
+    expected = datetime(2026, 3, 5, 6, 30), datetime(2026, 3, *end) + MINUTE
+    assert ends(extract_timespan(text, lang, anchor).span) == expected
+    assert ends(extract_event(text, lang, anchor).span) == expected
+    assert ends(extract_candidates(text, lang, anchor)[0].span) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "3:30 दिनूगै सूं 10h ताई",
+    "सनीसरवार सूं वज्या 3 ताई बज्या 3:30 दिनूगै सूं 10h ताई 4 सांम 14 अक्टूबर",
+])
+def test_an_end_with_only_the_borrowed_part_of_the_day(text):
+    """mwr "10h" is no clock, so the end reads only the "दिनूगै" (morning) of the start."""
+    start = datetime(2026, 3, 5, 3, 30)
+    assert extract_timespan(text, "mwr", AT_NINE).span.start_datetime == start
+    assert extract_timespans(text, "mwr", AT_NINE)[0].span.start_datetime == start
+
+
 def _check_rule(lang, text, rule, start, end, rest):
     got = extract_recurrence(text, lang, AT_NINE)
     assert (got.recurrence.to_string().removeprefix("RRULE:"), got.remainder) == (rule, rest)
@@ -161,6 +196,24 @@ def _check_rule(lang, text, rule, start, end, rest):
 ])
 def test_the_hours_of_a_rule(text, rule, start, end, rest):
     _check_rule("en", text, rule, start, end, rest)
+
+
+@pytest.mark.parametrize("lang, text, days, hour", [
+    # "am" is the verb
+    ("en", "every friday i am from 6 to 8 pm at school", "FR", 18),
+    ("en", "on tuesdays i am from 6 to 8 pm in class", "TU", 18),
+    ("en", "every friday morning from 6 to 8 pm", "FR", 6),
+    ("de", "jeden Freitag morgens von 6 bis 8 Uhr abends", "FR", 6),
+    ("fr", "tous les vendredis matin de 6 à 8 heures du soir", "FR", 6),
+    ("it", "ogni venerdì mattina dalle 6 alle 8 di sera", "FR", 6),
+])
+def test_only_a_part_of_the_day_is_the_half_of_the_start(lang, text, days, hour):
+    rule = f"FREQ=WEEKLY;BYDAY={days};BYHOUR={hour}"
+    assert extract_recurrence(text, lang, AT_NINE).recurrence.to_string() \
+        .removeprefix("RRULE:") == rule
+    event = extract_event(text, lang, AT_NINE)
+    assert event.recurrence.to_string().removeprefix("RRULE:") == rule
+    assert event.span.start_datetime.hour == hour
 
 
 @pytest.mark.xfail(strict=True, raises=(AssertionError, AttributeError),
