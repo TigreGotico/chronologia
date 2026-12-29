@@ -848,7 +848,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 j = scaled[1]
                 while j < n and tokens[j].text in filler:
                     j += 1
-            elif tokens[j].is_number and tokens[j].value is not None:
+            elif (tokens[j].is_number and tokens[j].value is not None
+                  and not (j + 1 < n and tokens[j + 1].text in year_forms
+                           and _written_year(_unit_of(tokens[j + 1]),
+                                             tokens[j], tokens[j + 1]))):
                 try:
                     count *= float(tokens[j].value)
                     j += 1
@@ -1241,6 +1244,14 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             continue
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
         slice_text = text[start_char:end_char]
+        behind = tokens[hi_tok] if hi_tok < len(tokens) else None
+        if (behind and engine.spec.rel_markers.get(behind.text, 0) < 0
+                and not behind.break_before and behind.char_end is not None
+                and max(cluster, key=lambda c: c[0].span)[0].construction
+                == "daypart_ref"):
+            # "last" behind a night gives it a day of its own: ro "la ora 7
+            # vineri noaptea trecută"
+            slice_text = text[start_char:behind.char_end]
         goes_on = _clause_goes_on.set(
             not _closes_clause(tokens, hi_tok, engine.spec))
         try:

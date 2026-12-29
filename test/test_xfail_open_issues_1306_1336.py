@@ -439,8 +439,8 @@ def test_half_without_a_clock_stays_no_clock(lang, text):
     assert extract_timespan(text, lang, A_2017) is None
 
 
-# 1336: ordinal year in ru and uk. (lang, text, year)
-ORDINAL_YEARS = rows(1336, [
+# ordinal year in ru and uk. (lang, text, year)
+ORDINAL_YEARS = [
     ("ru", "в две тысячи втором году", 2002),
     ("ru", "в две тысячи двадцать пятом году", 2025),
     ("ru", "в тысяча девятьсот девяносто пятом году", 1995),
@@ -450,7 +450,7 @@ ORDINAL_YEARS = rows(1336, [
     ("uk", "у дві тисячі двадцять п'ятому році", 2025),
     ("uk", "тисяча дев'ятсот дев'яносто четвертий рік", 1994),
     ("uk", "у тисяча дев'ятсот сорок п'ятому році", 1945),
-])
+]
 
 
 @pytest.mark.parametrize("lang,text,year", ORDINAL_YEARS)
