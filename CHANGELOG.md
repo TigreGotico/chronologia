@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.89.0a1](https://github.com/TigreGotico/chronologia/tree/0.89.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.88.1a1...0.89.0a1)
+
+**Merged pull requests:**
+
+- feat: the evening word of hr, sr and bg where it is the only time [\#2427](https://github.com/TigreGotico/chronologia/pull/2427) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.88.1a1](https://github.com/TigreGotico/chronologia/tree/0.88.1a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.88.0a1...0.88.1a1)
@@ -746,10 +754,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.0a1...0.79.1a1)
 
-**Merged pull requests:**
-
-- fix: read "good night, tomorrow at 9" as nine in the morning [\#2119](https://github.com/TigreGotico/chronologia/pull/2119) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.79.0a1](https://github.com/TigreGotico/chronologia/tree/0.79.0a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a3...0.79.0a1)
@@ -778,10 +782,6 @@
 ## [0.78.5a2](https://github.com/TigreGotico/chronologia/tree/0.78.5a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.5a1...0.78.5a2)
-
-**Merged pull requests:**
-
-- test: add a table of clocks beside a word for the evening or the night [\#2114](https://github.com/TigreGotico/chronologia/pull/2114) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.78.5a1](https://github.com/TigreGotico/chronologia/tree/0.78.5a1) (2026-12-26)
 
