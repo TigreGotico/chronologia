@@ -157,6 +157,8 @@ _EXACT = {
     "marker_homograph_month_no_cue": (("homograph_month_no_cues", _SET),),
     "marker_homograph_month_day_ending": (
         ("homograph_month_day_endings", _SET),),
+    "marker_homograph_month_count": (("homograph_month_counts", _SET),),
+    "marker_homograph_month_rank": (("homograph_month_ranks", _SET),),
     "marker_month_or": (("month_or", _SET),),
     "marker_counted_one": (("counted_one", _SET),),
     "marker_upcoming": (("upcoming", _SET),),
