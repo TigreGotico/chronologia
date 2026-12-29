@@ -2548,8 +2548,6 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         j = next((m for lead in leads if (m := _match(i, lead)) is not None), None)
         bare = j is None
         if bare:
-            if part_of_day is None:
-                continue
             j = i
             while j < n and tokens[j].text in ctx.at_words and j not in consumed:
                 j += 1
@@ -2570,8 +2568,10 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                     # pt "da manhã, ao meio-dia e às seis" is a list
                     or any(t.break_before for t in tokens[j + 1:k])):
                 continue
-            # "at 10 to 7" is ten minutes before 7
-            if bare and not dash and not _spoken_clock(tokens[j:k], lang, anchor):
+            # "at 10 to 7" and "ten to 7 pm" are ten minutes before 7
+            minutes = j > i or part_of_day is not None or tokens[j].spelled
+            if bare and not dash and minutes and not _spoken_clock(
+                    tokens[j:k], lang, anchor):
                 continue
             m_end += m_end < n and tokens[m_end].text in spec.hour_articles
             short = k - j <= 2 and _clock_span(j, (k - j,))
@@ -2622,7 +2622,20 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             end = last[0]
             width = timedelta(minutes=1 + (
                 60 * (last[1] - hour) + last[2] - minute) % 1440)
-        return _in_part(tokens[j:k], hour, minute, width, set(range(i, end)))
+        # "every monday 6:30 to 8 kids": with no "from", the second clock is a clock on its
+        # own.  The first clock of the text is the clock of the rule.
+        if bare and part_of_day is None and (
+                not _spoken_clock(tokens[m_end:end], lang, anchor)
+                or _apply_clock(rec, consumed | set(range(i, n)), ctx, text, lang,
+                                anchor)[0] is not rec):
+            continue
+        said = set()
+        if part_of_day is None:
+            beside = _beside_weekday(ctx, consumed, i, end, hour, width, lang, anchor)
+            if beside is None and bare:
+                continue
+            hour, width, said = beside or (hour, width, said)
+        return _in_part(tokens[j:k], hour, minute, width, said | set(range(i, end)))
 
     # -- H <and> H2 <between> (postposed) -----------------------------------
     # Turkish, Hungarian and Finnish put "between" after the pair ("9 ile 17 arasında"), as
@@ -2672,6 +2685,46 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             return _in_part(tokens[first:p], c.hour, c.minute, span.end - c,
                             set(range(i, marker_end)))
     return unread
+
+
+def _beside_weekday(ctx, consumed, lo, hi, hour, width, lang, anchor):
+    """The hour and the length of the range of clocks from ``lo`` to ``hi`` in the part of
+    the day beside it, and the words of that part.  Only words of the rule stand between:
+    "friday evening from 7 to 9", "7:00 to 8:30 every tuesday evening".
+
+    With no such part, ``hour`` and ``width`` stay.  ``None`` when the range is not in that
+    part of the weekday.
+    """
+    t = _singular_parts(ctx)
+    parts, small = _part_keys(ctx.spec), {*ctx.in_words, *ctx.articles, *ctx.of_words}
+    free = [k for k in range(len(t)) if k not in consumed]
+    before, after = [k for k in free if k < lo], [k for k in free if k >= hi]
+    first = 0
+    while first < len(after) and t[after[first]].text in small:
+        first += 1
+    said = []
+    if before and t[before[-1]].text in parts:
+        said = [before.pop()]
+        while before and before[-1] == said[0] - 1 and (
+                t[before[-1]].text in small and not t[said[0]].break_before):
+            said.insert(0, before.pop())
+        edges = range(said[-1] + 1, lo + 1)
+    elif first < len(after) and t[after[first]].text in parts:
+        said = after[:first + 1]
+        edges = range(hi, said[-1] + 1)
+        # "8:00 to 9:00 night shift"
+        if after[first + 1:first + 2] == [said[-1] + 1] and not t[said[-1] + 1].break_before:
+            said = []
+    if not said or any(t[k].break_before for k in edges):
+        return hour, width, set()
+    monday = min((w for w, day in ctx.weekdays.items() if day == 0),
+                 key=lambda w: (-len(w), w))
+    words = " ".join(t[k].raw for k in (*said, *range(lo, hi)))
+    midnight = anchor.replace(hour=0, minute=0)
+    got = extract_timespan(f"{monday} {words}", lang, anchor=midnight)
+    if got is None or got.remainder or got.span.start.weekday() != 0:
+        return None
+    return got.span.start.hour, got.span.end - got.span.start, set(said)
 
 
 def _counts_no_hour(ctx, lo, hi):
