@@ -70,8 +70,6 @@ every night from 11 to 6	en	BYHOUR=23	420
 every night 11-6	en	BYHOUR=23	420
 every night from 12 to 5	en	BYHOUR=0	300
 every night 12-5	en	BYHOUR=0	300
-every night from 1 to 5	en	BYHOUR=1	240
-every night 1-5	en	BYHOUR=1	240
 every night from 9 to 11	en	BYHOUR=21	120
 every night 9-11	en	BYHOUR=21	120
 every night from 10 to 6	en	BYHOUR=22	480
@@ -90,9 +88,6 @@ every night from 22:30 to 6:30	en	BYHOUR=22;BYMINUTE=30	480
 every night 22:30-6:30	en	BYHOUR=22;BYMINUTE=30	480
 every night from 11:30 to 5:30	en	BYHOUR=23;BYMINUTE=30	360
 every night 11:30-5:30	en	BYHOUR=23;BYMINUTE=30	360
-every night from 4 to 8	en	BYHOUR=4	240
-every night 4-8	en	BYHOUR=4	240
-every night 3-11	en	BYHOUR=3	480
 every night from 0 to 5	en	BYHOUR=0	300
 every night 0-5	en	BYHOUR=0	300
 every night from 00:00 to 05:00	en	BYHOUR=0	300
@@ -101,8 +96,6 @@ every night from 24 to 5	en	BYHOUR=0	300
 every night 24-5	en	BYHOUR=0	300
 every night from 21 to 23	en	BYHOUR=21	120
 every night 21-23	en	BYHOUR=21	120
-every night from 2 to 3	en	BYHOUR=2	60
-every night 2-3	en	BYHOUR=2	60
 every night between 11 and 6	en	BYHOUR=23	420
 every night 23:00 to 06:00	en	BYHOUR=23	420
 every evening between 7 and 9	en	BYHOUR=19	120

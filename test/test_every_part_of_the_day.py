@@ -291,7 +291,10 @@ def test_a_range_of_hours_is_one_event(text, lang, start, end):
     ("every evening 7-9", "en", "BYHOUR=19", 120),
     ("every night from 10 to 2", "en", "BYHOUR=22", 240),
     ("every night from 12 to 5", "en", "BYHOUR=0", 300),
-    ("every night from 1 to 5", "en", "BYHOUR=1", 240),
+    ("every night from 1 am to 5 am", "en", "BYHOUR=1", 240),
+    ("every night from 01:00 to 05:00", "en", "BYHOUR=1", 240),
+    ("cada madrugada de 2 a 4", "es", "BYHOUR=2", 120),
+    ("every evening at 7:30 to 9:00", "en", "BYHOUR=19;BYMINUTE=30", 90),
     ("jeden Morgen von 7 bis 9", "de", "BYHOUR=7", 120),
     ("jeden Abend von 7 bis 9", "de", "BYHOUR=19", 120),
     ("jeden Nachmittag von 2 bis 4", "de", "BYHOUR=14", 120),
@@ -359,7 +362,25 @@ def test_two_numbers_that_can_be_no_hours(every, count, lang):
     ("rate your pain every morning from 1 to 10", "en"),
     ("every morning from 1 to 10", "en"),
     ("every morning from 1 to 3", "en"),
+    ("every morning from 0 to 10", "en"),
+    ("every morning from 3:30 to 5", "en"),
+    ("read from 3:16 to 3:18 every morning", "en"),
     ("every night from 1 to 10", "en"),
+    ("every night from 1 to 5", "en"),
+    ("elke ochtend van 1 tot 2 uur", "nl"),
+    # nobody opens at 05:00 for the night
+    ("open every night from 5 to midnight", "en"),
+    ("every night from 5:30 to midnight", "en"),
+    ("every night 5-midnight", "en"),
+    ("every night from 5 to 23:00", "en"),
+    ("friday nights from 5 to midnight", "en"),
+    ("todas las noches de las 5 a medianoche", "es"),
+    ("todas as noites das 5 à meia-noite", "pt-PT"),
+    ("toutes les nuits de 5h à minuit", "fr"),
+    ("jede Nacht von 5 Uhr bis Mitternacht", "de"),
+    ("ogni notte dalle 5 a mezzanotte", "it"),
+    # the hours end before noon
+    ("every afternoon from 9 to 11", "en"),
     ("every evening from 12 to 2", "en"),
     # a length of time
     ("duerme de 7 a 9 horas todas las noches", "es"),
@@ -384,7 +405,7 @@ def test_two_numbers_that_can_be_no_hours(every, count, lang):
     ("valuta il dolore da 1 a 10 ogni sera", "it"),
     ("valora el dolor de 1 a 10 cada nit", "ca"),
     ("yoga 7-9 every morning", "en"),
-    ("every evening 19:00-21:00 yoga", "en"),
+    ("john 3:16-3:18 every morning", "en"),
 ])
 def test_a_range_that_gives_no_rule(text, lang):
     assert extract_recurrence(text, lang, ANCHOR) is None
@@ -404,6 +425,9 @@ def test_the_hours_of_a_part_of_every_day(text, lang, start, minutes):
     ("lunch every afternoon from 11:45 to 12:30", "en", "BYHOUR=11;BYMINUTE=45", "lunch"),
     ("every evening i work from 7 pm to 9 pm", "en", "BYHOUR=19", "i work"),
     ("yoga 7-9 pm every evening", "en", "BYHOUR=19", "yoga"),
+    ("open every morning 7:00-9:00", "en", "BYHOUR=7", "open"),
+    ("every evening 19:00-21:00 yoga", "en", "BYHOUR=19", "yoga"),
+    ("geöffnet jeden Abend 19:00-21:00", "de", "BYHOUR=19", "geöffnet"),
     ("yoga every evening from 7 to 9 o'clock", "en", "BYHOUR=19", "yoga"),
     ("run every morning from 7 to noon", "en", "BYHOUR=7", "run"),
     ("read every evening from 8 to midnight", "en", "BYHOUR=20", "read"),
@@ -419,6 +443,28 @@ def test_the_hours_of_a_part_of_every_day(text, lang, start, minutes):
     ("yoga ogni sera dalle 7 alle 9", "it", "BYHOUR=19", "yoga"),
 ])
 def test_a_range_of_hours_beside_other_words(text, lang, expected, rest):
+    assert rule(text, lang) == (f"FREQ=DAILY;{expected}", rest)
+
+
+# The second number is no hour of a range, and the clock before it keeps its rule.
+@pytest.mark.parametrize("text, lang, expected, rest", [
+    ("yoga every evening 7:30-9", "en", "BYHOUR=19;BYMINUTE=30", "yoga 9"),
+    ("remind me every evening at 7:30-9", "en", "BYHOUR=19;BYMINUTE=30", "remind me 9"),
+    ("class every morning at 9:30 to 11", "en", "BYHOUR=9;BYMINUTE=30", "class to 11"),
+    ("lunch every afternoon 12:30-2", "en", "BYHOUR=12;BYMINUTE=30", "lunch 2"),
+    ("text every morning at 8:00 to 2 friends", "en", "BYHOUR=8", "text to 2 friends"),
+    ("every evening at 7 - 10 minutes of yoga", "en", "BYHOUR=19", "10 minutes of yoga"),
+    ("every morning at 6:30 - 5 km run", "en", "BYHOUR=6;BYMINUTE=30", "5 km run"),
+    ("jeden Abend um 20:30 - 2 Tabletten", "de", "BYHOUR=20;BYMINUTE=30", "2 Tabletten"),
+    ("yoga elke avond 7:30-9", "nl", "BYHOUR=19;BYMINUTE=30", "yoga 9"),
+    ("envoie un message tous les soirs à 20h à 9 amis", "fr", "BYHOUR=20",
+     "envoie un message à 9 amis"),
+    ("cada noche a las 21:30 - 2 pastillas", "es", "BYHOUR=21;BYMINUTE=30", "2 pastillas"),
+    ("todas as noites às 21:30 - 2 comprimidos", "pt-PT", "BYHOUR=21;BYMINUTE=30",
+     "2 comprimidos"),
+    ("ogni sera alle 21:30 - 2 pastiglie", "it", "BYHOUR=21;BYMINUTE=30", "2 pastiglie"),
+])
+def test_a_clock_before_a_second_number(text, lang, expected, rest):
     assert rule(text, lang) == (f"FREQ=DAILY;{expected}", rest)
 
 
@@ -479,7 +525,7 @@ def test_a_bare_range_beside_other_words(text, lang, hour):
 @pytest.mark.parametrize("text", [
     "every night from 5 to 7", "every night from 5 to 8", "every night 5-7",
 ])
-@pytest.mark.xfail(strict=True, reason="#2415: a night from 5 to 8 starts at 05:00")
+@pytest.mark.xfail(strict=True, reason="#2415: a night from 5 to 8 gives no rule")
 def test_a_night_that_ends_in_the_evening(text):
     assert rule(text, "en") == ("FREQ=DAILY;BYHOUR=17", "")
 
@@ -494,7 +540,8 @@ def test_a_night_that_ends_in_the_evening(text):
     ("every night from 5 to 10", "en", 17, 300),
     ("every night from 5 to 12", "en", 17, 420),
     ("every night from 4 to 11", "en", 16, 420),
-    ("every night from 1 to 5", "en", 1, 240),
+    ("every afternoon from 8 to 5", "en", 8, 540),
+    ("every afternoon from 8 to 15:00", "en", 8, 420),
     ("tous les après-midi de midi à 2h", "fr", 12, 120),
     ("tous les après-midi de 12h à 2h", "fr", 12, 120),
     ("tous les après-midi de 11h à 13h", "fr", 11, 120),
@@ -517,7 +564,7 @@ def test_the_end_of_an_afternoon():
 @pytest.mark.parametrize("text, expected", [
     ("friday evenings from 7 to 9", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19"),
     # the small hours of a night are the next day (ruling 40)
-    ("friday nights from 1 to 3", "FREQ=WEEKLY;BYDAY=SA;BYHOUR=1"),
+    ("friday nights from 1 am to 3 am", "FREQ=WEEKLY;BYDAY=SA;BYHOUR=1"),
     ("weekday mornings 9:00-11:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9"),
     ("every morning from 7 to 9 until friday", "FREQ=DAILY;UNTIL=20170630T070000;BYHOUR=7"),
     ("every evening from 7 to 9 from monday to friday",
