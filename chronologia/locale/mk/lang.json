@@ -69,11 +69,12 @@
    "едно"
   ],
   "0.5": [
-   "пол"
+   "пол",
+   "половина"
   ]
  },
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_macedonian:fold_mk"
+ "hook": "chronologia.extract.numlayer_slavic:fold_mk"
 }
