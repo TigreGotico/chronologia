@@ -3517,6 +3517,13 @@ def _labelled_day_keeps_own(sub, donor, donor_read, spec):
     return counts_unit or (donor_read is not None and donor_read[2] == "clock")
 
 
+def _from_weekday(sub, spec):
+    """``sub`` from the last word of its first weekday, empty with no weekday."""
+    return next((sub[i:] for i, t in enumerate(sub)
+                 if t.text in spec.weekdays
+                 or i and f"{sub[i - 1].text} {t.text}" in spec.weekdays), ())
+
+
 def _trailing_week_scope(sub, spec):
     """The words after ``sub``'s last weekday when they name a week ("next
     week", "da próxima semana"), else an empty tuple."""
@@ -3741,25 +3748,17 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             scoped = borrowed(tuple(left_tok) + lent)
             if scoped is not None:
                 left = scoped[:4] + left[4:]
-    # "from friday evening to sunday evening next week": a left weekday with its
-    # time borrows the week alone, when that leaves it before the end
+    # "from friday evening to sunday evening next week": both days are in that
+    # week, so a left weekday with its time moves by the whole weeks between them
     elif (left is not None and left[2] == "clock" and right is not None
-          and any(t.text in spec.weekdays for t in left_tok)
-          and not any(spec.units.get(t.text) == "week" for t in left_tok)):
-        scope = _trailing_week_scope(right_tok, spec)
-        for k in range(len(scope)):
-            week = endpoint(scope[k:])
-            if (week is None or week[1]
-                    or week[0].end - week[0].start != timedelta(days=7)):
-                continue
-            scoped = borrowed(tuple(left_tok) + tuple(
-                replace(t, index=-1 - len(left_tok) - n,
-                        char_start=None, char_end=None)
-                for n, t in enumerate(scope[k:])))
-            if (scoped is not None
-                    and week[0].start <= scoped[0].start < right[0].end):
-                left = scoped[:4] + left[4:]
-            break
+          and _from_weekday(left_tok, spec)
+          and not any(t.text in spec.rel_markers for t in left_tok)
+          and any(spec.units.get(t.text) == "week"
+                  for t in _from_weekday(right_tok, spec))
+          and not any(t.text in spec.months for t in left_tok + right_tok)):
+        weeks = (right[0].start - left[0].start) // timedelta(days=7)
+        left = (_rebase(left[0], left[0].start + timedelta(days=7 * weeks)),
+                ) + left[1:]
     # a bare left endpoint ("3" in "between 3 and 5 pm") borrows the right
     # endpoint's trailing meridiem so both read on the same clock
     if left is None and right is not None and left_tok:
@@ -5921,27 +5920,20 @@ def _closes_clause(tokens, i, spec) -> bool:
                             for k in ("article", "clause_opener"))))
 
 
-def _ends_its_clause(tokens, end, spec) -> bool:
-    """:func:`_closes_clause` at ``end``, also for a slice of a longer text."""
-    return (_closes_clause(tokens, end, spec) if end < len(tokens)
-            else not _clause_goes_on.get())
-
-
 def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
-    """The period behind a weekday and its time of day.
+    """The week or the month behind a weekday and its time of day.
 
-    A week names the week of that weekday: "friday evening next week", as in
-    "friday next week".  A longer period holds many such days, so it is the
-    reading and the weekday stays unread: "friday evening in october".  At the
-    end of a range (``endpoint``) the weekday stays the end.
+    A week names the week of that weekday: "friday evening next week".  A month
+    holds many such days, so it is the reading and the weekday stays unread,
+    unless it is the end of a range (``endpoint``): "friday evening in october".
 
     Returns ``(resolved, week)``: the matches that are left, and the token
     positions of the week, which the reading of the weekday consumes.
     """
-    glue = _glue_words(spec)
+    glue = _glue_words(spec) - {w for key in _SEPARATOR_KEYS
+                                for w in spec.connectors.get(key, ())}
     links = {w for key in ("of", "article", "in", "on", "at", "during")
              for w in spec.connectors.get(key, ())}
-    framing = {w for key in ("of", "in") for w in spec.connectors.get(key, ())}
     parts = sorted(resolved, key=lambda part: part[0].span)
 
     def _joined(a, b, words):
@@ -5964,9 +5956,7 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
             continue
         period, res = parts[last + 1]
         length = res.value.end - res.value.start
-        if length == timedelta(days=7):
-            if "REL_MARKER" in day.slots:
-                continue
+        if length == timedelta(days=7) and "REL_MARKER" not in day.slots:
             start = res.value.start + timedelta(
                 days=(day_res.value.start.weekday()
                       - res.value.start.weekday()) % 7)
@@ -5977,20 +5967,8 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
                               end=start + timedelta(days=1)))
             return ([(m, named if m is day else r) for m, r in resolved
                      if m is not period], week)
-        if (endpoint or length < timedelta(days=7) or period.construction
-                not in ("rel_period", "calendar_date", "season_ref", "year_ref")):
-            continue
-        if period.construction == "calendar_date":
-            holds = True
-        elif "REL_MARKER" in period.slots:
-            # "friday evening this month", "friday evening next month we move"
-            holds = (_ends_its_clause(tokens, period.span[1], spec)
-                     and not _day_in_span(day_res.value, res.value))
-        else:
-            # "friday evening the summer party"
-            holds = any(t.text in framing for t in tokens[
-                parts[last][0].span[1]:period.span[0] + 1])
-        if holds:
+        if (length > timedelta(days=7) and not endpoint
+                and period.construction == "calendar_date"):
             # its times go with the weekday, on both sides of the phrase: "at 8
             # on friday evening in october", "friday evening in october at 8"
             first, end = i, last + 1
@@ -6652,7 +6630,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
              and r.value.end - r.value.start > _ONE_DAY_FRAME
              and not r.value.start <= at < r.value.end
              and _beside(rep, m, ("on", "in", "at", "article"))
-             and _ends_its_clause(tokens, m.span[1], spec)), None)
+             and (_closes_clause(tokens, m.span[1], spec)
+                  if m.span[1] < len(tokens)
+                  else not _clause_goes_on.get())), None)
         if period is not None:
             glue_consumed = set(range(rep.span[1], period[0].span[0]))
             rep, res = period
