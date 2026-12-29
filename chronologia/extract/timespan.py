@@ -3517,13 +3517,6 @@ def _labelled_day_keeps_own(sub, donor, donor_read, spec):
     return counts_unit or (donor_read is not None and donor_read[2] == "clock")
 
 
-def _from_weekday(sub, spec):
-    """``sub`` from the last word of its first weekday, empty with no weekday."""
-    return next((sub[i:] for i, t in enumerate(sub)
-                 if t.text in spec.weekdays
-                 or i and f"{sub[i - 1].text} {t.text}" in spec.weekdays), ())
-
-
 def _trailing_week_scope(sub, spec):
     """The words after ``sub``'s last weekday when they name a week ("next
     week", "da próxima semana"), else an empty tuple."""
@@ -3748,17 +3741,6 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             scoped = borrowed(tuple(left_tok) + lent)
             if scoped is not None:
                 left = scoped[:4] + left[4:]
-    # "from friday evening to sunday evening next week": both days are in that
-    # week, so a left weekday with its time moves by the whole weeks between them
-    elif (left is not None and left[2] == "clock" and right is not None
-          and _from_weekday(left_tok, spec)
-          and not any(t.text in spec.rel_markers for t in left_tok)
-          and any(spec.units.get(t.text) == "week"
-                  for t in _from_weekday(right_tok, spec))
-          and not any(t.text in spec.months for t in left_tok + right_tok)):
-        weeks = (right[0].start - left[0].start) // timedelta(days=7)
-        left = (_rebase(left[0], left[0].start + timedelta(days=7 * weeks)),
-                ) + left[1:]
     # a bare left endpoint ("3" in "between 3 and 5 pm") borrows the right
     # endpoint's trailing meridiem so both read on the same clock
     if left is None and right is not None and left_tok:
@@ -5907,6 +5889,9 @@ def _part_kind(part):
 #: each cluster from a slice that ends before it
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
+#: whether the text is the end of a range that ``extract_recurrence`` cut out
+_ends_a_range: ContextVar[bool] = ContextVar("ends_a_range", default=False)
+
 
 def _closes_clause(tokens, i, spec) -> bool:
     """No new clause starts at token ``i``: the text ends, punctuation or a
@@ -5920,12 +5905,12 @@ def _closes_clause(tokens, i, spec) -> bool:
                             for k in ("article", "clause_opener"))))
 
 
-def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
+def _fold_period_of_timed_weekday(resolved, spec, tokens):
     """The week or the month behind a weekday and its time of day.
 
     A week names the week of that weekday: "friday evening next week".  A month
-    holds many such days, so it is the reading and the weekday stays unread,
-    unless it is the end of a range (``endpoint``): "friday evening in october".
+    holds many such days, so it is the reading and the weekday stays unread:
+    "friday evening in october".
 
     Returns ``(resolved, week)``: the matches that are left, and the token
     positions of the week, which the reading of the weekday consumes.
@@ -5967,7 +5952,7 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
                               end=start + timedelta(days=1)))
             return ([(m, named if m is day else r) for m, r in resolved
                      if m is not period], week)
-        if (length > timedelta(days=7) and not endpoint
+        if (length > timedelta(days=7)
                 and period.construction == "calendar_date"):
             # its times go with the weekday, on both sides of the phrase: "at 8
             # on friday evening in october", "friday evening in october at 8"
@@ -5984,7 +5969,7 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, endpoint=False):
 
 
 def _compose(resolved, engine, tokens, anchor=None, text=None,
-             endpoint=False):
+             endpoint=False, no_range=False):
     """Pick the single winning reading from the post-passed ``resolved`` matches.
 
     Returns ``(res, label_consumed, rep)``:
@@ -6002,6 +5987,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
       one NON-weekday date;
     * otherwise the earliest match in text order wins.
 
+    ``no_range``: ``tokens`` are a whole text with no range in it.
+
     ``rep`` is the match that best represents the winner -- used by
     :func:`extract_candidates` to score the composed reading -- so the two
     public APIs never disagree on the composed primary.
@@ -6011,11 +5998,15 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     resolved, apposed = _fold_apposed_weekday(resolved, spec, tokens, text)
     if resolved is None:
         return None, set(), None
-    resolved, counted = _fold_count_weekday(resolved, spec, tokens, text)
+    resolved, counted = _fold_count_weekday(resolved, spec, tokens, text,
+                                            no_range)
     if resolved is None:
         return None, set(), None
-    resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens,
-                                                   endpoint)
+    # the week behind the end of a range can be the week of both ends, so it
+    # stays unread there
+    week = set()
+    if no_range:
+        resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens)
     apposed |= counted
 
     def _is_first_try(m):
@@ -6855,7 +6846,7 @@ _WEEK_COUNT_UNITS = frozenset({"week", "fortnight"})
 _COUNT_WEEKDAY_LINKS = ("on", "article", "date_article")
 
 
-def _fold_count_weekday(resolved, spec, tokens, text):
+def _fold_count_weekday(resolved, spec, tokens, text, no_range):
     """A weekday beside a count names that weekday in the period the count
     reaches, or no day.
 
@@ -6902,9 +6893,10 @@ def _fold_count_weekday(resolved, spec, tokens, text):
               for s in spec.connectors.get(key, ())}
              - {s for key in _SEPARATOR_KEYS
                 for s in spec.connectors.get(key, ())})
-    # "friday evening in two weeks": the time of the weekday stands between
+    # "friday evening in two weeks": the time of the weekday stands between, but
+    # not at the end of a range
     timed = {i for m, _r in resolved
-             if m.construction in ("daypart_ref", "clock_time")
+             if no_range and m.construction in ("daypart_ref", "clock_time")
              for i in range(*m.span)}
     between = [i for i in range(lo[1], hi[0]) if i not in timed]
     if any(tokens[i].text not in links for i in between):
@@ -7334,7 +7326,9 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
     # widen a date carrying the locale's "week of" marker to its whole week
     resolved = _apply_week_of(tokens, resolved, engine.spec)
     res, label_consumed, rep = _compose(resolved, engine, tokens, anchor,
-                                        text, endpoint)
+                                        text, endpoint,
+                                        no_range=whole and not endpoint
+                                        and not _ends_a_range.get())
     if res is None:
         # A day-part+clock meridiem contradiction ("morning at 9pm") --
         # _compose declined the whole reading rather than pick a winner.

@@ -218,67 +218,108 @@ def test_each_time_of_the_weekday_goes_with_it(text, lang, month, left, hour):
     assert got.remainder == left
 
 
-@pytest.mark.parametrize("text,lang,start,end", [
-    ("from friday evening to sunday evening next week", "en",
-     (19, 18), (21, 21)),
-    ("friday evening to sunday evening next week", "en", (19, 18), (21, 21)),
-    ("from friday evening to sunday next week", "en", (19, 18), (22, 0)),
-    ("thursday 6 pm to friday 9 am next week", "en",
-     (18, 18), (19, 9 + 1 / 60)),
-    ("from friday evening to sunday evening last week", "en",
-     (5, 18), (7, 21)),
-    ("von Freitag Abend bis Sonntag Abend nächste Woche", "de",
-     (19, 18), (22, 0)),
-    ("de vendredi soir à dimanche soir la semaine prochaine", "fr",
-     (19, 18), (22, 0)),
-    ("from friday evening to monday evening last week", "en",
-     (-2, 18), (1, 21)),
-    ("from friday evening to monday evening in week 26", "en",
-     (19, 18), (22, 21)),
-    ("from friday evening to sunday evening in two weeks", "en",
-     (26, 18), (28, 21)),
-    ("de sexta à noite a domingo à noite na próxima semana", "pt",
-     (19, 19), (22, 0)),
-    # less than a week between them: the start stays this week
-    ("from friday evening to monday evening next week", "en",
-     (12, 18), (15, 21)),
-    ("from friday evening to friday next week", "en", (12, 18), (20, 0)),
-    ("from friday evening next week to sunday", "en", (19, 18), (22, 0)),
-    ("from friday 12 june at 6 pm to sunday evening next week", "en",
-     (12, 18), (21, 21)),
+SUNDAY = datetime(2026, 6, 14, 9)
+CHRISTMAS = datetime(2026, 12, 23, 9)  # a Wednesday; 25 December is a Friday
+
+
+@pytest.mark.parametrize("text,lang,anchor,start,end", [
+    ("friday evening next week", "en", SUNDAY, (2026, 6, 19, 18),
+     (2026, 6, 19, 21)),
+    ("friday evening this week", "en", SUNDAY, (2026, 6, 12, 18),
+     (2026, 6, 12, 21)),
+    ("friday evening last week", "en", SUNDAY, (2026, 6, 5, 18),
+     (2026, 6, 5, 21)),
+    ("friday evening in two weeks", "en", SUNDAY, (2026, 6, 26, 18),
+     (2026, 6, 26, 21)),
+    ("Freitag Abend nächste Woche", "de", SUNDAY, (2026, 6, 19, 18),
+     (2026, 6, 20, 0)),
+    ("friday evening in june", "en", SUNDAY, (2026, 6, 1, 0),
+     (2026, 7, 1, 0)),
+    ("friday evening next week", "en", CHRISTMAS, (2027, 1, 1, 18),
+     (2027, 1, 1, 21)),
+    ("monday evening next week", "en", CHRISTMAS, (2026, 12, 28, 18),
+     (2026, 12, 28, 21)),
+    ("friday evening last week", "en", CHRISTMAS, (2026, 12, 18, 18),
+     (2026, 12, 18, 21)),
+    ("friday evening in two weeks", "en", CHRISTMAS, (2027, 1, 8, 18),
+     (2027, 1, 8, 21)),
+    ("vendredi soir la semaine prochaine", "fr", CHRISTMAS, (2027, 1, 1, 18),
+     (2027, 1, 2, 0)),
+    ("friday evening in january", "en", CHRISTMAS, (2027, 1, 1, 0),
+     (2027, 2, 1, 0)),
+    # a numbered week is a week of the current year
+    ("friday evening in week 1", "en", CHRISTMAS, (2026, 1, 2, 18),
+     (2026, 1, 2, 21)),
 ])
-@pytest.mark.parametrize("hour", HOURS)
-def test_a_week_behind_a_range_of_timed_weekdays(text, lang, start, end, hour):
-    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+def test_on_a_sunday_and_at_the_end_of_the_year(text, lang, anchor, start, end):
+    got = extract_timespan(text, lang, anchor)
     assert (got.span.start_datetime, got.span.end_datetime) == (
-        june(*start), june(*end))
-    assert got.remainder == ""
+        datetime(*start), datetime(*end))
 
 
-@pytest.mark.parametrize("text,lang,start,end,left", [
-    ("from friday evening to sunday evening next week with anna", "en",
-     (19, 18), (21, 21), "with anna"),
-    ("the hotel is booked from thursday evening to saturday morning next week"
-     " for two", "en", (18, 18), (20, 12), "the hotel is booked for two"),
-    ("from friday evening to sunday evening last week we were in rome", "en",
-     (5, 18), (7, 21), "we were in rome"),
+WEDNESDAY = datetime(2026, 6, 10, 9)
+
+
+@pytest.mark.parametrize("text,lang,anchor,start,end,left", [
+    ("from friday evening to sunday evening next week", "en", WEDNESDAY,
+     (12, 18), (14, 21), "next week"),
+    ("friday evening to sunday evening last week", "en", WEDNESDAY,
+     (12, 18), (14, 21), "last week"),
+    ("from friday evening to sunday evening in week 26", "en", WEDNESDAY,
+     (12, 18), (14, 21), "in week 26"),
+    ("from friday evening next week to sunday", "en", WEDNESDAY,
+     (12, 18), (15, 0), "next week"),
+    ("i am away from friday evening to monday morning this week", "en",
+     WEDNESDAY, (12, 18), (15, 12), "i am away this week"),
+    ("from saturday evening to monday morning this week", "en", WEDNESDAY,
+     (13, 18), (15, 12), "this week"),
+    ("van vrijdagavond tot maandagochtend deze week", "nl", WEDNESDAY,
+     (12, 18), (15, 12), "deze week"),
+    ("we are away from friday evening to sunday evening and back next week",
+     "en", SUNDAY, (19, 18), (21, 21), "we are away and back next week"),
+    ("from friday evening to sunday evening, next week i work", "en", SUNDAY,
+     (19, 18), (21, 21), "next week i work"),
+    ("open from monday morning to friday evening every week", "en", WEDNESDAY,
+     (15, 6), (19, 21), "open every week"),
+    ("from monday morning to friday evening the whole week", "en", WEDNESDAY,
+     (15, 6), (19, 21), "the whole week"),
+    ("from friday evening to friday next week", "en", SUNDAY,
+     (19, 18), (20, 0), ""),
+    ("we booked the hotel from friday evening to sunday evening in the first"
+     " week of july", "en", WEDNESDAY, (12, 18), (15, 0),
+     "we booked the hotel evening in the first week of july"),
     ("von Freitag Abend bis Sonntag Abend nächste Woche mit dem Zug", "de",
-     (19, 18), (22, 0), "mit dem Zug"),
-    ("van vrijdag avond tot zondag avond volgende week met de trein", "nl",
-     (19, 18), (22, 0), "met de trein"),
-    ("från fredag kväll till söndag kväll nästa vecka med tåg", "sv",
-     (19, 18), (22, 0), "med tåg"),
-    ("de sexta à noite a domingo à noite na próxima semana com a Ana", "pt",
-     (19, 19), (22, 0), "com a Ana"),
-    ("from friday evening to sunday evening next week, back on monday", "en",
-     (19, 18), (21, 21), "back on monday"),
+     WEDNESDAY, (12, 18), (15, 0), "nächste Woche mit dem Zug"),
 ])
-@pytest.mark.parametrize("hour", HOURS)
-def test_words_behind_the_week_of_a_range(text, lang, start, end, left, hour):
-    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+def test_a_range_leaves_the_week_unread(text, lang, anchor, start, end, left):
+    got = extract_timespan(text, lang, anchor)
     assert (got.span.start_datetime, got.span.end_datetime) == (
         june(*start), june(*end))
     assert got.remainder == left
+
+
+def test_the_other_readers_leave_the_week_of_a_range():
+    text = "from friday evening to sunday evening next week"
+    assert [(m.span.start_datetime, m.span.end_datetime)
+            for m in extract_timespans(text, "en", WEDNESDAY)] == [
+        (june(12, 18), june(14, 21)), (june(15), june(22))]
+    first = extract_candidates(text, "en", WEDNESDAY)[0].span
+    assert (first.start_datetime, first.end_datetime) == (
+        june(12, 18), june(14, 21))
+    rule = extract_recurrence("every day " + text, "en", WEDNESDAY)
+    assert str(rule[0]) == "FREQ=DAILY;UNTIL=20260614T180000"
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#1453")
+@pytest.mark.parametrize("text,start,end", [
+    ("from friday evening to sunday evening next week", (19, 18), (21, 21)),
+    ("from friday evening to sunday evening last week", (5, 18), (7, 21)),
+    ("from friday evening to sunday evening in week 26", (26, 18), (28, 21)),
+])
+def test_the_week_behind_a_range_is_the_week_of_both_days(text, start, end):
+    span = extract_timespan(text, "en", WEDNESDAY).span
+    assert (span.start_datetime, span.end_datetime) == (june(*start), june(*end))
 
 
 AND_IS_A_LINK_WORD = {

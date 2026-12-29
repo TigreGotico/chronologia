@@ -41,6 +41,7 @@ from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
+                                          _ends_a_range,
                                           _fold_period_of_timed_weekday,
                                           _count_from_dates,
                                           _lone_spoken_hour,
@@ -49,6 +50,7 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _extract_range,
                                           _resolve_scale_mode,
                                           _extract_directional_range,
+                                          _extract_open_range,
                                           _is_sub_day,
                                           _is_whole_duration,
                                           _closes_clause_of,
@@ -1190,7 +1192,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
     clusters, days_with_clock = _join_days_apart(
-        _cluster_resolved(resolved, tokens, engine.spec, text, moved),
+        _cluster_resolved(resolved, tokens, engine.spec, text, moved,
+                          lambda match: _in_a_range(match, tokens, text,
+                                                    engine, anchor)),
         tokens, text, engine, anchor,
         lambda start, end: extract_timespan(text[start:end], lang, anchor,
                                             scale=scale, refuse=refuse))
@@ -1741,7 +1745,25 @@ def _own_clock_behind(ordered, n, tokens, spec, glue, moved):
     return False
 
 
-def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
+def _in_a_range(match, tokens, text, engine, anchor):
+    """Whether a range reader takes the words of ``match`` for a bound."""
+    at = tokens[match.span[0]].char_start
+    raw = pretokens(text, engine.spec)
+    while raw and at is not None:
+        got = next((got for got in (find(text, raw, engine, anchor) for find in (
+            _extract_directional_range, _extract_range, _extract_open_range))
+            if got is not None and got[2] is not None), None)
+        if got is None:
+            return False
+        if got[2][0] <= at < got[2][1]:
+            return True
+        raw = tuple(t for t in raw if t.char_start is not None
+                    and t.char_start >= got[2][1])
+    return False
+
+
+def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset(),
+                      in_a_range=lambda match: False):
     """Group resolved ``(match, res)`` pairs into clusters of matches the single-span
     composer would fuse into ONE reading.
 
@@ -1749,6 +1771,7 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
     punctuation: a comma leaves an empty token gap ("monday at 9, friday at 5").
     ``moved``: the ids of the matches that a length moved to another day, which
     a weekday does not label ("friday two days before christmas").
+    ``in_a_range(match)``: whether the match stands in a bound of a range.
     """
     if not resolved:
         return []
@@ -1760,6 +1783,12 @@ def _cluster_resolved(resolved, tokens, spec, text=None, moved=frozenset()):
     # "friday evening next week": the week is the week of that friday
     folded = {id(m) for m, _r in
               _fold_period_of_timed_weekday(resolved, spec, tokens)[0]}
+    gone = max((m.span for m, _r in ordered if id(m) not in folded),
+               default=None)
+    if gone is not None and in_a_range([
+            m for m, _r in ordered if m.construction == "weekday_ref"
+            and m.span[0] < gone[1]][-1]):
+        folded = {id(m) for m, _r in ordered}
     clusters = [[ordered[0]]]
     days = ("weekday", "date")
     day_opens = _cluster_role(ordered[0][0].construction) in days
@@ -3326,7 +3355,11 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                     continue
 
                 right_text = " ".join(t.raw for t in right)
-                got = extract_timespan(right_text, lang, anchor=anchor)
+                ends = _ends_a_range.set(True)
+                try:
+                    got = extract_timespan(right_text, lang, anchor=anchor)
+                finally:
+                    _ends_a_range.reset(ends)
                 # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
                 if got is None or got.span.start == anchor:
                     continue
