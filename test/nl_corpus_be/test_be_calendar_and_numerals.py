@@ -165,3 +165,39 @@ def test_century(text, y0, y1):
 def test_closed_range(text, d0, d1):
     s, e = start_end(text)
     assert (s.date(), e.date()) == (d0, d1)
+
+
+@pytest.mark.parametrize("text,expect", [
+    ("у дзве тысячы дваццатым годзе", (date(2020, 1, 1), date(2021, 1, 1))),
+    ("у тысяча дзевяцьсот дзевяноста пятым годзе",
+     (date(1995, 1, 1), date(1996, 1, 1))),
+    ("5 сакавіка дзве тысячы дваццатага года",
+     (date(2020, 3, 5), date(2020, 3, 6))),
+])
+def test_a_year_in_words(text, expect):
+    lo, hi = start_end(text)
+    assert (lo.date(), hi.date()) == expect
+
+
+def test_two_and_a_half_hours():
+    assert start("праз дзве з паловай гадзіны") == ANCHOR + timedelta(hours=2, minutes=30)
+
+
+@pytest.mark.parametrize("text", [
+    "у аднаго з іх", "у тысячу разоў", "Самі пайшоў у другі пакой.",
+    "Ён мае два алоўкі: адзін доўгі, а другі кароткі.",
+])
+def test_a_number_beside_a_thing_is_no_time(text):
+    assert parse(text) is None
+
+
+@pytest.mark.parametrize("text,lo,hi", [
+    ("з дзевятай да шостай вечара", (28, 9), (28, 18)),
+    ("з двух да трох ночы", (28, 2), (28, 3)),
+    ("з другой да трэцяй дня", (27, 14), (27, 15)),
+])
+def test_a_range_of_spelled_hours(text, lo, hi):
+    """The end is the minute of the last hour."""
+    a, b = start_end(text)
+    assert (a.day, a.hour, a.minute) == (*lo, 0)
+    assert (b.day, b.hour, b.minute) == (*hi, 1)

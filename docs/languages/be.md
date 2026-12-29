@@ -44,7 +44,7 @@ Year has two irregular single words rather than a periphrasis: `летась` fo
 
 **Naming the hour in answer to "when?"** uses `а` or `аб` with the locative ordinal (`а другой`, `аб адзінаццатай`) and switches to `у` before a minute count. That distinction is Вячорка's, including his own explicit note about the exception. `апоўдні` and `апоўначы` come from the dictionary.
 
-**Numerals** are extracted from Wiktionary's `Module:number list/data/be`, the Lua data table its own numeral templates render from, giving matched cardinal and ordinal pairs from zero through one hundred.
+**Numerals** come from numtag, ordinals and years in words included: `у дзве тысячы дваццатым годзе` is 2020. The feminine ordinal is an hour (`пасля пятай`), and the masculine or neuter one is a day (`пасля пятага`).
 
 **Markers** outside the CLDR relative-time set are dictionary entries throughout: `пасля` (after, governing the genitive), `да` and `перад` (before), `паміж` / `між` (between), `з` / `ад` (from, since), `кожны` (every, with the dictionary's own examples `Аўтобус ходзіць кожныя пяць мінут` and `Кожны дзень`), `апошні` for the last weekday of a month.
 
@@ -66,11 +66,9 @@ The refusals below are each pinned by a test, so that closing one requires delib
 
 **`да` as a clock direction.** Вячорка lists `да` alongside `без` and `за` for the second half of the hour. It is deliberately absent. `да` is also the ordinary preposition for every range end and deadline in the language (`да пяці гадзін`, `з 5 да 12 ліпеня`) and reading it as a clock direction would turn those into clock times. `чвэрць да шостай` returns nothing, `без чвэрці шостая` and `за чвэрць шостая` both give 05:45.
 
-**The announcement register.** `другая гадзіна пяць хвілін` and `шаснаццатая гадзіна трыццаць хвілін` are real formal Belarusian. But no construction order binds a trailing minute count onto a named hour. The minutes would be silently dropped and the hour returned on the dot. The digit form of the same time is what reads.
+**The announcement register.** `другая гадзіна пяць хвілін` and `шаснаццатая гадзіна трыццаць хвілін` are real formal Belarusian. But no construction order binds a trailing minute count onto a named hour. The hour reads and the minutes stay in the remainder. The digit form of the same time is what reads.
 
 **Century and millennium counts.** `5 стагоддзяў таму`, `праз 10 стагоддзяў` and anything with `тысячагоддзе` return nothing: CLDR carries no relative-time patterns for those fields in Belarusian, so their plural forms are unsourced. The ordinal century, sourced as an ordinary neuter noun, does read: `20-е стагоддзе` gives the twentieth century.
-
-**Compound ordinals past a hundred.** The numeral module tabulates them through one hundred. Past that the pattern was not separately verified, so it is not extrapolated.
 
 **`залетась` and `пазалетась`.** Wiktionary lists both as derived from `летась` and glosses both "two years ago": one gloss for two distinct words, which cannot both be right. No source consulted separates them.
 

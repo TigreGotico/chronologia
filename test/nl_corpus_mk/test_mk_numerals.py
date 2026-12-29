@@ -102,3 +102,20 @@ def test_a_bare_numeral_is_not_a_date():
     for text in ("пет", "дваесет и пет", "четириесет"):
         r = parse(text)
         assert r is None or r[1] != ""
+
+
+@pytest.mark.parametrize("text,minutes", [
+    ("за сто и дваесет минути", 120), ("за сто дваесет и пет минути", 125),
+])
+def test_a_count_past_a_hundred(text, minutes):
+    assert span(text).start == ANCHOR + timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize("text", [
+    # a count of things is no year
+    "Таа има две илјади книги.", "Му должам илјада долари.",
+    # an ordinal with no month is a rank, and "двата" is both
+    "Кога имаш прв час?", "Откако погледнав во двата правца, ја преминав улицата.",
+])
+def test_a_number_beside_a_thing_is_no_time(text):
+    nomatch(text)

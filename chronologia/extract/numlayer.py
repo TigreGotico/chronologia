@@ -524,6 +524,8 @@ class CountWords:
     #: The same for a word that opens a range of amounts and is no year cue
     #: ("entre" and "e"): two numbers in such a range count things.
     amounts: Mapping[str, Collection[str]] = field(default_factory=dict)
+    #: The words that name a year after an ordinal: "дваццатым годзе".
+    years: Collection[str] = frozenset()
 
     def measures(self, word: str) -> bool:
         """Whether ``word`` is a unit or a currency."""
@@ -614,6 +616,9 @@ def is_count(tokens: Tuple[Token, ...], end: int, words: CountWords) -> bool:
     if not any(w in words.scales for w in said):
         return False
     nxt = tokens[end] if end < len(tokens) else None
+    if (mention.kind is Kind.ORDINAL and nxt is not None
+            and nxt.text in words.years):
+        return False
     if words.measured(words_after(tokens, end)):
         return True
     # a range endpoint is folded on its own, so the words before a mention

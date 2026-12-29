@@ -120,3 +120,16 @@ def test_winter_crosses_the_year():
 ])
 def test_the_weekend(text, expect):
     assert start_end(text) == (day(*expect[0])[0], day(*expect[1])[0])
+
+
+# -- a day said as an ordinal -----------------------------------------------
+# Tatoeba 4088183 "Курсот по германски почнува на петти октомври." and 4291263
+# "Сакам да ги научам сите зборови на списоков пред први јули."
+
+@pytest.mark.parametrize("text,expect", [
+    ("петти октомври", day(2027, 10, 5)), ("први јули", day(2027, 7, 1)),
+    ("трети јуни", day(2027, 6, 3)), ("дваесет и први мај", day(2027, 5, 21)),
+    ("на петти мај 2020", day(2020, 5, 5)),
+])
+def test_an_ordinal_before_a_month_is_the_day(text, expect):
+    assert start_end(text) == expect

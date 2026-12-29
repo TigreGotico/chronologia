@@ -1,10 +1,11 @@
 """Date words over the numtag number layer, shared by the Slavic folds.
 
 numtag reads the numbers of Belarusian, Bulgarian, Croatian, Czech,
-Macedonian, Polish, Russian, Slovak, Slovene and Ukrainian in every case form: "двадцать третьего",
-"dwudziestego trzeciego", "pěti", "petimi".  The count, scale and year rules
-are those of :mod:`chronologia.extract.numlayer`.  This module adds
-the date words of the Slavic grammars:
+Macedonian, Polish, Russian, Slovak, Slovene and Ukrainian in every case
+form: "двадцать третьего", "dwudziestego trzeciego", "pěti", "petimi".  The
+count, scale and year rules are those of
+:mod:`chronologia.extract.numlayer`.  This module adds the date words of the
+Slavic grammars:
 
 - a clock or period fraction that numtag reads as a fraction stays a word:
   "půl deváté" is 8:30, "pierwsza połowa 2020" is the first half of 2020, and
@@ -107,17 +108,10 @@ def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     return claims
 
 
-# The Belarusian day of the month is masculine or neuter, "пятага", "пятае".
-# A feminine ordinal names an hour: "пасля пятай".
-_NO_DAY_ENDING = {"be": ("ай", "ой", "яй", "ая", "яя", "ую", "юю")}
-
-
-def _day_ordinals(tokens: Tuple[Token, ...],
-                  no_day: Tuple[str, ...] = ()) -> Tuple[Token, ...]:
+def _day_ordinals(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     return tuple(replace(t, day_ordinal=True)
                  if (t.is_number and t.ordinal and t.mention is not None
                      and t.mention.form is Form.WORDS
-                     and not (no_day and t.mention.text.endswith(no_day))
                      and 1 <= t.value <= 31) else t
                  for t in tokens)
 
@@ -206,9 +200,10 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
     for a word it does not read (:func:`read_unread`).  ``stays`` says
     whether a mention before a word names no date and keeps its words."""
     words = DateWords(lang=lang, fractions=frozenset(),
-                      counts=count_words(lang))
+                      counts=replace(
+                          count_words(lang),
+                          years=locale_words(lang, "marker_year_word")))
     date_words = _date_words(lang)
-    no_day = _NO_DAY_ENDING.get(lang, ())
 
     def extra(tokens: Tuple[Token, ...]) -> Claims:
         claimed, kept, scales = date_words(tokens)
@@ -226,7 +221,7 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
             tokens = pre(tokens)
         if spelling is not None:
             tokens = read_unread(tokens, lang, spelling)
-        return _day_ordinals(fold(tokens, words, extra=extra), no_day)
+        return _day_ordinals(fold(tokens, words, extra=extra))
 
     return run
 
