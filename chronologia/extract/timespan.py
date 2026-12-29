@@ -6189,19 +6189,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                  if t.text in spec.weekdays}
         return date[1].value.start.weekday() in named
 
-    # "friday at 10 in a day": a count after a day and its clock takes neither,
-    # and the clocks and day parts after the count belong to it
-    for off in [m for m, _r in dates if m.construction == "relative_offset"]:
-        if any(d.construction != "relative_offset"
-               and d.span[1] <= p.span[0] and p.span[1] <= off.span[0]
-               and _adjacent(d, p)
-               for d, _r in dates for p in pins):
-            dates = [(m, r) for m, r in dates if m is not off]
-            clocks = [(m, r) for m, r in clocks if m.span[1] <= off.span[0]]
-            dayparts = [(m, r) for m, r in dayparts
-                        if m.span[1] <= off.span[0]]
-    non_weekday_dates = [(m, r) for m, r in dates
-                         if m.construction != "weekday_ref"]
     # "concert at 9pm on june 5 and june 6": the first clock joins the one day
     # that it touches, and what follows is left over.  A clock that touches
     # two ("today at 5 tomorrow") joins none here, and a range word in the tokens
@@ -6242,6 +6229,20 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 clocks, dates, dayparts, weekdays, non_weekday_dates = (
                     [part for part in found if part in group] for found in
                     (clocks, dates, dayparts, weekdays, non_weekday_dates))
+
+    # "friday at 10 in a day": a count after a day and its clock takes neither,
+    # and the clocks and day parts after the count belong to it
+    for off in [m for m, _r in dates if m.construction == "relative_offset"]:
+        if any(d.construction != "relative_offset"
+               and d.span[1] <= p.span[0] and p.span[1] <= off.span[0]
+               and _adjacent(d, p)
+               for d, _r in dates for p in pins):
+            dates = [(m, r) for m, r in dates if m is not off]
+            clocks = [(m, r) for m, r in clocks if m.span[1] <= off.span[0]]
+            dayparts = [(m, r) for m, r in dayparts
+                        if m.span[1] <= off.span[0]]
+    non_weekday_dates = [(m, r) for m, r in dates
+                         if m.construction != "weekday_ref"]
 
     label_consumed = set()
     if (len(weekdays) == 1 and len(non_weekday_dates) == 1

@@ -4301,6 +4301,7 @@ def _phrase_ends(ctx, k):
     # "hasta nuevo aviso" is a bound with no date
     if any(t[k].text == surface.split()[0] for surface in ctx.until_words):
         return True
+    is_length = " ".join(tok.text for tok in t[k:first]) in ctx.for_words
     while first < len(t) - 1 and t[first].text in ctx.articles:
         first += 1
     if t[k].text in ctx.of_words:
@@ -4309,10 +4310,11 @@ def _phrase_ends(ctx, k):
         return k in _apply_clock_range(
             Recurrence(freq="DAILY"), set(range(k)), ctx, ctx.text, ctx.lang,
             ctx.anchor)[1]
-    # "per 2 settimane" is a bound; "da casa" and "per divertimento" are not
+    # "per 2 settimane" is a bound; "da casa" and "per divertimento" are not,
+    # and nl "het weekend voor kerst" is one weekend
     clause = [tok.raw for tok in t[k:]]
-    got = (extract_duration(" ".join(clause), ctx.lang, anchor=ctx.anchor)
-           or extract_timespan(" ".join(clause), ctx.lang, anchor=ctx.anchor))
+    read = extract_duration if is_length else extract_timespan
+    got = read(" ".join(clause), ctx.lang, anchor=ctx.anchor)
     if got is None:
         return False
     # the reader can take the "da" of "da casa alle 9" and leave "casa"
@@ -4344,7 +4346,10 @@ def _other_days(ctx, start):
         negations = {words[-1] for words in ctx.weekday_or_not}
         return None if end < len(t) and t[end].text in negations else end
     end = start + _match_conn_at(t, start, ctx.weekday_or_not)
-    return end if end > start and _phrase_ends(ctx, end) else None
+    if end == start or not _phrase_ends(ctx, end):
+        return None
+    # "¿abren todos los días laborables o no?" asks about the working days
+    return None if ctx.text[t[end - 1].char_end:].lstrip().startswith("?") else end
 
 
 def _negations(ctx):
@@ -4352,25 +4357,23 @@ def _negations(ctx):
         words[-1] for words in ctx.weekday_or_not}
 
 
-def _next_rule(ctx, start):
-    """The "and" after token ``start`` that can open another rule, or ``None``.
+def _next_rule(ctx, k):
+    """``k`` when the "and" there opens another "every" rule, or ``None``.
 
-    The "and" of "between june and august", "in june and july" and "and not
-    every day" opens none.
+    "every 2 working days at 9 and every monday at 10" has none, because the
+    clock belongs to the first rule, and "and not every day" is no rule.
     """
     t = ctx.tokens
-    between = {words[0] for words in
-               _conn_surfaces(ctx.spec, "between", _RANGE_BETWEEN)}
-    in_range = False
-    for k in range(start, len(t) - 1):
-        if t[k].text in between:
-            in_range = True
-        elif t[k].text in ctx.and_words:
-            if (not in_range and t[k + 1].text not in _negations(ctx)
-                    and t[k + 1].text not in ctx.spec.months):
-                return k
-            in_range = False
-    return None
+    if not (k < len(t) and t[k].text in ctx.and_words):
+        return None
+    every = next((x for x in range(k + 1, len(t)) if t[x].text in ctx.every),
+                 None)
+    # one word between them can be a "not" that the locale does not list (ru
+    # "и не каждый день")
+    if every is None or every == k + 2 or any(
+            tok.text in _negations(ctx) for tok in t[k + 1:every]):
+        return None
+    return k
 
 
 #: The day numbers of a month; "5.5" is none of them.
@@ -4584,8 +4587,7 @@ def _recur_every(ctx):
             # one-word class noun keeps its interval reading ("every other
             # weekday").
             if width > 1 and (interval != 1 or num_val is not None):
-                # "every tenth business day of every quarter" is one phrase;
-                # only an "and" opens another rule
+                # "every tenth business day of every quarter" is one phrase
                 resume = _next_rule(ctx, j + width)
                 if resume is None:
                     return None, frozenset()
@@ -5092,18 +5094,28 @@ def _recur_weekday_dayword_bare(ctx):
 _ONE_WEEK = timedelta(days=7)
 
 
-def _new_clause(ctx, k):
-    """Whether a comma or a sentence end stands before token ``k``.
+def _new_sentence(ctx, k):
+    """Whether a sentence ends before token ``k``.
 
-    A colon, a bracket and the full stop of an abbreviation ("hr. Jensen") end
-    no clause.
+    "hr. Jensen" and "21. december" hold a full stop that ends none.
     """
     t = ctx.tokens
-    if not (0 < k < len(t) and t[k].break_before):
+    if not (0 < k < len(t) and t[k].sentence_break_before):
         return False
+    if t[k - 1].is_number:
+        return ctx.text[t[k].char_start].isupper()
     gap = ctx.text[t[k - 1].char_end:t[k].char_start]
-    return any(c in gap for c in ",;!?\n") or (
-        "." in gap and len(t[k - 1].text) > 2)
+    return len(t[k - 1].text) > 2 or any(c in gap for c in "!?\n")
+
+
+def _new_clause(ctx, k):
+    """Whether a comma, a semicolon or a sentence end stands before token ``k``.
+
+    A colon and a bracket end no clause.
+    """
+    t = ctx.tokens
+    return _new_sentence(ctx, k) or 0 < k < len(t) and any(
+        c in ctx.text[t[k - 1].char_end:t[k].char_start] for c in ",;")
 
 
 def _clocked_habit(ctx, start, end, days):
@@ -5126,8 +5138,8 @@ def _clocked_habit(ctx, start, end, days):
     # a comma ends the clause, but one can stand before the clock itself
     clock = next((
         (lo, hi) for lo, hi in clocks
-        if hi == start and not _new_clause(ctx, start)
-        or lo >= end and not any(_new_clause(ctx, k) for k in range(end, lo))),
+        if not any(_new_clause(ctx, k) for k in (
+            range(end, lo) if lo >= end else range(hi, start + 1)))),
         None)
     if clock is None:
         return False
@@ -5135,6 +5147,8 @@ def _clocked_habit(ctx, start, end, days):
     # "om mandagen kl 7 i denne uge"
     hi += hi < len(t) and t[hi].text in ctx.of_words | ctx.on_words
     since = ctx.spec.connectors.get("since", ())
+    # "flyttet til fredag" is "moved to friday"
+    to = ctx.spec.connectors.get("to", ())
     for m in matches:
         first, last = m.span
         if (m.construction in ("clock_time", "daypart_ref")
@@ -5142,15 +5156,19 @@ def _clocked_habit(ctx, start, end, days):
             continue
         # "i dag, om mandagen kl 7", "indtil 1. juni om mandagen kl 7"
         led_by = t[first - 1].text if first else None
-        if led_by in ctx.from_words or led_by in since or last == lo and (
-                _new_clause(ctx, lo) or led_by in ctx.until_words):
+        if (led_by in ctx.from_words or led_by in since
+                or led_by in ctx.until_words and (last == lo or led_by not in to)
+                or last == lo and _new_clause(ctx, lo)):
             continue
         res = engine.resolver.resolve(m, ctx.anchor)
         if res is None or res.value.end - res.value.start > _ONE_WEEK:
             continue
         # "om mandagen kl 18, i morgen ..." and "om mandagen kl 18 onsdag kl 19"
         # start another clause; "om mandagen kl 18, den 21. december" does not
-        if first >= max(end, clock[1]) and (
+        after = first >= max(end, clock[1])
+        if after and _new_sentence(ctx, first):
+            continue
+        if after and (
                 _new_clause(ctx, first) or last in {c[0] for c in clocks}) and (
                 res.value.end - res.value.start > timedelta(days=1)
                 or res.value.start.weekday() not in days):

@@ -105,6 +105,8 @@ def test_a_count_after_a_clock_does_not_take_the_clock(lang, text, start, rest):
     # "om" is "about"
     "fortæl om mandagen kl 7",
     "fortæl mig om mandagen kl 7",
+    "vi ses kl 9 og snakker om fredagen",
+    "vi ses i morgen kl 9 i hallen om fredagen",
 ])
 def test_da_om_mandagen_that_names_one_monday(text):
     assert extract_recurrence(text, "da", ANCHOR) is None
@@ -382,6 +384,11 @@ def test_a_length_counts_from_the_anchor_day(text, anchor, rule, rest):
      (2026, 12, 18, 10, 0), "il y a deux semaines on partait"),
     ("ca", "divendres a les 8, d'aquí a dues setmanes marxem",
      (2026, 12, 18, 8, 0), "d'aquí a dues setmanes marxem"),
+    # the first clock stays with its day beside a third event
+    ("en", "tomorrow at 9 school, football at 17:00, in two weeks holidays",
+     (2026, 12, 15, 9, 0), "school, football at 17:00, in two weeks holidays"),
+    ("en", "saturday at 9 and gym at 10 in two weeks",
+     (2026, 12, 19, 9, 0), "and gym at 10 in two weeks"),
     # what stands after the count belongs to it
     ("en", "breakfast tomorrow at 8, in three days in the evening we travel",
      (2026, 12, 15, 8, 0), "breakfast in three days in the evening we travel"),
@@ -452,6 +459,16 @@ def test_gl_dentro_dunha_hora_e_media_does_not_lose_the_half():
      "onsdag kl 19"),
     ("yoga om mandagen kl 18, i morgen svømmer jeg",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "yoga i morgen svømmer jeg"),
+    # the clock can stand before the phrase in the same clause
+    ("butikken har åbent fra kl 9 til 17 om lørdagen",
+     "FREQ=WEEKLY;BYDAY=SA;BYHOUR=9", "butikken har åbent"),
+    ("vi træner kl 19 i hallen om fredagen",
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19", "vi træner i hallen"),
+    ("yoga om mandagen indtil 1. juni kl 7",
+     "FREQ=WEEKLY;UNTIL=20270601T070000;BYDAY=MO", "yoga"),
+    # 14 December is a Monday, but the full stop ends the sentence
+    ("yoga om mandagen kl 7. I dag er der aflyst.",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "yoga I dag er der aflyst"),
     # a colon or an abbreviation ends no clause
     ("om mandagen: yoga kl 18", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18", "yoga"),
     ("om mandagen underviser hr. Jensen kl 9",
@@ -507,6 +524,10 @@ def test_da_om_mandagen_with_a_bound_is_still_a_habit(text, rule, rest):
     ("gl", "todos os días laborables e a fin de semana de nadal"),
     ("de", "jeden werktag und das wochenende von weihnachten"),
     ("nl", "elke werkdag en het weekend van kerst"),
+    ("en", "every weekday and the weekend for christmas"),
+    # a question about the working days
+    ("es", "¿abren todos los días laborables o no?"),
+    ("fr", "tu travailles tous les jours ouvrables ou pas ?"),
 ])
 def test_working_days_and_not_the_others_is_monday_to_friday(lang, text):
     assert _rule(text, lang)[0].removesuffix(";BYHOUR=9") == WORKWEEK
@@ -604,9 +625,16 @@ def test_da_each_verb_that_takes_om(verb):
     ("en", "every 2 working days between june and august every year"),
     ("en", "every 2 working days in june and july every year"),
     ("es", "cada 2 días laborables entre enero y marzo de cada año"),
+    # the clock or the end belongs to the first rule
+    ("en", "every 2 working days at 9 and every monday at 10"),
+    ("en", "every 2 working days until june and every monday"),
+    ("en", "every 2 working days for 3 weeks and every monday"),
+    ("en", "every 2 working days and definitely not every day"),
+    ("ru", "каждый второй рабочий день и не каждый день"),
+    ("es", "cada 2 días laborables y nunca los viernes"),
 ])
 def test_a_counted_working_day_with_its_own_period_has_no_rule(lang, text):
-    """Only an "and" before another clause opens another rule."""
+    """Only an "and" directly after the noun opens another rule."""
     assert _rule(text, lang) is None
 
 
