@@ -259,6 +259,17 @@ def test_a_part_of_every_day_in_a_month(lang, text, hour):
     assert rule(text, lang) == (f"FREQ=DAILY;BYMONTH=6;BYHOUR={hour}", "")
 
 
+@pytest.mark.xfail(strict=True, reason="#2443: a period between the part of the day and "
+                                       "its clock is not read")
+@pytest.mark.parametrize("text, until", [
+    ("every morning until july at 7", "20170701"),
+    ("every morning until december at 7", "20171201"),
+    ("every morning from july to august at 7", "20170901"),
+])
+def test_a_part_of_every_day_up_to_a_month(text, until):
+    assert rule(text, "en") == (f"FREQ=DAILY;UNTIL={until}T000000;BYHOUR=7", "")
+
+
 @pytest.mark.parametrize("text, expected", [
     ("every june at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=7", "")),
     ("every year in june at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=7", "")),
