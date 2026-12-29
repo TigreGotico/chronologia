@@ -242,6 +242,11 @@ def test_a_request_names_no_morning_that_is_over():
     ("bg", "напомни ми в 8 за концерта тази вечер", 8),
     ("bg", "напомни ми в 8 да купя вино за тази вечер", 8),
     ("bg", "напомни ми в 8 да изляза преди тази вечер", 8),
+    ("bg", "напомни ми в 8 да взема лекарството освен тази вечер", 8),
+    ("bg", "напомни ми в 8 да изпратя писмото вместо тази вечер", 8),
+    ("bg", "напомни ми в 8 да говоря с ана относно тази вечер", 8),
+    ("bg", "напомни ми в 8 да се обадя без тази вечер", 8),
+    ("bg", "напомни ми в 8 да се обадя с изключение на тази вечер", 8),
     ("hr", "podsjeti me u 8 da kupim vino za navečer", 8),
 ])
 def test_the_evening_of_a_thing_in_another_language(lang, text, hour, anchor):
@@ -256,6 +261,14 @@ def test_the_evening_of_a_thing_in_another_language(lang, text, hour, anchor):
     ("remind me at 10 to book the hotel for friday night", 10),
     ("remind me at 10 to call the restaurant about tomorrow evening", 10),
     ("remind me at 9 to iron my shirt for friday", 9),
+    ("remind me at 8 to do it no later than tonight", 8),
+    ("remind me at 8 to take the pill except tonight", 8),
+    ("remind me at 8 to take the pill excluding tonight", 8),
+    ("remind me at 8 to take the pill but not tonight", 8),
+    ("remind me at 8 to take the pill any day other than tonight", 8),
+    ("remind me at 8 to take the pill instead of tonight", 8),
+    ("remind me at 8 to take the pill with the exception of tonight", 8),
+    ("remind me at 8 to take the pill apart from tonight", 8),
     ("wake me at 8 to pack for the trip tonight", 8),
     ("wake me at 7 to get ready for the party tonight", 7),
 ])
@@ -274,7 +287,6 @@ def test_the_evening_of_a_thing_in_a_request(text, hour, anchor):
     ("remind me at 9 to call anna before the party tonight", 9),
     ("remind me at 8 to email everyone we meet tonight", 8),
     ("remind me at 8 to iron the dress i wear tonight", 8),
-    ("remind me at 8 to do it no later than tonight", 8),
     ("remind me at 8 to wait until late this evening", 8),
 ])
 def test_the_evening_of_a_thing_without_a_mark(text, hour, anchor):

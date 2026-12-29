@@ -6693,8 +6693,8 @@ def _is_request(matches, tokens, spec):
             and hour is not None
             and 1 <= int(re.match(r"\d+", hour.text)[0]) <= 11
             and _is_part_of_today(dp, spec)
-            # "to finish the report by this evening"
-            and not _opened_by(tokens, dp.span[0], {
+            # "to finish the report by this evening", "to eat except tonight"
+            and not _opened_by(tokens, dp.span[0], spec.exclusion_triggers | {
                 w for k in ("by", "until", "before", "after", "from")
                 for w in spec.connectors.get(k, ())})
             and _daypart_pm_side(spec.dayparts[dp.slots["DAYPART"].text])
