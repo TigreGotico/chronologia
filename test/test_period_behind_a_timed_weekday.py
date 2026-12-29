@@ -339,6 +339,39 @@ def test_a_clock_range_behind_the_week_keeps_the_day(text, lang, anchor, mention
         for start, end in mentions]
 
 
+@pytest.mark.parametrize("text,start,end", [
+    ("vergadering maandagochtend volgende week van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vergadering dinsdagmiddag volgende week van 14 tot 16 uur", (16, 12), (16, 16)),
+    # the weekday is that of this week, as a range leaves the week unread
+    ("maandagochtend in week 26 van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vrijdagavond volgende week van 20 tot 22 uur", (12, 18), (12, 22)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_end_hour_is_no_length_of_the_event(text, start, end, hour):
+    event = extract_event(text, "nl", datetime(2026, 6, 10, hour))
+    assert (event.span.start_datetime, event.span.end_datetime) == (
+        june(*start), june(*end) + timedelta(minutes=1))
+    assert event.duration is None
+
+
+def test_a_length_behind_the_week_stays():
+    event = extract_event("vergadering maandagochtend volgende week 2 uur",
+                          "nl", WEDNESDAY)
+    assert event.duration == timedelta(hours=2)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2507")
+@pytest.mark.parametrize("text,lang", [
+    ("segunda de manhã na próxima semana das 9 às 11", "pt"),
+    ("lundi matin la semaine prochaine de 9 à 11 heures", "fr"),
+    ("o luns pola mañá a próxima semana de 9 a 11", "gl"),
+])
+def test_a_clock_range_with_a_common_word_opens_at_its_first_hour(text, lang):
+    spans = [m.span for m in extract_timespans(text, lang, WEDNESDAY)]
+    assert june(15, 9) in [s.start_datetime for s in spans]
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="chronologia#1453")
 @pytest.mark.parametrize("text,start,end", [
