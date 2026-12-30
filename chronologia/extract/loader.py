@@ -157,7 +157,6 @@ _EXACT = {
     "marker_verb_season_noun_cue": (("verb_season_noun_cues", _SET),),
     "marker_at_counts": (("at_counts", _SET),),
     "marker_minutes_to_after": (("minutes_to_after", _SET),),
-    "marker_calendar_plural": (("calendar_plurals", _SET),),
     "marker_of_the_plural": (("of_the_plurals", _SET),),
     "marker_counted_noun": (("counted_noun", _SET),),
     "marker_counted_genitive": (("counted_genitive", _SET),),

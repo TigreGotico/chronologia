@@ -801,10 +801,8 @@ class LangSpec:
     # The words that "ten minutes to six" follows as a clock time: kept out of
     # ``connectors``, which other rules read as the set of function words.
     minutes_to_after: FrozenSet[str] = field(default_factory=frozenset)
-    # The plurals of weekdays, months and seasons ("mondays"), and the one-word
-    # forms of "of the" before a plural (pt "dos"): kept out of ``connectors``
-    # for the same reason.
-    calendar_plurals: FrozenSet[str] = field(default_factory=frozenset)
+    # The one-word forms of "of the" before a plural (pt "dos"): kept out of
+    # ``connectors``, which other rules read as the set of function words.
     of_the_plurals: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)

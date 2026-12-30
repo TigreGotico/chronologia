@@ -157,7 +157,7 @@ def _negates_final_verb(tokens, consumed, text, spec) -> bool:
 
 
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                          counted=False, day_winner=False):
+                          counted=False, day_winner=False, dated_year=False):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -187,7 +187,7 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
     token = _veto_active.set(True)
     try:
         return _impossible_date_veto_inner(tokens, consumed, text, engine,
-                                           anchor, counted, day_winner)
+                                           anchor, counted, day_winner, dated_year)
     finally:
         _veto_active.reset(token)
 
@@ -208,7 +208,7 @@ def _reading_starts(tokens, engine) -> frozenset:
 
 
 def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
-                                counted, day_winner):
+                                counted, day_winner, dated_year):
     from chronologia.extract.timespan import extract_timespan
     ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
@@ -252,6 +252,9 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             # false-refuse a sentence that has nothing to do with a scoped
             # ordinal. Only the direct-abutment check above applies here.
             continue
+        if dated_year and _is_a_count(tokens, consumed, i, j, text,
+                                      engine.spec):
+            continue
         cs = tokens[i].char_start
         ce = None
         surface = text[tokens[i].char_start:tokens[i].char_end].lower()
@@ -276,10 +279,7 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         # septemer" is a date, and in cs "od tří do pěti v knihovně" the "v" is
         # also "in": the number is an hour before a place.  A listed ordinal
         # can be a thing beside a unit: "o primeiro do mês".
-        # Another winner loses its date only to a number that could be its day.
-        if (dated and cs is not None and ce is not None
-                and (day_winner or _could_be_its_day(tokens, consumed, i, j,
-                                                     text, engine.spec))):
+        if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
             if extract_timespan(frag, engine.spec.lang, anchor) is None:
                 return True                          # impossible stranded date
@@ -306,24 +306,25 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
     return False
 
 
-def _could_be_its_day(tokens, consumed, i, j, text, spec) -> bool:
-    """Whether the number ``i`` and its "of" ``j`` could be the day of the date
-    in ``consumed``: they stand beside the date ("5 of septemer 2005") or are
-    written as a day ("the fifth of septemer we meet at 9 am").  Counted things
-    are no day ("in 2005 one of the schools closed"), and counted days always
-    refuse the date ("one of the long and hot evenings in may")."""
-    counted = _counted(tokens, consumed, i, j, spec)
-    return counted == "days" or counted != "things" and (
-        _stands_beside(tokens, consumed, i, j, spec)
-        or _is_written_as_day(tokens, i, j, text, spec))
+def _is_a_count(tokens, consumed, i, j, text, spec) -> bool:
+    """Whether the number ``i`` and its "of" ``j`` count something and lose no
+    day of a date with a written year.  A plural "of the" says so ("in 2005 one
+    of the schools closed").  Without it, the number must not stand beside the
+    date ("5 of septemer 2005") and must not be written as a day."""
+    if _is_ordinal_surface(tokens[i]) or j + 1 == len(tokens):
+        return False
+    return (tokens[j].text in spec.of_the_plurals
+            or tokens[j + 1].text in spec.connectors.get("article", ())
+            or not (_stands_beside(tokens, consumed, i, j, spec)
+                    or _is_written_as_day(tokens, i, j, text, spec)))
 
 
 def _is_written_as_day(tokens, i, j, text, spec) -> bool:
     """Whether the number ``i`` with its "of" ``j`` is a day of the month in its
     form alone: an ordinal, a number before a month or "every" and a unit ("the
     32 of every month"), or a number of at most 31 in digits, before a unit
-    ("cinco del mes"), behind a word for the day
-    ("dia cinco de") or, from 2 up, behind an article ("el cinco de")."""
+    ("cinco del mes"), behind a word for the day ("dia cinco de") or, from 2
+    up, behind an article ("el cinco de")."""
     follow = [t.text for t in tokens[j + 1:j + 3]]
     of_unit = any(word in spec.units or word in spec.singular_units
                   for word in follow)
@@ -365,48 +366,11 @@ def _stands_beside(tokens, consumed, i, j, spec) -> bool:
     return after < len(tokens) and tokens[after].index in consumed
 
 
-def _counted(tokens, consumed, i, j, spec) -> str:
-    """What a plain number and "of the" count: "things" in "one of the schools",
-    "days" when the phrase has a plural of the calendar, whether or not the date
-    has taken it ("one of the hot summer evenings"), or nothing in nl "de vijfde
-    van de volgende maand" and "one of the next few days at 9 am".  A unit that
-    the date has taken is a thing: "one of the best years, 2005".  A locale with
-    no list of calendar plurals counts nothing, because sv "en av de närmaste
-    dagarna" would look like things."""
-    of_the = (tokens[j].text in spec.of_the_plurals
-              or j + 1 < len(tokens)
-              and tokens[j + 1].text in spec.connectors.get("article", ()))
-    if (not of_the or not spec.calendar_plurals
-            or _is_ordinal_surface(tokens[i])):
-        return ""
-    things = taken = False
-    for t in tokens[j + 1:]:
-        if _is_calendar_plural(t.text, spec):
-            return "days"
-        dated = _is_date_word(t.text, spec)
-        if taken or t.index in consumed and not dated:
-            break
-        taken = t.index in consumed
-        if not taken and (t.is_number or dated):
-            return ""
-        things = things or not dated \
-            and t.text not in spec.connectors.get("article", ())
-    return "things" if things else ""
-
-
-def _is_calendar_plural(word, spec) -> bool:
-    """Whether ``word`` is a plural such as "mondays" or "evenings"."""
-    return (word in spec.calendar_plurals
-            or any(word in spec.connectors.get(key, ()) for key in (
-                "daypart_plural", "daypart_across_days", "recur_part_of_day")))
-
-
 def _is_date_word(word, spec) -> bool:
     """Whether ``word`` is a word of the calendar or the clock."""
-    return (any(word in words for words in (
-                spec.months, spec.weekdays, spec.seasons, spec.units,
-                spec.singular_units, spec.meridiems, spec.dayparts))
-            or _is_calendar_plural(word, spec))
+    return any(word in words for words in (
+        spec.months, spec.weekdays, spec.seasons, spec.units,
+        spec.singular_units, spec.meridiems, spec.dayparts))
 
 
 def _trailing_scope_veto(tokens, consumed, spec):

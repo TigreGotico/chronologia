@@ -5721,6 +5721,17 @@ def _minute_count(count, rest, spec):
 #: follows it.
 _DAY_WINNERS = ("named_day", "weekday_ref")
 
+#: The slots of a year that the text writes.
+_YEAR_SLOTS = frozenset({"YEAR", "GYEAR", "YEARANY", "SMALLYEAR", "SPYEAR"})
+
+
+def _is_in_written_year(match, span) -> bool:
+    """Whether ``match`` holds a written year.  A clock or a part of the day
+    also needs its day: "one of the fridays in 2005 at 9 am" is not 1 January."""
+    return (not _YEAR_SLOTS.isdisjoint(match.slots)
+            and ("DAY" in match.slots
+                 or span.end - span.start >= timedelta(days=1)))
+
 
 def _composed_reasons(resolved, consumed) -> frozenset:
     """The reasons of every match in ``resolved`` that ``consumed`` covers."""
@@ -5951,7 +5962,8 @@ def _point_result(text, tokens, span, consumed, rep, engine, anchor):
     # resolves on its own and is left in the remainder untouched.
     if _impossible_date_veto(tokens, consumed, text, engine, anchor,
                              rep.construction == "relative_offset",
-                             rep.construction in _DAY_WINNERS):
+                             rep.construction in _DAY_WINNERS,
+                             _is_in_written_year(rep, span)):
         return None
     if _clock_half_read(tokens, consumed, engine.spec):
         return None
@@ -7768,7 +7780,8 @@ def extract_candidates(
         # here either -- otherwise the two public APIs disagree on the top answer.
         if _impossible_date_veto(got.tokens, got.claimed, text, engine, anchor,
                                  got.construction == "relative_offset",
-                                 got.construction in _DAY_WINNERS):
+                                 got.construction in _DAY_WINNERS,
+                                 _is_in_written_year(got.match, got.span)):
             continue
         # rank: the composed PRIMARY (extract_timespan's own selected reading)
         # is first so the two APIs agree on the top answer; then confidence, a
