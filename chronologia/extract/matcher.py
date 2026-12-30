@@ -2301,13 +2301,21 @@ class ConstructionMatcher:
         count = slots.get("MINUTE") or slots.get("FRACTION")
         if count is None:
             return False
+        joint = slots["CLOCKDIR"]
+        minutes_first = joint.text in words.get("clock_minutes_first", ())
+        # "às dez para duas pessoas"
+        if (minutes_first and tail is not None
+                and tail.text in self.spec.counted_noun
+                and max(count.index, target.index) == joint.index + 1):
+            return True
         if count.index > target.index:
             # "dez para sete" is ten before seven.  Eight counts no minutes in
             # "às oito para quatro", "a las diez" is an hour, and "dois" is none.
-            joint = slots["CLOCKDIR"].text
-            return (joint in words.get("clock_minutes_first", ())
+            # "Cinco para cinco" is one clock in both orders.
+            return (minutes_first
                     and target.value in self.spec.conventions.bare_to_minutes
-                    and f"{joint} {count.spelled}" not in self.spec.not_hours
+                    and target.value != count.value
+                    and f"{joint.text} {count.spelled}" not in self.spec.not_hours
                     and not (target.index and tokens[target.index - 1].text
                              in self.spec.hour_articles))
         if "LANDMARK" not in slots and not any(

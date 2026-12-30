@@ -301,7 +301,7 @@ In some languages the word before a clock hour also introduces a counted group: 
 | File | Put in it |
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
-| `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
+| `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender. In a locale with `marker_clock_minutes_first.voc`, a number after that word and before such a noun is no part of the clock: "às dez para duas pessoas" is 10:00 |
 | `marker_year_counted_noun.voc` | (optional) more nouns that stop a year and no clock: `1000 residents` is a count, and `tomorrow at 9 visitors arrive` stays 09:00. A noun that often follows an hour belongs here, not in `marker_counted_noun.voc` |
 | `marker_counted_genitive.voc` | (optional) nouns for the same rule in a form that only a number asks for, such as the Russian genitive plural `жителей`. Before one of them a round hundred is a count also behind a preposition that opens a year: `с 2000 рублей`. Leave out a form that is a subject too, such as `человек` |
 | `marker_year_lead.voc` | (optional) words that open a year and are in no list for "in", "since", "from", "until", "by", "before", "after" or "during". They keep the year before a counted noun: Macedonian `во 2000 луѓе`, Catalan `el 2000 persones`, English `prior to 1900 people used horses` |
