@@ -281,6 +281,7 @@ def _read_event(text: str, lang: str, anchor: datetime,
                                      extract_duration, extract_timespan)
     from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
                                              _read_recurrence)
+    from chronologia.extract.resolver import evening_or_night_word
     from chronologia.extract.timespan import second_event_start
 
     recurrence: Optional[RecurrenceLike] = None
@@ -322,14 +323,17 @@ def _read_event(text: str, lang: str, anchor: datetime,
                                     jurisdiction=jurisdiction)
         except (KeyError, ValueError):
             whole = rest = None
+        engine = _timespan_engine(lang)
         # de "in einer Woche in der Nacht um 23 Uhr": with no date in the whole
-        # text, a week is no length of the date in the rest
+        # text, a week is no length of the late hour in the rest.  The small
+        # hours keep it: da "i en uge i nat klokken 2"
         if (whole is None and rest is not None
-                and got_dur.duration >= timedelta(days=1)):
+                and got_dur.duration >= timedelta(days=1)
+                and max(rest.span.start.hour, rest.span.end.hour) >= 21
+                and any(evening_or_night_word(engine.spec, t.text)
+                        for t in engine.tokenize(got_dur.remainder))):
             return None
         if whole is not None:
-            engine = _timespan_engine(lang)
-
             def words(phrase: str) -> Counter:
                 return Counter(t.text for t in engine.tokenize(phrase))
 

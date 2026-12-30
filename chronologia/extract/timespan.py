@@ -7045,7 +7045,8 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
         behind = day.span[0] > dp.span[0]
         lo, hi = (dp.span[1], day.span[0]) if behind else (day.span[1], dp.span[0])
         links = {*of, *articles} if behind else _glue_words(spec)
-        if (day.construction == "relative_offset"
+        # any other construction is no date that takes a clock: "am nächsten Tag"
+        if (day.construction not in _COMPOSABLE_DATES
                 or res.value.end - res.value.start > timedelta(days=1)
                 or behind and lo == hi and day.construction != "named_day"
                 or any(t.text not in links for t in tokens[lo:hi])

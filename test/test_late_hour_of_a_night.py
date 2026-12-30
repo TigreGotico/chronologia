@@ -233,12 +233,33 @@ def test_a_night_of_a_longer_span_is_not_named(lang, text, start):
     ("nn", "om ei veke", "om natta", "klokka 23"),
     ("nn", "innan ei veke", "om natta", "klokka 23"),
     ("nn", "den 24.", "om natta", "klokka 23"),
+    ("sv", "för tre dagar sedan", "på natten", "klockan 23"),
+    ("de", "am nächsten tag", "in der nacht", "um 23 uhr"),
+    ("de", "am nächsten tag", "nachts", "um 23 uhr"),
+    ("de", "am letzten tag", "in der nacht", "um 23 uhr"),
+    ("nl", "de volgende dag", "in de nacht", "om 23 uur"),
+    ("da", "næste dag", "om natten", "klokken 23"),
+    ("sv", "nästa dag", "på natten", "klockan 23"),
+    ("nb", "neste dag", "om natten", "klokken 23"),
+    ("nn", "neste dag", "om natta", "klokka 23"),
+    ("fr", "le jour suivant", "dans la nuit", "à 23 heures"),
 ])
 def test_a_night_beside_an_unclear_day_is_not_tonight(lang, span, night, clock, order):
     text, anchor = order.format(span, night, clock), datetime(2026, 6, 1, 9)
     for read in extract_timespan, extract_event:
         found = read(text, lang, anchor)
         assert found is None or found.span.start.datetime() != datetime(2026, 6, 1, 23)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "in einer woche in der nacht um 23 uhr"),
+    ("de", "nachts um 23 uhr seit einer woche"),
+    ("de", "vor drei tagen nachts um 23 uhr"),
+    ("sv", "på natten klockan 23 för tre dagar sedan"),
+    ("nb", "i natt klokken 23 for tre dager siden"),
+])
+def test_a_length_beside_a_late_hour_is_no_event(lang, text):
+    assert extract_event(text, lang, datetime(2026, 6, 1, 9)) is None
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -399,6 +420,12 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
 @pytest.mark.parametrize("lang,text", [
     ("de", "samstags in der nacht um 23 uhr"),
     ("sv", "på lördagar på natten klockan 23"),
+    ("nl", "zaterdags in de nacht om 23 uur"),
+    ("fr", "tous les vendredis dans la nuit à 23 heures"),
+    ("da", "dagen efter om natten klokken 23"),
+    ("fr", "le lendemain dans la nuit à 23 heures"),
+    ("de", "tags darauf in der nacht um 23 uhr"),
+    ("de", "an meinem geburtstag in der nacht um 23 uhr"),
 ])
 def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
@@ -414,3 +441,21 @@ def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
 def test_the_last_night(lang, text):
     assert _read(lang, text, datetime(2026, 6, 1, 14))[:2] == _minute(
         datetime(2026, 5, 31, 23))
+
+
+@pytest.mark.parametrize("lang,text,start,days", [
+    ("de", "die ersten drei tage im juni", 1, 3),
+    ("de", "hotel für 3 tage im mai", None, 3),
+    ("de", "kurs drei tage im oktober", None, 3),
+    # five working days from a Monday
+    ("pt", "os primeiros 5 dias úteis do mês", 1, 5),
+    # "for a week", from the small hours of the coming night
+    ("da", "i en uge i nat klokken 2", 2, 7),
+    ("nb", "i en uke i natt klokken 2", 2, 7),
+    ("sv", "i en vecka i natt klockan 2", 2, 7),
+])
+def test_a_length_with_no_late_hour_stays_an_event(lang, text, start, days):
+    event = extract_event(text, lang, datetime(2026, 6, 1, 9))
+    assert event.duration == timedelta(days=days)
+    if start:
+        assert event.span.start.date() == datetime(2026, 6, start).date()
