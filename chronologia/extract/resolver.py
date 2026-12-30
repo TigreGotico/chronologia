@@ -1813,8 +1813,7 @@ class Resolver:
 
     def _resolve_weekday_with_day(self, match, anchor, day):
         """"friday the 13th": the nearest month whose 13th is a friday, the
-        anchor's own day included. "next" and "last" leave that day out, and
-        "last" is the last 13th or none.
+        anchor's own day included. "next" and "last" leave that day out.
 
         A day of the month returns to its weekday in 14 months, the 31st in 20."""
         target = self.spec.weekdays[match.slots["WEEKDAYFULL"].text]
@@ -1828,13 +1827,10 @@ class Resolver:
                 value = month.replace(day=day)
             except ValueError:                      # the month has no such day
                 continue
-            if not (value < today if rel < 0 else value > today if rel > 0
+            if value.weekday() == target and (
+                    value < today if rel < 0 else value > today if rel > 0
                     else value >= today):
-                continue
-            if value.weekday() == target:
                 return Resolution(_day_span(value), self._consumed(match))
-            if rel < 0:
-                return None
         return None
 
     #: scope-word kind -> that period's length in whole years.

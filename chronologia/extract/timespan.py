@@ -3699,10 +3699,8 @@ def _shared_context(bare, donor, spec):
     to this one's remainder.
 
     A part of the day that is also a counted noun lends nothing: ru "с 5
-    друзьями до 6 вечера" has no "5 вечера".  A weekday stays with its own
-    number: "friday the 13th to the 15th" has no "friday the 15th".
+    друзьями до 6 вечера" has no "5 вечера".
     """
-    donor = [t for t in donor if t.text not in spec.weekday_full]
     days = [i for i, t in enumerate(donor)
             if t.is_number and t.value is not None and t.value < 100]
     if len(days) != 1 or len(donor) < 2:
@@ -4021,6 +4019,12 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         if shared is not None:
             right = borrowed(shared, right_tok) or right
             shared_right = True
+    # "friday the 13th to the 15th": the lent weekday is no second end when it
+    # leaves the number of its own end unread
+    lent, named = (left, right) if shared_left else (right, left)
+    if ((shared_left or shared_right) and lent and named
+            and lent[2] == "weekday" and lent[1] and not named[1]):
+        return None
     # a single trailing year is lent to the endpoint that lacks one, so "from
     # January to March 2020" reads both months in 2020 (see :func:`_lend_year`);
     # a range whose endpoints each name their own year is left per-endpoint.  It
@@ -4672,27 +4676,23 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
     :func:`_monthly_endpoint`), or ``None``.
 
     The endpoint is resolved again with the anchor on the first of each month,
-    from ``bound``'s month back over one year.  So an nth weekday is counted in
-    its own month, a clock stays with its day, and a month that lacks the day
-    is skipped.  A weekday said beside a numbered day ("desde terça dia 20")
-    must fall on that day, or the endpoint names no date.
+    from ``bound``'s month back.  So an nth weekday is counted in its own month,
+    a clock stays with its day, and a month that lacks the day is skipped.  In
+    "since friday the 13th" both words fit within 20 months.  A weekday behind a
+    numbered day ("desde o dia 20, terça") must fall on that day, or the endpoint
+    names no date.
     """
     weekdays = found[1]
     if not 1 <= bound.year <= 9999:  # a year that a datetime cannot hold
         return None
     first = anchor.replace(year=bound.year, month=bound.month, day=1, hour=0,
                            minute=0, second=0, microsecond=0)
-    for _ in range(13):
+    for _ in range(21):
         ep = _resolve_endpoint(text, sub, engine, first)
         if ep is not None:
             start = ep[0].start
             if start <= bound:
                 if weekdays and start.weekday() not in weekdays:
-                    return None
-                # "since friday the 13th": the last 13th is another weekday
-                if "WEEKDAYFULL" in found[0].slots and any(
-                        (start + timedelta(days=n)).day == start.day
-                        for n in range(1, (bound - start).days + 1)):
                     return None
                 return ep
         if (first.year, first.month) == (1, 1):
