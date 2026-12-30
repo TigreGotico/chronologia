@@ -803,10 +803,10 @@ def _with_hour_lead(lead, sub, spec):
 
 
 def _day_before_range(text, prefix_tok, engine, anchor):
-    """The day that the words right before a range's lead name.
+    """The day that the words before a range's lead name.
 
-    "monday between 10 and 11 am", "demain entre 10h et 11h": the words before
-    the lead read as one whole calendar day.  The result is ``(day, last)``:
+    "monday between 10 and 11 am", "in two days a meeting from 8 to 10": the
+    first date in them is one whole day.  The result is ``(day, last)``:
     ``day`` is ``None`` or ``(midnight of that day, the tokens that name it,
     the tokens before them, the tokens after them)``, and ``last`` is the
     offset where the first date of ``prefix_tok`` ends.  The words that open
@@ -820,8 +820,11 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     span, consumed = core
     last = max(t.char_end for t in folded if t.index in consumed)
     start, end = span.start_datetime, span.end_datetime
-    if (start is None or end is None or end - start != timedelta(days=1)
-            or (start.hour, start.minute, start.second) != (0, 0, 0)):
+    if start is None or end is None or end - start != timedelta(days=1):
+        return None, last
+    midnight = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    # a count of days starts at the time of the anchor
+    if start.time() not in (midnight.time(), anchor.time()):
         return None, last
     consumed = _fold_day_label(folded, consumed, engine.spec)
     consumed = _fold_date_article(folded, consumed, engine.spec, span)
@@ -830,7 +833,7 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     if not claimed or claimed != list(range(claimed[0], claimed[-1] + 1)):
         return None, last
     end = claimed[-1] + 1
-    return (start, folded[claimed[0]:end], folded[:claimed[0]],
+    return (midnight, folded[claimed[0]:end], folded[:claimed[0]],
             folded[end:]), last
 
 
@@ -1000,6 +1003,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         # "friday evening from 7 to 9 am": the end keeps its own half
         span = None
     left = _words_at(folded, read[3].pieces)
+    of_day = _starts_on_days(tokens, left, engine.spec)
     if _hour_24(folded, last, read[4].pieces) \
             and _bare_hour_pos(left, engine.spec) is not None:
         # "friday evening from 8 to 24:00": the end is the midnight that ends
@@ -1009,10 +1013,10 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
             first.start, _rebase(last, first.start + timedelta(days=1)).end),
             read)
     if span is None:
-        span = None if after else _from_band(folded, read, bounds, band,
-                                             engine.spec)
+        span = None if after or of_day else _from_band(
+            folded, read, bounds, band, engine.spec)
         return None if span is None else (span, read)
-    if not after and span.start < band.start:
+    if not (after or of_day) and span.start < band.start:
         # "friday evening from 10 to 7": 22:00 is in the evening too
         span = _from_band(folded, read, bounds, band, engine.spec) or span
     parts = engine.spec.meridiems.keys() | engine.spec.dayparts
@@ -1037,6 +1041,16 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         if pinned or after and band.start <= end <= band.end:
             return None
     return span, read
+
+
+def _starts_on_days(tokens, left, spec) -> bool:
+    """Whether the start ``left`` of the range ``tokens`` is a day of the month
+    and no clock: "la nuit | du 24 à 23h", or pt "a noite | de 24 para 25 às
+    23h", whose two numbers also read as 24:00 less 25 minutes."""
+    joins = spec.connectors.get("day_range_to", ())
+    return bool(left) and left[0].is_number and bool(
+        _match_conn_at(tokens, 0, _conn_surfaces(spec, "day_range_from", ()))
+        or any(a.text in joins and b.is_number for a, b in zip(left, left[1:])))
 
 
 def _from_band(folded, read, bounds, band, spec):
@@ -1439,8 +1453,8 @@ def _days_of_period(text, tokens, start, end, period, engine, anchor,
 
 def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                          memo):
-    """A range of two clocks right after the day it is on, or ``None``:
-    "monday between 10 and 11 am", "tomorrow from 2 to 4 in the afternoon".
+    """A range of two clocks on the day in front of it, or ``None``:
+    "monday between 10 and 11 am", "in two days a meeting from 8 to 10".
 
     ``undated`` is the range that the whole of ``tokens`` reads, and ``memo``
     holds the readings of its slices."""
@@ -1467,6 +1481,7 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             first = min(t.char_start for t in near if t.index in used)
             end = next(j for j, t in enumerate(tokens)
                        if t.char_end > first)
+    withs = spec.connectors.get("with", ())
     dated = known = None
     # the first range of the text is the one that is dated
     for i in range(1, past):
@@ -1481,11 +1496,15 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                 or _TIGHT_DASH.search(text, tokens[i + k].char_start,
                                       tokens[last - 1].char_end)):
             continue
+        # ru "с" is "with" too: "с Анной | с 8 до 10" has no clock at its first
+        clock_end = next((j for j in range(i + k, last)
+                          if tokens[i].text in withs
+                          and _match_conn_at(tokens, j, leads)),
+                         i + k + _CLOCK_LEAD_WORDS)
         if not any(t.is_number or t.text in spec.clock_landmarks
                    or any(c.isdigit() for c in t.text)
-                   for t in fold_tokens(
-                       tuple(tokens[i + k:i + k + _CLOCK_LEAD_WORDS]),
-                       spec, text)):
+                   for t in fold_tokens(tuple(tokens[i + k:clock_end]), spec,
+                                        text)):
             continue
         day, date_end = _day_before_range(text, tokens[:i], engine, anchor)
         # the first date of the text is the one that is read, and it is
@@ -1493,10 +1512,36 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         if date_end is not None and date_end == known:
             break
         known = date_end
+        # "tomorrow I am off, | monday from 9 to 5": the clause of the range
+        # has its own date
+        clause = max((j for j in range(1, i) if tokens[j].break_before),
+                     default=0)
+        if clause and date_end is not None \
+                and date_end <= tokens[clause].char_start:
+            own, _ = _day_before_range(text, tokens[clause:i], engine, anchor)
+            if own is not None:
+                day = (*own[:2], (*tokens[:clause], *own[2]), own[3])
         if day is None:
             continue
         start, used, rest, apart = day
-        got = _range_on_day(text, tokens[i:end], engine, anchor, start,
+        # "friday a meeting | in the evening from 7 to 9": the range opens at
+        # the part of the day that says its half
+        at = i
+        if undated is not None and _is_sub_day(undated[0]) \
+                and used[-1].char_end < undated[2][0] < tokens[i].char_start:
+            part = next(j for j, t in enumerate(tokens)
+                        if t.char_start >= undated[2][0])
+            words = tokens[part:i]
+            # "friday I leave this evening from 7 to 9" has two days
+            if _has_own_day(words, spec):
+                continue
+            # not the "from" of "friday I return from Paris, open from 7 to 9"
+            if any(t.text in spec.dayparts for t in words) \
+                    and not any(t.break_before
+                                for t in tokens[part + 1:i + 1]):
+                at = part
+                apart = [t for t in apart if t.char_start < undated[2][0]]
+        got = _range_on_day(text, tokens[at:end], engine, anchor, start,
                             scale_mode, memo)
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
         # lead word in the name of its day
@@ -1506,7 +1551,7 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                      or (_is_read_at(undated, got)
                          or _has_clock_word(text, tokens[i:], got, spec))
                      and not _is_excluded_or_bound(text, rest, used, spec)
-                     and _is_range_of_day(text, used, apart, tokens[i:], got,
+                     and _is_range_of_day(text, used, apart, tokens[at:], got,
                                           engine, anchor))):
             span, rem, ext, left, right = got
             before = render_remainder(text, [*rest, *apart])
@@ -1575,8 +1620,14 @@ def _is_range_of_day(text, day, apart, tokens, got, engine, anchor):
     if apart[0].break_before and text[:day[0].char_start].strip():
         return False
     size = sum(t.char_start < got[2][1] for t in tokens)
+    # de "von 14:00 bis 16:00 | Uhr"
+    size += (size < len(tokens) and tokens[size].text
+             in engine.spec.connectors.get("oclock", ()))
+    # ru "с" is "from", "since" and "with": "встреча с Анной с 8 до 10"
+    joins = ("and", "or", "to", "between", "until") \
+        if "with" in engine.spec.connectors else _SEPARATOR_KEYS
     return (_closes_clause_of((*apart, *tokens), 0, len(apart),
-                              len(apart) + size, engine.spec)
+                              len(apart) + size, engine.spec, joins)
             and all(_resolve_core(fold_tokens(tuple(part), engine.spec, text),
                                   engine, anchor, text) is None
                     for part in (apart, tokens[size:])))
@@ -1619,9 +1670,7 @@ def _range_on_day(text, tokens, engine, anchor, start, scale_mode, memo=None):
     read = _read_words(fold_tokens(tuple(tokens), spec, text), alone)
     # "this afternoon" moves with the anchor and still means today, and a clock
     # range can drop the weekday of its end
-    own_day = _names_day(read, spec) or any(
-        p in spec.rel_markers and p not in spec.clock_dirs
-        for p in _phrases(read))
+    own_day = _has_own_day(read, spec)
     clocks = _is_sub_day(alone[3].span) and _is_sub_day(alone[4].span)
     s0, e0 = alone[0].start_datetime, alone[0].end_datetime
     if s0 is None or e0 is None:
@@ -1653,6 +1702,13 @@ def _range_on_day(text, tokens, engine, anchor, start, scale_mode, memo=None):
     if not clocks and s != s0:
         return None
     return None if own_day and s != s0 else again
+
+
+def _has_own_day(words, spec):
+    """Whether ``words`` name a day or a part of the day of the anchor."""
+    return _names_day(words, spec) or any(
+        p in spec.rel_markers and p not in spec.clock_dirs
+        for p in _phrases(words))
 
 
 def _pins_clocks(read, got, spec):
@@ -3722,14 +3778,16 @@ def _labelled_day_keeps_own(sub, donor, donor_read, spec):
     return counts_unit or (donor_read is not None and donor_read[2] == "clock")
 
 
+def _last_weekday(sub, spec):
+    """The index of the last word of the last weekday in ``sub``, or ``None``."""
+    return max((i for i, t in enumerate(sub) if t.text in spec.weekdays or (
+        i and f"{sub[i - 1].text} {t.text}" in spec.weekdays)), default=None)
+
+
 def _trailing_week_scope(sub, spec):
     """The words after ``sub``'s last weekday when they name a week ("next
     week", "da próxima semana"), else an empty tuple."""
-    day = None
-    for i, t in enumerate(sub):
-        if t.text in spec.weekdays or (
-                i and f"{sub[i - 1].text} {t.text}" in spec.weekdays):
-            day = i
+    day = _last_weekday(sub, spec)
     if day is None:
         return ()
     scope = tuple(sub[day + 1:])
@@ -3840,6 +3898,61 @@ def _starts_with_weekday(tokens, pieces, spec):
     return behind is not None and not behind.break_before
 
 
+def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
+    """The two ends of a range of weekdays, one of them with a time of day,
+    read in the week or the month behind the second one, or ``None``.
+
+    A week holds both days: "from friday evening to sunday evening next week".
+    A start that comes later in the week than the end can be in the week before
+    or in the same one ("from saturday evening to monday morning next week"),
+    so it is left alone.  A month holds many such days, so it is the reading.
+    """
+    if not {left[2], right[2]} <= {"clock", "weekday"} \
+            or _last_weekday(left_tok, spec) is None \
+            or right[0].end - right[0].start > timedelta(days=1):
+        return None
+
+    def read(sub, found):
+        token = _week_of_end.set(found)
+        try:
+            return borrowed(sub)
+        finally:
+            _week_of_end.reset(token)
+
+    def words(tokens, end):
+        return [t for t in tokens if t.char_start is not None
+                and any(lo <= t.char_start < hi for lo, hi in end[5])]
+
+    period = []
+    end = read(right_tok, period)
+    if end is None or left[2] == end[2] == "weekday":
+        return None
+    is_month = end[0].end - end[0].start > timedelta(days=7)
+    if is_month:
+        period = words(right_tok, end)
+    elif end[2] == "weekday" and not period:
+        # a bare weekday has read its week
+        period = words(_trailing_week_scope(right_tok, spec), end)
+    # the start is a weekday with no date of its own
+    if not period or not daily(left_tok, days=7) or daily(left_tok):
+        return None
+    # it "alle 17 la prossima settimana": the clock of the end takes the article
+    small = {w for key in ("of", "article") for w in spec.connectors.get(key, ())}
+    at = [t.char_start for t in right_tok].index(period[0].char_start)
+    while right_tok[at - 1].text in small:
+        at -= 1
+        period = [right_tok[at], *period]
+    start = read(tuple(left_tok) + tuple(
+        replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
+        for n, t in enumerate(period)), [])
+    if start is None or not is_month and not (
+            start[0].start < end[0].start
+            and end[0].start.toordinal() - start[0].start.toordinal()
+            <= end[0].start.weekday()):
+        return None
+    return start[:4] + left[4:], end
+
+
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
@@ -3934,10 +4047,14 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             new_right = borrowed(lent)
             if new_right is not None:
                 right, right_lent = new_right, True
+    in_period = left and right and daily and _in_period_of_end(
+        left_tok, left, right_tok, right, borrowed, daily, spec)
+    if in_period:
+        left, right = in_period
     # a bare left weekday borrows the week scope that trails the right
     # weekday, so "from wednesday to thursday next week" reads both days in
     # next week; a left end with a scope of its own keeps it
-    if left is not None and left[2] == "weekday" and right is not None:
+    elif left is not None and left[2] == "weekday" and right is not None:
         scope = _trailing_week_scope(right_tok, spec)
         if scope and not any(spec.units.get(t.text) == "week"
                              for t in left_tok):
@@ -6142,6 +6259,9 @@ _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 #: ``extract_recurrence`` cut out
 _period_stays_apart: ContextVar[bool] = ContextVar("period_stays_apart",
                                                    default=False)
+#: a list for the tokens of the week behind a weekday and its time, when the end
+#: of a range is read with the week or the month there
+_week_of_end: ContextVar[Optional[list]] = ContextVar("week_of_end", default=None)
 #: whether a word that is no "and" follows a range in its clause ("bis 9 uhr
 #: am morgen"): ``extract_timespans`` reads the range from a slice that ends
 #: before it
@@ -6261,16 +6381,20 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     resolved, apposed = _fold_apposed_weekday(resolved, spec, tokens, text)
     if resolved is None:
         return None, set(), None
+    week_of_end = _week_of_end.get()
+    no_range = no_range or week_of_end is not None
     resolved, counted = _fold_count_weekday(resolved, spec, tokens, text,
                                             no_range)
     if resolved is None:
         return None, set(), None
-    # the week behind the end of a range can be the week of both ends, so it
-    # stays unread there
+    # the week behind the end of a range can be the week of both ends, so
+    # _in_period_of_end reads it there
     week = set()
     if no_range:
         resolved, week = _fold_period_of_timed_weekday(resolved, spec, tokens,
                                                        text)
+    if week_of_end is not None:
+        week_of_end[:] = [tokens[i] for i in sorted(week | counted)]
     apposed |= counted
 
     def _is_first_try(m):

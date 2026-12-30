@@ -47,7 +47,7 @@ A cross-year span like "from december 28 to january 3" simply rolls the *end* in
 
 **Two bare numbers can be a count or two days**. Before a noun of `marker_counted_noun.voc` they are a count: "from 10 to 12 people tomorrow" is tomorrow, and "from 10 to 12 people" reads nothing ([ruling 22](rulings.md)). There are two frames: a "to" word between the numbers, or "between" before them and "and" between them. Each number is bare. An article of the hours (it "tra le 9 e le 12 ragazzi", `clause_hour_lead.voc` for "dalle" and "alle"), an hour word or a clock preposition earlier in the clause keeps the clocks. "From" or "between" right before the first number cuts such a word off: "at the party tomorrow from 10 to 12 people" is tomorrow. English has no article that marks the hours, so "from 9 to 5 people work" has no clock. With nothing beside them they can be a count too, so say the day or the part of the day: Polish "jutro od 9 do 5" is tomorrow from 9:00 to 17:00, and "od 9 do 5" alone has no reading.
 
-A range word with the masculine article joins days of the month, because the noun for "hour" is feminine: es "del 10 al 12", fr "du 10 au 12" and it "dal 10 al 12" have no clock, and with a month they are dates. `marker_day_range_to.voc` holds these words. "De 10 a 12" and "dalle 10 alle 12" stay clocks, and so does "de 9 al 5", because days rise.
+A range word with the masculine article joins days of the month, because the noun for "hour" is feminine: es "del 10 al 12", fr "du 10 au 12" and it "dal 10 al 12" have no clock, and with a month they are dates. `marker_day_range_to.voc` holds these words. `marker_day_range_from.voc` holds the words that open such a range, so behind a part of the day fr "la nuit du 24 à 23h" is no range from 24:00. Pt "para" joins two days as well, so "na noite de 24 para 25 às 23h" has no clock at 23:35 (24:00 less 25 minutes). Behind "de", "para" between two bare numbers that rise gives no clock. With another word between "para" and the number, "das dez para as onze" is 10:50. "Subiu de 10 para 11 em 2005" is 2005. "De 10 a 12" and "dalle 10 alle 12" stay clocks, and so does "de 9 al 5", because days rise.
 
 **The start takes the half of the day of the end**. "from 6:30 to 8 pm" and "from 6:00 to 8:00 pm" start in the evening, as "from 6 to 8 pm" does. The start keeps its own half where the "pm" puts it after the end ("from 11:30 to 1 pm" starts at 11:30), and where it has a leading zero, a half or a part of the day of its own. So the opening hours "from 9:30 to 10 pm" are 21:30 to 22:00, and "from 9:30 am to 10 pm" starts in the morning. A range past midnight keeps the morning: "from 10:30 to 1:15 am" starts at 10:30. Words before the clock of the end keep the start too: "wake me up at 6:30 to run, dinner at 8 pm" starts at 06:30. So does an end with a day before its clock: "tomorrow from 6:30 to friday 8 pm" and "tomorrow from 6:30 to christmas eve at 8 pm" start tomorrow at 06:30.
 
@@ -55,7 +55,7 @@ A range word with the masculine article joins days of the month, because the nou
 
 An end that says its own half keeps it: "friday morning from 6:30 to 8 pm" ends at 20:00, and "friday evening from 7 to 9 am" ends on Saturday at 09:00. So does "18:30" or "08:00": "friday evening 7:00 to 09:00" ends on Saturday. Two hours with no sign of a clock and no "from" can be a count, so "friday evening 7 to 9" is the whole evening.
 
-**A day right before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day must stand right before the word that opens the range, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday". A part of a named day before the range says which half of the day the hours are in: "friday evening from 8 to 24:00" is 20:00 on Friday to midnight.
+**A day before two clocks dates both**. "tomorrow from 2 to 4 in the afternoon" is 14:00 to 16:01 tomorrow, and "friday from 10pm to 2am" ends on Saturday. The day can stand before other words of the same clause: "in two days a meeting from 8:30 to 11". A longer period or a part of a day does not take the hours. A comma ends the clause, so in "closed on sunday, open from 9 to 5" the Sunday does not date the range. An end that names a day of its own keeps that day: "tomorrow from 9 to 5 on friday" is on Friday. The day can also follow a part of the day: "from 10 to 12 at night on friday". A part of a named day before the range says which half of the day the hours are in: "friday evening from 8 to 24:00" is 20:00 on Friday to midnight.
 
 Two weekdays keep their own days when they carry a clock or a part of the day. The range ends on the second weekday, at the end of what its words name. A clock is one minute wide, so "10am" ends at 10:01:
 
@@ -64,6 +64,16 @@ span, _ = extract_timespan("from monday 9am to friday 10am", "en",
                            datetime(2026, 12, 9, 10))
 print(span.start_datetime, "->", span.end_datetime)  # 2026-12-14 09:00:00 -> 2026-12-18 10:01:00
 ```
+
+**A week behind the second weekday holds both days**. "from friday evening to sunday evening next week" starts on the Friday of next week:
+
+```python
+span, _ = extract_timespan("from friday evening to sunday evening next week",
+                           "en", datetime(2026, 6, 10, 9))
+print(span.start_datetime, "->", span.end_datetime)  # 2026-06-19 18:00:00 -> 2026-06-21 21:00:00
+```
+
+A range over the weekend leaves the week in the remainder, because its start can be in the week of the end or in the one before: "from saturday evening to monday morning next week" ([#1453](https://github.com/TigreGotico/chronologia/issues/1453)). A month holds many such days, so "from friday evening to sunday evening in october" is October, with the weekdays and their times in the remainder.
 
 In a part of every day, `extract_recurrence` puts the hours in that part: "every evening from 7 to 9" is daily at 19:00, and "every night from 12 to 5" is daily at 00:00. Bare numbers are hours only when the sentence holds nothing but the range and the rule: "rate your mood every evening from 1 to 5" gives no rule. With "from" and a sign of a clock, the range reads beside other words: "yoga every evening from 7 pm to 9 pm", "from 7:00 to 9:00", es "de las 7 a las 9". So does "open every morning 7:00-9:00". The small hours need "am" or a leading zero: "every night from 1 to 5" gives no rule, and "every night from 1 am to 5 am" is daily at 01:00.
 

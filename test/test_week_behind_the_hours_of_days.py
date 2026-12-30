@@ -164,10 +164,13 @@ def test_the_week_is_not_read_yet(lang, text):
     assert _days(got) == WEEK_OF_15
 
 
-@pytest.mark.xfail(strict=True, reason="#2316")
-def test_the_mention_is_the_days_of_the_next_week():
-    got = extract_timespans("from monday to friday from 9 to 5 next week", "en",
-                            datetime(2026, 6, 1, 9))
+@pytest.mark.parametrize("lang,text", [
+    ("en", "from monday to friday from 9 to 5 next week"),
+    ("en", "from monday to friday from 9 am to 5 pm next week"),
+    ("de", "von montag bis freitag von 9 bis 17 uhr nächste woche"),
+])
+def test_the_mention_is_the_days_of_the_next_week(lang, text):
+    got = extract_timespans(text, lang, datetime(2026, 6, 1, 9))
     assert [_days(m) for m in got] == [NEXT_MONDAY_TO_FRIDAY]
 
 
