@@ -1,8 +1,7 @@
 """The one day in front of a clock range, in its clause, is the day of the
 range: "in two days a meeting from 8:30 to 11".
 
-A longer period, or a part of a day that starts after these hours, does not
-take the range.
+A longer period or a part of a day does not take the range.
 
 Said on Wednesday 3 June 2026.  Each expected value is counted by hand; a range
 holds its last minute.
@@ -33,8 +32,6 @@ def read(text, lang, hour=9, day=3):
     ("en", "in two days a meeting from 8:30 to 11", (5, 8, 30), (5, 11, 1),
      "a meeting"),
     ("en", "in two days from 14:00 to 16:00", (5, 14), (5, 16, 1), ""),
-    ("en", "tomorrow in the morning from 14:00 to 16:00", (4, 14), (4, 16, 1),
-     ""),
     ("en", "friday evening from 8 to 24:00", (5, 20), (6, 0, 1), ""),
     ("ca", "des de les 2 fins a les 4 de la tarda", (3, 14), (3, 16, 1), ""),
     ("en", "two days ago he worked from 9 am to 5 pm", (1, 9), (1, 17, 1),
@@ -55,27 +52,29 @@ def read(text, lang, hour=9, day=3):
      "spotkanie"),
     ("cs", "za dva dny schůzka od 14:00 do 16:00", (5, 14), (5, 16, 1),
      "schůzka"),
-    # the part of the day beside the day
-    ("en", "tomorrow in the afternoon a meeting from 14:00 to 16:00", (4, 14),
-     (4, 16, 1), "a meeting"),
-    ("fr", "vendredi soir dîner de 19h à 21h", (5, 19), (5, 21, 1), "dîner"),
-    ("es", "el viernes por la noche cena de 19:00 a 21:00", (5, 19),
-     (5, 21, 1), "cena"),
-    ("ru", "в пятницу вечером ужин с 19:00 до 21:00", (5, 19), (5, 21, 1),
-     "ужин"),
-    ("pl", "w piątek wieczorem kolacja od 19:00 do 21:00", (5, 19), (5, 21, 1),
-     "kolacja"),
-    # the evening of the locale ends at 21:00
-    ("en", "friday evening a party from 22:00 to 23:00", (5, 22), (5, 23, 1),
-     "a party"),
     # the part of the day beside the range says its half
     ("ru", "завтра встреча вечером с 7:30 до 9", (4, 19, 30), (4, 21, 1),
      "встреча"),
+    ("pt", "no dia 4 de junho reunião de manhã das 8:30 às 10:00", (4, 8, 30),
+     (4, 10, 1), "reunião"),
     ("ru", "завтра приём утром с 8:30 до 10", (4, 8, 30), (4, 10, 1), "приём"),
     ("pl", "w piątek wizyta rano od 8:30 do 10", (5, 8, 30), (5, 10, 1),
      "wizyta"),
     ("sv", "på fredag möte på eftermiddagen från 14:00 till 16:00", (5, 14),
      (5, 16, 1), "möte"),
+    # a "from" of the event in front of the "from" of the range
+    ("en", "tomorrow a call from paris from 9 am to 10 am", (4, 9),
+     (4, 10, 1), None),
+    ("en", "in two days a call from paris from 9 am to 10 am", (5, 9),
+     (5, 10, 1), None),
+    ("cs", "zítra kontrola od lékaře od 9:00 do 10:00", (4, 9), (4, 10, 1),
+     None),
+    ("pl", "jutro kontrola od lekarza od 9:00 do 10:00", (4, 9), (4, 10, 1),
+     None),
+    ("es", "mañana llamada desde París desde las 9:00 hasta las 10:00",
+     (4, 9), (4, 10, 1), None),
+    ("sv", "i morgon samtal från Paris från 9:00 till 10:00", (4, 9),
+     (4, 10, 1), None),
     # the "with" of ru and uk is their "from" too
     ("ru", "завтра встреча с Анной с 8:30 до 10", (4, 8, 30), (4, 10, 1),
      "встреча с Анной"),
@@ -90,7 +89,9 @@ def read(text, lang, hour=9, day=3):
      (8, 17, 1), "jutro mam wolne"),
 ])
 def test_the_range_is_on_the_day(lang, text, start, end, rest, hour):
-    assert read(text, lang, hour) == (june(*start), june(*end), rest)
+    got = read(text, lang, hour)
+    assert got[:2] == (june(*start), june(*end))
+    assert rest is None or got[2] == rest
 
 
 @pytest.mark.parametrize("text,start,end", [
@@ -131,12 +132,69 @@ def test_the_part_of_the_day_of_the_range(text, start, end):
     ("en", "mom arrives tomorrow evening i work from 9 am to 5 pm", 9, 17),
     ("en", "book a table for tomorrow evening call them from 9 to 5", 9, 17),
     ("en", "the friday evening report from 9 to 10", 9, 10),
+    # nor is a part of a day
+    ("en", "last night i could not sleep the bar is open from 10 pm to 11 pm",
+     22, 23),
+    ("en", "yesterday evening i heard the pub is open from 8 pm to 11 pm", 20,
+     23),
+    ("en", "friday evening i watched a movie the shop is open from 9 pm to "
+     "11 pm", 21, 23),
+    ("en", "the party is tomorrow evening the shop is open from 6 pm to 8 pm",
+     18, 20),
+    ("en", "tomorrow morning i am off call bob from 9 to 10", 9, 10),
+    ("en", "dentist tomorrow morning school from 9 am to 3 pm", 9, 15),
+    ("en", "mom arrives friday evening i work from 8 pm to 10 pm", 20, 22),
+    ("it", "ieri mattina ho dormito il negozio è aperto dalle 9:00 alle 11:00",
+     9, 11),
     ("en", "yesterday i slept in the evening i work from 9 am to 5 pm", 9, 17),
     ("sv", "igår sov jag på kvällen jag jobbar från 9:00 till 17:00", 9, 17),
     ("it", "ieri sera ho dormito male lavoro dalle 9:00 alle 17:00", 9, 17),
 ])
 def test_other_dates_leave_the_range_today(lang, text, start, end):
     assert read(text, lang)[:2] == (june(3, start), june(3, end, 1))
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    (lang, f"{day}{mark} {rest}", start, end)
+    for lang, marks, day, rest, start, end in [
+        ("en", (",", ".", " and", " but"), "yesterday i got an email from ana",
+         "she is free from 2 pm to 4 pm", 14, 16),
+        ("en", (",", ".", " and", " but"), "tomorrow i return from paris",
+         "i work from 9 am to 5 pm", 9, 17),
+        ("en", (",", ".", " and", " but"), "two days ago i got mail from bob",
+         "call him from 9 am to 10 am", 9, 10),
+        ("en", (",", "."), "tomorrow i am between jobs",
+         "call me between 9 am and 10 am", 9, 10),
+        ("it", (",", "."), "domani torno da Parigi",
+         "il negozio è aperto dalle 9:00 alle 17:00", 9, 17),
+        ("sv", (",", ".", " och", " men"), "i morgon kommer jag från Paris",
+         "jag jobbar från 9:00 till 17:00", 9, 17),
+        ("da", (",", ".", " og", " men"), "i morgen kommer jeg fra Paris",
+         "jeg arbejder fra 9:00 til 17:00", 9, 17),
+        ("pl", (",", ".", " i", " ale"), "wczoraj dostałem list od Anny",
+         "ona jest wolna od 14:00 do 16:00", 14, 16),
+        ("pl", (",", ".", " i"), "jutro wracam z Paryża",
+         "pracuję od 9:00 do 17:00", 9, 17),
+        ("cs", (" a", " ale"), "zítra se vracím od babičky",
+         "pracuji od 9:00 do 17:00", 9, 17),
+    ] for mark in marks
+])
+def test_a_from_in_the_first_clause_does_not_open_the_range(lang, text, start,
+                                                            end):
+    assert read(text, lang)[:2] == (june(3, start), june(3, end, 1))
+
+
+@pytest.mark.parametrize("lang,text,end", [
+    ("de", "morgen komme ich aus Paris, ich arbeite von 9:00 bis 17:00",
+     (4, 17, 1)),
+    ("de", "morgen komme ich von der Arbeit, ich lese von 18:00 bis 20:00",
+     (4, 20, 1)),
+    ("nl", "morgen kom ik van Parijs, ik werk van 9:00 tot 17:00", (4, 17, 1)),
+    ("fr", "demain je reviens de Paris, je travaille de 9h à 17h", (5, 0)),
+    ("pt", "amanhã volto de Paris, trabalho das 9:00 às 17:00", (5, 0)),
+])
+def test_the_day_of_the_first_clause_does_not_take_the_hours(lang, text, end):
+    assert read(text, lang)[:2] == (june(4, 0), june(*end))
 
 
 @pytest.mark.parametrize("lang,text,start,end,rest", [
