@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.12a1](https://github.com/TigreGotico/chronologia/tree/0.94.12a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.11a1...0.94.12a1)
+
+**Merged pull requests:**
+
+- fix: the one day in front of a clock range dates it, "in two days a meeting from 8:30 to 11" [\#2538](https://github.com/TigreGotico/chronologia/pull/2538) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.11a1](https://github.com/TigreGotico/chronologia/tree/0.94.11a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.10a1...0.94.11a1)
@@ -783,10 +791,6 @@
 ## [0.84.0a2](https://github.com/TigreGotico/chronologia/tree/0.84.0a2) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a1...0.84.0a2)
-
-**Merged pull requests:**
-
-- ci: keep the entries of HISTORY.md in the changelog [\#2183](https://github.com/TigreGotico/chronologia/pull/2183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.0a1](https://github.com/TigreGotico/chronologia/tree/0.84.0a1) (2026-12-26)
 
