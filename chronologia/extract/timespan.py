@@ -1000,6 +1000,9 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         # "friday evening from 7 to 9 am": the end keeps its own half
         span = None
     left = _words_at(folded, read[3].pieces)
+    # fr "la nuit | du 24 à 23h": the 24 is a day of the month
+    of_day = len(left) == 1 and left[0].is_number and _match_conn_at(
+        tokens, 0, _conn_surfaces(engine.spec, "day_range_from", ()))
     if _hour_24(folded, last, read[4].pieces) \
             and _bare_hour_pos(left, engine.spec) is not None:
         # "friday evening from 8 to 24:00": the end is the midnight that ends
@@ -1009,10 +1012,10 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
             first.start, _rebase(last, first.start + timedelta(days=1)).end),
             read)
     if span is None:
-        span = None if after else _from_band(folded, read, bounds, band,
-                                             engine.spec)
+        span = None if after or of_day else _from_band(
+            folded, read, bounds, band, engine.spec)
         return None if span is None else (span, read)
-    if not after and span.start < band.start:
+    if not (after or of_day) and span.start < band.start:
         # "friday evening from 10 to 7": 22:00 is in the evening too
         span = _from_band(folded, read, bounds, band, engine.spec) or span
     parts = engine.spec.meridiems.keys() | engine.spec.dayparts

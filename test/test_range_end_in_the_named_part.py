@@ -190,3 +190,41 @@ def test_all_readings_of_a_part_of_the_day_behind_the_end():
         datetime(2026, 3, 6, 9), datetime(2026, 3, 6, 10, 1))
     assert _all_spans("en", "friday evening from 7 to 9 morning run saturday")[0] == (
         datetime(2026, 3, 6, 19), datetime(2026, 3, 6, 21, 1))
+
+
+@pytest.mark.parametrize("lang, text, wrong_start, wrong_end", [
+    ("fr", "la nuit du 24 à 23h", (4, 0, 0), (4, 23, 0)),
+    ("fr", "la nuit du 24 à 23h30", (4, 0, 0), (4, 23, 0)),
+    ("fr", "la nuit du 3 à 22h", (4, 3, 0), (4, 22, 0)),
+    ("fr", "le soir du 22 à 20h", (4, 22, 0), (5, 20, 0)),
+    ("fr", "l'après-midi du 18 à 14h", (4, 18, 0), (5, 14, 0)),
+    ("es", "la noche del 22 a las 21", (4, 22, 0), (5, 21, 0)),
+    ("es", "la mañana del 9 a las 9", (4, 9, 0), (4, 21, 0)),
+    ("pt", "a noite do 9 às 9", (4, 21, 0), (5, 9, 0)),
+    ("pt", "a manhã do 9 às 9", (4, 9, 0), (4, 21, 0)),
+    ("ca", "el vespre del 22 a les 20", (4, 22, 0), (5, 20, 0)),
+    ("gl", "a mañá do 9 ás 9", (4, 9, 0), (4, 21, 0)),
+    ("ast", "la mañana del 9 a les 9", (4, 9, 0), (4, 21, 0)),
+    ("ro", "seara din 22 la ora 20", (4, 22, 0), (5, 20, 0)),
+])
+def test_a_day_of_the_month_is_no_start_clock(lang, text, wrong_start, wrong_end):
+    anchor = DAY.replace(hour=9)
+    found = [extract_timespan(text, lang, anchor), extract_event(text, lang, anchor),
+             *extract_timespans(text, lang, anchor),
+             *extract_candidates(text, lang, anchor)]
+    assert (datetime(2026, 3, *wrong_start), datetime(2026, 3, *wrong_end) + MINUTE) \
+        not in [(m.span.start_datetime, m.span.end_datetime) for m in found if m]
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("fr", "la nuit de 0h à 23h", (4, 0, 0), (4, 23, 0)),
+    ("fr", "le matin de 8 à 20h", (4, 8, 0), (4, 20, 0)),
+    ("es", "la noche de 10 a 7 de la mañana", (4, 22, 0), (5, 7, 0)),
+    ("pt", "de manhã das 8 às 20", (4, 8, 0), (4, 20, 0)),
+    ("it", "la mattina dalle 8 alle 20", (4, 8, 0), (4, 20, 0)),
+    ("de", "abends von 10 bis 7 Uhr", (4, 22, 0), (5, 7, 0)),
+    ("ro", "dimineața de la 8 la 20", (4, 8, 0), (4, 20, 0)),
+])
+def test_a_start_clock_behind_a_part_of_the_day(lang, text, start, end):
+    assert _reads(lang, text, 9)[:2] == (
+        datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)
