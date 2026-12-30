@@ -1003,6 +1003,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         # "friday evening from 7 to 9 am": the end keeps its own half
         span = None
     left = _words_at(folded, read[3].pieces)
+    of_day = _starts_on_days(tokens, left, engine.spec)
     if _hour_24(folded, last, read[4].pieces) \
             and _bare_hour_pos(left, engine.spec) is not None:
         # "friday evening from 8 to 24:00": the end is the midnight that ends
@@ -1012,10 +1013,10 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
             first.start, _rebase(last, first.start + timedelta(days=1)).end),
             read)
     if span is None:
-        span = None if after else _from_band(folded, read, bounds, band,
-                                             engine.spec)
+        span = None if after or of_day else _from_band(
+            folded, read, bounds, band, engine.spec)
         return None if span is None else (span, read)
-    if not after and span.start < band.start:
+    if not (after or of_day) and span.start < band.start:
         # "friday evening from 10 to 7": 22:00 is in the evening too
         span = _from_band(folded, read, bounds, band, engine.spec) or span
     parts = engine.spec.meridiems.keys() | engine.spec.dayparts
@@ -1040,6 +1041,16 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         if pinned or after and band.start <= end <= band.end:
             return None
     return span, read
+
+
+def _starts_on_days(tokens, left, spec) -> bool:
+    """Whether the start ``left`` of the range ``tokens`` is a day of the month
+    and no clock: "la nuit | du 24 à 23h", or pt "a noite | de 24 para 25 às
+    23h", whose two numbers also read as 24:00 less 25 minutes."""
+    joins = spec.connectors.get("day_range_to", ())
+    return bool(left) and left[0].is_number and bool(
+        _match_conn_at(tokens, 0, _conn_surfaces(spec, "day_range_from", ()))
+        or any(a.text in joins and b.is_number for a, b in zip(left, left[1:])))
 
 
 def _from_band(folded, read, bounds, band, spec):
