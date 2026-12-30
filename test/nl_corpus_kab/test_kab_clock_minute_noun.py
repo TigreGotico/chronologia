@@ -119,6 +119,33 @@ _CLOCKS = [
     ("seg 9 ar 10 ur nesɛi ara {}",
      (23, 9, 0), (23, 10, 0), "ur nesɛi ara {}"),
     ("seg 5 ar ssetta u kra n {}", (24, 5, 0), (24, 6, 0), "u kra n {}"),
+    ("seg 9 ar 10 ulac {}", (23, 9, 0), (23, 10, 0), "ulac {}"),
+    # a length before the range: "Five minutes left.  Tomorrow 5 to 10 pm"
+    ("Mazal xemsa n {}. azekka 5 ar 10 n tmeddit",
+     (24, 17, 0), (24, 22, 0), "Mazal xemsa n {}"),
+    ("Timlilit n ɛecrin n {} iḍelli 6 ar 7 n tmeddit",
+     (22, 18, 0), (22, 19, 0), "Timlilit n ɛecrin n {}"),
+    ("Nesteɛfa ɛecra n {}, azekka 9 ar 10 n ṣṣbeḥ",
+     (24, 9, 0), (24, 10, 0), "Nesteɛfa ɛecra n {}"),
+    ("Mazal xemsa n {}. azekka ssetta u ɛecra n {} ar 7 n tmeddit",
+     (24, 18, 10), (24, 19, 0), "Mazal xemsa n {}"),
+    ("Mazal xemsa n {}. azekka seg ssetta u ɛecra n {} ar 7",
+     (24, 6, 10), (24, 7, 0), "Mazal xemsa n {}"),
+    # the part of the day of the first clock holds for the end too
+    ("letnayen seg 5 n tmeddit ar ttmanya u 20 n {}",
+     (28, 17, 0), (28, 20, 20), ""),
+    ("azekka 6:20 n tmeddit ar ssebɛa u 15 {}",
+     (24, 18, 20), (24, 19, 15), ""),
+    # both ends are in the morning: the end is on the next day
+    ("seg 10 u 10 n {} n ṣṣbeḥ ar 8 u 10 n {} n ṣṣbeḥ",
+     (23, 10, 10), (24, 8, 10), ""),
+    ("seg 10 n ṣṣbeḥ ar 8 u 10 n {} ṣṣbeḥ", (23, 10, 0), (24, 8, 10), ""),
+    # "d" in the first clock, the part of the day in the second one
+    ("seg 5 d 10 n {} ar 6 n tmeddit", (23, 17, 10), (23, 18, 0), ""),
+    ("seg 5 d 10 {} ar tesɛa d ɛecra n {} n tmeddit",
+     (23, 17, 10), (23, 21, 10), ""),
+    # the last minute of an hour and of the day
+    ("ɣef 5 u 59 n {}", (23, 17, 59), (23, 17, 59), ""),
 ]
 
 
@@ -197,6 +224,7 @@ def test_a_clock_has_no_punctuation_inside(text):
     ("deg 2026 ɣir 10 n dqayeq", 10),         # in 2026 only 10 minutes
     ("ɣir 10 n dqayeq i 5", 10),              # only 10 minutes for 5
     ("5 u 90 n dqayeq", 90),
+    ("24 u 1 n dqayeq", 1),
     ("seg 5 ar 6 ɣef 10 n dqayeq", 10),       # "ɣef" (at) joins no hour and minutes
 ])
 def test_a_count_of_minutes_is_no_clock(text, minutes):
@@ -215,6 +243,7 @@ def test_a_count_of_minutes_is_no_clock(text, minutes):
     "seg sin ar semmus d mraw n {}",          # from 2 to 15 minutes
     "d semmus d mraw n {}",                   # it is fifteen minutes
     "5 d 10 n {} ɣef",
+    "seg 5 d 10 n {} ar 20 n {} n tmeddit",   # from 15 to 20 minutes
 ])
 def test_two_counts_joined_by_and_are_no_clock(text, noun):
     text = text.replace("{}", noun)
@@ -230,6 +259,15 @@ def test_two_counts_joined_by_and_are_no_clock(text, noun):
     # a unit word behind the part of the day: "on Monday"
     ("timlilit seg 9 ar 10 u 15 n {} n ṣṣbeḥ ass n letnayen",
      (28, 9, 0), (28, 10, 15)),
+    ("timlilit seg 5 d 10 n {} ar 6 n tmeddit", (23, 17, 10), (23, 18, 0)),
+    ("timlilit azekka seg 5 d 10 n {} ar 6:15 n tmeddit",
+     (24, 17, 10), (24, 18, 15)),
+    ("timlilit seg 5 d 10 n {} alamma d 6 n tmeddit",
+     (23, 17, 10), (23, 18, 0)),
+    ("timlilit seg 5 d 10 n {} ar azekka ɣef 6 n tmeddit",
+     (23, 17, 10), (24, 18, 0)),
+    ("timlilit seg 5 d 10 n {} ar 6 u 10 n {} n tmeddit",
+     (23, 17, 10), (23, 18, 10)),
 ])
 def test_the_minutes_of_a_clock_are_not_the_length_of_the_event(
         text, start, last, noun):
@@ -305,6 +343,7 @@ def test_a_day_word_before_and_is_no_hour():
 @pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
 @pytest.mark.parametrize("text", [
     "seg 5 ar 6 n {}",                        # from 5 to 6 minutes
+    "seg 5 ar 6 {}",
     "seg 5 n {} ar 6",
     "azekka, 5 n {} ar ttesɛa",
     "25 dujembeṛ, 5 n {} ar ttesɛa",
@@ -324,3 +363,36 @@ def test_a_day_part_behind_punctuation_leaves_the_length(text, noun):
     # 25 minutes left; we go in the evening
     got = extract_duration(text.replace("{}", noun), "kab")
     assert got is not None and got.duration == timedelta(minutes=25)
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text", [
+    # hours of Tatoeba that the number reader does not know (chronologia#2032)
+    "azekka ɣef ttmenya u ɛecra n {} n ṣṣbeḥ",
+    "timlilit ɣef sseɛtin ɣir xemsa n {} tameddit azekka",
+    "azekka ttmenya u ɛecra n {} n ṣṣbeḥ",
+])
+def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
+    text = text.replace("{}", noun)
+    assert extract_duration(text, "kab") is None
+    assert extract_event(text, "kab", anchor=NOW) is None
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, minutes", [
+    ("Yella d ɛecra n {} n tmeddit", 10),
+    ("Ṛǧiɣ ɣir ɛecra n {} tameddit-a", 10),        # I waited only ten minutes
+    ("yiwet n ssaɛa u 10 n {} n tmeddit", 70),     # an hour and ten minutes
+    ("5 u 90 n {} n tmeddit", 90),
+    ("xemsa u 90 n {} n tmeddit", 90),
+    ("semmus d mraw n {} ar ɛecrin n {} n tmeddit", 20),
+    ("Timlilit ɣef 6:15 ɣir 10 n {} tameddit", 10),  # at 6:15, only 10 minutes
+    ("Mazal 5 d 10 n {} ar tmeddit", 10),          # left until the evening
+    ("5 d 10 n {} ar 6. Ɣef 7 n tmeddit ad nruḥ.", 10),
+    ("Mazal 5 d 10 n {}. Ar 6 n tmeddit!", 10),    # "Until six!"
+    ("Nemmeslay ɣef Tom, ɣir 10 n {} tameddit-a", 10),
+    ("Yemmeslay ɣef Tom ɣir 10 n {}", 10),         # about Tom, only 10 minutes
+])
+def test_a_length_before_a_part_of_the_day(text, minutes, noun):
+    got = extract_duration(text.replace("{}", noun), "kab")
+    assert got is not None and got.duration == timedelta(minutes=minutes)

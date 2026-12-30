@@ -198,11 +198,12 @@ print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 
 The same noun is often a unit of length too, in `unit_minute.voc`. After an hour, a `CLOCKDIR` word and a number of minutes, with no punctuation between them, it belongs to the clock. The clock can not be later than 24:00. In Kabyle, `extract_duration` then reads no length from it. Test this in each new locale. The Kabyle limits are in [the Kabyle page](languages/kab.md).
 
-A `CLOCKDIR` word can also join two counts: "five and ten minutes". List such a word in `marker_count_and.voc` too. In Kabyle this is "d", and not "u". With the minute noun, a word of `marker_count_and.voc` makes a clock in three cases only:
+A `CLOCKDIR` word can also join two counts: "five and ten minutes". List such a word in `marker_count_and.voc` too. In Kabyle this is "d", and not "u". With the minute noun, a word of `marker_count_and.voc` makes a clock in four cases only:
 
 - A word of `marker_at.voc` stands directly before the hour. A word that is also in `marker_count_and.voc`, such as the Kabyle "d", does not count here.
 - The hour is a word of `marker_clock_hour.voc`. That file holds the words that name an hour and no count, such as "lxemsa" (five o'clock) beside "xemsa" (five). A locale without such words does not need it. List each spelling that writers use: each letter must be the same, and the number words can accept more spellings.
 - A part of the day follows the noun: a word of a `clock_meridiem_*.voc` or `daypart_*.voc` file, with or without a word of `marker_of.voc` before it. An article or punctuation before the part of the day is not accepted.
+- The clock is the start of a range: a word of `marker_to.voc` follows the noun, and then a clock with a part of the day.
 
 ```python
 clock = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span

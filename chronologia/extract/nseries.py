@@ -605,7 +605,26 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     plurals = spec.connectors.get("unit_plural", frozenset())
     minute_nouns = spec.connectors.get("minute_noun", frozenset())
     at_words = _words("at")
+    count_and = _words("count_and")
+    clock_leads = at_words | _words("from") | _words("to")
     day_parts = set(spec.meridiems) | set(spec.dayparts)
+
+    def _day_part_behind(unit_at):
+        return (unit_at + 1 < n and tokens[unit_at + 1].text in day_parts
+                and not tokens[unit_at + 1].break_before)
+
+    def _after_an_unknown_hour(count_at):
+        # kab "ɣef ttmenya u ɛecra n ddqayeq n ṣṣbeḥ" is 8:10, but the number reader does not know "ttmenya".  "u"
+        # after a unit adds a length ("yiwet n ssaɛa u 10 n ddqayeq", 1:10), and "ɣir" is also "only", so it needs
+        # an "at" or a range word before the hour.
+        if count_at < 2 or tokens[count_at].break_before or tokens[count_at - 1].break_before:
+            return False
+        hour, direction = tokens[count_at - 2:count_at]
+        if direction.text not in spec.clock_dirs or direction.text in count_and \
+                or hour.is_number or hour.text[:1].isdigit() or _unit_of(hour) is not None:
+            return False
+        return (spec.clock_dirs[direction.text] > 0
+                or count_at > 2 and tokens[count_at - 3].text in clock_leads)
 
     def _clock_minutes(count_at, unit_at):
         # kab "lweḥda u xemsa n ddqayeq" is 1:05.  "tlata" is the number 3 and the hour 3, so "tlata u ɛecrin n
@@ -614,13 +633,14 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if _clock_reads(count_at, unit_at) or ends_clock_minutes(tokens, unit_at, spec):
             return True
         count = tokens[count_at]
+        if _after_an_unknown_hour(count_at) and _day_part_behind(unit_at):
+            return True
         if spec.clock_dirs.keys().isdisjoint(
                 text[count.char_start:count.char_end].lower().split()):
             return False
         before = tokens[count_at - 1].text if count_at else None
         return (before in at_words and (count_at == 1 or before not in and_words)
-                or unit_at + 1 < n and tokens[unit_at + 1].text in day_parts
-                and not tokens[unit_at + 1].break_before)
+                or _day_part_behind(unit_at))
 
     def _of_a_clock(fraction_at):
         # "a las cinco y cuarto, tres horas": the quarter belongs to the hour
