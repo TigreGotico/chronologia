@@ -1471,7 +1471,6 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             end = next(j for j, t in enumerate(tokens)
                        if t.char_end > first)
     withs = spec.connectors.get("with", ())
-    clause_words = _separators(spec, ("and", "or")) | spec.contrast_words
     dated = known = None
     # the first range of the text is the one that is dated
     for i in range(1, past):
@@ -1527,7 +1526,6 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                 continue
             # not the "from" of "friday I return from Paris, open from 7 to 9"
             if any(t.text in spec.dayparts for t in words) \
-                    and not any(t.text in clause_words for t in words) \
                     and not any(t.break_before
                                 for t in tokens[part + 1:i + 1]):
                 at = part

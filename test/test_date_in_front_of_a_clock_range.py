@@ -205,6 +205,9 @@ def test_the_day_of_the_first_clause_does_not_take_the_hours(lang, text, end):
      "arbeite ich von 9"),
     ("nl", "volgende week vergadering van 9 tot 10 uur", (8, 0), (8, 10, 1),
      "vergadering van 9"),
+    # a comma between the evening and the range
+    ("en", "tomorrow i have yoga in the evening, from 7 to 9", (3, 19),
+     (3, 21, 1), "tomorrow i have yoga in the"),
     ("en", "friday evening dinner from 7 to 9", (4, 7), (4, 9, 1),
      "friday evening dinner"),
     ("en", "tomorrow afternoon a meeting from 2 to 4", (4, 2), (4, 4, 1),
