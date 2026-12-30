@@ -1,0 +1,5 @@
+# The word that opens a range of days of the month and never one of hours:
+# "du 10 au 12".  "du" is the contraction de + le, with the masculine singular
+# article (https://en.wiktionary.org/wiki/du).  "heure" is feminine
+# (https://en.wiktionary.org/wiki/heure): the hours take none ("de 10 h à 12 h").
+du
