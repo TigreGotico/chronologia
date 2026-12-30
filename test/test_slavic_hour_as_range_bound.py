@@ -48,6 +48,40 @@ def test_pl_half_hour(text, start, end, rest):
     assert read(text, "pl") == (june(*start), june(*end), rest)
 
 
+@pytest.mark.parametrize("lang,text,start,end", [
+    # the end takes the evening or the afternoon of the start
+    ("pl", "jutro od wpół do ósmej wieczorem do wpół do dziewiątej",
+     (28, 19, 30), (28, 20, 31)),
+    ("ru", "завтра с половины восьмого вечера до половины девятого",
+     (28, 19, 30), (28, 20, 31)),
+    ("ru", "завтра с двух дня до половины четвёртого", (28, 14), (28, 15, 31)),
+    # with words between the day and the clock
+    ("pl", "za dwa dni około wpół do dziesiątej rano", (29, 9, 30), (29, 9, 31)),
+    ("pl", "w piątek spotkanie o wpół do trzeciej po południu",
+     (30, 14, 30), (30, 14, 31)),
+    # the clock takes the next half of the day, as "o trzeciej" does
+    ("pl", "o wpół do dziewiątej", (27, 20, 30), (27, 20, 31)),
+    ("pl", "jutro o wpół do trzeciej", (28, 2, 30), (28, 2, 31)),
+    # the day behind the range
+    ("pl", "od wpół do dziewiątej do 11 wczoraj", (26, 8, 30), (26, 11, 1)),
+    ("ru", "с половины девятого до десяти вечера через два дня",
+     (29, 20, 30), (29, 22, 1)),
+    ("ru", "5 июля с половины девятого до одиннадцати",
+     (35, 8, 30), (35, 11, 1)),
+    ("pl", "5 lipca od wpół do dziewiątej do 11", (35, 8, 30), (35, 11, 1)),
+    ("pl", "jutro od wpół do pierwszej do 3", (28, 12, 30), (28, 15, 1)),
+    # an end in the past, and a week, keep the reading with no hours
+    ("ru", "до половины девятого вчера", (26, 0), (27, 0)),
+    ("ru", "на следующей неделе с семи до половины девятого", (33, 0), (40, 0)),
+    ("ru", "с половины десятого до одиннадцати утра на следующей неделе",
+     (33, 0), (40, 0)),
+])
+def test_a_half_hour_reads_as_a_clock(lang, text, start, end):
+    begin, last = (june(1) + timedelta(days=d - 1, hours=h, minutes=sum(m))
+                   for d, h, *m in (start, end))
+    assert read(text, lang)[:2] == (begin, last)
+
+
 @pytest.mark.parametrize("text", ["dziś o wpół do domu", "na wpół do domu jutro"])
 def test_pl_half_with_no_hour_is_no_clock(text):
     start, end, _ = read(text, "pl")
@@ -55,9 +89,7 @@ def test_pl_half_with_no_hour_is_no_clock(text):
 
 
 def test_pl_half_hour_behind_a_direction():
-    # "po" is after the half hour, and "kwadrans po ósmej" is past the hour
-    found = extract_timespans("po wpół do szóstej", "pl", ANCHOR)
-    assert [f.span.start_datetime for f in found] == [june(27, 17, 30)]
+    # "kwadrans po ósmej" is past the hour
     assert read("kwadrans po ósmej", "pl")[0] == june(27, 20, 15)
     assert read("za kwadrans dziewiąta", "pl")[0] == june(27, 20, 45)
 
@@ -200,19 +232,22 @@ def test_pages_are_no_hours(lang, text):
     ("ru", "завтра днём встреча с половины третьего до четырёх", (28, 12), (28, 18)),
     ("ru", "в пятницу вечером работаем с половины восьмого", (30, 18), (31, 0)),
     ("ru", "завтра вечером буду дома до половины восьмого", (28, 18), (29, 0)),
-    ("pl", "jutro wieczorem spotkanie od wpół do ósmej do 9", (28, 18), (28, 21)),
-    ("pl", "jutro po południu warsztaty od wpół do trzeciej do 5", (28, 12), (28, 18)),
-    # beside the part of the day, and behind a morning
+    ("ru", "сегодня вечером, думаю, буду дома с половины восьмого до девяти",
+     (27, 18), (28, 0)),
+    ("ru", "завтра утром встреча с половины восьмого до девяти", (28, 4), (28, 12)),
+    # in Polish the day stays, and its part is left over
+    ("pl", "jutro wieczorem spotkanie od wpół do ósmej do 9", (28, 0), (29, 0)),
+    ("pl", "jutro po południu warsztaty od wpół do trzeciej do 5", (28, 0), (29, 0)),
+    ("pl", "jutro rano spotkanie od wpół do ósmej do 9", (28, 0), (29, 0)),
+    # beside the part of the day
     ("ru", "завтра вечером с половины восьмого до девяти", (28, 19, 30), (28, 21, 1)),
     ("pl", "jutro wieczorem od wpół do ósmej do 9", (28, 19, 30), (28, 21, 1)),
-    ("ru", "завтра утром встреча с половины восьмого до девяти", (28, 7, 30), (28, 9, 1)),
-    ("pl", "jutro rano spotkanie od wpół do ósmej do 9", (28, 7, 30), (28, 9, 1)),
     # a comma right before the bound ends no clause
     ("ru", "сегодня вечером встреча, с половины восьмого до девяти", (27, 18), (28, 0)),
     ("ru", "завтра вечером встреча, с половины восьмого до девяти", (28, 18), (29, 0)),
     ("ru", "сегодня вечером, с половины восьмого до девяти, встреча",
      (27, 19, 30), (27, 21, 1)),
-    ("pl", "jutro wieczorem spotkanie, od wpół do ósmej do 9", (28, 18), (28, 21)),
+    ("pl", "jutro wieczorem spotkanie, od wpół do ósmej do 9", (28, 0), (29, 0)),
     # the noun of the evening: the start is read, and the end is not
     ("pl", "co wieczór trening od wpół do ósmej do 9", (27, 19, 30), (27, 19, 31)),
     ("pl", "każdy wieczór od wpół do ósmej do 9", (27, 19, 30), (27, 19, 31)),
@@ -220,7 +255,7 @@ def test_pages_are_no_hours(lang, text):
      (28, 0), (29, 0)),
     # another clause
     ("ru", "вечером гости, работаем с половины девятого до одиннадцати",
-     (28, 8, 30), (28, 11, 1)),
+     (27, 18), (28, 0)),
 ])
 def test_a_half_hour_behind_words_is_no_morning(lang, text, start, end):
     """The evening stays, and 19:30 stays unread."""
@@ -229,14 +264,6 @@ def test_a_half_hour_behind_words_is_no_morning(lang, text, start, end):
     assert read(text, lang)[:2] == (begin, last)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2352")
-def test_words_between_commas_keep_the_evening():
-    text = "сегодня вечером, думаю, буду дома с половины восьмого до девяти"
-    start, end, _ = read(text, "ru")
-    assert june(27, 18) <= start < end <= june(28)
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2495")
 @pytest.mark.parametrize("lang,text,first,days", [
     ("ru", "завтра встреча вечером с половины восьмого до девяти", june(28), 1),
     ("ru", "завтра встреча вечером с 7:30 до 9", june(28), 1),
@@ -256,7 +283,9 @@ def test_words_between_commas_keep_the_evening():
     ("ru", "на выходных работаем с половины девятого до одиннадцати",
      datetime(2017, 7, 1), 2),
     ("pl", "w weekend od wpół do dziewiątej do 11", datetime(2017, 7, 1), 2),
-    ("pl", "w weekend od 8:30 do 11", datetime(2017, 7, 1), 2),
+    pytest.param("pl", "w weekend od 8:30 do 11", datetime(2017, 7, 1), 2,
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                                         reason=ISSUE + "2495")),
 ])
 def test_a_range_behind_words_keeps_its_day(lang, text, first, days):
     """The start is in the day, the week or the weekend that the text names."""

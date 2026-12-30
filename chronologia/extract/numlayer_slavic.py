@@ -67,7 +67,9 @@ def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     fractions = locale_words(lang, "clock_fraction_", "marker_half",
                              "period_part_")
     decades = locale_words(lang, "decade_word_")
-    vocabulary = locale_words(lang, "")
+    # The names of things in these files are no words of a date.
+    vocabulary = locale_words(lang, "") - locale_words(
+        lang, "marker_counted_", "marker_year_counted_noun")
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)
     toward = fractions | locale_words(lang, "marker_na.voc")
@@ -235,23 +237,81 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
     return run
 
 
-# "каждый вечер", "co wieczór": the range reader does not join the noun
-_EVENING_NOUNS = frozenset({"вечер", "wieczór"})
+# -- The half hour in words, Polish and Russian ----------------------------
+# "Half past seven" names the hour that comes: pl "wpół do ósmej", ru "половина
+# восьмого".  It becomes the clock "7:30", which every range rule reads.
+_MONTHS = {lang: locale_words(lang, "month_") for lang in ("pl", "ru")}
+_PERIODS = {lang: locale_words(lang, "unit_week", "unit_month",
+                               "special_weekend", "season_")
+            for lang in ("pl", "ru")}
+# "po południu" by its last word
+_DAY_PARTS = {lang: {part.split()[-1] for part in locale_words(lang, "daypart_")}
+              for lang in ("pl", "ru")}
+_EVENING_NOUNS = frozenset({"wieczór", "вечер"})
+_PAST_DAYS = {lang: locale_words(lang, "named_day_-") for lang in ("pl", "ru")}
+_FROM = {lang: locale_words(lang, "marker_from", "marker_since", "marker_between")
+         for lang in ("pl", "ru")}
+_TO = {lang: locale_words(lang, "marker_to", "marker_until")
+       for lang in ("pl", "ru")}
+# "wpół do ósmej", "половины восьмого" and "часа" (one o'clock)
+_HOUR_STARTS = frozenset({"wpół", "половины", "часа"})
 
 
-def _behind_other_words(tokens: Tuple[Token, ...], at: int,
-                        parts: Collection[str]) -> bool:
-    """Whether a part of the day stands in the clause of ``at`` and not right
-    before it.  The range reader does not join the two, so a bound at ``at``
-    is a morning: "сегодня вечером встреча | с половины восьмого".  A comma
-    directly before ``at`` does not end the clause."""
-    clause = []
-    while at and not (tokens[at].break_before
-                      and (clause or tokens[at].sentence_break_before)):
-        at -= 1
-        clause.append(tokens[at].text)
-    return (any(word in parts or word in _EVENING_NOUNS for word in clause)
-            and clause[0] not in parts)
+def _coming_hour(tokens: Tuple[Token, ...], at: int, lang: str) -> int:
+    """The hour from 1 to 12 that ``tokens[at]`` names with an ordinal or
+    digits, or 0."""
+    if at >= len(tokens) or tokens[at].break_before:
+        return 0
+    read = _read((tokens[at],), lang)
+    if (read is None or not 1 <= read.value <= 12
+            or not (read.ordinal or tokens[at].text.isdigit())):
+        return 0
+    return int(read.value)
+
+
+def _loses_its_period(tokens: Tuple[Token, ...], at: int, lang: str) -> bool:
+    """Whether a range with a bound at ``at`` leaves a period of the text
+    unread, so that its hours are today: a week or longer, or a part of the
+    day in front of other words.  "5 lipca" is a day, not a month."""
+    if any(t.text in _PERIODS[lang] or t.text in _MONTHS[lang]
+           and not (i and _read((tokens[i - 1],), lang))
+           for i, t in enumerate(tokens)):
+        return True
+    before = {t.text for t in tokens[:at]}
+    # The range reader reads "7 do wpół do ósmej" again without the "od" and
+    # the words in front of it.  An end in the past gives no reading.
+    if not before & _FROM[lang] and tokens[at].text not in _FROM[lang] and (
+            _read(tokens[:1], lang) or tokens[0].text in _HOUR_STARTS
+            or any(t.text in _PAST_DAYS[lang] for t in tokens)):
+        return True
+    parts = _DAY_PARTS[lang]
+    return (bool(before & (parts | _EVENING_NOUNS))
+            and tokens[at - 1].text not in parts)
+
+
+def _write_half_clocks(tokens: Tuple[Token, ...], lang: str,
+                       is_half: Callable[[int], bool],
+                       size: int) -> Tuple[Token, ...]:
+    """Write each half hour as a clock.  ``is_half`` knows its first word, and
+    the hour is ``size`` words behind that one."""
+    out: List[Token] = []
+    in_range = False
+    i = 0
+    while i < len(tokens):
+        coming = is_half(i) and _coming_hour(tokens, i + size, lang)
+        opens = i > 0 and tokens[i - 1].text in _FROM[lang] | _TO[lang]
+        run = tokens[i:i + size + 1]
+        if coming and (not opens or in_range
+                       or not _loses_its_period(tokens, i - 1, lang)):
+            in_range = in_range or opens
+            out.append(replace(run[0], text=f"{coming - 1 or 12}:30",
+                               raw=" ".join(t.raw for t in run),
+                               char_end=run[-1].char_end, after=run[-1].after))
+            i += size + 1
+        else:
+            out.append(tokens[i])
+            i += 1
+    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
 
 
 # -- Russian ---------------------------------------------------------------
@@ -267,40 +327,43 @@ _RU_HALF_UNITS = frozenset({"часа", "минуты", "дня", "недели"
 _RU_NOT_AFTER_HALF = (locale_words("ru", "unit_", "month_") | {"десятка"}) - {"дня"}
 
 
-# The case of "половина" that each preposition takes.
-_RU_HALF_CASES = {("на", "половину"), ("до", "половины"), ("с", "половины"),
-                  ("от", "половины"), ("после", "половины"),
-                  ("около", "половины")}
-_RU_BOUNDS = frozenset({"с", "от", "до"})
-_RU_AFTER_NOON = locale_words("ru", "daypart_den_", "daypart_vecher_")
-
-
-def ru_half_in_case(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    """The Russian ``pre_hook``: read "половину" and "половины" as the clock
-    fraction "половина" between a preposition and an ordinal hour: "на половину
-    седьмого" is 6:30, "до половины седьмого" ends at 6:30.  Anywhere else it is
-    the half of a thing or a length: "половину дня" is 12 hours.  A zone in
-    words is not read, so a text that can name one keeps its words."""
-    out = list(tokens)
+def _ru_half_after_na(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Read the accusative "половину" as the clock fraction "половина" between
+    "на" and an ordinal hour: "на половину седьмого" is 6:30.  Anywhere else
+    it is the half of a thing or a length: "половину дня" is 12 hours.  A
+    zone in words is not read, so a text that can name one keeps its words."""
     for i in range(1, len(tokens) - 1):
         t, hour = tokens[i], tokens[i + 1]
-        lead = tokens[i - 1].text
-        if ((lead, t.text) not in _RU_HALF_CASES or t.zone_said
+        if (t.text != "половину" or tokens[i - 1].text != "на"
                 or t.break_before or hour.break_before
-                or not hour.text.endswith(("ого", "его"))
-                or lead in _RU_BOUNDS
-                and _behind_other_words(tokens, i - 1, _RU_AFTER_NOON)):
+                or not hour.text.endswith(("ого", "его"))):
             continue
         read = _read((hour,), "ru")
         if (read is None or not read.ordinal or not 1 <= read.value <= 12
                 or i + 2 < len(tokens) and not tokens[i + 2].break_before
-                and tokens[i + 2].text in _RU_NOT_AFTER_HALF):
+                and tokens[i + 2].text in _RU_NOT_AFTER_HALF
+                or t.zone_said):
             continue
-        # vetoes.part_of_day_clock knows the half behind "на", which ends no
-        # range, by its raw form
-        out[i] = replace(t, text="половина",
-                         raw=t.raw if lead == "на" else "половина")
-    return tuple(out)
+        half = replace(t, text="половина", mention=None)
+        return tokens[:i] + (half,) + tokens[i + 1:]
+    return tokens
+
+
+_RU_BEFORE_HALF = _FROM["ru"] | _TO["ru"] | {"после", "около"}
+# An ordinal before any other word ranks a thing: "до половины третьего тома".
+_RU_AFTER_HOUR = locale_words("ru", "") - _RU_NOT_AFTER_HALF
+
+
+def ru_half_clocks(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """The Russian ``pre_hook``: "до половины шестого" ends at 5:30.  A zone in
+    words is not read, so a text that can name one keeps its words."""
+    def is_half(i: int) -> bool:
+        after = tokens[i + 2:i + 3]
+        return (tokens[i].text == "половины" and not tokens[i].zone_said
+                and i > 0 and tokens[i - 1].text in _RU_BEFORE_HALF
+                and all(t.break_before or t.text.isdigit()
+                        or t.text in _RU_AFTER_HOUR for t in after))
+    return _write_half_clocks(tokens, "ru", is_half, 1)
 
 
 def _split_ru_half(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -370,27 +433,12 @@ def _cs_spelling(word: str) -> str:
 
 
 # -- Polish ----------------------------------------------------------------
-_PL_BOUNDS = locale_words("pl", "marker_from", "marker_since", "marker_to",
-                          "marker_until", "marker_between")
-# the last word of "po południu"
-_PL_AFTER_NOON = {phrase.split()[-1] for phrase in locale_words(
-    "pl", "daypart_afternoon_", "daypart_evening_")}
-
-
-def join_pl_half(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
-    """The Polish ``pre_hook``: join "wpół do" into one word, because its "do"
-    ends no range: "dziś o wpół do trzeciej" is one clock."""
-    out = []
-    for i, t in enumerate(tokens):
-        if (t.text == "do" and i and tokens[i - 1].text == "wpół"
-                and not t.break_before
-                and not (i > 1 and tokens[i - 2].text in _PL_BOUNDS
-                         and _behind_other_words(tokens, i - 2, _PL_AFTER_NOON))):
-            half = out.pop()
-            t = replace(half, text="wpół do", raw=half.raw + " " + t.raw,
-                        char_end=t.char_end, after=t.after)
-        out.append(t)
-    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
+def pl_half_clocks(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """The Polish ``pre_hook``: the "do" of "wpół do trzeciej" ends no range."""
+    def is_half(i: int) -> bool:
+        return (tokens[i].text == "wpół" and i + 1 < len(tokens)
+                and tokens[i + 1].text == "do" and not tokens[i + 1].break_before)
+    return _write_half_clocks(tokens, "pl", is_half, 2)
 
 
 # -- Croatian --------------------------------------------------------------
@@ -577,7 +625,7 @@ fold_cs = make_fold("cs", pre=_glue_cs_three_quarters,
                     spelling=_cs_spelling)
 fold_hr = make_fold("hr", spelling=_hr_spelling)
 fold_pl = make_fold("pl")
-fold_ru = make_fold("ru", pre=_split_ru_half)
+fold_ru = make_fold("ru", pre=lambda t: _split_ru_half(_ru_half_after_na(t)))
 fold_sk = make_fold("sk")
 fold_sl = make_fold("sl", spelling=_sl_spelling)
 fold_uk = make_fold("uk")

@@ -40,9 +40,9 @@
     "at? CLOCK MERIDIEM? ZONE?",
     "at HOUR MERIDIEM? ZONE?",
     "HOUR MERIDIEM ZONE?",
-    "at? FRACTION to? HOUR MERIDIEM? ZONE?",
+    "at? FRACTION to HOUR MERIDIEM? ZONE?",
     "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
-    "CLOCKTO FRACTION HOUR MERIDIEM? ZONE?",
+    "CLOCKDIR FRACTION HOUR MERIDIEM? ZONE?",
     "at? LANDMARK ZONE?"
    ],
    "prefer_future": true
@@ -126,7 +126,7 @@
   "bare_year_min_digits": 4
  },
  "hook": "chronologia.extract.numlayer_slavic:fold_pl",
- "pre_hook": "chronologia.extract.numlayer_slavic:join_pl_half",
+ "pre_hook": "chronologia.extract.numlayer_slavic:pl_half_clocks",
  "base_grammar": {
   "override": {
    "scoped_ordinal": [

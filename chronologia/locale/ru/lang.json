@@ -151,7 +151,7 @@
     "bare_year_min_digits": 4
   },
   "hook": "chronologia.extract.numlayer_slavic:fold_ru",
-  "pre_hook": "chronologia.extract.numlayer_slavic:ru_half_in_case",
+  "pre_hook": "chronologia.extract.numlayer_slavic:ru_half_clocks",
   "base_grammar": {
     "override": {
       "scoped_ordinal": [

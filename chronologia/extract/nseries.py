@@ -41,6 +41,7 @@ from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
+                                          _period_stays_apart,
                                           _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
@@ -1113,9 +1114,11 @@ def extract_timespans(
     require_text(text, "extract_timespans")
     lang = resolve_tag(lang)
     token = _refused.set(frozenset(refuse))
+    apart = _period_stays_apart.set(True)
     try:
         return _timespans(text, lang, anchor, scale, frozenset(refuse))
     finally:
+        _period_stays_apart.reset(apart)
         _refused.reset(token)
 
 
@@ -2586,7 +2589,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         hour, minute = left
         end = right[0]
         # "7 in the morning to 9 in the evening": each end has its own part of the day
-        own = hour > 12 or tokens[k - 1].text in day_parts
+        # ("every friday morning from 6:30 to 8 pm" too)
+        before = tokens[i - 1].text if i else ""
+        # "am" beside "a.m." in the locale can be a usual word: "i am from 6 to 8 pm"
+        own = hour > 12 or tokens[k - 1].text in day_parts or (
+            spec.meridiems.get(before) == 0 and before not in spec.named_days
+            and ".".join(before) + "." not in spec.meridiems)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
@@ -2772,10 +2780,10 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
     tokens = ctx.tokens
     n = len(tokens)
     matches = sorted(
-        (m for m in engine.matcher.match(tokens)
+        (m for m in engine.matcher.match(
+            tokens, lambda m: _minute_noun_veto(tokens, m, ctx.spec))
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed or i in unsure for i in range(*m.span))
-         and not _minute_noun_veto(tokens, m, ctx.spec)
          and not _counts_no_hour(ctx, *m.span)
          # ru "каждую неделю по 2 дня" is two days each week
          and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
@@ -3394,7 +3402,11 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                     continue
 
                 right_text = " ".join(t.raw for t in right)
-                got = extract_timespan(right_text, lang, anchor=anchor)
+                token = _period_stays_apart.set(True)
+                try:
+                    got = extract_timespan(right_text, lang, anchor=anchor)
+                finally:
+                    _period_stays_apart.reset(token)
                 # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
                 if got is None or got.span.start == anchor:
                     continue
