@@ -252,7 +252,8 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             # false-refuse a sentence that has nothing to do with a scoped
             # ordinal. Only the direct-abutment check above applies here.
             continue
-        if dated_year and _is_a_count(tokens, i, j, text, engine.spec):
+        if dated_year and year_beside_group.get() \
+                and _is_a_count(tokens, i, j, text, engine.spec):
             continue
         cs = tokens[i].char_start
         ce = None
@@ -2367,6 +2368,9 @@ def _sentence_boundary_between(text, start, end) -> bool:
 
 
 _veto_active: ContextVar[bool] = ContextVar("veto_active", default=False)
+#: whether a number and its "of" leave a date with a written year alone ("in
+#: 2005 one of the schools closed"); ``extract_event`` turns it off
+year_beside_group: ContextVar[bool] = ContextVar("year_beside_group", default=True)
 
 
 def _ordish_scope_word(text, spec):

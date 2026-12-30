@@ -307,6 +307,10 @@ def test_only_the_timespan_is_refused(lang, text, anchor):
     ("en", "one of the last 3 days of 2005"),
     ("en", "one of the 5 days of 2005"),
     ("en", "one of 5 days of 2005"),
+    ("en", "one of the very last 3 days of june 2026"),
+    ("en", "one of my last 3 days of june 2026"),
+    ("en", "one of these 3 days of june 2026"),
+    ("es", "uno de estos 3 días de junio de 2026"),
     ("es", "uno de los últimos 3 días de junio de 2026"),
     ("pt", "um dos últimos 3 dias de junho de 2026"),
     ("nl", "een van de laatste 3 dagen van juni 2026"),
@@ -331,6 +335,12 @@ def test_a_length_outside_the_group_is_the_length_of_the_event(lang, text, ancho
 @pytest.mark.parametrize("lang, text, start, days", [
     ("en", "one of the rooms is booked for 3 days from friday", datetime(2026, 6, 5), 3),
     ("en", "two of us stay 3 days from friday", datetime(2026, 6, 5), 3),
+    ("en", "book one of the rooms for 3 days from friday", datetime(2026, 6, 5), 3),
+    ("en", "one of us needs the car for 3 days from friday", datetime(2026, 6, 5), 3),
+    ("de", "reserviere eines der Zimmer für 3 Tage ab Freitag", datetime(2026, 6, 5), 3),
+    ("nl", "reserveer een van de kamers voor 3 dagen vanaf vrijdag", datetime(2026, 6, 5), 3),
+    ("es", "reserva una de las salas durante 3 días desde el viernes", datetime(2026, 6, 5), 3),
+    ("pt", "reserva um dos quartos por 3 dias a partir de sexta", datetime(2026, 6, 5), 3),
     ("pt", "um dos quartos fica reservado por 3 dias a partir de sexta", datetime(2026, 6, 5), 3),
     ("es", "uno de los días más calurosos, el 21 de julio", datetime(2026, 7, 21), 1),
 ])
