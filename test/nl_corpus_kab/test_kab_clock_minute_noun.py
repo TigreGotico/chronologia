@@ -154,6 +154,7 @@ _CLOCKS = [
     ("azekka seg 5:15 ar 8 d 10 n {} tameddit",
      (24, 17, 15), (24, 20, 10), ""),
     ("seg lxemsa ar tmanya d ɛecra n {}", (24, 5, 0), (24, 8, 10), ""),
+    ("seg lxemsa armi tmanya d ɛecra n {}", (24, 5, 0), (24, 8, 10), ""),
     # the last minute of an hour and of the day
     ("ɣef 5 u 59 n {}", (23, 17, 59), (23, 17, 59), ""),
 ]
@@ -252,6 +253,7 @@ def test_a_count_of_minutes_is_no_clock(text, minutes):
     "ger 5 d 10 {}",
     "d semmus d mraw n {}",                   # it is fifteen minutes
     "5 d 10 n {} ɣef",
+    "Ad nruḥ ar taddart. Semmus d mraw n {} kan.",  # "ar" is in the sentence before
 ])
 def test_two_counts_joined_by_and_are_no_clock(text, noun):
     text = text.replace("{}", noun)
@@ -411,6 +413,7 @@ def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
     ("Timlilit ɣef 6:15 ɣir 10 n {} tameddit", 10),  # at 6:15, only 10 minutes
     ("Mazal 5 d 10 n {}. Ar 6 n tmeddit!", 10),    # "Until six!"
     ("Nemmeslay ɣef Tom, ɣir 10 n {} tameddit-a", 10),
+    ("Yella d Karim ɣir 10 n {} tameddit-a", 10),  # "d" (with) leads no hour
     ("Yemmeslay ɣef Tom ɣir 10 n {}", 10),         # about Tom, only 10 minutes
 ])
 def test_a_length_before_a_part_of_the_day(text, minutes, noun):

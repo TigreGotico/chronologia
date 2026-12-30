@@ -620,7 +620,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         if count_at < 2 or tokens[count_at].break_before or tokens[count_at - 1].break_before:
             return False
         hour, direction = tokens[count_at - 2:count_at]
-        if direction.text not in spec.clock_dirs or hour.is_number or hour.text[:1].isdigit() \
+        if direction.text not in spec.clock_dirs or hour.text[:1].isdigit() \
                 or _unit_of(hour) is not None:
             return False
         lead = count_at - (5 if tokens[count_at - 3].text in of_words else 3)

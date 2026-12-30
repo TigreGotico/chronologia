@@ -8,10 +8,9 @@
 # minutes after ten."
 # "d" joins two counts too, Tatoeba 11866128 "Semmus d mraw n ddqayeq kan
 # yeɛya." -- fifteen minutes, so it makes a clock only after "ɣef", with an hour
-# of marker_clock_hour.voc, before a part of the day, or at the start of a range
-# whose end has a part of the day.  That clock is inferred
-# from Tatoeba 13663812 "ɣef tnac d mraw n tesdatin", ten minutes past twelve with
-# another word for the minutes.
+# of marker_clock_hour.voc, before a part of the day, or in a range with a
+# "to" word.  That clock is inferred from Tatoeba 13663812 "ɣef tnac d mraw n
+# tesdatin", ten minutes past twelve with another word for the minutes.
 ddqayeq
 # The same noun with one "d".  Tatoeba 12007743 "Mazal ɛecra n dqayeq." -- "Ten
 # minutes are left." counts a length; its use in a clock is inferred.

@@ -789,7 +789,7 @@ def _mark_range_joins(tokens: Tuple[Token, ...],
                 inside = False
             if t.text in to:
                 inside = True
-            elif step == -1 and t.text in words.get("from", ()):
+            elif t.text in words.get("from", ()):
                 inside = False
             elif inside and t.text in words["count_and"]:
                 out[i] = replace(t, in_range=True)
