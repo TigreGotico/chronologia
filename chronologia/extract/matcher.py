@@ -968,6 +968,9 @@ class ConstructionMatcher:
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
             *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
+        # what may stand behind the number of "friday the 13th"
+        self._day_followers = frozenset(self.spec.dayparts).union(
+            *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS + ("and",)))
         self._counted = self.spec.counted_noun.union(
             self.spec.counted_dose, self.spec.months) - self.spec.counted_one
         # plural surfaces of the period nouns: units, weekends, quarters
@@ -1608,6 +1611,12 @@ class ConstructionMatcher:
                             and slots["GYEAR"].index
                             == slots["WEEKDAY"].index + 1
                             and not slots["ORD"].ordinal):
+                        continue
+                    # "friday the 13th at 6" names a day; "friday the 2nd team
+                    # plays" and "freitag, den 13. märz" do not end with one
+                    if (name == "month_day_ref" and "WEEKDAYFULL" in slots
+                            and end < len(tokens) and not tokens[end].break_before
+                            and tokens[end].text not in self._day_followers):
                         continue
                     if (name == "month_day_ref" and order.raw in self._closed_orders
                             and not self._closed_day(tokens, start, end,

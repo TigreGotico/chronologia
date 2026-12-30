@@ -3643,8 +3643,10 @@ def _shared_context(bare, donor, spec):
     to this one's remainder.
 
     A part of the day that is also a counted noun lends nothing: ru "с 5
-    друзьями до 6 вечера" has no "5 вечера".
+    друзьями до 6 вечера" has no "5 вечера".  A weekday stays with its own
+    number: "friday the 13th to the 15th" has no "friday the 15th".
     """
+    donor = [t for t in donor if t.text not in spec.weekday_full]
     days = [i for i, t in enumerate(donor)
             if t.is_number and t.value is not None and t.value < 100]
     if len(days) != 1 or len(donor) < 2:
@@ -4569,6 +4571,11 @@ def _monthly_start(text, sub, engine, anchor, bound, found):
             start = ep[0].start
             if start <= bound:
                 if weekdays and start.weekday() not in weekdays:
+                    return None
+                # "since friday the 13th": the last 13th is another weekday
+                if "WEEKDAYFULL" in found[0].slots and any(
+                        (start + timedelta(days=n)).day == start.day
+                        for n in range(1, (bound - start).days + 1)):
                     return None
                 return ep
         if (first.year, first.month) == (1, 1):

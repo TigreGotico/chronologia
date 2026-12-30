@@ -1768,8 +1768,10 @@ class Resolver:
         """"the first of the month" / "on the 3rd": the Nth day of the current month,
         rolled to next month when that day has already passed (prefer_future)."""
         ord_tok = (match.slots.get("ORD") or match.slots.get("WORDORD")
-                   or match.slots["NORD"])
+                   or match.slots.get("NORD") or match.slots["DORD"])
         day = int(ord_tok.value)
+        if "WEEKDAYFULL" in match.slots:
+            return self._resolve_weekday_with_day(match, anchor, day)
         rel_tok = match.slots.get("REL_MARKER")
         # A marker before the day ("o próximo dia 5") names the next day with
         # that number, not a month: it rolls like the bare day, strictly after
@@ -1808,6 +1810,32 @@ class Resolver:
             # a bare "the 31st" names no month, so another month may hold it
             return decline(bad_day(base.year, base.month, day) if rel_tok else None)
         return Resolution(_day_span(value), self._consumed(match))
+
+    def _resolve_weekday_with_day(self, match, anchor, day):
+        """"friday the 13th": the nearest month whose 13th is a friday, the
+        anchor's own day included. "next" and "last" leave that day out, and
+        "last" is the last 13th or none.
+
+        A day of the month returns to its weekday in 14 months, the 31st in 20."""
+        target = self.spec.weekdays[match.slots["WEEKDAYFULL"].text]
+        rel_tok = match.slots.get("REL_MARKER")
+        rel = self.spec.rel_markers[rel_tok.text] if rel_tok else 0
+        today = _midnight(anchor)
+        for step in range(21):
+            month = _add_months(datetime(anchor.year, anchor.month, 1),
+                                -step if rel < 0 else step)
+            try:
+                value = month.replace(day=day)
+            except ValueError:                      # the month has no such day
+                continue
+            if not (value < today if rel < 0 else value > today if rel > 0
+                    else value >= today):
+                continue
+            if value.weekday() == target:
+                return Resolution(_day_span(value), self._consumed(match))
+            if rel < 0:
+                return None
+        return None
 
     #: scope-word kind -> that period's length in whole years.
     _HALF_SCOPES = {"decade": 10, "century": 100, "millennium": 1000}

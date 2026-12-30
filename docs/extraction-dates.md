@@ -346,6 +346,27 @@ A weekday can carry its time in front of the period. A week names the week of th
 
 When two days each have a part, the first day keeps its own: "yesterday evening and this morning" is yesterday from 18:00 to 21:00. "tomorrow morning and evening" is both parts of one day, so it reads as the whole day.
 
+## A weekday with the number of its day
+
+"Friday the 13th" names no month. The reading is the nearest date that is both: a Friday, and the 13th of a month.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+now = datetime(2026, 3, 4, 10)   # a Wednesday
+print(extract_timespan("friday the 13th at 6:30 pm", "en", now).span.start_datetime)   # 2026-03-13 18:30:00
+print(extract_timespan("last friday the 13th", "en", now).span.start_datetime)   # 2026-02-13 00:00:00
+# 13 March 2026 is a Friday, so this Tuesday is in October
+print(extract_timespan("tuesday the 13th", "en", now).span.start_datetime)   # 2026-10-13 00:00:00
+```
+
+That date can be more than a year away. A person who says "tuesday the 13th" in March 2026 has possibly mixed up the weekday. The library does not guess which of the two words is wrong.
+
+Looking back, only the last such number counts. "Since friday the 13th" said in March 2026 starts on 13 February. Said in May 2026 it names no start, because 13 April is a Monday. The reader then gives the next such date, 13 November, and "since" stays in the remainder. "Last tuesday the 13th" returns `None` when the last 13th is another weekday.
+
+The number needs a sign of a day: an ordinal mark ("13th", German "13.", Dutch "13e") or the word for one (Spanish "viernes día 13", Russian "пятница 13 числа"). It ends the text, or a comma, a clock, a range word or "and" follows it. In "friday the 2nd team plays" the number counts a team, so the weekday reads alone and the number stays in the remainder. The same holds for a bare number ("friday 13") and for a word ("friday the thirteenth").
+
 ## Ordinal counting from the anchor
 
 A weekday can also be *counted* from the anchor. The Portuguese "3 sextas a partir de agora" is the third Friday strictly after the anchor, and the English "2 mondays ago" is the second Monday strictly before it. "The weekend after next" skips the next weekend and takes the one following. These do not lean on a reference date. They count occurrences from the anchor, so they resolve straight from the words.
