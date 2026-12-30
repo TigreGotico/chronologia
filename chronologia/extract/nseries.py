@@ -2578,7 +2578,8 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             short = (not unled and k - j <= 2) and _clock_span(j, (k - j,))
             # es "por la noche | 9:30 a 11:00", and not "to call bob"
             if unled and (any(t.text in day_parts for t in tokens[j:k - 1]) or not any(
-                    t.is_number or t.text in clock_words for t in tokens[m_end:m_end + 3])):
+                    t.is_number or t.raw[:1].isdigit() or t.text in clock_words
+                    for t in tokens[m_end:m_end + 3])):
                 continue
             left = short[1:] if short else _long_clock(tokens[j:k])
             right = left and _clock_span(m_end)
@@ -2646,9 +2647,8 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                                  lang, anchor)[0]
             minutes = one and one.byminute and one.byminute != (minute,)
             # the first clock of the text is the clock of the rule
-            behind = consumed | set(range(i, n))
-            if not sure or minutes or _apply_clock(
-                    rec, behind, ctx, text, lang, anchor)[0] is not rec:
+            if not sure or minutes or _apply_clock(rec, consumed | set(range(i, n)), ctx,
+                                                   text, lang, anchor)[0] is not rec:
                 continue
         found = _in_part(tokens[j:k], hour, minute, width, said | set(range(i, end)))
         # "every friday 6:30 to 8 pm, remind me at 5": the 5 is no clock of the rule
