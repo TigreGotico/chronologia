@@ -316,6 +316,76 @@ def test_a_night_of_a_day_that_is_not_read(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
 
 
+@pytest.mark.parametrize("order", ["{0} {1}", "{0} {1} {2}", "{2} {0} {1}"])
+@pytest.mark.parametrize("lang,clock,more,nights", [
+    ("de", "um 23 uhr", "bitte", (
+        "in der nacht vor der hochzeit", "in der nacht davor", "in der nacht danach",
+        "in der nacht nach dem fest", "in der nacht des sturms", "vorletzte nacht",
+        "in der vorletzten nacht", "in jener nacht", "in der folgenden nacht",
+        "in der übernächsten nacht", "in einer anderen nacht", "in der ersten nacht",
+        "in der heiligen nacht", "in der letzten nacht der reise",
+        "neulich nachts", "eines nachts")),
+    ("nl", "om 23 uur", "graag", (
+        "in de nacht voor het examen", "de nacht ervoor", "de nacht erna",
+        "in die nacht", "de andere nacht", "de volgende nacht", "in de heilige nacht")),
+    ("sv", "klockan 23", "tack", (
+        "natten innan", "natten före provet", "natten efter", "den andra natten",
+        "den natten", "nästa natt")),
+    ("da", "klokken 23", "tak", (
+        "natten før", "natten før eksamen", "natten efter", "forleden nat", "den nat",
+        "den følgende nat", "næste nat", "den hellige nat")),
+    ("nb", "klokken 23", "takk", (
+        "natten før", "natten før eksamen", "natten etter", "den natten",
+        "den følgende natten", "neste natt", "den hellige natten")),
+    ("nn", "klokka 23", "takk", (
+        "natta før", "natta før julafta", "natta etter", "den natta", "neste natt")),
+    ("fr", "à 23 heures", "merci", (
+        "la nuit avant l'examen", "la nuit après la fête", "la nuit suivante",
+        "la nuit précédente", "la nuit d'avant", "l'autre nuit", "la nuit dernière",
+        "la nuit sainte", "la nuit des musées")),
+    ("it", "alle 23", "grazie", (
+        "la notte prima degli esami", "la notte prima", "la notte precedente",
+        "la notte seguente", "la notte dopo", "l'altra notte", "quella notte",
+        "la prossima notte", "la notte santa", "la notte bianca")),
+])
+def test_another_night_is_not_tonight(lang, clock, more, nights, order):
+    for night in nights:
+        text, anchor = order.format(night, clock, more), datetime(2026, 6, 1, 9)
+        for read in extract_timespan, extract_event:
+            found = read(text, lang, anchor)
+            assert (found is None
+                    or found.span.start.datetime() != datetime(2026, 6, 1, 23)), text
+
+
+# these nights are other nights too, and read as tonight
+@_wrong(2511)
+@pytest.mark.parametrize("lang,text", [
+    ("nb", "her om natten klokken 23"),
+    ("fr", "cette nuit-là à 23 heures"),
+    ("de", "am freitagabend in der nacht um 23 uhr"),
+    ("de", "am dienstagmorgen in der nacht um 23 uhr"),
+    ("de", "in den ferien in der nacht um 23 uhr"),
+    ("fr", "pendant les vacances dans la nuit à 23 heures"),
+    ("nb", "i påsken om natten klokken 23"),
+    ("da", "til påske om natten klokken 23"),
+])
+def test_another_night_that_is_still_tonight(lang, text):
+    assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+# the right hour, but the night phrase has no word that says that it is plain
+@_wrong(2559)
+@pytest.mark.parametrize("lang,text", [
+    ("de", "weck mich nachts um 23 uhr"),
+    ("fr", "la nuit à 23 heures"),
+    ("it", "svegliami nella notte alle 23"),
+    ("nb", "på natten klokken 23"),
+])
+def test_a_plain_night_that_is_not_read(lang, text):
+    assert _read(lang, text, datetime(2026, 6, 1, 9))[:2] == _minute(
+        datetime(2026, 6, 1, 23))
+
+
 @pytest.mark.parametrize("lang,text", [
     ("de", "raum 12 heute nacht um 23 uhr"),
     ("nl", "kamer 5 vannacht om 23 uur"),
