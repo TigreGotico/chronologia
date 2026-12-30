@@ -59,6 +59,8 @@ def rule_of(text, lang, anchor=AT_NINE):
      "to gym and home by 9 pm"),
     # a list
     ("fr", "tous les lundis à 9h, à 17h", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9,17", ""),
+    ("fr", "tous les jours à 7h30 à 19h30", "FREQ=DAILY;BYHOUR=7,19;BYMINUTE=30", ""),
+    ("fr", "tous les jours à 8h à 12h à 18h et à 22h", "FREQ=DAILY;BYHOUR=8,12,18,22", ""),
     # an earlier clock is the clock of the rule
     ("en", "every monday at 6:30 and wednesday 6:30 to 8 pm",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=6;BYMINUTE=30", "and wednesday 6:30 to 8 pm"),
@@ -70,6 +72,12 @@ def rule_of(text, lang, anchor=AT_NINE):
     ("en", "every monday ten to seven pm", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18;BYMINUTE=50",
      ""),
     ("en", "every monday at 10 to 7 pm", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=18;BYMINUTE=50", ""),
+    ("en", "wake me up every weekday 10 to 7 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=6;BYMINUTE=50", "wake me up"),
+    ("en", "every weekday 20 to 8 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=7;BYMINUTE=40", ""),
+    ("en", "every day 20 to 8 pm", "FREQ=DAILY;BYHOUR=19;BYMINUTE=40", ""),
+    ("en", "every monday 10 to 7:00 am", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "10 to"),
     # each end has its own part of the day
     ("de", "jeden Freitag morgens von 6:30 bis 8 Uhr abends",
      "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30", "morgens"),
@@ -212,6 +220,87 @@ def test_a_range(lang, text, rule, rest, start, end):
         # a range holds the minute of its last clock
         assert (span.start_datetime, span.end_datetime) == (
             datetime(2026, 3, *start), datetime(2026, 3, *end) + timedelta(minutes=1))
+
+
+#: In these languages "to" is "at" too. The day in march 2026 and the clock where the event
+#: starts, and the hours and the minutes that it lasts.
+AT_AND_NOT_TO = [
+    # a count before "at"
+    ("fr", "tous les vendredis table pour 4 à 20h", FRIDAY + "BYHOUR=20", "table pour 4",
+     (6, 20, 0), (1, 0)),
+    ("fr", "tous les mardis ligne 5 à 8h", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=8", "ligne 5",
+     (10, 8, 0), (1, 0)),
+    ("es", "todos los viernes mesa para 4 a las 21:00", FRIDAY + "BYHOUR=21",
+     "mesa para 4", (6, 21, 0), (1, 0)),
+    ("es", "cada martes mesa para dos a las 9 de la noche",
+     "FREQ=WEEKLY;BYDAY=TU;BYHOUR=21", "mesa para dos", (10, 21, 0), (1, 0)),
+    ("it", "ogni sabato cena per 6 alle 20:00", "FREQ=WEEKLY;BYDAY=SA;BYHOUR=20",
+     "cena per 6", (7, 20, 0), (1, 0)),
+    ("pt", "todas as terças sala 3 às 10h", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=10", "sala 3",
+     (10, 10, 0), (1, 0)),
+    ("gl", "todos os venres mesa para 4 ás 21:00", FRIDAY + "BYHOUR=21", "mesa para 4",
+     (6, 21, 0), (1, 0)),
+    ("ro", "în fiecare vineri masă pentru 4 la 21:00", FRIDAY + "BYHOUR=21",
+     "masă pentru 4", (6, 21, 0), (1, 0)),
+    # a list of hours
+    ("fr", "tous les jours à 8h à 14h et à 20h", "FREQ=DAILY;BYHOUR=8,14,20", "",
+     (4, 8, 0), (1, 0)),
+    ("es", "todos los días a las 8:00 a las 14:00 y a las 20:00",
+     "FREQ=DAILY;BYHOUR=8,14,20", "", (4, 8, 0), (1, 0)),
+    ("it", "ogni giorno alle 8:00 alle 14:00 e alle 20:00", "FREQ=DAILY;BYHOUR=8,14,20",
+     "", (4, 8, 0), (1, 0)),
+    ("pt", "todos os dias às 8h às 14h e às 20h", "FREQ=DAILY;BYHOUR=8,14,20", "",
+     (4, 8, 0), (1, 0)),
+    ("ca", "cada dia a les 8:00 a les 14:00 i a les 20:00", "FREQ=DAILY;BYHOUR=8,14,20",
+     "", (4, 8, 0), (1, 0)),
+    ("gl", "todos os días ás 8:00 ás 14:00 e ás 20:00", "FREQ=DAILY;BYHOUR=8,14,20", "",
+     (4, 8, 0), (1, 0)),
+    ("ro", "zilnic la 8:00 la 14:00 și la 20:00", "FREQ=DAILY;BYHOUR=8,14,20", "",
+     (4, 8, 0), (1, 0)),
+]
+#: Two written clocks.
+AT_AND_TO_RANGES = [
+    ("fr", "tous les vendredis 18h30 à 20h", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+    ("fr", "tous les vendredis midi à 14h", FRIDAY + "BYHOUR=12", "", (6, 12, 0), (2, 1)),
+    ("es", "todos los viernes 18:30 a las 20:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+    ("it", "ogni venerdì 18:30 alle 20:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+    ("pt", "todas as sextas 18h30 às 20h", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+    ("ca", "cada divendres 18:30 a les 20:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+    ("gl", "todos os venres 18:30 ás 20:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+    ("ro", "în fiecare vineri 18:30 la 20:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
+     (6, 18, 30), (1, 31)),
+]
+
+
+# before the first hour of each rule
+AT_SEVEN = datetime(2026, 3, 4, 7)
+
+
+@pytest.mark.parametrize("lang, text, rule, rest, start, length",
+                         AT_AND_NOT_TO + AT_AND_TO_RANGES)
+def test_a_to_that_is_an_at(lang, text, rule, rest, start, length):
+    """The word joins two written clocks only, and not behind another "at"."""
+    assert rule_of(text, lang, AT_SEVEN) == (rule, rest)
+    span = extract_event(text, lang, AT_SEVEN).span
+    hours, minutes = length
+    assert span.start_datetime == datetime(2026, 3, *start)
+    assert span.end - span.start == timedelta(hours=hours, minutes=minutes)
+
+
+@pytest.mark.parametrize("lang, text, rule, start", [
+    (lang, text, rule, start) for lang, text, rule, _, start, _ in AT_AND_NOT_TO])
+def test_each_reader_has_the_hours(lang, text, rule, start):
+    hours = [int(h) for h in rule.rsplit("=", 1)[1].split(",")]
+    assert [m.span.start.hour for m in extract_timespans(text, lang, AT_SEVEN)] == hours
+    for read in (extract_timespan(text, lang, AT_SEVEN),
+                 extract_candidates(text, lang, AT_SEVEN)[0]):
+        assert (read.span.start.hour, read.span.start.minute) == start[1:]
 
 
 @pytest.mark.parametrize("day", [4, 6, 8])

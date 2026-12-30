@@ -2585,6 +2585,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                     t.is_number or t.raw[:1].isdigit() or t.text in clock_words
                     for t in tokens[m_end:m_end + 3])):
                 continue
+            number = k - j == 1 and (tokens[j].spelled or tokens[j].raw.isdigit())
+            # es "a las", fr "à" is "at" too: "mesa para 4 a las 21:00" is no range,
+            # "a las 8:00 a las 14:00" is a list
+            if unled and not dash and tokens[k].text in ctx.at_words and (
+                    number or j and tokens[j - 1].text in ctx.at_words):
+                continue
             left = short[1:] if short else _long_clock(tokens[j:k])
             right = left and _clock_span(m_end)
             late = left and _long_end(m_end, right)
@@ -2650,8 +2656,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                 and _apply_clock(rec, set(range(n)) - set(range(j, end)), ctx, text,
                                  lang, anchor)[0]
             minutes = one and one.byminute and one.byminute != (minute,)
+            # "10 to 7 am" would end on the next day, "20 to 8 pm" where it starts
+            past = number and spec.clock_dirs.get(tokens[k].text) == -1 and width and not (
+                timedelta(minutes=1) < width
+                <= timedelta(days=1, minutes=1) - timedelta(hours=hour))
             # the first clock of the text is the clock of the rule
-            if not sure or minutes or _apply_clock(rec, consumed | set(range(i, n)), ctx,
+            if not sure or minutes or past or _apply_clock(rec, consumed | set(range(i, n)), ctx,
                                                    text, lang, anchor)[0] is not rec:
                 continue
         found = _in_part(tokens[j:k], hour, minute, width, said | set(range(i, end)))
