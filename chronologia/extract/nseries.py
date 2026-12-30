@@ -1909,7 +1909,9 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
                 and start is not None and end is not None
                 and _closes_clause_of(tokens, day_end, first, last,
                                       engine.spec)
-                and not _half_open_before_place(clock, tokens, engine.spec)
+                # the part of the day in "večer v 7 u kina" says the half
+                and (size == 2 or not _half_open_before_place(
+                    clock, tokens, engine.spec))
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(
                     tokens, set(range(*clock.span)), text, engine.spec)

@@ -169,6 +169,27 @@ def test_an_evening_apart_from_its_day_is_not_tonight(lang, text, hour):
     assert extract_event(text, lang, anchor) is None
 
 
+@ANCHORS
+@pytest.mark.parametrize("lang,text,at", [
+    ("cs", "zítra se sejdeme navečer v 7 u kina", (2, 19)),
+    ("cs", "zítra se sejdeme večer v 7 u kina", (2, 19)),
+    ("hr", "sutra se nalazimo navečer u 8 kod kina", (2, 20)),
+    ("hr", "sutra se nalazimo u večer u 8 kod kina", (2, 20)),
+    ("hr", "sutra imamo navečer sastanak u 8 u školi", (2, 20)),
+    ("sr", "sutra se nalazimo uveče u 8 kod bioskopa", (2, 20)),
+    ("sr", "sutra se nalazimo poslepodne u 4 kod bioskopa", (2, 16)),
+    ("sr", "сутра се налазимо увече у 8 код биоскопа", (2, 20)),
+    ("bg", "утре се срещаме вечерта в 8 в киното", (2, 20)),
+    ("bg", "в петък се срещаме следобед в 4 в офиса", (5, 16)),
+])
+def test_an_evening_and_its_clock_in_front_of_the_place(lang, text, at, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    assert _extent(extract_timespan(text, lang, anchor).span) == _minute(*at)
+    assert _extent(extract_event(text, lang, anchor).span) == _minute(*at)
+    assert _extent(extract_candidates(text, lang, anchor)[0].span) == _minute(*at)
+    assert [_extent(m.span) for m in extract_timespans(text, lang, anchor)] == [_minute(*at)]
+
+
 @pytest.mark.parametrize("lang,text,hour", [
     ("hr", "svaki petak imamo trening u 9 u dvorani", 9),
     ("cs", "každý pátek máme trénink v 9 v hale", 9),
