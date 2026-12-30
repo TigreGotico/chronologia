@@ -1043,7 +1043,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
 def _starts_on_days(tokens, left, spec) -> bool:
     """Whether the start ``left`` of the range ``tokens`` is a day of the month
     and no clock: "la nuit | du 24 à 23h", or pt "a noite | de 24 para 25 às
-    23h", which also reads as 24 minutes to 25."""
+    23h", whose two numbers also read as 24:00 less 25 minutes."""
     joins = spec.connectors.get("day_range_to", ())
     return bool(left) and left[0].is_number and bool(
         _match_conn_at(tokens, 0, _conn_surfaces(spec, "day_range_from", ()))
