@@ -161,7 +161,6 @@ def test_a_clock_that_touches_two_dates_joins_none(text, day, left_over):
      _june(1), datetime(2026, 7, 1)),
     ("en", "june at 9 and july", _june(1), datetime(2026, 7, 1)),
     ("en", "2026 at 9 and 2027", datetime(2026, 1, 1), datetime(2027, 1, 1)),
-    ("en", "friday at 9 next week and june 20", _june(5), _june(6)),
 ])
 def test_a_clock_joins_no_week_and_no_month(lang, text, start, end, anchor):
     span = extract_timespan(text, lang, anchor).span
@@ -170,6 +169,7 @@ def test_a_clock_joins_no_week_and_no_month(lang, text, start, end, anchor):
 
 @pytest.mark.parametrize("lang,text", [
     ("en", "friday next week at 9 and saturday"),
+    ("en", "friday at 9 next week and june 20"),
     ("de", "nächste woche am freitag um 9 uhr und samstag"),
     ("fr", "la semaine prochaine vendredi à 9h et samedi"),
 ])

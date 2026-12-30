@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.94.11a1](https://github.com/TigreGotico/chronologia/tree/0.94.11a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.10a1...0.94.11a1)
+
+**Merged pull requests:**
+
+- fix: "from 9 a.m. to 5 p.m." is one range in extract\_timespans [\#2529](https://github.com/TigreGotico/chronologia/pull/2529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.10a1](https://github.com/TigreGotico/chronologia/tree/0.94.10a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.9a1...0.94.10a1)
+
+**Merged pull requests:**
+
+- fix: "friday evening next week" is the Friday of next week [\#2528](https://github.com/TigreGotico/chronologia/pull/2528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.9a1](https://github.com/TigreGotico/chronologia/tree/0.94.9a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.8a1...0.94.9a1)
@@ -752,10 +768,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.3a1...0.84.4a1)
 
-**Merged pull requests:**
-
-- fix\(mk\): fold "во" into the date that it opens [\#2179](https://github.com/TigreGotico/chronologia/pull/2179) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.3a1](https://github.com/TigreGotico/chronologia/tree/0.84.3a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.2a1...0.84.3a1)
@@ -775,7 +787,6 @@
 **Merged pull requests:**
 
 - ci: keep the entries of HISTORY.md in the changelog [\#2183](https://github.com/TigreGotico/chronologia/pull/2183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: keep the changelog up to 0.55.14a1 as HISTORY.md [\#2182](https://github.com/TigreGotico/chronologia/pull/2182) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.0a1](https://github.com/TigreGotico/chronologia/tree/0.84.0a1) (2026-12-26)
 
