@@ -1,0 +1,66 @@
+# A time after noon that is no part of the day to the reader.  With one of these words
+# anywhere in the text, a bare hour joins no place behind it:
+# "sutra se vidimo u 8 u bioskopu u kasnim večernjim satima".
+# The words of clock_meridiem_*.voc and daypart_*.voc need no row here.
+# "veče": sr.wiktionary.org, "suton, predvečerje".  The other words are those of
+# hr/clause_clock_tail_stop.voc, in both scripts.
+veče
+večer
+navečer
+uvečer
+večeri
+večernji
+večernja
+večernje
+večernju
+večernjem
+večernjim
+popodnevnim
+popodneva
+poslepodneva
+noć
+noći
+noćnim
+predvečerje
+sumrak
+suton
+mrak
+mraku
+mrakom
+вече
+вечер
+навечер
+увечер
+вечери
+вечерњи
+вечерња
+вечерње
+вечерњу
+вечерњем
+вечерњим
+поподневним
+поподнева
+послеподнева
+ноћ
+ноћи
+ноћним
+предвечерје
+сумрак
+сутон
+мрак
+мраку
+мраком
+# The evening meal.
+večera
+večeru
+večere
+večerom
+вечера
+вечеру
+вечере
+вечером
+# "midday meal" (https://en.wiktionary.org/wiki/ručak).
+posle ručka
+nakon ručka
+после ручка
+након ручка

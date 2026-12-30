@@ -6573,7 +6573,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not _singular_at_hour(clk)
                 and not any(day.span[1] <= d.span[0] and d.span[1] <= start
                             for d, _ in eff_dates)
-                and _closes_clause_of(tokens, day.span[1], start, end, spec))
+                and _closes_clause_of(tokens, day.span[1], start, end, spec)
+                and not _half_open_before_place(clk, tokens, spec))
 
     def _holds(clk, joined, dp):
         # whether the part of the day holds the hour that it gave.  Beside a
@@ -7268,6 +7269,25 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
              | spec.subordinators)
     return not any(t.text in stops or i and t.break_before
                    for i, t in enumerate(tokens[day_end:start]))
+
+
+def _half_open_before_place(clk, tokens, spec):
+    """Whether a word of ``clock_tails`` follows the bare hour of ``clk`` and the
+    text names a time after noon: hr "sutra igramo u 8 u dvorani navečer"
+    and "sutra poslijepodne imam frizera u 5 kod Ane" are no morning hours."""
+    end = clk.span[1]
+    hour = clk.slots.get("HOUR") or clk.slots.get("CLOCK")
+    if (not spec.clock_tail_stops or hour is None or "MERIDIEM" in clk.slots
+            or end == len(tokens) or tokens[end].break_before
+            or not 1 <= int(re.match(r"\d+", hour.text)[0]) <= 12):
+        return False
+    said = f" {' '.join(t.text for t in tokens)} "
+    late = {*spec.clock_tail_stops,
+            *(word for word, offset in spec.meridiems.items() if offset),
+            *(word for word, band in (*spec.dayparts.items(),
+                                      *spec.clockless_dayparts.items())
+              if _daypart_pm_side(band))}
+    return any(f" {word} " in said for word in late)
 
 
 def _day_in_span(day, span):

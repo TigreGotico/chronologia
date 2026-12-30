@@ -116,6 +116,7 @@ _EXACT = {
     "clause_needs_of": (("meridiem_needs_of", _SET),),
     "clause_meridiem_of": (("meridiem_of", _SET),),
     "clause_clock_tail": (("clock_tails", _SET),),
+    "clause_clock_tail_stop": (("clock_tail_stops", _SET),),
     "clause_place_lead": (("place_leads", _SET),),
     "clause_next_daypart": (("next_dayparts", _SET),),
     "clause_place_phrase": (("place_phrases", _SET),),

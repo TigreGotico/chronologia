@@ -1,0 +1,35 @@
+# A time after noon that is no part of the day to the reader.  With one of these words
+# anywhere in the text, a bare hour joins no place behind it:
+# "sutra se vidimo u 8 u kinu u kasnim večernjim satima".
+# The words of clock_meridiem_*.voc and daypart_*.voc need no row here.
+# Forms: Školski rječnik hrvatskoga jezika (https://rjecnik.hr), s.v. večer, večernji,
+# popodnevni, poslijepodnevni, popodne, noć, noćni, predvečerje, sumrak, suton and mrak.
+večer
+večeri
+večernji
+večernja
+večernje
+večernju
+večernjem
+večernjim
+popodnevnim
+poslijepodnevnim
+popodneva
+poslijepodneva
+noć
+noći
+noćnim
+predvečerje
+sumrak
+suton
+mrak
+mraku
+mrakom
+# The evening meal: s.v. večera, "večernji obrok koji se jede navečer".
+večera
+večeru
+večere
+večerom
+# "midday meal" (https://en.wiktionary.org/wiki/ručak).
+poslije ručka
+nakon ručka

@@ -53,6 +53,7 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _is_sub_day,
                                           _is_whole_duration,
                                           _closes_clause_of,
+                                          _half_open_before_place,
                                           _match_conn_at,
                                           _names_part_of_today, _point_result,
                                           _since_marker_before,
@@ -1908,6 +1909,7 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
                 and start is not None and end is not None
                 and _closes_clause_of(tokens, day_end, first, last,
                                       engine.spec)
+                and not _half_open_before_place(clock, tokens, engine.spec)
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(
                     tokens, set(range(*clock.span)), text, engine.spec)

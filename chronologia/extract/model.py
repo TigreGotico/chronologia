@@ -575,6 +575,10 @@ class LangSpec:
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of a time after noon that are no part of the day to the reader: hr
+    # "sutra je večera u 8 kod Ane".  With one of them, or with a part of the
+    # day, a bare hour joins no word of ``clock_tails``.
+    clock_tail_stops: FrozenSet[str] = field(default_factory=frozenset)
     # Words that open a phrase of place or company behind a clock: "at 8 in the
     # cinema tonight".  Another word there keeps the clock and the part of the
     # day apart.
