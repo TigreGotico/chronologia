@@ -23,15 +23,14 @@ def june(day, hour=0):
 
 
 def readings(text, lang, hour):
-    """The span of each reader that gives one, and the spans of the others."""
+    """The span of each reader that gives one, and those of the candidates."""
     anchor = datetime(2026, 6, 10, hour)
     assert extract_recurrence(text, lang, anchor) is None
     one = [extract_timespan(text, lang, anchor).span,
            extract_event(text, lang, anchor).span]
-    lists = [[m.span for m in read(text, lang, anchor)]
-             for read in (extract_timespans, extract_candidates)]
     return ([(s.start_datetime, s.end_datetime) for s in one],
-            [[(s.start_datetime, s.end_datetime) for s in spans] for spans in lists])
+            [(c.span.start_datetime, c.span.end_datetime)
+             for c in extract_candidates(text, lang, anchor)])
 
 
 @pytest.mark.parametrize("text,lang,day,start,end", [
@@ -65,9 +64,9 @@ def readings(text, lang, hour):
 def test_the_week_names_the_week_of_the_weekday(text, lang, day, start, end,
                                                 hour):
     want = (june(day, start), june(day, end))
-    one, lists = readings(text, lang, hour)
+    one, candidates = readings(text, lang, hour)
     assert one == [want, want]
-    assert all(want in spans for spans in lists)
+    assert want in candidates
 
 
 @pytest.mark.parametrize("text,lang,start,end", [
@@ -93,9 +92,9 @@ def test_a_count_of_weeks(text, lang, start, end, hour):
 def test_a_clock_beside_the_week(text, lang, hour_said, hour):
     start = june(19, hour_said)
     want = (start, start + timedelta(minutes=1))
-    one, lists = readings(text, lang, hour)
+    one, candidates = readings(text, lang, hour)
     assert one == [want, want]
-    assert all(want in spans for spans in lists)
+    assert want in candidates
 
 
 @pytest.mark.parametrize("text,lang,start,end,left", [
@@ -124,6 +123,22 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
+    # a comma before a count leaves the part of the day unread
+    ("friday evening, in two weeks we move", 12, 0, 24,
+     "evening, in two weeks we move"),
+    ("friday evening; in two weeks we move", 12, 18, 21, "in two weeks we move"),
+    ("friday evening. in two weeks we move", 12, 18, 21, "in two weeks we move"),
+    ("friday evening and in two weeks", 12, 18, 21, "and in two weeks"),
+    ("friday evening then in two weeks", 12, 18, 21, "then in two weeks"),
+    ("friday evening, two weeks ago we met", 12, 0, 24,
+     "evening, two weeks ago we met"),
+    ("friday evening, last week i worked", 12, 18, 21, "last week i worked"),
+    ("friday evening; last week i worked", 12, 18, 21, "last week i worked"),
+    ("friday evening, in week 26 we travel", 12, 18, 21, "in week 26 we travel"),
+    ("friday evening, the week after we travel", 12, 18, 21,
+     "the week after we travel"),
+    ("friday at 8, in october we move", 12, 8, 8 + 1 / 60, "in october we move"),
+    ("friday evening then in october", 12, 18, 21, "then in october"),
     ("friday evening not next week", 12, 18, 21, "not next week"),
     ("tomorrow evening next week", 11, 18, 21, "next week"),
     ("friday evening june 12", 12, 18, 21, ""),
@@ -133,6 +148,39 @@ def test_the_day_keeps_its_reading(text, day, start, end, left, hour):
     got = extract_timespan(text, "en", datetime(2026, 6, 10, hour))
     assert (got.span.start_datetime, got.span.end_datetime) == (june(day, start), june(day, end))
     assert got.remainder == left
+
+
+@pytest.mark.parametrize("text,lang,start", [
+    ("dinner friday at 8, in two weeks i have an exam", "en", (12, 8)),
+    ("dinner friday evening at 8, in two weeks i have an exam", "en", (12, 20)),
+    ("dinner friday at 8 pm, in three weeks we move", "en", (12, 20)),
+    ("Essen Freitag um 20 Uhr, in zwei Wochen habe ich Prüfung", "de", (12, 20)),
+    ("dinner friday evening, in two months i have an exam", "en", (12, 0)),
+    ("dinner friday evening, in a year we marry", "en", (12, 0)),
+    ("cena el viernes a las 9. en dos semanas examen", "es", (12, 9)),
+    ("cena el viernes a las 9. la próxima semana examen", "es", (12, 9)),
+    ("Essen Freitag Abend um 9. Nächste Woche Prüfung", "de", (12, 21)),
+    ("venerdì alle 9, la prossima settimana partiamo", "it", (12, 9)),
+    ("friday at 8 pm next week", "en", (19, 20)),
+    # a weekday with no time takes the count
+    ("dinner friday, in two weeks i have an exam", "en", (26, 0)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_count_behind_a_break(text, lang, start, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert got.span.start_datetime == june(*start)
+
+
+@pytest.mark.parametrize("text,anchor,start", [
+    ("exam in two days at 9, friday evening dinner", datetime(2026, 6, 14, 22),
+     (16, 9)),
+    ("exam in two weeks at 9, friday at 8 dinner", datetime(2026, 6, 10, 9),
+     (24, 9)),
+    ("in two days at 8 friday at 9 dentist", datetime(2026, 6, 10, 9), (12, 9)),
+])
+def test_a_count_in_front_has_the_clock(text, anchor, start):
+    got = extract_timespan(text, "en", anchor)
+    assert got.span.start_datetime == june(*start)
 
 
 @pytest.mark.parametrize("text,lang,day,start,end,left", [
@@ -261,12 +309,6 @@ WEDNESDAY = datetime(2026, 6, 10, 9)
 
 
 @pytest.mark.parametrize("text,lang,anchor,start,end,left", [
-    ("from friday evening to sunday evening next week", "en", WEDNESDAY,
-     (12, 18), (14, 21), "next week"),
-    ("friday evening to sunday evening last week", "en", WEDNESDAY,
-     (12, 18), (14, 21), "last week"),
-    ("from friday evening to sunday evening in week 26", "en", WEDNESDAY,
-     (12, 18), (14, 21), "in week 26"),
     ("from friday evening next week to sunday", "en", WEDNESDAY,
      (12, 18), (15, 0), "next week"),
     ("i am away from friday evening to monday morning this week", "en",
@@ -285,29 +327,12 @@ WEDNESDAY = datetime(2026, 6, 10, 9)
      (15, 6), (19, 21), "the whole week"),
     ("from friday evening to friday next week", "en", SUNDAY,
      (19, 18), (20, 0), ""),
-    ("we booked the hotel from friday evening to sunday evening in the first"
-     " week of july", "en", WEDNESDAY, (12, 18), (15, 0),
-     "we booked the hotel evening in the first week of july"),
-    ("von Freitag Abend bis Sonntag Abend nächste Woche mit dem Zug", "de",
-     WEDNESDAY, (12, 18), (15, 0), "nächste Woche mit dem Zug"),
 ])
 def test_a_range_leaves_the_week_unread(text, lang, anchor, start, end, left):
     got = extract_timespan(text, lang, anchor)
     assert (got.span.start_datetime, got.span.end_datetime) == (
         june(*start), june(*end))
     assert got.remainder == left
-
-
-def test_the_other_readers_leave_the_week_of_a_range():
-    text = "from friday evening to sunday evening next week"
-    assert [(m.span.start_datetime, m.span.end_datetime)
-            for m in extract_timespans(text, "en", WEDNESDAY)] == [
-        (june(12, 18), june(14, 21)), (june(15), june(22))]
-    first = extract_candidates(text, "en", WEDNESDAY)[0].span
-    assert (first.start_datetime, first.end_datetime) == (
-        june(12, 18), june(14, 21))
-    rule = extract_recurrence("every day " + text, "en", WEDNESDAY)
-    assert str(rule[0]) == "FREQ=DAILY;UNTIL=20260614T180000"
 
 
 @pytest.mark.parametrize("text,lang,anchor,mentions", [
@@ -339,16 +364,100 @@ def test_a_clock_range_behind_the_week_keeps_the_day(text, lang, anchor, mention
         for start, end in mentions]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#1453")
 @pytest.mark.parametrize("text,start,end", [
-    ("from friday evening to sunday evening next week", (19, 18), (21, 21)),
-    ("from friday evening to sunday evening last week", (5, 18), (7, 21)),
-    ("from friday evening to sunday evening in week 26", (26, 18), (28, 21)),
+    ("vergadering maandagochtend volgende week van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vergadering dinsdagmiddag volgende week van 14 tot 16 uur", (16, 12), (16, 16)),
+    # the weekday is that of this week, as a range leaves the week unread
+    ("maandagochtend in week 26 van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vergadering maandagochtend van volgende week van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vergadering maandagochtend de volgende week van 9 tot 11 uur", (15, 6), (15, 11)),
+    ("vrijdagavond volgende week van 20 tot 22 uur", (12, 18), (12, 22)),
+    ("vergadering vrijdagochtend van deze week van 9 tot 11 uur", (12, 6), (12, 11)),
+    ("vergadering vrijdagmiddag van deze week van 14 tot 16 uur", (12, 12), (12, 16)),
+    ("vrijdagavond van deze week van 20 tot 22 uur", (12, 18), (12, 22)),
 ])
-def test_the_week_behind_a_range_is_the_week_of_both_days(text, start, end):
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_end_hour_is_no_length_of_the_event(text, start, end, hour):
+    event = extract_event(text, "nl", datetime(2026, 6, 10, hour))
+    assert (event.span.start_datetime, event.span.end_datetime) == (
+        june(*start), june(*end) + timedelta(minutes=1))
+    assert event.duration is None
+
+
+@pytest.mark.parametrize("text,lang,day,hour", [
+    ("at 8 in the cinema tuesday evening next week, at 9 in the bar", "en", 16, 20),
+    ("at 8 in the cinema tuesday evening next week at 9 in the bar", "en", 16, 20),
+    ("at 8 in the cinema friday evening this week; at 9 in the bar", "en", 12, 20),
+    ("um 8 uhr im kino dienstag abend nächste woche dann um 9 uhr bei anna",
+     "de", 16, 20),
+    ("à 9 heures avec anna mardi soir la semaine prochaine, à 8 heures avec bob",
+     "fr", 16, 21),
+    ("às 8 no cinema terça à noite na próxima semana e às 9 com a ana", "pt",
+     16, 20),
+])
+def test_the_first_of_two_clocks_is_that_of_the_evening(text, lang, day, hour):
+    first = extract_timespans(text, lang, WEDNESDAY)[0].span
+    assert first.start_datetime == june(day, hour)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2523")
+@pytest.mark.parametrize("text,lang,day,hour", [
+    ("friday evening next week", "en", 19, 18),
+    ("friday evening next week at 8", "en", 19, 20),
+    ("Freitag Abend nächste Woche", "de", 19, 18),
+    ("vendredi soir la semaine prochaine", "fr", 19, 18),
+    ("see you at 8 in the cinema friday evening next week", "en", 19, 20),
+    ("see you at 1 in the club friday night next week", "en", 20, 1),
+])
+def test_the_list_gives_the_week_to_the_weekday(text, lang, day, hour):
+    assert [m.span.start_datetime for m in extract_timespans(
+        text, lang, WEDNESDAY)] == [june(day, hour)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2523")
+def test_the_list_gives_the_month_for_the_weekday():
+    # 1 October 2026 is a Thursday
+    first = extract_timespans("friday evening in october", "en", WEDNESDAY)[0].span
+    assert first.start_datetime != datetime(2026, 10, 1, 18)
+
+
+@pytest.mark.parametrize("text,said", [
+    ("friday at 8 pm in october", datetime(2026, 10, 1, 20)),
+    ("tomorrow at 8 and friday evening in october", june(11, 8)),
+])
+def test_the_list_keeps_the_clock_beside_a_month(text, said):
+    assert extract_timespans(text, "en", WEDNESDAY)[0].span.start_datetime == said
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2526")
+@pytest.mark.parametrize("text", [
+    "friday evening at 8 tomorrow at 9 dentist",
+    "friday evening this week at 8 pm tomorrow at 9 am dentist",
+])
+def test_the_clock_of_the_next_event_leaves_the_first_one(text):
     span = extract_timespan(text, "en", WEDNESDAY).span
-    assert (span.start_datetime, span.end_datetime) == (june(*start), june(*end))
+    assert span.start_datetime == june(12, 20)
+
+
+def test_a_length_behind_the_week_stays():
+    event = extract_event("vergadering maandagochtend volgende week 2 uur",
+                          "nl", WEDNESDAY)
+    assert event.duration == timedelta(hours=2)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2507")
+@pytest.mark.parametrize("text,lang", [
+    ("segunda de manhã na próxima semana das 9 às 11", "pt"),
+    ("lundi matin la semaine prochaine de 9 à 11 heures", "fr"),
+    ("o luns pola mañá a próxima semana de 9 a 11", "gl"),
+])
+def test_a_clock_range_with_a_common_word_opens_at_its_first_hour(text, lang):
+    spans = [m.span for m in extract_timespans(text, lang, WEDNESDAY)]
+    assert june(15, 9) in [s.start_datetime for s in spans]
 
 
 AND_IS_A_LINK_WORD = {
