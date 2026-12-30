@@ -25,6 +25,9 @@
 # avonden: plural of avond
 # nachten: plural of nacht
 # aprillen: see april: "plural aprillen"
+# weekenden: plural of weekend
+# weekends: plural of weekend
+# weekeinden: plural of weekeinde
 maandagen
 dinsdagen
 woensdagen
@@ -47,3 +50,6 @@ middagen
 avonden
 nachten
 aprillen
+weekenden
+weekends
+weekeinden

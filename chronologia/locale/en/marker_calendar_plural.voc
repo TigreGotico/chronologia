@@ -26,6 +26,8 @@
 # summers: plural of summer
 # autumns: plural of autumn
 # winters: plural of winter
+# weekends: plural of weekend
+# week-ends: plural of week-end
 mondays
 tuesdays
 wednesdays
@@ -49,3 +51,5 @@ springs
 summers
 autumns
 winters
+weekends
+week-ends

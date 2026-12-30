@@ -3,6 +3,7 @@
 # quoted from Wiktionary (https://en.wiktionary.org/wiki/<word>).
 # "see" names the page of the singular that holds the quote.
 # "Auguste" is left out: it is also a name.  The datives stand behind "von den".
+# "Morgen" is left out: it is also "tomorrow".
 # Montage: plural of Montag
 # Montagen: dative plural of Montag
 # Dienstage: plural of Dienstag
@@ -36,8 +37,10 @@
 # Frühlingen: dative plural of Frühling
 # Frühjahre: plural of Frühjahr
 # Frühjahren: dative plural of Frühjahr
+# Sommer: see Sommer (German): "plural Sommer"
 # Sommern: dative plural of Sommer
 # Herbste: plural of Herbst
+# Winter: see Winter (German): "plural Winter"
 # Wintern: dative plural of Winter
 # Vormittage: plural of Vormittag
 # Vormittagen: dative plural of Vormittag
@@ -47,7 +50,7 @@
 # Abenden: dative plural of Abend
 # Nächte: plural of Nacht
 # Nächten: dative plural of Nacht
-# Morgen: see Morgen: "plural Morgen"
+# Wochenenden: plural of Wochenende
 montage
 montagen
 dienstage
@@ -81,8 +84,10 @@ frühlinge
 frühlingen
 frühjahre
 frühjahren
+sommer
 sommern
 herbste
+winter
 wintern
 vormittage
 vormittagen
@@ -92,4 +97,4 @@ abende
 abenden
 nächte
 nächten
-morgen
+wochenenden

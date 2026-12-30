@@ -23,6 +23,7 @@
 # tardes: plural of tarde
 # noches: plural of noche
 # madrugadas: plural of madrugada
+# fines de semana: plural of fin de semana
 sábados
 sabados
 domingos
@@ -48,3 +49,4 @@ mananas
 tardes
 noches
 madrugadas
+fines de semana

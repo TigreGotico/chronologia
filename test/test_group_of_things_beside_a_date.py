@@ -17,6 +17,13 @@ at_each_hour = pytest.mark.parametrize("anchor", ANCHORS, ids=lambda a: f"{a:%H}
 Y2005 = (datetime(2005, 1, 1), datetime(2006, 1, 1))
 MAY_2005 = (datetime(2005, 5, 1), datetime(2005, 6, 1))
 MAY_5 = (datetime(2027, 5, 5), datetime(2027, 5, 6))
+LAST_WEEK = (datetime(2026, 5, 25), datetime(2026, 6, 1))
+JUNE_2 = (datetime(2026, 6, 2), datetime(2026, 6, 3))
+JULY_21 = (datetime(2026, 7, 21), datetime(2026, 7, 22))
+JANUARY_2010 = (datetime(2010, 1, 1), datetime(2010, 2, 1))
+SUMMER_2005 = (datetime(2005, 6, 1), datetime(2005, 9, 1))
+Y2008 = (datetime(2008, 1, 1), datetime(2009, 1, 1))
+WEEKEND = (datetime(2026, 6, 6), datetime(2026, 6, 8))
 
 #: language, text, span, words left over
 KEPT = [
@@ -76,6 +83,22 @@ KEPT = [
      "lämnade två av eleverna staden"),
     ("sv", "2005 stängde en av de gamla skolorna", Y2005,
      "stängde en av de gamla skolorna"),
+    # a calendar word that the date takes, but no plural that is counted
+    ("en", "one of the shops opens this weekend", WEEKEND,
+     "one of the shops opens"),
+    ("es", "una de las tiendas abre este fin de semana", WEEKEND,
+     "una de las tiendas abre"),
+    ("pt", "uma das lojas abre este fim de semana", WEEKEND,
+     "uma das lojas abre"),
+    ("en", "one of the students left last week", LAST_WEEK,
+     "one of the students left"),
+    ("de", "einer der Läden schließt morgen", JUNE_2, "einer der Läden schließt"),
+    ("de", "einer der Läden schloss im Sommer 2005", SUMMER_2005,
+     "einer der Läden schloss"),
+    # a plural unit that the date takes
+    ("en", "one of the best years, 2005", Y2005, "one of the best"),
+    ("es", "uno de los mejores años, 2005", Y2005, "uno de los mejores"),
+    ("pt", "um dos melhores anos, 2005", Y2005, "um dos melhores"),
     # "every" with no unit behind it is a share
     ("en", "40 of every 100 patients died in 2005", Y2005,
      "40 of every 100 patients died"),
@@ -184,9 +207,20 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("es", "el cinco de la próxima semana"),
     ("sv", "den femte av den kommande månaden"),
     ("da", "den femte af den kommende måned"),
+    ("en", "one of the next few days at 9 am"),
     ("en", "one of the next days"), ("es", "uno de los próximos días"),
     ("nl", "een van de volgende dagen"),
     ("en", "one of the 2005 schools closed"),
+    # an adjective before the calendar plural that the date takes
+    ("en", "one of the long weekends in may"),
+    ("en", "two of the long weekends in october"),
+    ("en", "one of the early mornings this week"),
+    ("en", "one of the hot summer evenings in 2005"),
+    ("en", "one of the long and very hot evenings in may"),
+    ("es", "uno de los largos y calurosos fines de semana"),
+    ("de", "einer der langen Sommer"),
+    ("es", "uno de los largos fines de semana de mayo"),
+    ("pt", "um dos longos fins de semana de maio"),
     # a cardinal above 31, in digits and in words
     ("en", "the 32 of every month we meet at 9 am"),
     ("en", "the 45 of each month pay rent at 9 am"),
@@ -286,6 +320,24 @@ def test_a_group_with_no_plural_of_the(lang, text, anchor):
     got = extract_timespan(text, lang, anchor)
     assert got is not None
     assert (got.span.start_datetime, got.span.end_datetime) == Y2005
+
+
+@at_each_hour
+@pytest.mark.parametrize("lang, text, span", [
+    ("en", "one of the hottest days, 21 july", JULY_21),
+    ("en", "one of the worst weeks of 2008", Y2008),
+    ("en", "one of the coldest months was january 2010", JANUARY_2010),
+    ("es", "uno de los días más calurosos, el 21 de julio", JULY_21),
+    ("pt", "um dos dias mais quentes, 21 de julho", JULY_21),
+    ("de", "einer der heißesten Tage, der 21. Juli", JULY_21),
+])
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="#2485: a counted unit beside a date looks like \"one of "
+                          "the next few days at 9 am\", which has no date")
+def test_a_counted_unit_beside_a_date(lang, text, span, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert got is not None
+    assert (got.span.start_datetime, got.span.end_datetime) == span
 
 
 @at_each_hour

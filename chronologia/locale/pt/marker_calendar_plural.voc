@@ -28,6 +28,8 @@
 # invernos: plural of inverno
 # tardes: plural of tarde
 # noites: plural of noite
+# fins de semana: plural of fim de semana
+# finais de semana: plural of final de semana
 segundas
 terças
 quartas
@@ -54,3 +56,5 @@ outonos
 invernos
 tardes
 noites
+fins de semana
+finais de semana

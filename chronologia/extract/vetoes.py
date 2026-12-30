@@ -309,11 +309,13 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
 def _could_be_its_day(tokens, consumed, i, j, text, spec) -> bool:
     """Whether the number ``i`` and its "of" ``j`` could be the day of the date
     in ``consumed``: they stand beside the date ("5 of septemer 2005") or are
-    written as a day ("the fifth of septemer we meet at 9 am"), and what
-    follows is no group ("in 2005 one of the schools closed")."""
-    return ((_stands_beside(tokens, consumed, i, j, spec)
-             or _is_written_as_day(tokens, i, j, text, spec))
-            and not _is_group(tokens, consumed, i, j, spec))
+    written as a day ("the fifth of septemer we meet at 9 am").  Counted things
+    are no day ("in 2005 one of the schools closed"), and counted days always
+    refuse the date ("one of the long and hot evenings in may")."""
+    counted = _counted(tokens, consumed, i, j, spec)
+    return counted == "days" or counted != "things" and (
+        _stands_beside(tokens, consumed, i, j, spec)
+        or _is_written_as_day(tokens, i, j, text, spec))
 
 
 def _is_written_as_day(tokens, i, j, text, spec) -> bool:
@@ -363,37 +365,48 @@ def _stands_beside(tokens, consumed, i, j, spec) -> bool:
     return after < len(tokens) and tokens[after].index in consumed
 
 
-def _is_group(tokens, consumed, i, j, spec) -> bool:
-    """Whether a plain number and "of the" count things: "one of the schools",
-    and not "one of the mondays" or nl "de vijfde van de volgende maand".  A
-    locale with no list of calendar plurals opens none, because sv "en av de
-    närmaste dagarna" would look like one."""
+def _counted(tokens, consumed, i, j, spec) -> str:
+    """What a plain number and "of the" count: "things" in "one of the schools",
+    "days" when the phrase has a plural of the calendar, whether or not the date
+    has taken it ("one of the hot summer evenings"), or nothing in nl "de vijfde
+    van de volgende maand" and "one of the next few days at 9 am".  A unit that
+    the date has taken is a thing: "one of the best years, 2005".  A locale with
+    no list of calendar plurals counts nothing, because sv "en av de närmaste
+    dagarna" would look like things."""
     of_the = (tokens[j].text in spec.of_the_plurals
               or j + 1 < len(tokens)
               and tokens[j + 1].text in spec.connectors.get("article", ()))
     if (not of_the or not spec.calendar_plurals
             or _is_ordinal_surface(tokens[i])):
-        return False
-    things = False
+        return ""
+    things = taken = False
     for t in tokens[j + 1:]:
-        if t.index in consumed:
+        if _is_calendar_plural(t.text, spec):
+            return "days"
+        dated = _is_date_word(t.text, spec)
+        if taken or t.index in consumed and not dated:
             break
-        if t.is_number or _is_date_word(t.text, spec):
-            return False
-        things = things or t.text not in spec.connectors.get("article", ())
-    return things
+        taken = t.index in consumed
+        if not taken and (t.is_number or dated):
+            return ""
+        things = things or not dated \
+            and t.text not in spec.connectors.get("article", ())
+    return "things" if things else ""
+
+
+def _is_calendar_plural(word, spec) -> bool:
+    """Whether ``word`` is a plural such as "mondays" or "evenings"."""
+    return (word in spec.calendar_plurals
+            or any(word in spec.connectors.get(key, ()) for key in (
+                "daypart_plural", "daypart_across_days", "recur_part_of_day")))
 
 
 def _is_date_word(word, spec) -> bool:
-    """Whether ``word`` is a word of the calendar or the clock, or a plural that
-    the locale lists ("mondays", fr "soirs")."""
+    """Whether ``word`` is a word of the calendar or the clock."""
     return (any(word in words for words in (
                 spec.months, spec.weekdays, spec.seasons, spec.units,
-                spec.singular_units, spec.meridiems, spec.dayparts,
-                spec.calendar_plurals))
-            or any(word in spec.connectors.get(key, ()) for key in (
-                "daypart_plural", "daypart_across_days",
-                "recur_part_of_day")))
+                spec.singular_units, spec.meridiems, spec.dayparts))
+            or _is_calendar_plural(word, spec))
 
 
 def _trailing_scope_veto(tokens, consumed, spec):
