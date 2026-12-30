@@ -87,6 +87,7 @@ def test_the_part_of_the_day_behind_the_clock(lang, text, at, hour):
     ("sr", "sutra dođi u 8, u noći ne spavam", (2, 8)),
     ("cs", "zítra mám zkoušku v 9, v podvečer slavíme", (2, 9)),
     ("cs", "zítra mám zkoušku v 9 hodin, navečer slavíme", (2, 9)),
+    ("cs", "zítra mám zkoušku ve čtvrt na 9, navečer slavíme", (2, 8, 15)),
     ("cs", "zítra mám zkoušku v 9, ve večerních hodinách slavíme", (2, 9)),
     ("bg", "утре имам изпит в 9, в късната вечер празнуваме", (2, 9)),
     ("bg", "утре имам изпит в 9 и половина, привечер празнуваме", (2, 9, 30)),

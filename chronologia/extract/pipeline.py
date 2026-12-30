@@ -777,8 +777,9 @@ def _hide_next_dayparts(tokens: Tuple[Token, ...], text: str,
     out of every word list."""
     words = spec.connectors
     leads = words.get("at", frozenset()) | words.get("to", frozenset())
-    inner = (words.get("oclock", frozenset()) | words.get("and", frozenset())
-             | spec.clock_fractions.keys())
+    # "u 9 i 30", cs "ve čtvrt na 9"
+    inner = spec.clock_fractions.keys() | {
+        word for key in ("oclock", "and", "na") for word in words.get(key, ())}
     folded = fold_tokens(tokens, spec, text)
     hidden = []
     for i, part in enumerate(folded):
