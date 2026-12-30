@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.11a1](https://github.com/TigreGotico/chronologia/tree/0.94.11a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.10a1...0.94.11a1)
+
+**Merged pull requests:**
+
+- fix: "from 9 a.m. to 5 p.m." is one range in extract\_timespans [\#2529](https://github.com/TigreGotico/chronologia/pull/2529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.10a1](https://github.com/TigreGotico/chronologia/tree/0.94.10a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.9a1...0.94.10a1)
@@ -779,7 +787,6 @@
 **Merged pull requests:**
 
 - ci: keep the entries of HISTORY.md in the changelog [\#2183](https://github.com/TigreGotico/chronologia/pull/2183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: keep the changelog up to 0.55.14a1 as HISTORY.md [\#2182](https://github.com/TigreGotico/chronologia/pull/2182) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.0a1](https://github.com/TigreGotico/chronologia/tree/0.84.0a1) (2026-12-26)
 
