@@ -60,6 +60,9 @@ def read(text, lang, hour=9, day=3):
     ("ru", "завтра приём утром с 8:30 до 10", (4, 8, 30), (4, 10, 1), "приём"),
     ("pl", "w piątek wizyta rano od 8:30 do 10", (5, 8, 30), (5, 10, 1),
      "wizyta"),
+    # "Uhr" behind the range is no other words
+    ("de", "morgen Besprechung nachmittags von 14:00 bis 16:00 Uhr", (4, 14),
+     (4, 16, 1), None),
     ("sv", "på fredag möte på eftermiddagen från 14:00 till 16:00", (5, 14),
      (5, 16, 1), "möte"),
     # a "from" of the event in front of the "from" of the range
@@ -266,3 +269,10 @@ def test_known_ranges_without_their_day(lang, text, start):
 def test_words_behind_the_range():
     text = "in two days a meeting from 14:00 to 16:00 with anna"
     assert read(text, "en")[0] == june(5, 14)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2536")
+def test_a_length_until_the_present_is_no_day():
+    # "for two days now", not "two days ago"
+    text = "sedan två dagar jobbar jag från 9:00 till 17:00"
+    assert read(text, "sv")[:2] == (june(3, 9), june(3, 17, 1))
