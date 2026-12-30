@@ -42,7 +42,7 @@ The demonstrative `ten` ships across the pronominal paradigm with one form withh
 
 **The eras** are `p.n.e.` and `n.e.`, each with a dot after every element. The vocabulary explains the spelling: the abbreviated elements are followed by words beginning with vowels. PWN's *Wielki słownik ortograficzny* is cited for both. The expanded `przed naszą erą` and `naszej ery` read too.
 
-**Ranges** are `od … do …`. The `do` of `wpół do trzeciej` joins no range. `między … a …` reads where the endpoints are months or bare days.
+**Ranges** are `od … do …`. The `do` of `wpół do trzeciej` joins no range. As the bound of a range that hour stays unread beside a week or a month, or behind a part of the day and other words: `w przyszłym tygodniu od wpół do ósmej do 9` is no range of hours. `między … a …` reads where the endpoints are months or bare days.
 
 **Quarters, ISO weeks and month parts.** `pierwszy kwartał 2020`, `tydzień 12` and the month-third words `początek`, `połowa` and `koniec` all resolve. `połowa` is also the period noun behind the half-year, cited to PWN's *Słownik języka polskiego*. `pierwsza połowa 2020` reads as the first half of that year.
 
@@ -98,7 +98,7 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A half-hour or quarter clock followed by another word loses its clock. [#1221](https://github.com/TigreGotico/chronologia/issues/1221)
+- A quarter clock followed by another word loses its clock. [#1221](https://github.com/TigreGotico/chronologia/issues/1221)
 
 - A half hour written as two words reads no half hour. Example (reader `extract_timespan`, lang `pl`, anchor 2017-06-27 13:04): `w pół do ósmej` gives no reading. [#1335](https://github.com/TigreGotico/chronologia/issues/1335)
 
