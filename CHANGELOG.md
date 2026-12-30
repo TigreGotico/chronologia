@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.94.14a1](https://github.com/TigreGotico/chronologia/tree/0.94.14a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.13a1...0.94.14a1)
+
+**Merged pull requests:**
+
+- fix: a week behind a range of timed weekdays holds both ends, "from friday evening to sunday evening next week" [\#2547](https://github.com/TigreGotico/chronologia/pull/2547) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.13a1](https://github.com/TigreGotico/chronologia/tree/0.94.13a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.12a1...0.94.13a1)
+
+**Merged pull requests:**
+
+- fix: the 24th in "la nuit du 24 à 23h" is a day and not an hour [\#2543](https://github.com/TigreGotico/chronologia/pull/2543) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.12a1](https://github.com/TigreGotico/chronologia/tree/0.94.12a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.11a1...0.94.12a1)
@@ -731,10 +747,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.10a1...0.84.11a1)
 
-**Merged pull requests:**
-
-- fix: keep the clock of a range's start in fr, es, ca and ro [\#2191](https://github.com/TigreGotico/chronologia/pull/2191) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.10a1](https://github.com/TigreGotico/chronologia/tree/0.84.10a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.9a1...0.84.10a1)
@@ -754,7 +766,6 @@
 **Merged pull requests:**
 
 - fix: read weekly rules with no "every" word in Russian, Ukrainian and Belarusian [\#2197](https://github.com/TigreGotico/chronologia/pull/2197) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: join the Macedonian night word before a day, and keep greetings out of extract\_timespans [\#2189](https://github.com/TigreGotico/chronologia/pull/2189) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.7a1](https://github.com/TigreGotico/chronologia/tree/0.84.7a1) (2026-12-27)
 
