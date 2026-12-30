@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.10a1](https://github.com/TigreGotico/chronologia/tree/0.94.10a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.9a1...0.94.10a1)
+
+**Merged pull requests:**
+
+- fix: "friday evening next week" is the Friday of next week [\#2528](https://github.com/TigreGotico/chronologia/pull/2528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.9a1](https://github.com/TigreGotico/chronologia/tree/0.94.9a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.8a1...0.94.9a1)
@@ -751,10 +759,6 @@
 ## [0.84.4a1](https://github.com/TigreGotico/chronologia/tree/0.84.4a1) (2026-12-26)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.3a1...0.84.4a1)
-
-**Merged pull requests:**
-
-- fix\(mk\): fold "во" into the date that it opens [\#2179](https://github.com/TigreGotico/chronologia/pull/2179) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.3a1](https://github.com/TigreGotico/chronologia/tree/0.84.3a1) (2026-12-26)
 
