@@ -1411,16 +1411,33 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                 since_lo = _since_marker_before(a_lo, tokens, spec)
                 since_cs = None if since_lo is None \
                     else tokens[since_lo].char_start
+                # "friday evening | to sunday evening | next week"
+                whole = None
+                week = out[i + 2] if i + 2 < len(out) else None
+                # it "da" is "since" and "from"
+                if (week and (since_lo is None or lead_lo < a_lo)
+                        and week[1].end - week[1].start == timedelta(days=7)
+                        and not any(t.break_before
+                                    for t in tokens[b_hi:week[0][0] + 1])):
+                    week_ce = tokens[week[0][1] - 1].char_end
+                    whole = week_ce and _extract_range(
+                        text, _slice(cs, week_ce), engine, anchor)
+                    if whole and (whole[2][1] != week_ce
+                                  or a_span in joined_spans
+                                  and whole[0].start != a_span.start):
+                        whole = None
                 more_words = _more_words_behind.set(
                     b_hi < len(tokens) and not tokens[b_hi].break_before
                     and tokens[b_hi].text not in spec.connectors.get("and", ()))
                 try:
-                    got = _extract_range(
+                    got = whole or _extract_range(
                         text, _slice(cs if since_cs is None else since_cs, ce),
                         engine, anchor)
                 finally:
                     _more_words_behind.reset(more_words)
-                if got is not None and since_cs is not None:
+                if whole:
+                    b_hi, i = week[0][1], i + 1
+                elif got is not None and since_cs is not None:
                     part = text[since_cs:ce]
                     back = _extract_directional_range(
                         part, engine.tokenize(part), engine, anchor)
@@ -1428,18 +1445,6 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                         got = back
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):
-                    # "friday evening | to sunday evening | next week"
-                    behind = out[i + 2] if i + 2 < len(out) else None
-                    if (since_cs is None and behind and behind[1].end
-                            - behind[1].start == timedelta(days=7)
-                            and not any(t.break_before for t in tokens[
-                                out[i + 1][0][1]:behind[0][0] + 1])):
-                        week_ce = tokens[behind[0][1] - 1].char_end
-                        whole = week_ce and _extract_range(
-                            text, _slice(cs, week_ce), engine, anchor)
-                        if whole and whole[2][1] == week_ce:
-                            got, b_hi = whole, behind[0][1]
-                            i += 1
                     conf = min(a_conf, b_conf)
                     # "on friday | the shop is open | from 9 am to 6 pm"
                     day_cs = (tokens[merged[-1][0][0]].char_start

@@ -3722,14 +3722,16 @@ def _labelled_day_keeps_own(sub, donor, donor_read, spec):
     return counts_unit or (donor_read is not None and donor_read[2] == "clock")
 
 
+def _last_weekday(sub, spec):
+    """The index of the last word of the last weekday in ``sub``, or ``None``."""
+    return max((i for i, t in enumerate(sub) if t.text in spec.weekdays or (
+        i and f"{sub[i - 1].text} {t.text}" in spec.weekdays)), default=None)
+
+
 def _trailing_week_scope(sub, spec):
     """The words after ``sub``'s last weekday when they name a week ("next
     week", "da próxima semana"), else an empty tuple."""
-    day = None
-    for i, t in enumerate(sub):
-        if t.text in spec.weekdays or (
-                i and f"{sub[i - 1].text} {t.text}" in spec.weekdays):
-            day = i
+    day = _last_weekday(sub, spec)
     if day is None:
         return ()
     scope = tuple(sub[day + 1:])
@@ -3850,6 +3852,7 @@ def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
     so it is left alone.  A month holds many such days, so it is the reading.
     """
     if not {left[2], right[2]} <= {"clock", "weekday"} \
+            or _last_weekday(left_tok, spec) is None \
             or right[0].end - right[0].start > timedelta(days=1):
         return None
 
@@ -3877,6 +3880,12 @@ def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
     # the start is a weekday with no date of its own
     if not period or not daily(left_tok, days=7) or daily(left_tok):
         return None
+    # it "alle 17 la prossima settimana": the clock of the end takes the article
+    small = {w for key in ("of", "article") for w in spec.connectors.get(key, ())}
+    at = [t.char_start for t in right_tok].index(period[0].char_start)
+    while right_tok[at - 1].text in small:
+        at -= 1
+        period = [right_tok[at], *period]
     start = read(tuple(left_tok) + tuple(
         replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
         for n, t in enumerate(period)), [])

@@ -94,7 +94,9 @@ def test_a_week_holds_both_ends(lang, period, month, day, hour):
         assert (first.start_datetime, first.end_datetime) == span
         assert [ends(m) for m in extract_timespans(text, lang, anchor)] == [span]
         assert extract_recurrence(text, lang, anchor) is None
-        if lang != "fr":
+        # #2520: "la semaine prochaine" is a length when the range starts within
+        # seven days
+        if lang != "fr" or period or (span[0].date() - anchor.date()).days >= 7:
             assert ends(extract_event(text, lang, anchor)) == span
 
 
@@ -195,6 +197,57 @@ def test_the_week_of_a_range_in_a_sentence(text, lang, start, end, left):
     assert (span, got.remainder) == ((june(*start), june(*end)), left)
 
 
+#: The clock of the end takes the article: "alle 17 la".
+@pytest.mark.parametrize("anchor", [
+    datetime(2026, 6, day, hour) for day in (10, 14) for hour in (9, 14, 22)])
+@pytest.mark.parametrize("text,lang,start,end", [
+    ("da lunedì alle 9 a mercoledì alle 17 la prossima settimana", "it",
+     (15, 9), (17, 17)),
+    ("da lunedì alle 9 a mercoledì alle 17 della prossima settimana", "it",
+     (15, 9), (17, 17)),
+    ("da lunedì mattina alle 9 a mercoledì pomeriggio alle 5 la prossima"
+     " settimana", "it", (15, 9), (17, 17)),
+    ("da venerdì alle 14 a domenica alle 20 la prossima settimana", "it",
+     (19, 14), (21, 20)),
+    ("da venerdì alle 14 a domenica alle 20 la settimana scorsa", "it",
+     (5, 14), (7, 20)),
+    ("de dilluns a les 9 a dimecres a les 17 la setmana vinent", "ca",
+     (15, 9), (17, 17)),
+    ("de dilluns a les 9 a dimecres a les 17 de la setmana vinent", "ca",
+     (15, 9), (17, 17)),
+    ("desde el lunes a las 9 hasta el miércoles a las 17 de la próxima semana",
+     "es", (15, 9), (17, 17)),
+    ("de segunda às 9 a quarta às 17 da próxima semana", "pt", (15, 9), (17, 17)),
+    ("do luns ás 9 ao mércores ás 17 da próxima semana", "gl", (15, 9), (17, 17)),
+    ("du lundi 9h au mercredi 17h de la semaine prochaine", "fr",
+     (15, 9), (17, 17)),
+    # it "da", pl "od" and ru "с" are "since" too
+    ("da venerdì sera a domenica sera la prossima settimana", "it",
+     (19, 18), (22, 0)),
+    ("od piątku wieczorem do niedzieli wieczorem w przyszłym tygodniu", "pl",
+     (19, 18), (21, 21)),
+    ("od poniedziałku o 9 do środy o 17 w przyszłym tygodniu", "pl",
+     (15, 9), (17, 17)),
+    ("с понедельника в 9 до среды в 17 на следующей неделе", "ru",
+     (15, 9), (17, 17)),
+])
+def test_an_article_or_a_since_word_keeps_the_clocks(text, lang, start, end,
+                                                     anchor):
+    span = june(*start), june(*end)
+    got = extract_timespan(text, lang, anchor)
+    mention, = extract_timespans(text, lang, anchor)
+    for reading in (got, mention, extract_candidates(text, lang, anchor)[0]):
+        first, last = ends(reading)
+        assert (first, last.replace(minute=0)) == span
+    assert got.remainder == ""
+
+
+def test_since_reads_the_range_back():
+    text = "since friday evening until sunday evening next week"
+    assert ends(extract_timespans(text, "en", WEDNESDAY)[0]) == (
+        june(5, 18), june(7, 21))
+
+
 def test_two_ranges_with_a_week_each():
     text = ("from friday evening to sunday evening next week and from monday"
             " morning to tuesday evening in two weeks")
@@ -237,3 +290,18 @@ def test_a_rule_ends_in_the_week_that_is_named(text):
 ])
 def test_la_semaine_prochaine_is_no_length_of_an_event(text, start, end):
     assert ends(extract_event(text, "fr", SUNDAY)) == (june(*start), june(*end))
+
+
+@pytest.mark.parametrize("text,lang,start,end", [
+    pytest.param("fra fredag kl. 20 til søndag kl. 21 næste uge", "da",
+                 (19, 20), (21, 21), marks=pytest.mark.xfail(
+                     strict=True, raises=AssertionError,
+                     reason="chronologia#2534")),
+    pytest.param("friday evening from 7 to 9 next week", "en",
+                 (19, 19), (19, 21), marks=pytest.mark.xfail(
+                     strict=True, raises=AssertionError,
+                     reason="chronologia#2535")),
+])
+def test_a_gap_beside_the_week(text, lang, start, end):
+    first, last = ends(extract_timespan(text, lang, WEDNESDAY))
+    assert (first, last.replace(minute=0)) == (june(*start), june(*end))
