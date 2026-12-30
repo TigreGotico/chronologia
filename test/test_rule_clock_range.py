@@ -57,6 +57,8 @@ def rule_of(text, lang, anchor=AT_NINE):
      "to 8 gyms at 9 pm"),
     ("en", "every monday 7:00 to gym and home by 9 pm", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7",
      "to gym and home by 9 pm"),
+    # a list
+    ("fr", "tous les lundis à 9h, à 17h", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9,17", ""),
     # an earlier clock is the clock of the rule
     ("en", "every monday at 6:30 and wednesday 6:30 to 8 pm",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=6;BYMINUTE=30", "and wednesday 6:30 to 8 pm"),

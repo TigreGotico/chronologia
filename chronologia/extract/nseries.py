@@ -2567,7 +2567,8 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                  if (r := _match(k, mid)) is not None), None)
             if (m_end is None or not consumed.isdisjoint(range(j, k))
                     # pt "da manhã, ao meio-dia e às seis" is a list
-                    or any(t.break_before for t in tokens[j + 1:k])):
+                    or any(t.break_before
+                           for t in tokens[j + 1:k + (unled and not dash)])):
                 continue
             # "at 10 to 7" is ten minutes before 7
             if part_of_day is not None and bare and not dash and not _spoken_clock(
