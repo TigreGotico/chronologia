@@ -583,6 +583,9 @@ class LangSpec:
     # another one: hr "na trgu" (in the square) beside "na koncert" (to the
     # concert), "za dvoje" (for two).
     place_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # Parts of the day that open the next clause behind a clock and a comma:
+    # hr "sutra imam ispit u 9, uvečer slavimo".
+    next_dayparts: FrozenSet[str] = field(default_factory=frozenset)
     # Phrases that also open a relative clause with a day word: German
     # "an dem morgen" ("ein Tisch, an dem morgen gegessen wird").
     relative_phrases: FrozenSet[str] = field(default_factory=frozenset)
