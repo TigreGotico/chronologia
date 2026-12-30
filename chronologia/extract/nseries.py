@@ -2657,12 +2657,13 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                                  lang, anchor)[0]
             minutes = one and one.byminute and one.byminute != (minute,)
             # "10 to 7 am" would end on the next day, "20 to 8 pm" where it starts
-            past = number and spec.clock_dirs.get(tokens[k].text) == -1 and width and not (
-                timedelta(minutes=1) < width
-                <= timedelta(days=1, minutes=1) - timedelta(hours=hour))
+            past = (number and width
+                    and spec.clock_dirs.get(tokens[k].text) == -1
+                    and not timedelta(minutes=1) < width
+                    <= timedelta(days=1, minutes=1) - timedelta(hours=hour))
             # the first clock of the text is the clock of the rule
-            if not sure or minutes or past or _apply_clock(rec, consumed | set(range(i, n)), ctx,
-                                                   text, lang, anchor)[0] is not rec:
+            if not sure or minutes or past or _apply_clock(
+                    rec, consumed | set(range(i, n)), ctx, text, lang, anchor)[0] is not rec:
                 continue
         found = _in_part(tokens[j:k], hour, minute, width, said | set(range(i, end)))
         # "every friday 6:30 to 8 pm, remind me at 5": the 5 is no clock of the rule

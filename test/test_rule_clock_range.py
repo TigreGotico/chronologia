@@ -78,6 +78,12 @@ def rule_of(text, lang, anchor=AT_NINE):
      "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=7;BYMINUTE=40", ""),
     ("en", "every day 20 to 8 pm", "FREQ=DAILY;BYHOUR=19;BYMINUTE=40", ""),
     ("en", "every monday 10 to 7:00 am", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7", "10 to"),
+    ("en", "every weekday morning 10 to 7 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=6;BYMINUTE=50", "morning"),
+    ("en", "every monday evening 10 to 8 pm",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=19;BYMINUTE=50", "evening"),
+    ("en", "every friday night 10 to 9 pm",
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=20;BYMINUTE=50", "night"),
     # each end has its own part of the day
     ("de", "jeden Freitag morgens von 6:30 bis 8 Uhr abends",
      "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30", "morgens"),
@@ -174,6 +180,14 @@ RANGES = [
      (6, 19, 0), (6, 21, 0)),
     ("en", "every friday night from 11 to 2", FRIDAY + "BYHOUR=23", "",
      (6, 23, 0), (7, 2, 0)),
+    ("en", "every friday night from 10 to 6 am", FRIDAY + "BYHOUR=22", "",
+     (6, 22, 0), (7, 6, 0)),
+    ("en", "every friday evening from 10 to 1 am", FRIDAY + "BYHOUR=22", "",
+     (6, 22, 0), (7, 1, 0)),
+    ("de", "jeden Freitag Abend 10 bis 1 Uhr", FRIDAY + "BYHOUR=22", "",
+     (6, 22, 0), (7, 1, 0)),
+    ("nl", "elke vrijdagavond 10 tot 1 uur", FRIDAY + "BYHOUR=22", "",
+     (6, 22, 0), (7, 1, 0)),
     ("en", "every weekday evening from 7 to 9", WEEKDAYS + "BYHOUR=19", "",
      (4, 19, 0), (4, 21, 0)),
     ("en", "every friday afternoon from 11 to 2", FRIDAY + "BYHOUR=11", "",
@@ -220,6 +234,16 @@ def test_a_range(lang, text, rule, rest, start, end):
         # a range holds the minute of its last clock
         assert (span.start_datetime, span.end_datetime) == (
             datetime(2026, 3, *start), datetime(2026, 3, *end) + timedelta(minutes=1))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="chronologia#2548")
+@pytest.mark.parametrize("text, hour", [
+    ("every friday night 10 to 6 am", 22),
+    ("every friday night 11 to 2 am", 23),
+    ("every friday evening 10 to 1 am", 22),
+])
+def test_a_number_before_the_to_at_night(text, hour):
+    assert rule_of(text, "en") == (FRIDAY + f"BYHOUR={hour}", "")
 
 
 #: In these languages "to" is "at" too. The day in march 2026 and the clock where the event
