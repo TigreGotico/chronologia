@@ -1,12 +1,19 @@
 # Changelog
 
+## [0.94.14a1](https://github.com/TigreGotico/chronologia/tree/0.94.14a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.13a1...0.94.14a1)
+
+**Merged pull requests:**
+
+- fix: a week behind a range of timed weekdays holds both ends, "from friday evening to sunday evening next week" [\#2547](https://github.com/TigreGotico/chronologia/pull/2547) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.13a1](https://github.com/TigreGotico/chronologia/tree/0.94.13a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.12a1...0.94.13a1)
 
 **Merged pull requests:**
 
-- fix: a week behind a range of timed weekdays holds both ends, "from friday evening to sunday evening next week" [\#2547](https://github.com/TigreGotico/chronologia/pull/2547) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: the 24th in "la nuit du 24 à 23h" is a day and not an hour [\#2543](https://github.com/TigreGotico/chronologia/pull/2543) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.94.12a1](https://github.com/TigreGotico/chronologia/tree/0.94.12a1) (2026-12-30)
