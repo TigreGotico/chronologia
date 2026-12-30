@@ -2,4 +2,9 @@
 # "ao" is the contraction a + o, with the masculine singular article
 # (https://en.wiktionary.org/wiki/ao).  "hora" is feminine
 # (https://en.wiktionary.org/wiki/hora): the hours take "as".
+# "para" joins the two days of a night: "na madrugada de 24 para 25 de dezembro"
+# (https://pt.wikipedia.org/wiki/Distúrbios_em_Albina_em_2009).  A clock with
+# minutes to the hour has the article of the hour ("dez para as onze"), so two bare
+# numbers have no clock: "subiu de 10 para 11 em 2005".
 ao
+para

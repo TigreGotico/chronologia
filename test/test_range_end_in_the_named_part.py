@@ -192,28 +192,65 @@ def test_all_readings_of_a_part_of_the_day_behind_the_end():
         datetime(2026, 3, 6, 19), datetime(2026, 3, 6, 21, 1))
 
 
-@pytest.mark.parametrize("lang, text, wrong_start, wrong_end", [
-    ("fr", "la nuit du 24 à 23h", (4, 0, 0), (4, 23, 0)),
-    ("fr", "la nuit du 24 à 23h30", (4, 0, 0), (4, 23, 0)),
-    ("fr", "la nuit du 3 à 22h", (4, 3, 0), (4, 22, 0)),
-    ("fr", "le soir du 22 à 20h", (4, 22, 0), (5, 20, 0)),
-    ("fr", "l'après-midi du 18 à 14h", (4, 18, 0), (5, 14, 0)),
-    ("es", "la noche del 22 a las 21", (4, 22, 0), (5, 21, 0)),
-    ("es", "la mañana del 9 a las 9", (4, 9, 0), (4, 21, 0)),
-    ("pt", "a noite do 9 às 9", (4, 21, 0), (5, 9, 0)),
-    ("pt", "a manhã do 9 às 9", (4, 9, 0), (4, 21, 0)),
-    ("ca", "el vespre del 22 a les 20", (4, 22, 0), (5, 20, 0)),
-    ("gl", "a mañá do 9 ás 9", (4, 9, 0), (4, 21, 0)),
-    ("ast", "la mañana del 9 a les 9", (4, 9, 0), (4, 21, 0)),
-    ("ro", "seara din 22 la ora 20", (4, 22, 0), (5, 20, 0)),
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("fr", "le soir du 22 à 20h", (4, 20, 0), (4, 20, 0)),
+    ("fr", "l'après-midi du 18 à 14h", (4, 14, 0), (4, 14, 0)),
+    ("es", "la noche del 22 a las 21", (4, 21, 0), (4, 21, 0)),
+    ("es", "la mañana del 9 a las 9", (4, 9, 0), (4, 9, 0)),
+    ("pt", "a noite do 9 às 9", (4, 21, 0), (4, 21, 0)),
+    ("pt", "a manhã do 9 às 9", (4, 9, 0), (4, 9, 0)),
+    ("ca", "el vespre del 22 a les 20", (4, 20, 0), (4, 20, 0)),
+    ("gl", "a mañá do 9 ás 9", (4, 9, 0), (4, 9, 0)),
+    ("ast", "la mañana del 9 a les 9", (4, 9, 0), (4, 9, 0)),
+    ("ro", "seara din 22 la ora 20", (4, 20, 0), (4, 20, 0)),
+    ("de", "am abend vom 22 bis 20 uhr", (4, 18, 0), (4, 20, 0)),
+    # the clocks behind the two days
+    ("pt", "na noite de 24 para 25 desde as 22h até às 23h", (4, 22, 0), (4, 23, 0)),
 ])
-def test_a_day_of_the_month_is_no_start_clock(lang, text, wrong_start, wrong_end):
-    anchor = DAY.replace(hour=9)
-    found = [extract_timespan(text, lang, anchor), extract_event(text, lang, anchor),
-             *extract_timespans(text, lang, anchor),
-             *extract_candidates(text, lang, anchor)]
-    assert (datetime(2026, 3, *wrong_start), datetime(2026, 3, *wrong_end) + MINUTE) \
-        not in [(m.span.start_datetime, m.span.end_datetime) for m in found if m]
+def test_a_day_of_the_month_is_no_start_clock(lang, text, start, end):
+    assert _reads(lang, text, 9)[:2] == (
+        datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("fr", "la nuit du 24 à 23h"),
+    ("fr", "la nuit du 24 à 23h30"),
+    ("fr", "la nuit du 3 à 22h"),
+])
+def test_a_night_of_a_day_of_the_month_has_no_reading(lang, text):
+    assert extract_timespan(text, lang, DAY.replace(hour=9)) is None
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("na noite de 24 para 25 às 23h", (4, 23, 0), (4, 23, 1)),
+    ("na noite de 9 para 10 às 22h", (4, 22, 0), (4, 22, 1)),
+    ("na noite de nove para dez às 23h", (4, 23, 0), (4, 23, 1)),
+    # with articles the reading is the whole evening
+    ("na noite do 9 para o 10 às 22h", (4, 19, 0), (5, 0, 0)),
+])
+def test_two_days_are_no_minutes_to_an_hour(text, start, end):
+    assert _reads("pt", text, 9)[:2] == (
+        datetime(2026, 3, *start), datetime(2026, 3, *end))
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("subiu de 10 para 11 em 2005", datetime(2005, 1, 1), datetime(2006, 1, 1)),
+    ("o preço passou de 10 para 11 euros na sexta",
+     datetime(2026, 3, 6), datetime(2026, 3, 7)),
+    ("a reunião mudou de 10 para 11 amanhã",
+     datetime(2026, 3, 5), datetime(2026, 3, 6)),
+])
+def test_two_bare_numbers_are_no_minutes_to_an_hour(text, start, end):
+    assert _reads("pt", text, 9)[:2] == (start, end)
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("na noite de sábado das dez para as onze às onze", (7, 22, 50), (7, 23, 0)),
+    ("sexta à noite das dez para as onze às seis da manhã", (6, 22, 50), (7, 6, 0)),
+])
+def test_minutes_to_an_hour_in_a_part_of_the_day(text, start, end):
+    assert _reads("pt", text, 9)[:2] == (
+        datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)
 
 
 @pytest.mark.parametrize("lang, text, start, end", [

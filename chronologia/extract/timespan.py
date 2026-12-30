@@ -1000,9 +1000,7 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         # "friday evening from 7 to 9 am": the end keeps its own half
         span = None
     left = _words_at(folded, read[3].pieces)
-    # fr "la nuit | du 24 à 23h": the 24 is a day of the month
-    of_day = len(left) == 1 and left[0].is_number and _match_conn_at(
-        tokens, 0, _conn_surfaces(engine.spec, "day_range_from", ()))
+    of_day = _starts_on_days(tokens, left, engine.spec)
     if _hour_24(folded, last, read[4].pieces) \
             and _bare_hour_pos(left, engine.spec) is not None:
         # "friday evening from 8 to 24:00": the end is the midnight that ends
@@ -1040,6 +1038,16 @@ def _read_framed(text, tokens, engine, anchor, scale_mode, band, after=False):
         if pinned or after and band.start <= end <= band.end:
             return None
     return span, read
+
+
+def _starts_on_days(tokens, left, spec) -> bool:
+    """Whether the start ``left`` of the range ``tokens`` is a day of the month
+    and no clock: "la nuit | du 24 à 23h", or pt "a noite | de 24 para 25 às
+    23h", which also reads as 24 minutes to 25."""
+    joins = spec.connectors.get("day_range_to", ())
+    return bool(left) and left[0].is_number and bool(
+        _match_conn_at(tokens, 0, _conn_surfaces(spec, "day_range_from", ()))
+        or any(a.text in joins and b.is_number for a, b in zip(left, left[1:])))
 
 
 def _from_band(folded, read, bounds, band, spec):
