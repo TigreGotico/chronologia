@@ -41,6 +41,7 @@ from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
+                                          _period_stays_apart,
                                           _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
@@ -1113,9 +1114,11 @@ def extract_timespans(
     require_text(text, "extract_timespans")
     lang = resolve_tag(lang)
     token = _refused.set(frozenset(refuse))
+    apart = _period_stays_apart.set(True)
     try:
         return _timespans(text, lang, anchor, scale, frozenset(refuse))
     finally:
+        _period_stays_apart.reset(apart)
         _refused.reset(token)
 
 
@@ -3470,7 +3473,11 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                     continue
 
                 right_text = " ".join(t.raw for t in right)
-                got = extract_timespan(right_text, lang, anchor=anchor)
+                token = _period_stays_apart.set(True)
+                try:
+                    got = extract_timespan(right_text, lang, anchor=anchor)
+                finally:
+                    _period_stays_apart.reset(token)
                 # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
                 if got is None or got.span.start == anchor:
                     continue

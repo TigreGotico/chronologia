@@ -185,6 +185,21 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
                == length_words for w in trace.winners)
 
 
+def _is_week(text: str, lang: str, anchor: datetime) -> bool:
+    """Whether ``text`` names a week and nothing else: "next week", "in week
+    26", "of next week"."""
+    from chronologia.extract import _timespan_engine, extract_timespan
+
+    spec = _timespan_engine(lang).spec
+    links = {word for key in ("in", "of", "article")
+             for word in spec.connectors.get(key, ())}
+    # nl "van deze week" alone is "since this week"
+    got = extract_timespan(
+        " ".join(w for w in text.split() if w not in links), lang, anchor=anchor)
+    return (got is not None and not got.remainder
+            and got.span.end - got.span.start == timedelta(days=7))
+
+
 def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
                             length_words: Counter) -> bool:
     """True when a word that no reading takes stands before the length
@@ -345,15 +360,18 @@ def _read_event(text: str, lang: str, anchor: datetime,
             # cs "od 9 do 5 hodin odpoledne": "5 hodin" is the hour that the
             # range ends on, not five hours.  A length that the date reading
             # leaves in the text is said beside the range, and so is one whose
-            # date reading leaves hours over: nl "van 14 tot 16, 2 uur".
+            # date reading leaves hours over: nl "van 14 tot 16, 2 uur".  A
+            # week that only the text without the length reads is no hour: nl
+            # "maandagochtend volgende week van 9 tot 11 uur".
+            left_over = " ".join((rest_words - span_words).elements())
             last = whole.span.end - timedelta(minutes=1)
             is_end_hour = (
                 timedelta() < last - whole.span.start < timedelta(days=1)
                 and last.minute == 0
                 and length_words - words(whole.remainder)
-                and not rest_words - span_words
                 and not (got_dur.duration - timedelta(hours=last.hour))
-                % timedelta(hours=12))
+                % timedelta(hours=12)
+                and (not left_over or _is_week(left_over, lang, anchor)))
             # "the alarm for ten minutes to six", not "for 10 minutes after six"
             to_the_hour = {*spec.connectors.get("to", ()), *spec.clock_dirs} \
                 - {*spec.connectors.get("before", ()), *spec.connectors.get("after", ())}
