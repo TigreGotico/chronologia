@@ -3399,8 +3399,8 @@ def _is_minute_range(left, right, spec):
         if behind and behind[0].text in words.get("of", ()):
             behind = behind[1:]
         if (behind and behind[0].text in words.get("minute_noun", ())
-                and not (i > 1 and side[i - 1].text in spec.clock_dirs
-                         and side[i - 2].is_number)):
+                and not (i - 2 in numbers
+                         and side[i - 1].text in spec.clock_dirs)):
             return True
     return False
 

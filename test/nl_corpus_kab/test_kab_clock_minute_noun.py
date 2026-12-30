@@ -131,6 +131,8 @@ _CLOCKS = [
      (24, 18, 10), (24, 19, 0), "Mazal xemsa n {}"),
     ("Mazal xemsa n {}. azekka seg ssetta u ɛecra n {} ar 7",
      (24, 6, 10), (24, 7, 0), "Mazal xemsa n {}"),
+    # the number next to "ar" follows a digital clock
+    ("azekka seg 6:15 u 10 n {} ar 7", (24, 6, 15), (24, 7, 0), "u 10 n {}"),
     # the part of the day of the first clock holds for the end too
     ("letnayen seg 5 n tmeddit ar ttmanya u 20 n {}",
      (28, 17, 0), (28, 20, 20), ""),
