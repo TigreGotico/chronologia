@@ -2302,9 +2302,14 @@ class ConstructionMatcher:
         if count is None:
             return False
         if count.index > target.index:
-            # "dez para sete" is ten before seven, never ten less seven
-            return (slots["CLOCKDIR"].text
-                    in words.get("clock_minutes_first", ()))
+            # "dez para sete" is ten before seven.  Eight counts no minutes in
+            # "às oito para quatro", "a las diez" is an hour, and "dois" is none.
+            joint = slots["CLOCKDIR"].text
+            return (joint in words.get("clock_minutes_first", ())
+                    and target.value in self.spec.conventions.bare_to_minutes
+                    and f"{joint} {count.spelled}" not in self.spec.not_hours
+                    and not (target.index and tokens[target.index - 1].text
+                             in self.spec.hour_articles))
         if "LANDMARK" not in slots and not any(
                 t.text in words.get("oclock", ())
                 for t in tokens[target.index + 1:end]):
