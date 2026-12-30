@@ -166,6 +166,11 @@ class Token:
     # Whether this word opens the clock of the date before it ("5 giugno alle
     # 9").  Set by ``pipeline.pretokens`` from the whole utterance.
     dated_clock: bool = False
+    # Whether this word of ``marker_count_and.voc`` stands in a range: the "d" of
+    # kab "seg 5 d 10 n ddqayeq ar 6" (from 5:10 to 6).  Set by
+    # ``pipeline.pretokens`` from the whole utterance, because a range endpoint
+    # read on its own does not hold the range word.
+    in_range: bool = False
     # The numtag mention this token sits inside, for the languages numtag
     # reads (``numlayer.NUMTAG_LANGS``).  A word token keeps its word and
     # carries the mention beside it; a number token folded from a mention

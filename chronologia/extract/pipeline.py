@@ -631,6 +631,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(_mark_counted_nouns(tokens, text, spec), text,
                     spec.number_lang or spec.lang)
+    if "count_and" in spec.connectors:
+        tokens = _mark_range_joins(tokens, spec)
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
         tokens = _name_clockless_dayparts(tokens, text, spec)
@@ -765,6 +767,35 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
     band = spec.clockless_dayparts[tokens[at].text]
     known = next(w for w, name in spec.dayparts.items() if name == band)
     return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
+
+
+def _mark_range_joins(tokens: Tuple[Token, ...],
+                      spec: LangSpec) -> Tuple[Token, ...]:
+    """Mark each word of ``marker_count_and.voc`` that stands in a range: behind
+    a "to" word of its sentence, or before one with no "from" word between them.
+
+    "seg 5 d 10 n ddqayeq ar 6" has two clocks, and in "semmus d mraw n ddqayeq
+    seg 5 ar 6" (fifteen minutes from 5 to 6) the "d" is outside the range."""
+    words = spec.connectors
+    to = {surface.split()[0] for name in ("to", "until")
+          for surface in words.get(name, ())}
+    out = list(tokens)
+    for step in (1, -1):
+        inside = False
+        for i in range(len(out))[::step]:
+            t = tokens[i]
+            # a sentence end stands before its token
+            if step == 1 and t.sentence_break_before:
+                inside = False
+            if t.text in to:
+                inside = True
+            elif step == -1 and t.text in words.get("from", ()):
+                inside = False
+            elif inside and t.text in words["count_and"]:
+                out[i] = replace(t, in_range=True)
+            if step == -1 and t.sentence_break_before:
+                inside = False
+    return tuple(out)
 
 
 def _mark_dated_clocks(tokens: Tuple[Token, ...], text: str,

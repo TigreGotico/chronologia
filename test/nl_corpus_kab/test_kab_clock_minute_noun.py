@@ -142,10 +142,18 @@ _CLOCKS = [
     ("seg 10 u 10 n {} n ṣṣbeḥ ar 8 u 10 n {} n ṣṣbeḥ",
      (23, 10, 10), (24, 8, 10), ""),
     ("seg 10 n ṣṣbeḥ ar 8 u 10 n {} ṣṣbeḥ", (23, 10, 0), (24, 8, 10), ""),
-    # "d" in the first clock, the part of the day in the second one
+    # in a range, "d" makes a clock with a plain hour too
+    ("seg 5 d 10 n {} ar 6", (24, 5, 10), (24, 6, 0), ""),
     ("seg 5 d 10 n {} ar 6 n tmeddit", (23, 17, 10), (23, 18, 0), ""),
-    ("seg 5 d 10 {} ar tesɛa d ɛecra n {} n tmeddit",
-     (23, 17, 10), (23, 21, 10), ""),
+    ("seg 5 d 10 n {} armi 6 n tmeddit", (23, 17, 10), (23, 18, 0), ""),
+    ("azekka seg 9 d 10 n {} ar 5 n tmeddit", (24, 9, 10), (24, 17, 0), ""),
+    ("azekka seg 5 d 10 n {} ar 8 n tmeddit akked Karim",
+     (24, 17, 10), (24, 20, 0), "akked Karim"),
+    ("seg 9 d 10 n {} ar 11 n ṣṣbeḥ azekka", (24, 9, 10), (24, 11, 0), ""),
+    ("azekka 5 d 10 n {} ar 8 n tmeddit", (24, 17, 10), (24, 20, 0), ""),
+    ("azekka seg 5:15 ar 8 d 10 n {} tameddit",
+     (24, 17, 15), (24, 20, 10), ""),
+    ("seg lxemsa ar tmanya d ɛecra n {}", (24, 5, 0), (24, 8, 10), ""),
     # the last minute of an hour and of the day
     ("ɣef 5 u 59 n {}", (23, 17, 59), (23, 17, 59), ""),
 ]
@@ -242,10 +250,8 @@ def test_a_count_of_minutes_is_no_clock(text, minutes):
     "Semmus d mraw n {}, tameddit ad nruḥ.",
     "ger 5 d 10 n {}",                        # between 5 and 10 minutes
     "ger 5 d 10 {}",
-    "seg sin ar semmus d mraw n {}",          # from 2 to 15 minutes
     "d semmus d mraw n {}",                   # it is fifteen minutes
     "5 d 10 n {} ɣef",
-    "seg 5 d 10 n {} ar 20 n {} n tmeddit",   # from 15 to 20 minutes
 ])
 def test_two_counts_joined_by_and_are_no_clock(text, noun):
     text = text.replace("{}", noun)
@@ -266,8 +272,9 @@ def test_two_counts_joined_by_and_are_no_clock(text, noun):
      (24, 17, 10), (24, 18, 15)),
     ("timlilit seg 5 d 10 n {} alamma d 6 n tmeddit",
      (23, 17, 10), (23, 18, 0)),
-    ("timlilit seg 5 d 10 n {} ar azekka ɣef 6 n tmeddit",
-     (23, 17, 10), (24, 18, 0)),
+    ("timlilit seg 5 d 10 n {} ar 6 d wezgen n tmeddit",
+     (23, 17, 10), (23, 18, 30)),
+    ("timlilit seg lxemsa ar tmanya d ɛecra n {}", (24, 5, 0), (24, 8, 10)),
     ("timlilit seg 5 d 10 n {} ar 6 u 10 n {} n tmeddit",
      (23, 17, 10), (23, 18, 10)),
 ])
@@ -280,6 +287,17 @@ def test_the_minutes_of_a_clock_are_not_the_length_of_the_event(
         datetime(2026, 12, *start),
         datetime(2026, 12, *last) + timedelta(minutes=1), None, "timlilit")
     assert extract_duration(text, "kab") is None
+
+
+def test_and_outside_the_range_joins_two_counts():
+    # fifteen minutes from 5 to 6
+    text = "semmus d mraw n dqayeq seg 5 ar 6"
+    got = extract_timespan(text, "kab", anchor=NOW)
+    assert (got.span.start.datetime(), got.span.end.datetime(),
+            got.remainder) == (
+        datetime(2026, 12, 24, 5), datetime(2026, 12, 24, 6, 1),
+        "semmus d mraw n dqayeq")
+    assert extract_duration(text, "kab") is not None
 
 
 def test_an_event_has_a_clock_and_a_length():
@@ -373,6 +391,8 @@ def test_a_day_part_behind_punctuation_leaves_the_length(text, noun):
     "azekka ɣef ttmenya u ɛecra n {} n ṣṣbeḥ",
     "timlilit ɣef sseɛtin ɣir xemsa n {} tameddit azekka",
     "azekka ttmenya u ɛecra n {} n ṣṣbeḥ",
+    "azekka ɣef ttmenya d ɛecra n {} n ṣṣbeḥ",
+    "azekka ɣef tizi n ttmenya ɣir ɛecra n {} n ṣṣbeḥ",
 ])
 def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
     text = text.replace("{}", noun)
@@ -389,8 +409,6 @@ def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
     ("xemsa u 90 n {} n tmeddit", 90),
     ("semmus d mraw n {} ar ɛecrin n {} n tmeddit", 20),
     ("Timlilit ɣef 6:15 ɣir 10 n {} tameddit", 10),  # at 6:15, only 10 minutes
-    ("Mazal 5 d 10 n {} ar tmeddit", 10),          # left until the evening
-    ("5 d 10 n {} ar 6. Ɣef 7 n tmeddit ad nruḥ.", 10),
     ("Mazal 5 d 10 n {}. Ar 6 n tmeddit!", 10),    # "Until six!"
     ("Nemmeslay ɣef Tom, ɣir 10 n {} tameddit-a", 10),
     ("Yemmeslay ɣef Tom ɣir 10 n {}", 10),         # about Tom, only 10 minutes

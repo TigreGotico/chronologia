@@ -606,7 +606,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     minute_nouns = spec.connectors.get("minute_noun", frozenset())
     at_words = _words("at")
     count_and = _words("count_and")
-    clock_leads = at_words | _words("from") | _words("to")
+    clock_leads = (at_words | _words("from") | _words("to")) - count_and
     day_parts = set(spec.meridiems) | set(spec.dayparts)
 
     def _day_part_behind(unit_at):
@@ -615,16 +615,17 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
 
     def _after_an_unknown_hour(count_at):
         # kab "ɣef ttmenya u ɛecra n ddqayeq n ṣṣbeḥ" is 8:10, but the number reader does not know "ttmenya".  "u"
-        # after a unit adds a length ("yiwet n ssaɛa u 10 n ddqayeq", 1:10), and "ɣir" is also "only", so it needs
-        # an "at" or a range word before the hour.
+        # after a unit adds a length ("yiwet n ssaɛa u 10 n ddqayeq", 1:10).  "ɣir" is also "only" and "d" is also
+        # "it is", so they need an "at" or a range word before the hour ("ɣef ttmenya", "ɣef tizi n ttmenya").
         if count_at < 2 or tokens[count_at].break_before or tokens[count_at - 1].break_before:
             return False
         hour, direction = tokens[count_at - 2:count_at]
-        if direction.text not in spec.clock_dirs or direction.text in count_and \
-                or hour.is_number or hour.text[:1].isdigit() or _unit_of(hour) is not None:
+        if direction.text not in spec.clock_dirs or hour.is_number or hour.text[:1].isdigit() \
+                or _unit_of(hour) is not None:
             return False
-        return (spec.clock_dirs[direction.text] > 0
-                or count_at > 2 and tokens[count_at - 3].text in clock_leads)
+        lead = count_at - (5 if tokens[count_at - 3].text in of_words else 3)
+        return (spec.clock_dirs[direction.text] > 0 and direction.text not in count_and
+                or lead >= 0 and tokens[lead].text in clock_leads)
 
     def _clock_minutes(count_at, unit_at):
         # kab "lweḥda u xemsa n ddqayeq" is 1:05.  "tlata" is the number 3 and the hour 3, so "tlata u ɛecrin n

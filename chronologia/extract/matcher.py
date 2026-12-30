@@ -114,32 +114,6 @@ def _day_part_at(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> bool:
                                 or tokens[i].text in spec.dayparts)
 
 
-def _range_end_has_day_part(tokens: Tuple[Token, ...], i: int,
-                            spec: LangSpec) -> bool:
-    """Whether a range word stands at ``tokens[i]`` and the clock behind it has
-    a day part: "5 d 10 n ddqayeq ar 6 n tmeddit", from 17:10 to 18:00."""
-    words = spec.connectors
-    start = max((i + len(to) for to in map(str.split, words.get("to", ()))
-                 if [t.text for t in tokens[i:i + len(to)]] == to), default=i)
-    if start == i or any(t.break_before for t in tokens[i:start]):
-        return False
-    inside = {*spec.clock_dirs, *spec.named_days, *spec.weekdays,
-              *words.get("at", ()), *words.get("of", ())}
-    for j in range(start, len(tokens)):
-        t = tokens[j]
-        if t.break_before:
-            return False
-        if j > start and _day_part_at(tokens, j, spec):
-            return True
-        if t.text in words.get("minute_noun", ()):
-            if not ends_clock_minutes(tokens, j, spec):
-                return False
-        elif not (t.is_number or _CLOCK.fullmatch(t.text)
-                  or t.text in inside):
-            return False
-    return False
-
-
 def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
                        spec: LangSpec) -> bool:
     """Whether ``tokens[i]`` is the noun after the minutes of a clock: an hour,
@@ -150,7 +124,7 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     ("semmus d mraw n ddqayeq", fifteen minutes).  It makes a clock with
     a noun that names only an hour ("ttnac d mraw n ddqayeq", 12:10), after
     another clock marker ("ɣef 5 d 10 n ddqayeq"), before a day part ("5 d 10
-    n ddqayeq n tmeddit") or before a range end with a day part.
+    n ddqayeq n tmeddit") or in a range ("seg 5 d 10 n ddqayeq ar 6").
     """
     words = spec.connectors
     if tokens[i].text not in words.get("minute_noun", ()):
@@ -174,10 +148,9 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     if any(t.break_before for t in tokens[i - 2:end]):
         return False
     count_and = words.get("count_and", frozenset())
-    return (direction.text not in count_and
+    return (direction.text not in count_and or direction.in_range
             or hour.spelled in words.get("clock_hour", ())
             or _day_part_at(tokens, end, spec)
-            or _range_end_has_day_part(tokens, end, spec)
             or i > 3 and tokens[i - 4].text in words.get(
                 "at", frozenset()) - count_and)
 
