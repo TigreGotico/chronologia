@@ -422,13 +422,99 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
     ("sv", "på lördagar på natten klockan 23"),
     ("nl", "zaterdags in de nacht om 23 uur"),
     ("fr", "tous les vendredis dans la nuit à 23 heures"),
-    ("da", "dagen efter om natten klokken 23"),
     ("fr", "le lendemain dans la nuit à 23 heures"),
-    ("de", "tags darauf in der nacht um 23 uhr"),
+    ("fr", "la veille dans la nuit à 23 heures"),
+    ("it", "la vigilia di natale di notte alle 23"),
     ("de", "an meinem geburtstag in der nacht um 23 uhr"),
+    ("de", "am monatsende in der nacht um 23 uhr"),
+    ("de", "am wochenanfang in der nacht um 23 uhr"),
+    ("de", "neulich in der nacht um 23 uhr"),
+    ("de", "demnächst in der nacht um 23 uhr"),
+    ("sv", "häromdagen på natten klockan 23"),
 ])
 def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+# "la settimana" is no length here
+@_wrong(2511)
+@pytest.mark.parametrize("text", ["di notte alle 23 alla fine della settimana",
+                                  "di sera alle 21 alla fine della settimana"])
+def test_the_end_of_the_week_is_no_length(text):
+    assert extract_event(text, "it", datetime(2026, 6, 1, 9)) is None
+
+
+@_wrong(2511)
+@pytest.mark.parametrize("text,day", [
+    ("am übernächsten freitag in der nacht um 23 uhr", 12),
+    ("am vorletzten freitag in der nacht um 23 uhr", -9),
+])
+def test_a_friday_that_is_not_the_next_one(text, day):
+    assert _read("de", text, datetime(2026, 6, 1, 9))[:2] == _minute(
+        datetime(2026, 6, 1, 23) + timedelta(days=day - 1))
+
+
+@pytest.mark.parametrize("order", ["{0} {1} {2}", "{1} {2} {0}", "{1} {0} {2}"])
+@pytest.mark.parametrize("lang,days,night,clock", [
+    ("de", ("eines tages", "tags darauf", "des letzten monates", "in jenen jahren"),
+     "in der nacht", "um 23 uhr"),
+    ("nl", ("daags erna", "na dit etmaal", "in die weekjes", "na twee etmalen"),
+     "in de nacht", "om 23 uur"),
+    ("da", ("den sidste dag", "den dagen", "dagen før", "dagen efter", "de sidste dage",
+            "dagene efter", "ugerne efter", "månederne før", "årene efter", "døgnet efter"),
+     "om natten", "klokken 23"),
+    ("sv", ("sista dagen", "de närmaste dagarna", "dagen före", "dagen efter",
+            "under veckorna", "i slutet av månaderna", "åren efter", "dygnet efter"),
+     "på natten", "klockan 23"),
+    ("nb", ("siste dagen", "den siste dagen", "de neste dagene", "dagen før",
+            "dagen etter", "de siste ukene", "månedene etter", "åra etter", "døgna etter"),
+     "om natten", "klokken 23"),
+    ("nn", ("siste dagen", "dei neste dagane", "dagen før", "dagen etter",
+            "dei siste vekene", "månadane etter", "månadene etter", "åra etter",
+            "døgeret etter"), "om natta", "klokka 23"),
+    ("fr", ("le dernier jour", "toute la journée", "les semaines suivantes",
+            "le mois dernier", "ces années"), "dans la nuit", "à 23 heures"),
+    ("it", ("l'ultimo giorno", "tutta la giornata", "quelle settimane", "quel mese",
+            "quegli anni"), "di notte", "alle 23"),
+    ("is", ("daginn eftir", "síðasta daginn", "dagana á eftir", "vikurnar á eftir",
+            "mánuðina á eftir", "árin á eftir", "sólarhringinn á eftir"),
+     "um nóttina", "klukkan 23:00"),
+    ("fy", ("de lêste dei", "nei de wiken", "nei it moantsje", "yn dy jierren"),
+     "yn de nacht", "om 23:00"),
+    ("lt", ("paskutinėmis dienomis", "tomis savaitėmis", "tuose mėnesiuose",
+            "tuose metuose", "paskutinę parą"), "naktį", "23:00"),
+])
+def test_no_form_of_a_day_or_longer_is_tonight(lang, days, night, clock, order):
+    anchor = datetime(2026, 6, 1, 9)
+    for day in days:
+        text = order.format(day, night, clock)
+        for read in extract_timespan, extract_event:
+            found = read(text, lang, anchor)
+            assert (found is None
+                    or found.span.start.datetime() != datetime(2026, 6, 1, 23)), text
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("hy", "գիշերը ժամը 23:00"), ("ar", "في الليل في 23:00"), ("mk", "ноќе во 23:00"),
+    ("sq", "e natës në 23:00"),
+])
+def test_a_locale_with_no_list_of_those_forms_takes_no_plain_night(lang, text):
+    assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+# the Académie has Father Christmas come "durant la nuit de Noël", which is the
+# night from 24 to 25 December (https://dictionnaire-academie.fr/article/A9N0523)
+@ANCHORS
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "la nuit de noël à 23h"), ("fr", "la nuit de noël à 23 heures"),
+    ("fr", "dans la nuit de noël à 23h"), ("fr", "messe la nuit de noël à 23h"),
+    ("fr", "la nuit de pâques à 23h"), ("fr", "la nuit du nouvel an à 23h"),
+    ("fr", "la nuit de la saint-sylvestre à 23h"), ("fr", "la nuit d'halloween à 23h"),
+    ("fr", "la nuit de la toussaint à 23h"), ("it", "la notte di natale alle 23"),
+])
+def test_the_night_of_a_feast_can_be_the_one_before_it(lang, text, anchor):
+    assert extract_timespan(text, lang, anchor) is None
+    assert extract_event(text, lang, anchor) is None
 
 
 @_wrong(2084)
@@ -453,6 +539,12 @@ def test_the_last_night(lang, text):
     ("da", "i en uge i nat klokken 2", 2, 7),
     ("nb", "i en uke i natt klokken 2", 2, 7),
     ("sv", "i en vecka i natt klockan 2", 2, 7),
+    # "for a week" with an evening
+    ("sv", "ta medicinen i en vecka på kvällen klockan 21", 1, 7),
+    ("sv", "påminn mig i en vecka på kvällen klockan 22 om medicinen", 1, 7),
+    ("sv", "i en vecka i kväll klockan 21", 1, 7),
+    ("da", "i en uge i aften klokken 21", 1, 7),
+    ("nb", "i en uke i kveld klokken 21", 1, 7),
 ])
 def test_a_length_with_no_late_hour_stays_an_event(lang, text, start, days):
     event = extract_event(text, lang, datetime(2026, 6, 1, 9))

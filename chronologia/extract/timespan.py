@@ -7115,7 +7115,8 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
     """Whether the clock surely belongs to the night ``dp``.  A night with a
     name, de "heute Nacht" or "Freitag Nacht", takes no other day.  "In der
     Nacht" takes one day beside it, or none, in a text with no unread number and
-    no unread word for a day or longer.  A past night has its own day."""
+    no unread word for a day or longer.  With no day beside it, the locale must
+    list those words.  A past night has its own day."""
     if dp.slots["DAYPART"].text in spec.daypart_yesterday_words or any(
             spec.rel_markers.get(t.text, 0) < 0
             for t in tokens[max(dp.span[0] - 1, 0):dp.span[1] + 1]):
@@ -7123,7 +7124,7 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
     of, at, articles = (spec.connectors.get(k, ()) for k in ("of", "at", "article"))
     others = [(m, r) for m, r in resolved if m is not clk and m is not dp]
     # fr "cette nuit de 23 heures à 5 heures": "à" opens a clock too, and the
-    # range does not join its night.  "La nuit de Noël" is an unread day.
+    # range does not join its night.  "La notte di Natale" is an unread day.
     if tokens[max(clk.span[0] - 1, 0)].text in of and any(
             m.span[1] == clk.span[0] - 1 for m, _ in resolved):
         if {" ".join(w) for w in _conn_surfaces(spec, "to", _RANGE_TO)} & set(at):
@@ -7132,15 +7133,19 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
         return False
     if _is_part_of_today(dp, spec) or len(others) > 1:
         return not others
+    if not others and not spec.day_or_longer:
+        return False
     for day, res in others:
         # "in der Nacht auf Freitag" is the night before Friday, and so can be
         # ar "ليلة الجمعة"
         behind = day.span[0] > dp.span[0]
         lo, hi = (dp.span[1], day.span[0]) if behind else (day.span[1], dp.span[0])
         links = {*of, *articles} if behind else _glue_words(spec)
-        # any other construction is no date that takes a clock: "am nächsten Tag"
+        # fr "la nuit de Noël" is the night before the feast.  Any construction
+        # not in the set is no date that takes a clock: "am nächsten Tag"
         if (day.construction not in _COMPOSABLE_DATES
                 or res.value.end - res.value.start > timedelta(days=1)
+                or behind and day.construction in ("holiday_ref", "new_year_ref")
                 or behind and lo == hi and day.construction != "named_day"
                 or any(t.text not in links for t in tokens[lo:hi])
                 or any(t.break_before for t in tokens[lo:hi + 1])):
@@ -7150,6 +7155,7 @@ def _is_night_of_clock(clk, dp, resolved, tokens, spec):
     read = {i for m, _ in resolved for i in range(*m.span)}
     return not any(t.is_number or t.raw[:1].isdigit()
                    or spec.units.get(t.text, "hour") not in _UNITS_IN_A_DAY
+                   or t.text in spec.day_or_longer
                    for i, t in enumerate(tokens)
                    if i not in read and t.text not in articles
                    # the article "einen", which folds to 1

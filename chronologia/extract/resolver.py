@@ -445,9 +445,15 @@ def _late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
     evening, which a band that starts at midnight leaves out (de "Nacht", nl
     "nacht"): "um elf Uhr in der Nacht" is 23:00, as "elf Uhr nachts" (ruling 40).
     A night named from the day before it (ru "ночью") is on another date, and stays out."""
+    return (hour < 12 and _hour_in_daypart("night", hour + 12)
+            and is_night_from_midnight(spec, word))
+
+
+def is_night_from_midnight(spec: LangSpec, word: str) -> bool:
+    """Whether the part-of-day ``word`` is a night whose band leaves its evening
+    hours out (de "Nacht")."""
     name = spec.dayparts[word]
-    return (not daypart_follows_evening(name) and hour < 12
-            and _hour_in_daypart("night", hour + 12)
+    return (not daypart_follows_evening(name)
             and evening_or_night_word(spec, word)
             and _hour_in_daypart(name, 0)
             and not _hour_in_daypart(name, 23))
