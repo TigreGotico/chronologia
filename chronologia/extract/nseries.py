@@ -2579,8 +2579,9 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         right = None
         for k in range(j + 1, min(n, j + _LONGEST_CLOCK + 1)):
             dash = bare and _dash_before(k)
-            # "at 8 5-10 minutes": the first hour is not "8 5"
-            if dash and k - j > 1 and tokens[k - 2].is_number and tokens[k - 1].is_number:
+            # "at 8 5-10 minutes", "from june 5 7 to 9 pm": the first hour is not "8 5"
+            if (dash or unled and not tokens[k - 1].spelled) and k - j > 1 \
+                    and tokens[k - 2].is_number and tokens[k - 1].is_number:
                 continue
             m_end = k if dash else next(
                 (r for mid in (to_words if bare else mids)
@@ -2673,13 +2674,21 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                 and _apply_clock(rec, set(range(n)) - set(range(j, end)), ctx, text,
                                  lang, anchor)[0]
             minutes = one and one.byminute and one.byminute != (minute,)
-            # "10 to 7 am" would end on the next day, "20 to 8 pm" where it starts
+            # "10 to 7 am" would end on the next day, "8 to 8 am" where it starts, and "20"
+            # with "9 pm" is no way to write two clocks
             past = (number and width
                     and spec.clock_dirs.get(tokens[k].text) == -1
-                    and not timedelta(minutes=1) < width
-                    <= timedelta(days=1, minutes=1) - timedelta(hours=hour))
+                    and (left[0] > 12 and tokens[end - 1].text in day_parts
+                         or not timedelta(minutes=1) < width
+                         <= timedelta(days=1, minutes=1) - timedelta(hours=hour)))
+            # a bare number is an hour only with nothing unread directly in front of it:
+            # "take 2 until 9 pm", "bus #7 until 9 pm"
+            front = text[tokens[i - 1].char_end if i else 0:tokens[i].char_start]
+            labelled = number and (re.search(r"[^\s.,:;()\u2013\u2014-]", front)
+                                   or i and "," not in front
+                                   and i - 1 not in consumed | said)
             # the first clock of the text is the clock of the rule
-            if not sure or minutes or past or _apply_clock(
+            if not sure or minutes or past or labelled or _apply_clock(
                     rec, consumed | set(range(i, n)), ctx, text, lang, anchor)[0] is not rec:
                 continue
         found = _in_part(tokens[j:k], hour, minute, width, said | set(range(i, end)))

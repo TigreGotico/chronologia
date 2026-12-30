@@ -59,6 +59,8 @@ def rule_of(text, lang, anchor=AT_NINE):
      "to gym and home by 9 pm"),
     # a list
     ("fr", "tous les lundis à 9h, à 17h", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9,17", ""),
+    ("fr", "tous les lundis 9h, à 17h", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9,17", ""),
+    ("es", "todos los lunes 9:00, a las 17:00", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9,17", ""),
     ("fr", "tous les jours à 7h30 à 19h30", "FREQ=DAILY;BYHOUR=7,19;BYMINUTE=30", ""),
     ("fr", "tous les jours à 8h à 12h à 18h et à 22h", "FREQ=DAILY;BYHOUR=8,12,18,22", ""),
     # an earlier clock is the clock of the rule
@@ -84,6 +86,14 @@ def rule_of(text, lang, anchor=AT_NINE):
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=19;BYMINUTE=50", "evening"),
     ("en", "every friday night 10 to 9 pm",
      "FREQ=WEEKLY;BYDAY=FR;BYHOUR=20;BYMINUTE=50", "night"),
+    # a 24-hour number and a part of the day are no two clocks
+    ("en", "every day 20 to 9 pm", "FREQ=DAILY;BYHOUR=20;BYMINUTE=40", ""),
+    ("en", "wake me every day 20 to 11 pm", "FREQ=DAILY;BYHOUR=22;BYMINUTE=40", "wake me"),
+    ("en", "every day 20 to 9 in the evening", "FREQ=DAILY;BYHOUR=20;BYMINUTE=40", ""),
+    ("en", "every friday starting june 5 7 to 9 pm",
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=20;BYMINUTE=53", "starting june 5"),
+    ("en", "every friday 8 to 8 am", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=7;BYMINUTE=52", ""),
+    ("en", "every friday 18 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19;BYMINUTE=42", ""),
     # each end has its own part of the day
     ("de", "jeden Freitag morgens von 6:30 bis 8 Uhr abends",
      "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30", "morgens"),
@@ -113,6 +123,55 @@ def test_no_new_range(lang, text, rule, rest):
     assert rule_of(text, lang) == (rule, rest)
 
 
+@pytest.mark.parametrize("anchor", [AT_NINE.replace(hour=h) for h in (9, 14, 22)])
+@pytest.mark.parametrize("lang, text, hour, rest", [
+    # a count
+    ("en", "every friday table for 4 until 10 pm", 22, "table for 4 until"),
+    ("en", "every friday take 2 until 10 pm", 22, "take 2 until"),
+    ("en", "take 2 until 10 pm every friday", 22, "take 2 until"),
+    ("en", "every friday party of 4 until 10 pm", 22, "party of 4 until"),
+    ("en", "every friday with 3 until 10 pm", 22, "with 3 until"),
+    ("en", "every friday no more than 2 until 10 pm", 22, "no more than 2 until"),
+    ("en", "every friday $4 until 9 pm", 21, "4 until"),
+    ("de", "jeden Freitag Tisch für 4 bis 22 Uhr", 22, "Tisch für 4 bis"),
+    ("de", "jeden Freitag nimm 2 bis 22 Uhr", 22, "nimm 2 bis"),
+    ("nl", "elke vrijdag neem 2 tot 22 uur", 22, "neem 2 tot"),
+    ("sv", "varje fredag bord för 4 till 20:00", 20, "bord för 4 till"),
+    ("sv", "varje fredag ta 2 till 20:00", 20, "ta 2 till"),
+    ("da", "hver fredag bord til 4 til 20:00", 20, "bord til 4 til"),
+    ("nb", "hver fredag bord til 6 til 19:00", 19, "bord til 6 til"),
+    ("pl", "w każdy piątek weź 2 do 20:00", 20, "w weź 2 do"),
+    ("ru", "каждую пятницу прими 2 до 20:00", 20, "прими 2 до"),
+    # a name
+    ("en", "every friday table 4 until 9 pm", 21, "table 4 until"),
+    ("en", "bus 7 until 9 pm every friday", 21, "bus 7 until"),
+    ("en", "every friday evening bus 7 until 9 pm", 21, "evening bus 7 until"),
+    ("en", "every friday bus no. 7 until 9 pm", 21, "bus no. 7 until"),
+    ("en", "#4 until 9 pm every friday", 21, "4 until"),
+    ("en", "every friday gate B-4 until 9 pm", 21, "gate B-4 until"),
+    ("de", "jeden Freitag Raum 4 bis 18 Uhr", 18, "Raum 4 bis"),
+    ("fr", "tous les vendredis salle 4 jusqu'à 10h", 10, "salle 4 jusqu'à"),
+    ("es", "todos los viernes sala 3 hasta las 10:00", 10, "sala 3 hasta"),
+    ("pt", "todas as sextas sala 3 até às 10h", 10, "sala 3 até"),
+])
+def test_a_number_behind_another_word(lang, text, hour, rest, anchor):
+    """Only the last clock is a clock."""
+    assert rule_of(text, lang, anchor) == (f"FREQ=WEEKLY;BYDAY=FR;BYHOUR={hour}", rest)
+    assert extract_event(text, lang, anchor).span.start_datetime == datetime(
+        2026, 3, 6, hour)
+
+
+@pytest.mark.parametrize("text, hour, minute", [
+    ("every friday table 4 to 9 pm", 20, 56),
+    ("table 4 to 9 pm every friday", 20, 56),
+    ("every friday bus 7 to 9 pm", 20, 53),
+    ("every friday for 4 to 9 pm", 20, 56),
+])
+def test_minutes_behind_another_word(text, hour, minute):
+    assert rule_of(text, "en")[0] == (
+        f"FREQ=WEEKLY;BYDAY=FR;BYHOUR={hour};BYMINUTE={minute}")
+
+
 FRIDAY = "FREQ=WEEKLY;BYDAY=FR;"
 MONDAY = "FREQ=WEEKLY;BYDAY=MO;"
 WEEKDAYS = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;"
@@ -135,6 +194,17 @@ RANGES = [
     ("en", "every friday 7 to 9 pm", FRIDAY + "BYHOUR=19", "", (6, 19, 0), (6, 21, 0)),
     ("en", "every friday evening 7 to 9 pm", FRIDAY + "BYHOUR=19", "",
      (6, 19, 0), (6, 21, 0)),
+    ("en", "yoga every friday 7 to 9 pm", FRIDAY + "BYHOUR=19", "yoga",
+     (6, 19, 0), (6, 21, 0)),
+    ("en", "every friday yoga, 7 to 9 pm", FRIDAY + "BYHOUR=19", "yoga",
+     (6, 19, 0), (6, 21, 0)),
+    ("en", "every friday yoga 7 pm to 9 pm", FRIDAY + "BYHOUR=19", "yoga",
+     (6, 19, 0), (6, 21, 0)),
+    ("en", "every friday: 7 to 9 pm", FRIDAY + "BYHOUR=19", "", (6, 19, 0), (6, 21, 0)),
+    ("en", "every friday seven thirty to nine pm", FRIDAY + "BYHOUR=19;BYMINUTE=30", "",
+     (6, 19, 30), (6, 21, 0)),
+    ("en", "every friday 20 to 22:00", FRIDAY + "BYHOUR=20", "", (6, 20, 0), (6, 22, 0)),
+    ("en", "every friday 9 until 5 pm", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
     ("en", "every monday 10 to 7 pm", MONDAY + "BYHOUR=10", "", (9, 10, 0), (9, 19, 0)),
     ("en", "every monday 9:00 to 17:00", MONDAY + "BYHOUR=9", "", (9, 9, 0), (9, 17, 0)),
     ("en", "every friday morning 6:30 to 8 pm", FRIDAY + "BYHOUR=6;BYMINUTE=30", "",
@@ -159,6 +229,15 @@ RANGES = [
     ("de", "jeden Freitag Abend 7 bis 9 Uhr", FRIDAY + "BYHOUR=19", "",
      (6, 19, 0), (6, 21, 0)),
     ("de", "jeden Freitag 9 bis 17 Uhr", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
+    ("de", "Yoga jeden Freitag 18 bis 20 Uhr", FRIDAY + "BYHOUR=18", "Yoga",
+     (6, 18, 0), (6, 20, 0)),
+    ("sv", "varje fredag 18 till 20:00", FRIDAY + "BYHOUR=18", "",
+     (6, 18, 0), (6, 20, 0)),
+    ("ru", "каждую пятницу 9 до 17:00", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
+    ("fr", "tous les vendredis 9 jusqu'à 17h", FRIDAY + "BYHOUR=9", "",
+     (6, 9, 0), (6, 17, 0)),
+    ("es", "todos los viernes 9 hasta las 17:00", FRIDAY + "BYHOUR=9", "",
+     (6, 9, 0), (6, 17, 0)),
     ("nl", "elke vrijdagavond 6:30 tot 8:00", FRIDAY + "BYHOUR=18;BYMINUTE=30", "",
      (6, 18, 30), (6, 20, 0)),
     ("nl", "elke vrijdag 9 tot 17 uur", FRIDAY + "BYHOUR=9", "", (6, 9, 0), (6, 17, 0)),
@@ -244,6 +323,20 @@ def test_a_range(lang, text, rule, rest, start, end):
 ])
 def test_a_number_before_the_to_at_night(text, hour):
     assert rule_of(text, "en") == (FRIDAY + f"BYHOUR={hour}", "")
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="chronologia#2558")
+@pytest.mark.parametrize("lang, text, rule, rest", [
+    ("en", "every friday yoga 7 to 9 pm", FRIDAY + "BYHOUR=19", "yoga"),
+    ("en", "gym 6 to 8 pm every weekday", WEEKDAYS + "BYHOUR=18", "gym"),
+    ("en", "every friday work 9 to 5 pm", FRIDAY + "BYHOUR=9", "work"),
+    ("de", "jeden Freitag Yoga 18 bis 20 Uhr", FRIDAY + "BYHOUR=18", "Yoga"),
+    ("nl", "elke vrijdag yoga 18 tot 20 uur", FRIDAY + "BYHOUR=18", "yoga"),
+    ("sv", "varje fredag träning 18 till 20:00", FRIDAY + "BYHOUR=18", "träning"),
+])
+def test_an_hour_behind_an_activity(lang, text, rule, rest):
+    """The form of "take 2 to 9 pm"."""
+    assert rule_of(text, lang) == (rule, rest)
 
 
 #: In these languages "to" is "at" too. The day in march 2026 and the clock where the event
