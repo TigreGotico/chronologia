@@ -39,7 +39,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from itertools import pairwise
+from itertools import pairwise, takewhile
 from typing import Optional, Union
 
 from chronologia.astrodate import DateSpan
@@ -290,6 +290,20 @@ def extract_event(
         clockless_read.reset(token)
 
 
+def _ends_in_a_group(text: str, rest: str, engine) -> bool:
+    """Whether the words in front of the length open a group: "one of the last"
+    in "one of the last 3 days of june 2026".  ``rest`` has no length and can
+    lose the article with it."""
+    spec = engine.spec
+    of = spec.of_the_plurals | set(spec.connectors.get("of", ()))
+    the = spec.of_the_plurals | set(spec.connectors.get("article", ()))
+    front = [t for t, _ in takewhile(lambda pair: pair[0].text == pair[1].text,
+                                     zip(engine.tokenize(text), engine.tokenize(rest)))]
+    return any(count.is_number and word.text in of
+               for count, word in pairwise(front)) \
+        and (front[-1].text in of or any(t.text in the for t in front[-2:]))
+
+
 def _read_event(text: str, lang: str, anchor: datetime,
                 jurisdiction: Optional[str]) -> Optional[Event]:
     from chronologia.extract import (_timespan_engine, extract_candidates,
@@ -336,7 +350,10 @@ def _read_event(text: str, lang: str, anchor: datetime,
             rest = extract_timespan(got_dur.remainder, lang, anchor=anchor,
                                     jurisdiction=jurisdiction)
         except (KeyError, ValueError):
-            whole = None
+            whole = rest = None
+        if whole is None and rest is not None and _ends_in_a_group(
+                remainder, got_dur.remainder, _timespan_engine(lang)):
+            return None
         if whole is not None:
             engine = _timespan_engine(lang)
 

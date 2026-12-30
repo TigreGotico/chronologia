@@ -4,7 +4,7 @@
 number that could be the day of the date still refuses it ("5 of septemer 2005"),
 and so does each date with no written year ("one of the next few days at 9 am").
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -81,8 +81,10 @@ KEPT = [
     ("fr", "deux des étés de 2005", Y2005, "deux des étés de"),
     ("en", "one of the coldest months was january 2010", JANUARY_2010,
      "one of the coldest months was"),
-    # no plural "of the", and the number does not stand beside the date and
-    # has no form of a day
+    # no plural "of the", and the number has no form of a day
+    ("en", "In 2005 two of them left", Y2005, "two of them left"),
+    ("es", "En 2005, seis de cada diez mexicanos están casados", Y2005,
+     "seis de cada diez mexicanos están casados"),
     ("en", "She was born in 1750. She was one of six children.",
      (datetime(1750, 1, 1), datetime(1751, 1, 1)),
      "She was born She was one of six children"),
@@ -250,8 +252,7 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("en", "one of the long mornings in 2005"),
     ("en", "one of the first 3 days of 2005 at 9 am"),
     ("en", "one of the last days of 2005 at 9 am"),
-    # a misspelt month in words, with a year
-    ("en", "five of septemer 2005"),
+    # a misspelt month in words behind an article or a word for the day
     ("es", "en 2005 nos vemos el cinco de septimbre"),
     ("pt", "em 2005 reunimos no dia cinco de septimbro"),
 ])
@@ -293,6 +294,50 @@ def test_a_day_of_every_month_is_no_clock_of_today(lang, text, anchor):
     ("de", "im Jahr 2005 der 32. der Woche"), ("es", "uno de los lunes de mayo")])
 def test_only_the_timespan_is_refused(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
+
+
+#: ``extract_event`` takes the length out of the text before it reads the date
+@at_each_hour
+@pytest.mark.parametrize("lang, text", [
+    ("en", "one of the last 3 days of june 2026"),
+    ("en", "remind me on one of the last 3 days of june 2026"),
+    ("en", "one of the last 2 weeks of june 2026"),
+    ("en", "one of the final 3 days of june 2026"),
+    ("en", "one of the long 3 days of june 2026"),
+    ("en", "one of the last 3 days of 2005"),
+    ("en", "one of the 5 days of 2005"),
+    ("en", "one of 5 days of 2005"),
+    ("es", "uno de los últimos 3 días de junio de 2026"),
+    ("pt", "um dos últimos 3 dias de junho de 2026"),
+    ("nl", "een van de laatste 3 dagen van juni 2026"),
+])
+def test_a_length_in_the_group_is_no_event(lang, text, anchor):
+    assert extract_timespan(text, lang, anchor) is None
+    assert extract_event(text, lang, anchor) is None
+
+
+@at_each_hour
+@pytest.mark.parametrize("lang, text", [
+    ("en", "one of the rooms is booked on 7 june 2005 for 3 days"),
+    ("pt", "um dos quartos está reservado a 7 de junho de 2005 por 3 dias"),
+    ("es", "una de las salas se alquila el 7 de junio de 2005 durante 3 días"),
+])
+def test_a_length_outside_the_group_is_the_length_of_the_event(lang, text, anchor):
+    event = extract_event(text, lang, anchor)
+    assert event.span.start_datetime == datetime(2005, 6, 7)
+    assert event.duration == timedelta(days=3)
+
+
+@pytest.mark.parametrize("lang, text, start, days", [
+    ("en", "one of the rooms is booked for 3 days from friday", datetime(2026, 6, 5), 3),
+    ("en", "two of us stay 3 days from friday", datetime(2026, 6, 5), 3),
+    ("pt", "um dos quartos fica reservado por 3 dias a partir de sexta", datetime(2026, 6, 5), 3),
+    ("es", "uno de los días más calurosos, el 21 de julio", datetime(2026, 7, 21), 1),
+])
+def test_an_event_of_a_refused_text_is_kept(lang, text, start, days):
+    event = extract_event(text, lang, datetime(2026, 6, 1, 9))
+    assert event.span.start_datetime == start
+    assert event.duration == timedelta(days=days)
 
 
 @at_each_hour
@@ -354,9 +399,6 @@ def test_a_plural_day_joins_no_clock_to_another_date(anchor):
 
 @at_each_hour
 @pytest.mark.parametrize("lang, text", [
-    # beside the date
-    ("en", "In 2005 two of them left"),
-    ("es", "En 2005, seis de cada diez mexicanos están casados"),
     # in the form of a day: digits, or an ordinal
     ("pt", "em 2005 a cidade tinha 5 de suas escolas"),
     ("en", "the first of my books came out in 2005"),

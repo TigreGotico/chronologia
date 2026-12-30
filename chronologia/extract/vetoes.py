@@ -252,8 +252,7 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             # false-refuse a sentence that has nothing to do with a scoped
             # ordinal. Only the direct-abutment check above applies here.
             continue
-        if dated_year and _is_a_count(tokens, consumed, i, j, text,
-                                      engine.spec):
+        if dated_year and _is_a_count(tokens, i, j, text, engine.spec):
             continue
         cs = tokens[i].char_start
         ce = None
@@ -306,71 +305,33 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
     return False
 
 
-def _is_a_count(tokens, consumed, i, j, text, spec) -> bool:
+def _is_a_count(tokens, i, j, text, spec) -> bool:
     """Whether the number ``i`` and its "of" ``j`` count something and lose no
     day of a date with a written year.  A plural "of the" says so ("in 2005 one
-    of the schools closed").  Without it, the number must not stand beside the
-    date ("5 of septemer 2005") and must not be written as a day."""
+    of the schools closed").  Without it, the number must not be written as a
+    day ("5 of septemer 2005")."""
     if _is_ordinal_surface(tokens[i]) or j + 1 == len(tokens):
         return False
     return (tokens[j].text in spec.of_the_plurals
             or tokens[j + 1].text in spec.connectors.get("article", ())
-            or not (_stands_beside(tokens, consumed, i, j, spec)
-                    or _is_written_as_day(tokens, i, j, text, spec)))
+            or not _is_written_as_day(tokens, i, j, text, spec))
 
 
 def _is_written_as_day(tokens, i, j, text, spec) -> bool:
-    """Whether the number ``i`` with its "of" ``j`` is a day of the month in its
-    form alone: an ordinal, a number before a month or "every" and a unit ("the
-    32 of every month"), or a number of at most 31 in digits, before a unit
-    ("cinco del mes"), behind a word for the day ("dia cinco de") or, from 2
-    up, behind an article ("el cinco de")."""
-    follow = [t.text for t in tokens[j + 1:j + 3]]
-    of_unit = any(word in spec.units or word in spec.singular_units
-                  for word in follow)
-    if (tokens[i].ordinal or any(word in spec.months for word in follow)
-            or of_unit and follow[0] in spec.connectors.get("every", ())):
+    """Whether the number ``i`` with its "of" ``j`` has the form of a day: an
+    ordinal, a number before a month, or a number of at most 31 in digits,
+    behind a word for the day ("dia cinco de") or, from 2 up, behind an article
+    ("el cinco de")."""
+    if (tokens[i].ordinal
+            or any(t.text in spec.months for t in tokens[j + 1:j + 3])):
         return True
     if not 1 <= tokens[i].value <= 31:
         return False
-    if of_unit or text[tokens[i].char_start].isdigit():
-        return True
     before = tokens[i - 1].text if i else ""
-    return (before in spec.units or before in spec.singular_units
+    return (text[tokens[i].char_start].isdigit()
+            or before in spec.units or before in spec.singular_units
             or tokens[i].value > 1
             and before in spec.connectors.get("article", ()))
-
-
-def _stands_beside(tokens, consumed, i, j, spec) -> bool:
-    """Whether only small words and date words part the number and the date.
-    Two other words may follow the "of": a misspelt month, and a preposition
-    that the locale does not list (eo "5 de septemro en 2005")."""
-    small = {w for key in ("of", "article", "in", "on", "at", "during",
-                           "year_word", "oclock")
-             for w in spec.connectors.get(key, ())}
-
-    def past_small_words(k, step):
-        while (0 <= k < len(tokens) and tokens[k].index not in consumed
-               and (tokens[k].text in small
-                    or _is_date_word(tokens[k].text, spec))):
-            k += step
-        return k
-
-    before = past_small_words(i - 1, -1)
-    if before >= 0 and tokens[before].index in consumed:
-        return True
-    after = past_small_words(j + 1, 1)
-    for _ in range(2):
-        if after < len(tokens) and tokens[after].index not in consumed:
-            after = past_small_words(after + 1, 1)
-    return after < len(tokens) and tokens[after].index in consumed
-
-
-def _is_date_word(word, spec) -> bool:
-    """Whether ``word`` is a word of the calendar or the clock."""
-    return any(word in words for words in (
-        spec.months, spec.weekdays, spec.seasons, spec.units,
-        spec.singular_units, spec.meridiems, spec.dayparts))
 
 
 def _trailing_scope_veto(tokens, consumed, spec):
