@@ -354,6 +354,11 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
         "article? ordlast half of? article? year_word GYEAR?",
         "article? NUM half of? GYEAR? year_word",
         "article? ordlast half of? GYEAR? year_word",
+        # "the first half of last year", es "del año pasado"
+        "article? NUM half of? article? REL_MARKER year_word",
+        "article? ordlast half of? article? REL_MARKER year_word",
+        "article? NUM half of? article? year_word REL_MARKER",
+        "article? ordlast half of? article? year_word REL_MARKER",
         "article? NUM half of? REL_MARKER? article? SCOPE_UNIT",
         "article? NUM half of? MONTH of? YEAR? ERA?",
         "article? ordlast half of? MONTH of? YEAR? ERA?",

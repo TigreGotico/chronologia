@@ -60,6 +60,7 @@ def test_the_start_is_in_the_same_half_of_the_day(lang, text, start, end, rest, 
     ("en", "from 10 am to 2 pm on friday", _june(5, 10), _june(5, 14, 1)),
     ("en", "from 7 to 9 am on friday", _june(5, 7), _june(5, 9, 1)),
     ("en", "from 12 to 2 pm on friday", _june(5, 12), _june(5, 14, 1)),
+    ("en", "between 6 and 7 p.m. tomorrow", _june(2, 18), _june(2, 19, 1)),
     # "mañana" is the day here, not the morning
     ("es", "de 7 a 9 mañana por la tarde", _june(2, 19), _june(2, 21, 1)),
     ("es", "de 7 a 9 de la mañana del viernes", _june(5, 7), _june(5, 9, 1)),
@@ -75,8 +76,6 @@ def _open(issue, *row):
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
-    # behind "between", "p.m." is the two words "p" and "m"
-    _open(2156, "en", "between 6 and 7 p.m. tomorrow", _june(2, 18), _june(2, 19, 1)),
     _open(2156, "en", "from 11 to 1 am on saturday", _june(6, 23), _june(7, 1, 1)),
 ])
 def test_a_shared_half_that_is_not_read(lang, text, start, end):

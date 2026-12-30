@@ -40,7 +40,10 @@ from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
+                                          _postposition_at,
                                           _clause_goes_on, _closes_clause,
+                                          _period_stays_apart,
+                                          _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
                                           reads_spoken_hours,
@@ -56,7 +59,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
-                                          _reason_flag, extract_timespan)
+                                          _reason_flag, _SEPARATOR_KEYS,
+                                          _separators, extract_timespan)
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
@@ -855,7 +859,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 j = scaled[1]
                 while j < n and tokens[j].text in filler:
                     j += 1
-            elif tokens[j].is_number and tokens[j].value is not None:
+            elif (tokens[j].is_number and tokens[j].value is not None
+                  and not (j + 1 < n and tokens[j + 1].text in year_forms
+                           and _written_year(_unit_of(tokens[j + 1]),
+                                             tokens[j], tokens[j + 1]))):
                 try:
                     count *= float(tokens[j].value)
                     j += 1
@@ -1114,9 +1121,11 @@ def extract_timespans(
     require_text(text, "extract_timespans")
     lang = resolve_tag(lang)
     token = _refused.set(frozenset(refuse))
+    apart = _period_stays_apart.set(True)
     try:
         return _timespans(text, lang, anchor, scale, frozenset(refuse))
     finally:
+        _period_stays_apart.reset(apart)
         _refused.reset(token)
 
 
@@ -1191,11 +1200,15 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
-    clusters, days_with_clock = _join_days_apart(
-        _cluster_resolved(resolved, tokens, engine.spec, text, moved),
-        tokens, text, engine, anchor,
-        lambda start, end: extract_timespan(text[start:end], lang, anchor,
-                                            scale=scale, refuse=refuse))
+    def read_span(start, end):
+        return extract_timespan(text[start:end], lang, anchor, scale=scale,
+                                refuse=refuse)
+
+    clusters, joined_spans = _join_evenings_apart(
+        *_join_days_apart(
+            _cluster_resolved(resolved, tokens, engine.spec, text, moved),
+            tokens, text, engine, anchor, read_span),
+        tokens, engine.spec, read_span)
 
     cues = set().union(*_holiday_cues(engine.spec)[:2])
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
@@ -1217,8 +1230,8 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             # the preposition makes the holiday a date: fr "à noël deux jours avant à midi"
             start_char = tokens[lo_tok - 1].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
-        if ci in days_with_clock:
-            out.append(((lo_tok, hi_tok), days_with_clock[ci], conf))
+        if ci in joined_spans:
+            out.append(((lo_tok, hi_tok), joined_spans[ci], conf))
             continue
         if ci + 1 < len(clusters):
             nxt_lo = min(m.span[0] for m, _ in clusters[ci + 1])
@@ -1248,6 +1261,17 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             continue
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
         slice_text = text[start_char:end_char]
+        behind = tokens[hi_tok] if hi_tok < len(tokens) else None
+        words = _postposition_at(tokens, hi_tok, engine.spec)
+        if words:  # tr "saat 9'da bu akşam hariç" names no evening of the clock
+            slice_text = text[start_char:tokens[hi_tok + words - 1].char_end]
+        elif (behind and engine.spec.rel_markers.get(behind.text, 0) < 0
+                and not behind.break_before and behind.char_end is not None
+                and max(cluster, key=lambda c: c[0].span)[0].construction
+                == "daypart_ref"):
+            # "last" behind a night gives it a day of its own: ro "la ora 7
+            # vineri noaptea trecută"
+            slice_text = text[start_char:behind.char_end]
         goes_on = _clause_goes_on.set(
             not _closes_clause(tokens, hi_tok, engine.spec))
         try:
@@ -1279,7 +1303,8 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # A "from A to B" / "between A and B" pair of mentions is one range span: collapse adjacent mentions
     # the single-span range detector accepts ("monday and wednesday" stays two).
-    out = _merge_ranges(out, tokens, text, engine, anchor)
+    out = _merge_ranges(out, tokens, text, engine, anchor,
+                        joined_spans.values())
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
@@ -1333,12 +1358,15 @@ def _excluded_start(text, tokens, lo, extent, engine, anchor):
                 if t.char_start is not None and t.char_start >= got[2][0])
 
 
-def _merge_ranges(out, tokens, text, engine, anchor):
+def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
     """Collapse each adjacent mention pair the single-span range detector reads as one
     "from A to B" / "between A and B" span into a single range mention.
 
     A slice the range detector rejects (an "and"/"or" list) leaves both mentions.
     A merged pair consumes both ends, so a range never chains into a third mention.
+    ``joined_spans`` are the spans of clocks that already have their day or their
+    evening, and a range opens there: fr "à 8 heures au cinéma ce soir et à 9
+    heures demain" is no range from 08:00 to 09:00.
     """
     if not out:
         return out
@@ -1375,7 +1403,7 @@ def _merge_ranges(out, tokens, text, engine, anchor):
         # the day before it ("tomorrow i have a meeting from 6 to 8 pm")
         if i + 1 < len(out) and out[i][0] not in clocks \
                 and not clocks.get(out[i + 1][0]):
-            (a_lo, a_hi), _, a_conf = out[i]
+            (a_lo, a_hi), a_span, a_conf = out[i]
             (b_lo, b_hi), _, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
             cs = tokens[lead_lo].char_start
@@ -1390,16 +1418,23 @@ def _merge_ranges(out, tokens, text, engine, anchor):
                 since_lo = _since_marker_before(a_lo, tokens, spec)
                 since_cs = None if since_lo is None \
                     else tokens[since_lo].char_start
-                got = _extract_range(
-                    text, _slice(cs if since_cs is None else since_cs, ce),
-                    engine, anchor)
+                more_words = _more_words_behind.set(
+                    b_hi < len(tokens) and not tokens[b_hi].break_before
+                    and tokens[b_hi].text not in spec.connectors.get("and", ()))
+                try:
+                    got = _extract_range(
+                        text, _slice(cs if since_cs is None else since_cs, ce),
+                        engine, anchor)
+                finally:
+                    _more_words_behind.reset(more_words)
                 if got is not None and since_cs is not None:
                     part = text[since_cs:ce]
                     back = _extract_directional_range(
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
-                if got is not None:
+                if got is not None and (a_span not in joined_spans
+                                        or got[0].start == a_span.start):
                     conf = min(a_conf, b_conf)
                     # "on friday | the shop is open | from 9 am to 6 pm"
                     day_cs = (tokens[merged[-1][0][0]].char_start
@@ -1872,6 +1907,61 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
     return joined, spans
 
 
+def _join_evenings_apart(clusters, spans, tokens, spec, read_span):
+    """Join each clock with the part of the day further on in its clause, as the
+    single-span composer does: "at 8 | in the cinema | tonight".  A part of the
+    day that has a clock of its own holds it in its cluster, and does not join.
+
+    ``clusters`` and ``spans`` are those of :func:`_join_days_apart`.
+    """
+    joined, joined_spans, n = [], {}, 0
+    while n < len(clusters):
+        cluster = clusters[n]
+        if n in spans:
+            joined_spans[len(joined)] = spans[n]
+        elif n + 1 < len(clusters) and [_cluster_role(m.construction)
+                                        for m, _r in cluster] == ["clock"]:
+            got = _read_evening_of(cluster[0], clusters[n + 1], tokens, spec,
+                                   max((m.span[1] for m, _r in clusters[n - 1]),
+                                       default=0) if n else 0,
+                                   min(m.span[0] for m, _r in clusters[n + 2])
+                                   if n + 2 < len(clusters) else len(tokens),
+                                   read_span)
+            if got is not None:
+                joined_spans[len(joined)] = got
+                cluster = cluster + clusters[n + 1]
+                n += 1
+        joined.append(cluster)
+        n += 1
+    return joined, joined_spans
+
+
+def _read_evening_of(clock, evening, tokens, spec, start, end, read_span):
+    """The span of the match ``clock`` in the part of the day that the cluster
+    ``evening`` names, or ``None`` when their clause does not say so.  The clause
+    lies in ``tokens[start:end]``."""
+    roles = {_cluster_role(m.construction) for m, _r in evening}
+    if "daypart" not in roles or "clock" in roles:
+        return None
+    last = max(m.span[1] for m, _r in evening)
+    stops = _separators(spec, _SEPARATOR_KEYS)
+    # the words behind the evening can exclude it, or name the zone
+    end = next((i for i in range(last, end)
+                if tokens[i].break_before or tokens[i].text in stops), end)
+    start_char, end_char = tokens[start].char_start, tokens[end - 1].char_end
+    if start_char is None or end_char is None:
+        return None
+    got = read_span(start_char, end_char)
+    said = {t.raw for m, _r in evening for t in m.slots.values()}
+    value = clock[1].value
+    if (got is None or not said.isdisjoint(got.remainder.lower().split())
+            or got.span.end - got.span.start != value.end - value.start):
+        return None
+    moved = (got.span.start.replace(tzinfo=None)
+             - value.start.replace(tzinfo=None))
+    return None if moved % timedelta(hours=12) else got.span
+
+
 # --------------------------------------------------------------------------
 # Natural-language recurrence -> RFC 5545.
 # --------------------------------------------------------------------------
@@ -1926,8 +2016,80 @@ def _read_recurrence(text, lang, anchor):
     require_text(text, "extract_recurrence")
     lang = resolve_tag(lang)
     ctx = _recur_ctx(text, lang, anchor)
-    tokens = ctx.tokens
+    got = (_read_rule_in_a_month(ctx, text, lang, anchor)
+           or _read_rule(ctx, text, lang, anchor))
+    return got if got is None or got is _NEVER_OCCURS else got[:3]
 
+
+def _month_phrase(ctx, k):
+    """The index of the word that opens the phrase of the month at ``k``: "in june", it
+    "a giugno", "in the month of june", fr "au mois de juin".  ``None`` for a month with
+    no such word."""
+    t = ctx.tokens
+    opens = ctx.in_words | ctx.of_words
+    noun = k
+    while noun and t[noun - 1].text in ctx.of_words:
+        noun -= 1
+    if noun and ctx.units.get(t[noun - 1].text) == "month":
+        lo = noun - 1
+        while lo and t[lo - 1].text in opens | ctx.articles:
+            lo -= 1
+        return lo if lo < noun - 1 else None
+    month_in = ctx.spec.connectors.get("month_in", ())
+    return k - 1 if k and (t[k - 1].text in opens or t[k - 1].text in month_in) else None
+
+
+def _read_rule_in_a_month(ctx, text, lang, anchor):
+    """The rule of days in one month of the year: "every monday in june at 7".
+
+    The rule is read from the text without the phrase of the month.  The phrase must
+    open the text or follow a word of the rule, with no other word behind it: "every day
+    in august street" and "study every day for the exam in june" name no month of the
+    rule.
+    """
+    t = ctx.tokens
+    months = [tok.index for tok in t if tok.text in ctx.months]
+    lo = _month_phrase(ctx, months[0]) if len(months) == 1 else None
+    if lo is None:
+        return None
+    month, begin = t[months[0]], t[lo].char_start
+    after = t[month.index + 1] if month.index + 1 < len(t) else None
+    if after is not None and after.is_number:
+        return None
+    # es "del 6 de enero", ca "al 5 de desembre" and "the 4th in july" are one day;
+    # es "a las 7 de agosto" and da "kl 7 i august" are an hour
+    if lo and t[lo - 1].is_number:
+        hour = lo > 1 and t[lo - 2].text in ctx.at_words - ctx.to_words
+        if t[lo - 1].ordinal or not hour and t[lo].text in ctx.of_words - ctx.in_words:
+            return None
+    rest = text[:begin] + text[month.char_end:].lstrip()
+    got = _read_rule(_recur_ctx(rest, lang, anchor), rest, lang, anchor)
+    if got is None or got is _NEVER_OCCURS:
+        return None
+    (rec, remainder), start, width, read = got
+    # RFC 5545 counts an interval from the first day, so "every other monday in june"
+    # would start on a day that the text does not tell
+    if (not isinstance(rec, Recurrence) or rec.freq not in ("DAILY", "WEEKLY")
+            or rec.interval > 1 or rec.until or rec.count or start is not None):
+        return None
+    closed = after is None or after.break_before
+    joined = after is not None and after.char_start - len(text) + len(rest) in read
+    if lo == 0:
+        beside = joined
+    else:
+        # not "a partir de junio todos los días", and not "i run every day. in june, i rest"
+        beside = t[lo - 1].char_start in read and (
+            joined or closed and not t[lo].break_before)
+    if not beside:
+        return None
+    return RecurrenceResult(replace(rec, bymonth=(ctx.months[month.text],)),
+                            remainder), None, width
+
+
+def _read_rule(ctx, text, lang, anchor):
+    """:func:`_read_recurrence` with no month of the rule, and the start of each word that
+    the rule reads."""
+    tokens = ctx.tokens
 
     # first match wins; the order of ``_FINDERS`` is load-bearing -- see the
     # constraints recorded where it is defined.
@@ -2035,7 +2197,8 @@ def _read_recurrence(text, lang, anchor):
             from chronologia.extract.pipeline import render_remainder
             remainder = render_remainder(text, [t for t in tokens
                                                 if t.index not in consumed])
-            return RecurrenceResult(rec, remainder), start, width
+            read = {tokens[k].char_start for k in consumed}
+            return RecurrenceResult(rec, remainder), start, width, read
     return None
 
 
@@ -2433,7 +2596,12 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         hour, minute = left
         end = right[0]
         # "7 in the morning to 9 in the evening": each end has its own part of the day
-        own = hour > 12 or tokens[k - 1].text in day_parts
+        # ("every friday morning from 6:30 to 8 pm" too)
+        before = tokens[i - 1].text if i else ""
+        # "am" beside "a.m." in the locale can be a usual word: "i am from 6 to 8 pm"
+        own = hour > 12 or tokens[k - 1].text in day_parts or (
+            spec.meridiems.get(before) == 0 and before not in spec.named_days
+            and ".".join(before) + "." not in spec.meridiems)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
@@ -2619,10 +2787,10 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
     tokens = ctx.tokens
     n = len(tokens)
     matches = sorted(
-        (m for m in engine.matcher.match(tokens)
+        (m for m in engine.matcher.match(
+            tokens, lambda m: _minute_noun_veto(tokens, m, ctx.spec))
          if m.construction in ("clock_time", "military_time")
          and not any(i in consumed or i in unsure for i in range(*m.span))
-         and not _minute_noun_veto(tokens, m, ctx.spec)
          and not _counts_no_hour(ctx, *m.span)
          # ru "каждую неделю по 2 дня" is two days each week
          and not _bare_part_of_day_veto(tokens, m, ctx.spec, False)),
@@ -2641,7 +2809,8 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
             if tokens[end - 1].text not in dayparts or any(
                     k in consumed or tokens[k].break_before
                     # "at 9 before the morning meeting"
-                    or tokens[k].text in ctx.before_words for k in range(hi, end)):
+                    or tokens[k].text in ctx.before_words for k in range(hi, end)) \
+                    or _postposition_at(tokens, end, ctx.spec):
                 continue
             # "at 7 night shift": the part of the day belongs to the next word
             if (end == hi + 1 and end < n and end not in consumed
@@ -3240,7 +3409,11 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                     continue
 
                 right_text = " ".join(t.raw for t in right)
-                got = extract_timespan(right_text, lang, anchor=anchor)
+                token = _period_stays_apart.set(True)
+                try:
+                    got = extract_timespan(right_text, lang, anchor=anchor)
+                finally:
+                    _period_stays_apart.reset(token)
                 # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
                 if got is None or got.span.start == anchor:
                     continue

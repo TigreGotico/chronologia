@@ -109,6 +109,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `dmy` (default true) | a numeric date is day, month, year |
 | `prefer_future` (default true) | a date with no year takes the next occurrence |
 | `week_start`, `weekend_start`, `hemisphere` | these hold a value, not a flag: the first day of the week (`monday`), the first day of the weekend as a weekday index with Monday as 0 (5), and `south` for the southern hemisphere that names the seasons |
+| `evening_apart` | the words for "except" and "instead of" stand behind their noun and no list holds them all, so an evening behind a clock does not join it (Korean `9시에 오늘 저녁 빼고`) |
 | `bare_half_to`, `bare_quarter_to`, `bare_half_past`, `bare_quarter_past` | a fraction with no direction word counts toward the hour ("halb neun" is 08:30) or past it ("half nine" is 09:30) |
 | `toward_hour_12h` | a fraction that counts toward the first hour names twelve, not zero: "pol enih" is 12:30 |
 | `since_directional` | "since A until B" starts at the most recent past A, as English "since monday until friday" does. Other languages read it as a forward range |

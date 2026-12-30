@@ -226,7 +226,6 @@ def test_weekday_range_before_a_clock(lang, text):
     assert (result.recurrence.byday, result.recurrence.byhour) == (WEEKDAYS, (9,))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1321")
 def test_de_month_after_a_clock_range_limits_the_rule():
     result = extract_recurrence("jeden Montag von 9 bis 17 Uhr im Dezember", "de", ANCHOR)
     assert result is not None
@@ -440,8 +439,8 @@ def test_half_without_a_clock_stays_no_clock(lang, text):
     assert extract_timespan(text, lang, A_2017) is None
 
 
-# 1336: ordinal year in ru and uk. (lang, text, year)
-ORDINAL_YEARS = rows(1336, [
+# ordinal year in ru and uk. (lang, text, year)
+ORDINAL_YEARS = [
     ("ru", "в две тысячи втором году", 2002),
     ("ru", "в две тысячи двадцать пятом году", 2025),
     ("ru", "в тысяча девятьсот девяносто пятом году", 1995),
@@ -451,7 +450,7 @@ ORDINAL_YEARS = rows(1336, [
     ("uk", "у дві тисячі двадцять п'ятому році", 2025),
     ("uk", "тисяча дев'ятсот дев'яносто четвертий рік", 1994),
     ("uk", "у тисяча дев'ятсот сорок п'ятому році", 1945),
-])
+]
 
 
 @pytest.mark.parametrize("lang,text,year", ORDINAL_YEARS)

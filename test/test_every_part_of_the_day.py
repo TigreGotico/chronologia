@@ -202,6 +202,108 @@ def test_the_small_hours_of_a_catalan_night():
     assert rule("cada nit a les 2", "ca") == ("FREQ=DAILY;BYHOUR=2", "")
 
 
+MONTH_BEHIND_A_PART = [
+    ("en", "every morning in june at 7", 7),
+    ("en", "every evening in june at 7", 19),
+    ("en", "every night in june at 10", 22),
+    ("de", "jeden Morgen im Juni um 7 Uhr", 7),
+    ("de", "jeden Abend im Juni um 7 Uhr", 19),
+    ("fr", "tous les matins en juin à 7h", 7),
+    ("fr", "tous les soirs en juin à 7h", 19),
+    ("es", "todas las mañanas en junio a las 7", 7),
+    ("es", "todas las noches en junio a las 10", 22),
+    ("pt", "todas as manhãs em junho às 7", 7),
+    ("pt", "todas as noites em junho às 10", 22),
+    ("it", "ogni mattina a giugno alle 7", 7),
+    ("it", "ogni sera a giugno alle 7", 19),
+    ("nl", "elke ochtend in juni om 7 uur", 7),
+    ("nl", "elke avond in juni om 7 uur", 19),
+    ("gl", "todas as mañás en xuño ás 7", 7),
+    ("gl", "todas as noites en xuño ás 10", 22),
+]
+
+
+@pytest.mark.parametrize("lang, text, hour", MONTH_BEHIND_A_PART)
+def test_a_part_of_every_day_in_a_month(lang, text, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;BYMONTH=6;BYHOUR={hour}", "")
+
+
+@pytest.mark.xfail(strict=True, reason="#2443: a period between the part of the day and "
+                                       "its clock is not read")
+@pytest.mark.parametrize("text, until", [
+    ("every morning until july at 7", "20170701"),
+    ("every morning until december at 7", "20171201"),
+    ("every morning from july to august at 7", "20170901"),
+])
+def test_a_part_of_every_day_up_to_a_month(text, until):
+    assert rule(text, "en") == (f"FREQ=DAILY;UNTIL={until}T000000;BYHOUR=7", "")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("every june at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=7", "")),
+    ("every year in june at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=7", "")),
+    ("every june 5 at 7", ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=5;BYHOUR=7", "")),
+    ("every year on june 5 in the morning",
+     ("FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=5", "in the morning")),
+    ("every first monday in june", ("FREQ=MONTHLY;BYDAY=1MO", "in june")),
+])
+def test_a_yearly_date_stays(text, expected):
+    assert rule(text, "en") == expected
+
+
+@pytest.mark.parametrize("now", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, month, day, hour", [
+    ("en", "every morning in march at 7", 3, 1, 7),
+    ("en", "wake me up every morning in august at 6", 8, 1, 6),
+    ("en", "every evening in december at 7", 12, 1, 19),
+    # "morgen", "mañana" and "mañá" also mean tomorrow
+    ("de", "jeden Morgen im März um 7 Uhr", 3, 1, 7),
+    ("de", "weck mich jeden Morgen im August um 6 Uhr", 8, 1, 6),
+    ("nl", "elke morgen in maart om 7 uur", 3, 1, 7),
+    ("es", "cada mañana de agosto a las 7", 8, 1, 7),
+    ("gl", "cada mañá en decembro ás 7", 12, 1, 7),
+    ("no", "hver morgen i mars kl. 7", 3, 1, 7),
+    # the date names its day
+    ("de", "jeden Abend am 24. Dezember um 18 Uhr", 12, 24, 18),
+    ("es", "cada mañana del 6 de enero a las 8", 1, 6, 8),
+])
+def test_the_event_lies_in_the_month(lang, text, month, day, hour, now):
+    start = extract_event(text, lang, datetime(2026, 6, 1, now)).span.start.datetime()
+    assert start == datetime(2026 + (month < 6), month, day, hour)
+
+
+@pytest.mark.parametrize("lang, text, month, day", [
+    ("en", "every night of december 31", 12, 31),
+    ("en", "every evening of the 4th of july", 7, 4),
+    ("en", "every morning of june 5", 6, 5),
+    ("de", "jeden Abend am 24. Dezember", 12, 24),
+    ("fr", "chaque soir du 24 décembre", 12, 24),
+    ("es", "cada noche del 31 de diciembre", 12, 31),
+    ("pt", "todas as noites de 24 de dezembro", 12, 24),
+    ("it", "ogni sera del 24 dicembre", 12, 24),
+    ("nl", "elke avond op 5 december", 12, 5),
+    ("gl", "todas as noites do 24 de decembro", 12, 24),
+])
+def test_a_part_of_one_day_is_yearly(lang, text, month, day):
+    assert rule(text, lang) == (f"FREQ=YEARLY;BYMONTH={month};BYMONTHDAY={day}", "")
+
+
+@pytest.mark.xfail(strict=True, reason="#2458: a month with no clock beside the part of "
+                                       "the day is read as the first day of that month")
+@pytest.mark.parametrize("lang, text", [
+    ("en", "every morning in march"),
+    ("de", "jeden Morgen im März"),
+    ("fr", "tous les soirs en mars"),
+    ("es", "cada mañana en marzo"),
+    ("pt", "todas as noites em março"),
+    ("it", "ogni sera a marzo"),
+    ("nl", "elke morgen in maart"),
+    ("gl", "cada mañá en marzo"),
+])
+def test_a_part_of_every_day_in_a_month_with_no_clock(lang, text):
+    assert rule(text, lang) is None
+
+
 def test_the_event_starts_at_the_hour():
     start = extract_event("yoga every evening at 8", "en", ANCHOR).span.start
     assert (start.month, start.day, start.hour) == (6, 27, 20)
@@ -473,15 +575,9 @@ def test_a_clock_before_a_second_number(text, lang, expected, rest):
 @pytest.mark.parametrize("text, lang, event, hour", [
     # nobody says "evening" for the hours from 4 to 11
     ("every evening from 4 to 10", "en", 4, 16),
-    ("every evening from 6 to 6", "en", 6, 18),
-    ("every evening from 8 to 21:00", "en", 8, 20),
-    ("every evening from 10 to 2", "en", 10, 22),
-    ("every evening from 10 to 6", "en", 10, 22),
-    ("every evening from 11 to 1", "en", 11, 23),
     ("tous les soirs entre 7 et 9", "fr", 7, 19),
     # nor "night" for the hours from 6 to 11
     ("every night from 6 to 8", "en", 6, 18),
-    ("every night from 11:30 to 5:30", "en", 11, 23),
     ("todas las noches de 7 a 9", "es", 7, 19),
     ("todas las noches de las 11 a las 6", "es", 11, 23),
     ("todas as noites das 11 às 6", "pt-PT", 11, 23),
@@ -503,6 +599,21 @@ def test_the_hours_that_leave_the_event(text, lang, event, hour):
     assert extract_timespan(text, lang, ANCHOR).span.start.hour == event
     assert f"BYHOUR={hour}" in rule(text, lang)[0].split(";")
     assert extract_event(text, lang, ANCHOR).span.start.hour == hour
+
+
+@pytest.mark.parametrize("text, hour, end", [
+    ("every evening from 6 to 6", 18, (6, 1)),
+    ("every evening from 8 to 21:00", 20, (21, 1)),
+    ("every evening from 10 to 2", 22, (2, 1)),
+    ("every evening from 10 to 6", 22, (6, 1)),
+    ("every evening from 11 to 1", 23, (1, 1)),
+    ("every night from 11:30 to 5:30", 23, (5, 31)),
+])
+def test_the_range_starts_with_its_rule(text, hour, end):
+    span = extract_timespan(text, "en", ANCHOR).span
+    assert (span.start.hour, (span.end.hour, span.end.minute)) == (hour, end)
+    assert timedelta(0) < span.end - span.start < timedelta(hours=13)
+    assert f"BYHOUR={hour}" in rule(text, "en")[0].split(";")
 
 
 @pytest.mark.parametrize("text, lang, hour", [

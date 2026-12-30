@@ -22,6 +22,7 @@ import unicodedata
 from contextvars import ContextVar
 from dataclasses import replace
 from fractions import Fraction
+from itertools import pairwise, takewhile
 from typing import List, Optional, Tuple
 
 from numtag import Kind
@@ -33,7 +34,8 @@ from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numfold_roman import fold_roman_numerals
 from chronologia.extract.numlayer import (LENGTH_LEADS, attach,
                                           follows_clock_word, locale_words)
-from chronologia.extract.tokenizer import VULGAR_FRACTION, Tokenizer
+from chronologia.extract.tokenizer import (VULGAR_FRACTION, _SENTENCE_END,
+                                             _gap_breaks_clause, Tokenizer)
 
 _WS = re.compile(r"\s+")
 
@@ -330,6 +332,14 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 if surface in night_phrases and not _beside_clock(
                         tokens, i, i + n, spec):
                     continue
+                if spec is not None and surface in spec.relative_phrases and (
+                        opens_clause(tokens, i, i + n)
+                        and not tokens[i].sentence_break_before
+                        or i + n < len(tokens)
+                        and not tokens[i + n].break_before
+                        and (tokens[i + n].text in spec.dayparts
+                             or tokens[i + n].text in spec.clock_landmarks)):
+                    continue
                 raw = " ".join(t.raw for t in run)
                 # the merged token spans the whole surface run: its extent runs
                 # from the first constituent's start to the last's end.
@@ -551,6 +561,54 @@ def _join_mixed_numbers(tokens: Tuple[Token, ...], text: str,
     return reindex(tuple(out)) if len(out) != len(tokens) else tokens
 
 
+_SPACED_DASHES = (" - ", " \u2013 ", " \u2014 ")
+
+
+def _join_dotted_meridiems(tokens: Tuple[Token, ...], text: str,
+                           spec: LangSpec) -> Tuple[Token, ...]:
+    """"p.m." as one word that owns its last dot, which then ends no sentence:
+    "at 6 p.m. tomorrow".  Before a capital letter the dot ends the sentence too,
+    except before the name of a day, a zone or a month with a number: "at 6 p.m.
+    Friday", "at 6 p.m. May 6", not "at 6 p.m. May I ...".  A day in front of the
+    first clock owns it, so the dot is an end too: "monday at 9 a.m. tuesday at 10
+    a.m.".  A range word, a spaced dash or a zone goes on: "friday from 9 a.m. to
+    5 p.m.".
+    """
+    dotted = tuple(s for s in spec.meridiems
+                   if " " in s and all(len(letter) == 1 for letter in s.split()))
+    tokens = merge_multiword(tokens, dotted, spec)
+    if not any(t.text in dotted for t in tokens):
+        return tokens
+    days = (spec.weekdays.keys() | spec.named_days.keys() | spec.months.keys()
+            | spec.holidays.keys() | spec.dayparts.keys()
+            | {word for word, kind in spec.units.items() if kind in ("day", "week")})
+    links = {words.split()[0] for key in ("to", "until")
+             for words in spec.connectors.get(key, ())}
+    out = list(tokens)
+    clause = 0
+    for i, (word, after) in enumerate(pairwise(out)):
+        # "9 a.m.-5 p.m." is one clause
+        if out[i].sentence_break_before and text[out[i].char_start - 1] not in "-\u2013\u2014":
+            clause = i
+        if word.text not in dotted or text[word.char_end:word.char_end + 1] != "." \
+                or after.cap and not (after.text in spec.weekdays
+                                      or after.text in spec.months
+                                      and i + 2 < len(out) and out[i + 2].is_number
+                                      or after.text in spec.clock_zones):
+            continue
+        lead = " ".join(t.text for t in takewhile(
+            lambda t: t.text not in dotted, out[clause:i]))
+        gap = text[word.char_end + 1:after.char_start]
+        if after.text not in links and after.text not in spec.clock_zones \
+                and gap not in _SPACED_DASHES \
+                and any(f" {day} " in f" {lead} " for day in days):
+            continue
+        out[i] = replace(out[i], char_end=word.char_end + 1)
+        out[i + 1] = replace(after, break_before=_gap_breaks_clause(gap),
+                             sentence_break_before=not _SENTENCE_END.isdisjoint(gap))
+    return tuple(out)
+
+
 def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """The pre-match stream *before* number folding: tokenize + normalise,
     with the number layer attached (:func:`~chronologia.extract.numlayer.attach`).
@@ -563,17 +621,112 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     """
     tokens = TemporalNormaliser(spec).normalise(
         Tokenizer(spec.tokenizer).tokenize(text))
+    # a range splits this stream, and its end lends "p.m." to its start
+    tokens = _join_dotted_meridiems(tokens, text, spec)
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
                                  text, spec)
     if any(t.text in spec.zone_words for t in tokens):
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
-    tokens = attach(tokens, text, spec.number_lang or spec.lang)
+    tokens = attach(_mark_counted_nouns(tokens, text, spec), text,
+                    spec.number_lang or spec.lang)
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
         tokens = _name_clockless_dayparts(tokens, text, spec)
     return _mark_dated_clocks(tokens, text, spec) if spec.dated_at else tokens
+
+
+#: the connectors that open a year ("in 2000", "since 2000")
+_YEAR_SIGNS = ("in", "during", "since", "until", "by", "before", "after")
+
+
+def _mark_counted_nouns(tokens: Tuple[Token, ...], text: str,
+                        spec: LangSpec) -> Tuple[Token, ...]:
+    """Mark a round hundred directly before a counted noun as a count: "a town
+    with 1000 people" (ruling 22).
+
+    A sign of a year before the number keeps the year: "in 2000 people left".
+    A range is a count as a whole, or years as a whole: "from 1000 to 2000
+    people", but "from 1990 to 2000 people left"."""
+    nouns = spec.counted_noun | spec.year_counted_noun | spec.counted_genitive
+    counts = set()
+    for i, noun in enumerate(tokens):
+        if noun.text not in nouns or noun.break_before:
+            continue
+        numbers = _joined_numbers(tokens, i, text, spec)
+        if (numbers and all(map(_is_round_year, (tokens[k] for k in numbers)))
+                and not _opens_a_year(tokens, numbers[0], len(numbers) > 1,
+                                      noun.text in spec.counted_genitive,
+                                      spec)):
+            counts.update(numbers)
+    return tuple(replace(t, count=True) if i in counts else t
+                 for i, t in enumerate(tokens)) if counts else tokens
+
+
+def _is_round_year(token: Token) -> bool:
+    return (token.raw.isdigit() and len(token.raw) == 4
+            and token.raw[0] != "0" and token.raw.endswith("00")
+            and not token.apostrophe)
+
+
+def _joined_numbers(tokens: Tuple[Token, ...], end: int, text: str,
+                    spec: LangSpec) -> List[int]:
+    """The number that ends before ``end``, and the number that a range word,
+    "and", "or", a slash or a dash joins to it."""
+    last = end - 1
+    if last < 0 or not tokens[last].is_number:
+        return []
+    if (last and tokens[last - 1].is_number
+            and text[tokens[last - 1].char_end:tokens[last].char_start].strip()
+            in ("/", "-", "\u2013", "\u2014")):
+        return [last - 1, last]
+    joints = spec.number_joins | spec.month_or | {
+        word for name in ("to", "until", "to_after_from", "and")
+        for word in spec.connectors.get(name, ())}
+    for first in range(last - 2, max(last - 5, -1), -1):
+        if (tokens[first].is_number
+                and " ".join(t.text for t in tokens[first + 1:last]) in joints
+                and not any(t.break_before for t in tokens[first + 1:last + 1])):
+            return [first, last]
+    return [last]
+
+
+def _opens_a_year(tokens: Tuple[Token, ...], at: int, ranged: bool,
+                  genitive: bool, spec: LangSpec) -> bool:
+    """Whether the words before the number ``at`` make it a year: a calendar
+    word ("the end of 2000"), or a preposition that opens a year.  A genitive
+    after the number shows the count, so there a preposition is no sign: ru "с
+    2000 рублей" is "from 2000 roubles".  The "from" of a range is none
+    either."""
+    words = spec.connectors
+    articles = words.get("article", ())
+    of = words.get("of", ())
+    lead: List[str] = []
+    while at and not tokens[at].break_before and len(lead) < 4:
+        at -= 1
+        lead.insert(0, tokens[at].text)
+    bare = lead[:-1] if lead and lead[-1] in articles else lead
+    head = bare[:-1] if bare and bare[-1] in of else bare
+    head = head[:-1] if head and head[-1] in articles else head
+    if head and _is_calendar_word(head[-1], spec):
+        return True
+    signs = set(spec.year_leads)
+    if not genitive:
+        openers = set(words.get("from", ()))
+        signs.update(*(words.get(name, ()) for name in _YEAR_SIGNS))
+        signs = signs - openers if ranged else signs | (openers - set(of))
+    # with and without the article and the "of": it "nel 2000", es "antes de 2000"
+    return any(" ".join(said[k:]) in signs
+               for said in (lead, bare, head) for k in range(len(said)))
+
+
+def _is_calendar_word(word: str, spec: LangSpec) -> bool:
+    return (word.isdigit() or word in spec.months or word in spec.seasons
+            or word in spec.units or word in spec.period_parts
+            or any(word in spec.connectors.get(name, ())
+                   for name in ("year_word", "half", "quarter_word", "eve",
+                                "ordlast")))
 
 
 #: whether a clockless daypart may be read: ``extract_event`` reads a text

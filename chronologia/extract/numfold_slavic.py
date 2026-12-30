@@ -1,12 +1,9 @@
 """Spelled-number folding pre-pass for Serbian.
 
-numtag reads the numbers of Bulgarian, Croatian, Czech, Polish, Russian,
-Slovak, Slovene and Ukrainian (:mod:`chronologia.extract.numlayer_slavic`).
+numtag reads the numbers of the other Slavic locales
+(:mod:`chronologia.extract.numlayer_slavic`).
 Serbian reads from this fold's own tables: a closed table of cardinals in
-both scripts and the declined day-of-month ordinal.  Belarusian
-(:mod:`chronologia.extract.numfold_be`) and Macedonian
-(:mod:`chronologia.extract.numfold_macedonian`) keep their own folds for the
-same reason.
+both scripts and the declined day-of-month ordinal.
 
 ``fold_sr`` is wired as the language ``hook`` in ``locale/sr/lang.json`` and is
 a pure ``tuple[Token] -> tuple[Token]``.

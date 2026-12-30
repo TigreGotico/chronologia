@@ -39,6 +39,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Optional, Union
 
 from chronologia.astrodate import DateSpan
@@ -182,6 +183,21 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
     return any(w.match.construction == "clock_time"
                and Counter(t.text for t in trace.tokens[slice(*w.match.span)])
                == length_words for w in trace.winners)
+
+
+def _is_week(text: str, lang: str, anchor: datetime) -> bool:
+    """Whether ``text`` names a week and nothing else: "next week", "in week
+    26", "of next week"."""
+    from chronologia.extract import _timespan_engine, extract_timespan
+
+    spec = _timespan_engine(lang).spec
+    links = {word for key in ("in", "of", "article")
+             for word in spec.connectors.get(key, ())}
+    # nl "van deze week" alone is "since this week"
+    got = extract_timespan(
+        " ".join(w for w in text.split() if w not in links), lang, anchor=anchor)
+    return (got is not None and not got.remainder
+            and got.span.end - got.span.start == timedelta(days=7))
 
 
 def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
@@ -344,16 +360,34 @@ def _read_event(text: str, lang: str, anchor: datetime,
             # cs "od 9 do 5 hodin odpoledne": "5 hodin" is the hour that the
             # range ends on, not five hours.  A length that the date reading
             # leaves in the text is said beside the range, and so is one whose
-            # date reading leaves hours over: nl "van 14 tot 16, 2 uur".
+            # date reading leaves hours over: nl "van 14 tot 16, 2 uur".  A
+            # week that only the text without the length reads is no hour: nl
+            # "maandagochtend volgende week van 9 tot 11 uur".
+            left_over = " ".join((rest_words - span_words).elements())
             last = whole.span.end - timedelta(minutes=1)
             is_end_hour = (
                 timedelta() < last - whole.span.start < timedelta(days=1)
                 and last.minute == 0
                 and length_words - words(whole.remainder)
-                and not rest_words - span_words
                 and not (got_dur.duration - timedelta(hours=last.hour))
-                % timedelta(hours=12))
-            if not for_marked and not length_words - span_words and (
+                % timedelta(hours=12)
+                and (not left_over or _is_week(left_over, lang, anchor)))
+            # "the alarm for ten minutes to six", not "for 10 minutes after six"
+            to_the_hour = {*spec.connectors.get("to", ()), *spec.clock_dirs} \
+                - {*spec.connectors.get("before", ()), *spec.connectors.get("after", ())}
+            length_marks = Counter({
+                word: len(all_words)
+                for surface in spec.connectors.get("recur_for", ())
+                for word in words(surface)})
+            is_clock = (
+                not length_words - span_words - length_marks
+                and whole.span.end - whole.span.start == timedelta(minutes=1)
+                and (rest is None or abs(rest.span.start - whole.span.start)
+                     == got_dur.duration)
+                and any(noun.text in spec.connectors.get("minute", ())
+                        and word.text in to_the_hour
+                        for noun, word in pairwise(engine.tokenize(remainder))))
+            if is_clock or not for_marked and not length_words - span_words and (
                     is_end_hour
                     or not (bare_offset and rest_words - span_words)
                     and (rest is None or rest.span.start != whole.span.start)
