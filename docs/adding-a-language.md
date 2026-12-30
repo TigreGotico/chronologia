@@ -273,6 +273,7 @@ First, the fraction words:
 | `clock_fraction_15.voc` | your word for the "quarter" fraction |
 | `clock_dir_past.voc` | the word meaning "past" (e.g. "half **past** nine") |
 | `clock_dir_to.voc` | the word meaning "to" / "before" (e.g. "quarter **to** ten") |
+| `marker_clock_minutes_first.voc` | a word of `clock_dir_to.voc` that never stands after the hour: Portuguese "dez **para** sete" is 06:50, and "sete **menos** dez" keeps the hour first |
 
 An order slot `CLOCKDIR` binds a word from either direction file. The slot `CLOCKTO` binds only a word from `clock_dir_to.voc`. Use `CLOCKTO` in an order that puts the minutes before the hour, such as Portuguese `MINUTE CLOCKTO article? HOUR` ("dez **para** as três", 14:50). With `CLOCKDIR` there, the past word also binds, and "três **e** dez" gets a second reading as 10:03.
 

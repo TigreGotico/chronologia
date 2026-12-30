@@ -2299,8 +2299,12 @@ class ConstructionMatcher:
             return slots["LANDMARK"].index > slots["CLOCKDIR"].index
         target = slots.get("LANDMARK") or slots.get("HOUR")
         count = slots.get("MINUTE") or slots.get("FRACTION")
-        if count is None or count.index > target.index:
+        if count is None:
             return False
+        if count.index > target.index:
+            # "dez para sete" is ten before seven, never ten less seven
+            return (slots["CLOCKDIR"].text
+                    in words.get("clock_minutes_first", ()))
         if "LANDMARK" not in slots and not any(
                 t.text in words.get("oclock", ())
                 for t in tokens[target.index + 1:end]):
