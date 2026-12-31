@@ -1691,6 +1691,13 @@ class ConstructionMatcher:
                         # "1st to 3rd period" is no minute to three
                         if "CLOCKDIR" in slots and tokens[_m].ordinal:
                             continue
+                        # pl "za pięć ósma rano" is five to eight, and "kup 2 3
+                        # rano" has no hour: a bare one is an ordinal there
+                        if _m == _h + 1 and (
+                                tokens[_m].ordinal and tokens[_m].spelled
+                                or start == _h and not tokens[_h].ordinal
+                                and self.spec.lead_hour_endings):
+                            continue
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour
                         # ("at 17 30 hours" is one clock: no clock word

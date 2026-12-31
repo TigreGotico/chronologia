@@ -33,6 +33,15 @@ def _bounds(span):
     ("alarm jutro na piątą nad ranem", 2, 5, 0, "alarm"),
     ("alarm jutro o czwartej nad ranem", 2, 4, 0, "alarm"),
     ("alarm jutro na za kwadrans czwartą nad ranem", 2, 3, 45, "alarm"),
+    ("alarm na czwartą trzydzieści nad ranem", 2, 4, 30, "alarm"),
+    ("alarm o piątej piętnaście nad ranem", 2, 5, 15, "alarm"),
+    ("alarm o 4 30 nad ranem", 2, 4, 30, "alarm"),
+    ("alarm na szóstą nad ranem", 2, 6, 0, "alarm"),
+    ("alarm na siódmą nad ranem", 2, 7, 0, "alarm"),
+    ("alarm na szóstą nad ranem w sobotę", 6, 6, 0, "alarm"),
+    ("alarm jutro siódma trzydzieści rano", 2, 7, 30, "alarm"),
+    ("alarm jutro o dwudziestej drugiej trzydzieści wieczorem", 2, 22, 30, "alarm"),
+    ("alarm jutro o 22 wieczorem", 2, 22, 0, "alarm"),
     ("alarm jutro o ósmej trzydzieści", 2, 8, 30, "alarm"),
     ("alarm w piątek o czternastej trzydzieści", 5, 14, 30, "alarm"),
     ("alarm jutro o siódmej dwadzieścia po południu", 2, 19, 20, "alarm"),
@@ -71,6 +80,7 @@ def test_a_clock_with_no_day_is_the_next_one(text, readings, rest):
 @pytest.mark.parametrize("text,rule", [
     ("codziennie na siódmą trzydzieści", "FREQ=DAILY;BYHOUR=7;BYMINUTE=30"),
     ("codziennie o siódmej trzydzieści", "FREQ=DAILY;BYHOUR=7;BYMINUTE=30"),
+    ("codziennie o czwartej trzydzieści nad ranem", "FREQ=DAILY;BYHOUR=4;BYMINUTE=30"),
     ("w każdy wtorek na ósmą rano", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=8")])
 def test_a_repeated_clock(text, rule, anchor):
     assert extract_recurrence(text, "pl", anchor).recurrence.to_string() == rule
@@ -122,6 +132,23 @@ def test_a_count_behind_the_hour_is_no_minute(text, day, hour, rest, anchor):
     assert (got.span.start.datetime(), got.remainder) == (datetime(2026, 6, day, hour), rest)
 
 
+@pytest.mark.parametrize("now,hour", [(9, 10), (14, 22)])
+def test_a_morning_phrase_in_the_next_clause(now, hour):
+    got = extract_timespan("o dziesiątej, nad ranem padało", "pl", datetime(2026, 6, 1, now))
+    assert (got.span.start.datetime(), got.remainder) == (
+        datetime(2026, 6, 1, hour), "nad ranem padało")
+
+
+@HOURS
+@pytest.mark.parametrize("text,hour,rest", [
+    # the order "five to eight" has no reading of its own yet, and 05:08 is wrong
+    ("alarm za pięć ósma rano", 8, "alarm za pięć"),
+    ("kup 2 3 rano", 3, "kup 2"), ("pokój 7 8 rano", 8, "pokój 7")])
+def test_the_number_before_the_hour_is_no_hour(text, hour, rest, anchor):
+    got = extract_timespan(text, "pl", anchor)
+    assert (got.span.start.datetime(), got.remainder) == (datetime(2026, 6, 2, hour), rest)
+
+
 @HOURS
 @pytest.mark.parametrize("text", [
     "odpowiedz na pierwszą i drugą wiadomość", "otwórz na drugą i trzecią stronę",
@@ -143,6 +170,7 @@ def test_a_number_behind_na_is_no_clock(text, anchor):
 
 
 @pytest.mark.parametrize("text", [
+    "wrócił piątego nad ranem", "z piątego na szóstego nad ranem",
     "o dwunastej trzydzieści siódmego maja", "urodziny o dwunastej trzydzieści siódmego maja",
     "po dziewiątej", "od dziewiątej"])
 def test_no_reading(text):
@@ -151,6 +179,8 @@ def test_no_reading(text):
 
 @HOURS
 @pytest.mark.parametrize("text,day", [
+    ("jutro za pięć ósma rano", 2), ("jutro nad ranem", 2),
+    ("we wtorek drugiego rano", 2), ("we wtorek drugiego nad ranem", 2),
     ("stolik jutro na cztery osoby", 2), ("jutro spotkanie na piątym", 2), ("jutro na piątą dwadzieścia osób", 2),
     ("na pierwszą środę miesiąca", 3), ("na pierwszą sobotę czerwca", 6), ("bilet na piątego czerwca", 5)])
 def test_the_day_stays_a_day(text, day, anchor):
@@ -191,3 +221,10 @@ def test_na_reads_as_o_beside_other_days(text, anchor):
 def test_an_ordinal_of_two_words(text, hour, anchor):
     got = extract_timespan(text, "pl", anchor)
     assert got.span.start.datetime() == datetime(2026, 6, 2, hour)
+
+
+@HOURS
+def test_an_english_ordinal_is_no_minute(anchor):
+    got = extract_timespan("tomorrow at eight thirtieth birthday party", "en", anchor)
+    assert (got.span.start.datetime(), got.remainder) == (
+        datetime(2026, 6, 2, 8), "thirtieth birthday party")
