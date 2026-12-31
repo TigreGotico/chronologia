@@ -298,6 +298,7 @@ def _read_event(text: str, lang: str, anchor: datetime,
                                              _read_recurrence)
     from chronologia.extract.resolver import is_night_from_midnight
     from chronologia.extract.timespan import second_event_start
+    from chronologia.extract.vetoes import year_beside_group
 
     recurrence: Optional[RecurrenceLike] = None
     remainder = text
@@ -349,6 +350,16 @@ def _read_event(text: str, lang: str, anchor: datetime,
                         and is_night_from_midnight(engine.spec, t.text)
                         for t in engine.tokenize(got_dur.remainder))):
             return None
+        # "one of the last 3 days of june 2026" is refused: a date that is read
+        # only because its year is written beside the group is no event
+        if whole is None and rest is not None:
+            token = year_beside_group.set(False)
+            try:
+                if extract_timespan(got_dur.remainder, lang, anchor=anchor,
+                                    jurisdiction=jurisdiction) is None:
+                    return None
+            finally:
+                year_beside_group.reset(token)
         if whole is not None:
             def words(phrase: str) -> Counter:
                 return Counter(t.text for t in engine.tokenize(phrase))

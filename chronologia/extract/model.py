@@ -804,6 +804,9 @@ class LangSpec:
     # Every form of the nouns for a day, a week, a month and a year (da "dagen"):
     # kept out of ``units``, where "den dagen" is a length, and of ``connectors``.
     day_or_longer: FrozenSet[str] = field(default_factory=frozenset)
+    # The one-word forms of "of the" before a plural (pt "dos"): kept out of
+    # ``connectors``, which other rules read as the set of function words.
+    of_the_plurals: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)
     # the forms that only a one counts: "at eight one injection"
