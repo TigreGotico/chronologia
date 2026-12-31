@@ -1,0 +1,125 @@
+"""Intersect the facts of one event: set arithmetic, with no language and no text."""
+from __future__ import annotations
+
+from datetime import time, timedelta
+from functools import reduce
+from typing import Iterator, List, Optional, Sequence, Tuple
+
+from chronologia.astrodate import AstroDate, DateSpan, civil_add
+from chronologia.extract.constraints.facts import (NO_SINGLE_DAY, DaySet, Fact,
+                                                   Kind, Solution)
+
+
+def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
+    """Every span that obeys all facts of ``group``, in time order.
+
+    ``anchor`` dates the repeating days only: a solution that has passed is a
+    solution, and the caller ranks.  The solutions of a group with no fixed day
+    run on for 11 years, so they come one at a time.  Facts that contradict each
+    other have none.
+    """
+    # the order of the text, whatever the order of the group
+    facts = sorted(group, key=lambda fact: (fact.match.span, fact.kind.value))
+    dated = [fact for fact in facts if fact.kind is Kind.DAY]
+    timed = [fact for fact in facts if fact.kind is not Kind.DAY]
+    if not facts:
+        return
+    readings = _times(timed)
+    if timed and not readings:
+        return
+    for day in _named_days([fact.days for fact in dated], anchor):
+        if not timed:
+            yield Solution(day, tuple(facts))
+        elif not _is_single_day(day):
+            yield Solution(day, tuple(dated),
+                           tuple((fact, NO_SINGLE_DAY) for fact in timed))
+        else:
+            for start, offset, width in readings:
+                first = civil_add(day.start, days=offset)
+                begin = AstroDate(first.year, first.month, first.day, start.hour,
+                                  start.minute, start.second, start.microsecond,
+                                  tzinfo=start.tzinfo)
+                yield Solution(DateSpan(begin, begin + width), tuple(facts))
+
+
+def _times(timed: List[Fact]) -> List[Tuple[time, int, timedelta]]:
+    """``(start, days after the named day, width)`` of each time that all clocks
+    and parts of the day allow."""
+    parts = [fact.part for fact in timed if fact.kind is Kind.PART]
+    clocks = [fact for fact in timed if fact.kind is Kind.CLOCK]
+    if not clocks:
+        return _shared_band(parts)
+    allowed = None
+    for clock in clocks:
+        said = clock.times[0].hour
+        readings = {(at, 0) for at in clock.times}
+        if parts:
+            readings = {(at, offset) for at in clock.times for offset in (0, 1)
+                        if all(part.hours.get(said) == (at.hour, offset)
+                               for part in parts)}
+        allowed = readings if allowed is None else allowed & readings
+    width = min(clock.resolution.value.end - clock.resolution.value.start
+                for clock in clocks)
+    return [(at, offset, width) for at, offset in sorted(
+        allowed, key=lambda reading: (reading[1], reading[0].hour, reading[0].minute))]
+
+
+def _shared_band(parts) -> List[Tuple[time, int, timedelta]]:
+    """The band that all parts of the day share, on one named day."""
+    if not parts:
+        return []
+    named = AstroDate(2000, 1, 1)
+    bands = []
+    for part in parts:
+        answer = part.answer
+        begin = answer.start.replace(year=2000, month=1, day=1 + part.offset, tzinfo=None)
+        bands.append(DateSpan(begin, begin + (answer.end - answer.start)))
+    band = reduce(lambda a, b: a and a.intersect(b), bands)
+    if band is None:
+        return []
+    return [(time(band.start.hour, band.start.minute),
+             band.start.toordinal() - named.toordinal(), band.end - band.start)]
+
+
+def _named_days(sets: List[DaySet], anchor) -> Iterator[DateSpan]:
+    """The spans that all ``sets`` hold; each day when there is no set."""
+    fixed = [days for days in sets if days.spans]
+    repeating = [days for days in sets if not days.spans]
+    if not fixed:
+        yield from reduce(_both, (days.candidates(anchor)
+                                  for days in repeating or [DaySet()]))
+        return
+    shared = list(fixed[0].spans)
+    for days in fixed[1:]:
+        shared = _overlaps(shared, days.spans)
+    # a repeating day is looked for from the fixed span, not from the anchor:
+    # "monday last week", "friday 5 may 2017"
+    found = {day for span in shared for day in reduce(
+        _both, (days.candidates(span.start) for days in repeating), iter([span]))}
+    yield from sorted(found, key=lambda day: (day.start, day.end))
+
+
+def _overlaps(some: Sequence[DateSpan], others: Sequence[DateSpan]) -> List[DateSpan]:
+    overlaps = (a.intersect(b) for a in some for b in others)
+    return [span for span in overlaps if span is not None]
+
+
+def _both(some: Iterator[DateSpan], others: Iterator[DateSpan]) -> Iterator[DateSpan]:
+    """The overlaps of two runs of spans; each run is in time order and its
+    spans do not overlap."""
+    a: Optional[DateSpan] = next(some, None)
+    b: Optional[DateSpan] = next(others, None)
+    while a is not None and b is not None:
+        overlap = a.intersect(b)
+        if overlap is not None:
+            yield overlap
+        if a.end <= b.end:
+            a = next(some, None)
+        else:
+            b = next(others, None)
+
+
+def _is_single_day(span: DateSpan) -> bool:
+    start = span.start
+    return (start.hour, start.minute, start.second, start.microsecond) == (0, 0, 0, 0) \
+        and span.end == civil_add(start, days=1)
