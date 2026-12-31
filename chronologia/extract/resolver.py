@@ -445,9 +445,15 @@ def _late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
     evening, which a band that starts at midnight leaves out (de "Nacht", nl
     "nacht"): "um elf Uhr in der Nacht" is 23:00, as "elf Uhr nachts" (ruling 40).
     A night named from the day before it (ru "ночью") is on another date, and stays out."""
+    return (hour < 12 and _hour_in_daypart("night", hour + 12)
+            and is_night_from_midnight(spec, word))
+
+
+def is_night_from_midnight(spec: LangSpec, word: str) -> bool:
+    """Whether the part-of-day ``word`` is a night whose band leaves its evening
+    hours out (de "Nacht")."""
     name = spec.dayparts[word]
-    return (not daypart_follows_evening(name) and hour < 12
-            and _hour_in_daypart("night", hour + 12)
+    return (not daypart_follows_evening(name)
             and evening_or_night_word(spec, word)
             and _hour_in_daypart(name, 0)
             and not _hour_in_daypart(name, 23))
@@ -492,7 +498,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                           force_today: bool = False,
                           anchor: Optional[datetime] = None,
                           own_night: bool = False,
-                          small_hours: bool = True
+                          small_hours: bool = True,
+                          late_hours: bool = False
                           ) -> Optional[Resolution]:
     """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
@@ -504,7 +511,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     (ruling 40).  ``own_night`` says that the night word belongs to the clock, so
     that 9, 10 and 11 are in the evening also where the band starts at midnight.
     ``small_hours`` says that the small hours of the night agree with its word:
-    "tonight at 2 am"."""
+    "tonight at 2 am", and ``late_hours`` that 21, 22 and 23 do so where the band
+    starts at midnight: de "heute Nacht um 23 Uhr", as "heute Nacht um 11"."""
     name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
@@ -515,7 +523,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
             if not _daypart_wraps_midnight(name):
                 return None
         elif is_pm_daypart != (hour >= 12) and not (
-                small_hours and _small_night_hour(name, hour)):
+                small_hours and _small_night_hour(name, hour)
+                or late_hours and hour >= 13
+                and _late_night_hour(spec, word, hour - 12)):
             return None
         new_hour = hour
     else:
@@ -1768,8 +1778,10 @@ class Resolver:
         """"the first of the month" / "on the 3rd": the Nth day of the current month,
         rolled to next month when that day has already passed (prefer_future)."""
         ord_tok = (match.slots.get("ORD") or match.slots.get("WORDORD")
-                   or match.slots["NORD"])
+                   or match.slots.get("NORD") or match.slots["DORD"])
         day = int(ord_tok.value)
+        if "WEEKDAYFULL" in match.slots:
+            return self._weekday_with_day(match, anchor, day)
         rel_tok = match.slots.get("REL_MARKER")
         # A marker before the day ("o próximo dia 5") names the next day with
         # that number, not a month: it rolls like the bare day, strictly after
@@ -1808,6 +1820,28 @@ class Resolver:
             # a bare "the 31st" names no month, so another month may hold it
             return decline(bad_day(base.year, base.month, day) if rel_tok else None)
         return Resolution(_day_span(value), self._consumed(match))
+
+    def _weekday_with_day(self, match, anchor, day):
+        """"friday the 13th": the nearest month whose 13th is a friday, the
+        anchor's own day included. "next" and "last" leave that day out.
+
+        A day of the month returns to its weekday in 14 months, the 31st in 20."""
+        target = self.spec.weekdays[match.slots["WEEKDAYFULL"].text]
+        rel_tok = match.slots.get("REL_MARKER")
+        rel = self.spec.rel_markers[rel_tok.text] if rel_tok else 0
+        today = _midnight(anchor)
+        for step in range(21):
+            month = _add_months(datetime(anchor.year, anchor.month, 1),
+                                -step if rel < 0 else step)
+            try:
+                value = month.replace(day=day)
+            except ValueError:                      # the month has no such day
+                continue
+            if value.weekday() == target and (
+                    value < today if rel < 0 else value > today if rel > 0
+                    else value >= today):
+                return Resolution(_day_span(value), self._consumed(match))
+        return None
 
     #: scope-word kind -> that period's length in whole years.
     _HALF_SCOPES = {"decade": 10, "century": 100, "millennium": 1000}
