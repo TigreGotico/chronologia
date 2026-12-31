@@ -445,9 +445,15 @@ def _late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
     evening, which a band that starts at midnight leaves out (de "Nacht", nl
     "nacht"): "um elf Uhr in der Nacht" is 23:00, as "elf Uhr nachts" (ruling 40).
     A night named from the day before it (ru "ночью") is on another date, and stays out."""
+    return (hour < 12 and _hour_in_daypart("night", hour + 12)
+            and is_night_from_midnight(spec, word))
+
+
+def is_night_from_midnight(spec: LangSpec, word: str) -> bool:
+    """Whether the part-of-day ``word`` is a night whose band leaves its evening
+    hours out (de "Nacht")."""
     name = spec.dayparts[word]
-    return (not daypart_follows_evening(name) and hour < 12
-            and _hour_in_daypart("night", hour + 12)
+    return (not daypart_follows_evening(name)
             and evening_or_night_word(spec, word)
             and _hour_in_daypart(name, 0)
             and not _hour_in_daypart(name, 23))
@@ -492,7 +498,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
                           force_today: bool = False,
                           anchor: Optional[datetime] = None,
                           own_night: bool = False,
-                          small_hours: bool = True
+                          small_hours: bool = True,
+                          late_hours: bool = False
                           ) -> Optional[Resolution]:
     """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
@@ -504,7 +511,8 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
     (ruling 40).  ``own_night`` says that the night word belongs to the clock, so
     that 9, 10 and 11 are in the evening also where the band starts at midnight.
     ``small_hours`` says that the small hours of the night agree with its word:
-    "tonight at 2 am"."""
+    "tonight at 2 am", and ``late_hours`` that 21, 22 and 23 do so where the band
+    starts at midnight: de "heute Nacht um 23 Uhr", as "heute Nacht um 11"."""
     name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
@@ -515,7 +523,9 @@ def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
             if not _daypart_wraps_midnight(name):
                 return None
         elif is_pm_daypart != (hour >= 12) and not (
-                small_hours and _small_night_hour(name, hour)):
+                small_hours and _small_night_hour(name, hour)
+                or late_hours and hour >= 13
+                and _late_night_hour(spec, word, hour - 12)):
             return None
         new_hour = hour
     else:

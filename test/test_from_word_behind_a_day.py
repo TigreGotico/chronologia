@@ -160,10 +160,6 @@ def test_a_rule_until_a_day_keeps_its_hour():
 # own reads as that band
 @HOURS
 @pytest.mark.parametrize("lang,text,start,end", [
-    ("de", "wartung heute nacht ab 23 uhr", (1, 0), (2, 0)),
-    ("de", "freitag nacht ab 23 uhr", (5, 0), (6, 0)),
-    ("nl", "vannacht vanaf 23 uur", (1, 0), (1, 6)),
-    ("sv", "i natt från klockan 23", (1, 0), (1, 5)),
     ("ru", "сегодня ночью с 23:00", (1, 0), (2, 0)),
     ("de", "heute abend ab 1 uhr", (1, 0), (2, 0)),
     ("es", "esta noche desde las 1:00", (1, 20), (2, 0)),
@@ -201,16 +197,26 @@ def test_a_bare_hour_behind_from(lang, text, day, hour):
     assert _read(lang, text, 9)[0] == datetime(2026, 6, day, hour)
 
 
-@pytest.mark.xfail(strict=True, raises=AttributeError, reason="https://github.com/TigreGotico/chronologia/issues/2470")
 @pytest.mark.parametrize("lang,text,day,hour", [
     ("de", "heute nacht um 23 uhr", 1, 23),
     ("de", "freitag nacht um 22 uhr", 5, 22),
     ("nl", "vannacht om 23 uur", 1, 23),
     ("sv", "i natt klockan 23", 1, 23),
     ("fr", "cette nuit à 23 heures", 1, 23),
-    ("ru", "сегодня ночью в 23:00", 1, 23),
+    ("de", "wartung heute nacht ab 23 uhr", 1, 23),
+    ("de", "freitag nacht ab 23 uhr", 5, 23),
+    ("sv", "i natt från klockan 23", 1, 23),
+    ("nl", "vannacht vanaf 23 uur", 1, 23),
 ])
 def test_a_late_hour_of_the_night(lang, text, day, hour):
+    assert _read(lang, text, 14)[0] == datetime(2026, 6, day, hour)
+
+
+@pytest.mark.xfail(strict=True, raises=AttributeError, reason="https://github.com/TigreGotico/chronologia/issues/2470")
+@pytest.mark.parametrize("lang,text,day,hour", [
+    ("ru", "сегодня ночью в 23:00", 1, 23),
+])
+def test_a_late_hour_of_a_russian_night(lang, text, day, hour):
     assert _read(lang, text, 14)[0] == datetime(2026, 6, day, hour)
 
 

@@ -1,0 +1,44 @@
+# The nouns for a day or longer in every form of their inflection table, read only
+# where a night word with no day meets a late clock.  A form that is missing here
+# makes "on the last day, at night at 23:00" tonight.
+# https://en.wiktionary.org/wiki/dag#Danish
+dag
+dagen
+dage
+dagene
+dags
+dagens
+dages
+dagenes
+# https://en.wiktionary.org/wiki/døgn#Danish
+døgn
+døgnet
+døgnene
+døgns
+døgnets
+døgnenes
+# https://en.wiktionary.org/wiki/uge#Danish
+uge
+ugen
+uger
+ugerne
+uges
+ugens
+ugers
+ugernes
+# https://en.wiktionary.org/wiki/måned#Danish
+måned
+måneden
+måneder
+månederne
+måneds
+månedens
+måneders
+månedernes
+# https://en.wiktionary.org/wiki/år#Danish
+år
+året
+årene
+års
+årets
+årenes
