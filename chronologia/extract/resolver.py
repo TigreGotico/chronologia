@@ -1771,7 +1771,7 @@ class Resolver:
                    or match.slots.get("NORD") or match.slots["DORD"])
         day = int(ord_tok.value)
         if "WEEKDAYFULL" in match.slots:
-            return self._resolve_weekday_with_day(match, anchor, day)
+            return self._weekday_with_day(match, anchor, day)
         rel_tok = match.slots.get("REL_MARKER")
         # A marker before the day ("o próximo dia 5") names the next day with
         # that number, not a month: it rolls like the bare day, strictly after
@@ -1811,7 +1811,7 @@ class Resolver:
             return decline(bad_day(base.year, base.month, day) if rel_tok else None)
         return Resolution(_day_span(value), self._consumed(match))
 
-    def _resolve_weekday_with_day(self, match, anchor, day):
+    def _weekday_with_day(self, match, anchor, day):
         """"friday the 13th": the nearest month whose 13th is a friday, the
         anchor's own day included. "next" and "last" leave that day out.
 
