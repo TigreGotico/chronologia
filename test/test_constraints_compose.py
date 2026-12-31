@@ -52,7 +52,7 @@ def read(monkeypatch):
     ("en", "in two days. at 3 pm we meet", "2017-06-29 13:04", "at 3 pm we meet"),
     # a period and a count of minutes yield to an event with a clock
     ("de", "erinnere jan, wir treffen uns heute abend um acht", "2017-06-27 20:00",
-     "erinnere jan wir treffen uns"),
+     "erinnere jan, wir treffen uns"),
     ("de", "erinnere mich zwei stunden vor meinem termin am dienstag um zehn uhr morgens",
      "2017-07-04 10:00", "erinnere mich zwei stunden vor meinem termin"),
     # the clock is in the week that is running, and july has no one day for it

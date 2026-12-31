@@ -908,3 +908,17 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	en	at 8	2017-06-27T13:00	2017-06-27T20:00/2017-06-27T20:01	plan 2.8; ruling 17	0	2017-06-28T08:00/2017-06-28T08:01	agree	right
 	en	tomorrow at 8	2017-06-27T00:30	2017-06-28T08:00/2017-06-28T08:01	plan 2.8; ruling 17	0	2017-06-27T08:00/2017-06-27T08:01	agree	right
 	en	tomorrow at 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	plan 2.9; ruling 17	0		agree	right
+	en	friday this month	2017-06-27T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling C: the next friday, in the period that is named	0		agree	wrong
+	en	friday in this month	2017-06-27T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling C: the next friday, in the period that is named	0		agree	right
+	de	Freitag in diesem Monat	2017-06-27T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling C: the next friday, in the period that is named	0		agree	right
+	en	friday in june	2017-06-27T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling C: the next friday, in the period that is named	0		agree	wrong
+	en	friday this week	2017-07-01T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling 16: this week names one friday	0		agree	right
+	de	Freitag diese Woche	2017-07-01T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling 16: this week names one friday	0		agree	right
+	pt	sexta desta semana	2017-07-01T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling 16: this week names one friday	0		agree	right
+	ru	в пятницу на этой неделе	2017-07-01T13:04	2017-06-30T00:00/2017-07-01T00:00	ruling 16: this week names one friday	0		agree	wrong
+	en	monday in this month	2017-06-27T13:04	open	no ruling: no such day of the period is left; the nearest is 26 June	0		open	
+	de	Montag in diesem Monat	2017-06-27T13:04	open	no ruling: no such day of the period is left; the nearest is 26 June	0		open	
+	en	monday in june	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
+	de	Montag im Juni	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
+	pt	segunda em junho	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
+	ru	в понедельник в июне	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
