@@ -743,6 +743,9 @@ class LangSpec:
     #: closed-class filler (copulas/pronouns) the exclusion idiom skips over when
     #: deciding whether a trigger is adjacent ("unless it is Tuesday").
     exclusion_filler: FrozenSet[str] = field(default_factory=frozenset)
+    #: "instead of" before a day that the sentence leaves out. No connector: a
+    #: connector word may stand between the parts of one phrase.
+    instead_words: FrozenSet[str] = field(default_factory=frozenset)
     #: German-type verb-final negation: a trigger before the reference negates
     #: the clause-final verb, not the reference, when the clause ends in a word
     #: with one of ``exclusion_verb_suffixes`` (infinitive endings) and no

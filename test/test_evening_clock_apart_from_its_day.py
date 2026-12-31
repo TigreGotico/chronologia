@@ -476,3 +476,18 @@ def test_the_end_of_a_rule_takes_its_clock():
     rule = extract_recurrence("every day until friday take the pills at 20:00",
                               "en", june(1, 9)).recurrence
     assert rule.byhour == (20,)
+
+
+@pytest.mark.xfail(strict=True, reason=ISSUE + "2571")
+@pytest.mark.parametrize("lang,text", [
+    ("en", "the friday report is late call me in the evening at 8"),
+    ("en", "call robinson about the friday meeting in the evening at 8"),
+    ("en", "play the film tomorrow never dies in the evening at 8"),
+    # "instead of tomorrow"
+    ("cs", "místo zítra jíme večer v 8"),
+    ("sk", "namiesto zajtra jeme večer o 8"),
+    ("sl", "namesto jutri jemo zvečer ob 8"),
+])
+def test_a_day_that_names_something_else(lang, text):
+    got = extract_timespan(text, lang, june(1, 9))
+    assert got.span.start_datetime == TODAY

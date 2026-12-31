@@ -6644,7 +6644,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                   for w in spec.connectors.get(k, ())}
     # "but" is an exception only behind "every day"
     _left_out = (spec.exclusion_triggers - spec.contrast_words
-                 | spec.connectors.get("instead", frozenset()))
+                 | spec.instead_words)
     _in_words = spec.connectors.get("in", frozenset())
     _to_words = spec.connectors.get("to", frozenset())
     _of_words = spec.connectors.get("of", frozenset())

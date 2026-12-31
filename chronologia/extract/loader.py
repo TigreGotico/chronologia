@@ -138,6 +138,7 @@ _EXACT = {
     "marker_exclusion_coord": (("exclusion_coord", _SET),),
     "marker_exclusion_scope": (("exclusion_scope", _SET),),
     "marker_exclusion_filler": (("exclusion_filler", _SET),),
+    "marker_instead": (("instead_words", _SET),),
     "marker_exclusion_contrast": (("exclusion_contrast", _SET),),
     "marker_exclusion_verb_suffix": (("exclusion_verb_suffixes", _SET),),
     "marker_exclusion_particle": (("exclusion_particles", _SET),),
