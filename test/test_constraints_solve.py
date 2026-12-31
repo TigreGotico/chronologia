@@ -604,6 +604,6 @@ def test_a_weekday_that_its_written_date_does_not_fit_is_unused():
                        datetime(2017, 6, 30, 14)))[0]
     assert (read([today]), today.unused) == (["2017-06-30 00:00/2017-07-01 00:00"], ())
     # "the 13th" is no weekday that can give way
-    assert not list(solve([days(0, weekday=FRIDAY, day=13), june_30], TUESDAY))
+    assert not list(solve([days(0, weekday=MONDAY, day=13), june_30], TUESDAY))
     # "tomorrow, friday" said on a tuesday names no day (ruling 15)
     assert not list(solve([on(0, (2017, 6, 28)), friday], TUESDAY))

@@ -186,6 +186,8 @@ JULY = "2017-07-10 13:04"
     ("en", "friday, july 13", TUE, "2017-07-13 00:00"),
     ("en", "friday 30 june 2018", TUE, "2018-06-30 00:00"),
     ("pt", "sexta-feira, 30 de junho de 2018", TUE, "2018-06-30 00:00"),
+    # a thursday that has passed
+    ("en", "friday 30 june 2016", TUE, "2016-06-30 00:00"),
     ("en", "friday 2018-06-30", TUE, "2018-06-30 00:00"),
     ("en", "friday 30/6/2018", TUE, "2018-06-30 00:00"),
     # the weekday that fits stays, also on the day itself
