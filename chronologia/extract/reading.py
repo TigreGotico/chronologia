@@ -31,7 +31,7 @@ from chronologia.extract.timespan import (WHOLE_REFUSAL,
                                           _is_new_year_slice, _is_now_slice,
                                           _lone_spoken_hour, _new_year_span,
                                           _now_span, _resolve_scale_mode,
-                                          _timespan_engine)
+                                          _timespan_engine, _times_a_day)
 from chronologia.extract.vetoes import (_candidate_veto, _indefinite_daypart_phrase,
                                         _marks)
 
@@ -257,6 +257,9 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
         # fr "lundi en huit entre 10h et 11h": the idiom names no day, so the
         # clock range must not time the anchor's day either
         return []
+    if got is not None and construction == "date_range" and _times_a_day(
+            text, raw, got, engine, anchor):
+        got = None
     if got is not None:
         span, remainder, chars, left, right = got
         claimed = frozenset() if chars is None else frozenset(

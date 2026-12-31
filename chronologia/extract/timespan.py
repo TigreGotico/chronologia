@@ -1566,6 +1566,29 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
     return dated
 
 
+def _times_a_day(text, tokens, got, engine, anchor):
+    """Whether the clock range ``got`` names no day, and the text before it
+    has a day with its own clock: "tomorrow at 9 the dentist, from 11:30 to 1
+    lunch"."""
+    spec = engine.spec
+    lo, hi = got[2]
+    if (not all(b is not None and _is_sub_day(b.span) for b in got[3:5])
+            or _has_own_day([t for t in fold_tokens(tokens, spec, text)
+                             if lo <= t.char_start and t.char_end <= hi], spec)):
+        return False
+
+    def timed(part):
+        words = fold_tokens(part, spec, text)
+        core = _resolve_core(words, engine, anchor, text) if words else None
+        return (core is not None
+                and core[0].end - core[0].start == timedelta(minutes=1)
+                and _names_day([t for t in words if t.index in core[1]], spec)
+                # "not tomorrow at 9, from 10 to 12"
+                and not _exclusion_governing_veto(words, core[1], text, spec))
+
+    return timed(tokens) and timed(tuple(t for t in tokens if t.char_end <= lo))
+
+
 def _is_read_at(undated, got):
     """Whether the text gives the clock range ``got`` without its day too."""
     return (undated is not None and undated[2] == got[2]
@@ -6814,6 +6837,36 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and _adjacent(day[0], part[0])):
             eff_dates, dayparts = [day], [part]
             clocks = [c for c in clocks if c[0].span[0] < other_day]
+    # "at 9 tomorrow the dentist, at 11:30 the hairdresser", "busy until 2:30,
+    # call me tomorrow at 9": the day takes the one clock of its own part
+    # (not cs "v noci v 11 a zítra v 5", where the night has its own clock)
+    front = eff_dates and " ".join(
+        ("", *(t.text for t in tokens[:eff_dates[0][0].span[0]]), ""))
+    if (len(clocks) > 1 and len(eff_dates) == 1 and not endpoint
+            and not any(f" {word} " in front for word in spec.dayparts)):
+        day = eff_dates[0][0]
+        # "at 9, at 11" and "at 7, no, at 8" have no second part
+        idle = spec.clock_change_words.union(*(
+            spec.connectors.get(key, ())
+            for key in ("and", "at", "article", "from", "to", "until")))
+
+        def _is_apart(a, b):
+            lo, hi = sorted((a.span, b.span))
+            between = range(lo[1], hi[0])
+            # "at 9 the dentist | and at 11", not "at 9 and at 11"
+            return (any(tokens[i].text not in idle and not tokens[i].is_number
+                        for i in between)
+                    and (any(tokens[i].break_before for i in (*between, hi[0]))
+                         or any(tokens[i].text in spec.connectors.get("and", ())
+                                # mt "sagħtejn u nofs" is half past two
+                                and tokens[i + 1].text not in spec.clock_fractions
+                                for i in between)))
+
+        own = [c for c in clocks if _fronted(day, c[0])
+               or _adjacent(day, c[0]) and not _is_apart(day, c[0])]
+        if len(own) == 1 and all(c is own[0] or _is_apart(own[0][0], c[0])
+                                 for c in clocks):
+            clocks = own
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
     # week back to one minute (or one band) on its Monday and swallow the clock
