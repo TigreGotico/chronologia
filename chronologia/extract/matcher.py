@@ -1684,8 +1684,9 @@ class ConstructionMatcher:
                             continue
                         if _m == _h + 1 and tokens[_m].break_before:
                             continue
-                        # "1st to 3rd period" is no minute to three
-                        if "CLOCKDIR" in slots and tokens[_m].ordinal:
+                        # "1st to 3rd period" is no minute to three, and pl
+                        # "o dwunastej trzydzieści siódmego maja" is 7 May
+                        if tokens[_m].ordinal:
                             continue
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour

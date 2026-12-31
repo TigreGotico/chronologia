@@ -1,0 +1,119 @@
+"""Polish names an hour with "na", and minutes in words: "na siódmą trzydzieści".
+
+Anchors are Monday 1 June 2026 at 09:00, 14:00 and 22:00.  Tuesday is the 2nd.
+Issues #2595 and #2195.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import (extract_candidates, extract_event, extract_recurrence,
+                         extract_timespan, extract_timespans)
+
+HOURS = pytest.mark.parametrize("anchor", [
+    datetime(2026, 6, 1, hour) for hour in (9, 14, 22)], ids="{:%H}".format)
+
+
+def _bounds(span):
+    return span.start.datetime(), span.end.datetime()
+
+
+@HOURS
+@pytest.mark.parametrize("text,day,hour,minute,rest", [
+    ("alarm we wtorek na dziewiętnastą", 2, 19, 0, "alarm"),
+    ("alarm na piętnastą w sobotę", 6, 15, 0, "alarm"),
+    ("alarm jutro na jedenastą rano", 2, 11, 0, "alarm"),
+    ("alarm jutro na godzinę dziesiątą rano", 2, 10, 0, "alarm"),
+    ("alarm jutro na godzinę 9", 2, 9, 0, "alarm"),
+    ("alarm piątego czerwca na siedemnastą", 5, 17, 0, "alarm"),
+    ("alarm jutro na piątą trzydzieści rano", 2, 5, 30, "alarm"),
+    ("alarm jutro na siódmą trzydzieści", 2, 7, 30, "alarm"),
+    ("alarm na siódmą czterdzieści pięć jutro", 2, 7, 45, "alarm"),
+    ("alarm na trzecią trzydzieści po południu w piątek", 5, 15, 30, "alarm"),
+    ("alarm jutro o ósmej trzydzieści", 2, 8, 30, "alarm"),
+    ("alarm w piątek o czternastej trzydzieści", 5, 14, 30, "alarm"),
+    ("alarm jutro o siódmej dwadzieścia po południu", 2, 19, 20, "alarm"),
+])
+def test_a_dated_clock(text, day, hour, minute, rest, anchor):
+    start = datetime(2026, 6, day, hour, minute)
+    span = start, start + timedelta(minutes=1)
+    got = extract_timespan(text, "pl", anchor)
+    assert (_bounds(got.span), got.remainder) == (span, rest)
+    assert [_bounds(m.span) for m in extract_timespans(text, "pl", anchor)] == [span]
+    assert _bounds(extract_candidates(text, "pl", anchor)[0].span) == span
+    event = extract_event(text, "pl", anchor)
+    assert (event.span.start.datetime(), event.summary) == (start, rest)
+
+
+@pytest.mark.parametrize("text,readings,rest", [
+    # the next of the two twelve-hour readings, at 09:00, 14:00 and 22:00
+    ("ustaw alarm na szóstą", [(1, 18, 0), (1, 18, 0), (2, 6, 0)], "ustaw alarm"),
+    ("ustaw alarm na siedemnastą", [(1, 17, 0), (1, 17, 0), (2, 17, 0)], "ustaw alarm"),
+    ("obudź mnie o piątej trzydzieści", [(1, 17, 30), (1, 17, 30), (2, 5, 30)],
+     "obudź mnie"),
+    ("ustaw budzik na siódmą trzydzieści rano", [(2, 7, 30)] * 3, "ustaw budzik"),
+    ("zamów taksówkę na dwunastą i zadzwoń", [(1, 12, 0), (2, 0, 0), (2, 0, 0)],
+     "zamów taksówkę i zadzwoń"),
+])
+def test_a_clock_with_no_day_is_the_next_one(text, readings, rest):
+    for now, (day, hour, minute) in zip((9, 14, 22), readings):
+        got = extract_timespan(text, "pl", datetime(2026, 6, 1, now))
+        assert (got.span.start.datetime(), got.remainder) == (
+            datetime(2026, 6, day, hour, minute), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("text,rule", [
+    ("codziennie na siódmą trzydzieści", "FREQ=DAILY;BYHOUR=7;BYMINUTE=30"),
+    ("codziennie o siódmej trzydzieści", "FREQ=DAILY;BYHOUR=7;BYMINUTE=30"),
+    ("w każdy wtorek na ósmą rano", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=8")])
+def test_a_repeated_clock(text, rule, anchor):
+    assert extract_recurrence(text, "pl", anchor).recurrence.to_string() == rule
+
+
+@HOURS
+@pytest.mark.parametrize("text", [
+    "stolik na cztery osoby", "stolik na 9 osób", "ustaw głośność na 5",
+    "ustaw głośność na zero", "ustaw głośność na siedem", "minutnik na 5 minut",
+    "skręć na drugą stronę", "bilet na drugą klasę", "na pierwszą randkę",
+    "na czwartą część filmu", "wizyta na piętnastego", "ustaw temperaturę na 21",
+    "ustaw temperaturę na dwadzieścia dwa"])
+def test_a_number_behind_na_is_no_clock(text, anchor):
+    assert extract_timespan(text, "pl", anchor) is None
+
+
+@pytest.mark.parametrize("text", [
+    "o dwunastej trzydzieści siódmego maja", "urodziny o dwunastej trzydzieści siódmego maja",
+    "po dziewiątej", "od dziewiątej"])
+def test_no_reading(text):
+    assert extract_timespan(text, "pl", datetime(2026, 6, 1, 9)) is None
+
+
+@HOURS
+@pytest.mark.parametrize("text,day", [
+    ("stolik jutro na cztery osoby", 2), ("bilet na piątego czerwca", 5)])
+def test_the_day_stays_a_day(text, day, anchor):
+    got = extract_timespan(text, "pl", anchor)
+    assert _bounds(got.span) == (datetime(2026, 6, day), datetime(2026, 6, day + 1))
+
+
+@HOURS
+@pytest.mark.parametrize("text", [
+    "codziennie oprócz piątku {} rano", "nie w piątek, w sobotę {}",
+    "7 czerwca, w niedzielę {}", "w sobotę {} do kina"])
+def test_na_reads_as_o_beside_other_days(text, anchor):
+    na, o = text.format("na siódmą"), text.format("o siódmej")
+    spans = [[m.span for m in extract_timespans(t, "pl", anchor)] for t in (na, o)]
+    assert spans[0] == spans[1]
+    assert extract_recurrence(na, "pl", anchor) == extract_recurrence(o, "pl", anchor)
+    assert extract_event(na, "pl", anchor).span == extract_event(o, "pl", anchor).span
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2595")
+@HOURS
+@pytest.mark.parametrize("text,hour", [
+    ("alarm jutro na dwudziestą pierwszą", 21), ("alarm jutro na dwudziestą drugą", 22)])
+def test_an_ordinal_of_two_words(text, hour, anchor):
+    got = extract_timespan(text, "pl", anchor)
+    assert got.span.start.datetime() == datetime(2026, 6, 2, hour)

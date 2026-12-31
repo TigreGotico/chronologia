@@ -38,12 +38,20 @@
   "clock_time": {
    "orders": [
     "at? CLOCK MERIDIEM? ZONE?",
+    "at HOUR MINUTE MERIDIEM? ZONE?",
+    "clock_lead HOUR MINUTE MERIDIEM? ZONE?",
+    "HOUR MINUTE MERIDIEM ZONE?",
+    "clock_lead HOUR MERIDIEM ZONE?",
+    "clock_lead HOUR ZONE?",
     "at HOUR MERIDIEM? ZONE?",
     "HOUR MERIDIEM ZONE?",
     "at? FRACTION to HOUR MERIDIEM? ZONE?",
     "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
     "CLOCKDIR FRACTION HOUR MERIDIEM? ZONE?",
     "at? LANDMARK ZONE?"
+   ],
+   "hour_word_orders": [
+    "clock_lead HOUR ZONE?"
    ],
    "prefer_future": true
   },

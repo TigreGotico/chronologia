@@ -57,9 +57,9 @@ def test_half_of_a_unit_offset(text, expected):
 
 
 @pytest.mark.parametrize("text,expected,left", [
-    ("ustaw alarm na siódmą rano", datetime(2017, 6, 28, 7, 0), "ustaw alarm na"),
+    ("ustaw alarm na siódmą rano", datetime(2017, 6, 28, 7, 0), "ustaw alarm"),
     ("zrób mi przypomnienie na ósmą wieczorem", datetime(2017, 6, 27, 20, 0),
-     "zrób mi przypomnienie na"),
+     "zrób mi przypomnienie"),
 ])
 def test_spoken_hour_with_a_part_of_the_day(text, expected, left):
     result = parse(text)
