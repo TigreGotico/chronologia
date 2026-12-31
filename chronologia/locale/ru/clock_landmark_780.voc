@@ -1,0 +1,8 @@
+# The hour 1 with no numeral, and the part of the day behind it, 13:00:
+# "Мероприятие начинается в час дня." (Tatoeba, sentence 5520094), "Уже час
+# дня." (sentence 8681061).  "в час дня" stands in 165 lines of OPUS
+# OpenSubtitles 2018.  The genitive "часу" is not here: "в первом часу дня" is
+# the hour from 12:00 to 13:00.
+час дня
+# "один час дня", after the number folds to its digit
+1 час дня
