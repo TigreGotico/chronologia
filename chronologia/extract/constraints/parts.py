@@ -1,16 +1,19 @@
 """The time that each hour names beside a part of the day, read from the locale data."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from types import MappingProxyType
-from typing import Mapping, Optional, Tuple
+from typing import List, Mapping, Optional, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints.values import PartOfDay
+from chronologia.extract.constraints.days import on_date
+from chronologia.extract.constraints.values import (DAY_BREAK, DaySet, Fact, Kind,
+                                                     PartOfDay)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (Resolver, _daypart_pm_side,
                                           _hour_in_daypart, _night_word,
                                           compose_daypart_clock,
+                                          daypart_follows_evening,
                                           evening_or_night_word)
 
 #: said hour 0..23 -> (hour 0..23, days after the named day: 0 or 1), or None
@@ -124,3 +127,22 @@ def _hours_beside(spec: LangSpec, word: str) -> SaidHours:
     if word not in spec.noon_meridiems:
         return hours
     return {said: read for said, read in hours.items() if not 1 <= said <= 11}
+
+
+def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
+                anchor: datetime, of_today: bool = False) -> List[Fact]:
+    """The part of the day, and the day when its words name one: "tonight"."""
+    word = match.slots["DAYPART"].text
+    follows = int(daypart_follows_evening(spec.dayparts[word]))
+    facts = [Fact(Kind.PART, match, resolution, part=part_of_day(
+        spec, word, resolution.value, follows))]
+    if (of_today or match.slots.keys() & {"REL_MARKER", "DPDEIX"}
+            or word in spec.daypart_today_words | spec.daypart_yesterday_words
+            | spec.tonight_words):
+        named = on_date(resolution.value.start, -follows)
+        spans = (named,)
+        if (anchor.hour < DAY_BREAK and is_night(spec, word)
+                and named == on_date(AstroDate.from_datetime(anchor))):
+            spans += (on_date(named.start, -1),)
+        facts.append(Fact(Kind.DAY, match, resolution, days=DaySet(spans)))
+    return facts

@@ -14,6 +14,9 @@ from chronologia.extract.model import Match, Resolution
 #: with no leap day, can put a weekday later than that, and then there is none.
 YEARS_AHEAD = 11
 
+#: until this hour "tomorrow" and "tonight" can still count from the day before
+DAY_BREAK = 4
+
 #: reasons of an unused fact: a clock or a part of the day beside a period, a noon
 #: word ("mittags") beside another hour than twelve, and a weekday that is not the
 #: one of its written date
