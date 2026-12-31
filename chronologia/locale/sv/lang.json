@@ -143,7 +143,8 @@
     "dmy": true,
     "hemisphere": "north",
     "prefer_future": true,
-    "bare_half_to": true
+    "bare_half_to": true,
+    "first_day_before_compound": true
   },
   "quantifiers": {
     "1": [
@@ -165,6 +166,30 @@
   },
   "number_fold": {
     "compounds": [
+      {
+        "heads": {
+          "måndags": "måndag",
+          "tisdags": "tisdag",
+          "onsdags": "onsdag",
+          "torsdags": "torsdag",
+          "fredags": "fredag",
+          "lördags": "lördag",
+          "söndags": "söndag"
+        },
+        "tails": [
+          "kväll",
+          "kvällen",
+          "morgon",
+          "morgonen",
+          "förmiddag",
+          "förmiddagen",
+          "eftermiddag",
+          "eftermiddagen",
+          "natt",
+          "natten"
+        ],
+        "source": "Tatoeba has \"fredagskväll\", \"fredagskvällar\" and \"söndagsmorgon\"."
+      },
       {
         "heads": {
           "halv": "halv"

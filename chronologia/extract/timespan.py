@@ -6815,7 +6815,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             and non_weekday_dates[0][0].construction
             in _WEEKDAY_LABELABLE_DATES
             and _adjacent(non_weekday_dates[0][0], weekdays[0][0])
-            and _label_agrees(non_weekday_dates[0], weekdays[0])):
+            and _label_agrees(non_weekday_dates[0], weekdays[0])
+            # "am 12. Juni. Um 9 am Samstag": a day of the next sentence
+            and not any(t.sentence_break_before and t.cap for t in tokens[
+                non_weekday_dates[0][0].span[1]:weekdays[0][0].span[0]])):
         eff_dates = non_weekday_dates
         label_consumed = set(range(*weekdays[0][0].span))
         # The article in front of a labelled date ("le lundi 3 juillet") opens
@@ -7211,6 +7214,13 @@ def _fold_apposed_weekday(resolved, spec, tokens, text):
         return resolved, set()
     wd_tok = wd_match.slots.get("WEEKDAY") or wd_match.slots["WEEKDAYFULL"]
     if day_res.value.start.weekday() != spec.weekdays[wd_tok.text]:
+        # de "Zahnarzt morgen, Freitagabend Party" is two days, the first is read
+        i = wd_match.span[1]
+        if (spec.conventions.first_day_before_compound
+                and i < len(tokens) and tokens[i].char_start is not None
+                and tokens[i - 1].char_end == tokens[i].char_start):
+            return [(m, r) for m, r in resolved
+                    if m.span[0] < wd_match.span[0]], set()
         return None, set()
     return ([(m, r) for m, r in resolved if m is not wd_match],
             set(range(*wd_match.span)))

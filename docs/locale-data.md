@@ -115,6 +115,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `since_directional` | "since A until B" starts at the most recent past A, as English "since monday until friday" does. Other languages read it as a forward range |
 | `daypart_proper_noun_guard` | a capitalised part of the day at the end of a capitalised phrase, as in "Guy Fawkes Night", is a name and not a part of the day |
 | `bare_daypart_initial` | a bare part of the day reads only at the start of a sentence or beside a date or a clock word |
+| `first_day_before_compound` | a weekday in one word with its part of the day, behind another day, leaves that day as the reading. German "Zahnarzt morgen, Freitagabend Party" is tomorrow. Without it the two days have no reading (ruling 15), as in Dutch "tandarts morgen, vrijdagavond feest" |
 | `lone_twelve_noon` | a lone twelve with no am/pm word and no part of the day is noon. Otherwise it takes the next of noon and midnight |
 | `clock_word_24h` | a clock that carries the clock word (`marker_oclock.voc`) is the 24-hour clock and has one reading. German "um 9 Uhr" and French "à 9 heures" are 09:00, not 21:00. A clock with a fraction or a to/past offset keeps the next twelve-hour reading |
 | `clock_word_minutes_24h` | the 24-hour count also covers minutes with a "past" word after the clock word. Catalan "les vuit hores i cinc minuts" is 08:05, not 20:05 |

@@ -68,7 +68,8 @@ from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _minute_noun_veto, _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto,
-                                        _relday_daypart_homograph_veto)
+                                        _relday_daypart_homograph_veto,
+                                        _repeated_weekday_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                      Recurrence)
 from chronologia.recurrence import every as _build_every
@@ -1149,6 +1150,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                 or _greeting_veto(tokens, match, spec)
                 or _month_noun_veto(tokens, match, spec)
                 or _minute_noun_veto(tokens, match, spec)
+                or _repeated_weekday_veto(tokens, match, spec)
                 or _relday_daypart_homograph_veto(tokens, match, spec)
                 or _bare_part_of_day_veto(
                     tokens, match, spec,
@@ -3135,8 +3137,7 @@ def _bound_payload(consumed, tokens, marker, grounder):
     lo, hi = j, n
     while lo < hi and lo in consumed:
         lo += 1
-    tail = " ".join(t.raw for t in tokens[lo:hi]
-                    if t.index not in consumed)
+    tail = _as_written(t for t in tokens[lo:hi] if t.index not in consumed)
     hit = grounder(tail.strip()) if tail.strip() else None
     if hit is not None:
         bound, rest = hit
@@ -3367,6 +3368,16 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if (surfaces is ctx.before_words and marker[1] < len(tokens)
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
+            # de "fünf vor sieben" is a clock, "um 9 vor 5 Juni" is not
+            if (surfaces is ctx.before_words
+                    and 0 < marker[0] and marker[1] < len(tokens)
+                    and tokens[marker[0]].text in ctx.spec.clock_dirs
+                    and tokens[marker[0] - 1].is_number
+                    and tokens[marker[1]].is_number
+                    and tokens[marker[1]].value <= 24
+                    and all(t.text not in ctx.months and not t.is_number
+                            for t in tokens[marker[1] + 1:marker[1] + 2])):
+                continue
             got = _bound_payload(consumed, tokens, marker, grounder)
             if got is not None:
                 bound, extra = got
@@ -3418,6 +3429,17 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             break
 
     return rec, consumed, until_day
+
+
+def _as_written(tokens) -> str:
+    """The text of ``tokens``.  The parts of one word have no space between
+    them: "fredagskväll" is no compound when it reads "fredags kväll"."""
+    out, end = "", None
+    for t in tokens:
+        out += t.raw if t.char_start is not None and t.char_start == end \
+            else f" {t.raw}"
+        end = t.char_end
+    return out.strip()
 
 
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
@@ -3540,7 +3562,7 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 if all(t.is_number for t in left) and all(t.is_number for t in right):
                     continue
 
-                right_text = " ".join(t.raw for t in right)
+                right_text = _as_written(right)
                 token = _period_stays_apart.set(True)
                 try:
                     got = extract_timespan(right_text, lang, anchor=anchor)
@@ -3553,7 +3575,7 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 # "from ten in the evening to seven in the morning"
                 opens, ends = (
                     any(_names_no_day(side, spec) for side in reading.read(
-                        " ".join(t.raw for t in words), lang, anchor, first=True,
+                        _as_written(words), lang, anchor, first=True,
                         endpoint=True) or ())
                     for words in (left, right))
                 if ends:
@@ -3565,8 +3587,8 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 u = got.span.start
                 if not any((u.hour, u.minute, u.second, u.microsecond)):
                     clause = extract_timespan(
-                        " ".join(t.raw for x, t in enumerate(tokens[i:right_end])
-                                 if (i + x) not in consumed),
+                        _as_written(t for x, t in enumerate(tokens[i:right_end])
+                                    if (i + x) not in consumed),
                         lang, anchor=anchor)
 
                 # R98: a second genuine date-range candidate claiming UNTIL for the same rule ("every day from june to
