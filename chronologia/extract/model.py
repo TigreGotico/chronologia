@@ -606,6 +606,8 @@ class LangSpec:
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that open a request to remind: "remind me tonight about the exam".
+    reminders: FrozenSet[str] = field(default_factory=frozenset)
     # Words of an alarm or a reminder, which rings once: "wake me up every
     # weekday 5 to 7 am" is five minutes to seven, and no range.
     rings_once: FrozenSet[str] = field(default_factory=frozenset)

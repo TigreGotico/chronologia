@@ -1,0 +1,9 @@
+# Behind a request to remind, the time after this word belongs to a thing and
+# not to the reminder.  "о", "об", "обо": "about,
+# of, on"; "про": "about, concerning"; "что": "that", conjunction
+# (https://en.wiktionary.org/wiki/о, /об, /обо, /про, /что).
+о
+об
+обо
+про
+что
