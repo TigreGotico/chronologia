@@ -49,6 +49,7 @@ class _Event:
         self.fixed = next((fact.days.spans for fact in days if fact.days.spans), ())
         self.is_today = any(_is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
+        self.names_date = any(fact.days.day is not None for fact in days)
         #: "yesterday", "last friday", "5 may 1990"
         self.names_past = bool(self.fixed) and all(
             _wall(span.end) <= self.midnight for span in self.fixed)
@@ -82,13 +83,21 @@ class _Event:
         start = solution.span.start
         other_half = clock is not None and start.hour != clock.times[0].hour
         return (
-            # a day that the words fix does not move for a passed clock (ruling 16)
-            passed and (self.is_today or not self.fixed),
+            passed and not self._stays(solution),
             # a named day keeps the hour as said (ruling 17), and so does "today"
             # when both halves have passed (ruling 26)
             other_half and (passed or self.names_day),
             self._day_index(solution),
             _wall(start))
+
+    def _stays(self, solution: Solution) -> bool:
+        """Whether a passed time of the named day gives no other day: a day that the
+        words fix (ruling 16), and a date that is the day of the anchor (ruling 1:
+        "june 27 at 9").  "today" moves to its other half (ruling 26)."""
+        if self.is_today:
+            return False
+        return bool(self.fixed) or (
+            self.names_date and self._named_day(solution) == self.midnight)
 
     def _day_index(self, solution: Solution) -> int:
         """The place of the named day among the days of one day word."""

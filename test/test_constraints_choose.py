@@ -120,6 +120,15 @@ def test_ruling_16_this_tuesday_stays_and_a_bare_tuesday_moves_on():
     assert readings(morning, each(weekday=TUE), MORNING)[0] == "2017-06-27 06:00"
 
 
+def test_a_date_that_is_the_day_of_the_anchor_stays():
+    # ruling 1: "a day equal to the anchor's day is that day"
+    for date in (each(month=6, day=27), each(day=27)):
+        assert readings(TUESDAY, date, at(9))[0] == "2017-06-27 09:00"
+        assert readings(TUESDAY, date, MORNING)[0] == "2017-06-27 06:00"
+    assert readings(TUESDAY, each(day=26), at(9))[0] == "2017-07-26 09:00"
+    assert readings(TUESDAY, each(month=6, day=26), at(9))[0] == "2018-06-26 09:00"
+
+
 @pytest.mark.parametrize("anchor, group, expected", [
     pytest.param("15:00", (at(8),), "2017-06-27 20:00", id="at 8, afternoon"),
     pytest.param("06:00", (at(8),), "2017-06-27 08:00", id="at 8, morning"),
