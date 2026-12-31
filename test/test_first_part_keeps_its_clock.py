@@ -189,7 +189,7 @@ def test_clocks_with_no_second_part_leave_the_day(lang, text, hour):
     ("nl", "herinner me om 17:00, het examen is morgen om 9 uur", _at(3, 17)),
     ("pl", "przypomnij mi o 17:00, egzamin jest jutro o 9", _at(3, 17)),
     # the day behind the comma is the day of the second part
-    ("en", "a call at 9:30, tomorrow from 11 to 12", _at(3, 9, 30)),
+    ("en", "a call at 9:30, tomorrow from 11:30 to 12:30", _at(3, 9, 30)),
     ("fr", "un appel à 9h30, demain de 20h30 à 22h", _at(3, 9, 30)),
     ("fr", "un appel à 9h30, le 12 juin le magasin est ouvert de 20h30 à 22h",
      _at(3, 9, 30)),
