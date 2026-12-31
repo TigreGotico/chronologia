@@ -606,6 +606,9 @@ class LangSpec:
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of an alarm or a reminder, which rings once: "wake me up every
+    # weekday 5 to 7 am" is five minutes to seven, and no range.
+    rings_once: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
@@ -809,6 +812,9 @@ class LangSpec:
     # The words that "ten minutes to six" follows as a clock time: kept out of
     # ``connectors``, which other rules read as the set of function words.
     minutes_to_after: FrozenSet[str] = field(default_factory=frozenset)
+    # Every form of the nouns for a day, a week, a month and a year (da "dagen"):
+    # kept out of ``units``, where "den dagen" is a length, and of ``connectors``.
+    day_or_longer: FrozenSet[str] = field(default_factory=frozenset)
     # The one-word forms of "of the" before a plural (pt "dos"): kept out of
     # ``connectors``, which other rules read as the set of function words.
     of_the_plurals: FrozenSet[str] = field(default_factory=frozenset)
