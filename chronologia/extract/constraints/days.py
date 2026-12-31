@@ -4,11 +4,11 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 from itertools import islice
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
 from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
-from chronologia.extract.constraints.words import touches, words_of
+from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import _week_span, scoped_ordinal_n
 from chronologia.extract.vetoes import _SUBDAY_OFFSET_UNITS
@@ -108,15 +108,13 @@ def weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
 
 
 def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolution]],
-                 spec: LangSpec, tokens: Sequence[Token],
-                 anchor: datetime) -> List[Fact]:
+                spec: LangSpec, tokens: Sequence[Token],
+                anchor: datetime) -> List[Fact]:
     """The day of the month that no match reads, where only function words part it from a
     clock or a month: "the 24th at 23:00", de "am 24. um 23 Uhr", "january the third".
 
-    An unread word beside the number can be the thing that it counts ("5. Stock", "he
-    finished 5th"), so none stands behind it, and only an article or a word that leads
-    a date in front.  A number that is no ordinal needs the word that leads a date:
-    ro "pe 24 la ora 23".
+    An unread word behind the number is the thing that it counts: "5. Stock".
+    In front, see :func:`_names_day`.
     """
     beside = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK
               or fact.kind is Kind.DAY and fact.days == DaySet(month=fact.days.month)]
@@ -133,21 +131,17 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         number, end = tokens[at], at + 1
         if number.trailing_hyphen and end < len(tokens) and not tokens[end].is_number:
             end += 1    # ru "24-го"
-        lead = tokens[at - 1].text if at else ""
-        if not (number.ordinal or number.day_ordinal or number.trailing_hyphen
-                or lead in words.date_leads):
-            continue
-        if at and at - 1 not in read and not number.break_before \
-                and lead not in words.ordinal_leads:
-            continue
-        if end < len(tokens) and end not in read and not tokens[end].break_before \
-                and tokens[end].text not in words.glue:
-            continue
-        if not any(touches((at, end), span, tokens, words) for span in beside):
-            continue
         start = at
         while start and start - 1 not in read and not tokens[start].break_before \
-                and tokens[start - 1].text in words.ordinal_leads:
+                and tokens[start - 1].text in words.day_articles:
+            start -= 1
+        if not _names_day(start, at, tokens, read, facts, words) \
+                or end < len(tokens) and end not in read \
+                and not tokens[end].break_before and tokens[end].text not in words.glue \
+                or not any(touches((at, end), span, tokens, words) for span in beside):
+            continue
+        if start and start - 1 not in read and not tokens[start].break_before \
+                and tokens[start - 1].text in words.date_leads:
             start -= 1
         days = DaySet(day=int(number.value))
         coming = next((day for day in days.candidates(anchor)
@@ -156,3 +150,29 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
                           Resolution(coming, tuple(token.index for token in tokens[start:end])),
                           days=days))
     return found
+
+
+def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
+               facts: Sequence[Fact], words: Words) -> bool:
+    """Whether the number at ``at``, with its articles from ``start``, can only be a day.
+
+    A word that leads a date says so ("on the third", "for the third"), and so does the
+    weekday or the month in front of it.  Else an ordinal can count anything: "take two
+    pills, the first at 8 am".  One in digits is still a day where it opens its clause:
+    "the 5th at 9 am", not "charles the 3rd at 9 pm" or de "in der 3. um 9 Uhr".
+    """
+    number, opens = tokens[at], not start or tokens[start].break_before
+    lead = "" if opens or start - 1 in read else tokens[start - 1].text
+    if lead in words.date_leads or any(
+            token.text in words.date_leads for token in tokens[start:at]):
+        return True
+    if not (number.ordinal or number.day_ordinal or number.trailing_hyphen):
+        return False
+    if lead in words.planned_for or not opens and any(
+            fact.match.span[1] == start and (
+                fact.is_weekday() or fact.days == DaySet(month=fact.days.month))
+            for fact in facts if fact.kind is Kind.DAY):
+        return True
+    # the token of a word is as long as the word
+    in_digits = number.ordinal and number.char_end - number.char_start == len(number.raw)
+    return in_digits and not lead

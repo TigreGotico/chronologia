@@ -300,9 +300,10 @@ def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
     ("de", "um 9 Uhr am 24.", "2017-07-24 09:00", ""),
     ("de", "was habe ich für den neunzehnten vierzehn uhr geplant", "2017-07-19 14:00",
      "was habe ich für geplant"),
-    ("ru", "24-го в 23:00", "2017-07-24 23:00", ""),
-    ("ru", "что у меня по расписанию на девятнадцатое в два часа дня",
-     "2017-07-19 14:00", "что у меня по расписанию"),
+    ("en", "the 5th at 9 am", "2017-07-05 09:00", ""),
+    ("cs", "24. ve 23 hodin", "2017-07-24 23:00", ""),
+    # friday the 13th is in october
+    ("ru", "в пятницу 13-го в 18:30", "2017-10-13 18:30", ""),
     ("ro", "pe 24 la ora 23", "2017-07-24 23:00", ""),
 ])
 def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remainder):
@@ -331,6 +332,21 @@ def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remaind
     ("de", "Er wurde 3. um 21 Uhr", "2017-06-27 21:00"),
     ("pt", "ficou em 3º às 9 da noite", "2017-06-27 21:00"),
     ("ru", "он пришёл третьим в 9 вечера", "2017-06-27 21:00"),
+    # an article alone does not make a day of a word that counts
+    ("en", "take two pills, the first at 9 pm, the second at 10 pm", "2017-06-27 21:00"),
+    ("en", "the twenty second at 9 pm", "2017-06-27 21:00"),
+    ("de", "es fahren zwei Züge, der erste um 21 Uhr, der zweite um 22 Uhr", "2017-06-27 21:00"),
+    ("pt", "toma dois comprimidos, o primeiro às 9 da noite", "2017-06-27 21:00"),
+    ("ru", "прими две таблетки, первую в 9 вечера", "2017-06-27 21:00"),
+    # nor of digits behind a name or a place
+    ("en", "charles the 3rd at 9 pm on tv", "2017-06-27 21:00"),
+    ("de", "wir treffen uns in der 3. um 21 Uhr", "2017-06-27 21:00"),
+    ("de", "Papst Johannes der 23. um 21 Uhr", "2017-06-27 21:00"),
+    ("pt", "moro no 5.º às 9 da noite vêm entregar", "2017-06-27 21:00"),
+    ("ru", "он живёт на пятом в 9 вечера доставка", "2017-06-27 21:00"),
+    # ruling 7
+    ("ru", "24-го в 23:00", "2017-06-27 23:00"),
+    ("ru", "пятого в 9 вечера", "2017-06-27 21:00"),
     # a comma parts them
     ("en", "he was the 24th, at 9 pm we left", "2017-06-27 21:00"),
 ])
