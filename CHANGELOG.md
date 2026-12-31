@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.27a2](https://github.com/TigreGotico/chronologia/tree/0.94.27a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.27a1...0.94.27a2)
+
+**Merged pull requests:**
+
+- test: ranges to a numbered day, and a weekday beside a number [\#2609](https://github.com/TigreGotico/chronologia/pull/2609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.27a1](https://github.com/TigreGotico/chronologia/tree/0.94.27a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.26a1...0.94.27a1)
@@ -776,10 +784,6 @@
 ## [0.84.20a1](https://github.com/TigreGotico/chronologia/tree/0.84.20a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.19a1...0.84.20a1)
-
-**Merged pull requests:**
-
-- fix: read "happy hour friday from the bar" as Friday [\#2230](https://github.com/TigreGotico/chronologia/pull/2230) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.19a1](https://github.com/TigreGotico/chronologia/tree/0.84.19a1) (2026-12-27)
 
