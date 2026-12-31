@@ -7,8 +7,10 @@
 # (of some event)", "alert [...] To give warning to", "ring [...] To telephone
 # (someone)" and "notification [...] A message, alert, or signal displayed by a
 # system or application to inform the user of an event" (Wiktionary, s.v.,
-# English).  "alert" and "ring" name other things too, so they stand with their
-# object: "ring training every monday 5 to 7 pm" is a range.
+# English).  "get (somebody) up [...] to make someone get out of their bed",
+# with "Get me up at seven, would you?" (Longman, s.v. "get up").  "alert",
+# "ring" and "get up" name other things too, so they stand with their object:
+# "ring training every monday 5 to 7 pm" is a range.
 wake
 wakeup
 alarm
@@ -29,3 +31,5 @@ alert us
 alerted
 ring me
 ring us
+get me up
+get us up
