@@ -306,9 +306,10 @@ def test_a_range_to_a_numbered_day_behind_a_contracted_article(
 
 
 @_wrong(2553)
-def test_a_range_from_a_weekday_to_a_numbered_day():
+@pytest.mark.parametrize("hour", HOURS[1:])
+def test_a_range_from_a_weekday_to_a_numbered_day(hour):
     got = extract_timespan("desde el lunes a las 9 hasta el 10 a las 18", "es",
-                           datetime(2026, 6, 1, 14))
+                           datetime(2026, 6, 1, hour))
     assert got.span.start == _at(2026, 6, 8, 9)
     assert got.span.end == _at(2026, 6, 10, 18, 1)
 
@@ -318,12 +319,20 @@ def test_a_range_from_a_weekday_to_a_numbered_day():
 @pytest.mark.parametrize("text,start", [
     ("le 5 à 9h au 8 à 2 pas de la gare", (5, 9)),
     ("le 5 à 19h au 12 à 5 min du métro", (5, 19)),
-    ("le 5 à 18h au 06 à 12 34 56", (5, 18)),
 ])
 def test_an_address_behind_a_numbered_day_ends_no_range(text, start, hour):
     got = extract_timespan(text, "fr", datetime(2026, 6, 1, hour))
     assert got.span.start == _at(2026, 6, *start)
     assert got.span.end == _at(2026, 6, *start, 1)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_telephone_number_ends_no_range(hour):
+    got = extract_timespan("le 5 à 18h au 06 12 34 56 78", "fr",
+                           datetime(2026, 6, 1, hour))
+    assert got.span.start == _at(2026, 6, 5, 18)
+    assert got.span.end == _at(2026, 6, 5, 18, 1)
+    assert "06 12 34 56 78" in got.remainder
 
 
 @pytest.mark.parametrize("lang,text", [
