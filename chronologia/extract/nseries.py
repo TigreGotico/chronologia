@@ -33,7 +33,8 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
 from chronologia.langtag import resolve_tag
 from chronologia.extract.matcher import ends_clock_minutes
 from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
-                                          pretokens, render_remainder,
+                                          pretokens, range_ends,
+                                          range_joins_of_cut, render_remainder,
                                           require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
@@ -606,7 +607,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     minute_nouns = spec.connectors.get("minute_noun", frozenset())
     at_words = _words("at")
     count_and = _words("count_and")
-    clock_leads = (at_words | _words("from") | _words("to")) - count_and
+    clock_leads = (at_words | _words("from") | range_ends(spec)) - count_and
     day_parts = set(spec.meridiems) | set(spec.dayparts)
 
     def _day_part_behind(unit_at):
@@ -624,6 +625,8 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 or _unit_of(hour) is not None:
             return False
         lead = count_at - (5 if tokens[count_at - 3].text in of_words else 3)
+        if lead > 0 and tokens[lead].text in count_and:  # "alamma d ttmenya"
+            lead -= 1
         return (spec.clock_dirs[direction.text] > 0 and direction.text not in count_and
                 or lead >= 0 and tokens[lead].text in clock_leads)
 
@@ -1221,9 +1224,17 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # :func:`~chronologia.extract.timespan._compose`: glue tokens link them, a clause break (comma,
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
+    def read_cut(cut, start):
+        joins = range_joins_of_cut.set(frozenset(
+            t.char_start - start for t in tokens if t.in_range))
+        try:
+            return extract_timespan(cut, lang, anchor, scale=scale,
+                                    refuse=refuse)
+        finally:
+            range_joins_of_cut.reset(joins)
+
     def read_span(start, end):
-        return extract_timespan(text[start:end], lang, anchor, scale=scale,
-                                refuse=refuse)
+        return read_cut(text[start:end], start)
 
     clusters, joined_spans = _join_evenings_apart(
         *_join_days_apart(
@@ -1296,8 +1307,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         goes_on = _clause_goes_on.set(
             not _closes_clause(tokens, hi_tok, engine.spec))
         try:
-            result = extract_timespan(slice_text, lang, anchor=anchor,
-                                      scale=scale, refuse=refuse)
+            result = read_cut(slice_text, start_char)
         finally:
             _clause_goes_on.reset(goes_on)
         if result is None:

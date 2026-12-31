@@ -769,6 +769,19 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
     return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
 
 
+#: the character offsets of the words that stand in a range, for a text that
+#: is cut out of a longer one: ``extract_timespans`` reads "letnayen 5 d 10 n
+#: ddqayeq" of a sentence without the "ar" behind it
+range_joins_of_cut: ContextVar[frozenset] = ContextVar("range_joins_of_cut",
+                                                       default=frozenset())
+
+
+def range_ends(spec: LangSpec) -> frozenset:
+    """The first word of each "to" and "until" of the locale."""
+    return frozenset(surface.split()[0] for name in ("to", "until")
+                     for surface in spec.connectors.get(name, ()))
+
+
 def _mark_range_joins(tokens: Tuple[Token, ...],
                       spec: LangSpec) -> Tuple[Token, ...]:
     """Mark each word of ``marker_count_and.voc`` that stands in a range: behind
@@ -777,9 +790,10 @@ def _mark_range_joins(tokens: Tuple[Token, ...],
     "seg 5 d 10 n ddqayeq ar 6" has two clocks, and in "semmus d mraw n ddqayeq
     seg 5 ar 6" (fifteen minutes from 5 to 6) the "d" is outside the range."""
     words = spec.connectors
-    to = {surface.split()[0] for name in ("to", "until")
-          for surface in words.get(name, ())}
-    out = list(tokens)
+    to = range_ends(spec)
+    cut = range_joins_of_cut.get()
+    out = [replace(t, in_range=True) if t.char_start in cut else t
+           for t in tokens]
     for step in (1, -1):
         inside = False
         for i in range(len(out))[::step]:

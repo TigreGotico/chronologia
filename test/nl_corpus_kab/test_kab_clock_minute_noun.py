@@ -17,7 +17,8 @@ import unicodedata
 from datetime import datetime, timedelta
 
 import pytest
-from chronologia import extract_duration, extract_event, extract_timespan
+from chronologia import (extract_duration, extract_event, extract_timespan,
+                         extract_timespans)
 from chronologia.extract.loader import load_lang_spec
 
 NOW = datetime(2026, 12, 23, 10, 0)
@@ -395,6 +396,10 @@ def test_a_day_part_behind_punctuation_leaves_the_length(text, noun):
     "azekka ttmenya u ɛecra n {} n ṣṣbeḥ",
     "azekka ɣef ttmenya d ɛecra n {} n ṣṣbeḥ",
     "azekka ɣef tizi n ttmenya ɣir ɛecra n {} n ṣṣbeḥ",
+    "azekka seg 5 armi ttmenya ɣir ɛecra n {} n ṣṣbeḥ",
+    "azekka seg 5 alarmi ttmenya d ɛecra n {} n ṣṣbeḥ",
+    "azekka seg 5 alamma d ttmenya ɣir ɛecra n {} n ṣṣbeḥ",
+    "azekka seg 5 alamma d tizi n ttmenya d ɛecra n {} n ṣṣbeḥ",
 ])
 def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
     text = text.replace("{}", noun)
@@ -415,7 +420,33 @@ def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
     ("Nemmeslay ɣef Tom, ɣir 10 n {} tameddit-a", 10),
     ("Yella d Karim ɣir 10 n {} tameddit-a", 10),  # "d" (with) leads no hour
     ("Yemmeslay ɣef Tom ɣir 10 n {}", 10),         # about Tom, only 10 minutes
+    ("Nerǧa armi yusa Tom ɣir 10 n {} tameddit-a", 10),  # until Tom came
 ])
 def test_a_length_before_a_part_of_the_day(text, minutes, noun):
     got = extract_duration(text.replace("{}", noun), "kab")
     assert got is not None and got.duration == timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, spans", [
+    # "ar" stands before a place, behind the clock and before it
+    ("timlilit letnayen 5 d 10 n {} ar tɣiwant", [((28, 5, 10), (28, 5, 10))]),
+    ("Ad nruḥ ar taddart letnayen setta d ɛecra n {}",
+     [((28, 6, 10), (28, 6, 10))]),
+    ("letnayen 5 d 10 n {} ar 6", [((28, 5, 10), (28, 5, 10))]),
+    ("seg letnayen ar lexmis 5 d 10 n {}", [((28, 0, 0), (31, 5, 10))]),
+    # fifteen minutes from 5:10 to 6: the first "d" is outside the range
+    ("letnayen semmus d mraw n {} seg 5 d 10 n {} ar 6",
+     [((28, 5, 10), (28, 6, 0))]),
+])
+def test_every_mention_has_its_clock_on_its_day(text, spans, noun):
+    got = extract_timespans(text.replace("{}", noun), "kab", anchor=NOW)
+    assert [(m.span.start.datetime(), m.span.end.datetime()) for m in got] == [
+        (datetime(2026, 12, *start), datetime(2026, 12, *last) + timedelta(minutes=1))
+        for start, last in spans]
+
+
+def test_the_range_of_one_text_leaves_the_next_text_alone():
+    clock = "letnayen 5 d 10 n ddqayeq"
+    assert extract_timespans(clock + " ar 6", "kab", anchor=NOW)
+    assert extract_timespan(clock, "kab", anchor=NOW) is None
