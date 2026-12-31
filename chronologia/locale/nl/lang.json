@@ -56,6 +56,7 @@
         "at HOUR oclock s? MERIDIEM? ZONE?",
         "HOUR oclock s? MERIDIEM? ZONE?",
         "at? HOUR oclock MINUTE s? MERIDIEM ZONE?",
+        "at? HOUR MINUTE s? MERIDIEM ZONE?",
         "s MERIDIEM at CLOCK oclock? ZONE?",
         "s MERIDIEM at HOUR oclock? ZONE?",
         "at? MINUTE minute? CLOCKDIR HALF HOUR s? MERIDIEM? ZONE?",
