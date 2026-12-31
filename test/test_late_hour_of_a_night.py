@@ -374,6 +374,25 @@ def test_another_night_that_is_still_tonight(lang, text):
 
 
 # the right hour, but the night phrase has no word that says that it is plain
+@_wrong(2572)
+@pytest.mark.parametrize("lang,text,when", [
+    ("it", "a natale di notte alle 23", (2026, 12, 25, 23)),
+    ("it", "a pasqua di notte alle 23", (2027, 3, 28, 23)),
+    ("it", "a capodanno di notte alle 23", (2027, 1, 1, 23)),
+    ("it", "a ferragosto di notte alle 23", (2026, 8, 15, 23)),
+    ("nb", "på julaften i natt klokken 23", (2026, 12, 24, 23)),
+    ("nn", "på julaftan i natt klokka 23", (2026, 12, 24, 23)),
+    ("sv", "på julafton i natt klockan 23", (2026, 12, 24, 23)),
+    ("da", "juleaften i nat klokken 23", (2026, 12, 24, 23)),
+    # the evening
+    ("it", "a natale di sera alle 21", (2026, 12, 25, 21)),
+    ("nb", "på julaften i kveld klokken 21", (2026, 12, 24, 21)),
+])
+def test_a_feast_in_front_of_the_part_of_the_day(lang, text, when):
+    found = extract_timespans(text, lang, datetime(2026, 6, 1, 9))
+    assert [m.span.start.datetime() for m in found] == [datetime(*when)]
+
+
 @_wrong(2559)
 @pytest.mark.parametrize("lang,text", [
     ("de", "weck mich nachts um 23 uhr"),
