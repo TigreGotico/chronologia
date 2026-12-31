@@ -293,19 +293,17 @@ def _write_half_clocks(tokens: Tuple[Token, ...], lang: str,
                        is_half: Callable[[int], bool],
                        size: int) -> Tuple[Token, ...]:
     """Write each half hour as a clock.  ``is_half`` knows its first word, and
-    the hour is ``size`` words behind that one."""
+    the hour is ``size`` words behind that one.  The digits are the ``raw`` of
+    the token too, because a rule and a range read that text again."""
     out: List[Token] = []
-    in_range = False
     i = 0
     while i < len(tokens):
         coming = is_half(i) and _coming_hour(tokens, i + size, lang)
         opens = i > 0 and tokens[i - 1].text in _FROM[lang] | _TO[lang]
         run = tokens[i:i + size + 1]
-        if coming and (not opens or in_range
-                       or not _loses_its_period(tokens, i - 1, lang)):
-            in_range = in_range or opens
-            out.append(replace(run[0], text=f"{coming - 1 or 12}:30",
-                               raw=" ".join(t.raw for t in run),
+        if coming and not (opens and _loses_its_period(tokens, i - 1, lang)):
+            half = f"{coming - 1 or 12}:30"
+            out.append(replace(run[0], text=half, raw=half, half_said=True,
                                char_end=run[-1].char_end, after=run[-1].after))
             i += size + 1
         else:

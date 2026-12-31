@@ -13,7 +13,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_duration, extract_timespan, extract_timespans
+from chronologia import (extract_candidates, extract_duration, extract_event,
+                         extract_recurrence, extract_timespan,
+                         extract_timespans)
 
 ANCHOR = datetime(2017, 6, 27, 14, 4)
 NOW = (27, 14, 4)
@@ -70,6 +72,9 @@ def test_pl_half_hour(text, start, end, rest):
      (35, 8, 30), (35, 11, 1)),
     ("pl", "5 lipca od wpół do dziewiątej do 11", (35, 8, 30), (35, 11, 1)),
     ("pl", "jutro od wpół do pierwszej do 3", (28, 12, 30), (28, 15, 1)),
+    # nothing says which half of today is meant
+    ("pl", "dziś od wpół do ósmej", (27, 0), (28, 0)),
+    ("ru", "сегодня с половины восьмого", (27, 0), (28, 0)),
     # an end in the past, and a week, keep the reading with no hours
     ("ru", "до половины девятого вчера", (26, 0), (27, 0)),
     ("ru", "на следующей неделе с семи до половины девятого", (33, 0), (40, 0)),
@@ -158,6 +163,72 @@ def test_ordinal_hours_away_from_their_part_of_the_day(lang, text, end):
 ])
 def test_ru_half_hour(text, start, end, rest):
     assert read(text, "ru") == (june(*start), june(*end), rest)
+
+
+def clocks(day, start, end):
+    """From ``start`` to ``end`` on a day of June, the last minute included."""
+    begin = june(1) + timedelta(days=day - 1)
+    return (begin + timedelta(hours=start[0], minutes=start[1]),
+            begin + timedelta(hours=end[0], minutes=end[1] + 1))
+
+
+# ``event`` is the first day of the rule, and it can be today
+@pytest.mark.parametrize("text,day,event,start,end,rule", [
+    ("каждый понедельник с половины девятого до одиннадцати", 33, 33,
+     (8, 30), (11, 0), "FREQ=WEEKLY;BYDAY=MO;BYHOUR=8;BYMINUTE=30"),
+    ("ежедневно с половины девятого до одиннадцати", 28, 27,
+     (8, 30), (11, 0), "FREQ=DAILY;BYHOUR=8;BYMINUTE=30"),
+    ("каждый день с 9 утра до половины шестого вечера", 28, 27,
+     (9, 0), (17, 30), "FREQ=DAILY;BYHOUR=9"),
+])
+def test_ru_half_hour_in_a_rule(text, day, event, start, end, rule):
+    found = extract_recurrence(text, "ru", ANCHOR)
+    assert (found.recurrence.to_string(), found.remainder) == (rule, "")
+    assert read(text, "ru")[:2] == clocks(day, start, end)
+    span = extract_event(text, "ru", ANCHOR).span
+    assert (span.start_datetime, span.end_datetime) == clocks(event, start, end)
+    assert clocks(day, start, end) in [
+        (c.span.start_datetime, c.span.end_datetime)
+        for c in extract_candidates(text, "ru", ANCHOR)]
+
+
+@pytest.mark.parametrize("text,day,start,end", [
+    pytest.param("каждый понедельник с половины девятого до одиннадцати",
+                 33, (8, 30), (11, 0),
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                                         reason=ISSUE + "2506")),
+    ("каждый день с 9 утра до половины шестого вечера", 28, (9, 0), (17, 30)),
+])
+def test_ru_rule_is_one_mention(text, day, start, end):
+    assert [(m.span.start_datetime, m.span.end_datetime)
+            for m in extract_timespans(text, "ru", ANCHOR)] == [
+        clocks(day, start, end)]
+
+
+@pytest.mark.parametrize("text,rule", [
+    # the end of the range is no part of the rule
+    ("каждую пятницу с половины восьмого вечера до девяти",
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19;BYMINUTE=30"),
+    ("каждый день с девяти до половины шестого", "FREQ=DAILY;BYHOUR=9"),
+    ("каждый рабочий день с половины девятого до половины шестого",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=30"),
+    ("с половины девятого до одиннадцати каждый день",
+     "FREQ=DAILY;BYHOUR=8;BYMINUTE=30"),
+])
+def test_ru_rule_has_the_first_hour_of_its_range(text, rule):
+    found = extract_recurrence(text, "ru", ANCHOR)
+    assert (found.recurrence.to_string(), found.remainder) == (rule, "")
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2162")
+@pytest.mark.parametrize("text,day", [
+    ("созвон по проекту с половины девятого до одиннадцати", 28),
+    ("по понедельникам с половины девятого до одиннадцати", 33),
+])
+def test_ru_half_hour_beside_po(text, day):
+    """"По" can name a zone ("по Москве"), and it leaves the words unread."""
+    found = read(text, "ru")
+    assert found and found[:2] == clocks(day, (8, 30), (11, 0))
 
 
 def test_ru_after_the_half_hour():

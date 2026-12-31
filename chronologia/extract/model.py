@@ -163,6 +163,9 @@ class Token:
     # every token by ``pipeline.pretokens``, so a range endpoint read on its
     # own knows the words outside its slice.
     zone_said: bool = False
+    # Whether the text has this clock as a half hour in words: "7:30" for pl
+    # "wpół do ósmej".
+    half_said: bool = False
     # Whether this word opens the clock of the date before it ("5 giugno alle
     # 9").  Set by ``pipeline.pretokens`` from the whole utterance.
     dated_clock: bool = False

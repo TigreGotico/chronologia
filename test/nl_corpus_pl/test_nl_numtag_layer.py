@@ -98,6 +98,12 @@ def test_fraction_clock_before_another_word():
         datetime(2017, 6, 27, 20, 30))
 
 
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1221")
+def test_quarter_clock_before_another_word():
+    found = parse("kwadrans po dziewiątej zadzwoń do mamy")
+    assert found and found.span.start == ad(datetime(2017, 6, 27, 21, 15))
+
+
 def test_spelled_date_of_the_1790s():
     assert start("trzeciego maja tysiąc siedemset dziewięćdziesiątego pierwszego roku") == ad(
         datetime(1791, 5, 3))

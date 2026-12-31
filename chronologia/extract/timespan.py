@@ -6551,7 +6551,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             # "8h" without an "at" word is a count of hours, not "8:00"
             tok = clk.slots["CLOCK"]
             if (":" not in text[tok.char_start:tok.char_end]
-                    and not _is_half_in_words(tok)):
+                    and not tok.half_said):
                 return False
         return (has_at
                 or any(k in clk.slots
@@ -7436,19 +7436,13 @@ def _decides_half(meridiem, match, spec):
     return hour is not None and hour.is_number and hour.value == 12
 
 
-def _is_half_in_words(clock) -> bool:
-    """Whether the clock "7:30" is written "wpół do ósmej" or "половины
-    восьмого" (``numlayer_slavic``)."""
-    return clock.raw.startswith(("wpół ", "половины "))
-
-
 def _hour_is_open(clk, res, spec):
     """Whether the clock ``clk`` can be in both halves of the day: "9", "9:30"
     and "half past nine", and not "20", "09:30", "9 am" or "noon"."""
     written = clk.slots.get("CLOCK")
     return (1 <= res.value.start.hour <= 12 and "LANDMARK" not in clk.slots
             and not _decides_half(clk.slots.get("MERIDIEM"), clk, spec)
-            and (written is None or _is_half_in_words(written)
+            and (written is None
                  or _DIGIT_CLOCK.fullmatch(written.raw) is not None))
 
 
@@ -7522,11 +7516,10 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
                 or (hour.index + 1 < len(tokens)
                     and tokens[hour.index + 1].text == "h")):
             return res
-    elif clock is None or not _is_half_in_words(clock) and (
-            not _DIGIT_CLOCK.fullmatch(clock.raw)
-            or clock.char_start is None or text is None
-            or unicodedata.normalize(
-                "NFKC", text[clock.char_start:clock.char_end]).lower() != clock.raw):
+    elif (clock is None or not _DIGIT_CLOCK.fullmatch(clock.raw)
+          or clock.char_start is None or text is None
+          or not clock.half_said and unicodedata.normalize(
+              "NFKC", text[clock.char_start:clock.char_end]).lower() != clock.raw):
         return res
     if clock is not None and any(t.text.replace(".", "") in ("am", "pm")
                                  for t in tokens):
