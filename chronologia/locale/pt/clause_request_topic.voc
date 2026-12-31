@@ -1,0 +1,10 @@
+# Behind a request to remind, the time after this word belongs to a thing and
+# not to the reminder.  "lembrar" takes "de"
+# (https://en.wiktionary.org/wiki/lembrar), here also with its articles (/do, /da,
+# /dos, /das).  "sobre": "about; concerning" (/sobre).
+de
+do
+da
+dos
+das
+sobre
