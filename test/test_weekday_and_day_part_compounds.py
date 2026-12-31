@@ -288,7 +288,7 @@ def no_date(text, anchor):
 
 @pytest.mark.parametrize("text,weekday", [
     ("der Kurs ist freitagabends", 4), ("sonntagabends läuft der Tatort", 6),
-    ("freitagabends um 8", 4),
+    ("freitagabends um 8", 4), ("sonntagmorgens um 10 ist Messe", 6),
 ])
 @pytest.mark.parametrize("hour", HOURS)
 def test_a_weekday_that_repeats_is_a_rule_and_no_date(text, weekday, hour):
@@ -351,3 +351,57 @@ def test_frueh_is_the_morning():
 ])
 def test_an_open_range_ends_in_the_week_that_is_named(lang, text, end):
     assert span(extract_timespan(text, lang, june(10, 9))) == (june(10, 9), end)
+
+
+# The comma or the full stop behind a clock divides two appointments.
+FIRST_CLOCK = [
+    ("de", "Meeting am Montag um 14 Uhr. Freitagabend Essen mit Anna.", june(15, 14)),
+    ("de", "Zahnarzt morgen um 9, Freitagabend Party", june(11, 9)),
+    ("de", "Abholung heute um 17 Uhr, Freitagabend Konzert", june(10, 17)),
+    ("de", "Erinnere mich morgen um 9, Freitagabend auch", june(11, 9)),
+    ("de", "Er kommt am Montag um 8. Freitagabend fährt er.", june(15, 8)),
+    ("de", "Zahnarzt morgen um halb neun, Freitagabend Party", june(11, 8, 30)),
+    ("de", "Zahnarzt morgen um 9:30, Freitagabend Party", june(11, 9, 30)),
+    ("nl", "Tandarts morgen om 9, vrijdagmorgen vergadering", june(11, 9)),
+    ("nl", "Tandarts morgen om half negen, vrijdagavond feest", june(11, 8, 30)),
+    ("sv", "Tandläkare i morgon klockan 9, fredagskväll fest", june(11, 9)),
+    ("nb", "Tannlege i morgen klokken 9, fredagskveld fest", june(11, 9)),
+    ("nn", "Tannlege i morgon klokka 9, fredagskveld fest", june(11, 9)),
+]
+
+
+@pytest.mark.parametrize("lang,text,start", FIRST_CLOCK)
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_first_appointment_keeps_its_clock(lang, text, start, hour):
+    anchor = june(10, hour)
+    assert span(extract_timespan(text, lang, anchor))[0] == start
+    assert span(extract_event(text, lang, anchor))[0] == start
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    ("de", "Ich war in Berlin letzte Woche. Freitagabend fahre ich wieder hin.",
+     june(12, 18)),
+    ("de", "Wir sehen uns nächste Woche. Freitagabend gehe ich ins Kino.",
+     june(12, 18)),
+    ("nl", "Ik was in Berlijn vorige week. Vrijdagavond ga ik weer.", june(12, 18)),
+    ("sv", "Jag var i Berlin förra veckan. Fredagskväll åker jag igen.",
+     june(12, 18)),
+    ("nb", "Jeg var i Berlin forrige uke. Fredagskveld drar jeg igjen.",
+     june(12, 18)),
+    ("de", "Party nächste Woche, Freitagabend um 8", june(19, 20)),
+    ("nl", "feest volgende week, vrijdagavond om 8", june(19, 20)),
+    ("de", "im Sommer, Freitagabend um 8", june(1)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_full_stop_divides_the_week_and_a_comma_does_not(lang, text, start, hour):
+    assert span(extract_timespan(text, lang, june(10, hour)))[0] == start
+
+
+@pytest.mark.xfail(reason="#2575", strict=True)
+@pytest.mark.parametrize("lang,text", [
+    ("de", "Wir fahren im Sommer. Freitagabend um 8 packen wir"),
+    ("en", "we travel in summer. friday evening at 8 we pack"),
+])
+def test_the_evening_behind_a_season_is_not_this_evening(lang, text):
+    assert span(extract_timespan(text, lang, june(10, 9)))[0] in (
+        june(1), june(12, 20))

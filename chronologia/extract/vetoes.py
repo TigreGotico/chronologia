@@ -784,7 +784,9 @@ def _repeated_weekday_veto(tokens, match, spec) -> bool:
     """de "freitagabends", "freitagabends um 8": the word is a rule and names no date,
     and its evening alone would be this evening."""
     lo = match.span[0]
-    if match.construction == "clock_time" and lo and tokens[lo - 1].text in spec.dayparts:
+    # "sonntagmorgens um 10": the clock alone stands behind the tail
+    if (match.construction == "clock_time" and lo
+            and tokens[lo - 1].text not in spec.freq_weekdays):
         lo -= 1
     return (lo > 0 and match.construction in ("daypart_ref", "clock_time")
             and tokens[lo - 1].text in spec.freq_weekdays

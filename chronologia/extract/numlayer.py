@@ -1359,7 +1359,8 @@ def _read_as(t: Token, reading: str) -> List[Token]:
 
 
 def split_compounds(tokens: Tuple[Token, ...],
-                    heads: Tuple[Tuple[str, str, Mapping[str, str]], ...]
+                    heads: Tuple[Tuple[str, str, Mapping[str, str]], ...],
+                    clock_words: FrozenSet[str] = frozenset()
                     ) -> Tuple[Token, ...]:
     """Split a word that is a head and a tail into two tokens.
 
@@ -1368,6 +1369,10 @@ def split_compounds(tokens: Tuple[Token, ...],
     as.  Only a whole word that is exactly a head and a tail splits.  With a
     hyphen and a noun behind it the word is part of a name ("Samstagabend-Film")
     and stays whole; "Freitagabend-Sonntagabend" is a range.
+
+    The head keeps the sentence end in front of it.  It keeps a comma only
+    behind a clock: "morgen um 9, Freitagabend Party" is two days, and "nächste
+    Woche, Freitagabend" is one.  ``clock_words`` are the words of a clock.
     """
     stems = tuple(stem for stem, _, _ in heads)
     out = []
@@ -1382,9 +1387,14 @@ def split_compounds(tokens: Tuple[Token, ...],
                     and t.text[len(stem):] in tails):
                 cs, ce = t.char_start, t.char_end
                 mid = cs + len(stem) if cs is not None else None
+                after_clock = any(w.text in clock_words or ":" in w.text
+                                  for w in out[-5:])
                 out.append(Token(text=canonical, raw=t.raw[:len(stem)],
                                  index=t.index, char_start=cs, char_end=mid,
-                                 cap=t.cap))
+                                 cap=t.cap,
+                                 break_before=t.sentence_break_before
+                                 or t.break_before and after_clock,
+                                 sentence_break_before=t.sentence_break_before))
                 tail = Token(text=t.text[len(stem):], raw=t.raw[len(stem):],
                              index=t.index, char_start=mid, char_end=ce)
                 out += _read_as(tail, tails[tail.text])
@@ -1531,7 +1541,8 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
         return fraction_counts(folded, fractions) if fractions else folded
 
     after_day = tuple(cfg.get("after_day", ()))
+    clock_words = locale_words(lang, "marker_at.", "marker_oclock")
     if not heads and not after_day:
         return run, None
     return run, lambda tokens: words_after_day(
-        split_compounds(tokens, heads), after_day)
+        split_compounds(tokens, heads, clock_words), after_day)
