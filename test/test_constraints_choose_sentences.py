@@ -110,6 +110,17 @@ def test_the_first_reading_is_the_one_of_the_ruling(read, lang, text, said, expe
     assert next(iter(read(lang, text, said)), None) == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    # open: the rulings differ for a clock whose minute holds the anchor (C against
+    # 1 and 6).  Both rows are what the reader gives.
+    ("tuesday at 13:04", "2017-06-27 13:04"), ("at 1:04 pm", "2017-06-28 13:04")])
+def test_open_a_clock_whose_minute_holds_the_anchor(read, text, expected):
+    said = "2017-06-27 13:04:30"
+    assert read("en", text, said)[0] == expected
+    span = extract_timespan(text, "en", datetime.fromisoformat(said))[0]
+    assert f"{span.start.datetime():%Y-%m-%d %H:%M}" == expected
+
+
 @pytest.mark.parametrize("lang, text", [
     ("de", "morgen um 8 Uhr"), ("en", "tomorrow at 03:30"), ("en", "tomorrow at 8 am")])
 def test_a_clock_that_reads_as_written_has_one_reading(read, lang, text):

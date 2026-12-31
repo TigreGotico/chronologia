@@ -7,8 +7,7 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.values import Fact, Kind, Solution
-from chronologia.extract.model import LangSpec
-from chronologia.extract.timespan import _is_today
+from chronologia.extract.model import LangSpec, Match
 
 #: factor of a reading that has ended, where no word names the past
 ENDED = 0.1
@@ -69,10 +68,9 @@ class _Event:
         return near
 
     def has_passed(self, solution: Solution) -> bool:
-        """A clock is an instant and passes at its start (rulings C and 37); a day
-        or a part of the day that holds the anchor is the current one (rulings 1
-        and 6)."""
-        if _clock(solution):
+        """A lone clock passes at its start (rulings C and 37).  Any other span that
+        holds the anchor is the current one (rulings 1 and 6)."""
+        if _clock(solution) and not self.names_day:
             return _wall(solution.span.start) < self.now
         return _wall(solution.span.end) <= self.now
 
@@ -142,6 +140,16 @@ class _Event:
                  for other in ahead[:2]]
         other = waits[1] if solution is ahead[0] else waits[0]
         return max(other / sum(waits), LEAST)
+
+
+def _is_today(match: Match, spec: LangSpec) -> bool:
+    """Whether the words are "today" or "this day"."""
+    slots = match.slots
+    if match.construction == "rel_period":
+        return (spec.units.get(slots["UNIT"].text) == "day"
+                and spec.rel_markers[slots["REL_MARKER"].text] == 0)
+    return ("DAY_WORD" in slots
+            and spec.named_days.get(slots["DAY_WORD"].text) == 0)
 
 
 def _is_forbidden(solution: Solution) -> bool:
