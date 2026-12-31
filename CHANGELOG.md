@@ -1,12 +1,19 @@
 # Changelog
 
+## [0.94.17a1](https://github.com/TigreGotico/chronologia/tree/0.94.17a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.16a1...0.94.17a1)
+
+**Merged pull requests:**
+
+- fix: "next month friday evening" is next month, not this evening [\#2570](https://github.com/TigreGotico/chronologia/pull/2570) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.16a1](https://github.com/TigreGotico/chronologia/tree/0.94.16a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.15a1...0.94.16a1)
 
 **Merged pull requests:**
 
-- fix: "next month friday evening" is next month, not this evening [\#2570](https://github.com/TigreGotico/chronologia/pull/2570) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: pt "dez para sete" is ten to seven, not 09:53 [\#2564](https://github.com/TigreGotico/chronologia/pull/2564) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.94.15a1](https://github.com/TigreGotico/chronologia/tree/0.94.15a1) (2026-12-31)
