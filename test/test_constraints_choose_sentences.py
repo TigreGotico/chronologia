@@ -95,6 +95,7 @@ SENTENCES = {
            ("en", "tonight at 2", "2017-06-28 03:30", "2017-06-29 02:00"),
            ("en", "tonight at 9", TUE, "2017-06-27 21:00"),
            ("en", "tonight at 12:30", "2017-06-28 00:20", "2017-06-29 00:30"),
+           ("en", "at 12:30 at night", "2017-06-28 00:20", "2017-06-28 00:30"),
            ("en", "at 2 friday night", TUE, "2017-07-01 02:00"),
            ("en", "tomorrow night at 2", TUE, "2017-06-29 02:00"),
            ("en", "at 12 tomorrow night", TUE, "2017-06-29 00:00"),
@@ -104,9 +105,7 @@ SENTENCES = {
            ("en", "friday night at 2 in the morning", TUE, "2017-07-01 02:00"),
            ("en", "tonight at 2 am", TUE, "2017-06-28 02:00"),
            ("de", "Freitag Nacht um 2 Uhr morgens", TUE, "2017-07-01 02:00"),
-           ("ru", "в пятницу ночью в 2 часа утра", TUE, "2017-07-01 02:00"),
-           # the night that is running
-           ("en", "at 12:30 at night", "2017-06-28 00:20", "2017-06-28 00:30")],
+           ("ru", "в пятницу ночью в 2 часа утра", TUE, "2017-07-01 02:00")],
 }
 
 

@@ -165,6 +165,7 @@ def test_a_clock_counted_back_from_one_is_said_as_twelve(facts):
     # ruling 23: a digit clock is open but for a leading zero and the hour 12
     ("en", "wake me up at 6:30", False), ("en", "at 03:30", True), ("en", "at 12:30", True),
     ("pt", "às 8h30", True), ("pt", "às 8h", True), ("en", "at 8 utc", True),
+    ("pt", "às 9:30 am", True), ("pt", "às 9:30 pm", False), ("de", "um 9:30 am Bahnhof", False),
 ])
 def test_a_clock_that_stands_as_written(facts, lang, text, as_written):
     _, found = facts(text, lang)

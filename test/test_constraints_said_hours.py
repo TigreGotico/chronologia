@@ -11,7 +11,7 @@ from functools import lru_cache
 
 import pytest
 
-from chronologia.extract.constraints.facts import _part_of_day, said_hours
+from chronologia.extract.constraints.parts import part_of_day, said_hours
 from chronologia.extract.loader import load_lang_spec
 from chronologia.extract.pipeline import prematch_tokens
 from test_clock_table import HOURS, ROWS, UNSAID, expected, open_hours
@@ -168,7 +168,7 @@ def test_an_hour_beside_a_word(lang, word, hour, said):
 ])
 def test_twelve_beside_a_word_of_the_day_and_of_the_clock(lang, word, of_the_day,
                                                           of_the_clock):
-    part = _part_of_day(spec_of(lang), word, None, 0)
+    part = part_of_day(spec_of(lang), word, None, 0)
     assert part.hours[12] == of_the_day
     assert part.on_the_date().hours[12] == of_the_clock
 
