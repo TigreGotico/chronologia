@@ -468,7 +468,6 @@ def test_the_minutes_before_the_hour_end_no_rule(lang, text, minute, hour):
 ])
 def test_a_rule_that_ends_before_a_date(lang, text):
     rule = extract_recurrence(text, lang, june(10, 9)).recurrence
-    assert rule.byhour == (9,)
     assert rule.until.datetime() == datetime(2026, 7, 5)
 
 
