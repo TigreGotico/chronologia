@@ -67,7 +67,7 @@ The joining word decides. Each result in the table is from `extract_timespan`, f
 
 "ɣef lxemsa" (at five), with no minutes and no part of the day, is not read as a clock.
 
-With a plain hour and "d", put "ɣef" before the hour: "azekka 5 d 10 n ddqayeq" gives no time, and "azekka ɣef 5 d 10 n ddqayeq" is 05:10 on the next day.
+With a plain hour and "d", put "ɣef" before the hour: "azekka 5 d 10 n ddqayeq" gives no time, and "azekka ɣef 5 d 10 n ddqayeq" is 05:10 on the next day. `extract_recurrence` needs the same: "yal ass 5 d 10 n ddqayeq" is a rule for each day with no time, and "yal ass ɣef 5 d 10 n ddqayeq" is each day at 05:10.
 
 When `extract_timespan` gives no time for such a phrase, `extract_event` can take the minutes as a length and give a wrong event. For "azekka 5 d 10 n ddqayeq" and "azekka 24 u 10 n ddqayeq" the event is from 00:00 to 00:10 on the next day.
 
@@ -87,8 +87,8 @@ The noun can occur again in a length before or after the range. "Mazal ɛecra n 
 
 A length after the range can spoil the result of `extract_timespan`:
 
-- The second clock is only an hour and has no part of the day. "seg lxemsa ar ssetta. Mazal ɛecra n ddqayeq." gives no reading. When the first clock has minutes or a part of the day, and the phrase has no day word, the span is wrong: "seg lxemsa n tmeddit ar ssetta. Mazal ɛecra n ddqayeq." starts at 17:00 on the day before and ends at the anchor. With "ssetta n tmeddit" the range is 17:00 to 18:00.
-- The second clock has minutes after "u" or "d", only that clock has a part of the day, and the phrase has no day word. "seg lxemsa ar ssetta u ɛecra n ddqayeq n tmeddit. Mazal ɛecra n ddqayeq." starts at 05:00. With "lxemsa n tmeddit" it starts at 17:00.
+- The second clock is only an hour and has no part of the day. "seg lxemsa ar ssetta. Mazal ɛecra n ddqayeq." gives no reading. When the first clock has minutes or a part of the day, and no day word comes before the range, the span is wrong: "seg lxemsa n tmeddit ar ssetta. Mazal ɛecra n ddqayeq." starts at 17:00 on the day before and ends at the anchor. With "ssetta n tmeddit" the range is 17:00 to 18:00.
+- The second clock has minutes after "u" or "d", only that clock has a part of the day, and no day word comes before the range. "seg lxemsa ar ssetta u ɛecra n ddqayeq n tmeddit. Mazal ɛecra n ddqayeq." starts at 05:00. With "lxemsa n tmeddit" it starts at 17:00.
 - The range has no "seg". "azekka 5 ar 10 n tmeddit. Mazal ɛecra n ddqayeq." starts at 00:00. With "seg" it starts at 17:00.
 
 Give the program one sentence at a time.
