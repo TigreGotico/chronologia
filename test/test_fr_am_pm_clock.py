@@ -73,3 +73,10 @@ def test_a_repeated_clock(text, rule, anchor):
     "le pm a parlé", "cinq pages", "il a 12 amis", "3 pms", "je suis pm"])
 def test_no_clock(text, anchor):
     assert extract_timespan(text, "fr", anchor) is None
+
+
+@HOURS
+@pytest.mark.parametrize("text", ["demain à sept trente p. m.", "demain à sept et demie p. m."])
+@pytest.mark.xfail(strict=True, reason="chronologia issue 2597")
+def test_spelled_minutes_with_no_hour_word(text, anchor):
+    assert extract_timespan(text, "fr", anchor).span.start.datetime() == datetime(2026, 6, 2, 19, 30)
