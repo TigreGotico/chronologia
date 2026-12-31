@@ -149,8 +149,8 @@ def test_the_night_of_a_day_does_not_refuse_an_afternoon_clock(read, lang, text,
     ("de", "am dienstag um ein uhr", "2017-07-04 01:00"),
     ("ru", "запланируй встречу в этот понедельник с виталием во второй половине дня",
      "2017-07-03 00:00"),
-    # half past three, of which the clock has the hour alone
-    ("ru", "добавь посещение врача в три тридцать дня седьмого марта", "2018-03-07 00:00"),
+    # "ab heute" is where the weeks start
+    ("de", "stelle einen alarm in zwölf wochen ab heute um acht uhr ein", "2017-09-19 13:04"),
     # a clock with a month and no day is not today
     ("pt", "programar o alarme das dez da manhã a semana toda no mês de abril",
      "2018-04-01 00:00"),

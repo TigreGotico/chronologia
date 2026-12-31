@@ -63,7 +63,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
 def _counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
                       others: Sequence[Match]) -> bool:
     """Whether a lone hour belongs to the word behind it: de "um eine Besprechung zu
-    planen", "at the second half", or a minute that no match reads."""
+    planen", "in the second half"."""
     end = match.span[1]
     if match.slots.keys() != {"HOUR"} or match.slots["HOUR"].index != end - 1 \
             or end == len(tokens) or tokens[end].break_before \
@@ -71,8 +71,7 @@ def _counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
         return False
     hour, word = tokens[end - 1], tokens[end]
     return (hour.spelled in spec.connectors.get("minute_article", ())
-            or hour.ordinal and spec.clock_fractions.get(word.text) == 30
-            or word.is_number and word.value in range(10, 60))
+            or hour.ordinal and spec.clock_fractions.get(word.text) == 30)
 
 
 def _on_date(start: AstroDate, shift: int = 0) -> DateSpan:

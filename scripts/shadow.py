@@ -51,8 +51,8 @@ READERS = (extract_timespan, extract_timespans, extract_candidates)
 def core_compose(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
                  from_joins=True, no_range=False):
     """The constraint core behind the passes that make one date of two matches ("tomorrow,
-    sunday").  A range of hours and the end of a range stay with the original."""
-    if endpoint or not from_joins or names_clock_range(tokens, engine.spec):
+    sunday").  A range of hours and each part of a range stay with the original."""
+    if not no_range or names_clock_range(tokens, engine.spec):
         return ORIGINALS["_compose"](resolved, engine, tokens, anchor, text, endpoint,
                                      from_joins, no_range)
     spec = engine.spec

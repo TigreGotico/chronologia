@@ -82,7 +82,9 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     any clock.  What stands behind "that" is told, and is not the time: "remind me
     tonight that the meeting is on friday at 9"."""
     first = events[0]
-    if has(first, Kind.CLOCK) or not has(first, Kind.PART) and not names_period(first):
+    if has(first, Kind.CLOCK) or not has(first, Kind.PART) and (
+            # "in twelve weeks" counts to a day
+            first[0].match.construction == "relative_offset" or not names_period(first)):
         return first
     for before, event in zip(events, events[1:]):
         start = next(fact.match.span[0] for fact in event if fact not in before)
