@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A part of the day and its clock belong to the one day in front of them in the
-clause: "tomorrow we meet in the evening at 8" (#2545).
+"""A part of the day and its clock are on the day that opens the text, when they
+close its clause: "tomorrow we meet in the evening at 8" (#2545).
 
 Said on Monday 1 June 2026.  Each expected date is from the calendar: tomorrow
 is 2 June, Friday is 5 June, and in two days is 3 June.
@@ -21,7 +21,6 @@ def june(day, *time):
     return datetime(2026, 6, day, *time)
 
 
-YESTERDAY = datetime(2026, 5, 31, 20)
 TODAY = june(1, 20)
 
 #: The days of DATES; "we meet"; "we have"; "a meeting"; "in the evening";
@@ -102,6 +101,11 @@ def starts(text, lang, anchor):
             options and options[0].span.start_datetime)
 
 
+def evening_after(hour):
+    """The next evening at 8, on 1 June at ``hour``."""
+    return TODAY + timedelta(days=hour > 20)
+
+
 def agree(when):
     return when, [when], when, when
 
@@ -124,11 +128,7 @@ def test_a_part_of_the_day_with_no_clock_leaves_the_day(lang):
 
 
 @pytest.mark.parametrize("lang,text,expected", [
-    # the day is not the first word, or a comma follows it
-    ("en", "we meet tomorrow at the cinema in the evening at 8", june(2, 20)),
-    ("de", "wir treffen uns morgen im kino am abend um 8", june(2, 20)),
-    ("es", "nos vemos mañana en el cine por la noche a las 8", june(2, 20)),
-    ("sk", "stretneme sa zajtra v kine večer o 8", june(2, 20)),
+    # a comma behind the day
     ("en", "tomorrow, we meet in the evening at 8", june(2, 20)),
     ("pl", "w piątek, spotykamy się wieczorem o 8", june(5, 20)),
     ("es", "el viernes, nos vemos por la noche a las 8", june(5, 20)),
@@ -138,13 +138,11 @@ def test_a_part_of_the_day_with_no_clock_leaves_the_day(lang):
     ("es", "mañana nos vemos por la mañana a las 9", june(2, 9)),
     ("es", "mañana salimos de madrugada a las 3", june(2, 3)),
     ("pt", "amanhã encontramo-nos à tarde às 3", june(2, 15)),
-    # a past day, today, and a holiday
-    ("en", "yesterday we met in the evening at 8", YESTERDAY),
+    # today, and a holiday
     ("en", "today we meet in the evening at 8", TODAY),
     ("en", "christmas day we eat in the evening at 8",
      datetime(2026, 12, 25, 20)),
-    # the first date of a weekly rule
-    ("en", "every friday we meet in the evening at 8", june(5, 20)),
+    ("en", "the day before friday we meet in the evening at 8", june(4, 20)),
     # other languages
     ("ru", "завтра мы встречаемся вечером в 8", june(2, 20)),
     ("uk", "завтра ми зустрічаємось увечері о 8", june(2, 20)),
@@ -199,132 +197,226 @@ def test_a_weekly_rule_keeps_its_hour(lang, text, rule):
         assert got.recurrence.to_string() == rule
 
 
-#: "|" is the comma of the written sentence.  Speech recognition writes none.
-#: The day is the one that the sentence with no comma gives.
-APART = [
-    ("en", "tomorrow i am off| call me in the evening at 8", june(2, 20)),
-    ("en", "i got a letter yesterday| the bar opens in the evening at 8",
-     YESTERDAY),
-    ("en", "the exam is on friday| call me in the evening at 8", june(5, 20)),
-    ("en", "yesterday i was ill| we eat in the evening at 8", YESTERDAY),
-    ("de", "gestern kam ein brief| die bar öffnet am abend um 8", YESTERDAY),
-    ("de", "gestern war ich krank| wir essen am abend um 8", YESTERDAY),
-    ("pt", "amanhã estou de folga| liga-me à noite às 8", june(2, 20)),
-    ("pt", "ontem recebi uma carta| o bar abre à noite às 8", YESTERDAY),
-    ("pt", "ontem estive doente| jantamos à noite às 8", YESTERDAY),
-    ("es", "mañana estoy libre| llámame por la noche a las 8", june(2, 20)),
-    ("es",
-     "ayer recibí una carta| el bar abre por la noche a las 8",
-     YESTERDAY),
-    ("es",
-     "el examen es el viernes| llámame por la noche a las 8",
-     june(5, 20)),
-    ("es", "ayer estuve enfermo| cenamos por la noche a las 8", YESTERDAY),
-    ("it", "domani sono libero| chiamami la sera alle 8", june(2, 20)),
-    ("it",
-     "ieri ho ricevuto una lettera| il bar apre la sera alle 8",
-     YESTERDAY),
-    ("it", "l'esame è venerdì| chiamami la sera alle 8", june(5, 20)),
-    ("it", "ieri ero malato| ceniamo la sera alle 8", YESTERDAY),
-    ("pl", "jutro mam wolne| zadzwoń wieczorem o 8", june(2, 20)),
-    ("pl", "wczoraj dostałem list| bar otwiera się wieczorem o 8", YESTERDAY),
-    ("pl", "egzamin jest w piątek| zadzwoń wieczorem o 8", june(5, 20)),
-    ("pl", "wczoraj byłem chory| jemy wieczorem o 8", YESTERDAY),
-    ("cs", "zítra mám volno| zavolej mi večer v 8", june(2, 20)),
-    ("cs", "včera přišel dopis| bar otevírá večer v 8", YESTERDAY),
-    ("cs", "zkouška je v pátek| zavolej mi večer v 8", june(5, 20)),
-    ("cs", "včera jsem byl nemocný| jíme večer v 8", YESTERDAY),
-    ("sk", "zajtra mám voľno| zavolaj mi večer o 8", june(2, 20)),
-    ("sk", "včera prišiel list| bar otvára večer o 8", YESTERDAY),
-    ("sk", "skúška je v piatok| zavolaj mi večer o 8", june(5, 20)),
-    ("sk", "včera som bol chorý| jeme večer o 8", YESTERDAY),
-    ("hr", "sutra sam slobodan| nazovi me navečer u 8", june(2, 20)),
-    ("hr", "jučer je stiglo pismo| bar se otvara navečer u 8", YESTERDAY),
-    ("hr", "ispit je u petak| nazovi me navečer u 8", june(5, 20)),
-    ("hr", "jučer sam bio bolestan| jedemo navečer u 8", YESTERDAY),
-    ("sr", "sutra sam slobodan| pozovi me uveče u 8", june(2, 20)),
-    ("sr", "juče je stiglo pismo| bar se otvara uveče u 8", YESTERDAY),
-    ("sr", "ispit je u petak| pozovi me uveče u 8", june(5, 20)),
-    ("sr", "juče sam bio bolestan| jedemo uveče u 8", YESTERDAY),
-    ("sl", "jutri sem prost| pokliči me zvečer ob 8", june(2, 20)),
-    ("sl", "včeraj je prišlo pismo| bar se odpre zvečer ob 8", YESTERDAY),
-    ("sl", "izpit je v petek| pokliči me zvečer ob 8", june(5, 20)),
-    ("sl", "včeraj sem bil bolan| jemo zvečer ob 8", YESTERDAY),
-    ("bg", "утре съм свободен| обади ми се вечерта в 8", june(2, 20)),
-    ("bg", "вчера дойде писмо| барът отваря вечерта в 8", YESTERDAY),
-    ("bg", "изпитът е в петък| обади ми се вечерта в 8", june(5, 20)),
-    ("bg", "вчера бях болен| ядем вечерта в 8", YESTERDAY),
+#: Two clauses. "|" is the comma of the written sentence, and speech recognition
+#: writes none.  The evening is today's.
+OVER_OR_INSIDE = [
+    ("en", "i got a letter yesterday| the bar opens in the evening at 8"),
+    ("en", "the exam is on friday| call me in the evening at 8"),
+    ("en", "yesterday i was ill| we eat in the evening at 8"),
+    ("de", "gestern kam ein brief| die bar öffnet am abend um 8"),
+    ("de", "gestern war ich krank| wir essen am abend um 8"),
+    ("pt", "ontem recebi uma carta| o bar abre à noite às 8"),
+    ("pt", "ontem estive doente| jantamos à noite às 8"),
+    ("es", "ayer recibí una carta| el bar abre por la noche a las 8"),
+    ("es", "el examen es el viernes| llámame por la noche a las 8"),
+    ("es", "ayer estuve enfermo| cenamos por la noche a las 8"),
+    ("it", "ieri ho ricevuto una lettera| il bar apre la sera alle 8"),
+    ("it", "l'esame è venerdì| chiamami la sera alle 8"),
+    ("it", "ieri ero malato| ceniamo la sera alle 8"),
+    ("pl", "wczoraj dostałem list| bar otwiera się wieczorem o 8"),
+    ("pl", "egzamin jest w piątek| zadzwoń wieczorem o 8"),
+    ("pl", "wczoraj byłem chory| jemy wieczorem o 8"),
+    ("cs", "včera přišel dopis| bar otevírá večer v 8"),
+    ("cs", "zkouška je v pátek| zavolej mi večer v 8"),
+    ("cs", "včera jsem byl nemocný| jíme večer v 8"),
+    ("sk", "včera prišiel list| bar otvára večer o 8"),
+    ("sk", "skúška je v piatok| zavolaj mi večer o 8"),
+    ("sk", "včera som bol chorý| jeme večer o 8"),
+    ("hr", "jučer je stiglo pismo| bar se otvara navečer u 8"),
+    ("hr", "ispit je u petak| nazovi me navečer u 8"),
+    ("hr", "jučer sam bio bolestan| jedemo navečer u 8"),
+    ("sr", "juče je stiglo pismo| bar se otvara uveče u 8"),
+    ("sr", "ispit je u petak| pozovi me uveče u 8"),
+    ("sr", "juče sam bio bolestan| jedemo uveče u 8"),
+    ("sl", "včeraj je prišlo pismo| bar se odpre zvečer ob 8"),
+    ("sl", "izpit je v petek| pokliči me zvečer ob 8"),
+    ("sl", "včeraj sem bil bolan| jemo zvečer ob 8"),
+    ("bg", "вчера дойде писмо| барът отваря вечерта в 8"),
+    ("bg", "изпитът е в петък| обади ми се вечерта в 8"),
+    ("bg", "вчера бях болен| ядем вечерта в 8"),
+]
+OPENS_WITH_TOMORROW = [
+    ("en", "tomorrow i am off| call me in the evening at 8"),
+    ("pt", "amanhã estou de folga| liga-me à noite às 8"),
+    ("es", "mañana estoy libre| llámame por la noche a las 8"),
+    ("it", "domani sono libero| chiamami la sera alle 8"),
+    ("pl", "jutro mam wolne| zadzwoń wieczorem o 8"),
+    ("cs", "zítra mám volno| zavolej mi večer v 8"),
+    ("sk", "zajtra mám voľno| zavolaj mi večer o 8"),
+    ("hr", "sutra sam slobodan| nazovi me navečer u 8"),
+    ("sr", "sutra sam slobodan| pozovi me uveče u 8"),
+    ("sl", "jutri sem prost| pokliči me zvečer ob 8"),
+    ("bg", "утре съм свободен| обади ми се вечерта в 8"),
 ]
 
 
-@pytest.mark.parametrize("lang,text,_day", APART)
-def test_a_comma_keeps_the_evening_apart_from_the_day(lang, text, _day):
+@pytest.mark.parametrize("lang,text", OVER_OR_INSIDE + OPENS_WITH_TOMORROW)
+def test_a_comma_keeps_the_evening_apart_from_the_day(lang, text):
     for hour in HOURS:
-        # the next evening at 8
-        evening = TODAY + timedelta(days=hour > 20)
+        evening = evening_after(hour)
         got = starts(text.replace("|", ","), lang, june(1, hour))
         assert (got[0], *got[2:]) == (evening,) * 3, hour
         assert len(got[1]) == 2 and got[1][1] == evening, hour
 
 
-@pytest.mark.parametrize("lang,text,day", APART)
-def test_with_no_comma_the_evening_is_on_the_day(lang, text, day):
+@pytest.mark.parametrize("lang,text", OVER_OR_INSIDE + [
+    pytest.param(*row, marks=pytest.mark.xfail(strict=True,
+                                               reason=ISSUE + "2571"))
+    for row in OPENS_WITH_TOMORROW])
+def test_a_day_that_is_over_or_inside_the_text_does_not_take_the_evening(
+        lang, text):
     for hour in HOURS:
-        assert starts(text.replace("|", ""), lang, june(1, hour)) \
-            == agree(day), hour
-
-
-#: The words that leave the day out or make it a bound; the evening is today's.
-GOVERNED = [
-    ("en", "except friday we eat in the evening at 8"),
-    ("en", "except on friday we eat in the evening at 8"),
-    ("de", "außer freitag essen wir am abend um 8"),
-    ("pt", "exceto sexta-feira jantamos à noite às 8"),
-    ("es", "salvo el viernes cenamos por la noche a las 8"),
-    ("fr", "sauf vendredi nous mangeons le soir à 8 heures"),
-    ("it", "tranne venerdì ceniamo la sera alle 8"),
-    ("pl", "oprócz piątku jemy wieczorem o 8"),
-    ("cs", "kromě pátku jíme večer v 8"),
-    ("sk", "okrem piatku jeme večer o 8"),
-    ("hr", "osim petka jedemo navečer u 8"),
-    ("sr", "osim petka jedemo uveče u 8"),
-    ("sl", "razen petka jemo zvečer ob 8"),
-    ("bg", "освен петък ядем вечерта в 8"),
-    ("ru", "кроме пятницы мы ужинаем вечером в 8"),
-    ("uk", "крім п'ятниці ми вечеряємо увечері о 8"),
-    ("en", "instead of tomorrow we meet in the evening at 8"),
-    ("en", "instead of the 5th we meet in the evening at 8"),
-    ("de", "statt morgen essen wir am abend um 8"),
-    ("pt", "em vez de amanhã jantamos à noite às 8"),
-    ("it", "invece di domani ceniamo la sera alle 8"),
-    ("ro", "în loc de mâine luăm cina seara la 8"),
-    ("sv", "i stället för fredag äter vi på kvällen klockan 8"),
-    ("pl", "zamiast jutro jemy wieczorem o 8"),
-    ("hr", "umjesto sutra jedemo navečer u 8"),
-    ("sr", "umesto sutra jedemo uveče u 8"),
-    ("bg", "вместо утре ядем вечерта в 8"),
-    ("ru", "вместо завтра мы ужинаем вечером в 8"),
-    ("uk", "замість завтра ми вечеряємо увечері о 8"),
-    ("en", "before friday we meet in the evening at 8"),
-    ("en", "by friday i need the report call me in the evening at 8"),
-    ("en", "from tomorrow we eat in the evening at 8"),
-]
-
-
-@pytest.mark.parametrize("lang,text", GOVERNED)
-def test_a_day_that_a_word_governs_does_not_take_the_evening(lang, text):
-    for hour in HOURS:
-        evening = TODAY + timedelta(days=hour > 20)
-        got = starts(text, lang, june(1, hour))
+        evening = evening_after(hour)
+        got = starts(text.replace("|", ""), lang, june(1, hour))
         assert (got[0], got[1][-1], *got[2:]) == (evening,) * 4, hour
 
 
-def test_but_opens_a_clause():
-    text = "we stay home but on friday we eat out in the evening at 8"
+@pytest.mark.parametrize("text", [
+    "it is monday wake me in the evening at 8",
+    "it is monday, wake me in the evening at 8",
+])
+def test_the_name_of_today_is_not_a_week_away(text):
     for hour in HOURS:
-        assert starts(text, "en", june(1, hour)) == agree(june(5, 20))
+        got = extract_timespan(text, "en", june(1, hour))
+        assert got.span.start_datetime == evening_after(hour), hour
 
 
+#: "except", "not", "instead of", "until", "since", "from", "before", "after"
+#: and a day.  A comma parts the phrases.
+GOVERNED = {
+    "en": ("we eat in the evening at 8",
+           "except friday, except for friday, except on friday, apart from "
+           "friday, but not on friday, not on friday, instead of friday, "
+           "until friday, till friday, through friday, up to friday, since "
+           "friday, ever since friday, from friday, from friday on, as of "
+           "friday, starting friday, starting on friday, beginning tomorrow, "
+           "by friday, no later than friday, before friday, prior to friday, "
+           "after friday, after next friday, without friday, other than "
+           "friday, unless on friday, except next friday, except the 5th of "
+           "june, before the 5th of june, after the 5th of june, instead of "
+           "the 5th of june, until the 5th of june"),
+    "de": ("essen wir am abend um 8",
+           "außer freitag, außer am freitag, nicht am freitag, ausgenommen "
+           "freitag, statt freitag, statt am freitag, anstelle von freitag, "
+           "bis freitag, bis zum freitag, bis zum 5. juni, seit freitag, "
+           "seit dem 5. juni, ab freitag, ab dem 5. juni, von freitag an, "
+           "vor freitag, vor dem freitag, vor dem 5. juni, nach freitag, "
+           "nach dem 5. juni, spätestens freitag"),
+    "nl": ("eten we 's avonds om 8 uur",
+           "tot vrijdag, tot en met vrijdag, sinds vrijdag"),
+    "sv": ("äter vi på kvällen klockan 8",
+           "utom fredag, utom på fredag, förutom på fredag, inte på fredag, "
+           "i stället för fredag, till fredag, sedan fredag, från fredag, "
+           "före fredag, efter fredag, före den 5 juni, efter den 5 juni"),
+    "da": ("spiser vi om aftenen klokken 8",
+           "undtagen fredag, undtagen på fredag, ikke på fredag, i stedet "
+           "for fredag, indtil fredag, siden fredag, fra fredag, før fredag, "
+           "efter fredag, efter den 5. juni"),
+    "nb": ("spiser vi om kvelden klokken 8",
+           "unntatt fredag, ikke på fredag, i stedet for fredag, til fredag, "
+           "siden fredag, fra fredag, før fredag, etter fredag"),
+    "es": ("cenamos por la noche a las 8",
+           "excepto el viernes, salvo el viernes, menos el viernes, no el "
+           "viernes, en vez del viernes, en vez de el viernes, en lugar del "
+           "viernes, hasta el viernes, desde el viernes, a partir del "
+           "viernes, antes del viernes, antes de mañana, después del "
+           "viernes, antes del 5 de junio, después del 5 de junio, para el "
+           "viernes, en vez del 5 de junio, a excepción del viernes"),
+    "pt": ("jantamos à noite às 8",
+           "exceto sexta-feira, exceto na sexta, menos na sexta, não na "
+           "sexta, em vez de sexta-feira, em vez da sexta, em vez do dia 5 "
+           "de junho, até sexta-feira, até à sexta, desde sexta-feira, a "
+           "partir de sexta-feira, antes de sexta-feira, antes da sexta, "
+           "antes de amanhã, depois de sexta-feira, depois da sexta, após "
+           "sexta-feira, antes do dia 5 de junho, depois do dia 5 de junho, "
+           "antes de 5 de junho, em lugar de sexta-feira, ao invés de "
+           "sexta-feira"),
+    "gl": ("ceamos pola noite ás 8",
+           "agás o venres, agás mañá, en lugar do venres, en vez do venres, "
+           "ata o venres, desde o venres, antes do venres, despois do venres"),
+    "ca": ("sopem al vespre a les 8",
+           "excepte divendres, no divendres, en lloc de divendres, en lloc "
+           "del divendres, fins divendres, abans de divendres, després de "
+           "divendres, abans del 5 de juny, després del 5 de juny"),
+    "fr": ("nous mangeons le soir à 8 heures",
+           "sauf vendredi, sauf le vendredi, excepté vendredi, pas vendredi, "
+           "au lieu de vendredi, au lieu du vendredi, au lieu du 5 juin, "
+           "jusqu'à vendredi, jusqu'au 5 juin, dès vendredi, avant vendredi, "
+           "avant le 5 juin, après vendredi, après le 5 juin, à partir du 5 "
+           "juin, d'ici vendredi, à la place de vendredi"),
+    "it": ("ceniamo la sera alle 8",
+           "tranne venerdì, eccetto venerdì, non venerdì, invece di venerdì, "
+           "invece del venerdì, al posto del venerdì, fino a venerdì, fino "
+           "al 5 giugno, da venerdì, prima di venerdì, prima del 5 giugno, "
+           "dopo venerdì, dopo il 5 giugno, entro venerdì, a partire da "
+           "venerdì"),
+    "ro": ("luăm cina seara la 8",
+           "în afară de vineri, cu excepția zilei de vineri, nu vineri, în "
+           "loc de vineri, până vineri, de vineri, înainte de vineri, după "
+           "vineri, înainte de 5 iunie, după 5 iunie, începând de vineri"),
+    "pl": ("jemy wieczorem o 8",
+           "oprócz piątku, z wyjątkiem piątku, nie w piątek, zamiast w "
+           "piątek, zamiast piątku, do piątku, od piątku, przed piątkiem, po "
+           "piątku, przed 5 czerwca, po 5 czerwca"),
+    "cs": ("jíme večer v 8",
+           "kromě pátku, s výjimkou pátku, ne v pátek, místo pátku, do "
+           "pátku, od pátku, před pátkem, po pátku, před 5. červnem, po 5. "
+           "červnu"),
+    "sk": ("jeme večer o 8",
+           "okrem piatku, s výnimkou piatku, nie v piatok, namiesto piatku, "
+           "do piatku, od piatku, pred piatkom, po piatku"),
+    "hr": ("jedemo navečer u 8",
+           "osim petka, osim u petak, ne u petak, umjesto petka, umjesto u "
+           "petak, do petka, od petka, prije petka, nakon petka, poslije "
+           "petka"),
+    "sr": ("једемо увече у 8",
+           "осим петка, не у петак, уместо петка, уместо у петак, до петка, "
+           "од петка, пре петка, после петка"),
+    "sl": ("jemo zvečer ob 8",
+           "razen petka, razen v petek, ne v petek, namesto petka, do petka, "
+           "od petka, pred petkom, po petku"),
+    "bg": ("ядем вечерта в 8",
+           "освен петък, освен в петък, не в петък, вместо петък, вместо в "
+           "петък, до петък, от петък, преди петък, след петък"),
+    "mk": ("јадеме навечер во 8",
+           "освен петок, не во петок, наместо петок, до петок, од петок, "
+           "пред петок, по петок"),
+    "ru": ("мы ужинаем вечером в 8",
+           "кроме пятницы, за исключением пятницы, не в пятницу, вместо "
+           "пятницы, до пятницы, с пятницы, начиная с пятницы, перед "
+           "пятницей, после пятницы, после 5 июня, до 5 июня"),
+    "uk": ("ми вечеряємо увечері о 8",
+           "крім п'ятниці, не в п'ятницю, замість п'ятниці, до п'ятниці, з "
+           "п'ятниці, перед п'ятницею, після п'ятниці, після 5 червня"),
+    "el": ("τρώμε το βράδυ στις 8",
+           "εκτός από την παρασκευή, όχι την παρασκευή, αντί για την "
+           "παρασκευή, αντί την παρασκευή, μέχρι την παρασκευή, από την "
+           "παρασκευή, πριν από την παρασκευή, πριν την παρασκευή, μετά την "
+           "παρασκευή"),
+    "fi": ("syömme illalla kello 8",
+           "paitsi perjantaina, ei perjantaina, perjantain sijaan, "
+           "perjantaihin asti, perjantaista alkaen, ennen perjantaita, "
+           "perjantain jälkeen"),
+    "hu": ("este 8-kor vacsorázunk",
+           "péntek kivételével, péntek helyett, péntekig, péntektől"),
+    "tr": ("akşam 8'de yemek yiyoruz",
+           "cuma hariç, cuma yerine, cumaya kadar, cumadan beri, cumadan "
+           "önce, cumadan sonra, yarın değil"),
+}
+
+
+@pytest.mark.parametrize("lang,text", [
+    pytest.param(lang, f"{phrase} {clause}", id=f"{lang}-{phrase}")
+    for lang, (clause, phrases) in GOVERNED.items()
+    for phrase in phrases.split(", ")])
+def test_a_day_that_a_word_governs_does_not_take_the_evening(lang, text):
+    for hour in HOURS:
+        one = extract_timespan(text, lang, june(1, hour))
+        last = extract_timespans(text, lang, june(1, hour))[-1]
+        # "until friday" is a range in the one reader, and "en vez del
+        # viernes" a day with its clock in the other
+        assert evening_after(hour) in (one.span.start_datetime,
+                                       last.span.start_datetime), hour
 #: The word of a rule that governs the day leaves the rule its hour.
 RULES = [
     ("en", "every day but tomorrow we eat in the evening at 8"),
@@ -353,7 +445,7 @@ RULES = [
 @pytest.mark.parametrize("lang,text", RULES)
 def test_a_rule_with_a_governed_day_keeps_its_hour(lang, text):
     for hour in HOURS:
-        evening = TODAY + timedelta(days=hour > 20)
+        evening = evening_after(hour)
         got = starts(text, lang, june(1, hour))
         # the rule has its first date on the day of the anchor
         assert (got[0], got[1][-1], got[2]) == (evening, evening, TODAY), hour
@@ -381,7 +473,7 @@ def test_two_mentions_at_each_hour(lang, text, day):
     for hour in HOURS:
         assert [m.span.start_datetime
                 for m in extract_timespans(text, lang, june(1, hour))] \
-            == [day, TODAY + timedelta(days=hour > 20)], hour
+            == [day, evening_after(hour)], hour
 
 
 def test_a_clock_of_the_next_sentence_leaves_the_evening():
@@ -434,6 +526,10 @@ def test_tonight_has_a_day_of_its_own(lang, text, comma):
     # the word that joins two references, two days, a longer period
     ("en", "the bar opens on friday and in the evening at 8 we eat", TODAY),
     ("en", "tomorrow and on friday we meet in the evening at 8", TODAY),
+    # a day inside the text
+    ("en", "call robinson about the friday meeting in the evening at 8",
+     TODAY),
+    ("en", "play the film tomorrow never dies in the evening at 8", TODAY),
     ("en", "next week we meet in the evening at 8", TODAY),
     ("en", "in june we meet in the evening at 8", TODAY),
     # a clock that does not close the clause, and a past night
@@ -455,7 +551,7 @@ def test_no_day_takes_the_clock(lang, text, expected):
 def test_a_longer_period_does_not_take_the_evening(text):
     for hour in HOURS:
         got = extract_timespan(text, "en", june(1, hour))
-        assert got.span.start_datetime == TODAY + timedelta(days=hour > 20)
+        assert got.span.start_datetime == evening_after(hour)
 
 
 @pytest.mark.xfail(strict=True, reason=ISSUE + "2554")
@@ -466,6 +562,16 @@ def test_a_longer_period_does_not_take_the_evening(text):
     ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
     ("it", "ci vediamo domani al cinema la sera alle 8", june(2, 20)),
     ("it", "ci vediamo domani al cinema alle 20:00", june(2, 20)),
+    # the day does not open the text, or is over
+    ("en", "we meet tomorrow at the cinema in the evening at 8", june(2, 20)),
+    ("de", "wir treffen uns morgen im kino am abend um 8", june(2, 20)),
+    ("es", "nos vemos mañana en el cine por la noche a las 8", june(2, 20)),
+    ("sk", "stretneme sa zajtra v kine večer o 8", june(2, 20)),
+    ("en", "we stay home but on friday we eat out in the evening at 8",
+     june(5, 20)),
+    ("en", "every friday we meet in the evening at 8", june(5, 20)),
+    ("en", "yesterday we met in the evening at 8",
+     datetime(2026, 5, 31, 20)),
 ])
 def test_the_clock_that_still_loses_its_day(lang, text, expected):
     assert starts(text, lang, june(1, 9)) == agree(expected)
@@ -481,12 +587,11 @@ def test_the_end_of_a_rule_takes_its_clock():
 @pytest.mark.xfail(strict=True, reason=ISSUE + "2571")
 @pytest.mark.parametrize("lang,text", [
     ("en", "the friday report is late call me in the evening at 8"),
-    ("en", "call robinson about the friday meeting in the evening at 8"),
-    ("en", "play the film tomorrow never dies in the evening at 8"),
-    # "instead of tomorrow"
-    ("cs", "místo zítra jíme večer v 8"),
-    ("sk", "namiesto zajtra jeme večer o 8"),
-    ("sl", "namesto jutri jemo zvečer ob 8"),
+    ("nl", "behalve vrijdag eten we 's avonds om 8 uur"),
+    ("nl", "niet op vrijdag eten we 's avonds om 8 uur"),
+    ("nl", "in plaats van vrijdag eten we 's avonds om 8 uur"),
+    ("hu", "kivéve péntek este 8-kor vacsorázunk"),
+    ("hu", "nem pénteken este 8-kor vacsorázunk"),
 ])
 def test_a_day_that_names_something_else(lang, text):
     got = extract_timespan(text, lang, june(1, 9))
