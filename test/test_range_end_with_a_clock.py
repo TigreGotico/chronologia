@@ -230,19 +230,16 @@ def test_a_dated_end_stays_on_its_date_after_a_named_day(lang, text):
 @pytest.mark.parametrize("lang,text,start,end", [
     ("en", "concert at 9pm on june 5 and june 6",
      _june(5, 21), _june(5, 21, 1)),
-    pytest.param("fr", "concert à 21h le 5 juin et le 6 juin",
-                 _june(5, 21), _june(5, 21, 1),
-                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
-    pytest.param("fr", "de 9h à 11h le 5 juin", _june(5, 9), _june(5, 11, 1),
-                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    ("fr", "concert à 21h le 5 juin et le 6 juin",
+     _june(5, 21), _june(5, 21, 1)),
+    ("fr", "de 9h à 11h le 5 juin", _june(5, 9), _june(5, 11, 1)),
     pytest.param("en", "from june 5 at 9am to 11am for the july 4 party",
                  _june(5, 9), _june(5, 11, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2148")),
     pytest.param("es", "de 9 a 12 y el sábado de 10 a 14",
                  _june(1, 9), _june(1, 12, 1),
                  marks=pytest.mark.xfail(strict=True, reason="#2148")),
-    pytest.param("pt", "visitas das 10 às 12", _june(1, 10), _june(1, 12, 1),
-                 marks=pytest.mark.xfail(strict=True, reason="#2148")),
+    ("pt", "visitas das 10 às 12", _june(1, 10), _june(1, 12, 1)),
 ])
 def test_a_clock_before_a_second_date(lang, text, start, end):
     assert _read(text, lang) == (start, end)

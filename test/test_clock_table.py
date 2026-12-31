@@ -149,11 +149,11 @@ SPANS = [
     ("de", "heute Nacht um 9 Uhr", at(27, 21), at(27, 21, 1), None),
     ("de", "um 9 Uhr heute Nacht", at(27, 21), at(27, 21, 1), OPEN),
     ("fr", "cette nuit à 11 heures", at(27, 23), at(27, 23, 1), None),
-    ("fr", "à 11 heures cette nuit", at(27, 23), at(27, 23, 1), OPEN),
+    ("fr", "à 11 heures cette nuit", at(27, 23), at(27, 23, 1), None),
     ("en", "tonight from 11 to 2", at(27, 23), at(28, 2, 1), None),
     ("de", "heute Nacht von 11 bis 2 Uhr", at(27, 23), at(28, 2, 1), OPEN),
     ("nl", "vannacht van 11 tot 2", at(27, 23), at(28, 2, 1), OPEN),
-    ("en", "8 o'clock at night to 10 o'clock", at(27, 20), at(27, 22, 1), OPEN),
+    ("en", "8 o'clock at night to 10 o'clock", at(27, 20), at(27, 22, 1), None),
     ("en", "from 8 at night to 10", at(27, 20), at(27, 22, 1), OPEN),
     ("cs", "v 11 v noci, zítra jedeme", at(27, 23), at(27, 23, 1), None),
     ("de", "um 11 Uhr nachts, morgen fahren wir", at(27, 23), at(27, 23, 1), 2096),
@@ -195,7 +195,6 @@ def test_a_length_beside_a_night_is_no_clock(lang, text, length):
     ("every friday at 11 at night", 23),
     ("at 8 o'clock at night every friday", 20),
 ])
-@wrong(2097)
 def test_a_rule_keeps_the_night_of_its_clock(text, hour):
     assert extract_recurrence(text, "en", NOON)[0].to_string() == (
         f"FREQ=WEEKLY;BYDAY=FR;BYHOUR={hour}")

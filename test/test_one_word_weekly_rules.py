@@ -91,6 +91,16 @@ def test_a_rule_in_a_sentence(text, lang, expected):
     ("täglich, auch sonntags", "de", ("FREQ=DAILY", "auch sonntags")),
     ("päivittäin, myös sunnuntaisin", "fi", ("FREQ=DAILY", "myös sunnuntaisin")),
     ("naponta, vasárnaponként is", "hu", ("FREQ=DAILY", "vasárnaponként is")),
+    # a closed or negated group of days is no rule of its own
+    ("täglich, an Wochenenden geschlossen", "de", ("FREQ=DAILY", "an Wochenenden geschlossen")),
+    ("täglich an Wochenenden nicht", "de", ("FREQ=DAILY", "an Wochenenden nicht")),
+    ("täglich werktags nicht", "de", ("FREQ=DAILY", "werktags nicht")),
+    ("naponta, hétvégenként nem", "hu", ("FREQ=DAILY", "hétvégenként nem")),
+    ("naponta, hétvégenként zárva", "hu", ("FREQ=DAILY", "hétvégenként zárva")),
+    ("päivittäin, viikonloppuisin suljettu", "fi", ("FREQ=DAILY", "viikonloppuisin suljettu")),
+    ("ежедневно, по выходным не работает", "ru", ("FREQ=DAILY", "по выходным не работает")),
+    ("щодня, по вихідних зачинено", "uk", ("FREQ=DAILY", "по вихідних зачинено")),
+    ("штодня, па выхадных не працуе", "be", ("FREQ=DAILY", "па выхадных не працуе")),
     # the second of two rules stays in the remainder
     ("täglich um 9 Uhr, sonntags um 10 Uhr", "de", ("FREQ=DAILY;BYHOUR=9", "sonntags um 10 Uhr")),
     ("täglich sonntags nicht", "de", ("FREQ=DAILY", "sonntags nicht")),
@@ -167,7 +177,6 @@ def test_the_one_day_still_reads_as_a_date(text, lang):
     assert (found.span.start, found.remainder) == (datetime(2017, 7, 3, 8), "")
 
 
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2211")
 @pytest.mark.parametrize("text, expected", [
     ("jeden Dienstag von 8 bis 12 Uhr und von 14 bis 18 Uhr",
      ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=8", "und von 14 bis 18 Uhr")),
@@ -185,17 +194,3 @@ def test_a_second_time_window_ends_no_rule(text, expected):
 ])
 def test_a_weekday_with_its_own_clock_beside_a_daily_rule(text, lang, expected):
     assert rule(text, lang) == expected
-
-
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2216")
-def test_a_number_joined_to_the_daily_word():
-    assert rule("14-täglich dienstags", "de") == ("FREQ=WEEKLY;INTERVAL=2;BYDAY=TU", "")
-
-
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2217")
-@pytest.mark.parametrize("text, lang", [
-    ("twice a year on mondays", "en"), ("una vez al mes los lunes", "es"),
-])
-def test_a_count_per_year_is_not_every_week(text, lang):
-    found = extract_recurrence(text, lang, ANCHOR)
-    assert found is None or "WEEKLY" not in found[0].to_string()

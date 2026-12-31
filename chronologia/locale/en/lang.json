@@ -156,9 +156,9 @@
         "at? LANDMARK ZONE?",
         "at? HOUR LANDMARK ZONE?",
         "FRACTION CLOCKDIR LANDMARK ZONE?",
-        "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR HOUR in? article? MERIDIEM ZONE?",
-        "MINUTE CLOCKDIR LANDMARK ZONE?"
+        "MINUTE minute? CLOCKDIR HOUR MERIDIEM? ZONE?",
+        "MINUTE minute? CLOCKDIR HOUR in? article? MERIDIEM ZONE?",
+        "MINUTE minute? CLOCKDIR LANDMARK ZONE?"
       ],
       "lead_orders": [
         "at? HOUR MINUTE in? article? MERIDIEM ZONE?"
@@ -171,7 +171,7 @@
         "at? HOUR thisdeixis MERIDIEM ZONE?",
         "at? FRACTION CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
         "at? FRACTION HOUR thisdeixis MERIDIEM ZONE?",
-        "at? MINUTE CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?"
+        "at? MINUTE minute? CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?"
       ]
     },
     "military_time": {

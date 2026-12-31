@@ -1,0 +1,44 @@
+# The nouns for a day or longer in every form of their inflection table, read only
+# where a night word with no day meets a late clock.  A form that is missing here
+# makes "on the last day, at night at 23:00" tonight.
+# "dags" is left out: "det är dags" (it is time) names no day.
+# https://en.wiktionary.org/wiki/dag#Swedish
+dag
+dagen
+dagens
+dagar
+dagars
+dagarna
+dagarnas
+# https://en.wiktionary.org/wiki/dygn
+dygn
+dygns
+dygnet
+dygnets
+dygnen
+dygnens
+# https://en.wiktionary.org/wiki/vecka#Swedish
+vecka
+veckas
+veckan
+veckans
+veckor
+veckors
+veckorna
+veckornas
+# https://en.wiktionary.org/wiki/månad#Swedish
+månad
+månads
+månaden
+månadens
+månader
+månaders
+månaderna
+månadernas
+# https://en.wiktionary.org/wiki/år#Swedish
+år
+års
+året
+årets
+åren
+årens

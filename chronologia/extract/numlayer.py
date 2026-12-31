@@ -44,6 +44,7 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "fi": "fi", "hu": "hu", "eu": "eu", "tr": "tr", "az": "az", "an": "an", "ast": "ast",
                 "mwl": "mwl", "oc": "oc", "ro": "ro", "bg": "bg", "cs": "cs", "hr": "hr",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
+                "be": "be", "mk": "mk",
                 "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko",
                 "sw": "sw"}
 
@@ -523,6 +524,22 @@ class CountWords:
     #: The same for a word that opens a range of amounts and is no year cue
     #: ("entre" and "e"): two numbers in such a range count things.
     amounts: Mapping[str, Collection[str]] = field(default_factory=dict)
+    #: The words that name a year after an ordinal: "дваццатым годзе".
+    years: Collection[str] = frozenset()
+    #: The singular of these words where a count takes the plural: mk "2025
+    #: година" is a year and "2000 години" is a count.
+    single_years: Collection[str] = frozenset()
+
+    def names_year(self, mention: NumberMention, after: str) -> bool:
+        """Whether the word ``after`` a number with a scale word makes it a
+        year.  A count that ends in one takes the singular too, "илјада и една
+        година", so such a number is a year only from 1100 to 2999."""
+        if mention.kind is Kind.ORDINAL:
+            return after in self.years
+        if mention.kind is not Kind.CARDINAL or after not in self.single_years:
+            return False
+        value = Fraction(mention.value)
+        return value % 10 != 1 or value % 100 == 11 or 1100 <= value < 3000
 
     def measures(self, word: str) -> bool:
         """Whether ``word`` is a unit or a currency."""
@@ -613,6 +630,8 @@ def is_count(tokens: Tuple[Token, ...], end: int, words: CountWords) -> bool:
     if not any(w in words.scales for w in said):
         return False
     nxt = tokens[end] if end < len(tokens) else None
+    if nxt is not None and words.names_year(mention, nxt.text):
+        return False
     if words.measured(words_after(tokens, end)):
         return True
     # a range endpoint is folded on its own, so the words before a mention
@@ -991,6 +1010,7 @@ def date_words(tokens: Tuple[Token, ...], words: DateWords) -> Claims:
             claimed.add(i)
         elif (word in words.counts.scales
               and tok.mention.kind is not Kind.ORDINAL
+              and not words.counts.names_year(tok.mention, after)
               and tok.char_start != tok.mention.char_span[0]
               and not any(t.text in words.counts.scales
                           for t in tokens[i + 1:end])
@@ -1186,14 +1206,17 @@ def collapse_phrase(tokens, words, surface):
     return reindex(out)
 
 
-def collapse_h_clock(tokens, governors=frozenset(), followers=frozenset()):
+def collapse_h_clock(tokens, governors=frozenset(), followers=frozenset(),
+                     counted=frozenset(), counted_one=frozenset()):
     """Fold French/Occitan "20h30"/"20h" into one ``HH:MM`` clock literal.
 
     ``governors`` and ``followers`` keep "h" a word: after a counted-offset
     preposition ("dans 2 h") it is the unit of a length, and before a clock
     direction ("9 h et quart") it is the hour word the direction counts from.
     Both readings come from "h" being the symbol of "heure", so the grammar
-    reads them as it reads "dans 2 heures" and "9 heures et quart".
+    reads them as it reads "dans 2 heures" and "9 heures et quart".  Before a
+    word of ``counted``, one digit is no minute, and before a word of
+    ``counted_one`` a 1 is none: "à 8 h 2 comprimés", "à 8 h 1 comprimé".
     """
     out = []
     i = 0
@@ -1204,12 +1227,16 @@ def collapse_h_clock(tokens, governors=frozenset(), followers=frozenset()):
         nn = tokens[i + 2] if i + 2 < n else None
         spared = ((out and out[-1].text in governors)
                   or (nn is not None and nn.text in followers))
+        counts = (nn is not None and len(nn.raw) == 1 and i + 3 < n
+                  and tokens[i + 3].text in (
+                      counted | counted_one if nn.raw == "1" else counted))
         if (not spared
                 and t.is_number and t.value is not None and 0 <= t.value <= 24
                 and float(t.value).is_integer() and nxt is not None
                 and nxt.text == "h"):
             if (nn is not None and nn.is_number and nn.value is not None
-                    and 0 <= nn.value <= 59 and float(nn.value).is_integer()):
+                    and 0 <= nn.value <= 59 and float(nn.value).is_integer()
+                    and not counts):
                 lit = "%d:%02d" % (int(t.value), int(nn.value))
                 cs, ce = run_extent(tokens[i:i + 3])
                 out.append(Token(text=lit, raw=lit, index=0,

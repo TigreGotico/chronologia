@@ -73,8 +73,9 @@ def test_o_godzinie_opens_a_clock(text, start, left):
 
 
 @pytest.mark.parametrize("text,start,end", [
-    ("od 12 w południe do 3 po południu", datetime(2017, 6, 28, 12),
-     datetime(2017, 6, 28, 15, 1)),
+    # it runs at the anchor
+    ("od 12 w południe do 3 po południu", datetime(2017, 6, 27, 12),
+     datetime(2017, 6, 27, 15, 1)),
     ("w piątek od 12 w południe do 5 po południu", datetime(2017, 6, 30, 12),
      datetime(2017, 6, 30, 17, 1)),
     ("między 12 w południe a 3 po południu", datetime(2017, 6, 27, 12),
@@ -92,10 +93,8 @@ def test_a_range_with_noon_or_the_afternoon(text, start, end):
 @pytest.mark.parametrize("text,left", [
     ("Spotkamy się o godzinie 10 w przyszłym tygodniu.",
      "Spotkamy się o godzinie 10"),
-    pytest.param("Spotkamy się o godzinie 10 w przyszłym tygodniu w biurze",
-                 "Spotkamy się o godzinie 10 w biurze",
-                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-                     "https://github.com/TigreGotico/chronologia/issues/2206"))),
+    ("Spotkamy się o godzinie 10 w przyszłym tygodniu w biurze",
+     "Spotkamy się o godzinie 10 w biurze"),
 ])
 def test_a_clock_beside_next_week_is_left_over(text, left):
     found = extract_timespan(text, "pl", ANCHOR)
@@ -110,3 +109,34 @@ def test_a_clock_beside_next_week_is_left_over(text, left):
     "Wypożyczymy samochód na godzinę."])
 def test_the_hour_noun_alone_is_no_clock(text):
     assert extract_timespan(text, "pl", ANCHOR) is None
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2212")
+@pytest.mark.parametrize("text,start,end", [
+    ("od południa do 3 po południu", datetime(2017, 6, 27, 12), datetime(2017, 6, 27, 15, 1)),
+    ("od dwunastej do trzeciej po południu",
+     datetime(2017, 6, 27, 12), datetime(2017, 6, 27, 15, 1)),
+    ("między pierwszą a trzecią po południu",
+     datetime(2017, 6, 27, 13), datetime(2017, 6, 27, 15, 1)),
+])
+def test_a_range_in_the_afternoon_with_words(text, start, end):
+    found = extract_timespan(text, "pl", ANCHOR).span
+    assert (found.start_datetime, found.end_datetime) == (start, end)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2212")
+@pytest.mark.parametrize("text,start", [
+    ("po piątej po południu w piątek", datetime(2017, 6, 30, 17)),
+    ("o 18 po południu", datetime(2017, 6, 27, 18)),
+])
+def test_a_clock_in_the_afternoon_that_reads_nothing(text, start):
+    found = extract_timespan(text, "pl", ANCHOR)
+    assert found is not None and found.span.start_datetime == start
+
+
+def test_the_south_is_no_noon():
+    found = extract_timespan("wiatr z południa jutro", "pl", ANCHOR)
+    assert found.span.start_datetime == datetime(2017, 6, 28)
+    assert found.remainder == "wiatr z południa"

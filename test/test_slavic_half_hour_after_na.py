@@ -107,7 +107,6 @@ def test_the_second_half_of_a_month():
     assert (r.span.start, r.span.end) == (datetime(2018, 5, 16, 12), datetime(2018, 6, 1))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2172")
 @pytest.mark.parametrize("text", ["палова трэцяй кнігі", "палову трэцяй кнігі"])
 def test_be_half_of_a_book_is_no_clock(text):
     assert extract_timespan(text, "be", ANCHOR) is None

@@ -82,7 +82,7 @@ Where no citable source exists, the library refuses and documents the gap. Each 
 
 ## Related projects
 
-- **[ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser)** is the voice-facing layer. Its alpha releases from 0.30.0a1 onward require chronologia and add what an assistant needs: saying a date aloud and session handling. The stable release 0.29.0 does not use chronologia.
+- **[ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser)** is an older OVOS library with one function for each task. Its alpha releases call chronologia. In a new skill, call chronologia: it also speaks dates, times and lengths of time ([spoken.md](spoken.md)) and writes them for a screen ([written.md](written.md)).
 - **[numtag](https://github.com/TigreGotico/numtag)** finds every number in a text. It returns typed mentions with their spans and exact values. chronologia reads the numbers of most languages through it.
 - **[ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools)** implements the OVOS formal specifications (template expander, locale loader, dialog renderer, language matcher, linter). chronologia loads its vocabulary files through it.
 

@@ -11,6 +11,7 @@ Every surface comes from the language's vocabulary; the logic is generic.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from typing import Callable, List, Optional, Tuple
 
@@ -155,6 +156,8 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         # an indefinite article/bare count ("a week after...", "2 weeks
         # after...") which names a plain arithmetic offset -- see
         # ``_try_offset``'s week-widening.
+        counted = explicit_qty or (
+            j > 0 and tokens[j - 1].text in spec.connectors.get("indef", ()))
         definite = (not explicit_qty and start - 1 >= 0
                    and tokens[start - 1].text in articles)
         if start - 1 >= 0 and tokens[start - 1].text in gap:
@@ -165,7 +168,7 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         if start - 1 >= 0 and tokens[start - 1].text in lead:
             start -= 1
         return {"kind": "unit", "unit": unit, "qty": qty, "start": start,
-                "definite": definite}
+                "definite": definite, "counted": counted}
     if tj.text in spec.weekdays:
         start = j
         if start - 1 >= 0 and tokens[start - 1].text in gap:
@@ -190,7 +193,8 @@ def _offset_glue(spec: LangSpec) -> frozenset:
     needs the same signal early to recognise "before/after DATE at CLOCK" as
     one clock-anchored reference rather than a bare date.
     """
-    sep_keys = {"and", "or", "to", "from", "between", "until", "since"}
+    sep_keys = {"and", "or", "to", "from", "between", "until", "since",
+                "with"}
     return frozenset(s for _k, vals in spec.connectors.items()
                      if _k not in sep_keys for s in vals)
 
@@ -222,23 +226,61 @@ def _adjacent_match(tokens, resolved, ref_match: Match, spec: LangSpec,
 
 def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
                 dir_phrases, gap, resolved=(),
-                is_clock_ref: bool = False) -> Optional[Pair]:
+                resolve_ref=None, stops=frozenset()) -> Optional[Pair]:
     """Compose an offset onto the reference ``match``/``res`` when a
-    directional marker (with a stranded pre-amble) sits just before it."""
+    directional marker (with a stranded pre-amble) sits just before it.
+
+    ``resolve_ref``: the reader of a reference of several matches (see
+    :func:`apply_anchored_offset`).
+    ``stops``: the tokens behind a comma or the end of a sentence."""
     b = match.span[0]
     k = b
     while k - 1 >= 0 and tokens[k - 1].text in gap:      # skip article/of gap
         k -= 1
+    range_starts = spec.connectors.get("from", ())
+    range_ends = spec.connectors.get("to", ())
     for sign, words in dir_phrases:
         n = len(words)
         c0 = k - n
         if c0 < 0 or [t.text for t in tokens[c0:k]] != words:
             continue
+        # "for two days. before christmas it snowed".  A quote, a bracket or a
+        # dash may open the date itself: 'two days before "christmas"'
+        if tokens[c0].break_before or any(i in stops
+                                          for i in range(c0 + 1, b + 1)):
+            continue
         pre = _parse_preamble(tokens, c0, spec, gap)
         if pre is None:
             continue
+        if (pre["start"] > 0 and " ".join(words) in range_ends
+                and tokens[pre["start"] - 1].text in range_starts):
+            continue        # uk "з понеділка до середи": a range, no length
         sub_day = pre["kind"] == "unit" and pre["unit"] in _SUB_DAY_UNITS
-        if is_clock_ref:
+        clock_pair = _adjacent_match(tokens, resolved, match, spec,
+                                     "clock_time") if sub_day else None
+        is_daypart = match.construction == "daypart_ref"
+        part = (match, res) if is_daypart else _adjacent_match(
+            tokens, resolved, match, spec, "daypart_ref") if sub_day else None
+        # "an hour before monday, evening shows start at 8"
+        if part is not None and any(
+                tokens[i].break_before
+                for i in range(match.span[1], part[0].span[0] + 1)):
+            part = None
+        if part is not None and (clock_pair or sign < 0 and not is_daypart):
+            # "monday evening at 8" is 20:00, and "monday evening" begins at 18:00
+            spans = [m.span for m, _r in filter(None, (part, clock_pair))]
+            end = max(hi for _lo, hi in spans)
+            read = resolve_ref(b, end)
+            if read is not None and not any(read[1].isdisjoint(range(*span))
+                                            for span in spans):
+                value = _shift(read[0], pre["unit"], sign * pre["qty"])
+                return (Match(match.construction, (pre["start"], end),
+                              match.slots, match.calendar),
+                        Resolution(DateSpan(value, value + timedelta(minutes=1)),
+                                   tuple(range(pre["start"], end))))
+        if is_daypart:
+            continue
+        if match.construction == "clock_time":
             # A bare clock reference ("half an hour before 9am") only takes
             # a sub-day offset: "3 weeks before 9am" names no calendar day
             # to shift, so it is left unhandled (falls through untouched).
@@ -254,8 +296,6 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             new_match = Match(match.construction, (start, match.span[1]),
                               match.slots, match.calendar)
             return new_match, Resolution(span, consumed)
-        clock_pair = _adjacent_match(tokens, resolved, match, spec,
-                                     "clock_time") if sub_day else None
         if clock_pair is not None:
             # The reference RESOLVES WITH a time-of-day (an adjacent, not-yet
             # -composed ``clock_time`` match): a sub-day offset must do exact
@@ -277,8 +317,7 @@ def _try_offset(tokens, match: Match, res: Resolution, spec: LangSpec,
             new_match = Match(match.construction, (start, cm.span[1]),
                               match.slots, match.calendar)
             return new_match, Resolution(span, consumed)
-        if sub_day and _adjacent_match(tokens, resolved, match, spec,
-                                       "daypart_ref") is not None:
+        if part is not None:
             # "an hour after tomorrow morning": the part of the day attaches
             # to the shifted day, so a sub-day offset stays on the
             # reference's own day instead of counting from its end
@@ -317,7 +356,7 @@ _POSTFIX_SCAN_WINDOW = 24
 
 
 def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
-                        dir_phrases, gap) -> Optional[Pair]:
+                        dir_phrases, gap, resolved) -> Optional[Pair]:
     """Compose an offset onto ``match``/``res`` when the directional marker is
     a **postposition** trailing the reference date, as in Hungarian
     ("3 nappal <date> előtt") and Basque ("<date> baino 3 egun lehenago").
@@ -329,6 +368,8 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
     only its starting point differs.
     """
     e = match.span[1]
+    # a language that puts its range words last puts "before" last too
+    postposed = {"post", "affix"} & set(spec.positions.values())
     # the trailing marker sits at or past the date's end -- immediately after
     # it (Hungarian "N UNIT <date> **előtt**") or past the pre-amble the date
     # is compared against (Basque "<date> baino N egun **lehenago**", Turkish
@@ -354,12 +395,33 @@ def _try_offset_postfix(tokens, match: Match, res: Resolution, spec: LangSpec,
             pre = _parse_preamble(tokens, k, spec, gap)
             if pre is not None and pre["start"] == e:
                 lo = match.span[0]
+                # a comma may part the date from its length ("christmas, two
+                # days before"), a sentence end may not
+                broken = tokens[k].break_before or (
+                    tokens[e].break_before and tokens[e].sentence_break_before)
             else:
                 pre = _parse_preamble(tokens, match.span[0], spec, gap)
                 if pre is None:
                     continue
                 lo = pre["start"]
-            if pre["kind"] != "unit":
+                # nb "fyller nitti år den 13. juli, så møtes vi for ..."
+                broken = (tokens[match.span[0]].break_before
+                          or any(t.break_before for t in tokens[e:k + 1]))
+            # nothing counts the hour of "happy hour friday from 5".  A bare
+            # week can be a scope: cs "příští týden ve středu"
+            if broken or pre["kind"] != "unit" or (
+                    pre["unit"] in _SUB_DAY_UNITS and not pre["counted"]):
+                continue
+            # "friday two days before the wedding": the words behind the
+            # marker are what it counts from.  A bare unit is an attribute of
+            # the date: fa "چهارشنبهٔ هفتهٔ بعد", Wednesday of the week after
+            if not postposed and (
+                    # ru "до" is "before" and "to", and needs a word behind it
+                    " ".join(words) in spec.connectors.get("to", ())
+                    or ((pre["counted"] or pre["definite"])
+                        and _names_reference(
+                            tokens, end, " ".join(words), resolved,
+                            pre["unit"], spec))):
                 continue
             base = _offset_base(res.value, sign, pre["unit"])
             value = _shift(base, pre["unit"], sign * pre["qty"])
@@ -417,7 +479,8 @@ def _try_from_postposed(tokens, match: Match, res: Resolution, spec: LangSpec,
 
 
 def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
-                     dir_phrases, gap, from_phrases=()) -> Tuple[List[Pair], int]:
+                     dir_phrases, gap, from_phrases=(),
+                     resolve_ref=None, stops=frozenset()) -> Tuple[List[Pair], int]:
     """A single composition pass over ``resolved``.
 
     Returns ``(out, grown)`` where ``grown`` is the number of tokens the
@@ -430,18 +493,19 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
     grown = 0
     for match, res in resolved:
         is_date = match.construction in DATE_CONSTRUCTIONS
-        # a bare clock reference ("half an hour before 9am") also takes a
-        # sub-day offset -- see ``_try_offset``'s ``is_clock_ref`` branch --
+        # a bare clock ("half an hour before 9am") and a part of the day with
+        # a clock ("an hour before tonight at 8") also take a sub-day offset,
         # but never the postfix form (out of scope: no locale under test
         # trails a directional postposition off a bare clock).
-        is_clock = match.construction == "clock_time"
-        if not is_date and not is_clock:
+        if not is_date and match.construction not in ("clock_time",
+                                                      "daypart_ref"):
             continue
         try:
             got = (_try_offset(tokens, match, res, spec, dir_phrases, gap,
-                               resolved, is_clock)
+                               resolved, resolve_ref, stops)
                    or (_try_offset_postfix(tokens, match, res, spec,
-                                           dir_phrases, gap) if is_date
+                                           dir_phrases, gap, resolved)
+                      if is_date
                       else None))
             if got is None and is_date and from_phrases:
                 got = _try_from_postposed(tokens, match, res, spec,
@@ -774,9 +838,64 @@ def _fold_rel_span(tokens, m: Match, r: Resolution,
     return m, Resolution(new_span, tuple(sorted(consumed)), r.week_widened)
 
 
+_COMMAS = frozenset(",\u060c\u3001\uff0c")
+
+
+def _comma_before(tokens, i: int, text: str) -> bool:
+    lo, hi = tokens[i - 1].char_end, tokens[i].char_start
+    return None not in (lo, hi) and not _COMMAS.isdisjoint(text[lo:hi])
+
+
+def _names_reference(tokens, at: int, marker: str, resolved, unit: str,
+                     spec: LangSpec) -> bool:
+    """Whether the words from ``at``, behind ``marker``, name what a length in
+    front of them counts from: another date, or a noun with its article ("friday
+    two days before | the wedding", "| the weekend").  A clock does for hours and
+    minutes only, a part of the day does not, and no other word does: "two days
+    before | please", "| in the evening", fr "| le soir".  Es "antes" needs its
+    "de" before a noun: "dos días antes | los regalos" names none.
+    """
+    words = spec.connectors
+    articles = words.get("article", frozenset()) | words.get("indef", frozenset())
+    # it "di" is in the list of the articles, and is none
+    determiners = articles.union(
+        words.get("possessive", ()), words.get("this", ())
+        ).difference(words.get("of_bare", ()))
+    of = words.get("of", frozenset())
+    noun = at
+    while (noun < len(tokens) and not tokens[noun].break_before
+           and tokens[noun].text in determiners | of):
+        noun += 1
+    if noun == len(tokens) or tokens[noun].break_before:
+        return False
+    if unit in _SUB_DAY_UNITS | {"quarter_hour"} and tokens[noun].is_number:
+        return True     # "friday ten minutes before nine"
+    behind = [(match, res.value.end - res.value.start)
+              for match, res in resolved
+              if match.span[0] <= noun and at < match.span[1]]
+    if any(match.construction in DATE_CONSTRUCTIONS
+           or (unit in _SUB_DAY_UNITS and match.construction == "clock_time")
+           for match, _ in behind):
+        return True
+    if (tokens[noun].text in spec.dayparts
+            or any(isinstance(width, timedelta) and width < timedelta(days=1)
+                   for _, width in behind)
+            or (marker in words.get("needs_of", ())
+                and tokens[at].text not in of)):
+        return False
+    return any(t.text in determiners
+               # an article can melt into "of": pt "antes da reunião"
+               or (t.text in of.difference(words.get("of_bare", ()))
+                   and t.text.endswith(tuple(articles)))
+               for t in tokens[at:noun])
+
+
 def apply_anchored_offset(tokens, resolved: List[Pair],
-                          spec: LangSpec) -> List[Pair]:
+                          spec: LangSpec, text: str, resolve_ref) -> List[Pair]:
     """Rewrite every date reference that carries a stranded offset pre-amble, repeating to a fixpoint.
+
+    ``resolve_ref(start, end)`` reads these tokens as one date and gives its first
+    instant and the tokens it takes, or ``None``.
 
     One pass composes one outer layer ("the day after the day after
     tomorrow" needs two). A stray sub-match over a pre-amble is dropped so
@@ -802,12 +921,15 @@ def apply_anchored_offset(tokens, resolved: List[Pair],
     gap = _gap_words(spec)
     dir_phrases = ([(1, w) for w in _phrases(after | from_as_after)]
                    + [(-1, w) for w in _phrases(before)])
+    stops = {i for i, t in enumerate(tokens) if t.break_before and (
+        t.sentence_break_before or _comma_before(tokens, i, text))}
     # iterate to a fixpoint: a pass that grows nothing (grown == 0) is the
     # signal to stop; the strictly-monotonic token growth guarantees
     # termination, with _FIXPOINT_CAP as a hard backstop.
     for _ in range(_FIXPOINT_CAP):
         resolved, grown = _one_offset_pass(tokens, resolved, spec,
-                                           dir_phrases, gap, from_phrases)
+                                           dir_phrases, gap, from_phrases,
+                                           resolve_ref, stops)
         if grown == 0:
             break
     return resolved
@@ -917,6 +1039,9 @@ def _count_weekday(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
                 if p >= len(tokens) or tokens[p].text not in fut:
                     continue
                 sign, start, end = 1, i, p + 1
+        # "june 3, fridays from now on"
+        if any(t.break_before for t in tokens[start + 1:end]):
+            continue
         return _counted("weekday_count", start, end, lambda: _day_span(
             _nth_weekday(anchor, wd, int(t.value), sign)))
     return None
@@ -1002,8 +1127,10 @@ def _weekday_after_next(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
         k = i + 1 + an
         while k < n and tokens[k].text in gap:        # article/of gap before "next"
             k += 1
-        if k < n and tokens[k].text in nextw \
-                and not marker_names_a_reference(tokens, k, spec):
+        # "the friday after next, monday is off"
+        ends = k + 1 < n and tokens[k + 1].break_before
+        if k < n and tokens[k].text in nextw and (
+                ends or not marker_names_a_reference(tokens, k, spec)):
             start = i - 1 if i - 1 >= 0 and tokens[i - 1].text in gap else i
             value = _nth_weekday(anchor, wd, 1, 1) + timedelta(days=7)
             match = Match("weekday_after_next", (start, k + 1), {})
@@ -1083,6 +1210,44 @@ def _weekend_ago(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
     return None
 
 
+def _is_ordinal_surface(tok) -> bool:
+    """Whether a folded number token was written as an **ordinal**.
+
+    Digits plus a non-digit tail in ``raw`` ("1st", "1º"); "2" and "1.5" are not.
+    """
+    return tok.is_number and bool(
+        re.fullmatch(r"\d+\D+", tok.raw.strip().lower()))
+
+
+def _is_day_of_month(tokens, at: int, counted: bool, spec: LangSpec) -> bool:
+    """Whether the bare number ``at`` behind "after" is a day of the month and
+    no hour or count: any number when the weekday is counted ("the first friday
+    after 15"), an ordinal ("after the 5th", pl "po piętnastym") that does not
+    end as the hour does (pl "po piątej", after five), a number before a word
+    for the day (ru "15 числа"), or a number with an article that is not of the
+    hours (fr "après le 15", he "אחרי החמישה עשר", but es "después de las 5")."""
+    tok = tokens[at]
+    follow = tokens[at + 1] if at + 1 < len(tokens) else None
+    said = (tok.mention.text if tok.mention else tok.spelled).lower()
+    if tok.ordinal or tok.day_ordinal:
+        return counted or not said.endswith(tuple(spec.hour_ordinal_endings))
+    if (counted or _is_ordinal_surface(tok)
+            # ru "после 15-го"
+            or (tok.trailing_hyphen and follow is not None
+                and not follow.is_number)
+            or said.startswith(tuple(spec.day_number_articles))):
+        return True
+    article, after = tokens[at - 1].text, follow and follow.text
+    if (_match_at(tokens, at + 1, spec.day_number_tails)
+            or after in spec.connectors.get("day_label", ())):
+        return True
+    return (article in _gap_words(spec)
+            and article not in spec.connectors.get("at", ())
+            and article not in spec.hour_articles | spec.hour_leads
+            and after not in spec.connectors.get("oclock", ())
+            and after not in spec.units and after not in spec.meridiems)
+
+
 def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair]:
     """"the <ordinal> <weekday> after the <day-of-month>": the N-th weekday dated after the day of the anchor's own month.
 
@@ -1134,6 +1299,12 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
             val = int(tokens[j].value)
             if val >= 1:
                 count, start = val, j
+        # "june 5 friday after 8" counts no Fridays
+        counted = start < i and not (
+            j > 0 and not tokens[j].break_before
+            and tokens[j - 1].text in spec.months)
+        if not _is_day_of_month(tokens, k, counted, spec):
+            continue
         if start - 1 >= 0 and tokens[start - 1].text in gap:  # leading article
             start -= 1
         try:
@@ -1145,15 +1316,62 @@ def _nth_weekday_after_daymonth(tokens, spec: LangSpec, anchor) -> Optional[Pair
     return None
 
 
+def _count_from_anchor(
+        tokens, spec: LangSpec, anchor
+) -> Optional[Tuple[Match, Optional[Resolution]]]:
+    return (_count_weekday(tokens, spec, anchor)
+            or _weekday_after_next(tokens, spec, anchor)
+            or _weekend_after_next(tokens, spec, anchor)
+            or _weekend_before_last(tokens, spec, anchor)
+            or _weekend_ago(tokens, spec, anchor))
+
+
 def apply_ordinal_count(
         tokens, spec: LangSpec, anchor
 ) -> Optional[Tuple[Match, Optional[Resolution]]]:
     """The anchor-relative counting constructions (weekday count, weekend
     after next, Nth weekday after a day-of-month); the first that fires wins.
     A count out of reach still claims its words (:func:`_counted`)."""
-    return (_count_weekday(tokens, spec, anchor)
-            or _weekday_after_next(tokens, spec, anchor)
-            or _weekend_after_next(tokens, spec, anchor)
-            or _weekend_before_last(tokens, spec, anchor)
-            or _weekend_ago(tokens, spec, anchor)
+    return (_count_from_anchor(tokens, spec, anchor)
             or _nth_weekday_after_daymonth(tokens, spec, anchor))
+
+
+def _is_whole_idiom(tokens, match: Match, spec: LangSpec) -> bool:
+    """Whether "next" or "last" closes the idiom ``match``, "the weekend after
+    next".  In "the friday after next week" and "the weekend before last june"
+    it belongs to the word behind it, and that word is a mention.  A day with a
+    number is a date of its own: pt "na segunda depois da próxima dia 30"."""
+    lo, hi = match.span
+    if any(t.break_before for t in tokens[lo + 1:hi]):
+        return False
+    if hi == len(tokens) or tokens[hi].break_before:
+        return True
+    word = tokens[hi].text
+    if spec.units.get(word) == "day" and hi + 1 < len(tokens) \
+            and tokens[hi + 1].is_number:
+        return True
+    return not (word in spec.units or word in spec.singular_units
+                or word in spec.months or word in spec.weekend_words
+                or word in spec.connectors.get("quarter_word", ())
+                or marker_names_a_reference(tokens, hi - 1, spec))
+
+
+def ordinal_counts(tokens, spec: LangSpec, anchor) -> List[Pair]:
+    """Each count from the anchor in ``tokens``, in no order: "3 fridays from
+    now".  "Friday after 5" is none, because the 5 can be an hour."""
+    out, at = [], 0
+    while True:
+        rest = tokens[at:]
+        count = _count_from_anchor(rest, spec, anchor)
+        if count is None:
+            return out
+        lo, hi = count[0].span
+        # a count of another kind can stand in front of the first one found
+        for m, r in ordinal_counts(rest[:lo], spec, anchor) + [count]:
+            if r is not None:
+                r = Resolution(r.value, tuple(i + at for i in r.consumed))
+            moved = Match(m.construction, (m.span[0] + at, m.span[1] + at), {})
+            if (not m.construction.endswith(("_after_next", "_before_last"))
+                    or _is_whole_idiom(tokens, moved, spec)):
+                out.append((moved, r))
+        at += hi

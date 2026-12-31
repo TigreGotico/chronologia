@@ -16,6 +16,7 @@
 # Karten: Noun. "plural of Karte (cards)"
 # Zimmer: Noun. "room separate part of a building, enclosed by walls, a floor and a ceiling"
 # Euro: Noun. "euro currency"
+# Dollar: Noun. "dollar"
 person
 personen
 leute
@@ -30,6 +31,7 @@ tische
 karten
 zimmer
 euro
+dollar
 # Music nouns that count steps after "um eine" ("steigt um eine Terz"):
 # de.wiktionary.org, Terz [1] "Musik: ein Intervall mit zwei Tönen Unterschied";
 # Stufe [2] "einzelner Abschnitt einer Erscheinung, Entwicklung, Skala oder eines Systems";

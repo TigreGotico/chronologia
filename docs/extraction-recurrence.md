@@ -86,6 +86,8 @@ assert extract_recurrence("the 10th of every month", "en")[0].to_string() == (
     "FREQ=MONTHLY;BYMONTHDAY=10")
 ```
 
+A number with "of the month" behind "every" is that day of each month: "every 24th of the month", French "tous les 24 du mois", Italian "ogni 24 del mese", German "jeden 24. des Monats". A number above 31 gives no rule there. A number before the unit is a step: "tous les 2 mois" is `INTERVAL=2`.
+
 **A clock pin** ("at 9", "at 9:30", "at noon") folds onto the rule as `BYHOUR` (and `BYMINUTE`), the one civil time-of-day a recurring rule *does* carry:
 
 ```python
@@ -94,6 +96,22 @@ assert extract_recurrence("daily at 9", "en")[0].to_string() == (
 assert extract_recurrence("every wednesday at 9:30", "en")[0].to_string() == (
     "FREQ=WEEKLY;BYDAY=WE;BYHOUR=9;BYMINUTE=30")
 ```
+
+**One month** beside a rule of days or weeks goes into the rule as `BYMONTH`, before or after the clock. The rule has no end, so "every monday in june" comes back in June of the next year. The month must stand beside the words of the rule. The remainder keeps a month with a year, two months, a season and a month in a name. It also keeps the month beside an interval above one, because the count from the first day would give a start that the text does not tell:
+
+```python
+for phrase, want in [
+        ("every monday in june", ("FREQ=WEEKLY;BYMONTH=6;BYDAY=MO", "")),
+        ("every evening in june at 7", ("FREQ=DAILY;BYMONTH=6;BYHOUR=19", "")),
+        ("every day in june 2027", ("FREQ=DAILY", "in june 2027")),
+        ("every day in june and july", ("FREQ=DAILY", "in june and july")),
+        ("every day in august street", ("FREQ=DAILY", "in august street")),
+        ("every other monday in june", ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO", "in june"))]:
+    rule, remainder = extract_recurrence(phrase, "en")
+    assert (rule.to_string(), remainder) == want
+```
+
+The month needs a word for "in" or "of" before it, also with the noun ("in the month of june"). `marker_month_in.voc` adds a preposition that only a month takes, such as Italian "a giugno".
 
 **A trailing bound** folds onto the rule: an `until` marker plus a date sets `UNTIL` ("every friday until june"). A `for` marker plus a fixed-width duration sets `COUNT`. `COUNT` is the number of occurrences that the duration spans at the frequency of the rule: "daily for two weeks" → `COUNT=14` and "every monday for 6 weeks" → `COUNT=6`. An interval steps through the duration from its first day: "every 2 days for 10 days" is days 0, 2, 4, 6 and 8, so `COUNT=5`.
 
@@ -143,7 +161,7 @@ A number of years in words can be a whole number of months: "every two and a hal
 2. Do not trust an empty remainder. Dutch *om de twee weken op maandag* (every two weeks on Monday) gives `FREQ=WEEKLY;BYDAY=MO`, which is each Monday, and leaves nothing.
 3. Show dates from `occurrences` to the user, and ask if they are right. Show the first dates with their times, and the last date, or "no end" for a rule with no `UNTIL` and no `COUNT`. If there are no dates, do not save the rule.
 
-The first dates alone do not show a wrong end. "Every friday until the end of june" leaves nothing and starts on the right day, but it loses 26 June:
+The first dates alone do not show a wrong end. "Every friday until july" leaves nothing and starts on the right day, but it ends before July, and the speaker can mean July too:
 
 ```python
 from datetime import datetime
@@ -151,21 +169,27 @@ from chronologia import extract_recurrence, occurrences
 from chronologia.astrodate import AstroDate
 
 rule, remainder = extract_recurrence(
-    "every friday until the end of june", "en", datetime(2026, 1, 1))
+    "every friday until july", "en", datetime(2026, 1, 1))
 dates = list(occurrences(rule, AstroDate(2026, 1, 1)))
 assert remainder == ""
 assert dates[0].start == AstroDate(2026, 1, 2)
-assert dates[-1].start == AstroDate(2026, 6, 19)
+assert dates[-1].start == AstroDate(2026, 6, 26)
 ```
 
 A rule with no end needs a count: `occurrences(rule, start, count=3)`. A movable holiday such as "every easter" has its own method: `rule.occurrences(start, count=3)`. When a rule has no `BYHOUR`, its dates start at 00:00, because the rule holds no time.
+
+When "until" names a single day without a time, the rule includes the last
+scheduled time on that day. For example, "every friday at 9 until june 26"
+in 2026 gives `UNTIL=20260626T090000`. An explicit midnight on 26 June
+would exclude that morning's occurrence. The end of a period is its last day,
+so "until the end of june" includes 30 June. "Until before june 26" and a
+period such as "until july" keep midnight. The comparison is inclusive
+([RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10)).
 
 These wrong rules are known defects:
 
 - A half after the unit, in several languages: Spanish *cada dos días y medio* (every two and a half days) gives `FREQ=DAILY;INTERVAL=2` and leaves *y medio* ([#2016](https://github.com/TigreGotico/chronologia/issues/2016)).
 - In a text with an interval and a weekday, the rule can lose one of the two, also when the interval is whole ([#2017](https://github.com/TigreGotico/chronologia/issues/2017)). "Every 2 weeks on mondays" and "every 2.5 weeks on mondays" give `FREQ=WEEKLY;BYDAY=MO` and leave the interval. Spanish *cada dos semanas los lunes* (every two weeks on Mondays) gives `FREQ=WEEKLY;INTERVAL=2` and leaves *los lunes*. The Dutch phrase in check 2 and Portuguese *de duas em duas semanas à segunda* lose the interval and leave nothing.
-- The end of a period after "until" is too early ([#1316](https://github.com/TigreGotico/chronologia/issues/1316)). "Until the end of june" gives `UNTIL=20260621T000000`.
-- A clock with an end date can lose the last day in a calendar ([#2029](https://github.com/TigreGotico/chronologia/issues/2029)). "Every friday at 9 until june 26" gives `UNTIL=20260626T000000`, and 09:00 on that day is later. `occurrences` still lists 26 June, so check 3 does not show this defect. Set `until` of the rule to the start of the last date before you save it.
 
 **"every quarter"** is a calendar quarter, three months, so it reads as the same `MONTHLY;INTERVAL=3` rule as the lone `quarterly` adverb. "Every other quarter" is every sixth month:
 
