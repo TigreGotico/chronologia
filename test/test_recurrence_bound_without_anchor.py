@@ -7,6 +7,7 @@ the clock.
 from datetime import datetime, timedelta
 
 import pytest
+from dateutil.relativedelta import relativedelta
 
 from chronologia import extract_recurrence
 
@@ -15,7 +16,7 @@ from chronologia import extract_recurrence
     ("every friday until march 3 2030", "FREQ=WEEKLY;UNTIL=20300303T000000;BYDAY=FR"),
     ("every day until 2030", "FREQ=DAILY;UNTIL=20300101T000000"),
     ("every monday at 9 until march 3 2030",
-     "FREQ=WEEKLY;UNTIL=20300303T000000;BYDAY=MO;BYHOUR=9"),
+     "FREQ=WEEKLY;UNTIL=20300303T090000;BYDAY=MO;BYHOUR=9"),
     ("every day before march 3 2030", "FREQ=DAILY;UNTIL=20300303T000000"),
 ])
 def test_a_dated_bound_needs_no_anchor(text, rule):
@@ -46,7 +47,11 @@ def test_a_bare_month_bound_reads_without_an_anchor():
     assert found[1] == ""
 
 
-def test_a_calendar_length_still_needs_an_anchor():
+def test_a_calendar_length_counts_from_now():
+    before = datetime.now()
     found = extract_recurrence("every day for 3 months", "en")
-    assert found[0].to_string() == "FREQ=DAILY"
-    assert found[1] == "for 3 months"
+    after = datetime.now()
+    # three calendar months are 89 to 92 days, so the count depends on today
+    days = {(now + relativedelta(months=3) - now).days for now in (before, after)}
+    assert found[0].to_string() in {f"FREQ=DAILY;COUNT={n}" for n in days}
+    assert found[1] == ""
