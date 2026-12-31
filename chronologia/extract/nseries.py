@@ -16,7 +16,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
-from itertools import accumulate, takewhile
+from itertools import takewhile
 from typing import List, NamedTuple, Optional, Tuple, Union
 
 import numtag
@@ -32,10 +32,10 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
-from chronologia.extract.matcher import ends_clock_minutes
-from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
-                                          pretokens, range_ends,
-                                          range_joins_at, render_remainder,
+from chronologia.extract.matcher import ends_clock_minutes, mark_clock_joins
+from chronologia.extract.pipeline import (clock_joins_at, fold_tokens,
+                                          opens_after_night, pretokens,
+                                          range_ends, render_remainder,
                                           require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
@@ -1227,7 +1227,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
     def read_cut(cut, start):
-        with range_joins_at(t.char_start - start for t in tokens if t.in_range):
+        with clock_joins_at(t.char_start - start for t in tokens if t.joins_clock):
             return extract_timespan(cut, lang, anchor, scale=scale,
                                     refuse=refuse)
 
@@ -2342,8 +2342,8 @@ def _spoken_clock(tokens, lang, anchor, at=""):
     """The hour and the minute when ``tokens`` are a clock and no more: "ten in the
     evening", nl "zeven uur 's ochtends". ``at`` goes before them.
     """
-    words = " ".join(t.raw for t in tokens)
-    got = reading.read(f"{at} {words}".strip(), lang, anchor, first=True, endpoint=True)
+    with _as_text(tokens, at) as said:
+        got = reading.read(said, lang, anchor, first=True, endpoint=True)
     if not got or got[0].construction not in _CLOCKS or got[0].remainder:
         return None
     c = got[0].span.start
@@ -2357,13 +2357,13 @@ def _clock_of_day(ctx, consumed, words, lang, anchor):
 
     The weekday is the one of the rule, or any other when the rule has none.
     """
-    said = " ".join(t.raw for t in words)
     own = [t for t in ctx.tokens if t.index in consumed and t.text in ctx.weekdays]
     night = any(t.text in ctx.spec.night_meridiems for t in words)
     others = sorted(ctx.weekdays, key=lambda name: (ctx.weekdays[name], -len(name), name))
     for name, day in (*((t.raw, ctx.weekdays[t.text]) for t in own[-1:]),
                       (others[0], ctx.weekdays[others[0]])):
-        got = reading.read(f"{name} {said}", lang, anchor, first=True)
+        with _as_text(words, name) as said:
+            got = reading.read(said, lang, anchor, first=True)
         if not got or got[0].remainder:
             continue
         span = got[0].span
@@ -3170,9 +3170,8 @@ def _bound_payload(consumed, tokens, marker, grounder):
     lo, hi = j, n
     while lo < hi and lo in consumed:
         lo += 1
-    tail = " ".join(t.raw for t in tokens[lo:hi]
-                    if t.index not in consumed)
-    hit = grounder(tail.strip()) if tail.strip() else None
+    with _as_text([t for t in tokens[lo:hi] if t.index not in consumed]) as tail:
+        hit = grounder(tail) if tail else None
     if hit is not None:
         bound, rest = hit
         # the words after the bound are not part of it: "for two weeks twice a day"
@@ -3192,9 +3191,8 @@ def _bound_payload(consumed, tokens, marker, grounder):
     lo2 = hi2
     while lo2 - 1 >= 0 and (lo2 - 1) not in consumed:
         lo2 -= 1
-    head = " ".join(t.raw for t in tokens[lo2:hi2]
-                    if t.index not in consumed)
-    hit = grounder(head.strip()) if head.strip() else None
+    with _as_text([t for t in tokens[lo2:hi2] if t.index not in consumed]) as head:
+        hit = grounder(head) if head else None
     if hit is not None:
         return hit[0], set(range(lo2, j))
     return None
@@ -3456,12 +3454,17 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
 
 
 @contextmanager
-def _as_text(words):
-    """``words`` as a text of their own.  A "d" that stands in a range of the
-    whole text keeps that mark: kab "lxemsa d ɛecra n ddqayeq ar lexmis"."""
-    starts = accumulate((len(t.raw) + 1 for t in words), initial=0)
-    with range_joins_at(at for at, t in zip(starts, words) if t.in_range):
-        yield " ".join(t.raw for t in words)
+def _as_text(words, lead=""):
+    """``words`` as a text of their own, with ``lead`` before them.  A "d" that
+    joins a clock in the whole text keeps that mark: kab "lxemsa d ɛecra n
+    ddqayeq ar lexmis"."""
+    at, marks = len(lead) + bool(lead), []
+    for t in words:
+        if t.joins_clock:
+            marks.append(at)
+        at += len(t.raw) + 1
+    with clock_joins_at(marks):
+        yield " ".join([*filter(None, [lead]), *(t.raw for t in words)])
 
 
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
@@ -3825,6 +3828,7 @@ def _recur_ctx(text, lang, anchor):
     C = spec.connectors
     tokens, freq, unread_freq = _join_freq_words(engine.tokenize(text), text,
                                                  _freq_map(C), engine)
+    tokens = mark_clock_joins(tokens, spec)
     ctx = _RecurCtx(
         tokens=tokens,
         every=set(C.get("every", ())),

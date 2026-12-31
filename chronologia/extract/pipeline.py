@@ -770,22 +770,22 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
     return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
 
 
-#: the character offsets of the words that stand in a range, for a text that
-#: is cut out of a longer one
-_range_joins_of_cut: ContextVar[frozenset] = ContextVar(
-    "range_joins_of_cut", default=frozenset())
+#: the character offsets of the words with :attr:`Token.joins_clock`, for a text
+#: that is cut out of a longer one
+_clock_joins_of_cut: ContextVar[frozenset] = ContextVar(
+    "clock_joins_of_cut", default=frozenset())
 
 
 @contextmanager
-def range_joins_at(offsets):
-    """Read a cut of a longer text, whose words at ``offsets`` stand in a range
+def clock_joins_at(offsets):
+    """Read a cut of a longer text, whose words at ``offsets`` join a clock
     there: ``extract_timespans`` reads "letnayen 5 d 10 n ddqayeq" without the
     "ar" behind it."""
-    token = _range_joins_of_cut.set(frozenset(offsets))
+    token = _clock_joins_of_cut.set(frozenset(offsets))
     try:
         yield
     finally:
-        _range_joins_of_cut.reset(token)
+        _clock_joins_of_cut.reset(token)
 
 
 def range_ends(spec: LangSpec) -> frozenset:
@@ -803,8 +803,8 @@ def _mark_range_joins(tokens: Tuple[Token, ...],
     seg 5 ar 6" (fifteen minutes from 5 to 6) the "d" is outside the range."""
     words = spec.connectors
     to = range_ends(spec)
-    cut = _range_joins_of_cut.get()
-    out = [replace(t, in_range=True) if t.char_start in cut else t
+    cut = _clock_joins_of_cut.get()
+    out = [replace(t, joins_clock=True) if t.char_start in cut else t
            for t in tokens]
     for step in (1, -1):
         inside = False
@@ -818,7 +818,7 @@ def _mark_range_joins(tokens: Tuple[Token, ...],
             elif t.text in words.get("from", ()):
                 inside = False
             elif inside and t.text in words["count_and"]:
-                out[i] = replace(t, in_range=True)
+                out[i] = replace(t, joins_clock=True)
             if step == -1 and t.sentence_break_before:
                 inside = False
     return tuple(out)

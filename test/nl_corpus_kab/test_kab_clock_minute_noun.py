@@ -463,7 +463,47 @@ def test_the_range_of_one_text_leaves_the_next_text_alone():
     # from Monday to Thursday at 5:10
     ("yal ass seg letnayen ar lexmis 5 d 10 n {}",
      "FREQ=DAILY;UNTIL=20261224T051000"),
+    # the end is a clock, so it is no last day of the rule
+    ("yal ass seg letnayen ar 5 d 10 n {}", "FREQ=DAILY;BYHOUR=5;BYMINUTE=10"),
+    # until Thursday at 5:10
+    ("yal ass armi lexmis 5 d 10 n {}", "FREQ=DAILY;UNTIL=20261224T051000"),
+    ("yal ass armi letnayen lxemsa d ɛecra n {}", "FREQ=DAILY;UNTIL=20261228T051000"),
+    # a range with no "seg"
+    ("yal letnayen 5 d 10 n {} ar 6 d 20 n {}",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=5;BYMINUTE=10"),
+    ("yal tameddit lxemsa d ɛecra n {} ar ssetta d ɛecrin n {}",
+     "FREQ=DAILY;BYHOUR=17;BYMINUTE=10"),
+    # the part of the day stands before the clock
+    ("yal letnayen tameddit 5 d 10 n {} ar tɣiwant",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),
 ])
 def test_a_rule_keeps_the_clock_of_a_range(text, rule, noun):
     got = extract_recurrence(text.replace("{}", noun), "kab", anchor=NOW)
     assert got.recurrence.to_string() == rule
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, rule", [
+    # the article of the hour makes the clock, and the number 5 has none
+    ("yal letnayen tameddit lxemsa d ɛecra n {}",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),
+    ("yal letnayen tameddit lxemsa d ɛecra {}",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),
+    # the small hours of Monday night are on Tuesday
+    ("yal letnayen iḍ lxemsa d ɛecra n {}",
+     "FREQ=WEEKLY;BYDAY=TU;BYHOUR=5;BYMINUTE=10"),
+    ("yal letnayen tameddit ɣef 5 d 10 n {}",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),
+    ("yal letnayen 5 d 10 n {} n tmeddit",
+     "FREQ=WEEKLY;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),
+])
+def test_a_rule_keeps_the_clock_beside_a_part_of_the_day(text, rule, noun):
+    got = extract_recurrence(text.replace("{}", noun), "kab", anchor=NOW)
+    assert (got.recurrence.to_string(), got.remainder) == (rule, "")
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+def test_two_counts_beside_a_rule_are_no_clock(noun):
+    # each day, fifteen minutes
+    got = extract_recurrence(f"yal ass semmus d mraw n {noun}", "kab", anchor=NOW)
+    assert got.recurrence.to_string() == "FREQ=DAILY"

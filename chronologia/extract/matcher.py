@@ -148,11 +148,28 @@ def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
     if any(t.break_before for t in tokens[i - 2:end]):
         return False
     count_and = words.get("count_and", frozenset())
-    return (direction.text not in count_and or direction.in_range
+    return (direction.text not in count_and or direction.joins_clock
             or hour.spelled in words.get("clock_hour", ())
             or _day_part_at(tokens, end, spec)
             or i > 3 and tokens[i - 4].text in words.get(
                 "at", frozenset()) - count_and)
+
+
+def mark_clock_joins(tokens: Tuple[Token, ...],
+                     spec: LangSpec) -> Tuple[Token, ...]:
+    """``tokens`` with a mark on each word of ``marker_count_and.voc`` that is the
+    direction of a clock, so that a part of them reads as the whole does."""
+    words = spec.connectors
+    count_and = words.get("count_and", ())
+    if not count_and:
+        return tokens
+    out = list(tokens)
+    for i in range(len(tokens)):
+        if ends_clock_minutes(tokens, i, spec):
+            at = i - 2 - (tokens[i - 1].text in words.get("of", ()))
+            if at >= 0 and tokens[at].text in count_and:
+                out[at] = replace(tokens[at], joins_clock=True)
+    return tuple(out)
 
 
 def _is_era_marker(token: Token, spec: LangSpec) -> bool:
