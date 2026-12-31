@@ -122,6 +122,28 @@ def test_a_past_period_of_a_thing_is_not_the_time(read, lang, text):
     assert read(text, lang)[0] == "2017-06-30 09:00"
 
 
+@pytest.mark.parametrize("lang, text, hour", [
+    ("en", "at 8 this morning", 8), ("en", "this morning at 8", 8),
+    ("en", "at 8 this evening", 20), ("de", "um 8 heute Abend", 20),
+    ("pt", "às 8 hoje à noite", 20), ("pt", "hoje à noite às 8", 20),
+])
+def test_this_part_of_the_day_stays_today_in_each_order(read, lang, text, hour):
+    # ruling 28
+    assert read(text, lang, datetime(2017, 6, 27, 22, 0)) == (f"2017-06-27 {hour:02}:00", "")
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "friday at 1500", "2017-06-30 15:00"),
+    ("de", "Montag um 1430", "2017-07-03 14:30"),
+    ("pt", "sexta às 1430", "2017-06-30 14:30"),
+    ("ru", "в пятницу в 1430", "2017-06-30 14:30"),
+    ("en", "friday at 1575", "2017-06-30 00:00"),
+    ("en", "friday in 2017", "2017-06-30 00:00"),
+])
+def test_four_digits_behind_at_are_no_year(read, lang, text, start):
+    assert read(text, lang)[0] == start
+
+
 @pytest.mark.parametrize("lang, text", [
     ("en", "tomorrow morning at 9 pm"),
     ("en", "17:00 at night"),

@@ -127,7 +127,10 @@ def test_each_match_of_the_probe_rows_is_a_fact_that_solves_to_its_span(facts, l
         resolved, found = facts(text, lang)
         for match, res in resolved:
             seen += 1
-            own = [f for f in found if f.match is match]
+            # "at half past three this afternoon" is one match and two facts with their
+            # own words
+            own = [f for f in found if match.span[0] <= f.match.span[0]
+                   and f.match.span[1] <= match.span[1]]
             solutions = {s.span for s in islice(solve(own, TUESDAY), 40)}
             if res.value not in solutions:
                 wrong.append((text, match.construction, str(res.value), len(own)))
