@@ -212,6 +212,7 @@
     "hemisphere": null,
     "prefer_future": true,
     "bare_at_markers": ["a"],
+    "bare_to_minutes": [5, 10, 15, 20, 25],
     "clock_of_recurrence": true,
     "clock_word_24h": true
   },
