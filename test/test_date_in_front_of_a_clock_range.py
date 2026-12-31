@@ -65,6 +65,9 @@ def read(text, lang, hour=9, day=3):
      (4, 16, 1), None),
     ("sv", "på fredag möte på eftermiddagen från 14:00 till 16:00", (5, 14),
      (5, 16, 1), "möte"),
+    # "om" stays in the remainder (issue 2590)
+    ("da", "på fredag møde om eftermiddagen fra 14:00 til 16:00", (5, 14),
+     (5, 16, 1), None),
     # a "from" of the event in front of the "from" of the range
     ("en", "tomorrow a call from paris from 9 am to 10 am", (4, 9),
      (4, 10, 1), None),
@@ -258,8 +261,6 @@ def test_the_other_readers():
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2495")
 @pytest.mark.parametrize("lang,text,start", [
     ("en", "from 14:00 to 16:00 i have a meeting tomorrow", (4, 14)),
-    # "om" opens a clause too
-    ("da", "på fredag møde om eftermiddagen fra 14:00 til 16:00", (5, 14)),
 ])
 def test_known_ranges_without_their_day(lang, text, start):
     assert read(text, lang)[0] == june(*start)

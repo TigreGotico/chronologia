@@ -924,12 +924,18 @@ def _stands_alone(tokens: Tuple[Token, ...], start: int, end: int,
 class ConstructionMatcher:
     """Runs a compiled table over a token stream."""
 
-    def _closed_day(self, tokens, start, end, num) -> bool:
-        """Whether a labelled day with no month ("el día 14") is a date and
-        not a count, a score or a day of something else."""
-        if num.break_before or num.trailing_symbol or num.trailing_currency:
+    def _closed_day(self, tokens, start, end, num, clocked) -> bool:
+        """Whether a day with no month ("el día 14") is a date and not a count,
+        a score or a day of something else.  ``clocked`` is a day with no word
+        for "day", which ``_has_clock`` looks at too."""
+        if (num.break_before or num.trailing_symbol or num.trailing_currency
+                # "le 1er" is a day, "le premier" can be the first train
+                or clocked and num.ordinal and (num.value != 1 or num.spelled)
+                # "cada dia menys el 24", "no el 24"
+                or clocked and start > 0 and not tokens[start].break_before
+                and tokens[start - 1].text in self._day_excluders):
             return False
-        if (start > 0 and not tokens[start].break_before
+        if (not clocked and start > 0 and not tokens[start].break_before
                 and tokens[start - 1].text in self.spec.day_blockers):
             return False
         if end >= len(tokens) or tokens[end].break_before:
@@ -944,8 +950,59 @@ class ConstructionMatcher:
             return True
         return any(
             (i := at(p)) is not None and i < len(tokens)
-            and tokens[i].is_number
+            and (tokens[i].is_number or _CLOCK.fullmatch(tokens[i].text))
             for p in self.spec.day_leads)
+
+    def _has_other_date(self, tokens, day, cands) -> bool:
+        """Whether the sentence of a numbered day has a date that the number
+        only repeats or cannot join: "demain soir le 2 à 20h", "le 25 à 20h
+        pour noël", "le mois prochain le 24 à 20h", "en juillet le 24 à 20h"."""
+        others = [c.match for c in cands]
+        front = min([day.span[0]] + [
+            m.span[0] for m in others if m.construction == "daypart_ref"
+            and m.span[1] == day.span[0]])
+        dated = [m.span for m in others
+                 if m.construction == "calendar_date" and "DAY" in m.slots]
+        for m in others:
+            if m.construction == "rel_period" and "REL_MARKER" in m.slots:
+                other = (self.spec.rel_markers[m.slots["REL_MARKER"].text]
+                         and self.spec.units.get(m.slots["UNIT"].text)
+                         in ("week", "month", "year"))
+            elif m.construction == "holiday_ref":
+                other = True
+            elif m.construction in ("named_day", "relative_offset"):
+                other = m.span[1] in (front - 1, front)   # "demà al vespre"
+            else:   # a month with no day of its own
+                other = (m.construction == "calendar_date" and "MONTH" in m.slots
+                         and not any(lo <= m.span[0] and m.span[1] <= hi
+                                     for lo, hi in dated))
+            if other and not any(
+                    t.sentence_break_before
+                    for t in tokens[min(m.span[1], day.span[1]):
+                                    max(m.span[0], day.span[0]) + 1]):
+                return True
+        return False
+
+    def _has_clock(self, tokens, day, cands) -> bool:
+        """Whether a clock stands beside a day that is its article and number
+        alone: "le 24 à 23h", "à 23h le 24", and not "le 24" or "le 8 à 9"."""
+        start, end = day.span
+        for clock in (c.match for c in cands
+                      if c.match.construction == "clock_time"):
+            first, last = clock.span
+            # "a las 12 plantas": a locale that lists no word that may follow
+            # an hour needs the hour word ("23h")
+            if ((last == start and not tokens[start].sentence_break_before
+                     or first in (end, end + 1)
+                     and not tokens[end].sentence_break_before
+                     and tokens[end].text not in self._range_words)
+                    # "le 5 à 23h vendredi"
+                    and not any(t.text in self._clocked_blockers
+                                for t in tokens[last:last + 1])
+                    and (not _is_bare_hour(clock) or self.spec.clock_follow
+                         and self._clock_ends(tokens, last))):
+                return True
+        return False
 
     def _names_the_day(self, tokens, end) -> bool:
         """Whether the number before ``end`` is the day of "friday the 13th".
@@ -995,6 +1052,16 @@ class ConstructionMatcher:
                 "article_free_orders", ()))
         self._closed_orders = frozenset(self.spec.construction_flags.get(
             "month_day_ref", {}).get("closed_orders", ()))
+        # the closed orders whose day has no word for "day" (``_has_clock``)
+        self._clocked_orders = frozenset(
+            o for o in self._closed_orders if o.startswith("day_article"))
+        self._day_excluders = (self.spec.day_excluders
+                               | self.spec.exclusion_triggers)
+        # "le 5 à 23h vendredi": no reader has a rule for the two days
+        self._clocked_blockers = frozenset(self.spec.weekdays).union(
+            self.spec.named_days)
+        self._range_words = frozenset().union(*(
+            self.spec.connectors.get(k, ()) for k in ("from", "since", "until")))
         # the locale reads "HOUR minutes" with no part of the day
         self._bare_minutes = any("MERIDIEM" not in raw and "MINUTE" in raw
                                  for raw in self._lead_orders)
@@ -1076,6 +1143,7 @@ class ConstructionMatcher:
     def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
         out: List[MatchCandidate] = []
         refused = []
+        clocked_days = []
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
@@ -1661,7 +1729,8 @@ class ConstructionMatcher:
                         continue
                     if (name == "month_day_ref" and order.raw in self._closed_orders
                             and not self._closed_day(tokens, start, end,
-                                                     slots["ORD"])):
+                                                     slots["ORD"], order.raw
+                                                     in self._clocked_orders)):
                         continue
                     # No punctuation between an hour and the minute right
                     # after it ("he scored three, twenty"); a lead order
@@ -1844,7 +1913,9 @@ class ConstructionMatcher:
                         cal = f"{key} <{src}>" if key else None
                     else:
                         cal = None
-                    out.append(MatchCandidate(
+                    kept = (clocked_days if order.raw in self._clocked_orders
+                            else out)
+                    kept.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
         # "next month friday evening": the evening is that of the friday, and the
@@ -1871,7 +1942,11 @@ class ConstructionMatcher:
                if c.match.construction not in ("rel_period", "weekend_ref")
                or not any(lo <= c.match.span[0] and c.match.span[1] <= hi
                           for lo, hi in refused)]
-        return self._flag_place_names(tokens, self._flag_counted_hours(tokens, out))
+        out = self._flag_place_names(tokens,
+                                     self._flag_counted_hours(tokens, out))
+        return out + [d for d in clocked_days
+                      if self._has_clock(tokens, d.match, out)
+                      and not self._has_other_date(tokens, d.match, out)]
 
     def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:
         """The locale's word lists against a clock reading with an hour."""

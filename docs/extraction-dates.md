@@ -348,6 +348,7 @@ Some periods leave the weekday its reading, the next such day:
 
 - The month, the year or the weekend of the present day: "friday evening this month", "this weekend friday evening". A season is the reading: "friday evening this summer" is the summer, from 1 June.
 - A period behind the weekday with one more word behind it, because that word can take the period: "friday evening next month we move", "friday evening winter market". A month by its name is the exception. A period in front of the weekday is the reading, whatever follows: "next month friday evening we move" is next month.
+- A period that is over, in front of the weekday and behind a noun with "of", "from" or "for": "send the invoices of last month on friday at 9 am" is the coming Friday, because the month belongs to the invoices. A week leaves the weekday only with "of": "the footage from last week on friday at 9" is the Friday of last week. "the meeting of next month on friday at 9" is next month, and "the photos of last summer on friday at 9" is that summer.
 - A year with no word in front of it, because the number can be a clock: "friday evening 1930".
 
 A word that excludes the weekday excludes the period behind it too: "not friday evening next month" has no reading.
@@ -455,6 +456,17 @@ The parent is the calendar container that the phrase names. It is the current we
 ## A day label without a month, and the abbreviation "mar"
 
 In Spanish and Galician, "el día 14" and "no día 14" name the next 14th. The reader takes the phrase at the end of its clause, or before a phrase that the locale lists in `clause_day_follower.voc` or, with a number after it, in `clause_day_lead.voc`. A colon before the number, a symbol after it, or a word of `clause_day_blocker.voc` before the phrase refuses it. So "el día 3 cafés", "el día 5 %" and "todo el día 3" are no dates. A clock before the phrase takes the day: "a las 5 el día 14" is 05:00 on the 14th, and "de 14:00 a 16:00 el día 14" has [both ends on the 14th](extraction-ranges.md).
+
+In French, Spanish, Italian, Catalan and Romanian the number may stand with no word for "day" when a clock is beside it: "le 24 à 23h", "el 24 a las 23", "il 24 alle 23", "pe data de 24 la ora 23". The words before the number are in `marker_day_article.voc`. The day is the next one with that number, and a month that has no such day is skipped. With no clock the phrase is no date ("le 24"), and a bare number is no clock ("le 8 à 9"). A bare hour counts only at the end of its clause or before a word of `clause_clock_follow.voc`, so "le di el 5 a las 3 chicas" is no date. A month behind the clock takes the day from it: "le 24 à 9h du mois prochain" is not the 24th of this month.
+
+The sentence must not name another time or leave the day out:
+
+- Beside a week, a month or a year that is not the current one, and beside a month with its name, the number is no day. "Le mois prochain le 24 à 20h" is the whole of July, said in June. "Ce mois-ci le 24" and "tous les mois le 24" keep the day.
+- Beside a feast, on either side, the number only repeats the day: "noël le 25 à 20h" and "le 25 à 20h pour noël" are 25 December. So "le 24 à 9h acheter les cadeaux de noël" is not read as the 24th of this month.
+- Directly behind a named day or a count of days, the number repeats the day too: "demain soir le 2 à 20h" is tomorrow.
+- A weekday in front must agree with the number. "Lundi le 22 à 23h" is Monday 22 June, and "lundi le 24 à 23h", where the 24th is a Wednesday, is the whole Monday.
+- A word of `marker_exclusion.voc` or `clause_day_excluder.voc` directly before the day leaves it out: "cada dia menys el 24 a les 9", "no el 24 a las 9".
+- An ordinal is the first of the month only as a digit. "Le 1er à 9h" is the 1st, and "le premier à 9h" can be the first train.
 
 A cardinal, a month abbreviation and a year make a date: "3 mar 2019" is 3 March 2019, not a Tuesday of 2019. An article before the unit "day" is not an ordinal, so "un día de marzo" names no day. Beside a day word, the phrases of `clause_first_try.voc` ("hoy a la primera") mean "at the first try" and are no clock.
 

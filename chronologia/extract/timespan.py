@@ -440,7 +440,7 @@ def _match_conn_at(tokens, i, surfaces):
 
 def _match_bound_at(tokens, i, surfaces, spec):
     """:func:`_match_conn_at`, but the article that ends a connector goes to
-    the day label after it: "ata o día 7" is "ata" and "o día 7".
+    the day after it: "ata o día 7" is "ata" and "o día 7".
 
     Only for a language whose day with no month needs its article
     (``closed_orders``)."""
@@ -448,7 +448,9 @@ def _match_bound_at(tokens, i, surfaces, spec):
     if (k > 1 and i + k < len(tokens)
             and "closed_orders" in spec.construction_flags.get(
                 "month_day_ref", {})
-            and tokens[i + k].text in spec.connectors.get("day_label", ())
+            and (tokens[i + k].text in spec.connectors.get("day_label", ())
+                 or tokens[i + k].is_number and tokens[i + k - 1].text
+                 in spec.connectors.get("day_article", ()))
             and [t.text for t in tokens[i:i + k - 1]] in surfaces):
         return k - 1
     return k
@@ -608,13 +610,16 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     words = spec.connectors
     start = tokens[left_start:p]
     day = next((i for i, t in enumerate(start) if _is_day_word(t, spec)
-                or t.text in spec.named_days), None)
+                or t.text in spec.named_days or t.is_number and i and
+                start[i - 1].text in words.get("day_article", ())), None)
     if tokens[p].text not in words.get("at", ()) or day is None:
         return False
     # "dalle 9 di sabato alle 18 fino a giugno": the start has its hour
     numbers = sum(t.is_number or t.text[:1].isdigit() for t in start[:day])
     if numbers > any(w in spec.months for w in start[day].text.split()):
         return False
+    numbered = start[day].is_number and not any(
+        t.text in spec.months for t in start[day + 1:])
     of_clock = frozenset().union(
         spec.clock_landmarks, spec.clock_fractions, spec.meridiems,
         *(words.get(name, ()) for name in ("article", "oclock", "of", "and")))
@@ -626,7 +631,7 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
         k = _match_bound_at(tokens, i, to_surf, spec) if hour else 0
         if k:
             return _is_range_end(tokens, i + k, hour, spec, any(
-                w.text in spec.weekdays for w in start))
+                w.text in spec.weekdays for w in start), numbered)
         if (t.is_number or t.mention is not None or t.text[:1].isdigit()
                 or t.text in spec.clock_landmarks):
             hour = hour or i
@@ -635,10 +640,11 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     return False
 
 
-def _is_range_end(tokens, i, hour, spec, weekday):
+def _is_range_end(tokens, i, hour, spec, weekday, numbered):
     """Whether the words from ``i`` name the end of a range whose start has its
     clock at ``hour``: a date with its month, a weekday when the start has a
-    ``weekday`` too, or a clock.  "au 8 rue des Lilas" and "al 3 piano" do not."""
+    ``weekday`` too, a clock, or a number and a clock when the start is a
+    ``numbered`` day.  "au 8 rue des Lilas" and "al 3 piano" do not."""
     words = spec.connectors
     marks = words.get("oclock", ())
     glue = frozenset().union(
@@ -659,7 +665,11 @@ def _is_range_end(tokens, i, hour, spec, weekday):
     if not t.is_number:
         return False
     rest = list(tokens[i + 1:i + 4])
-    if rest and rest[0].text in marks:
+    # "hasta el 26 a las 10", and not "au 8 à 2 minutes de la gare"
+    if rest and (rest[0].text in marks or rest[0].text in words.get("at", ())
+                 and any(w.is_number for w in rest[1:])
+                 and (numbered or tokens[i - 1].text
+                      in words.get("day_article", ()))):
         return True
     if rest and rest[0].char_start == t.char_end:   # "1er juin"
         del rest[0]
@@ -6313,6 +6323,12 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
                                 for w in spec.connectors.get(key, ())}
     links = {w for key in ("of", "article", "in", "on", "at", "during")
              for w in spec.connectors.get(key, ())}
+    of, spans, starts, since = (set(spec.connectors.get(key, ()))
+                                for key in ("of", "recur_for", "from", "since"))
+    # sv "i" is "of" and "for", and it is "in" here
+    owns = (of ^ spans | starts - since) - {
+        w for key in ("in", "on", "at", "during")
+        for w in spec.connectors.get(key, ())}
     parts = sorted(resolved, key=lambda part: part[0].span)
 
     def _joined(a, b, words):
@@ -6332,6 +6348,20 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
     def _is_this(match):
         marker = match.slots.get("REL_MARKER")
         return marker is not None and spec.rel_markers[marker.text] == 0
+
+    def _is_of_a_noun(period, res):
+        # "the invoices of last month", but not "the meeting of next month"
+        marker = period.slots.get("REL_MARKER")
+        # "the footage from last week on friday at 9" is the friday of that week
+        week = res.value.end - res.value.start == timedelta(days=7)
+        own = owns & of if week else owns
+        k = period.span[0]
+        k -= tokens[k].text not in own  # it "del mese scorso" holds its "of"
+        k -= k > 0 and tokens[k].text in links - own
+        return (marker is not None and spec.rel_markers[marker.text] < 0
+                and period.construction != "calendar_date"
+                and k > 0 and tokens[k].text in own
+                and tokens[k - 1].text not in links)
 
     def _is_reading(period, day, behind):
         name = period.construction
@@ -6367,7 +6397,8 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
         if (last + 1 < len(parts)
                 and _joined(parts[last][0], parts[last + 1][0], links)):
             beside.append(last + 1)
-        if i and _joined(parts[i - 1][0], day, links):
+        if (i and _joined(parts[i - 1][0], day, links)
+                and not _is_of_a_noun(*parts[i - 1])):
             beside.append(i - 1)
         for at in beside:
             period, res = parts[at]
@@ -6875,7 +6906,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     if len(clocks) == 1 and len(dayparts) == 1:
         _clk, _dp = clocks[0][0], dayparts[0][0]
         _own_night = _beside(_clk, _dp, ("at", "in", "article")) or (
-            _beside(_dp, _clk)
+            _beside(_dp, _clk, ("at", "article", "hour_approx"))
             and (_is_part_of_today(_dp, spec)
                  or any(_beside(d, _dp) for d, _ in eff_dates)))
     # "half past seven at night": a day part right after a clock that has no
@@ -7367,7 +7398,8 @@ def _is_plain_night(clk, dp, tokens, spec):
                 or tokens[lead].text in prepositions)
     between = {t.text for t in tokens[dp.span[1]:clk.span[0]]}
     return (bool(spec.day_or_longer) and in_front
-            and between <= words("at", "from", "to", "until", "article"))
+            and between <= words("at", "hour_approx", "from", "to", "until",
+                                  "article"))
 
 
 def _is_part_of_today(dp, spec):
@@ -7399,8 +7431,14 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
         return False
     stops = (_separators(spec, joins) | spec.contrast_words
              | spec.subordinators)
-    return not any(t.text in stops or i and t.break_before
-                   for i, t in enumerate(tokens[day_end:start]))
+    between = tokens[day_end:start]
+    if any(t.break_before for t in between[1:]):
+        return False
+    # da "om" is "if", and "in" directly before a part of the day: "om aftenen"
+    if tokens[start].text in spec.dayparts \
+            and between[-1].text in spec.connectors.get("in", ()):
+        between = between[:-1]
+    return stops.isdisjoint(t.text for t in between)
 
 
 def _day_in_span(day, span):
