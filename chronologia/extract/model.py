@@ -579,6 +579,8 @@ class LangSpec:
     not_hours: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
     unread_days: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that may stand between a range word and the end that it opens
+    range_end_leads: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").

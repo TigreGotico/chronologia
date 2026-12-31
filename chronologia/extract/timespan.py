@@ -603,6 +603,18 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
     return None
 
 
+def _opens_no_end(tokens, bound, spec):
+    """Whether an unread word stands between a "to" and ``bound``, the end read
+    in ``tokens``: "tomorrow to | call mom | at 8"."""
+    first = min(bound.pieces)[0]
+    of = spec.connectors.get("of", frozenset())
+    passed = (spec.range_end_leads | spec.units.keys() | of
+              | spec.connectors.get("article", frozenset()))
+    # "to the start of friday": the word before an "of" is a noun, no verb
+    return any(t.text not in passed and not t.is_number and after.text not in of
+               for t, after in zip(tokens, tokens[1:]) if t.char_start < first)
+
+
 def _is_start_clock(tokens, left_start, p, to_surf, spec):
     """Whether the "to" word at ``p`` is the "at" of the start: "du 5 juin à 9h
     jusqu'au 6 juin".  A day with no hour stands before it, only the words of a
@@ -2662,6 +2674,13 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                     and spec.requests and _is_request(
                         engine.matcher.match(fold_tokens(tuple(tokens), spec, text)),
                         fold_tokens(tuple(tokens), spec, text), spec):
+                got = None
+            # "remind me tomorrow to call mom at 8": behind a day, the "to" of
+            # a verb or of a place.  "Tomorrow until the party at 8" is a range
+            if got is not None and not led and spec.range_end_leads \
+                    and conn_words in bare_to_words \
+                    and not _is_sub_day(got[3].span) \
+                    and _opens_no_end(right_tok, got[4], spec):
                 got = None
             # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":
             # the noun makes the number behind it an hour and no part of a
