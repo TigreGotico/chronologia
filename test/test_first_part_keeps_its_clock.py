@@ -224,7 +224,6 @@ def test_a_half_behind_and_is_part_of_the_clock():
     assert _read(text, "mt") == _day(3)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2545")
 def test_an_evening_apart_from_its_day():
     text = "tomorrow we meet in the evening at 8, from 11 to 12 I sleep"
     assert _read(text, "en") == _at(4, 20)
