@@ -125,6 +125,7 @@
     },
     "decade_bc": {
       "orders": [
+        "in? article? year_plural NUM bc",
         "article? NUM plural bc"
       ]
     },

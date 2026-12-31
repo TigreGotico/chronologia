@@ -983,7 +983,9 @@ def _accepts(cal, year: int, month: int, day: int) -> bool:
     try:
         jdn = cal.to_jdn(year, month, day)
         return cal.from_jdn(jdn) == (year, month, day)
-    except Exception:               # out of domain / out of table / overflow
+    # out of the domain or the table (CalendarRangeError is a ValueError), or
+    # an overflow in the arithmetic
+    except (ValueError, LookupError, ArithmeticError):
         return False
 
 

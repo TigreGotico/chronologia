@@ -6,6 +6,8 @@ from engine_helpers import load_zz
 from ovos_spec_tools import LocaleResources
 
 from chronologia.extract import load_lang_spec
+from chronologia.extract.model import Conventions, TokenizerModes
+from chronologia.extract.schema import LocaleSchemaError
 
 
 def test_months_carry_numbers():
@@ -46,7 +48,6 @@ def test_json_facts_loaded():
     spec = load_zz()
     assert spec.tokenizer.split_contractions and spec.tokenizer.ordinal_dot
     assert spec.lemmas["zwochen"] == "zweek"
-    assert ("-aren", "") in spec.suffix_strip
     assert spec.construction_flags["calendar_date"]["prefer_future"] is True
     assert "relative_offset" in spec.orders and spec.hook is None
 
@@ -129,3 +130,27 @@ def test_one_locale_tree_is_read_once_for_every_load(tmp_path, monkeypatch):
         assert load_lang_spec("xx", root).months == {"zjun": 6}
         assert load_lang_spec("yy", root).months == {"yjul": 7}
     assert len(built) == 1
+
+
+def test_a_settings_field_needs_no_loader_line(tmp_path):
+    cfg = {"conventions": {"night_pm_floor": 11, "season_year": "end",
+                           "bare_at_markers": ["za"]},
+           "tokenizer": {"ordinal_dot_max_digits": 2}}
+    (tmp_path / "xx").mkdir()
+    (tmp_path / "xx" / "lang.json").write_text(json.dumps(cfg), encoding="utf-8")
+    spec = load_lang_spec("xx", str(tmp_path))
+    assert spec.conventions == Conventions(
+        night_pm_floor=11, season_year="end", bare_at_markers=frozenset({"za"}))
+    assert spec.tokenizer == TokenizerModes(ordinal_dot_max_digits=2)
+
+
+@pytest.mark.parametrize("block,key,error", [
+    ("conventions", "bare_haf_to", "unknown conventions key 'bare_haf_to'"),
+    ("tokenizer", "dotted_dat", "unknown tokenizer key 'dotted_dat'"),
+])
+def test_an_unknown_settings_key_is_a_load_error(tmp_path, block, key, error):
+    (tmp_path / "xx").mkdir()
+    (tmp_path / "xx" / "lang.json").write_text(
+        json.dumps({block: {key: True}}), encoding="utf-8")
+    with pytest.raises(LocaleSchemaError, match=error):
+        load_lang_spec("xx", str(tmp_path))

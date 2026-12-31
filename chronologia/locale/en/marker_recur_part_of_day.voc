@@ -1,0 +1,10 @@
+# Adverbs that name a part of every day: "mornings at 8" is a daily rule, and
+# "weekday mornings at 8" is one for Monday to Friday.
+# Source: the Adverb entry of each word on https://en.wiktionary.org/wiki/<word>:
+# mornings "Every morning.", afternoons "Every afternoon.", evenings "In the evening,
+# during the evening.", nights "at night (during night-time, especially on a regular
+# basis)".
+mornings
+afternoons
+evenings
+nights

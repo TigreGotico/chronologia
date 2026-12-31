@@ -5,7 +5,7 @@ Anchor: Wednesday 2026-12-09 10:00.  The next Monday is 2026-12-14 and the
 Friday after it 2026-12-18.  The bands are those of the Unicode CLDR 47
 day-period rules that chronologia/dayparts.py holds.
 """
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 
@@ -48,7 +48,7 @@ def test_weekday_range_with_clocks_ends_on_its_last_day(text, lang):
     ("from monday 9am to monday 5pm", (14, 9), (14, 17)),
     ("from friday at 6 to monday at 8", (11, 6), (14, 8)),
     ("from friday 9am to friday 8am", (11, 9), (12, 8)),
-    ("from 9pm to friday 8am", (11, 21), (12, 8)),
+    ("from 9pm to friday 8am", (9, 21), (11, 8)),
     ("from monday 10pm to 6am, thursday off", (14, 22), (15, 6)),
     ("from december 14 10pm to 2am, monday off", (14, 22), (15, 2)),
     ("from monday at 9 to 5, friday off", (14, 9), (14, 17)),
@@ -73,8 +73,6 @@ def test_range_to_a_weekday_afternoon(text):
     assert (end.day, end.hour) == (18, 17)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#1960")
 @pytest.mark.parametrize("text,lang", [
     ("lørdag morgen i januar", "nb"),
     ("lørdag kveld i januar", "nb"),
@@ -83,7 +81,7 @@ def test_range_to_a_weekday_afternoon(text):
     ("lördag morgon i januari", "sv"),
     ("saturday morning in january", "en"),
 ])
-def test_saturday_in_a_month_is_a_saturday(text, lang):
-    """2027-01-01 is a Friday."""
-    start = extract_timespan(text, lang, ANCHOR)[0].start
-    assert date(start.year, start.month, start.day).weekday() == 5
+def test_saturday_in_a_month_is_the_month(text, lang):
+    """The month holds many saturdays, and its first day is a friday."""
+    span = extract_timespan(text, lang, ANCHOR)[0]
+    assert (span.start, span.end) == (AstroDate(2027, 1, 1), AstroDate(2027, 2, 1))

@@ -44,7 +44,13 @@ def _am(h):
     return h if h != 12 else 12
 
 
-@pytest.mark.parametrize("h", range(1, 13))
+def test_vanavond_twelve_is_the_midnight_that_ends_the_day():
+    # noon is not in an evening band
+    s = _p("vanavond om 12 uur").span.start
+    assert (s.year, s.month, s.day, s.hour) == (2026, 8, TODAY + 1, 0)
+
+
+@pytest.mark.parametrize("h", range(1, 12))
 def test_vanavond_stays_on_anchor_day(h):
     text = f"vanavond om {h} uur"
     r = _p(text)

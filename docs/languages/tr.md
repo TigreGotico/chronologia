@@ -46,7 +46,7 @@ The half-year works the same way and needs one more piece. `2020'nin ilk yarıs�
 
 **Fuzzy month parts** are postposed too: `haziran başı`, `haziran ortası`, `haziran sonu`.
 
-**Eras** are `MÖ` and `MS`, readable on either side of the year.
+**Eras** are `MÖ` and `MS`, readable on either side of the year. The full words `milattan önce` and `İsa'dan önce` read as `MÖ` does.
 
 **The century** is `yüzyıl`, cited to TDK. The Arabic loan `asır` is deliberately left out: the vocabulary records that one attested surface is enough and that keeping the set small keeps the false-positive risk down.
 

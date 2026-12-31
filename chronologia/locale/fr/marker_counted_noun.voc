@@ -15,6 +15,7 @@
 # billets: Noun. "plural of billet"
 # chambres: Noun. "plural of chambre"
 # euros: Noun. "plural of euro"
+# euro: Noun. "euro (currency)"
 personnes
 invités
 voisins
@@ -28,3 +29,4 @@ tables
 billets
 chambres
 euros
+euro

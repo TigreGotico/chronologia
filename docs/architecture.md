@@ -54,7 +54,7 @@ Every value handed between stations is a **frozen dataclass** (from `chronologia
 
 Digit runs become numeric tokens. Everything else is language-neutral. Three per-language switches (`split_contractions`, `ordinal_dot`, `dotted_date`) come from `lang.json`.
 
-**2. Normaliser** (`normaliser.py`). `Token → Token`, closed-class morphology only: a lemma map (`tygodni → tydzien`) then rule-based suffix stripping. Numbers pass through untouched. Only `text` changes, `raw` is preserved.
+**2. Normaliser** (`normaliser.py`). `Token → Token`, closed-class morphology only: a lemma map (`tygodni → tydzien`). Numbers pass through untouched. Only `text` changes, `raw` is preserved.
 
 **3. The number fold** (the `number_fold` object of `lang.json`). The tokenizer only sees *digit* numbers, but people write "the twenty fifth" and "the third week". This pass folds each spelled number into one digit token, so a `DAY`/`YEAR`/`ORD` slot binds the same whether the writer typed `5` or `five`.
 
@@ -66,7 +66,7 @@ The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `numbe
 - `numlayer_semitic.py` serves Arabic and Hebrew.
 - `numlayer_turkic.py` serves Turkish and Azerbaijani.
 - `numlayer_agglutinative.py` serves Estonian, Finnish, Hungarian and Basque.
-- `numlayer_slavic.py` serves Bulgarian, Croatian, Czech, Polish, Russian, Slovak, Slovene and Ukrainian.
+- `numlayer_slavic.py` serves Belarusian, Bulgarian, Croatian, Czech, Macedonian, Polish, Russian, Slovak, Slovene and Ukrainian.
 
 Examples of number words that the grammar reads as words:
 
@@ -85,7 +85,7 @@ When another date word cuts a mention, numtag reads each side again on its own w
 
 Some regional tags read their own lexicons. The tag `pt-BR` uses the Brazilian lexicon of numtag, where "bilhão" is 10^9. The tag `pt` uses the European lexicon, where it is 10^12. The tags `fr-BE` and `fr-CH` read "septante" and "nonante" (and `fr-CH` "huitante") with the Belgian and Swiss lexicons. The tag `fr` reads the lexicon of France.
 
-The remaining locales read through their own `numfold_*` modules, for example `numfold_be.py`, `numfold_macedonian.py` and `numfold_slavic.py` for `be`, `mk` and `sr`.
+The remaining locales read through their own `numfold_*` modules, for example `numfold_slavic.py` for `sr` and `numfold_icelandic.py` for `is`.
 
 **4. Multiword merge** (`chronologia.extract.pipeline.merge_multiword`, reached through `fold_tokens`). Vocabulary surfaces that contain spaces ("bronze age") get glued back into a single token, longest phrase first, so one slot can bind them.
 
@@ -182,7 +182,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 
 | rank | constructions |
 |------|---------------|
-| 0 | `era_date`, `named_period`, `deep_time` |
+| 0 | `era_date`, `named_period`, `deep_time`, `decade_bc` |
 | 1 | `era_bc`, `era_ad`, `era_bp`, `scoped_bc`, `scoped_ad`, `regnal_date`, `roman_date`, `military_time`, `hebrew_new_year` |
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
@@ -271,4 +271,4 @@ The pipeline runs in two halves, split so a range can reuse it:
 The engine then renders the **remainder** from the tokens that no construction claimed. `render_remainder` slices each run of consecutive unconsumed tokens out of the original text. Punctuation *inside* a run survives. It also collapses whitespace. It is the single source of every leftover string the public edges return, `extract_timespan`, `extract_candidates`, `extract_duration`, `extract_recurrence` all route through it. Because the remainder is sliced from recorded extents rather than re-joined from token surfaces, there is no raw-string range regex left to re-scan the input. No offset ever has to be recovered by searching.
 
 ---
-[← Speaking dates, times and years](spoken.md) · [Home](index.md) · [Locale data files →](locale-data.md)
+[← Dates and times for a screen](written.md) · [Home](index.md) · [Locale data files →](locale-data.md)

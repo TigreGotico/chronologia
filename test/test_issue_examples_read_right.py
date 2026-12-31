@@ -61,7 +61,6 @@ def test_clock_example(lang, text, anchor, start, remainder):
 
 # A greeting names no part of the day: its words stay in the remainder, and a
 # lone 7 takes its next twelve-hour reading (ruling 17).
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1051")
 @pytest.mark.parametrize("greeting", ["good evening", "good night"])
 @pytest.mark.parametrize("anchor,start", [
     (FRI, datetime(2026, 9, 25, 19)),

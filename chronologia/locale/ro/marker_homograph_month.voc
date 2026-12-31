@@ -1,0 +1,6 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "în mai", "3 mai", "mai 2027".
+# mai: adverb "more, anymore, again, before" (Wiktionary "mai", Romanian, adverb):
+# "nu mai avem nimic".
+mai

@@ -45,9 +45,9 @@ def test_phrase(hour):
 
 @pytest.mark.parametrize("hour,minute,style,expected", [
     (0, 30, "phrase", "éjjel fél egy"),
-    (1, 0, "digits", "hajnal egy óra"),
-    (3, 30, "phrase", "hajnal fél négy"),
-    (5, 45, "phrase", "hajnal háromnegyed hat"),
+    (1, 0, "digits", "hajnali egy óra"),
+    (3, 30, "phrase", "hajnali fél négy"),
+    (5, 45, "phrase", "hajnali háromnegyed hat"),
     (6, 0, "digits", "reggel hat óra"),
     (8, 0, "digits", "reggel nyolc óra"),
     (9, 45, "phrase", "reggel háromnegyed tíz"),

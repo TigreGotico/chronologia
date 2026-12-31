@@ -24,14 +24,12 @@ def test_since_is_not_implemented(text):
     assert r is None or "që" in r[1]
 
 
-@pytest.mark.parametrize("text", [
-    "midis e hënë dhe e premte", "ndërmjet dy javësh", "në mes të javës",
-])
-def test_between_and_is_not_implemented(text):
-    """``midis``/``ndërmjet``/``në mes`` all surfaced as "between", none with
-    a two-endpoint example, so no range marker is claimed."""
+@pytest.mark.parametrize("text", ["ndërmjet dy javësh", "në mes të javës"])
+def test_other_words_for_between_are_not_implemented(text):
+    """``ndërmjet`` and ``në mes`` surfaced as "between" with no two-endpoint
+    example, so no range marker is claimed."""
     r = parse(text)
-    assert r is None or any(w in r[1] for w in ("midis", "ndërmjet", "mes"))
+    assert r is None or any(w in r[1] for w in ("ndërmjet", "mes"))
 
 
 @pytest.mark.parametrize("text", ["për tre ditë", "për një javë"])

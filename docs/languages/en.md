@@ -171,6 +171,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A range reading crosses a full stop. [#1352](https://github.com/TigreGotico/chronologia/issues/1352)
 
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `en`, anchor 2026-11-22 09:00): `from 14:00 until the 14th at 16:00` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `the 14th` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
+
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `en`, anchor 2026-09-25 12:00): `an hour before easter` gives 2027-03-27 00:00 to 2027-03-28 00:00. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
@@ -191,7 +193,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Recurrence**
 
-- A plural part of the day before a clock gives no recurrence. Example (reader `extract_recurrence`, lang `en`, anchor 2026-09-25 12:00): `mornings at 8` gives no rule. [#1052](https://github.com/TigreGotico/chronologia/issues/1052)
 
 - The sixth weekday of every month reads as the next such weekday. [#1288](https://github.com/TigreGotico/chronologia/issues/1288)
 
@@ -203,7 +204,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A weekday or clock range in a recurrence loses its end. Example (reader `extract_recurrence`, lang `en`, anchor 2026-11-22 09:00): `every monday to friday 9 am` gives the rule `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9` and `to friday` left over. [#1321](https://github.com/TigreGotico/chronologia/issues/1321)
 
-- A part of the day before the clock is lost in a daily rule. Example (reader `extract_recurrence`, lang `en`, anchor 2026-11-22 09:00): `every evening at 8` gives no rule. [#1324](https://github.com/TigreGotico/chronologia/issues/1324)
 
 **Events, zones, business days and the API**
 

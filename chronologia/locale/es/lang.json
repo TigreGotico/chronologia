@@ -7,7 +7,7 @@
   "constructions": {
     "decade_bc": {
       "orders": [
-        "article? year_word NUM bc"
+        "in? article? year_plural NUM bc"
       ]
     },
     "relative_offset": {
@@ -46,6 +46,10 @@
         "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
         "at? HOUR CLOCKDIR MINUTE dayframe article MERIDIEM ZONE?",
         "at? at HOUR ZONE?",
+        "at? at HOUR MINUTE oclock? ZONE?",
+        "at? at HOUR MINZERO MINUTE oclock? ZONE?",
+        "at? at HOUR oclock ZONE?",
+        "at? at HOUR oclock of? article? MERIDIEM ZONE?",
         "at? at HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR of? article? MERIDIEM ZONE?",
         "at? at? HOUR dayframe article MERIDIEM ZONE?",
@@ -61,11 +65,18 @@
         "at? at? CLOCK MERIDIEM? ZONE?",
         "at? at? CLOCK dayframe article MERIDIEM ZONE?",
         "FRACTION CLOCKDIR article? HOUR MERIDIEM? ZONE?",
+        "FRACTION CLOCKDIR article? HOUR of article? MERIDIEM ZONE?",
         "MINUTE CLOCKTO article? HOUR MERIDIEM? ZONE?"
       ],
       "lead_orders": [
         "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
-        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?"
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at HOUR MINUTE oclock? ZONE?",
+        "at? at HOUR MINZERO MINUTE oclock? ZONE?"
+      ],
+      "hour_word_orders": [
+        "at? at HOUR oclock ZONE?",
+        "at? at HOUR oclock of? article? MERIDIEM ZONE?"
       ],
       "prefer_future": true
     },
@@ -102,7 +113,13 @@
         "article? day_label ORD of article? REL_MARKER month_word",
         "article? day_label ORD of article? month_word REL_MARKER",
         "article ORD of article? REL_MARKER month_word",
-        "article ORD of article? month_word REL_MARKER"
+        "article ORD of article? month_word REL_MARKER",
+        "article day_label ORD",
+        "day_article ORD"
+      ],
+      "closed_orders": [
+        "article day_label ORD",
+        "day_article ORD"
       ],
       "prefer_future": true
     },
@@ -197,7 +214,9 @@
     "hemisphere": null,
     "prefer_future": true,
     "bare_at_markers": ["a"],
-    "clock_of_recurrence": true
+    "bare_to_minutes": [5, 10, 15, 20, 25],
+    "clock_of_recurrence": true,
+    "clock_word_24h": true
   },
   "quantifiers": {
     "1": [

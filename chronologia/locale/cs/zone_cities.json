@@ -1,0 +1,35 @@
+{
+ "source": "City adjectives: Internetová jazyková příručka (prirucka.ujc.cas.cz), entries londýnský, newyorský, losangeleský, pařížský, berlínský, římský, moskevský, tokijský, sydneyský. Pattern: the genitive of time, \"londýnského času\".",
+ "patterns": [
+  "{city} času"
+ ],
+ "cities": {
+  "Europe/London": [
+   "londýnského"
+  ],
+  "America/New_York": [
+   "newyorského"
+  ],
+  "America/Los_Angeles": [
+   "losangeleského"
+  ],
+  "Europe/Paris": [
+   "pařížského"
+  ],
+  "Europe/Berlin": [
+   "berlínského"
+  ],
+  "Europe/Rome": [
+   "římského"
+  ],
+  "Europe/Moscow": [
+   "moskevského"
+  ],
+  "Asia/Tokyo": [
+   "tokijského"
+  ],
+  "Australia/Sydney": [
+   "sydneyského"
+  ]
+ }
+}

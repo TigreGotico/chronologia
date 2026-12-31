@@ -1,0 +1,7 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A demonstrative, a day number or a year keeps the month:
+# "5 лютого", "лютий 2027".
+# лютий, лютим: adjective "fierce, cruel, severe" (Wiktionary "лютий", Ukrainian,
+# adjective): "лютий мороз".
+лютий
+лютим

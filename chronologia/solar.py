@@ -44,10 +44,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone, tzinfo as _tzinfo
+from datetime import timedelta, timezone, tzinfo as _tzinfo
 from typing import Literal, Optional, Union
 
-from chronologia.astrodate import AstroDate
+from chronologia.astrodate import AstroDate, _as_astrodate, is_leap_year
 
 #: Stated accuracy of the NOAA truncated-series solar algorithm used here:
 #: about +/- one minute for 1901..2099, degrading outside that range and toward
@@ -113,23 +113,8 @@ class SunEvents:
     astronomical_dusk: SunEvent
 
 
-def _as_astrodate(instant) -> AstroDate:
-    if isinstance(instant, AstroDate):
-        return instant
-    if isinstance(instant, datetime):
-        return AstroDate.from_datetime(instant)
-    if isinstance(instant, date):
-        return AstroDate.from_date(instant)
-    raise TypeError(
-        f"expected AstroDate, datetime, or date, got {type(instant).__name__}")
-
-
 def _day_of_year(point: AstroDate) -> int:
     return point.toordinal() - AstroDate(point.year, 1, 1).toordinal() + 1
-
-
-def _is_leap(year: int) -> bool:
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
 def _gamma(point: AstroDate) -> float:
@@ -138,7 +123,7 @@ def _gamma(point: AstroDate) -> float:
     ``gamma = (2*pi/N) * (day_of_year - 1 + (hour-12)/24)`` with ``N`` = 366 in
     leap years else 365; ``hour`` is 12 so the sub-day term vanishes.
     """
-    n = 366.0 if _is_leap(point.year) else 365.0
+    n = 366.0 if is_leap_year(point.year) else 365.0
     return (2.0 * math.pi / n) * (_day_of_year(point) - 1)
 
 

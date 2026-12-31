@@ -74,9 +74,7 @@ _LIMITATIONS = [
     pytest.param(
         'am morgen früh',
         marks=pytest.mark.xfail(raises=AssertionError, reason='morning/tomorrow homograph binds as the next day; expected limitation', strict=True)),
-    pytest.param(
-        'guten morgen',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='morning/tomorrow homograph binds as the next day; expected limitation', strict=True)),
+    'guten morgen',
     pytest.param(
         'früh am morgen',
         marks=pytest.mark.xfail(raises=AssertionError, reason='morning/tomorrow homograph binds as the next day; expected limitation', strict=True)),

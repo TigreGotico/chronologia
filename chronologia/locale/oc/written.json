@@ -1,0 +1,97 @@
+{
+ "source": "Unicode CLDR 47.0.0, cldr-json. Unicode License V3, see LICENSE-CLDR. Written by tools/written_data.py.",
+ "script": "Latn",
+ "region_scripts": {},
+ "days": [
+  "{0} d",
+  "{0} d"
+ ],
+ "clock": "24h",
+ "24h": [
+  "{hour:02}",
+  "{hour:02}:{minute:02}",
+  "{hour:02}:{minute:02}:{second:02}"
+ ],
+ "12h": [
+  "{hour12} {period}",
+  "{hour12}h{minute:02} {period}",
+  "{hour12}h{minute:02}:{second:02} {period}"
+ ],
+ "periods": [
+  [
+   0,
+   "AM"
+  ],
+  [
+   12,
+   "PM"
+  ]
+ ],
+ "short_dmy": "{year}-{month:02}-{day:02}",
+ "short_d": "{day}",
+ "short_m": "{month}",
+ "short_y": "{year}",
+ "short_wd": "{day}, {abbreviated_weekday}",
+ "short_dm": "{month:02}-{day:02}",
+ "short_my": "{year}-{month:02}",
+ "short_wdm": "{month:02}-{day:02}, {abbreviated_weekday}",
+ "short_wdmy": "{year}-{month:02}-{day:02}, {abbreviated_weekday}",
+ "abbreviated_d": "{day}",
+ "abbreviated_y": "{year}",
+ "abbreviated_wd": "{day}, {abbreviated_weekday}",
+ "long_d": "{day}",
+ "long_y": "{year}",
+ "long_wd": "{day}, {long_weekday}",
+ "long_m": "{long_month}",
+ "long_w": "{long_weekday}",
+ "abbreviated_m": "{abbreviated_month}",
+ "abbreviated_w": "{abbreviated_weekday}",
+ "short_w": "{abbreviated_weekday}",
+ "long_month": [
+  "de genièr",
+  "de febrièr",
+  "de març",
+  "d’abril",
+  "de mai",
+  "de junh",
+  "de julhet",
+  "d’agost",
+  "de setembre",
+  "d’octòbre",
+  "de novembre",
+  "de decembre"
+ ],
+ "long_weekday": [
+  "diluns",
+  "dimars",
+  "dimècres",
+  "dijòus",
+  "divendres",
+  "dissabte",
+  "dimenge"
+ ],
+ "abbreviated_month": [
+  "de genièr",
+  "de febrièr",
+  "de març",
+  "d’abril",
+  "de mai",
+  "de junh",
+  "de julhet",
+  "d’agost",
+  "de setembre",
+  "d’octòbre",
+  "de novembre",
+  "de decembre"
+ ],
+ "abbreviated_weekday": [
+  "diluns",
+  "dimars",
+  "dimècres",
+  "dijòus",
+  "divendres",
+  "dissabte",
+  "dimenge"
+ ],
+ "regions": {}
+}

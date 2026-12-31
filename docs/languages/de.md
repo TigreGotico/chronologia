@@ -46,7 +46,9 @@ It reads all three components or none. A run like `15.13.2020` or `31.02.2020` n
 
 Two consequences of that table are worth naming. The Nachmittag opens at 13:00, after an hour-wide Mittag, and not at noon the way the English afternoon does. And the Nacht is the small hours of the day named, not the evening. The Abend holds the evening through to midnight on its own, so `heute Nacht` is 00:00-05:00 of today.
 
-Only four of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` has no day-part vocabulary, because `morgen` already means "tomorrow". A locale cannot read the same token both ways without guessing. The four that do ship (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. `abends` reads as well as `Abend`.
+Only four of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` alone has no day-part vocabulary, because `morgen` already means "tomorrow". A locale cannot read the same token both ways without guessing. The four that do ship (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. `abends` reads as well as `Abend`.
+
+**The long form of a contraction.** DWDS notes that `am` can be replaced by `an dem`, and Duden gives `von dem` as the meaning of `vom`. So `an dem Freitag`, `die Woche von dem 5. Mai` and `von dem 5. bis zu dem 7. Mai` read as `am Freitag`, `die Woche vom 5. Mai` and `vom 5. bis zum 7. Mai`. A range that names the month twice, and a range of weekdays, leave their opening word in the remainder: `Urlaub von dem 5. Mai bis zu dem 12. Mai` leaves `Urlaub von dem`, as `Urlaub vom 5. Mai bis zum 12. Mai` leaves `Urlaub vom`. `Messe von dem Montag bis zu dem Freitag` leaves `Messe von dem`, as `Messe vom Montag bis zum Freitag` leaves `Messe vom`. `an dem Morgen` is the part of the day, as `am Morgen` is, and `morgen` alone is tomorrow.
 
 **The month framing marker** is `im`, the fusion of `in` and `dem`, which is the standard frame for a calendar month in `im Januar`. The vocabulary cites Wiktionary's German entry for *im*. `während` covers the explicit "during" reading. It ships in the umlauted and the ASCII spelling, as several German surfaces do.
 
@@ -161,6 +163,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A number from one to nine behind an hour is the minute, unless the noun behind it is in `marker_counted_dose.voc` or `marker_counted_noun.voc`. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 10 Uhr zwei Briefe schreiben` gives 2026-09-26 10:02 to 2026-09-26 10:03 and `Briefe schreiben` left over. [#2275](https://github.com/TigreGotico/chronologia/issues/2275)
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 8.15` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 
@@ -171,13 +174,13 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 00:00): `am 0. januar` gives 2018-01-01 00:00 to 2018-02-01 00:00 and `am 0.` left over. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `ein Tag im März` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
-
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `am 14. und 15. Mai` gives 2027-05-15 00:00 to 2027-05-16 00:00 and `am 14. und` left over. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
 - A range with a shared month or unit drops the unrelated words from the remainder. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `xx 3. bis 10. Juli` gives 2017-07-03 00:00 to 2017-07-11 00:00. [#1351](https://github.com/TigreGotico/chronologia/issues/1351)
 
 - A range reading crosses a full stop. Example (reader `extract_timespan`, lang `de`, anchor 2017-06-27 13:04): `Wir treffen uns am Montag. Der Bericht ist bis Freitag fällig.` gives 2017-07-03 00:00 to 2017-07-08 00:00 and `Wir treffen uns Der Bericht ist fällig` left over. [#1352](https://github.com/TigreGotico/chronologia/issues/1352)
+
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `de`, anchor 2026-11-22 09:00): `von 14:00 bis 16:00 am 14.` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `am 14.` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

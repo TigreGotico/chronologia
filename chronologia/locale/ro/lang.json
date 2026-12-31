@@ -134,6 +134,7 @@
     },
     "decade_bc": {
       "orders": [
+        "in? article? year_plural NUM bc",
         "article? NUM plural bc"
       ]
     },
@@ -144,7 +145,11 @@
     },
     "month_day_ref": {
       "orders": [
-        "article? ORD of article? month_word"
+        "article? ORD of article? month_word",
+        "day_article ORD"
+      ],
+      "closed_orders": [
+        "day_article ORD"
       ],
       "prefer_future": true
     },

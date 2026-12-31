@@ -90,6 +90,8 @@ except ValueError as exc:
 print(message)  # BYMONTH=(2,) with BYMONTHDAY=(30,) can never occur (e.g. 30 February); the rule matches no date
 ```
 
+Not every such rule shows it in its text. The expansion of `FREQ=YEARLY;BYSETPOS=300;BYDAY=MO`, the 300th Monday of a year, raises `RuleNeverOccursError`, a `ValueError`. The Gregorian calendar repeats after 400 years, so a rule with no day in that time never has one.
+
 A spoken phrase takes the same road. `extract_recurrence("every 30th of february", "en")` returns `None`. With `impossible="raise"` it raises `ImpossibleDateError`, a `ValueError`, whose `reason` is "February has no 30th". [Impossible dates and out-of-range ordinals](extraction-refusals.md#impossible-dates-and-out-of-range-ordinals) lists every refusal.
 
 ```python
@@ -105,7 +107,7 @@ print(reason)  # February has no 30th
 
 ## Bounded by design
 
-An RRULE can describe an infinite set ("every Monday, forever"). `occurrences` refuses to enumerate one blindly. If neither the rule (`COUNT`/`UNTIL`) nor your call (`count=`/`until=`) bounds it, `occurrences` raises instead of looping.
+An RRULE can describe an infinite set ("every Monday, forever"). `occurrences` refuses to enumerate one blindly. If neither the rule (`COUNT`/`UNTIL`) nor your call (`count=`/`until=`) bounds it, `occurrences` raises instead of looping. A plain date as `until` is midnight at the start of that day, so a rule with a clock leaves that day out.
 
 ```python
 forever = parse_rrule("FREQ=WEEKLY;BYDAY=MO")
@@ -179,7 +181,7 @@ print([d.start.year for d in later])   # [2026, 2027, 2028, 2029]
 print(bounded.to_json()["until"])   # 2029-01-01T00:00:00
 ```
 
-With an anchor, `extract_recurrence("every easter until 2030", "en", anchor)` reads into this object with `until` set to 1 January 2030, and "every easter for 3 years" sets `until` to the anchor plus three years. A count after a movable holiday ("every easter 3 times") is not read, and the count stays in the remainder. Without an anchor, a length stays in the remainder, and "every easter until 2030" raises `AttributeError`.
+`extract_recurrence("every easter until 2030", "en", anchor)` reads into this object with `until` set to 1 January 2030, and "every easter for 3 years" sets `until` to the anchor plus three years. A count after a movable holiday ("every easter 3 times") is not read, and the count stays in the remainder. The anchor defaults to the current time.
 
 ## Jurisdiction holiday sets: `JurisdictionHolidays`
 
