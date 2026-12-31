@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.20a1](https://github.com/TigreGotico/chronologia/tree/0.94.20a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.19a1...0.94.20a1)
+
+**Merged pull requests:**
+
+- fix: "friday the 13th" is the friday that is the 13th, not this friday [\#2578](https://github.com/TigreGotico/chronologia/pull/2578) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.19a1](https://github.com/TigreGotico/chronologia/tree/0.94.19a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.18a1...0.94.19a1)
@@ -700,10 +708,6 @@
 ## [0.84.23a1](https://github.com/TigreGotico/chronologia/tree/0.84.23a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.22a1...0.84.23a1)
-
-**Merged pull requests:**
-
-- fix: read "from 10 to 12 people" and "del 10 al 12" without a clock [\#2204](https://github.com/TigreGotico/chronologia/pull/2204) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.22a1](https://github.com/TigreGotico/chronologia/tree/0.84.22a1) (2026-12-27)
 
