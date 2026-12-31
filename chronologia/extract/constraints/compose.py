@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import rank
 from chronologia.extract.constraints.facts import facts_of
-from chronologia.extract.constraints.groups import part_belongs_to, split_events
-from chronologia.extract.constraints.solve import is_single_day, solve
+from chronologia.extract.constraints.groups import Event, part_belongs_to, split_events
+from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, Fact, Kind,
                                                      Solution)
 from chronologia.extract.constraints.words import without_short_stops, words_of
@@ -18,6 +18,8 @@ from chronologia.extract.model import LangSpec, Match, Resolution, Token
 #: the days whose night follows their evening; "tonight" is its own day
 _NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
 
+_ONE_DAY = timedelta(days=1)
+
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
@@ -25,8 +27,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             anchor: datetime, text: str
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The main event of a text, as ``(resolution, positions of the function words that
-    it takes, representative match)``: the first, but "in the
-    evening", "in july" and "in an hour" yield to an event with a clock.
+    it takes, representative match)``: see :func:`_main_event`.
 
     A main event whose facts contradict each other refuses the whole text: "15:00
     in the morning" (ruling 20).
@@ -34,10 +35,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     facts = facts_of(resolved, spec, tokens, anchor, text)
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, spec, text)
-    main = events[0]
-    if not _names_time(main):
-        main = next((event for event in events if _has(event, Kind.CLOCK)), main)
-    event = with_clock_parts(main, tokens, spec)
+    event = with_clock_parts(_main_event(events, anchor), tokens, spec)
     ranked = rank(solve(event, anchor), event, anchor, spec)
     if not ranked:
         return None, set(), None
@@ -67,11 +65,31 @@ def _has(event: Sequence[Fact], kind: Kind) -> bool:
     return any(fact.kind is kind for fact in event)
 
 
-def _names_time(event: Sequence[Fact]) -> bool:
-    """Whether the event has a clock, or is one day."""
-    return _has(event, Kind.CLOCK) or not _has(event, Kind.PART) and any(
-        is_single_day(fact.days.spans[0]) if fact.days.spans
-        else fact.days.weekday is not None or fact.days.day is not None for fact in event)
+def _main_event(events: Sequence[Event], anchor: datetime) -> Event:
+    """The first event, with three exceptions.  A count back from now belongs to the
+    event that it precedes ("two hours before my meeting on friday at 9").  "In the
+    evening" yields to an event with a clock, and "in july" to one with a day and a
+    clock."""
+    events = [event for event in events if not _counts_back(event, anchor)] or events
+    first = events[0]
+    timed = [event for event in events if _has(event, Kind.CLOCK)]
+    if first in timed:
+        return first
+    if _has(first, Kind.PART):
+        return next(iter(timed), first)
+    days = [fact.days for fact in first]
+    if all(span.end - span.start > _ONE_DAY for day in days for span in day.spans[:1]) \
+            and all(day.weekday is None and day.day is None for day in days):
+        return next((event for event in timed if _has(event, Kind.DAY)), first)
+    return first
+
+
+def _counts_back(event: Event, anchor: datetime) -> bool:
+    fact, now = event[0], AstroDate.from_datetime(anchor.replace(tzinfo=None))
+    span = fact.resolution.value
+    return (len(event) == 1 and fact.match.construction == "relative_offset"
+            and span.end - span.start < _ONE_DAY
+            and span.start.replace(tzinfo=None) < now)
 
 
 def _in_running_period(solution: Solution, event: Sequence[Fact], anchor: datetime,
