@@ -169,6 +169,7 @@
     "hemisphere": "north",
     "prefer_future": true,
     "bare_half_to": true,
+    "first_day_before_compound": true,
     "bare_quarter_to": true,
     "business_article_needs_lead": true,
     "lone_twelve_noon": true,

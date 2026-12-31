@@ -402,6 +402,8 @@ FIRST_CLOCK = [
                  june(11, 8, 30), marks=pytest.mark.xfail(reason="#2534", strict=True)),
     pytest.param("de", "Zahnarzt morgen ca. 9 Uhr, Freitagabend Party",
                  june(11, 9), marks=pytest.mark.xfail(reason="#2534", strict=True)),
+    pytest.param("de", "Zahnarzt am 24. um 9, Samstagabend Party", june(24, 9),
+                 marks=pytest.mark.xfail(reason="#2553", strict=True)),
     pytest.param("de", "Heiligabend um 18 Uhr, Freitagabend Party",
                  datetime(2026, 12, 24, 18),
                  marks=pytest.mark.xfail(reason="#2601", strict=True)),
@@ -455,7 +457,6 @@ def test_a_comma_behind_no_day_does_not_divide(lang, text, start, hour):
     ("de", "Zahnarzt morgen, Freitagabend Party"),
     ("de", "Zahnarzt morgen, Freitagabend um 8 Party"),
     ("de", "Zahnarzt morgen, Freitagmittag Essen"),
-    ("nl", "Tandarts morgen, vrijdagavond feest"),
     ("sv", "Tandläkare i morgon, fredagskväll fest"),
     ("nb", "Tannlege i morgen, fredagskveld fest"),
     ("nn", "Tannlege i morgon, fredagskveld fest"),
@@ -465,15 +466,29 @@ def test_the_first_of_two_days_that_disagree(lang, text, hour):
     assert starts(text, lang, june(10, hour)) == [june(11)] * 4
 
 
-# Ruling 15: two words name no single day.
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_dutch_compound_that_agrees_with_the_day(hour):
+    text = "Tandarts morgen, donderdagavond om 8"
+    assert starts(text, "nl", june(10, hour)) == [june(11, 20)] * 4
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_numbered_day_in_front_of_a_friday_evening(hour):
+    text = "le 24 à 9h dentiste, vendredi soir fête"
+    assert starts(text, "fr", june(10, hour)) == [june(24, 9)] * 4
+
+
+# Ruling 15: two words name no single day, and in Dutch one word does not either.
 @pytest.mark.parametrize("lang,text", [
+    ("nl", "Tandarts morgen, vrijdagavond feest"),
+    ("nl", "niet morgen, vrijdagavond om 8"),
     ("de", "Zahnarzt morgen, Freitag Abend Party"),
     ("en", "dentist tomorrow, friday evening party"),
     ("en", "wake me up tomorrow, friday morning at 7"),
     ("en", "not free tomorrow, friday evening at 8 is fine"),
 ])
 @pytest.mark.parametrize("hour", HOURS)
-def test_two_words_that_disagree_with_the_day_have_no_reading(lang, text, hour):
+def test_two_days_that_disagree_have_no_reading(lang, text, hour):
     assert extract_timespan(text, lang, june(10, hour)) is None
 
 

@@ -7213,7 +7213,8 @@ def _fold_apposed_weekday(resolved, spec, tokens, text):
     if day_res.value.start.weekday() != spec.weekdays[wd_tok.text]:
         # de "Zahnarzt morgen, Freitagabend Party" is two days, the first is read
         i = wd_match.span[1]
-        if (i < len(tokens) and tokens[i].char_start is not None
+        if (spec.conventions.first_day_before_compound
+                and i < len(tokens) and tokens[i].char_start is not None
                 and tokens[i - 1].char_end == tokens[i].char_start):
             return [(m, r) for m, r in resolved
                     if m.span[0] < wd_match.span[0]], set()

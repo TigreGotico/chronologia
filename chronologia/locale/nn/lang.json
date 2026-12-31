@@ -147,7 +147,8 @@
     "dmy": true,
     "hemisphere": "north",
     "prefer_future": true,
-    "bare_half_to": true
+    "bare_half_to": true,
+    "first_day_before_compound": true
   },
   "quantifiers": {
     "1": [

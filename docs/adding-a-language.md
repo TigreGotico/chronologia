@@ -288,6 +288,7 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `bare_half_past` | "half nine" means **9:30** (English colloquial: half *past* nine) |
 | `bare_half_to` | "half nine" means **8:30** (German/Dutch/Scandinavian: the half *before* nine, "halb neun") |
 | `bare_quarter_to` | a bare quarter counts *toward* the coming hour (Hungarian/Estonian: "quarter nine" = 8:15) |
+| `first_day_before_compound` | a weekday in one word with its part of the day, behind another day, leaves that day as the reading ("Zahnarzt morgen, Freitagabend Party" is tomorrow). Without it two days that disagree have no reading (ruling 15). German, Swedish, Bokmål and Nynorsk set it |
 | `lone_twelve_noon` | a lone spoken twelve with no am/pm word and no part of the day is noon, not the next of noon and midnight (ruling 17). German sets it: "um 12 Uhr" is 12:00. A night word still gives midnight ("um zwölf Uhr nachts") |
 | `clock_word_24h` | a clock with the clock word is the 24-hour clock, so ruling 17 does not read it as the next of two twelve-hour readings. German, French, Spanish, Catalan and Galician set it: "um 9 Uhr" and "à 9 heures" said at 13:04 are 09:00 on the next day. A clock with a fraction or a to/past offset ("halb drei Uhr", "trois heures et quart") keeps the ruling |
 | `clock_word_minutes_24h` | the 24-hour count of `clock_word_24h` also covers minutes with a "past" word after the clock word. Catalan sets it: "les vuit hores i cinc minuts" is 08:05 |

@@ -289,6 +289,10 @@ class Conventions:
     # The same for a clock with the clock word and minutes added after it
     # ("les vint hores i cinc minuts": IEC, Criteris lingüístics 5.1.2).
     clock_word_minutes_24h: bool = False
+    # A weekday written in one word with its part of the day ends the reading
+    # of the day word in front of it: "Zahnarzt morgen, Freitagabend Party" is
+    # tomorrow. Without it two days that disagree have no reading.
+    first_day_before_compound: bool = False
     # Bare minutes after a named hour ("midi vingt") end the phrase: a word
     # after them makes the number a count ("midi deux amis").
     landmark_minute_closes: bool = False
