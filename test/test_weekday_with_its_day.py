@@ -115,37 +115,24 @@ def _start(text, now):
     return found.span.start_datetime, found.remainder
 
 
-MAY_2 = datetime(2026, 5, 2, 9)             # the last 13th was a Monday
+MAY_2 = datetime(2026, 5, 2, 9)
 
 
 @pytest.mark.parametrize("text, now, start", [
     ("since friday the 13th", FRIDAY_13, (2026, 3, 13)),
     ("since friday the 13th at 6 pm", FRIDAY_13, (2026, 2, 13, 18)),
     ("from friday the 13th to today", NOW, (2026, 2, 13)),
+    # 13 April is a Monday, and 13 February a Friday
+    ("since friday the 13th", MAY_2, (2026, 3, 13)),
+    ("from friday the 13th to today", MAY_2, (2026, 3, 13)),
+    ("last tuesday the 13th", NOW, (2026, 1, 13)),
+    ("since friday the 13th", datetime(2002, 9, 12, 9), (2001, 7, 13)),
     # February has no 31st, so the last one is in January
     ("since saturday the 31st", datetime(2026, 3, 5, 9), (2026, 1, 31)),
     ("last saturday the 31st", datetime(2026, 3, 5, 9), (2026, 1, 31)),
 ])
-def test_looking_back_the_last_such_number(text, now, start):
+def test_looking_back_the_last_date_that_is_both(text, now, start):
     assert _start(text, now) == (datetime(*start), "")
-
-
-@pytest.mark.parametrize("text", [
-    "since friday the 13th", "from friday the 13th to today"])
-def test_looking_back_a_weekday_that_does_not_fit_starts_nothing(text):
-    start, rest = _start(text, MAY_2)
-    assert start > MAY_2
-    assert rest
-
-
-def test_last_with_a_weekday_that_does_not_fit_is_no_date():
-    """13 February 2026 is a Friday."""
-    assert extract_timespan("last tuesday the 13th", "en", NOW) is None
-
-
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2540")
-def test_since_the_last_date_that_fits_both_words():
-    assert _start("since friday the 13th", MAY_2)[0] == datetime(2026, 3, 13)
 
 
 @pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2539")
@@ -158,11 +145,22 @@ def test_since_the_last_date_that_fits_both_words():
     ("en", "friday the 13th in march", 0, 0),
     ("en", "friday the 13th or monday the 16th", 0, 0),
     ("de", "freitag den 13. 18 uhr", 18, 0),
-    ("de", "am freitag dem 13. am abend", 18, 0),
+    ("en", "friday the 13th for dinner", 0, 0),
+    ("en", "friday the 13th please", 0, 0),
+    ("en", "cancel my friday the 13th alarm", 0, 0),
 ])
 def test_forms_that_drop_the_number(lang, text, hour, minute):
     start = extract_timespan(text, lang, NOW).span.start_datetime
     assert start == datetime(2026, 3, 13, hour, minute)
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2539")
+@pytest.mark.parametrize("lang, text", [
+    ("fr", "vendredi 1er"), ("it", "venerdì 1°"), ("es", "viernes 1º")])
+def test_the_mark_of_the_first_day(lang, text):
+    """1 May 2026 is a Friday."""
+    start = extract_timespan(text, lang, NOW).span.start_datetime
+    assert start == datetime(2026, 5, 1)
 
 
 @pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2539")
@@ -190,6 +188,86 @@ def test_a_list_of_days(lang, text):
 def test_a_month_behind_the_number_keeps_the_date(lang, text):
     start, end, _ = _read(text, lang)
     assert (start, end) == (datetime(2026, 3, 13), datetime(2026, 3, 14))
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("es", "viernes día 13 de noviembre", (2026, 11, 13)),
+    ("gl", "o venres día 13 de novembro", (2026, 11, 13)),
+    ("ca", "el divendres dia 13 de novembre", (2026, 11, 13)),
+    ("es", "viernes día 3 de julio a las 10", (2026, 7, 3, 10)),
+    ("nl", "vrijdag de 13e van november", (2026, 11, 13)),
+    ("en", "friday the 13th, november", (2026, 11, 13)),
+    ("en", "friday the 3rd, july", (2026, 7, 3)),
+])
+def test_the_month_behind_the_number_is_the_month(lang, text, start):
+    assert _read(text, lang)[0] == datetime(*start)
+
+
+def test_the_end_of_a_range_keeps_its_month():
+    found = extract_timespan("hasta el viernes día 3 de julio", "es", NOW)
+    assert found.span.end_datetime == datetime(2026, 7, 4)
+
+
+@pytest.mark.parametrize("text", ["viernes, día 1 del curso", "el viernes día 2 de la feria"])
+def test_the_day_of_a_course_is_no_date(text):
+    assert extract_timespan(text, "es", NOW) is None
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "tomorrow thursday the 5th at 8 am", (2026, 3, 5, 8)),
+    ("nl", "morgen, donderdag de 5e om 8 uur", (2026, 3, 5, 8)),
+    ("es", "mañana jueves día 5 a las 8", (2026, 3, 5, 8)),
+    ("ru", "завтра, в четверг 5 числа в 8:00", (2026, 3, 5, 8)),
+])
+def test_a_named_day_beside_the_weekday_keeps_the_clock(lang, text, start):
+    assert extract_timespan(text, lang, NOW).span.start_datetime == datetime(*start)
+
+
+@pytest.mark.parametrize("lang, text, day", [
+    ("de", "montag 1. und 2. stunde mathe", 9),
+    ("de", "freitag 3. und 4. klasse ausflug", 6),
+    ("de", "montag 7. bis 9. klasse sport", 9),
+    ("en", "monday 1st and 2nd period math", 9),
+    ("en", "monday 1st to 3rd period is free", 9),
+    ("en", "saturday the 3rd and 4th teams play", 7),
+    ("en", "friday the 3rd and final match", 6),
+    ("en", "sunday 2nd at church", 8),
+    ("pl", "w poniedziałek 1. i 2. lekcja", 9),
+])
+def test_two_ordinals_of_another_thing_are_no_days(lang, text, day):
+    assert _read(text, lang)[0] == datetime(2026, 3, day)
+
+
+@pytest.mark.parametrize("text", ["1st to 3rd period", "5th to 7th grade"])
+def test_an_ordinal_is_no_minute_to_the_hour(text):
+    assert extract_timespan(text, "en", NOW) is None
+
+
+@pytest.mark.parametrize("lang, text, day, rest", [
+    ("en", "every monday 9 to 5", 9, "every 9 5"),
+    ("en", "friday nights 8 to 10", 6, "nights 8 10"),
+    ("de", "geöffnet von 9 bis 12 am Samstag", 7, "9 12"),
+])
+def test_two_bare_numbers_stay_on_the_weekday(lang, text, day, rest):
+    found = extract_timespan(text, lang, NOW)
+    assert found.span.start_datetime == datetime(2026, 3, day)
+    assert found.span.end_datetime == datetime(2026, 3, day + 1)
+    assert found.remainder == rest
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "friday the 13th and 14th", (2026, 3, 13)),
+    ("en", "friday 13th to 15th", (2026, 3, 13)),
+    ("de", "von freitag dem 13. bis zum 15.", (2026, 3, 13)),
+    ("en", "friday the 13th at 6pm", (2026, 3, 13, 18)),
+    ("en", "friday the 13th at night", (2026, 3, 13, 21)),
+    ("de", "am freitag dem 13. am abend", (2026, 3, 13, 18)),
+    ("es", "viernes día 13 de 18:00 a 20:00", (2026, 3, 13, 18)),
+    ("de", "am freitag dem 13. und 14.", (2026, 3, 13)),
+    ("de", "am freitag dem 13. um 8.", (2026, 3, 13, 8)),
+])
+def test_one_more_day_or_a_clock_behind_the_number(lang, text, start):
+    assert _read(text, lang)[0] == datetime(*start)
 
 
 @pytest.mark.parametrize("lang, text", [

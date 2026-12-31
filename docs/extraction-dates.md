@@ -363,9 +363,11 @@ print(extract_timespan("tuesday the 13th", "en", now).span.start_datetime)   # 2
 
 That date can be more than a year away. A person who says "tuesday the 13th" in March 2026 has possibly mixed up the weekday. The library does not guess which of the two words is wrong.
 
-Looking back, only the last such number counts. "Since friday the 13th" said in March 2026 starts on 13 February. Said in May 2026 it names no start, because 13 April is a Monday. The reader then gives the next such date, 13 November, and "since" stays in the remainder. "Last tuesday the 13th" returns `None` when the last 13th is another weekday.
+Looking back, the reading is the last date that is both. "Since friday the 13th" said in May 2026 starts on 13 March, because 13 April is a Monday. "Last tuesday the 13th" said in March 2026 is 13 January.
 
-The number needs a sign of a day: an ordinal mark ("13th", German "13.", Dutch "13e") or the word for one (Spanish "viernes día 13", Russian "пятница 13 числа"). It ends the text, or a comma, a clock, a range word or "and" follows it. In "friday the 2nd team plays" the number counts a team, so the weekday reads alone and the number stays in the remainder. The same holds for a bare number ("friday 13") and for a word ("friday the thirteenth").
+The number needs a sign of a day: an ordinal mark ("13th", German "13.", Dutch "13e") or the word for one (Spanish "viernes día 13", Russian "пятница 13 числа"). In Spanish, Portuguese and Catalan a full stop at the end of the text is such a sign too: "el lunes 7." reads the day, and "el lunes 7" does not.
+
+The number is the day when nothing, punctuation, a clock or one more day stands behind it: "friday the 13th at 6", "friday the 13th and monday the 16th". In all other text the weekday reads alone and the number stays in the remainder: "friday the 2nd team plays", "monday 1st and 2nd period". A bare number ("friday 13") and a word ("friday the thirteenth") are no such sign. A month behind the number makes a date of its own, as in "friday the 13th, november".
 
 ## Ordinal counting from the anchor
 
