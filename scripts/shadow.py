@@ -39,8 +39,7 @@ from pathlib import Path
 import chronologia
 from chronologia import extract_candidates, extract_timespan, extract_timespans
 from chronologia.extract import timespan
-from chronologia.extract.constraints.compose import compose
-from chronologia.extract.constraints.gaps import names_clock_range
+from chronologia.extract.constraints.adapter import adapter
 from numtag import UnsupportedLanguageError
 
 ANCHOR = "2017-06-27T13:04:00"
@@ -48,23 +47,10 @@ ANCHOR = "2017-06-27T13:04:00"
 HELD_BACK = {"es", "fr", "it", "nl", "pl"}
 COLUMNS = ("lang", "anchor", "text", "reader", "original", "replacement")
 READERS = (extract_timespan, extract_timespans, extract_candidates)
-def core_compose(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
-                 from_joins=True, no_range=False):
-    """The constraint core behind the passes that make one date of two matches ("tomorrow,
-    sunday").  A range of hours and each part of a range stay with the original."""
-    if not no_range or names_clock_range(tokens, engine.spec):
-        return ORIGINALS["_compose"](resolved, engine, tokens, anchor, text, endpoint,
-                                     from_joins, no_range)
-    spec = engine.spec
-    resolved = timespan._fold_year_holiday(resolved, engine, tokens)
-    resolved, apposed = timespan._fold_apposed_weekday(resolved, spec, tokens, text)
-    if resolved is None:
-        return None, set(), None
-    winner, joining, match = compose(resolved, spec, tokens, anchor, text)
-    return winner, joining | apposed, match
-
 
 ORIGINALS = {name: vars(timespan)[name] for name in ("_compose", "_lone_spoken_hour")}
+core_compose = adapter(ORIGINALS["_compose"], timespan._fold_year_holiday,
+                       timespan._fold_apposed_weekday)
 # the modules that hold a function by name must be there before it is replaced
 for reader_module in ("reading", "nseries"):
     import_module(f"chronologia.extract.{reader_module}")

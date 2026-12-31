@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import replace
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from itertools import islice
 from typing import List, Optional, Sequence, Tuple
 
@@ -21,8 +21,11 @@ from chronologia.extract.vetoes import _SUBDAY_OFFSET_UNITS
 #: a digit clock that can be in both halves of the day
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
+#: "at 8 this morning"
+_THIS_PART = "clock_this_daypart"
+
 #: constructions that name a time of the day and no day
-_CLOCKS = frozenset({"clock_time", "military_time", "clock_this_daypart", "subdivision_time"})
+_CLOCKS = frozenset({"clock_time", "military_time", _THIS_PART, "subdivision_time"})
 
 #: units of a count that reaches a calendar week
 _WEEK_COUNT_UNITS = frozenset({"week", "fortnight"})
@@ -52,12 +55,26 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                 facts += _clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += _part_facts(match, resolution, spec, anchor)
+        elif match.construction == "year_ref" and len(resolved) > 1 and tokens[
+                match.slots["GYEAR"].index - 1].text in spec.connectors.get("at", ()):
+            facts += _four_digit_clock(match, resolution, anchor)
         else:
             fact = Fact(Kind.DAY, match, resolution,
                         days=_day_set(match, resolution, spec, anchor))
             facts += (_weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
     return facts
+
+
+def _four_digit_clock(match: Match, resolution: Resolution,
+                      anchor: datetime) -> List[Fact]:
+    """The clock of "friday at 1500", or nothing for "friday at 1575"."""
+    hour, minute = divmod(resolution.value.start.year, 100)
+    if hour > 23 or minute > 59:
+        return []
+    start = AstroDate(anchor.year, anchor.month, anchor.day, hour, minute)
+    clock = Resolution(DateSpan(start, start + timedelta(minutes=1)), resolution.consumed)
+    return [Fact(Kind.CLOCK, match, clock, times=(time(hour, minute),))]
 
 
 def _counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
@@ -211,7 +228,8 @@ def _clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
         band = Resolver(spec).resolve(alone, anchor)
         consumed = tuple(i for i in resolution.consumed if i not in band.consumed)
         return [replace(clock, match=own, resolution=replace(resolution, consumed=consumed)),
-                *_part_facts(alone, band, spec, anchor)]
+                *_part_facts(alone, band, spec, anchor,
+                             of_today=match.construction == _THIS_PART)]
     if len(clock.times) == 2 and word:
         # "ein Uhr mittags"
         return [clock, Fact(Kind.PART, match, resolution, part=part_of_day(
@@ -272,7 +290,7 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     if meridiem.text not in spec.dayparts:
         return False
     first, end = match.span
-    if (meridiem.text in spec.daypart_today_words
+    if (match.construction == _THIS_PART or meridiem.text in spec.daypart_today_words
             or any(_clause_breaks(tokens, at, spec) for at in range(first + 1, end))):
         return True
     # sv "i" is both "of" and "in"
@@ -344,13 +362,13 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
 
 def _part_facts(match: Match, resolution: Resolution, spec: LangSpec,
-                anchor: datetime) -> List[Fact]:
+                anchor: datetime, of_today: bool = False) -> List[Fact]:
     """The part of the day, and the day when its words name one: "tonight"."""
     word = match.slots["DAYPART"].text
     follows = int(daypart_follows_evening(spec.dayparts[word]))
     facts = [Fact(Kind.PART, match, resolution, part=part_of_day(
         spec, word, resolution.value, follows))]
-    if (match.slots.keys() & {"REL_MARKER", "DPDEIX"}
+    if (of_today or match.slots.keys() & {"REL_MARKER", "DPDEIX"}
             or word in spec.daypart_today_words | spec.daypart_yesterday_words
             | spec.tonight_words):
         named = _on_date(resolution.value.start, -follows)
