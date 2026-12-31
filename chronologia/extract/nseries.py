@@ -38,7 +38,8 @@ from chronologia.extract import reading
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
-from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
+from chronologia.extract.timespan import (_CLOCK_LITERAL, _RANGE_AND,
+                                          _RANGE_BETWEEN, _RANGE_FROM,
                                           _postposition_at,
                                           _clause_goes_on, _closes_clause,
                                           _period_stays_apart,
@@ -1401,6 +1402,10 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
             lead_lo = _lead_start(a_lo)
             cs = tokens[lead_lo].char_start
             ce = tokens[b_hi - 1].char_end
+            size = a_span.end - a_span.start
+            if out[i + 1][0] in clocks and size == timedelta(days=1):
+                # "any day but tomorrow | a meeting | from 8 to 10 pm"
+                cs = tokens[merged[-1][0][1]].char_start if merged else 0
             # A sentence-final period between the mentions (dropped from the tokens in ordinal_dot locales like
             # de/ru) means two independent clauses, never a range. See ``_sentence_period_between``.
             boundary = (a_hi > 0 and b_lo < len(tokens)
@@ -1443,6 +1448,13 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
+                # "dentist tomorrow, and a call | from 8 to 10 pm": the range
+                # did not take this day, and a clock is no part of a range
+                if (got is not None and out[i + 1][0] in clocks
+                        and size <= timedelta(days=1)
+                        and (got[2][0] >= tokens[b_lo].char_start
+                             or not _is_sub_day(got[0]))):
+                    got = None
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):
                     conf = min(a_conf, b_conf)
@@ -1498,7 +1510,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                           None)
         if hour and tokens[at].char_start is not None \
                 and hour.char_start is not None \
-                and (hour.is_number or hour.text in spec.clock_landmarks):
+                and (hour.is_number or hour.text in spec.clock_landmarks
+                     or _CLOCK_LITERAL.fullmatch(hour.text)):
             starts.append((at, hour))
     written = [t for t in raw if None not in (t.char_start, t.char_end)]
     begins = [t.char_start for t in written]
@@ -1506,22 +1519,30 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
     for n, (at, hour) in enumerate(starts):
         while past < len(out) and out[past][0][1] <= at:
             past += 1
-        if past < len(out) and out[past][0][0] < at:
-            continue        # the word is inside a mention
+        # "tomorrow from 8:30 | to 10": the mention holds the day and the start
+        opened = past < len(out) and out[past][0][0] < at
+        if opened:
+            if out[past][1].end - out[past][1].start != timedelta(minutes=1):
+                continue
+            past += 1
         # the mention that touches the range is read with it
-        near = out[past - 1] if (past and out[past - 1][0][1] == at
+        near = out[past - 1] if (past and (opened or out[past - 1][0][1] == at)
                                  and out[past - 1][0] not in joined) else None
-        if not near and past == len(out):
+        # "tomorrow a meeting | from 8:30 to 10"
+        far = None if near or not past or _is_sub_day(out[past - 1][1]) \
+            else out[past - 1]
+        if not near and not far and past == len(out):
             continue
-        before = out[past - 2] if near and past > 1 else None
-        joint = [t.text for t in tokens[before[0][1]:near[0][0]]] \
+        before = out[past - 2] if (near or far) and past > 1 else None
+        joint = [t.text for t in tokens[before[0][1]:out[past - 1][0][0]]] \
             if before else None
         if joint in to or joint in ands and any(
                 _match_conn_at(tokens, before[0][0] - len(w), [w])
                 for w in _conn_surfaces(spec, "between", _RANGE_BETWEEN)):
-            if not _is_sub_day(near[1]):
+            if near and not _is_sub_day(near[1]):
                 continue    # "from monday to friday from 9 to 5"
-            near = None     # "from 9 am to 12 pm on monday, from 2 to 5"
+            # "from 9 am to 12 pm on monday, from 2 to 5"
+            near = far = None
         hi = len(tokens)
         if n + 1 < len(starts):
             hi = starts[n + 1][0]
@@ -1536,6 +1557,30 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 hi = ahead - 1
             elif ahead < hi and (near or tokens[ahead].break_before):
                 hi = ahead
+        if far and tokens[hi - 1].char_end is not None:
+            lo = far[0][0]
+            # the words before the day can exclude it
+            front = tokens[out[past - 2][0][1]].char_start if past > 1 else 0
+            dated = _extract_range(text, tuple(
+                t for t in written
+                if (front or 0) <= t.char_start < tokens[hi - 1].char_end),
+                engine, anchor)
+            if (dated and dated[2][0] <= tokens[lo].char_start
+                    and all(_is_sub_day(b.span) for b in dated[3:5])
+                    and any(a <= hour.char_start < b
+                            for a, b in dated[3].pieces)):
+                end = hi
+                while (tokens[end - 1].char_start or 0) >= dated[2][1]:
+                    end -= 1
+                stop = past
+                while stop < len(out) and out[stop][0][0] < end:
+                    stop += 1
+                # "tomorrow scores from 3 to 1" has no clock
+                if stop > past and out[stop - 1][0][1] <= end:
+                    out[past - 1:stop] = [((lo, end), dated[0], min(
+                        m[2] for m in out[past - 1:stop]))]
+                    joined[lo, end] = True
+                    continue
         begin = near[0][0] if near else at
         if (begin == at > 0 and not tokens[at].break_before
                 and [tokens[at - 1].text] not in ands
@@ -1580,7 +1625,8 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                 or clock.end - clock.start == timedelta(minutes=1)
                 and clock.end.time() != got[0].end.time()):
             continue
-        joined[begin, end] = not all(_is_sub_day(m[1]) for m in held)
+        joined[begin, end] = opened or not all(
+            _is_sub_day(m[1]) for m in held)
         out[first_held:stop] = [
             ((begin, end), got[0], min(m[2] for m in held))]
         past = first_held

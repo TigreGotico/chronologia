@@ -50,13 +50,13 @@ OWN_END = [
     ("es", "el viernes por la mañana de 6:30 a 8 de la tarde", (6, 6, 30), (6, 20, 0)),
     ("it", "venerdì mattina dalle 6:30 alle 8 di sera", (6, 6, 30), (6, 20, 0)),
     ("pt", "sexta de manhã das 6:30 às 8 da noite", (6, 6, 30), (6, 20, 0)),
+    ("sv", "fredag morgon från 6:30 till 8 på kvällen", (6, 6, 30), (6, 20, 0)),
+    ("da", "fredag morgen fra 6:30 til 8 om aftenen", (6, 6, 30), (6, 20, 0)),
+    ("pl", "w piątek rano od 6:30 do 8 wieczorem", (6, 6, 30), (6, 20, 0)),
 ]
 #: extract_timespans has the day and the clocks apart
 CUT = [
     ("en", "friday evening 7 to 9 o'clock", (6, 19, 0), (6, 21, 0)),
-    ("sv", "fredag morgon från 6:30 till 8 på kvällen", (6, 6, 30), (6, 20, 0)),
-    ("da", "fredag morgen fra 6:30 til 8 om aftenen", (6, 6, 30), (6, 20, 0)),
-    ("pl", "w piątek rano od 6:30 do 8 wieczorem", (6, 6, 30), (6, 20, 0)),
 ]
 PAST_MIDNIGHT = [
     ("en", "friday evening from 10 to 2", (6, 22, 0), (7, 2, 0)),

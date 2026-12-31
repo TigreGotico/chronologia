@@ -1,0 +1,140 @@
+"""``extract_timespans`` reads a range of clocks on the day in front of it, also
+when its end is a bare hour: "tomorrow a meeting from 8:30 to 10"."""
+from datetime import datetime, timedelta
+
+import pytest
+
+from chronologia import extract_event, extract_timespan, extract_timespans
+
+# a Wednesday
+DAY = datetime(2026, 6, 3)
+MINUTE = timedelta(minutes=1)
+MORNING = (4, 8, 30), (4, 10, 0)
+EVENING = (4, 20, 30), (4, 22, 0)
+ISSUE = "https://github.com/TigreGotico/chronologia/issues/"
+
+
+def _spans(lang, text, hour):
+    return [(m.span.start_datetime, m.span.end_datetime)
+            for m in extract_timespans(text, lang, DAY.replace(hour=hour))]
+
+
+def _clocks(start, end):
+    return datetime(2026, 6, *start), datetime(2026, 6, *end) + MINUTE
+
+
+def _day(day):
+    return datetime(2026, 6, day), datetime(2026, 6, day + 1)
+
+
+ONE_RANGE = [
+    ("en", "tomorrow from 8:30 to 10", *MORNING),
+    ("en", "tomorrow a meeting from 8:30 to 10", *MORNING),
+    ("en", "tomorrow from 8:30 in the evening to 10", *EVENING),
+    ("en", "tomorrow a meeting from 8:30 in the evening to 10", *EVENING),
+    ("en", "tomorrow from 8 in the evening to 10", (4, 20, 0), (4, 22, 0)),
+    ("en", "in two days a meeting from 8:30 in the evening to 10",
+     (5, 20, 30), (5, 22, 0)),
+    ("en", "on friday a meeting from 8:30 in the evening to 10",
+     (5, 20, 30), (5, 22, 0)),
+    ("de", "morgen von 8:30 bis 10", *MORNING),
+    ("de", "morgen ein Treffen von 8:30 bis 10", *MORNING),
+    ("de", "morgen ein Treffen von 8:30 abends bis 10", *EVENING),
+    ("de", "in zwei Tagen ein Treffen von 7:30 abends bis 9",
+     (5, 19, 30), (5, 21, 0)),
+    ("sv", "imorgon från 8:30 till 10", *MORNING),
+    ("sv", "imorgon ett möte från 8:30 till 10", *MORNING),
+    ("sv", "imorgon ett möte från 8:30 på kvällen till 10", *EVENING),
+    ("da", "i morgen fra 8:30 til 10", *MORNING),
+    ("da", "i morgen et møde fra 8:30 om aftenen til 10", *EVENING),
+    ("es", "mañana de 8:30 a 10", *MORNING),
+    ("es", "mañana una reunión de 8:30 a 10", *MORNING),
+    ("es", "mañana una reunión de 8:30 de la noche a 10", *EVENING),
+    ("es", "en dos días una reunión de 7:30 de la tarde a 9",
+     (5, 19, 30), (5, 21, 0)),
+    ("pt", "amanhã uma reunião das 8:30 às 10", *MORNING),
+    ("pt", "amanhã uma reunião das 8:30 da noite às 10", *EVENING),
+    ("it", "domani dalle 8:30 alle 10", *MORNING),
+    ("it", "domani una riunione dalle 8:30 di sera alle 10", *EVENING),
+    ("pl", "jutro od 8:30 do 10", *MORNING),
+    ("pl", "jutro spotkanie od 8:30 do 10", *MORNING),
+    ("pl", "jutro spotkanie od 8:30 wieczorem do 10", *EVENING),
+    ("pl", "za dwa dni spotkanie od 7:30 wieczorem do 9",
+     (5, 19, 30), (5, 21, 0)),
+    ("ru", "завтра с 8:30 до 10", *MORNING),
+    ("ru", "завтра встреча с 8:30 до 10", *MORNING),
+    ("ru", "завтра встреча с 8:30 вечера до 10", *EVENING),
+    ("uk", "завтра зустріч з 8:30 до 10", *MORNING),
+    ("uk", "завтра зустріч з 8:30 вечора до 10", *EVENING),
+]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, start, end", ONE_RANGE)
+def test_the_readers_agree_on_one_range(lang, text, start, end, hour):
+    anchor = DAY.replace(hour=hour)
+    expected = _clocks(start, end)
+    assert _spans(lang, text, hour) == [expected]
+    for found in (extract_timespan(text, lang, anchor),
+                  extract_event(text, lang, anchor)):
+        assert (found.span.start_datetime, found.span.end_datetime) == expected
+
+
+def test_the_mention_holds_the_day_and_the_range():
+    text = "ok, tomorrow a meeting from 8:30 to 10 in the big room"
+    mention, = extract_timespans(text, "en", DAY.replace(hour=9))
+    assert mention.text == "tomorrow a meeting from 8:30 to 10"
+    assert text[slice(*mention.char_span)] == mention.text
+
+
+@pytest.mark.parametrize("hour", [9, 14])
+@pytest.mark.parametrize("lang, text, expected", [
+    # each range has its own day
+    ("en", "tomorrow a meeting from 8:30 in the evening to 10 and friday a "
+     "party from 9:30 in the evening to 11",
+     [_clocks(*EVENING), _clocks((5, 21, 30), (5, 23, 0))]),
+    ("de", "morgen ein Treffen von 8:30 abends bis 10 und am Freitag von 9 "
+     "bis 11", [_clocks(*EVENING), _clocks((5, 9, 0), (5, 11, 0))]),
+    ("pl", "jutro spotkanie od 8:30 wieczorem do 10 i w piątek od 9 do 11",
+     [_clocks(*EVENING), _clocks((5, 9, 0), (5, 11, 0))]),
+    # the nearest day owns the range
+    ("en", "tomorrow I am off, friday a meeting from 8:30 to 10",
+     [_day(4), _clocks((5, 8, 30), (5, 10, 0))]),
+    ("ru", "завтра врач, а встреча в пятницу с 8:30 вечера до 10",
+     [_day(4), _clocks((5, 20, 30), (5, 22, 0))]),
+    ("en", "tomorrow is a holiday, today a meeting from 11:30 in the evening "
+     "to 12", [_day(4), _clocks((3, 23, 30), (4, 0, 0))]),
+    # the day is in another part of the sentence
+    ("en", "dentist tomorrow, and a call from 8:30 in the evening to 10",
+     [_day(4), None]),
+    ("en", "dentist tomorrow, and a call from 8 to 10 pm", [_day(4), None]),
+    ("en", "since monday a course from 8:30 in the evening to 10",
+     [_day(8), None]),
+    ("pl", "jutro o 9 dentysta i spotkanie od 8:30 wieczorem do 10",
+     [_clocks((4, 9, 0), (4, 9, 0)), None]),
+])
+def test_two_mentions(lang, text, expected, hour):
+    today = _clocks((3, 20, 30), (3, 22, 0)) if "8:30" in text \
+        else _clocks((3, 20, 0), (3, 22, 0))
+    assert _spans(lang, text, hour) == [e or today for e in expected]
+
+
+@pytest.mark.parametrize("text", [
+    "not tomorrow, a meeting from 8:30 in the evening to 10"])
+def test_an_excluded_day_leaves_the_range(text):
+    assert _spans("en", text, 9) == [_clocks((3, 20, 30), (3, 22, 0))]
+
+
+def test_numbers_with_no_clock_leave_the_day():
+    assert _spans("en", "tomorrow scores from 3 to 1", 9) == [_day(4)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
+@pytest.mark.parametrize("lang, text", [
+    # a bare hour is no clock, so nothing says that the range is one
+    ("en", "tomorrow a meeting from 8 to 10"),
+    ("sv", "imorgon ett möte från 8 till 10"),
+    ("da", "i morgen et møde fra 8 til 10"),
+])
+def test_two_bare_hours_behind_other_words(lang, text):
+    assert _spans(lang, text, 9) == [_clocks((4, 8, 0), (4, 10, 0))]
