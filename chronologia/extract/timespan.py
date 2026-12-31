@@ -6306,6 +6306,9 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
                                 for w in spec.connectors.get(key, ())}
     links = {w for key in ("of", "article", "in", "on", "at", "during")
              for w in spec.connectors.get(key, ())}
+    # es "a partir de", da "i løbet af": the "of" belongs to the preposition
+    before_of = {tuple(w.split()[:-1]) for key in ("from", "during")
+                 for w in spec.connectors.get(key, ()) if " " in w}
     inside = {w for key in ("in", "during")
               for w in spec.connectors.get(key, ())}
     # sv "i" is "of" and "in"
@@ -6337,9 +6340,14 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
         k = period.span[0]
         k -= tokens[k].text not in of  # it "del mese scorso" holds its "of"
         k -= k > 0 and tokens[k].text in links - of
-        return (period.construction == "rel_period" and k > 0
-                and res.value.end - res.value.start > timedelta(days=7)
-                and tokens[k].text in of and tokens[k - 1].text not in links
+        marker = period.slots.get("REL_MARKER")
+        over = marker is not None and spec.rel_markers[marker.text] < 0
+        return (period.construction in ("rel_period", "quarter_ref", "weekend_ref")
+                and (over or res.value.end - res.value.start > timedelta(days=7))
+                and k > 0 and tokens[k].text in of
+                and tokens[k - 1].text not in links
+                and not any(tuple(t.text for t in tokens[max(0, k - len(w)):k]) == w
+                            for w in before_of)
                 and not any(t.text in inside for t in tokens[max(0, k - 3):k]))
 
     def _is_reading(period, day, behind):
