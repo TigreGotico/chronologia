@@ -28,6 +28,10 @@ WEEK = timedelta(days=7)
     ("de", "die letzte woche"),
     ("pt", "a semana que vem inteira"),
     ("ca", "la setmana vinent"),
+    ("da", "slutningen af den uge"),
+    ("nb", "slutten av den uken"),
+    ("nn", "slutten av den veka"),
+    ("sv", "slutet av den veckan"),
 ])
 def test_a_calendar_week_is_no_length(lang, text):
     assert extract_duration(text, lang, anchor=ANCHOR) is None
@@ -51,6 +55,13 @@ def test_a_calendar_week_is_no_length(lang, text):
     ("de", "nach der woche urlaub", WEEK),
     ("de", "während der woche", WEEK),
     ("pt", "passei a semana em lisboa", WEEK),
+    # "in that week", with a word that is also "of"
+    ("da", "ferie i den uge", WEEK),
+    ("nb", "jeg er borte i den uken", WEEK),
+    ("nn", "ferie i den veka", WEEK),
+    ("sv", "jag är borta i den veckan", WEEK),
+    ("sv", "jag är borta på den veckan", WEEK),
+    ("cs", "dovolená v ten týden", WEEK),
 ])
 def test_a_length_stays(lang, text, length):
     assert extract_duration(text, lang, anchor=ANCHOR).duration == length
@@ -59,6 +70,10 @@ def test_a_length_stays(lang, text, length):
 @pytest.mark.parametrize("lang, text, start, end", [
     ("en", "august fifteenth is what day of the week",
      datetime(2026, 8, 15), datetime(2026, 8, 16)),
+    ("en", "book a room from thursday until the end of the week",
+     datetime(2026, 6, 11), datetime(2026, 6, 15)),
+    ("en", "book a room from friday through the end of the week",
+     datetime(2026, 6, 12), datetime(2026, 6, 15)),
     ("es", "reunión lunes de la semana que viene",
      datetime(2026, 6, 15), datetime(2026, 6, 16)),
     ("fr", "réunion avec joe la semaine prochaine mardi",
@@ -66,13 +81,21 @@ def test_a_length_stays(lang, text, length):
     ("it", "incontro con giovanni martedì della settimana prossima",
      datetime(2026, 6, 16), datetime(2026, 6, 17)),
 ])
-def test_the_event_lasts_its_day(lang, text, start, end):
+def test_the_event_ends_on_its_own_day(lang, text, start, end):
     event = extract_event(text, lang, anchor=ANCHOR)
     assert (event.span.start, event.span.end, event.duration) == (start, end, None)
 
 
-def test_a_week_of_leave_lasts_the_week():
-    event = extract_event("urlaub in der woche ab dem 6. juli", "de", anchor=ANCHOR)
+@pytest.mark.parametrize("lang, text", [
+    ("de", "urlaub in der woche ab dem 6. juli"),
+    ("da", "ferie i den uge fra den 6. juli"),
+    ("da", "ferie i den uge der starter den 6. juli"),
+    ("nb", "ferie i den uken fra 6. juli"),
+    ("nn", "ferie i den veka frå 6. juli"),
+    ("sv", "semester i den veckan från den 6 juli"),
+])
+def test_a_week_of_leave_lasts_the_week(lang, text):
+    event = extract_event(text, lang, anchor=ANCHOR)
     assert (event.span.start, event.span.end, event.duration) == (
         datetime(2026, 7, 6), datetime(2026, 7, 13), WEEK)
 
@@ -129,3 +152,17 @@ def test_the_weekday_question_of_halloween():
     assert event is not None
     assert (event.span.start, event.span.end) == (
         datetime(2026, 10, 31), datetime(2026, 11, 1))
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2630")
+@pytest.mark.parametrize("text", [
+    "book a room from monday through the end of the week",
+    "book a room from monday until the end of the week",
+    "vacation from monday to the end of the week",
+    "vacation starting monday the rest of the week",
+])
+def test_an_event_to_the_end_of_the_week(text):
+    event = extract_event(text, "en", anchor=ANCHOR)
+    assert (event.span.start, event.span.end) == (
+        datetime(2026, 6, 15), datetime(2026, 6, 22))
