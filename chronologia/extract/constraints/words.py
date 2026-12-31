@@ -15,7 +15,7 @@ _GLUE = (
     "on", "in", "during", "date_lead", "date_lead_dative", "date_lead_no_deixis",
     "at", "at_with_unit", "clock_lead", "clock_link", "clock_of", "to_clock",
     "clock_adverb", "clock_approx", "hour_approx", "oclock", "hours", "hour_span",
-    "for", "for_date", "na", "holiday_cue", "offsetlink", "postposition",
+    "for", "for_date", "every", "na", "holiday_cue", "offsetlink", "postposition",
     "day_label", "dayframe", "weekday_link", "thisdeixis")
 #: connector keys of a range or a limit: the word before a fact is its operator
 _OPERATORS = ("to", "until", "since", "between")

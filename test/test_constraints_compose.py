@@ -55,6 +55,11 @@ def read(monkeypatch):
     ("en", "I am busy this evening, let's meet tomorrow at 9",
      "2017-06-28 09:00", "I am busy this evening, let's meet"),
     ("en", "in two days. at 3 pm we meet", "2017-06-29 13:04", "at 3 pm we meet"),
+    # "every" joins a clock to its weekday
+    ("en", "please set dinner plans at seven p. m. for every friday in april",
+     "2018-04-06 19:00", "please set dinner plans every"),
+    ("de", "kannst du bitte das gebet für zwölf uhr mittags jeden freitag einplanen",
+     "2017-06-30 12:00", "kannst du bitte das gebet für jeden einplanen"),
     # a month yields to a day with a clock, and a count back to each other event
     ("de", "erinnere jan, wir treffen uns heute abend um acht", "2017-06-27 20:00",
      "erinnere jan, wir treffen uns"),
