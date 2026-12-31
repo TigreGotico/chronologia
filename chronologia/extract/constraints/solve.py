@@ -44,7 +44,7 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
             alone = facts[0].resolution.value
             keeps_span = len(used) == 1 and day.contains(alone.start)
             yield Solution(alone if keeps_span else day, used)
-        elif not _is_single_day(day):
+        elif not is_single_day(day):
             yield Solution(day, tuple(dated),
                            tuple((fact, NO_SINGLE_DAY) for fact in timed) + unused)
         else:
@@ -136,7 +136,7 @@ def _overlaps(some: Sequence[DateSpan], others: Sequence[DateSpan]) -> List[Date
     return [span for span in overlaps if span is not None]
 
 
-def _is_single_day(span: DateSpan) -> bool:
+def is_single_day(span: DateSpan) -> bool:
     start = span.start
     return (start.hour, start.minute, start.second, start.microsecond) == (0, 0, 0, 0) \
         and span.end == civil_add(start, days=1)
