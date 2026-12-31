@@ -6306,6 +6306,12 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
                                 for w in spec.connectors.get(key, ())}
     links = {w for key in ("of", "article", "in", "on", "at", "during")
              for w in spec.connectors.get(key, ())}
+    inside = {w for key in ("in", "during")
+              for w in spec.connectors.get(key, ())}
+    # sv "i" is "of" and "in"
+    of = set(spec.connectors.get("of", ())) - inside - {
+        w for key in ("on", "at", "recur_for")
+        for w in spec.connectors.get(key, ())}
     parts = sorted(resolved, key=lambda part: part[0].span)
 
     def _joined(a, b, words):
@@ -6325,6 +6331,16 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
     def _is_this(match):
         marker = match.slots.get("REL_MARKER")
         return marker is not None and spec.rel_markers[marker.text] == 0
+
+    def _is_of_a_noun(period, res):
+        # "the invoices of last month", but not "in the course of next month"
+        k = period.span[0]
+        k -= tokens[k].text not in of  # it "del mese scorso" holds its "of"
+        k -= k > 0 and tokens[k].text in links - of
+        return (period.construction == "rel_period" and k > 0
+                and res.value.end - res.value.start > timedelta(days=7)
+                and tokens[k].text in of and tokens[k - 1].text not in links
+                and not any(t.text in inside for t in tokens[max(0, k - 3):k]))
 
     def _is_reading(period, day, behind):
         name = period.construction
@@ -6360,7 +6376,8 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
         if (last + 1 < len(parts)
                 and _joined(parts[last][0], parts[last + 1][0], links)):
             beside.append(last + 1)
-        if i and _joined(parts[i - 1][0], day, links):
+        if (i and _joined(parts[i - 1][0], day, links)
+                and not _is_of_a_noun(*parts[i - 1])):
             beside.append(i - 1)
         for at in beside:
             period, res = parts[at]
