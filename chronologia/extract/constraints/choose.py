@@ -3,6 +3,7 @@ well each one fits the moment of speaking."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from itertools import islice
 from typing import Iterable, List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate
@@ -14,6 +15,8 @@ ENDED = 0.1
 #: factors of the two days of one day word, just after midnight: the day that the
 #: rulings give, and the other one
 THIS_DAY, OTHER_DAY = 0.7, 0.3
+#: the most readings of a repeating day: "a friday of a past century" has 5,200
+MOST = 100
 #: the least factor of the later of two readings
 LEAST = 0.01
 
@@ -25,6 +28,8 @@ def rank(solutions: Iterable[Solution], group: Sequence[Fact], anchor: datetime,
     The rulings give the order.  The factor says only how well a reading fits the
     moment of speaking, and never rises along the list, so it cannot change the
     order.  Of a repeating day the list holds the last occurrence and the next one.
+    When its period has passed, the list holds the days of the period, the nearest
+    first.
     """
     event = _Event(group, anchor, spec)
     kept = [solution for solution in event.nearest(solutions)
@@ -44,31 +49,37 @@ class _Event:
         days = [fact for fact in group if fact.kind is Kind.DAY]
         self.now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         self.midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-        spans = next((fact.days.spans for fact in days if fact.days.spans), ())
+        #: the shortest one names the day: "tomorrow" in "this week tomorrow"
+        spans = min((fact.days.spans for fact in days if fact.days.spans), default=(),
+                    key=lambda spans: spans[0].end - spans[0].start)
         #: a repeating day in a period: "friday this month"
-        in_period = any(not fact.days.spans for fact in days) and any(
+        self.in_period = any(not fact.days.spans for fact in days) and any(
             span.end - span.start > timedelta(days=1) for span in spans)
         #: the days that the words fix; none for a repeating day
-        self.fixed = () if in_period else spans
+        self.fixed = () if self.in_period else spans
         self.is_today = any(_is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
-        self.names_date = in_period or any(fact.days.day is not None for fact in days)
-        #: "yesterday", "last friday", "5 may 1990"
+        self.names_date = self.in_period or any(
+            fact.days.day is not None for fact in days)
+        #: "yesterday", "last friday", "two hours ago"
         self.names_past = bool(spans) and all(
-            _wall(span.end) <= self.midnight for span in spans)
+            _wall(span.end) <= self.now for span in spans)
 
     def nearest(self, solutions: Iterable[Solution]) -> List[Solution]:
         """The solutions up to the first one that repeats a time still ahead."""
         if self.fixed:
             return list(solutions)
         near, ahead = [], set()
-        for solution in solutions:
+        for solution in islice(solutions, MOST):
             if not self.has_passed(solution):
                 start = solution.span.start
                 if (start.hour, start.minute) in ahead:
                     break
                 ahead.add((start.hour, start.minute))
             near.append(solution)
+        if self.in_period and any(solution.named > self.midnight for solution in near):
+            # "friday this month at 9" said on a friday at 14:00 moves to the next one
+            self.names_date = False
         return near
 
     def has_passed(self, solution: Solution) -> bool:
@@ -85,6 +96,8 @@ class _Event:
         start = solution.span.start
         other_half = clock is not None and start.hour != clock.times[0].hour
         return (
+            # "in two months in the evening" is on a day, not in a week
+            len(solution.unused),
             passed and not self._stays(solution),
             # a named day keeps the hour as said (ruling 17), and so does "today"
             # when both halves have passed (ruling 26)
@@ -99,13 +112,16 @@ class _Event:
         if self.is_today:
             return False
         return bool(self.fixed) or (
-            self.names_date and self._named_day(solution) == self.midnight)
+            self.names_date and solution.named == self.midnight)
 
     def _day_index(self, solution: Solution) -> int:
-        """The place of the named day among the days of one day word."""
+        """The place of the named day among the days of one day word, or how far
+        a repeating day of a period is from today."""
+        if self.in_period:
+            return abs((solution.named - self.midnight).days)
         if len(self.fixed) < 2:
             return 0
-        named = self._named_day(solution)
+        named = solution.named
         if (_clock(solution) and named < self.midnight
                 and solution.span.start.hour != 0 and not self.has_passed(solution)):
             # "tonight at 2" is in the night that is running, and "tonight at 12"
@@ -113,17 +129,6 @@ class _Event:
             return -1
         return next((index for index, span in enumerate(self.fixed)
                      if _wall(span.start) <= named < _wall(span.end)), len(self.fixed))
-
-    @staticmethod
-    def _named_day(solution: Solution) -> AstroDate:
-        """The day that the words name: "at 2 friday night" is on Saturday."""
-        clock = _clock(solution)
-        parts = [fact.part for fact in solution.used if fact.kind is Kind.PART]
-        shift = max((part.hours[clock.times[0].hour][1] if clock else part.offset
-                     for part in parts), default=0)
-        start = _wall(solution.span.start)
-        return start.replace(hour=0, minute=0, second=0,
-                             microsecond=0) - timedelta(days=shift)
 
     def moment(self, solution: Solution, ranked: Sequence[Solution]) -> float:
         """How well ``solution``, one of ``ranked``, fits the moment of speaking."""
@@ -133,15 +138,15 @@ class _Event:
             return ENDED
         ahead = [other for other in ranked if not self.has_passed(other)]
         if len(self.fixed) > 1:
-            day = self._named_day(ahead[0])
-            if all(self._named_day(other) == day for other in ahead):
+            day = ahead[0].named
+            if all(other.named == day for other in ahead):
                 return 1.0
-            return THIS_DAY if self._named_day(solution) == day else OTHER_DAY
+            return THIS_DAY if solution.named == day else OTHER_DAY
         if self.names_day or len(ahead) < 2:
             return 1.0
         # the two halves of the day: the nearer one is the surer one
         waits = [(_wall(other.span.start) - self.now).total_seconds()
-                 for other in ahead[:2]]
+                 for other in ahead]
         other = waits[1] if solution is ahead[0] else waits[0]
         return max(other / sum(waits), LEAST)
 

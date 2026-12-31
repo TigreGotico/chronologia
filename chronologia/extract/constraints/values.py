@@ -10,16 +10,21 @@ from typing import Iterator, Mapping, Optional, Tuple
 from chronologia.astrodate import AstroDate, DateSpan, _days_in_month, civil_add
 from chronologia.extract.model import Match, Resolution
 
-#: how far ahead a repeating day is looked for.  A day of a month comes back to its
-#: weekday within 11 years (ruling 1), but for 29 February and across a century
-#: with no leap day it can wait longer, and then there is none.
+#: how far ahead a repeating day is looked for (ruling 1).  29 February, or a century
+#: with no leap day, can put a weekday later than that, and then there is none.
 YEARS_AHEAD = 11
 
-#: reason of an unused clock or part of the day: the days of the group are a period
+#: reasons of an unused fact: a clock or a part of the day beside a period, a noon
+#: word ("mittags") beside another hour than twelve, and a weekday that is not the
+#: one of its written date
 NO_SINGLE_DAY = "no_single_day"
-
-#: reason of an unused noon word ("mittags") beside another hour than twelve
 SAYS_NOTHING = "says_nothing_about_the_hour"
+OTHER_WEEKDAY = "other_weekday"
+
+#: constructions that write a day with its month
+WRITTEN_DATES = frozenset({
+    "calendar_date", "iso_date", "numeric_date", "numeric_day_month",
+    "spoken_numeric_date", "reckoned_date", "nongregorian_date"})
 
 
 def _month(date) -> int:
@@ -113,6 +118,8 @@ class PartOfDay:
     #: twelve as a word of the clock, where that differs: "friday morning at 12" is
     #: noon, and "friday at 12 in the morning" is midnight
     clock_twelve: Optional[Tuple[int, int]] = None
+    #: whether the word belongs to the clock and not to the day: :meth:`on_the_date`
+    of_clock: bool = False
 
     def on_the_date(self) -> PartOfDay:
         """The same word where it belongs to the clock ("friday at 2 at night") or to
@@ -122,7 +129,7 @@ class PartOfDay:
                  for said, read in self.hours.items()}
         if self.clock_twelve is not None:
             hours[12] = self.clock_twelve
-        return replace(self, offset=0, hours=hours)
+        return replace(self, offset=0, hours=hours, of_clock=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,5 +153,8 @@ class Solution:
     """One span that obeys every fact in ``used``; each other fact of the group
     is in ``unused`` with a reason constant."""
     span: DateSpan
+    #: midnight of the day that the words name: "at 2 friday night" is on Saturday,
+    #: and names Friday
+    named: AstroDate
     used: Tuple[Fact, ...]
     unused: Tuple[Tuple[Fact, str], ...] = ()

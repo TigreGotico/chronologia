@@ -6,7 +6,8 @@ from datetime import timedelta
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.solve import solve
-from chronologia.extract.constraints.values import DaySet, Fact, Kind
+from chronologia.extract.constraints.values import (OTHER_WEEKDAY, WRITTEN_DATES,
+                                                    DaySet, Fact, Kind)
 from chronologia.extract.constraints.words import (Words, without_short_stops,
                                                    words_of)
 from chronologia.extract.model import LangSpec, Token
@@ -23,10 +24,7 @@ FILLS_KIND = "G6"       # one event
 UNDECIDED = "G7"        # as the composer reads it
 
 #: written dates that a weekday beside them labels
-_DATES = frozenset({
-    "calendar_date", "month_day_ref", "iso_date", "numeric_date",
-    "numeric_day_month", "spoken_numeric_date", "reckoned_date",
-    "nongregorian_date"})
+_DATES = WRITTEN_DATES | {"month_day_ref"}
 #: the longest span that names one day
 _ONE_DAY = timedelta(hours=36)
 
@@ -202,9 +200,10 @@ def _has(event: Event, kind: Kind) -> bool:
 
 
 def _shares_time(event: Event) -> bool:
-    """Whether one time obeys every fact.  The day from which the repeating days
-    are counted does not matter, so it is that of the first fact."""
-    return next(solve(event, event[0].resolution.value.start), None) is not None
+    """Whether one time obeys every fact, a weekday beside its date included.  The
+    repeating days are counted from the day of the first fact."""
+    first = next(solve(event, event[0].resolution.value.start), None)
+    return first is not None and all(reason != OTHER_WEEKDAY for _, reason in first.unused)
 
 
 def _sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
