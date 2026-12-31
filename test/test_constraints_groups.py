@@ -44,6 +44,8 @@ SPLIT = [
     ("de", "Zahnarzt morgen ca. 9 Uhr", ["morgen 9 uhr"], groups.TOUCH),
     ("pt", "viajamos amanhã às 9", ["amanhã às 9"], groups.TOUCH),
     ("ru", "мы едем завтра в 9", ["завтра в 9"], groups.TOUCH),
+    ("sv", "tandläkare i morgon kl. halv nio", ["i morgon halv 9"], groups.TOUCH),
+    ("nb", "tannlege i morgen kl. halv ni", ["i morgen halv 9"], groups.TOUCH),
     # the stop of a short month or weekday name decides nothing, and no capital does
     ("de", "wir kommen am 12. Jun. um 9", ["12. jun um 9"], groups.TOUCH),
     ("de", "ZAHNARZT AM 12. JUN. UM 9 AM FREITAG", ["12. jun um 9 freitag"], groups.TOUCH),
@@ -173,6 +175,17 @@ def test_split_events(lang, text, expected, rule):
     ("ru", "в понедельник он сказал в 3 часа ушёл", ["в понедельник", "в 3 часа"]),
 ])
 def test_a_clause_with_no_mark(lang, text, expected):
+    assert events_of(text, lang)[0] == expected
+
+
+@pytest.mark.xfail(strict=True, reason="#2621")
+@pytest.mark.parametrize("lang, text, expected", [
+    ("en", "Monday I said, at 3 o'clock", ["monday", "at 3 o'clock"]),
+    ("en", "i saw him on monday and call at 9 am", ["monday", "at 9 am"]),
+    ("en", "Dentist on June 12. At 9 on Friday", ["june 12 at 9 friday"]),
+    ("de", "Treffen im Jun. Samstagabend Party", ["im jun", "samstag abend"]),
+])
+def test_read_wrong(lang, text, expected):
     assert events_of(text, lang)[0] == expected
 
 

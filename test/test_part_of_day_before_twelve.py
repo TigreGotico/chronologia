@@ -184,7 +184,7 @@ def test_clock(lang, text, clock, anchor):
      (4, 12, 15), (4, 14, 1)),
     ("nb", "møtet er på fredag kvart over tolv om formiddagen",
      (6, 12, 15), (6, 12, 16)),
-    known(1811, "de", "heute Morgen um halb zwölf", (4, 11, 30), (4, 11, 31)),
+    ("de", "heute Morgen um halb zwölf", (4, 11, 30), (4, 11, 31)),
 ])
 def test_range_or_day(lang, text, start, end):
     span, _ = extract_timespan(text, lang, ANCHORS[1])

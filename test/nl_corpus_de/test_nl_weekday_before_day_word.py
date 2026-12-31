@@ -3,8 +3,7 @@
 The apposed weekday follows the day word ("morgen, sonntag"). Before the day
 word it is not folded: in de, nl, da and nb "morgen" after a weekday names
 its morning: "Dienstagmorgen" is "Morgen des Dienstags" (Duden s.v.
-"Dienstagmorgen"). The phrase keeps the reading it has without the fold: the
-weekday's day, with the day word left in the remainder.
+"Dienstagmorgen"). The morning opens at 05:00 (CLDR 47, de).
 
 Anchors Saturday 2026-10-17 and Monday 2026-10-19, 12:00.  Gold is datetime
 arithmetic on the anchor: the next Tuesday is 3 days after the Saturday and
@@ -21,12 +20,12 @@ MONDAY = datetime(2026, 10, 19, 12, 0)
 
 
 @pytest.mark.parametrize("text,anchor,offset,rest", [
-    ("dienstag morgen", SATURDAY, 3, "morgen"),
-    ("sonntag morgen", SATURDAY, 1, "morgen"),
-    ("dienstag morgen", MONDAY, 1, "morgen"),
+    ("dienstag morgen", SATURDAY, 3, ""),
+    ("sonntag morgen", SATURDAY, 1, ""),
+    ("dienstag morgen", MONDAY, 1, ""),
 ])
 def test_weekday_before_the_day_word_is_not_folded(text, anchor, offset, rest):
-    day = anchor.replace(hour=0) + timedelta(days=offset)
+    day = anchor.replace(hour=5) + timedelta(days=offset)
     r = parse(text, anchor)
     assert r is not None, f"{text!r} did not parse"
     assert r[0].start == ad(day)
