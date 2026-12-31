@@ -25,11 +25,11 @@ HOURS = {"night": NIGHT, "nacht_de": NIGHT, "noite_pt": NIGHT, "noch_ru": NIGHT,
          "afternoon": AFTERNOON, "nachmittag_de": AFTERNOON, "tarde_pt": AFTERNOON}
 
 
-def facts_of(text, lang):
+def facts_of(text, lang, anchor=MONDAY):
     """The tokens, the language data and the facts of each time word."""
     engine = _timespan_engine(lang)
     tokens = prematch_tokens(text, engine.spec)
-    resolved, _ = _compose_core(tokens, engine, MONDAY, text=text)
+    resolved, _ = _compose_core(tokens, engine, anchor, text=text)
     return tokens, engine.spec, [fact for match, res in resolved
                                  for fact in _facts(match, res, engine.spec)]
 
@@ -66,11 +66,11 @@ def _facts(match, res, spec):
     yield Fact(Kind.DAY, match, res, days=days)
 
 
-def events_of(text, lang):
+def events_of(text, lang, anchor=MONDAY):
     """The words of the facts of each event, and the rules."""
-    tokens, spec, facts = facts_of(text, lang)
+    tokens, spec, facts = facts_of(text, lang, anchor)
     events, rules = split_events(facts, tokens, spec, text)
-    assert sorted(map(id, facts)) == sorted(id(f) for event in events for f in event)
+    assert set(map(id, facts)) == {id(fact) for event in events for fact in event}
     return [" ".join(tokens[i].raw for i in sorted(
         {i for fact in event for i in range(*fact.match.span)}))
         for event in events], rules

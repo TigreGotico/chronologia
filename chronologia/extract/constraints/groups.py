@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.solve import solve
-from chronologia.extract.constraints.values import Fact, Kind
+from chronologia.extract.constraints.values import DaySet, Fact, Kind
 from chronologia.extract.model import LangSpec, Token
 
 Event = Tuple[Fact, ...]
@@ -56,6 +56,10 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
     two neighbouring matches: ``rules[n]`` stands between matches ``n`` and
     ``n + 1``.
 
+    An event that shares no time with the one before it and names no day has the
+    day fact of that one too: "tomorrow evening i eat at noon", "tomorrow morning
+    or evening".
+
     Facts that touch bind first, so that "in the afternoon about the meeting on
     friday at 10" compares the afternoon with "friday at 10" as a whole.
     """
@@ -68,14 +72,24 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
     if len(events) < 2:
         return events, []
     words = _words(spec)
-    tokens = _without_short_stops(tokens, spec, text)
+    tokens = _without_short_stops(tokens, facts, spec, text)
     rules: List[Optional[str]] = [None] * (len(events) - 1)
     for decide in (_date_rule, _touch_rule, _clause_rule):
         events, decided = _join(
             events, lambda event, part: decide(event, part, tokens, words, text))
         left = iter(decided)
         rules = [rule if rule == TOUCH else next(left) for rule in rules]
-    return events, rules
+    return _with_day_before(events, rules), rules
+
+
+def _with_day_before(events: List[Event], rules: Sequence[str]) -> List[Event]:
+    dated, matches = events[:1], 0
+    for event, following in zip(events, events[1:]):
+        matches += len({id(fact.match) for fact in event})
+        if rules[matches - 1] == NOTHING_SHARED and not _has(following, Kind.DAY):
+            following = (*(fact for fact in dated[-1] if fact.kind is Kind.DAY), *following)
+        dated.append(following)
+    return dated
 
 
 def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
@@ -135,8 +149,11 @@ def _touch_rule(event: Event, part: Event, tokens, words: _Words,
         return SENTENCE_END, False
     if _has(event, Kind.CLOCK) and _has(part, Kind.CLOCK):
         return TWO_CLOCKS, False
-    shares = _shares_time(event + part)
-    if _labels(event, part, tokens, words) \
+    # "am 12. Jun. Samstag Abend": the stop can be a sentence end, so the date
+    # is the one that it names alone, and a weekday that is not its own is no label
+    stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
+    shares = _shares_time((*map(_as_said_alone, event), *part) if stop else event + part)
+    if _labels(event, part, tokens, words) and (shares or not stop) \
             or _touches(event[-1], part[0], tokens, words) and (
                 shares or _contradicts_own_part(event, part)):
         return TOUCH, True
@@ -210,18 +227,35 @@ def _shares_time(event: Event) -> bool:
     return next(solve(event, event[0].resolution.value.start), None) is not None
 
 
-def _without_short_stops(tokens: Sequence[Token], spec: LangSpec,
+def _as_said_alone(fact: Fact) -> Fact:
+    if fact.kind is not Kind.DAY:
+        return fact
+    return replace(fact, days=DaySet((fact.resolution.value,)))
+
+
+def _without_short_stops(tokens: Sequence[Token], facts: Sequence[Fact], spec: LangSpec,
                          text: str) -> List[Token]:
     """The tokens, with no break at the stop of an abbreviation: "tomorrow ca. 9
-    pm"."""
-    short = spec.connectors.get("abbreviation", frozenset())
+    pm", "12 jun. at 9"."""
+    ends = {fact.match.span[1] for fact in facts}
     kept = list(tokens[:1])
-    for before, token in zip(tokens, tokens[1:]):
-        if token.sentence_break_before and before.text + "." in short \
-                and text[before.char_end:token.char_start].strip() == ".":
+    for at, (before, token) in enumerate(zip(tokens, tokens[1:]), 1):
+        if token.sentence_break_before \
+                and text[before.char_end:token.char_start].strip() == "." \
+                and (before.text + "." in spec.connectors.get("abbreviation", ())
+                     or at in ends and _is_short_name(before.text, spec)):
             token = replace(token, break_before=False, sentence_break_before=False)
         kept.append(token)
     return kept
+
+
+def _is_short_name(word: str, spec: LangSpec) -> bool:
+    """Whether ``word`` is a short form in the table of the weekdays or the months."""
+    if word in spec.weekdays:
+        return word not in spec.weekday_full
+    return word in spec.months and len(word) < 5 and any(
+        name != word and name.startswith(word) and month == spec.months[word]
+        for name, month in spec.months.items())
 
 
 def _sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
