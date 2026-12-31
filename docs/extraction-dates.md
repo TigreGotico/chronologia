@@ -348,7 +348,7 @@ Some periods leave the weekday its reading, the next such day:
 
 - The month, the year or the weekend of the present day: "friday evening this month", "this weekend friday evening". A season is the reading: "friday evening this summer" is the summer, from 1 June.
 - A period behind the weekday with one more word behind it, because that word can take the period: "friday evening next month we move", "friday evening winter market". A month by its name is the exception. A period in front of the weekday is the reading, whatever follows: "next month friday evening we move" is next month.
-- A period that is over, in front of the weekday and behind a noun with "of", "from" or "for": "send the invoices of last month on friday at 9 am" is the coming Friday, because the month belongs to the invoices. "the notes from last week on friday at 9" reads the same. "the meeting of next month on friday at 9" is next month, and "the photos of last summer on friday at 9" is that summer.
+- A period that is over, in front of the weekday and behind a noun with "of", "from" or "for": "send the invoices of last month on friday at 9 am" is the coming Friday, because the month belongs to the invoices. A week leaves the weekday only with "of": "the footage from last week on friday at 9" is the Friday of last week. "the meeting of next month on friday at 9" is next month, and "the photos of last summer on friday at 9" is that summer.
 - A year with no word in front of it, because the number can be a clock: "friday evening 1930".
 
 A word that excludes the weekday excludes the period behind it too: "not friday evening next month" has no reading.

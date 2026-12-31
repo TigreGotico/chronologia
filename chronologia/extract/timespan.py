@@ -6339,14 +6339,18 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
         marker = match.slots.get("REL_MARKER")
         return marker is not None and spec.rel_markers[marker.text] == 0
 
-    def _is_of_a_noun(period):
+    def _is_of_a_noun(period, res):
         # "the invoices of last month", but not "the meeting of next month"
         marker = period.slots.get("REL_MARKER")
+        # "the footage from last week on friday at 9" is the friday of that week
+        week = res.value.end - res.value.start == timedelta(days=7)
+        own = owns & of if week else owns
         k = period.span[0]
-        k -= tokens[k].text not in owns  # it "del mese scorso" holds its "of"
-        k -= k > 0 and tokens[k].text in links - owns
+        k -= tokens[k].text not in own  # it "del mese scorso" holds its "of"
+        k -= k > 0 and tokens[k].text in links - own
         return (marker is not None and spec.rel_markers[marker.text] < 0
-                and period.construction != "calendar_date" and k > 0 and tokens[k].text in owns
+                and period.construction != "calendar_date"
+                and k > 0 and tokens[k].text in own
                 and tokens[k - 1].text not in links)
 
     def _is_reading(period, day, behind):
@@ -6384,7 +6388,7 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
                 and _joined(parts[last][0], parts[last + 1][0], links)):
             beside.append(last + 1)
         if (i and _joined(parts[i - 1][0], day, links)
-                and not _is_of_a_noun(parts[i - 1][0])):
+                and not _is_of_a_noun(*parts[i - 1])):
             beside.append(i - 1)
         for at in beside:
             period, res = parts[at]
