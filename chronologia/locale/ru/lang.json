@@ -61,7 +61,10 @@
         "CLOCKDIR FRACTION HOUR MERIDIEM? ZONE?",
         "CLOCKDIR CLOCKMIN minut? HOUR MERIDIEM? ZONE?",
         "CLOCKDIR MINUTE minut? HOUR MERIDIEM? ZONE?",
-        "at? LANDMARK ZONE?"
+        "at? LANDMARK ZONE?",
+        "na LANDMARK ZONE?",
+        "at? CLOCKDIR FRACTION LANDMARK ZONE?",
+        "at? CLOCKDIR MINUTE minut? LANDMARK ZONE?"
       ],
       "prefer_future": true
     },
