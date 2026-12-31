@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.25a1](https://github.com/TigreGotico/chronologia/tree/0.94.25a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.24a1...0.94.25a1)
+
+**Merged pull requests:**
+
+- fix: da "i morgen spiser vi om aftenen klokken 8" is tomorrow [\#2587](https://github.com/TigreGotico/chronologia/pull/2587) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.24a1](https://github.com/TigreGotico/chronologia/tree/0.94.24a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.23a1...0.94.24a1)
@@ -732,10 +740,6 @@
 ## [0.84.24a1](https://github.com/TigreGotico/chronologia/tree/0.84.24a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.23a1...0.84.24a1)
-
-**Merged pull requests:**
-
-- fix: keep the clock of the first date when more clocks follow [\#2219](https://github.com/TigreGotico/chronologia/pull/2219) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.23a1](https://github.com/TigreGotico/chronologia/tree/0.84.23a1) (2026-12-27)
 
