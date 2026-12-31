@@ -137,7 +137,7 @@ def test_range_from_day_of_month_steps_back_by_months(text, anchor, begin,
 
 # A weekday said beside "dia N" must fall on that day.  20 June 2017 is a
 # Tuesday, so "desde terça dia 20" said on Tuesday 27 June starts on the
-# 20th.  It is not a Wednesday, so "desde quarta dia 20" names no start.
+# 20th.  The last Wednesday the 20th is 20 July 2016.
 def test_since_weekday_with_day_of_month_agrees():
     r = parse("desde terça dia 20")
     assert r is not None
@@ -146,13 +146,21 @@ def test_since_weekday_with_day_of_month_agrees():
     assert r.remainder in ("", "terça")
 
 
-def test_since_weekday_that_disagrees_with_the_day_names_no_start():
+def test_since_the_last_day_that_is_that_weekday():
     r = parse("desde quarta dia 20")
-    assert r is None or r.remainder != "", f"read {r!r}"
-    assert r is None or r.span.start != ad(datetime(2017, 6, 20))
+    assert (r.span.start, r.span.end) == (ad(datetime(2016, 7, 20)), ad(ANCHOR))
+    assert r.remainder == ""
 
 
-# A weekday beside "dia N" that is not that day's weekday names no range: the
+def test_range_from_the_last_day_that_is_that_weekday():
+    """On 27 December 2017, the last Tuesday the 20th is 20 June 2017."""
+    r = parse("de terça dia 20 até hoje", DEC27)
+    assert (r.span.start, r.span.end) == (ad(datetime(2017, 6, 20)),
+                                          ad(datetime(2017, 12, 28)))
+    assert r.remainder == ""
+
+
+# A weekday behind "dia N" that is not that day's weekday names no range: the
 # left end is not pulled back a year in its place.  Wednesday 2017-12-27:
 # 20 December 2017 is a Wednesday, not a Tuesday.  On Tuesday 2017-06-27,
 # 20 June 2017 is a Tuesday, so the range starts on the 20th.
@@ -163,7 +171,6 @@ DEC27 = datetime(2017, 12, 27, 10, 0)
     "do dia 20, terça, até hoje",
     "entre o dia 20, terça, e hoje",
     "do dia 20, terça, até ontem",
-    "de terça dia 20 até hoje",
 ])
 def test_range_weekday_that_disagrees_with_the_day_names_no_range(text):
     r = parse(text, DEC27)
