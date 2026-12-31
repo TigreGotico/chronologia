@@ -17,8 +17,8 @@ import unicodedata
 from datetime import datetime, timedelta
 
 import pytest
-from chronologia import (extract_duration, extract_event, extract_timespan,
-                         extract_timespans)
+from chronologia import (extract_duration, extract_event, extract_recurrence,
+                         extract_timespan, extract_timespans)
 from chronologia.extract.loader import load_lang_spec
 
 NOW = datetime(2026, 12, 23, 10, 0)
@@ -450,3 +450,19 @@ def test_the_range_of_one_text_leaves_the_next_text_alone():
     clock = "letnayen 5 d 10 n ddqayeq"
     assert extract_timespans(clock + " ar 6", "kab", anchor=NOW)
     assert extract_timespan(clock, "kab", anchor=NOW) is None
+
+
+@pytest.mark.parametrize("noun", ["ddqayeq", "dqayeq"])
+@pytest.mark.parametrize("text, rule", [
+    # each day at 5:10, until Thursday
+    ("yal ass seg lxemsa d ɛecra n {} ar lexmis",
+     "FREQ=DAILY;UNTIL=20261225T000000;BYHOUR=5;BYMINUTE=10"),
+    ("yal letnayen seg 5 d 10 n {} ar lexmis",
+     "FREQ=WEEKLY;UNTIL=20261225T000000;BYDAY=MO;BYHOUR=5;BYMINUTE=10"),
+    # from Monday to Thursday at 5:10
+    ("yal ass seg letnayen ar lexmis 5 d 10 n {}",
+     "FREQ=DAILY;UNTIL=20261224T051000"),
+])
+def test_a_rule_keeps_the_clock_of_a_range(text, rule, noun):
+    got = extract_recurrence(text.replace("{}", noun), "kab", anchor=NOW)
+    assert got.recurrence.to_string() == rule

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 from fractions import Fraction
@@ -770,10 +771,21 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
 
 
 #: the character offsets of the words that stand in a range, for a text that
-#: is cut out of a longer one: ``extract_timespans`` reads "letnayen 5 d 10 n
-#: ddqayeq" of a sentence without the "ar" behind it
-range_joins_of_cut: ContextVar[frozenset] = ContextVar("range_joins_of_cut",
-                                                       default=frozenset())
+#: is cut out of a longer one
+_range_joins_of_cut: ContextVar[frozenset] = ContextVar(
+    "range_joins_of_cut", default=frozenset())
+
+
+@contextmanager
+def range_joins_at(offsets):
+    """Read a cut of a longer text, whose words at ``offsets`` stand in a range
+    there: ``extract_timespans`` reads "letnayen 5 d 10 n ddqayeq" without the
+    "ar" behind it."""
+    token = _range_joins_of_cut.set(frozenset(offsets))
+    try:
+        yield
+    finally:
+        _range_joins_of_cut.reset(token)
 
 
 def range_ends(spec: LangSpec) -> frozenset:
@@ -791,7 +803,7 @@ def _mark_range_joins(tokens: Tuple[Token, ...],
     seg 5 ar 6" (fifteen minutes from 5 to 6) the "d" is outside the range."""
     words = spec.connectors
     to = range_ends(spec)
-    cut = range_joins_of_cut.get()
+    cut = _range_joins_of_cut.get()
     out = [replace(t, in_range=True) if t.char_start in cut else t
            for t in tokens]
     for step in (1, -1):

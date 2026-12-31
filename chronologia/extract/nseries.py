@@ -12,10 +12,11 @@ import re
 import unicodedata
 from bisect import bisect_left
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
-from itertools import takewhile
+from itertools import accumulate, takewhile
 from typing import List, NamedTuple, Optional, Tuple, Union
 
 import numtag
@@ -34,7 +35,7 @@ from chronologia.langtag import resolve_tag
 from chronologia.extract.matcher import ends_clock_minutes
 from chronologia.extract.pipeline import (fold_tokens, opens_after_night,
                                           pretokens, range_ends,
-                                          range_joins_of_cut, render_remainder,
+                                          range_joins_at, render_remainder,
                                           require_text)
 from chronologia.extract import reading
 from chronologia.extract.reading import read
@@ -1225,13 +1226,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # "and", "or", "then", an unrelated word) starts a new cluster. Each multi-match cluster goes
     # through :func:`extract_timespan` over its char extent, so composition is identical to the single-span edge.
     def read_cut(cut, start):
-        joins = range_joins_of_cut.set(frozenset(
-            t.char_start - start for t in tokens if t.in_range))
-        try:
+        with range_joins_at(t.char_start - start for t in tokens if t.in_range):
             return extract_timespan(cut, lang, anchor, scale=scale,
                                     refuse=refuse)
-        finally:
-            range_joins_of_cut.reset(joins)
 
     def read_span(start, end):
         return read_cut(text[start:end], start)
@@ -3336,6 +3333,15 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
     return rec, consumed, until_day
 
 
+@contextmanager
+def _as_text(words):
+    """``words`` as a text of their own.  A "d" that stands in a range of the
+    whole text keeps that mark: kab "lxemsa d ɛecra n ddqayeq ar lexmis"."""
+    starts = accumulate((len(t.raw) + 1 for t in words), initial=0)
+    with range_joins_at(at for at, t in zip(starts, words) if t.in_range):
+        yield " ".join(t.raw for t in words)
+
+
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a stranded "from A to B" / "between A and B" range clause onto ``rec``,
     extending ``consumed`` over the words it reads.
@@ -3456,10 +3462,10 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 if all(t.is_number for t in left) and all(t.is_number for t in right):
                     continue
 
-                right_text = " ".join(t.raw for t in right)
                 token = _period_stays_apart.set(True)
                 try:
-                    got = extract_timespan(right_text, lang, anchor=anchor)
+                    with _as_text(right) as right_text:
+                        got = extract_timespan(right_text, lang, anchor=anchor)
                 finally:
                     _period_stays_apart.reset(token)
                 # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
@@ -3467,11 +3473,13 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                     continue
                 # a time of the day recurs with the rule and does not end it:
                 # "from ten in the evening to seven in the morning"
-                opens, ends = (
-                    any(_names_no_day(side, spec) for side in reading.read(
-                        " ".join(t.raw for t in words), lang, anchor, first=True,
-                        endpoint=True) or ())
-                    for words in (left, right))
+                sides = []
+                for words in (left, right):
+                    with _as_text(words) as side_text:
+                        sides.append(reading.read(
+                            side_text, lang, anchor, first=True, endpoint=True))
+                opens, ends = (any(_names_no_day(side, spec) for side in side_reads or ())
+                               for side_reads in sides)
                 if ends:
                     continue
                 # UNTIL ends with the right bound, at the end of the span
@@ -3480,10 +3488,9 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 clause = None
                 u = got.span.start
                 if not any((u.hour, u.minute, u.second, u.microsecond)):
-                    clause = extract_timespan(
-                        " ".join(t.raw for x, t in enumerate(tokens[i:right_end])
-                                 if (i + x) not in consumed),
-                        lang, anchor=anchor)
+                    with _as_text([t for x, t in enumerate(tokens[i:right_end])
+                                   if (i + x) not in consumed]) as clause_text:
+                        clause = extract_timespan(clause_text, lang, anchor=anchor)
 
                 # R98: a second genuine date-range candidate claiming UNTIL for the same rule ("every day from june to
                 # august from september to october") is ambiguous and nothing prefers either bound, so decline the
