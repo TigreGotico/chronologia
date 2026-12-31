@@ -1,9 +1,8 @@
 # Words right before a word of marker_homograph_month.voc that make it the first
-# name. A month takes "in", "ab", "bis" or "seit" (Duden, "Januar": "im
-# Januar").
-# Prepositions of a person (Duden): "von Jan" (from Jan), "für Jan" (for Jan),
-# "zu Jan" (to the place of Jan), "an Jan" (a message to Jan), "mit Jan" (with
-# Jan), "bei Jan" (at the place of Jan).
+# name.
+# Senses: the entry of each word on https://en.wiktionary.org/wiki/, German.
+# Prepositions: "mit" (with, in the company of), "bei" (with a person: at),
+# "von" (from, of), "für" (for), "zu" (to), "an" (on, by): "mit Jan".
 mit
 bei
 von
@@ -11,12 +10,12 @@ für
 fuer
 zu
 an
-# "And" and "or" join two names: "Anna und Jan". Two months keep the month:
-# "Dez und Jan".
+# Conjunctions: "und" (and), "oder" (or): "Anna und Jan". Two months keep the
+# month: "Dez und Jan".
 und
 oder
-# The article that colloquial German puts before a first name (Duden Grammatik,
-# article with proper names): "der Jan kommt".
+# The article: "the use of a definite article with names is common in colloquial
+# speech" (https://en.wiktionary.org/wiki/der, usage notes): "der Jan kommt".
 der
 den
 dem

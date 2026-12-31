@@ -132,6 +132,22 @@ def test_the_other_date_of_the_sentence_is_read(lang, text, span, rest, hour):
     ("en", "How is May for you?", MAY),
     ("en", "the flat was cold, the May bill was small", MAY),
     ("de", "Umsatz Jan. war gut", JANUARY),
+    ("de", "Umsatz Jan.", JANUARY),
+    ("de", "wetter jan", JANUARY),
+    ("pt", "todos os dias de marco", MARCH),
+    ("pt", "marco inteiro em casa", MARCH),
+    ("pt", "férias de marco", MARCH),
+    ("pt", "previsão para marco", MARCH),
+    ("en", "may the first", MAY),
+    ("en", "May the 5th", MAY),
+    ("en", "happy may the fourth", MAY),
+    ("en", "may bank holiday", MAY),
+    ("en", "may half term", MAY),
+    ("en", "may holidays", MAY),
+    ("en", "may weather", MAY),
+    ("en", "may is my favourite month", MAY),
+    ("en", "May was cold", MAY),
+    ("en", "show my may calendar", MAY),
     ("en", "all may", MAY),
     ("en", "may 2027", MAY),
     ("en", "May 3", (datetime(2027, 5, 3), datetime(2027, 5, 4))),
@@ -155,6 +171,49 @@ def test_the_month_with_a_cue_stays(lang, text, span, hour):
 def test_a_month_beside_a_month_stays(lang, text, first, second, hour):
     assert one(lang, text, hour)[0] == first
     assert every(lang, text, hour) == [first, second]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_first_reading_of_may_and_an_ordinal_is_may(hour):
+    got = one("en", "May the 5th at noon", hour)
+    assert (got[0][0].year, got[0][0].month) == (2027, 5)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text", ["may of 2027", "May of 2027"])
+def test_may_of_a_year_is_may(text, hour):
+    assert one("en", text, hour)[0] == MAY
+    assert every("en", text, hour)[0] == MAY
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,span", [
+    ("ro", "luna mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
+    ("pt", "mês de marco à noite", (datetime(2027, 3, 1, 19), datetime(2027, 3, 2))),
+    ("ro", "vino mai seara", (nov(12, 18), nov(12, 22))),
+])
+def test_the_evening_behind_the_word(lang, text, span, hour):
+    assert one(lang, text, hour)[0] == span
+    assert every(lang, text, hour) == [span]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_may_through_august_is_one_range(hour):
+    assert every("en", "may through august", hour) == [
+        (MAY[0], datetime(2027, 9, 1))]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text", [
+    ("da", "jeg så august. han var glad"),
+    ("da", "spørg august. ja"),
+    ("ro", "stai mai. plec"),
+    ("ro", "nu mai. și gata"),
+    ("uk", "цей вовк лютий. так"),
+])
+def test_a_full_stop_makes_no_month_of_the_other_word(lang, text, hour):
+    assert one(lang, text, hour) is None
+    assert every(lang, text, hour) == []
 
 
 @pytest.mark.parametrize("hour", HOURS)
@@ -183,12 +242,16 @@ def test_the_rule_beside_the_word(lang, text, rule, rest, hour):
     ("nl", "een cadeau voor jan morgen", FRIDAY),
     # the article reads as the day number 1
     ("nl", "geef jan een sleutel", None),
-    # the word is the month at the start of its sentence
-    ("en", "May was cold", MAY),
-    ("de", "spätestens Jan", JANUARY),
+    # "this" is a date cue
+    ("en", "this may take 5 minutes", None),
+    # the capital can be the name
+    ("de", "das ist spätestens Jan", JANUARY),
     ("de", "den ganzen Jan", JANUARY),
-    # a full stop at the end can close the sentence
-    ("de", "Umsatz Jan.", JANUARY),
+    # the word before it can go with the name too
+    ("de", "termin jan", JANUARY),
+    ("nl", "afspraak jan", JANUARY),
+    ("pt", "reunião de marco", MARCH),
+    ("en", "flights to paris may", MAY),
 ])
 def test_known_limits(lang, text, expected):
     got = one(lang, text, 9)

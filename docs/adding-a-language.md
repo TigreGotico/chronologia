@@ -347,7 +347,8 @@ When the other word also stands behind a preposition's place, as Romanian "mai"
 | `marker_month_or.voc` | the word for "or" between two months or two counts: Romanian `sau` in `aprilie sau mai`, Italian `o` in `1500 o 2000 persone`. be, pl, ru and sl have no such file: there an ordinal before a word of a `.voc` file becomes a number, and a title such as `первый или второй том` loses its word |
 | `marker_homograph_month_cue.voc` | words that make it the month when they stand right before it, and are in no other file: Danish `senest` in `senest maj` (May at the latest). With a capital the word stays a name: "det handler omkring Maj" |
 | `marker_homograph_month_capital.voc` | the words of the first file that a capital inside a sentence makes the month: English `may` ("How was May?", "I may go") |
-| `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best), German `mit` in `treffen mit jan` (Jan the person). A word of `marker_homograph_month_cue.voc` in front of the two makes it the month: Portuguese `mês` in `mês de marco` |
+| `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best), German `mit` in `treffen mit jan` (Jan the person). Two words of `marker_homograph_month_cue.voc` in front of it keep the month: Portuguese `mês de` in `mês de marco` |
+| `marker_homograph_month_after.voc` | words that make it the month when they stand right behind it: English `weather` in `may weather`. An article does that only in front of an ordinal: `may the first` |
 
 ### Counting quarters toward the hour ("dos quarts de deu")
 

@@ -1223,6 +1223,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                 and tokens[lo_tok - 1].text in cues):
             # the preposition makes the holiday a date: fr "à noël deux jours avant à midi"
             start_char = tokens[lo_tok - 1].char_start
+        elif tokens[lo_tok].text in engine.spec.homograph_months:
+            # its cue stands in front of it: ro "luna mai seara"
+            start_char = tokens[max(lo_tok - 2, out[-1][0][1] if out else 0)].char_start
         conf = min(confidence_of[id(m)] for m, _ in cluster)
         if ci in joined_spans:
             out.append(((lo_tok, hi_tok), joined_spans[ci], conf))

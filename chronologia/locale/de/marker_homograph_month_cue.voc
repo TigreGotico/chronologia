@@ -1,9 +1,12 @@
 # Words in front of a month of marker_homograph_month.voc that make it the month.
-# "Whole": Duden "ganz": "den ganzen Jan".
+# Senses: the entry of each word on https://en.wiktionary.org/wiki/, German.
+# "ganz" (entire, whole): "den ganzen Jan".
 ganzen
 ganzer
-# "At the latest", "at the earliest", "toward": Duden "spätestens",
-# "frühestens", "gegen".
+# "spätestens" (at the latest), "frühestens" (at the earliest).
 spätestens
 frühestens
-gegen
+# Nouns: "Wetter" (weather), "Umsatz" (sales), "Frist" (deadline): "Umsatz Jan.".
+wetter
+umsatz
+frist

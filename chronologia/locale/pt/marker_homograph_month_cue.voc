@@ -1,12 +1,22 @@
 # Words in front of a month of marker_homograph_month.voc that make it the month.
-# "Whole" (Wiktionary "todo", Portuguese, adjective): "todo marco".
+# Senses: the entry of each word on https://en.wiktionary.org/wiki/, Portuguese.
+# "todo" (whole, entire): "todo marco".
 todo
-# Words that take "de" and a month (Wiktionary, Portuguese: "mês", "partir",
-# "antes", "depois"): "mês de marco", "a partir de marco", "antes de marco",
-# "depois de marco".
-mês
-mes
-meses
-partir
-antes
-depois
+# "mês" (month), "férias" (vacation), "dia" (day), "previsão" (forecast), with
+# the preposition "de" (of) or "para" (for): "mês de marco", "todos os dias de
+# marco".
+mês de
+mes de
+meses de
+férias de
+ferias de
+dias de
+previsão de
+previsão para
+previsao de
+previsao para
+# "a partir de" (from, starting), "depois de" (after), and "antes" (before), an
+# adverb, with "de": "a partir de marco".
+partir de
+depois de
+antes de
