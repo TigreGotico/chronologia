@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from typing import FrozenSet, List, NamedTuple, Sequence
+from typing import FrozenSet, List, NamedTuple, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact
 from chronologia.extract.model import LangSpec, Token
@@ -42,6 +42,14 @@ def words_of(spec: LangSpec) -> Words:
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
         separators=of(*_SEPARATORS) - glue)
+
+
+def touches(one: Tuple[int, int], other: Tuple[int, int], tokens: Sequence[Token],
+            words: Words) -> bool:
+    """Whether only function words stand between two spans, and no punctuation."""
+    (_, end), (start, _) = sorted((one, other))
+    return (all(token.text in words.glue for token in tokens[end:start])
+            and not any(token.break_before for token in tokens[end:start + 1]))
 
 
 def without_short_stops(tokens: Sequence[Token], facts: Sequence[Fact], spec: LangSpec,

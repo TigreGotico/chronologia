@@ -31,6 +31,10 @@ def read(monkeypatch):
     # the worked example of the design: two events, and the exam is the first
     ("en", "exam tomorrow at 9, in the evening we celebrate",
      "2017-06-28 09:00", "exam in the evening we celebrate"),
+    # the ordinal that no match reads is taken with its weekday
+    ("en", "lunch on the second monday in may", "2018-05-14 00:00", "lunch"),
+    ("de", "im Mai am zweiten Montag", "2018-05-14 00:00", ""),
+    ("en", "first monday in summer", "2017-06-01 00:00", "first monday"),
     # an event with a clock comes before one without
     ("en", "I am busy this evening, let's meet tomorrow at 9",
      "2017-06-28 09:00", "I am busy this evening, let's meet"),

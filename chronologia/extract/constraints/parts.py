@@ -31,10 +31,7 @@ def said_hours(spec: LangSpec, word: str) -> SaidHours:
     a noon word ("mittags"), which sets no half of the day.
 
     The days are those of a word that belongs to the DAY: "at 2 friday night" is
-    ``(2, 1)``, Saturday 02:00 (ruling 40).  Where the word belongs to the CLOCK,
-    the caller sets the days to 0, but not for the said hour 12: "friday at 2 at
-    night" is Friday 02:00, and "friday at 12 at night" is the midnight that ends
-    Friday.
+    ``(2, 1)``, Saturday 02:00 (ruling 40); see :meth:`PartOfDay.on_the_date`.
 
     Minutes change nothing: "half past twelve at night" takes the entry of 12.  A
     clock counted back from one ("halb eins abends") is said with the hour 12,
