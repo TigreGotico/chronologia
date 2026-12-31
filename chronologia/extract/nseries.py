@@ -587,6 +587,11 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 or (count_at > 0 and _unit_of(tokens[count_at - 1]) == "hour"))
 
     day_parts = set(spec.meridiems) | set(spec.dayparts)
+    # ru "два часа утра" is a clock and "два часа утром" a length.  A language with one
+    # word for both, as cs "tři hodiny ráno", keeps the length.
+    clock_parts = set(spec.meridiems)
+    if not _words("clock_of") and (not spec.dayparts or clock_parts & set(spec.dayparts)):
+        clock_parts = set()
 
     def _part_of_day_at(k):
         # "huit heures du matin", "tien uur in de ochtend".  A bare article or
@@ -597,10 +602,10 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             k += 3
         words = [t.text for t in tokens[k:k + 3]]
         if words[:1] and words[0] in _words("clock_of"):
-            words = words[1:]
-        elif len(words) == 3 and words[0] in of_words | _words("in") and words[1] in articles:
-            words = words[2:]
-        return bool(words) and words[0] in day_parts
+            return len(words) > 1 and words[1] in day_parts
+        if len(words) == 3 and words[0] in of_words | _words("in") and words[1] in articles:
+            return words[2] in day_parts
+        return bool(words) and words[0] in clock_parts
 
     clock_spans = None
 
