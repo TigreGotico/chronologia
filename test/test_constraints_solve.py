@@ -15,8 +15,9 @@ from hypothesis import strategies as st
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.extract.constraints import values as values_module
 from chronologia.extract.constraints import solve as solve_module
-from chronologia.extract.constraints.values import (NO_SINGLE_DAY, DaySet, Fact,
-                                                   Kind, PartOfDay)
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
+                                                     SAYS_NOTHING, DaySet, Fact,
+                                                     Kind, PartOfDay)
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.model import Match, Resolution
 
@@ -49,7 +50,9 @@ def clock(at, *hours, minute=0, **width):
     return fact(Kind.CLOCK, at, value, times=tuple(time(h, minute) for h in hours))
 
 
-def part(at, start, width, hours, offset=0):
+def part(at, start, width, hours, offset=0, silent=()):
+    """Each hour that ``hours`` leaves out contradicts the part, but for ``silent``."""
+    hours = {said: hours.get(said) for said in range(24) if said not in silent}
     answer = span(datetime(2017, 6, 27 + offset, start), hours=width)
     return fact(Kind.PART, at, answer, part=PartOfDay("part", answer, offset, hours))
 
@@ -120,6 +123,9 @@ def test_a_repeating_day_keeps_the_passed_time_of_today():
     pytest.param([days(0, weekday=FRIDAY), on(1, (2017, 7, 13))], [],
                  id="friday, july 13 when it is a thursday"),
     pytest.param([on(0, (2017, 6, 28)), on(1, (2017, 6, 30))], [], id="tomorrow, friday"),
+    pytest.param([days(0, span(datetime(2017, 6, 19), days=21)), days(1, weekday=MONDAY)],
+                 ["2017-06-19 00:00/2017-06-20 00:00", "2017-06-26 00:00/2017-06-27 00:00",
+                  "2017-07-03 00:00/2017-07-04 00:00"], id="the mondays of three weeks"),
     pytest.param([days(0, span(datetime(2017, 7, 3), days=7)), days(1, weekday=FRIDAY),
                   clock(2, 20)],
                  ["2017-07-07 20:00/2017-07-07 20:01"], id="next week friday at 20:00"),
@@ -209,6 +215,30 @@ def test_minutes_and_the_width_of_a_clock_stay():
         "2017-06-28 20:00/2017-06-28 21:00"]
 
 
+def test_a_noon_word_beside_another_hour_is_unused():
+    # de "ein Uhr mittags": "mittags" sets no half of the day for one
+    one, noon = clock(1, 1, 13), part(2, 12, 2, {12: (12, 0)}, silent=range(1, 12))
+    said = list(solve([on(0, (2017, 6, 28)), one, noon], TUESDAY))
+    assert read(said) == ["2017-06-28 01:00/2017-06-28 01:01",
+                          "2017-06-28 13:00/2017-06-28 13:01"]
+    assert all(s.unused == ((noon, SAYS_NOTHING),) for s in said)
+    twelve = solve([on(0, (2017, 6, 28)), clock(1, 12, 0), noon], TUESDAY)
+    assert read(twelve) == ["2017-06-28 12:00/2017-06-28 12:01"]
+
+
+def test_a_night_that_belongs_to_the_clock_keeps_the_named_day():
+    # ruling 40: "at 2 friday night", "friday at 2 at night" and "... at 12 at night"
+    friday = on(0, (2017, 6, 30))
+    night = part(2, *NIGHT_OF_DAY)
+    own = fact(Kind.PART, 2, night.resolution.value, part=night.part.on_the_date())
+    assert read(solve([friday, clock(1, 2, 14), night], TUESDAY)) == [
+        "2017-07-01 02:00/2017-07-01 02:01"]
+    assert read(solve([friday, clock(1, 2, 14), own], TUESDAY)) == [
+        "2017-06-30 02:00/2017-06-30 02:01"]
+    assert read(solve([friday, clock(1, 12, 0), own], TUESDAY)) == [
+        "2017-07-01 00:00/2017-07-01 00:01"]
+
+
 def test_no_fact_has_no_solution():
     assert list(solve([], TUESDAY)) == []
 
@@ -236,7 +266,8 @@ def groups(draw, repeat=True):
     made = [lambda at: days(at, *draw(DAY_FACTS)),
             lambda at: clock(at, *draw(CLOCKS)),
             lambda at: part(at, draw(st.integers(0, 23)), draw(st.integers(1, 9)),
-                            draw(HOURS), draw(st.integers(0, 1)))]
+                            draw(HOURS), draw(st.integers(0, 1)),
+                            silent=draw(st.sets(st.integers(0, 23), max_size=6)))]
     if repeat:
         made.append(lambda at: days(at, **draw(REPEATING)))
     return [draw(st.sampled_from(made))(at) for at in range(draw(st.integers(1, 4)))]
@@ -274,7 +305,7 @@ def test_each_fact_is_used_or_unused(group, anchor):
         given_facts = Counter(f.match.span for f in group)
         assert given_facts == Counter(
             f.match.span for f in (*solution.used, *(f for f, _ in solution.unused)))
-        assert {reason for _, reason in solution.unused} <= {NO_SINGLE_DAY}
+        assert {reason for _, reason in solution.unused} <= {NO_SINGLE_DAY, SAYS_NOTHING}
 
 
 @settings(deadline=None)
