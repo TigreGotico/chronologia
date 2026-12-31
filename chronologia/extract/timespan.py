@@ -7480,8 +7480,14 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
         return False
     stops = (_separators(spec, joins) | spec.contrast_words
              | spec.subordinators)
-    return not any(t.text in stops or i and t.break_before
-                   for i, t in enumerate(tokens[day_end:start]))
+    between = tokens[day_end:start]
+    if any(t.break_before for t in between[1:]):
+        return False
+    # da "om" is "if", and "in" directly before a part of the day: "om aftenen"
+    if tokens[start].text in spec.dayparts \
+            and between[-1].text in spec.connectors.get("in", ()):
+        between = between[:-1]
+    return stops.isdisjoint(t.text for t in between)
 
 
 def _day_in_span(day, span):
