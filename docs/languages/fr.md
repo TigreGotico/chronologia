@@ -42,7 +42,7 @@ A weekday reads only when it falls on or after the anchor's weekday in the week.
 
 **The relative determiners** follow the noun in French. For that reason the locale sets `marker_position: post`, as in `la semaine prochaine` and `lundi dernier`. The locale overrides `rel_period` to accept a leading article, so the definite article on the noun does not block the read.
 
-**The clock** carries `heures` as the hour word, `et` and `moins` as the two directions, `quart` and `demi`/`demie` as the fractions, `du matin` and `du soir` as the meridiem phrases, and `midi` and `minuit` as points. The vocabulary cites the half word to TLFi and Larousse under *moitié*. The same file supplies the period sense ("l'une des deux parties égales"). `la première moitié de 2020` reads as the first half-year.
+**The clock** carries `heures` as the hour word, `et` and `moins` as the two directions, `quart` and `demi`/`demie` as the fractions, `du matin`, `du soir`, `a. m.` and `p. m.` as the meridiem phrases, and `midi` and `minuit` as points. The vocabulary cites the half word to TLFi and Larousse under *moitié*. The same file supplies the period sense ("l'une des deux parties égales"). `la première moitié de 2020` reads as the first half-year.
 
 **Day parts** take their boundaries from the Unicode CLDR 47 day-period chart for `fr`, transcribed in `chronologia/dayparts.py`. The vocabulary cites the Trésor de la langue française informatisé at CNRTL for the surfaces. There are four bands and they are not the English four. The `nuit` is the small hours `[00:00, 04:00)`: it is the beginning of the day named, not an English-shaped night that starts the previous evening.
 
