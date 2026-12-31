@@ -309,3 +309,9 @@ def test_the_other_readers():
     rule = extract_recurrence("every friday until friday the 13th", "en", NOW)
     assert rule.recurrence.until.day == 13
     assert rule.remainder == ""
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2556")
+def test_the_month_of_the_end_belongs_to_both_days():
+    found = extract_timespan("from friday the 3rd to sunday the 5th of july", "en", NOW)
+    assert found.span.start_datetime == datetime(2026, 7, 3)
