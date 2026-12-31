@@ -7,8 +7,7 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.values import Fact, Kind, Solution
-from chronologia.extract.model import LangSpec
-from chronologia.extract.timespan import _is_today
+from chronologia.extract.model import LangSpec, Match
 
 #: factor of a reading that has ended, where no word names the past
 ENDED = 0.1
@@ -45,14 +44,18 @@ class _Event:
         days = [fact for fact in group if fact.kind is Kind.DAY]
         self.now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         self.midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
+        spans = next((fact.days.spans for fact in days if fact.days.spans), ())
+        #: a repeating day in a period: "friday this month"
+        in_period = any(not fact.days.spans for fact in days) and any(
+            span.end - span.start > timedelta(days=1) for span in spans)
         #: the days that the words fix; none for a repeating day
-        self.fixed = next((fact.days.spans for fact in days if fact.days.spans), ())
+        self.fixed = () if in_period else spans
         self.is_today = any(_is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
-        self.names_date = any(fact.days.day is not None for fact in days)
+        self.names_date = in_period or any(fact.days.day is not None for fact in days)
         #: "yesterday", "last friday", "5 may 1990"
-        self.names_past = bool(self.fixed) and all(
-            _wall(span.end) <= self.midnight for span in self.fixed)
+        self.names_past = bool(spans) and all(
+            _wall(span.end) <= self.midnight for span in spans)
 
     def nearest(self, solutions: Iterable[Solution]) -> List[Solution]:
         """The solutions up to the first one that repeats a time still ahead."""
@@ -69,10 +72,9 @@ class _Event:
         return near
 
     def has_passed(self, solution: Solution) -> bool:
-        """A clock is an instant and passes at its start (rulings C and 37); a day
-        or a part of the day that holds the anchor is the current one (rulings 1
-        and 6)."""
-        if _clock(solution):
+        """A lone clock passes at its start (rulings C and 37).  Any other span that
+        holds the anchor is the current one (rulings 1 and 6)."""
+        if _clock(solution) and not self.names_day:
             return _wall(solution.span.start) < self.now
         return _wall(solution.span.end) <= self.now
 
@@ -142,6 +144,16 @@ class _Event:
                  for other in ahead[:2]]
         other = waits[1] if solution is ahead[0] else waits[0]
         return max(other / sum(waits), LEAST)
+
+
+def _is_today(match: Match, spec: LangSpec) -> bool:
+    """Whether the words are "today" or "this day"."""
+    slots = match.slots
+    if match.construction == "rel_period":
+        return (spec.units.get(slots["UNIT"].text) == "day"
+                and spec.rel_markers[slots["REL_MARKER"].text] == 0)
+    return ("DAY_WORD" in slots
+            and spec.named_days.get(slots["DAY_WORD"].text) == 0)
 
 
 def _is_forbidden(solution: Solution) -> bool:

@@ -4,22 +4,26 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import time
 from enum import Enum
+from itertools import chain, islice, takewhile
 from typing import Iterator, Mapping, Optional, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, _days_in_month, civil_add
 from chronologia.extract.model import Match, Resolution
 
-#: how far ahead a repeating day is looked for: the longest wait for a day of a
-#: month to come back to its weekday (ruling 1)
+#: how far ahead a repeating day is looked for.  A day of a month comes back to its
+#: weekday within 11 years (ruling 1), but for 29 February and across a century
+#: with no leap day it can wait longer, and then there is none.
 YEARS_AHEAD = 11
 
-#: reason of an unused clock or part of the day: the days of the group are a
-#: period, so there is no one day to put it on
+#: reason of an unused clock or part of the day: the days of the group are a period
 NO_SINGLE_DAY = "no_single_day"
 
-#: reason of an unused part of the day: a noon word ("mittags") beside an hour
-#: that it says nothing about
+#: reason of an unused noon word ("mittags") beside another hour than twelve
 SAYS_NOTHING = "says_nothing_about_the_hour"
+
+
+def _month(date) -> int:
+    return date.year * 12 + date.month - 1
 
 
 class Kind(Enum):
@@ -44,49 +48,54 @@ class DaySet:
     day: Optional[int] = None
 
     def candidates(self, anchor) -> Iterator[DateSpan]:
-        """The spans in time order.  A repeating day starts with its last
-        occurrence that is not after ``anchor`` and ends 11 years after it."""
-        if self.spans:
-            yield from sorted(self.spans, key=lambda span: span.start)
-            return
-        month = anchor.year * 12 + anchor.month - 1
-        today = month, anchor.day
-        last = month + YEARS_AHEAD * 12, anchor.day
-        for back in range(month, month - YEARS_AHEAD * 12 - 1, -1):
-            begun = [day for day in self._days(back) if (back, day) <= today]
-            if begun:
-                yield self._span(back, begun[-1], anchor.tzinfo)
-                break
-        for ahead in range(month, last[0] + 1):
-            for day in self._days(ahead):
-                if today < (ahead, day) <= last:
-                    yield self._span(ahead, day, anchor.tzinfo)
+        """The occurrences of a repeating day in time order, from the last one that
+        is not after ``anchor`` to 11 years after it."""
+        month, reach = _month(anchor), YEARS_AHEAD * 12
+        passed, ahead = self._around(anchor, month - reach, month + reach)
+        last = civil_add(AstroDate(anchor.year, anchor.month, anchor.day), years=YEARS_AHEAD)
+        yield from islice(passed, 1)
+        yield from takewhile(lambda day: day.start <= last, ahead)
+
+    def within(self, span: DateSpan, anchor) -> Iterator[DateSpan]:
+        """The parts of a repeating day that lie in ``span``: the last one not after
+        ``anchor``, the later ones, then the earlier ones back in time."""
+        passed, ahead = self._around(anchor, _month(span.start), _month(span.end))
+        for day in chain(islice(passed, 1), ahead, passed):
+            shared = day.intersect(span)
+            if shared is not None:
+                yield shared
+
+    def _around(self, anchor, first: int,
+                end: int) -> Tuple[Iterator[DateSpan], Iterator[DateSpan]]:
+        """The occurrences from the month ``first`` to the month ``end``, counted from
+        year 0: those up to ``anchor`` back in time, and the later ones."""
+        now, today = _month(anchor), anchor.day
+        return ((self._span(at, day) for at in range(min(now, end), first - 1, -1)
+                 for day in reversed(self._days(at)) if (at, day) <= (now, today)),
+                (self._span(at, day) for at in range(max(now, first), end + 1)
+                 for day in self._days(at) if (at, day) > (now, today)))
 
     def _is_month(self) -> bool:
         return self.month is not None and self.weekday is None and self.day is None
 
     def _days(self, month: int) -> range:
-        """The first day of each occurrence in ``month``, counted from year 0."""
+        """The first day of each occurrence in ``month``."""
         year, index = divmod(month, 12)
         if self.month not in (None, index + 1):
             return range(0)
         if self._is_month():
             return range(1, 2)
-        length = _days_in_month(year, index + 1)
-        first, step = 1, 1
+        days = range(1, _days_in_month(year, index + 1) + 1)
         if self.weekday is not None:
-            first += (self.weekday - AstroDate(year, index + 1, 1).weekday()) % 7
-            step = 7
-        days = range(first, length + 1, step)
+            days = days[(self.weekday - AstroDate(year, index + 1, 1).weekday()) % 7::7]
         if self.day is None:
             return days
         return range(self.day, self.day + 1) if self.day in days else range(0)
 
-    def _span(self, month: int, day: int, zone) -> DateSpan:
+    def _span(self, month: int, day: int) -> DateSpan:
         year, index = divmod(month, 12)
-        start = AstroDate(year, index + 1, day, tzinfo=zone)
-        width = {"months": 1} if self._is_month() else {"days": 1}
-        return DateSpan(start, civil_add(start, **width))
+        start = AstroDate(year, index + 1, day)
+        return DateSpan(start, civil_add(start, **{"months" if self._is_month() else "days": 1}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,27 +110,33 @@ class PartOfDay:
     #: day; ``None`` where the hour contradicts the word, and no entry where the
     #: word says nothing about it
     hours: Mapping[int, Optional[Tuple[int, int]]]
+    #: twelve as a word of the clock, where that differs: "friday morning at 12" is
+    #: noon, and "friday at 12 in the morning" is midnight
+    clock_twelve: Optional[Tuple[int, int]] = None
 
     def on_the_date(self) -> PartOfDay:
         """The same word where it belongs to the clock ("friday at 2 at night") or to
         a calendar date: its small hours are on the named day, and twelve alone
         ends it (ruling 40)."""
-        return replace(self, offset=0, hours={
-            said: read and (read[0], read[1] if said == 12 else 0)
-            for said, read in self.hours.items()})
+        hours = {said: read and (read[0], read[1] if said == 12 else 0)
+                 for said, read in self.hours.items()}
+        if self.clock_twelve is not None:
+            hours[12] = self.clock_twelve
+        return replace(self, offset=0, hours=hours)
 
 
 @dataclass(frozen=True, slots=True)
 class Fact:
-    """One match as a constraint; ``kind`` tells which of the later
-    fields it fills."""
+    """One match as a constraint; ``kind`` tells which of the later fields it fills."""
     kind: Kind
     match: Match
     resolution: Resolution
     days: Optional[DaySet] = None
-    #: the readings of a clock, the hour as said first: "8" is 08:00 and 20:00
+    #: the readings of a clock, the hour as said first: "8" is 08:00 and 20:00.  The
+    #: first one is the key of :attr:`PartOfDay.hours`, so on the dial it is 1 to 12:
+    #: "quarter to one" is 12:45, not 00:45
     times: Tuple[time, ...] = ()
-    #: whether the clock keeps the hour as said when no part of the day is beside it
+    #: whether the clock keeps the hour as said with no part of the day beside it
     as_written: bool = False
     part: Optional[PartOfDay] = None
 

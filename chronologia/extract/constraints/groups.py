@@ -190,11 +190,6 @@ def _has(event: Event, kind: Kind) -> bool:
 def _shares_time(event: Event) -> bool:
     """Whether one time obeys every fact.  The day from which the repeating days
     are counted does not matter, so it is that of the first fact."""
-    repeating = [(fact.days.weekday, fact.days.month, fact.days.day)
-                 for fact in event if fact.kind is Kind.DAY and not fact.days.spans]
-    # a friday is no monday: solve() would look for one in each week of 11 years
-    if any(len(set(said) - {None}) > 1 for said in zip(*repeating)):
-        return False
     return next(solve(event, event[0].resolution.value.start), None) is not None
 
 

@@ -192,10 +192,19 @@ def test_ruling_26_noon_that_has_passed_reads_as_written():
     assert readings(TUESDAY.replace(hour=15), TODAY, at(12))[0] == "2017-06-27 12:00"
 
 
-def test_a_clock_passes_at_its_start():
+def test_a_lone_clock_passes_at_its_start():
     # rulings C and 37: an instant before the anchor has passed
     assert readings(TUESDAY.replace(hour=8, minute=0, second=30), at(8))[0] == (
         "2017-06-27 20:00")
+
+
+def test_a_clock_of_a_named_day_passes_at_its_end():
+    # open: ruling C moves it on a week, and rulings 1 and 6 keep the minute that
+    # holds the anchor; the reader keeps it
+    said = TUESDAY.replace(second=30)
+    assert readings(said, each(weekday=TUE), at(13, 4))[0] == "2017-06-27 13:04"
+    assert readings(said.replace(minute=5), each(weekday=TUE), at(13, 4))[0] == (
+        "2017-07-04 13:04")
 
 
 @pytest.mark.parametrize("hour, expected", [
@@ -258,6 +267,20 @@ def test_ruling_40_half_past_twelve_at_night_is_in_the_night_that_runs(anchor, e
 ])
 def test_the_worked_examples(group, expected):
     assert readings(TUESDAY, *group)[:len(expected)] == expected
+
+
+def test_a_weekday_in_a_period_is_the_next_one():
+    # ruling C: "friday this month", with the fridays 2, 9, 16, 23 and 30 June
+    june = on(span(datetime(2017, 6, 1), days=30))
+    friday = each(weekday=FRI)
+    assert readings(TUESDAY, june, friday)[0] == "2017-06-30 00:00"
+    assert readings(datetime(2017, 6, 14, 9), june, friday)[0] == "2017-06-16 00:00"
+    # "friday last week at 9": the day that the period leaves, and the hour as said
+    week = on(span(datetime(2017, 6, 19), days=7))
+    assert ranked(TUESDAY, week, friday, at(9))[0] == ("2017-06-23 09:00", 1.0)
+    # "friday this week at 9" said on that friday: ruling 16
+    week = on(span(datetime(2017, 6, 26), days=7))
+    assert readings(FRIDAY, week, friday, at(9))[0] == "2017-06-30 09:00"
 
 
 def test_a_period_with_an_unused_clock_is_the_reading():
