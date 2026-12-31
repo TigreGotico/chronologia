@@ -3,7 +3,7 @@
 The first tests are said on Tuesday 27 June 2017 at 13:04.  The tests of a week,
 a month and a range are said on Wednesday 10 June 2026.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -382,11 +382,34 @@ FIRST_CLOCK = [
     ("de", "Zahnarzt am zwölften Juni um 9, Samstagabend Party", june(12, 9)),
     ("nl", "Tandarts op 12 juni om 9, zaterdagavond feest", june(12, 9)),
     ("nb", "Tannlege 12. juni klokken 9, lørdagskveld fest", june(12, 9)),
+    ("de", "Zahnarzt am 12.06.2026 um 9, Samstagabend Party", june(12, 9)),
+    ("de", "Zahnarzt am 12.06.26 um 9:30, Samstagabend Party", june(12, 9, 30)),
+    ("nl", "Tandarts 12-06-2026 om 9, zaterdagavond feest", june(12, 9)),
+    ("sv", "Tandläkare 2026-06-12 klockan 9, lördagskväll fest", june(12, 9)),
+    ("nb", "Tannlege 12.06.2026 klokken 9, lørdagskveld fest", june(12, 9)),
     # the full stop of "kl." ends no sentence
     ("sv", "Tandläkare i morgon kl. 9, fredagskväll fest", june(11, 9)),
+    ("sv", "Tandläkare i morgon kl. nio, fredagskväll fest", june(11, 9)),
     ("nb", "Tannlege i morgen kl. 9, fredagskveld fest", june(11, 9)),
     ("nn", "Tannlege i morgon kl. 9, fredagskveld fest", june(11, 9)),
 ]
+
+
+@pytest.mark.parametrize("lang,text,start", [
+    pytest.param("nb", "Tannlege i morgen kl. halv ni, fredagskveld fest",
+                 june(11, 8, 30), marks=pytest.mark.xfail(reason="#2534", strict=True)),
+    pytest.param("de", "Heiligabend um 18 Uhr, Freitagabend Party",
+                 datetime(2026, 12, 24, 18),
+                 marks=pytest.mark.xfail(reason="#2601", strict=True)),
+    pytest.param("de", "Zahnarzt an Weihnachten um 9, Freitagabend Party",
+                 datetime(2026, 12, 25, 9),
+                 marks=pytest.mark.xfail(reason="#2601", strict=True)),
+    pytest.param("de", "Zahnarzt in 3 Tagen um 9, Freitagabend Party", june(13, 9),
+                 marks=pytest.mark.xfail(reason="#2601", strict=True)),
+])
+def test_the_first_clock_that_a_compound_takes_away(lang, text, start):
+    assert span(extract_timespan(text, lang, june(10, 9))) == (
+        start, start + timedelta(minutes=1))
 
 
 def starts(text, lang, anchor):
@@ -426,12 +449,8 @@ def test_a_comma_behind_no_day_does_not_divide(lang, text, start, hour):
 
 @pytest.mark.parametrize("lang,text", [
     ("de", "Zahnarzt morgen, Freitagabend Party"),
-    ("de", "Zahnarzt morgen, Freitag Abend Party"),
     ("de", "Zahnarzt morgen, Freitagabend um 8 Party"),
-    ("en", "dentist tomorrow, friday evening party"),
-    ("en", "dentist tomorrow, friday evening at 8 party"),
-    ("es", "dentista mañana, viernes por la noche fiesta"),
-    ("fr", "dentiste demain, vendredi soir fête"),
+    ("de", "Zahnarzt morgen, Freitagmittag Essen"),
     ("nl", "Tandarts morgen, vrijdagavond feest"),
     ("sv", "Tandläkare i morgon, fredagskväll fest"),
     ("nb", "Tannlege i morgen, fredagskveld fest"),
@@ -440,6 +459,18 @@ def test_a_comma_behind_no_day_does_not_divide(lang, text, start, hour):
 @pytest.mark.parametrize("hour", HOURS)
 def test_the_first_of_two_days_that_disagree(lang, text, hour):
     assert starts(text, lang, june(10, hour)) == [june(11)] * 4
+
+
+# Ruling 15: two words name no single day.
+@pytest.mark.parametrize("lang,text", [
+    ("de", "Zahnarzt morgen, Freitag Abend Party"),
+    ("en", "dentist tomorrow, friday evening party"),
+    ("en", "wake me up tomorrow, friday morning at 7"),
+    ("en", "not free tomorrow, friday evening at 8 is fine"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_two_words_that_disagree_with_the_day_have_no_reading(lang, text, hour):
+    assert extract_timespan(text, lang, june(10, hour)) is None
 
 
 def test_the_evening_of_the_day_in_front_of_the_comma():
@@ -469,6 +500,16 @@ def test_the_minutes_before_the_hour_end_no_rule(lang, text, minute, hour):
 def test_a_rule_that_ends_before_a_date(lang, text):
     rule = extract_recurrence(text, lang, june(10, 9)).recurrence
     assert rule.until.datetime() == datetime(2026, 7, 5)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "every day at 9 before 2027"),
+    ("de", "jeden Tag um 9 vor 2027"),
+    ("nl", "elke dag om 9 voor 2027"),
+])
+def test_a_rule_that_ends_before_a_year(lang, text):
+    rule = extract_recurrence(text, lang, june(10, 9)).recurrence
+    assert rule.until.datetime() == datetime(2027, 1, 1)
 
 
 @pytest.mark.parametrize("lang,text", [

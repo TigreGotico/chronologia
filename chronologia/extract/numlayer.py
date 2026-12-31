@@ -33,6 +33,7 @@ from ovos_spec_tools import expand, read_resource_file
 from chronologia.langtag import resolve_tag
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex, run_extent
+from chronologia.extract.tokenizer import _ISO, _NUMDATE_ANY
 
 #: chronologia locale -> numtag language.  chronologia's ``pt`` locale is
 #: European Portuguese and its ``fr`` locale the French of France.  A region
@@ -76,6 +77,7 @@ def mentions(text: str, lang: str) -> Tuple[NumberMention, ...]:
     return tuple(m for m in found if m.form in (Form.WORDS, Form.MIXED))
 
 
+_DATE_IN_DIGITS = re.compile(f"{_ISO}|{_NUMDATE_ANY}")
 #: The punctuation that ends a clause.  A cue before it is no cue for a
 #: number after it: "esperei até. Dois mil turistas chegaram ontem".
 _CLAUSE_BREAK = re.compile(r"[.,;:!?]")
@@ -1361,7 +1363,8 @@ def _read_as(t: Token, reading: str) -> List[Token]:
 def split_compounds(tokens: Tuple[Token, ...],
                     heads: Tuple[Tuple[str, str, Mapping[str, str]], ...],
                     days: FrozenSet[str] = frozenset(),
-                    months: FrozenSet[str] = frozenset(), lang: str = "en"
+                    months: FrozenSet[str] = frozenset(),
+                    clock_leads: FrozenSet[str] = frozenset(), lang: str = "en"
                     ) -> Tuple[Token, ...]:
     """Split a word that is a head and a tail into two tokens.
 
@@ -1373,15 +1376,15 @@ def split_compounds(tokens: Tuple[Token, ...],
 
     The head keeps the sentence end in front of it.  It keeps a comma only
     behind a day of the same sentence: "morgen um 9, Freitagabend Party" is two
-    days, and "nächste Woche, Freitagabend" is one.  A day is a word of ``days``
-    or a number and a word of ``months``.
+    days, and "nächste Woche, Freitagabend" is one.  A day is a word of ``days``,
+    a number and a word of ``months``, or a date in digits.
     """
     stems = tuple(stem for stem, _, _ in heads)
     out = []
     changed = behind_day = False
     for t, after in zip_longest(tokens, tokens[1:]):
         # the full stop of "kl. 9" ends no sentence
-        if t.sentence_break_before and not t.is_number:
+        if t.sentence_break_before and not (out and out[-1].text in clock_leads):
             behind_day = False
         if (t.trailing_hyphen and after and after.char_start == t.char_end + 1
                 and after.text[0].isalpha() and not after.text.startswith(stems)):
@@ -1405,7 +1408,8 @@ def split_compounds(tokens: Tuple[Token, ...],
                 behind_day = behind_day or canonical in days
                 break
         else:
-            behind_day = (behind_day or t.text in days or t.text in months
+            behind_day = (behind_day or t.text in days
+                          or _DATE_IN_DIGITS.fullmatch(t.text) or t.text in months
                           and bool(out) and (out[-1].is_number
                                              or bool(mentions(out[-1].text, lang))))
             out.append(t)
@@ -1553,7 +1557,8 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
                      locale_words(lang, "weekday_", "named_day_")
                      - locale_words(lang, "weekday_abbr_"))
     months = locale_words(lang, "month_")
+    clock_leads = locale_words(lang, "marker_at.")
     if not heads and not after_day:
         return run, None
     return run, lambda tokens: words_after_day(
-        split_compounds(tokens, heads, days, months, lang), after_day)
+        split_compounds(tokens, heads, days, months, clock_leads, lang), after_day)
