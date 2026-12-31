@@ -398,6 +398,10 @@ FIRST_CLOCK = [
 @pytest.mark.parametrize("lang,text,start", [
     pytest.param("nb", "Tannlege i morgen kl. halv ni, fredagskveld fest",
                  june(11, 8, 30), marks=pytest.mark.xfail(reason="#2534", strict=True)),
+    pytest.param("sv", "Tandläkare i morgon kl. halv nio, fredagskväll fest",
+                 june(11, 8, 30), marks=pytest.mark.xfail(reason="#2534", strict=True)),
+    pytest.param("de", "Zahnarzt morgen ca. 9 Uhr, Freitagabend Party",
+                 june(11, 9), marks=pytest.mark.xfail(reason="#2534", strict=True)),
     pytest.param("de", "Heiligabend um 18 Uhr, Freitagabend Party",
                  datetime(2026, 12, 24, 18),
                  marks=pytest.mark.xfail(reason="#2601", strict=True)),
