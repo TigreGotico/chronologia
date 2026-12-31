@@ -86,6 +86,8 @@ assert extract_recurrence("the 10th of every month", "en")[0].to_string() == (
     "FREQ=MONTHLY;BYMONTHDAY=10")
 ```
 
+A number with "of the month" behind "every" is that day of each month: "every 24th of the month", French "tous les 24 du mois", Italian "ogni 24 del mese", German "jeden 24. des Monats". A number above 31 gives no rule there. A number before the unit is a step: "tous les 2 mois" is `INTERVAL=2`.
+
 **A clock pin** ("at 9", "at 9:30", "at noon") folds onto the rule as `BYHOUR` (and `BYMINUTE`), the one civil time-of-day a recurring rule *does* carry:
 
 ```python

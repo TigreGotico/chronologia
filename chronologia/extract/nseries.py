@@ -4528,6 +4528,9 @@ def _recur_every(ctx):
         # order before the target noun ("every other week", "toutes les deux
         # semaines", "cada dos semanas").
         while j < n:
+            # fr "du", it "del" and de "des" are "of the" too: "tous les 24 du mois"
+            if num_val is not None and _of_month_tail(ctx, j) > j:
+                break
             if t[j].text in ctx.articles:
                 saw_article, j = True, j + 1
             elif t[j].text in ctx.other:
