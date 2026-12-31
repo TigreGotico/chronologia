@@ -87,3 +87,67 @@ def test_an_afternoon_with_no_clock_and_a_count():
     start, end, rest = _read("koop in de middag vier broden", 9)
     assert (start, end) == (datetime(2026, 6, 1, 12), datetime(2026, 6, 1, 18))
     assert rest == "koop vier broden"
+
+
+@pytest.mark.parametrize("hour,day,clock", [(9, 1, 19), (14, 1, 19), (22, 2, 7)])
+@pytest.mark.parametrize("greeting", ["goede namiddag", "goede middag"])
+def test_a_greeting_is_no_part_of_the_day(greeting, hour, day, clock):
+    start = datetime(2026, 6, day, clock)
+    assert _read(f"{greeting}, zet een wekker voor 7 uur", hour) == (
+        start, start + MINUTE, f"{greeting}, zet een wekker voor")
+
+
+@pytest.mark.parametrize("text", ["goede namiddag", "goede middag allemaal"])
+def test_a_greeting_alone_is_no_date(text):
+    assert extract_timespan(text, "nl", datetime(2026, 6, 1, 9)) is None
+
+
+@pytest.mark.parametrize("text", [
+    "kamer 3 15 's middags schoonmaken", "zet de tv op kanaal 5 20 's avonds",
+])
+def test_two_numbers_with_no_om_are_no_clock(text):
+    assert extract_timespan(text, "nl", datetime(2026, 6, 1, 9)) is None
+
+
+@pytest.mark.parametrize("text,rest", [("bel 3 15 vanavond", "bel 3 15"),
+                                       ("bel 3 15 in de avond", "bel 3 15")])
+def test_two_numbers_with_no_om_leave_the_part_of_the_day(text, rest):
+    assert _read(text, 9) == (datetime(2026, 6, 1, 18), datetime(2026, 6, 2), rest)
+
+
+def _open(number, *values):
+    return pytest.param(*values, marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason=f"https://github.com/TigreGotico/chronologia/issues/{number}"))
+
+
+@pytest.mark.parametrize("text,start,end", [
+    _open(2611, "bel mij over twee uur in de middag",
+          datetime(2026, 6, 1, 11), datetime(2026, 6, 1, 12)),
+    _open(2611, "over drie uur in de avond",
+          datetime(2026, 6, 1, 12), datetime(2026, 6, 1, 13)),
+    _open(2610, "morgen in de middag of in de avond",
+          datetime(2026, 6, 2, 12), datetime(2026, 6, 2, 18)),
+    _open(2610, "morgen in de middag en avond",
+          datetime(2026, 6, 2, 12), datetime(2026, 6, 2, 18)),
+    _open(2612, "om 11 uur in de middag",
+          datetime(2026, 6, 1, 11), datetime(2026, 6, 1, 11, 1)),
+    _open(1445, "aankomende zaterdag van twee tot vier uur in de middag",
+          datetime(2026, 6, 6, 14), datetime(2026, 6, 6, 16, 1)),
+    _open(1445, "wat is er gisteren gebeurd van drie tot vier uur in de middag",
+          datetime(2026, 5, 31, 15), datetime(2026, 5, 31, 16, 1)),
+    _open(1960, "elke woensdag in maart om twaalf uur in de middag",
+          datetime(2027, 3, 3, 12), datetime(2027, 3, 3, 12, 1)),
+    _open(2511, "wat is er op de veertiende in de middag",
+          datetime(2026, 6, 14, 12), datetime(2026, 6, 14, 18)),
+])
+def test_readings_with_an_open_issue(text, start, end):
+    assert _read(text, 9)[:2] == (start, end)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2613")
+def test_a_length_before_an_event_keeps_the_day():
+    start, _, _ = _read("herinner me morgen dertig minuten voor mijn meeting "
+                        "om drie uur in de middag", 9)
+    assert start.date() == datetime(2026, 6, 2).date()
