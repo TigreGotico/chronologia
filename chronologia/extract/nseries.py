@@ -1621,6 +1621,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         stop = first_held
         while stop < len(out) and out[stop][0][0] < end:
             stop += 1
+        if (begin == at and stop < len(out) and out[stop][0][0] == end
+                and not _is_sub_day(out[stop][1])):
+            continue        # "from 8:30 to 10 | tomorrow, on friday a call"
         held = out[first_held:stop]
         if not held or held[-1][0][1] > end:
             continue
