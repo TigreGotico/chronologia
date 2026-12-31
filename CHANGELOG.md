@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.39a1](https://github.com/TigreGotico/chronologia/tree/0.94.39a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.38a1...0.94.39a1)
+
+**Merged pull requests:**
+
+- fix: "Jan", "Marco" and "may" are a month only beside a date word [\#2616](https://github.com/TigreGotico/chronologia/pull/2616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.38a1](https://github.com/TigreGotico/chronologia/tree/0.94.38a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.37a1...0.94.38a1)
@@ -627,10 +635,6 @@
 ## [0.84.51a1](https://github.com/TigreGotico/chronologia/tree/0.84.51a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.50a1...0.84.51a1)
-
-**Merged pull requests:**
-
-- fix\(ru, uk, be\): read "с 9 утра до 6 вечера" as a clock range [\#2254](https://github.com/TigreGotico/chronologia/pull/2254) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.50a1](https://github.com/TigreGotico/chronologia/tree/0.84.50a1) (2026-12-28)
 
