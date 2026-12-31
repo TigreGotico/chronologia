@@ -6861,21 +6861,20 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             spec.connectors.get(key, ())
             for key in ("and", "at", "article", "from", "to", "until")))
 
-        def _is_apart(a, b):
-            lo, hi = sorted((a.span, b.span))
-            between = tokens[lo[1]:hi[0]]
+        first, *later = sorted(clocks, key=lambda c: c[0].span)
+
+        def _is_apart(clock):
+            between = tokens[first[0].span[1]:clock[0].span[0]]
             return (not _changes_clock(between, spec)
                     and any(t.text not in idle and not t.is_number
                             for t in between)
                     # "at 9 the dentist | and at 11", not "at 9 and at 11"
                     and any(t.break_before
                             or t.text in spec.connectors.get("and", ())
-                            for t in (*between, tokens[hi[0]])))
+                            for t in (*between, tokens[clock[0].span[0]])))
 
-        day = eff_dates[0][0]
-        first, *later = sorted(clocks, key=lambda c: c[0].span)
-        if (_adjacent(day, first[0]) and not _is_apart(day, first[0])
-                and all(_is_apart(first[0], c[0]) for c in later)):
+        if (_adjacent(eff_dates[0][0], first[0])
+                and all(_is_apart(clock) for clock in later)):
             clocks = [first]
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
