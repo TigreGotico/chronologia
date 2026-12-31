@@ -6,3 +6,5 @@
 # The avond runs to midnight; the nacht takes over after it.
 avond
 vanavond
+# The whole phrase, so that a clock in front takes it: "acht uur in de avond".
+in de avond

@@ -151,8 +151,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Events, zones, business days and the API**
 
-- A clock preposition, a count of hours or a date word leaves the part of the day in the event summary. Example (reader `extract_timespan`, lang `nl`, anchor 2026-01-30 10:00): `om twee uur in de middag morgen` gives 2026-01-30 14:00 to 2026-01-30 14:01 and `in de middag morgen` left over. [#1060](https://github.com/TigreGotico/chronologia/issues/1060)
-
 - The event summary keeps the article and the day word before a day number. Example (reader `extract_event`, lang `nl`, anchor 2025-06-18 10:30): `vergadering op de dag 5 december` gives start 2025-12-05 00:00, length none, summary `vergadering op de dag`. [#1218](https://github.com/TigreGotico/chronologia/issues/1218)
 
 - A bare clock with a zone skips the 12-hour rule. Example (reader `extract_timespan`, lang `nl`, anchor 2017-06-27 13:04): `voor 9:30 utc` gives 2017-06-27 13:04 to 2017-06-28 09:31. [#1254](https://github.com/TigreGotico/chronologia/issues/1254)
