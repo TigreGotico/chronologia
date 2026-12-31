@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.94.29a1](https://github.com/TigreGotico/chronologia/tree/0.94.29a1) (2026-12-31)
+## [0.94.30a1](https://github.com/TigreGotico/chronologia/tree/0.94.30a1) (2026-12-31)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.28a1...0.94.29a1)
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.28a1...0.94.30a1)
 
 **Merged pull requests:**
 
