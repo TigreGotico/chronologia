@@ -2,15 +2,13 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from itertools import islice
-from typing import List, Optional, Sequence, Set, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has, is_frame,
                                                   labels, names_past, names_period,
                                                   sentence_ends)
 from chronologia.extract.constraints.solve import is_single_day, solve
-from chronologia.extract.constraints.values import (OTHER_WEEKDAY, DaySet, Fact, Kind,
-                                                    Solution)
+from chronologia.extract.constraints.values import OTHER_WEEKDAY, DaySet, Fact, Kind
 from chronologia.extract.constraints.words import (Words, touches,
                                                    without_short_stops, words_of)
 from chronologia.extract.model import LangSpec, Token
@@ -157,7 +155,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
     said = [replace(fact, days=DaySet((fact.resolution.value,)))
             if stop and fact.kind is Kind.DAY else fact for fact in event]
-    shares = _shares_time(said, part)
+    shares = _shares_time((*_agreeing(said), *_agreeing(part)))
     if dates_a_noun(event[-1], tokens, words):
         return NEW_CLAUSE, False
     if labels(event, part, tokens, words) and (shares or not stop) \
@@ -204,26 +202,20 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         and not names_period(event))
 
 
-def _shares_time(event: Sequence[Fact], part: Event) -> bool:
-    """Whether one time obeys every fact, a weekday beside a date of the other side
-    included: "friday evening july 13" and "at 8" share one, whatever day july 13 is."""
-    joint = (*event, *part)
-    first = next(solve(joint, _start(joint)), None)
-    if first is None:
-        return False
-    misfits = _misfits(first)
-    return not misfits or misfits <= {
-        misfit for side in (event, part)
-        for solution in islice(solve(side, _start(side)), 1) for misfit in _misfits(solution)}
+def _agreeing(event: Sequence[Fact]) -> Sequence[Fact]:
+    """The facts of an event without the weekday that is not the one of its date:
+    "friday, july 13 at 9" has a clock on july 13."""
+    first = next(solve(event, event[0].resolution.value.start), None)
+    others = [] if first is None else [
+        fact for fact, reason in first.unused if reason == OTHER_WEEKDAY]
+    return [fact for fact in event if fact not in others]
 
 
-def _misfits(solution: Solution) -> Set[int]:
-    return {id(fact) for fact, reason in solution.unused if reason == OTHER_WEEKDAY}
-
-
-def _start(event: Sequence[Fact]):
-    """The day from which the repeating days are counted."""
-    return event[0].resolution.value.start
+def _shares_time(event: Sequence[Fact]) -> bool:
+    """Whether one time obeys every fact, a weekday beside its date included.  The
+    repeating days are counted from the day of the first fact."""
+    first = next(solve(event, event[0].resolution.value.start), None)
+    return first is not None and all(reason != OTHER_WEEKDAY for _, reason in first.unused)
 
 
 def _same_date(event: Event, part: Event) -> bool:
@@ -232,7 +224,7 @@ def _same_date(event: Event, part: Event) -> bool:
     sides = [[fact for fact in side if fact.kind is Kind.DAY] for side in (event, part)]
     dates = [fact for days in sides for fact in days if fact.is_written_date()]
     return (all(sides) and len(dates) == 1 and is_single_day(dates[0].resolution.value)
-            and _shares_time(*sides)
+            and _shares_time((*sides[0], *sides[1]))
             and not (has(event, Kind.CLOCK) and has(part, Kind.CLOCK)))
 
 
@@ -241,4 +233,4 @@ def _contradicts_own_part(event: Event, part: Event) -> bool:
     the morning" is one event with no time (ruling 20)."""
     beside = [fact for fact in event if fact.match is event[-1].match]
     pair = [fact for fact in (*beside, *part) if fact.kind is not Kind.DAY]
-    return has(pair, Kind.CLOCK) and has(pair, Kind.PART) and next(solve(pair, _start(pair)), None) is None
+    return has(pair, Kind.CLOCK) and has(pair, Kind.PART) and not _shares_time(pair)

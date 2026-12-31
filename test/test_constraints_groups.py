@@ -234,7 +234,7 @@ def test_read_wrong(lang, text, expected):
 @pytest.mark.parametrize("text, expected", [
     ("I am busy this evening, let's meet tomorrow at 9", "tomorrow at 9"),
     ("remind me at 5, the exam is tomorrow at 9", "at 5"),
-    ("call me at 5 in the evening, the exam is tomorrow at 9", "at 5 in the evening"),
+    ("dinner friday evening at 8, the exam is on sunday at 9", "friday evening at 8"),
     ("remind me tonight that the meeting is at 9 am", "tonight"),
     ("remind me tonight that the meeting is on friday at 9 am", "tonight"),
     ("tell me this evening whether the game is on friday at 8 pm", "this evening"),
