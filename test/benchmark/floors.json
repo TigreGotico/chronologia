@@ -2269,14 +2269,14 @@
    "wrong": 4
   },
   "pl": {
-   "correct": 53,
+   "correct": 58,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 1,
-   "wrong": 39
+   "none": 0,
+   "wrong": 35
   },
   "pt-BR": {
    "correct": 106,
@@ -8108,14 +8108,14 @@
    "wrong": 56
   },
   "pl": {
-   "correct": 92,
+   "correct": 95,
    "eaten": 0,
    "edge": 0,
    "error": 0,
    "false_date": 0,
    "leftover": 0,
-   "none": 11,
-   "wrong": 49
+   "none": 6,
+   "wrong": 51
   },
   "pt-BR": {
    "correct": 114,

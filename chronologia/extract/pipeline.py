@@ -362,8 +362,11 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 if surface in compounds and any(t.break_before
                                                 for t in run[1:]):
                     continue
-                if surface in night_phrases and not _beside_clock(
-                        tokens, i, i + n, spec):
+                # pl "nad ranem" names one half of the day beside any number
+                if surface in night_phrases and (
+                        not _beside_clock(tokens, i, i + n, spec)
+                        if surface in spec.night_meridiems
+                        else opens_clause(tokens, i, i + n)):
                     continue
                 if (spec is not None and surface in spec.clock_landmarks
                         and words[0] in spec.connectors.get("oclock", ())
