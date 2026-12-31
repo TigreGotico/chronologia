@@ -27,6 +27,7 @@ from typing import List, Optional, Tuple
 
 from numtag import Kind
 
+from chronologia.dayparts import lookup as daypart_lookup
 from chronologia.extract.matcher import _bind
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
@@ -296,7 +297,15 @@ def _leads_one_oclock(tokens: Tuple[Token, ...], i: int,
     after = tokens[i + 2:i + 6]
     if (after and not after[0].break_before
             and after[0].text in words.get("to", frozenset()) & spec.zone_words
-            and any(t.text in spec.zone_words for t in after[1:])):
+            and any(t.text in spec.zone_words - words["to"]
+                    for t in after[1:])):
+        return False
+    if (tokens[i + 1].text in spec.am_night_meridiems
+            and not (i and tokens[i - 1].is_number)
+            and any(t.text in spec.dayparts
+                    and daypart_lookup(spec.dayparts[t.text]).start.hour >= 12
+                    for t in tokens)):
+        # the evening of "сегодня вечером в час ночи" would make it 13:00
         return False
     if i == 0 or tokens[i].break_before:
         return True

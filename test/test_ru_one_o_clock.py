@@ -77,7 +77,8 @@ def test_a_clock_with_no_day_is_the_next_one(hour, afternoon):
 @pytest.mark.parametrize("text,rule", [
     ("каждый день в час дня", "FREQ=DAILY;BYHOUR=13"),
     ("каждый вторник в час дня", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=13"),
-    ("в час дня по вторникам", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=13")])
+    ("в час дня по вторникам", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=13"),
+    ("йога в час дня по средам и по пятницам", "FREQ=WEEKLY;BYDAY=WE,FR;BYHOUR=13")])
 def test_a_repeated_clock(text, rule, anchor):
     assert extract_recurrence(text, "ru", anchor).recurrence.to_string() == rule
 
@@ -107,6 +108,27 @@ def test_the_numeral_of_the_hour_keeps_its_hour(text, anchor):
     "созвон в час дня московского времени"])
 def test_another_hour_is_not_one_o_clock(text, anchor):
     assert extract_timespan(text, "ru", anchor) is None
+
+
+@HOURS
+@pytest.mark.parametrize("text,day", [
+    ("сегодня вечером в час ночи", 1), ("завтра вечером в час ночи", 2),
+    ("завтра вечером встреча в час ночи", 2),
+    ("сегодня вечером, а вылет в час ночи", 1),
+    ("завтра вечером на час ночи", 2)])
+def test_one_at_night_beside_an_evening_is_not_13_00(text, day, anchor):
+    # the clock stays unread, and the evening keeps its span
+    evening = (datetime(2026, 6, day, 18), datetime(2026, 6, day + 1))
+    assert _bounds(extract_timespan(text, "ru", anchor).span) == evening
+    assert [_bounds(got.span) for got in extract_timespans(text, "ru", anchor)] == [evening]
+
+
+@HOURS
+@pytest.mark.parametrize("text,start", [
+    ("сегодня ночью в час ночи", datetime(2026, 6, 2, 1)),
+    ("завтра вечером без пяти час ночи", datetime(2026, 6, 2, 0, 55))])
+def test_one_at_night_beside_the_night_is_01_00(text, start, anchor):
+    assert extract_timespan(text, "ru", anchor).span.start.datetime() == start
 
 
 @HOURS
