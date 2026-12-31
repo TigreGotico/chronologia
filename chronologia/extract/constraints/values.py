@@ -1,7 +1,7 @@
 """The value types of the constraint core: sets of days and times, no language."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import time
 from enum import Enum
 from typing import Iterator, Mapping, Optional, Tuple
@@ -16,6 +16,10 @@ YEARS_AHEAD = 11
 #: reason of an unused clock or part of the day: the days of the group are a
 #: period, so there is no one day to put it on
 NO_SINGLE_DAY = "no_single_day"
+
+#: reason of an unused part of the day: a noon word ("mittags") beside an hour
+#: that it says nothing about
+SAYS_NOTHING = "says_nothing_about_the_hour"
 
 
 class Kind(Enum):
@@ -93,23 +97,31 @@ class PartOfDay:
     answer: DateSpan
     #: the date on which ``answer`` starts, minus the named day: 0 or 1
     offset: int
-    #: said hour -> (hour 0..23, days after the named day: 0 or 1); ``None`` or no
-    #: entry where the word gives that hour no time
+    #: said hour -> (hour 0..23, days after the named day: 0 or 1), as a word of the
+    #: day; ``None`` where the hour contradicts the word, and no entry where the
+    #: word says nothing about it
     hours: Mapping[int, Optional[Tuple[int, int]]]
+
+    def on_the_date(self) -> PartOfDay:
+        """The same word where it belongs to the clock ("friday at 2 at night") or to
+        a calendar date: its small hours are on the named day, and twelve alone
+        ends it (ruling 40)."""
+        return replace(self, offset=0, hours={
+            said: read and (read[0], read[1] if said == 12 else 0)
+            for said, read in self.hours.items()})
 
 
 @dataclass(frozen=True, slots=True)
 class Fact:
-    """One match as a constraint; ``kind`` tells which of the last three fields
-    it fills."""
+    """One match as a constraint; ``kind`` tells which of the later
+    fields it fills."""
     kind: Kind
     match: Match
     resolution: Resolution
     days: Optional[DaySet] = None
     #: the readings of a clock, the hour as said first: "8" is 08:00 and 20:00
     times: Tuple[time, ...] = ()
-    #: a clock that keeps the hour as said when no part of the day is beside it:
-    #: "03:30", "8h30", "um 8 Uhr" (rulings 17 and 23)
+    #: whether the clock keeps the hour as said when no part of the day is beside it
     as_written: bool = False
     part: Optional[PartOfDay] = None
 

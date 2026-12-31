@@ -1,13 +1,13 @@
 """Intersect the facts of one event: set arithmetic, with no language and no text."""
 from __future__ import annotations
 
-from datetime import time, timedelta
 from functools import reduce
 from typing import Iterator, List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
-from chronologia.extract.constraints.values import (NO_SINGLE_DAY, DaySet, Fact,
-                                                   Kind, Solution)
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
+                                                     SAYS_NOTHING, DaySet, Fact,
+                                                     Kind, PartOfDay, Solution)
 
 
 def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
@@ -21,7 +21,13 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     # the order of the text, whatever the order of the group
     facts = sorted(group, key=lambda fact: (fact.match.span, fact.kind.value))
     dated = [fact for fact in facts if fact.kind is Kind.DAY]
-    timed = [fact for fact in facts if fact.kind is not Kind.DAY]
+    clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
+    silent = [fact for fact in facts if fact.kind is Kind.PART and any(
+        clock.times[0].hour not in fact.part.hours for clock in clocks)]
+    timed = [fact for fact in facts if fact.kind is not Kind.DAY
+             and fact not in silent]
+    used = tuple(fact for fact in facts if fact not in silent)
+    unused = tuple((fact, SAYS_NOTHING) for fact in silent)
     if not facts:
         return
     readings = _times(timed)
@@ -29,22 +35,28 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
         return
     for day in _named_days([fact.days for fact in dated], anchor):
         if not timed:
-            yield Solution(day, tuple(facts))
+            # "in two days" is a date beside a clock and runs from the anchor alone
+            alone = facts[0].resolution.value
+            keeps_span = len(used) == 1 and day.contains(alone.start)
+            yield Solution(alone if keeps_span else day, used)
         elif not _is_single_day(day):
             yield Solution(day, tuple(dated),
-                           tuple((fact, NO_SINGLE_DAY) for fact in timed))
+                           tuple((fact, NO_SINGLE_DAY) for fact in timed) + unused)
         else:
-            for start, offset, width in readings:
-                first = civil_add(day.start, days=offset)
-                begin = AstroDate(first.year, first.month, first.day, start.hour,
-                                  start.minute, start.second, start.microsecond,
-                                  tzinfo=start.tzinfo)
-                yield Solution(DateSpan(begin, begin + width), tuple(facts))
+            for reading in readings:
+                shift = reading.start.toordinal() - _NAMED_DAY.toordinal()
+                date = civil_add(day.start, days=shift)
+                begin = reading.start.replace(year=date.year, month=date.month, day=date.day)
+                yield Solution(DateSpan(begin, begin + (reading.end - reading.start),
+                                        reading.basis), used, unused)
 
 
-def _times(timed: List[Fact]) -> List[Tuple[time, int, timedelta]]:
-    """``(start, days after the named day, width)`` of each time that all clocks
-    and parts of the day allow."""
+#: the named day that the times of a group are counted on
+_NAMED_DAY = AstroDate(2000, 1, 1)
+
+
+def _times(timed: List[Fact]) -> List[DateSpan]:
+    """The spans, on :data:`_NAMED_DAY`, that all clocks and parts of the day allow."""
     parts = [fact.part for fact in timed if fact.kind is Kind.PART]
     clocks = [fact for fact in timed if fact.kind is Kind.CLOCK]
     if not clocks:
@@ -55,30 +67,27 @@ def _times(timed: List[Fact]) -> List[Tuple[time, int, timedelta]]:
         readings = {(at, 0) for at in clock.times}
         if parts:
             readings = {(at, offset) for at in clock.times for offset in (0, 1)
-                        if all(part.hours.get(said) == (at.hour, offset)
-                               for part in parts)}
+                        if all(part.hours[said] == (at.hour, offset) for part in parts)}
         allowed = readings if allowed is None else allowed & readings
     width = min(clock.resolution.value.end - clock.resolution.value.start
                 for clock in clocks)
-    return [(at, offset, width) for at, offset in sorted(
-        allowed, key=lambda reading: (reading[1], reading[0].hour, reading[0].minute))]
+    starts = (_NAMED_DAY.replace(day=1 + offset, hour=at.hour, minute=at.minute,
+                                 second=at.second, tzinfo=at.tzinfo)
+              for at, offset in sorted(allowed, key=lambda reading: (
+                  reading[1], reading[0].hour, reading[0].minute)))
+    return [DateSpan(start, start + width) for start in starts]
 
 
-def _shared_band(parts) -> List[Tuple[time, int, timedelta]]:
-    """The band that all parts of the day share, on one named day."""
+def _shared_band(parts: List[PartOfDay]) -> List[DateSpan]:
     if not parts:
         return []
-    named = AstroDate(2000, 1, 1)
     bands = []
     for part in parts:
-        answer = part.answer
-        begin = answer.start.replace(year=2000, month=1, day=1 + part.offset, tzinfo=None)
-        bands.append(DateSpan(begin, begin + (answer.end - answer.start)))
+        start = part.answer.start.replace(year=2000, month=1, day=1 + part.offset)
+        bands.append(DateSpan(start, start + (part.answer.end - part.answer.start),
+                              part.answer.basis))
     band = reduce(lambda a, b: a and a.intersect(b), bands)
-    if band is None:
-        return []
-    return [(time(band.start.hour, band.start.minute),
-             band.start.toordinal() - named.toordinal(), band.end - band.start)]
+    return [band] if band else []
 
 
 def _named_days(sets: List[DaySet], anchor) -> Iterator[DateSpan]:
