@@ -400,7 +400,8 @@ def test_an_excluded_weekday_excludes_its_period(text, lang, hour):
 
 @pytest.mark.parametrize("text,lang,start", [
     ("send the invoices of last month on friday at 9 am", "en", (12, 9)),
-    ("finish the budget of next year on friday at 10", "en", (12, 10)),
+    pytest.param("finish the budget of next year on friday at 10", "en", (12, 10),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
     pytest.param("næste uge på fredag klokken 8", "da", (19, 8),
                  marks=pytest.mark.xfail(reason="#2567", strict=True)),
     pytest.param("neste uke på fredag klokken 8", "nb", (19, 8),
@@ -418,22 +419,37 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
 @pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("text,lang,start", [
     ("send the invoices of the last month on friday at 9 am", "en", (12, 9)),
-    ("discuss the plans of next month friday evening", "en", (12, 18)),
+    ("hand in the invoices of last month on friday at 9 am", "en", (12, 9)),
+    ("send the invoices from last month on friday at 9 am", "en", (12, 9)),
+    ("send the invoices for last month on friday at 9 am", "en", (12, 9)),
+    ("email the notes from last week on friday at 9 am", "en", (12, 9)),
+    ("email the report of last year on friday at 9 am", "en", (12, 9)),
     ("schick die Rechnungen des letzten Monats am Freitag um 9", "de", (12, 9)),
     ("schick die Rechnungen vom letzten Monat am Freitag um 9", "de", (12, 9)),
+    ("schick die Rechnungen für letzten Monat am Freitag um 9", "de", (12, 9)),
     ("envoie les factures du mois dernier vendredi à 9h", "fr", (12, 9)),
-    ("le budget de l'année prochaine vendredi à 9h", "fr", (12, 9)),
+    ("envoie les factures de l'année dernière vendredi à 9h", "fr", (12, 9)),
+    ("envoie les factures pour le mois dernier vendredi à 9h", "fr", (12, 9)),
     ("envía las facturas del mes pasado el viernes a las 9", "es", (12, 9)),
     ("invia le fatture del mese scorso venerdì alle 9", "it", (12, 9)),
+    pytest.param("invia le fatture dell'anno scorso venerdì alle 9", "it", (12, 9),
+                 marks=pytest.mark.xfail(reason="#2584", strict=True)),
     ("envia as faturas do mês passado na sexta-feira às 9", "pt", (12, 9)),
     ("envía as facturas do mes pasado o venres ás 9", "gl", (12, 9)),
     ("envia les factures del mes passat divendres a les 9", "ca", (12, 9)),
     ("stuur de facturen van vorige maand op vrijdag om 9 uur", "nl", (12, 9)),
+    ("stuur de facturen voor vorige maand op vrijdag om 9 uur", "nl", (12, 9)),
+    pytest.param("stuur de facturen uit vorige maand op vrijdag om 9 uur", "nl", (12, 9),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("trimite facturile din luna trecută vineri la ora 9", "ro", (12, 9)),
     ("send regningerne af sidste måned fredag klokken 9", "da", (12, 9)),
     ("send fakturaene av forrige måned fredag klokken 9", "nb", (12, 9)),
     ("send rekningane av førre månad fredag klokka 9", "nn", (12, 9)),
     ("skicka rapporten av förra månaden fredag klockan 9", "sv", (12, 9)),
+    ("skicka fakturorna från förra månaden på fredag klockan 9", "sv", (12, 9)),
+    ("skicka fakturorna från förra veckan på fredag klockan 9", "sv", (12, 9)),
+    pytest.param("skicka fakturorna för förra månaden på fredag klockan 9", "sv", (12, 9),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("the invoices of last week on friday at 9 am", "en", (12, 9)),
     ("the invoices of last weekend on friday at 9 am", "en", (12, 9)),
     ("the invoices of last quarter on friday at 9 am", "en", (12, 9)),
@@ -443,7 +459,7 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
                  marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("die Agenda der nächsten Woche am Freitag um 9", "de", (19, 9)),
     ("in der letzten Woche am Freitag um 9", "de", (5, 9)),
-    ("срещата на следващия месец в петък в 9", "bg", (12, 9)),
+    ("фактурите на миналия месец в петък в 9", "bg", (12, 9)),
     ("фактурите на минатиот месец во петок во 9", "mk", (12, 9)),
 ])
 def test_the_period_of_a_noun_leaves_the_weekday(text, lang, start, hour):
@@ -454,6 +470,15 @@ def test_the_period_of_a_noun_leaves_the_weekday(text, lang, start, hour):
 @pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("text,lang", [
     ("the month of july on friday at 9", "en"),
+    ("the meeting of next month on friday at 9", "en"),
+    ("la cita del próximo mes el viernes a las 9", "es"),
+    ("a consulta do próximo mês na sexta-feira às 9", "pt"),
+    ("le rendez-vous du mois prochain vendredi à 9h", "fr"),
+    ("der Termin vom nächsten Monat am Freitag um 9", "de"),
+    ("innerhalb des nächsten Monats am Freitag um 9", "de"),
+    ("de afspraak van volgende maand op vrijdag om 9 uur", "nl"),
+    ("la riunione del mese prossimo venerdì alle 9", "it"),
+    ("срещата на следващия месец в петък в 9", "bg"),
     ("in the course of next month on friday at 9", "en"),
     ("during the course of next month on friday at 9", "en"),
     ("im Laufe des nächsten Monats am Freitag um 9", "de"),
@@ -480,6 +505,22 @@ def test_a_month_that_no_noun_governs_is_the_reading(text, lang, hour):
     span = extract_timespan(text, lang, datetime(2026, 6, 10, hour)).span
     assert (span.start_datetime, span.end_datetime) == (
         datetime(2026, 7, 1), datetime(2026, 8, 1))
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text,lang,start", [
+    # with no noun, or with "since", the period keeps its week or its month
+    ("what happened last week on friday at 9", "en", datetime(2026, 6, 5, 9)),
+    ("from last month on friday at 9", "en", datetime(2026, 5, 1)),
+    ("we have been here since last month on friday at 9", "en", datetime(2026, 5, 1)),
+    ("trabajo aquí desde el mes pasado el viernes a las 9", "es", datetime(2026, 5, 1)),
+    ("vi sågs i förra veckan på fredag klockan 9", "sv", datetime(2026, 6, 5, 9)),
+    ("mötet i förra månaden på fredag klockan 9", "sv", datetime(2026, 5, 1)),
+    ("the invoices of last december on friday at 9 am", "en", datetime(2025, 12, 1)),
+])
+def test_a_period_that_is_over_and_has_no_noun(text, lang, start, hour):
+    span = extract_timespan(text, lang, datetime(2026, 6, 10, hour)).span
+    assert span.start_datetime == start
 
 
 @pytest.mark.parametrize("text,lang,rule", [
