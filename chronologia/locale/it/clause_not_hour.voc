@@ -1,0 +1,9 @@
+# A number behind one of these nouns is a name and no hour: "Il binario nove e
+# tre quarti" (https://it.wikipedia.org/wiki/Harry_Potter_e_la_pietra_filosofale),
+# "la sua sedia è il numero 15" (Treccani, Vocabolario, s.v. "numero").
+binario (1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24)
+binario (uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)
+binario (tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)
+binario (venti|ventuno|ventidue|ventitré|ventitre|ventiquattro)
+numero (1|2|3|4|5|6|7|8|9|10|11|12)
+numero (uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)

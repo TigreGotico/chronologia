@@ -1,6 +1,7 @@
 """Italian date words over the numtag number layer."""
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Set, Tuple
 
 from chronologia.extract.model import Token
@@ -110,6 +111,24 @@ def _three_quarters(tokens: Tuple[Token, ...]) -> Set[int]:
     return claimed
 
 
+def _digit_three_quarters(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """"e 3 quarti" as "e tre quarti", so that it joins into the fraction.
+
+    With a unit behind it the digit counts the quarters of that unit:
+    "due ore e 3 quarti d'ora".
+    """
+    out = list(tokens)
+    for i in range(1, len(tokens) - 1):
+        if (tokens[i].text == "3" and tokens[i - 1].text == "e"
+                and tokens[i + 1].text == "quarti"
+                and not tokens[i + 1].break_before
+                and not (i + 3 < len(tokens)
+                         and tokens[i + 2].text in _OFFSET_PREP
+                         and tokens[i + 3].text in _WORDS.counts.units)):
+            out[i] = replace(tokens[i], text="tre")
+    return tuple(out)
+
+
 def _claims(tokens: Tuple[Token, ...]) -> Claims:
     """The Italian homograph positions: "prima" as the marker "before", and
     the "tre" of the clock's "e tre quarti"."""
@@ -123,4 +142,5 @@ def fold_it(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     tokens = split_elisions(collapse_marked_h_clock(tokens, _CLOCK_MARKERS))
     for words, surface in _PHRASES:
         tokens = collapse_phrase(tokens, words, surface)
-    return fold(glue_abbreviations(tokens), _WORDS, _claims)
+    tokens = _digit_three_quarters(glue_abbreviations(tokens))
+    return fold(tokens, _WORDS, _claims)

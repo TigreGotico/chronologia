@@ -244,6 +244,9 @@
     "0.25": [
       "quarto",
       "quarti"
+    ],
+    "0.75": [
+      "tre quarti"
     ]
   },
   "guards": {
