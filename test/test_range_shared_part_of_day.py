@@ -224,14 +224,14 @@ def _check_rule(lang, text, rule, start, end, rest):
     ("every friday from 6:00 to 8:00 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18",
      (6, 18, 0), (6, 20, 0), ""),
     ("every friday evening from 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
-     (6, 18, 30), (6, 20, 0), "evening"),
+     (6, 18, 30), (6, 20, 0), ""),
     ("every friday from 8:30 to 5 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=8;BYMINUTE=30",
      (6, 8, 30), (6, 17, 0), ""),
     # the morning before "from" is the half of the start
     ("every friday morning from 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30",
-     (6, 6, 30), (6, 20, 0), "morning"),
+     (6, 6, 30), (6, 20, 0), ""),
     ("every friday morning from 6 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6",
-     (6, 6, 0), (6, 20, 0), "morning"),
+     (6, 6, 0), (6, 20, 0), ""),
 ])
 def test_the_hours_of_a_rule(text, rule, start, end, rest):
     _check_rule("en", text, rule, start, end, rest)
@@ -255,9 +255,6 @@ def test_only_a_part_of_the_day_is_the_half_of_the_start(lang, text, days, hour)
     assert event.span.start_datetime.hour == hour
 
 
-@pytest.mark.xfail(strict=True, raises=(AssertionError, AttributeError),
-                   reason="TigreGotico/chronologia#2478: a rule reads only the start "
-                          "of a range with no \"from\"")
 @pytest.mark.parametrize("lang, text, rule, start, end, rest", [
     ("en", "every friday 6:30 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=18;BYMINUTE=30",
      (6, 18, 30), (6, 20, 0), ""),

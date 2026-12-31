@@ -145,11 +145,6 @@ def test_a_clock_that_touches_two_dates_joins_none(text, day, left_over):
 @pytest.mark.parametrize("anchor", [datetime(2026, 6, 1),
                                     datetime(2026, 6, 3, 13, 4)])
 @pytest.mark.parametrize("lang,text,start,end", [
-    ("en", "next week on friday at 9 and saturday", _june(8), _june(15)),
-    ("sv", "nästa vecka på fredag klockan 9 och lördag", _june(8), _june(15)),
-    ("pl", "w przyszłym tygodniu w piątek o 9 i w sobotę", _june(8), _june(15)),
-    ("ru", "на следующей неделе в пятницу в 9 и в субботу",
-     _june(8), _june(15)),
     ("en", "next month on friday at 9 and saturday",
      datetime(2026, 7, 1), datetime(2026, 8, 1)),
     ("en", "on friday in june at 9 and saturday", _june(5), _june(6)),
@@ -162,7 +157,7 @@ def test_a_clock_that_touches_two_dates_joins_none(text, day, left_over):
     ("en", "june at 9 and july", _june(1), datetime(2026, 7, 1)),
     ("en", "2026 at 9 and 2027", datetime(2026, 1, 1), datetime(2027, 1, 1)),
 ])
-def test_a_clock_joins_no_week_and_no_month(lang, text, start, end, anchor):
+def test_a_clock_joins_no_month_and_no_year(lang, text, start, end, anchor):
     span = extract_timespan(text, lang, anchor).span
     assert (span.start_datetime, span.end_datetime) == (start, end)
 
@@ -172,6 +167,10 @@ def test_a_clock_joins_no_week_and_no_month(lang, text, start, end, anchor):
     ("en", "friday at 9 next week and june 20"),
     ("de", "nächste woche am freitag um 9 uhr und samstag"),
     ("fr", "la semaine prochaine vendredi à 9h et samedi"),
+    ("en", "next week on friday at 9 and saturday"),
+    ("sv", "nästa vecka på fredag klockan 9 och lördag"),
+    ("pl", "w przyszłym tygodniu w piątek o 9 i w sobotę"),
+    ("ru", "на следующей неделе в пятницу в 9 и в субботу"),
 ])
 def test_a_weekday_of_next_week_is_one_day(lang, text):
     span = extract_timespan(text, lang, ANCHOR).span

@@ -294,6 +294,10 @@ class Conventions:
     landmark_minute_closes: bool = False
     # The same for minutes with a direction word ("mezzogiorno e venti").
     landmark_dir_minute_closes: bool = False
+    # The numbers that count minutes in front of a word of
+    # ``marker_clock_minutes_first`` and an hour with no article: "dez para
+    # sete", and not "às oito para quatro", a table for four.
+    bare_to_minutes: Tuple[int, ...] = ()
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
@@ -575,10 +579,6 @@ class LangSpec:
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
-    # Words of a time after noon that are no part of the day to the reader: hr
-    # "sutra je večera u 8 kod Ane".  With one of them, or with a part of the
-    # day, a bare hour joins no word of ``clock_tails``.
-    clock_tail_stops: FrozenSet[str] = field(default_factory=frozenset)
     # Words that open a phrase of place or company behind a clock: "at 8 in the
     # cinema tonight".  Another word there keeps the clock and the part of the
     # day apart.
@@ -587,11 +587,9 @@ class LangSpec:
     # another one: hr "na trgu" (in the square) beside "na koncert" (to the
     # concert), "za dvoje" (for two).
     place_phrases: FrozenSet[str] = field(default_factory=frozenset)
-    # Parts of the day that open the next clause behind a clock and a comma:
-    # hr "sutra imam ispit u 9, uvečer slavimo".
-    next_dayparts: FrozenSet[str] = field(default_factory=frozenset)
-    # Phrases that also open a relative clause with a day word: German
-    # "an dem morgen" ("ein Tisch, an dem morgen gegessen wird").
+    # Phrases of a part of the day that also open a clause behind a comma:
+    # German "ein Tisch, an dem morgen gegessen wird", Croatian "ispit u 9,
+    # u večer slavimo".
     relative_phrases: FrozenSet[str] = field(default_factory=frozenset)
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
@@ -605,6 +603,9 @@ class LangSpec:
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of an alarm or a reminder, which rings once: "wake me up every
+    # weekday 5 to 7 am" is five minutes to seven, and no range.
+    rings_once: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
@@ -808,6 +809,12 @@ class LangSpec:
     # The words that "ten minutes to six" follows as a clock time: kept out of
     # ``connectors``, which other rules read as the set of function words.
     minutes_to_after: FrozenSet[str] = field(default_factory=frozenset)
+    # Every form of the nouns for a day, a week, a month and a year (da "dagen"):
+    # kept out of ``units``, where "den dagen" is a length, and of ``connectors``.
+    day_or_longer: FrozenSet[str] = field(default_factory=frozenset)
+    # The one-word forms of "of the" before a plural (pt "dos"): kept out of
+    # ``connectors``, which other rules read as the set of function words.
+    of_the_plurals: FrozenSet[str] = field(default_factory=frozenset)
     # the nouns that count a dose: "at 10 two tablets"
     counted_dose: FrozenSet[str] = field(default_factory=frozenset)
     # the forms that only a one counts: "at eight one injection"

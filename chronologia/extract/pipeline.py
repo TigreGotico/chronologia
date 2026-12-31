@@ -634,8 +634,6 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
         tokens = _name_clockless_dayparts(tokens, text, spec)
-    if spec.next_dayparts:
-        tokens = _hide_next_dayparts(tokens, text, spec)
     return _mark_dated_clocks(tokens, text, spec) if spec.dated_at else tokens
 
 
@@ -767,35 +765,6 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
     band = spec.clockless_dayparts[tokens[at].text]
     known = next(w for w, name in spec.dayparts.items() if name == band)
     return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
-
-
-def _hide_next_dayparts(tokens: Tuple[Token, ...], text: str,
-                        spec: LangSpec) -> Tuple[Token, ...]:
-    """Take the reading from a part of the day that opens the next clause
-    directly behind a clock: hr "sutra radim od 9 do 5, uvečer slavimo" sets
-    neither hour to the evening.  A comma in front of its text keeps the word
-    out of every word list."""
-    words = spec.connectors
-    leads = words.get("at", frozenset()) | words.get("to", frozenset())
-    # "u 9 i 30", cs "ve čtvrt na 9"
-    inner = spec.clock_fractions.keys() | {
-        word for key in ("oclock", "and", "na") for word in words.get(key, ())}
-    folded = fold_tokens(tokens, spec, text)
-    hidden = []
-    for i, part in enumerate(folded):
-        if (part.text not in spec.next_dayparts
-                or not opens_clause(folded, i, i + 1)):
-            continue
-        lead = i - 1
-        while lead >= 0 and (folded[lead].text in inner
-                             or _hour_said(folded[lead]) is not None
-                             or folded[lead].is_number):
-            lead -= 1
-        if 0 <= lead < i - 1 and folded[lead].text in leads:
-            hidden.append(range(part.char_start, part.char_end))
-    return tuple(replace(t, text="," + t.text)
-                 if any(t.char_start in extent for extent in hidden) else t
-                 for t in tokens) if hidden else tokens
 
 
 def _mark_dated_clocks(tokens: Tuple[Token, ...], text: str,
