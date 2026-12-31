@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.94.17a1](https://github.com/TigreGotico/chronologia/tree/0.94.17a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.16a1...0.94.17a1)
+
+**Merged pull requests:**
+
+- fix: "next month friday evening" is next month, not this evening [\#2570](https://github.com/TigreGotico/chronologia/pull/2570) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.16a1](https://github.com/TigreGotico/chronologia/tree/0.94.16a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.15a1...0.94.16a1)
+
+**Merged pull requests:**
+
+- fix: pt "dez para sete" is ten to seven, not 09:53 [\#2564](https://github.com/TigreGotico/chronologia/pull/2564) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.15a1](https://github.com/TigreGotico/chronologia/tree/0.94.15a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.14a1...0.94.15a1)
+
+**Merged pull requests:**
+
+- fix: a written year is read beside "one of the", as in "one of the best years, 2005" [\#2555](https://github.com/TigreGotico/chronologia/pull/2555) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.14a1](https://github.com/TigreGotico/chronologia/tree/0.94.14a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.13a1...0.94.14a1)
@@ -751,10 +775,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.9a1...0.84.10a1)
 
-**Merged pull requests:**
-
-- fix: keep the date of a clock when a second date follows [\#2198](https://github.com/TigreGotico/chronologia/pull/2198) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.9a1](https://github.com/TigreGotico/chronologia/tree/0.84.9a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.8a1...0.84.9a1)
@@ -762,10 +782,6 @@
 ## [0.84.8a1](https://github.com/TigreGotico/chronologia/tree/0.84.8a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.7a1...0.84.8a1)
-
-**Merged pull requests:**
-
-- fix: read weekly rules with no "every" word in Russian, Ukrainian and Belarusian [\#2197](https://github.com/TigreGotico/chronologia/pull/2197) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.7a1](https://github.com/TigreGotico/chronologia/tree/0.84.7a1) (2026-12-27)
 
