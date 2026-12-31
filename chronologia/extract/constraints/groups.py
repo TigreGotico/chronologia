@@ -77,16 +77,6 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
     return dated
 
 
-def main_event(events: Sequence[Event]) -> Event:
-    """The event that a reader of one time gives: the first, unless it names no
-    clock and a later one has a day and a clock: "i am busy this evening, let's meet
-    tomorrow at 9", but "remind me at 5, the exam is tomorrow at 9"."""
-    if _has(events[0], Kind.CLOCK):
-        return events[0]
-    return next((event for event in events if _has(event, Kind.DAY)
-                 and _has(event, Kind.CLOCK)), events[0])
-
-
 def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
                     spec: LangSpec) -> Kind:
     """Whether the word ``part`` of an event with a day and a clock belongs to
