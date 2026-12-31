@@ -572,6 +572,9 @@ def test_tonight_has_a_day_of_its_own(lang, text, comma):
     ("da", "i morgen kommer han hvis vi spiser om aftenen klokken 8", TODAY),
     ("da", "i morgen kan jeg ikke, om aftenen klokken 8 spiser vi", TODAY),
     ("da", "i morgen ved jeg om toget kører klokken 8", june(2)),
+    # "om" directly before a clock, and "and" before a part of the day
+    ("da", "i morgen spørger jeg om klokken 8", june(2)),
+    ("de", "morgen arbeiten wir und abends um 8", TODAY),
     ("en", "yesterday i was ill and in the evening we have a meeting at 8",
      TODAY),
 ])

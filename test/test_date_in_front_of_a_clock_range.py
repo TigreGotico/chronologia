@@ -65,7 +65,7 @@ def read(text, lang, hour=9, day=3):
      (4, 16, 1), None),
     ("sv", "på fredag möte på eftermiddagen från 14:00 till 16:00", (5, 14),
      (5, 16, 1), "möte"),
-    # "om" stays in the remainder
+    # "om" stays in the remainder (issue 2590)
     ("da", "på fredag møde om eftermiddagen fra 14:00 til 16:00", (5, 14),
      (5, 16, 1), None),
     # a "from" of the event in front of the "from" of the range
