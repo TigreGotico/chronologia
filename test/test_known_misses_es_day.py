@@ -13,7 +13,6 @@ from chronologia.extract import extract_timespan
 ANCHOR = datetime(2017, 6, 27, 13, 4)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#1824 weekday «el lunes 7» reads the day number as 3 July")
 def test_el_lunes_7_is_the_seventh_of_august():
     r = extract_timespan("Voy al médico el lunes 7.", lang="es", anchor=ANCHOR)
     assert r is not None and r.span.start.date() == date(2017, 8, 7)
