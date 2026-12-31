@@ -53,11 +53,30 @@ def said_hours(spec: LangSpec, word: str) -> SaidHours:
     """
     key = id(spec), word
     if key not in _SAID_HOURS:
+        if word not in spec.meridiems and _hour_in_daypart(spec.dayparts[word], 0):
+            # pt "madrugadas" starts the day, as "madrugada" does
+            word = next((other for other, name in spec.dayparts.items()
+                         if name == spec.dayparts[word] and _is_morning_mark(spec, other)), word)
         hours = {hour: _twelve_hour_clock(spec, word, hour) if 1 <= hour <= 12
                  else _twenty_four_hour_clock(spec, word, hour)
                  for hour in range(24)}
         _SAID_HOURS[key] = spec, MappingProxyType(hours)
     return _SAID_HOURS[key][1]
+
+
+def _is_morning_mark(spec: LangSpec, word: str) -> bool:
+    return (spec.meridiems.get(word) == 0 and word not in spec.night_meridiems
+            and word not in spec.am_night_meridiems)
+
+
+def _part_of_day(spec: LangSpec, word: str, answer: DateSpan, offset: int) -> PartOfDay:
+    """A morning has noon at twelve as a word of the day, and midnight as a word of the
+    clock.  One that holds midnight (pt "madrugada") has midnight in both."""
+    hours, twelve = _hours_beside(spec, word), None
+    if (_is_morning_mark(spec, word) and word in spec.dayparts
+            and not _hour_in_daypart(spec.dayparts[word], 0)):
+        hours, twelve = {**hours, 12: (12, 0)}, hours[12]
+    return PartOfDay(word, answer, offset, hours, twelve)
 
 
 def _twelve_hour_clock(spec: LangSpec, word: str,
@@ -243,7 +262,7 @@ def _clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
         word = word or _unread_part(match, spec, tokens, others)
         return [clock] if not word else [clock, Fact(
             Kind.PART, match, resolution,
-            part=PartOfDay(word, resolution.value, 0, _hours_beside(spec, word)))]
+            part=_part_of_day(spec, word, resolution.value, 0))]
     facts = [clock]
     own_day = word in spec.daypart_today_words | spec.daypart_yesterday_words
     offset = int(ends_named_day(spec, match, resolution)
@@ -358,8 +377,8 @@ def _part_facts(match: Match, resolution: Resolution, spec: LangSpec,
     """The part of the day, and the day when its words name one: "tonight"."""
     word = match.slots["DAYPART"].text
     follows = int(daypart_follows_evening(spec.dayparts[word]))
-    facts = [Fact(Kind.PART, match, resolution, part=PartOfDay(
-        word, resolution.value, follows, _hours_beside(spec, word)))]
+    facts = [Fact(Kind.PART, match, resolution, part=_part_of_day(
+        spec, word, resolution.value, follows))]
     if (match.slots.keys() & {"REL_MARKER", "DPDEIX"}
             or word in spec.daypart_today_words | spec.daypart_yesterday_words
             | spec.tonight_words):

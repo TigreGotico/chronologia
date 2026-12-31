@@ -1,9 +1,9 @@
 """Intersect the facts of one event: set arithmetic, with no language and no text."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import time, timedelta
 from functools import reduce
-from typing import Iterator, List, Optional, Sequence, Tuple
+from typing import Iterator, List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
@@ -12,12 +12,13 @@ from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
 
 
 def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
-    """Every span that obeys all facts of ``group``, in time order.
+    """Every span that obeys all facts of ``group``.
 
-    ``anchor`` dates the repeating days only: a solution that has passed is a
-    solution, and the caller ranks.  The solutions of a group with no fixed day
-    run on for 11 years, so they come one at a time.  Facts that contradict each
-    other have none.
+    They come in time order, but for a repeating day in a fixed span: there the
+    ones near the anchor come first (:meth:`DaySet.within`).  ``anchor`` changes no
+    other thing for fixed days.  A solution that has passed is a solution, and the
+    caller ranks.  The solutions of a group with no fixed day run on for 11 years,
+    so they come one at a time.  Facts that contradict each other have none.
     """
     # the order of the text, whatever the order of the group
     facts = sorted(group, key=lambda fact: (fact.match.span, fact.kind.value))
@@ -65,14 +66,7 @@ def _times(timed: List[Fact]) -> List[DateSpan]:
     clocks = [fact for fact in timed if fact.kind is Kind.CLOCK]
     if not clocks:
         return _shared_band(parts)
-    allowed = None
-    for clock in clocks:
-        said = clock.times[0].hour
-        readings = {(at, 0) for at in clock.times}
-        if parts:
-            readings = {(at, offset) for at in clock.times for offset in (0, 1)
-                        if all(part.hours[said] == (at.hour, offset) for part in parts)}
-        allowed = readings if allowed is None else allowed & readings
+    allowed = reduce(set.intersection, (_clock_readings(clock, parts) for clock in clocks))
     width = min(clock.resolution.value.end - clock.resolution.value.start
                 for clock in clocks)
     starts = (_NAMED_DAY.replace(day=1 + offset, hour=at.hour, minute=at.minute,
@@ -80,6 +74,19 @@ def _times(timed: List[Fact]) -> List[DateSpan]:
               for at, offset in sorted(allowed, key=lambda reading: (
                   reading[1], reading[0].hour, reading[0].minute)))
     return [DateSpan(start, start + width) for start in starts]
+
+
+def _clock_readings(clock: Fact, parts: List[PartOfDay]) -> Set[Tuple[time, int]]:
+    """``(time, days after the named day)``.  The parts of the day must agree on the
+    hour.  The days are those of the word that belongs to the day: "friday night at
+    2 in the morning" is Saturday 02:00."""
+    if not parts:
+        return {(at, 0) for at in clock.times}
+    said = [part.hours[clock.times[0].hour] for part in parts]
+    if None in said:
+        return set()
+    offset = max(days for _, days in said)
+    return {(at, offset) for at in clock.times if all(at.hour == hour for hour, _ in said)}
 
 
 def _shared_band(parts: List[PartOfDay]) -> List[DateSpan]:
@@ -97,39 +104,36 @@ def _shared_band(parts: List[PartOfDay]) -> List[DateSpan]:
 def _named_days(sets: List[DaySet], anchor) -> Iterator[DateSpan]:
     """The spans that all ``sets`` hold; each day when there is no set."""
     fixed = [days for days in sets if days.spans]
-    repeating = [days for days in sets if not days.spans]
+    repeating = _merged([days for days in sets if not days.spans])
+    if repeating is None:
+        return
     if not fixed:
-        yield from reduce(_both, (days.candidates(anchor)
-                                  for days in repeating or [DaySet()]))
+        yield from repeating.candidates(anchor)
         return
     shared = list(fixed[0].spans)
     for days in fixed[1:]:
         shared = _overlaps(shared, days.spans)
-    # a repeating day is looked for from the fixed span, not from the anchor:
-    # "monday last week", "friday 5 may 2017"
-    found = {day for span in shared for day in reduce(
-        _both, (days.candidates(span.start) for days in repeating), iter([span]))}
-    yield from sorted(found, key=lambda day: (day.start, day.end))
+    found = set()
+    for span in sorted(shared, key=lambda span: (span.start, span.end)):
+        for day in [span] if len(fixed) == len(sets) else repeating.within(span, anchor):
+            if day not in found:
+                found.add(day)
+                yield day
+
+
+def _merged(sets: Sequence[DaySet]) -> Optional[DaySet]:
+    """The one repeating day that all ``sets`` name ("friday", "the 13th"), or
+    ``None`` when two of them contradict each other."""
+    fields = [set(said) - {None} for said in zip(
+        *((days.weekday, days.month, days.day) for days in sets))]
+    if any(len(said) > 1 for said in fields):
+        return None
+    return DaySet((), *(next(iter(said), None) for said in fields))
 
 
 def _overlaps(some: Sequence[DateSpan], others: Sequence[DateSpan]) -> List[DateSpan]:
     overlaps = (a.intersect(b) for a in some for b in others)
     return [span for span in overlaps if span is not None]
-
-
-def _both(some: Iterator[DateSpan], others: Iterator[DateSpan]) -> Iterator[DateSpan]:
-    """The overlaps of two runs of spans; each run is in time order and its
-    spans do not overlap."""
-    a: Optional[DateSpan] = next(some, None)
-    b: Optional[DateSpan] = next(others, None)
-    while a is not None and b is not None:
-        overlap = a.intersect(b)
-        if overlap is not None:
-            yield overlap
-        if a.end <= b.end:
-            a = next(some, None)
-        else:
-            b = next(others, None)
 
 
 def _is_single_day(span: DateSpan) -> bool:
