@@ -336,3 +336,14 @@ def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remaind
 ])
 def test_a_number_that_is_no_day(read, lang, text, start):
     assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("neulich nachts um 23 Uhr", None),
+    ("neulich abends um 8", None),
+    ("neulich war ich da, heute Abend um 8 komme ich",
+     ("2017-06-27 20:00", "neulich war ich da komme ich")),
+    ("ich war neulich krank, morgen um 9 Uhr", ("2017-06-28 09:00", "ich war neulich krank")),
+])
+def test_a_night_of_the_recent_past_names_no_date(read, text, expected):
+    assert read(text, "de") == expected
