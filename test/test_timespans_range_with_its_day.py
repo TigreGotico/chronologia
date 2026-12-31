@@ -150,6 +150,32 @@ def test_each_range_keeps_its_own_day(lang, text, expected, hour):
     assert _spans(lang, text, hour) == [_clocks(*e) for e in expected]
 
 
+@pytest.mark.parametrize("hour", [7, 9])
+@pytest.mark.parametrize("lang, text, day, last", [
+    ("en", "a meeting from 8:30 to 10 tomorrow, on friday a call", 4, 5),
+    ("en", "from 8:30 to 10 tomorrow, on friday off", 4, 5),
+    ("en", "the shop is open from 8:30 to 10 today, on sunday it is closed",
+     3, 7),
+    ("de", "ein Treffen von 8:30 bis 10 morgen, am Freitag ein Anruf", 4, 5),
+    ("fr", "une réunion de 8h30 à 10h demain, vendredi un appel", 4, 5),
+    ("es", "una reunión de 8:30 a 10 el jueves, el viernes una llamada",
+     4, 5),
+    ("pt", "uma reunião das 8:30 às 10 amanhã, na sexta-feira uma chamada",
+     4, 5),
+    ("nl", "een vergadering van 8:30 tot 10 morgen, op vrijdag een "
+     "telefoontje", 4, 5),
+])
+def test_the_day_directly_behind_the_range(lang, text, day, last, hour):
+    assert _spans(lang, text, hour) == [
+        _clocks((day, 8, 30), (day, 10, 0)), _day(last)]
+
+
+def test_a_range_with_its_day_behind_an_earlier_clock():
+    text = "breakfast at 8, a meeting from 9:30 to 11 tomorrow, on friday a call"
+    assert _spans("en", text, 7) == [
+        _clocks((3, 8, 0), (3, 8, 0)), _clocks((4, 9, 30), (4, 11, 0)), _day(5)]
+
+
 NEXT_WEEK = datetime(2026, 6, 8), datetime(2026, 6, 15)
 WEEKEND = datetime(2026, 6, 6), datetime(2026, 6, 8)
 JULY = datetime(2026, 7, 1), datetime(2026, 8, 1)
@@ -208,6 +234,13 @@ def test_two_bare_hours_behind_other_words(lang, text):
 ])
 def test_a_half_hour_in_words(lang, text):
     assert _spans(lang, text, 9) == [_clocks(*MORNING)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2495")
+def test_a_range_before_a_later_day_with_no_clock():
+    # Friday takes the range
+    text = "tomorrow a meeting from 8:30 to 10, on friday a call"
+    assert _spans("en", text, 9) == [_clocks(*MORNING), _day(5)]
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
