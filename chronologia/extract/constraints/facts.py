@@ -47,8 +47,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
     facts: List[Fact] = []
     for match, resolution in sorted(resolved, key=lambda pair: pair[0].span):
         if match.construction in _CLOCKS:
-            facts += _clock_facts(match, resolution, spec, tokens, anchor, text,
-                                  [other for other, _ in resolved if other is not match])
+            others = [other for other, _ in resolved if other is not match]
+            if not _counts_next_word(match, spec, tokens, others):
+                facts += _clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += _part_facts(match, resolution, spec, anchor)
         else:
@@ -57,6 +58,21 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             facts += (_weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
     return facts
+
+
+def _counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                      others: Sequence[Match]) -> bool:
+    """Whether a lone hour belongs to the word behind it: de "um eine Besprechung zu
+    planen", "at the second half", or a minute that no match reads."""
+    end = match.span[1]
+    if match.slots.keys() != {"HOUR"} or match.slots["HOUR"].index != end - 1 \
+            or end == len(tokens) or tokens[end].break_before \
+            or any(other.span[0] <= end < other.span[1] for other in others):
+        return False
+    hour, word = tokens[end - 1], tokens[end]
+    return (hour.spelled in spec.connectors.get("minute_article", ())
+            or hour.ordinal and spec.clock_fractions.get(word.text) == 30
+            or word.is_number and word.value in range(10, 60))
 
 
 def _on_date(start: AstroDate, shift: int = 0) -> DateSpan:

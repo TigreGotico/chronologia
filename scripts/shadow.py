@@ -40,6 +40,7 @@ import chronologia
 from chronologia import extract_candidates, extract_timespan, extract_timespans
 from chronologia.extract import timespan
 from chronologia.extract.constraints.compose import compose
+from chronologia.extract.constraints.gaps import names_clock_range
 from numtag import UnsupportedLanguageError
 
 ANCHOR = "2017-06-27T13:04:00"
@@ -50,9 +51,9 @@ READERS = (extract_timespan, extract_timespans, extract_candidates)
 def core_compose(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
                  from_joins=True, no_range=False):
     """The constraint core behind the passes that make one date of two matches ("tomorrow,
-    sunday").  The end of a range stays with the original."""
-    if endpoint:
-        return ORIGINALS["_compose"](resolved, engine, tokens, anchor, text, True,
+    sunday").  A range of hours and the end of a range stay with the original."""
+    if endpoint or not from_joins or names_clock_range(tokens, engine.spec):
+        return ORIGINALS["_compose"](resolved, engine, tokens, anchor, text, endpoint,
                                      from_joins, no_range)
     spec = engine.spec
     resolved = timespan._fold_year_holiday(resolved, engine, tokens)

@@ -16,6 +16,9 @@ from chronologia.extract.resolver import (Resolver, _daypart_pm_side,
 #: said hour 0..23 -> (hour 0..23, days after the named day: 0 or 1), or None
 SaidHours = Mapping[int, Optional[Tuple[int, int]]]
 
+#: the hours that a night word refuses (ruling 20)
+_AFTERNOON = range(13, 18)
+
 #: The spec stays beside its table, so that no other spec takes its ``id``.
 _SAID_HOURS: dict[tuple[int, str], tuple[LangSpec, SaidHours]] = {}
 
@@ -62,7 +65,8 @@ def part_of_day(spec: LangSpec, word: str, answer: DateSpan, offset: int) -> Par
     if (_is_morning_mark(spec, word) and word in spec.dayparts
             and not _hour_in_daypart(spec.dayparts[word], 0)):
         hours, twelve = {**hours, 12: (12, 0)}, hours[12]
-    return PartOfDay(word, answer, offset, hours, twelve)
+    return PartOfDay(word, answer, offset, hours, twelve,
+                     yields_to=_AFTERNOON if is_night(spec, word) else range(0))
 
 
 def _twelve_hour_clock(spec: LangSpec, word: str,
@@ -97,7 +101,7 @@ def _twenty_four_hour_clock(spec: LangSpec, word: str,
     name = spec.dayparts.get(word)
     in_band = name is not None and _hour_in_daypart(name, hour)
     if is_night(spec, word):
-        agrees = not 13 <= hour <= 17
+        agrees = hour not in _AFTERNOON
     elif (spec.meridiems.get(word) == 12
           or name is not None and _daypart_pm_side(name)):
         agrees = hour != 0 and (word not in spec.band_meridiems or in_band)

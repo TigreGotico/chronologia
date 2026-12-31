@@ -124,6 +124,14 @@ class PartOfDay:
     clock_twelve: Optional[Tuple[int, int]] = None
     #: whether the word belongs to the clock and not to the day: :meth:`on_the_date`
     of_clock: bool = False
+    #: the hours that contradict the word only as a word of the clock: "17:00 at
+    #: night" is no time, and "tonight at 17:00" is one
+    yields_to: range = range(0)
+
+    def is_silent(self, said: int, has_day: bool) -> bool:
+        """Whether the word says nothing about the hour ``said``."""
+        return said not in self.hours or (
+            has_day and not self.of_clock and said in self.yields_to)
 
     def on_the_date(self) -> PartOfDay:
         """The same word where it belongs to the clock ("friday at 2 at night") or to

@@ -33,7 +33,7 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     dated = [fact for fact in dated if fact not in misfits]
     clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
     silent = [fact for fact in facts if fact.kind is Kind.PART and any(
-        clock.times[0].hour not in fact.part.hours for clock in clocks)]
+        fact.part.is_silent(clock.times[0].hour, bool(dated)) for clock in clocks)]
     timed = [fact for fact in facts if fact.kind is not Kind.DAY
              and fact not in silent]
     used = tuple(fact for fact in facts if fact not in silent + misfits)

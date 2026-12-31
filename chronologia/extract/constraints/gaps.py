@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Tuple
+from typing import Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words
+from chronologia.extract.model import LangSpec, Token
 
 Event = Tuple[Fact, ...]
 
@@ -83,3 +84,25 @@ def names_period(event: Event) -> bool:
     one day holds the clock."""
     spans = [fact.resolution.value for fact in event if fact.kind is Kind.DAY]
     return bool(spans) and all(span.end - span.start > _ONE_DAY for span in spans)
+
+
+def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether the text has a range of hours: "from 7:30 to 9", "between ten and
+    twelve", "from noon to three"."""
+    def surfaces(*keys):
+        return {word for key in keys for word in spec.connectors.get(key, ())}
+
+    def hour_behind(at):
+        """An hour or a noon word, with at most one function word in front."""
+        return any(token.is_number or token.text in spec.noon_meridiems
+                   for token in tokens[at + 1:at + 3])
+
+    ends = surfaces("to", "until")
+    for lead, closing in (("from", ends), ("between", ends | surfaces("and"))):
+        opening = surfaces(lead)
+        for at, token in enumerate(tokens):
+            if token.text in opening and hour_behind(at) and any(
+                    tokens[to].text in closing and hour_behind(to)
+                    for to in range(at + 2, min(at + 9, len(tokens)))):
+                return True
+    return False

@@ -8,8 +8,9 @@ from typing import List, Optional, Sequence, Set, Tuple
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import rank
 from chronologia.extract.constraints.facts import facts_of
-from chronologia.extract.constraints.groups import (Event, main_event,
-                                                     part_belongs_to, split_events)
+from chronologia.extract.constraints.gaps import Event, has, names_period
+from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
+                                                     split_events)
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
                                                      Fact, Kind, Solution)
@@ -34,11 +35,14 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     in the morning" (ruling 20).
     """
     facts = facts_of(resolved, spec, tokens, anchor, text)
+    if not facts:
+        return None, set(), None
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, spec, text)
     # "two hours before my meeting on friday at 9": the count belongs to the meeting
     events = [event for event in events if not _counts_back(event, anchor)] or events
-    event = with_clock_parts(main_event(events, tokens, spec), tokens, spec)
+    event = _with_later_period(main_event(events, tokens, spec), events, tokens)
+    event = with_clock_parts(event, tokens, spec)
     ranked = rank(solve(event, anchor), anchor, spec)
     if not ranked:
         return None, set(), None
@@ -53,6 +57,21 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             representative.match)
 
 
+def _with_later_period(event: Event, events: Sequence[Event],
+                       tokens: Sequence[Token]) -> Event:
+    """A clock with no day, and the month or the week behind it in the sentence: "at ten
+    the whole week in april" is not today."""
+    if not has(event, Kind.CLOCK) or has(event, Kind.DAY):
+        return event
+    end = event[-1].match.span[1]
+    for other in events:
+        start = other[0].match.span[0]
+        if start >= end and names_period(other) \
+                and not any(token.break_before for token in tokens[end:start + 1]):
+            return (*event, *other)
+    return event
+
+
 def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
                      spec: LangSpec) -> List[Fact]:
     """The event, with each part of the day on the date that its words give (ruling 40):
@@ -62,13 +81,9 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
     dated = bool(days) and days.isdisjoint(_NIGHT_AFTER)
     return [replace(fact, part=fact.part.on_the_date())
             if fact.kind is Kind.PART and fact.match.construction == "daypart_ref"
-            and (dated or _has(event, Kind.DAY) and _has(event, Kind.CLOCK)
+            and (dated or has(event, Kind.DAY) and has(event, Kind.CLOCK)
                  and part_belongs_to(fact, event, tokens, spec) is Kind.CLOCK) else fact
             for fact in event]
-
-
-def _has(event: Sequence[Fact], kind: Kind) -> bool:
-    return any(fact.kind is kind for fact in event)
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:

@@ -122,6 +122,39 @@ def test_a_past_period_of_a_thing_is_not_the_time(read, lang, text):
     assert read(text, lang)[0] == "2017-06-30 09:00"
 
 
-def test_a_contradiction_refuses_the_text(read):
+@pytest.mark.parametrize("lang, text", [
+    ("en", "tomorrow morning at 9 pm"),
+    ("en", "17:00 at night"),
+    ("en", "tomorrow at 17:00 at night"),
+])
+def test_a_contradiction_refuses_the_text(read, lang, text):
     # ruling 20
-    assert read("tomorrow morning at 9 pm", "en") is None
+    assert read(text, lang) is None
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "add event baseball practice five p. m. tonight", "2017-06-27 17:00"),
+    ("en", "every wednesday night at five p. m. remind me to meet phil", "2017-06-28 17:00"),
+    ("pt", "quarta-feira à noite às cinco da tarde uma reunião", "2017-06-28 17:00"),
+])
+def test_the_night_of_a_day_does_not_refuse_an_afternoon_clock(read, lang, text, start):
+    assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # "eine" is the article of the noun, and "второй" counts the half
+    ("de", "habe ich nächsten dienstag freie zeit um eine besprechung zu planen",
+     "2017-07-04 00:00"),
+    ("de", "am dienstag um eins", "2017-07-04 01:00"),
+    ("de", "am dienstag um ein uhr", "2017-07-04 01:00"),
+    ("ru", "запланируй встречу в этот понедельник с виталием во второй половине дня",
+     "2017-07-03 00:00"),
+    # half past three, of which the clock has the hour alone
+    ("ru", "добавь посещение врача в три тридцать дня седьмого марта", "2018-03-07 00:00"),
+    # a clock with a month and no day is not today
+    ("pt", "programar o alarme das dez da manhã a semana toda no mês de abril",
+     "2018-04-01 00:00"),
+    ("en", "wake me at 7 pm, in august we travel", "2017-06-27 19:00"),
+])
+def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
+    assert read(text, lang)[0] == start
