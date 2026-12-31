@@ -125,8 +125,8 @@ def test_a_repeating_day_keeps_the_passed_time_of_today():
                  id="friday, july 13 when it is a thursday"),
     pytest.param([on(0, (2017, 6, 28)), on(1, (2017, 6, 30))], [], id="tomorrow, friday"),
     pytest.param([days(0, span(datetime(2017, 6, 19), days=21)), days(1, weekday=MONDAY)],
-                 ["2017-06-19 00:00/2017-06-20 00:00", "2017-06-26 00:00/2017-06-27 00:00",
-                  "2017-07-03 00:00/2017-07-04 00:00"], id="the mondays of three weeks"),
+                 ["2017-06-26 00:00/2017-06-27 00:00", "2017-07-03 00:00/2017-07-04 00:00",
+                  "2017-06-19 00:00/2017-06-20 00:00"], id="the mondays of three weeks"),
     pytest.param([days(0, span(datetime(2017, 7, 3), days=7)), days(1, weekday=FRIDAY),
                   clock(2, 20)],
                  ["2017-07-07 20:00/2017-07-07 20:01"], id="next week friday at 20:00"),
@@ -254,6 +254,17 @@ def test_a_night_that_follows_the_day_starts_on_the_next_date():
     group = [days(0, weekday=FRIDAY), part(1, 0, 6, {2: (2, 1)}, offset=1)]
     assert read(islice(ahead(solve(group, TUESDAY)), 1)) == [
         "2017-07-01 00:00/2017-07-01 06:00"]
+
+
+def test_the_night_that_runs_began_the_day_before():
+    # ruling 40: "at 12:30 at night" said at 00:20
+    group = [clock(0, 12, 0, minute=30), part(1, *NIGHT_OF_CLOCK)]
+    said = datetime(2017, 6, 28, 0, 20)
+    assert read(islice(solve(group, said), 2)) == [
+        "2017-06-28 00:30/2017-06-28 00:31", "2017-06-29 00:30/2017-06-29 00:31"]
+    # a named day is not moved
+    dated = [on(2, (2017, 6, 28)), *group]
+    assert read(solve(dated, said)) == ["2017-06-29 00:30/2017-06-29 00:31"]
 
 
 def test_minutes_and_the_width_of_a_clock_stay():

@@ -269,6 +269,20 @@ def test_the_worked_examples(group, expected):
     assert readings(TUESDAY, *group)[:len(expected)] == expected
 
 
+def test_a_weekday_in_a_period_is_the_next_one():
+    # ruling C: "friday this month", with the fridays 2, 9, 16, 23 and 30 June
+    june = on(span(datetime(2017, 6, 1), days=30))
+    friday = each(weekday=FRI)
+    assert readings(TUESDAY, june, friday)[0] == "2017-06-30 00:00"
+    assert readings(datetime(2017, 6, 14, 9), june, friday)[0] == "2017-06-16 00:00"
+    # "friday last week at 9": the day that the period leaves, and the hour as said
+    week = on(span(datetime(2017, 6, 19), days=7))
+    assert ranked(TUESDAY, week, friday, at(9))[0] == ("2017-06-23 09:00", 1.0)
+    # "friday this week at 9" said on that friday: ruling 16
+    week = on(span(datetime(2017, 6, 26), days=7))
+    assert readings(FRIDAY, week, friday, at(9))[0] == "2017-06-30 09:00"
+
+
 def test_a_period_with_an_unused_clock_is_the_reading():
     week = on(span(datetime(2017, 7, 3), days=7))
     assert ranked(TUESDAY, week, at(8)) == [("2017-07-03 00:00", 1.0)]

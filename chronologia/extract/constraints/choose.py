@@ -44,14 +44,18 @@ class _Event:
         days = [fact for fact in group if fact.kind is Kind.DAY]
         self.now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         self.midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
+        spans = next((fact.days.spans for fact in days if fact.days.spans), ())
+        #: a repeating day in a period: "friday this month"
+        in_period = any(not fact.days.spans for fact in days) and any(
+            span.end - span.start > timedelta(days=1) for span in spans)
         #: the days that the words fix; none for a repeating day
-        self.fixed = next((fact.days.spans for fact in days if fact.days.spans), ())
+        self.fixed = () if in_period else spans
         self.is_today = any(_is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
-        self.names_date = any(fact.days.day is not None for fact in days)
+        self.names_date = in_period or any(fact.days.day is not None for fact in days)
         #: "yesterday", "last friday", "5 may 1990"
-        self.names_past = bool(self.fixed) and all(
-            _wall(span.end) <= self.midnight for span in self.fixed)
+        self.names_past = bool(spans) and all(
+            _wall(span.end) <= self.midnight for span in spans)
 
     def nearest(self, solutions: Iterable[Solution]) -> List[Solution]:
         """The solutions up to the first one that repeats a time still ahead."""

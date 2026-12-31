@@ -11,7 +11,7 @@ from functools import lru_cache
 
 import pytest
 
-from chronologia.extract.constraints.facts import said_hours
+from chronologia.extract.constraints.facts import _part_of_day, said_hours
 from chronologia.extract.loader import load_lang_spec
 from chronologia.extract.pipeline import prematch_tokens
 from test_clock_table import HOURS, ROWS, UNSAID, expected, open_hours
@@ -69,8 +69,19 @@ def compare(row):
 NO_EVENING_MARK = {("be", "вечара", 12), ("oc", "ser", 12)}
 
 #: open hours that the reader reads in two ways, by the phrase around the word or
-#: by the order of the words.  One table for each word holds one of them.
-READ_IN_TWO_WAYS = {"el": 12, "es": 8, "fr": 12, "ko": 6}
+#: by the order of the words.  One table for each word holds one of them, and these
+#: are the hours where the phrase has the other: ``(language, word, phrase)``
+READ_IN_TWO_WAYS = {
+    **{("el", "το βράδυ", phrase): (4, 5) for phrase in (
+        "στις {h} το βράδυ", "αύριο στις {h} το βράδυ", "στις {h} το βράδυ αύριο",
+        "την παρασκευή στις {h} το βράδυ", "στις {h} το βράδυ την παρασκευή")},
+    **{("es", "noche", phrase): (4, 5) for phrase in (
+        "a las {h} horas por la noche", "mañana a las {h} horas por la noche",
+        "el viernes a las {h} horas por la noche")},
+    **{("fr", "nuit", phrase): (6, 7, 8) for phrase in (
+        "à {h}h de la nuit", "demain à {h}h de la nuit", "vendredi à {h}h de la nuit")},
+    **{("ko", "밤", phrase): (3, 4, 5) for phrase in ("내일 밤 {h}시", "금요일 밤 {h}시")},
+}
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -81,7 +92,10 @@ def test_the_hours_follow_the_rulings(lang):
     assert len(found) == sum(len(HOURS[row["part"]]) for row in rows)
     assert {cell[1] for cell in found if cell[0] == "differ"} == {
         known for known in NO_EVENING_MARK if known[0] == lang}
-    assert sum(cell[0] == "moved" for cell in found) == READ_IN_TWO_WAYS.get(lang, 0)
+    moved = {(word, text, hour) for outcome, (_, word, hour), text, *_ in found
+             if outcome == "moved"}
+    assert moved == {(word, text, hour) for (known, word, text), hours in
+                     READ_IN_TWO_WAYS.items() if known == lang for hour in hours}
 
 
 @pytest.mark.parametrize("lang,word,hour,said", [
@@ -111,6 +125,9 @@ def test_the_hours_follow_the_rulings(lang):
     # ruling 40: a word for the small hours names the hours that start a day
     ("pt", "madrugada", 12, (0, 0)),
     ("pt", "madrugada", 3, (3, 0)),
+    ("pt", "madrugadas", 3, (3, 0)),
+    ("pt", "madrugadas", 9, (9, 0)),
+    ("pt", "madrugadas", 12, (0, 0)),
     # ruling 40: an afternoon word keeps noon
     ("en", "afternoon", 12, (12, 0)),
     ("pt", "tarde", 12, (12, 0)),
@@ -135,6 +152,25 @@ def test_the_hours_follow_the_rulings(lang):
 ])
 def test_an_hour_beside_a_word(lang, word, hour, said):
     assert said_hours(spec_of(lang), word)[hour] == said
+
+
+@pytest.mark.parametrize("lang,word,of_the_day,of_the_clock", [
+    # as the reader: "friday morning at 12" is noon, "friday at 12 in the morning"
+    # is midnight; no ruling covers the two
+    ("en", "morning", (12, 0), (0, 0)),
+    ("de", "früh", (12, 0), (0, 0)),
+    ("pt", "manhã", (12, 0), (0, 0)),
+    # ruling 40: a word for the small hours starts the day in both
+    ("pt", "madrugada", (0, 0), (0, 0)),
+    # a night ends it in both, and an afternoon keeps noon
+    ("en", "night", (0, 1), (0, 1)),
+    ("pt", "tarde", (12, 0), (12, 0)),
+])
+def test_twelve_beside_a_word_of_the_day_and_of_the_clock(lang, word, of_the_day,
+                                                          of_the_clock):
+    part = _part_of_day(spec_of(lang), word, None, 0)
+    assert part.hours[12] == of_the_day
+    assert part.on_the_date().hours[12] == of_the_clock
 
 
 def test_the_table_has_each_hour_and_is_built_once():
@@ -162,6 +198,9 @@ def test_the_table_has_each_hour_and_is_built_once():
     ("de", "abends", [18, 23], [0]),
     ("ru", "вечера", [18, 23], [0]),
     ("ko", "오후", [13, 19], [0]),
+    # words that only the part of the day names, or whose band goes past noon
+    ("bg", "вечер", [13, 18, 23], [0]),
+    ("bg", "сутрин", [0, 13], [14, 23]),
 ])
 def test_a_24_hour_clock_beside_a_word(lang, word, agree, refuse):
     table = said_hours(spec_of(lang), word)
