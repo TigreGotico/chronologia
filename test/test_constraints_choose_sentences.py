@@ -1,0 +1,122 @@
+"""facts_of(), solve() and rank() on real sentences of one event.  Each expected
+value is the one of docs/rulings.md."""
+from datetime import datetime
+from itertools import islice
+
+import pytest
+
+from chronologia import extract_timespan
+from chronologia.extract import timespan
+from chronologia.extract.constraints.choose import rank
+from chronologia.extract.constraints.facts import facts_of
+from chronologia.extract.constraints.solve import solve
+
+
+@pytest.fixture
+def read(monkeypatch):
+    """The ranked readings of the matches that the composer gets."""
+    original = timespan._compose
+    calls = []
+
+    def recorded(resolved, engine, tokens, *args, **kwargs):
+        calls.append((resolved, engine.spec, tokens))
+        return original(resolved, engine, tokens, *args, **kwargs)
+
+    monkeypatch.setattr(timespan, "_compose", recorded)
+
+    def readings(lang, text, said):
+        calls.clear()
+        anchor = datetime.fromisoformat(said)
+        extract_timespan(text, lang, anchor)
+        # a range reader can try a part of the text first
+        resolved, spec, tokens = max(calls, key=lambda call: len(call[0]))
+        group = facts_of(resolved, spec, tokens, anchor, text)
+        assert group
+        return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution, _ in
+                rank(solve(group, anchor), group, anchor, spec)]
+    return readings
+
+
+TUE = "2017-06-27 13:04"
+SENTENCES = {
+    "C": [("en", "at seven in the morning", TUE, "2017-06-28 07:00"),
+          ("en", "january 5", TUE, "2018-01-05 00:00"),
+          ("de", "am 5. Januar", TUE, "2018-01-05 00:00"),
+          ("pt", "às sete da manhã", TUE, "2017-06-28 07:00")],
+    "1": [("en", "in january", "2017-06-15 13:04", "2018-01-01 00:00"),
+          ("en", "in june", "2017-06-15 13:04", "2017-06-01 00:00"),
+          ("pt", "em junho", "2017-06-15 13:04", "2017-06-01 00:00"),
+          ("ru", "в январе", "2017-06-15 13:04", "2018-01-01 00:00")],
+    "6": [("en", "friday", "2017-06-30 14:00", "2017-06-30 00:00"),
+          ("de", "am Freitag", "2017-06-30 14:00", "2017-06-30 00:00"),
+          ("pt", "na sexta", "2017-06-30 14:00", "2017-06-30 00:00")],
+    "15": [("pt", "amanhã, domingo", "2017-06-24 13:04", "2017-06-25 00:00"),
+           ("pt", "amanhã segunda-feira", "2017-06-24 13:04", None),
+           ("en", "tomorrow, sunday", "2017-06-24 13:04", "2017-06-25 00:00"),
+           ("en", "tomorrow, monday", "2017-06-24 13:04", None)],
+    "16": [("en", "this tuesday at 10am", TUE, "2017-06-27 10:00"),
+           ("en", "tuesday at 10am", TUE, "2017-07-04 10:00"),
+           ("de", "am Dienstag um 10 Uhr", TUE, "2017-07-04 10:00"),
+           ("pt", "terça às 10 da manhã", TUE, "2017-07-04 10:00")],
+    "17": [("en", "at 8", "2017-06-27 15:00", "2017-06-27 20:00"),
+           ("en", "at 8", "2017-06-27 06:00", "2017-06-27 08:00"),
+           ("en", "at 12", "2017-06-27 15:00", "2017-06-28 00:00"),
+           ("en", "tomorrow at 8", TUE, "2017-06-28 08:00"),
+           ("pt", "às 10 e meia", TUE, "2017-06-27 22:30"),
+           ("pt", "às 10 da manhã", TUE, "2017-06-28 10:00"),
+           ("de", "um 9", TUE, "2017-06-27 21:00"),
+           ("de", "um 9 Uhr", TUE, "2017-06-28 09:00"),
+           ("de", "um 21 Uhr", TUE, "2017-06-27 21:00"),
+           ("de", "um 9 Uhr abends", TUE, "2017-06-27 21:00"),
+           ("de", "um 12 Uhr", TUE, "2017-06-28 12:00"),
+           ("de", "um halb drei Uhr", TUE, "2017-06-27 14:30"),
+           ("ca", "les vuit hores i cinc minuts", TUE, "2017-06-28 08:05"),
+           ("ru", "в 8", TUE, "2017-06-27 20:00")],
+    "20": [("en", "22:30 in the evening", TUE, "2017-06-27 22:30")],
+    "23": [("en", "wake me up at 6:30", TUE, "2017-06-27 18:30"),
+           ("en", "at 6:30 am", TUE, "2017-06-28 06:30"),
+           ("en", "at 03:30", "2017-06-27 15:00", "2017-06-28 03:30"),
+           ("en", "at 12:30", TUE, "2017-06-28 12:30"),
+           ("en", "at 3:30 today", "2017-06-27 15:00", "2017-06-27 15:30"),
+           ("en", "tomorrow at 6:30", TUE, "2017-06-28 06:30"),
+           ("pt", "lembra-me às 3:30", "2017-06-27 15:00", "2017-06-27 15:30"),
+           ("pt", "às 3:30 da manhã", "2017-06-27 15:00", "2017-06-28 03:30")],
+    "26": [("en", "today at 5", "2017-06-27 15:00", "2017-06-27 17:00"),
+           ("en", "remind me today at five", "2017-06-27 03:00", "2017-06-27 05:00"),
+           ("en", "today at 5", "2017-06-27 18:00", "2017-06-27 05:00"),
+           ("pt", "hoje às 5", "2017-06-27 15:00", "2017-06-27 17:00")],
+    "36": [("de", "um elf Uhr nachts", TUE, "2017-06-27 23:00"),
+           ("de", "um drei Uhr nachts", TUE, "2017-06-28 03:00"),
+           ("de", "um zwölf Uhr nachts", TUE, "2017-06-28 00:00"),
+           ("de", "heute Nacht um 23 Uhr", TUE, "2017-06-27 23:00")],
+    "40": [("en", "tonight at 2", TUE, "2017-06-28 02:00"),
+           ("en", "at 2 tonight", TUE, "2017-06-28 02:00"),
+           ("en", "tonight at 2", "2017-06-28 00:30", "2017-06-28 02:00"),
+           ("en", "tonight at 2", "2017-06-28 03:30", "2017-06-29 02:00"),
+           ("en", "tonight at 9", TUE, "2017-06-27 21:00"),
+           ("en", "tonight at 12:30", "2017-06-28 00:20", "2017-06-29 00:30"),
+           ("en", "at 2 friday night", TUE, "2017-07-01 02:00"),
+           ("en", "tomorrow night at 2", TUE, "2017-06-29 02:00"),
+           ("en", "at 12 tomorrow night", TUE, "2017-06-29 00:00"),
+           ("de", "heute Abend um 12 Uhr", TUE, "2017-06-28 00:00"),
+           ("en", "at eight at night", TUE, "2017-06-27 20:00")],
+}
+
+
+@pytest.mark.parametrize("lang, text, said, expected", [
+    pytest.param(*row, id=f"ruling {ruling}: {row[1]} ({row[2][5:]})")
+    for ruling, rows in SENTENCES.items() for row in rows])
+def test_the_first_reading_is_the_one_of_the_ruling(read, lang, text, said, expected):
+    assert next(iter(read(lang, text, said)), None) == expected
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("de", "morgen um 8 Uhr"), ("en", "tomorrow at 03:30"), ("en", "tomorrow at 8 am")])
+def test_a_clock_that_reads_as_written_has_one_reading(read, lang, text):
+    assert len(read(lang, text, TUE)) == 1
+
+
+def test_the_other_half_stays_the_second_reading(read):
+    assert list(islice(read("en", "at 8", TUE), 2)) == [
+        "2017-06-27 20:00", "2017-06-28 08:00"]
+    assert read("en", "tomorrow at 8", TUE) == ["2017-06-28 08:00", "2017-06-28 20:00"]
