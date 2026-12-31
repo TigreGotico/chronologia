@@ -20,8 +20,6 @@ from chronologia.extract.model import LangSpec, Match, Resolution, Token
 #: the days whose night follows their evening; "tonight" is its own day
 _NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
 
-_ONE_DAY = timedelta(days=1)
-
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
@@ -90,7 +88,7 @@ def _counts_back(event: Event, anchor: datetime) -> bool:
     fact, now = event[0], AstroDate.from_datetime(anchor.replace(tzinfo=None))
     span = fact.resolution.value
     return (len(event) == 1 and fact.match.construction == "relative_offset"
-            and span.end - span.start < _ONE_DAY
+            and span.end - span.start < timedelta(days=1)
             and span.start.replace(tzinfo=None) < now)
 
 
