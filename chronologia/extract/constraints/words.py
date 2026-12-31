@@ -8,11 +8,15 @@ from typing import FrozenSet, List, NamedTuple, Sequence
 from chronologia.extract.constraints.values import Fact
 from chronologia.extract.model import LangSpec, Token
 
-#: connector keys that join two references
-_SEPARATORS = frozenset({"and", "or", "to", "from", "between", "until",
-                         "since", "with"})
-#: connector keys whose words are no function word between a day and its clock
-_NO_GLUE = _SEPARATORS | {"length_noun", "night_phrase", "recur_part_of_day"}
+#: connector keys of the words that can stand between a day and its clock
+_GLUE = (
+    "article", "article_contracted", "article_singular", "date_article",
+    "day_article", "genitive_article", "of", "of_the_plural", "genitive", "s",
+    "on", "in", "during", "date_lead", "date_lead_dative", "date_lead_no_deixis",
+    "at", "at_with_unit", "clock_lead", "clock_link", "clock_of", "to_clock",
+    "clock_adverb", "clock_approx", "hour_approx", "oclock", "hours", "hour_span",
+    "for", "for_date", "na", "holiday_cue", "offsetlink", "postposition",
+    "day_label", "dayframe", "weekday_link", "thisdeixis")
 #: connector keys of a range or a limit: the word before a fact is its operator
 _OPERATORS = ("to", "until", "since", "between")
 
@@ -25,23 +29,27 @@ class Words(NamedTuple):
     operators: FrozenSet[str]   # to, until, except
     topics: FrozenSet[str]      # about: the day behind it belongs to a thing
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
-    separators: FrozenSet[str]
+    of: FrozenSet[str]          # of, but no word that is also "in"
+    past: FrozenSet[str]        # last, yesterday
 
 
 def words_of(spec: LangSpec) -> Words:
     def of(*keys):
         return frozenset().union(*(spec.connectors.get(key, ()) for key in keys))
 
-    glue = of(*(key for key in spec.connectors if key not in _NO_GLUE))
+    glue = of(*_GLUE)
     return Words(
         glue=glue,
-        joins=of("and", "or") - glue,
+        joins=of("and", "or"),
         clause=spec.contrast_words | spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
         topics=spec.request_topics,
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
-        separators=of(*_SEPARATORS) - glue)
+        of=of("of") - of("on", "in", "at"),
+        past=frozenset(word for table in (spec.rel_markers, spec.named_days)
+                       for word, shift in table.items() if shift < 0)
+        | spec.daypart_yesterday_words)
 
 
 def without_short_stops(tokens: Sequence[Token], facts: Sequence[Fact], spec: LangSpec,
@@ -54,7 +62,6 @@ def without_short_stops(tokens: Sequence[Token], facts: Sequence[Fact], spec: La
         if token.sentence_break_before \
                 and text[before.char_end:token.char_start].strip() == "." \
                 and (before.text + "." in spec.connectors.get("abbreviation", ())
-                     or before.text in spec.connectors.get("at", ())
                      or at in ends and _is_short_name(before.text, spec)):
             token = replace(token, break_before=False, sentence_break_before=False)
         kept.append(token)

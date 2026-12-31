@@ -5,7 +5,8 @@ from datetime import datetime
 import pytest
 
 from chronologia.extract.constraints import facts, groups
-from chronologia.extract.constraints.groups import part_belongs_to, split_events
+from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
+                                                   split_events)
 from chronologia.extract.constraints.values import Kind
 from chronologia.extract.pipeline import prematch_tokens
 from chronologia.extract.timespan import _compose_core, _timespan_engine
@@ -41,10 +42,11 @@ SPLIT = [
     # no sentence end: one event, also behind the stop of an ordinal or an abbreviation
     ("en", "we travel tomorrow at 9", ["tomorrow at 9"], groups.TOUCH),
     ("de", "am Freitag dem 13. um 18:30", ["freitag dem 13. 18:30"], groups.TOUCH),
-    ("de", "Zahnarzt morgen ca. 9 Uhr", ["morgen 9 uhr"], groups.TOUCH),
+    ("de", "Zahnarzt morgen ca. 9 Uhr", ["morgen 9 uhr"], groups.FILLS_KIND),
     ("pt", "viajamos amanhã às 9", ["amanhã às 9"], groups.TOUCH),
     ("ru", "мы едем завтра в 9", ["завтра в 9"], groups.TOUCH),
     ("sv", "tandläkare i morgon kl. halv nio", ["i morgon halv 9"], groups.TOUCH),
+    ("ru", "завтра в 3 час. ночи", ["завтра в 3 час ночи"], groups.TOUCH),
     ("nb", "tannlege i morgen kl. halv ni", ["i morgen halv 9"], groups.TOUCH),
     # the stop of a short month or weekday name decides nothing, and no capital does
     ("de", "wir kommen am 12. Jun. um 9", ["12. jun um 9"], groups.TOUCH),
@@ -113,6 +115,31 @@ SPLIT = [
      groups.NOTHING_SHARED),
     ("pt", "sexta de manhã e à noite", ["sexta de manhã", "sexta à noite"],
      groups.NOTHING_SHARED),
+    # but no day from another clause, and no past day
+    ("en", "the exam is tomorrow evening but i work at noon", ["tomorrow evening", "at noon"],
+     groups.NOTHING_SHARED),
+    ("en", "i am busy tomorrow evening, call me at noon", ["tomorrow evening", "at noon"],
+     groups.NOTHING_SHARED),
+    ("en", "last night i slept, call me at 9 in the morning",
+     ["last night", "at 9 in the morning"], groups.NOTHING_SHARED),
+    ("en", "last night i slept badly so call me at 9 in the morning",
+     ["last night", "at 9 in the morning"], groups.NOTHING_SHARED),
+    ("en", "last night i slept badly call me at 9 in the morning",
+     ["last night", "at 9 in the morning"], groups.NOTHING_SHARED),
+    # a clock and its own part of the day are one event, with no time (ruling 20)
+    ("en", "at 3 pm in the morning", ["at 3 pm morning"], groups.TOUCH),
+    ("ru", "завтра в 15:00 утром", ["завтра в 15:00 утром"], groups.TOUCH),
+    # a past period behind "of" says which thing is meant
+    ("en", "send the invoices of last month on friday at 9 am", ["last month", "friday at 9 am"],
+     groups.NEW_CLAUSE),
+    ("de", "der Bericht vom letzten Monat ist am Freitag um 9 fällig",
+     ["letzten monat", "freitag um 9"], groups.NEW_CLAUSE),
+    ("pt", "o relatório do mês passado é para sexta às 9", ["mês passado", "sexta às 9"],
+     groups.NEW_CLAUSE),
+    ("pt", "não amanhã mas sexta às 9", ["amanhã", "sexta às 9"], groups.NOTHING_SHARED),
+    ("en", "last week on friday at 9", ["last week friday at 9"], groups.TOUCH),
+    ("en", "on friday of last week at 9", ["friday of last week at 9"], groups.TOUCH),
+    ("en", "the notes of last week friday evening", ["last week friday evening"], groups.TOUCH),
     # G5, the second one opens a clause: two events, although one time obeys all
     ("en", "at 11 at night, tomorrow we travel", ["at 11 night", "tomorrow"], groups.NEW_CLAUSE),
     ("de", "um 11 Uhr nachts, morgen fahren wir", ["um 11 uhr nachts", "morgen"],
@@ -147,6 +174,13 @@ SPLIT = [
     ("pt", "amanhã tenho uma reunião às 18:00 por favor", ["amanhã às 18:00"],
      groups.FILLS_KIND),
     ("ru", "завтра мы встречаемся в 9 пожалуйста", ["завтра в 9"], groups.FILLS_KIND),
+    ("en", "the meeting tomorrow is at 9", ["tomorrow at 9"], groups.FILLS_KIND),
+    ("en", "we meet at 8 with friends in the evening at home", ["at 8 evening"],
+     groups.FILLS_KIND),
+    ("en", "next week we meet at 9", ["next week", "at 9"], groups.UNDECIDED),
+    ("en", "we are away next week, wake me at 7", ["next week", "at 7"], groups.UNDECIDED),
+    # the clock is a limit or is ruled out, so it is not the time of the day
+    ("en", "tomorrow not at 9, but at 10", ["tomorrow", "at 9", "at 10"], groups.UNDECIDED),
     ("en", "at 8 we watch the morning show", ["at 8", "morning"], groups.UNDECIDED),
     # G7, a new clause opens at the clock: the composer keeps the two apart
     ("de", "Am Montag sagte er, um 3 Uhr ging er", ["montag", "um 3 uhr"], groups.UNDECIDED),
@@ -189,6 +223,19 @@ def test_read_wrong(lang, text, expected):
     assert events_of(text, lang)[0] == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("I am busy this evening, let's meet tomorrow at 9", "tomorrow at 9"),
+    ("remind me at 5, the exam is tomorrow at 9", "at 5"),
+    ("in two days. at 3 pm we meet", "in 2 days"),
+    ("the meeting is on monday, party on friday evening", "monday"),
+])
+def test_main_event(text, expected):
+    tokens, spec, found = facts_of(text, "en")
+    events, _ = split_events(found, tokens, spec, text)
+    words = {at for fact in main_event(events) for at in range(*fact.match.span)}
+    assert " ".join(tokens[at].raw for at in sorted(words)) == expected
+
+
 def test_no_facts_give_no_event():
     assert events_of("hello there", "en") == ([], [])
     assert events_of("see you tomorrow", "en") == (["tomorrow"], [])
@@ -208,6 +255,7 @@ def test_no_facts_give_no_event():
     ("de", "Freitag Nacht um 2", Kind.DAY),
     ("de", "am Freitag um 2 in der Nacht", Kind.CLOCK),
     ("de", "um 5 Uhr in der Nacht morgen", Kind.CLOCK),
+    ("de", "am Mittwoch um 11 Uhr mittags", Kind.CLOCK),
     ("pt", "sexta à noite às 2", Kind.DAY),
     ("pt", "na noite de sexta às 2", Kind.DAY),
     ("ru", "в пятницу ночью в 2", Kind.DAY),

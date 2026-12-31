@@ -27,8 +27,6 @@ UNDECIDED = "G7"        # as the composer reads it
 _DATES = WRITTEN_DATES | {"month_day_ref"}
 #: the longest span that names one day
 _ONE_DAY = timedelta(hours=36)
-#: most words between a day and its clock that the composer joins
-_COMPOSER_GAP = 16
 
 
 def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
@@ -37,9 +35,9 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
     two neighbouring matches: ``rules[n]`` stands between matches ``n`` and
     ``n + 1``.
 
-    An event that shares no time with the one before it and names no day has the
-    day fact of that one too: "tomorrow evening i eat at noon", "tomorrow morning
-    or evening".
+    An event that shares no time with the one before it in its clause, and names no
+    day, has the day fact of that one too, but no past day: "tomorrow evening i eat
+    at noon", "tomorrow morning or evening".
 
     Facts that touch bind first, so that "in the afternoon about the meeting on
     friday at 10" compares the afternoon with "friday at 10" as a whole.
@@ -60,17 +58,33 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
             events, lambda event, part: decide(event, part, tokens, words, text))
         left = iter(decided)
         rules = [rule if rule == TOUCH else next(left) for rule in rules]
-    return _with_day_before(events, rules), rules
+    return _with_day_before(events, rules, tokens, words), rules
 
 
-def _with_day_before(events: List[Event], rules: Sequence[str]) -> List[Event]:
+def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
+                     words: Words) -> List[Event]:
     dated, matches = events[:1], 0
     for event, following in zip(events, events[1:]):
         matches += len({id(fact.match) for fact in event})
-        if rules[matches - 1] == NOTHING_SHARED and not _has(following, Kind.DAY):
-            following = (*(fact for fact in dated[-1] if fact.kind is Kind.DAY), *following)
+        gap = tokens[event[-1].match.span[1]:following[0].match.span[0] + 1]
+        days = [fact for fact in dated[-1] if fact.kind is Kind.DAY]
+        if rules[matches - 1] == NOTHING_SHARED and not _has(following, Kind.DAY) \
+                and not any(token.break_before for token in gap) \
+                and words.clause.isdisjoint(token.text for token in gap) \
+                and not any(_names_past(day, words) for day in days):
+            following = (*days, *following)
         dated.append(following)
     return dated
+
+
+def main_event(events: Sequence[Event]) -> Event:
+    """The event that a reader of one time gives: the first, unless it names no
+    clock and a later one has a day and a clock: "i am busy this evening, let's meet
+    tomorrow at 9", but "remind me at 5, the exam is tomorrow at 9"."""
+    if _has(events[0], Kind.CLOCK):
+        return events[0]
+    return next((event for event in events if _has(event, Kind.DAY)
+                 and _has(event, Kind.CLOCK)), events[0])
 
 
 def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
@@ -82,19 +96,18 @@ def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
     days = [fact for fact in event if fact.kind is Kind.DAY]
     if any(day.match is part.match for day in days):
         return Kind.DAY
+    if any(fact.match is part.match for fact in event if fact.kind is Kind.CLOCK):
+        return Kind.CLOCK
     before = [fact for fact in event if fact.match.span[1] <= part.match.span[0]]
     last = max(before, key=lambda fact: fact.match.span, default=None)
     behind_clock = (last is not None and last.kind is Kind.CLOCK
                     and _touches(last, part, tokens, words))
-    # "at 2 in the night of friday"; sv "i" is both "of" and "in"
-    of = spec.connectors.get("of", frozenset()).difference(
-        *(spec.connectors.get(key, ()) for key in ("on", "in", "at")))
     for day in days:
         first, second = sorted((day, part), key=lambda fact: fact.match.span)
         gap = tokens[first.match.span[1]:second.match.span[0]]
         if _touches(first, second, tokens, words) and (
                 not behind_clock
-                or first is part and any(token.text in of for token in gap)):
+                or first is part and any(token.text in words.of for token in gap)):
             return Kind.DAY
     return Kind.CLOCK
 
@@ -136,6 +149,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     said = [replace(fact, days=DaySet((fact.resolution.value,)))
             if stop and fact.kind is Kind.DAY else fact for fact in event]
     shares = _shares_time((*said, *part))
+    if _dates_a_noun(event[-1], tokens, words):
+        return NEW_CLAUSE, False
     if _labels(event, part, tokens, words) and (shares or not stop) \
             or _touches(event[-1], part[0], tokens, words) and (
                 shares or _contradicts_own_part(event, part)):
@@ -177,7 +192,6 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     # "we have guests tomorrow, wake me at 7"
     return UNDECIDED, (
         breaks == [end] and closes and new_kinds and _has(phrase, Kind.CLOCK)
-        and len(gap) <= _COMPOSER_GAP and words.separators.isdisjoint(gap)
         and not _names_period(event))
 
 
@@ -222,6 +236,24 @@ def _labels(event: Event, part: Event, tokens, words: Words) -> bool:
             or names[1] == "weekday_ref" and names[0] in _DATES | {"named_day"}) \
         and all(token.text in words.glue for token in
                 tokens[last.match.span[1]:first.match.span[0]])
+
+
+def _names_past(fact: Fact, words: Words) -> bool:
+    return any(token.text in words.past for token in fact.match.slots.values())
+
+
+def _dates_a_noun(last: Fact, tokens, words: Words) -> bool:
+    """Whether a past period says which thing is meant, and no time: "send the
+    invoices of last month on friday"; not "last week on friday"."""
+    start = last.match.span[0]
+    if not _names_past(last, words) or not _names_period((last,)):
+        return False
+    phrase = [token.text for token in tokens[:start + 1]]
+    while phrase and phrase[-1] not in words.of:
+        if len(phrase) <= start and phrase[-1] not in words.glue:
+            return False
+        phrase.pop()
+    return len(phrase) > 1 and phrase[-2] not in words.glue
 
 
 def _contradicts_own_part(event: Event, part: Event) -> bool:
