@@ -936,3 +936,9 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	Ludwig der 14. um 20 Uhr	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 20:00	0		open	
 	en	set the 2nd at 7 am	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-11 07:00	0		open	
 	ru	первый в 9 утра	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 09:00	0		open	
+	hr	Podsjeti me u 8 da nazovem mamu večeras	2026-06-10T09:00	open	no match reads večeras; dev reads 2026-06-10 20:00	0		open	
+	sv	vi ses i kväll klockan 8	2026-06-10T09:00	open	i kväll gives the evening and not the day	0		open	
+	en	tomorrow from 9 i am free	2026-06-10T09:00	open	no clock fact for a from with no end; dev reads the whole of 2026-06-11	0		open	
+	ru	завтра с 9 утра	2026-06-10T09:00	open	no clock fact for a from with no end; dev reads the whole of 2026-06-11	0		open	
+	de	schick den Bericht von letzter Woche am Montag um 10 Uhr	2027-02-10T09:00	open	one match holds letzter Woche and am Montag; dev reads 2027-02-01 10:00	0		open	
+	pt	envia o relatório da semana passada na segunda às 10	2027-02-10T09:00	open	one match holds semana passada and na segunda; dev reads 2027-02-01 10:00	0		open	
