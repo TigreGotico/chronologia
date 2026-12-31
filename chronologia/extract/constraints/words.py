@@ -17,6 +17,9 @@ _GLUE = (
     "clock_adverb", "clock_approx", "hour_approx", "oclock", "hours", "hour_span",
     "for", "for_date", "every", "na", "holiday_cue", "offsetlink", "postposition",
     "day_label", "dayframe", "weekday_link", "thisdeixis")
+#: connector keys of the words that lead a day of the month
+_DATE_LEADS = ("date_article", "day_article", "date_lead", "date_lead_dative",
+               "date_lead_no_deixis", "day_label")
 #: connector keys of a range or a limit: the word before a fact is its operator
 _OPERATORS = ("to", "until", "since", "between")
 
@@ -36,6 +39,8 @@ class Words(NamedTuple):
     source: FrozenSet[str]      # of, from, ru "за": a past day behind it can belong to a thing
     articles: FrozenSet[str]    # a: "july 13, a friday"
     past: FrozenSet[str]        # last, yesterday
+    date_leads: FrozenSet[str]  # de "am": the number behind it is a day of the month
+    ordinal_leads: FrozenSet[str]   # the, ru "на": an ordinal behind it can be one
 
 
 def words_of(spec: LangSpec) -> Words:
@@ -59,7 +64,9 @@ def words_of(spec: LangSpec) -> Words:
         articles=of("indef"),
         past=frozenset(word for table in (spec.rel_markers, spec.named_days)
                        for word, shift in table.items() if shift < 0)
-        | spec.daypart_yesterday_words)
+        | spec.daypart_yesterday_words,
+        date_leads=of(*_DATE_LEADS),
+        ordinal_leads=of(*_DATE_LEADS, "for_date", "article"))
 
 
 def touches(one: Tuple[int, int], other: Tuple[int, int], tokens: Sequence[Token],

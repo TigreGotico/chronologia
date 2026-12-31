@@ -931,3 +931,8 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	pt	última segunda em maio	2017-06-27T13:04	2018-05-28T00:00/2018-05-29T00:00	calendar; ruling C	0		agree	wrong
 	de	erster Montag in diesem Monat	2017-06-27T13:04	2017-06-05T00:00/2017-06-06T00:00	calendar; the month is named	0		agree	wrong
 	en	last monday	2017-06-27T13:04	2017-06-26T00:00/2017-06-27T00:00	calendar	0		agree	right
+	en	the 1st at 9 gets a prize	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 09:00	0		open	
+	en	louis the 14th at 9 pm	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 21:00	0		open	
+	de	Ludwig der 14. um 20 Uhr	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 20:00	0		open	
+	en	set the 2nd at 7 am	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-11 07:00	0		open	
+	ru	первый в 9 утра	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 09:00	0		open	

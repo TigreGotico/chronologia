@@ -63,7 +63,58 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                         days=_day_set(match, resolution, spec, anchor))
             facts += (_weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
-    return facts
+    return facts + _day_numbers(facts, resolved, spec, tokens, anchor)
+
+
+def _day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolution]],
+                 spec: LangSpec, tokens: Sequence[Token],
+                 anchor: datetime) -> List[Fact]:
+    """The day of the month that no match reads, where only function words part it from a
+    clock or a month: "the 24th at 23:00", de "am 24. um 23 Uhr", "january the third".
+
+    An unread word beside the number can be the thing that it counts ("5. Stock", "he
+    finished 5th"), so none stands behind it, and only an article or a word that leads
+    a date in front.  A number that is no ordinal needs the word that leads a date:
+    ro "pe 24 la ora 23".
+    """
+    beside = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK
+              or fact.kind is Kind.DAY and fact.days == DaySet(month=fact.days.month)]
+    # with the ordinal of "second monday", which its fact holds and its match does not
+    matches = [match for match, _ in resolved] + [fact.match for fact in facts]
+    read = {at for match in matches for at in range(*match.span)}
+    numbers = [at for at, token in enumerate(tokens) if token.is_number
+               and at not in read and token.value in range(1, 32)] if beside else []
+    if not numbers:
+        return []
+    words = words_of(spec)
+    found = []
+    for at in numbers:
+        number, end = tokens[at], at + 1
+        if number.trailing_hyphen and end < len(tokens) and not tokens[end].is_number:
+            end += 1    # ru "24-го"
+        lead = tokens[at - 1].text if at else ""
+        if not (number.ordinal or number.day_ordinal or number.trailing_hyphen
+                or lead in words.date_leads):
+            continue
+        if at and at - 1 not in read and not number.break_before \
+                and lead not in words.ordinal_leads:
+            continue
+        if end < len(tokens) and end not in read and not tokens[end].break_before \
+                and tokens[end].text not in words.glue:
+            continue
+        if not any(touches((at, end), span, tokens, words) for span in beside):
+            continue
+        start = at
+        while start and start - 1 not in read and not tokens[start].break_before \
+                and tokens[start - 1].text in words.ordinal_leads:
+            start -= 1
+        days = DaySet(day=int(number.value))
+        coming = next((day for day in days.candidates(anchor)
+                       if day.end > AstroDate.from_datetime(anchor.replace(tzinfo=None))))
+        found.append(Fact(Kind.DAY, Match("month_day_ref", (start, end), {"DAY": number}),
+                          Resolution(coming, tuple(token.index for token in tokens[start:end])),
+                          days=days))
+    return found
 
 
 def _four_digit_clock(match: Match, resolution: Resolution,

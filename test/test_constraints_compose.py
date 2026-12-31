@@ -285,3 +285,54 @@ def test_the_night_of_a_day_does_not_refuse_an_afternoon_clock(read, lang, text,
 ])
 def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
     assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    ("en", "the 24th at 23:00", "2017-07-24 23:00", ""),
+    ("en", "please put the party on the twenty second at seven p. m.",
+     "2017-07-22 19:00", "please put the party"),
+    # the number and its weekday: november has the next tuesday the 21st
+    ("en", "put me in on tuesday the twenty first at ten with al",
+     "2017-11-21 10:00", "put me in with al"),
+    ("en", "do i have an appointment for january the third", "2018-01-03 00:00",
+     "do i have an appointment for"),
+    ("de", "am 24. um 23 Uhr", "2017-07-24 23:00", ""),
+    ("de", "um 9 Uhr am 24.", "2017-07-24 09:00", ""),
+    ("de", "was habe ich für den neunzehnten vierzehn uhr geplant", "2017-07-19 14:00",
+     "was habe ich für geplant"),
+    ("ru", "24-го в 23:00", "2017-07-24 23:00", ""),
+    ("ru", "что у меня по расписанию на девятнадцатое в два часа дня",
+     "2017-07-19 14:00", "что у меня по расписанию"),
+    ("ro", "pe 24 la ora 23", "2017-07-24 23:00", ""),
+])
+def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remainder):
+    assert read(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # floors and places
+    ("en", "the 24th floor at 9 pm", "2017-06-27 21:00"),
+    ("de", "um 21 Uhr im 5. Stock", "2017-06-27 21:00"),
+    ("de", "am 5. Platz um 21 Uhr", "2017-06-27 21:00"),
+    ("pt", "às 9 da noite no 5º andar", "2017-06-27 21:00"),
+    ("ru", "в 9 вечера на 5-м этаже", "2017-06-27 21:00"),
+    # rooms and buses
+    ("en", "meet me in room 12 at 9 pm", "2017-06-27 21:00"),
+    ("de", "Zimmer 24 um 21 Uhr", "2017-06-27 21:00"),
+    ("de", "die Linie 24 um 21 Uhr", "2017-06-27 21:00"),
+    ("pt", "a sala 12 às 9 da noite", "2017-06-27 21:00"),
+    ("ru", "автобус 24 в 9 вечера", "2017-06-27 21:00"),
+    # scores and counts
+    ("de", "Spiel 3 zu 2 um 21 Uhr", "2017-06-27 21:00"),
+    ("en", "table for 5 at 9 pm", "2017-06-27 21:00"),
+    ("ru", "столик на 5 в 9 вечера", "2017-06-27 21:00"),
+    # ranks
+    ("en", "he finished 5th at 9 pm", "2017-06-27 21:00"),
+    ("de", "Er wurde 3. um 21 Uhr", "2017-06-27 21:00"),
+    ("pt", "ficou em 3º às 9 da noite", "2017-06-27 21:00"),
+    ("ru", "он пришёл третьим в 9 вечера", "2017-06-27 21:00"),
+    # a comma parts them
+    ("en", "he was the 24th, at 9 pm we left", "2017-06-27 21:00"),
+])
+def test_a_number_that_is_no_day(read, lang, text, start):
+    assert read(text, lang)[0] == start
