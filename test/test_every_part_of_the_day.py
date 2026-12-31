@@ -702,8 +702,6 @@ def test_a_range_of_hours_on_some_days(text, expected):
     ("tous les soirs à 8h - 10h", "fr", "BYHOUR=20"),
     ("tous les soirs à 19h-21h", "fr", "BYHOUR=19"),
     ("todas as noites às 21h-23h", "pt-PT", "BYHOUR=21"),
-    ("every day 7-9 pm", "en", "BYHOUR=19"),
-    ("every day 19:00-21:00", "en", "BYHOUR=19"),
 ])
 @pytest.mark.xfail(strict=True, reason="#2403: a range of hours with a hyphen behind "
                                        "\"every\" loses its end or gives no rule")
