@@ -22,6 +22,7 @@ ANCHOR = datetime(2026, 6, 10, 9)
     ("fr", "déprogramme mon alarme de trois heures de l'après-midi"),
     ("ru", "заведи будильник на пять часов утра"),
     ("ru", "новое напоминание на три часа дня"),
+    ("uk", "постав будильник на п'ять годин ранку"),
     ("pt", "pode avisar me quando forem duas horas da manhã"),
     ("pt", "alarme para seis horas da manhã"),
     # "the hour" and "all the days" beside a clock are no length
@@ -117,6 +118,8 @@ def test_the_event_lasts_the_range(lang, text, start, end):
     ("nl", "morgen een vergadering van twee uur in de ochtend", 2),
     ("nl", "twee uur 's ochtends sporten elke dag", 2),
     ("nl", "twee uur 's nachts werken is zwaar", 2),
+    ("nl", "zet een timer van een uur vanmiddag", 1),
+    ("nl", "over twee uur vanavond", 2),
     ("fr", "deux heures du matin perdues à attendre", 2),
     ("fr", "travailler dix heures du matin au soir", 10),
     ("fr", "j'ai perdu trois heures de la nuit", 3),
