@@ -41,7 +41,7 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
               *((fact, OTHER_WEEKDAY) for fact in misfits))
     if not facts:
         return
-    readings = _times(timed)
+    readings = _times(timed, has_day=bool(dated))
     if timed and not readings:
         return
     if not dated and any(reading.start.day > 1 for reading in readings):
@@ -66,33 +66,46 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
 
 
 def _misfit_weekdays(dated: Sequence[Fact], anchor) -> List[Fact]:
-    """The weekdays that a written month and day do not fit when that date comes next:
-    "friday 30 june" said in July 2017 is Saturday 30 June 2018.  "friday the 13th"
-    names no month, and waits for a friday."""
-    weekdays = [fact for fact in dated if fact.days.weekday is not None
-                and fact.days == DaySet(weekday=fact.days.weekday)]
-    others = [fact for fact in dated if fact not in weekdays]
-    if not weekdays or not any(fact.is_written_date() for fact in others):
+    """The weekday words that a written month and day contradict.
+
+    The date is the next one after ``anchor``: "friday 30 june" said in July 2017 is
+    Saturday 30 June 2018.  "last friday, june 23" agrees with a date that has
+    passed.  "friday the 13th" names no month, and waits for a friday.
+    """
+    # "next friday" is a fixed day
+    words = [fact for fact in dated if fact.match.construction == "weekday_ref"
+             and fact.days.spans or fact.days.weekday is not None
+             and fact.days == DaySet(weekday=fact.days.weekday)]
+    others = [fact.days for fact in dated if fact not in words]
+    if not words or not any(fact.is_written_date() for fact in dated if fact not in words):
         return []
+    date = _coming_day(others, anchor)
+    return [fact for fact in words if date and (
+        next(_named_days([fact.days, *others], anchor), None) is None if fact.days.spans
+        else fact.days.weekday != date.weekday())]
+
+
+def _coming_day(sets: List[DaySet], anchor) -> Optional[AstroDate]:
+    """The first day of ``sets`` that is not before ``anchor``, or else the last one
+    before it; ``None`` when they name no single day."""
     today = anchor.year, anchor.month, anchor.day
-    near = [day.start for day in islice(
-        _named_days([fact.days for fact in others], anchor), 2) if is_single_day(day)]
-    coming = next((day for day in near if (day.year, day.month, day.day) >= today),
-                  near[0] if near else None)
-    return [fact for fact in weekdays if coming and fact.days.weekday != coming.weekday()]
+    near = [day.start for day in islice(_named_days(sets, anchor), 2) if is_single_day(day)]
+    return next((day for day in near if (day.year, day.month, day.day) >= today),
+                next(iter(near), None))
 
 
 #: the named day that the times of a group are counted on
 _NAMED_DAY = AstroDate(2000, 1, 1)
 
 
-def _times(timed: List[Fact]) -> List[DateSpan]:
+def _times(timed: List[Fact], has_day: bool) -> List[DateSpan]:
     """The spans, on :data:`_NAMED_DAY`, that all clocks and parts of the day allow."""
     parts = [fact.part for fact in timed if fact.kind is Kind.PART]
     clocks = [fact for fact in timed if fact.kind is Kind.CLOCK]
     if not clocks:
         return _shared_band(parts)
-    allowed = reduce(set.intersection, (_clock_readings(clock, parts) for clock in clocks))
+    allowed = reduce(set.intersection, (
+        _clock_readings(clock, parts, has_day) for clock in clocks))
     width = min(clock.resolution.value.end - clock.resolution.value.start
                 for clock in clocks)
     starts = (_NAMED_DAY.replace(day=1 + offset, hour=at.hour, minute=at.minute,
@@ -102,31 +115,29 @@ def _times(timed: List[Fact]) -> List[DateSpan]:
     return [DateSpan(start, start + width) for start in starts]
 
 
-def _clock_readings(clock: Fact, parts: List[PartOfDay]) -> Set[Tuple[time, int]]:
-    """``(time, days after the named day)``.  The parts of the day must agree on the
-    hour, but for an evening beside the small hours: "friday evening at 1 at night" is
-    Saturday 01:00.  A word of the day gives the days, and a word of the clock only
-    when there is none: "friday night at 2 in the morning" is Saturday 02:00."""
+def _clock_readings(clock: Fact, parts: List[PartOfDay],
+                    has_day: bool) -> Set[Tuple[time, int]]:
+    """``(time, days after the named day)``.
+
+    The parts of the day must agree on the hour.  A word of the day gives the days,
+    and a word of the clock only when there is none: "friday night at 2 in the
+    morning" is Saturday 02:00.  An evening also takes the small hours behind it, when
+    a night word or a named day stands beside them: "friday evening at 1 am" is
+    Saturday 01:00, and "in the evening about the flight at 5 am" has two times.
+    """
     if not parts:
         return {(at, 0) for at in clock.times}
     said, readings = clock.times[0].hour, set()
     for at in clock.times:
-        offsets = [_offset(part, said, at.hour) for part in parts]
-        settled = len(clock.times) == 1 or any(
-            part.hours[said] and part.hours[said][0] == at.hour for part in parts)
-        if settled and None not in offsets:
-            of_day = [offset for part, offset in zip(parts, offsets) if not part.of_clock]
-            readings.add((at, min(of_day or offsets)))
+        agreeing = [part for part in parts if (part.hours[said] or (None,))[0] == at.hour]
+        if len(agreeing) == len(parts):
+            of_day = [part for part in parts if not part.of_clock] or parts
+            readings.add((at, min(part.hours[said][1] for part in of_day)))
+        elif (at.hour < _SMALL_HOURS_END and (agreeing or has_day and len(clock.times) == 1)
+              # a word whose twelve is the midnight that ends the day is an evening
+              and all(part in agreeing or part.hours.get(12) == (0, 1) for part in parts)):
+            readings.add((at, 1))
     return readings
-
-
-def _offset(part: PartOfDay, said: int, hour: int) -> Optional[int]:
-    """The days from the named day to ``hour`` beside ``part``, or ``None`` where the
-    two contradict each other."""
-    if part.hours[said] and part.hours[said][0] == hour:
-        return part.hours[said][1]
-    # a word whose twelve is the midnight that ends the day is an evening or a night
-    return 1 if hour < _SMALL_HOURS_END and part.hours.get(12) == (0, 1) else None
 
 
 def _shared_band(parts: List[PartOfDay]) -> List[DateSpan]:

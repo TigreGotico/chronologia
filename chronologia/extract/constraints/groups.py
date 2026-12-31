@@ -79,16 +79,18 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
 def main_event(events: Sequence[Event], tokens: Sequence[Token],
                spec: LangSpec) -> Event:
     """The event that a reader of one time gives: the first, when it names one day
-    or a clock, else the first with a day and a clock: "i am busy this evening, let's
-    meet tomorrow at 9".  What stands behind "that" is told, and is not the time:
-    "remind me tonight that the meeting is on friday at 9"."""
+    or a clock.  "This evening" and "in july" yield to an event with a day and a clock
+    ("i am busy this evening, let's meet tomorrow at 9"), and "in the evening" to
+    any clock.  What stands behind "that" is told, and is not the time: "remind me
+    tonight that the meeting is on friday at 9"."""
     first = events[0]
     if has(first, Kind.CLOCK) or not has(first, Kind.PART) and not names_period(first):
         return first
     for before, event in zip(events, events[1:]):
         start = next(fact.match.span[0] for fact in event if fact not in before)
         told = tokens[before[-1].match.span[1]:start]
-        if has(event, Kind.DAY) and has(event, Kind.CLOCK) \
+        if has(event, Kind.CLOCK) \
+                and (has(event, Kind.DAY) or not has(first, Kind.DAY)) \
                 and spec.subordinators.isdisjoint(token.text for token in told):
             return event
     return first
