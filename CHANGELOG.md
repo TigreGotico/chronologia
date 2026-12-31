@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.94.37a1](https://github.com/TigreGotico/chronologia/tree/0.94.37a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.36a1...0.94.37a1)
+
+**Merged pull requests:**
+
+- fix\(pl\): "jutro na dziewiątą" is 09:00 and "o ósmej trzydzieści" is 08:30 [\#2602](https://github.com/TigreGotico/chronologia/pull/2602) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.36a1](https://github.com/TigreGotico/chronologia/tree/0.94.36a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.35a1...0.94.36a1)
+
+**Merged pull requests:**
+
+- fix: "tien uur in de ochtend" and "huit heures du matin" are clocks and no length [\#2608](https://github.com/TigreGotico/chronologia/pull/2608) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.35a1](https://github.com/TigreGotico/chronologia/tree/0.94.35a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.34a1...0.94.35a1)
@@ -750,10 +766,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.31a1...0.84.32a1)
 
-**Merged pull requests:**
-
-- fix\(fr\): read "à 9h le 5 juin" on its day [\#2247](https://github.com/TigreGotico/chronologia/pull/2247) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.31a1](https://github.com/TigreGotico/chronologia/tree/0.84.31a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.30a1...0.84.31a1)
@@ -769,10 +781,6 @@
 ## [0.84.29a1](https://github.com/TigreGotico/chronologia/tree/0.84.29a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.28a1...0.84.29a1)
-
-**Merged pull requests:**
-
-- fix: a range beside two days keeps the first day [\#2248](https://github.com/TigreGotico/chronologia/pull/2248) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.28a1](https://github.com/TigreGotico/chronologia/tree/0.84.28a1) (2026-12-27)
 
