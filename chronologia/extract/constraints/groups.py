@@ -164,7 +164,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     # is the one that it names alone, and a weekday that is not its own is no label
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
     said = [replace(fact, days=DaySet((fact.resolution.value,)))
-            if stop and fact.kind is Kind.DAY else fact for fact in event]
+            if fact.kind is Kind.DAY else fact for fact in event] if stop else event
     shares = _shares_time((*_agreeing(said), *_agreeing(part)))
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
@@ -229,6 +229,9 @@ def _agreeing(event: Sequence[Fact]) -> Sequence[Fact]:
 def _shares_time(event: Sequence[Fact]) -> bool:
     """Whether one time obeys every fact, a weekday beside its date included.  The
     repeating days are counted from the day of the first fact."""
+    if {fact.kind for fact in event} == {Kind.DAY, Kind.CLOCK} and len(event) == 2 \
+            and any(fact.days.spans or fact.is_weekday() for fact in event if fact.days):
+        return True     # each hour is on each day
     start = event[0].resolution.value.start
     return not misfit_weekdays(event, start) and next(solve(event, start), None) is not None
 
