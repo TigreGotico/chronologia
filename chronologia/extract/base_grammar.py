@@ -184,6 +184,13 @@ BASE_GRAMMAR: Dict[str, List[str]] = {
         "REL_MARKER WEEKDAY",
         "WEEKDAYFULL",
     ],
+    # "friday the 13th", "am Freitag, dem 13.", "sexta-feira, dia 13": the number
+    # carries the sign of a day, an ordinal mark or the word for one.
+    "month_day_ref": [
+        "at? REL_MARKER? WEEKDAYFULL article? NORD",
+        "at? REL_MARKER? WEEKDAYFULL article? DORD",
+        "at? REL_MARKER? WEEKDAYFULL article? day_label ORD",
+    ],
     # "<weekday> of next/last/this week" and "next/last/this week <weekday>":
     # the named day of the shifted calendar week, not the bare weekday's next
     # occurrence ("friday of next week" from a Monday is the Friday after the
