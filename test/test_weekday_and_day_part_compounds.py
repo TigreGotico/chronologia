@@ -234,15 +234,120 @@ def test_a_part_of_a_day_does_not_take_the_hours_behind_other_words(
     assert span(extract_timespan(text, lang, june(10, 9))) == (start, end)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2551")
-@pytest.mark.parametrize("lang,text,start,end", [
-    ("de", "Freitagabend nächsten Monat", (2026, 7, 1), (2026, 8, 1)),
-    ("de", "Freitagabend nächstes Jahr", (2027, 1, 1), (2028, 1, 1)),
-    ("de", "Freitagabend im Sommer", (2026, 6, 1), (2026, 9, 1)),
-    ("nl", "vrijdagmorgen in de zomer", (2026, 6, 1), (2026, 9, 1)),
-    ("sv", "fredagskväll i sommar", (2026, 6, 1), (2026, 9, 1)),
+JULY = datetime(2026, 7, 1), datetime(2026, 8, 1)
+SUMMER = datetime(2026, 6, 1), datetime(2026, 9, 1)
+NEXT_YEAR = datetime(2027, 1, 1), datetime(2028, 1, 1)
+WEEKEND = june(20), june(22)
+
+
+@pytest.mark.parametrize("lang,text,start,end,left", [
+    ("de", "Freitagabend nächsten Monat", *JULY, "Freitagabend"),
+    ("de", "nächsten Monat Freitagabend", *JULY, "Freitagabend"),
+    ("de", "nächsten Monat am Freitagabend", *JULY, "am Freitagabend"),
+    ("de", "Freitagabend nächstes Jahr", *NEXT_YEAR, "Freitagabend"),
+    ("de", "2027 Freitagabend um 8", *NEXT_YEAR, "Freitagabend um 8"),
+    ("de", "Freitagabend im Sommer", *SUMMER, "Freitagabend"),
+    ("de", "im Sommer Freitagabend um 8", *SUMMER, "Freitagabend um 8"),
+    ("de", "nächstes Quartal Freitagabend",
+     datetime(2026, 7, 1), datetime(2026, 10, 1), "Freitagabend"),
+    ("de", "nächstes Wochenende Freitagabend", *WEEKEND, "Freitagabend"),
+    ("de", "an Weihnachten Freitagabend um 8",
+     datetime(2026, 12, 25), datetime(2026, 12, 26), "Freitagabend um 8"),
+    ("nb", "neste helg fredagskveld", *WEEKEND, "fredagskveld"),
+    ("nl", "vrijdagmorgen in de zomer", *SUMMER, "vrijdagmorgen"),
+    ("nl", "in de zomer vrijdagmorgen om 9", *SUMMER, "vrijdagmorgen om 9"),
+    ("sv", "fredagskväll i sommar", *SUMMER, "fredagskväll i"),
+    ("sv", "nästa månad på fredagskväll", *JULY, "på fredagskväll"),
+    ("sv", "nästa helg fredagskväll", *WEEKEND, "fredagskväll"),
 ])
-def test_a_longer_period_beside_the_compound(lang, text, start, end):
-    assert span(extract_timespan(text, lang, june(10, 9))) == (
-        datetime(*start), datetime(*end))
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_longer_period_beside_the_compound(lang, text, start, end, left, hour):
+    got = extract_timespan(text, lang, june(10, hour))
+    assert (*span(got), got.remainder) == (start, end, left)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("de", "KW 26 Freitagabend", june(26, 18), june(27)),
+    ("de", "Freitagabend KW 26", june(26, 18), june(27)),
+    ("de", "KW 26 am Freitagabend um 8", june(26, 20), june(26, 20, 1)),
+    ("nb", "uke 26 fredagskveld", june(26, 18), june(27)),
+    ("nl", "week 26 vrijdagmorgen", june(26, 6), june(26, 12)),
+    ("sv", "vecka 26 fredagskväll", june(26, 18), june(27)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_number_of_the_week_beside_the_compound(lang, text, start, end, hour):
+    got = extract_timespan(text, lang, june(10, hour))
+    assert (*span(got), got.remainder) == (start, end, "")
+
+
+def no_date(text, anchor):
+    return (extract_timespan(text, "de", anchor) is None
+            and not extract_timespans(text, "de", anchor)
+            and not extract_candidates(text, "de", anchor))
+
+
+@pytest.mark.parametrize("text,weekday", [
+    ("der Kurs ist freitagabends", 4), ("sonntagabends läuft der Tatort", 6),
+    ("freitagabends um 8", 4),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_weekday_that_repeats_is_a_rule_and_no_date(text, weekday, hour):
+    anchor = june(10, hour)
+    assert no_date(text, anchor)
+    rule = extract_recurrence(text, "de", anchor).recurrence
+    assert (rule.freq, rule.byday) == ("WEEKLY", ((None, weekday),))
+
+
+@pytest.mark.parametrize("text", ["im Laufe des Freitagabends",
+                                  "am Ende des Freitagabends"])
+def test_the_genitive_is_not_this_evening(text):
+    assert no_date(text, june(10, 9))
+    assert extract_event(text, "de", june(10, 9)) is None
+
+
+def test_the_date_beside_a_weekday_that_repeats():
+    text = "sonntagabends läuft der Tatort, morgen kommt Besuch"
+    assert span(extract_timespan(text, "de", june(10, 9))) == (june(11), june(12))
+    assert [span(m) for m in extract_timespans(text, "de", june(10, 9))] == [
+        (june(11), june(12))]
+    assert span(extract_timespan("freitagabends im Sommer", "de", june(10, 9))) == SUMMER
+
+
+@pytest.mark.parametrize("lang,text,start,end,left", [
+    ("de", "nimm den Samstagabend-Film heute um 20:15 auf",
+     june(10, 20, 15), june(10, 20, 16), "nimm den Samstagabend-Film auf"),
+    ("de", "der Sonntagabend-Krimi läuft morgen", june(11), june(12),
+     "der Sonntagabend-Krimi läuft"),
+    ("nl", "de vrijdagavond-film is morgen om 8", june(11, 8), june(11, 8, 1),
+     "de vrijdagavond-film is"),
+])
+def test_a_compound_in_a_name_is_no_day(lang, text, start, end, left):
+    got = extract_timespan(text, lang, june(10, 9))
+    assert (*span(got), got.remainder) == (start, end, left)
+
+
+@pytest.mark.parametrize("text", ["der Sonntagabend-Krimi",
+                                  "jeden Montagabend-Kurs besuchen"])
+def test_a_name_alone_has_no_reading(text):
+    assert extract_timespan(text, "de", june(10, 9)) is None
+    assert extract_recurrence(text, "de", june(10, 9)) is None
+
+
+def test_a_hyphen_before_a_clock_is_no_name():
+    assert span(extract_timespan("Freitagabend-20 Uhr", "de", june(10, 9))) == (
+        june(12, 20), june(12, 20, 1))
+
+
+def test_frueh_is_the_morning():
+    assert read("de", "Freitagfrüh um 7")[0] == at(30, 7)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="chronologia#2563")
+@pytest.mark.parametrize("lang,text,end", [
+    ("de", "bis Freitagabend nächste Woche", june(20)),
+    ("de", "bis Freitag Abend nächste Woche", june(20)),
+    ("en", "until friday evening next week", june(19, 21)),
+])
+def test_an_open_range_ends_in_the_week_that_is_named(lang, text, end):
+    assert span(extract_timespan(text, lang, june(10, 9))) == (june(10, 9), end)

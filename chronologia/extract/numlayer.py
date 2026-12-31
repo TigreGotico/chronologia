@@ -22,6 +22,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from functools import lru_cache
+from itertools import zip_longest
 from pathlib import Path
 from typing import (Callable, Collection, Dict, FrozenSet, List, Mapping,
                     Optional, Set, Tuple, Union)
@@ -1364,11 +1365,18 @@ def split_compounds(tokens: Tuple[Token, ...],
 
     ``heads`` holds, longest head first, each head surface, the word the head
     token reads as, and the tails that may follow it with the words they read
-    as.  Only a whole word that is exactly a head and a tail splits.
+    as.  Only a whole word that is exactly a head and a tail splits.  With a
+    hyphen and a noun behind it the word is part of a name ("Samstagabend-Film")
+    and stays whole; "Freitagabend-Sonntagabend" is a range.
     """
+    stems = tuple(stem for stem, _, _ in heads)
     out = []
     changed = False
-    for t in tokens:
+    for t, after in zip_longest(tokens, tokens[1:]):
+        if (t.trailing_hyphen and after and after.char_start == t.char_end + 1
+                and after.text[0].isalpha() and not after.text.startswith(stems)):
+            out.append(t)
+            continue
         for stem, canonical, tails in heads:
             if (not t.is_number and t.text.startswith(stem)
                     and t.text[len(stem):] in tails):

@@ -780,6 +780,18 @@ def _festival_month_veto(tokens, match, spec) -> bool:
             and tokens[b - 2].text in spec.connectors.get("festival_noun", ()))
 
 
+def _repeated_weekday_veto(tokens, match, spec) -> bool:
+    """de "freitagabends", "freitagabends um 8": the word is a rule and names no date,
+    and its evening alone would be this evening."""
+    lo = match.span[0]
+    if match.construction == "clock_time" and lo and tokens[lo - 1].text in spec.dayparts:
+        lo -= 1
+    return (lo > 0 and match.construction in ("daypart_ref", "clock_time")
+            and tokens[lo - 1].text in spec.freq_weekdays
+            and tokens[lo].char_start is not None
+            and tokens[lo - 1].char_end == tokens[lo].char_start)
+
+
 def _relday_daypart_homograph_veto(tokens, match, spec) -> bool:
     """True for a ``daypart_ref`` match whose ``DAYPART`` token is ALSO a
     ``DAY_WORD`` surface (Spanish/Galician "mañana" is both "tomorrow" and
@@ -2039,6 +2051,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _era_mark_before_unit_veto(tokens, match, spec)
             or _month_holiday_collision_veto(tokens, match, spec)
             or (not endpoint and _festival_month_veto(tokens, match, spec))
+            or _repeated_weekday_veto(tokens, match, spec)
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _ranked_month_veto(tokens, match, spec)
             or _participle_season_veto(tokens, match, spec)

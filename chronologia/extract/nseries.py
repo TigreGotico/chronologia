@@ -67,7 +67,8 @@ from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _minute_noun_veto, _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto,
-                                        _relday_daypart_homograph_veto)
+                                        _relday_daypart_homograph_veto,
+                                        _repeated_weekday_veto)
 from chronologia.recurrence import (HolidayRecurrence, JurisdictionHolidays,
                                      Recurrence)
 from chronologia.recurrence import every as _build_every
@@ -1148,6 +1149,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                 or _greeting_veto(tokens, match, spec)
                 or _month_noun_veto(tokens, match, spec)
                 or _minute_noun_veto(tokens, match, spec)
+                or _repeated_weekday_veto(tokens, match, spec)
                 or _relday_daypart_homograph_veto(tokens, match, spec)
                 or _bare_part_of_day_veto(
                     tokens, match, spec,
