@@ -419,6 +419,7 @@ def test_the_minutes_after_an_unknown_hour_are_no_length(text, noun):
     ("Mazal 5 d 10 n {}. Ar 6 n tmeddit!", 10),    # "Until six!"
     ("Nemmeslay ɣef Tom, ɣir 10 n {} tameddit-a", 10),
     ("Yella d Karim ɣir 10 n {} tameddit-a", 10),  # "d" (with) leads no hour
+    ("D Karim ɣir 10 n {} tameddit-a", 10),        # it is Karim
     ("Yemmeslay ɣef Tom ɣir 10 n {}", 10),         # about Tom, only 10 minutes
     ("Nerǧa armi yusa Tom ɣir 10 n {} tameddit-a", 10),  # until Tom came
 ])
