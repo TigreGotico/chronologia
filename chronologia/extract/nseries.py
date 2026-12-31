@@ -3368,6 +3368,14 @@ def _apply_bounds(rec, consumed, ctx, lang, anchor, range_words):
             if (surfaces is ctx.before_words and marker[1] < len(tokens)
                     and tokens[marker[1]].text in ctx.infinitive_words):
                 continue
+            # de "fünf vor sieben" is a clock, "um 9 vor 5 Juni" is not
+            if (surfaces is ctx.before_words and 0 < marker[0]
+                    and tokens[marker[0]].text in ctx.spec.clock_dirs
+                    and tokens[marker[0] - 1].is_number
+                    and [t.is_number or t.text in ctx.months
+                         for t in tokens[marker[1]:marker[1] + 2]]
+                    in ([True], [True, False])):
+                continue
             got = _bound_payload(consumed, tokens, marker, grounder)
             if got is not None:
                 bound, extra = got

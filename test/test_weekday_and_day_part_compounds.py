@@ -353,7 +353,7 @@ def test_an_open_range_ends_in_the_week_that_is_named(lang, text, end):
     assert span(extract_timespan(text, lang, june(10, 9))) == (june(10, 9), end)
 
 
-# The comma or the full stop behind a clock divides two appointments.
+# The comma behind a day, or the full stop, divides two appointments.
 FIRST_CLOCK = [
     ("de", "Meeting am Montag um 14 Uhr. Freitagabend Essen mit Anna.", june(15, 14)),
     ("de", "Zahnarzt morgen um 9, Freitagabend Party", june(11, 9)),
@@ -367,15 +367,128 @@ FIRST_CLOCK = [
     ("sv", "Tandläkare i morgon klockan 9, fredagskväll fest", june(11, 9)),
     ("nb", "Tannlege i morgen klokken 9, fredagskveld fest", june(11, 9)),
     ("nn", "Tannlege i morgon klokka 9, fredagskveld fest", june(11, 9)),
+    ("de", "Zahnarzt morgen halb neun, Freitagabend Party", june(11, 8, 30)),
+    ("de", "Zahnarzt morgen Viertel nach neun, Freitagabend Party", june(11, 9, 15)),
+    ("de", "Zahnarzt am Montag Viertel vor drei, Freitagabend Party",
+     june(15, 2, 45)),
+    ("de", "Treffen morgen Mittag, Freitagabend Party", june(11, 12)),
+    ("de", "weck mich morgen halb sieben, Samstagmorgen auch", june(11, 6, 30)),
+    ("nl", "Tandarts morgen half negen, vrijdagavond feest", june(11, 8, 30)),
+    ("sv", "Tandläkare i morgon halv nio, fredagskväll fest", june(11, 8, 30)),
+    ("nb", "Tannlege i morgen halv ni, fredagskveld fest", june(11, 8, 30)),
+    ("nn", "Tannlege i morgon halv ni, fredagskveld fest", june(11, 8, 30)),
+    # a date is a day too
+    ("de", "Zahnarzt am 12. Juni um 9, Samstagabend Party", june(12, 9)),
+    ("de", "Zahnarzt am zwölften Juni um 9, Samstagabend Party", june(12, 9)),
+    ("nl", "Tandarts op 12 juni om 9, zaterdagavond feest", june(12, 9)),
+    ("nb", "Tannlege 12. juni klokken 9, lørdagskveld fest", june(12, 9)),
+    # the full stop of "kl." ends no sentence
+    ("sv", "Tandläkare i morgon kl. 9, fredagskväll fest", june(11, 9)),
+    ("nb", "Tannlege i morgen kl. 9, fredagskveld fest", june(11, 9)),
+    ("nn", "Tannlege i morgon kl. 9, fredagskveld fest", june(11, 9)),
 ]
+
+
+def starts(text, lang, anchor):
+    """The start in the four readers of dates; the text is no rule."""
+    assert extract_recurrence(text, lang, anchor) is None
+    return [span(got)[0] for got in (
+        extract_timespan(text, lang, anchor), extract_event(text, lang, anchor),
+        extract_candidates(text, lang, anchor)[0],
+        extract_timespans(text, lang, anchor)[0])]
 
 
 @pytest.mark.parametrize("lang,text,start", FIRST_CLOCK)
 @pytest.mark.parametrize("hour", HOURS)
 def test_the_first_appointment_keeps_its_clock(lang, text, start, hour):
     anchor = june(10, hour)
-    assert span(extract_timespan(text, lang, anchor))[0] == start
-    assert span(extract_event(text, lang, anchor))[0] == start
+    assert starts(text, lang, anchor) == [start] * 4
+
+
+# No day stands in front of the comma, so the clock is that of the evening.
+@pytest.mark.parametrize("lang,text,start", [
+    ("nl", "bioscoop om 8, vrijdagavond", june(12, 20)),
+    ("nl", "tafel voor twee om 7, zaterdagavond", june(13, 19)),
+    ("nl", "film om half negen, vrijdagavond", june(12, 20, 30)),
+    ("de", "Kino um 8, Freitagabend", june(12, 20)),
+    ("sv", "bio klockan 8, fredagskväll", june(12, 20)),
+    ("nb", "kino klokken 8, fredagskveld", june(12, 20)),
+    ("nn", "kino klokka 8, fredagskveld", june(12, 20)),
+    ("nl", "het gaat om het feest volgende week, vrijdagavond om 8", june(19, 20)),
+    # "so" and "man" are abbreviations of a day and common words
+    ("de", "so machen wir das nächste Woche, Freitagabend um 8", june(19, 20)),
+    ("nb", "kan man komme neste uke, fredagskveld klokken 8", june(19, 20)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_comma_behind_no_day_does_not_divide(lang, text, start, hour):
+    assert starts(text, lang, june(10, hour)) == [start] * 4
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "Zahnarzt morgen, Freitagabend Party"),
+    ("de", "Zahnarzt morgen, Freitag Abend Party"),
+    ("de", "Zahnarzt morgen, Freitagabend um 8 Party"),
+    ("en", "dentist tomorrow, friday evening party"),
+    ("en", "dentist tomorrow, friday evening at 8 party"),
+    ("es", "dentista mañana, viernes por la noche fiesta"),
+    ("fr", "dentiste demain, vendredi soir fête"),
+    ("nl", "Tandarts morgen, vrijdagavond feest"),
+    ("sv", "Tandläkare i morgon, fredagskväll fest"),
+    ("nb", "Tannlege i morgen, fredagskveld fest"),
+    ("nn", "Tannlege i morgon, fredagskveld fest"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_first_of_two_days_that_disagree(lang, text, hour):
+    assert starts(text, lang, june(10, hour)) == [june(11)] * 4
+
+
+def test_the_evening_of_the_day_in_front_of_the_comma():
+    # 11 June is a Thursday
+    got = extract_timespan("morgen, Donnerstagabend um 8", "de", june(10, 9))
+    assert (*span(got), got.remainder) == (june(11, 20), june(11, 20, 1), "")
+
+
+@pytest.mark.parametrize("lang,text,minute", [
+    ("de", "weck mich jeden Montagmorgen 5 vor 7", 55),
+    ("de", "weck mich jeden Montagmorgen um 5 vor 7", 55),
+    ("de", "weck mich jeden Montag Morgen um 5 vor 7", 55),
+    ("de", "weck mich jeden Montagmorgen um zehn vor sieben", 50),
+    ("nl", "wek me elke maandagmorgen om vijf voor zeven", 55),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_the_minutes_before_the_hour_end_no_rule(lang, text, minute, hour):
+    rule = extract_recurrence(text, lang, june(10, hour)).recurrence
+    assert (rule.byday, rule.byhour, rule.byminute, rule.until) == (
+        ((None, 0),), (6,), (minute,), None)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "every day at 9 before 5 july"),
+    ("de", "jeden Tag um 9 vor 5. Juli"),
+])
+def test_a_rule_that_ends_before_a_date(lang, text):
+    rule = extract_recurrence(text, lang, june(10, 9)).recurrence
+    assert rule.byhour == (9,)
+    assert rule.until.datetime() == datetime(2026, 7, 5)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "jeden Freitagabend von 8 bis 10"),
+    ("de", "freitagabends von 8 bis 10"),
+    ("sv", "varje fredagskväll från 8 till 10"),
+    ("nb", "hver fredagskveld fra 8 til 10"),
+    ("nn", "kvar fredagskveld frå 8 til 10"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_weekly_range_of_the_evening(lang, text, hour):
+    rule = extract_recurrence(text, lang, june(10, hour)).recurrence
+    assert (rule.freq, rule.byday, rule.byhour) == ("WEEKLY", ((None, 4),), (20,))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_late_hour_of_the_night_compound(hour):
+    assert span(extract_timespan("Samstagnacht um 23 Uhr", "de", june(10, hour))) == (
+        june(13, 23), june(13, 23, 1))
 
 
 @pytest.mark.parametrize("lang,text,start", [
