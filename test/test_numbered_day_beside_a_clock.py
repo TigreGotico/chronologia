@@ -369,6 +369,13 @@ def test_two_numbered_days_with_one_clock():
                                            _at(2026, 6, 25, 23, 0)]
 
 
+@_wrong(2553)
+def test_a_feast_behind_the_numbered_day():
+    got = extract_timespan("le 25 à 20h pour noël", "fr",
+                           datetime(2026, 6, 1, 9))
+    assert got.span.start == _at(2026, 12, 25, 20)
+
+
 @_wrong(2562)
 def test_a_thermostat_is_no_day():
     got = extract_timespan("mets le chauffage sur le 19 à 22h", "fr",
