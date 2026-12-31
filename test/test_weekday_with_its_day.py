@@ -145,6 +145,7 @@ def test_looking_back_the_last_date_that_is_both(text, now, start):
     ("en", "friday the 13th in march", 0, 0),
     ("en", "friday the 13th or monday the 16th", 0, 0),
     ("de", "freitag den 13. 18 uhr", 18, 0),
+    ("de", "von freitag dem 13. bis zum 15.", 0, 0),
     ("en", "friday the 13th for dinner", 0, 0),
     ("en", "friday the 13th please", 0, 0),
     ("en", "cancel my friday the 13th alarm", 0, 0),
@@ -258,7 +259,7 @@ def test_two_bare_numbers_stay_on_the_weekday(lang, text, day, rest):
 @pytest.mark.parametrize("lang, text, start", [
     ("en", "friday the 13th and 14th", (2026, 3, 13)),
     ("en", "friday 13th to 15th", (2026, 3, 13)),
-    ("de", "von freitag dem 13. bis zum 15.", (2026, 3, 13)),
+    ("de", "von freitag dem 13. bis 15.", (2026, 3, 13)),
     ("en", "friday the 13th at 6pm", (2026, 3, 13, 18)),
     ("en", "friday the 13th at night", (2026, 3, 13, 21)),
     ("de", "am freitag dem 13. am abend", (2026, 3, 13, 18)),
@@ -308,3 +309,9 @@ def test_the_other_readers():
     rule = extract_recurrence("every friday until friday the 13th", "en", NOW)
     assert rule.recurrence.until.day == 13
     assert rule.remainder == ""
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2556")
+def test_the_month_of_the_end_belongs_to_both_days():
+    found = extract_timespan("from friday the 3rd to sunday the 5th of july", "en", NOW)
+    assert found.span.start_datetime == datetime(2026, 7, 3)
