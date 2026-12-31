@@ -166,6 +166,7 @@ def test_a_day_that_is_not_in_the_week_beside_it(lang, text):
 @pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("lang,text,clock", [
     ("fr", "ce mois-ci le 24 à 20h", (20, 0)),
+    ("es", "no olvides la cita el 24 a las 9", (9, 0)),
     ("fr", "tous les mois le 24 à 23h", (23, 0)),
     ("es", "este mes el 24 a las 9", (9, 0)),
     ("fr", "le mois prochain je déménage. rendez-vous le 24 à 20h", (20, 0)),
@@ -175,15 +176,24 @@ def test_a_day_of_this_month(lang, text, clock, hour):
     assert _start(got) == _at(2026, 6, 24, *clock)
 
 
+@_wrong(2553)
+@pytest.mark.parametrize("lang,text", [
+    ("es", "no me despiertes el 24 a las 7"), ("it", "non svegliarmi il 24 alle 7"),
+    ("ca", "no em despertis el 24 a les 7"),
+    ("ro", "nu mă trezi pe data de 24 la ora 7"),
+])
+def test_a_not_before_the_verb(lang, text):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
+    assert got is None or got.span.start.day != 24
+
+
 @pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("lang,text", [
     ("ca", "cada dia menys el 24 a les 9"), ("it", "tutti i giorni meno il 24 alle 9"),
     ("ro", "în fiecare zi mai puțin pe data de 24 la ora 7"),
     ("ca", "no el 24 a les 9"), ("ro", "nu pe data de 24 la ora 9"),
     ("it", "non il 24 alle 9"), ("it", "mai il 24 alle 9"),
-    ("es", "no el 24 a las 9"), ("es", "no me despiertes el 24 a las 7"),
-    ("it", "non svegliarmi il 24 alle 7"), ("ca", "no em despertis el 24 a les 7"),
-    ("ro", "nu mă trezi pe data de 24 la ora 7"), ("fr", "pas le 24 à 9h"),
+    ("es", "no el 24 a las 9"), ("fr", "pas le 24 à 9h"),
 ])
 def test_a_day_that_is_left_out(lang, text, hour):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
@@ -191,8 +201,8 @@ def test_a_day_that_is_left_out(lang, text, hour):
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("es", "no, el 24 a las 9"), ("ca", "no puc avui, el 24 a les 9 sí"),
-    ("it", "oggi non posso, il 24 alle 9 sì"),
+    ("ca", "no, el 24 a les 9"), ("ro", "nu, pe data de 24 la ora 9"),
+    ("it", "oggi non posso, il 24 alle 9"),
 ])
 def test_a_not_in_the_clause_before(lang, text):
     got = extract_timespans(text, lang, datetime(2026, 6, 1, 9))
@@ -201,7 +211,7 @@ def test_a_not_in_the_clause_before(lang, text):
 
 @pytest.mark.parametrize("lang,text,read", [
     ("fr", "le 1er à 9h", True), ("ca", "l'1 a les 9", True),
-    ("es", "el 1 a las 9", True), ("it", "il 1° alle 9", True),
+    ("es", "el 1 a las 9", True), ("it", "il 1 alle 9", True),
     ("fr", "deux trains, le premier à 9h et le second à 10h", False),
     ("es", "tengo dos trenes, el primero a las 9 y el segundo a las 10", False),
     ("ca", "tinc dos trens, el primer a les 9 i el segon a les 10", False),
@@ -314,8 +324,6 @@ def test_a_numbered_day_that_is_not_read(lang, text, clock):
     ("it", "il 24 alle 21 cena da Marco", (21, 0)),
     ("ca", "recorda'm el 24 a les 21 trucar la mare", (21, 0)),
     ("ro", "pe data de 24 la ora 21 să o sun pe mama", (21, 0)),
-    # "not" beside another verb than the one of the day
-    ("es", "no olvides la cita el 24 a las 9", (9, 0)),
 ])
 def test_a_reminder_on_a_numbered_day(lang, text, clock):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))

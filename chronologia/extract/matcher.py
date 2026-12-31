@@ -931,7 +931,9 @@ class ConstructionMatcher:
         if (num.break_before or num.trailing_symbol or num.trailing_currency
                 # "le 1er" is a day, "le premier" can be the first train
                 or clocked and num.ordinal and (num.value != 1 or num.spelled)
-                or clocked and self._left_out(tokens, start)):
+                # "cada dia menys el 24", "no el 24"
+                or clocked and start > 0 and not tokens[start].break_before
+                and tokens[start - 1].text in self._day_excluders):
             return False
         opens = (tokens[start].sentence_break_before if clocked
                  else tokens[start].break_before)
@@ -953,16 +955,27 @@ class ConstructionMatcher:
             and (tokens[i].is_number or _CLOCK.fullmatch(tokens[i].text))
             for p in self.spec.day_leads)
 
-    def _left_out(self, tokens, start) -> bool:
-        """Whether the words before the day at ``start`` leave it out: "cada
-        dia menys el 24", "no me despiertes el 24"."""
-        words = []
-        while start > 0 and not tokens[start].break_before:
-            start -= 1
-            words.insert(0, tokens[start].text)
-        return (not self.spec.day_negations.isdisjoint(words)
-                or f" {' '.join(words)}".endswith(
-                    tuple(f" {w}" for w in self.spec.day_excluders)))
+    def _is_of_another_month(self, tokens, day, cands) -> bool:
+        """Whether the sentence of a numbered day names a time that is not now:
+        "le mois prochain le 24 à 20h", "en juillet le 24 à 20h"."""
+        others = [c.match for c in cands]
+        dated = [m.span for m in others
+                 if m.construction == "calendar_date" and "DAY" in m.slots]
+        for m in others:
+            if m.construction == "rel_period" and "REL_MARKER" in m.slots:
+                other = (self.spec.rel_markers[m.slots["REL_MARKER"].text]
+                         and self.spec.units.get(m.slots["UNIT"].text)
+                         in ("week", "month", "year"))
+            else:   # a month with no day of its own
+                other = (m.construction == "calendar_date" and "MONTH" in m.slots
+                         and not any(lo <= m.span[0] and m.span[1] <= hi
+                                     for lo, hi in dated))
+            if other and not any(
+                    t.sentence_break_before
+                    for t in tokens[min(m.span[1], day.span[1]):
+                                    max(m.span[0], day.span[0]) + 1]):
+                return True
+        return False
 
     def _has_clock(self, tokens, day, cands) -> bool:
         """Whether a clock stands beside a day that is its article and number
@@ -977,10 +990,6 @@ class ConstructionMatcher:
                      or first in (end, end + 1)
                      and not tokens[end].sentence_break_before
                      and tokens[end].text not in self._range_words)
-                    # "le 24 à 9h du mois prochain" is not in this month
-                    and not any(t.text in self.spec.months
-                                or self.spec.units.get(t.text) == "month"
-                                for t in tokens[last:last + 3])
                     # "le 5 à 23h vendredi"
                     and not any(t.text in self._clocked_blockers
                                 for t in tokens[last:last + 1])
@@ -1035,10 +1044,12 @@ class ConstructionMatcher:
         # the closed orders whose day has no word for "day" (``_has_clock``)
         self._clocked_orders = frozenset(
             o for o in self._closed_orders if o.startswith("day_article"))
-        # "mañana el 2 a las 9", "menos el 24 a las 9", "el 24 desde las 10":
-        # no reader has a rule for such a day with its clock
+        self._day_excluders = (self.spec.day_excluders
+                               | self.spec.exclusion_triggers)
+        # "mañana el 2 a las 9", "el 24 desde las 10": no reader has a rule for
+        # such a day with its clock
         self._clocked_blockers = frozenset(self.spec.weekdays).union(
-            self.spec.named_days, self.spec.exclusion_triggers)
+            self.spec.named_days)
         self._range_words = frozenset().union(*(
             self.spec.connectors.get(k, ()) for k in ("from", "since", "until")))
         # the locale reads "HOUR minutes" with no part of the day
@@ -1905,7 +1916,8 @@ class ConstructionMatcher:
         out = self._flag_place_names(tokens,
                                      self._flag_counted_hours(tokens, out))
         return out + [d for d in clocked_days
-                      if self._has_clock(tokens, d.match, out)]
+                      if self._has_clock(tokens, d.match, out)
+                      and not self._is_of_another_month(tokens, d.match, out)]
 
     def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:
         """The locale's word lists against a clock reading with an hour."""

@@ -102,7 +102,6 @@ _EXACT = {
     "clause_day_follower": (("day_followers", _SET),),
     "clause_day_lead": (("day_leads", _SET),),
     "clause_day_excluder": (("day_excluders", _SET),),
-    "clause_day_negation": (("day_negations", _SET),),
     "clause_clock_led": (("clock_led", _SET),),
     "clause_clock_article": (("clock_articles", _SET),),
     "clause_hour_article": (("hour_articles", _SET),),
