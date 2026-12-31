@@ -511,6 +511,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     definite = articles - indef - {
         s for s, v in spec.quantifiers.items() if v == 1.0}
     definite_reads = []
+    clock_read = False
     consumed = set()
 
     def _unit_of(tok):
@@ -585,11 +586,32 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         return (after in spec.dayparts
                 or (count_at > 0 and _unit_of(tokens[count_at - 1]) == "hour"))
 
+    day_parts = set(spec.meridiems) | set(spec.dayparts)
+    # ru "два часа утра" is a clock and "два часа утром" a length.  A language with one
+    # word for both, as cs "tři hodiny ráno", keeps the length.
+    clock_parts = set(spec.meridiems)
+    if not _words("clock_of") and (not spec.dayparts or clock_parts & set(spec.dayparts)):
+        clock_parts = set()
+
+    def _part_of_day_at(k):
+        # "huit heures du matin", "tien uur in de ochtend".  A bare article or
+        # "of" leaves a length: "deux heures le matin", "duas horas de manhã".
+        # The part of the day holds for both hours of "dix heures et onze heures du matin".
+        if (k + 2 < n and tokens[k].text in list_words and tokens[k + 1].is_number
+                and _unit_of(tokens[k + 2]) == "hour"):
+            k += 3
+        words = [t.text for t in tokens[k:k + 3]]
+        if words[:1] and words[0] in _words("clock_of"):
+            return len(words) > 1 and words[1] in day_parts
+        if len(words) == 3 and words[0] in of_words | _words("in") and words[1] in articles:
+            return words[2] in day_parts
+        return bool(words) and words[0] in clock_parts
+
     clock_spans = None
 
     def _clock_reads(count_at, unit_at):
         # a clock whose preposition precedes the count and which ends after
-        # the unit noun: "om 8 uur", "à 8 heures"
+        # the unit noun: "om 8 uur", "à 8 heures"; or a part of the day follows
         nonlocal clock_spans
         if clock_spans is None:
             clock_spans = [
@@ -600,12 +622,12 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         return (engine.matcher.opens_range(tokens, count_at)
                 or engine.matcher.closes_range(tokens, count_at)
                 or any(start < count_at and unit_at < end
+                       or start == count_at and _part_of_day_at(unit_at + 1)
                        for start, end in clock_spans))
 
     plurals = spec.connectors.get("unit_plural", frozenset())
     minute_nouns = spec.connectors.get("minute_noun", frozenset())
     at_words = _words("at")
-    day_parts = set(spec.meridiems) | set(spec.dayparts)
 
     def _clock_minutes(count_at, unit_at):
         # kab "lweḥda u xemsa n ddqayeq" is 1:05.  "tlata" is the number 3 and the hour 3, so "tlata u ɛecrin n
@@ -895,6 +917,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
                 continue
             if unit == "hour" and count_tok is not None and _clock_reads(
                     count_tok.index, j):
+                clock_read = True
                 i = j + 1
                 continue
             if tokens[j].text in minute_nouns and _clock_minutes(i, j):
@@ -912,7 +935,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             continue
         i += 1
 
-    if not parts:
+    if not parts and not clock_read:
         parts = definite_reads
         for part in parts:
             consumed.update(range(part.start, part.end))
