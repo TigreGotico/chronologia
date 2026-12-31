@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.27a1](https://github.com/TigreGotico/chronologia/tree/0.94.27a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.26a1...0.94.27a1)
+
+**Merged pull requests:**
+
+- fix: fr "cinq p. m." is 17:00 and "sept a. m." is 07:00 [\#2596](https://github.com/TigreGotico/chronologia/pull/2596) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.26a1](https://github.com/TigreGotico/chronologia/tree/0.94.26a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.25a1...0.94.26a1)
@@ -776,10 +784,6 @@
 ## [0.84.19a1](https://github.com/TigreGotico/chronologia/tree/0.84.19a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.18a1...0.84.19a1)
-
-**Merged pull requests:**
-
-- fix: a closed group of days and a count per month give no weekly rule [\#2226](https://github.com/TigreGotico/chronologia/pull/2226) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.18a1](https://github.com/TigreGotico/chronologia/tree/0.84.18a1) (2026-12-27)
 
