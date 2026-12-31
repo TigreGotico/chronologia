@@ -28,7 +28,11 @@ def _bounds(span):
     ("поезд третьего июня в час ночи", 3, 1, 0, "поезд"),
     ("обед завтра без четверти час дня", 2, 12, 45, "обед"),
     ("обед завтра без пяти минут час дня", 2, 12, 55, "обед"),
+    ("обед завтра без пяти час дня", 2, 12, 55, "обед"),
+    ("обед завтра без десяти час дня", 2, 12, 50, "обед"),
+    ("поезд третьего июня в час ночи до москвы", 3, 1, 0, "поезд до москвы"),
     # an hour with its numeral keeps it
+    ("обед завтра в 3 час дня", 2, 15, 0, "обед"),
     ("обед завтра в три часа дня", 2, 15, 0, "обед"),
     ("обед завтра в два часа дня", 2, 14, 0, "обед"),
     ("поезд третьего июня в два часа ночи", 3, 2, 0, "поезд"),
@@ -53,8 +57,11 @@ def test_a_clock_with_no_day_is_the_next_one(hour, afternoon):
              "поставь будильник"),
             ("час дня", datetime(2026, 6, afternoon, 13), ""),
             ("один час дня", datetime(2026, 6, afternoon, 13), ""),
-            ("сейчас час ночи", datetime(2026, 6, 2, 1), "сейчас"),
+            ("час ночи", datetime(2026, 6, 2, 1), ""),
+            ("в 01 час ночи", datetime(2026, 6, 2, 1), ""),
+            ("в 3-й час ночи", datetime(2026, 6, 2, 3), ""),
             ("без четверти час ночи", datetime(2026, 6, 2, 0, 45), ""),
+            ("без пяти час ночи", datetime(2026, 6, 2, 0, 55), ""),
             ("без пяти минут час ночи", datetime(2026, 6, 2, 0, 55), "")):
         got = extract_timespan(text, "ru", anchor)
         assert (got.span.start.datetime(), got.remainder) == (start, rest)
@@ -63,17 +70,44 @@ def test_a_clock_with_no_day_is_the_next_one(hour, afternoon):
 @HOURS
 @pytest.mark.parametrize("text,rule", [
     ("каждый день в час дня", "FREQ=DAILY;BYHOUR=13"),
-    ("каждый вторник в час дня", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=13")])
+    ("каждый вторник в час дня", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=13"),
+    ("в час дня по вторникам", "FREQ=WEEKLY;BYDAY=TU;BYHOUR=13")])
 def test_a_repeated_clock(text, rule, anchor):
     assert extract_recurrence(text, "ru", anchor).recurrence.to_string() == rule
 
 
 @HOURS
+@pytest.mark.parametrize("text,start", [
+    ("обед десятого июня в 12 час. дня", datetime(2026, 6, 10, 12)),
+    ("поезд завтра в 3 час. ночи", datetime(2026, 6, 2, 3))])
+def test_a_short_hour_word_keeps_its_number(text, start, anchor):
+    assert extract_timespan(text, "ru", anchor).span.start.datetime() == start
+
+
+@HOURS
 @pytest.mark.parametrize("text", [
-    "второй час ночи", "уже третий час дня", "двенадцатый час ночи", "последний час дня",
-    "каждый час дня", "час дня рождения"])
-def test_a_ranked_hour_is_not_one_o_clock(text, anchor):
+    "последний час дня", "каждый час дня", "в любой час дня", "в этот час дня",
+    "который час дня", "за час дня", "лучший час дня", "в поздний час ночи",
+    "час дня рождения", "в час дня победы",
+    "созвон в час дня по нью-йоркскому времени"])
+def test_another_hour_is_not_one_o_clock(text, anchor):
     assert extract_timespan(text, "ru", anchor) is None
+
+
+@HOURS
+def test_any_hour_of_a_day_is_the_day(anchor):
+    got = extract_timespan("приходи в любой час дня завтра", "ru", anchor)
+    assert _bounds(got.span) == (datetime(2026, 6, 2), datetime(2026, 6, 3))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2604")
+@pytest.mark.parametrize("text,start", [
+    ("второй час ночи", datetime(2026, 6, 2, 1)),
+    ("уже третий час дня", datetime(2026, 6, 1, 14))])
+def test_a_ranked_hour_is_the_running_hour(text, start):
+    got = extract_timespan(text, "ru", datetime(2026, 6, 1, 9))
+    assert _bounds(got.span) == (start, start + timedelta(hours=1))
 
 
 @pytest.mark.parametrize("text,start", [

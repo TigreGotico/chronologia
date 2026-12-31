@@ -1,31 +1,4 @@
-# These phrases hold "час дня" or "час ночи" and name no 13:00 or 01:00.  A
-# number above one ranks the hour: "Второй час ночи!" (Tatoeba, sentence
-# 10478012) is after 01:00.  The number words are digits here, because they
-# fold before the phrase does.  "день рождения" is a birthday.
-2 час дня
-3 час дня
-4 час дня
-5 час дня
-6 час дня
-7 час дня
-8 час дня
-9 час дня
-10 час дня
-11 час дня
-12 час дня
-2 час ночи
-3 час ночи
-4 час ночи
-5 час ночи
-6 час ночи
-7 час ночи
-8 час ночи
-9 час ночи
-10 час ночи
-11 час ночи
-12 час ночи
-последний час дня
-последний час ночи
-каждый час дня
-каждый час ночи
+# These phrases hold "час дня" and name no 13:00: "день рождения" is a
+# birthday, and "День Победы" is 9 May.
 час дня рождения
+час дня победы

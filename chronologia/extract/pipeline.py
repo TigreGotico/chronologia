@@ -286,6 +286,25 @@ def opens_after_night(clock, match, tokens: Tuple[Token, ...],
             and opens_clause(tokens, end, match.span[1]))
 
 
+def _leads_one_oclock(tokens: Tuple[Token, ...], i: int,
+                      spec: LangSpec) -> bool:
+    """Whether ru "час дня" at ``i`` is 13:00: it opens a clause or stands
+    behind "в", "на", a day or "без пяти".  Behind any other word "час" is a
+    unit or has its own number: "в любой час дня", "в 3 час. дня".  A zone in
+    words is not read: "в час дня по нью-йоркскому времени"."""
+    if (i + 2 < len(tokens) and not tokens[i + 2].break_before
+            and any(t.text in spec.zone_words for t in tokens[i + 3:i + 6])):
+        return False
+    if i == 0 or tokens[i].break_before:
+        return True
+    before, words = tokens[i - 1], spec.connectors
+    if before.is_number or before.text in words.get("minut", ()):
+        return any(t.text in spec.clock_dirs for t in tokens[max(i - 3, 0):i])
+    return any(before.text in lead for lead in (
+        words.get("at", ()), words.get("na", ()), spec.clock_fractions,
+        spec.named_days, spec.weekdays))
+
+
 def merge_multiword(tokens: Tuple[Token, ...],
                     surfaces: Tuple[str, ...],
                     spec: "LangSpec | None" = None) -> Tuple[Token, ...]:
@@ -331,6 +350,10 @@ def merge_multiword(tokens: Tuple[Token, ...],
                     continue
                 if surface in night_phrases and not _beside_clock(
                         tokens, i, i + n, spec):
+                    continue
+                if (spec is not None and surface in spec.clock_landmarks
+                        and words[0] in spec.connectors.get("oclock", ())
+                        and not _leads_one_oclock(tokens, i, spec)):
                     continue
                 if spec is not None and surface in spec.relative_phrases and (
                         opens_clause(tokens, i, i + n)
