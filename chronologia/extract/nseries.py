@@ -1508,6 +1508,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             for w in spec.connectors.get(key, ())}
     to = _conn_surfaces(spec, "to", _RANGE_TO)
     ands = _conn_surfaces(spec, "and", _RANGE_AND)
+    day_leads = fill | set(spec.connectors.get("on", ()))
     joined, starts = {}, []
     for at in range(len(tokens)):
         k = _match_conn_at(tokens, at, leads)
@@ -1530,6 +1531,13 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             if out[past][1].end - out[past][1].start != timedelta(minutes=1):
                 continue
             past += 1
+            # fr "demain on se voit | le soir de 20h30 | à 22h": the pair takes
+            # the day below
+            if (1 < past < len(out) and not _is_sub_day(out[past - 2][1])
+                    and out[past][0][0] - out[past - 1][0][1] <= 1
+                    and out[past][1].end - out[past][1].start
+                    == timedelta(minutes=1)):
+                continue
         # the mention that touches the range is read with it
         near = out[past - 1] if (past and (opened or out[past - 1][0][1] == at)
                                  and out[past - 1][0] not in joined) else None
@@ -1559,7 +1567,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             if q > past and (out[q - 1][0][1] >= hi
                              or not _is_sub_day(out[q - 1][1])):
                 ahead = out[q - 1][0][0]
-            while tokens[ahead - 1].text in fill:
+            while tokens[ahead - 1].text in day_leads:
                 ahead -= 1
             if [tokens[ahead - 1].text] in ands:
                 hi = ahead - 1

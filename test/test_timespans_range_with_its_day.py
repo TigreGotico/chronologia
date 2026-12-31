@@ -170,6 +170,33 @@ def test_the_day_directly_behind_the_range(lang, text, day, last, hour):
         _clocks((day, 8, 30), (day, 10, 0)), _day(last)]
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("fr", "demain on se voit le soir de 20h à 22h", (4, 20, 0), (4, 22, 0)),
+    ("fr", "demain on se voit le soir de 20h30 à 22h", *EVENING),
+    ("fr", "vendredi le magasin est ouvert le matin de 8h30 à 10h",
+     (5, 8, 30), (5, 10, 0)),
+    ("pt", "amanhã encontramo-nos à noite das 20:30 às 22:00", *EVENING),
+    ("pt", "amanhã a loja está aberta de manhã das 8:30 às 10:00", *MORNING),
+    ("de", "morgen treffen wir uns am Abend von 20:30 bis 22:00", *EVENING),
+    ("de", "am Freitag ist der Laden am Vormittag von 8:30 bis 10:00 offen",
+     (5, 8, 30), (5, 10, 0)),
+    ("es", "mañana nos vemos por la noche de 20:30 a 22:00", *EVENING),
+    ("es", "el viernes la tienda abre por la mañana de 8:30 a 10:00",
+     (5, 8, 30), (5, 10, 0)),
+])
+def test_a_part_of_the_day_behind_other_words(lang, text, start, end, hour):
+    assert _spans(lang, text, hour) == [_clocks(start, end)]
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+def test_the_word_before_the_second_day_goes_with_it(hour):
+    text = ("on monday a meeting with the team from 8:30 to 10. on tuesday a "
+            "course from 9:30 to 11")
+    assert _spans("en", text, hour) == [
+        _clocks((8, 8, 30), (8, 10, 0)), _clocks((9, 9, 30), (9, 11, 0))]
+
+
 def test_a_range_with_its_day_behind_an_earlier_clock():
     text = "breakfast at 8, a meeting from 9:30 to 11 tomorrow, on friday a call"
     assert _spans("en", text, 7) == [
@@ -241,6 +268,17 @@ def test_a_range_before_a_later_day_with_no_clock():
     # Friday takes the range
     text = "tomorrow a meeting from 8:30 to 10, on friday a call"
     assert _spans("en", text, 9) == [_clocks(*MORNING), _day(5)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
+@pytest.mark.parametrize("lang, text", [
+    # the end is a bare hour
+    ("en", "tomorrow we meet in the evening from 8:30 to 10"),
+    ("de", "morgen treffen wir uns am Abend von 8:30 bis 10"),
+    ("es", "mañana nos vemos por la noche de 8:30 a 10"),
+])
+def test_a_part_of_the_day_and_a_bare_end(lang, text):
+    assert _spans(lang, text, 9) == [_clocks(*EVENING)]
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
