@@ -52,12 +52,12 @@ def test_with_a_day_it_is_in_the_working_day(
 
 
 @pytest.mark.parametrize("lang,span", [
-    pytest.param(lang, span, marks=() if span.startswith("das")
+    pytest.param(lang, span, marks=() if span.startswith("das") or lang == "fr"
                  else pytest.mark.xfail(strict=True, raises=AssertionError,
                                         reason="https://github.com/TigreGotico/chronologia/issues/2302"))
     for lang, span, _tomorrow, _friday in FRAMES])
 def test_alone_it_is_the_next_working_day(lang, span):
-    """The article of the hours in "das" is a sign of a clock."""
+    """The article of the hours in "das" is a sign of a clock.  French has "a. m." and "p. m."."""
     text = span.format(9, 5)
     for hour, day in ((8, 1), (14, 2), (22, 2)):
         assert read(lang, text, hour) == (
