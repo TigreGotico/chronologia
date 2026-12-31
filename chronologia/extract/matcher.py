@@ -68,12 +68,16 @@ def _calendar_for_surface(spec: LangSpec, surface: str):
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
+def _said_with(token: Token, endings) -> bool:
+    # "дев'яту" is two tokens, so only its mention has the word
+    said = token.spelled or (token.mention.text if token.mention else "")
+    return said.lower().endswith(tuple(endings))
+
+
 def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
     """Whether a number is said as an hour: uk "шостої" agrees with "година",
     and "шостого" ranks a day."""
-    # "дев'яту" is two tokens, so only its mention has the word
-    said = token.spelled or (token.mention.text if token.mention else "")
-    return said.lower().endswith(tuple(spec.hour_endings))
+    return _said_with(token, spec.hour_endings)
 
 
 def ranks_day(token: Token, spec: LangSpec) -> bool:
@@ -1829,6 +1833,13 @@ class ConstructionMatcher:
                         # "1st to 3rd period" is no minute to three
                         if "CLOCKDIR" in slots and tokens[_m].ordinal:
                             continue
+                        # pl "za pięć ósma rano" is five to eight, and "kup 2 3
+                        # rano" has no hour: a bare one is an ordinal there
+                        if _m == _h + 1 and (
+                                tokens[_m].ordinal and tokens[_m].spelled
+                                or start == _h and not tokens[_h].ordinal
+                                and self.spec.lead_hour_endings):
+                            continue
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour
                         # ("at 17 30 hours" is one clock: no clock word
@@ -1868,10 +1879,10 @@ class ConstructionMatcher:
                           and order.raw in self._article_free_orders
                           and not self._frees_article(tokens, start, end)):
                         continue
-                    elif (name == "clock_time"
-                          and order.raw in self._hour_word_orders
-                          and not self._hour_word_holds(
-                              tokens, start, end, slots["HOUR"])):
+                    if (name == "clock_time"
+                            and order.raw in self._hour_word_orders
+                            and not self._hour_word_holds(
+                                tokens, start, end, slots["HOUR"])):
                         continue
                     if (name in ("clock_time", "clock_this_daypart")
                             and "HOUR" in slots):
@@ -2029,6 +2040,15 @@ class ConstructionMatcher:
         if (said in self.spec.not_hours
                 or hour and f"{tokens[hour - 1].text} {said}"
                 in self.spec.not_hours):
+            return False
+        if (hour and f"{tokens[hour - 1].text} {said}" in self.spec.not_lone_hours
+                and not {"MINUTE", "MERIDIEM"} & set(slots)):
+            return False
+        if (self.spec.lead_hour_endings and "MERIDIEM" not in slots
+                and hour and tokens[hour].ordinal
+                and tokens[hour - 1].text
+                in self.spec.connectors.get("clock_lead", ())
+                and not _said_with(tokens[hour], self.spec.lead_hour_endings)):
             return False
         opens = start == 0 or tokens[start].break_before
         closes = end == len(tokens) or tokens[end].break_before
@@ -2223,6 +2243,9 @@ class ConstructionMatcher:
         if on_weekday and (self.opens_range(tokens, hour.index)
                            or self.closes_range(tokens, hour.index)):
             return False
+        # pl "na piątą sobotę" is a Saturday
+        if hour.ordinal and end < len(tokens) and tokens[end].text in self.spec.weekdays:
+            return False
         return self._clock_ends(tokens, end)
 
     def _counts_next_word(self, tokens: Tuple[Token, ...], i: int) -> bool:
@@ -2255,7 +2278,7 @@ class ConstructionMatcher:
         text = tokens[end].text
         after = [t for t in tokens[end + 1:end + 3]
                  if t.text not in words.get("article", ())]
-        if text in words.get("of", ()):
+        if text in words.get("of", ()) and text not in self.spec.clock_follow:
             # "a las ocho treinta del lunes"
             return bool(after) and (after[0].text in self.spec.weekdays
                                     or after[0].text in self.spec.dayparts)

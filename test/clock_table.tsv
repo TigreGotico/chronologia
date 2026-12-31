@@ -146,9 +146,9 @@ nl	om {h} uur 's avonds op vrijdag	evening	3	2017-06-27T13:04
 nl	om {h} uur in de avond	evening		2017-06-27T13:04		
 nl	om {h} uur in de avond	evening		2017-06-27T00:20		
 nl	morgen om {h} uur in de avond	evening	1	2017-06-27T13:04		
-nl	om {h} uur in de avond morgen	evening	1	2017-06-27T13:04		2108:5
+nl	om {h} uur in de avond morgen	evening	1	2017-06-27T13:04		
 nl	vrijdag om {h} uur in de avond	evening	3	2017-06-27T13:04		
-nl	om {h} uur in de avond op vrijdag	evening	3	2017-06-27T13:04		2108:5
+nl	om {h} uur in de avond op vrijdag	evening	3	2017-06-27T13:04		
 nl	{h} uur 's nachts	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 nl	{h} uur 's nachts	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 nl	morgen {h} uur 's nachts	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
@@ -167,12 +167,12 @@ nl	morgen {h} uur 's avonds	evening	1	2017-06-27T13:04
 nl	{h} uur 's avonds morgen	evening	1	2017-06-27T13:04		
 nl	vrijdag {h} uur 's avonds	evening	3	2017-06-27T13:04		
 nl	{h} uur 's avonds op vrijdag	evening	3	2017-06-27T13:04		
-nl	{h} uur in de avond	evening		2017-06-27T13:04		2108:5
-nl	{h} uur in de avond	evening		2017-06-27T00:20		2108:5
-nl	morgen {h} uur in de avond	evening	1	2017-06-27T13:04		2108:5
-nl	{h} uur in de avond morgen	evening	1	2017-06-27T13:04		2108:5
-nl	vrijdag {h} uur in de avond	evening	3	2017-06-27T13:04		2108:5
-nl	{h} uur in de avond op vrijdag	evening	3	2017-06-27T13:04		2108:5
+nl	{h} uur in de avond	evening		2017-06-27T13:04		
+nl	{h} uur in de avond	evening		2017-06-27T00:20		
+nl	morgen {h} uur in de avond	evening	1	2017-06-27T13:04		
+nl	{h} uur in de avond morgen	evening	1	2017-06-27T13:04		
+nl	vrijdag {h} uur in de avond	evening	3	2017-06-27T13:04		
+nl	{h} uur in de avond op vrijdag	evening	3	2017-06-27T13:04		
 nl	om {h} 's nachts	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 nl	om {h} 's nachts	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 nl	morgen om {h} 's nachts	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
@@ -194,9 +194,9 @@ nl	om {h} 's avonds op vrijdag	evening	3	2017-06-27T13:04
 nl	om {h} in de avond	evening		2017-06-27T13:04		
 nl	om {h} in de avond	evening		2017-06-27T00:20		
 nl	morgen om {h} in de avond	evening	1	2017-06-27T13:04		
-nl	om {h} in de avond morgen	evening	1	2017-06-27T13:04		2108:5
+nl	om {h} in de avond morgen	evening	1	2017-06-27T13:04		
 nl	vrijdag om {h} in de avond	evening	3	2017-06-27T13:04		
-nl	om {h} in de avond op vrijdag	evening	3	2017-06-27T13:04		2108:5
+nl	om {h} in de avond op vrijdag	evening	3	2017-06-27T13:04		
 es	a las {h} de la noche	night		2017-06-27T13:04		
 es	a las {h} de la noche	night		2017-06-27T00:20		
 es	mañana a las {h} de la noche	night	1	2017-06-27T13:04		

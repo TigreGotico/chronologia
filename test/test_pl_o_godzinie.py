@@ -41,7 +41,7 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
     ("jutro o godzinie trzeciej po południu", datetime(2017, 6, 28, 15), ""),
     ("jutro po południu o godzinie 4", datetime(2017, 6, 28, 16), ""),
     ("Przesuńmy spotkanie na trzecią po południu.",
-     datetime(2017, 6, 27, 15), "Przesuńmy spotkanie na"),
+     datetime(2017, 6, 27, 15), "Przesuńmy spotkanie"),
     ("dnia 15.05.2018 o godzinie 10", datetime(2018, 5, 15, 10), ""),
     ("dnia piętnastego maja o godzinie 10", datetime(2018, 5, 15, 10), ""),
     ("o godzinie 10 dnia pierwszego czerwca", datetime(2018, 6, 1, 10), ""),

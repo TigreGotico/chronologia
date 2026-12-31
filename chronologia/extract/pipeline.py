@@ -28,6 +28,7 @@ from typing import List, Optional, Tuple
 
 from numtag import Kind
 
+from chronologia.dayparts import lookup as daypart_lookup
 from chronologia.extract.matcher import _bind, mark_clock_joins
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
@@ -287,6 +288,38 @@ def opens_after_night(clock, match, tokens: Tuple[Token, ...],
             and opens_clause(tokens, end, match.span[1]))
 
 
+def _leads_one_oclock(tokens: Tuple[Token, ...], i: int,
+                      spec: LangSpec) -> bool:
+    """Whether ru "час дня" at ``i`` is 13:00: it opens a clause or stands
+    behind "в", "на", a day or "без пяти".  Behind any other word "час" is a
+    unit or has its own number: "в любой час дня", "в 3 час. дня".  A zone in
+    words is not read: "в час дня по нью-йоркскому времени"."""
+    words = spec.connectors
+    after = tokens[i + 2:i + 6]
+    if (after and not after[0].break_before
+            and after[0].text in words.get("to", frozenset()) & spec.zone_words
+            and any(t.text in spec.zone_words - words["to"]
+                    for t in after[1:])):
+        return False
+    if (tokens[i + 1].text in spec.am_night_meridiems
+            and not (i and tokens[i - 1].is_number)
+            and any(t.text in spec.dayparts
+                    and daypart_lookup(spec.dayparts[t.text]).start.hour >= 12
+                    for t in tokens)):
+        # the evening of "сегодня вечером в час ночи" would make it 13:00
+        return False
+    if i == 0 or tokens[i].break_before:
+        return True
+    i -= 1 + (tokens[i - 1].text in words.get("minut", ()))
+    if tokens[i].is_number:
+        # "без двадцати пяти", but "без пяти один час дня" has its hour
+        i -= i > 0 and tokens[i - 1].is_number and tokens[i - 1].value >= 20
+        return i > 0 and tokens[i - 1].text in spec.clock_dirs
+    return any(tokens[i].text in lead for lead in (
+        words.get("at", ()), words.get("na", ()), spec.clock_fractions,
+        spec.named_days, spec.weekdays))
+
+
 def merge_multiword(tokens: Tuple[Token, ...],
                     surfaces: Tuple[str, ...],
                     spec: "LangSpec | None" = None) -> Tuple[Token, ...]:
@@ -330,8 +363,15 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 if surface in compounds and any(t.break_before
                                                 for t in run[1:]):
                     continue
-                if surface in night_phrases and not _beside_clock(
-                        tokens, i, i + n, spec):
+                # pl "nad ranem" names one half of the day beside any number
+                if surface in night_phrases and (
+                        not _beside_clock(tokens, i, i + n, spec)
+                        if surface in spec.night_meridiems
+                        else opens_clause(tokens, i, i + n)):
+                    continue
+                if (spec is not None and surface in spec.clock_landmarks
+                        and words[0] in spec.connectors.get("oclock", ())
+                        and not _leads_one_oclock(tokens, i, spec)):
                     continue
                 if spec is not None and surface in spec.relative_phrases and (
                         opens_clause(tokens, i, i + n)

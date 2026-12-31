@@ -1,0 +1,6 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "in May", "May 3", "May 2027".
+# may: the modal verb (https://en.wiktionary.org/wiki/may, English, verb): "may I
+# know the time", "it may rain".
+may
