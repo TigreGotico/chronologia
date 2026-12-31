@@ -292,15 +292,20 @@ def _leads_one_oclock(tokens: Tuple[Token, ...], i: int,
     behind "в", "на", a day or "без пяти".  Behind any other word "час" is a
     unit or has its own number: "в любой час дня", "в 3 час. дня".  A zone in
     words is not read: "в час дня по нью-йоркскому времени"."""
-    if (i + 2 < len(tokens) and not tokens[i + 2].break_before
-            and any(t.text in spec.zone_words for t in tokens[i + 3:i + 6])):
+    words = spec.connectors
+    after = tokens[i + 2:i + 6]
+    if (after and not after[0].break_before
+            and after[0].text in words.get("to", frozenset()) & spec.zone_words
+            and any(t.text in spec.zone_words for t in after[1:])):
         return False
     if i == 0 or tokens[i].break_before:
         return True
-    before, words = tokens[i - 1], spec.connectors
-    if before.is_number or before.text in words.get("minut", ()):
-        return any(t.text in spec.clock_dirs for t in tokens[max(i - 3, 0):i])
-    return any(before.text in lead for lead in (
+    i -= 1 + (tokens[i - 1].text in words.get("minut", ()))
+    if tokens[i].is_number:
+        # "без двадцати пяти", but "без пяти один час дня" has its hour
+        i -= i > 0 and tokens[i - 1].is_number and tokens[i - 1].value >= 20
+        return i > 0 and tokens[i - 1].text in spec.clock_dirs
+    return any(tokens[i].text in lead for lead in (
         words.get("at", ()), words.get("na", ()), spec.clock_fractions,
         spec.named_days, spec.weekdays))
 
