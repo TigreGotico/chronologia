@@ -51,6 +51,15 @@ def read(monkeypatch):
     ("pt", "amanhã de manhã ao meio-dia", "2017-06-28 12:00", ""),
     # a clock of four digits
     ("en", "friday at 0900", "2017-06-30 09:00", ""),
+    # the weekday belongs to its date, also where it does not fit
+    ("en", "remind me next friday, july 7 to call mom", "2017-07-07 00:00",
+     "remind me to call mom"),
+    ("de", "am Freitag, den 13. Juli um 9 Uhr", "2017-07-13 09:00", ""),
+    # the evening does not take the flight of the morning
+    ("en", "remind me in the evening about the flight at 5 am", "2017-06-27 18:00",
+     "remind me in the about the flight at 5 am"),
+    ("de", "erinnere mich am Abend an den Flug um 5 Uhr morgens", "2017-06-27 18:00",
+     "erinnere mich an den Flug um 5 Uhr morgens"),
     # a part of the day with no clock yields to another event
     ("en", "I am busy this evening, let's meet tomorrow at 9",
      "2017-06-28 09:00", "I am busy this evening, let's meet"),

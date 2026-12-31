@@ -3,8 +3,8 @@ well each one fits the moment of speaking."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from itertools import islice
-from typing import Iterable, List, Optional, Sequence, Tuple
+from itertools import chain, islice
+from typing import Iterable, Iterator, List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.values import Fact, Kind, Solution
@@ -21,7 +21,7 @@ MOST = 100
 LEAST = 0.01
 
 
-def rank(solutions: Iterable[Solution], group: Sequence[Fact], anchor: datetime,
+def rank(solutions: Iterator[Solution], anchor: datetime,
          spec: LangSpec) -> List[Tuple[Solution, float]]:
     """The solutions, the best first, each with its "moment" factor in (0, 1].
 
@@ -31,8 +31,12 @@ def rank(solutions: Iterable[Solution], group: Sequence[Fact], anchor: datetime,
     When its period has passed, the list holds the days of the period, the nearest
     first.
     """
-    event = _Event(group, anchor, spec)
-    kept = [solution for solution in event.nearest(solutions)
+    first = next(solutions, None)
+    if first is None:
+        return []
+    # every solution of an event leaves the same days unused
+    event = _Event(first.used, anchor, spec)
+    kept = [solution for solution in event.nearest(chain([first], solutions))
             if not _is_forbidden(solution)]
     kept.sort(key=event.order)
     ranked, limit = [], 1.0
@@ -43,10 +47,10 @@ def rank(solutions: Iterable[Solution], group: Sequence[Fact], anchor: datetime,
 
 
 class _Event:
-    """What the day words of a group say about the anchor."""
+    """What the day words of an event say about the anchor."""
 
-    def __init__(self, group: Sequence[Fact], anchor: datetime, spec: LangSpec):
-        days = [fact for fact in group if fact.kind is Kind.DAY]
+    def __init__(self, facts: Sequence[Fact], anchor: datetime, spec: LangSpec):
+        days = [fact for fact in facts if fact.kind is Kind.DAY]
         self.now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         self.midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
         #: the shortest one names the day: "tomorrow" in "this week tomorrow"

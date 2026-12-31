@@ -1,4 +1,4 @@
-"""facts_of(), solve() and rank() on real sentences of one event.  Each expected
+"""The core on real sentences of one event.  Each expected
 value is the one of docs/rulings.md."""
 from datetime import datetime
 from itertools import islice
@@ -8,7 +8,7 @@ import pytest
 from chronologia import extract_timespan
 from chronologia.extract import timespan
 from chronologia.extract.constraints.choose import rank
-from chronologia.extract.constraints.compose import with_clock_parts
+from chronologia.extract.constraints.compose import compose, with_clock_parts
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.solve import solve
 
@@ -34,8 +34,20 @@ def read(monkeypatch):
         group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text), tokens, spec)
         assert group
         return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution, _ in
-                rank(solve(group, anchor), group, anchor, spec)]
+                rank(solve(group, anchor), anchor, spec)]
     return readings
+
+
+@pytest.fixture
+def first(monkeypatch):
+    """The start of the reading of a whole text, with the event rules."""
+    monkeypatch.setattr(timespan, "_compose", lambda resolved, engine, tokens, anchor=None,
+                        text=None, *_, **__: compose(resolved, engine.spec, tokens, anchor, text))
+
+    def reading(lang, text, said):
+        got = extract_timespan(text, lang, datetime.fromisoformat(said))
+        return got and f"{got.span.start.datetime():%Y-%m-%d %H:%M}"
+    return reading
 
 
 TUE = "2017-06-27 13:04"
@@ -116,6 +128,15 @@ SENTENCES = {
            ("en", "friday evening at 1 at night", TUE, "2017-07-01 01:00"),
            ("en", "friday evening at 1 am", TUE, "2017-07-01 01:00"),
            ("de", "Freitag Abend um 1 Uhr nachts", TUE, "2017-07-01 01:00"),
+           ("en", "friday evening at 5 in the morning", TUE, "2017-07-01 05:00"),
+           ("de", "Freitag Abend um 5 Uhr morgens", TUE, "2017-07-01 05:00"),
+           ("en", "friday evening at 6 in the morning", TUE, None),
+           ("de", "Freitag Abend um 6 Uhr morgens", TUE, None),
+           # the same beside a date, which has small hours of its own
+           ("en", "june 30 in the evening at 1 at night", TUE, "2017-07-01 01:00"),
+           ("de", "am 30. Juni abends um 1 Uhr nachts", TUE, "2017-07-01 01:00"),
+           ("ru", "30 июня вечером в 1 час ночи", TUE, "2017-07-01 01:00"),
+           ("en", "june 5 at 2 at night", TUE, "2018-06-05 02:00"),
            ("ru", "в пятницу вечером в 2 часа ночи", TUE, "2017-07-01 02:00")],
 }
 
@@ -123,8 +144,8 @@ SENTENCES = {
 @pytest.mark.parametrize("lang, text, said, expected", [
     pytest.param(*row, id=f"ruling {ruling}: {row[1]} ({row[2][5:]})")
     for ruling, rows in SENTENCES.items() for row in rows])
-def test_the_first_reading_is_the_one_of_the_ruling(read, lang, text, said, expected):
-    assert next(iter(read(lang, text, said)), None) == expected
+def test_the_first_reading_is_the_one_of_the_ruling(first, lang, text, said, expected):
+    assert first(lang, text, said) == expected
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -194,6 +215,24 @@ JULY = "2017-07-10 13:04"
     ("en", "friday 30 june", TUE, "2017-06-30 00:00"),
     ("en", "friday 30 june", "2017-06-30 14:00", "2017-06-30 00:00"),
     ("en", "friday 27 june", TUE, "2017-06-27 00:00"),
+    # "next friday" is a weekday word too, and here not the coming one
+    ("en", "next friday, july 7", TUE, "2017-07-07 00:00"),
+    ("en", "next friday, july 14 at 9", TUE, "2017-07-14 09:00"),
+    ("en", "this thursday, july 6 at 9", TUE, "2017-07-06 09:00"),
+    ("de", "nächsten Montag, 10. Juli um 9 Uhr", TUE, "2017-07-10 09:00"),
+    ("pt", "próxima sexta, 7 de julho às 9", TUE, "2017-07-07 09:00"),
+    ("ru", "в следующую пятницу 7 июля", TUE, "2017-07-07 00:00"),
+    ("en", "next friday, june 30", TUE, "2017-06-30 00:00"),
+    # "last friday" is 23 June, and names the year of that date
+    ("en", "last friday, june 23", TUE, "2017-06-23 00:00"),
+    # the clock in front, and a weekday that fits
+    ("en", "at 9 am on friday june 30", TUE, "2017-06-30 09:00"),
+    ("en", "friday evening june 30 at 8", TUE, "2017-06-30 20:00"),
+    # a day word is no weekday word: two events, and the first one counts
+    ("en", "tomorrow, july 7", TUE, "2017-06-28 00:00"),
+    ("de", "morgen, 7. Juli", TUE, "2017-06-28 00:00"),
+    ("pt", "amanhã, 7 de julho", TUE, "2017-06-28 00:00"),
+    ("ru", "завтра, 7 июля", TUE, "2017-06-28 00:00"),
     # it waits for the date, and not for the weekday
     ("en", "friday, february 29", TUE, "2020-02-29 00:00"),
     ("de", "Freitag, 29. Februar", TUE, "2020-02-29 00:00"),
@@ -204,8 +243,27 @@ JULY = "2017-07-10 13:04"
     # a bare day number waits for its weekday
     ("en", "friday the 13th", TUE, "2017-10-13 00:00"),
     ("de", "Freitag der 13.", TUE, "2017-10-13 00:00")])
-def test_a_written_date_wins_over_its_weekday(read, lang, text, said, expected):
-    assert read(lang, text, said)[0] == expected
+def test_a_written_date_wins_over_its_weekday(first, lang, text, said, expected):
+    assert first(lang, text, said) == expected
+
+
+@pytest.mark.xfail(strict=True, reason="groups.py parts a weekday, or its part of the "
+                                       "day, from the date that it does not fit")
+@pytest.mark.parametrize("lang, text, said, expected", [
+    # 13 July 2017 is a Thursday, 30 June 2018 a Saturday
+    ("en", "at 9 am on friday, july 13", TUE, "2017-07-13 09:00"),
+    ("de", "um 9 Uhr am Freitag, den 13. Juli", TUE, "2017-07-13 09:00"),
+    ("pt", "às 9 na sexta, 13 de julho", TUE, "2017-07-13 09:00"),
+    ("ru", "в 9 в пятницу 13 июля", TUE, "2017-07-13 09:00"),
+    ("en", "at 9 am next friday, july 14", TUE, "2017-07-14 09:00"),
+    ("en", "at 9 am on friday june 30", JULY, "2018-06-30 09:00"),
+    ("en", "friday evening, july 13", TUE, "2017-07-13 18:00"),
+    ("en", "friday evening july 13 at 8", TUE, "2017-07-13 20:00"),
+    ("de", "Freitag Abend, den 13. Juli um 8 Uhr", TUE, "2017-07-13 20:00"),
+    ("pt", "sexta à tarde, 13 de julho, às 3", TUE, "2017-07-13 15:00"),
+    ("ru", "в пятницу вечером 13 июля в 8", TUE, "2017-07-13 20:00")])
+def test_a_written_date_wins_in_each_order_of_the_words(first, lang, text, said, expected):
+    assert first(lang, text, said) == expected
 
 
 @pytest.mark.parametrize("lang, text, said, expected", [
@@ -222,8 +280,8 @@ def test_a_written_date_wins_over_its_weekday(read, lang, text, said, expected):
     # 1 June 2018 is a Friday
     ("en", "monday in june 2018", TUE, "2018-06-04 00:00"),
     ("de", "Montag in 2017", TUE, "2017-07-03 00:00")])
-def test_a_repeating_day_in_a_period_is_the_next_one(read, lang, text, said, expected):
-    assert read(lang, text, said)[0] == expected
+def test_a_repeating_day_in_a_period_is_the_next_one(first, lang, text, said, expected):
+    assert first(lang, text, said) == expected
 
 
 @pytest.mark.parametrize("lang, text, expected", [
@@ -259,8 +317,8 @@ def test_a_repeating_day_in_a_period_is_the_next_one(read, lang, text, said, exp
     ("en", "2 monday in may", "2018-05-07 00:00"),
     ("en", "june second monday", "2018-06-02 00:00"),
     ("en", "first monday, in summer we travel", "2017-07-03 00:00")])
-def test_an_ordinal_counts_the_weekday_in_the_month(read, lang, text, expected):
-    assert read(lang, text, TUE)[0] == expected
+def test_an_ordinal_counts_the_weekday_in_the_month(first, lang, text, expected):
+    assert first(lang, text, TUE) == expected
 
 
 @pytest.mark.parametrize("text", ["sixth monday in may", "0th monday in may"])
