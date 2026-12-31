@@ -92,6 +92,17 @@ assert extract_duration("2¾ Stunden", "de")[0] == timedelta(hours=2, minutes=45
 assert extract_duration("march 24 1/2 day off", "en") == (timedelta(hours=12), "march 24 off")
 ```
 
+A week with a definite article is 7 days: `the forecast for the week`, French `toute la semaine`. It is no length when "of" stands before it or when the text names the week, because it is then a week of the calendar: `what day of the week`, Italian `della settimana`, Spanish `la semana que viene`.
+
+```python
+from chronologia import extract_duration
+from datetime import timedelta
+
+assert extract_duration("the forecast for the week", "en")[0] == timedelta(days=7)
+assert extract_duration("what day of the week is it", "en") is None
+assert extract_duration("la semana que viene", "es") is None
+```
+
 A count of hours that a clock reading covers, with its preposition in front, is a clock and no length. Dutch `om 8 uur`, French `à 8 heures` and Portuguese `às 8 horas` give `None`. A preposition that does not mark a clock keeps the length: Dutch `voor 8 uur` and `over 8 uur` and Spanish `a 8 horas` are eight hours.
 
 ```python

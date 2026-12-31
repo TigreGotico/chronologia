@@ -14,7 +14,7 @@ from bisect import bisect_left
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
-from functools import partial
+from functools import cache, partial
 from itertools import takewhile
 from typing import List, NamedTuple, Optional, Tuple, Union
 
@@ -585,6 +585,19 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         return (after in spec.dayparts
                 or (count_at > 0 and _unit_of(tokens[count_at - 1]) == "hour"))
 
+    @cache
+    def _matches():
+        return engine.matcher.match(tokens, None)
+
+    def _names_a_week(article_at, unit_at):
+        # "what day of the week", "della settimana", "la semana que viene".
+        # "the week" and "for the week" are lengths.
+        return (tokens[article_at].text in of_words
+                or article_at > 0 and tokens[article_at - 1].text in of_words
+                or any(m.construction in ("rel_period", "weekday_of_week")
+                       and m.span[0] <= article_at and unit_at < m.span[1]
+                       for m in _matches()))
+
     clock_spans = None
 
     def _clock_reads(count_at, unit_at):
@@ -593,7 +606,7 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
         nonlocal clock_spans
         if clock_spans is None:
             clock_spans = [
-                m.span for m in engine.matcher.match(tokens, None)
+                m.span for m in _matches()
                 if m.construction == "clock_time"
                 and not ("HOUR" in m.slots and engine.matcher.counts_hours(
                     tokens, m.slots["HOUR"].index))]
@@ -903,7 +916,8 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
             if article_one in definite:
                 # "the day after tomorrow" names a day
                 if not (unit == "day" and end < n
-                        and tokens[end].text in before_after):
+                        and tokens[end].text in before_after
+                        or unit == "week" and _names_a_week(i, j)):
                     definite_reads.append(_Length(i, end, unit, count))
             else:
                 parts.append(_Length(i, end, unit, count))
