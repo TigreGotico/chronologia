@@ -36,8 +36,33 @@ def read(monkeypatch):
     ("de", "im Mai am zweiten Montag", "2018-05-14 00:00", ""),
     ("en", "first monday in summer", "2017-06-01 00:00", "first monday"),
     # an event with a clock comes before one without
+    # a count of weeks reaches a week for a weekday, and a day alone
+    ("en", "friday at 9 in two weeks", "2017-07-14 09:00", ""),
+    ("en", "in two weeks on friday at 9", "2017-07-14 09:00", ""),
+    ("en", "friday in a week", "2017-07-07 00:00", ""),
+    ("en", "in two weeks at 8", "2017-07-11 08:00", ""),
+    ("en", "in two weeks", "2017-07-11 13:04", ""),
+    ("en", "friday at 10 two weeks ago", "2017-06-16 10:00", ""),
+    ("de", "Freitag in einem Monat", "2017-07-28 00:00", ""),
+    ("de", "in zwei Monaten abends", "2017-08-27 18:00", ""),
+    # noon has one time, and a morning accepts it
+    ("en", "tomorrow morning at 12", "2017-06-28 12:00", ""),
+    ("en", "friday morning at noon", "2017-06-30 12:00", ""),
+    ("pt", "amanhã de manhã ao meio-dia", "2017-06-28 12:00", ""),
+    # a clock of four digits
+    ("en", "friday at 0900", "2017-06-30 09:00", ""),
+    # a part of the day with no clock yields to another event
     ("en", "I am busy this evening, let's meet tomorrow at 9",
      "2017-06-28 09:00", "I am busy this evening, let's meet"),
+    ("en", "in two days. at 3 pm we meet", "2017-06-29 13:04", "at 3 pm we meet"),
+    # a period and a count of minutes yield to an event with a clock
+    ("de", "erinnere jan, wir treffen uns heute abend um acht", "2017-06-27 20:00",
+     "erinnere jan, wir treffen uns"),
+    ("de", "erinnere mich zwei stunden vor meinem termin am dienstag um zehn uhr morgens",
+     "2017-07-04 10:00", "erinnere mich zwei stunden vor meinem termin"),
+    # the clock is in the week that is running, and july has no one day for it
+    ("en", "wake me up at five am this week", "2017-06-28 05:00", "wake me up"),
+    ("en", "at five am in july", "2017-07-01 00:00", "at five am"),
     ("en", "remind me at 5, the exam is tomorrow at 9",
      "2017-06-27 17:00", "remind me the exam is tomorrow at 9"),
 ])

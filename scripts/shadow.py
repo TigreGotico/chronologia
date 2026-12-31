@@ -49,8 +49,8 @@ COLUMNS = ("lang", "anchor", "text", "reader", "original", "replacement")
 READERS = (extract_timespan, extract_timespans, extract_candidates)
 def core_compose(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
                  from_joins=True, no_range=False):
-    """The constraint core behind the passes that make one date of two matches ("friday
-    in two weeks").  The end of a range stays with the original."""
+    """The constraint core behind the passes that make one date of two matches ("tomorrow,
+    sunday").  The end of a range stays with the original."""
     if endpoint:
         return ORIGINALS["_compose"](resolved, engine, tokens, anchor, text, True,
                                      from_joins, no_range)
@@ -59,11 +59,8 @@ def core_compose(resolved, engine, tokens, anchor=None, text=None, endpoint=Fals
     resolved, apposed = timespan._fold_apposed_weekday(resolved, spec, tokens, text)
     if resolved is None:
         return None, set(), None
-    resolved, counted = timespan._fold_count_weekday(resolved, spec, tokens, text, no_range)
-    if resolved is None:
-        return None, set(), None
     winner, joining, match = compose(resolved, spec, tokens, anchor, text)
-    return winner, joining | apposed | counted, match
+    return winner, joining | apposed, match
 
 
 ORIGINALS = {name: vars(timespan)[name] for name in ("_compose", "_lone_spoken_hour")}

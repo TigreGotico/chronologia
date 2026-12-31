@@ -55,13 +55,14 @@ def touches(one: Tuple[int, int], other: Tuple[int, int], tokens: Sequence[Token
 def without_short_stops(tokens: Sequence[Token], facts: Sequence[Fact], spec: LangSpec,
                         text: str) -> List[Token]:
     """The tokens, with no break at the stop of an abbreviation: "tomorrow ca. 9
-    pm", "12 jun. at 9"."""
+    pm", "12 jun. at 9", sv "kl. halv nio"."""
     ends = {fact.match.span[1] for fact in facts}
     kept = list(tokens[:1])
     for at, (before, token) in enumerate(zip(tokens, tokens[1:]), 1):
         if token.sentence_break_before \
                 and text[before.char_end:token.char_start].strip() == "." \
                 and (before.text + "." in spec.connectors.get("abbreviation", ())
+                     or before.text in spec.connectors.get("at", ())
                      or at in ends and _is_short_name(before.text, spec)):
             token = replace(token, break_before=False, sentence_break_before=False)
         kept.append(token)

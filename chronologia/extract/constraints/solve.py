@@ -53,7 +53,7 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
             alone = used[0].resolution.value
             keeps_span = len(used) == 1 and day.contains(alone.start)
             yield Solution(alone if keeps_span else day, _midnight(day), used, unused)
-        elif not _is_single_day(day):
+        elif not is_single_day(day):
             yield Solution(day, _midnight(day), tuple(dated),
                            tuple((fact, NO_SINGLE_DAY) for fact in timed) + unused)
         else:
@@ -78,7 +78,7 @@ def _misfit_weekdays(dated: Sequence[Fact], anchor) -> List[Fact]:
         return []
     today = anchor.year, anchor.month, anchor.day
     near = [day.start for day in islice(
-        _named_days([fact.days for fact in others], anchor), 2) if _is_single_day(day)]
+        _named_days([fact.days for fact in others], anchor), 2) if is_single_day(day)]
     coming = next((day for day in near if (day.year, day.month, day.day) >= today),
                   near[0] if near else None)
     return [fact for fact in weekdays if coming and fact.days.weekday != coming.weekday()]
@@ -182,7 +182,7 @@ def _midnight(day: DateSpan) -> AstroDate:
     return day.start.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
 
 
-def _is_single_day(span: DateSpan) -> bool:
+def is_single_day(span: DateSpan) -> bool:
     start = span.start
     return (start.hour, start.minute, start.second, start.microsecond) == (0, 0, 0, 0) \
         and span.end == civil_add(start, days=1)

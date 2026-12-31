@@ -51,11 +51,8 @@ def test_daypart_band(text, start, end):
 
 
 def test_bare_named_day_is_still_a_whole_day():
-    """"Morgen" is both the morning and tomorrow. German says "heute Morgen"
-    with no article, so there is no position that could license the day-part
-    reading without also stealing the bare word; the morning band is therefore
-    registered with no vocabulary and "morgen" stays tomorrow, whole and
-    unambiguous. Losing "heute Morgen" is the honest price."""
+    """"Morgen" is both the morning and tomorrow. Right after a
+    weekday, "heute" or "gestern" it is the morning; alone it is tomorrow."""
     s = span('morgen')
     assert (s.start, s.end) == (AstroDate(2017, 6, 28), AstroDate(2017, 6, 29))
 

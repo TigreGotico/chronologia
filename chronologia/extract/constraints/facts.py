@@ -13,7 +13,8 @@ from chronologia.extract.constraints.parts import is_night, part_of_day
 from chronologia.extract.constraints.values import DaySet, Fact, Kind, PartOfDay
 from chronologia.extract.constraints.words import touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
-from chronologia.extract.resolver import (Resolver, daypart_follows_evening,
+from chronologia.extract.resolver import (Resolver, _week_span,
+                                          daypart_follows_evening,
                                           ends_named_day, scoped_ordinal_n)
 from chronologia.extract.vetoes import _SUBDAY_OFFSET_UNITS
 
@@ -22,6 +23,9 @@ _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
 #: constructions that name a time of the day and no day
 _CLOCKS = frozenset({"clock_time", "military_time", "clock_this_daypart", "subdivision_time"})
+
+#: units of a count that reaches a calendar week
+_WEEK_COUNT_UNITS = frozenset({"week", "fortnight"})
 
 #: until this hour "tomorrow" and "tonight" can still count from the day before
 _DAY_BREAK = 4
@@ -64,10 +68,9 @@ def _on_date(start: AstroDate, shift: int = 0) -> DateSpan:
 def _day_set(match: Match, resolution: Resolution, spec: LangSpec,
              anchor: datetime) -> DaySet:
     slots, start = match.slots, resolution.value.start
-    if match.construction == "relative_offset" and _offset_is_day_or_coarser(match, spec):
-        # "in two days" is a day for the clock beside it; alone it keeps the span
-        # of the resolution
-        return DaySet((_on_date(start),))
+    if (match.construction == "relative_offset"
+            and _unit(match, spec) not in {None, *_SUBDAY_OFFSET_UNITS}):
+        return DaySet(_counted_days(match, _on_date(start), spec))
     if (match.construction == "named_day" and anchor.hour < _DAY_BREAK
             and spec.named_days[slots["DAY_WORD"].text] == 1):
         return DaySet((resolution.value, _on_date(start, -1)))
@@ -115,7 +118,7 @@ def _weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
         return [fact]
     span = min(word.index, fact.match.span[0]), fact.match.span[1]
     for other, period in resolved:
-        if (other is fact.match or period.value.end <= civil_add(period.value.start, days=1)
+        if (period.value.end <= civil_add(period.value.start, days=1)
                 or not touches(span, other.span, tokens, words_of(spec))):
             continue
         if period.value.end != civil_add(period.value.start, months=1):
@@ -128,12 +131,22 @@ def _weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
     return [fact]
 
 
-def _offset_is_day_or_coarser(match: Match, spec: LangSpec) -> bool:
-    if "USG" in match.slots:
-        unit = spec.singular_units.get(match.slots["USG"].text)
-    else:
-        unit = spec.units.get(match.slots["UNIT"].text) if "UNIT" in match.slots else None
-    return unit is not None and unit not in _SUBDAY_OFFSET_UNITS
+def _unit(match: Match, spec: LangSpec) -> Optional[str]:
+    slots = match.slots
+    return (spec.singular_units.get(slots["USG"].text) if "USG" in slots
+            else spec.units.get(slots["UNIT"].text) if "UNIT" in slots else None)
+
+
+def _counted_days(match: Match, day: DateSpan, spec: LangSpec) -> Tuple[DateSpan, ...]:
+    """The day that a count reaches, and the seven days in which a weekday beside it
+    falls: "friday in two weeks" is in the calendar week of that day, "friday in a
+    month" is the first one from that day."""
+    unit = _unit(match, spec)
+    if unit in _WEEK_COUNT_UNITS:
+        return day, _week_span(day.start, spec.conventions.week_start)
+    if unit in ("month", "year") and spec.directions[match.slots["MARKER"].text] > 0:
+        return day, DateSpan(day.start, civil_add(day.start, days=7))
+    return (day,)
 
 
 def _written_hour(match: Match) -> Optional[int]:

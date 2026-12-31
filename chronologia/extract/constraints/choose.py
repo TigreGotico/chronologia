@@ -96,6 +96,8 @@ class _Event:
         start = solution.span.start
         other_half = clock is not None and start.hour != clock.times[0].hour
         return (
+            # "in two months in the evening" is on a day, not in a week
+            len(solution.unused),
             passed and not self._stays(solution),
             # a named day keeps the hour as said (ruling 17), and so does "today"
             # when both halves have passed (ruling 26)

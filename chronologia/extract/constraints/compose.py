@@ -5,11 +5,13 @@ from dataclasses import replace
 from datetime import datetime
 from typing import List, Optional, Sequence, Set, Tuple
 
+from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import rank
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.groups import part_belongs_to, split_events
-from chronologia.extract.constraints.solve import solve
-from chronologia.extract.constraints.values import Fact, Kind, Solution
+from chronologia.extract.constraints.solve import is_single_day, solve
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY, Fact, Kind,
+                                                     Solution)
 from chronologia.extract.constraints.words import without_short_stops, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
@@ -23,7 +25,8 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             anchor: datetime, text: str
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The main event of a text, as ``(resolution, positions of the function words that
-    it takes, representative match)``: the first with a clock, or the first.
+    it takes, representative match)``: the first, but "in the
+    evening", "in july" and "in an hour" yield to an event with a clock.
 
     A main event whose facts contradict each other refuses the whole text: "15:00
     in the morning" (ruling 20).
@@ -31,13 +34,14 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     facts = facts_of(resolved, spec, tokens, anchor, text)
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, spec, text)
-    main = next((event for event in events
-                 if any(fact.kind is Kind.CLOCK for fact in event)), events[0])
+    main = events[0]
+    if not _names_time(main):
+        main = next((event for event in events if _has(event, Kind.CLOCK)), main)
     event = with_clock_parts(main, tokens, spec)
     ranked = rank(solve(event, anchor), event, anchor, spec)
     if not ranked:
         return None, set(), None
-    solution, _ = ranked[0]
+    solution = _in_running_period(ranked[0][0], event, anchor, spec)
     consumed = {i for fact in solution.used for i in fact.resolution.consumed}
     representative = min(solution.used, key=lambda fact: fact.kind.value)
     return (Resolution(solution.span, tuple(sorted(consumed))),
@@ -54,13 +58,35 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
     dated = bool(days) and days.isdisjoint(_NIGHT_AFTER)
     return [replace(fact, part=fact.part.on_the_date())
             if fact.kind is Kind.PART and fact.match.construction == "daypart_ref"
-            and (dated or _has_day_and_clock(event)
+            and (dated or _has(event, Kind.DAY) and _has(event, Kind.CLOCK)
                  and part_belongs_to(fact, event, tokens, spec) is Kind.CLOCK) else fact
             for fact in event]
 
 
-def _has_day_and_clock(event: Sequence[Fact]) -> bool:
-    return {Kind.DAY, Kind.CLOCK} <= {fact.kind for fact in event}
+def _has(event: Sequence[Fact], kind: Kind) -> bool:
+    return any(fact.kind is kind for fact in event)
+
+
+def _names_time(event: Sequence[Fact]) -> bool:
+    """Whether the event has a clock, or is one day."""
+    return _has(event, Kind.CLOCK) or not _has(event, Kind.PART) and any(
+        is_single_day(fact.days.spans[0]) if fact.days.spans
+        else fact.days.weekday is not None or fact.days.day is not None for fact in event)
+
+
+def _in_running_period(solution: Solution, event: Sequence[Fact], anchor: datetime,
+                       spec: LangSpec) -> Solution:
+    """"At 5 am this week" is the next 5 am, when that is in the week.  Another period
+    names no day for the clock, and stays without it."""
+    now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
+    timed = [fact for fact in event if fact.kind is not Kind.DAY]
+    if (all(reason is not NO_SINGLE_DAY for _, reason in solution.unused)
+            or not solution.span.contains(now)):
+        return solution
+    ranked = rank(solve(timed, anchor), timed, anchor, spec)
+    if not ranked or not solution.span.contains(ranked[0][0].span.start):
+        return solution
+    return replace(ranked[0][0], used=tuple(event))
 
 
 def _joining_words(solution: Solution, tokens: Sequence[Token],
