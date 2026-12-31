@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.22a1](https://github.com/TigreGotico/chronologia/tree/0.94.22a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.21a1...0.94.22a1)
+
+**Merged pull requests:**
+
+- fix: "every friday 7 to 9 pm" is weekly from 19:00 to 21:00 [\#2574](https://github.com/TigreGotico/chronologia/pull/2574) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.21a1](https://github.com/TigreGotico/chronologia/tree/0.94.21a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.20a1...0.94.21a1)
@@ -765,7 +773,6 @@
 **Merged pull requests:**
 
 - fix: read "встреча завтра по проекту в 6 вечера" as a clock, not as a range [\#2213](https://github.com/TigreGotico/chronologia/pull/2213) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: read the week, not today, in "in the morning next week" [\#2210](https://github.com/TigreGotico/chronologia/pull/2210) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.15a1](https://github.com/TigreGotico/chronologia/tree/0.84.15a1) (2026-12-27)
 
