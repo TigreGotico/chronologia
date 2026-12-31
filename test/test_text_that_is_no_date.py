@@ -112,6 +112,7 @@ FIXED = {
     "remind me at 9am on friday about christmas",
     "musique de noël à 21 heures",
     "de 5 à 8 personnes demain",
+    "il 3 alle 5", "il 20 alle 8",
 }
 
 

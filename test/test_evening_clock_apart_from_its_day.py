@@ -11,6 +11,7 @@ import pytest
 
 from chronologia import (extract_candidates, extract_event, extract_recurrence,
                          extract_timespan, extract_timespans)
+from chronologia.extract import nseries
 
 HOURS = (9, 14, 22)
 DATES = (2, 5, 9, 3)
@@ -69,6 +70,10 @@ WORDS = {
     "nl": (("morgen", "vrijdag", "op 9 juni", "over twee dagen"),
            "zien we elkaar", "hebben we", "een vergadering", "'s avonds",
            "om 8 uur", "om 8 uur 's avonds", "om 20:00"),
+    # "om" is also "if" ("jeg spørger om du kommer")
+    "da": (("i morgen", "på fredag", "den 9. juni", "om to dage"),
+           "mødes vi", "har vi", "et møde", "om aftenen", "klokken 8",
+           "klokken 8 om aftenen", "klokken 20:00"),
 }
 
 
@@ -149,6 +154,10 @@ def test_a_part_of_the_day_with_no_clock_leaves_the_day(lang):
     ("sv", "i morgon träffas vi på kvällen klockan 8", june(2, 20)),
     ("ca", "demà ens veiem al vespre a les 8", june(2, 20)),
     ("ro", "mâine ne vedem seara la 8", june(2, 20)),
+    ("da", "på fredag løber jeg om morgenen klokken 6", june(5, 6)),
+    ("da", "på fredag løber jeg om formiddagen klokken 10", june(5, 10)),
+    ("da", "på fredag rejser vi om eftermiddagen klokken 3", june(5, 15)),
+    ("da", "i morgen spiser vi om aftenen kl. 20.00", june(2, 20)),
 ])
 def test_other_sentences_with_one_day_in_front(lang, text, expected):
     for hour in HOURS:
@@ -167,6 +176,7 @@ def test_other_sentences_with_one_day_in_front(lang, text, expected):
     ("de", "morgen fahren wir in der nacht um 2", june(3, 2)),
     ("it", "domani partiamo di notte alle 2", june(3, 2)),
     ("fr", "demain nous partons la nuit à 2 heures", june(3, 2)),
+    ("da", "i morgen kører vi om natten klokken 2", june(3, 2)),
     ("pl", "jutro jedziemy w nocy o 2", june(3, 2)),
     ("cs", "zítra jedeme v noci ve 2", june(3, 2)),
     ("sk", "zajtra ideme v noci o 2", june(3, 2)),
@@ -476,6 +486,27 @@ def test_two_mentions_at_each_hour(lang, text, day):
             == [day, evening_after(hour)], hour
 
 
+@pytest.mark.parametrize("text,mentions", [
+    ("in the evening we eat at 8", [TODAY]),
+    # the evening has its own clock, and "at 10 pm" does not take it
+    ("the exam is on friday call me in the evening at 8 or we eat at 10 pm",
+     [june(5), TODAY, june(1, 22)]),
+])
+def test_an_evening_goes_with_one_clock(text, mentions):
+    assert [m.span.start_datetime
+            for m in extract_timespans(text, "en", june(1, 9))] == mentions
+
+
+def test_the_text_is_tokenized_once(monkeypatch):
+    seen = []
+    pretokens = nseries.pretokens
+    monkeypatch.setattr(nseries, "pretokens", lambda text, spec: (
+        seen.append(text) or pretokens(text, spec)))
+    text = "tomorrow we meet at 8 pm. " * 5
+    assert len(extract_timespans(text, "en", june(1, 9))) == 5
+    assert seen.count(text) == 1
+
+
 def test_a_clock_of_the_next_sentence_leaves_the_evening():
     text = "tomorrow i work, in the evening i rest. the bus leaves at 8"
     for hour in HOURS:
@@ -536,6 +567,14 @@ def test_tonight_has_a_day_of_its_own(lang, text, comma):
     ("en", "tomorrow he said in the evening at 8 he left", TODAY),
     ("en", "tomorrow i send what you wrote last night at 8", TODAY),
     ("en", "tomorrow, not in the evening at 8", None),
+    # da "om" and a clause
+    ("da", "i morgen spørger jeg om vi spiser om aftenen klokken 8", TODAY),
+    ("da", "i morgen kommer han hvis vi spiser om aftenen klokken 8", TODAY),
+    ("da", "i morgen kan jeg ikke, om aftenen klokken 8 spiser vi", TODAY),
+    ("da", "i morgen ved jeg om toget kører klokken 8", june(2)),
+    # "om" directly before a clock, and "and" before a part of the day
+    ("da", "i morgen spørger jeg om klokken 8", june(2)),
+    ("de", "morgen arbeiten wir und abends um 8", TODAY),
     ("en", "yesterday i was ill and in the evening we have a meeting at 8",
      TODAY),
 ])
