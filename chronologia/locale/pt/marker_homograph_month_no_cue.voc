@@ -1,0 +1,26 @@
+# Words right before a word of marker_homograph_month.voc that make it the first
+# name or the landmark. A month takes "em", "desde" or "até", and no article.
+# The article, alone and with a preposition: European Portuguese puts it before
+# a first name ("o Marco", "do Marco", "ao Marco"; Wikipedia "Portuguese
+# grammar", articles, "personal names").
+o
+do
+ao
+no
+pelo
+# "de Marco Paulo" (of Marco Paulo), "para Marco" (to Marco), "a Marco" (to
+# Marco), "com Marco" (with Marco), "por Marco" (by Marco), "sobre Marco" (about
+# Marco).
+com
+por
+sobre
+de
+para
+a
+# "And" and "or" join two names: "a Ana e Marco". Two months keep the month:
+# "fevereiro e marco".
+e
+ou
+# Possessives of a person: "meu Marco".
+meu
+seu

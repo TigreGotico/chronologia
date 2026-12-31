@@ -1362,11 +1362,14 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
     those a relative marker or a word of ``marker_homograph_month_cue.voc`` in
     front (da "næste maj", "senest maj"), the word for "month" on either side
     (uk "місяць лютий", da "maj måned"), a month next to it or behind one "and",
-    "or", "to" or "until" ("maj eller juni"), and a colon in front of a month
-    that ends its clause ("frist: maj").  Right behind a word of
+    "or", "to" or "until" ("maj eller juni"), a colon in front of a month
+    that ends its clause ("frist: maj"), and a full stop with no capital after
+    it (de "Umsatz Jan. war gut").  Right behind a word of
     ``marker_homograph_month_no_cue.voc`` it is the other word: ro "cel mai bun"
-    (the best).  A cue word makes no month of a name: da "det handler omkring
-    Maj" (it is about Maj).
+    (the best), pt "do marco" (of Marco), unless a cue word stands before the
+    two: "mês de marco".  A cue word makes no month of a name: da "det handler
+    omkring Maj" (it is about Maj).  A capital inside a sentence makes a word of
+    ``marker_homograph_month_capital.voc`` the month: "how was May", "I may go".
 
     A short form of ``marker_homograph_month_short.voc`` is the month only next
     to another month ("oct - noi") or as the whole input: ro "la noi" is "at our
@@ -1392,12 +1395,18 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
             return False
     if short:
         return len(tokens) > 1
-    if b and words[b - 1] in spec.homograph_month_no_cues:
+    if (tokens[b].cap and words[b] in spec.homograph_month_capitals
+            and b and not tokens[b].sentence_break_before
+            and not all(t.cap for t in tokens if t.raw.isalpha())):
+        return False
+    if (b and words[b - 1] in spec.homograph_month_no_cues
+            and (b < 2 or words[b - 2] not in spec.homograph_month_cues)):
         return True
     if (b and (words[b - 1] in spec.rel_markers
                or words[b - 1] in spec.homograph_month_cues
                and not tokens[b].break_before
                and (tokens[b - 1].cap or not tokens[b].cap))
+            or e < len(tokens) and tokens[e].sentence_break_before and not tokens[e].cap
             or tokens[b].colon_before and (
                 e == len(tokens) or tokens[e].break_before)
             or any(spec.units.get(w) == "month"
@@ -1415,8 +1424,8 @@ def _homograph_veto(tokens, match, spec) -> bool:
     its frequent sense.  A cue keeps the date sense: a connector right before
     it (a preposition, a demonstrative, an article, not "and"), a relative marker right
     after it ("vara trecută"), a word from ``marker_homograph_cue.voc`` on
-    either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after it
-    ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
+    either side (Kabyle "deg tafsut", "lḥedd-agi"), a daypart right after a
+    word that is no month ("lḥedd ṣṣbeḥ"), a day word, weekday, month or word of
     ``marker_landmark_cue.voc`` right before a clock landmark (da "i morgen
     middag", "ved middag"), or a number on either side.  A cue that the match
     consumes ("no verão", "verão de 2027") makes a longer match, which this
@@ -1448,7 +1457,8 @@ def _homograph_veto(tokens, match, spec) -> bool:
     if e < len(tokens):
         nxt = tokens[e]
         if (nxt.is_number or nxt.text in spec.rel_markers
-                or nxt.text in spec.dayparts
+                or (nxt.text in spec.dayparts
+                    and tokens[b].text not in spec.homograph_months)
                 or nxt.text in spec.connectors.get("homograph_cue", ())):
             return False
     return True

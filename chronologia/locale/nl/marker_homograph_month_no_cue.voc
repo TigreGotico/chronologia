@@ -1,0 +1,24 @@
+# Words right before a word of marker_homograph_month.voc that make it the first
+# name. A month takes "in", "sinds", "vanaf" or "tot".
+# Prepositions of a person (Wiktionary, Dutch, prepositions): "van Jan" (from,
+# of Jan), "met Jan" (with Jan), "over Jan" (about Jan), "op Jan" (on Jan),
+# "aan Jan" and "naar Jan" (to Jan), "bij Jan" (at the place of Jan), "door Jan"
+# (by Jan).
+aan
+naar
+bij
+door
+van
+met
+over
+op
+# "om Jan te bellen" (to call Jan): "om" opens an infinitive clause
+# (Wiktionary "om", Dutch, conjunction).
+om
+# "And" and "or" join two names: "Piet en Jan". Two months keep the month: "dec
+# en jan".
+en
+of
+# The article and the possessive before a name: "de Jan Smit show", "mijn Jan".
+de
+mijn

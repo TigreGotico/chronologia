@@ -1,0 +1,8 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "em marco", "3 de marco", "marco de 2027".
+# marco: "março" without its cedilla is the male first name "Marco"
+# (Wiktionary "Marco", Portuguese, proper noun: given name, male) and the noun
+# "marco", a landmark (Wiktionary "marco", Portuguese, noun). "março" is the
+# month in each position.
+marco

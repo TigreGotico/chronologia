@@ -1,0 +1,24 @@
+# Words in front of a month of marker_homograph_month.voc that make it the month.
+# "Whole", "early", "middle of", "late", "around", "some time in" (Wiktionary,
+# English, adverbs and adjectives): "all May", "early May", "mid May".
+all
+early
+mid
+late
+around
+sometime
+# Prepositions of time (Wiktionary, English): "since May", "through May".
+since
+through
+during
+over
+within
+till
+til
+# "What about May": a preposition governs no verb (Wiktionary "about", English,
+# preposition).
+about
+# "How is May", "how was May", "does May work": the clause has its verb.
+is
+was
+does
