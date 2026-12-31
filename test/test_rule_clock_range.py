@@ -92,6 +92,8 @@ def rule_of(text, lang, anchor=AT_NINE):
     ("en", "every day 20 to 9 in the evening", "FREQ=DAILY;BYHOUR=20;BYMINUTE=40", ""),
     ("en", "every friday starting june 5 7 to 9 pm",
      "FREQ=WEEKLY;BYDAY=FR;BYHOUR=20;BYMINUTE=53", "starting june 5"),
+    ("en", "every friday 20 to midnight", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=23;BYMINUTE=40",
+     ""),
     ("en", "every friday 8 to 8 am", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=7;BYMINUTE=52", ""),
     ("en", "every friday 18 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19;BYMINUTE=42", ""),
     # each end has its own part of the day

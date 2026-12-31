@@ -2678,7 +2678,8 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             # with "9 pm" is no way to write two clocks
             past = (number and width
                     and spec.clock_dirs.get(tokens[k].text) == -1
-                    and (left[0] > 12 and tokens[end - 1].text in day_parts
+                    and (left[0] > 12 and tokens[end - 1].text in {
+                             *day_parts, *spec.clock_landmarks}
                          or not timedelta(minutes=1) < width
                          <= timedelta(days=1, minutes=1) - timedelta(hours=hour)))
             # a bare number is an hour only with nothing unread directly in front of it:
