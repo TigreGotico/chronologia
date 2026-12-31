@@ -1,0 +1,23 @@
+# Words right before a word of marker_homograph_month.voc that make it the first
+# name.
+# Senses: the entry of each word on https://en.wiktionary.org/wiki/, Dutch.
+# Prepositions: "aan" (to, the recipient of an action), "naar" (to), "bij" (at,
+# with), "door" (through, because of), "van" (of, by), "met" (with another
+# person), "over" (about), "op" (on): "met Jan".
+aan
+naar
+bij
+door
+van
+met
+over
+op
+# "om", a conjunction: "om te" (in order to): "om Jan te bellen" (to call Jan).
+om
+# Conjunctions: "en" (and), "of" (or): "Piet en Jan". Two months keep the month:
+# "dec en jan".
+en
+of
+# "de" (the), "mijn" (my): "de Jan Smit show", "mijn Jan".
+de
+mijn

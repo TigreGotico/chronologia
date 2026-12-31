@@ -1,0 +1,6 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "im Jan", "3. Jan", "Jan 2027".
+# jan: a male first name, "popular in the later 20th century"
+# (https://en.wiktionary.org/wiki/Jan, German, proper noun).
+jan

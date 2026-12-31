@@ -1366,7 +1366,10 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
     that ends its clause ("frist: maj").  Right behind a word of
     ``marker_homograph_month_no_cue.voc`` it is the other word: ro "cel mai bun"
     (the best).  A cue word makes no month of a name: da "det handler omkring
-    Maj" (it is about Maj).
+    Maj" (it is about Maj).  It is the month behind two words that are a cue
+    ("mês de"), before a word of ``marker_homograph_month_after.voc`` ("may
+    weather"; an article needs an ordinal, "may the first"), and with a capital
+    inside a sentence in ``marker_homograph_month_capital.voc`` ("how was May").
 
     A short form of ``marker_homograph_month_short.voc`` is the month only next
     to another month ("oct - noi") or as the whole input: ro "la noi" is "at our
@@ -1392,12 +1395,20 @@ def _month_homograph_veto(tokens, match, spec) -> bool:
             return False
     if short:
         return len(tokens) > 1
-    if b and words[b - 1] in spec.homograph_month_no_cues:
+    if (tokens[b].cap and words[b] in spec.homograph_month_capitals
+            and b and not tokens[b].sentence_break_before
+            and not all(t.cap for t in tokens if t.raw.isalpha())):
+        return False
+    if (b and words[b - 1] in spec.homograph_month_no_cues
+            and " ".join(words[max(b - 2, 0):b]) not in spec.homograph_month_cues):
         return True
     if (b and (words[b - 1] in spec.rel_markers
                or words[b - 1] in spec.homograph_month_cues
                and not tokens[b].break_before
                and (tokens[b - 1].cap or not tokens[b].cap))
+            or words[e:] and words[e] in spec.homograph_month_afters and (
+                words[e] not in spec.connectors.get("article", ())
+                or any(t.ordinal for t in tokens[e + 1:e + 2]))
             or tokens[b].colon_before and (
                 e == len(tokens) or tokens[e].break_before)
             or any(spec.units.get(w) == "month"
@@ -1448,7 +1459,8 @@ def _homograph_veto(tokens, match, spec) -> bool:
     if e < len(tokens):
         nxt = tokens[e]
         if (nxt.is_number or nxt.text in spec.rel_markers
-                or nxt.text in spec.dayparts
+                or (nxt.text in spec.dayparts
+                    and (b == 0 or tokens[b].text not in spec.homograph_month_no_dayparts))
                 or nxt.text in spec.connectors.get("homograph_cue", ())):
             return False
     return True
