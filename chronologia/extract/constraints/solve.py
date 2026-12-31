@@ -9,8 +9,8 @@ from typing import Iterator, List, Optional, Sequence, Set, Tuple
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
                                                      OTHER_WEEKDAY, SAYS_NOTHING,
-                                                     WRITTEN_DATES, DaySet, Fact,
-                                                     Kind, PartOfDay, Solution)
+                                                     DaySet, Fact, Kind, PartOfDay,
+                                                     Solution)
 
 #: the hours before this one still belong to the evening before them
 _SMALL_HOURS_END = 6
@@ -72,9 +72,7 @@ def _misfit_weekdays(dated: Sequence[Fact], anchor) -> List[Fact]:
     weekdays = [fact for fact in dated if fact.days.weekday is not None
                 and fact.days.month is None and fact.days.day is None]
     others = [fact for fact in dated if fact not in weekdays]
-    if not weekdays or not any(
-            fact.days.month and fact.days.day or fact.match.construction in WRITTEN_DATES
-            for fact in others):
+    if not weekdays or not any(fact.is_written_date() for fact in others):
         return []
     today = anchor.year, anchor.month, anchor.day
     near = [day.start for day in islice(

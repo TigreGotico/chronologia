@@ -38,7 +38,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     events, _ = split_events(facts, tokens, spec, text)
     # "two hours before my meeting on friday at 9": the count belongs to the meeting
     events = [event for event in events if not _counts_back(event, anchor)] or events
-    event = with_clock_parts(main_event(events), tokens, spec)
+    event = with_clock_parts(main_event(events, tokens, spec), tokens, spec)
     ranked = rank(solve(event, anchor), event, anchor, spec)
     if not ranked:
         return None, set(), None

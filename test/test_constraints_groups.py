@@ -5,7 +5,8 @@ from datetime import datetime
 import pytest
 
 from chronologia.extract.constraints import facts, groups
-from chronologia.extract.constraints.groups import part_belongs_to, split_events
+from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
+                                                   split_events)
 from chronologia.extract.constraints.values import Kind
 from chronologia.extract.pipeline import prematch_tokens
 from chronologia.extract.timespan import _compose_core, _timespan_engine
@@ -61,6 +62,15 @@ SPLIT = [
     # a full name ends a sentence, and so does a case form of four letters
     ("de", "wir kommen am 12. Juni. um 9 essen wir", ["12. juni", "um 9"], groups.SENTENCE_END),
     ("ru", "мы едем в июне. в 9 мы едим", ["в июне", "в 9"], groups.SENTENCE_END),
+    # but not between a written date and the weekday that it is
+    ("en", "Dentist on June 12. At 9 on Friday", ["june 12 at 9 friday"], groups.TOUCH),
+    ("en", "Dentist on June 12. At 9 on Monday", ["june 12", "at 9 monday"],
+     groups.SENTENCE_END),
+    ("en", "Dentist on June 12. At 9 we eat", ["june 12", "at 9"], groups.SENTENCE_END),
+    ("en", "Dentist on June 12 at 9. At 10 on Friday", ["june 12 at 9", "at 10 friday"],
+     groups.SENTENCE_END),
+    ("en", "in june we travel. at 9 on friday we eat", ["in june", "at 9 friday"],
+     groups.SENTENCE_END),
     # G2, a second clock: two events
     ("en", "at 8 or at 9 pm", ["at 8", "at 9 pm"], groups.TWO_CLOCKS),
     ("en", "friday evening at 8 tomorrow at 9 dentist",
@@ -215,11 +225,28 @@ def test_a_clause_with_no_mark(lang, text, expected):
 @pytest.mark.parametrize("lang, text, expected", [
     ("en", "Monday I said, at 3 o'clock", ["monday", "at 3 o'clock"]),
     ("en", "i saw him on monday and call at 9 am", ["monday", "at 9 am"]),
-    ("en", "Dentist on June 12. At 9 on Friday", ["june 12 at 9 friday"]),
     ("de", "Treffen im Jun. Samstagabend Party", ["im jun", "samstag abend"]),
 ])
 def test_read_wrong(lang, text, expected):
     assert events_of(text, lang)[0] == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("I am busy this evening, let's meet tomorrow at 9", "tomorrow at 9"),
+    ("remind me at 5, the exam is tomorrow at 9", "at 5"),
+    ("remind me tonight that the meeting is at 9 am", "tonight"),
+    ("remind me tonight that the meeting is on friday at 9 am", "tonight"),
+    ("tell me this evening whether the game is on friday at 8 pm", "this evening"),
+    ("we do it tomorrow. friday evening at 8 is cinema", "tomorrow"),
+    ("tonight we celebrate and wake me at 9 am", "tonight"),
+    ("in two days. at 3 pm we meet", "in 2 days"),
+    ("the meeting is on monday, party on friday evening", "monday"),
+])
+def test_main_event(text, expected):
+    tokens, spec, found = facts_of(text, "en")
+    events, _ = split_events(found, tokens, spec, text)
+    words = {at for fact in main_event(events, tokens, spec) for at in range(*fact.match.span)}
+    assert " ".join(tokens[at].raw for at in sorted(words)) == expected
 
 
 def test_no_facts_give_no_event():

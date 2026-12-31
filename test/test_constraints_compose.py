@@ -64,11 +64,40 @@ def read(monkeypatch):
     # the clock is in the week that is running, and july has no one day for it
     ("en", "wake me up at five am this week", "2017-06-28 05:00", "wake me up"),
     ("en", "at five am in july", "2017-07-01 00:00", "at five am"),
+    ("en", "remind me on friday that the shop opens at 8 am", "2017-06-30 00:00",
+     "remind me that the shop opens at 8 am"),
     ("en", "remind me at 5, the exam is tomorrow at 9",
      "2017-06-27 17:00", "remind me the exam is tomorrow at 9"),
 ])
 def test_the_main_event(read, lang, text, start, remainder):
     assert read(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "friday evening july 13 at 8", "2017-07-13 20:00"),
+    ("en", "friday afternoon, july 13 at 3", "2017-07-13 15:00"),
+    ("en", "at 9 am on friday, july 13", "2017-07-13 09:00"),
+    ("en", "9 pm, friday july 13", "2017-07-13 21:00"),
+    ("en", "friday evening, july 13", "2017-07-13 18:00"),
+    ("de", "Freitag Abend, den 13. Juli um 8 Uhr", "2017-07-13 20:00"),
+    ("de", "um 9 Uhr am Freitag, den 13. Juli", "2017-07-13 09:00"),
+    ("pt", "sexta à tarde, 13 de julho, às 3", "2017-07-13 15:00"),
+    ("pt", "às 9 na sexta, 13 de julho", "2017-07-13 09:00"),
+    ("ru", "в пятницу вечером 13 июля в 8", "2017-07-13 20:00"),
+])
+def test_a_date_with_another_weekday_keeps_its_clock(read, lang, text, start):
+    """July 13 is a thursday, and the date wins."""
+    assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "send the invoices of last month on friday at 9 am"),
+    ("en", "the invoices of last week on friday at 9 am"),
+    ("de", "der Bericht vom letzten Monat ist am Freitag um 9 fällig"),
+    ("pt", "o relatório do mês passado é para sexta às 9"),
+])
+def test_a_past_period_of_a_thing_is_not_the_time(read, lang, text):
+    assert read(text, lang)[0] == "2017-06-30 09:00"
 
 
 def test_a_contradiction_refuses_the_text(read):

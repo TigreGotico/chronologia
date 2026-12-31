@@ -22,7 +22,7 @@ SAYS_NOTHING = "says_nothing_about_the_hour"
 OTHER_WEEKDAY = "other_weekday"
 
 #: constructions that write a day with its month
-WRITTEN_DATES = frozenset({
+_WRITTEN_DATES = frozenset({
     "calendar_date", "iso_date", "numeric_date", "numeric_day_month",
     "spoken_numeric_date", "reckoned_date", "nongregorian_date"})
 
@@ -146,6 +146,13 @@ class Fact:
     #: whether the clock keeps the hour as said with no part of the day beside it
     as_written: bool = False
     part: Optional[PartOfDay] = None
+
+    def is_written_date(self) -> bool:
+        """Whether the words write a day with its month: a weekday beside them only
+        labels it, and the date wins."""
+        return self.kind is Kind.DAY and (
+            self.days.month is not None and self.days.day is not None
+            or self.match.construction in _WRITTEN_DATES)
 
 
 @dataclass(frozen=True, slots=True)
