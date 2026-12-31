@@ -993,22 +993,23 @@ class ConstructionMatcher:
         """Whether the number before ``end`` is the day of "friday the 13th".
 
         Behind it stands nothing, punctuation, a clock ("at 6", "evening") or one
-        more day ("and monday the 16th", "to the 15th"). So "monday 1st and 2nd
-        period", "friday the 13th, november" and es "viernes día 13 de
-        noviembre" name no such day."""
+        more day ("and monday", "to the 15th"). An ordinal behind it must be a
+        day by the same rule: "monday 1st and 2nd period" and "montag 1./2.
+        stunde" name no day. Nor does "friday the 13th, november"."""
         if end == len(tokens):
             return True
-        if tokens[end].break_before:
-            return tokens[end].text not in self.spec.months
         at = end
         while at < len(tokens) and tokens[at].text in self._day_joins:
-            if tokens[at].text in self._day_names:
-                return at > end
             at += 1
+        apart = tokens[end].break_before
+        if at < len(tokens) and (tokens[at].ordinal or tokens[at].raw.endswith(".")):
+            return (apart or at > end) and self._names_the_day(tokens, at + 1)
+        if apart:
+            return tokens[end].text not in self.spec.months
+        if any(t.text in self._day_names for t in tokens[end:at]):
+            return True
         if at == len(tokens):
             return False
-        if tokens[at].ordinal or tokens[at].raw.endswith("."):
-            return at > end and self._names_the_day(tokens, at + 1)
         if tokens[at].text in self.spec.dayparts:
             return True
         return (at > end and tokens[at - 1].text in self._lead_words

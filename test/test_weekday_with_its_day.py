@@ -127,6 +127,7 @@ MAY_2 = datetime(2026, 5, 2, 9)
     ("from friday the 13th to today", MAY_2, (2026, 3, 13)),
     ("last tuesday the 13th", NOW, (2026, 1, 13)),
     ("since friday the 13th", datetime(2002, 9, 12, 9), (2001, 7, 13)),
+    ("since tuesday the 31st", NOW, (2024, 12, 31)),
     # February has no 31st, so the last one is in January
     ("since saturday the 31st", datetime(2026, 3, 5, 9), (2026, 1, 31)),
     ("last saturday the 31st", datetime(2026, 3, 5, 9), (2026, 1, 31)),
@@ -234,6 +235,24 @@ def test_a_named_day_beside_the_weekday_keeps_the_clock(lang, text, start):
     ("en", "friday the 3rd and final match", 6),
     ("en", "sunday 2nd at church", 8),
     ("pl", "w poniedziałek 1. i 2. lekcja", 9),
+    # a comma, a slash, and a second weekday
+    ("de", "montag 1./2. stunde mathe", 9),
+    ("de", "dienstag 5./6. stunde sport", 10),
+    ("de", "montag 1., 2. und 3. stunde mathe", 9),
+    ("de", "am montag 1. und am mittwoch 3. stunde", 9),
+    ("en", "monday 1st/2nd period", 9),
+    ("en", "monday 1st, 2nd and 3rd period math", 9),
+    ("en", "monday 1st and tuesday 2nd period", 9),
+    ("nl", "maandag 1e/2e uur wiskunde", 9),
+    ("nl", "maandag 1e, 2e en 3e uur wiskunde", 9),
+    ("pl", "w poniedziałek 1./2. lekcja", 9),
+    ("pl", "w poniedziałek 1., 2. i 3. lekcja", 9),
+    ("cs", "v pondělí 1./2. hodina", 9),
+    ("cs", "v pondělí 1., 2. a 3. hodina", 9),
+    ("da", "mandag 1./2. lektion", 9),
+    ("da", "mandag 1., 2. og 3. lektion", 9),
+    ("hu", "hétfőn 1./2. óra", 9),
+    ("hu", "hétfőn 1., 2. és 3. óra", 9),
 ])
 def test_two_ordinals_of_another_thing_are_no_days(lang, text, day):
     assert _read(text, lang)[0] == datetime(2026, 3, day)
@@ -259,6 +278,10 @@ def test_two_bare_numbers_stay_on_the_weekday(lang, text, day, rest):
 @pytest.mark.parametrize("lang, text, start", [
     ("en", "friday the 13th and 14th", (2026, 3, 13)),
     ("en", "friday 13th to 15th", (2026, 3, 13)),
+    ("en", "friday the 13th, 14th and 15th", (2026, 3, 13)),
+    ("en", "friday 13th/14th", (2026, 3, 13)),
+    ("en", "friday the 13th, saturday the 14th and sunday the 15th", (2026, 3, 13)),
+    ("en", "friday the 13th and monday we are closed", (2026, 3, 13)),
     ("de", "von freitag dem 13. bis 15.", (2026, 3, 13)),
     ("en", "friday the 13th at 6pm", (2026, 3, 13, 18)),
     ("en", "friday the 13th at night", (2026, 3, 13, 21)),
@@ -315,3 +338,38 @@ def test_the_other_readers():
 def test_the_month_of_the_end_belongs_to_both_days():
     found = extract_timespan("from friday the 3rd to sunday the 5th of july", "en", NOW)
     assert found.span.start_datetime == datetime(2026, 7, 3)
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2556")
+@pytest.mark.parametrize("lang, text", [
+    ("es", "del viernes día 13 al domingo día 15 de noviembre"),
+    ("es", "el viernes día 13 y sábado día 14 de noviembre"),
+    ("ca", "el divendres dia 13 i dissabte dia 14 de novembre"),
+    ("gl", "o venres día 13 e sábado día 14 de novembro"),
+    ("it", "venerdì giorno 13 e sabato giorno 14 novembre"),
+])
+def test_the_month_behind_the_second_day_belongs_to_both(lang, text):
+    found = extract_timespan(text, lang, NOW)
+    assert found.span.start_datetime == datetime(2026, 11, 13)
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2568")
+@pytest.mark.parametrize("lang, text, day", [
+    ("en", "friday 2nd night of the festival", 6),
+    ("de", "freitag 2. abend des festivals", 6),
+    ("en", "saturday 1st morning session", 7),
+    ("en", "friday 3rd by 2 goals", 6),
+    ("en", "friday 2nd at half time", 6),
+])
+def test_an_ordinal_before_a_clock_can_count_another_thing(lang, text, day):
+    found = extract_timespan(text, lang, NOW)
+    assert found.span.start_datetime == datetime(2026, 3, day)
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2569")
+@pytest.mark.parametrize("lang, text", [
+    ("es", "desde el lunes a las 9"), ("ca", "des de dilluns a les 9")])
+def test_since_monday_at_nine(lang, text):
+    found = extract_timespan(text, lang, NOW)
+    assert (found.span.start_datetime, found.span.end_datetime) == (
+        datetime(2026, 3, 2, 9), NOW)
