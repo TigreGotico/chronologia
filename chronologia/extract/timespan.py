@@ -6393,6 +6393,11 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
                 while (end + 1 < len(parts) and _is_time(parts[end + 1])
                        and _joined(parts[end][0], parts[end + 1][0], glue)):
                     end += 1
+                # "not friday evening next month" says no month either
+                if at > i and _exclusion_governing_veto(
+                        tokens, range(parts[first][0].span[0],
+                                      parts[end][0].span[1]), text, spec):
+                    continue
                 unread = {id(m) for m, _r in parts[first:end + 1]} - {id(period)}
                 return [p for p in resolved if id(p[0]) not in unread], set()
     return resolved, set()

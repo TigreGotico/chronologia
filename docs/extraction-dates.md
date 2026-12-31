@@ -346,9 +346,11 @@ A weekday with its time can stand on either side of a period. A week names the w
 
 Some periods leave the weekday its reading, the next such day:
 
-- The period of the present day: "friday evening this month", "this weekend friday evening".
-- A period with a word behind it, because that word can take the period: "friday evening next month we move", "friday evening winter market". A month by its name is the exception.
+- The month, the year or the weekend of the present day: "friday evening this month", "this weekend friday evening". A season is the reading: "friday evening this summer" is the summer, from 1 June.
+- A period behind the weekday with one more word behind it, because that word can take the period: "friday evening next month we move", "friday evening winter market". A month by its name is the exception. A period in front of the weekday is the reading, whatever follows: "next month friday evening we move" is next month.
 - A year with no word in front of it, because the number can be a clock: "friday evening 1930".
+
+A word that excludes the weekday excludes the period behind it too: "not friday evening next month" has no reading.
 
 `extract_timespans` does not join them: it lists this Friday and the period as two mentions, and 1 October for the month ([#2523](https://github.com/TigreGotico/chronologia/issues/2523)). The week behind a range of two weekdays holds both of them, as [ranges](extraction-ranges.md) shows.
 
