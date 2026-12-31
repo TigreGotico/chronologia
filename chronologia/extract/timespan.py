@@ -7438,7 +7438,8 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
     if tokens[start].text in spec.dayparts \
             and between[-1].text in spec.connectors.get("in", ()):
         between = between[:-1]
-    return stops.isdisjoint(t.text for t in between)
+    return all(t.text not in stops or _opened_by(tokens, at, spec.main_phrases)
+               for at, t in enumerate(between, day_end + 1))
 
 
 def _day_in_span(day, span):
