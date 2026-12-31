@@ -54,6 +54,7 @@
       "holiday_ref",
       "iso_date",
       "iso_week_date",
+      "month_day_ref",
       "month_fuzzy",
       "named_day_after",
       "named_day_before",

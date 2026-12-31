@@ -947,6 +947,44 @@ class ConstructionMatcher:
             and tokens[i].is_number
             for p in self.spec.day_leads)
 
+    def _names_the_day(self, tokens, end) -> bool:
+        """Whether the number before ``end`` is the day of "friday the 13th".
+
+        Behind it stands nothing, punctuation, a clock ("at 6", "evening") or one
+        more day ("and monday the 16th"). An ordinal behind it must be a
+        day by the same rule: "monday 1st and 2nd period" and "montag 1./2.
+        stunde" name no day. Nor does "friday the 13th, november"."""
+        while end < len(tokens):
+            at = end
+            while at < len(tokens) and tokens[at].text in self._day_joins:
+                at += 1
+            apart = tokens[end].break_before
+            if at == len(tokens) or not (tokens[at].ordinal
+                                         or tokens[at].raw.endswith(".")):
+                break
+            if not (apart or at > end):
+                return False
+            end = at + 1
+        else:
+            return True
+        if apart:
+            return tokens[end].text not in self.spec.months
+        if any(t.text in self._day_names for t in tokens[end:at]):
+            return True
+        if at == len(tokens):
+            return False
+        if tokens[at].text in self.spec.dayparts:
+            return True
+        return (at > end and tokens[at - 1].text in self._lead_words
+                and (tokens[at].is_number or tokens[at].text[0].isdigit()
+                     or tokens[at].text in self._clock_words))
+
+    def _beside_named_day(self, tokens, start) -> bool:
+        """"tomorrow, thursday the 5th at 8", pl "jutro, w czwartek 5. o 8"."""
+        if start > 1 and tokens[start - 1].text in self.spec.connectors.get("at", ()):
+            start -= 1
+        return start > 0 and tokens[start - 1].text in self.spec.named_days
+
     def __init__(self, compiled: CompiledSpec):
         self.compiled = compiled
         self.spec = compiled.spec
@@ -968,6 +1006,11 @@ class ConstructionMatcher:
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
             *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
+        self._day_joins = self._lead_words.union(
+            *(self.spec.connectors.get(k, ()) for k in ("and", "article")))
+        self._day_names = frozenset(self.spec.weekday_full).union(self.spec.named_days)
+        self._clock_words = frozenset().union(
+            self.spec.clock_landmarks, self.spec.clock_fractions)
         self._counted = self.spec.counted_noun.union(
             self.spec.counted_dose, self.spec.months) - self.spec.counted_one
         # plural surfaces of the period nouns: units, weekends, quarters
@@ -1609,6 +1652,13 @@ class ConstructionMatcher:
                             == slots["WEEKDAY"].index + 1
                             and not slots["ORD"].ordinal):
                         continue
+                    # a weekday with no extent is lent by the other end of a
+                    # range: "friday the 13th to the 15th"
+                    if (name == "month_day_ref" and "WEEKDAYFULL" in slots
+                            and (slots["WEEKDAYFULL"].char_start is None
+                                 or self._beside_named_day(tokens, start)
+                                 or not self._names_the_day(tokens, end))):
+                        continue
                     if (name == "month_day_ref" and order.raw in self._closed_orders
                             and not self._closed_day(tokens, start, end,
                                                      slots["ORD"])):
@@ -1633,6 +1683,9 @@ class ConstructionMatcher:
                                 and not 1 <= tokens[_m].value <= 9):
                             continue
                         if _m == _h + 1 and tokens[_m].break_before:
+                            continue
+                        # "1st to 3rd period" is no minute to three
+                        if "CLOCKDIR" in slots and tokens[_m].ordinal:
                             continue
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour
