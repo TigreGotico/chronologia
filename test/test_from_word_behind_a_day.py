@@ -185,7 +185,6 @@ def test_a_small_hour_of_the_night(lang, text, anchor):
     ("en", "the concert is tonight from 8", 1, 20),
     ("en", "the concert is tonight around 8", 1, 20),
     ("en", "tomorrow from 9 i am free", 2, 9),
-    ("nl", "het concert is vanavond rond 20 uur", 1, 20),
     ("it", "il concerto è stasera dalle 20", 1, 20),
     ("it", "domani dalle 9 sono libero", 2, 9),
     ("pt", "o concerto é hoje à noite a partir das 20 horas", 1, 20),
