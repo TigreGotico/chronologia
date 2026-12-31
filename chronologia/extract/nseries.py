@@ -3488,9 +3488,10 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 clause = None
                 u = got.span.start
                 if not any((u.hour, u.minute, u.second, u.microsecond)):
-                    with _as_text([t for x, t in enumerate(tokens[i:right_end])
-                                   if (i + x) not in consumed]) as clause_text:
-                        clause = extract_timespan(clause_text, lang, anchor=anchor)
+                    clause = extract_timespan(
+                        " ".join(t.raw for x, t in enumerate(tokens[i:right_end])
+                                 if (i + x) not in consumed),
+                        lang, anchor=anchor)
 
                 # R98: a second genuine date-range candidate claiming UNTIL for the same rule ("every day from june to
                 # august from september to october") is ambiguous and nothing prefers either bound, so decline the
