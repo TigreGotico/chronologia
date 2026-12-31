@@ -25,7 +25,7 @@ WEEK = timedelta(days=7)
     ("it", "in che giorno della settimana è halloween"),
     ("it", "la settimana scorsa"),
     ("nl", "het einde van de week"),
-    ("de", "das ende der woche"),
+    ("de", "die letzte woche"),
     ("pt", "a semana que vem inteira"),
     ("ca", "la setmana vinent"),
 ])
@@ -46,6 +46,10 @@ def test_a_calendar_week_is_no_length(lang, text):
     ("nl", "ik ben de week weg", WEEK),
     ("nl", "gedurende de week", WEEK),
     ("de", "wetter für die woche", WEEK),
+    # "in the week", the same words as "of the week"
+    ("de", "urlaub in der woche ab dem 6. juli", WEEK),
+    ("de", "nach der woche urlaub", WEEK),
+    ("de", "während der woche", WEEK),
     ("pt", "passei a semana em lisboa", WEEK),
 ])
 def test_a_length_stays(lang, text, length):
@@ -67,6 +71,23 @@ def test_the_event_lasts_its_day(lang, text, start, end):
     assert (event.span.start, event.span.end, event.duration) == (start, end, None)
 
 
+def test_a_week_of_leave_lasts_the_week():
+    event = extract_event("urlaub in der woche ab dem 6. juli", "de", anchor=ANCHOR)
+    assert (event.span.start, event.span.end, event.duration) == (
+        datetime(2026, 7, 6), datetime(2026, 7, 13), WEEK)
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2620")
+@pytest.mark.parametrize("text", [
+    "das ende der woche",
+    "welcher tag der woche ist heiligabend",
+    "termin am freitag der woche",
+])
+def test_a_german_genitive_week_is_no_length(text):
+    assert extract_duration(text, "de", anchor=ANCHOR) is None
+
+
 @pytest.mark.xfail(raises=AssertionError, strict=True,
                    reason="https://github.com/TigreGotico/chronologia/issues/2617")
 @pytest.mark.parametrize("lang, text", [
@@ -79,6 +100,22 @@ def test_the_event_lasts_its_day(lang, text, start, end):
     ("nl", "ik geniet van de week vakantie"),
     ("it", "ho bisogno della settimana per finire"),
     ("it", "la durata della settimana di ferie"),
+    ("en", "instead of the week in rome"),
+    ("es", "disfruta de la semana de vacaciones"),
+    # the whole of the week
+    ("en", "book a room from monday for all of the week"),
+    ("en", "i am away for the whole of the week"),
+    ("en", "book a room from monday for the duration of the week"),
+    ("fr", "vacances à partir de lundi pour la durée de la semaine"),
+    ("fr", "réserve une chambre à partir de lundi pour l'ensemble de la semaine"),
+    ("fr", "vacances au cours de la semaine du 6 juillet"),
+    ("es", "habitación desde el lunes por la duración de la semana"),
+    ("es", "habitación desde el lunes para la totalidad de la semana"),
+    ("es", "vacaciones a lo largo de la semana del 6 de julio"),
+    ("it", "vacanza a partire da lunedì per la durata della settimana"),
+    ("it", "vacanza nel corso della settimana del 6 luglio"),
+    ("nl", "kamer vanaf maandag voor de duur van de week"),
+    ("nl", "vakantie in de loop van de week vanaf maandag"),
 ])
 def test_a_length_behind_of(lang, text):
     length = extract_duration(text, lang, anchor=ANCHOR)

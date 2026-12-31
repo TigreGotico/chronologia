@@ -92,7 +92,7 @@ assert extract_duration("2¾ Stunden", "de")[0] == timedelta(hours=2, minutes=45
 assert extract_duration("march 24 1/2 day off", "en") == (timedelta(hours=12), "march 24 off")
 ```
 
-A week with a definite article is 7 days: `the forecast for the week`, French `toute la semaine`. It is no length when "of" stands before it or when the text names the week, because it is then a week of the calendar: `what day of the week`, Italian `della settimana`, Spanish `la semana que viene`.
+A week with a definite article is 7 days: `the forecast for the week`, French `toute la semaine`. It is no length when "of" stands before it or when the text names the week, because it is then a week of the calendar: `what day of the week`, Italian `della settimana`, Spanish `la semana que viene`. German `der Woche` is "of the week" and also "the week", so it stays 7 days.
 
 ```python
 from chronologia import extract_duration

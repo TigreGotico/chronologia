@@ -589,11 +589,14 @@ def _read_lengths(text: str, engine, anchor: Optional[datetime]):
     def _matches():
         return engine.matcher.match(tokens, None)
 
+    # de "der" is "of the" and "the", and "im" is both "of" and "in": no sign there
+    week_of = of_words if of_words.isdisjoint(_words("in")) else frozenset()
+
     def _names_a_week(article_at, unit_at):
         # "what day of the week", "della settimana", "la semana que viene".
         # "the week" and "for the week" are lengths.
-        return (tokens[article_at].text in of_words
-                or article_at > 0 and tokens[article_at - 1].text in of_words
+        return (tokens[article_at].text in week_of
+                or article_at > 0 and tokens[article_at - 1].text in week_of
                 or any(m.construction in ("rel_period", "weekday_of_week")
                        and m.span[0] <= article_at and unit_at < m.span[1]
                        for m in _matches()))
