@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.19a1](https://github.com/TigreGotico/chronologia/tree/0.94.19a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.18a1...0.94.19a1)
+
+**Merged pull requests:**
+
+- fix: "heute Nacht um 23 Uhr" is tonight at 23:00 [\#2576](https://github.com/TigreGotico/chronologia/pull/2576) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.18a1](https://github.com/TigreGotico/chronologia/tree/0.94.18a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.17a1...0.94.18a1)
@@ -758,10 +766,6 @@
 ## [0.84.14a1](https://github.com/TigreGotico/chronologia/tree/0.84.14a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.13a1...0.84.14a1)
-
-**Merged pull requests:**
-
-- fix: read "monday to friday from 9 to 5" as those five days [\#2200](https://github.com/TigreGotico/chronologia/pull/2200) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
 
