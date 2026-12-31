@@ -164,14 +164,16 @@ def test_monday_from_1_to_5_december_never_occurs():
 
 # (lang, text, byhour, until date or None)
 UNTILS = rows(1316, [
-    ("en", "every monday at 9 until 5 pm", (9,), None),
     ("en", "every monday at 9 until 5", (9,), None),
     ("en", "every monday at 9 until the 5th", (9,), date(2026, 12, 5)),
     ("en", "every monday at 9 to december 5", (9,), date(2026, 12, 5)),
 ])
 
 
-@pytest.mark.parametrize("lang,text,byhour,until", UNTILS)
+@pytest.mark.parametrize("lang,text,byhour,until", [
+    ("en", "every monday at 9 until 5 pm", (9,), None),
+    *UNTILS,
+])
 def test_until_bound_in_a_recurrence(lang, text, byhour, until):
     result = extract_recurrence(text, lang, ANCHOR)
     assert result is not None

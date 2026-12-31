@@ -7063,7 +7063,22 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             while tokens[lead - 1].text in _in_words | _articles | _of_words:
                 lead -= 1
             glue_consumed |= set(range(lead, dp_match.span[0]))
-        if len(eff_dates) == 1 and _adjacent(eff_dates[0][0], dp_match):
+        # "tomorrow we meet in the evening at 8", and not "tonight at 8"
+        day = eff_dates[0][0] if len(eff_dates) == 1 else None
+        (first, _), (_, last) = sorted((dp_match.span, clk_match.span))
+        opens_with_day = (
+            day and all(t.text in _day_leads | spec.connectors.get(
+                "date_lead", frozenset()) for t in tokens[:day.span[0]])
+            and eff_dates[0][1].value.end.replace(tzinfo=None)
+            > anchor.replace(tzinfo=None)
+            and not (endpoint or past_night
+                     or _is_part_of_today(dp_match, spec))
+            and eff_dates[0][1].value.end - eff_dates[0][1].value.start
+            <= _ONE_DAY_FRAME
+            and _closes_clause_of(tokens, day.span[1], first, last, spec)
+            and not _exclusion_governing_veto(
+                tokens, set(range(first, last)), text, spec))
+        if day and (opens_with_day or _adjacent(day, dp_match)):
             day_res = eff_dates[0][1]
             night_after_day = (daypart_follows_evening(dp_name)
                                and eff_dates[0][0].construction
