@@ -1460,7 +1460,7 @@ def _homograph_veto(tokens, match, spec) -> bool:
         nxt = tokens[e]
         if (nxt.is_number or nxt.text in spec.rel_markers
                 or (nxt.text in spec.dayparts
-                    and (b == 0 or tokens[b].text not in spec.homograph_months))
+                    and (b == 0 or tokens[b].text not in spec.homograph_month_no_dayparts))
                 or nxt.text in spec.connectors.get("homograph_cue", ())):
             return False
     return True

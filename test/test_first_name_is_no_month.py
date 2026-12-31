@@ -190,7 +190,12 @@ def test_may_of_a_year_is_may(text, hour):
 @pytest.mark.parametrize("lang,text,span", [
     ("ro", "luna mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
     ("pt", "mês de marco à noite", (datetime(2027, 3, 1, 19), datetime(2027, 3, 2))),
-    ("ro", "vino mai seara", (nov(12, 18), nov(12, 22))),
+    ("ro", "vino mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
+    ("ro", "ședința mai dimineața", (datetime(2027, 5, 1, 5), datetime(2027, 5, 1, 12))),
+    ("da", "koncert maj aften", (datetime(2027, 5, 1, 18), datetime(2027, 5, 2))),
+    ("uk", "концерт лютий вранці", (datetime(2027, 2, 1, 4), datetime(2027, 2, 1, 12))),
+    ("bg", "среща май вечерта", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
+    ("nl", "vraag jan vanavond", (nov(12, 18), nov(13))),
 ])
 def test_the_evening_behind_the_word(lang, text, span, hour):
     assert one(lang, text, hour)[0] == span

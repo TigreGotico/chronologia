@@ -171,6 +171,7 @@ _EXACT = {
     "marker_homograph_month_cue": (("homograph_month_cues", _SET),),
     "marker_homograph_month_after": (("homograph_month_afters", _SET),),
     "marker_homograph_month_capital": (("homograph_month_capitals", _SET),),
+    "marker_homograph_month_no_daypart": (("homograph_month_no_dayparts", _SET),),
     "marker_homograph_month_no_cue": (("homograph_month_no_cues", _SET),),
     "marker_homograph_month_day_ending": (
         ("homograph_month_day_endings", _SET),),

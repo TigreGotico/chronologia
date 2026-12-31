@@ -23,7 +23,6 @@ MAY_ANCHOR = datetime(2026, 10, 17, 12, 0, tzinfo=LISBON)
 NO_DATE = [
     ("oc", "Quants quilomètres per ora fa lo vent?", ANCHOR),
     ("en", "the last third may be the hardest", datetime(2026, 11, 22, 9, 0)),
-    ("en", "it may be late", MAY_ANCHOR),
     ("en-US", "it may second guess", MAY_ANCHOR),
     ("en-US", "i may third that", MAY_ANCHOR),
 ]
@@ -49,6 +48,10 @@ def test_en_fall_before_friday_night_leaves_friday_night_the_date():
     found = extract_timespan(
         "how far will the temperature fall on Friday night", "en", ANCHOR)
     assert found.span.start.datetime().date() == datetime(2017, 6, 30).date()
+
+
+def test_en_modal_may_before_a_verb_is_no_date():
+    assert extract_timespan("it may be late", "en", MAY_ANCHOR) is None
 
 
 def test_da_her_til_morgen_is_this_morning():
