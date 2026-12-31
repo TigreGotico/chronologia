@@ -1,4 +1,4 @@
-"""A weekday with its time of day in front of a week or a month, and
+"""A weekday with its time of day beside a week or a longer period, and
 two days that each have a part of the day.
 
 Said on Wednesday 10 June 2026: the Fridays are 5, 12, 19 and 26 June.  The
@@ -119,7 +119,6 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
 
 @pytest.mark.parametrize("text,day,start,end,left", [
     ("friday evening this month", 12, 18, 21, "this month"),
-    ("friday evening next month", 12, 18, 21, "next month"),
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
@@ -148,6 +147,263 @@ def test_the_day_keeps_its_reading(text, day, start, end, left, hour):
     got = extract_timespan(text, "en", datetime(2026, 6, 10, hour))
     assert (got.span.start_datetime, got.span.end_datetime) == (june(day, start), june(day, end))
     assert got.remainder == left
+
+
+NEXT_MONTH, LAST_MONTH = ((2026, 7), (2026, 8)), ((2026, 5), (2026, 6))
+NEXT_YEAR, LAST_YEAR = ((2027, 1), (2028, 1)), ((2025, 1), (2026, 1))
+SUMMER, WINTER = ((2026, 6), (2026, 9)), ((2026, 12), (2027, 3))
+
+#: a weekday with a part of the day and with a clock, the words for next month,
+#: last month, next year and last year, and the summer
+LONGER = {
+    "en": ("friday evening", "friday at 8", "next month", "last month",
+           "next year", "last year", "in summer"),
+    "de": ("Freitag Abend", "Freitag um 8", "nächsten Monat", "letzten Monat",
+           "nächstes Jahr", "letztes Jahr", "im Sommer"),
+    "fr": ("vendredi soir", "vendredi à 8 heures", "le mois prochain",
+           "le mois dernier", "l'année prochaine", "l'année dernière", "en été"),
+    "es": ("el viernes por la noche", "el viernes a las 8", "el próximo mes",
+           "el mes pasado", "el próximo año", "el año pasado", "en verano"),
+    "it": ("venerdì sera", "venerdì alle 8", "il mese prossimo",
+           "il mese scorso", "l'anno prossimo", "l'anno scorso", "in estate"),
+    "pt": ("sexta-feira à noite", "sexta-feira às 8", "no próximo mês",
+           "no mês passado", "no próximo ano", "no ano passado", "no verão"),
+    "gl": ("o venres pola noite", "o venres ás 8", "o próximo mes",
+           "o mes pasado", "o próximo ano", "o ano pasado", "no verán"),
+    "nl": ("vrijdagavond", "vrijdag om 8 uur", "volgende maand",
+           "vorige maand", "volgend jaar", "vorig jaar", "in de zomer"),
+    "sv": ("fredag kväll", "fredag klockan 8", "nästa månad", "förra månaden",
+           "nästa år", "förra året", None),
+    "da": ("fredag aften", "fredag klokken 8", "næste måned", "sidste måned",
+           "næste år", "sidste år", None),
+    "nb": ("fredag kveld", "fredag klokken 8", "neste måned", "forrige måned",
+           "neste år", None, None),
+    "pl": ("w piątek wieczorem", "w piątek o 8", "w przyszłym miesiącu",
+           "w zeszłym miesiącu", "w przyszłym roku", "w zeszłym roku", "latem"),
+    "cs": ("v pátek večer", "v pátek v 8", "příští měsíc", "minulý měsíc",
+           "příští rok", "minulý rok", "v létě"),
+    "ru": ("в пятницу вечером", "в пятницу в 8", "в следующем месяце",
+           "в прошлом месяце", "в следующем году", "в прошлом году", "летом"),
+    "fi": ("perjantaina illalla", "perjantaina kello 8", "ensi kuussa",
+           "viime kuussa", "ensi vuonna", "viime vuonna", "kesällä"),
+    "uk": ("у п'ятницю ввечері", "у п'ятницю о 8", "наступного місяця",
+           "минулого місяця", "наступного року", "минулого року", "влітку"),
+}
+LONGER_ROWS = [
+    (f"{first} {second}", lang, span, day)
+    for lang, (part, clock, *periods) in LONGER.items()
+    for day in (part, clock)
+    for period, span in zip(periods, (NEXT_MONTH, LAST_MONTH, NEXT_YEAR,
+                                      LAST_YEAR, SUMMER))
+    if period
+    for first, second in ((day, period), (period, day))]
+
+
+def period(text, lang, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    start, end = got.span.start_datetime, got.span.end_datetime
+    assert (start.day, start.hour, end.day, end.hour) == (1, 0, 1, 0)
+    return ((start.year, start.month), (end.year, end.month)), got.remainder
+
+
+@pytest.mark.parametrize("text,lang,span,day", LONGER_ROWS)
+def test_a_longer_period_is_the_reading(text, lang, span, day):
+    for hour in HOURS:
+        said, left = period(text, lang, hour)
+        assert said == span
+        assert day in left
+        one, some = readings(text, lang, hour)
+        assert one[0] == one[1] == some[0]
+
+
+@pytest.mark.parametrize("text,lang,span,left", [
+    ("remind me friday evening next month", "en", NEXT_MONTH,
+     "remind me friday evening"),
+    ("friday at 8 pm next month", "en", NEXT_MONTH, "friday at 8 pm"),
+    ("friday evening next year at 8", "en", NEXT_YEAR, "friday evening at 8"),
+    ("friday evening in the summer", "en", SUMMER, "friday evening"),
+    ("friday evening during the summer", "en", SUMMER, "friday evening"),
+    ("friday evening this summer", "en", SUMMER, "friday evening"),
+    ("friday evening in the winter", "en", WINTER, "friday evening"),
+    ("friday evening last summer", "en", ((2025, 6), (2025, 9)),
+     "friday evening"),
+    ("friday evening in summer 2027", "en", ((2027, 6), (2027, 9)),
+     "friday evening"),
+    ("friday evening in 2027", "en", NEXT_YEAR, "friday evening"),
+    ("friday evening next quarter", "en", ((2026, 7), (2026, 10)),
+     "friday evening"),
+    # the period in front
+    ("next month on friday evening", "en", NEXT_MONTH, "on friday evening"),
+    ("next month friday evening we move", "en", NEXT_MONTH,
+     "friday evening we move"),
+    ("next month friday in the evening", "en", NEXT_MONTH,
+     "friday in the evening"),
+    ("in summer friday evening at 8", "en", SUMMER, "friday evening at 8"),
+    ("in 2027 friday at 8", "en", NEXT_YEAR, "friday at 8"),
+    ("next quarter friday evening", "en", ((2026, 7), (2026, 10)),
+     "friday evening"),
+    ("in october on friday evening", "en", ((2026, 10), (2026, 11)),
+     "on friday evening"),
+    ("im Sommer Freitag Abend um 8", "de", SUMMER, "Freitag Abend um 8"),
+    ("nächsten Monat am Freitag Abend", "de", NEXT_MONTH, "am Freitag Abend"),
+    ("nästa månad på fredag kväll", "sv", NEXT_MONTH, "på fredag kväll"),
+    ("Freitag Abend im Jahr 2027", "de", NEXT_YEAR, "Freitag Abend"),
+    ("vendredi soir en 2027", "fr", NEXT_YEAR, "vendredi soir"),
+    ("el viernes por la noche en 2027", "es", NEXT_YEAR,
+     "el viernes por la noche"),
+    ("fredag aften i 2027", "da", NEXT_YEAR, "fredag aften i"),
+    ("fredag kveld i 2027", "nb", NEXT_YEAR, "fredag kveld i"),
+    ("fredag kväll i sommar", "sv", SUMMER, "fredag kväll i"),
+    ("venerdì alle 8 nel 2027", "it", NEXT_YEAR, "venerdì alle 8 nel"),
+    pytest.param("fredag klockan 8 i sommar", "sv", SUMMER,
+                 "fredag klockan 8 i",
+                 marks=pytest.mark.xfail(reason="#2551", strict=True)),
+    pytest.param("w piątek o 8 w 2027 roku", "pl", NEXT_YEAR,
+                 "w piątek o 8 w roku",
+                 marks=pytest.mark.xfail(reason="#2551", strict=True)),
+    ("w piątek wieczorem w 2027 roku", "pl", NEXT_YEAR,
+     "w piątek wieczorem w roku"),
+    ("в пятницу вечером в 2027 году", "ru", NEXT_YEAR,
+     "в пятницу вечером в году"),
+    ("у п'ятницю ввечері у 2027 році", "uk", NEXT_YEAR,
+     "у п'ятницю ввечері у році"),
+    pytest.param("divendres al vespre el mes que ve", "ca", NEXT_MONTH,
+                 "divendres al vespre",
+                 marks=pytest.mark.xfail(reason="#2551", strict=True)),
+    pytest.param("perjantai-iltana ensi kuussa", "fi", NEXT_MONTH,
+                 "perjantai-iltana",
+                 marks=pytest.mark.xfail(reason="#2551", strict=True)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_longer_period_and_what_is_left(text, lang, span, left, hour):
+    assert period(text, lang, hour) == (span, left)
+
+
+@pytest.mark.parametrize("text,lang,start,end", [
+    # a week in front names the friday of that week: week 26 is 22 to 28 June
+    ("week 26 friday evening", "en", (26, 18), (26, 21)),
+    ("in week 26 on friday at 8", "en", (26, 8), (26, 8 + 1 / 60)),
+    ("KW 26 Freitag Abend", "de", (26, 18), (26, 24)),
+    ("in KW 26 am Freitag Abend um 8", "de", (26, 20), (26, 20 + 1 / 60)),
+    ("vecka 26 fredag kväll", "sv", (26, 18), (26, 24)),
+    ("uke 26 fredag kveld", "nb", (26, 18), (26, 24)),
+    ("week 26 vrijdagavond", "nl", (26, 18), (26, 24)),
+    # next weekend is 20 and 21 June
+    ("next weekend friday evening", "en", (20, 0), (22, 0)),
+    ("friday evening next weekend", "en", (20, 0), (22, 0)),
+    ("nächstes Wochenende Freitag Abend", "de", (20, 0), (22, 0)),
+    ("volgend weekend vrijdagavond", "nl", (20, 0), (22, 0)),
+    # a holiday is the reading, as in front of a plain weekday: 25 December
+    ("friday evening on christmas", "en", (208, 0), (209, 0)),
+    ("at christmas friday evening at 8", "en", (208, 0), (209, 0)),
+    ("an Weihnachten Freitag Abend um 8", "de", (208, 0), (209, 0)),
+    # the next friday stands with this weekend and this month
+    ("this weekend friday evening", "en", (12, 18), (12, 21)),
+    ("friday evening on the weekend", "en", (12, 18), (12, 21)),
+    ("this month friday evening", "en", (12, 18), (12, 21)),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_shorter_period_on_either_side(text, lang, start, end, hour):
+    span = extract_timespan(text, lang, datetime(2026, 6, 10, hour)).span
+    assert (span.start_datetime, span.end_datetime) == (june(*start),
+                                                        june(*end))
+
+
+@pytest.mark.parametrize("text,lang", [
+    # the word behind the period takes it: a noun, or the next clause
+    ("friday evening summer party", "en"),
+    ("friday evening winter market", "en"),
+    ("friday evening winter tires appointment", "en"),
+    ("friday evening fall festival", "en"),
+    ("friday evening spring cleaning", "en"),
+    ("friday evening spring rolls with anna", "en"),
+    ("friday evening summer school starts", "en"),
+    ("friday evening summer camp meeting", "en"),
+    ("friday evening winter olympics opening", "en"),
+    ("friday evening in the summer house", "en"),
+    ("friday evening the summer party", "en"),
+    ("friday evening the winter sale ends", "en"),
+    ("friday at 8 spring break starts", "en"),
+    ("friday at 8 summer camp call", "en"),
+    ("friday at 8 the spring concert", "en"),
+    ("friday at 8 next year planning", "en"),
+    ("friday at 8 next month's planning", "en"),
+    ("friday at 8 last month's invoices", "en"),
+    ("friday evening last year's photos", "en"),
+    ("friday evening next year's budget meeting", "en"),
+    ("friday evening we plan next year", "en"),
+    ("friday evening next month we move", "en"),
+    ("friday evening next year we move", "en"),
+    ("friday evening last year was fun", "en"),
+    ("friday evening in summer we grill", "en"),
+    ("friday at 8 next month i am away", "en"),
+    ("friday evening, next month we move", "en"),
+    ("friday evening. next year we marry", "en"),
+    ("friday evening and next month", "en"),
+    ("Freitag Abend Sommer Party", "de"),
+    ("Freitag Abend Sommerfest", "de"),
+    ("Freitag Abend nächsten Monat ziehen wir um", "de"),
+    ("Freitag Abend im Sommer grillen wir", "de"),
+    ("Freitag um 8 nächstes Jahr planen", "de"),
+    ("Freitag um 20 Uhr Winter is coming schauen", "de"),
+    ("vendredi soir l'été arrive", "fr"),
+    ("vendredi soir fête d'été", "fr"),
+    ("vendredi soir le mois prochain on déménage", "fr"),
+    ("el viernes por la noche fiesta de verano", "es"),
+    ("el viernes a las 8 el próximo mes nos mudamos", "es"),
+    ("venerdì sera festa d'estate", "it"),
+    ("venerdì sera il mese prossimo traslochiamo", "it"),
+    ("sexta-feira à noite festa de verão", "pt"),
+    ("vrijdagavond volgende maand verhuizen we", "nl"),
+    ("fredag kväll i sommar åker vi", "sv"),
+    ("в пятницу вечером летом жарко", "ru"),
+    # the next friday is in the period
+    ("friday evening this year", "en"),
+    ("Freitag Abend diesen Monat", "de"),
+    ("vendredi soir ce mois-ci", "fr"),
+    ("el viernes por la noche este mes", "es"),
+    ("sexta-feira à noite este mês", "pt"),
+    ("в пятницу вечером в этом месяце", "ru"),
+    ("w piątek wieczorem w tym miesiącu", "pl"),
+    # "this friday" is one day
+    ("this friday evening next month", "en"),
+    ("this friday evening in summer", "en"),
+    # a number that can be a count or a clock
+    ("friday evening 2027 people came", "en"),
+    ("friday evening 2000 people came", "en"),
+    ("friday at 8 2027 planning", "en"),
+    ("friday evening 1930", "en"),
+    ("friday evening 2030", "en"),
+    ("Freitag Abend 2000 Leute", "de"),
+    ("Freitag Abend 1930", "de"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_longer_period_that_is_no_part_of_the_day(text, lang, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 10, hour))
+    assert june(12) <= got.span.start_datetime < june(13)
+    assert got.span.end_datetime <= june(13)
+
+
+@pytest.mark.parametrize("text,lang,rule", [
+    ("every friday evening in summer", "en", "FREQ=WEEKLY;BYDAY=FR"),
+    ("every friday evening next month", "en", "FREQ=WEEKLY;BYDAY=FR"),
+    ("every friday at 8 next year", "en", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=8"),
+    ("jeden Freitag Abend im Sommer", "de", "FREQ=WEEKLY;BYDAY=FR"),
+    ("every day until friday evening next month", "en",
+     "FREQ=DAILY;UNTIL=20260612T180000"),
+])
+def test_a_longer_period_leaves_the_rule(text, lang, rule):
+    got = extract_recurrence(text, lang, datetime(2026, 6, 10, 9))
+    assert str(got.recurrence) == rule
+
+
+@pytest.mark.parametrize("text", ["friday evening next month",
+                                  "friday at 8 next year"])
+def test_the_mentions_keep_the_friday_apart(text):
+    first, second = extract_timespans(text, "en", datetime(2026, 6, 10, 9))
+    assert june(12) < first.span.start_datetime < june(13)
+    assert second.span.start_datetime in (datetime(2026, 7, 1),
+                                          datetime(2027, 1, 1))
 
 
 @pytest.mark.parametrize("text,lang,start", [

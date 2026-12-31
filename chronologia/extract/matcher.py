@@ -1794,6 +1794,25 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
+        # "next month friday evening": the evening is that of the friday, and the
+        # month is a reading of its own
+        times = {c.match.span[0] for c in out
+                 if c.match.construction in ("clock_time", "daypart_ref")}
+
+        def _names_no_day(match):
+            end = match.span[1]
+            if (match.construction != "weekday_of_week"
+                    or self.spec.units.get(match.slots["UNIT"].text) == "week"
+                    or tokens[end - 1] is not match.slots["WEEKDAYFULL"]):
+                return False
+            joins = {w for key in ("at", "article", "in", "during")
+                     for w in self.spec.connectors.get(key, ())}
+            while (end not in times and end < len(tokens)
+                   and tokens[end].text in joins):
+                end += 1
+            return end in times
+
+        out = [c for c in out if not _names_no_day(c.match)]
         # "les 2,5 dernières semaines" is no single last week
         out = [c for c in out
                if c.match.construction not in ("rel_period", "weekend_ref")

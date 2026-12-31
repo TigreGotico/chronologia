@@ -157,7 +157,7 @@ def _negates_final_verb(tokens, consumed, text, spec) -> bool:
 
 
 def _impossible_date_veto(tokens, consumed, text, engine, anchor,
-                          counted=False, day_winner=False):
+                          counted=False, day_winner=False, dated_year=False):
     """Whether the winning reading strands an IMPOSSIBLE day-of-month numeral --
     proof the parse is incomplete and must be refused (residue-veto design,
     #244) rather than surfaced as a fabricated broader span with the day dropped.
@@ -187,7 +187,7 @@ def _impossible_date_veto(tokens, consumed, text, engine, anchor,
     token = _veto_active.set(True)
     try:
         return _impossible_date_veto_inner(tokens, consumed, text, engine,
-                                           anchor, counted, day_winner)
+                                           anchor, counted, day_winner, dated_year)
     finally:
         _veto_active.reset(token)
 
@@ -208,7 +208,7 @@ def _reading_starts(tokens, engine) -> frozenset:
 
 
 def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
-                                counted, day_winner):
+                                counted, day_winner, dated_year):
     from chronologia.extract.timespan import extract_timespan
     ordinal_things = engine.spec.connectors.get("ordinal_thing", ())
     of_surfaces = set(engine.spec.connectors.get("of", ()))
@@ -251,6 +251,9 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
             # clauses ("the first week of school starts in September") and
             # false-refuse a sentence that has nothing to do with a scoped
             # ordinal. Only the direct-abutment check above applies here.
+            continue
+        if dated_year and year_beside_group.get() \
+                and _is_a_count(tokens, i, j, text, engine.spec):
             continue
         cs = tokens[i].char_start
         ce = None
@@ -301,6 +304,35 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         if abuts and extract_timespan(t.text, engine.spec.lang, anchor) is None:
             return True                              # impossible day-of-month
     return False
+
+
+def _is_a_count(tokens, i, j, text, spec) -> bool:
+    """Whether the number ``i`` and its "of" ``j`` count something and lose no
+    day of a date with a written year.  A plural "of the" says so ("in 2005 one
+    of the schools closed").  Without it, the number must not be written as a
+    day ("5 of septemer 2005")."""
+    if _is_ordinal_surface(tokens[i]) or j + 1 == len(tokens):
+        return False
+    return (tokens[j].text in spec.of_the_plurals
+            or tokens[j + 1].text in spec.connectors.get("article", ())
+            or not _is_written_as_day(tokens, i, j, text, spec))
+
+
+def _is_written_as_day(tokens, i, j, text, spec) -> bool:
+    """Whether the number ``i`` with its "of" ``j`` has the form of a day: an
+    ordinal, a number before a month, or a number of at most 31 in digits,
+    behind a word for the day ("dia cinco de") or, from 2 up, behind an article
+    ("el cinco de")."""
+    if (tokens[i].ordinal
+            or any(t.text in spec.months for t in tokens[j + 1:j + 3])):
+        return True
+    if not 1 <= tokens[i].value <= 31:
+        return False
+    before = tokens[i - 1].text if i else ""
+    return (text[tokens[i].char_start].isdigit()
+            or before in spec.units or before in spec.singular_units
+            or tokens[i].value > 1
+            and before in spec.connectors.get("article", ()))
 
 
 def _trailing_scope_veto(tokens, consumed, spec):
@@ -2336,6 +2368,9 @@ def _sentence_boundary_between(text, start, end) -> bool:
 
 
 _veto_active: ContextVar[bool] = ContextVar("veto_active", default=False)
+#: whether a number and its "of" leave a date with a written year alone ("in
+#: 2005 one of the schools closed"); ``extract_event`` turns it off
+year_beside_group: ContextVar[bool] = ContextVar("year_beside_group", default=True)
 
 
 def _ordish_scope_word(text, spec):
