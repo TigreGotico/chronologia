@@ -55,11 +55,17 @@ def read(monkeypatch):
     ("en", "I am busy this evening, let's meet tomorrow at 9",
      "2017-06-28 09:00", "I am busy this evening, let's meet"),
     ("en", "in two days. at 3 pm we meet", "2017-06-29 13:04", "at 3 pm we meet"),
-    # a period and a count of minutes yield to an event with a clock
+    # a month yields to a day with a clock, and a count back to each other event
     ("de", "erinnere jan, wir treffen uns heute abend um acht", "2017-06-27 20:00",
      "erinnere jan, wir treffen uns"),
     ("de", "erinnere mich zwei stunden vor meinem termin am dienstag um zehn uhr morgens",
      "2017-07-04 10:00", "erinnere mich zwei stunden vor meinem termin"),
+    ("en", "remind me an hour before the meeting tomorrow morning",
+     "2017-06-28 06:00", "remind me an hour before the meeting"),
+    ("en", "tell me in two hours that my class is at 9 pm", "2017-06-27 15:04",
+     "tell me that my class is at 9 pm"),
+    ("en", "in the following week repeat this event at ten am every day",
+     "2017-07-03 00:00", "in repeat this event at ten am every day"),
     # the clock is in the week that is running, and july has no one day for it
     ("en", "wake me up at five am this week", "2017-06-28 05:00", "wake me up"),
     ("en", "at five am in july", "2017-07-01 00:00", "at five am"),
