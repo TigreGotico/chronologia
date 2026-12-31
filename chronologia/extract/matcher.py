@@ -68,12 +68,16 @@ def _calendar_for_surface(spec: LangSpec, surface: str):
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
+def _said_with(token: Token, endings) -> bool:
+    # "дев'яту" is two tokens, so only its mention has the word
+    said = token.spelled or (token.mention.text if token.mention else "")
+    return said.lower().endswith(tuple(endings))
+
+
 def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
     """Whether a number is said as an hour: uk "шостої" agrees with "година",
     and "шостого" ranks a day."""
-    # "дев'яту" is two tokens, so only its mention has the word
-    said = token.spelled or (token.mention.text if token.mention else "")
-    return said.lower().endswith(tuple(spec.hour_endings))
+    return _said_with(token, spec.hour_endings)
 
 
 def ranks_day(token: Token, spec: LangSpec) -> bool:
@@ -1884,6 +1888,12 @@ class ConstructionMatcher:
             return False
         if (hour and f"{tokens[hour - 1].text} {said}" in self.spec.not_lone_hours
                 and not {"MINUTE", "MERIDIEM"} & set(slots)):
+            return False
+        if (self.spec.lead_hour_endings and "MERIDIEM" not in slots
+                and hour and tokens[hour].ordinal
+                and tokens[hour - 1].text
+                in self.spec.connectors.get("clock_lead", ())
+                and not _said_with(tokens[hour], self.spec.lead_hour_endings)):
             return False
         opens = start == 0 or tokens[start].break_before
         closes = end == len(tokens) or tokens[end].break_before

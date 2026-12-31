@@ -575,6 +575,8 @@ class LangSpec:
     not_hours: FrozenSet[str] = field(default_factory=frozenset)
     # The same with no minutes and no part of the day beside them (pl "na 5")
     not_lone_hours: FrozenSet[str] = field(default_factory=frozenset)
+    # The endings of an ordinal hour behind ``clock_lead`` (pl "na piątą")
+    lead_hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
     unread_days: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock

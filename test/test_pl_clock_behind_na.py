@@ -97,6 +97,18 @@ def test_every_hour_with_its_part_of_the_day(part, hours, order):
 
 
 @HOURS
+@pytest.mark.parametrize("text,start,end", [
+    ("jutro od czwartej do piątej nad ranem", 4, 5),
+    ("jutro od 4 do 5 nad ranem", 4, 5),
+    ("jutro od czwartej do piątej rano", 4, 5),
+    pytest.param("jutro między czwartą a piątą nad ranem", 4, 5, marks=pytest.mark.xfail(
+        strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2619"))])
+def test_a_range_with_a_part_of_the_day(text, start, end, anchor):
+    got = extract_timespan(text, "pl", anchor)
+    assert _bounds(got.span) == (datetime(2026, 6, 2, start), datetime(2026, 6, 2, end, 1))
+
+
+@HOURS
 @pytest.mark.parametrize("text,day,hour,rest", [
     ("jutro o dziewiątej dwadzieścia osób przyjdzie na obiad", 2, 9,
      "dwadzieścia osób przyjdzie na obiad"),
@@ -117,6 +129,10 @@ def test_a_count_behind_the_hour_is_no_minute(text, day, hour, rest, anchor):
     "kliknij na pierwszą z listy", "kliknij na trzecią od góry", "zamień jedną na drugą",
     "przewróć naleśnik z jednej strony na drugą", "zmień piosenkę na trzecią",
     "ustaw minutnik na godzinę dziesięć", "na godzinę dwadzieścia",
+    "mieszkam na piątym", "na siódmym w bloku", "przełącz na piąty", "bilety na szósty",
+    "otwórz na piątej", "strony od piątej do dziesiątej",
+    "tego popołudnia od drugiej do czwartej",
+    "wjedź na piąte", "zupa na pierwsze, kotlet na drugie",
     "stolik na cztery osoby", "stolik na 9 osób", "ustaw głośność na 5",
     "ustaw głośność na zero", "ustaw głośność na siedem", "minutnik na 5 minut",
     "skręć na drugą stronę", "bilet na drugą klasę", "na pierwszą randkę",
@@ -135,11 +151,24 @@ def test_no_reading(text):
 
 @HOURS
 @pytest.mark.parametrize("text,day", [
-    ("stolik jutro na cztery osoby", 2), ("jutro na piątą dwadzieścia osób", 2),
+    ("stolik jutro na cztery osoby", 2), ("jutro spotkanie na piątym", 2), ("jutro na piątą dwadzieścia osób", 2),
     ("na pierwszą środę miesiąca", 3), ("na pierwszą sobotę czerwca", 6), ("bilet na piątego czerwca", 5)])
 def test_the_day_stays_a_day(text, day, anchor):
     got = extract_timespan(text, "pl", anchor)
     assert _bounds(got.span) == (datetime(2026, 6, day), datetime(2026, 6, day + 1))
+
+
+@HOURS
+def test_a_part_of_the_day_holds_the_locative(anchor):
+    # a request of the MASSIVE sample
+    got = extract_timespan("nastaw alarm na jutro na siódmej rano", "pl", anchor)
+    assert got.span.start.datetime() == datetime(2026, 6, 2, 7)
+
+
+@HOURS
+def test_an_ordinal_of_two_words_with_minutes(anchor):
+    got = extract_timespan("jutro na dwudziestą pierwszą trzydzieści", "pl", anchor)
+    assert got.span.start.datetime() == datetime(2026, 6, 2, 21, 30)
 
 
 @HOURS
