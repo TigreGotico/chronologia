@@ -292,6 +292,49 @@ def test_a_range_of_numbered_days(lang, text, start, end):
     assert got.span.end == _at(2026, 6, *end, 1)
 
 
+@_wrong(2553)
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("fr", "le 5 à 9h jusqu'au 8 à 10h", (5, 9), (8, 10)),
+    ("it", "il 5 alle 9 fino al 6 alle 10", (5, 9), (6, 10)),
+])
+def test_a_range_to_a_numbered_day_behind_a_contracted_article(
+        lang, text, start, end, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert got.span.start == _at(2026, 6, *start)
+    assert got.span.end == _at(2026, 6, *end, 1)
+
+
+@_wrong(2553)
+@pytest.mark.parametrize("hour", HOURS[1:])
+def test_a_range_from_a_weekday_to_a_numbered_day(hour):
+    got = extract_timespan("desde el lunes a las 9 hasta el 10 a las 18", "es",
+                           datetime(2026, 6, 1, hour))
+    assert got.span.start == _at(2026, 6, 8, 9)
+    assert got.span.end == _at(2026, 6, 10, 18, 1)
+
+
+@_wrong(2553)
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text,start", [
+    ("le 5 à 9h au 8 à 2 pas de la gare", (5, 9)),
+    ("le 5 à 19h au 12 à 5 min du métro", (5, 19)),
+])
+def test_an_address_behind_a_numbered_day_ends_no_range(text, start, hour):
+    got = extract_timespan(text, "fr", datetime(2026, 6, 1, hour))
+    assert got.span.start == _at(2026, 6, *start)
+    assert got.span.end == _at(2026, 6, *start, 1)
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_telephone_number_ends_no_range(hour):
+    got = extract_timespan("le 5 à 18h au 06 12 34 56 78", "fr",
+                           datetime(2026, 6, 1, hour))
+    assert got.span.start == _at(2026, 6, 5, 18)
+    assert got.span.end == _at(2026, 6, 5, 18, 1)
+    assert "06 12 34 56 78" in got.remainder
+
+
 @pytest.mark.parametrize("lang,text", [
     ("es", "desde el 24 a las 9 hasta 26 a las 10"),
     ("fr", "le 24 à 9h jusqu'au 26 à 10h"),
@@ -387,6 +430,35 @@ def test_a_day_word_that_agrees_with_the_number(lang, text, day, clock):
 def test_a_bus_line_or_a_channel_is_no_day(lang, text):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
     assert got is None or got.span.start.day == 1
+
+
+@_wrong(2562)
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "lundi je prends le 12 à 8h"), ("es", "el lunes tomo el 12 a las 8"),
+    ("it", "lunedì prendo il 12 alle 8"), ("ca", "dilluns agafo el 12 a les 8"),
+])
+def test_a_bus_line_on_a_weekday(lang, text, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert _start(got) == _at(2026, 6, 8, 8)
+
+
+@_wrong(2553)
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_weekday_morning_and_a_number_of_another_weekday(hour):
+    """12 June 2026 is a Friday, so no day is right, and the text names no
+    Tuesday."""
+    got = extract_timespan("lundi matin le 12 à 8h", "fr",
+                           datetime(2026, 6, 1, hour))
+    assert got is None or got.span.start.day != 2
+
+
+@_wrong(2553)
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_weekday_that_agrees_with_the_number_in_the_next_month(hour):
+    """2 June 2026 is a Tuesday and 2 July is a Thursday."""
+    got = extract_timespan("jeudi le 2 à 23h", "fr", datetime(2026, 6, 1, hour))
+    assert _start(got) == _at(2026, 7, 2, 23)
 
 
 @_wrong(2553)
