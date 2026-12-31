@@ -387,21 +387,51 @@ FIRST_CLOCK = [
     ("nl", "Tandarts 12-06-2026 om 9, zaterdagavond feest", june(12, 9)),
     ("sv", "Tandläkare 2026-06-12 klockan 9, lördagskväll fest", june(12, 9)),
     ("nb", "Tannlege 12.06.2026 klokken 9, lørdagskveld fest", june(12, 9)),
-    # the full stop of "kl." ends no sentence
+    # the full stop of an abbreviation ends no sentence
     ("sv", "Tandläkare i morgon kl. 9, fredagskväll fest", june(11, 9)),
     ("sv", "Tandläkare i morgon kl. nio, fredagskväll fest", june(11, 9)),
     ("nb", "Tannlege i morgen kl. 9, fredagskveld fest", june(11, 9)),
     ("nn", "Tannlege i morgon kl. 9, fredagskveld fest", june(11, 9)),
+    ("sv", "Tandläkare i morgon kl. halv nio, fredagskväll fest", june(11, 8, 30)),
+    ("nb", "Tannlege i morgen kl. halv ni, fredagskveld fest", june(11, 8, 30)),
+    ("de", "Zahnarzt morgen ca. 9 Uhr, Freitagabend Party", june(11, 9)),
 ]
+
+SHORT_MONTHS = [
+    ("de", "Zahnarzt am 15. Okt. um 9 Uhr, Freitagabend Kino",
+     datetime(2026, 10, 15, 9)),
+    ("de", "Zahnarzt am 15. Aug. um 9:30, Freitagabend Kino",
+     datetime(2026, 8, 15, 9, 30)),
+    ("sv", "tandläkare 12 jan. klockan 9, lördagskväll fest",
+     datetime(2027, 1, 12, 9)),
+    ("nb", "tannlege 12. aug. kl. 9, fredagskveld fest", datetime(2026, 8, 12, 9)),
+]
+
+#: Each way to write 12 June, in front of its clock.
+DATES = {
+    "de": ("Zahnarzt am {} um 9, Samstagabend Party",
+           ("12.06.2026", "12.06.26", "2026-06-12", "12. Juni", "12. Juni 2026",
+            "12. Jun", "12. Jun 2026", "12. Jun.", "12. Jun. 2026")),
+    "sv": ("Tandläkare den {} klockan 9, lördagskväll fest",
+           ("2026-06-12", "12 juni", "12 juni 2026",
+            "12 jun", "12 jun 2026", "12 jun.", "12 jun. 2026")),
+    "nb": ("Tannlege {} klokken 9, lørdagskveld fest",
+           ("12.06.2026", "12.06.26", "2026-06-12", "12. juni", "12. juni 2026",
+            "12. jun", "12. jun 2026", "12. jun.", "12. jun. 2026")),
+    "nn": ("Tannlege {} klokka 9, laurdagskveld fest",
+           ("12.06.2026", "12.06.26", "2026-06-12", "12. juni", "12. juni 2026",
+            "12. jun", "12. jun 2026", "12. jun.", "12. jun. 2026")),
+    "nl": ("Tandarts op {} om 9, zaterdagavond feest",
+           ("12-06-2026", "12-06-26", "2026-06-12", "12 juni", "12 juni 2026",
+            "12 jun", "12 jun 2026", "12 jun.", "12 jun. 2026")),
+}
+for _lang, (_frame, _dates) in DATES.items():
+    for _date in _dates:
+        (SHORT_MONTHS if "jun." in _date.lower() else FIRST_CLOCK).append(
+            (_lang, _frame.format(_date), june(12, 9)))
 
 
 @pytest.mark.parametrize("lang,text,start", [
-    pytest.param("nb", "Tannlege i morgen kl. halv ni, fredagskveld fest",
-                 june(11, 8, 30), marks=pytest.mark.xfail(reason="#2534", strict=True)),
-    pytest.param("sv", "Tandläkare i morgon kl. halv nio, fredagskväll fest",
-                 june(11, 8, 30), marks=pytest.mark.xfail(reason="#2534", strict=True)),
-    pytest.param("de", "Zahnarzt morgen ca. 9 Uhr, Freitagabend Party",
-                 june(11, 9), marks=pytest.mark.xfail(reason="#2534", strict=True)),
     pytest.param("de", "Zahnarzt am 24. um 9, Samstagabend Party", june(24, 9),
                  marks=pytest.mark.xfail(reason="#2553", strict=True)),
     pytest.param("de", "Heiligabend um 18 Uhr, Freitagabend Party",
@@ -430,8 +460,14 @@ def starts(text, lang, anchor):
 @pytest.mark.parametrize("lang,text,start", FIRST_CLOCK)
 @pytest.mark.parametrize("hour", HOURS)
 def test_the_first_appointment_keeps_its_clock(lang, text, start, hour):
-    anchor = june(10, hour)
-    assert starts(text, lang, anchor) == [start] * 4
+    assert starts(text, lang, june(10, hour)) == [start] * 4
+
+
+@pytest.mark.parametrize("lang,text,start", SHORT_MONTHS)
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_short_month_with_a_full_stop_keeps_its_clock(lang, text, start, hour):
+    # extract_timespans lists the date and its clock apart
+    assert starts(text, lang, june(10, hour))[:3] == [start] * 3
 
 
 # No day stands in front of the comma, so the clock is that of the evening.
@@ -464,6 +500,21 @@ def test_a_comma_behind_no_day_does_not_divide(lang, text, start, hour):
 @pytest.mark.parametrize("hour", HOURS)
 def test_the_first_of_two_days_that_disagree(lang, text, hour):
     assert starts(text, lang, june(10, hour)) == [june(11)] * 4
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("de", "Zahnarzt am 12. Juni. Um 9 Samstagabend Party"),
+    ("de", "Zahnarzt am 12. Jun. Um 9 Samstagabend Party"),
+    ("de", "Zahnarzt am 12. Juni. Um 9 Samstag Abend Party"),
+    ("sv", "Tandläkare 12 juni. Klockan 9 lördagskväll fest"),
+    ("nl", "Tandarts op 12 juni. Om 9 zaterdagavond feest"),
+    ("en", "dentist on june 12. At 9 saturday evening party"),
+    ("de", "Zahnarzt am 12. Juni. 9 Leute kommen Samstagabend"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_a_full_stop_that_ends_the_sentence(lang, text, hour):
+    for read in (extract_timespan, extract_event):
+        assert span(read(text, lang, june(10, hour)))[0] != june(12, 21)
 
 
 @pytest.mark.parametrize("hour", HOURS)

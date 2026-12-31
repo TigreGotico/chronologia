@@ -1364,7 +1364,7 @@ def split_compounds(tokens: Tuple[Token, ...],
                     heads: Tuple[Tuple[str, str, Mapping[str, str]], ...],
                     days: FrozenSet[str] = frozenset(),
                     months: FrozenSet[str] = frozenset(),
-                    clock_leads: FrozenSet[str] = frozenset(), lang: str = "en"
+                    shortened: FrozenSet[str] = frozenset(), lang: str = "en"
                     ) -> Tuple[Token, ...]:
     """Split a word that is a head and a tail into two tokens.
 
@@ -1377,15 +1377,19 @@ def split_compounds(tokens: Tuple[Token, ...],
     The head keeps the sentence end in front of it.  It keeps a comma only
     behind a day of the same sentence: "morgen um 9, Freitagabend Party" is two
     days, and "nächste Woche, Freitagabend" is one.  A day is a word of ``days``,
-    a number and a word of ``months``, or a date in digits.
+    a number and a word of ``months``, or a date in digits.  The full
+    stop of a word of ``shortened`` ends the sentence only before a capital:
+    "12. Jun. um 9".
     """
     stems = tuple(stem for stem, _, _ in heads)
     out = []
     changed = behind_day = False
     for t, after in zip_longest(tokens, tokens[1:]):
-        # the full stop of "kl. 9" ends no sentence
-        if t.sentence_break_before and not (out and out[-1].text in clock_leads):
-            behind_day = False
+        if t.sentence_break_before:
+            if out[-1].text in shortened and not t.cap:
+                t = replace(t, break_before=False, sentence_break_before=False)
+            else:
+                behind_day = False
         if (t.trailing_hyphen and after and after.char_start == t.char_end + 1
                 and after.text[0].isalpha() and not after.text.startswith(stems)):
             out.append(t)
@@ -1557,8 +1561,10 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
                      locale_words(lang, "weekday_", "named_day_")
                      - locale_words(lang, "weekday_abbr_"))
     months = locale_words(lang, "month_")
-    clock_leads = locale_words(lang, "marker_at.")
+    shortened = locale_words(lang, "marker_at.", "weekday_abbr_").union(
+        (m for m in months if any(n != m and n.startswith(m) for n in months)),
+        (w.rstrip(".") for w in locale_words(lang, "marker_abbreviation")))
     if not heads and not after_day:
         return run, None
     return run, lambda tokens: words_after_day(
-        split_compounds(tokens, heads, days, months, clock_leads, lang), after_day)
+        split_compounds(tokens, heads, days, months, shortened, lang), after_day)

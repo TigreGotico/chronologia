@@ -6815,7 +6815,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             and non_weekday_dates[0][0].construction
             in _WEEKDAY_LABELABLE_DATES
             and _adjacent(non_weekday_dates[0][0], weekdays[0][0])
-            and _label_agrees(non_weekday_dates[0], weekdays[0])):
+            and _label_agrees(non_weekday_dates[0], weekdays[0])
+            # "am 12. Juni. Um 9 am Samstag": a day of the next sentence
+            and not any(t.sentence_break_before and t.cap for t in tokens[
+                non_weekday_dates[0][0].span[1]:weekdays[0][0].span[0]])):
         eff_dates = non_weekday_dates
         label_consumed = set(range(*weekdays[0][0].span))
         # The article in front of a labelled date ("le lundi 3 juillet") opens
