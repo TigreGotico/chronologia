@@ -8,7 +8,8 @@ from typing import List, Optional, Sequence, Set, Tuple
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import rank
 from chronologia.extract.constraints.facts import facts_of
-from chronologia.extract.constraints.groups import Event, part_belongs_to, split_events
+from chronologia.extract.constraints.groups import (Event, main_event,
+                                                     part_belongs_to, split_events)
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, Fact, Kind,
                                                      Solution)
@@ -27,7 +28,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             anchor: datetime, text: str
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The main event of a text, as ``(resolution, positions of the function words that
-    it takes, representative match)``: see :func:`_main_event`.
+    it takes, representative match)``: see :func:`main_event`.
 
     A main event whose facts contradict each other refuses the whole text: "15:00
     in the morning" (ruling 20).
@@ -35,7 +36,9 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     facts = facts_of(resolved, spec, tokens, anchor, text)
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, spec, text)
-    event = with_clock_parts(_main_event(events, anchor), tokens, spec)
+    # "two hours before my meeting on friday at 9": the count belongs to the meeting
+    events = [event for event in events if not _counts_back(event, anchor)] or events
+    event = with_clock_parts(main_event(events), tokens, spec)
     ranked = rank(solve(event, anchor), event, anchor, spec)
     if not ranked:
         return None, set(), None
@@ -63,25 +66,6 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
 
 def _has(event: Sequence[Fact], kind: Kind) -> bool:
     return any(fact.kind is kind for fact in event)
-
-
-def _main_event(events: Sequence[Event], anchor: datetime) -> Event:
-    """The first event, with three exceptions.  A count back from now belongs to the
-    event that it precedes ("two hours before my meeting on friday at 9").  "In the
-    evening" yields to an event with a clock, and "in july" to one with a day and a
-    clock."""
-    events = [event for event in events if not _counts_back(event, anchor)] or events
-    first = events[0]
-    timed = [event for event in events if _has(event, Kind.CLOCK)]
-    if first in timed:
-        return first
-    if _has(first, Kind.PART):
-        return next(iter(timed), first)
-    days = [fact.days for fact in first]
-    if all(span.end - span.start > _ONE_DAY for day in days for span in day.spans[:1]) \
-            and all(day.weekday is None and day.day is None for day in days):
-        return next((event for event in timed if _has(event, Kind.DAY)), first)
-    return first
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:
