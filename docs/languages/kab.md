@@ -85,13 +85,14 @@ In a range, the noun can also belong only to the number directly before it. "seg
 
 The noun can occur again in a length before or after the range. "Mazal ɛecra n ddqayeq. azekka 5 ar 10 n tmeddit" is 17:00 to 22:00 on 2017-06-28. "seg lxemsa ar ssetta u ɛecra n ddqayeq. Mazal ɛecra n ddqayeq." is 05:00 to 06:10 on the same day. `extract_event` takes "Mazal ɛecra n ddqayeq" as the length of the event. Its event starts at 05:00 and ends at 05:10.
 
-A length after the range can spoil the result of `extract_timespan`:
+Text after the range can spoil the result of `extract_timespan`. These are examples with the sentence "Mazal ɛecra n ddqayeq." (ten minutes are left) after the range:
 
-- The second clock is only an hour and has no part of the day. "seg lxemsa ar ssetta. Mazal ɛecra n ddqayeq." gives no reading. When the first clock has minutes or a part of the day, and no day word comes before the range, the span is wrong: "seg lxemsa n tmeddit ar ssetta. Mazal ɛecra n ddqayeq." starts at 17:00 on the day before and ends at the anchor. With "ssetta n tmeddit" the range is 17:00 to 18:00.
-- The second clock has minutes after "u" or "d", only that clock has a part of the day, and no day word comes before the range. "seg lxemsa ar ssetta u ɛecra n ddqayeq n tmeddit. Mazal ɛecra n ddqayeq." starts at 05:00. With "lxemsa n tmeddit" it starts at 17:00.
-- The range has no "seg". "azekka 5 ar 10 n tmeddit. Mazal ɛecra n ddqayeq." starts at 00:00. With "seg" it starts at 17:00.
+- "seg lxemsa ar ssetta" gives no reading.
+- "seg lxemsa n tmeddit ar ssetta" starts at 17:00 on the day before and ends at the anchor. "azekka seg lxemsa n tmeddit ar ssetta" gives no reading. "seg lxemsa n tmeddit ar ssetta n tmeddit" is 17:00 to 18:00.
+- "seg lxemsa ar ssetta u ɛecra n ddqayeq n tmeddit" starts at 05:00. "seg lxemsa n tmeddit ar ssetta u ɛecra n ddqayeq n tmeddit" starts at 17:00.
+- "azekka 5 ar 10 n tmeddit" starts at 00:00. "azekka seg 5 ar 10 n tmeddit" starts at 17:00.
 
-Give the program one sentence at a time.
+To prevent these results, give the program one sentence at a time, start the range with "seg", and put the part of the day after both clocks.
 
 Put "seg" (from) before the first clock: "azekka seg lxemsa ar ssetta u ɛecra n ddqayeq" is 05:00 to 06:10 on 2017-06-28. Without "seg", "azekka lxemsa ar ssetta u ɛecra n ddqayeq" starts at 00:00, and "lxemsa ar ssetta u ɛecra n ddqayeq" is only the second clock, 18:10. When the second hour is smaller than the first one, write the part of the day after both clocks. "seg ttesɛa n ṣṣbeḥ ar lxemsa u ɛecra n ddqayeq n tmeddit" is 09:00 to 17:10, and without the parts of the day the reading is wrong.
 
