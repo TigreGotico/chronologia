@@ -607,3 +607,20 @@ def test_a_weekday_that_its_written_date_does_not_fit_is_unused():
     assert not list(solve([days(0, weekday=MONDAY, day=13), june_30], TUESDAY))
     # "tomorrow, friday" said on a tuesday names no day (ruling 15)
     assert not list(solve([on(0, (2017, 6, 28)), friday], TUESDAY))
+
+
+@pytest.mark.parametrize("nth, expected", [
+    # mondays of 2017: 5 12 19 26 June, 3 10 17 24 31 July, 7 14 21 28 August
+    (1, ["2017-06-05", "2017-07-03", "2017-08-07"]), (-1, ["2017-06-26", "2017-07-31"]),
+    (-2, ["2017-06-19", "2017-07-24"]), (5, ["2017-05-29", "2017-07-31"])])
+def test_the_nth_weekday_is_one_day_in_each_month_that_has_it(nth, expected):
+    got = islice(DaySet(weekday=MONDAY, nth=nth).candidates(TUESDAY), len(expected))
+    assert [str(day.start.datetime().date()) for day in got] == expected
+
+
+def test_two_ordinals_of_one_weekday_contradict_each_other():
+    first, last = days(0, weekday=MONDAY, nth=1), days(1, weekday=MONDAY, nth=-1)
+    assert not list(solve([first, last], TUESDAY))
+    year = days(2, span(datetime(2017, 1, 1), days=365))
+    may = days(3, month=5)
+    assert read(solve([last, may, year], TUESDAY)) == ["2017-05-29 00:00/2017-05-30 00:00"]

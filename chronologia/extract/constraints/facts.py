@@ -11,9 +11,11 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
 from chronologia.extract.constraints.parts import is_night, part_of_day
 from chronologia.extract.constraints.values import DaySet, Fact, Kind, PartOfDay
+from chronologia.extract.constraints.words import touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import (Resolver, _week_span,
-                                          daypart_follows_evening, ends_named_day)
+                                          daypart_follows_evening,
+                                          ends_named_day, scoped_ordinal_n)
 from chronologia.extract.vetoes import _SUBDAY_OFFSET_UNITS
 
 #: a digit clock that can be in both halves of the day
@@ -50,8 +52,10 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "daypart_ref":
             facts += _part_facts(match, resolution, spec, anchor)
         else:
-            facts.append(Fact(Kind.DAY, match, resolution,
-                              days=_day_set(match, resolution, spec, anchor)))
+            fact = Fact(Kind.DAY, match, resolution,
+                        days=_day_set(match, resolution, spec, anchor))
+            facts += (_weekday_facts(fact, resolved, spec, tokens)
+                      if match.construction == "weekday_ref" else [fact])
     return facts
 
 
@@ -81,7 +85,12 @@ def _day_set(match: Match, resolution: Resolution, spec: LangSpec,
 def _repeating_day(match: Match, start: AstroDate) -> Optional[DaySet]:
     """The days that the words of ``match`` name when no word of them says which."""
     slots = match.slots
-    if slots.keys() & {"REL_MARKER", "YEAR", "ERA", "NTOLAST", "PENULT"}:
+    if slots.keys() & {"REL_MARKER", "YEAR", "ERA"}:
+        return None
+    if match.construction == "scoped_ordinal" and slots.keys() >= {"WEEKDAY", "MONTH"}:
+        return DaySet(weekday=start.weekday(), month=start.month,
+                      nth=scoped_ordinal_n(match))
+    if slots.keys() & {"NTOLAST", "PENULT"}:
         return None
     if match.construction == "weekday_ref":
         return DaySet(weekday=start.weekday())
@@ -93,6 +102,33 @@ def _repeating_day(match: Match, start: AstroDate) -> Optional[DaySet]:
     if match.construction == "numeric_day_month":
         return DaySet(month=start.month, day=start.day)
     return None
+
+
+def _weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
+                   spec: LangSpec, tokens: Sequence[Token]) -> List[Fact]:
+    """The weekday ``fact`` with the ordinal in front of it that no match reads:
+    "second monday in may".  Beside a period that is no month ("first monday in
+    summer") the ordinal cannot be read, and there is no weekday: another monday
+    would be wrong.  "last monday" and "second monday" alone stay as they are."""
+    weekday = fact.match.slots.get("WEEKDAYFULL") or fact.match.slots["WEEKDAY"]
+    word = tokens[weekday.index - 1]
+    is_last = word.text in spec.connectors.get("ordlast", ())
+    if (weekday.index == 0 or tokens[weekday.index].break_before
+            or not is_last and not word.ordinal):
+        return [fact]
+    span = min(word.index, fact.match.span[0]), fact.match.span[1]
+    for other, period in resolved:
+        if (period.value.end <= civil_add(period.value.start, days=1)
+                or not touches(span, other.span, tokens, words_of(spec))):
+            continue
+        if period.value.end != civil_add(period.value.start, months=1):
+            return []
+        consumed = tuple(sorted({word.index, *fact.resolution.consumed}))
+        return [replace(fact, match=replace(fact.match, span=span),
+                        resolution=replace(fact.resolution, consumed=consumed),
+                        days=DaySet(weekday=spec.weekdays[weekday.text],
+                                    nth=-1 if is_last else int(word.value)))]
+    return [fact]
 
 
 def _unit(match: Match, spec: LangSpec) -> Optional[str]:

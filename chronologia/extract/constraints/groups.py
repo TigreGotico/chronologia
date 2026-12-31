@@ -7,12 +7,12 @@ from typing import List, Optional, Sequence, Set, Tuple
 
 from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has, is_frame,
                                                   labels, names_past, names_period,
-                                                  sentence_ends, touches)
+                                                  sentence_ends)
 from chronologia.extract.constraints.solve import is_single_day, solve
 from chronologia.extract.constraints.values import (OTHER_WEEKDAY, DaySet, Fact, Kind,
                                                     Solution)
-from chronologia.extract.constraints.words import (Words, without_short_stops,
-                                                   words_of)
+from chronologia.extract.constraints.words import (Words, touches,
+                                                   without_short_stops, words_of)
 from chronologia.extract.model import LangSpec, Token
 
 #: the rules, in the order in which they apply; the first that applies decides
@@ -83,10 +83,7 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     meet tomorrow at 9".  What stands behind "that" is told, and is not the time:
     "remind me tonight that the meeting is on friday at 9"."""
     first = events[0]
-    if has(first, Kind.CLOCK) or not has(first, Kind.PART) and any(
-            is_single_day(fact.days.spans[0]) if fact.days.spans
-            else fact.days.weekday is not None or fact.days.day is not None
-            for fact in first):
+    if has(first, Kind.CLOCK) or not has(first, Kind.PART) and not names_period(first):
         return first
     for before, event in zip(events, events[1:]):
         start = next(fact.match.span[0] for fact in event if fact not in before)
@@ -111,11 +108,11 @@ def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
     before = [fact for fact in event if fact.match.span[1] <= part.match.span[0]]
     last = max(before, key=lambda fact: fact.match.span, default=None)
     behind_clock = (last is not None and last.kind is Kind.CLOCK
-                    and touches(last, part, tokens, words))
+                    and touches(last.match.span, part.match.span, tokens, words))
     for day in days:
         first, second = sorted((day, part), key=lambda fact: fact.match.span)
         gap = tokens[first.match.span[1]:second.match.span[0]]
-        if touches(first, second, tokens, words) and (
+        if touches(first.match.span, second.match.span, tokens, words) and (
                 not behind_clock
                 or first is part and any(token.text in words.of for token in gap)):
             return Kind.DAY
@@ -162,7 +159,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if dates_a_noun(event[-1], tokens, words):
         return NEW_CLAUSE, False
     if labels(event, part, tokens, words) and (shares or not stop) \
-            or touches(event[-1], part[0], tokens, words) and (
+            or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
                 shares or _contradicts_own_part(event, part)):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)

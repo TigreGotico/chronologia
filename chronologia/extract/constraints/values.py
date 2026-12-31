@@ -44,13 +44,15 @@ class DaySet:
 
     ``spans`` holds the readings of one day word, the one that the rulings give
     first.  Without spans the set repeats: each day with this ``weekday``
-    (Monday is 0), ``month`` and ``day`` of the month, where ``None`` is any.  A
+    (Monday is 0), ``month``, ``day`` of the month and ``nth``, where ``None`` is any.  A
     ``month`` alone is the whole month, and nothing at all is each day.
     """
     spans: Tuple[DateSpan, ...] = ()
     weekday: Optional[int] = None
     month: Optional[int] = None
     day: Optional[int] = None
+    #: which one of its weekday in the month: 1 is the first, -1 the last
+    nth: Optional[int] = None
 
     def candidates(self, anchor) -> Iterator[DateSpan]:
         """The occurrences of a repeating day in time order, from the last one that
@@ -93,6 +95,8 @@ class DaySet:
         days = range(1, _days_in_month(year, index + 1) + 1)
         if self.weekday is not None:
             days = days[(self.weekday - AstroDate(year, index + 1, 1).weekday()) % 7::7]
+        if self.nth is not None:
+            days = days[self.nth - (self.nth > 0):][:1] if self.nth else days[:0]
         if self.day is None:
             return days
         return range(self.day, self.day + 1) if self.day in days else range(0)

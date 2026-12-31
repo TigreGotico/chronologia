@@ -28,13 +28,6 @@ def sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
     return bool(ends)
 
 
-def touches(last: Fact, first: Fact, tokens, words: Words) -> bool:
-    """Only function words stand between the two facts, and no punctuation."""
-    end, start = last.match.span[1], first.match.span[0]
-    return (all(token.text in words.glue for token in tokens[end:start])
-            and not any(token.break_before for token in tokens[end:start + 1]))
-
-
 def labels(event: Event, part: Event, tokens, words: Words) -> bool:
     """A weekday beside a written date, or behind a day word (ruling 15a), names
     the same day; a comma or a part of the day may stand between: "friday, july 13",

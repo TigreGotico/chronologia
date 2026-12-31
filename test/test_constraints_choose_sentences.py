@@ -226,6 +226,53 @@ def test_a_repeating_day_in_a_period_is_the_next_one(read, lang, text, said, exp
     assert read(lang, text, said)[0] == expected
 
 
+@pytest.mark.parametrize("lang, text, expected", [
+    # the mondays of May 2017 are 1, 8, 15, 22, 29, and of May 2018 7, 14, 21, 28
+    ("en", "first monday of may", "2018-05-07 00:00"),
+    ("en", "first monday of may in this year", "2017-05-01 00:00"),
+    ("en", "first monday of may in 2018", "2018-05-07 00:00"),
+    ("en", "last monday of may in this year at 9", "2017-05-29 09:00"),
+    ("de", "am ersten Montag im Mai in diesem Jahr um 9 Uhr", "2017-05-01 09:00"),
+    ("de", "erster Montag im Mai dieses Jahres", "2017-05-01 00:00"),
+    ("pt", "última segunda-feira de maio deste ano", "2017-05-29 00:00"),
+    ("ru", "первый понедельник мая этого года", "2017-05-01 00:00"),
+    # no match reads the ordinal
+    ("ru", "первый понедельник мая в этом году", "2017-05-01 00:00"),
+    ("uk", "останній понеділок травня в цьому році", "2017-05-29 00:00"),
+    ("uk", "другий понеділок травня в наступному році о 9", "2018-05-14 09:00"),
+    ("en", "second monday in may", "2018-05-14 00:00"),
+    ("pt", "primeira terça em maio", "2018-05-01 00:00"),
+    ("de", "erster Montag in diesem Monat", "2017-06-05 00:00"),
+    ("de", "im Mai am zweiten Montag", "2018-05-14 00:00"),
+    # "last monday of may" is a day of May, and "last monday" the one before today
+    ("en", "last monday in may", "2018-05-28 00:00"),
+    ("pt", "última segunda em maio", "2018-05-28 00:00"),
+    ("en", "last monday", "2017-06-26 00:00"),
+    ("pt", "última segunda-feira", "2017-06-26 00:00"),
+    ("de", "letzten Montag", "2017-06-26 00:00"),
+    # no monday can be counted in a summer: the period stays, and no other monday
+    ("en", "first monday in summer", "2017-06-01 00:00"),
+    ("ru", "первый понедельник лета", "2017-06-01 00:00"),
+    # the ordinal of another clause, and the one of a date
+    ("en", "second, monday in may", "2018-05-07 00:00"),
+    ("en", "monday in may at last", "2018-05-07 00:00"),
+    ("en", "2 monday in may", "2018-05-07 00:00"),
+    ("en", "june second monday", "2018-06-02 00:00"),
+    ("en", "first monday, in summer we travel", "2017-07-03 00:00")])
+def test_an_ordinal_counts_the_weekday_in_the_month(read, lang, text, expected):
+    assert read(lang, text, TUE)[0] == expected
+
+
+@pytest.mark.parametrize("text", ["sixth monday in may", "0th monday in may"])
+def test_no_month_has_a_sixth_monday(read, text):
+    assert read("en", text, TUE) == []
+
+
+def test_the_nth_monday_keeps_its_day_when_the_clock_has_passed(read):
+    # as "june 27 at 9" (ruling 1); 1 May 2017 is the first monday
+    assert read("en", "first monday of may at 9", "2017-05-01 14:00")[0] == "2017-05-01 09:00"
+
+
 @pytest.mark.parametrize("text", ["this week tomorrow at 8", "tomorrow this week at 8"])
 def test_the_day_word_counts_in_a_period_in_each_order(read, text):
     # just after midnight "tomorrow" has a second day, and the period has none

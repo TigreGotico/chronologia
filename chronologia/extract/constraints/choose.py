@@ -60,7 +60,7 @@ class _Event:
         self.is_today = any(_is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
         self.names_date = self.in_period or any(
-            fact.days.day is not None for fact in days)
+            fact.days.day or fact.days.nth for fact in days)
         #: "yesterday", "last friday", "two hours ago"
         self.names_past = bool(spans) and all(
             _wall(span.end) <= self.now for span in spans)
