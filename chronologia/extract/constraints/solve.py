@@ -47,6 +47,8 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     if not dated and any(reading.start.day > 1 for reading in readings):
         # "half past twelve at night" said at 00:20 ends the day before (ruling 40)
         anchor = anchor - timedelta(days=1)
+    timings = [(reading.start, reading.start.toordinal() - _NAMED_DAY.toordinal(),
+                reading.end - reading.start, reading.basis) for reading in readings]
     for day in _named_days([fact.days for fact in dated], anchor):
         if not timed:
             # "in two days" is a date beside a clock and runs from the anchor alone
@@ -57,12 +59,12 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
             yield Solution(day, _midnight(day), tuple(dated),
                            tuple((fact, NO_SINGLE_DAY) for fact in timed) + unused)
         else:
-            for reading in readings:
-                shift = reading.start.toordinal() - _NAMED_DAY.toordinal()
-                date = civil_add(day.start, days=shift)
-                begin = reading.start.replace(year=date.year, month=date.month, day=date.day)
-                yield Solution(DateSpan(begin, begin + (reading.end - reading.start),
-                                        reading.basis), _midnight(day), used, unused)
+            for at, shift, width, basis in timings:
+                date = civil_add(day.start, days=shift) if shift else day.start
+                begin = AstroDate(date.year, date.month, date.day, at.hour, at.minute,
+                                  at.second, at.microsecond, at.tzinfo)
+                yield Solution(DateSpan(begin, begin + width, basis), _midnight(day),
+                               used, unused)
 
 
 def misfit_weekdays(group: Sequence[Fact], anchor) -> List[Fact]:
@@ -106,8 +108,8 @@ def _times(timed: List[Fact], has_day: bool) -> List[DateSpan]:
         _clock_readings(clock, parts, has_day) for clock in clocks))
     width = min(clock.resolution.value.end - clock.resolution.value.start
                 for clock in clocks)
-    starts = (_NAMED_DAY.replace(day=1 + offset, hour=at.hour, minute=at.minute,
-                                 second=at.second, tzinfo=at.tzinfo)
+    starts = (AstroDate(2000, 1, 1 + offset, at.hour, at.minute, at.second,
+                        tzinfo=at.tzinfo)
               for at, offset in sorted(allowed, key=lambda reading: (
                   reading[1], reading[0].hour, reading[0].minute)))
     return [DateSpan(start, start + width) for start in starts]
@@ -162,6 +164,9 @@ def _named_days(sets: List[DaySet], anchor) -> Iterator[DateSpan]:
     shared = list(fixed[0].spans)
     for days in fixed[1:]:
         shared = _overlaps(shared, days.spans)
+    if len(shared) == 1:
+        yield from shared if len(fixed) == len(sets) else repeating.within(shared[0], anchor)
+        return
     found = set()
     for span in sorted(shared, key=lambda span: (span.start, span.end)):
         for day in [span] if len(fixed) == len(sets) else repeating.within(span, anchor):
@@ -186,7 +191,7 @@ def _overlaps(some: Sequence[DateSpan], others: Sequence[DateSpan]) -> List[Date
 
 
 def _midnight(day: DateSpan) -> AstroDate:
-    return day.start.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+    return AstroDate(day.start.year, day.start.month, day.start.day)
 
 
 def is_single_day(span: DateSpan) -> bool:

@@ -59,8 +59,8 @@ class DaySet:
         is not after ``anchor`` to 11 years after it."""
         month, reach = _month(anchor), YEARS_AHEAD * 12
         passed, ahead = self._around(anchor, month - reach, month + reach)
-        last = civil_add(AstroDate(anchor.year, anchor.month, anchor.day), years=YEARS_AHEAD)
         yield from islice(passed, 1)
+        last = civil_add(AstroDate(anchor.year, anchor.month, anchor.day), years=YEARS_AHEAD)
         yield from takewhile(lambda day: day.start <= last, ahead)
 
     def within(self, span: DateSpan, anchor) -> Iterator[DateSpan]:

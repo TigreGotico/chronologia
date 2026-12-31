@@ -8,6 +8,7 @@ from chronologia.extract.constraints import facts, groups
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                    split_events)
 from chronologia.extract.constraints.values import Kind
+from chronologia.extract.constraints.words import without_short_stops, words_of
 from chronologia.extract.pipeline import prematch_tokens
 from chronologia.extract.timespan import _compose_core, _timespan_engine
 
@@ -15,17 +16,18 @@ MONDAY = datetime(2026, 6, 1, 9)
 
 
 def facts_of(text, lang, anchor=MONDAY):
-    """The tokens, the language data and the facts of each time word."""
+    """The tokens, the function words and the facts of each time word."""
     engine = _timespan_engine(lang)
     tokens = prematch_tokens(text, engine.spec)
     resolved, _ = _compose_core(tokens, engine, anchor, text=text)
-    return tokens, engine.spec, facts.facts_of(resolved, engine.spec, tokens, anchor, text)
+    found = facts.facts_of(resolved, engine.spec, tokens, anchor, text)
+    return without_short_stops(tokens, found, engine.spec, text), words_of(engine.spec), found
 
 
 def events_of(text, lang, anchor=MONDAY):
     """The words of the facts of each event, and the rules."""
-    tokens, spec, found = facts_of(text, lang, anchor)
-    events, rules = split_events(found, tokens, spec, text)
+    tokens, words, found = facts_of(text, lang, anchor)
+    events, rules = split_events(found, tokens, words, text)
     assert set(map(id, found)) == {id(fact) for event in events for fact in event}
     return [" ".join(tokens[i].raw for i in sorted(
         {i for fact in event for i in range(*fact.match.span)}))
@@ -244,10 +246,10 @@ def test_read_wrong(lang, text, expected):
     ("the meeting is on monday, party on friday evening", "monday"),
 ])
 def test_main_event(text, expected):
-    tokens, spec, found = facts_of(text, "en")
-    events, _ = split_events(found, tokens, spec, text)
-    words = {at for fact in main_event(events, tokens, spec) for at in range(*fact.match.span)}
-    assert " ".join(tokens[at].raw for at in sorted(words)) == expected
+    tokens, words, found = facts_of(text, "en")
+    events, _ = split_events(found, tokens, words, text)
+    said = {at for fact in main_event(events, tokens, words) for at in range(*fact.match.span)}
+    assert " ".join(tokens[at].raw for at in sorted(said)) == expected
 
 
 def test_no_facts_give_no_event():
@@ -276,7 +278,7 @@ def test_no_facts_give_no_event():
     ("ru", "в пятницу в 2 ночью", Kind.CLOCK),
 ])
 def test_part_belongs_to(lang, text, owner):
-    tokens, spec, found = facts_of(text, lang)
-    (event,), _ = split_events(found, tokens, spec, text)
+    tokens, words, found = facts_of(text, lang)
+    (event,), _ = split_events(found, tokens, words, text)
     part = next(fact for fact in event if fact.kind is Kind.PART)
-    assert part_belongs_to(part, event, tokens, spec) is owner
+    assert part_belongs_to(part, event, tokens, words) is owner

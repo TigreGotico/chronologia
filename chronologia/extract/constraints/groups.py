@@ -11,9 +11,8 @@ from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has, is_f
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
 from chronologia.extract.constraints.values import DaySet, Fact, Kind
-from chronologia.extract.constraints.words import (Words, touches,
-                                                   without_short_stops, words_of)
-from chronologia.extract.model import LangSpec, Token
+from chronologia.extract.constraints.words import Words, touches
+from chronologia.extract.model import Token
 
 #: the rules, in the order in which they apply; the first that applies decides
 SENTENCE_END = "G1"     # two events
@@ -25,7 +24,7 @@ FILLS_KIND = "G6"       # one event
 UNDECIDED = "G7"        # as the composer reads it
 
 
-def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
+def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
                  text: str) -> Tuple[List[Event], List[str]]:
     """The events in text order, and the rule that decided each boundary between
     two neighbouring matches: ``rules[n]`` stands between matches ``n`` and
@@ -35,7 +34,7 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
     day, has the day fact of that one too, but no past day: "tomorrow evening i eat
     at noon", "tomorrow morning or evening".
 
-    Facts that touch bind first, so that "in the afternoon about the meeting on
+    ``tokens`` come from :func:`without_short_stops`.  Facts that touch bind first, so that "in the afternoon about the meeting on
     friday at 10" compares the afternoon with "friday at 10" as a whole.
     """
     events: List[Event] = []
@@ -46,8 +45,6 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], spec: LangSpec,
             events.append((fact,))
     if len(events) < 2:
         return events, []
-    words = words_of(spec)
-    tokens = without_short_stops(tokens, facts, spec, text)
     rules: List[Optional[str]] = [None] * (len(events) - 1)
     for decide in (_date_rule, _touch_rule, _clause_rule):
         events, decided = _join(
@@ -77,7 +74,7 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
 
 
 def main_event(events: Sequence[Event], tokens: Sequence[Token],
-               spec: LangSpec) -> Event:
+               words: Words) -> Event:
     """The event that a reader of one time gives: the first, when it names one day
     or a clock.  "This evening" and "in july" yield to an event with a day and a clock
     ("i am busy this evening, let's meet tomorrow at 9"), and "in the evening" to
@@ -87,7 +84,6 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     friday at 9", "remind me tonight about the exam on friday at 9".  Nor does the
     day of the first event in another one, "remind me sunday evening about school at 8
     am", unless that event opens the text: "tomorrow evening i eat at noon"."""
-    words = words_of(spec)
     events = [event for event in events if not dates_a_noun(event, tokens, words)] or events
     first = events[0]
     if has(first, Kind.CLOCK) or not has(first, Kind.PART) and (
@@ -109,11 +105,10 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
 
 
 def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
-                    spec: LangSpec) -> Kind:
+                    words: Words) -> Kind:
     """Whether the word ``part`` of an event with a day and a clock belongs to
     the ``DAY`` ("at 2 friday night" is Saturday 02:00) or to the ``CLOCK``
     ("friday at 2 at night" is Friday 02:00), by ruling 40."""
-    words = words_of(spec)
     days = [fact for fact in event if fact.kind is Kind.DAY]
     if any(day.match is part.match for day in days):
         return Kind.DAY

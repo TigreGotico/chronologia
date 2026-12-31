@@ -11,6 +11,7 @@ from chronologia.extract.constraints.choose import rank
 from chronologia.extract.constraints.compose import compose, with_clock_parts
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.solve import solve
+from chronologia.extract.constraints.words import words_of
 
 
 @pytest.fixture
@@ -31,7 +32,8 @@ def read(monkeypatch):
         extract_timespan(text, lang, anchor)
         # a range reader can try a part of the text first
         resolved, spec, tokens = max(calls, key=lambda call: len(call[0]))
-        group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text), tokens, spec)
+        group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text), tokens,
+                                 words_of(spec))
         assert group
         return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution, _ in
                 rank(solve(group, anchor), anchor, spec)]

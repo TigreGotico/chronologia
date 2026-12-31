@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from typing import List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
-from chronologia.extract.constraints.choose import rank
+from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import Event, has, names_period
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
@@ -14,7 +14,8 @@ from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
                                                      Fact, Kind, Solution)
-from chronologia.extract.constraints.words import without_short_stops, words_of
+from chronologia.extract.constraints.words import (Words, without_short_stops,
+                                                    words_of)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
 #: the days whose night follows their evening; "tonight" is its own day
@@ -35,23 +36,28 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     facts = facts_of(resolved, spec, tokens, anchor, text)
     if not facts:
         return None, set(), None
-    tokens = without_short_stops(tokens, facts, spec, text)
-    events, _ = split_events(facts, tokens, spec, text)
-    # "two hours before my meeting on friday at 9": the count belongs to the meeting
-    events = [event for event in events if not _counts_back(event, anchor)] or events
-    event = _with_later_period(main_event(events, tokens, spec), events, tokens)
-    event = with_clock_parts(event, tokens, spec)
-    ranked = rank(solve(event, anchor), anchor, spec)
-    if not ranked:
+    words = None
+    if all(fact.match is facts[0].match for fact in facts):
+        event = facts
+    else:
+        words = words_of(spec)
+        tokens = without_short_stops(tokens, facts, spec, text)
+        events, _ = split_events(facts, tokens, words, text)
+        # "two hours before my meeting on friday at 9": the count belongs to the meeting
+        events = [event for event in events if not _counts_back(event, anchor)] or events
+        event = _with_later_period(main_event(events, tokens, words), events, tokens)
+        event = with_clock_parts(event, tokens, words)
+    solution = best(solve(event, anchor), anchor, spec)
+    if solution is None:
         return None, set(), None
-    solution = _in_running_period(ranked[0][0], event, anchor, spec)
+    solution = _in_running_period(solution, event, anchor, spec)
     # a weekday beside a date that it does not fit is a word of that date
     taken = [*solution.used, *(fact for fact, reason in solution.unused
                                if reason is OTHER_WEEKDAY)]
     consumed = {i for fact in taken for i in fact.resolution.consumed}
     representative = min(solution.used, key=lambda fact: fact.kind.value)
     return (Resolution(solution.span, tuple(sorted(consumed))),
-            _joining_words(taken, tokens, spec) - consumed,
+            _joining_words(taken, tokens, words, spec) - consumed if words else set(),
             representative.match)
 
 
@@ -71,7 +77,7 @@ def _with_later_period(event: Event, events: Sequence[Event],
 
 
 def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
-                     spec: LangSpec) -> List[Fact]:
+                     words: Words) -> List[Fact]:
     """The event, with each part of the day on the date that its words give (ruling 40):
     "at 2 friday night" is on Saturday, "friday at 2 at night" on Friday, and so is
     "2 at night on june 5", because a date has its own small hours."""
@@ -80,7 +86,7 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
     return [replace(fact, part=fact.part.on_the_date())
             if fact.kind is Kind.PART and fact.match.construction == "daypart_ref"
             and (dated or has(event, Kind.DAY) and has(event, Kind.CLOCK)
-                 and part_belongs_to(fact, event, tokens, spec) is Kind.CLOCK) else fact
+                 and part_belongs_to(fact, event, tokens, words) is Kind.CLOCK) else fact
             for fact in event]
 
 
@@ -101,22 +107,22 @@ def _in_running_period(solution: Solution, event: Sequence[Fact], anchor: dateti
     if (all(reason is not NO_SINGLE_DAY for _, reason in solution.unused)
             or not solution.span.contains(now)):
         return solution
-    ranked = rank(solve(timed, anchor), anchor, spec)
-    if not ranked or not solution.span.contains(ranked[0][0].span.start):
+    timed_alone = best(solve(timed, anchor), anchor, spec)
+    if timed_alone is None or not solution.span.contains(timed_alone.span.start):
         return solution
-    return replace(ranked[0][0], used=tuple(event))
+    return replace(timed_alone, used=tuple(event))
 
 
-def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token],
+def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
                    spec: LangSpec) -> Set[int]:
     """The function words between two facts of one reading, and the article in front
     of it: "the morning of friday".  A gap with another word keeps them all."""
     spans = sorted({fact.match.span for fact in facts})
     if len(spans) < 2:
         return set()
-    glue, taken = words_of(spec).glue, set()
+    taken = set()
     for (_, end), (start, _) in zip(spans, spans[1:]):
-        if all(token.text in glue for token in tokens[end:start]):
+        if all(token.text in words.glue for token in tokens[end:start]):
             taken.update(range(end, start))
     first = spans[0][0]
     if first and tokens[first - 1].text in spec.connectors.get("article", ()):

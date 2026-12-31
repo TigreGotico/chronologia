@@ -21,6 +21,17 @@ MOST = 100
 LEAST = 0.01
 
 
+#: a solution, and whether its time has passed
+Dated = Tuple[Solution, bool]
+
+
+def best(solutions: Iterator[Solution], anchor: datetime,
+         spec: LangSpec) -> Optional[Solution]:
+    """The first solution of :func:`rank`."""
+    event, kept = _allowed(solutions, anchor, spec)
+    return min(kept, key=event.order)[0] if kept else None
+
+
 def rank(solutions: Iterator[Solution], anchor: datetime,
          spec: LangSpec) -> List[Tuple[Solution, float]]:
     """The solutions, the best first, each with its "moment" factor in (0, 1].
@@ -31,19 +42,26 @@ def rank(solutions: Iterator[Solution], anchor: datetime,
     When its period has passed, the list holds the days of the period, the nearest
     first.
     """
-    first = next(solutions, None)
-    if first is None:
+    event, kept = _allowed(solutions, anchor, spec)
+    if not kept:
         return []
-    # every solution of an event leaves the same days unused
-    event = _Event(first.used, anchor, spec)
-    kept = [solution for solution in event.nearest(chain([first], solutions))
-            if not _is_forbidden(solution)]
     kept.sort(key=event.order)
     ranked, limit = [], 1.0
-    for solution in kept:
-        limit = min(limit, event.moment(solution, kept))
-        ranked.append((solution, limit))
+    for dated in kept:
+        limit = min(limit, event.moment(dated, kept))
+        ranked.append((dated[0], limit))
     return ranked
+
+
+def _allowed(solutions: Iterator[Solution], anchor: datetime,
+             spec: LangSpec) -> Tuple[Optional[_Event], List[Dated]]:
+    first = next(solutions, None)
+    if first is None:
+        return None, []
+    # every solution of an event leaves the same days unused
+    event = _Event(first.used, anchor, spec)
+    return event, [dated for dated in event.nearest(chain([first], solutions))
+                   if not _is_forbidden(dated[0])]
 
 
 class _Event:
@@ -52,7 +70,7 @@ class _Event:
     def __init__(self, facts: Sequence[Fact], anchor: datetime, spec: LangSpec):
         days = [fact for fact in facts if fact.kind is Kind.DAY]
         self.now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
-        self.midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
+        self.midnight = AstroDate(anchor.year, anchor.month, anchor.day)
         #: the shortest one names the day: "tomorrow" in "this week tomorrow"
         spans = min((fact.days.spans for fact in days if fact.days.spans), default=(),
                     key=lambda spans: spans[0].end - spans[0].start)
@@ -69,19 +87,20 @@ class _Event:
         self.names_past = bool(spans) and all(
             _wall(span.end) <= self.now for span in spans)
 
-    def nearest(self, solutions: Iterable[Solution]) -> List[Solution]:
+    def nearest(self, solutions: Iterable[Solution]) -> List[Dated]:
         """The solutions up to the first one that repeats a time still ahead."""
         if self.fixed:
-            return list(solutions)
+            return [(solution, self.has_passed(solution)) for solution in solutions]
         near, ahead = [], set()
         for solution in islice(solutions, MOST):
-            if not self.has_passed(solution):
+            passed = self.has_passed(solution)
+            if not passed:
                 start = solution.span.start
                 if (start.hour, start.minute) in ahead:
                     break
                 ahead.add((start.hour, start.minute))
-            near.append(solution)
-        if self.in_period and any(solution.named > self.midnight for solution in near):
+            near.append((solution, passed))
+        if self.in_period and any(solution.named > self.midnight for solution, _ in near):
             # "friday this month at 9" said on a friday at 14:00 moves to the next one
             self.names_date = False
         return near
@@ -93,9 +112,9 @@ class _Event:
             return _wall(solution.span.start) < self.now
         return _wall(solution.span.end) <= self.now
 
-    def order(self, solution: Solution) -> tuple:
+    def order(self, dated: Dated) -> tuple:
         """The sort key of the rulings, the best solution lowest."""
-        passed = self.has_passed(solution)
+        solution, passed = dated
         clock = _clock(solution)
         start = solution.span.start
         other_half = clock is not None and start.hour != clock.times[0].hour
@@ -106,7 +125,7 @@ class _Event:
             # a named day keeps the hour as said (ruling 17), and so does "today"
             # when both halves have passed (ruling 26)
             other_half and (passed or self.names_day),
-            self._day_index(solution),
+            self._day_index(solution, passed),
             _wall(start))
 
     def _stays(self, solution: Solution) -> bool:
@@ -118,7 +137,7 @@ class _Event:
         return bool(self.fixed) or (
             self.names_date and solution.named == self.midnight)
 
-    def _day_index(self, solution: Solution) -> int:
+    def _day_index(self, solution: Solution, passed: bool) -> int:
         """The place of the named day among the days of one day word, or how far
         a repeating day of a period is from today."""
         if self.in_period:
@@ -127,20 +146,21 @@ class _Event:
             return 0
         named = solution.named
         if (_clock(solution) and named < self.midnight
-                and solution.span.start.hour != 0 and not self.has_passed(solution)):
+                and solution.span.start.hour != 0 and not passed):
             # "tonight at 2" is in the night that is running, and "tonight at 12"
             # is not (ruling 40)
             return -1
         return next((index for index, span in enumerate(self.fixed)
                      if _wall(span.start) <= named < _wall(span.end)), len(self.fixed))
 
-    def moment(self, solution: Solution, ranked: Sequence[Solution]) -> float:
-        """How well ``solution``, one of ``ranked``, fits the moment of speaking."""
+    def moment(self, dated: Dated, ranked: Sequence[Dated]) -> float:
+        """How well ``dated``, one of ``ranked``, fits the moment of speaking."""
+        solution, passed = dated
         if self.names_past:
             return 1.0
-        if self.has_passed(solution):
+        if passed:
             return ENDED
-        ahead = [other for other in ranked if not self.has_passed(other)]
+        ahead = [other for other, other_passed in ranked if not other_passed]
         if len(self.fixed) > 1:
             day = ahead[0].named
             if all(other.named == day for other in ahead):
@@ -181,4 +201,4 @@ def _clock(solution: Solution) -> Optional[Fact]:
 
 def _wall(moment: AstroDate) -> AstroDate:
     """The wall clock, which the anchor is compared with also for a zoned time."""
-    return moment.replace(tzinfo=None)
+    return moment if moment.tzinfo is None else moment.replace(tzinfo=None)
