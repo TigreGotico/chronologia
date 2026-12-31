@@ -15,7 +15,7 @@
   "locale": "es-CO",
   "benches": 12,
   "rows": 1040,
-  "correct_percent": 86.1
+  "correct_percent": 86.6
  },
  {
   "locale": "fr",
@@ -33,7 +33,7 @@
   "locale": "de",
   "benches": 16,
   "rows": 1771,
-  "correct_percent": 93.3
+  "correct_percent": 94.1
  },
  {
   "locale": "nl",
@@ -51,7 +51,7 @@
   "locale": "kab",
   "benches": 16,
   "rows": 1625,
-  "correct_percent": 74.8
+  "correct_percent": 76.4
  },
  {
   "locale": "hi",

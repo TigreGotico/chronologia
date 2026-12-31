@@ -22,6 +22,10 @@ def pm(h):
     return 12 if h == 12 else h + 12
 
 
+def evening(h):
+    return 0 if h == 12 else h + 12
+
+
 def am(h):
     return 0 if h == 12 else h
 
@@ -42,7 +46,7 @@ def next_at(hour, days=0):
 
 
 @pytest.mark.parametrize("h", sorted(HOURS))
-@pytest.mark.parametrize("part,shift", [("middeis", pm), ("jûns", pm),
+@pytest.mark.parametrize("part,shift", [("middeis", pm), ("jûns", evening),
                                         ("moarns", am), ("nachts", night)])
 def test_om_hour_oere_daypart(h, part, shift):
     assert start(f"om {HOURS[h]} oere {part}") == next_at(shift(h))

@@ -35,6 +35,8 @@ NO_DATE = [
     ("ro", "Vara mea Ioana a deschis o mică brutărie lângă gară."),
     ("ro", "Mai e timp."),
     ("sq", "Gjyshi im bën verë të kuqe shumë të shijshme."),
+    ("sq", "me muzikë popullore dhe verë të re"),
+    ("pt-PT", "Os vizinhos chegarão e verão a horta."),
     ("de", "Onkel August hat den alten Gartenzaun ganz allein repariert."),
     ("de", "Im Zirkus brachte der dumme August alle Kinder zum Lachen."),
     ("da", "Min nabo August har bygget et fuglehus af gamle brædder."),
@@ -92,9 +94,6 @@ def test_time_cue_keeps_the_date(lang, text, start):
     assert found.span.start.datetime() == start
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="ro '<season> anului <year>' drops the year, also for "
-                          "non-homograph seasons")
 @pytest.mark.parametrize("text", ["vara anului 2027", "primăvara anului 2027"])
 def test_season_of_the_year_keeps_the_year(text):
     found = extract_timespan(text, "ro", ANCHOR)

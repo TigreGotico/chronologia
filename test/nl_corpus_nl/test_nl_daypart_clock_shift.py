@@ -28,6 +28,10 @@ def _pm(h):
     return h + 12 if h < 12 else 12
 
 
+def _evening(h):
+    return h + 12 if h < 12 else 0
+
+
 def _am(h):
     return 0 if h == 12 else h
 
@@ -40,15 +44,16 @@ def _night(h):
 
 
 @pytest.mark.parametrize("h", sorted(_HOURS))
-@pytest.mark.parametrize("part,shift", [("avonds", _pm), ("middags", _pm),
+@pytest.mark.parametrize("part,shift", [("avonds", _evening), ("middags", _pm),
                                         ("ochtends", _am), ("nachts", _night)])
 def test_hour_times_daypart(h, part, shift):
     text = f"{_HOURS[h]} uur 's {part}"
     assert span(text).start == clk(shift(h), 0)
 
 
-def test_evening_noon_edge_stays_twelve():
-    assert span("twaalf uur 's avonds").start == clk(12, 0)
+def test_evening_twelve_is_midnight():
+    # noon is in no evening; the midnight that ends the anchor's day
+    assert span("twaalf uur 's avonds").start == clk(0, 0)
 
 
 def test_night_midnight_edge_wraps_to_zero():

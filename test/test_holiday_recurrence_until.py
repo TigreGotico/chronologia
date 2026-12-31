@@ -55,3 +55,21 @@ def test_the_until_day_itself_is_included():
     from chronologia.recurrence import HolidayRecurrence
     rec = HolidayRecurrence("easter", until=datetime(2028, 4, 16))
     assert [s.start.year for s in rec.occurrences(ANCHOR)] == [2027, 2028]
+
+
+@pytest.mark.parametrize("lang, text, rule, remainder", [
+    # "for å" gives a purpose, and "for jul" is "before christmas"
+    ("nb", "ringer meg hver søndag klokka åtte om morgenen for å høre",
+     "FREQ=WEEKLY;BYDAY=SU;BYHOUR=8", "ringer meg for å høre"),
+    ("nn", "ringjer meg kvar torsdag klokka åtte om morgonen for å høyre",
+     "FREQ=WEEKLY;BYDAY=TH;BYHOUR=8", "ringjer meg for å høyre"),
+    ("da", "ringer mig hver søndag klokken otte om morgenen for at høre",
+     "FREQ=WEEKLY;BYDAY=SU;BYHOUR=8", "ringer mig for at høre"),
+    ("sv", "ringer mig varje söndag klockan åtta för att höra",
+     "FREQ=WEEKLY;BYDAY=SU;BYHOUR=8", "ringer mig för att höra"),
+    ("nb", "hver mandag for jul",
+     "FREQ=WEEKLY;UNTIL=20171225T000000;BYDAY=MO", ""),
+])
+def test_a_purpose_ends_no_rule(lang, text, rule, remainder):
+    got = extract_recurrence(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert (str(got.recurrence), got.remainder) == (rule, remainder)

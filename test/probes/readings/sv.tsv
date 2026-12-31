@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Vi har ett möte klockan 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Vi har ett möte	
+I morgon öppnar museet klockan 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	öppnar museet	
+Jag ska till läkaren den 14.	none			wrong?
+Konserten är den 3 mars.	2018-03-03T00:00:00	2018-03-04T00:00:00	Konserten är	
+Han flyttade hit 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Han flyttade hit	
+Vi ses på fredag.	2017-06-30T00:00:00	2017-07-01T00:00:00	Vi ses	
+Butiken är öppen från måndag till fredag.	2017-07-03T00:00:00	2017-07-08T00:00:00	Butiken är öppen	
+Resan tar tre dagar.	none			
+Paketet kommer om 5 dagar.	2017-07-02T13:04:00	2017-07-03T13:04:00	Paketet kommer	
+Jag ringer dig i morgon kväll.	2017-06-28T18:00:00	2017-06-29T00:00:00	Jag ringer dig	
+Tandläkartiden bokade vi in till halv elva på förmiddagen i dag.	2017-06-27T10:30:00	2017-06-27T10:31:00	Tandläkartiden bokade vi in till	
+Vi ses vid fontänen kvart i sex i kväll, så ta med dig något att sitta på.	2017-06-27T17:45:00	2017-06-27T17:46:00	Vi ses vid fontänen så ta med dig något att sitta på	
+Skriv in i loggboken att larmet på lagret gick i dag vid halv fyra på morgonen.	2017-06-27T03:30:00	2017-06-27T03:31:00	Skriv in i loggboken att larmet på lagret gick vid	
+Skriv in i journalen att patienten fick sin smärtlindring idag kvart i tre på natten.	2017-06-27T02:45:00	2017-06-27T02:46:00	Skriv in i journalen att patienten fick sin smärtlindring	
+Vi ses på konserten i kväll, glöm inte biljetterna!	2017-06-27T18:00:00	2017-06-28T00:00:00	Vi ses på konserten i glöm inte biljetterna	
+Om regnet håller sig borta grillar vi hos grannarna i kväll.	2017-06-27T18:00:00	2017-06-28T00:00:00	Om regnet håller sig borta grillar vi hos grannarna i	
+Vi ses på krogen i kväll, så glöm inte att ta med dig paraplyet.	2017-06-27T18:00:00	2017-06-28T00:00:00	Vi ses på krogen i så glöm inte att ta med dig paraplyet	
+Kan du hämta paketet på posten klockan tre i eftermiddag?	2017-06-27T15:00:00	2017-06-27T15:01:00	Kan du hämta paketet på posten	
+Vi ses vid stora scenen klockan tio i kväll, så missa inte första låten!	2017-06-27T22:00:00	2017-06-27T22:01:00	Vi ses vid stora scenen så missa inte första låten	
+Vi tänkte grilla hos mormor på fredag om vädret håller sig.	2017-06-30T00:00:00	2017-07-01T00:00:00	Vi tänkte grilla hos mormor om vädret håller sig	
+Har du hunnit förbereda dig inför morgondagens möte med styrelsen?	2017-06-28T00:00:00	2017-06-29T00:00:00	Har du hunnit förbereda dig inför möte med styrelsen	
+Vi ses på måndag nästa vecka, då börjar äntligen renoveringen av köket.	2017-07-03T00:00:00	2017-07-04T00:00:00	Vi ses då börjar äntligen renoveringen av köket	
+Nu på lördag tänkte vi äntligen ta båten ut till skärgården, om vädret håller sig.	2017-07-01T00:00:00	2017-07-02T00:00:00	Nu tänkte vi äntligen ta båten ut till skärgården, om vädret håller sig	
+Nästa veckas måndag tänker jag äntligen ta itu med att rensa ut förrådet i källaren.	2017-07-03T00:00:00	2017-07-04T00:00:00	tänker jag äntligen ta itu med att rensa ut förrådet i källaren	
+Styrelsemötet pågår i eftermiddag från klockan två till tre, så stör helst inte.	2017-06-27T14:00:00	2017-06-27T15:01:00	Styrelsemötet pågår i så stör helst inte	
+Loppmarknaden på torget pågår i eftermiddag från klockan två till sex, så ta gärna med kontanter.	2017-06-27T14:00:00	2017-06-27T18:01:00	Loppmarknaden på torget pågår i så ta gärna med kontanter	
+Loppmarknaden på torget pågår i eftermiddag från klockan fyra till åtta, så ta gärna med kontanter.	2017-06-27T16:00:00	2017-06-27T20:01:00	Loppmarknaden på torget pågår i så ta gärna med kontanter	
+Teet behöver dra i fem minuter innan du häller upp det.	none			
+Bröllopsfesten i lördags pågick i hela sex timmar innan de sista gästerna gick hem.	none			wrong
+Det mjuka kokta ägget behöver bara puttra i fem minuter innan du lyfter upp det ur grytan.	none			
+Grannens hund skäller som ett urverk varje lördag klockan åtta på morgonen.	2017-07-01T08:00:00	2017-07-01T08:01:00	Grannens hund skäller som ett urverk varje	
+Varje lördag klockan nio på morgonen samlas grannarna för att städa gården tillsammans.	2017-07-01T09:00:00	2017-07-01T09:01:00	Varje samlas grannarna för att städa gården tillsammans	wrong?
+Vi ska grilla hos grannarna i morgon kväll om vädret håller.	2017-06-28T18:00:00	2017-06-29T00:00:00	Vi ska grilla hos grannarna om vädret håller	
+Vi ska grilla hos mina grannar i morgon kväll om vädret håller sig.	2017-06-28T18:00:00	2017-06-29T00:00:00	Vi ska grilla hos mina grannar om vädret håller sig	
+Om tre dagar flyttar min syster äntligen in i sin nya lägenhet vid havet.	2017-06-30T13:04:00	2017-07-01T13:04:00	flyttar min syster äntligen in i sin nya lägenhet vid havet	
+Klockan sex i kväll ska jag äntligen hämta ut cykeln från verkstaden.	2017-06-27T18:00:00	2017-06-27T18:01:00	ska jag äntligen hämta ut cykeln från verkstaden	
+Vi ska nog måla om staketet i morgon om det slutar regna.	2017-06-28T00:00:00	2017-06-29T00:00:00	Vi ska nog måla om staketet om det slutar regna	
+Vi har tänkt grilla i parken på torsdag om vädret håller i sig.	2017-06-29T00:00:00	2017-06-30T00:00:00	Vi har tänkt grilla i parken om vädret håller i sig	
+Glöm inte att vi ses på restaurangen om tre dagar klockan åtta på kvällen.	2017-06-30T20:00:00	2017-06-30T20:01:00	Glöm inte att vi ses på restaurangen	
+Vi ses om två dagar klockan två på eftermiddagen vid den gamla fontänen i parken.	2017-06-29T14:00:00	2017-06-29T14:01:00	Vi ses vid den gamla fontänen i parken	
+Vi har lovat att måla ägg med barnen hos mormor en dag före påskdagen.	2018-03-31T00:00:00	2018-04-01T00:00:00	Vi har lovat att måla ägg med barnen hos mormor	
+Tre dagar före juldagen ska mormor baka sina berömda lussekatter till hela släkten.	2017-12-22T00:00:00	2017-12-23T00:00:00	ska mormor baka sina berömda lussekatter till hela släkten	
+Kan du hämta två citroner från affären på vägen hem?	none			
+Vi plockade nio mogna äpplen från trädet bakom ladan innan regnet kom.	none			
+Hon köpte två krukväxter till balkongen och ställde dem i skuggan under markisen.	none			
+Mormor har redan plockat tio burkar hallon i trädgården och vägrar ändå att ta en paus.	none			
+Mormor har redan bakat tolv kanelbullar till kalaset, men hon påstår att det knappast räcker.	none			
+Mormor har redan plockat fem stora korgar med smultron borta vid ladan, så vi får nog sylt i hela vinter.	2017-12-01T00:00:00	2018-03-01T00:00:00	Mormor har redan plockat fem stora korgar med smultron borta vid ladan, så vi får nog sylt i hela	wrong?
+En kall morgon i november stod plötsligt en okänd katt och jamade utanför vår ytterdörr.	2017-11-01T05:00:00	2017-11-01T10:00:00	En kall stod plötsligt en okänd katt och jamade utanför vår ytterdörr	wrong?
+En kall morgon i november bestämde sig min mormor för att sälja huset och flytta närmare havet.	2017-11-01T05:00:00	2017-11-01T10:00:00	En kall bestämde sig min mormor för att sälja huset och flytta närmare havet	wrong?
+En kylig morgon i oktober bestämde sig min mormor för att sälja huset vid sjön och flytta in till stan.	2017-10-01T05:00:00	2017-10-01T10:00:00	En kylig bestämde sig min mormor för att sälja huset vid sjön och flytta in till stan	wrong?
+Har du sett vår nya kaffebryggare i personalrummet?	none			
+Vår granne har målat staketet knallgult utan att fråga någon.	none			
+Har du sett vår nya granne cykla omkring med en papegoja på axeln?	none			

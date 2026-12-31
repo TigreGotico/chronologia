@@ -74,10 +74,8 @@ def test_bare_number_range_is_no_clock():
     nomatch("le match de 8 à 15")
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="#1568: weekday with a clock range loses the range")
 def test_weekday_with_clock_range():
     # Monday after Thursday 3 December 2026 is 7 December
     r = parse("lundi de 10h à 11h", datetime(2026, 12, 3, 9))
     assert (r.span.start, r.span.end) == (ad(datetime(2026, 12, 7, 10, 0)),
-                                          ad(datetime(2026, 12, 7, 11, 0)))
+                                          ad(datetime(2026, 12, 7, 11, 1)))

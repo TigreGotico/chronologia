@@ -1,7 +1,12 @@
 {
  "source": [
+  "at date: Universitat de Barcelona, Llibre d'estil, criterion 2800, 'El dimecres 29 d'octubre de 2013 es va constituir el Tribunal', 'Proposta aprovada el dia 7 d'abril de 2003', and no article with a near weekday; criterion 1347, 'Al juny es va presentar l'informe', 'Les classes comencen a l'octubre'. AVL, Gramàtica normativa valenciana, 'Divendres anirem al cine', 'Vaig nàixer l'any 1962'. No source shows the month with a year. Between the date and the time: Unicode CLDR 47, dateTimeFormats-atTime, {1}, 'a' 'les' {0}.",
+  "at: Institut d'Estudis Catalans, Criteris lingüístics 5.1.2 (Papers: Languages/Iberian/Catalan/iec_criteria_5_1_2_notacions_horaries.txt), 'a les vint hores i cinc minuts', 'A un quart i mig de nou del vespre'; manual_estil_xii_quantificadors.txt, 'Hi vaig anar a les dues', 'Vine a tres quarts de tres'. The hour 1 has the article 'la' of 'Era la una del migdia', and 'a' does not contract with it.",
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for ca.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for ca, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for ca; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Institut d'Estudis Catalans, style guide: milió links to its noun through the preposition de). The numbers are numtag's.",
   "Clock phrases: Institut d'Estudis Catalans, Criteris lingüístics 5.1.2 'Les notacions horàries en els textos de l'IEC' (versió 1, 2015; Papers: Languages/Iberian/Catalan/iec_criteria_5_1_2_notacions_horaries.txt), taula 2 and section 4. The writer gives the 'sistema de quarts o sistema de campanar' ('els quarts es refereixen a l'hora següent', 'són dos quarts de nou del vespre') because the document says of it 'té un gran abast al Principat de Catalunya' and 'sempre s'ha ensenyat aquesta notació i és la que hem de continuar recomanant'. The standard of the document for the other territories (the 'notació general formal', 'són les vuit i cinc minuts') is left out except for the minutes before the first quarter. The quarter forms are those of the table for 20.15, 20.20, 20.30, 20.40, 20.45, 20.50 and 20.55: 'és un quart de nou del vespre', 'és un quart de nou del vespre i cinc minuts', 'són dos quarts de nou del vespre', 'són dos quarts de nou del vespre i deu minuts', 'són tres quarts de nou del vespre', 'són tres quarts de nou del vespre i cinc minuts', 'són tres quarts de nou del vespre i deu minuts'. The minutes 20, 40, 50 and 55 keep the minutes after the quarters, and the other minutes after 14 read as the digits style ('vuit hores i setze'). The minutes 1 to 14 name the hour: table 1, 'les 5.14 h són les cinc i catorze de la matinada', 'les 5.07 h i les 5.08 són, respectivament, les cinc i set i les cinc i vuit', and table 2, 'són les vuit i cinc minuts / són les vuit i cinc', 'són les vuit i deu'. The writer omits the word 'minuts' there, as the gold row ca-122 and the table 1 text do.",
-  "The article before a time ('són les', 'és la', 'a les') is not the writer's. The text of the document, section 5.3, adds 'a' or 'quan' to the time, and its footnote 5 says that 'l'article definit femení singular no s'apostrofa davant el mot una quan designa l'hora'. The preposition 'de' of a quarter is part of the phrase and takes the elided form before 'una' and 'onze': 'un quart d'una de la matinada', 'tres quarts d'onze de la nit' (table 1).",
+  "standalone: the clock time in a plain statement takes the article of the number that leads it, 'la' for 'una' and 'les' for every other hour. The table 2 of the same document gives 'són les vuit i cinc minuts', 'són les vint hores i cinc minuts', the text gives 'les zero hores i cinquanta-vuit minuts' and 'les dotze i cinquanta-vuit minuts de la nit', and example 11 gives 'Era la una del migdia'; footnote 5 says that 'l'article definit femení singular no s'apostrofa davant el mot una quan designa l'hora'. A reading led by a quarter takes no article: 'és un quart de nou del vespre', 'són dos quarts de nou del vespre', 'són tres quarts de nou del vespre' (table 2), 'a un quart i mig de nou del vespre' (example 14a). DIEC2, 'hora' (Papers: Languages/Iberian/Catalan/diec2_hora_0013325.json), gives 'Són les tres' and 'les zero hores'. No source prints the hour 1 with its noun: 'la una hora' follows the document, which says that the readings of the other hours 'es poden generar' in the same way. Without standalone, the article and the preposition ('són les', 'és la', 'a les') belong to the text around the time. The preposition 'de' of a quarter is part of the phrase and takes the elided form before 'una' and 'onze': 'un quart d'una de la matinada', 'tres quarts d'onze de la nit' (table 1).",
   "Day periods: table 1 of the same document gives matinada from 00.15 to 05.14, matí from 05.15 to 11.14, migdia from 11.15 to 14.14, tarda from 14.15 to 18.14, vespre from 18.15 to 22.14 and nit from 22.15 to 00.14, with 'de la matinada', 'del matí', 'del migdia', 'de la tarda', 'del vespre' and 'de la nit'. The period is that of the time said and not that of the hour named: 05.15 is 'un quart de sis del matí'. The words 'vesprada', 'horabaixa' and 'capvespre' for the afternoon are left out. The document does not say 'mitjanit' with an hour. The standard of the other territories (Valencian 'les vuit i mitja', 'menys quart'), 'mig quart', 'un quart i mig' and the gradations of the old API's variant 'quarts_full' are left out: the document names them as other varieties and does not give a rule for every minute.",
   "The 24-hour units style is the 'notació internacional' of the document: 'són les vint hores i cinc minuts', 'són les vint hores i quaranta-cinc minuts'. The digits style is the same without the word 'minuts'. The hour 12 on the 12-hour clock is 'dotze': 'les dotze de la nit', 'les dotze del migdia'.",
   "Date: day, month, year, joined by 'de', with 'd'' before a name that starts with a vowel (d'abril, d'agost, d'octubre). The day is a cardinal, and a cardinal that marks order is 'u' and not 'un': Consorci per a la Normalització Lingüística, 'Els numerals catalans' (Papers: Languages/Iberian/Catalan/cpnl_numerals_catalans.md), 'Quan fem servir els cardinals per indicar l’ordre, no prenen mai la forma femenina i diem u i no un', with the examples 'Va arribar el dia vint-i-u' and 'Comencen l’u de juny'. So the days 1, 21 and 31 are 'u', 'vint-i-u' and 'trenta-u' (day_words), and numtag gives the other days. The article before the date is the caller's. The month and weekday names (gener ... desembre; dilluns ... diumenge, lowercase) are those of Unicode CLDR ca.xml, read with Babel 2.19.0, without the 'de' and 'd'' that CLDR puts in front of the month. 'Primer de maig', the name of the holiday, is left out. The year is one cardinal ('dos mil vint-i-sis', 'mil nou-cents catorze') that ends in 'u' and not 'un' (year_final: 'dos mil u'): Institut d'Estudis Catalans, Manual d'estil, chapter XII (Papers: Languages/Iberian/Catalan/manual_estil_xii_quantificadors.txt), section 4.2.1.a lists 'Els dies i els anys en les datacions' as order numbers, and section 2.2.1.3 says of 'un' that 'quan emprem aquest numeral amb valor ordinal pren també aquesta forma', 'u'.",
@@ -43,8 +48,11 @@
   "form": " d'"
  },
  "and": "i",
+ "time_article": {"1": "la", "default": "les"},
  "hour_gender": "feminine",
  "count_gender": null,
+ "year_era": {"bc": "{year} abans de Crist"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "year_final": {"un": "u", "vint-i-un": "vint-i-u", "trenta-un": "trenta-u", "quaranta-un": "quaranta-u", "cinquanta-un": "cinquanta-u", "seixanta-un": "seixanta-u", "setanta-un": "setanta-u", "vuitanta-un": "vuitanta-u", "noranta-un": "noranta-u"},
  "zero_is_plural": true,
@@ -192,5 +200,28 @@
     "text": "{hours} i {n}"
    }
   ]
+ },
+ "at_form": {
+  "templates": {"una": "a la {}", "phrase": "a {}", "default": "a les {}"}
+ },
+ "at_date": {
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "el {weekday} {date}",
+   "day": "el dia {date}",
+   "day month": "el dia {date}",
+   "month": {"4": "a l'{date}", "8": "a l'{date}", "10": "a l'{date}", "default": "al {date}"},
+   "year": "l'any {date}"
+  }
+ },
+ "date_time": {"day": ", ", "day month": ", ", "weekday day month": ", "},
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dia", "other": "{0} dies", "many": "{0} de dies"},
+   "hour": {"gender": "feminine", "one": "{0} hora", "other": "{0} hores"},
+   "minute": {"gender": "masculine", "one": "{0} minut", "other": "{0} minuts"},
+   "second": {"gender": "masculine", "one": "{0} segon", "other": "{0} segons"}
+  },
+  "million_of": true
  }
 }

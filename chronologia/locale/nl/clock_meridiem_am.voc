@@ -10,3 +10,5 @@ morgens
 # "om drie uur vanochtend" is 03:00 today even after it has passed.
 vanochtend
 vanmorgen
+# "drie uur in de morgen" (Tatoeba 3837381)
+in de morgen

@@ -34,13 +34,13 @@ def date_of(astro):
     return None if astro is None else astro.datetime().date()
 
 
-@pytest.mark.parametrize("lang,text", rows(1306, [
+@pytest.mark.parametrize("lang,text", [
     ("es", "un día de marzo"),
     ("pt", "um dia de março"),
     ("de", "ein Tag im März"),
     ("nl", "een dag van maart"),
     ("ca", "un dia de març"),
-]))
+])
 def test_indefinite_article_names_no_day(lang, text):
     result = extract_timespan(text, lang, ANCHOR)
     if result is not None:
@@ -71,18 +71,19 @@ def test_range_end_is_first_occurrence_after_start(text, anchor, start, end):
 
 # (lang, text, freq, byday, bymonthday, byhour)
 HEADS = rows(1310, [
-    ("pt-PT", "lembra-me às dez de cada dia útil", "WEEKLY", WEEKDAYS, (), (10,)),
     ("pt-PT", "às dez de cada dia de trabalho", "WEEKLY", WEEKDAYS, (), (10,)),
+    ("pt-PT", "às dez de cada dia 15", "MONTHLY", (), (15,), (10,)),
+    ("es-ES", "cada día de trabajo a las 9", "WEEKLY", WEEKDAYS, (), (9,)),
+]) + [
+    ("pt-PT", "lembra-me às dez de cada dia útil", "WEEKLY", WEEKDAYS, (), (10,)),
     ("pt-PT", "todos os dias úteis às 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("pt-PT", "todos os dias de semana às 9", "WEEKLY", WEEKDAYS, (), (9,)),
-    ("pt-PT", "às dez de cada dia 15", "MONTHLY", (), (15,), (10,)),
     ("es-ES", "cada día laborable a las 9", "WEEKLY", WEEKDAYS, (), (9,)),
-    ("es-ES", "cada día de trabajo a las 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("gl-ES", "cada día de traballo ás 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("ca-ES", "cada dia laborable a les 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("it-IT", "ogni giorno lavorativo alle 9", "WEEKLY", WEEKDAYS, (), (9,)),
     ("en-US", "every working day at 9", "WEEKLY", WEEKDAYS, (), (9,)),
-])
+]
 
 
 @pytest.mark.parametrize("lang,text,freq,byday,bymonthday,byhour", HEADS)
@@ -137,16 +138,18 @@ def test_meridiem_after_abbreviated_hour_word(lang, text, start):
 
 # (lang, text, byhour, byminute)
 CLOCK_RANGES = rows(1315, [
-    ("pt", "todas as segundas das 9 às 17", (9,), ()),
-    ("gl", "cada luns das 9 ás 17", (9,), ()),
-    ("es", "cada lunes de 9 a 17 horas", (9,), ()),
     ("es", "todos los lunes a las 9 a 17", (9,), ()),
     ("en", "every monday at 9 to 5", (9,), ()),
     ("en", "every monday 9 to 5", (9,), ()),
 ])
 
 
-@pytest.mark.parametrize("lang,text,byhour,byminute", CLOCK_RANGES)
+@pytest.mark.parametrize("lang,text,byhour,byminute", [
+    ("es", "cada lunes de 9 a 17 horas", (9,), ()),
+    ("pt", "todas as segundas das 9 às 17", (9,), ()),
+    ("gl", "cada luns das 9 ás 17", (9,), ()),
+    *CLOCK_RANGES,
+])
 def test_clock_range_in_a_recurrence(lang, text, byhour, byminute):
     result = extract_recurrence(text, lang, ANCHOR)
     assert result is not None
@@ -161,14 +164,16 @@ def test_monday_from_1_to_5_december_never_occurs():
 
 # (lang, text, byhour, until date or None)
 UNTILS = rows(1316, [
-    ("en", "every monday at 9 until 5 pm", (9,), None),
     ("en", "every monday at 9 until 5", (9,), None),
     ("en", "every monday at 9 until the 5th", (9,), date(2026, 12, 5)),
     ("en", "every monday at 9 to december 5", (9,), date(2026, 12, 5)),
 ])
 
 
-@pytest.mark.parametrize("lang,text,byhour,until", UNTILS)
+@pytest.mark.parametrize("lang,text,byhour,until", [
+    ("en", "every monday at 9 until 5 pm", (9,), None),
+    *UNTILS,
+])
 def test_until_bound_in_a_recurrence(lang, text, byhour, until):
     result = extract_recurrence(text, lang, ANCHOR)
     assert result is not None
@@ -186,7 +191,6 @@ def test_de_until_end_of_june_is_next_june():
     assert (until.year, until.month) == (2027, 6)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1316")
 def test_until_bound_event_starts_on_monday():
     event = extract_event("every monday at 9 until 5 pm", "en", ANCHOR)
     assert event is not None
@@ -224,7 +228,6 @@ def test_weekday_range_before_a_clock(lang, text):
     assert (result.recurrence.byday, result.recurrence.byhour) == (WEEKDAYS, (9,))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1321")
 def test_de_month_after_a_clock_range_limits_the_rule():
     result = extract_recurrence("jeden Montag von 9 bis 17 Uhr im Dezember", "de", ANCHOR)
     assert result is not None
@@ -266,11 +269,11 @@ def test_de_repeat_count_is_no_minute():
     assert (rule.byhour, rule.byminute, rule.count) == ((9,), (), 10)
 
 
-@pytest.mark.parametrize("text", rows(1324, [
-    ("evening at 8 every day",),
-    ("every day evening at 8",),
-    ("every evening at 8",),
-]))
+@pytest.mark.parametrize("text", [
+    "evening at 8 every day",
+    "every day evening at 8",
+    "every evening at 8",
+])
 def test_daypart_before_the_clock_in_a_daily_rule(text):
     result = extract_recurrence(text, "en", ANCHOR)
     assert result is not None
@@ -278,7 +281,6 @@ def test_daypart_before_the_clock_in_a_daily_rule(text):
     assert result.remainder == ""
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1324")
 def test_daypart_before_the_clock_event_start():
     event = extract_event("evening at 8 every day", "en", ANCHOR)
     assert event is not None
@@ -307,12 +309,12 @@ def test_offset_before_a_daypart_and_clock(text, start):
     assert result.remainder == ""
 
 
-@pytest.mark.parametrize("text", rows(1326, [
-    ("at 9 the day before last",),
-    ("the day after next 3 pm",),
-    ("the day after tomorrow",),
-    ("the day before yesterday at 9",),
-]))
+@pytest.mark.parametrize("text", [
+    "at 9 the day before last",
+    "the day after next 3 pm",
+    "the day after tomorrow",
+    "the day before yesterday at 9",
+])
 def test_day_word_is_no_length(text):
     assert extract_duration(text, "en", anchor=ANCHOR) is None
 
@@ -359,10 +361,13 @@ def test_pt_clock_before_a_day_in_a_yearly_rule(text):
     assert span.remainder == ""
 
 
-@pytest.mark.parametrize("text,anchor,start,end", rows(1330, [
+@pytest.mark.parametrize("text,anchor,start,end", [
     ("from 1 february to 29 february", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
     ("from 28 january to 29 february", ANCHOR, datetime(2028, 1, 28), datetime(2028, 3, 1)),
     ("from 28 january to 29 february", datetime(2096, 3, 1, 9, 0), datetime(2104, 1, 28), datetime(2104, 3, 1)),
+] + rows(1330, [
+    ("february 1-29", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
+    ("february 1 to 29", ANCHOR, datetime(2028, 2, 1), datetime(2028, 3, 1)),
 ]))
 def test_yearless_range_ending_on_29_february(text, anchor, start, end):
     result = extract_timespan(text, "en", anchor)
@@ -370,12 +375,12 @@ def test_yearless_range_ending_on_29_february(text, anchor, start, end):
     assert (result.span.start.datetime(), result.span.end.datetime()) == (start, end)
 
 
-@pytest.mark.parametrize("text,seconds", rows(1331, [
+@pytest.mark.parametrize("text,seconds", [
     ("0030 minutes", 1800),
     ("for 0045 minutes", 2700),
     ("wait 0010 minutes", 600),
     ("in 0005 hours", 18000),
-]))
+])
 def test_leading_zero_number_before_minutes_is_a_length(text, seconds):
     result = extract_duration(text, "en", anchor=ANCHOR)
     assert result is not None
@@ -436,8 +441,8 @@ def test_half_without_a_clock_stays_no_clock(lang, text):
     assert extract_timespan(text, lang, A_2017) is None
 
 
-# 1336: ordinal year in ru and uk. (lang, text, year)
-ORDINAL_YEARS = rows(1336, [
+# ordinal year in ru and uk. (lang, text, year)
+ORDINAL_YEARS = [
     ("ru", "в две тысячи втором году", 2002),
     ("ru", "в две тысячи двадцать пятом году", 2025),
     ("ru", "в тысяча девятьсот девяносто пятом году", 1995),
@@ -447,7 +452,7 @@ ORDINAL_YEARS = rows(1336, [
     ("uk", "у дві тисячі двадцять п'ятому році", 2025),
     ("uk", "тисяча дев'ятсот дев'яносто четвертий рік", 1994),
     ("uk", "у тисяча дев'ятсот сорок п'ятому році", 1945),
-])
+]
 
 
 @pytest.mark.parametrize("lang,text,year", ORDINAL_YEARS)

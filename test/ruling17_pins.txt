@@ -111,9 +111,6 @@ test/nl_corpus_bg/test_bg_contracted_numerals.py::test_contracted_hour_reads_its
 test/nl_corpus_bg/test_bg_contracted_numerals.py::test_contracted_hour_takes_the_additive_half[\u0434\u0432\u0430\u043d\u0430\u0439\u0441\u0435\u0442 \u0438 \u043f\u043e\u043b\u043e\u0432\u0438\u043d\u0430-expect1]
 test/nl_corpus_bg/test_bg_contracted_numerals.py::test_contracted_hour_takes_the_additive_half[\u0435\u0434\u0438\u043d\u0430\u0439\u0441\u0435\u0442 \u0438 \u043f\u043e\u043b\u043e\u0432\u0438\u043d\u0430-expect0]
 test/nl_corpus_bg/test_nl_r168_clock_hour_word.py::test_digit_clock_consumes_hour_word[\u0432 9 \u0447\u0430\u0441\u0430]
-test/nl_corpus_ca/test_ca_daqui_offset_and_hores.py::test_hores_closes_the_hour[a les 7 hores-7]
-test/nl_corpus_ca/test_ca_daqui_offset_and_hores.py::test_hores_closes_the_hour[a les set hores-7]
-test/nl_corpus_ca/test_ca_daqui_offset_and_hores.py::test_hores_closes_the_hour[les 7 hores-7]
 test/nl_corpus_ca/test_nl_campanar_clock.py::test_both_systems_coexist_at_the_same_instant
 test/nl_corpus_ca/test_nl_campanar_clock.py::test_campanar_elision_onze[dos quarts d'onze-10-30]
 test/nl_corpus_ca/test_nl_campanar_clock.py::test_campanar_elision_onze[tres quarts d'onze-10-45]

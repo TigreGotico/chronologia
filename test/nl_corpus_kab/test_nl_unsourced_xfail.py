@@ -22,8 +22,6 @@ def _day(text):
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
 @pytest.mark.parametrize("text,day", [
-    ("Ad d-yas seld yiwen wass.", (2017, 6, 28)),      # in one day
-    ("Ad d-yas deffir yiwen wass.", (2017, 6, 28)),    # in one day
     ("Ass n lḥed yezrin.", (2017, 6, 25)),             # last Sunday
     ("Larbeɛ yezrin.", (2017, 6, 21)),                 # last Wednesday
 ])

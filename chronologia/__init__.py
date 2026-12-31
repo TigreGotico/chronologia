@@ -33,7 +33,7 @@ if TYPE_CHECKING:
                                     resolve_cycle_day, year_cycle_label,
                                     years_of)
     from chronologia.dayparts import (CLDR_VERSION, DAY_PARTS, DayPart,
-                                      UnknownDayPartError, daypart_span)
+                                      UnknownDayPartError, daypart_span, moment)
     from chronologia.edtf import (EdtfDate, EdtfParseError, format_edtf,
                                  parse_edtf)
     from chronologia.eras import (ERAS, ERA_ALIASES, HEAT_DEATH_YEAR, Era,
@@ -115,9 +115,11 @@ if TYPE_CHECKING:
                                             coverage, holidays_for, is_civil_holiday,
                                             load_calendar, load_translations,
                                             parse_name_cell)
-    from chronologia.extract import (Candidate, DateSpanResult, DurationResult,
+    from chronologia.extract import (Candidate, DateSpanResult, DurationMention,
+                                     DurationResult,
                                      RecurrenceResult, TimeMention, explain,
                                      extract_candidates, extract_duration,
+                                     extract_durations,
                                      extract_recurrence, extract_timespan,
                                      extract_timespans, Reason)
     from chronologia.extract.confidence import REASON_CONFIDENCE
@@ -145,7 +147,7 @@ _EXPORTS = {
     ),
     "chronologia.dayparts": (
         "CLDR_VERSION", "DAY_PARTS", "DayPart", "UnknownDayPartError",
-        "daypart_span",
+        "daypart_span", "moment",
     ),
     "chronologia.edtf": (
         "EdtfDate", "EdtfParseError", "format_edtf", "parse_edtf",
@@ -247,8 +249,9 @@ _EXPORTS = {
         "load_calendar", "load_translations", "parse_name_cell",
     ),
     "chronologia.extract": (
-        "Candidate", "DateSpanResult", "DurationResult", "RecurrenceResult",
-        "TimeMention", "explain", "extract_candidates", "extract_duration",
+        "Candidate", "DateSpanResult", "DurationMention", "DurationResult",
+        "RecurrenceResult",
+        "TimeMention", "explain", "extract_candidates", "extract_duration", "extract_durations",
         "extract_recurrence", "extract_timespan", "extract_timespans",
         "Reason",
     ),

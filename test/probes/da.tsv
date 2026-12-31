@@ -1,0 +1,4 @@
+text	anchor	expected	kind	source
+Jeg skal hente min søster i lufthavnen i morgen tidlig, så jeg må nok gå tidligt i seng i aften.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
+Jeg glemte helt at købe ind, så dagens aftensmad bliver nok bare rugbrød med ost.	2017-06-27T13:04:00+01:00	2017-06-27	must-read	gold:r10_still/day_word
+Dagens frokost i kantinen var overraskende god, så jeg tror, jeg tager en portion mere med hjem.	2017-06-27T13:04:00+01:00	2017-06-27	must-read	gold:r10_still/day_word

@@ -1,5 +1,9 @@
 {
  "source": [
+  "at date: Ciberdúvidas, answer 35627, 'Funciona/abre/fecha no sábado', and 8636, 'Fui ao banco no dia 9 de Outubro'; Senado Federal, Manual de Comunicação (https://www12.senado.leg.br/manualdecomunicacao/estilos/expressoes-de-tempo), 'na sexta-feira (17)', 'no dia 25', and in the manual 'em outubro', 'em janeiro de 2016', 'em 1823'. Ciberdúvidas, titles 16575 and 77: 'Próxima actualização do Ciberdúvidas, na segunda-feira, dia 5 de Dezembro', 'só na segunda-feira, dia 14'. Between the date and the time: the same manual, 'na segunda-feira, às seis da tarde'; Unicode CLDR 47, dateTimeFormats-atTime, {1} 'às' {0}, which has no comma. After «dia cinco de junho» the comma closes the apposition.",
+  "at: Ciberdúvidas answer 38623 (Papers: Languages/Portuguese/Orthography and Dictionaries/ciberduvidas-minutos-para-a-hora-a-um-quarto-para-38623.html), «à uma hora / às duas horas / ao meio-dia / à meia-noite»; answer 30136, «Cheguei a casa à meia-noite e vinte»; FLiP DID 1881, 'às zero horas' in Portugal and 'à zero hora' in Brazil.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for pt, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for pt; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Ciberdúvidas da Língua Portuguesa, 'O de em «um milhão de carros»'). The numbers are numtag's.",
   "standalone: the weekday takes a comma, as ovos_date_parser.nice_date writes it: 'quinta-feira, vinte e oito de março de dois mil e vinte e quatro'.",
   "Month and weekday names in lowercase: Acordo Ortográfico de 1990, Base XIX 1.º b), 'Nos nomes dos dias, meses, estações do ano: segunda-feira; outubro; primavera' (Papers: Languages/Portuguese/Orthography and Dictionaries/acordo-ortografico-1990-portal.md).",
   "Day 1 is the ordinal 'primeiro', every other day a cardinal: Ciberdúvidas answer 32700, citing Cunha & Cintra, Nova Gramática do Português Contemporâneo, p. 374, 'salvo na designação do primeiro dia, em que é de regra o uso do numeral ordinal'.",
@@ -11,7 +15,8 @@
   "These quotes are the ones in ovos-date-parser ovos_date_parser/dates_pt.py; this file gives the same readings.",
   "pt-BR: the rules above for day 1, months, weekdays, cardinal hours and years hold for Brazil too: Cunha & Cintra, Nova Gramática do Português Contemporâneo, 7.ª ed. (Lexikon, 2017), p. 388, 'Nas referências aos dias do mês, usam-se os CARDINAIS, salvo na designação do primeiro dia, em que é de regra o ORDINAL. Também na indicação dos anos e das horas empregam-se os CARDINAIS'. Number words such as 'dezesseis' come from numtag for pt-BR; p. 386, 'Em Portugal empregam-se normalmente dezasseis, dezassete e dezanove, variantes desusadas no Brasil'.",
   "pt-BR zero takes the singular, 'zero hora': FLiP Dúvidas Linguísticas DID 1881, 'No Brasil, tal uso é mais raro, sendo geralmente considerado agramatical e preterido em favor do singular (ex.: zero grau, zero ponto, à zero hora, etc.)'.",
-  "pt-BR half hour: Cunha & Cintra 2017, p. 385, 'Meio concorda em gênero com o designativo da quantidade de que é fração', which gives 'e meia' after an hour, and 'No Brasil, em lugar de meio-dia e meia (hora), diz-se normalmente meio-dia e meio'. The pt-BR phrase style has no source for the quarter hours, the minutes before the hour or 'em ponto', so these readings are not in the pt-BR block."
+  "pt-BR half hour: Cunha & Cintra 2017, p. 385, 'Meio concorda em gênero com o designativo da quantidade de que é fração', which gives 'e meia' after an hour, and 'No Brasil, em lugar de meio-dia e meia (hora), diz-se normalmente meio-dia e meio'. The pt-BR phrase style has no source for the quarter hours or the minutes before the hour, so these readings are not in the pt-BR block.",
+  "pt-BR whole hour in the phrase style: 'em ponto' after the hour. Dicionário Caldas Aulete digital, 'ponto' (Papers: Languages/Portuguese/Orthography and Dictionaries/aulete_ponto.html): 'Em ponto 1 Exatamente (ref. a hora): Chegou às dez horas em ponto.', and 'Era meia-noite em ponto'; M. Said Ali, Gramática Elementar da Língua Portuguêsa, 9.ª ed. (São Paulo: Melhoramentos, 1966), p. 125 (Papers: Languages/Portuguese/Brazil/said_ali1966_gramatica_elementar_9ed.pdf, PDF page 127): 'São quatro horas em ponto.'. The two quotes with a number have the noun 'horas' before 'em ponto'; the phrase style names no noun ('nove em ponto'), as the pt block does."
  ],
  "tags": ["pt", "pt-PT", "pt-BR"],
  "weekday_separator": ", ",
@@ -22,6 +27,7 @@
  "and": "e",
  "hour_gender": "feminine",
  "count_gender": "masculine",
+ "year_era": {"bc": "{year} antes de Cristo"},
  "year_gender": "masculine",
  "zero_is_plural": true,
  "hour_noun": true,
@@ -47,8 +53,37 @@
     "before": "menos",
     "before_minutes": [],
     "fractions": {"30": "e meia"},
-    "noon_fractions": {"30": "e meio"}
+    "noon_fractions": {"30": "e meio"},
+    "on_the_hour": "em ponto"
+   },
+   "at_form": {
+    "templates": {"uma": "à {}", "zero": "à {}", "meia-noite": "à {}", "meio-dia": "ao {}", "default": "às {}"}
    }
   }
+ },
+ "at_form": {
+  "templates": {"uma": "à {}", "meia-noite": "à {}", "meio-dia": "ao {}", "default": "às {}"}
+ },
+ "at_date": {
+  "templates": {
+   "weekday": {"5": "no {weekday}", "6": "no {weekday}", "default": "na {weekday}"},
+   "weekday day": {"5": "no {weekday}, dia {date}", "6": "no {weekday}, dia {date}", "default": "na {weekday}, dia {date}"},
+   "weekday day month": {"5": "no {weekday}, dia {date}", "6": "no {weekday}, dia {date}", "default": "na {weekday}, dia {date}"},
+   "day": "no dia {date}",
+   "day month": "no dia {date}",
+   "month": "em {date}",
+   "month year": "em {date}",
+   "year": "em {date}"
+  }
+ },
+ "date_time": {"weekday day": ", ", "weekday day month": ", "},
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} dia", "other": "{0} dias", "many": "{0} de dias"},
+   "hour": {"gender": "feminine", "one": "{0} hora", "other": "{0} horas"},
+   "minute": {"gender": "masculine", "one": "{0} minuto", "other": "{0} minutos"},
+   "second": {"gender": "masculine", "one": "{0} segundo", "other": "{0} segundos"}
+  },
+  "million_of": true
  }
 }

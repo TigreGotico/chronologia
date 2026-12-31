@@ -1,0 +1,55 @@
+text	start	end	remainder	note
+Megbeszélésünk van 9-kor.	2017-06-27T21:00:00	2017-06-27T21:01:00	Megbeszélésünk van	
+Holnap a múzeum 10-kor nyit.	2017-06-28T00:00:00	2017-06-29T00:00:00	a múzeum 10-kor nyit	wrong?
+14-én megyek orvoshoz.	none			wrong?
+A koncert március 3-án lesz.	2018-03-03T00:00:00	2018-03-04T00:00:00	A koncert lesz	
+1998-ban költözött ide.	1998-01-01T00:00:00	1999-01-01T00:00:00	ban költözött ide	
+Pénteken találkozunk.	2017-06-30T00:00:00	2017-07-01T00:00:00	találkozunk	
+A bolt hétfőtől péntekig van nyitva.	none			wrong?
+Az út három napig tart.	none			
+A csomag 5 nap múlva érkezik.	2017-07-02T13:04:00	2017-07-03T13:04:00	A csomag érkezik	
+Holnap este felhívlak.	2017-06-28T18:00:00	2017-06-28T21:00:00	felhívlak	
+A fogorvosi időpontomat ma délután fél ötre tettem át.	2017-06-27T16:30:00	2017-06-27T16:31:00	A fogorvosi időpontomat tettem át	
+A szomszédokkal ma este negyed nyolckor tartjuk a lakógyűlést a belső udvaron.	2017-06-27T19:15:00	2017-06-27T19:16:00	A szomszédokkal tartjuk a lakógyűlést a belső udvaron	
+Lefoglaltam nekünk egy asztalt a kedvenc olasz éttermünkben ma este fél nyolcra.	2017-06-27T19:30:00	2017-06-27T19:31:00	Lefoglaltam nekünk egy asztalt a kedvenc olasz éttermünkben	
+A raktári leltár kezdését utólag ma reggel háromnegyed hatra rögzítettem be a naplóba.	2017-06-27T05:45:00	2017-06-27T05:46:00	A raktári leltár kezdését utólag rögzítettem be a naplóba	
+Délután átnézem a szerződés tervezetét, és utána felhívlak.	2017-06-27T12:00:00	2017-06-27T18:00:00	átnézem a szerződés tervezetét, és utána felhívlak	
+Este átjön hozzánk a nővérem, és együtt főzünk valami finomat.	2017-06-27T18:00:00	2017-06-27T21:00:00	átjön hozzánk a nővérem, és együtt főzünk valami finomat	
+Ne felejtsd el, hogy a holnapi vacsorához még bort is kell vennünk!	2017-06-28T00:00:00	2017-06-29T00:00:00	Ne felejtsd el, hogy a vacsorához még bort is kell vennünk	
+Ma este kilenckor átjössz hozzánk vacsorázni?	2017-06-27T21:00:00	2017-06-27T21:01:00	átjössz hozzánk vacsorázni	
+A csapat edzését ma este tíz órára tettük át, mert a pálya addig foglalt.	2017-06-27T22:00:00	2017-06-27T22:01:00	A csapat edzését tettük át, mert a pálya addig foglalt	
+Vasárnap kirándulni megyünk a Pilisbe, ha nem esik az eső.	2017-07-02T00:00:00	2017-07-03T00:00:00	kirándulni megyünk a Pilisbe, ha nem esik az eső	
+Hétfőn végre elviszem a nagymamát a piacra, mert már hetek óta erre vár.	2017-07-03T00:00:00	2017-07-04T00:00:00	végre elviszem a nagymamát a piacra, mert már hetek óta erre vár	
+Ezen a pénteken végre elmegyünk a Balatonra, ha az idő is engedi.	2017-06-30T00:00:00	2017-07-01T00:00:00	Ezen a végre elmegyünk a Balatonra, ha az idő is engedi	
+Ezen a szombaton végre elmegyünk a Balatonra, ha nem lesz túl szeles az idő.	2017-07-01T00:00:00	2017-07-02T00:00:00	Ezen a végre elmegyünk a Balatonra, ha nem lesz túl szeles az idő	
+Jövő héten pénteken végre elmegyünk a nagymamához vidékre, már nagyon vár minket.	2017-07-07T00:00:00	2017-07-08T00:00:00	végre elmegyünk a nagymamához vidékre, már nagyon vár minket	
+A kerámiaműhely ma délután öttől hatig tart nyitva a kezdők számára.	2017-06-27T17:00:00	2017-06-27T17:01:00	A kerámiaműhely hatig tart nyitva a kezdők számára	wrong?
+A könyvtár olvasóterme ma délután kettőtől ötig zárva tart a felújítás miatt.	2017-06-27T14:00:00	2017-06-27T14:01:00	A könyvtár olvasóterme ötig zárva tart a felújítás miatt	wrong?
+A könyvtár olvasótermében ma délután kettőtől négyig tart a csendes felolvasás.	2017-06-27T14:00:00	2017-06-27T14:01:00	A könyvtár olvasótermében négyig tart a csendes felolvasás	wrong?
+A tojást elég két percig főzni, ha lágyan szereted a sárgáját.	none			
+A kenyértésztát hat percig kell alaposan dagasztani, hogy szép rugalmas legyen.	none			
+A kedvenc dalom élő változata majdnem kilenc percig tart, de egyetlen pillanatát sem unom.	none			
+Nagymamám minden hétfőn reggel hét órakor kimegy a piacra friss zöldségért.	2017-07-03T07:00:00	2017-07-03T07:01:00	Nagymamám minden kimegy a piacra friss zöldségért	
+Nagymamám minden vasárnap reggel hét órakor friss kalácsot süt az egész családnak.	2017-07-02T07:00:00	2017-07-02T07:01:00	Nagymamám minden friss kalácsot süt az egész családnak	
+Öt nap múlva végre megérkezik a régóta várt új kanapénk.	2017-07-02T13:04:00	2017-07-03T13:04:00	végre megérkezik a régóta várt új kanapénk	
+Két nap múlva végre megérkezik a régóta várt csomagom Budapestről.	2017-06-29T13:04:00	2017-06-30T13:04:00	végre megérkezik a régóta várt csomagom Budapestről	
+Három nap múlva végre megérkezik a régóta várt csomagom Németországból.	2017-06-30T13:04:00	2017-07-01T13:04:00	végre megérkezik a régóta várt csomagom Németországból	
+Kettőkor találkozunk a könyvtár előtt, úgyhogy ne késs el!	2017-06-27T14:00:00	2017-06-27T14:01:00	találkozunk a könyvtár előtt, úgyhogy ne késs el	
+A szomszédunk tegnap végre lenyírta a füvet a kertjében.	2017-06-26T00:00:00	2017-06-27T00:00:00	A szomszédunk végre lenyírta a füvet a kertjében	
+A nagymamám holnap délután süt nekünk egy finom meggyes pitét.	2017-06-28T12:00:00	2017-06-28T18:00:00	A nagymamám süt nekünk egy finom meggyes pitét	
+Két nap múlva délután háromkor találkozunk a könyvtár előtt, ne késs!	2017-06-29T15:00:00	2017-06-29T15:01:00	találkozunk a könyvtár előtt, ne késs	
+A kertész három nap múlva délután háromkor jön megmetszeni a rózsabokrokat.	2017-06-30T15:00:00	2017-06-30T15:01:00	A kertész jön megmetszeni a rózsabokrokat	
+Karácsony után két nappal végre elutazunk a nagymamához vidékre.	2017-12-25T00:00:00	2017-12-26T00:00:00	után két nappal végre elutazunk a nagymamához vidékre	wrong?
+Húsvét vasárnapja után három nappal végre elkezdjük felújítani a nagymama régi konyháját.	2018-04-01T00:00:00	2018-04-02T00:00:00	vasárnapja után három nappal végre elkezdjük felújítani a nagymama régi konyháját	wrong?
+A kertben négy almafát ültettünk el a szomszéd gyerekeivel együtt.	none			
+A kertben nyolc almafa áll, és idén mindegyik roskadozik a gyümölcstől.	none			
+A piacon öt érett paradicsomot választottam ki a vacsorához készülő salátába.	none			
+A piacon végül három érett dinnyét vettem, mert nem tudtam ellenállni az illatuknak.	none			
+A piacon végül három érett sárgadinnyét vettem, mert az árus olyan kedvesen kínálgatta őket.	none			
+A nagymamám tíz üveg baracklekvárt főzött be nekünk a nyáron, de a gyerekek már a felét megették.	2017-06-01T00:00:00	2017-09-01T00:00:00	A nagymamám tíz üveg baracklekvárt főzött be nekünk de a gyerekek már a felét megették	wrong?
+Egy ködös őszi reggelen a nagyapám szó nélkül kiült a kertbe, és megetette a verebeket.	none			
+Egy ködös téli reggelen a nagyapám csendben kiült a tornácra, és hosszan nézte a befagyott patakot.	none			
+Egy ködös téli reggelen a nagyapám csendben felöltözött, és szó nélkül elindult a folyó felé horgászni.	none			
+Nagyapám ősz szakállát gondosan fésülgeti a tükör előtt.	none			
+A könyvtárban egy ősz hajú úr segített megtalálni a régi térképeket.	2017-09-01T00:00:00	2017-12-01T00:00:00	A könyvtárban egy hajú úr segített megtalálni a régi térképeket	wrong?
+A könyvtárban egy ősz szakállú úr segített megtalálni a régi térképeket.	2017-09-01T00:00:00	2017-12-01T00:00:00	A könyvtárban egy szakállú úr segített megtalálni a régi térképeket	wrong?

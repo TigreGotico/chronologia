@@ -41,22 +41,20 @@ DURATIONS = (
         ("ar", "شهرين", A_2017, 61 * 86400, None),
         ("ar", "سنتين", A_2017, 730 * 86400, None),
     ])
-    + duration_rows(1210, [
+    + [
         ("da", "ni og fyrre sekunder", A_2017, 49, None),
-    ])
-    + [("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None)]
-    + duration_rows(1211, [
+        ("kab", "ɛecrin d yiwen n tesdidin", A_2017, 1260, None),
         ("kab", "tlatin tasint", A_2017, 30, None),
         ("sv", "starta en 9 minuters timer", A_2017, 540, "starta en timer"),
-    ])
-    + duration_rows(1231, [
+    ]
+    + [
         ("ms", "dua setengah jam lagi", A_2017, 9000, None),
         ("ms", "satu setengah jam lagi", A_2017, 5400, None),
         ("ms", "dua belas setengah hari lagi", A_2017, 1080000, None),
         ("id", "dua setengah jam lagi", A_2017, 9000, None),
         ("id", "satu setengah jam lagi", A_2017, 5400, None),
         ("id", "dua belas setengah hari lagi", A_2017, 1080000, None),
-    ])
+    ]
     + duration_rows(1236, [
         ("ar", "ثلاثون ثانية", A_2017, 30, None),
         ("ar", "ثلاثة أيام وخمس ساعات", A_2017, 277200, None),
@@ -100,10 +98,7 @@ SPANS = (
     ]
     + span_rows(1225, [
         ("ca", text, A_2026, datetime(2026, 3, 3), datetime(2026, 3, 6), "")
-        for text in (
-            "des del 3 fins al 5 de març",
-            "des del dia 3 fins al dia 5 de març",
-        )
+        for text in ("des del dia 3 fins al dia 5 de març",)
     ])
     + span_rows(1226, [
         ("fy", "fjouwer en tweintich oeren lyn", A_2026, datetime(2026, 1, 29, 10, 0), None, None),
@@ -112,12 +107,14 @@ SPANS = (
     + span_rows(1228, [
         ("fy", "om 8 te begjinnen", A_2026, datetime(2026, 1, 30, 20, 0), None, "te begjinnen"),
     ])
-    + span_rows(1229, [
+    + [
         ("es", "desde el día 3 hasta las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
-        ("es", "desde día 3 hasta las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
         ("es", "entre el día 3 y las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
         ("es", "desde el día 10 hasta las 8 de la noche", A_2026, datetime(2026, 2, 10), None, None),
         ("gl", "desde o día 10 ata as 8 da noite", A_2026, datetime(2026, 2, 10), None, None),
+    ]
+    + span_rows(1229, [
+        ("es", "desde día 3 hasta las 5 de la tarde", A_2026, datetime(2026, 2, 3), None, None),
         ("it", "tra il giorno 10 e le 8 di sera", A_2026, datetime(2026, 2, 10), None, None),
         ("ca", "entre el dia 10 i les 8 del vespre", A_2026, datetime(2026, 2, 10), None, None),
     ])

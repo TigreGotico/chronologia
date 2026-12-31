@@ -1,0 +1,12 @@
+text	anchor	expected	kind	source
+Lá em casa sempre tem peru no Natal, e ninguém reclama.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Sempre comemos peru no Natal.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Quando abrirem a cortina do teatro, as crianças verão um dragão de papel enorme pendurado sobre o palco.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Se subirem pela trilha da esquerda, os turistas verão uma cachoeira escondida entre as pedras cobertas de musgo.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Quando abrirem as cortinas do teatro, os convidados verão um cenário inteiramente pintado à mão pelos alunos da escola.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Os turistas que subirem a trilha da serra verão uma cachoeira escondida entre as pedras cobertas de musgo.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Os visitantes do museu verão uma coleção rara de mapas antigos do litoral baiano.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+A primavera que minha avó plantou junto ao muro cobriu o portão inteiro com flores roxas.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Amanhã de manhã a padaria da esquina vai finalmente reabrir depois da reforma, e eu quero ser o primeiro da fila pra provar o pão de queijo novo.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
+Minha avó finalmente volta do sítio agora nesta segunda-feira que vem, então já comecei a arrumar o quarto de hóspedes para recebê-la.	2017-06-27T13:04:00+01:00	2017-07-03	must-read	gold:r10_still/coming
+Sempre trabalhei muito, mas no Natal deste ano folgo.	2017-06-27T13:04:00+01:00	2017-12-25T00:00:00	must-stay	dev-snapshot:habit_probe_table

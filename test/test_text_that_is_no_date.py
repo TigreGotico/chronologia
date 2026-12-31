@@ -52,7 +52,8 @@ NO_DATE = [
         "a whole", "an entire", "a mere", "an extra")]
 
 
-FIXED_NO_DATE = {"mai vorbim", "vreau mai mult"}
+FIXED_NO_DATE = {"mai vorbim", "vreau mai mult",
+                 "یک ساعت و پنجاه و هفت و نیم دقیقه طول می کشد"}
 
 
 @pytest.mark.parametrize("lang,text,anchor", [
@@ -110,6 +111,8 @@ FIXED = {
     "remind me on friday at 9am about christmas",
     "remind me at 9am on friday about christmas",
     "musique de noël à 21 heures",
+    "de 5 à 8 personnes demain",
+    "il 3 alle 5", "il 20 alle 8",
 }
 
 

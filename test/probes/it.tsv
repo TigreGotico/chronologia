@@ -1,0 +1,14 @@
+text	anchor	expected	kind	source
+Mia nonna dice sempre che il profumo dei biscotti allo zenzero le riporta subito lo spirito natalizio, anche in piena estate.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Porta il cappotto anche in piena estate.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
+Stasera la trasmissione speciale sul jazz europeo andrà in onda alle 19:00 GMT, quindi preparate i popcorn e non fate tardi!	2017-06-27T13:04:00+01:00	2017-06-27T19:00+00:00	must-read	gold:clkc/probes
+Stasera la trasmissione speciale sul jazz europeo andrà in onda alle 21, quindi non fate tardi.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
+Ho prenotato il campo da tennis per oggi alle sei del pomeriggio, quindi ricordati di portare le racchette.	2017-06-27T13:04:00+01:00	2017-06-27T18:00	must-read	gold:r10_still/clock
+Per chi fa il cameriere d'estate, la giornata lavorativa sembra non finire mai.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Ho fissato l'appuntamento dal dentista per oggi alle quattro e mezza del pomeriggio, così dopo posso passare a prendere i bambini.	2017-06-27T13:04:00+01:00	2017-06-27T16:30	must-read	gold:r10_still/clock_form
+Ho prenotato un tavolo da Gino per stasera alle nove e mezza di sera, così ceniamo con calma dopo il lavoro.	2017-06-27T13:04:00+01:00	2017-06-27T21:30	must-read	gold:r10_still/clock_form
+Ho fissato l'appuntamento dal dentista per oggi alle tre e mezza del pomeriggio, così riesco a passare in ufficio prima.	2017-06-27T13:04:00+01:00	2017-06-27T15:30	must-read	gold:r10_still/clock_form
+Anche lui lo sa: in estate andiamo al mare.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
+Ci vediamo anche in estate.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
+Anche l'estate prossima andiamo al mare.	2017-06-27T13:04:00+01:00	2018-06-01T00:00	must-stay	dev-snapshot:probe_table
+Consegna entro un giorno lavorativo.	2017-06-27T13:04:00+01:00	none	must-stay	dev-snapshot:bizday_probe_results

@@ -61,6 +61,8 @@ print(won.match.construction)          # holiday_ref
 print(won.match.calendar)              # christmas <PT:Natal>
 ```
 
+In Portuguese, French and Romanian, an adjective after the name dates the holiday: "o Natal passado", "Noël dernier", "Crăciun trecut". The name must open its phrase. In French and Romanian the adjective must end the clause. So "postais de Natal passados" names no past Christmas.
+
 ### Beyond the Western core, world holidays
 
 The well-known set is **not** only the Christian/Western calendar. It also binds the major movable feasts of other traditions, each resolved through a date mechanism the library already models, never re-derived, never invented:

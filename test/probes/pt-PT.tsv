@@ -1,0 +1,47 @@
+text	anchor	expected	kind	source
+Lá em casa, o bacalhau com todos nunca falta na consoada, e a minha avó jura que o segredo está no azeite que traz da aldeia.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Lá em casa, o bacalhau com todos nunca pode faltar na consoada, por mais que os miúdos torçam o nariz.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Lá em casa nunca falta bacalhau no Natal.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Lá em casa, o peru nunca falta no Natal, e ninguém reclama.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Lá em casa, sempre houve bacalhau na consoada, e ninguém se queixa.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Em casa da avó, o bolo-rei sempre foi servido no Natal, mesmo nos anos de pouco dinheiro.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Na nossa família, nunca se discute na consoada, nem sequer sobre futebol.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+O meu pai sempre fez as filhoses na passagem de ano, e este costume nunca mudou.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Os miúdos nunca dormem na noite de Natal, por mais que a mãe insista.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Nunca trabalhamos no Natal, nem a loja abre.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Nunca passo no Natal sozinho.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:habit_probe_table
+Foi um dia útil longo.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Depois de um dia útil tão cansativo, só me apetece descansar.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Depois de um dia útil passado entre reuniões, a Marta quis descansar.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Depois de um dia útil cheio de problemas, adormeci cedo.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Quando o trabalho nos dá prazer, até um dia útil cheio de reuniões parece curto.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Depois de um dia útil difícil, saí do escritório.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+Depois de um dia útil inteiro ao telefone, estou rouco.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:bizday_probe_results
+A transmissão em direto do concerto de verão começa às 18h00 CET, por isso convém ligar a televisão uns minutos antes.	2017-06-27T13:04:00+01:00	2017-06-27T17:00+00:00	must-read	gold:clkc/probes
+O concerto de verão começa às 18h, por isso liguem a televisão.	2017-06-27T13:04:00+01:00	2017-06-27T17:00+00:00	must-read	gold:clkc/probes
+Hoje o concerto grande começa às 18h00 CET, por isso liguem a televisão.	2017-06-27T13:04:00+01:00	2017-06-27T17:00+00:00	must-read	gold:clkc/probes
+Depois de um dia útil passado entre reuniões e telefonemas, a Marta só queria chegar a casa e descansar.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Depois de um dia útil passado entre reuniões e telefonemas, a Marta só queria chegar a casa e descalçar os sapatos.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Depois de um dia útil tão cansativo, só me apetece chegar a casa e descansar no sofá.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Depois de um dia útil passado a resolver problemas dos clientes, o que mais me apetece é um banho quente e silêncio.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Quando o trabalho nos dá prazer, até um dia útil cheio de reuniões parece passar mais depressa.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/business_word_no_date
+Na varanda da avó, a primavera que ela plantou no vaso de barro já está cheia de flores amarelas.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Lá em casa, o bacalhau com todos nunca pode faltar na consoada, mesmo que metade da família torça o nariz às couves.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/holiday_word_no_date
+Lá em casa, o bacalhau com todos é sagrado no Natal, e ninguém se atreve a sugerir outra coisa.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/holiday_word_no_date
+Lá em casa, o bacalhau com todos é sagrado na consoada, e ninguém se atreve a mudar a receita da avó.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/holiday_word_no_date
+Rega bem os tomateiros ao fim da tarde, que a canícula de amanhã promete ser impiedosa para a horta.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/day_word_inflected
+Ele disse isso mesmo, e no verão vamos à praia.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
+Foi mesmo assim; no verão vamos viajar.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
+Sempre que chega o Natal, a casa enche-se de gente.	2017-06-27T13:04:00+01:00	2017-12-25T00:00:00	must-stay	dev-snapshot:habit_probe_table
+A reunião é sempre às 9h, e no Natal fecha.	2017-06-27T13:04:00+01:00	2017-12-25T09:00:00	must-stay	dev-snapshot:habit_probe_table
+Sempre fui bom aluno, mas o exame é na próxima segunda-feira.	2017-06-27T13:04:00+01:00	2017-07-03T00:00:00	must-stay	dev-snapshot:habit_probe_table
+Para o Natal quero sempre meias novas.	2017-06-27T13:04:00+01:00	2017-12-25T00:00:00	must-stay	dev-snapshot:habit_probe_table
+Sempre disse que no Natal de 2017 ficava em casa.	2017-06-27T13:04:00+01:00	2017-12-25T00:00:00	must-stay	dev-snapshot:habit_probe_table
+Sempre gostei do Dia de Natal.	2017-06-27T13:04:00+01:00	2017-12-25T00:00:00	must-stay	dev-snapshot:habit_probe_table
+No dia 24 de dezembro nunca trabalho.	2017-06-27T13:04:00+01:00	2017-12-24T00:00:00	must-stay	dev-snapshot:habit_probe_table
+Nunca mais passo o Natal sozinho.	2017-06-27T13:04:00+01:00	none	must-stay	dev-snapshot:habit_probe_table
+A entrega faz-se em 2 dias úteis.	2017-06-27T13:04:00+01:00	2017-06-29T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+Entrega em um dia útil	2017-06-27T13:04:00+01:00	2017-06-28T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+Responderemos em 1 dia útil.	2017-06-27T13:04:00+01:00	2017-06-28T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+O reembolso é feito ao fim de um dia útil.	2017-06-27T13:04:00+01:00	2017-06-28T00:00:00	must-stay	dev-snapshot:bizday_probe_results
+de segunda a sexta da próxima semana	2026-12-02T10:00:00	2026-12-07T00:00	must-stay	dev-snapshot:pw

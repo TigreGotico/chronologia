@@ -37,7 +37,7 @@ def test_writes(tag):
     assert writes(tag)
 
 
-@pytest.mark.parametrize("tag", ["ca-IT", "fi"])
+@pytest.mark.parametrize("tag", ["ca-IT", "ja"])
 def test_an_unlisted_region_reads_the_language(tag):
     # A region tag falls back to the language; a language with no data does not.
     assert writes(tag) is ("-" in tag)
@@ -126,6 +126,49 @@ def test_phrase(clock, expected):
 def test_phrase_with_period(clock, expected):
     assert spoken_time("ca", *clock, clock="12h", style="phrase",
                        period=True) == expected
+
+
+#: IEC, Criteris lingüístics 5.1.2 (the page prints the words after the verb).
+@pytest.mark.parametrize("clock,fields,expected", [
+    # table 2, "són les vint hores i cinc minuts"
+    ((20, 0), dict(style="units"), "les vint hores"),
+    ((20, 5), dict(style="units"), "les vint hores i cinc minuts"),
+    ((20, 45), dict(style="units"),
+     "les vint hores i quaranta-cinc minuts"),
+    # example 3c, "les zero hores i cinquanta-vuit minuts"
+    ((0, 58), dict(style="units"), "les zero hores i cinquanta-vuit minuts"),
+    # section 3, "les 5.14 h són les cinc i catorze de la matinada"
+    ((5, 14), dict(clock="12h", style="phrase", period=True),
+     "les cinc i catorze de la matinada"),
+    # table 1
+    ((11, 0), dict(clock="12h", style="phrase", period=True),
+     "les onze del matí"),
+    ((14, 0), dict(clock="12h", style="phrase", period=True),
+     "les dues del migdia"),
+    ((0, 0), dict(clock="12h", style="phrase", period=True),
+     "les dotze de la nit"),
+    # example 11, "Era la una del migdia"
+    ((13, 0), dict(clock="12h", style="phrase", period=True),
+     "la una del migdia"),
+    ((13, 0), dict(clock="12h", style="phrase"), "la una"),
+    # table 2: a quarter leads, "és un quart de nou del vespre"
+    ((20, 15), dict(clock="12h", style="phrase", period=True),
+     "un quart de nou del vespre"),
+    ((20, 30), dict(clock="12h", style="phrase", period=True),
+     "dos quarts de nou del vespre"),
+    ((20, 40), dict(clock="12h", style="phrase"),
+     "dos quarts de nou i deu minuts"),
+    ((20, 45), dict(clock="12h", style="phrase", period=True),
+     "tres quarts de nou del vespre"),
+    ((12, 45), dict(clock="12h", style="phrase"), "tres quarts d'una"),
+    # the digits style, by the rule of the same table
+    ((20, 5), {}, "les vint hores i cinc"),
+    ((21, 0), {}, "les vint-i-una hores"),
+    ((1, 0), {}, "la una hora"),
+    ((20, 16), dict(clock="12h", style="phrase"), "les vuit hores i setze"),
+])
+def test_standalone(clock, fields, expected):
+    assert spoken_time("ca", *clock, standalone=True, **fields) == expected
 
 
 @pytest.mark.parametrize("call", [

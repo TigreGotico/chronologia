@@ -68,3 +68,9 @@ def test_the_hour_symbol_after_for_is_a_length(text, remainder):
     found = extract_duration(text, "en")
     assert found is not None, f"no reading for {text!r}"
     assert (found.duration.total_seconds(), found.remainder) == (36000, remainder)
+
+
+def test_a_clock_quarter_before_today_is_no_length():
+    """Arabic "a quarter to three today": "الربع" is the quarter of the clock,
+    and "اليوم" is today, not the unit of "a quarter of the day"."""
+    assert extract_duration("الساعة الثالثة إلا الربع اليوم", "ar") is None

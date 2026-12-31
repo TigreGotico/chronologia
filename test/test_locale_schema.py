@@ -24,7 +24,8 @@ from ovos_spec_tools import LocaleResources, expand, read_resource_file
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.schema import (KNOWN_GROUPS, SLOT_ALPHABET,
                                         LocaleSchemaError, validate,
-                                        validate_config, validate_reachability)
+                                        validate_config, validate_reachability,
+                                        validate_spoken)
 
 LOCALES = sorted(os.path.basename(os.path.dirname(f))
                  for f in glob.glob(os.path.join(LOCALE_DIR, "*", "lang.json")))
@@ -102,6 +103,48 @@ def test_number_fold_row_takes_a_source():
 def test_number_fold_with_hook_is_flagged():
     cfg = {"number_fold": {}, "hook": "a.b:c"}
     assert any("replaces 'hook'" in e for e in validate_config(cfg, "xx"))
+
+
+def test_unknown_spoken_keys_are_flagged():
+    rules = {
+        "phrase": {"tabel": [], "table": [{"at": [0], "text": "{hour}"},
+                                          {"at": [30], "text": "pol {next}",
+                                           "endings": [["ť", "tej"]]}]},
+        "digits": {"table": [{"zero": "nula", "text": "{hour}"}]},
+        "regions": {"xx-YY": {"phrase": {"endings": []}}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown phrase key 'tabel'",
+        "[xx] phrase.table entry 1 has unknown key 'endings'",
+        "[xx] digits.table entry 0 has unknown key 'zero'",
+        "[xx-YY] unknown phrase key 'endings'"]
+
+
+def test_unknown_keys_of_the_at_form_are_flagged():
+    phrase = {"table": [{"at": [0], "text": "{hour}"}]}
+    rules = {
+        "phrase": phrase,
+        "at_form": {"templates": {"noon": "at {}"}, "refuse_minute": [1],
+                    "entries": {"{hour}": {"case": "locative"},
+                                "half {next}": {"text": None}},
+                    "digits": {"table": [{"at": [0], "txt": "{hour}"}]}},
+        "regions": {"xx-YY": {"at_form": {"template": {"default": "at {}"}}},
+                    "xx-ZZ": {"at_form": {"templates": {"default": "at {}"},
+                                          "entries": {"{hour}": {}}}}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown at_form key 'refuse_minute'",
+        "[xx] at_form.templates has no 'default'",
+        "[xx] at_form entry '{hour}' has unknown key 'case'",
+        "[xx] at_form entry 'half {next}' is not in phrase.table",
+        "[xx] at_form.digits.table entry 0 has unknown key 'txt'",
+        "[xx-YY] unknown at_form key 'template'",
+        "[xx-YY] at_form.templates has no 'default'"]
+
+
+@pytest.mark.parametrize("path", sorted(Path(LOCALE_DIR).glob("*/spoken.json")),
+                         ids=lambda path: path.parent.name)
+def test_every_spoken_file_has_known_keys(path):
+    rules = json.loads(path.read_text(encoding="utf-8"))
+    assert validate_spoken(rules, path.parent.name) == []
 
 
 def test_unknown_construction_group_is_flagged():
@@ -278,3 +321,46 @@ def test_deduped_era_year_ref_surface_retained():
                 (Path(LOCALE_DIR) / "fr" / "era_year_ref.voc")
                 .read_text(encoding="utf-8").splitlines() if ln.strip()}
     assert "l'an" in surfaces
+
+
+def test_a_misspelt_digits_key_is_flagged():
+    rules = {"digits": {"minute_zeros": "nula"},
+             "at_form": {"templates": {"default": "v {}"},
+                         "digits": {"refuse_hour": [0, 21]}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown digits key 'minute_zeros'",
+        "[xx] unknown at_form.digits key 'refuse_hour'"]
+
+
+def test_unknown_names_of_the_date_forms_are_flagged():
+    rules = {"at_date": {"template": {}, "templates": {
+                 "day month": "il {date}", "month day": "il {date}",
+                 "day": {"8": "l'{date}"}}},
+             "date_time": {"day word": " ", "weekday": ", ", "date": ", "}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] unknown at_date key 'template'",
+        "[xx] at_date.templates has unknown shape 'month day'",
+        "[xx] at_date.templates 'day' has no 'default'",
+        "[xx] date_time has unknown shape 'date'"]
+
+
+def test_wrong_values_of_the_date_forms_are_flagged():
+    rules = {
+        "phrase": {"table": [{"text": "{hour}", "hour_texts": {"1": None}}]},
+        "at_form": {"templates": {"default": "at {}"},
+                    "entries": {"{hour}": {"hour_texts": {"12": None}}}},
+        "at_date": {"weekdays": ["on Monday"], "months": ["May"], "templates": {
+            "day": "on {dat}", "weekday month": "in {date}",
+            "weekday": {"5": "no {weekday}", "sat": "no {day}",
+                        "default": "na {weekday}"}}},
+        "regions": {"xx-YY": {"at_date": {"case": "genitive"}}}}
+    assert validate_spoken(rules, "xx") == [
+        "[xx] at_form entry '{hour}' hour_texts '12' is null",
+        "[xx] at_date.weekdays has 1 names, not 7",
+        "[xx] at_date.months has 1 names, not 12",
+        "[xx] at_date.templates 'day' has unknown field 'dat'",
+        "[xx] at_date.templates has unknown shape 'weekday month'",
+        "[xx] at_date.templates 'weekday' key 'sat' is not a number",
+        "[xx] at_date.templates 'weekday' has unknown field 'day'",
+        "[xx] phrase.table entry 0 hour_texts '1' is null",
+        "[xx-YY] at_date has no templates"]

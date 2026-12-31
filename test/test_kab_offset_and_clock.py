@@ -26,6 +26,9 @@ READ = [
      datetime(2017, 7, 2, 16, 0)),
     ("Tamsirt n uzawan ad tebdu deg seṭṭa wussan ɣef xemsa n tmeddit, ihi ur tettɛeṭṭileḍ ara.",
      datetime(2017, 7, 3, 17, 0)),
+    # "seld N wussan": native answer, marker_future.voc
+    ("Tirni n yilmeẓyen ad tebdu seld xemsa wussan ɣef seṭṭa n tmeddit deg uxxam n yidles.",
+     datetime(2017, 7, 2, 18, 0)),
 ]
 
 
@@ -45,15 +48,9 @@ DECLINED = [
     # "ɣer" as the clock "at": Dallet p. 620 gives only «vers»
     ("Ad nemlil deg tlata wussan ɣer sebɛa n tmeddit, ur ttɛeṭṭil ara.",
      datetime(2017, 6, 30, 19, 0)),
-    # "seld N wussan": Dallet prints "seld" only in «seld azekka»
-    ("Tirni n yilmeẓyen ad tebdu seld xemsa wussan ɣef seṭṭa n tmeddit deg uxxam n yidles.",
-     datetime(2017, 7, 2, 18, 0)),
     # "seg N wussan" as "in N days"
     ("Tamlilt n twacult ad tili seg sin wussan ɣef sebɛa n tmeddit, ihi heggit iman-nwen.",
      datetime(2017, 6, 29, 19, 0)),
-    # "deffir": Dallet p. 132 gives it as spatial only
-    ("Ad nemlil ar teflut n tsednan deffir ṛebɛa wussan ɣef xemsa n tmeddit.",
-     datetime(2017, 7, 1, 17, 0)),
     # "telt" as a lone "three" before a noun
     ("Imeddukal-nneɣ ad d-mlilen deg telt wussan ɣef ɛecṛa n yiḍ zdat lǧameɛ n taddart.",
      datetime(2017, 6, 30, 22, 0)),
@@ -71,6 +68,15 @@ def test_one_part_unread_reads_later(text, when):
     found = extract_timespan(text, "kab", ANCHOR)
     assert found is not None, f"no reading for {text!r}"
     assert found.span.start.datetime() == when
+
+
+def test_deffir_before_a_count_is_no_offset():
+    # Dallet p. 132 gives "deffir" as spatial only, and the native answer
+    # (marker_future.voc) refuses it: "Bare deffir N wussan shouldn't be added
+    # as a future offset".
+    assert extract_timespan(
+        "Ad nemlil ar teflut n tsednan deffir ṛebɛa wussan ɣef xemsa n tmeddit.",
+        "kab", ANCHOR) is None
 
 
 def test_offset_alone():

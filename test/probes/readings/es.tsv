@@ -1,0 +1,59 @@
+text	start	end	remainder	note
+ganaron el día 3 a 1	none			
+caminé todo el día 10	none			#1302
+Tenemos una reunión a las 9.	2017-06-27T21:00:00	2017-06-27T21:01:00	Tenemos una reunión	
+Mañana el museo abre a las 10.	2017-06-28T10:00:00	2017-06-28T10:01:00	el museo abre	
+Voy al médico el día 14.	2017-07-14T00:00:00	2017-07-15T00:00:00	Voy al médico	#1302
+El concierto es el 3 de marzo.	2018-03-03T00:00:00	2018-03-04T00:00:00	El concierto es	
+Se mudó aquí en 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Se mudó aquí	
+Nos vemos el viernes.	2017-06-30T00:00:00	2017-07-01T00:00:00	Nos vemos	
+La tienda abre de lunes a viernes.	2017-07-03T00:00:00	2017-07-08T00:00:00	La tienda abre	
+El viaje dura tres días.	none			
+El paquete llega dentro de 5 días.	2017-07-02T13:04:00	2017-07-03T13:04:00	El paquete llega	
+Te llamo mañana por la tarde.	2017-06-28T12:00:00	2017-06-28T20:00:00	Te llamo	wrong?
+Quedamos hoy a las seis y media de la tarde en la puerta del cine, ¿te parece bien?	2017-06-27T18:30:00	2017-06-27T18:31:00	Quedamos en la puerta del cine, ¿te parece bien	
+El fontanero quedó en venir hoy a las diez y media de la mañana, pero todavía no ha aparecido.	2017-06-27T10:30:00	2017-06-27T10:31:00	El fontanero quedó en venir pero todavía no ha aparecido	
+Quedamos hoy a las cuatro y media de la tarde en la puerta del museo, que luego se llena de gente.	2017-06-27T16:30:00	2017-06-27T16:31:00	Quedamos en la puerta del museo, que luego se llena de gente	
+Deja anotado que el riego del invernadero de hoy quedó programado para las cinco y cuarto de la mañana.	2017-06-27T05:15:00	2017-06-27T05:16:00	Deja anotado que el riego del invernadero de quedó programado para	
+Si no llueve, mañana llevaré a los niños a pescar al lago.	2017-06-28T00:00:00	2017-06-29T00:00:00	Si no llueve llevaré a los niños a pescar al lago	
+Mi hermana y yo vamos a preparar una paella para los vecinos esta tarde.	2017-06-27T12:00:00	2017-06-27T20:00:00	Mi hermana y yo vamos a preparar una paella para los vecinos	
+Me alegra muchísimo que la reunión de hoy haya terminado antes de lo previsto.	2017-06-27T00:00:00	2017-06-28T00:00:00	Me alegra muchísimo que la reunión de haya terminado antes de lo previsto	
+Hoy a las cuatro de la tarde pasaré a recoger las cortinas nuevas para el salón.	2017-06-27T16:00:00	2017-06-27T16:01:00	pasaré a recoger las cortinas nuevas para el salón	
+Esta tarde a las dos nos reunimos en la biblioteca para repasar el proyecto de botánica.	2017-06-27T14:00:00	2017-06-27T14:01:00	nos reunimos en la biblioteca para repasar el proyecto de botánica	
+El domingo vamos a ir a la playa con mis primos si no llueve.	2017-07-02T00:00:00	2017-07-03T00:00:00	vamos a ir a la playa con mis primos si no llueve	
+Este domingo pensamos llevar a los niños al lago para enseñarles a remar.	2017-07-02T00:00:00	2017-07-03T00:00:00	pensamos llevar a los niños al lago para enseñarles a remar	
+Este domingo que viene, sin falta, iremos a comer paella a casa de la abuela.	2017-07-02T00:00:00	2017-07-03T00:00:00	que viene, sin falta, iremos a comer paella a casa de la abuela	
+Este sábado que viene, sin falta, vamos a pintar juntos la cerca del jardín de la abuela.	2017-07-01T00:00:00	2017-07-02T00:00:00	que viene, sin falta, vamos a pintar juntos la cerca del jardín de la abuela	
+Mañana mismo, miércoles, pasaré por la biblioteca a devolver los libros que tengo pendientes.	2017-06-28T00:00:00	2017-06-29T00:00:00	mismo, miércoles, pasaré por la biblioteca a devolver los libros que tengo pendientes	
+La exposición de acuarelas del centro cultural estará abierta esta tarde de tres a seis.	2017-06-27T15:00:00	2017-06-27T18:01:00	La exposición de acuarelas del centro cultural estará abierta	
+La exposición de acuarelas en la biblioteca municipal estará abierta esta tarde de cuatro a seis.	2017-06-27T16:00:00	2017-06-27T18:01:00	La exposición de acuarelas en la biblioteca municipal estará abierta	
+La exposición de fotografía antigua en la biblioteca municipal estará abierta esta tarde de cinco a ocho.	2017-06-27T17:00:00	2017-06-27T20:01:00	La exposición de fotografía antigua en la biblioteca municipal estará abierta	
+La batería de este nuevo portátil dura doce horas sin necesidad de cargarla.	none			
+La canción que más le gusta a mi abuela dura nueve minutos, y nunca deja que nadie la interrumpa.	none			
+La canción de cuna que mi abuela me cantaba dura apenas dos minutos, pero todavía me acompaña cada noche.	none			
+Mi abuela riega las plantas del patio todos los sábados a las diez de la mañana.	2017-06-28T10:00:00	2017-06-28T10:01:00	Mi abuela riega las plantas del patio todos los sábados	wrong?
+La clase de cerámica del centro cultural se reúne todos los jueves a las diez de la mañana.	2017-06-29T10:00:00	2017-06-29T10:01:00	La clase de cerámica del centro cultural se reúne todos	wrong?
+Mañana por la tarde mi hermana vendrá a ayudarme a pintar la cocina.	2017-06-28T12:00:00	2017-06-28T20:00:00	mi hermana vendrá a ayudarme a pintar la cocina	
+Mis abuelos vendrán a cenar mañana por la noche y quiero preparar su sopa favorita.	2017-06-28T20:00:00	2017-06-29T00:00:00	Mis abuelos vendrán a cenar y quiero preparar su sopa favorita	
+Mis primos llegan mañana por la noche y ya estoy preparando la habitación de invitados.	2017-06-28T20:00:00	2017-06-29T00:00:00	Mis primos llegan y ya estoy preparando la habitación de invitados	
+Esta noche a las ocho cenamos en casa de mi abuela, así que no llegues tarde.	2017-06-27T20:00:00	2017-06-27T20:01:00	cenamos en casa de mi abuela, así que no llegues tarde	
+Mi hermana llega pasado mañana desde Sevilla con los niños.	2017-06-29T00:00:00	2017-06-30T00:00:00	Mi hermana llega desde Sevilla con los niños	
+Mi abuela preparó ayer una tarta de manzana que olía por todo el barrio.	2017-06-26T00:00:00	2017-06-27T00:00:00	Mi abuela preparó una tarta de manzana que olía por todo el barrio	
+Mi hermana llega en tres días y la recogeremos en la estación a las seis de la tarde.	2017-06-30T13:04:00	2017-07-01T13:04:00	Mi hermana llega y la recogeremos en la estación a las seis de la tarde	wrong?
+Mi hermana nos espera para merendar en su nueva casa dentro de cinco días a las dos de la tarde.	2017-07-02T14:00:00	2017-07-02T14:01:00	Mi hermana nos espera para merendar en su nueva casa	
+Tres días después de Navidad, mi abuela vendrá a visitarnos con su famoso turrón casero.	2017-12-28T00:00:00	2017-12-29T00:00:00	mi abuela vendrá a visitarnos con su famoso turrón casero	
+Un día antes de Navidad, mi abuela siempre prepara una montaña de buñuelos para toda la familia.	2017-12-24T00:00:00	2017-12-25T00:00:00	mi abuela siempre prepara una montaña de buñuelos para toda la familia	
+Mi abuela guardó diez botones de colores en una lata vieja de galletas.	none			
+Mi abuela guarda once botones dorados en una lata de galletas que nadie se atreve a abrir.	none			
+Mi abuela guardó doce botones de nácar en una lata de galletas que nadie se atrevía a tirar.	none			
+Mi abuela guarda siete tarros de mermelada casera en la despensa para regalarlos a los vecinos.	none			
+Mi abuela siempre guarda cuatro frascos de mermelada casera en la despensa por si llegan visitas.	none			
+Mi abuela siempre guarda cuatro tarros de mermelada casera en la despensa por si llegan visitas inesperadas.	none			
+Una mañana de niebla, mi abuelo salió a pescar al lago y volvió con más historias que peces.	none			
+Mi abuela siempre decía que una mañana de niebla, sin avisar a nadie, se marcharía a ver el mar por última vez.	none			
+Una mañana de otoño, mientras el café se enfriaba en la mesa, mi abuela decidió que ya era hora de aprender a nadar.	none			
+¡Miércoles, se me volvió a caer el café encima del teclado nuevo!	none			
+Julio le echó demasiada sal a la sopa de lentejas y nadie se atrevió a decírselo.	2017-07-01T00:00:00	2017-08-01T00:00:00	le echó demasiada sal a la sopa de lentejas y nadie se atrevió a decírselo	wrong?
+Mi vecino Domingo riega los geranios con agua de lluvia que recoge en un barril viejo.	2017-07-02T00:00:00	2017-07-03T00:00:00	Mi vecino riega los geranios con agua de lluvia que recoge en un barril viejo	
+dentro de 1 1/2 horas	2017-06-27T14:34:00	2017-06-27T15:34:00		
+hace 2 1/2 años	2014-12-27T13:04:00	2015-12-27T13:04:00		

@@ -65,8 +65,20 @@
         "CLOCK of? article? MERIDIEM ZONE?",
         "at? oclock? CLOCK of? article? MERIDIEM? ZONE?",
         "at? oclock? CLOCK sharp of? article? MERIDIEM? ZONE?",
-        "at article? HOUR CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
-        "article HOUR CLOCKDIR article? FRACTION of? article? MERIDIEM? ZONE?",
+        "at article? HOUR CLOCKDIR article? FRACTION ZONE?",
+        "at article? HOUR CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "article HOUR CLOCKDIR article? FRACTION ZONE?",
+        "article HOUR CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "at article? HOUR CLOCKDIR MINUTE ZONE?",
+        "at article? HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "article HOUR CLOCKDIR MINUTE ZONE?",
+        "article HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "HOUR CLOCKDIR article? FRACTION ZONE?",
+        "HOUR CLOCKDIR article? FRACTION of? article? MERIDIEM ZONE?",
+        "HOUR CLOCKDIR MINUTE ZONE?",
+        "HOUR CLOCKDIR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?",
         "oclock HOUR of? article? MERIDIEM? ZONE?",
         "at article? HOUR of? article? MERIDIEM? ZONE?",
         "at article? HOUR sharp of? article? MERIDIEM? ZONE?",
@@ -74,7 +86,14 @@
         "HOUR of? article? MERIDIEM ZONE?",
         "at? LANDMARK ZONE?",
         "FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
-        "MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?"
+        "MINUTE CLOCKTO HOUR MERIDIEM? ZONE?"
+      ],
+      "lead_orders": [
+        "at? at? HOUR MINUTE of? article? MERIDIEM ZONE?",
+        "at? at? HOUR MINZERO MINUTE of? article? MERIDIEM ZONE?"
+      ],
+      "alone_orders": [
+        "HOUR CLOCKDIR MINUTE ZONE?"
       ],
       "prefer_future": true
     },

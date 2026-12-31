@@ -24,6 +24,7 @@
   },
   "month_day_ref": {
    "orders": [
+    "at? WEEKDAYFULL ORD day_label",
     "WORDORD day_label REL_MARKER month_word",
     "WORDORD day_label"
    ],
@@ -44,6 +45,10 @@
     "CLOCK oclock MERIDIEM ZONE?",
     "at? CLOCK MERIDIEM? ZONE?",
     "at HOUR MERIDIEM? ZONE?",
+    "HOUR MERIDIEM ZONE?",
+    "na HOUR MERIDIEM ZONE?",
+    "hour_approx HOUR MERIDIEM ZONE?",
+    "na HOUR",
     "at HOUR oclock MERIDIEM? ZONE?",
     "HOUR oclock MERIDIEM? ZONE?",
     "at? FRACTION na HOUR MERIDIEM? ZONE?",
@@ -53,7 +58,8 @@
   },
   "era_bc": {
    "orders": [
-    "NUM bc"
+    "NUM bc",
+    "NUM year_word bc"
    ]
   },
   "era_ad": {

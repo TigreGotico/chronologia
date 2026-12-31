@@ -48,6 +48,11 @@ def _matches(expected, value):
 # Span rows that read right on dev: plain tests that keep the fix.
 FIXED_SPANS = {
     "دمای هوا صبح دوشنبه چند درجه می شود",
+    "این سرمای شدید هوا ادامه پیدا می کند",
+    "بیرون باد می وزد یا هوا آرام است",
+    "این فیلم طول می کشد",
+    "می خوام برم",
+    "می خواهم بدانم هوای فردا قرار است چطور باشد",
     "lembra-me todas as manhãs de tomar o medicamento às 8",
     "recuérdame cada mañana tomar mi medicina a las 8",
     "avisa'm de dilluns a divendres al matí cap a les 7",
@@ -74,9 +79,7 @@ def _case(fixed, issue, *row):
 # or None, anchor
 SPANS = [
 
-    (987, "ru", "поставь напоминание на восемь вечера", dt(2017, 6, 27, 20, 0), None, None, A),
     (987, "uk", "на сьому", dt(2017, 6, 27, 19, 0), None, None, A),
-    (987, "ru", "создай новый будильник на завтра на шесть", dt(2017, 6, 28, 6, 0), None, None, A),
     (989, "fa", "این سرمای شدید هوا ادامه پیدا می کند", None, None, None, A),
     (989, "fa", "بیرون باد می وزد یا هوا آرام است", None, None, None, A),
     (989, "fa", "این فیلم طول می کشد", None, None, None, A),
@@ -176,8 +179,6 @@ def test_span_rows(lang, text, start, end, remainder, anchor):
 
 # issue, lang, text, expected length or None, expected remainder or None
 DURATIONS = [
-
-    (992, "an", "tres segundos", timedelta(seconds=3), None),
     (1004, "es", "la semana pasada", None, None),
     (1004, "es", "la semana que viene", None, None),
     (1004, "gl", "a semana pasada", None, None),
@@ -187,8 +188,9 @@ DURATIONS = [
 
 @pytest.mark.parametrize(
     "lang,text,length,remainder",
-    [_case((), issue, lang, text, length, rem)
-     for issue, lang, text, length, rem in DURATIONS])
+    [("an", "tres segundos", timedelta(seconds=3), None)]
+    + [_case((), issue, lang, text, length, rem)
+       for issue, lang, text, length, rem in DURATIONS])
 def test_duration_rows(lang, text, length, remainder):
     found = extract_duration(text, lang, anchor=ANCHOR)
     if length is None:

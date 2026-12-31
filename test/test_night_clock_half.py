@@ -12,10 +12,6 @@ import pytest
 
 from chronologia import extract_timespan
 
-ISSUE = "https://github.com/TigreGotico/chronologia/issues/1079"
-
-
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
 @pytest.mark.parametrize("text", [
     "um 11:00 nachts", "um 11 Uhr nachts", "um elf Uhr nachts",
 ])

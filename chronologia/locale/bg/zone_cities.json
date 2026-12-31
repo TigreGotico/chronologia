@@ -1,0 +1,54 @@
+{
+ "source": "City adjectives in the neuter: rechnik.chitanka.info, entries лондонски, нюйоркски, лосанджелиски, чикагски, парижки, берлински, мадридски, римски, лисабонски, московски, дубайски, шанхайски, хонконгски, сингапурски, токийски (each \"прилагателно име, тип 78\"). Sydney and Toronto have no entry there, so they are left out. Pattern: the adjective with \"време\", with or without \"по\".",
+ "patterns": [
+  "{city} време",
+  "по {city} време"
+ ],
+ "cities": {
+  "Europe/London": [
+   "лондонско"
+  ],
+  "America/New_York": [
+   "нюйоркско"
+  ],
+  "America/Los_Angeles": [
+   "лосанджелиско"
+  ],
+  "America/Chicago": [
+   "чикагско"
+  ],
+  "Europe/Paris": [
+   "парижко"
+  ],
+  "Europe/Berlin": [
+   "берлинско"
+  ],
+  "Europe/Madrid": [
+   "мадридско"
+  ],
+  "Europe/Rome": [
+   "римско"
+  ],
+  "Europe/Lisbon": [
+   "лисабонско"
+  ],
+  "Europe/Moscow": [
+   "московско"
+  ],
+  "Asia/Dubai": [
+   "дубайско"
+  ],
+  "Asia/Shanghai": [
+   "шанхайско"
+  ],
+  "Asia/Hong_Kong": [
+   "хонконгско"
+  ],
+  "Asia/Singapore": [
+   "сингапурско"
+  ],
+  "Asia/Tokyo": [
+   "токийско"
+  ]
+ }
+}

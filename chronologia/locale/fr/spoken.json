@@ -1,5 +1,9 @@
 {
  "source": [
+  "at date: Académie française, Dictionnaire, 9th ed., 'lundi', 'J'ai rendez-vous avec lui lundi prochain'. OQLF, Banque de dépannage linguistique, 21242, 'vous inviter, le jeudi 11 janvier 2024, à 19 heures', 'aura lieu le 27 mai, à 10 heures', which also give the comma before the time; 24271, 'est mort en 1821'. TLFi, 'premier', 'Le 28, je donnai l'ordre'; 'mai', 'se marient en mai'; 'nuit', 'en avril 1941'.",
+  "at: TLFi, 'à' (Papers: Languages/Romance/French/tlfi_a.html), 'Se lever à six heures. Dîner à midi'; TLFi and Académie française, 'La réunion aura lieu à neuf heures', 'À minuit juste', 'à minuit et demi', 'à neuf heures moins deux'.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for fr, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for fr; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. A whole number of millions takes 'de' before the noun (Larousse, 'milliard', Construction: 'Le nom complément de million ou de milliard se construit toujours avec de'). The numbers are numtag's.",
   "The article before a date is not the writer's: the date is preceded by 'le' in letters and running text and has none in a programme: OQLF, Banque de dépannage linguistique (BDL), 'Écriture des dates et des heures dans les textes courants' (Papers: Languages/Romance/French/oqlf_bdl_21242_dates_heures_textes_courants.html), 'La date est précédée du déterminant défini le dans la correspondance et les textes suivis', 'Dans les programmes d’activités, on omet généralement le déterminant devant la date'. The writer gives the fields only, as the Italian, Spanish and Portuguese writers do.",
   "Date order day, month, year, with no word between the fields, the month in lowercase: BDL 'Écriture des dates et des heures dans les textes courants', 'le samedi 9 septembre 2023', 'Mercredi 1er janvier 2025'; Parrish and Chevant-Aksoy, Avant-Première 1.6 'Nombres et dates' (Papers: libretexts_avant_premiere_1_06_nombres_et_dates.html), 'l'ordre d'écriture des dates en français suit le modèle suivant - jour, mois, année'. The weekday comes first. The month names (janvier ... décembre) and the weekday names (lundi ... dimanche, lowercase) are those of Unicode CLDR fr.xml, read with Babel 2.18.0, and agree with the BDL examples.",
   "Day 1 is the ordinal 'premier' and every other day a cardinal: Parrish and Chevant-Aksoy 1.6, 'On utilise les nombres cardinaux pour les dates, à l'exception du premier jour du mois : c'est le premier ( un ) décembre'; TLFi 'premier' (Papers: tlfi_premier_adjectif.html), 'le premier janvier; le premier mai'. The form 'un' for the day 1 that the same page puts in brackets is not written. The cardinals 'vingt et un', 'trente et un' come from numtag.",
@@ -22,6 +26,7 @@
  "date_joiner": "",
  "hour_gender": "feminine",
  "count_gender": "feminine",
+ "year_era": {"bc": "{year} avant Jésus-Christ"},
  "year_gender": null,
  "year_final": {"cents": "cent", "quatre-vingts": "quatre-vingt"},
  "hour_names": {"0": "minuit", "12": "midi"},
@@ -43,5 +48,30 @@
    {"at": [35, 40, 50, 55], "n": [-1, 60], "text": "{next_hours} moins {n}"},
    {"n": [1, 0], "text": "{hours} {n}"}
   ]
+ },
+ "at_form": {
+  "templates": {"default": "à {}"}
+ },
+ "at_date": {
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "le {weekday} {date}",
+   "day": "le {date}",
+   "day month": "le {date}",
+   "month": "en {date}",
+   "month year": "en {date}",
+   "year": "en {date}"
+  }
+ },
+ "date_time": {"day": ", ", "day month": ", ", "weekday day month": ", "},
+ "duration": {
+  "units": {
+   "day": {"gender": "masculine", "one": "{0} jour", "other": "{0} jours", "many": "{0} de jours"},
+   "hour": {"gender": "feminine", "one": "{0} heure", "other": "{0} heures"},
+   "minute": {"gender": "feminine", "one": "{0} minute", "other": "{0} minutes"},
+   "second": {"gender": "feminine", "one": "{0} seconde", "other": "{0} secondes"}
+  },
+  "million_of": true,
+  "plural": [["one", {"in": [[0, 1]]}]]
  }
 }

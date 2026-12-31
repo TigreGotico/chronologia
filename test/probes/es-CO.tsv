@@ -1,0 +1,7 @@
+text	anchor	expected	kind	source
+¡Miércoles, se me regó el tinto encima del teclado del computador nuevo!	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
+Mañana temprano me toca llevar el carro al taller porque está sonando muy raro el motor.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
+Mi tía nos va a traer unos tamales recién hechos mañana temprano, así que no se le ocurra desayunar antes, mijo.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
+Mi mamá me pidió que la acompañara mañana por la mañana a la plaza de mercado a comprar las frutas para el almuerzo del domingo.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
+Parce, ¿usted sí va a ir al partido de mañana o le toca quedarse camellando?	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/day_word
+Parce, ¿usted sí va a ir al partido de fútbol de mañana o le toca quedarse camellando?	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/day_word

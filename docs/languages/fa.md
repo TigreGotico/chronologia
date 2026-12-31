@@ -101,8 +101,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A clock with minutes after a joining word reads only the hour. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `ساعت ۲۲ و ۴۵ دقیقه` gives 2017-06-27 22:00 to 2017-06-27 22:01 and `و ۴۵ دقیقه` left over. [#1345](https://github.com/TigreGotico/chronologia/issues/1345)
 
-- A verb prefix reads as a month name, or a weekday reads as another day. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `می خوام برم` gives 2018-05-01 00:00 to 2018-06-01 00:00 and `خوام برم` left over. [#989](https://github.com/TigreGotico/chronologia/issues/989)
-
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `هفته اول ژوئیه` gives 2017-01-02 00:00 to 2017-01-09 00:00 and `ژوئیه` left over. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 
 - The last weekday of a month gives the whole month, or the weekday alone. Example (reader `extract_timespan`, lang `fa`, anchor 2017-06-27 13:04): `آخرین دوشنبه مارس` gives 2018-03-01 00:00 to 2018-04-01 00:00 and `آخرین` left over. [#1005](https://github.com/TigreGotico/chronologia/issues/1005)

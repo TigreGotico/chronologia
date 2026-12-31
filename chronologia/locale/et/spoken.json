@@ -1,0 +1,53 @@
+{
+ "source": [
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for et.",
+  "Length of time: the unit nouns and their plural forms are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for et (Papers: Reference/Standards/cldr47_units_et.json); the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
+  "Date: Rehemaa, Arvukirjutus (EKI, 2020), pp. 32-33 (Papers: Languages/Uralic/Estonian/eki_rehemaa2020_arvukirjutus.pdf): 'Araabia numbriga kirjutatud daatumid on järgarvud', 'Eesti keeles kirjutatakse kuupäev ette ja kuunimetus järele, nt 5. detsember'; 'Teine võimalus on paigutada aastaarv põhiarvuna kuunimetuse järele', 'aastaks 2015 (loe: aastaks kaks tuhat viisteist)'. So the day is the nominative ordinal, the month the nominative and the year one cardinal. 'pidu toimub 12. juunil (loe: kaheteistkümnendal juunil)' puts the day and the month in the adessive: the data has no case forms of the months, so a case raises UnsupportedForm.",
+  "Month and weekday names: Unicode CLDR 47 ca-gregorian et.json (Papers: Reference/Calendars/cldr47_ca_gregorian/et.json), wide months 'jaanuar' ... 'detsember', weekdays 'esmaspäev' ... 'pühapäev'; the full pattern is 'EEEE, d. MMMM y'.",
+  "The digits style: EKI, Eesti keele seletav sõnaraamat, entry 'null' (Papers: Languages/Uralic/Estonian/eki_ekss_null.html), the clock sense: 'Kell seitse null null. Kakskümmend neli null null ehk null – null null (24.00 ehk 0.00). Kell null kolmkümmend ehk pool üks öösel.' So the hour and the minutes are two cardinals and the hour 0 is 'null'. Entry 'minut' (Papers: eki_ekss_minut.html): 'Kell on kaheksa ja kolm minutit'; the minutes 1 to 9 take this form, with the nominative 'üks minut' for the minute 1 (Rehemaa p. 39: '1 tund 20 minutit'). The form with 'null' before the digit, which ovos-date-parser writes ('kaheksa null kolm'), has no saved source. A whole hour is the bare number: '1994-12-24T19:00 (... kell seitse)', Eesti keele käsiraamat 2020, p. 130.",
+  "The phrase style: 'pool', 'veerand' and 'kolmveerand' name the next hour. ÕS 2018 (Papers: eki_os2018_veerand.html): 'Kell on veerand viis ( 4.15 )'; Rehemaa p. 40: 'kell on kolmveerand üks öösel ehk 00.45', 'loeng algab pool kaks pärast lõunat' for 13.30. The minutes 1 to 29 read 'N minutit' and the hour with 'läbi': EKSS 'minut', 'kolm minutit kaheksa läbi' for 'kaheksa ja kolm minutit', and EKSS 'läbi' (Papers: eki_ekss_läbi.html), 'Minu kell on kolm minutit kaheksa läbi'. The minutes 31 to 59 read as the digits style: the form of EKSS 'minut', 'kümne minuti pärast seitse', needs the genitive of the number, which numtag does not spell.",
+  "Day periods: Unicode CLDR supplemental dayPeriods, locale et (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml): morning1 05:00, afternoon1 12:00, evening1 18:00, night1 23:00 to 05:00; the words are the format wide day periods of ca-gregorian et.json ('hommikul', 'pärastlõunal', 'õhtul', 'öösel'). They follow the time: 'kolmveerand üks öösel'. A phrase that names the next hour takes the period of the clock time, as 'kolmveerand üks öösel' and 'pool üks öösel' do. Midnight and noon with a day period read 'kesköö' and 'keskpäev', the comments of the CLDR rules.",
+  "The word 'kell' before a time is the caller's ('Kell on veerand viis'). A standalone time takes it: 'Kell seitse null null' (EKSS), '3000 meetri tõkkejooks algab kell kaks' (Eesti keele käsiraamat 2020, p. 124). 'kesköö' and 'keskpäev' take none. The units style has no source and raises UnsupportedForm."
+ ],
+ "tags": ["et", "et-EE"],
+ "months": ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
+ "weekdays": ["esmaspäev", "teisipäev", "kolmapäev", "neljapäev", "reede", "laupäev", "pühapäev"],
+ "weekday_separator": ", ",
+ "day_ordinal": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+ "date_joiner": "",
+ "hour_gender": null,
+ "count_gender": null,
+ "year_era": {"bc": "{year} enne Kristust"},
+ "year_gender": null,
+ "digits": {
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [1], "n": [1, 0], "text": "{hour} ja {n} minut"},
+   {"from": 2, "to": 9, "n": [1, 0], "text": "{hour} ja {n} minutit"},
+   {"n": [1, 0], "text": "{hour} {n}"}
+  ]
+ },
+ "time_article": {"default": "kell", "kesköö": "", "keskpäev": ""},
+ "exact_periods": {"0": "kesköö", "12": "keskpäev"},
+ "day_periods": [[0, "öösel"], [5, "hommikul"], [12, "pärastlõunal"], [18, "õhtul"], [23, "öösel"]],
+ "phrase": {
+  "on_the_hour": "",
+  "table": [
+   {"at": [0], "text": "{hour}"},
+   {"at": [1], "n": [1, 0], "text": "{n} minut {hour} läbi"},
+   {"at": [15], "text": "veerand {next}"},
+   {"at": [30], "text": "pool {next}"},
+   {"at": [45], "text": "kolmveerand {next}"},
+   {"from": 2, "to": 29, "n": [1, 0], "text": "{n} minutit {hour} läbi"},
+   {"n": [1, 0], "text": "{hour} {n}"}
+  ]
+ },
+ "duration": {
+  "units": {
+   "day": {"one": "{0} ööpäev", "other": "{0} ööpäeva"},
+   "hour": {"one": "{0} tund", "other": "{0} tundi"},
+   "minute": {"one": "{0} minut", "other": "{0} minutit"},
+   "second": {"one": "{0} sekund", "other": "{0} sekundit"}
+  }
+ }
+}

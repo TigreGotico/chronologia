@@ -32,7 +32,9 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The date line** is `15 de chinero de 2020` (day, `de`, month, `de`, year) with an optional leading article. Day and month order is day-first.
 
-**Relative offsets.** The past marker is `fa`, preposed: `fa tres diyas`, `fa un anyo`. The future is `en` or `dentro`, also preposed: `en tres diyas`, `dentro de tres diyas`. Both take the count-one quantifiers `un`, `una` and `uno`, so `fa un anyo` reads without a digit.
+**Relative offsets.** The past marker is `fa`, preposed: `fa tres diyas`, `fa un anyo`. The future is `en` or `dentro`, also preposed: `en tres diyas`, `dentro de tres diyas`. `fa` can also follow its count (`un sieglo fa`), and `en` and `dentro` cannot, so `dos segundos en marzo` is no offset. All take the count-one quantifiers `un`, `una` and `uno`, so `fa un anyo` reads without a digit.
+
+**The second.** `segundo` is the unit of time and the ordinal. The singular is the unit only after one, and at the end of the phrase or before `fa`: `en un segundo` is one second ahead, and `un segundo puesto` (a second place) holds no length. `un segundo dimpués` stays unread for the same reason. The plural `segundos` always reads as the unit, so `fa 30 segundos` is 30 seconds back. It reads so also where it is the ordinal: `dos segundos premios` (two second prizes) gives a length of 2 seconds ([2034](https://github.com/TigreGotico/chronologia/issues/2034)).
 
 **The clock.** Minutes are added with `e` and subtracted with `menos`, the ordinary Ibero-Romance pattern: `as tres e meya` is 03:30, `as tres menos quarto` is 02:45. The half is `meya` or `meyo`, the quarter `quarto`. Noon is `meydia`, `meydiya` or `mediodía`, midnight is `meyanueyt` or `meyanuei`.
 
@@ -73,8 +75,6 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 These are wrong or lossy outputs, not refusals, and each is reproducible with `extract_timespan(text, "an", anchor=datetime(2017, 6, 27, 13, 4))`.
 
 A leading bare `a` is stranded whenever `a las` introduces a time. `a las tres e meya` gives the right 03:30 but leaves `a` in the remainder. So do `a las tres e quarto` and `a las 15:30`. The at-marker file lists `las` but not the two-word `a las`, so the preposition orphans. The value is correct. The span does not cover the phrase.
-
-`a las nueu de maitín` gives 09:00 and strands `maitín`. The morning file lists `maitin` unaccented, and the unaccented form parses cleanly, but Aragonese Wikipedia writes `maitín` far more often than `maitin`. The accented spelling is the common one and the locale does not accept it.
 
 `trimestre 3 2020` returns the whole of 2020 with `trimestre 3` stranded. This is the worst shape a result can take: a plausible span over the wrong unit, with the words that named the real unit thrown away.
 
@@ -125,7 +125,9 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A part of the day after a clock or a weekday stays in the remainder. Example (reader `extract_timespan`, lang `an`, anchor 2017-06-27 13:04): `a las 9 d'o maitín` gives 2017-06-27 21:00 to 2017-06-27 21:01 and `maitín` left over. [#1200](https://github.com/TigreGotico/chronologia/issues/1200)
+- The plural ordinal `segundos` before a noun reads as a length. Example (reader `extract_duration`, lang `an`, anchor 2017-06-27 13:04): `dos segundos premios` gives a length of 0.033333 min and `premios` left over. [#2034](https://github.com/TigreGotico/chronologia/issues/2034)
+
+- The seconds after a clock hour are dropped. Example (reader `extract_timespan`, lang `an`, anchor 2018-06-05 13:04): `a las 10 y 5 segundos` gives 2018-06-05 22:00 to 2018-06-05 22:01 and `y 5 segundos` left over. [#2039](https://github.com/TigreGotico/chronologia/issues/2039)
 
 - A day word or a counted offset gives no reading. Example (reader `extract_timespan`, lang `an`, anchor 2017-06-27 13:04): `pasau manyana` gives 2017-06-28 00:00 to 2017-06-29 00:00 and `pasau` left over. [#992](https://github.com/TigreGotico/chronologia/issues/992)
 

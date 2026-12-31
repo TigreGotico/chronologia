@@ -1,0 +1,58 @@
+text	start	end	remainder	note
+Nous avons une réunion à 9 heures.	2017-06-28T09:00:00	2017-06-28T09:01:00	Nous avons une réunion	
+Demain le musée ouvre à 10 heures.	2017-06-28T10:00:00	2017-06-28T10:01:00	le musée ouvre	
+Je vais chez le médecin le 14.	none			wrong?
+Le concert est le 3 mars.	2018-03-03T00:00:00	2018-03-04T00:00:00	Le concert est	
+Il a emménagé ici en 1998.	1998-01-01T00:00:00	1999-01-01T00:00:00	Il a emménagé ici	
+On se voit vendredi.	2017-06-30T00:00:00	2017-07-01T00:00:00	On se voit	
+La boutique est ouverte du lundi au vendredi.	2017-07-03T00:00:00	2017-07-08T00:00:00	La boutique est ouverte du	
+Le voyage dure trois jours.	none			
+Le colis arrive dans 5 jours.	2017-07-02T13:04:00	2017-07-03T13:04:00	Le colis arrive	
+Je t'appellerai demain soir.	2017-06-28T18:00:00	2017-06-29T00:00:00	Je t'appellerai	
+On se retrouve devant le cinéma à six heures et quart du soir, ça te va ?	2017-06-27T18:15:00	2017-06-27T18:16:00	On se retrouve devant le cinéma ça te va	
+Rendez-vous ce soir à dix heures et quart devant le cinéma du quartier, je m'occupe des billets.	2017-06-27T22:15:00	2017-06-27T22:16:00	Rendez-vous devant le cinéma du quartier, je m'occupe des billets	
+On se retrouve ce soir à huit heures et quart devant le cinéma pour voir le film dont tout le monde parle.	2017-06-27T20:15:00	2017-06-27T20:16:00	On se retrouve devant le cinéma pour voir le film dont tout le monde parle	
+Passe donc chez moi ce soir à neuf heures et demie, qu'on répète tranquillement nos répliques avant la générale.	2017-06-27T21:30:00	2017-06-27T21:31:00	Passe donc chez moi qu'on répète tranquillement nos répliques avant la générale	
+Ce soir, on dîne chez mes cousins près du canal.	2017-06-27T18:00:00	2017-06-28T00:00:00	on dîne chez mes cousins près du canal	
+La pluie d'hier a complètement détrempé le potager de ma voisine.	2017-06-26T00:00:00	2017-06-27T00:00:00	La pluie d a complètement détrempé le potager de ma voisine	
+Ce soir, on dîne chez mes parents pour fêter la nouvelle maison de ma sœur.	2017-06-27T18:00:00	2017-06-28T00:00:00	on dîne chez mes parents pour fêter la nouvelle maison de ma sœur	
+Rendez-vous devant le cinéma à dix heures ce soir, j'aurai les billets.	2017-06-27T22:00:00	2017-06-27T22:01:00	Rendez-vous devant le cinéma j'aurai les billets	
+Rejoins-moi devant le cinéma à sept heures ce soir, j'aurai déjà pris les billets.	2017-06-27T19:00:00	2017-06-27T19:01:00	Rejoins-moi devant le cinéma j'aurai déjà pris les billets	
+Mercredi, je compte enfin repeindre la cuisine avec ma sœur.	2017-06-28T00:00:00	2017-06-29T00:00:00	je compte enfin repeindre la cuisine avec ma sœur	
+Tu as goûté la soupe d'hier ? Elle est encore meilleure une fois réchauffée.	2017-06-26T00:00:00	2017-06-27T00:00:00	Tu as goûté la soupe d Elle est encore meilleure une fois réchauffée	
+Nous comptons partir à la montagne fin décembre pour profiter enfin de la neige en famille.	2017-12-21T16:00:00	2018-01-01T00:00:00	Nous comptons partir à la montagne pour profiter enfin de la neige en famille	
+Lundi de la semaine prochaine, je compte enfin repeindre la cuisine avec ma sœur.	2017-07-03T00:00:00	2017-07-04T00:00:00	je compte enfin repeindre la cuisine avec ma sœur	
+Dès demain mercredi, on file à la plage avec les enfants pour profiter enfin du beau temps !	2017-06-28T00:00:00	2017-06-29T00:00:00	Dès on file à la plage avec les enfants pour profiter enfin du beau temps	
+Dimanche dernier, nous avons profité du soleil pour pique-niquer au bord du lac avec mes cousins.	2017-06-25T00:00:00	2017-06-26T00:00:00	nous avons profité du soleil pour pique-niquer au bord du lac avec mes cousins	
+La réunion du comité se tiendra cet après-midi de une heure à cinq heures dans la grande salle.	2017-06-27T13:00:00	2017-06-27T17:01:00	La réunion du comité se tiendra dans la grande salle	
+La réunion du club de lecture se tient cet après-midi de une heure à deux heures dans la petite salle du fond.	2017-06-27T13:00:00	2017-06-27T14:01:00	La réunion du club de lecture se tient dans la petite salle du fond	
+Le festival de jazz du vieux port se tiendra du mercredi au samedi de la semaine prochaine, ces deux jours compris.	2017-07-05T00:00:00	2017-07-09T00:00:00	Le festival de jazz du vieux port se tiendra ces deux jours compris	
+Le concert de jazz dans le parc dure deux heures, alors pense à apporter une couverture.	none			
+Le trajet en train jusqu'à la côte dure quatre heures, alors pense à emporter un bon livre.	none			
+Le trajet en train jusqu'à la côte bretonne dure cinq heures, alors pense à emporter un bon livre.	none			
+Le marché aux fleurs de la place s'installe chaque samedi à neuf heures du matin.	2017-07-01T09:00:00	2017-07-01T09:01:00	Le marché aux fleurs de la place s'installe chaque	wrong?
+Le petit marché bio s'installe sur la place de l'église tous les mardis à dix heures du matin.	2017-06-28T10:00:00	2017-06-28T10:01:00	Le petit marché bio s'installe sur la place de l'église tous les mardis	wrong?
+Ma sœur arrive de Montréal dans cinq jours avec ses deux enfants.	2017-07-02T13:04:00	2017-07-03T13:04:00	Ma sœur arrive de Montréal avec ses deux enfants	
+Le plombier passera enfin demain après-midi pour réparer la fuite sous l'évier.	2017-06-28T12:00:00	2017-06-28T18:00:00	Le plombier passera enfin pour réparer la fuite sous l'évier	
+Le nouveau musée d'art contemporain ouvrira enfin ses portes au public dans deux jours.	2017-06-29T13:04:00	2017-06-30T13:04:00	Le nouveau musée d'art contemporain ouvrira enfin ses portes au public	
+Notre réunion avec les partenaires japonais aura lieu à midi, heure de Tokyo.	2017-06-28T12:00:00+09:00	2017-06-28T12:01:00+09:00	Notre réunion avec les partenaires japonais aura lieu	
+Nous irons mercredi au marché pour acheter des fraises.	2017-06-28T00:00:00	2017-06-29T00:00:00	Nous irons au marché pour acheter des fraises	
+Nous irons demain cueillir des framboises chez ma grand-mère.	2017-06-28T00:00:00	2017-06-29T00:00:00	Nous irons cueillir des framboises chez ma grand-mère	
+Nous livrerons les meubles dans deux jours à trois heures de l'après-midi.	2017-06-29T15:00:00	2017-06-29T15:01:00	Nous livrerons les meubles	
+Rejoins-moi devant le cinéma dans quatre jours à huit heures du soir, j'aurai les billets.	2017-07-01T20:00:00	2017-07-01T20:01:00	Rejoins-moi devant le cinéma j'aurai les billets	
+Trois jours après Noël, nous irons faire du ski en famille dans les Alpes.	2017-12-28T00:00:00	2017-12-29T00:00:00	nous irons faire du ski en famille dans les Alpes	
+Deux jours après Pâques, ma grand-mère compte enfin nous apprendre sa fameuse recette de brioche.	2018-04-03T00:00:00	2018-04-04T00:00:00	ma grand-mère compte enfin nous apprendre sa fameuse recette de brioche	
+Ma voisine m'a apporté dix tomates de son jardin, encore tièdes de soleil.	none			
+Ma grand-mère a sorti quatre pots de confiture de la cave pour le goûter des enfants.	none			
+Ma grand-mère a soigneusement rangé onze pots de confiture d'abricot sur l'étagère de la cave.	none			
+Ma grand-mère a cueilli onze tomates bien mûres dans son potager pour préparer une sauce maison.	none			
+Ma grand-mère a planté onze rosiers le long de la clôture, et chacun porte déjà des boutons prêts à éclore.	none			
+Ma grand-mère a encore rapporté neuf pots de confiture du marché, alors qu'il nous en reste déjà plein le placard.	none			
+Un matin d'hiver, ma grand-mère m'a appris à faire du pain sans jamais regarder la recette.	none			
+Un matin d'hiver, ma grand-mère m'a appris à pétrir le pain en chantant de vieilles chansons bretonnes.	none			
+Un matin d'hiver, ma grand-mère m'a appris à pétrir la pâte à pain en chantonnant une vieille chanson bretonne.	none			
+Franchement, ton cousin a été adorable avec les enfants du voisin.	none			
+Franchement, ce gâteau aux noix a été une vraie réussite auprès des voisins.	none			
+Ce vieux rosier a été taillé avec un soin remarquable par notre voisin jardinier.	none			
+dans 1 1/2 heure	2017-06-27T14:34:00	2017-06-27T15:34:00		
+il y a 2 1/2 ans	2014-12-27T13:04:00	2015-12-27T13:04:00		

@@ -47,7 +47,8 @@
   },
   "era_bc": {
    "orders": [
-    "NUM bc"
+    "NUM bc",
+    "NUM year_word bc"
    ]
   },
   "era_ad": {

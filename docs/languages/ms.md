@@ -129,11 +129,5 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> extract_timespan('pukul 2.30', "ms", anchor) is None
     True
 
-## Known limits
-
-Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
-
-- A count followed by `setengah` reads half of the count. Example (reader `extract_duration`, lang `ms`, anchor 2017-06-27 13:04): `dua setengah jam lagi` gives a length of 60 min and `lagi` left over. [#1231](https://github.com/TigreGotico/chronologia/issues/1231)
-
 ---
 [← Macedonian](mk.md) · [Home](../index.md) · [Maltese →](mt.md)

@@ -9,6 +9,8 @@ half the sentences a speaker writes.
 """
 import pytest
 
+from chronologia import extract_duration
+
 from ._corpus import ANCHOR, day, nomatch, parse, span, start, start_end
 
 
@@ -104,29 +106,55 @@ def test_a_run_that_cannot_be_one_number_reads_as_none(text):
     nomatch(text)
 
 
-@pytest.mark.parametrize("words", [
-    ("tano", "na", "tatu"),          # two units: neither is smaller
-    ("ishirini", "na", "thelathini"),  # two tens words
-    ("mia", "na", "elfu"),           # the scales run the wrong way round
-    ("na", "tano"),                  # the connector never opens a number
-    ("tano", "na"),                  # nor closes one
+@pytest.mark.parametrize("text,seconds,rest", [
+    ("dakika tano na tatu", 300, "na tatu"),
+    ("dakika ishirini na thelathini", 1200, "na thelathini"),
+    ("dakika mia na elfu", 6000, "na elfu"),
+    ("siku tatu na Jumatano", 3 * 86400, "na Jumatano"),
 ])
-def test_the_reader_refuses_a_run_that_is_not_one_number(words):
-    """The connector bridges only a genuine descent of components.
-
-    Without this gate "siku tatu na Jumatano" and every other sentence whose
-    na is the ordinary "and" would collapse into a single wrong numeral.
-    """
-    from chronologia.extract.numfold_bantu import read_run
-    assert read_run(words) is None
+def test_the_connector_joins_no_larger_component(text, seconds, rest):
+    """"na" is also "and": what follows it is part of the number only when it
+    is smaller than what stands before it."""
+    length, left = extract_duration(text, "sw")
+    assert (length.total_seconds(), left) == (seconds, rest)
 
 
-@pytest.mark.parametrize("words,value", [
-    (("kumi", "na", "moja"), 11),
-    (("ishirini", "na", "tano"), 25),
-    (("mia", "tatu", "ishirini", "na", "tano"), 325),
-    (("elfu", "mbili", "mia", "tatu", "ishirini", "na", "tano"), 2325),
+@pytest.mark.parametrize("phrase,value", [
+    ("kumi na moja", 11), ("ishirini na tano", 25),
+    ("mia tatu ishirini na tano", 325),
+    ("elfu mbili mia tatu ishirini na tano", 2325),
 ])
-def test_the_reader_composes_a_descending_run(words, value):
-    from chronologia.extract.numfold_bantu import read_run
-    assert read_run(words) == value
+def test_a_descending_run_is_one_number(phrase, value):
+    length, left = extract_duration(f"dakika {phrase}", "sw")
+    assert (length.total_seconds(), left) == (value * 60, "")
+
+
+# -- amounts ------------------------------------------------------------------
+# A number follows its unit, so an amount beside a date follows none.
+
+@pytest.mark.parametrize("text,date,rest", [
+    ("nililipa shilingi elfu tano jana", (2027, 5, 11), "nililipa shilingi elfu tano"),
+    ("nitalipa elfu kumi kesho", (2027, 5, 13), "nitalipa elfu kumi"),
+    ("laki moja jana", (2027, 5, 11), "laki moja"),
+    ("alikopa milioni tatu mwezi uliopita", (2027, 4, 1), "alikopa milioni tatu"),
+])
+def test_an_amount_stays_beside_the_date(text, date, rest):
+    s = start(text)
+    assert (s.year, s.month, s.day) == date
+    assert parse(text)[1] == rest
+
+
+@pytest.mark.parametrize("text,year", [
+    ("mwaka elfu moja mia tisa sitini na nne", 1964),
+    ("mwaka wa elfu mbili na ishirini na saba", 2027),
+])
+def test_a_number_after_the_year_word_is_a_year(text, year):
+    assert start(text).year == year
+
+
+def test_a_half_adds_to_the_count():
+    """ANCHOR is 13:04, so in two hours and a half it is 15:34."""
+    s = start("baada ya saa mbili na nusu")
+    assert (s.hour, s.minute) == (15, 34)
+    s = start("saa moja na nusu iliyopita")
+    assert (s.hour, s.minute) == (11, 34)

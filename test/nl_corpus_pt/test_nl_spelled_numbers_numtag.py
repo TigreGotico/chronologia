@@ -254,17 +254,15 @@ def test_a_currency_in_the_next_sentence_measures_no_number():
 
 @pytest.mark.parametrize("lang, text, length, rest", [
     ("en", "between two thousand and three thousand days",
-     timedelta(days=3000), "between two thousand and"),
+     timedelta(days=3000), ""),
     ("en", "between two thousand and three thousand hours",
-     timedelta(hours=3000), "between two thousand and"),
-    ("pt", "entre dois mil e três mil dias", timedelta(days=3000),
-     "entre dois mil e"),
+     timedelta(hours=3000), ""),
+    ("pt", "entre dois mil e três mil dias", timedelta(days=3000), ""),
 ])
 def test_a_range_of_time_units_holds_no_year_and_adds_no_thousand(
         lang, text, length, rest):
-    """The first number of a range of units folds into a number, so the
-    duration reader takes the second number alone, as on origin/dev, and no
-    "thousand" of the first number adds to it."""
+    """The length is the upper bound of the range: the lower bound is part of
+    the range, and no "thousand" of it adds to the length."""
     assert extract_timespans(text, lang, _FRIDAY) == []
     found = extract_duration(text, lang, anchor=_FRIDAY)
     assert (found.duration, found.remainder) == (length, rest)
@@ -551,3 +549,11 @@ def test_a_range_of_years_after_a_month_keeps_its_years():
     s = extract_timespan("em março de dois mil e dez a três mil pessoas",
                          "pt", _FRIDAY).span
     assert s.start == datetime(2010, 3, 1)
+
+
+def test_a_range_of_years_after_desde_o_ano_holds_both_years():
+    """The range word "desde" before "o ano" cues the second number too."""
+    s, rest = extract_timespan(
+        "desde o ano dois mil até dois mil e dez em Lisboa", "pt", _FRIDAY)
+    assert (s.start, s.end, rest) == (datetime(2000, 1, 1),
+                                      datetime(2011, 1, 1), "em Lisboa")

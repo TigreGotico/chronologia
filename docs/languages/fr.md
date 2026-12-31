@@ -42,7 +42,7 @@ A weekday reads only when it falls on or after the anchor's weekday in the week.
 
 **The relative determiners** follow the noun in French. For that reason the locale sets `marker_position: post`, as in `la semaine prochaine` and `lundi dernier`. The locale overrides `rel_period` to accept a leading article, so the definite article on the noun does not block the read.
 
-**The clock** carries `heures` as the hour word, `et` and `moins` as the two directions, `quart` and `demi`/`demie` as the fractions, `du matin` and `du soir` as the meridiem phrases, and `midi` and `minuit` as points. The vocabulary cites the half word to TLFi and Larousse under *moitié*. The same file supplies the period sense ("l'une des deux parties égales"). `la première moitié de 2020` reads as the first half-year.
+**The clock** carries `heures` as the hour word, `et` and `moins` as the two directions, `quart` and `demi`/`demie` as the fractions, `du matin`, `du soir`, `a. m.` and `p. m.` as the meridiem phrases, and `midi` and `minuit` as points. The vocabulary cites the half word to TLFi and Larousse under *moitié*. The same file supplies the period sense ("l'une des deux parties égales"). `la première moitié de 2020` reads as the first half-year.
 
 **Day parts** take their boundaries from the Unicode CLDR 47 day-period chart for `fr`, transcribed in `chronologia/dayparts.py`. The vocabulary cites the Trésor de la langue française informatisé at CNRTL for the surfaces. There are four bands and they are not the English four. The `nuit` is the small hours `[00:00, 04:00)`: it is the beginning of the day named, not an English-shaped night that starts the previous evening.
 
@@ -188,9 +188,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `fr`, anchor 2026-11-22 09:00): `le 14 et 15 mai` gives 2027-05-01 15:14 to 2027-05-01 15:15. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
-- A range with a shared month or unit drops the unrelated words from the remainder. Example (reader `extract_timespan`, lang `fr`, anchor 2017-06-27 13:04): `xx du 10h au 12h` gives 2017-06-28 10:00 to 2017-06-28 12:01 and `xx du` left over. [#1351](https://github.com/TigreGotico/chronologia/issues/1351)
-
-- A range lead after another word stays in the remainder. [#1355](https://github.com/TigreGotico/chronologia/issues/1355)
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `fr`, anchor 2026-11-22 09:00): `de 14:00 à 16:00 le 14` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

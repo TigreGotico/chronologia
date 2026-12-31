@@ -1,10 +1,11 @@
 """Date words over the numtag number layer, shared by the Slavic folds.
 
-numtag reads the numbers of Bulgarian, Croatian, Czech, Polish, Russian,
-Slovak, Slovene and Ukrainian in every case form: "двадцать третьего",
-"dwudziestego trzeciego", "pěti", "petimi".  The count, scale and year rules
-are those of :mod:`chronologia.extract.numlayer`.  This module adds
-the date words of the Slavic grammars:
+numtag reads the numbers of Belarusian, Bulgarian, Croatian, Czech,
+Macedonian, Polish, Russian, Slovak, Slovene and Ukrainian in every case
+form: "двадцать третьего", "dwudziestego trzeciego", "pěti", "petimi".  The
+count, scale and year rules are those of
+:mod:`chronologia.extract.numlayer`.  This module adds the date words of the
+Slavic grammars:
 
 - a clock or period fraction that numtag reads as a fraction stays a word:
   "půl deváté" is 8:30, "pierwsza połowa 2020" is the first half of 2020, and
@@ -18,14 +19,15 @@ the date words of the Slavic grammars:
 - an ordinal word from 1 to 31 can name a day of the month ("двадцатого
   числа"), so its number token carries :attr:`Token.day_ordinal`.
 
-The folds of the eight languages close the module.  Each one names the
+The folds of the ten languages close the module.  Each one names the
 words that numtag does not read yet, through a spelling that it reads.
 """
 from __future__ import annotations
 
 from dataclasses import replace
 from fractions import Fraction
-from typing import Callable, List, Optional, Set, Tuple
+from itertools import takewhile
+from typing import Callable, Collection, Dict, List, Optional, Set, Tuple
 
 from numtag import Form, Kind, NumberMention, Role
 
@@ -53,19 +55,21 @@ def _names_things(mention: NumberMention) -> bool:
 # The clock preposition of the languages that name the hour with an ordinal:
 # "o ósmej", "o ôsmej", "о сьомій".  Czech takes "o" for the half-hour
 # fraction only ("o půl deváté").
-_CLOCK_PREPOSITION = {"cs": ("o",), "pl": ("o",), "sk": ("o",),
+_CLOCK_PREPOSITION = {"be": ("а", "аб"), "cs": ("o",), "pl": ("o",), "sk": ("o",),
                       "uk": ("о", "об")}
 
 # The ending of the feminine locative ordinal that agrees with the elided
-# "godzina", "hodina" or "година".  Czech has no ordinal hour.
-_ORDINAL_HOUR_ENDING = {"pl": "ej", "sk": "ej", "uk": "ій"}
+# "godzina", "hodina", "година" or "гадзіна".  Czech has no ordinal hour.
+_ORDINAL_HOUR_ENDING = {"be": ("ай", "ой", "яй"), "pl": "ej", "sk": "ej", "uk": "ій"}
 
 
 def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     fractions = locale_words(lang, "clock_fraction_", "marker_half",
                              "period_part_")
     decades = locale_words(lang, "decade_word_")
-    vocabulary = locale_words(lang, "")
+    # The names of things in these files are no words of a date.
+    vocabulary = locale_words(lang, "") - locale_words(
+        lang, "marker_counted_", "marker_year_counted_noun")
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)
     toward = fractions | locale_words(lang, "marker_na.voc")
@@ -171,14 +175,57 @@ def read_unread(tokens: Tuple[Token, ...], lang: str,
     return reindex(tuple(out)) if changed else tokens
 
 
+def split_year_adverbs(tokens: Tuple[Token, ...],
+                       adverbs: Dict[str, Tuple[str, str]]
+                       ) -> Tuple[Token, ...]:
+    """Split a one-word year deictic into the relative marker and the year
+    noun of ``adverbs``, so it reads as the phrase of two words does."""
+    out = []
+    for t in tokens:
+        if t.text not in adverbs:
+            out.append(t)
+            continue
+        marker, noun = adverbs[t.text]
+        out.append(Token(text=marker, raw=t.raw, index=t.index,
+                         char_start=t.char_start, char_end=t.char_start,
+                         cap=t.cap, prev_cap=t.prev_cap))
+        out.append(Token(text=noun, raw="", index=t.index,
+                         char_start=t.char_start, char_end=t.char_end))
+    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
+
+
 def make_fold(lang: str, pre: Optional[Fold] = None,
-              spelling: Optional[Callable[[str], str]] = None) -> Fold:
+              spelling: Optional[Callable[[str], str]] = None,
+              stays: Optional[Callable[[NumberMention, str, Tuple[str, ...]],
+                                       bool]] = None,
+              single_years: Collection[str] = ()
+              ) -> Fold:
     """The number fold of the Slavic locale ``lang``.  ``pre`` runs on the
     tokens before the fold, and ``spelling`` names the spelling numtag reads
-    for a word it does not read (:func:`read_unread`)."""
+    for a word it does not read (:func:`read_unread`).  ``stays`` says
+    whether a mention names no date and keeps its words, from the word before
+    it and the words after it up to a clause mark.
+    ``single_years`` are those of :class:`CountWords`."""
     words = DateWords(lang=lang, fractions=frozenset(),
-                      counts=count_words(lang))
-    extra = _date_words(lang)
+                      counts=replace(
+                          count_words(lang),
+                          years=locale_words(lang, "marker_year_word"),
+                          single_years=single_years))
+    date_words = _date_words(lang)
+
+    def extra(tokens: Tuple[Token, ...]) -> Claims:
+        claimed, kept, scales = date_words(tokens)
+        for i, t in enumerate(tokens if stays is not None else ()):
+            if t.mention is None or t.is_number:
+                continue
+            end = mention_end(tokens, i)
+            after = tuple(w.text for w in takewhile(
+                lambda w: not w.break_before, tokens[end:]))
+            # the end of a range is folded on its own
+            before = tokens[i - 1].text if i else (t.before or ("",))[-1]
+            if stays(t.mention, before, after):
+                claimed.update(range(i, end))
+        return claimed, kept, scales
 
     def run(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         if pre is not None:
@@ -196,6 +243,33 @@ def make_fold(lang: str, pre: Optional[Fold] = None,
 # unit_day.voc, unit_week.voc).  The split gives the two words of the spaced
 # spelling "пол часа", which the grammar reads.
 _RU_HALF_UNITS = frozenset({"часа", "минуты", "дня", "недели"})
+
+
+# The words that no hour stands before: a unit, a month, "шестого десятка".
+# "дня" after the hour is the afternoon: "на половину третьего дня" is 14:30.
+_RU_NOT_AFTER_HALF = (locale_words("ru", "unit_", "month_") | {"десятка"}) - {"дня"}
+
+
+def _ru_half_after_na(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Read the accusative "половину" as the clock fraction "половина" between
+    "на" and an ordinal hour: "на половину седьмого" is 6:30.  Anywhere else
+    it is the half of a thing or a length: "половину дня" is 12 hours.  A
+    zone in words is not read, so a text that can name one keeps its words."""
+    for i in range(1, len(tokens) - 1):
+        t, hour = tokens[i], tokens[i + 1]
+        if (t.text != "половину" or tokens[i - 1].text != "на"
+                or t.break_before or hour.break_before
+                or not hour.text.endswith(("ого", "его"))):
+            continue
+        read = _read((hour,), "ru")
+        if (read is None or not read.ordinal or not 1 <= read.value <= 12
+                or i + 2 < len(tokens) and not tokens[i + 2].break_before
+                and tokens[i + 2].text in _RU_NOT_AFTER_HALF
+                or t.zone_said):
+            continue
+        half = replace(t, text="половина", mention=None)
+        return tokens[:i] + (half,) + tokens[i + 1:]
+    return tokens
 
 
 def _split_ru_half(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
@@ -300,12 +374,155 @@ def _sl_spelling(word: str) -> str:
     return "ena" if word == "enih" else word
 
 
+# -- Belarusian ------------------------------------------------------------
+# CLDR gives летась and сёлета as the relative types -1 and 0 of the be year
+# field, and en.wiktionary glosses them with the phrases of two words.
+_BE_YEAR_ADVERBS = {"летась": ("мінулым", "годзе"),
+                    "сёлета": ("гэтым", "годзе")}
+# "у першай палове мая" is the half of a period.
+_BE_PERIODS = locale_words("be", "unit_", "month_")
+_BE_DAY_PARTS = locale_words("be", "clock_meridiem_")
+
+
+def _be_half_after_a(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Read the locative "палове" as "палова" behind the clock words "а" and
+    "аб" and before a month or a unit: "А палове восьмай раніцы ў нашым аддзеле
+    міліцыі мы бачым дакументы" (Tatoeba).  Elsewhere it is the half of a
+    thing, "у палове трэцяй кнігі"; "аб" is also "about", so no noun follows
+    its hour.  A zone in words is not read, so a text that can name one keeps
+    its words."""
+    out = list(tokens)
+    for i, t in enumerate(tokens):
+        if t.text != "палове" or t.zone_said:
+            continue
+        lead = tokens[i - 1].text if i else ""
+        after = tokens[i + 1:i + 3]
+        if (lead == "а" or after and after[0].text in _BE_PERIODS
+                or lead == "аб" and (len(after) < 2 or after[1].break_before
+                                     or after[1].text in _BE_DAY_PARTS)):
+            out[i] = replace(t, text="палова")
+    return tuple(out)
+
+
+_BE_SHORT_OF = ("без", "бяз")
+
+
+def _be_minutes_to_hour(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """Part the minutes from the hour after "без": numtag reads "дзесяці
+    першая" as the 11th, and "без дзесяці першая" is 12:50 (Вячорка,
+    "Каторая гадзіна?", Радыё Свабода)."""
+    for i, t in enumerate(tokens):
+        if t.text not in _BE_SHORT_OF:
+            continue
+        j = i + 1
+        while (j < len(tokens) and tokens[j].mention is not None
+               and not tokens[j].text.endswith(("ая", "яя"))):
+            j += 1
+        if j == i + 1 or j == len(tokens) or tokens[j].mention is None:
+            continue
+        minutes, hour = _read(tokens[i + 1:j], "be"), _read((tokens[j],), "be")
+        if (minutes is None or hour is None or minutes.ordinal
+                or not hour.ordinal or not 1 <= hour.value <= 12):
+            continue
+        return reindex(tokens[:i + 1] + (minutes, hour) + tokens[j + 1:])
+    return tokens
+
+
+# "у аднаго", "адным словам": these forms of one name no hour.
+_BE_ONE = frozenset({"аднаго", "аднаму", "адным", "адны", "адных", "аднымі"})
+_BE_RANGE = locale_words("be", "marker_since", "marker_until")
+_BE_UNITS = locale_words("be", "unit")
+
+
+def _be_stays(mention: NumberMention, before: str,
+              after: Tuple[str, ...]) -> bool:
+    """A count in the locative names no hour: "у двух словах", "у сямі
+    гарадах".  The hour is an ordinal, "а сёмай".  So is the year, and "з" is
+    "with" and "of" as well as "since": "з тысячай студэнтаў" is a count."""
+    said = mention.text.lower()
+    if said in _BE_ONE:
+        return True
+    if mention.kind is not Kind.CARDINAL:
+        return False
+    return (before in _BE_RANGE and Fraction(mention.value) >= 1000
+            and not (after and after[0] in _BE_UNITS)
+            or before in ("у", "ў") and said.endswith(("і", "х")))
+
+
+# -- Macedonian ------------------------------------------------------------
+# CLDR gives лани and догодина as the relative types -1 and 1 of the mk year
+# field.
+_MK_YEAR_ADVERBS = {"лани": ("минатата", "година"),
+                    "догодина": ("следната", "година")}
+_MK_MONTHS = locale_words("mk", "month_")
+_MK_WEEKDAYS = locale_words("mk", "weekday_")
+_MK_RELATIVE = locale_words("mk", "marker_last", "marker_next", "marker_this")
+_MK_EVERY = locale_words("mk", "marker_every")
+_MK_REPEATED = (_MK_WEEKDAYS | locale_words("mk", "unit", "marker_quarter_word")
+                - locale_words("mk", "unit_hour", "unit1_hour"))
+_MK_RANKED = _MK_WEEKDAYS | locale_words("mk", "unit_day", "unit1_day",
+                                         "unit_week", "unit1_week")
+_MK_MONTH_OR_YEAR = locale_words("mk", "unit_month", "unit1_month",
+                                 "unit_year", "unit1_year")
+
+
+def _mk_rank_in_a_date(after: Tuple[str, ...]) -> bool:
+    """Whether the words after an ordinal make it the rank of a date: "мај",
+    "петок на мај", "половина на 2027".  In front of any other word the ordinal
+    after "во" would be a clock: "во петтата минута", "во вториот петок"."""
+    if after and after[0] in _MK_MONTHS:
+        return True
+    if len(after) < 3:
+        return False
+    part, link, whole = after[:3]
+    if part in _MK_RANKED:
+        return link == "на" and (
+            whole in _MK_MONTHS or whole == "годината"
+            or len(whole) == 4 and whole.isdigit()
+            or whole in _MK_RELATIVE | _MK_EVERY
+            and bool(_MK_MONTH_OR_YEAR & set(after[3:4])))
+    return (part in ("половина", "половината") and link in ("на", "од")
+            and (whole in _MK_MONTHS or whole == "годината"
+                 or len(whole) == 4 and whole.isdigit()
+                 or whole in _MK_RELATIVE and after[3:4] == ("година",)))
+
+
+def _mk_stays(mention: NumberMention, before: str,
+              after: Tuple[str, ...]) -> bool:
+    """An ordinal names a day or a year and no hour: "прв час" is a first
+    lesson.  In "секој втор петок" it is the interval.  A cardinal with the
+    article counts known things: "двата правца"."""
+    if mention.kind is Kind.ORDINAL:
+        return not (Fraction(mention.value) > 1000 or _mk_rank_in_a_date(after)
+                    or before in _MK_EVERY and after
+                    and after[0] in _MK_REPEATED)
+    return (mention.kind is Kind.CARDINAL and Fraction(mention.value) < 100
+            and mention.text.lower().endswith(("та", "те")))
+
+
+_mk_numbers = make_fold(
+    "mk", pre=lambda t: split_year_adverbs(t, _MK_YEAR_ADVERBS),
+    stays=_mk_stays, single_years=("година", "г"))
+
+
+def fold_mk(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
+    """The Macedonian fold.  "пет" is five and short for Friday, and in the
+    words of a count it is five: "пет илјади луѓе"."""
+    return tuple(replace(t, text=t.mention.text)
+                 if (t.text in _MK_WEEKDAYS and not t.is_number
+                     and t.mention is not None and " " in t.mention.text)
+                 else t for t in _mk_numbers(tokens))
+
+
+fold_be = make_fold("be", pre=lambda t: split_year_adverbs(
+    _be_minutes_to_hour(_be_half_after_a(t)), _BE_YEAR_ADVERBS),
+                    stays=_be_stays)
 fold_bg = make_fold("bg", spelling=_bg_spelling)
 fold_cs = make_fold("cs", pre=_glue_cs_three_quarters,
                     spelling=_cs_spelling)
 fold_hr = make_fold("hr", spelling=_hr_spelling)
 fold_pl = make_fold("pl")
-fold_ru = make_fold("ru", pre=_split_ru_half)
+fold_ru = make_fold("ru", pre=lambda t: _split_ru_half(_ru_half_after_na(t)))
 fold_sk = make_fold("sk")
 fold_sl = make_fold("sl", spelling=_sl_spelling)
 fold_uk = make_fold("uk")

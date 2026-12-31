@@ -38,9 +38,15 @@
       ],
       "prefer_future": true
     },
+    "scoped_bc": {
+      "orders": [
+        "bc ORD CMUNIT"
+      ]
+    },
     "era_bc": {
       "orders": [
-        "NUM bc"
+        "NUM bc",
+        "bc NUM"
       ]
     },
     "era_ad": {
@@ -84,11 +90,13 @@
   },
   "conventions": {
     "week_start": "monday",
+    "evening_apart": true,
     "dmy": true,
     "hemisphere": null,
     "prefer_future": true
   },
   "guards": {
+    "bare_number_counts_centuries": true,
     "bare_year_min_digits": 4
   },
   "hook": "chronologia.extract.numlayer_turkic:fold_az",

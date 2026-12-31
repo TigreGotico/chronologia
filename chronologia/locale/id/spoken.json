@@ -1,5 +1,8 @@
 {
  "source": [
+  "Weekday of a standalone date: the separator is that of the full date format of Unicode CLDR 47 ca-gregorian.json for id.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for id, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for id; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's.",
   "Clock phrases: KBBI as shown on kbbi.web.id (Papers: Languages/Austronesian/kbbiweb_lewat.html, kbbiweb_kurang.html, kbbiweb_seperempat.html). Entry 'lewat' sense 3: 'adv lebih: pukul sembilan -- sepuluh menit' (pukul sembilan lewat sepuluh menit). Entry 'kurang' sense 2: 'pukul tujuh -- lima menit (pukul 06.55)'. English Wikipedia 'Indonesian language' (indonesian_enwiki.txt): 'Sekarang pukul 5.00', 'Pukul berapa sekarang?'. The learner page 'Time, Dates, and Appointments' on elon.io (elon_indonesian_time.html) is learner tier and gives the half hour and the quarters: 'Lewat counts minutes after the named hour. Kurang counts backward from the upcoming hour. Setengah is halfway toward the next hour': 'jam sembilan lewat seperempat' (9:15), 'jam sepuluh kurang seperempat' (9:45), 'jam setengah delapan' (7:30), 'jam tujuh lewat dua puluh' (7:20), 'jam delapan kurang lima' (7:55). The page writes 'jam' in conversation and 'pukul' in schedules; the writer says 'pukul' as the KBBI examples and the old writer do.",
   "The writer reads 'lewat' and the minutes from 1 to 29, 'lewat seperempat' at 15, 'setengah' and the next hour at 30, 'kurang seperempat' at 45 and 'kurang' and the minutes to the next hour from 31 to 59, all with 'menit' after a minute count (KBBI). The old writer has 'lewat' for every minute and no 'menit', and leaves 'setengah' out; the page does not show 'lewat' after 30 and the KBBI entry for 'kurang' states the minutes to the next hour, so those minutes read as 'kurang'. The learner page shows no 'menit' after the minutes; the KBBI examples have it. The digits style on the 24-hour clock reads 'pukul', the hour, 'lewat' and the minutes without 'menit', as the old writer.",
   "Day periods: 'pagi', 'siang', 'sore' and 'malam' are on the learner page ('pagi, siang, sore, or malam'). The page says the boundaries follow social activity, so the boundaries (0, 11, 15, 19) are those of the old writer and have no saved source. 'Tengah malam' and 'tengah hari' are the words of the old writer for midnight and noon with a day period; no saved source gives them for Indonesian.",
@@ -36,6 +39,8 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "{year} sebelum Masehi"},
+ "weekday_separator": ", ",
  "year_gender": null,
  "digits": {
   "hour_word": "",
@@ -112,5 +117,13 @@
     "text": "pukul {hour} lewat {n} menit"
    }
   ]
+ },
+ "duration": {
+  "units": {
+   "day": {"one": "{0} hari", "other": "{0} hari"},
+   "hour": {"one": "{0} jam", "other": "{0} jam"},
+   "minute": {"one": "{0} menit", "other": "{0} menit"},
+   "second": {"one": "{0} detik", "other": "{0} detik"}
+  }
  }
 }

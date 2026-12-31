@@ -1,0 +1,4 @@
+# Unit plurals that are no singular form.
+# The hour plural makes the number before a fraction a count and no clock hour.
+# Unicode CLDR 47, cldr-units-full, main/cs/units.json, duration-hour (other).
+hodin

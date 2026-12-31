@@ -131,8 +131,6 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
 
-- A clock with a fraction before a dated day reads only the hour. Example (reader `extract_timespan`, lang `ast`, anchor 2026-11-22 09:00): `a les diez y cuartu del día 14 de marzu` gives 2026-11-22 10:00 to 2026-11-22 10:01 and `y cuartu del día 14 de marzu` left over. [#1300](https://github.com/TigreGotico/chronologia/issues/1300)
-
 - A date built from two parts loses one of them. [#1034](https://github.com/TigreGotico/chronologia/issues/1034)
 
 ---

@@ -1,8 +1,8 @@
 # Unicode CLDR 47, locale nb, cldr-dates-full/main/nb/dateFields.json.
 # day.relative-type-1.
+i morgen
 imorgen
 morgen
-i morgen
 # Source: Bokmålsordboka (ordbokene.no), entry "morgendag", definite and genitive forms.
 # The -s genitive follows the general genitive rule; the entry shows no -s form.
 morgendagen

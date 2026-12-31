@@ -34,7 +34,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **Every day-part word ships in the definite singular beside the bare noun** (`eftermiddagen` next to `eftermiddag`, `kvällen` next to `kväll`) because the definite is the everyday form in `i eftermiddagen` and `under kvällen`. The `å`-less ASCII twins ship too, so `kvall` and `formiddag` match.
 
-**Relative offsets** are `om` forward and `för … sedan` backward, and `lang.json` allows a wide set of orders including a leading `före` for a before-marker and quantifier-first forms. `halvannan` is registered as the one-and-a-half quantifier.
+**Relative offsets** are `om` forward and `för … sedan` backward, and `lang.json` allows a wide set of orders including a leading `före` for a before-marker and quantifier-first forms. `halvannan` is registered as the one-and-a-half quantifier, and the spelled `om en och en halv timme` is 90 minutes ahead. `om ett dygn` is 24 hours ahead: Svensk ordbok (2021) gives `dygn` as "24-timmarsperiod oavsett dess början och slutpunkt".
 
 **Units ship in singular and plural** with a separate `unit1_` file each.
 
@@ -101,6 +101,8 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.
+
+- A weekday in a month loses the weekday. With a part of the day the result is the first day of the month, here a Friday. Example (reader `extract_timespan`, lang `sv`, anchor 2026-12-09 10:00): `lördag morgon i januari` gives 2027-01-01 05:00 to 2027-01-01 10:00. [#1960](https://github.com/TigreGotico/chronologia/issues/1960)
 
 - The unit word after `and a quarter` or `and a half` stays in the remainder. Example (reader `extract_duration`, lang `sv`, anchor 2017-06-27 13:04): `två timmar och en kvart` gives a length of 135 min and `kvart` left over. [#1240](https://github.com/TigreGotico/chronologia/issues/1240)
 

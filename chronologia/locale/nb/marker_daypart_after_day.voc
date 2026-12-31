@@ -1,0 +1,9 @@
+# Day-part words that name a band only right after a day.
+# "tidlig": Bokmålsordboka, set phrases "i morgen tidlig", "om morgenen neste
+# dag" (https://ordbokene.no/bm/132331), and "i dag tidlig", "om morgenen i
+# dag" (https://ordbokene.no/bm/60593).  Elsewhere it is the adjective "early"
+# ("altfor tidlig").  "tidlig i morgen" is in neither Bokmålsordboka nor NAOB,
+# and "tidlig" also means "in good time", so that order keeps the whole day.
+tidlig
+# "morgen" is the noun after a weekday ("mandag morgen") and tomorrow alone.
+morgen

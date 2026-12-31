@@ -8,11 +8,14 @@ from __future__ import annotations
 import calendar
 import math
 import re
+from decimal import Decimal
 from datetime import date, datetime, timedelta
 from typing import Optional
 
-from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
-                                   _days_in_month, civil_add)
+from numtag import Reason as NumberReason
+
+from chronologia.astrodate import (AstroDate, DateSpan,
+                                   _days_in_month, civil_add, is_leap_year)
 from chronologia.extract.impossible import (bad_day, decline, no_such, ordinal,
                                           ordinal_cap, recorded, scope_name)
 from chronologia.civil_holidays import is_civil_holiday
@@ -27,7 +30,7 @@ from chronologia.extract.compiler import UNIMPLEMENTED
 from chronologia.extract.matcher import (GYEAR_MAX, GYEAR_MIN, spoken_value,
                                          week_idiom_weeks)
 from chronologia.extract.model import (Conventions, LangSpec, Match,
-                                           Resolution)
+                                           Resolution, Token)
 from chronologia.extract.pipeline import consumed_extent
 from chronologia.extract.ranges import (_ABSOLUTE, _UNIT_OF_CENTURY,
                                         _UNIT_OF_MILLENNIUM, _UNIT_OF_MONTH,
@@ -347,8 +350,7 @@ def _daypart_band(day: AstroDate, name: str,
     day)."""
     if after_evening and daypart_lookup(name).follows_evening:
         day = civil_add(day, days=1)
-    band = daypart_span(AstroDate(day.year, day.month, day.day), name)
-    return DateSpan(band.start, band.end, BASIS_RECONSTRUCTED)
+    return daypart_span(AstroDate(day.year, day.month, day.day), name)
 
 
 def compose_date_daypart(date_res: Resolution, daypart_res: Resolution,
@@ -400,19 +402,118 @@ def _daypart_wraps_midnight(name: str) -> bool:
     return band.end.day != band.start.day
 
 
-def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
-                          name: str, has_explicit_meridiem: bool,
+def evening_or_night_word(spec: LangSpec, word: str) -> bool:
+    """Whether the part-of-day ``word`` names an evening or a night, whose small
+    hours follow the named day.
+
+    The word decides, not its band: es "madrugada" and de "Nacht" both hold
+    00:00, but a word of the morning list names the hours that start a day.
+    """
+    if word in spec.night_meridiems:
+        return True
+    if (spec.meridiems.get(word) == 0
+            and word not in spec.am_night_meridiems):
+        return False
+    if word in spec.connectors.get("meridiem_evening", ()):
+        return True
+    name = spec.dayparts.get(word)
+    return name is not None and (
+        _daypart_band(AstroDate(2000, 1, 1), name).start.hour >= 17
+        or _hour_in_daypart(name, 0))
+
+
+def is_abbreviated_meridiem(spec: LangSpec, word: str) -> bool:
+    """Whether ``word`` is a mark such as "am", and not a word such as
+    "morning": the locale also lists its letters with dots, "a.m."."""
+    letters = word.replace(".", "").replace(" ", "")
+    return any("." in form and form.replace(".", "").replace(" ", "") == letters
+               for form in spec.meridiems)
+
+
+def _names_hour_only(spec: LangSpec, word: str) -> bool:
+    """Whether the am ``word`` belongs to the hour that is said and not to the
+    time that is meant: "a quarter to twelve am" is 23:45.  A mark does, and a
+    word of the small hours (es "madrugada")."""
+    name = spec.dayparts.get(word)
+    return (is_abbreviated_meridiem(spec, word)
+            or name is not None and _hour_in_daypart(name, 1)
+            or word in spec.connectors.get("meridiem_named_hour", ()))
+
+
+def _late_night_hour(spec: LangSpec, word: str, hour: int) -> bool:
+    """Whether the written ``hour`` beside the night ``word`` is 9, 10 or 11 of the
+    evening, which a band that starts at midnight leaves out (de "Nacht", nl
+    "nacht"): "um elf Uhr in der Nacht" is 23:00, as "elf Uhr nachts" (ruling 40).
+    A night named from the day before it (ru "ночью") is on another date, and stays out."""
+    return (hour < 12 and _hour_in_daypart("night", hour + 12)
+            and is_night_from_midnight(spec, word))
+
+
+def is_night_from_midnight(spec: LangSpec, word: str) -> bool:
+    """Whether the part-of-day ``word`` is a night whose band leaves its evening
+    hours out (de "Nacht")."""
+    name = spec.dayparts[word]
+    return (not daypart_follows_evening(name)
+            and evening_or_night_word(spec, word)
+            and _hour_in_daypart(name, 0)
+            and not _hour_in_daypart(name, 23))
+
+
+def _twelve_is_midnight(spec: LangSpec, word: str) -> bool:
+    """Whether twelve beside the evening or night ``word`` is midnight; beside
+    the PM marker of ar it is noon."""
+    return (evening_or_night_word(spec, word)
+            and word not in spec.connectors.get("meridiem_twelve_noon", ()))
+
+
+def _night_word(spec: LangSpec, word: str) -> bool:
+    """Whether the clock's part-of-day word names a night, past midnight."""
+    name = spec.dayparts.get(word)
+    return (word in spec.night_meridiems
+            or name is not None and _hour_in_daypart(name, 0))
+
+
+def ends_named_day(spec: LangSpec, match: Match, res: Resolution,
+                   daypart: Optional[str] = None) -> bool:
+    """Whether the clock ``res`` is the midnight that ends a day: a written
+    hour 24, or another written hour than 0 read as 00:xx beside an evening or
+    night word ("heute Abend um 12").  ``daypart`` is the word of a separate
+    day-part."""
+    hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
+    written = (int(clock.text.split(":")[0]) if clock
+               else hour.value if hour else 0)
+    if res.value.start.hour != 0 or not written:
+        return False
+    # DPD, "hora", 2.2: "24:00 h (como final del día presente)"
+    if written == 24:
+        return True
+    meridiem = match.slots.get("MERIDIEM")
+    word = daypart if meridiem is None else meridiem.text
+    return word is not None and evening_or_night_word(spec, word)
+
+
+def compose_daypart_clock(spec: LangSpec, clock_res: Resolution,
+                          daypart_res: Resolution, word: str,
+                          has_explicit_meridiem: bool,
                           force_today: bool = False,
-                          anchor: Optional[datetime] = None
+                          anchor: Optional[datetime] = None,
+                          own_night: bool = False,
+                          small_hours: bool = True,
+                          late_hours: bool = False
                           ) -> Optional[Resolution]:
-    """Apply a day-part word next to a clock as a meridiem hint: "evening at 9" is 21:00.
+    """Apply the day-part ``word`` next to a clock as a meridiem hint: "evening at 9" is 21:00.
     An already-pinned hour (explicit am/pm, hour >= 13, or midnight 0) must agree with
     the day-part's side of noon; a clash ("morning at 9pm") returns ``None``, as a
     contradictory clock does (R57). A bare day-part ("evening at 3") keeps the clock's
     roll only when the shifted hour has passed at ``anchor`` too (R117). A bare hour
     already inside the band keeps its value, and the shift applies only outside it ("3
     at night" is 03:00, "9 at night" is 21:00), whatever the order of the two words
-    (ruling 40)."""
+    (ruling 40).  ``own_night`` says that the night word belongs to the clock, so
+    that 9, 10 and 11 are in the evening also where the band starts at midnight.
+    ``small_hours`` says that the small hours of the night agree with its word:
+    "tonight at 2 am", and ``late_hours`` that 21, 22 and 23 do so where the band
+    starts at midnight: de "heute Nacht um 23 Uhr", as "heute Nacht um 11"."""
+    name = spec.dayparts[word]
     c = clock_res.value.start
     hour = c.hour
     is_pm_daypart = _daypart_pm_side(name)
@@ -421,7 +522,10 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
         if hour == 0:
             if not _daypart_wraps_midnight(name):
                 return None
-        elif is_pm_daypart != (hour >= 12):
+        elif is_pm_daypart != (hour >= 12) and not (
+                small_hours and _small_night_hour(name, hour)
+                or late_hours and hour >= 13
+                and _late_night_hour(spec, word, hour - 12)):
             return None
         new_hour = hour
     else:
@@ -429,19 +533,41 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
         # the AM/PM side.
         in_band = _hour_in_daypart(name, hour)
         new_hour = ((hour % 12) + 12
-                    if is_pm_daypart and hour != 12 and not in_band else hour)
-        # a night band never holds noon: "tonight at 12" is midnight
-        if hour == 12 and _hour_in_daypart(name, 0):
+                    if is_pm_daypart and hour != 12 and not in_band
+                    or own_night and _late_night_hour(spec, word, hour)
+                    else hour)
+        # noon is in no evening, night or small hours: "tonight at 12" and nl
+        # "vanavond om 12" are midnight
+        if hour == 12 and (_hour_in_daypart(name, 0)
+                           or _twelve_is_midnight(spec, word)):
             new_hour = 0
     new_start = c.replace(hour=new_hour)
+    # twelve read as midnight is the next one after the anchor, or the one
+    # that ends the day before it ("last night at 12")
+    midnight = hour == 12 and new_hour == 0
+    if midnight and anchor is not None and not force_today:
+        year, month, day = min((d.year, d.month, d.day)
+                               for d in (daypart_res.value.start, anchor))
+        new_start = new_start.replace(year=year, month=month, day=day)
+        # said at 00:20 or 00:30, "12:30 at night" is in the night still
+        # running; twelve itself is the midnight that ends the day (ruling 40)
+        now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
+        said = new_start.replace(tzinfo=None)
+        if not (_hour_in_daypart(name, 0)
+                and (said > now or said == now and said.minute)):
+            new_start = new_start + timedelta(days=1)
     if force_today:
         d = daypart_res.value.start
         new_start = new_start.replace(year=d.year, month=d.month, day=d.day)
-        if _small_night_hour(name, new_hour):
-            if (anchor is None
-                    or new_start.datetime() < anchor.replace(tzinfo=None)):
-                new_start = new_start + timedelta(days=1)
-    elif (anchor is not None
+        # midnight ends the evening or night that the word names (ruling 10);
+        # the other small hours move on only when they have passed
+        if (new_hour == 0 and evening_or_night_word(spec, word)
+                or _small_night_hour(name, new_hour) and (
+                    anchor is None
+                    or new_start.replace(tzinfo=None).datetime()
+                    < anchor.replace(tzinfo=None))):
+            new_start = new_start + timedelta(days=1)
+    elif (anchor is not None and new_hour
           and new_start.date() == anchor.date() + timedelta(days=1)):
         today = new_start.replace(year=anchor.year, month=anchor.month,
                                   day=anchor.day)
@@ -455,12 +581,8 @@ def compose_daypart_clock(clock_res: Resolution, daypart_res: Resolution,
 def _astro_add_years(start: AstroDate, years: int) -> AstroDate:
     """``start`` advanced by whole years (day/month preserved, Feb 29 clamped)."""
     day = 28 if (start.month == 2 and start.day == 29
-                 and not _astro_is_leap(start.year + years)) else start.day
+                 and not is_leap_year(start.year + years)) else start.day
     return start.replace(year=start.year + years, day=day)
-
-
-def _astro_is_leap(year: int) -> bool:
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
 def _unit_end(start: AstroDate, kind: str) -> AstroDate:
@@ -1564,6 +1686,8 @@ class Resolver:
         """The Gregorian year a decade phrase begins on."""
         if decade_tok is not None:
             tens = self.spec.decade_words[decade_tok.text]
+        elif num_tok.count:                     # it "tra 1000 e 2000 persone"
+            return None
         else:
             n = int(num_tok.value)
             if n >= 1000:                       # explicit 4-digit decade
@@ -1654,8 +1778,10 @@ class Resolver:
         """"the first of the month" / "on the 3rd": the Nth day of the current month,
         rolled to next month when that day has already passed (prefer_future)."""
         ord_tok = (match.slots.get("ORD") or match.slots.get("WORDORD")
-                   or match.slots["NORD"])
+                   or match.slots.get("NORD") or match.slots["DORD"])
         day = int(ord_tok.value)
+        if "WEEKDAYFULL" in match.slots:
+            return self._weekday_with_day(match, anchor, day)
         rel_tok = match.slots.get("REL_MARKER")
         # A marker before the day ("o próximo dia 5") names the next day with
         # that number, not a month: it rolls like the bare day, strictly after
@@ -1694,6 +1820,28 @@ class Resolver:
             # a bare "the 31st" names no month, so another month may hold it
             return decline(bad_day(base.year, base.month, day) if rel_tok else None)
         return Resolution(_day_span(value), self._consumed(match))
+
+    def _weekday_with_day(self, match, anchor, day):
+        """"friday the 13th": the nearest month whose 13th is a friday, the
+        anchor's own day included. "next" and "last" leave that day out.
+
+        A day of the month returns to its weekday in 14 months, the 31st in 20."""
+        target = self.spec.weekdays[match.slots["WEEKDAYFULL"].text]
+        rel_tok = match.slots.get("REL_MARKER")
+        rel = self.spec.rel_markers[rel_tok.text] if rel_tok else 0
+        today = _midnight(anchor)
+        for step in range(21):
+            month = _add_months(datetime(anchor.year, anchor.month, 1),
+                                -step if rel < 0 else step)
+            try:
+                value = month.replace(day=day)
+            except ValueError:                      # the month has no such day
+                continue
+            if value.weekday() == target and (
+                    value < today if rel < 0 else value > today if rel > 0
+                    else value >= today):
+                return Resolution(_day_span(value), self._consumed(match))
+        return None
 
     #: scope-word kind -> that period's length in whole years.
     _HALF_SCOPES = {"decade": 10, "century": 100, "millennium": 1000}
@@ -1742,6 +1890,9 @@ class Resolver:
             # already identifies them.
             y = (_pivot_two_digit_year(year_tok, anchor.year)
                  if year_tok is not None else anchor.year)
+            rel_tok = match.slots.get("REL_MARKER")
+            if rel_tok is not None:
+                y += self.spec.rel_markers[rel_tok.text]
             if n == 1:
                 span = DateSpan(AstroDate(y, 1, 1), AstroDate(y, 7, 1))
             else:
@@ -1875,6 +2026,16 @@ class Resolver:
 
         if match.slots.get("BDAY") is not None:
             return self._scoped_business_day(match, anchor, n, jurisdiction)
+
+        # "un día de marzo": an article before "day" is no ordinal
+        ord_tok = match.slots.get("ORD")
+        unit_tok = match.slots.get("UNIT") or match.slots.get("SEL_UNIT")
+        if (ord_tok is not None and not ord_tok.ordinal
+                and unit_tok is not None
+                and self.spec.units.get(unit_tok.text) == "day"
+                and ord_tok.mention is not None
+                and NumberReason.ARTICLE in ord_tok.mention.reasons):
+            return None
 
         wd_tok = match.slots.get("WEEKDAY")
         if wd_tok is not None:                      # nth weekday of a month
@@ -2109,11 +2270,34 @@ class Resolver:
                          snap="year")
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
+    def _counts_centuries(self, number: Token, unit: Token) -> bool:
+        """Whether the number before a century word counts: "3 centuries
+        before Christ", "три століття до нашої ери".
+
+        A digit with no ordinal mark is the usual written ordinal in some
+        languages ("12 ст. до н. е.",
+        https://esu.com.ua/article-14754); the ``bare_number_counts_centuries``
+        guard names the languages that write the mark ("MÖ 3. yüzyıl").
+        """
+        # an ordinal names the last of a pair too: "the 5th and 4th centuries"
+        if number.index > unit.index or number.ordinal or number.trailing_dot:
+            return False
+        if unit.text in self.spec.plural_units or number.mention is not None:
+            return True
+        # a Roman numeral keeps its capital, and a written suffix ("3-cü")
+        # stands between the number and the unit
+        return (bool(self.spec.guards.get("bare_number_counts_centuries"))
+                and not number.cap and unit.index == number.index + 1)
+
     def _resolve_scoped_bc(self, match, anchor):
         """"Nth SCOPE bc/bce": a scoped period on the *BC axis*."""
         from chronologia import resolve_era
-        n = int(match.slots["ORD"].value)
-        kind = self._scope_kind(match.slots["SCOPE_UNIT"])
+        number = match.slots["ORD"]
+        n = int(number.value)
+        unit_tok = match.slots.get("SCOPE_UNIT") or match.slots["CMUNIT"]
+        if self._counts_centuries(number, unit_tok):
+            return None
+        kind = self._scope_kind(unit_tok)
         length = self._SCOPE_YEARS[kind]
         start = self._as_astro(resolve_era("before_christ", length * n))
         end = self._as_astro(resolve_era("before_christ", length * (n - 1)))
@@ -2482,11 +2666,19 @@ class Resolver:
             end = AstroDate(year + 1, anchor.month, anchor.day,
                             anchor.hour, anchor.minute)
             return Resolution(DateSpan(start, end), self._consumed(match))
+        # the written digits give the width, unless the point groups ("2.500" in de)
         unit = self._BP_SCALE_UNITS.get(factor)
-        if unit is not None:
-            span = resolve_bp(num.text, unit)
-        else:  # scale word with no SI unit (e.g. "hundred"): fall back to years
-            span = resolve_bp(num.value * factor, "a")
+        count = Decimal(str(num.value))
+        if re.fullmatch(r"\d+(\.\d+)?", num.text) and \
+                Decimal(num.text) == count:
+            count = Decimal(num.text)
+        elif count == int(count):
+            count = Decimal(int(count))
+        if unit is None:
+            count, unit = count.scaleb(len(str(factor)) - 1), "a"
+        elif "/" in num.text:
+            return None  # "2 1/2 million": the whole part stands apart
+        span = resolve_bp(count, unit)
         return Resolution(DateSpan(span.start, span.end), self._consumed(match))
 
     # -- named_period ("during the jurassic", "the late cretaceous") ------
@@ -2630,6 +2822,20 @@ class Resolver:
                 and (hour == 0 or hour < 6 and (6 <= anchor.hour or dt < anchor))):
             dt = dt + timedelta(days=1)
         start = AstroDate.from_datetime(dt)
+        # "12 abends": the midnight that ends the anchor's day, or yesterday's.
+        # Said at 00:20 or 00:30, "halb eins nachts" is 00:30 of the night
+        # still running
+        coming_night = (meridiem is not None and not today_word
+                        and _night_word(self.spec, meridiem.text)
+                        and (dt > anchor or dt == anchor and minute))
+        if not coming_night and ends_named_day(
+                self.spec, match,
+                Resolution(DateSpan(start, start + width), ())):
+            day = base - timedelta(days=meridiem is not None and meridiem.text
+                                   in self.spec.daypart_yesterday_words)
+            start = AstroDate.from_datetime(day.replace(minute=minute,
+                                                        second=second)
+                                            + timedelta(days=1))
         tz = self._zone_tzinfo(match.slots.get("ZONE"))
         if tz is not None:
             start = start.replace(tzinfo=tz)
@@ -2760,9 +2966,18 @@ class Resolver:
                 return None
             spoken_hour = hour
             hour -= 1
+            # "un quart d'una" counts from twelve, so twelve names the half
             if hour == 0:
-                hour = 12
+                hour = spoken_hour = 12
             minute = quarters * 15
+            # minutes after the quarter, fewer than the next quarter: "un
+            # quart de nou del vespre i cinc minuts" is 20.20 (IEC, Criteris
+            # lingüístics 5.1.2, taula 2)
+            past = match.slots.get("MINUTE")
+            if past is not None:
+                if not 1 <= past.value <= 14:
+                    return None
+                minute += int(past.value)
         else:
             second = 0
             # base hour/minute: a landmark ("midnight" 0, "noon" 720) or a
@@ -2873,16 +3088,22 @@ class Resolver:
                     return None
                 # Below the locale's night floor an evening hour is not the
                 # night either: Danish "klokken otte om natten" names no time.
-                if 6 <= spoken_hour < self.spec.conventions.night_pm_floor:
+                am_until = self.spec.conventions.night_am_until
+                if am_until <= spoken_hour < self.spec.conventions.night_pm_floor:
                     return None
                 if hour == 12:
                     hour = 0
-                elif 6 <= hour <= 11:
+                elif am_until <= hour <= 11:
                     hour += 12
-                # hours 1..5 keep their AM value unchanged
+                # hours below ``night_am_until`` keep their AM value
             elif meridiem.text in self.spec.noon_meridiems:
                 # "zwölf Uhr mittags" is noon; the noon word moves no hour.
                 pass
+            elif meridiem.text in self.spec.around_noon_meridiems:
+                # the hour nearest noon: "la una del mediodía" is 13:00,
+                # "las once del mediodía" 11:00.
+                if hour < 6:
+                    hour += 12
             else:
                 # a 12-hour am/pm marker only qualifies a valid 12-hour SPOKEN hour,
                 # 1..12. A bare spoken hour of 0 or >=13 combined with a meridiem is
@@ -2892,8 +3113,25 @@ class Resolver:
                 # hour.  A day-part word is not an am/pm marker: Finnish "kello 21
                 # illalla" is 21:00, refused only when the hour is outside the band.
                 dp_name = self.spec.dayparts.get(meridiem.text)
+                # A morning, evening or night word places the time that is meant:
+                # "halb zwölf abends" is 23:30, counted back from twelve.  An am/pm
+                # mark stays with the named hour ("a quarter to twelve pm", 11:45),
+                # and so does an afternoon word.
+                if (spoken_hour == 12 and hour == 11
+                        and (dp_name is not None and _hour_in_daypart(dp_name, 11)
+                             or evening_or_night_word(self.spec, meridiem.text)
+                             or self.spec.meridiems[meridiem.text] == 0
+                             and not _names_hour_only(
+                                 self.spec, meridiem.text))):
+                    spoken_hour = hour
                 if bare_12h and not 1 <= spoken_hour <= 12:
-                    if dp_name is not None and _hour_in_daypart(dp_name, hour):
+                    # the hour 0 is in the morning half: "0 Uhr 30 am Morgen"
+                    if dp_name is not None and (
+                            _hour_in_daypart(dp_name, hour)
+                            or hour >= 13
+                            and meridiem.text in self.spec.open_meridiems
+                            or hour == 0
+                            and self.spec.meridiems[meridiem.text] == 0):
                         return hour, minute, second
                     return None
                 off = self.spec.meridiems[meridiem.text]
@@ -2924,8 +3162,20 @@ class Resolver:
                     hour = (hour + 12) % 24
                 # "12 this morning" is noon, as "this morning at 12" is.
                 elif (off == 0 and spoken_hour == 12
+                      and meridiem.text not in self.spec.twelve_noon_meridiems
                       and match.construction != "clock_this_daypart"):
                     hour = (hour - 12) % 24
+                elif (off == 0 and hour < 12
+                        and meridiem.text in self.spec.am_night_meridiems
+                        and not _hour_in_daypart("night", hour)
+                        and _hour_in_daypart("night", hour + 12)):
+                    hour += 12
+                # noon is in no evening: "12 abends" and "halb eins abends"
+                # are past midnight. A meridiem that the engine adds to a
+                # range bound (no extent in the text) says nothing
+                if (off == 12 and hour == 12 and meridiem.char_start is not None
+                        and _twelve_is_midnight(self.spec, meridiem.text)):
+                    hour = 0
         return hour, minute, second
 
     # construction name -> handler

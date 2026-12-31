@@ -1,8 +1,9 @@
 # Unicode CLDR 47, locale nn, cldr-dates-full/main/nn/dateFields.json.
 # day.relative-type--1.
-igår
-går
 i går
+igår
+# Source: Nynorskordboka (ordbokene.no), entry "går": the word stands only in "i går", with the example "eg låg i heile går". The bare "går" is the verb "gå".
+i heile går
 # Source: en.wiktionary.org, entry "gårsdag", Norwegian Nynorsk noun; the definite and genitive forms name the same day.
 # The -s genitive follows the general genitive rule; the entry shows no -s form.
 gårsdagen

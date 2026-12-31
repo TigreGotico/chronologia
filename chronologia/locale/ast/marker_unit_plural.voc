@@ -1,0 +1,6 @@
+# Century and millennium plurals that are no singular form. Above one, only
+# these forms count ("19 siglos"). Sources: Unicode CLDR 47, cldr-units-full,
+# main/ast/units.json, duration-century; Wiktionary, the entry of the word.
+# CLDR: sieglos. Wiktionary: milenios.
+sieglos
+milenios

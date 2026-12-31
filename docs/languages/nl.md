@@ -131,8 +131,6 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - An evening word after `vandaag` gives the morning hour. [#1081](https://github.com/TigreGotico/chronologia/issues/1081)
 
-- An evening word before the clock stays in the remainder. Example (reader `extract_timespan`, lang `nl`, anchor 2017-06-27 13:04): `vandaag 's avonds om 8:00` gives 2017-06-27 20:00 to 2017-06-27 20:01 and `s avonds` left over. [#1134](https://github.com/TigreGotico/chronologia/issues/1134)
-
 - The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `nl`, anchor 2026-11-22 23:00): `om 8 u. 's avonds` gives 2026-11-23 08:00 to 2026-11-23 08:01 and `u. 's avonds` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
 
 **Dates, ranges and weeks**
@@ -141,7 +139,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - Text that is no date reads as a date, or the wrong reading wins. Example (reader `extract_timespan`, lang `nl`, anchor 1998-01-01 00:00): `2400` gives 2400-01-01 00:00 to 2401-01-01 00:00. [#1035](https://github.com/TigreGotico/chronologia/issues/1035)
 
-- The indefinite article before a day of a month reads as the first day. Example (reader `extract_timespan`, lang `nl`, anchor 2026-11-22 09:00): `een dag van maart` gives 2027-03-01 00:00 to 2027-03-02 00:00. [#1306](https://github.com/TigreGotico/chronologia/issues/1306)
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `nl`, anchor 2026-11-22 09:00): `van 14:00 tot 16:00 op de 14e` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `op de 14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
 
 **Offsets, lengths and holidays**
 

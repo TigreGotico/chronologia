@@ -69,7 +69,8 @@ def _manana_cases():
     for nw, h in _NUM:
         if ("manana", h) in _ALREADY_COVERED:
             continue
-        out.append((f"las {nw} de la mañana", clk(0 if h == 12 else h, 0)))
+        # DPD "hora" 2.1: "doce de la mañana" is noon
+        out.append((f"las {nw} de la mañana", clk(h, 0)))
     return out
 
 

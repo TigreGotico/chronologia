@@ -1,7 +1,8 @@
 """The spoken form of a pt-BR date, clock time and year.
 
 Gold rows follow the pt-BR sources in chronologia/locale/pt/spoken.json:
-Cunha & Cintra 2017 pp. 385-388 and FLiP DID 1881.
+Cunha & Cintra 2017 pp. 385-388, FLiP DID 1881, Aulete 'ponto' and
+Said Ali 1966 p. 125.
 """
 import glob
 import json
@@ -40,6 +41,14 @@ TIMES = [
     ((0, 30), dict(clock="12h", style="phrase"), "meia-noite e meia"),
     ((12, 0), dict(clock="12h", period=True), "meio-dia"),
     ((0, 0), dict(clock="12h", period=True), "meia-noite"),
+    # Said Ali: 'São quatro horas em ponto.'; Aulete: 'Chegou às dez horas
+    # em ponto.', 'Era meia-noite em ponto'
+    ((4, 0), dict(clock="12h", style="phrase"), "quatro em ponto"),
+    ((16, 0), dict(clock="12h", style="phrase"), "quatro em ponto"),
+    ((10, 0), dict(clock="12h", style="phrase"), "dez em ponto"),
+    ((1, 0), dict(clock="12h", style="phrase"), "uma em ponto"),
+    ((0, 0), dict(clock="12h", style="phrase"), "meia-noite em ponto"),
+    ((12, 0), dict(clock="12h", style="phrase"), "meio-dia em ponto"),
 ]
 
 
@@ -65,11 +74,6 @@ def test_pt_pt_keeps_its_forms():
                        style="phrase") == "meio-dia e meia"
 
 
-def test_unsourced_phrase_hour_is_refused():
-    with pytest.raises(UnsupportedForm):
-        spoken_time("pt-BR", 3, 0, clock="12h", style="phrase")
-
-
 def _shipped_tags():
     pattern = os.path.join(os.path.dirname(spoken.__file__), "locale", "*",
                            "spoken.json")
@@ -92,4 +96,5 @@ def test_writes_matches_the_writers(tag):
             and _works(spoken_time, tag, 13, 30)
             and _works(spoken_year, tag, 2026))
     assert writes(tag) is real
-    assert writes(tag) is (tag != "xx")
+    # Mirandese writes dates and years, but no source reads the 24-hour clock.
+    assert writes(tag) is (tag not in ("xx", "mwl", "mwl-PT"))

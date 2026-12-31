@@ -72,8 +72,11 @@
   "guards": {
     "bare_year_min_digits": 4
   },
-  "hook": "chronologia.extract.numfold_vietnamese:fold_vi",
+  "hook": "chronologia.extract.numlayer_vi:fold_vi",
   "base_grammar": {
+    "override": {
+      "scoped_bc": ["CMUNIT ordinal_prefix? ORD bc"]
+    },
     "marker_position": "post",
     "extend": {
       "scoped_ordinal": [

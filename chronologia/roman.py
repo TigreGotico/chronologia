@@ -39,7 +39,6 @@ from chronologia.calendars import jdn_to_julian, julian_to_jdn
 
 #: months whose Nones/Ides fall two days later (March, May, July, October).
 _LATE_MONTHS = frozenset({3, 5, 7, 10})
-ROMAN_ANCHORS = frozenset({"kalends", "nones", "ides"})
 
 #: additive value of each Roman-numeral letter.
 _ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}

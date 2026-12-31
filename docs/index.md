@@ -74,7 +74,8 @@ Each page above the language provenance pages ends with links to the previous an
 | [extraction-refusals.md](extraction-refusals.md) | Why a phrase gives `None`, how to tell a refusal from a bug, impossible dates, and look-alike words. |
 | [extraction-confidence.md](extraction-confidence.md) | The confidence score, the ranked readings of `extract_candidates`, and the `explain` trace. |
 | [troubleshooting.md](troubleshooting.md) | A checklist for a `None` result or an unexpected date, with a runnable check for each cause. |
-| [spoken.md](spoken.md) | `chronologia.spoken` writes a date, a clock time and a year as words. [spoken](spoken.md) lists the languages with writer data. |
+| [spoken.md](spoken.md) | `chronologia.spoken` writes a date, a clock time, a year and a length of time as words. [spoken](spoken.md) lists the languages with writer data. |
+| [written.md](written.md) | `chronologia.written` writes a date, a clock time and a length of time in digits and names for a screen, in the format of each locale. |
 | [architecture.md](architecture.md) | One sentence followed through the tokenizer, the number fold, the matcher, the resolver and the composition passes, with the module of each step. |
 | [locale-data.md](locale-data.md) | What each locale data file drives, the contract that the loader checks, and one worked example of adding a word. |
 | [language-coverage.md](language-coverage.md) | The three depth bands of the locales, and the constructions that the early locales omit. |

@@ -1,0 +1,17 @@
+# TLFi, https://www.cnrtl.fr/definition/semaine: "Un jour de semaine. [P.
+# oppos. à dimanche et jours fériés]"; https://www.cnrtl.fr/definition/ouvrable:
+# "Jour ouvrable. Jour consacré au travail."  Le Robert,
+# https://dictionnaire.lerobert.com/definition/ouvre: "Jour ouvré, où l'on
+# travaille."
+# Monday to Friday is the business day of this library (docs/rulings.md, 39;
+# docs/extraction-dates.md, "Business days").  Labour law differs: it counts
+# Saturday as a "jour ouvrable"
+# (https://www.service-public.gouv.fr/particuliers/glossaire/R17508: "tous les
+# jours de la semaine, à l'exception du jour de repos hebdomadaire").
+# "jour de la semaine" names any of the seven days and is not listed.
+jour de semaine
+jours de semaine
+jour ouvrable
+jours ouvrables
+jour ouvré
+jours ouvrés

@@ -12,11 +12,9 @@ import pytest
 
 from chronologia import extract_timespan
 
-ISSUE = "https://github.com/TigreGotico/chronologia/issues/1054"
 ANCHOR = datetime(2026, 1, 30, 10, 0)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
 @pytest.mark.parametrize("lang,text,remainder", [
     ("en", "between the years two thousand and two thousand and ten in Europe",
      "in Europe"),
@@ -30,3 +28,13 @@ def test_a_year_range_keeps_both_years_before_trailing_words(
     assert (found.span.start.datetime(), found.span.end.datetime(),
             found.remainder) == (
         datetime(2000, 1, 1), datetime(2011, 1, 1), remainder)
+
+
+@pytest.mark.parametrize("text,end", [
+    ("between the years two thousand and two thousand and ten", 2011),
+    ("from the years two thousand to two thousand and five", 2006),
+])
+def test_a_range_of_years_after_a_year_word_holds_both_years(text, end):
+    found = extract_timespan(text, "en", ANCHOR)
+    assert (found.span.start.datetime(), found.span.end.datetime(),
+            found.remainder) == (datetime(2000, 1, 1), datetime(end, 1, 1), "")

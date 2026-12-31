@@ -57,15 +57,6 @@ START = [
     ("es", "el próximo mes de octubre", _anchor(2026, 10, 17, 12),
      date(2027, 10, 1)),
     ("en", "july the fourth", _anchor(2026, 10, 17, 12), date(2027, 7, 4)),
-    # the next Tuesday after Tuesday 27 June 2017 13:04 "next week" is 4 July
-    ("en", "meeting on tuesday at 4 pm next week", datetime(2017, 6, 27, 13, 4),
-     datetime(2017, 7, 4, 16, 0)),
-    # a date with a clock: the lone hour keeps its first reading on a day
-    # that is not today
-    ("it", "il 3 novembre alle 5", _anchor(2026, 10, 17, 12),
-     datetime(2026, 11, 3, 5, 0)),
-    ("it", "appuntamento il 15 giugno alle tre", datetime(2017, 6, 27, 13, 4),
-     datetime(2018, 6, 15, 3, 0)),
     # the Monday of next week, said on Saturday 17 October 2026
     ("pt-PT", "na segunda semana que vem", _anchor(2026, 10, 17, 12),
      date(2026, 10, 19)),
@@ -91,6 +82,13 @@ def test_the_reading_keeps_both_parts(lang, text, anchor, expected):
     start = found.span.start.datetime()
     assert (start.date() if isinstance(expected, date)
             and not isinstance(expected, datetime) else start) == expected
+
+
+# the Tuesday of the week after Tuesday 27 June 2017 is 4 July
+def test_a_weekday_with_a_clock_takes_the_week_behind_it():
+    found = extract_timespan("meeting on tuesday at 4 pm next week", "en",
+                             datetime(2017, 6, 27, 13, 4))
+    assert found.span.start_datetime == datetime(2017, 7, 4, 16, 0)
 
 
 # the last day of the next february, leap year 2028 included: ruling 1

@@ -150,6 +150,8 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A list of two days reads as a clock or as the wrong day. Example (reader `extract_timespan`, lang `it`, anchor 2026-11-22 09:00): `il 14 e 15 maggio` gives 2027-05-01 14:15 to 2027-05-01 14:16. [#1311](https://github.com/TigreGotico/chronologia/issues/1311)
 
+- A sentence with two hours and one day loses the day or dates the wrong end. Example (reader `extract_timespan`, lang `it`, anchor 2026-11-22 09:00): `dalle 14:00 alle 16:00 il giorno 14` gives 2026-11-22 14:00 to 2026-11-22 16:01 and `giorno 14` left over. [#1962](https://github.com/TigreGotico/chronologia/issues/1962)
+
 **Offsets, lengths and holidays**
 
 - A count of hours or minutes before a holiday gives the day before at 00:00. Example (reader `extract_timespan`, lang `it`, anchor 2026-09-25 12:00): `ricordami un'ora prima di capodanno` gives 2026-12-31 00:00 to 2027-01-01 00:00 and `ricordami` left over. [#1087](https://github.com/TigreGotico/chronologia/issues/1087)
@@ -158,7 +160,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A bare clock with a zone skips the 12-hour rule. Example (reader `extract_timespan`, lang `it`, anchor 2017-06-27 13:04): `prima delle 9:30 utc` gives 2017-06-27 13:04 to 2017-06-28 09:31. [#1254](https://github.com/TigreGotico/chronologia/issues/1254)
 
-- A working-day or day-of-month recurrence reads as every day. Example (reader `extract_recurrence`, lang `it-IT`, anchor 2026-11-22 09:00): `ogni giorno lavorativo alle 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `lavorativo` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
+- A day of the month after "every" reads as every day. Example (reader `extract_recurrence`, lang `it-IT`, anchor 2026-11-22 09:00): `ogni giorno 15 alle 9` gives the rule `FREQ=DAILY;BYHOUR=9` and `15` left over. [#1310](https://github.com/TigreGotico/chronologia/issues/1310)
 
 ---
 [← Irish](ga.md) · [Home](../index.md) · [Japanese →](ja.md)

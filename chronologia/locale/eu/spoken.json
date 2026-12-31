@@ -1,8 +1,14 @@
 {
  "source": [
+  "at: The inessive, by the decision of Euskaltzaindia, araua 35 (Papers: Languages/Iberian/Basque/spoken-time-date/euskaltzaindia_araua35_orduak_nola_esan.pdf): 'ordu batean, bietan / ordu bietan, hiruretan', 'Hiru eta erdietan', 'hiru(rak) eta laurdenetan', 'Bostak laurden gutxitan', 'Seiak eta bostean', 'Hamabostak eta hogeita hamarrean', 'Zero orduan'. 203. araua, 'Zenbakizko adierazpenak', reads '(13:00etan) hamahiruetan'; Jagonet, answer 438, agrees; and Euskararen Batasuna, 'lau eta hiru zenbakiak', gives 'hogeita hiru' no '-r-' in its cases (Papers: Languages/Iberian/Basque). It reads 21:00 as the plural 'hogeita batak'; the inessive 'hogeita batetan' follows the pattern of 'hamabiak', 'hamabietan', and no source prints it.",
+  "at date: The inessive: Euskaltzaindia, araua 37 (Papers: Languages/Iberian/Basque/euskaltzaindia_araua37_data_nola_adierazi.pdf), 'Hilaren 20an eta 27an', 'Datorren otsailaren 14an', 'Datorren ostegunean', 'martxoaren 7an, ostegunean'; 203. araua, '1940ko ekainean'. Tatoeba 6122403, '2017zko ekainaren 2an goizeko 10etan idazten ari naiz', has no comma before the time. No source shows the year alone in words.",
+  "Era: the era name and its side of the year are eraNames 0 and the pattern Gy of Unicode CLDR 47 ca-gregorian.json for eu, in lower case inside a sentence.",
+  "Length of time: the unit nouns, their plural forms and their genders are the long duration-day, -hour, -minute and -second entries of Unicode CLDR 47 units.json for eu; the plural categories of whole numbers are those of CLDR 47 plurals.json. Parts are joined by a bare space, as the nice_duration of ovos-date-parser joins them. The numbers are numtag's. The numeral bat follows its noun ('ordu bat'), where CLDR writes the pattern '{0} ordu' : 'Ordu bata' (Papers: Languages/Iberian/Basque/euskaltzaindia_ebe_orduak_nola_esan.md, a summary of Euskaltzaindia araua 35).",
   "Month and weekday names: Unicode CLDR 47 ca-gregorian eu.json (Papers: Reference/Calendars/cldr47_ca_gregorian/eu.json), format wide months 'urtarrila' ... 'abendua', weekdays 'astelehena' ... 'igandea'. The date is the year with '-ko', the month in the genitive and the day with the article: CLDR long \"y('e')'ko' MMMM'ren' d('a')\", 'MMMMd' \"MMMM'ren' d('a')\", 'yMMMM' \"y('e')'ko' MMMM\", full \"..., EEEE\" with the weekday last; Euskaltzaindia 37. araua 'Data nola adierazi' (Papers: Languages/Iberian/Basque/euskaltzaindia_araua37_data_nola_adierazi.pdf): 'Durango, 1983ko martxoaren 7a.', 'urtarrilaren 20a', 'Datorren otsailaren 14an'. The month with a day is the month name and 'ren', as the CLDR pattern. numtag spells the year in its locative-genitive case ('bi mila eta hogeita seiko') and the day in the absolutive ('zazpia'), or in the case that the caller gives ('inessive': 'zazpian', as '7an'). The day 1 reads as numtag's absolutive 'bata', the same reading of '1a' as of '7a'. This reading is unsourced: no saved source shows the reading of '1a', and 'lehena' is the other reading. The year alone is the cardinal that numtag spells.",
-  "The digits style: the hour in the plural absolutive, 'eta' and the minutes as a cardinal. Euskaltzaindia, Euskara Batuaren Eskuliburua, 'orduak nola esan' (Papers: Languages/Iberian/Basque/euskaltzaindia_ebe_orduak_nola_esan.md), a summary of 35. araua: 'Ordu bata (da), ordu biak (dira), hirurak, laurak, bostak, seiak, zazpiak', '01:01 = goizeko ordu bata eta (minutu) bat dira', '01:02 = goizeko ordu bata eta bi (minutu) dira', and for the 24-hour clock 'hamabostak eta bostean'. numtag spells the hour in its 'absolutive-plural' case ('bostak', 'hirurak', 'bata'), and the data puts 'ordu' before the hour 1. The hour 0 on the 24-hour clock has no form in numtag and raises UnsupportedForm. The same EBE entry reads midnight as the hour 12 with a day period ('00:30 = gauerdiko/gaueko hamabi eta erdiak'), a shape that the data does not write.",
-  "Not written, each raises UnsupportedForm: the phrase style ('bost eta erdiak', 'hirurak eta laurden', 'bostak laurden gutxi', 'hamarrak hamar gutxi' in the same EBE entry), which needs the bare hour and the hour in the plural absolutive in one table, and the writer has no case for one hour field only; the day periods, which go before the hour ('goizeko ordu bata', 'gaueko hamabi eta erdiak'); the units style."
+  "The digits style: the hour in the plural absolutive, 'eta' and the minutes as a cardinal. Euskaltzaindia, Euskara Batuaren Eskuliburua, 'orduak nola esan' (Papers: Languages/Iberian/Basque/euskaltzaindia_ebe_orduak_nola_esan.md), a summary of 35. araua: 'Ordu bata (da), ordu biak (dira), hirurak, laurak, bostak, seiak, zazpiak', '01:01 = goizeko ordu bata eta (minutu) bat dira', '01:02 = goizeko ordu bata eta bi (minutu) dira', and for the 24-hour clock 'hamabostak eta bostean'. numtag spells the hour in its 'absolutive-plural' case ('bostak', 'hirurak', 'bata'), and the data puts 'ordu' before the hour 1. The hour 0 on the 24-hour clock is 'zero ordua', the formal reading of Euskaltzaindia, 35. araua 'Orduak nola esan', p. 184, section 5 c (Papers: Languages/Iberian/Basque/spoken-time-date/euskaltzaindia_araua35_orduak_nola_esan.pdf): 'Erabilera formalagoetan, ordea, honela irakur daitezke', 'Zero orduan / orenean', 'Zero ordua / orena eta hogeita hamarrean'. numtag has no plural absolutive of zero, so the data holds the two words ('hour_words').",
+  "The phrase style on the 12-hour clock: Euskaltzaindia, 35. araua 'Orduak nola esan' (the same file); its decisions are on p. 185. The whole hour, decision 1: 'Orduak honela ematen dira: ordu bata, ordu biak, hirurak, laurak, bostak, seiak, zazpiak'. The half hour, decision 2: 'ordu bat eta erdiak, ordu bi eta erdiak, hiru eta erdiak, bost eta erdiak', and p. 183 'Pluraleko marka bigarren osagaian bakarrik ezartzea gomendatzen da': the hour stands bare before 'eta erdiak'. The quarter, decision 3: 'oren / ordu bata eta laurden', 'oren / ordu biak eta laurden', 'hirurak eta laurden', 'bostak laurden gutxi(ago)'; the araua also accepts 'hiru eta laurdenak', which the data does not write. The minutes, decision 4: 'hamarrak hamar gutxi', 'seiak eta bostean', 'laurak eta hogeian', 'hirurak eta hemezortzian', and p. 182 'Bederatziak hogoita-bortz guti' (J.B. Etchepare); the EBE entry gives the absolutive: 'ordu bata eta (minutu) bat dira', 'ordu bata eta bi (minutu) dira'. So the minutes 1 to 29 read the hour in the plural absolutive, 'eta' and the minutes, and the minutes 31 to 59 read the next hour in the plural absolutive, the minutes that are left and 'gutxi'. The araua shows 'gutxi' with 10, 25 and 'laurden' only; the other counts follow its rule (p. 183, 'Zenbat minutu gutxi adierazteko'). The noun 'ordu' stands before the hours 1 and 2, as in every form of the araua ('phrase.articles'). The digits style keeps the short 'biak' ('bietan / ordu bietan' in decision 1). A whole hour is the bare hour (p. 182, 'Hirurak dira'); ovos-date-parser adds 'puntuan', which no saved source shows after an hour in the absolutive.",
+  "Day periods: the period word comes before the time (35. araua, p. 184: 'Arratsaldeko hiruretan', 'Arratsaldeko hirurak eta bostean', 'Goizeko 10etan', 'Arratsaldeko 5etan', 'Iluntzeko 8etatik 11k arte'; Unicode CLDR 47 ca-gregorian eu.json, availableFormats Bhm 'B h:mm'). The words and their hours are the wide format dayPeriods of CLDR 47 eu.json (Papers: Reference/Calendars/cldr47_ca_gregorian/eu.json) and the rules of CLDR supplemental dayPeriods.xml for eu (Papers: Languages/Germanic/English/cldr_supplemental_dayPeriods.xml): morning1 00:00 to 06:00 'goizaldeko', morning2 06:00 to 12:00 'goizeko', afternoon1 12:00 to 14:00 'eguerdiko', afternoon2 14:00 to 19:00 'arratsaldeko', evening1 19:00 to 21:00 'iluntzeko', night1 21:00 to 24:00 'gaueko'. The hour 0 takes 'gaueko', where CLDR has 'goizaldeko': 35. araua, p. 184, '00:00, gaueko nahiz gauerdiko hamabiak irakurriko dugu. Halaber, 00:30, gauerdiko edo gaueko hamabi eta erdietan'; the EBE entry reads '01:00 = goiz(ald)eko ordu bata', so 'goizeko' is the other reading of the hours 1 to 5. A phrase with 'gutxi' takes the period of the hour that it names ('period_of': 'named_hour'): 35. araua, p. 182, 'Eguardiko amabiak laurden gutxitan' (G. Mujica) for 11:45.",
+  "Not written, each raises UnsupportedForm: the units style, and the phrase style on the 24-hour clock."
  ],
  "tags": [
   "eu",
@@ -64,7 +70,11 @@
  "date_joiner": "",
  "hour_gender": null,
  "count_gender": null,
+ "year_era": {"bc": "Kristo aurretik {year}"},
  "year_gender": null,
+ "hour_words": {
+  "0": "zero ordua"
+ },
  "digits": {
   "hour_word": "",
   "hour_word_clocks": [],
@@ -75,6 +85,70 @@
   "hour_case": "absolutive-plural",
   "hour_prefix": {
    "1": "ordu "
+  }
+ },
+ "period_first": true,
+ "period_of": "named_hour",
+ "day_periods": [
+  [0, "gaueko"],
+  [1, "goizaldeko"],
+  [6, "goizeko"],
+  [12, "eguerdiko"],
+  [14, "arratsaldeko"],
+  [19, "iluntzeko"],
+  [21, "gaueko"]
+ ],
+ "phrase": {
+  "on_the_hour": "",
+  "articles": {
+   "1": "ordu ",
+   "2": "ordu ",
+   "default": ""
+  },
+  "table": [
+   {"at": [0], "text": "{article}{hour}", "hour_case": "absolutive-plural"},
+   {"at": [15], "text": "{article}{hour} eta laurden", "hour_case": "absolutive-plural"},
+   {"at": [30], "text": "{article}{hour} eta erdiak"},
+   {"at": [45], "text": "{article_next}{next} laurden gutxi", "hour_case": "absolutive-plural"},
+   {"from": 1, "to": 29, "n": [1, 0], "text": "{article}{hour} eta {n}", "hour_case": "absolutive-plural"},
+   {"n": [-1, 60], "text": "{article_next}{next} {n} gutxi", "hour_case": "absolutive-plural"}
+  ]
+ },
+ "at_date": {
+  "case": "inessive",
+  "weekdays": ["astelehenean", "asteartean", "asteazkenean", "ostegunean", "ostiralean", "larunbatean", "igandean"],
+  "months": ["urtarrilean", "otsailean", "martxoan", "apirilean", "maiatzean", "ekainean", "uztailean", "abuztuan", "irailean", "urrian", "azaroan", "abenduan"],
+  "templates": {
+   "weekday": "{weekday}",
+   "weekday day month": "{date}, {weekday}",
+   "day": "hilaren {date}",
+   "day month": "{date}",
+   "month": "{date}",
+   "month year": "{date}"
+  }
+ },
+ "date_time": {},
+ "at_form": {
+  "templates": {"default": "{}"},
+  "digits": {"table": [
+   {"at": [0], "text": "{article}{hour}", "hour_case": "inessive-plural", "hour_texts": {"0": "zero orduan"}},
+   {"n": [1, 0], "text": "{article}{hour} eta {n}", "hour_case": "absolutive-plural", "n_case": "inessive"}
+  ]},
+  "entries": {
+   "{article}{hour}": {"hour_case": "inessive-plural"},
+   "{article}{hour} eta laurden": {"text": "{article}{hour} eta laurdenetan"},
+   "{article}{hour} eta erdiak": {"text": "{article}{hour} eta erdietan"},
+   "{article_next}{next} laurden gutxi": {"text": "{article_next}{next} laurden gutxitan"},
+   "{article}{hour} eta {n}": {"n_case": "inessive"},
+   "{article_next}{next} {n} gutxi": {"text": "{article_next}{next} {n} gutxitan"}
+  }
+ },
+ "duration": {
+  "units": {
+   "day": {"one": "egun {0}", "other": "{0} egun"},
+   "hour": {"one": "ordu {0}", "other": "{0} ordu"},
+   "minute": {"one": "minutu {0}", "other": "{0} minutu"},
+   "second": {"one": "segundo {0}", "other": "{0} segundo"}
   }
  }
 }
