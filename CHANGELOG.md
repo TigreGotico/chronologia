@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.24a1](https://github.com/TigreGotico/chronologia/tree/0.94.24a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.23a1...0.94.24a1)
+
+**Merged pull requests:**
+
+- fix: "the invoices of last month on friday at 9 am" is the Friday [\#2580](https://github.com/TigreGotico/chronologia/pull/2580) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.23a1](https://github.com/TigreGotico/chronologia/tree/0.94.23a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.22a1...0.94.23a1)
@@ -793,10 +801,6 @@
 ## [0.84.12a1](https://github.com/TigreGotico/chronologia/tree/0.84.12a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.11a1...0.84.12a1)
-
-**Merged pull requests:**
-
-- fix: read "from 2 to 4 pm and ..." from 14:00 [\#2214](https://github.com/TigreGotico/chronologia/pull/2214) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.11a1](https://github.com/TigreGotico/chronologia/tree/0.84.11a1) (2026-12-27)
 
