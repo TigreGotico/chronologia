@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.94.39a1](https://github.com/TigreGotico/chronologia/tree/0.94.39a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.38a1...0.94.39a1)
+
+**Merged pull requests:**
+
+- fix: "Jan", "Marco" and "may" are a month only beside a date word [\#2616](https://github.com/TigreGotico/chronologia/pull/2616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.38a1](https://github.com/TigreGotico/chronologia/tree/0.94.38a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.37a1...0.94.38a1)
+
+**Merged pull requests:**
+
+- fix\(it\): read "tre quarti" in a length and behind a digit hour [\#2623](https://github.com/TigreGotico/chronologia/pull/2623) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.37a1](https://github.com/TigreGotico/chronologia/tree/0.94.37a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.36a1...0.94.37a1)
+
+**Merged pull requests:**
+
+- fix\(pl\): "jutro na dziewiątą" is 09:00 and "o ósmej trzydzieści" is 08:30 [\#2602](https://github.com/TigreGotico/chronologia/pull/2602) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.36a1](https://github.com/TigreGotico/chronologia/tree/0.94.36a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.35a1...0.94.36a1)
@@ -612,10 +636,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.50a1...0.84.51a1)
 
-**Merged pull requests:**
-
-- fix\(ru, uk, be\): read "с 9 утра до 6 вечера" as a clock range [\#2254](https://github.com/TigreGotico/chronologia/pull/2254) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.50a1](https://github.com/TigreGotico/chronologia/tree/0.84.50a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.49a1...0.84.50a1)
@@ -774,10 +794,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.28a1...0.84.29a1)
 
-**Merged pull requests:**
-
-- fix: a range beside two days keeps the first day [\#2248](https://github.com/TigreGotico/chronologia/pull/2248) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.28a1](https://github.com/TigreGotico/chronologia/tree/0.84.28a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.27a1...0.84.28a1)
@@ -785,10 +801,6 @@
 ## [0.84.27a1](https://github.com/TigreGotico/chronologia/tree/0.84.27a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.26a1...0.84.27a1)
-
-**Merged pull requests:**
-
-- fix: the end of a rule no longer depends on the hash seed: da "indtil august ring til mor" [\#2251](https://github.com/TigreGotico/chronologia/pull/2251) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.26a1](https://github.com/TigreGotico/chronologia/tree/0.84.26a1) (2026-12-27)
 
