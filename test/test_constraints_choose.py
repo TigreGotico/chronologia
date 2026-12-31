@@ -283,6 +283,19 @@ def test_a_weekday_in_a_period_is_the_next_one():
     assert readings(FRIDAY, week, friday, at(9))[0] == "2017-06-30 09:00"
 
 
+def test_open_a_weekday_that_has_passed_in_its_period():
+    # open, no ruling says it: "monday in this month", with the mondays 5, 12, 19
+    # and 26 June behind the anchor
+    june = on(span(datetime(2017, 6, 1), days=30))
+    monday = each(weekday=MON)
+    assert readings(TUESDAY, june, monday) == [
+        "2017-06-26 00:00", "2017-06-19 00:00", "2017-06-12 00:00", "2017-06-05 00:00"]
+    assert readings(TUESDAY, june, monday, at(9))[0] == "2017-06-26 09:00"
+    # the friday ahead, then the ones behind, the nearest first
+    assert readings(TUESDAY, june, each(weekday=FRI))[:2] == [
+        "2017-06-30 00:00", "2017-06-23 00:00"]
+
+
 def test_a_period_with_an_unused_clock_is_the_reading():
     week = on(span(datetime(2017, 7, 3), days=7))
     assert ranked(TUESDAY, week, at(8)) == [("2017-07-03 00:00", 1.0)]
@@ -378,3 +391,17 @@ def test_a_solution_generator_is_not_run_to_its_end():
     solutions = solve(group, TUESDAY)
     rank(solutions, group, TUESDAY, EN)
     assert next(solutions).span.start.year == 2017
+
+
+def test_a_time_ago_is_not_punished():
+    # "two hours ago" names the past, also on the day of the anchor
+    two_hours_ago = on(span(datetime(2017, 6, 27, 11, 4), minutes=1))
+    assert ranked(TUESDAY, two_hours_ago) == [("2017-06-27 11:04", 1.0)]
+
+
+def test_the_morning_after_a_night_is_not_the_named_day():
+    # "the night of june 30, at 2 in the morning" said on 1 July: that night has
+    # passed, and 1 July is not the day that is named
+    night, morning = part(21, 9, {2: (2, 1)}), part(6, 6, {2: (2, 0)})
+    assert readings(datetime(2017, 7, 1, 10), each(month=6, day=30), night, morning,
+                    at(2)) == ["2018-07-01 02:00", "2017-07-01 02:00"]

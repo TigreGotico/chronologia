@@ -10,16 +10,16 @@ from typing import Iterator, Mapping, Optional, Tuple
 from chronologia.astrodate import AstroDate, DateSpan, _days_in_month, civil_add
 from chronologia.extract.model import Match, Resolution
 
-#: how far ahead a repeating day is looked for.  A day of a month comes back to its
-#: weekday within 11 years (ruling 1), but for 29 February and across a century
-#: with no leap day it can wait longer, and then there is none.
+#: how far ahead a repeating day is looked for (ruling 1).  29 February, or a century
+#: with no leap day, can put a weekday later than that, and then there is none.
 YEARS_AHEAD = 11
 
-#: reason of an unused clock or part of the day: the days of the group are a period
+#: reasons of an unused fact: a clock or a part of the day beside a period, a noon
+#: word ("mittags") beside another hour than twelve, and a weekday that is not the
+#: one of its written date
 NO_SINGLE_DAY = "no_single_day"
-
-#: reason of an unused noon word ("mittags") beside another hour than twelve
 SAYS_NOTHING = "says_nothing_about_the_hour"
+OTHER_WEEKDAY = "other_weekday"
 
 
 def _month(date) -> int:

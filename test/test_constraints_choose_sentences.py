@@ -149,3 +149,61 @@ def test_the_other_half_stays_the_second_reading(read):
     assert list(islice(read("en", "at 8", TUE), 2)) == [
         "2017-06-27 20:00", "2017-06-28 08:00"]
     assert read("en", "tomorrow at 8", TUE) == ["2017-06-28 08:00", "2017-06-28 20:00"]
+
+
+@pytest.mark.parametrize("lang, text, expected", [
+    # open: no ruling names the day when every such day of the period has passed
+    ("en", "monday in this month", ["2017-06-26 00:00", "2017-06-19 00:00"]),
+    ("de", "Montag in diesem Monat", ["2017-06-26 00:00", "2017-06-19 00:00"]),
+    # open: ruling 1 makes June this June, and ruling C wants what is ahead
+    ("en", "monday in june", ["2018-06-04 00:00", "2017-06-26 00:00"]),
+    ("de", "Montag im Juni", ["2018-06-04 00:00", "2017-06-26 00:00"])])
+def test_open_a_weekday_that_has_passed_in_its_period(read, lang, text, expected):
+    assert read(lang, text, TUE)[:2] == expected
+
+
+JULY = "2017-07-10 13:04"
+
+
+@pytest.mark.parametrize("lang, text, said, expected", [
+    # 30 June 2018 is a Saturday, and 13 July 2017 a Thursday
+    ("en", "friday 30 june", JULY, "2018-06-30 00:00"),
+    ("en", "june 30 friday", JULY, "2018-06-30 00:00"),
+    ("de", "am Freitag, den 30. Juni um 9 Uhr", JULY, "2018-06-30 09:00"),
+    ("pt", "sexta 30 de junho às 9", JULY, "2018-06-30 09:00"),
+    ("ru", "в пятницу 30 июня", JULY, "2018-06-30 00:00"),
+    ("en", "friday, july 13", TUE, "2017-07-13 00:00"),
+    ("en", "friday 30 june 2018", TUE, "2018-06-30 00:00"),
+    ("pt", "sexta-feira, 30 de junho de 2018", TUE, "2018-06-30 00:00"),
+    ("en", "friday 2018-06-30", TUE, "2018-06-30 00:00"),
+    ("en", "friday 30/6/2018", TUE, "2018-06-30 00:00"),
+    # the weekday that fits stays, also on the day itself
+    ("en", "friday 30 june", TUE, "2017-06-30 00:00"),
+    ("en", "friday 30 june", "2017-06-30 14:00", "2017-06-30 00:00"),
+    ("en", "friday 27 june", TUE, "2017-06-27 00:00"),
+    # a bare day number waits for its weekday
+    ("en", "friday the 13th", TUE, "2017-10-13 00:00"),
+    ("de", "Freitag der 13.", TUE, "2017-10-13 00:00")])
+def test_a_written_date_wins_over_its_weekday(read, lang, text, said, expected):
+    assert read(lang, text, said)[0] == expected
+
+
+@pytest.mark.parametrize("lang, text, said, expected", [
+    # only a single day stays when its clock has passed
+    ("en", "friday in this month at 9", "2017-06-23 14:00", "2017-06-30 09:00"),
+    ("en", "friday in 2017 at 9", "2017-06-30 14:00", "2017-07-07 09:00"),
+    ("en", "friday this week at 9", "2017-06-30 14:00", "2017-06-30 09:00"),
+    ("ru", "в пятницу на этой неделе", "2017-07-01 13:04", "2017-06-30 00:00"),
+    ("en", "friday in 2017", TUE, "2017-06-30 00:00"),
+    # 1 June 2018 is a Friday
+    ("en", "monday in june 2018", TUE, "2018-06-04 00:00"),
+    ("de", "Montag in 2017", TUE, "2017-07-03 00:00")])
+def test_a_repeating_day_in_a_period_is_the_next_one(read, lang, text, said, expected):
+    assert read(lang, text, said)[0] == expected
+
+
+@pytest.mark.parametrize("text", ["this week tomorrow at 8", "tomorrow this week at 8"])
+def test_the_day_word_counts_in_a_period_in_each_order(read, text):
+    # just after midnight "tomorrow" has a second day, and the period has none
+    assert read("en", text, "2017-06-27 00:30")[:2] == [
+        "2017-06-28 08:00", "2017-06-27 08:00"]

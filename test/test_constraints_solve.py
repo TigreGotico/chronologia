@@ -16,6 +16,7 @@ from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.extract.constraints import values as values_module
 from chronologia.extract.constraints import solve as solve_module
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
+                                                     OTHER_WEEKDAY,
                                                      SAYS_NOTHING, DaySet, Fact,
                                                      Kind, PartOfDay)
 from chronologia.extract.constraints.solve import solve
@@ -555,3 +556,22 @@ def test_the_core_knows_no_language():
                     if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
         assert not (names | imported) & {"LangSpec", "Token", "getattr", "hasattr"}
         assert not any("locale" in name or "loader" in name for name in imported)
+
+
+def test_a_weekday_that_its_written_date_does_not_fit_is_unused():
+    friday, june_30 = days(0, weekday=FRIDAY), days(1, month=6, day=30)
+    fits = next(ahead(solve([friday, june_30], TUESDAY)))
+    assert (read([fits]), fits.used, fits.unused) == (
+        ["2017-06-30 00:00/2017-07-01 00:00"], (friday, june_30), ())
+    july = datetime(2017, 7, 10, 13, 4)
+    saturday = next(ahead(solve([friday, june_30], july), july))
+    assert (read([saturday]), saturday.used, saturday.unused) == (
+        ["2018-06-30 00:00/2018-07-01 00:00"], (june_30,), ((friday, OTHER_WEEKDAY),))
+    # the day of the anchor is the next one until it ends
+    today = list(ahead(solve([friday, june_30], datetime(2017, 6, 30, 14)),
+                       datetime(2017, 6, 30, 14)))[0]
+    assert (read([today]), today.unused) == (["2017-06-30 00:00/2017-07-01 00:00"], ())
+    # "the 13th" is no weekday that can give way
+    assert not list(solve([days(0, weekday=FRIDAY, day=13), june_30], TUESDAY))
+    # "tomorrow, friday" said on a tuesday names no day (ruling 15)
+    assert not list(solve([on(0, (2017, 6, 28)), friday], TUESDAY))

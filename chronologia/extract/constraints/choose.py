@@ -44,18 +44,20 @@ class _Event:
         days = [fact for fact in group if fact.kind is Kind.DAY]
         self.now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
         self.midnight = self.now.replace(hour=0, minute=0, second=0, microsecond=0)
-        spans = next((fact.days.spans for fact in days if fact.days.spans), ())
-        #: a repeating day in a period: "friday this month"
-        in_period = any(not fact.days.spans for fact in days) and any(
-            span.end - span.start > timedelta(days=1) for span in spans)
+        #: the shortest one names the day: "tomorrow" in "this week tomorrow"
+        spans = min((fact.days.spans for fact in days if fact.days.spans), default=(),
+                    key=lambda spans: spans[0].end - spans[0].start)
+        #: a repeating day in a period that can hold it twice: "friday this month"
+        self.in_period = any(not fact.days.spans for fact in days) and any(
+            span.end - span.start > timedelta(days=7) for span in spans)
         #: the days that the words fix; none for a repeating day
-        self.fixed = () if in_period else spans
+        self.fixed = () if self.in_period else spans
         self.is_today = any(_is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
-        self.names_date = in_period or any(fact.days.day is not None for fact in days)
-        #: "yesterday", "last friday", "5 may 1990"
+        self.names_date = any(fact.days.day is not None for fact in days)
+        #: "yesterday", "last friday", "two hours ago"
         self.names_past = bool(spans) and all(
-            _wall(span.end) <= self.midnight for span in spans)
+            _wall(span.end) <= self.now for span in spans)
 
     def nearest(self, solutions: Iterable[Solution]) -> List[Solution]:
         """The solutions up to the first one that repeats a time still ahead."""
@@ -102,7 +104,10 @@ class _Event:
             self.names_date and self._named_day(solution) == self.midnight)
 
     def _day_index(self, solution: Solution) -> int:
-        """The place of the named day among the days of one day word."""
+        """The place of the named day among the days of one day word, or how far
+        a repeating day of a period is from today."""
+        if self.in_period:
+            return abs((self._named_day(solution) - self.midnight).days)
         if len(self.fixed) < 2:
             return 0
         named = self._named_day(solution)
@@ -141,7 +146,7 @@ class _Event:
             return 1.0
         # the two halves of the day: the nearer one is the surer one
         waits = [(_wall(other.span.start) - self.now).total_seconds()
-                 for other in ahead[:2]]
+                 for other in ahead]
         other = waits[1] if solution is ahead[0] else waits[0]
         return max(other / sum(waits), LEAST)
 

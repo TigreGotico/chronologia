@@ -3,12 +3,17 @@ from __future__ import annotations
 
 from datetime import time, timedelta
 from functools import reduce
+from itertools import islice
 from typing import Iterator, List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
-                                                     SAYS_NOTHING, DaySet, Fact,
-                                                     Kind, PartOfDay, Solution)
+                                                     OTHER_WEEKDAY, SAYS_NOTHING,
+                                                     DaySet, Fact, Kind,
+                                                     PartOfDay, Solution)
+
+#: constructions that write a date in full, with its year
+_WRITTEN_DATES = frozenset({"calendar_date", "iso_date", "numeric_date"})
 
 
 def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
@@ -18,18 +23,22 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     ones near the anchor come first (:meth:`DaySet.within`).  ``anchor`` changes no
     other thing for fixed days.  A solution that has passed is a solution, and the
     caller ranks.  The solutions of a group with no fixed day run on for 11 years,
-    so they come one at a time.  Facts that contradict each other have none.
+    so they come one at a time.  Facts that contradict each other have none, but a
+    written date wins over its weekday.
     """
     # the order of the text, whatever the order of the group
     facts = sorted(group, key=lambda fact: (fact.match.span, fact.kind.value))
     dated = [fact for fact in facts if fact.kind is Kind.DAY]
+    misfits = _misfit_weekdays(dated, anchor)
+    dated = [fact for fact in dated if fact not in misfits]
     clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
     silent = [fact for fact in facts if fact.kind is Kind.PART and any(
         clock.times[0].hour not in fact.part.hours for clock in clocks)]
     timed = [fact for fact in facts if fact.kind is not Kind.DAY
              and fact not in silent]
-    used = tuple(fact for fact in facts if fact not in silent)
-    unused = tuple((fact, SAYS_NOTHING) for fact in silent)
+    used = tuple(fact for fact in facts if fact not in silent + misfits)
+    unused = (*((fact, SAYS_NOTHING) for fact in silent),
+              *((fact, OTHER_WEEKDAY) for fact in misfits))
     if not facts:
         return
     readings = _times(timed)
@@ -41,9 +50,9 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     for day in _named_days([fact.days for fact in dated], anchor):
         if not timed:
             # "in two days" is a date beside a clock and runs from the anchor alone
-            alone = facts[0].resolution.value
+            alone = used[0].resolution.value
             keeps_span = len(used) == 1 and day.contains(alone.start)
-            yield Solution(alone if keeps_span else day, used)
+            yield Solution(alone if keeps_span else day, used, unused)
         elif not _is_single_day(day):
             yield Solution(day, tuple(dated),
                            tuple((fact, NO_SINGLE_DAY) for fact in timed) + unused)
@@ -54,6 +63,21 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
                 begin = reading.start.replace(year=date.year, month=date.month, day=date.day)
                 yield Solution(DateSpan(begin, begin + (reading.end - reading.start),
                                         reading.basis), used, unused)
+
+
+def _misfit_weekdays(dated: Sequence[Fact], anchor) -> List[Fact]:
+    """The weekdays beside a written date that is another weekday when it comes next:
+    "friday 30 june" said in July 2017 is Saturday 30 June 2018.  "friday the 13th"
+    names no month, and waits for a friday."""
+    today, written = (anchor.year, anchor.month, anchor.day), set()
+    for fact in dated:
+        coming = fact.days.spans if fact.match.construction in _WRITTEN_DATES else ()
+        if fact.days.month and fact.days.day:
+            coming = (day for day in fact.days.candidates(anchor)
+                      if (day.start.year, day.start.month, day.start.day) >= today)
+        written.update(day.start.weekday() for day in islice(filter(_is_single_day, coming), 1))
+    return [fact for fact in dated if written and fact.days.day is None
+            and fact.days.weekday not in written | {None}]
 
 
 #: the named day that the times of a group are counted on
