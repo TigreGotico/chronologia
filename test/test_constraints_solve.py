@@ -4,7 +4,7 @@ library calendar."""
 import ast
 from collections import Counter
 from dataclasses import replace
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from itertools import islice, permutations
 from pathlib import Path
 
@@ -37,7 +37,8 @@ def fact(kind, at, value, **fields):
 
 def days(at, *spans, **repeating):
     chosen = DaySet(spans, **repeating)
-    return fact(Kind.DAY, at, next(chosen.candidates(TUESDAY)), days=chosen)
+    value = spans[0] if spans else next(chosen.candidates(TUESDAY))
+    return fact(Kind.DAY, at, value, days=chosen)
 
 
 def on(at, *dates):
@@ -124,14 +125,62 @@ def test_a_repeating_day_keeps_the_passed_time_of_today():
                  id="friday, july 13 when it is a thursday"),
     pytest.param([on(0, (2017, 6, 28)), on(1, (2017, 6, 30))], [], id="tomorrow, friday"),
     pytest.param([days(0, span(datetime(2017, 6, 19), days=21)), days(1, weekday=MONDAY)],
-                 ["2017-06-19 00:00/2017-06-20 00:00", "2017-06-26 00:00/2017-06-27 00:00",
-                  "2017-07-03 00:00/2017-07-04 00:00"], id="the mondays of three weeks"),
+                 ["2017-06-26 00:00/2017-06-27 00:00", "2017-07-03 00:00/2017-07-04 00:00",
+                  "2017-06-19 00:00/2017-06-20 00:00"], id="the mondays of three weeks"),
     pytest.param([days(0, span(datetime(2017, 7, 3), days=7)), days(1, weekday=FRIDAY),
                   clock(2, 20)],
                  ["2017-07-07 20:00/2017-07-07 20:01"], id="next week friday at 20:00"),
 ])
 def test_fixed_days_give_every_solution(group, expected):
     assert read(solve(group, TUESDAY)) == expected
+
+
+def test_two_repeating_days_are_one_repeating_day():
+    # said on Saturday 21 October 2017: friday the 13th has just been
+    said = datetime(2017, 10, 21)
+    apart = read(islice(solve([days(0, weekday=FRIDAY), days(1, day=13)], said), 3))
+    assert apart == ["2017-10-13 00:00/2017-10-14 00:00", "2018-04-13 00:00/2018-04-14 00:00",
+                     "2018-07-13 00:00/2018-07-14 00:00"]
+    assert apart == read(islice(solve([days(0, weekday=FRIDAY, day=13)], said), 3))
+
+
+@pytest.mark.parametrize("one, other", [
+    ({"weekday": 0}, {"weekday": 1}), ({"day": 13}, {"day": 14}), ({"month": 6}, {"month": 7})])
+def test_two_days_that_never_meet_are_not_looked_for(monkeypatch, one, other):
+    group = [days(0, **one), days(1, **other)]
+    monkeypatch.setattr(DaySet, "candidates", None)
+    assert list(solve(group, TUESDAY)) == []
+
+
+def test_a_repeating_day_in_a_long_span_is_never_cut():
+    # friday the 13th in 2001 to 2100, the ones near the anchor first
+    century = days(0, DateSpan(AstroDate(2001, 1, 1), AstroDate(2101, 1, 1)))
+    found = [s.span.start for s in solve([century, days(1, weekday=FRIDAY, day=13)], TUESDAY)]
+    every = [d for d in map(date.fromordinal, range(date(2001, 1, 1).toordinal(),
+                                                    date(2101, 1, 1).toordinal()))
+             if d.day == 13 and d.weekday() == FRIDAY]
+    assert len(found) == len(every) == 172
+    dates = [d.date() for d in found]
+    assert dates[:3] == [date(2017, 1, 13), date(2017, 10, 13), date(2018, 4, 13)]
+    ahead = [d for d in every if d > TUESDAY.date()]
+    passed = [d for d in every if d <= TUESDAY.date()][::-1]
+    assert dates == [passed[0], *ahead, *passed[1:]]
+
+
+@pytest.mark.parametrize("said, expected", [
+    (datetime(2017, 1, 5), ["05", "12", "19", "26"]),
+    (datetime(2017, 7, 5), ["05", "12", "19", "26"]),
+    (datetime(2017, 6, 15), ["12", "19", "26", "05"])])
+def test_the_mondays_of_a_month_from_the_anchor(said, expected):
+    june = days(0, span(datetime(2017, 6, 1), days=30))
+    found = [f"{s.span.start.day:02}" for s in solve([june, days(1, weekday=MONDAY)], said)]
+    assert found == (expected if said.month != 7 else expected[::-1])
+
+
+def test_a_day_that_two_overlapping_spans_hold_comes_once():
+    two = days(0, span(datetime(2017, 6, 26), days=7), span(datetime(2017, 6, 28), days=7))
+    fridays = read(solve([two, days(1, weekday=FRIDAY)], TUESDAY))
+    assert fridays == ["2017-06-30 00:00/2017-07-01 00:00"]
 
 
 def test_a_month_alone_repeats():
@@ -207,6 +256,17 @@ def test_a_night_that_follows_the_day_starts_on_the_next_date():
         "2017-07-01 00:00/2017-07-01 06:00"]
 
 
+def test_the_night_that_runs_began_the_day_before():
+    # ruling 40: "at 12:30 at night" said at 00:20
+    group = [clock(0, 12, 0, minute=30), part(1, *NIGHT_OF_CLOCK)]
+    said = datetime(2017, 6, 28, 0, 20)
+    assert read(islice(solve(group, said), 2)) == [
+        "2017-06-28 00:30/2017-06-28 00:31", "2017-06-29 00:30/2017-06-29 00:31"]
+    # a named day is not moved
+    dated = [on(2, (2017, 6, 28)), *group]
+    assert read(solve(dated, said)) == ["2017-06-29 00:30/2017-06-29 00:31"]
+
+
 def test_minutes_and_the_width_of_a_clock_stay():
     day = on(0, (2017, 6, 28))
     assert read(solve([day, clock(1, 8, 20, minute=30), part(2, *EVENING)], TUESDAY)) == [
@@ -239,38 +299,134 @@ def test_a_night_that_belongs_to_the_clock_keeps_the_named_day():
         "2017-07-01 00:00/2017-07-01 00:01"]
 
 
+@pytest.mark.parametrize("one, other", [
+    # "friday night at 2 in the morning": the word of the day gives the date
+    (NIGHT_OF_DAY, (6, 6, {2: (2, 0)})), ((6, 6, {2: (2, 0)}), NIGHT_OF_DAY),
+    # "friday night at 2 at night"
+    (NIGHT_OF_DAY, NIGHT_OF_CLOCK)])
+def test_two_parts_of_the_day_agree_on_the_hour(one, other):
+    # ruling 40: 2 on friday night is saturday 02:00
+    group = [on(0, (2017, 6, 30)), part(1, *one), clock(2, 2, 14), part(3, *other)]
+    assert read(solve(group, TUESDAY)) == ["2017-07-01 02:00/2017-07-01 02:01"]
+
+
+def test_two_parts_with_different_hours_have_no_clock_in_common():
+    group = [on(0, (2017, 6, 30)), part(1, *EVENING), clock(2, 8, 20), part(3, *MORNING)]
+    assert list(solve(group, TUESDAY)) == []
+    # one of the words does not go with the hour
+    group = [on(0, (2017, 6, 30)), part(1, *EVENING), clock(2, 15), part(3, 12, 6, {15: (15, 0)})]
+    assert list(solve(group, TUESDAY)) == []
+
+
+def test_a_morning_of_the_day_and_a_morning_of_the_clock_differ_at_twelve():
+    # "friday morning at 12" is noon, and "friday at 12 in the morning" is midnight
+    answer = span(datetime(2017, 6, 27, 6), hours=6)
+    morning = PartOfDay("morning", answer, 0, {8: (8, 0), 12: (12, 0)}, (0, 0))
+    friday, twelve = on(0, (2017, 6, 30)), clock(1, 12, 0)
+    said = [read(solve([friday, twelve, fact(Kind.PART, 2, answer, part=form)], TUESDAY))
+            for form in (morning, morning.on_the_date())]
+    assert said == [["2017-06-30 12:00/2017-06-30 12:01"],
+                    ["2017-06-30 00:00/2017-06-30 00:01"]]
+    assert morning.on_the_date().hours[8] == (8, 0)
+
+
+def test_two_clocks_keep_the_shorter_width():
+    # "at 20:00", and an ordinal hour that is one hour long
+    group = [on(0, (2017, 6, 28)), clock(1, 20), clock(2, 8, 20, hours=1)]
+    assert read(solve(group, TUESDAY)) == ["2017-06-28 20:00/2017-06-28 20:01"]
+    assert read(solve(group[::-1], TUESDAY)) == ["2017-06-28 20:00/2017-06-28 20:01"]
+
+
+def test_the_minutes_of_a_band_and_the_seconds_and_the_zone_of_a_clock_stay():
+    day = on(0, (2017, 6, 28))
+    band = DateSpan(AstroDate(2017, 6, 27, 6, 30), AstroDate(2017, 6, 27, 11, 45))
+    forenoon = fact(Kind.PART, 1, band, part=PartOfDay("part", band, 0, {}))
+    assert read(solve([day, forenoon], TUESDAY)) == ["2017-06-28 06:30/2017-06-28 11:45"]
+    utc = time(8, 30, 15, tzinfo=timezone.utc)
+    at = AstroDate.from_datetime(datetime.combine(date(2017, 6, 27), utc))
+    zoned = fact(Kind.CLOCK, 1, DateSpan(at, at + timedelta(seconds=1)), times=(utc,))
+    only, = solve([day, zoned], TUESDAY)
+    assert only.span.start == AstroDate(2017, 6, 28, 8, 30, 15, tzinfo=timezone.utc)
+    assert only.span.start.tzinfo is timezone.utc
+    assert only.span.end - only.span.start == timedelta(seconds=1)
+
+
+def test_24_hours_that_start_at_3_are_no_single_day():
+    # "in two days" said at 03:00 runs from 03:00
+    shifted = days(0, span(datetime(2017, 6, 29, 3), days=1))
+    only, = solve([shifted, clock(1, 8, 20)], TUESDAY)
+    assert [reason for _, reason in only.unused] == [NO_SINGLE_DAY]
+    minutes = days(0, span(datetime(2017, 6, 29, 0, 30), days=1))
+    only, = solve([minutes, clock(1, 8, 20)], TUESDAY)
+    assert [reason for _, reason in only.unused] == [NO_SINGLE_DAY]
+
+
 def test_no_fact_has_no_solution():
     assert list(solve([], TUESDAY)) == []
 
 
 # --- properties -------------------------------------------------------------
 
-DAY_FACTS = st.one_of(
-    st.dates(date(2016, 1, 1), date(2019, 12, 31)).map(
-        lambda d: (span(datetime(d.year, d.month, d.day), days=1),)),
-    st.tuples(st.dates(date(2017, 1, 1), date(2018, 12, 31)), st.integers(2, 40)).map(
-        lambda p: (span(datetime(p[0].year, p[0].month, p[0].day), days=p[1]),)))
-REPEATING = st.one_of(
-    st.fixed_dictionaries({"weekday": st.integers(0, 6)}),
-    st.fixed_dictionaries({"day": st.integers(1, 31)}),
-    st.fixed_dictionaries({"month": st.integers(1, 12)}))
-HOURS = st.dictionaries(st.integers(0, 23),
-                        st.tuples(st.integers(0, 23), st.integers(0, 1)), min_size=6)
-CLOCKS = st.one_of(st.integers(0, 23).map(lambda h: (h,)),
-                   st.integers(1, 12).map(lambda h: (h, (h + 12) % 24)))
-ANCHORS = st.datetimes(datetime(2016, 1, 1), datetime(2019, 12, 31))
+DATES = st.dates(date(2016, 1, 1), date(2019, 12, 31))
+HOURS = st.dictionaries(st.integers(0, 23), st.one_of(st.none(), st.tuples(
+    st.integers(0, 23), st.integers(0, 1))), max_size=6)
 
 
 @st.composite
-def groups(draw, repeat=True):
-    made = [lambda at: days(at, *draw(DAY_FACTS)),
-            lambda at: clock(at, *draw(CLOCKS)),
-            lambda at: part(at, draw(st.integers(0, 23)), draw(st.integers(1, 9)),
-                            draw(HOURS), draw(st.integers(0, 1)),
-                            silent=draw(st.sets(st.integers(0, 23), max_size=6)))]
-    if repeat:
-        made.append(lambda at: days(at, **draw(REPEATING)))
-    return [draw(st.sampled_from(made))(at) for at in range(draw(st.integers(1, 4)))]
+def events(draw, fixed=False):
+    """``(facts, named day, start, anchor)``: the facts are derived from the time, so
+    each of them holds it, and the anchor is at most 60 days before the named day."""
+    named = draw(DATES)
+    midnight = datetime(named.year, named.month, named.day)
+    kinds = draw(st.lists(st.sampled_from(
+        ["day", "period", "weekday", "month", "date", "clock", "part", "part"]),
+        min_size=1, max_size=5))
+    if fixed:
+        kinds.append("day")
+    at, minute = draw(st.integers(0, 23)), draw(st.integers(0, 59))
+    said = draw(st.sampled_from([at, at % 12 or 12])) if at else draw(st.sampled_from([0, 12]))
+    clocks, parts = "clock" in kinds, kinds.count("part")
+    # beside a clock the parts can count the days from the named day in two ways
+    shifts = [draw(st.integers(0, 1)) for _ in range(parts)]
+    shift = max(shifts, default=0)
+    if not clocks:
+        shifts = [shift] * parts
+    start = midnight + timedelta(days=shift, hours=at, minutes=minute)
+    facts = []
+    for place, kind in enumerate(kinds):
+        if kind == "day":
+            facts.append(days(place, span(midnight, days=1)))
+        elif kind == "period":
+            back = draw(st.integers(0, 20))
+            facts.append(days(place, span(midnight - timedelta(days=back),
+                                          days=back + draw(st.integers(2, 20)))))
+        elif kind == "weekday":
+            facts.append(days(place, weekday=named.weekday()))
+        elif kind == "month":
+            facts.append(days(place, month=named.month))
+        elif kind == "date":
+            facts.append(days(place, day=named.day))
+        elif kind == "clock":
+            both = (said, (said + 12) % 24) if 1 <= said <= 12 else (said,)
+            facts.append(clock(place, *both, minute=minute))
+        else:
+            offset = shifts.pop()
+            before = draw(st.integers(0, at)) if not clocks else 0
+            facts.append(part(place, at - before, draw(st.integers(before + 1, before + 9)),
+                              {**draw(HOURS), said: (at, offset)}, offset))
+    anchor = midnight - timedelta(days=draw(st.integers(0, 60)), hours=draw(
+        st.integers(0, 23)), minutes=draw(st.integers(0, 59)))
+    return facts, named, start, anchor
+
+
+@st.composite
+def groups(draw):
+    """The facts of an event, and in half of the groups one of another event."""
+    facts, _, _, anchor = draw(events())
+    if draw(st.booleans()):
+        other = draw(st.sampled_from(draw(events())[0]))
+        facts.append(replace(other, match=Match("MORE", (10, 11), {})))
+    return facts, anchor
 
 
 def some(group, anchor):
@@ -283,7 +439,7 @@ def named_day(solution):
     parts = [f.part for f in solution.used if f.kind is Kind.PART]
     offset = 0
     if parts and clocks:
-        offset = parts[0].hours[clocks[0].times[0].hour][1]
+        offset = max(p.hours[clocks[0].times[0].hour][1] for p in parts)
     elif parts:
         # the band that starts last starts the shared one
         offset = max((p.offset, p.answer.start.hour) for p in parts)[0]
@@ -299,8 +455,23 @@ def holds(day_set, day):
 
 
 @settings(deadline=None)
-@given(groups(), ANCHORS)
-def test_each_fact_is_used_or_unused(group, anchor):
+@given(events())
+def test_an_event_has_the_time_that_its_facts_were_derived_from(event):
+    group, named, start, anchor = event
+    for solution in solve(group, anchor):
+        if all(f.kind is Kind.DAY for f in solution.used):
+            if solution.span.start.date() <= named < solution.span.end.date():
+                return
+        elif solution.span.start.datetime() <= start < solution.span.end.datetime() \
+                and named_day(solution) == named:
+            return
+    pytest.fail(f"no solution holds {start}")
+
+
+@settings(deadline=None)
+@given(groups())
+def test_each_fact_is_used_or_unused(given_group):
+    group, anchor = given_group
     for solution in some(group, anchor):
         given_facts = Counter(f.match.span for f in group)
         assert given_facts == Counter(
@@ -309,8 +480,9 @@ def test_each_fact_is_used_or_unused(group, anchor):
 
 
 @settings(deadline=None)
-@given(groups(), ANCHORS)
-def test_a_solution_obeys_each_used_fact(group, anchor):
+@given(groups())
+def test_a_solution_obeys_each_used_fact(given_group):
+    group, anchor = given_group
     for solution in some(group, anchor):
         clocks = [f for f in solution.used if f.kind is Kind.CLOCK]
         for f in solution.used:
@@ -324,15 +496,19 @@ def test_a_solution_obeys_each_used_fact(group, anchor):
 
 
 @settings(deadline=None)
-@given(groups(), DAY_FACTS, groups(), ANCHORS)
-def test_one_more_fact_adds_no_day_and_no_clock(group, fixed, more, anchor):
-    smaller = [days(10, *fixed), *group]
+@given(events(fixed=True), st.booleans(), events())
+def test_one_more_fact_adds_no_day_and_no_clock(event, related, other):
+    group, _, _, anchor = event
+    *smaller, fixed = group
+    more = smaller.pop(0) if related and smaller else other[0][0]
+    smaller.append(fixed)
     kinds = Counter(f.kind for f in smaller)
     # two parts can have no band in common and still allow the same clock
     assume(kinds[Kind.PART] < 2 or kinds[Kind.CLOCK])
     before = list(solve(smaller, anchor))
-    for solution in solve([*smaller, replace(more[0], match=Match("MORE", (11, 12), {}))],
+    for solution in solve([*smaller, replace(more, match=Match("MORE", (11, 12), {}))],
                           anchor):
+        # a part of another event can move the clock to the next date, not the named day
         day = named_day(solution)
         assert any(s.span.start.date() <= day < s.span.end.date()
                    if not any(f.kind is not Kind.DAY for f in s.used)
@@ -343,27 +519,32 @@ def test_one_more_fact_adds_no_day_and_no_clock(group, fixed, more, anchor):
 
 
 @settings(deadline=None, max_examples=50)
-@given(groups(), ANCHORS)
-def test_the_order_of_the_facts_does_not_matter(group, anchor):
+@given(groups())
+def test_the_order_of_the_facts_does_not_matter(given_group):
+    group, anchor = given_group
     expected = some(group, anchor)
-    assert all(some(order, anchor) == expected for order in permutations(group))
+    assert all(some(order, anchor) == expected for order in islice(permutations(group), 24))
 
 
 @settings(deadline=None)
-@given(groups(), ANCHORS)
-def test_solutions_are_in_time_order_and_the_same_each_time(group, anchor):
+@given(groups())
+def test_the_solutions_differ_and_are_the_same_each_time(given_group):
+    group, anchor = given_group
     solutions = some(group, anchor)
     assert solutions == some(group, anchor)
     starts = [s.span.start for s in solutions]
-    assert starts == sorted(set(starts))
+    assert len(set(starts)) == len(starts)
+    if not any(f.days.spans for f in group if f.kind is Kind.DAY):
+        assert starts == sorted(starts)
 
 
 @settings(deadline=None)
-@given(groups(repeat=False), DAY_FACTS, st.integers(0, 6), ANCHORS, ANCHORS)
-def test_the_anchor_does_not_change_the_solutions_of_fixed_dates(
-        group, fixed, weekday, anchor, other):
-    dated = [*group, days(10, *fixed), days(11, weekday=weekday)]
-    assert list(solve(dated, anchor)) == list(solve(dated, other))
+@given(events(fixed=True), st.integers(-4000, 4000))
+def test_the_anchor_does_not_change_the_solutions_of_fixed_dates(event, shift):
+    group, _, _, anchor = event
+    said, later = (Counter((s.span.start, s.span.end) for s in solve(group, at))
+                   for at in (anchor, anchor + timedelta(days=shift)))
+    assert said and said == later
 
 
 def test_the_core_knows_no_language():

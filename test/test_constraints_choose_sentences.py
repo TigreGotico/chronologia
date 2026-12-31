@@ -100,7 +100,12 @@ SENTENCES = {
            ("en", "tomorrow night at 2", TUE, "2017-06-29 02:00"),
            ("en", "at 12 tomorrow night", TUE, "2017-06-29 00:00"),
            ("de", "heute Abend um 12 Uhr", TUE, "2017-06-28 00:00"),
-           ("en", "at eight at night", TUE, "2017-06-27 20:00")],
+           ("en", "at eight at night", TUE, "2017-06-27 20:00"),
+           # two parts of the day beside one clock: the night names the day
+           ("en", "friday night at 2 in the morning", TUE, "2017-07-01 02:00"),
+           ("en", "tonight at 2 am", TUE, "2017-06-28 02:00"),
+           ("de", "Freitag Nacht um 2 Uhr morgens", TUE, "2017-07-01 02:00"),
+           ("ru", "в пятницу ночью в 2 часа утра", TUE, "2017-07-01 02:00")],
 }
 
 
@@ -126,6 +131,17 @@ def test_open_a_clock_whose_minute_holds_the_anchor(read, text, expected):
     ("de", "morgen um 8 Uhr"), ("en", "tomorrow at 03:30"), ("en", "tomorrow at 8 am")])
 def test_a_clock_that_reads_as_written_has_one_reading(read, lang, text):
     assert len(read(lang, text, TUE)) == 1
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "friday morning at 12"), ("pt", "sexta de manhã às 12"),
+    ("de", "am Freitag früh um 12")])
+def test_twelve_beside_a_morning_of_the_day_is_noon(read, lang, text):
+    # no ruling covers it: this is what the reader gives
+    said = datetime.fromisoformat(TUE)
+    span = extract_timespan(text, lang, said)[0]
+    assert f"{span.start.datetime():%Y-%m-%d %H:%M}" == "2017-06-30 12:00"
+    assert read(lang, text, TUE)[0] == "2017-06-30 12:00"
 
 
 def test_the_other_half_stays_the_second_reading(read):

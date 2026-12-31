@@ -13,6 +13,9 @@ from chronologia.extract.constraints.values import Fact, Kind, Solution
 from chronologia.extract.constraints.words import without_short_stops, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
+#: the days whose night follows their evening; "tonight" is its own day
+_NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
+
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
@@ -20,7 +23,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             anchor: datetime, text: str
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The main event of a text, as ``(resolution, positions of the function words that
-    it takes, representative match)``: the first with a day and a clock, or the first.
+    it takes, representative match)``: the first with a clock, or the first.
 
     A main event whose facts contradict each other refuses the whole text: "15:00
     in the morning" (ruling 20).
@@ -28,8 +31,9 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     facts = facts_of(resolved, spec, tokens, anchor, text)
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, spec, text)
-    event = with_clock_parts(next(filter(_has_day_and_clock, events), events[0]),
-                             tokens, spec)
+    main = next((event for event in events
+                 if any(fact.kind is Kind.CLOCK for fact in event)), events[0])
+    event = with_clock_parts(main, tokens, spec)
     ranked = rank(solve(event, anchor), event, anchor, spec)
     if not ranked:
         return None, set(), None
@@ -43,13 +47,15 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
 
 def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
                      spec: LangSpec) -> List[Fact]:
-    """The event, with each part of the day on the date that its words give: "at 2
-    friday night" is on Saturday, "friday at 2 at night" on Friday (ruling 40)."""
-    if not _has_day_and_clock(event):
-        return list(event)
+    """The event, with each part of the day on the date that its words give (ruling 40):
+    "at 2 friday night" is on Saturday, "friday at 2 at night" on Friday, and so is
+    "2 at night on june 5", because a date has its own small hours."""
+    days = {fact.match.construction for fact in event if fact.kind is Kind.DAY}
+    dated = bool(days) and days.isdisjoint(_NIGHT_AFTER)
     return [replace(fact, part=fact.part.on_the_date())
             if fact.kind is Kind.PART and fact.match.construction == "daypart_ref"
-            and part_belongs_to(fact, event, tokens, spec) is Kind.CLOCK else fact
+            and (dated or _has_day_and_clock(event)
+                 and part_belongs_to(fact, event, tokens, spec) is Kind.CLOCK) else fact
             for fact in event]
 
 
