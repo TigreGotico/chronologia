@@ -13,7 +13,7 @@ from chronologia.extract.constraints.values import (NO_SINGLE_DAY,
                                                      Solution)
 
 #: the hours before this one still belong to the evening before them
-_SMALL_HOURS_END = 6
+SMALL_HOURS_END = 6
 
 
 def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
@@ -29,7 +29,7 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     # the order of the text, whatever the order of the group
     facts = sorted(group, key=lambda fact: (fact.match.span, fact.kind.value))
     dated = [fact for fact in facts if fact.kind is Kind.DAY]
-    misfits = _misfit_weekdays(dated, anchor)
+    misfits = misfit_weekdays(dated, anchor)
     dated = [fact for fact in dated if fact not in misfits]
     clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
     silent = [fact for fact in facts if fact.kind is Kind.PART and any(
@@ -65,23 +65,21 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
                                         reading.basis), _midnight(day), used, unused)
 
 
-def _misfit_weekdays(dated: Sequence[Fact], anchor) -> List[Fact]:
-    """The weekday words that a written month and day contradict.
+def misfit_weekdays(group: Sequence[Fact], anchor) -> List[Fact]:
+    """The weekday words that a written month and day of ``group`` contradict.
 
     The date is the next one after ``anchor``: "friday 30 june" said in July 2017 is
     Saturday 30 June 2018.  "last friday, june 23" agrees with a date that has
     passed.  "friday the 13th" names no month, and waits for a friday.
     """
-    # "next friday" is a fixed day
-    words = [fact for fact in dated if fact.match.construction == "weekday_ref"
-             and fact.days.spans or fact.days.weekday is not None
-             and fact.days == DaySet(weekday=fact.days.weekday)]
-    others = [fact.days for fact in dated if fact not in words]
-    if not words or not any(fact.is_written_date() for fact in dated if fact not in words):
+    words = [fact for fact in group if fact.is_weekday()]
+    others = [fact for fact in group if fact.kind is Kind.DAY and fact not in words]
+    if not words or not any(fact.is_written_date() for fact in others):
         return []
-    date = _coming_day(others, anchor)
+    sets = [fact.days for fact in others]
+    date = _coming_day(sets, anchor)
     return [fact for fact in words if date and (
-        next(_named_days([fact.days, *others], anchor), None) is None if fact.days.spans
+        next(_named_days([fact.days, *sets], anchor), None) is None if fact.days.spans
         else fact.days.weekday != date.weekday())]
 
 
@@ -133,7 +131,7 @@ def _clock_readings(clock: Fact, parts: List[PartOfDay],
         if len(agreeing) == len(parts):
             of_day = [part for part in parts if not part.of_clock] or parts
             readings.add((at, min(part.hours[said][1] for part in of_day)))
-        elif (at.hour < _SMALL_HOURS_END and (agreeing or has_day and len(clock.times) == 1)
+        elif (at.hour < SMALL_HOURS_END and (agreeing or has_day and len(clock.times) == 1)
               # a word whose twelve is the midnight that ends the day is an evening
               and all(part in agreeing or part.hours.get(12) == (0, 1) for part in parts)):
             readings.add((at, 1))

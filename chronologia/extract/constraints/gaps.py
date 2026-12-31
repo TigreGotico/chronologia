@@ -31,38 +31,68 @@ def sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
 
 def labels(event: Event, part: Event, tokens, words: Words) -> bool:
     """A weekday beside a written date, or behind a day word (ruling 15a), names
-    the same day; a comma or a part of the day may stand between: "friday, july 13",
-    "friday evening, july 13"."""
+    the same day.  Between the weekday and the date can stand a comma, a part of the day
+    and an article: "friday, july 13", "friday evening, july 13", "july 13, a friday"."""
     days = [[fact for fact in side if fact.kind is Kind.DAY] for side in (event, part)]
     if [len(found) for found in days] != [1, 1]:
         return False
     (last,), (first,) = days
-    names = last.match.construction, first.match.construction
-    between = range(last.match.span[1], first.match.span[0])
-    parts = {at for fact in (*event, *part) if fact.kind is Kind.PART
-             for at in range(*fact.match.span)}
-    return (names[0] == "weekday_ref" and first.is_written_date()
-            or names[1] == "weekday_ref" and (
-                last.is_written_date() or names[0] == "named_day")) \
-        and all(at in parts or tokens[at].text in words.glue for at in between)
+    between = tokens[last.match.span[1]:first.match.span[0]]
+    if last.match.construction == "named_day":
+        return first.is_weekday() and all(token.text in words.glue for token in between)
+    parts = {id(token) for fact in (*event, *part) if fact.kind is Kind.PART
+             for token in tokens[slice(*fact.match.span)]}
+    return (last.is_weekday() and first.is_written_date()
+            or first.is_weekday() and last.is_written_date()) and all(
+        id(token) in parts or token.text in words.glue
+        # the tokens write de "einem", pt "um" as the number one
+        or token.text in words.articles or token.text == "1" for token in between)
+
+
+def says_only_time(event: Event, tokens, words: Words) -> bool:
+    """Whether the sentence of ``event`` holds time words and function words alone:
+    "at 9 on friday"."""
+    start, end = event[0].match.span[0], event[-1].match.span[1]
+    while start and not tokens[start].sentence_break_before:
+        start -= 1
+    while end < len(tokens) and not tokens[end].sentence_break_before:
+        end += 1
+    said = {at for fact in event for at in range(*fact.match.span)}
+    return all(at in said or tokens[at].text in words.glue for at in range(start, end))
+
+
+def is_told(gap, words: Words, topics: bool) -> bool:
+    """Whether the words in front of an event say that it is the time of a thing:
+    "that the meeting is" and, with ``topics``, "about the exam", but not "how about"
+    right in front of it."""
+    if not words.subordinators.isdisjoint(token.text for token in gap):
+        return True
+    thing = False
+    for token in reversed(gap):
+        if topics and thing and token.text in words.topics:
+            return True
+        if token.break_before:
+            return False
+        thing = thing or token.text not in words.glue
+    return False
 
 
 def names_past(fact: Fact, words: Words) -> bool:
     return any(token.text in words.past for token in fact.match.slots.values())
 
 
-def dates_a_noun(last: Fact, tokens, words: Words) -> bool:
-    """Whether a past period says which thing is meant, and no time: "send the
+def dates_a_noun(event: Event, tokens, words: Words) -> bool:
+    """Whether a past day or period says which thing is meant, and no time: "send the
     invoices of last month on friday"; not "last week on friday"."""
-    start = last.match.span[0]
-    if not names_past(last, words) or not names_period((last,)):
+    last = event[-1]
+    if last.kind is not Kind.DAY or not names_past(last, words):
         return False
-    phrase = [token.text for token in tokens[:start + 1]]
-    while phrase and phrase[-1] not in words.of:
-        if len(phrase) <= start and phrase[-1] not in words.glue:
-            return False
-        phrase.pop()
-    return len(phrase) > 1 and phrase[-2] not in words.glue
+    at = last.match.span[0]
+    if tokens[at].text not in words.source:     # de "vom letzten Monat", pt "de ontem"
+        at -= 1
+        while at >= 0 and tokens[at].text in words.glue - words.source:
+            at -= 1
+    return at > 0 and tokens[at].text in words.source
 
 
 def is_frame(event: Event, tokens, words: Words) -> bool:

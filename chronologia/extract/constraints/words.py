@@ -26,10 +26,13 @@ class Words(NamedTuple):
     glue: FrozenSet[str]
     joins: FrozenSet[str]       # and, or
     clause: FrozenSet[str]      # but, that, because
+    subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
     topics: FrozenSet[str]      # about: the day behind it belongs to a thing
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
     of: FrozenSet[str]          # of, but no word that is also "in"
+    source: FrozenSet[str]      # of, from, ru "за": a past day behind it can belong to a thing
+    articles: FrozenSet[str]    # a: "july 13, a friday"
     past: FrozenSet[str]        # last, yesterday
 
 
@@ -42,11 +45,14 @@ def words_of(spec: LangSpec) -> Words:
         glue=glue,
         joins=of("and", "or"),
         clause=spec.contrast_words | spec.subordinators,
+        subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
         topics=spec.request_topics,
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
         of=of("of") - of("on", "in", "at"),
+        source=of("of", "from", "offset_lead") - of("on", "in", "at"),
+        articles=of("indef"),
         past=frozenset(word for table in (spec.rel_markers, spec.named_days)
                        for word, shift in table.items() if shift < 0)
         | spec.daypart_yesterday_words)

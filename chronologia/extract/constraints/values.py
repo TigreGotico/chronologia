@@ -159,6 +159,14 @@ class Fact:
     as_written: bool = False
     part: Optional[PartOfDay] = None
 
+    def is_weekday(self) -> bool:
+        """Whether the words name a weekday and nothing else: "friday", "next friday"."""
+        # "next friday" is a fixed day
+        return self.kind is Kind.DAY and (
+            self.match.construction == "weekday_ref" if self.days.spans
+            else self.days.weekday is not None
+            and self.days == DaySet(weekday=self.days.weekday))
+
     def is_written_date(self) -> bool:
         """Whether the words write a day with its month: a weekday beside them only
         labels it, and the date wins."""

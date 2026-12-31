@@ -8,6 +8,7 @@ from chronologia.extract import timespan
 from chronologia.extract.constraints.compose import compose
 
 TUESDAY = datetime(2017, 6, 27, 13, 4)
+WEDNESDAY = datetime(2027, 2, 10, 9)
 
 
 @pytest.fixture
@@ -120,6 +121,90 @@ def test_a_date_with_another_weekday_keeps_its_clock(read, lang, text, start):
 ])
 def test_a_past_period_of_a_thing_is_not_the_time(read, lang, text):
     assert read(text, lang)[0] == "2017-06-30 09:00"
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the reminder has its own time, and the clock is that of the thing
+    ("en", "remind me on saturday afternoon about the train at 6 am", "2027-02-13 12:00"),
+    ("en", "remind me sunday evening about school at 8 am", "2027-02-14 18:00"),
+    ("de", "erinnere mich am Sonntagabend an die Schule um 8 Uhr morgens", "2027-02-14 18:00"),
+    ("pt", "avisa-me no sábado à tarde do comboio às 6 da manhã", "2027-02-13 12:00"),
+    ("en", "remind me tomorrow evening about the flight at 5 am", "2027-02-11 18:00"),
+    ("de", "erinnere mich morgen Abend an den Flug um 5 Uhr morgens", "2027-02-11 18:00"),
+    ("ru", "напомни завтра вечером о рейсе в 5 утра", "2027-02-11 18:00"),
+    # and so with a day of the thing
+    ("en", "remind me tomorrow evening about the exam on friday at 9", "2027-02-11 18:00"),
+    ("en", "remind me tonight about the meeting tomorrow at 10", "2027-02-10 21:00"),
+    ("en", "remind me on thursday morning about the party on saturday at 9 pm",
+     "2027-02-11 06:00"),
+    # but "in the afternoon" and "this week" name no day, and "how about" no thing
+    ("en", "remind me in the afternoon about the meeting on friday at 10", "2027-02-12 10:00"),
+    ("en", "remind me this week about the dentist on friday at 9", "2027-02-12 09:00"),
+    ("en", "tonight i can't, how about friday at 8 pm", "2027-02-12 20:00"),
+    ("en", "I am busy this evening, let's meet tomorrow at 9", "2027-02-11 09:00"),
+    ("en", "tomorrow evening i eat at noon", "2027-02-11 12:00"),
+    # the hour of the clock fits the part of the day
+    ("en", "tonight we meet at 8", "2027-02-10 20:00"),
+    ("en", "tomorrow night we leave at 2 am", "2027-02-12 02:00"),
+    ("en", "remind me tomorrow evening, the flight is at 5 am", "2027-02-11 18:00"),
+    ("en", "tonight i talk about work, dinner with anna is on friday at 8 pm",
+     "2027-02-12 20:00"),
+    ("en", "tomorrow night we leave at 2", "2027-02-12 02:00"),
+])
+def test_the_time_of_a_thing_is_not_the_main_one(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # 5 March and 2 April 2027 are fridays, and 1 March is a monday
+    ("en", "see you on friday at 9. my birthday is on march 5", "2027-02-12 09:00"),
+    ("en", "call the embassy on friday at 9. the visa ends on april 2", "2027-02-12 09:00"),
+    ("en", "is march 5 ok? otherwise friday at 9", "2027-03-05 00:00"),
+    ("de", "Die Miete ist am 1. März fällig. Erinnere mich am Montag um 9 Uhr",
+     "2027-03-01 00:00"),
+    ("en", "rent is due on march 1. on monday at 9 i pay", "2027-03-01 00:00"),
+    ("en", "Dentist on March 5. At 9 on Friday", "2027-03-05 09:00"),
+])
+def test_two_sentences_share_a_date_only_when_one_says_nothing_else(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "the meeting is on march 5th, a friday, at 3 pm", "2027-03-05 15:00"),
+    ("de", "die Prüfung ist am 20. Februar, einem Samstag, um 10 Uhr", "2027-02-20 10:00"),
+    ("pt", "o exame é a 20 de fevereiro, um sábado, às 10", "2027-02-20 10:00"),
+    ("de", "Freitag Nacht, morgens um 2", "2027-02-13 02:00"),
+    ("de", "verschiebe das Abendessen heute Abend auf Freitag um 20 Uhr", "2027-02-12 20:00"),
+    ("pt", "muda o jantar de hoje à noite para sexta às 20h", "2027-02-12 20:00"),
+])
+def test_a_clock_behind_a_comma_or_another_day(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "email the notes from last week on friday at 10"),
+    ("de", "das Spiel von gestern am Freitag um 10 besprechen"),
+    ("pt", "falar do jogo de ontem na sexta às 10"),
+    ("ru", "отправь счета за прошлый месяц в пятницу в 10"),
+    ("ru", "отправь отчёт за прошлую неделю в пятницу в 10"),
+])
+def test_a_past_day_of_a_thing_is_not_the_time(read, lang, text):
+    assert read(text, lang, WEDNESDAY)[0] == "2027-02-12 10:00"
+
+
+def test_a_past_day_with_its_own_clock(read):
+    assert read("send the invoices of last month at 10", "en", WEDNESDAY)[0] == "2027-02-10 10:00"
+    assert read("the evening of last friday at 9", "en", WEDNESDAY)[0] == "2027-02-05 21:00"
+    assert read("the meeting of last friday at 9", "en", WEDNESDAY)[0] == "2027-02-05 09:00"
+
+
+@pytest.mark.xfail(strict=True, reason="one match holds the period and the weekday")
+@pytest.mark.parametrize("lang, text", [
+    ("de", "schick den Bericht von letzter Woche am Montag um 10 Uhr"),
+    ("pt", "envia o relatório da semana passada na segunda às 10"),
+])
+def test_a_past_week_that_swallows_the_weekday(read, lang, text):
+    assert read(text, lang, WEDNESDAY)[0] == "2027-02-15 10:00"
 
 
 @pytest.mark.parametrize("lang, text", [
