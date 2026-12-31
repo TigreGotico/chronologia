@@ -187,6 +187,17 @@ def test_ruling_26_today_stays_today(anchor, expected):
     assert readings(said_at, TODAY, at(5))[0] == expected
 
 
+def test_ruling_26_noon_that_has_passed_reads_as_written():
+    # the other half, 00:00, is the earlier one
+    assert readings(TUESDAY.replace(hour=15), TODAY, at(12))[0] == "2017-06-27 12:00"
+
+
+def test_a_clock_passes_at_its_start():
+    # rulings C and 37: an instant before the anchor has passed
+    assert readings(TUESDAY.replace(hour=8, minute=0, second=30), at(8))[0] == (
+        "2017-06-27 20:00")
+
+
 @pytest.mark.parametrize("hour, expected", [
     (11, "2017-06-27 23:00"), (3, "2017-06-28 03:00"), (12, "2017-06-28 00:00")])
 def test_ruling_36_a_night_word_beside_the_clock(hour, expected):
@@ -287,6 +298,12 @@ def test_the_gap_between_two_readings_decides_how_sure_the_first_is():
     assert [start for start, _ in wide] == [
         "2017-06-27 20:00", "2017-06-28 08:00", "2017-06-27 08:00"]
     assert close[0][1] > wide[0][1] > wide[1][1] > close[1][1]
+
+
+def test_today_leaves_two_readings_while_both_are_ahead():
+    first, second = ranked(TUESDAY.replace(hour=3), TODAY, at(5))
+    assert (first[0], second[0]) == ("2017-06-27 05:00", "2017-06-27 17:00")
+    assert 1 > first[1] > second[1]
 
 
 def test_tomorrow_is_less_sure_when_the_date_has_just_changed():
