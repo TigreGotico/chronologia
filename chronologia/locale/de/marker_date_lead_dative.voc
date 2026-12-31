@@ -4,3 +4,6 @@
 # DWDS, "an": "2. zeitlich a) ... Grammatik: mit Dativ. Beispiele: das Wetter an diesem" [de-an-dwds.txt]
 # Duden, "an": "mit Dativ ... an diesem 31. Januar" [de-an-duden.txt]
 diesem
+# "am" can be replaced by "an dem": "am Montag" is "an dem Montag" (DWDS, "am", 1.
+# https://www.dwds.de/wb/am).
+dem

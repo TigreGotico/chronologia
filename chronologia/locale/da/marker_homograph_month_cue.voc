@@ -1,0 +1,22 @@
+# Words in front of a month of marker_homograph_month.voc that make it the month.
+# Prepositions and adverbs of time (Wiktionary, Danish): "inden" (before),
+# "omkring" (around, about), "cirka" (approximately).
+inden
+omkring
+cirka
+# "senest" (at the latest: superlative of "sen"), "sent" (late, neuter of "sen")
+# and "tidligt" (early, neuter of "tidlig") (Wiktionary, Danish, adjectives):
+# "senest maj", "sent august", "tidligt maj".
+senest
+sent
+tidligt
+# The beginning, the middle and the end of a month (Stadsrevisionen, "Primo,
+# medio og ultimo", https://stadsrevisionen.dk/blog/primo-medio-ultimo/; Danish
+# Wiktionary, "primo" and "ultimo"): "primo august", "medio maj", "ultimo maj".
+primo
+medio
+ultimo
+# "start" (beginning: Danish Wiktionary) and "slut" (end: Wiktionary, Danish,
+# noun): "start maj", "slut august".
+start
+slut

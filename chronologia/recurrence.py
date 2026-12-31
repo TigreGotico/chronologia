@@ -653,7 +653,8 @@ def occurrences(rec: Recurrence, dtstart, until=None,
 
     ``dtstart`` (an :class:`AstroDate`, ``date`` or ``datetime``) fixes the
     interval phase and is emitted only if it matches the rule.  A call-level
-    ``until`` (inclusive) or ``count`` overrides the rule's own.  Raises
+    ``until`` (inclusive) or ``count`` overrides the rule's own.  A plain date
+    as ``until`` is midnight, so a rule with a clock leaves that day out.  Raises
     ``ValueError`` when neither the rule nor the call bounds the expansion.
     """
     dtstart = _as_astro(dtstart)
@@ -665,17 +666,16 @@ def occurrences(rec: Recurrence, dtstart, until=None,
             "set. Pass count=... or until=..., or use a rule with COUNT/UNTIL.")
 
     start_jdn = gregorian_to_jdn(dtstart.year, dtstart.month, dtstart.day)
-    # Each occurrence inherits DTSTART's time of day; UNTIL is compared as a
-    # naive wall-clock instant.
+    # Without a pinned clock, occurrences inherit DTSTART's time of day.
     start_tod = (dtstart.hour, dtstart.minute, dtstart.second,
                  dtstart.microsecond)
     until_jdn = None
-    until_key = None
+    until_tod = None
     if eff_until is not None:
         until_jdn = gregorian_to_jdn(eff_until.year, eff_until.month,
                                      eff_until.day)
-        until_key = (until_jdn, (eff_until.hour, eff_until.minute,
-                                 eff_until.second, eff_until.microsecond))
+        until_tod = (eff_until.hour, eff_until.minute,
+                     eff_until.second, eff_until.microsecond)
 
     emitted = 0
     # COUNT=0 yields nothing; the cutoff below runs after a yield.
@@ -693,9 +693,15 @@ def occurrences(rec: Recurrence, dtstart, until=None,
         for jdn in selected:
             if jdn < start_jdn:
                 continue
-            if until_key is not None and (jdn, start_tod) > until_key:
+            if until_jdn is not None and jdn > until_jdn:
                 return
             for span in _spans_for_day(rec, jdn):
+                if jdn == until_jdn:
+                    # Several clocks can fall on opposite sides of UNTIL.
+                    tod = ((span.start.hour, span.start.minute, 0, 0)
+                           if rec.byhour else start_tod)
+                    if tod > until_tod:
+                        return
                 emitted += 1
                 if emitted > _MAX_EMITTED_OCCURRENCES:
                     raise ValueError(

@@ -104,6 +104,15 @@
         "GYEAR"
       ]
     },
+    "month_day_ref": {
+      "orders": [
+        "day_article day_label? ORD"
+      ],
+      "closed_orders": [
+        "day_article day_label? ORD"
+      ],
+      "prefer_future": true
+    },
     "holiday_ref": {
       "orders": [
         "REL_MARKER HOLIDAY",

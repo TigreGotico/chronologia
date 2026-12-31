@@ -343,8 +343,6 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     ("es", "la renta vence el día 8 y la luz el día 10",
      (datetime(2026, 12, 8), datetime(2026, 12, 9),
       "la renta vence y la luz el día 10")),
-    ("gl", "desde as 14:00 ata o día 14 ás 16:00",
-     (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
     ("en", "from 14:00 until the 14th at 16:00",
      (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
     ("en", "from 9 to 5 on the 14th",
@@ -358,8 +356,6 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     # a night that starts on the named day
     ("en", "from 10 at night to 2 on the 14th",
      (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
-    ("en", "from 8pm to 12 at night on friday",
-     (datetime(2026, 11, 27, 20), datetime(2026, 11, 28, 0, 1), "")),
     *[(lang, text,
        (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
       for lang, text in [
@@ -377,6 +373,11 @@ def test_a_day_and_two_hours(lang, text, want):
     assert _read(text, lang) == want
 
 
+def test_a_range_from_an_hour_to_a_labelled_day():
+    assert _read("desde as 14:00 ata o día 14 ás 16:00", "gl") == (
+        datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")
+
+
 def test_the_day_of_the_start_and_the_day_of_the_end():
     assert _read("desde mañana a las 14:00 hasta las 16:00 el día 14", "es") == (
         datetime(2026, 11, 23, 14), datetime(2026, 12, 14, 16, 1), "")
@@ -389,6 +390,8 @@ def test_the_day_of_the_start_and_the_day_of_the_end():
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "about")),
     ("en", "from 10 to 2 at night on the 14th",
      (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
+    ("en", "from 8pm to 12 at night on friday",
+     (datetime(2026, 11, 27, 20), datetime(2026, 11, 28, 0, 1), "")),
     ("de", "von 22 Uhr bis 2 Uhr nachts an Weihnachten",
      (datetime(2026, 12, 25, 22), datetime(2026, 12, 26, 2, 1), "")),
 ])

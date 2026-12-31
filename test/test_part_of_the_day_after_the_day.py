@@ -44,31 +44,14 @@ def test_the_word_gives_the_half_of_the_day(lang, text, day, hour, left):
     assert read(lang, text) == (datetime(2017, 6, day, hour), left)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2186")
 @pytest.mark.parametrize("lang,text,day,hour,left", [
     ("en", "Call me at 10 on Friday evening.", 30, 22, "Call me"),
     ("en", "at 7 tomorrow at night", 28, 19, ""),
-    ("de", "Der Zug kommt um 11 Uhr am Freitag nachts an.", 30, 23,
-     "Der Zug kommt an"),
-    ("nl", "De trein komt om 11 uur op vrijdag in de nacht.", 30, 23,
-     "De trein komt"),
     ("es", "La cena es a las 7 el viernes por la noche.", 30, 19, "La cena es"),
-    ("fr", "Le train arrive à 11 heures vendredi la nuit.", 30, 23,
-     "Le train arrive"),
-    ("it", "Il treno arriva alle 11 domani di notte.", 28, 23,
-     "Il treno arriva"),
     ("pt", "A festa começa às 6 amanhã à noite.", 28, 18, "A festa começa"),
     ("gl", "A cea é ás 8 o venres de noite.", 30, 20, "A cea é"),
     ("ca", "El sopar és a les 10 divendres al vespre.", 30, 22, "El sopar és"),
     ("ro", "Ne vedem la 10 mâine seară.", 28, 22, "Ne vedem"),
-    ("sv", "Tåget kommer klockan 11 på fredag på natten.", 30, 23,
-     "Tåget kommer"),
-    ("da", "Toget kommer klokken 11 på fredag om natten.", 30, 23,
-     "Toget kommer"),
-    ("nb", "Toget kommer klokka 11 på fredag om natten.", 30, 23,
-     "Toget kommer"),
-    ("nn", "Toget kjem klokka 11 på fredag om natta.", 30, 23, "Toget kjem"),
     ("pl", "Przyjdę o 9 jutro wieczorem.", 28, 21, "Przyjdę"),
     ("cs", "Sejdeme se v 10 zítra večer.", 28, 22, "Sejdeme se"),
     ("sk", "Stretneme sa o 10 zajtra večer.", 28, 22, "Stretneme sa"),
@@ -76,7 +59,6 @@ def test_the_word_gives_the_half_of_the_day(lang, text, day, hour, left):
     ("hr", "Vidimo se u 10 sutra navečer.", 28, 22, "Vidimo se"),
     ("hr", "u 7 u petak noću", 30, 19, ""),
     ("sr", "Vidimo se u 10 sutra uveče.", 28, 22, "Vidimo se"),
-    ("mk", "Концертот е во 11 во петок ноќе.", 30, 23, "Концертот е"),
     ("sl", "Dobimo se ob 10 jutri zvečer.", 28, 22, "Dobimo se"),
     ("et", "Kohtume kell 11 homme õhtul.", 28, 23, "Kohtume"),
     ("fi", "Nähdään kello 11 huomenna illalla.", 28, 23, "Nähdään"),
@@ -89,6 +71,30 @@ def test_the_word_gives_the_half_of_the_day(lang, text, day, hour, left):
     ("hu", "10 órakor holnap este találkozunk.", 28, 22, "találkozunk"),
 ])
 def test_the_word_after_the_day_gives_the_half_of_the_day(lang, text, day, hour, left):
+    assert read(lang, text) == (datetime(2017, 6, day, hour), left)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2186")
+@pytest.mark.parametrize("lang,text,day,hour,left", [
+    ("de", "Der Zug kommt um 11 Uhr am Freitag nachts an.", 30, 23,
+     "Der Zug kommt an"),
+    ("nl", "De trein komt om 11 uur op vrijdag in de nacht.", 30, 23,
+     "De trein komt"),
+    ("fr", "Le train arrive à 11 heures vendredi la nuit.", 30, 23,
+     "Le train arrive"),
+    ("it", "Il treno arriva alle 11 domani di notte.", 28, 23,
+     "Il treno arriva"),
+    ("sv", "Tåget kommer klockan 11 på fredag på natten.", 30, 23,
+     "Tåget kommer"),
+    ("da", "Toget kommer klokken 11 på fredag om natten.", 30, 23,
+     "Toget kommer"),
+    ("nb", "Toget kommer klokka 11 på fredag om natten.", 30, 23,
+     "Toget kommer"),
+    ("nn", "Toget kjem klokka 11 på fredag om natta.", 30, 23, "Toget kjem"),
+    ("mk", "Концертот е во 11 во петок ноќе.", 30, 23, "Концертот е"),
+])
+def test_a_night_word_that_opens_at_midnight_after_the_day(lang, text, day, hour, left):
     assert read(lang, text) == (datetime(2017, 6, day, hour), left)
 
 

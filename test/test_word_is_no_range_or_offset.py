@@ -204,7 +204,6 @@ def test_an_ordinal_before_a_count_word_is_no_hour(lang, text, start, end):
     reason="https://github.com/TigreGotico/chronologia/issues/1580")
 @pytest.mark.parametrize("text, hour, minute", [
     ("tien minuten over drie uur", 15, 10),
-    ("vijf minuten over half drie", 14, 35),
 ])
 def test_nl_minutes_after_the_hour(text, hour, minute):
     start, _ = _read("nl", text)

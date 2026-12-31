@@ -74,7 +74,7 @@ def spoken_hour(spec, word):
 
 
 def words():
-    for lang in sorted({path.parent.name for path in Path(LOCALE_DIR).glob("*/*.voc")}):
+    for lang in sorted({path.parent.name for path in Path(LOCALE_DIR).glob("*/lang.json")}):
         spec = load_lang_spec(lang)
         for word in sorted({*spec.dayparts, *spec.meridiems}):
             if (lang, word) not in UNSAID:
