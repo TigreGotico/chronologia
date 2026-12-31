@@ -1921,7 +1921,13 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
             whole = read_span(
                 tokens[min(m.span[0] for m, _r in day)].char_start,
                 tokens[day_end - 1].char_end) if len(day) > 1 else None
-            if got is not None and _implies_both(
+            # "dentist tomorrow, dinner in the evening at 8" is two mentions
+            if got is not None and not any(
+                    re.search(rf"\b{re.escape(phrase)}\b", got.remainder)
+                    for phrase in (
+                        text[tokens[m.span[0]].char_start:
+                             tokens[m.span[1] - 1].char_end]
+                        for m, _r in day + said)) and _implies_both(
                     got.span, whole.span if whole else day[0][1].value,
                     res.value,
                     any(t.text in engine.spec.clock_landmarks

@@ -6642,6 +6642,9 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     _articles = frozenset(spec.connectors.get("article", ()))
     _day_leads = {w for k in ("on", "at", "article")
                   for w in spec.connectors.get(k, ())}
+    # "but" is an exception only behind "every day"
+    _left_out = (spec.exclusion_triggers - spec.contrast_words
+                 | spec.connectors.get("instead", frozenset()))
     _in_words = spec.connectors.get("in", frozenset())
     _to_words = spec.connectors.get("to", frozenset())
     _of_words = spec.connectors.get("of", frozenset())
@@ -6955,14 +6958,27 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         # "tomorrow we meet in the evening at 8", and not "tonight at 8"
         day = eff_dates[0][0] if len(eff_dates) == 1 else None
         (first, _), (_, last) = sorted((dp_match.span, clk_match.span))
+        lead = day.span[0] if day else 0
+        while lead and tokens[lead - 1].text in _day_leads:
+            lead -= 1
+        # the end of a range is a bound: "every day until friday we eat ..."
         day_in_front = (
-            day and not (past_night or _is_part_of_today(dp_match, spec))
+            day and not (endpoint or past_night
+                         or _is_part_of_today(dp_match, spec))
             and eff_dates[0][1].value.end - eff_dates[0][1].value.start
             <= _ONE_DAY_FRAME
             and _closes_clause_of(tokens, day.span[1], first, last, spec)
             # "the exam is on friday, call me in the evening at 8"
-            and (not tokens[day.span[1]].break_before
-                 or all(t.text in _day_leads for t in tokens[:day.span[0]]))
+            and not (lead and tokens[day.span[1]].break_before)
+            # "except friday we eat ...", "instead of tomorrow we eat ..."; the
+            # "di" of it "invece di" is an article too
+            and not any(_opened_by(tokens, at, _left_out)
+                        for at in (lead, day.span[0]))
+            # "every | day before friday"
+            and not (day.span[0] < _named_at(day) and _opened_by(
+                tokens, lead, spec.connectors.get("every", ())))
+            and not _is_excluded_or_bound(
+                text, tokens[:lead], tokens[slice(*day.span)], spec)
             and not _exclusion_governing_veto(
                 tokens, set(range(first, last)), text, spec))
         if day and (day_in_front or _adjacent(day, dp_match)):
