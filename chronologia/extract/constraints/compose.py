@@ -10,8 +10,8 @@ from chronologia.extract.constraints.choose import rank
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.groups import Event, part_belongs_to, split_events
 from chronologia.extract.constraints.solve import solve
-from chronologia.extract.constraints.values import (NO_SINGLE_DAY, Fact, Kind,
-                                                     Solution)
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
+                                                     Fact, Kind, Solution)
 from chronologia.extract.constraints.words import without_short_stops, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
@@ -36,14 +36,17 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, spec, text)
     event = with_clock_parts(_main_event(events, anchor), tokens, spec)
-    ranked = rank(solve(event, anchor), event, anchor, spec)
+    ranked = rank(solve(event, anchor), anchor, spec)
     if not ranked:
         return None, set(), None
     solution = _in_running_period(ranked[0][0], event, anchor, spec)
-    consumed = {i for fact in solution.used for i in fact.resolution.consumed}
+    # a weekday beside a date that it does not fit is a word of that date
+    taken = [*solution.used, *(fact for fact, reason in solution.unused
+                               if reason is OTHER_WEEKDAY)]
+    consumed = {i for fact in taken for i in fact.resolution.consumed}
     representative = min(solution.used, key=lambda fact: fact.kind.value)
     return (Resolution(solution.span, tuple(sorted(consumed))),
-            _joining_words(solution, tokens, spec) - consumed,
+            _joining_words(taken, tokens, spec) - consumed,
             representative.match)
 
 
@@ -101,17 +104,17 @@ def _in_running_period(solution: Solution, event: Sequence[Fact], anchor: dateti
     if (all(reason is not NO_SINGLE_DAY for _, reason in solution.unused)
             or not solution.span.contains(now)):
         return solution
-    ranked = rank(solve(timed, anchor), timed, anchor, spec)
+    ranked = rank(solve(timed, anchor), anchor, spec)
     if not ranked or not solution.span.contains(ranked[0][0].span.start):
         return solution
     return replace(ranked[0][0], used=tuple(event))
 
 
-def _joining_words(solution: Solution, tokens: Sequence[Token],
+def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token],
                    spec: LangSpec) -> Set[int]:
     """The function words between two facts of one reading, and the article in front
     of it: "the morning of friday".  A gap with another word keeps them all."""
-    spans = sorted({fact.match.span for fact in solution.used})
+    spans = sorted({fact.match.span for fact in facts})
     if len(spans) < 2:
         return set()
     glue, taken = words_of(spec).glue, set()

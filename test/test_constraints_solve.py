@@ -331,6 +331,12 @@ def test_an_evening_takes_only_the_small_hours_behind_it():
     assert read(solve([friday, evening, clock(2, 1, 13)], TUESDAY)) == [
         "2017-06-30 13:00/2017-06-30 13:01"]
     assert not list(solve([friday, evening, clock(2, 7)], TUESDAY))
+    # with no day: "in the evening about the flight at 5 am", "in the evening at 1 at night"
+    assert not list(solve([evening, clock(2, 5)], TUESDAY))
+    night = part(3, *NIGHT_OF_DAY)
+    night = replace(night, part=replace(night.part, hours={**night.part.hours, 1: (1, 1)}))
+    assert read(islice(ahead(solve([evening, clock(2, 1, 13), night], TUESDAY)), 1)) == [
+        "2017-06-28 01:00/2017-06-28 01:01"]
     # "friday afternoon at 2 am": the twelve of an afternoon is noon
     afternoon = part(1, 12, 6, {2: (14, 0), 12: (12, 0)})
     assert not list(solve([friday, afternoon, clock(2, 2)], TUESDAY))
@@ -624,3 +630,13 @@ def test_two_ordinals_of_one_weekday_contradict_each_other():
     year = days(2, span(datetime(2017, 1, 1), days=365))
     may = days(3, month=5)
     assert read(solve([last, may, year], TUESDAY)) == ["2017-05-29 00:00/2017-05-30 00:00"]
+
+
+@pytest.mark.parametrize("construction, expected", [
+    # "next friday, july 7": the date wins.  "tomorrow, july 7" names no day
+    ("weekday_ref", ["2017-07-07 00:00/2017-07-08 00:00"]), ("named_day", [])])
+def test_a_written_date_wins_over_a_fixed_weekday_only(construction, expected):
+    word = on(0, (2017, 6, 30))
+    word = replace(word, match=replace(word.match, construction=construction))
+    july_7 = days(1, month=7, day=7)
+    assert read(islice(ahead(solve([word, july_7], TUESDAY)), 1)) == expected

@@ -61,7 +61,7 @@ def at(hour, minute=0, as_written=False):
 def ranked(anchor, *group, began=timedelta(0)):
     """``[(start of the reading, factor)]``, the best first."""
     return [(f"{s.span.start.datetime():%Y-%m-%d %H:%M}", moment)
-            for s, moment in rank(solve(group, anchor - began), group, anchor, EN)]
+            for s, moment in rank(solve(group, anchor - began), anchor, EN)]
 
 
 def readings(*args, **kwargs):
@@ -390,7 +390,7 @@ def test_the_anchor_moves_no_reading_of_a_fixed_day():
 def test_a_solution_generator_is_not_run_to_its_end():
     group = [at(8)]
     solutions = solve(group, TUESDAY)
-    rank(solutions, group, TUESDAY, EN)
+    rank(solutions, TUESDAY, EN)
     assert next(solutions).span.start.year == 2017
 
 
