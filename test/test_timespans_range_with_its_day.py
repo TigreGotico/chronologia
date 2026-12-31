@@ -119,6 +119,58 @@ def test_two_mentions(lang, text, expected, hour):
     assert _spans(lang, text, hour) == [e or today for e in expected]
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, expected", [
+    ("en", "on friday from 9:30 to 11, on saturday from 10:30 to 12",
+     [((5, 9, 30), (5, 11, 0)), ((6, 10, 30), (6, 12, 0))]),
+    ("de", "morgen ein Treffen von 8:30 bis 10 und Freitag von 9:30 bis 11",
+     [MORNING, ((5, 9, 30), (5, 11, 0))]),
+    ("es", "mañana una reunión de 8:30 a 10 y el viernes de 9:30 a 11",
+     [MORNING, ((5, 9, 30), (5, 11, 0))]),
+    ("pl", "jutro spotkanie od 8:30 do 10 i w piątek od 9:30 do 11",
+     [MORNING, ((5, 9, 30), (5, 11, 0))]),
+    ("en", "monday from 9:30 to 11, tuesday from 10:30 to 12, friday from "
+     "8:30 to 10", [((8, 9, 30), (8, 11, 0)), ((9, 10, 30), (9, 12, 0)),
+                    ((5, 8, 30), (5, 10, 0))]),
+    ("de", "Montag von 9:30 bis 11, Dienstag von 10:30 bis 12, Freitag von "
+     "8:30 bis 10", [((8, 9, 30), (8, 11, 0)), ((9, 10, 30), (9, 12, 0)),
+                     ((5, 8, 30), (5, 10, 0))]),
+    ("ru", "в понедельник с 9:30 до 11, во вторник с 10:30 до 12, в пятницу "
+     "с 8:30 до 10", [((8, 9, 30), (8, 11, 0)), ((9, 10, 30), (9, 12, 0)),
+                      ((5, 8, 30), (5, 10, 0))]),
+])
+def test_each_range_keeps_its_own_day(lang, text, expected, hour):
+    assert _spans(lang, text, hour) == [_clocks(*e) for e in expected]
+
+
+NEXT_WEEK = datetime(2026, 6, 8), datetime(2026, 6, 15)
+WEEKEND = datetime(2026, 6, 6), datetime(2026, 6, 8)
+JULY = datetime(2026, 7, 1), datetime(2026, 8, 1)
+NEXT_YEAR = datetime(2027, 1, 1), datetime(2028, 1, 1)
+
+
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("lang, text, period", [
+    ("en", "next week a course from 8:30 to 10", NEXT_WEEK),
+    ("en", "next week a course from 8 in the evening to 10", NEXT_WEEK),
+    ("en", "this weekend a market from 8:30 to 2", WEEKEND),
+    ("en", "in july a course from 8:30 to 10", JULY),
+    ("en", "next year the school runs from 8:30 to 3", NEXT_YEAR),
+    ("it", "la prossima settimana un corso dalle 8:30 alle 10", NEXT_WEEK),
+    ("it", "a luglio un corso dalle 8:30 alle 10", JULY),
+    ("pl", "w przyszłym tygodniu kurs od 8:30 do 10", NEXT_WEEK),
+    ("pl", "w lipcu kurs od 8:30 do 10", JULY),
+    ("ru", "на следующей неделе курс с 8:30 до 10", NEXT_WEEK),
+    ("ru", "в июле курс с 8:30 до 10", JULY),
+    ("uk", "наступного тижня курс з 8:30 до 10", NEXT_WEEK),
+    ("cs", "příští týden kurz od 8:30 do 10", NEXT_WEEK),
+])
+def test_a_longer_period_in_front_stays(lang, text, period, hour):
+    spans = _spans(lang, text, hour)
+    assert spans[0] == period
+    assert len(spans) == 2
+
+
 @pytest.mark.parametrize("text", [
     "not tomorrow, a meeting from 8:30 in the evening to 10"])
 def test_an_excluded_day_leaves_the_range(text):
@@ -138,3 +190,14 @@ def test_numbers_with_no_clock_leave_the_day():
 ])
 def test_two_bare_hours_behind_other_words(lang, text):
     assert _spans(lang, text, 9) == [_clocks((4, 8, 0), (4, 10, 0))]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
+@pytest.mark.parametrize("lang, text", [
+    # a half hour in words is no clock for the join
+    ("en", "tomorrow a meeting from half past 8 to 10"),
+    ("de", "morgen ein Treffen von halb neun bis 10"),
+    ("sv", "imorgon ett möte från halv nio till 10"),
+])
+def test_a_half_hour_in_words(lang, text):
+    assert _spans(lang, text, 9) == [_clocks(*MORNING)]

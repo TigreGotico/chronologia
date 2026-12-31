@@ -1448,13 +1448,10 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
-                # "dentist tomorrow, and a call | from 8 to 10 pm": the range
-                # did not take this day, and a clock is no part of a range
                 if (got is not None and out[i + 1][0] in clocks
                         and size <= timedelta(days=1)
-                        and (got[2][0] >= tokens[b_lo].char_start
-                             or not _is_sub_day(got[0]))):
-                    got = None
+                        and not _is_sub_day(got[0])):
+                    got = None      # a clock is no part of a range
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):
                     conf = min(a_conf, b_conf)
@@ -1476,9 +1473,16 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
                             got, (lead_lo, _), conf = (
                                 dated, merged[-1][0], min(conf, merged[-1][2]))
                             merged.pop()
-                    merged.append(((lead_lo, b_hi), got[0], conf))
-                    i += 2
-                    continue
+                    # "dentist tomorrow, and a call | from 8 to 10 pm": a
+                    # mention that the range did not take stays a mention
+                    if (out[i + 1][0] not in clocks
+                            or got[2][0] < tokens[b_lo].char_start
+                            # "monday morning | next week": the week has a day
+                            or size > timedelta(days=1) and merged
+                            and merged[-1][0][1] == a_lo):
+                        merged.append(((lead_lo, b_hi), got[0], conf))
+                        i += 2
+                        continue
         merged.append(out[i])
         i += 1
     return merged
@@ -1550,7 +1554,7 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             q = past
             while q < len(out) and out[q][0][1] < hi:
                 q += 1
-            ahead = out[q][0][0] if q < len(out) and out[q][0][1] == hi else hi
+            ahead = out[q][0][0] if q < len(out) and out[q][0][0] < hi else hi
             while tokens[ahead - 1].text in fill:
                 ahead -= 1
             if [tokens[ahead - 1].text] in ands:
