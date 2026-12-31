@@ -259,7 +259,6 @@ def test_a_number_before_the_month(lang, text, expected, rest):
     assert rule(text, lang) == (expected, rest)
 
 
-@pytest.mark.xfail(strict=True, reason="#2457: a night at 22 o'clock gives no rule")
 @pytest.mark.parametrize("lang, text", [
     ("de", "jede Nacht um 22 Uhr im Juni"),
     ("nl", "elke nacht om 22 uur in juni"),

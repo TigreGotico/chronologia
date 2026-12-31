@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.94.20a1](https://github.com/TigreGotico/chronologia/tree/0.94.20a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.19a1...0.94.20a1)
+
+**Merged pull requests:**
+
+- fix: "friday the 13th" is the friday that is the 13th, not this friday [\#2578](https://github.com/TigreGotico/chronologia/pull/2578) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.19a1](https://github.com/TigreGotico/chronologia/tree/0.94.19a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.18a1...0.94.19a1)
+
+**Merged pull requests:**
+
+- fix: "heute Nacht um 23 Uhr" is tonight at 23:00 [\#2576](https://github.com/TigreGotico/chronologia/pull/2576) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.18a1](https://github.com/TigreGotico/chronologia/tree/0.94.18a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.17a1...0.94.18a1)
+
+**Merged pull requests:**
+
+- fix: "tous les 24 du mois" is the 24th of each month, not every 24 months [\#2573](https://github.com/TigreGotico/chronologia/pull/2573) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.17a1](https://github.com/TigreGotico/chronologia/tree/0.94.17a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.16a1...0.94.17a1)
@@ -685,10 +709,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.22a1...0.84.23a1)
 
-**Merged pull requests:**
-
-- fix: read "from 10 to 12 people" and "del 10 al 12" without a clock [\#2204](https://github.com/TigreGotico/chronologia/pull/2204) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.22a1](https://github.com/TigreGotico/chronologia/tree/0.84.22a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.21a1...0.84.22a1)
@@ -751,10 +771,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.13a1...0.84.14a1)
 
-**Merged pull requests:**
-
-- fix: read "monday to friday from 9 to 5" as those five days [\#2200](https://github.com/TigreGotico/chronologia/pull/2200) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.12a1...0.84.13a1)
@@ -786,10 +802,6 @@
 ## [0.84.7a1](https://github.com/TigreGotico/chronologia/tree/0.84.7a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.6a1...0.84.7a1)
-
-**Merged pull requests:**
-
-- fix: read the week, not today, in "at 10 next week" [\#2199](https://github.com/TigreGotico/chronologia/pull/2199) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.6a1](https://github.com/TigreGotico/chronologia/tree/0.84.6a1) (2026-12-26)
 

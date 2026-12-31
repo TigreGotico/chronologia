@@ -1,0 +1,24 @@
+# The nouns for a day or longer in every form of their inflection table, read only
+# where a night word with no day meets a late clock.  A form that is missing here
+# makes "on the last day, at night at 23:00" tonight.
+# https://en.wiktionary.org/wiki/Tag#German
+tag
+tages
+tags
+tage
+tagen
+# https://en.wiktionary.org/wiki/Woche#German
+woche
+wochen
+# https://en.wiktionary.org/wiki/Monat#German
+monat
+monates
+monats
+monate
+monaten
+# https://en.wiktionary.org/wiki/Jahr#German
+jahr
+jahres
+jahrs
+jahre
+jahren
