@@ -1132,9 +1132,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     anchor = anchor or datetime.now()
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
-    tokens = engine.tokenize(text)
-
     spec = engine.spec
+    raw = pretokens(text, spec)
+    tokens = fold_tokens(raw, spec, text)
 
     counts = ordinal_counts(tokens, spec, anchor)
 
@@ -1201,7 +1201,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     clusters, joined_spans = _join_evenings_apart(
         *_join_days_apart(
             _cluster_resolved(resolved, tokens, engine.spec, text, moved),
-            tokens, text, engine, anchor, read_span),
+            tokens, raw, text, engine, anchor, read_span),
         tokens, engine.spec, read_span)
 
     cues = set().union(*_holiday_cues(engine.spec)[:2])
@@ -1297,7 +1297,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # A "from A to B" / "between A and B" pair of mentions is one range span: collapse adjacent mentions
     # the single-span range detector accepts ("monday and wednesday" stays two).
-    out = _merge_ranges(out, tokens, text, engine, anchor,
+    out = _merge_ranges(out, tokens, raw, text, engine, anchor,
                         joined_spans.values())
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
@@ -1352,7 +1352,7 @@ def _excluded_start(text, tokens, lo, extent, engine, anchor):
                 if t.char_start is not None and t.char_start >= got[2][0])
 
 
-def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
+def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
     """Collapse each adjacent mention pair the single-span range detector reads as one
     "from A to B" / "between A and B" span into a single range mention.
 
@@ -1360,14 +1360,12 @@ def _merge_ranges(out, tokens, text, engine, anchor, joined_spans=()):
     A merged pair consumes both ends, so a range never chains into a third mention.
     ``joined_spans`` are the spans of clocks that already have their day or their
     evening, and a range opens there: fr "à 8 heures au cinéma ce soir et à 9
-    heures demain" is no range from 08:00 to 09:00.
+    heures demain" is no range from 08:00 to 09:00.  ``raw`` are the tokens of
+    ``text`` before the number fold.
     """
     if not out:
         return out
-    from chronologia.extract.pipeline import pretokens
-
     spec = engine.spec
-    raw = pretokens(text, spec)
     # leads that open a range, longest first, ``between`` before ``from`` so a
     # between-led "and" is reachable; both are matched as whole token runs.
     leads = (_conn_surfaces(spec, "between", _RANGE_BETWEEN)
@@ -1876,10 +1874,12 @@ def _implies_both(joined, day, clock, says_half):
             and not moved % timedelta(hours=24 if says_half else 12))
 
 
-def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
+def _join_days_apart(clusters, tokens, raw, text, engine, anchor, read_span):
     """Join each day with the clock that closes its clause, as the single-span
     composer does: "tomorrow | i have a meeting | at 6 pm".  They join only
-    when the joined span implies both mentions that it replaces.
+    when the joined span implies both mentions that it replaces.  A clock whose
+    part of the day stands alone in front of it is tried with that part first
+    ("in the evening | a meeting | at 8"), and then on its own.
 
     Returns the clusters, and the span of each joined one by its index.
     """
@@ -1916,7 +1916,7 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
                 and not (len(joined) > 1 and len(_merge_ranges(
                     [(m.span, r.value, 1.0)
                      for m, r in (joined[-2][-1], day[0])],
-                    tokens, text, engine, anchor)) == 1)):
+                    tokens, raw, text, engine, anchor)) == 1)):
             got = read_span(start, end)
             # "monday, july 3" is two matches and one day
             whole = read_span(
