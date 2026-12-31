@@ -662,9 +662,9 @@ def _is_range_end(tokens, i, hour, spec, weekday):
     if not t.is_number:
         return False
     rest = list(tokens[i + 1:i + 4])
-    # "desde el 24 a las 9 hasta el 26 a las 10"
+    # "hasta el 26 a las 10", and not "au 8 à côté de la gare"
     if rest and (rest[0].text in marks or rest[0].text in words.get("at", ())
-                 and tokens[i - 1].text in words.get("day_article", ())):
+                 and any(w.is_number for w in rest[1:])):
         return True
     if rest and rest[0].char_start == t.char_end:   # "1er juin"
         del rest[0]

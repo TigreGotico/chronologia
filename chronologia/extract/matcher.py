@@ -957,8 +957,8 @@ class ConstructionMatcher:
 
     def _has_other_date(self, tokens, day, cands) -> bool:
         """Whether the sentence of a numbered day has a date that the number
-        only repeats or cannot join: "demain soir le 2 à 20h", "noël le 25 à
-        20h", "le mois prochain le 24 à 20h", "en juillet le 24 à 20h"."""
+        only repeats or cannot join: "demain soir le 2 à 20h", "le 25 à 20h
+        pour noël", "le mois prochain le 24 à 20h", "en juillet le 24 à 20h"."""
         others = [c.match for c in cands]
         front = min([day.span[0]] + [
             m.span[0] for m in others if m.construction == "daypart_ref"
@@ -970,8 +970,9 @@ class ConstructionMatcher:
                 other = (self.spec.rel_markers[m.slots["REL_MARKER"].text]
                          and self.spec.units.get(m.slots["UNIT"].text)
                          in ("week", "month", "year"))
-            elif m.construction in ("named_day", "holiday_ref",
-                                    "relative_offset"):
+            elif m.construction == "holiday_ref":
+                other = True
+            elif m.construction in ("named_day", "relative_offset"):
                 other = m.span[1] in (front - 1, front)   # "demà al vespre"
             else:   # a month with no day of its own
                 other = (m.construction == "calendar_date" and "MONTH" in m.slots

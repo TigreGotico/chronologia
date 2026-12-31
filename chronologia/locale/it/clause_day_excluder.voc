@@ -1,5 +1,11 @@
 # words directly before a numbered day that leave it out: "tutti i giorni meno il 24"
 # "come preposizione, col valore di «salvo, tranne, eccetto, fuorché»" (Treccani,
 # Vocabolario, s.v. "meno")
+# fuorché: "Eccetto che, tranne che; si usa [...] anche davanti a sostantivi"
+# (Treccani, Vocabolario, s.v. "fuorché")
+# escluso: "Lasciato fuori, cioè non ammesso (in un gruppo, in una serie, ecc.)"
+# (Treccani, Vocabolario, s.v. "escluso")
 meno
 mai
+fuorché
+escluso
