@@ -196,10 +196,20 @@ def test_may_of_a_year_is_may(text, hour):
     ("uk", "концерт лютий вранці", (datetime(2027, 2, 1, 4), datetime(2027, 2, 1, 12))),
     ("bg", "среща май вечерта", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
     ("nl", "vraag jan vanavond", (nov(12, 18), nov(13))),
+    ("de", "ruf jan abends an", (nov(12, 18), nov(13))),
+    ("en", "Call may tonight", (nov(12, 21), nov(13, 6))),
+    ("en", "things may evening out", (nov(12, 18), nov(12, 21))),
 ])
 def test_the_evening_behind_the_word(lang, text, span, hour):
     assert one(lang, text, hour)[0] == span
     assert every(lang, text, hour) == [span]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("text", [
+    "ring til August i aften", "jeg ringer til maj i aften", "mind mig om August i aften"])
+def test_the_evening_of_a_call_to_a_person(text, hour):
+    assert every("da", text, hour) == [(nov(12, 18), nov(13))]
 
 
 @pytest.mark.parametrize("hour", HOURS)
