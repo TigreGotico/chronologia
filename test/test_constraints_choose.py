@@ -192,10 +192,19 @@ def test_ruling_26_noon_that_has_passed_reads_as_written():
     assert readings(TUESDAY.replace(hour=15), TODAY, at(12))[0] == "2017-06-27 12:00"
 
 
-def test_a_clock_passes_at_its_start():
+def test_a_lone_clock_passes_at_its_start():
     # rulings C and 37: an instant before the anchor has passed
     assert readings(TUESDAY.replace(hour=8, minute=0, second=30), at(8))[0] == (
         "2017-06-27 20:00")
+
+
+def test_a_clock_of_a_named_day_passes_at_its_end():
+    # open: ruling C moves it on a week, and rulings 1 and 6 keep the minute that
+    # holds the anchor; the reader keeps it
+    said = TUESDAY.replace(second=30)
+    assert readings(said, each(weekday=TUE), at(13, 4))[0] == "2017-06-27 13:04"
+    assert readings(said.replace(minute=5), each(weekday=TUE), at(13, 4))[0] == (
+        "2017-07-04 13:04")
 
 
 @pytest.mark.parametrize("hour, expected", [
