@@ -1552,9 +1552,12 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
             hi = starts[n + 1][0]
             # "8 to 10 and friday from 2 to 4": friday goes with the next range
             q = past
-            while q < len(out) and out[q][0][1] < hi:
+            while q < len(out) and out[q][0][0] < hi:
                 q += 1
-            ahead = out[q][0][0] if q < len(out) and out[q][0][0] < hi else hi
+            ahead = hi
+            if q > past and (out[q - 1][0][1] >= hi
+                             or not _is_sub_day(out[q - 1][1])):
+                ahead = out[q - 1][0][0]
             while tokens[ahead - 1].text in fill:
                 ahead -= 1
             if [tokens[ahead - 1].text] in ands:

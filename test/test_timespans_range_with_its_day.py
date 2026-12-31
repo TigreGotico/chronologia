@@ -129,6 +129,13 @@ def test_two_mentions(lang, text, expected, hour):
      [MORNING, ((5, 9, 30), (5, 11, 0))]),
     ("pl", "jutro spotkanie od 8:30 do 10 i w piątek od 9:30 do 11",
      [MORNING, ((5, 9, 30), (5, 11, 0))]),
+    # words between the second day and its range
+    ("es", "mañana una reunión de 8:30 a 10 y el viernes una cena de 9:30 a "
+     "11", [MORNING, ((5, 9, 30), (5, 11, 0))]),
+    ("de", "morgen ein Treffen von 8:30 bis 10 und Freitag ein Essen von "
+     "9:30 bis 11", [MORNING, ((5, 9, 30), (5, 11, 0))]),
+    ("pt", "amanhã uma reunião das 8:30 às 10 e na sexta-feira das 9:30 às 11",
+     [MORNING, ((5, 9, 30), (5, 11, 0))]),
     ("en", "monday from 9:30 to 11, tuesday from 10:30 to 12, friday from "
      "8:30 to 10", [((8, 9, 30), (8, 11, 0)), ((9, 10, 30), (9, 12, 0)),
                     ((5, 8, 30), (5, 10, 0))]),
@@ -201,3 +208,12 @@ def test_two_bare_hours_behind_other_words(lang, text):
 ])
 def test_a_half_hour_in_words(lang, text):
     assert _spans(lang, text, 9) == [_clocks(*MORNING)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
+def test_a_second_day_with_words_in_portuguese():
+    # Friday takes the first range
+    text = ("amanhã uma reunião das 8:30 às 10 e na sexta-feira um jantar das "
+            "9:30 às 11")
+    assert _spans("pt", text, 9) == [
+        _clocks(*MORNING), _clocks((5, 9, 30), (5, 11, 0))]
