@@ -30,6 +30,8 @@ def _read(text, lang):
     ("pt", "10 para 7", 1, (18, 50), ""),
     ("pt", "amanhã às 10 para 7", 2, (6, 50), ""),
     ("pt", "às quinze para oito", 1, (19, 45), ""),
+    ("pt", "às vinte para seis", 1, (17, 40), ""),
+    ("pt", "15 para 6", 1, (17, 45), ""),
     ("pt", "cinco para uma", 1, (12, 55), ""),
     ("pt", "às dez para duas", 1, (13, 50), ""),
     ("es", "diez para siete", 1, (18, 50), ""),
@@ -89,6 +91,8 @@ def test_a_rule_rings_at_the_minutes(lang, text):
     ("pt", "amanhã às nove para seis pessoas", 2, 9),
     ("pt", "mesa às dez para dois na sexta", 5, 10),
     ("pt", "jantar às sete para dez", 1, 19),
+    ("pt", "jantar amanhã às 20 para 4", 2, 20),
+    ("pt", "reunião amanhã às 15 para 6", 2, 15),
     ("es", "una mesa a las ocho para cuatro", 1, 20),
     ("es", "mesa a las 10 para dos el viernes", 5, 10),
     ("es", "reserva una mesa a las 9 para dos esta noche", 1, 21),
@@ -186,6 +190,21 @@ def test_a_number_of_something_is_read_as_minutes(lang, text, day, hour):
     ("pt", "às cinco para três crianças", 1, 17, "para três crianças"),
     ("pt", "mesa na sexta às dez para 4 lugares", 5, 10,
      "mesa para 4 lugares"),
+    ("pt", "reunião às dez para três clientes", 1, 10,
+     "reunião para três clientes"),
+    ("pt", "reunião amanhã às dez para três clientes", 2, 10,
+     "reunião para três clientes"),
+    ("pt", "reunião amanhã às 15 para 3 clientes", 2, 15,
+     "reunião para 3 clientes"),
+    ("pt", "consulta às dez para duas pacientes", 1, 10,
+     "consulta para duas pacientes"),
+    ("pt", "mesa às 20 para 5 colegas", 1, 20, "mesa para 5 colegas"),
+    ("pt", "táxi amanhã às cinco para três passageiros", 2, 5,
+     "táxi para três passageiros"),
+    ("pt", "mesa amanhã às dez para quatro casais", 2, 10,
+     "mesa para quatro casais"),
+    ("pt", "visita amanhã às dez para 6 visitantes", 2, 10,
+     "visita para 6 visitantes"),
     ("pt", "amanhã às 10 para 5 euros", 2, 10, "para 5 euros"),
     ("pt", "amanhã às 10 para 20 minutos", 2, 10, "para 20 minutos"),
     ("es", "mesa el viernes a las diez para dos personas", 5, 10,
@@ -194,12 +213,51 @@ def test_a_number_of_something_is_read_as_minutes(lang, text, day, hour):
      "mesa para 4 comensales"),
     ("es", "cena mañana a las 10 para 4 invitados", 2, 10,
      "cena para 4 invitados"),
+    ("es", "reunión mañana a las diez para tres clientes", 2, 10,
+     "reunión para tres clientes"),
+    ("es", "cena mañana a las 10 para 4 colegas", 2, 10,
+     "cena para 4 colegas"),
+    ("es", "taxi mañana a las 5 para 3 pasajeros", 2, 5,
+     "taxi para 3 pasajeros"),
+    ("es", "mesa mañana a las 9 para 3 parejas", 2, 9,
+     "mesa para 3 parejas"),
     ("es", "mañana a las 10 para 5 euros", 2, 10, "para 5 euros"),
     ("es", "mañana a las 10 para 20 minutos", 2, 10, "para 20 minutos"),
 ])
 def test_a_counted_noun_behind_the_number_is_no_hour(
         lang, text, day, hour, remainder):
     assert _read(text, lang) == (datetime(2026, 6, day, hour), remainder)
+
+
+@pytest.mark.parametrize("lang, text, day, hour, remainder", [
+    ("pt", "amanhã às 10 convidados chegam", 2, 10, "convidados chegam"),
+    ("pt", "sábado às 9 convidados na festa", 6, 9, "convidados na festa"),
+    ("pt", "amanhã às 10 clientes", 2, 10, "clientes"),
+    ("pt", "amanhã às 8 visitantes entram", 2, 8, "visitantes entram"),
+    ("es", "mañana a las 10 comensales llegan", 2, 10, "comensales llegan"),
+    ("es", "mañana a las 10 clientes", 2, 10, "clientes"),
+])
+def test_an_hour_before_the_people_who_come_stays(
+        lang, text, day, hour, remainder):
+    assert _read(text, lang) == (datetime(2026, 6, day, hour), remainder)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("pt", "1000 clientes"),
+    ("pt", "um casamento com 1500 convidados"),
+    ("es", "2000 pasajeros"),
+    ("es", "una cena con 1000 comensales"),
+])
+def test_a_round_number_of_people_is_no_year(lang, text):
+    assert extract_timespan(text, lang, ANCHOR) is None
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("pt", "em 2000 clientes"),
+    ("es", "en 2000 clientes"),
+])
+def test_a_year_behind_em_stays(lang, text):
+    assert _read(text, lang)[0] == datetime(2000, 1, 1)
 
 
 @pytest.mark.xfail(strict=True, reason="#2395")
@@ -210,12 +268,10 @@ def test_a_counted_noun_behind_the_number_is_no_hour(
      "reserva uma mesa para dois"),
     ("pt", "reserva uma mesa às dez para duas pessoas hoje à noite", 1, 22,
      "reserva uma mesa para duas pessoas"),
-    ("pt", "reunião amanhã às dez para três clientes", 2, 10,
-     "reunião para três clientes"),
+    ("pt", "jantar hoje à noite às dez para quatro", 1, 22,
+     "jantar para quatro"),
     ("pt", "mesa às dez para 4 pessoas na sexta", 5, 10,
      "mesa para 4 pessoas"),
-    ("es", "cena mañana a las 10 para 4 colegas", 2, 10,
-     "cena para 4 colegas"),
     ("es", "mesa a las 8 para 4 personas el viernes", 5, 8,
      "mesa para 4 personas"),
 ])

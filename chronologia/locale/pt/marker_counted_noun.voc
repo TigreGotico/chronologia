@@ -27,9 +27,6 @@
 # gatos: Noun. "plural of gato"
 # gatas: Noun. "plural of gata"
 # euros: Noun. "plural of euro"
-# convidado: Noun. "guest"
-# convidados: "masculine plural of convidado"
-# convidadas: the feminine plural of the same noun
 pessoa
 pessoas
 vizinhos
@@ -55,5 +52,3 @@ primas
 gatos
 gatas
 euros
-convidados
-convidadas
