@@ -211,7 +211,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_determiner.voc` | (optional, with `clause_place_lead.voc`) the articles and possessives that may stand before the noun: English `my` in "at 8 at my place tonight". Leave out a word that is also an object pronoun: "at 9 with her except tonight" excludes the evening |
 | `clause_postposition.voc` | (optional, where such words stand behind the noun) the words for "except", "instead of", "because of", "before" and "after": Turkish `hariç`. In "saat 9'da bu akşam hariç" the evening does not belong to the clock |
 | `clause_request_topic.voc` | (optional, with `clause_request.voc`) words that give the evening to a thing: English `for`, `about`, `regarding` in "remind me at 8 to buy wine for tonight" |
-| `clause_not_hour.voc` | (optional) number words that are no hour of a clock, alone or with the word before them. Romanian `o` and `a doua`: `o seara` is an evening and `a doua seara` the second one, but `ora unu` is 1 o'clock |
+| `clause_not_hour.voc` | (optional) number words that are no hour of a clock, alone or with the word before them. Romanian `o` and `a doua`: `o seara` is an evening and `a doua seara` the second one, but `ora unu` is 1 o'clock. Portuguese `para dois` is for two people, because the hour is `duas` |
 | `clause_zone_word.voc` | (optional, with `clause_counted_meridiem.voc`) the prepositions and words that can name a time zone, such as Russian `по` in `по Киеву` and `времени`. The zone is not read, so an hour of that order gives no clock when the text holds one of them anywhere |
 | `clause_unread_day.voc` | (optional, with `clause_counted_meridiem.voc`) the words for a day that no other file reads, such as Russian `среде` in `к среде`. An hour of that order beside one of them gives no clock, because it is not today |
 | `clause_hour_lead.voc` | (optional) prepositions joined to the article of an hour. The number after one is an hour when a date follows it: Italian `dalle 9 del 5 giugno alle 11`. A form that also opens a day stands with its hour: `dall una`, because `dall'8 giugno` is a day |
@@ -275,6 +275,7 @@ First, the fraction words:
 | `clock_fraction_15.voc` | your word for the "quarter" fraction |
 | `clock_dir_past.voc` | the word meaning "past" (e.g. "half **past** nine") |
 | `clock_dir_to.voc` | the word meaning "to" / "before" (e.g. "quarter **to** ten") |
+| `marker_clock_minutes_first.voc` | a word of `clock_dir_to.voc` that never stands after the hour: Portuguese "dez **para** sete" is 06:50, and "sete **menos** dez" keeps the hour first. The convention `bare_to_minutes` lists the numbers that it holds for |
 
 An order slot `CLOCKDIR` binds a word from either direction file. The slot `CLOCKTO` binds only a word from `clock_dir_to.voc`. Use `CLOCKTO` in an order that puts the minutes before the hour, such as Portuguese `MINUTE CLOCKTO article? HOUR` ("dez **para** as três", 14:50). With `CLOCKDIR` there, the past word also binds, and "três **e** dez" gets a second reading as 10:03.
 
@@ -290,6 +291,7 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `clock_word_minutes_24h` | the 24-hour count of `clock_word_24h` also covers minutes with a "past" word after the clock word. Catalan sets it: "les vuit hores i cinc minuts" is 08:05 |
 | `landmark_minute_closes` | minutes with no direction word after a named hour are read only at the end of a phrase. French sets it: "à midi deux amis" names noon |
 | `landmark_dir_minute_closes` | the same for minutes with a direction word. Italian sets it: "a mezzogiorno e venti persone" names noon |
+| `bare_to_minutes` | the numbers that count minutes before a word of `marker_clock_minutes_first.voc` and an hour with no article. Portuguese and Spanish list 5, 10, 15, 20 and 25: "dez para sete" is 06:50, and the eight of "às oito para quatro" is no count of minutes. In digits, a number over 12 behind a word of `clause_hour_lead.voc` is an hour: "às 20 para 4" |
 | `toward_hour_12h` | in a toward-the-hour system, renames the hour before one as *twelve* on the toward-hour path. A bare "half toward one" still resolves to the next of 00:30 and 12:30, whichever comes first after the anchor (ruling 17). The locales Slovenian, Russian, Polish and Czech set it |
 
 Pick the one that matches how *your* language actually speaks. If none applies, because your language always says the direction word out loud, leave them all off (the default). The plain-language question to ask yourself is: *"In my language, does 'half nine' mean 8:30 or 9:30?"*, and set the flag accordingly.
@@ -301,8 +303,8 @@ In some languages the word before a clock hour also introduces a counted group: 
 | File | Put in it |
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
-| `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
-| `marker_year_counted_noun.voc` | (optional) more nouns that stop a year and no clock: `1000 residents` is a count, and `tomorrow at 9 visitors arrive` stays 09:00. A noun that often follows an hour belongs here, not in `marker_counted_noun.voc` |
+| `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender. |
+| `marker_year_counted_noun.voc` | (optional) more nouns that stop a year and no clock: `1000 residents` is a count, and `tomorrow at 9 visitors arrive` stays 09:00. A noun that often follows an hour belongs here, not in `marker_counted_noun.voc`. In a locale with `marker_clock_minutes_first.voc`, a number between that word and a noun of either list is no part of the clock: "às dez para três clientes" is 10:00 |
 | `marker_counted_genitive.voc` | (optional) nouns for the same rule in a form that only a number asks for, such as the Russian genitive plural `жителей`. Before one of them a round hundred is a count also behind a preposition that opens a year: `с 2000 рублей`. Leave out a form that is a subject too, such as `человек` |
 | `marker_year_lead.voc` | (optional) words that open a year and are in no list for "in", "since", "from", "until", "by", "before", "after" or "during". They keep the year before a counted noun: Macedonian `во 2000 луѓе`, Catalan `el 2000 persones`, English `prior to 1900 people used horses` |
 | `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
