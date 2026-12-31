@@ -1794,6 +1794,25 @@ class ConstructionMatcher:
                     out.append(MatchCandidate(
                         Match(name, (start, end), slots, calendar=cal),
                         precedence))
+        # "next month friday evening": the evening is that of the friday, and the
+        # month is a reading of its own
+        times = {c.match.span[0] for c in out
+                 if c.match.construction in ("clock_time", "daypart_ref")}
+
+        def _names_no_day(match):
+            end = match.span[1]
+            if (match.construction != "weekday_of_week"
+                    or self.spec.units.get(match.slots["UNIT"].text) == "week"
+                    or tokens[end - 1] is not match.slots["WEEKDAYFULL"]):
+                return False
+            joins = {w for key in ("at", "article", "in", "during")
+                     for w in self.spec.connectors.get(key, ())}
+            while (end not in times and end < len(tokens)
+                   and tokens[end].text in joins):
+                end += 1
+            return end in times
+
+        out = [c for c in out if not _names_no_day(c.match)]
         # "les 2,5 dernières semaines" is no single last week
         out = [c for c in out
                if c.match.construction not in ("rel_period", "weekend_ref")
@@ -2299,8 +2318,29 @@ class ConstructionMatcher:
             return slots["LANDMARK"].index > slots["CLOCKDIR"].index
         target = slots.get("LANDMARK") or slots.get("HOUR")
         count = slots.get("MINUTE") or slots.get("FRACTION")
-        if count is None or count.index > target.index:
+        if count is None:
             return False
+        joint = slots["CLOCKDIR"]
+        minutes_first = joint.text in words.get("clock_minutes_first", ())
+        # "às dez para duas pessoas"
+        if (minutes_first and tail is not None
+                and tail.text in (self.spec.counted_noun
+                                  | self.spec.year_counted_noun)
+                and max(count.index, target.index) == joint.index + 1):
+            return True
+        if count.index > target.index:
+            # "dez para sete" is ten before seven.  Eight counts no minutes in
+            # "às oito para quatro", "a las diez" is an hour, and "dois" is none.
+            # "Cinco para cinco" is one clock in both orders.  In digits, "às 20
+            # para 4" is an hour of the 24-hour clock.
+            lead = tokens[target.index - 1].text if target.index else ""
+            return (minutes_first
+                    and target.value in self.spec.conventions.bare_to_minutes
+                    and target.value != count.value
+                    and f"{joint.text} {count.spelled}" not in self.spec.not_hours
+                    and lead not in self.spec.hour_articles
+                    and not (lead in self.spec.hour_leads and target.value > 12
+                             and not target.spelled))
         if "LANDMARK" not in slots and not any(
                 t.text in words.get("oclock", ())
                 for t in tokens[target.index + 1:end]):
