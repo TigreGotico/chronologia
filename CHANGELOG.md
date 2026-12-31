@@ -1,14 +1,21 @@
 # Changelog
 
-## [0.94.31a1](https://github.com/TigreGotico/chronologia/tree/0.94.31a1) (2026-12-31)
+## [0.94.33a1](https://github.com/TigreGotico/chronologia/tree/0.94.33a1) (2026-12-31)
 
-[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.28a1...0.94.31a1)
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.29a1...0.94.33a1)
+
+**Merged pull requests:**
+
+- fix\(nl\): read minute noun in clock times [\#2314](https://github.com/TigreGotico/chronologia/pull/2314) ([qianeric-backup](https://github.com/qianeric-backup))
+
+## [0.94.29a1](https://github.com/TigreGotico/chronologia/tree/0.94.29a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.28a1...0.94.29a1)
 
 **Merged pull requests:**
 
 - fix\(nl\): "om vijf uur in de middag" keeps its clock beside a day, and "in de middag" is the afternoon [\#2606](https://github.com/TigreGotico/chronologia/pull/2606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(it\): read "e tre quarti" as forty-five minutes past the hour [\#2491](https://github.com/TigreGotico/chronologia/pull/2491) ([Sukaetha](https://github.com/Sukaetha))
-- fix\(nl\): read minute noun in clock times [\#2314](https://github.com/TigreGotico/chronologia/pull/2314) ([qianeric-backup](https://github.com/qianeric-backup))
 
 ## [0.94.28a1](https://github.com/TigreGotico/chronologia/tree/0.94.28a1) (2026-12-31)
 
