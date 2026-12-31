@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.38a1](https://github.com/TigreGotico/chronologia/tree/0.94.38a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.37a1...0.94.38a1)
+
+**Merged pull requests:**
+
+- fix\(it\): read "tre quarti" in a length and behind a digit hour [\#2623](https://github.com/TigreGotico/chronologia/pull/2623) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.37a1](https://github.com/TigreGotico/chronologia/tree/0.94.37a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.36a1...0.94.37a1)
@@ -789,10 +797,6 @@
 ## [0.84.27a1](https://github.com/TigreGotico/chronologia/tree/0.84.27a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.26a1...0.84.27a1)
-
-**Merged pull requests:**
-
-- fix: the end of a rule no longer depends on the hash seed: da "indtil august ring til mor" [\#2251](https://github.com/TigreGotico/chronologia/pull/2251) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.26a1](https://github.com/TigreGotico/chronologia/tree/0.84.26a1) (2026-12-27)
 
