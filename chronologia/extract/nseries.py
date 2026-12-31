@@ -2669,8 +2669,11 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         if unled:
             # "every monday 6:30 to 8 kids": the second clock is a clock on its own
             sure = beside and width and _spoken_clock(tokens[m_end:end], lang, anchor)
-            # "at 10 to 7 pm" and "ten to seven pm" are ten minutes before 7
-            one = (tokens[j].spelled or j and tokens[j - 1].text in ctx.at_words) \
+            # "at 10 to 7 pm" and "ten to seven pm" are ten minutes before 7, and an alarm
+            # rings once: "wake me up every weekday 5 to 7 am"
+            one = (tokens[j].spelled or j and tokens[j - 1].text in ctx.at_words
+                   or number and not dash and left[0] % 5 == 0
+                   and any(t.text in spec.rings_once for t in tokens)) \
                 and _apply_clock(rec, set(range(n)) - set(range(j, end)), ctx, text,
                                  lang, anchor)[0]
             minutes = one and one.byminute and one.byminute != (minute,)

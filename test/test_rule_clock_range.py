@@ -174,6 +174,41 @@ def test_minutes_behind_another_word(text, hour, minute):
         f"FREQ=WEEKLY;BYDAY=FR;BYHOUR={hour};BYMINUTE={minute}")
 
 
+# an alarm rings once: "5 to 7 am" is five minutes to seven
+@pytest.mark.parametrize("anchor", [AT_NINE.replace(hour=h) for h in (9, 14, 22)])
+@pytest.mark.parametrize("lang, text, rule, rest", [
+    ("en", "wake me up every weekday 5 to 7 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=6;BYMINUTE=55", "wake me up"),
+    ("en", "wake me up every weekday morning 5 to 7 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=6;BYMINUTE=55", "wake me up morning"),
+    ("en", "set an alarm every weekday 5 to 7 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=6;BYMINUTE=55", "set an alarm"),
+    ("en", "alarm every monday 5 to 8 am", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=7;BYMINUTE=55", "alarm"),
+    ("en", "wake me every saturday 10 to 11 am",
+     "FREQ=WEEKLY;BYDAY=SA;BYHOUR=10;BYMINUTE=50", "wake me"),
+    ("en", "remind me every friday 10 to 5 pm to go home",
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=16;BYMINUTE=50", "remind me to go home"),
+    ("en", "remind me every day 5 to 9 pm to take my pills",
+     "FREQ=DAILY;BYHOUR=20;BYMINUTE=55", "remind me to take my pills"),
+    ("en", "remind me every day 10 to 6 pm", "FREQ=DAILY;BYHOUR=17;BYMINUTE=50", "remind me"),
+    ("en", "remind me every weekday 5 to 7 o'clock",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=6;BYMINUTE=55", "remind me o'clock"),
+    ("hr", "probudi me svaki dan 5 do 7 ujutro", "FREQ=DAILY;BYHOUR=6;BYMINUTE=55",
+     "probudi me"),
+    ("hr", "podsjeti me svaki petak 10 do 5 popodne",
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=16;BYMINUTE=50", "podsjeti me"),
+    # nobody counts nine minutes, and 17:00 has no minutes before it
+    ("en", "remind me every day 9 to 5 pm", "FREQ=DAILY;BYHOUR=9", "remind me"),
+    ("en", "remind me every day 10 to 17:00", "FREQ=DAILY;BYHOUR=10", "remind me"),
+    ("en", "remind me every day 5-9 pm", "FREQ=DAILY;BYHOUR=17", "remind me"),
+    ("hr", "svaki petak 5 do 7 navečer", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=17", ""),
+    ("en", "gym every weekday 5 to 7 am",
+     "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=5", "gym"),
+])
+def test_an_alarm_rings_once(lang, text, rule, rest, anchor):
+    assert rule_of(text, lang, anchor) == (rule, rest)
+
+
 FRIDAY = "FREQ=WEEKLY;BYDAY=FR;"
 MONDAY = "FREQ=WEEKLY;BYDAY=MO;"
 WEEKDAYS = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;"
