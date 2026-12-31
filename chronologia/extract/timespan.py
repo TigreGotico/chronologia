@@ -6273,8 +6273,8 @@ def _part_kind(part):
 #: each cluster from a slice that ends before it
 _clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
 
-#: whether a week or a month behind a weekday and its time stays apart: in the
-#: mentions of ``extract_timespans``, and at the end of a range that
+#: whether a period behind a weekday and its time stays apart: in the mentions
+#: of ``extract_timespans``, and at the end of a range that
 #: ``extract_recurrence`` cut out
 _period_stays_apart: ContextVar[bool] = ContextVar("period_stays_apart",
                                                    default=False)
@@ -6300,11 +6300,11 @@ def _closes_clause(tokens, i, spec) -> bool:
 
 
 def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
-    """The week or the month behind a weekday and its time of day.
+    """The period right beside a weekday and its time of day, on either side.
 
-    A week names the week of that weekday: "friday evening next week".  A month
-    holds many such days, so it is the reading and the weekday stays unread:
-    "friday evening in october".
+    A week names the week of that weekday: "friday evening next week", "week 26
+    friday evening".  Any other period is the reading, and the weekday stays
+    unread: a month holds many such days ("friday evening in october").
 
     Returns ``(resolved, week)``: the matches that are left, and the token
     positions of the week, which the reading of the weekday consumes.
@@ -6329,43 +6329,84 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
     def _is_time(part):
         return _part_kind(part) in ("daypart_ref", "clock_time")
 
+    def _is_this(match):
+        marker = match.slots.get("REL_MARKER")
+        return marker is not None and spec.rel_markers[marker.text] == 0
+
+    def _is_reading(period, day, behind):
+        name = period.construction
+        if name == "calendar_date":
+            return True
+        # "this friday evening" is one day, and the next friday evening is in
+        # "this month" and in "the weekend"
+        if (_is_this(day) or name in ("rel_period", "weekend_ref")
+                and ("REL_MARKER" not in period.slots or _is_this(period))):
+            return False
+        if not behind:
+            return True
+        start, end = period.span
+        if name == "year_ref":
+            if (end < len(tokens)
+                    and tokens[end].text in spec.connectors.get("year_word", ())):
+                end += 1    # pl "w 2027 roku"
+            # "friday evening 1930": a bare number can be a clock
+            if end - start == 1 and tokens[start - 1].text not in links:
+                return False
+        # "friday evening winter market", "friday evening next month we move":
+        # a word behind the period can take it from the weekday
+        return _closes_clause(tokens, end, spec)
+
     for i, (day, day_res) in enumerate(parts):
         last = i
         while (last + 1 < len(parts) and _is_time(parts[last + 1])
                and _joined(parts[last][0], parts[last + 1][0], glue)):
             last += 1
-        if (day.construction != "weekday_ref" or last == i
-                or last + 1 == len(parts)
-                or not _joined(parts[last][0], parts[last + 1][0], links)):
+        if day.construction != "weekday_ref" or last == i:
             continue
-        period, res = parts[last + 1]
-        length = res.value.end - res.value.start
-        # _fold_count_weekday reads "in two weeks"
-        if (length == timedelta(days=7) and "REL_MARKER" not in day.slots
-                and period.construction != "relative_offset"):
-            start = res.value.start + timedelta(
-                days=(day_res.value.start.weekday()
-                      - res.value.start.weekday()) % 7)
-            week = set(range(parts[last][0].span[1], period.span[1]))
-            named = replace(
-                day_res, consumed=tuple(sorted(week | set(day_res.consumed))),
-                value=replace(day_res.value, start=start,
-                              end=start + timedelta(days=1)))
-            return ([(m, named if m is day else r) for m, r in resolved
-                     if m is not period], week)
-        if (length > timedelta(days=7)
-                and period.construction == "calendar_date"):
-            # its times go with the weekday, on both sides of the phrase: "at 8
-            # on friday evening in october", "friday evening in october at 8"
-            first, end = i, last + 1
-            while (first and _is_time(parts[first - 1])
-                   and _joined(parts[first - 1][0], parts[first][0], glue)):
-                first -= 1
-            while (end + 1 < len(parts) and _is_time(parts[end + 1])
-                   and _joined(parts[end][0], parts[end + 1][0], glue)):
-                end += 1
-            unread = {id(m) for m, _r in parts[first:end + 1]} - {id(period)}
-            return [p for p in resolved if id(p[0]) not in unread], set()
+        beside = []
+        if (last + 1 < len(parts)
+                and _joined(parts[last][0], parts[last + 1][0], links)):
+            beside.append(last + 1)
+        if i and _joined(parts[i - 1][0], day, links):
+            beside.append(i - 1)
+        for at in beside:
+            period, res = parts[at]
+            length = res.value.end - res.value.start
+            # a date is the day of its weekday, and _fold_count_weekday reads
+            # "in two weeks"
+            if (length <= timedelta(days=1)
+                    and period.construction != "holiday_ref"
+                    or period.construction == "relative_offset"):
+                continue
+            if length == timedelta(days=7) and "REL_MARKER" not in day.slots:
+                start = res.value.start + timedelta(
+                    days=(day_res.value.start.weekday()
+                          - res.value.start.weekday()) % 7)
+                week = set(range(parts[last][0].span[1], period.span[1])
+                           if at > i else range(period.span[0], day.span[0]))
+                named = replace(
+                    day_res, consumed=tuple(sorted(week | set(day_res.consumed))),
+                    value=replace(day_res.value, start=start,
+                                  end=start + timedelta(days=1)))
+                return ([(m, named if m is day else r) for m, r in resolved
+                         if m is not period], week)
+            if _is_reading(period, day, at > i):
+                # its times go with the weekday, on both sides of the phrase:
+                # "at 8 on friday evening in october"
+                first, end = min(i, at), max(last, at)
+                while (first and _is_time(parts[first - 1])
+                       and _joined(parts[first - 1][0], parts[first][0], glue)):
+                    first -= 1
+                while (end + 1 < len(parts) and _is_time(parts[end + 1])
+                       and _joined(parts[end][0], parts[end + 1][0], glue)):
+                    end += 1
+                # "not friday evening next month" says no month either
+                if at > i and _exclusion_governing_veto(
+                        tokens, range(parts[first][0].span[0],
+                                      parts[end][0].span[1]), text, spec):
+                    continue
+                unread = {id(m) for m, _r in parts[first:end + 1]} - {id(period)}
+                return [p for p in resolved if id(p[0]) not in unread], set()
     return resolved, set()
 
 

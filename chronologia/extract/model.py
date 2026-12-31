@@ -294,6 +294,10 @@ class Conventions:
     landmark_minute_closes: bool = False
     # The same for minutes with a direction word ("mezzogiorno e venti").
     landmark_dir_minute_closes: bool = False
+    # The numbers that count minutes in front of a word of
+    # ``marker_clock_minutes_first`` and an hour with no article: "dez para
+    # sete", and not "às oito para quatro", a table for four.
+    bare_to_minutes: Tuple[int, ...] = ()
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
