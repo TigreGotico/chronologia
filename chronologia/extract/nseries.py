@@ -54,7 +54,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _is_whole_duration,
                                           _closes_clause_of,
                                           _match_conn_at,
-                                          _names_part_of_today, _point_result,
+                                          _names_part_of_today, _phrases,
+                                          _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
@@ -2673,7 +2674,7 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             # rings once: "wake me up every weekday 5 to 7 am"
             one = (tokens[j].spelled or j and tokens[j - 1].text in ctx.at_words
                    or number and not dash and left[0] % 5 == 0
-                   and any(t.text in spec.rings_once for t in tokens)) \
+                   and not spec.rings_once.isdisjoint(_phrases(tokens))) \
                 and _apply_clock(rec, set(range(n)) - set(range(j, end)), ctx, text,
                                  lang, anchor)[0]
             minutes = one and one.byminute and one.byminute != (minute,)

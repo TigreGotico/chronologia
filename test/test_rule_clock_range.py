@@ -227,6 +227,78 @@ def test_an_alarm_rings_once(lang, text, rule, rest, anchor):
     assert rule_of(text, lang, anchor) == (rule, rest)
 
 
+# one row for each word of clause_ring_once.voc that is not above
+@pytest.mark.parametrize("anchor", [AT_NINE.replace(hour=h) for h in (9, 14, 22)])
+@pytest.mark.parametrize("lang, text", [
+    ("en", "i want to be woken every day 5 to 7 am"),
+    ("en", "would you mind waking me up every day 5 to 7 am"),
+    ("en", "i want to be reminded every day 5 to 7 am"),
+    ("en", "would you mind reminding me every day 5 to 7 am"),
+    ("en", "can you notify me every day 5 to 7 am"),
+    ("en", "i want to be notified every day 5 to 7 am"),
+    ("en", "send me a notification every day 5 to 7 am"),
+    ("en", "send notifications every day 5 to 7 am"),
+    ("en", "can you alert me every day 5 to 7 am"),
+    ("en", "can you alert us every day 5 to 7 am"),
+    ("en", "i want to be alerted every day 5 to 7 am"),
+    ("en", "can you ring me every day 5 to 7 am"),
+    ("en", "can you ring us every day 5 to 7 am"),
+    ("hr", "možeš li me probuditi svaki dan 5 do 7 ujutro"),
+    ("hr", "hoću da me probudiš svaki dan 5 do 7 ujutro"),
+    ("hr", "budi me svaki dan 5 do 7 ujutro"),
+    ("hr", "budi nas svaki dan 5 do 7 ujutro"),
+    ("hr", "budite me svaki dan 5 do 7 ujutro"),
+    ("hr", "budite nas svaki dan 5 do 7 ujutro"),
+    ("hr", "možete li me buditi svaki dan 5 do 7 ujutro"),
+    ("hr", "možeš li me podsjetiti svaki dan 5 do 7 ujutro"),
+    ("hr", "hoću da me podsjetiš svaki dan 5 do 7 ujutro"),
+    ("hr", "obavijesti me svaki dan 5 do 7 ujutro"),
+    ("hr", "obavijesti nas svaki dan 5 do 7 ujutro"),
+    ("hr", "molim vas obavijestite me svaki dan 5 do 7 ujutro"),
+    ("hr", "možeš li me obavijestiti svaki dan 5 do 7 ujutro"),
+    ("hr", "hoću da me obavijestiš svaki dan 5 do 7 ujutro"),
+    ("hr", "pošalji mi obavijest svaki dan 5 do 7 ujutro"),
+    ("hr", "upozori me svaki dan 5 do 7 ujutro"),
+    ("hr", "upozorite me svaki dan 5 do 7 ujutro"),
+    ("hr", "možeš li me upozoriti svaki dan 5 do 7 ujutro"),
+    ("hr", "hoću da me upozoriš svaki dan 5 do 7 ujutro"),
+    ("cs", "můžeš mě vzbudit každý den 5 do 7 ráno"),
+    ("cs", "vzbudíš mě každý den 5 do 7 ráno"),
+    ("cs", "vzbudíte mě každý den 5 do 7 ráno"),
+    ("cs", "můžete mě probudit každý den 5 do 7 ráno"),
+    ("cs", "probudíš mě každý den 5 do 7 ráno"),
+    ("cs", "probudíte mě každý den 5 do 7 ráno"),
+    ("cs", "buď mě každý den 5 do 7 ráno"),
+    ("cs", "buďte mě každý den 5 do 7 ráno"),
+    ("cs", "můžeš mě budit každý den 5 do 7 ráno"),
+    ("cs", "můžeš mi připomenout každý den 5 do 7 ráno"),
+    ("cs", "připomeneš mi každý den 5 do 7 ráno"),
+    ("cs", "připomenete mi každý den 5 do 7 ráno"),
+    ("cs", "upozorni mě každý den 5 do 7 ráno"),
+    ("cs", "upozorněte mě každý den 5 do 7 ráno"),
+    ("cs", "můžeš mě upozornit každý den 5 do 7 ráno"),
+    ("cs", "upozorníš mě každý den 5 do 7 ráno"),
+    ("cs", "upozorníte mě každý den 5 do 7 ráno"),
+    ("cs", "pošli mi upozornění každý den 5 do 7 ráno"),
+])
+def test_each_form_of_a_request_rings_once(lang, text, anchor):
+    assert rule_of(text, lang, anchor)[0] == "FREQ=DAILY;BYHOUR=6;BYMINUTE=55"
+
+
+# the same words in another role: the range starts at 17:00
+@pytest.mark.parametrize("anchor", [AT_NINE.replace(hour=h) for h in (9, 14, 22)])
+@pytest.mark.parametrize("lang, text", [
+    ("en", "ring training every day 5 to 7 pm"),
+    ("en", "alert level meeting every day 5 to 7 pm"),
+    ("en", "waking hours of the baby every day 5 to 7 pm"),
+    ("hr", "budi kod kuće svaki dan 5 do 7 navečer"),
+    ("hr", "čitanje obavijesti svaki dan 5 do 7 navečer"),
+    ("cs", "buď doma každý den 5 do 7 večer"),
+])
+def test_the_word_of_a_request_in_another_role(lang, text, anchor):
+    assert rule_of(text, lang, anchor)[0] == "FREQ=DAILY;BYHOUR=17"
+
+
 FRIDAY = "FREQ=WEEKLY;BYDAY=FR;"
 MONDAY = "FREQ=WEEKLY;BYDAY=MO;"
 WEEKDAYS = "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;"
