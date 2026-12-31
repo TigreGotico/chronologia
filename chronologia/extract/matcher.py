@@ -935,10 +935,8 @@ class ConstructionMatcher:
                 or clocked and start > 0 and not tokens[start].break_before
                 and tokens[start - 1].text in self._day_excluders):
             return False
-        opens = (tokens[start].sentence_break_before if clocked
-                 else tokens[start].break_before)
-        if start > 0 and not opens and tokens[start - 1].text in (
-                self._clocked_blockers if clocked else self.spec.day_blockers):
+        if (not clocked and start > 0 and not tokens[start].break_before
+                and tokens[start - 1].text in self.spec.day_blockers):
             return False
         if end >= len(tokens) or tokens[end].break_before:
             return True
@@ -1059,8 +1057,7 @@ class ConstructionMatcher:
             o for o in self._closed_orders if o.startswith("day_article"))
         self._day_excluders = (self.spec.day_excluders
                                | self.spec.exclusion_triggers)
-        # "mañana el 2 a las 9", "el 24 desde las 10": no reader has a rule for
-        # such a day with its clock
+        # "le 5 à 23h vendredi": no reader has a rule for the two days
         self._clocked_blockers = frozenset(self.spec.weekdays).union(
             self.spec.named_days)
         self._range_words = frozenset().union(*(

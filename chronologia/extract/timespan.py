@@ -618,6 +618,8 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     numbers = sum(t.is_number or t.text[:1].isdigit() for t in start[:day])
     if numbers > any(w in spec.months for w in start[day].text.split()):
         return False
+    numbered = start[day].is_number and not any(
+        t.text in spec.months for t in start[day + 1:])
     of_clock = frozenset().union(
         spec.clock_landmarks, spec.clock_fractions, spec.meridiems,
         *(words.get(name, ()) for name in ("article", "oclock", "of", "and")))
@@ -629,7 +631,7 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
         k = _match_bound_at(tokens, i, to_surf, spec) if hour else 0
         if k:
             return _is_range_end(tokens, i + k, hour, spec, any(
-                w.text in spec.weekdays for w in start))
+                w.text in spec.weekdays for w in start), numbered)
         if (t.is_number or t.mention is not None or t.text[:1].isdigit()
                 or t.text in spec.clock_landmarks):
             hour = hour or i
@@ -638,10 +640,11 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     return False
 
 
-def _is_range_end(tokens, i, hour, spec, weekday):
+def _is_range_end(tokens, i, hour, spec, weekday, numbered):
     """Whether the words from ``i`` name the end of a range whose start has its
     clock at ``hour``: a date with its month, a weekday when the start has a
-    ``weekday`` too, or a clock.  "au 8 rue des Lilas" and "al 3 piano" do not."""
+    ``weekday`` too, a clock, or a number and a clock when the start is a
+    ``numbered`` day.  "au 8 rue des Lilas" and "al 3 piano" do not."""
     words = spec.connectors
     marks = words.get("oclock", ())
     glue = frozenset().union(
@@ -662,9 +665,11 @@ def _is_range_end(tokens, i, hour, spec, weekday):
     if not t.is_number:
         return False
     rest = list(tokens[i + 1:i + 4])
-    # "hasta el 26 a las 10", and not "au 8 à côté de la gare"
+    # "hasta el 26 a las 10", and not "au 8 à 2 minutes de la gare"
     if rest and (rest[0].text in marks or rest[0].text in words.get("at", ())
-                 and any(w.is_number for w in rest[1:])):
+                 and any(w.is_number for w in rest[1:])
+                 and (numbered or tokens[i - 1].text
+                      in words.get("day_article", ()))):
         return True
     if rest and rest[0].char_start == t.char_end:   # "1er juin"
         del rest[0]
