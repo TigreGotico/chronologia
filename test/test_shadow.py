@@ -65,6 +65,16 @@ def test_a_compose_that_raises_is_an_error_and_a_difference(shadow):
     assert differences[0][5] == "ERROR KeyError: 'boom'"
 
 
+def test_stored_readings_are_the_other_side(shadow, tmp_path):
+    rows = [("en", "tomorrow at 8", ANCHOR)]
+    shadow.store(tmp_path / "dev.json", rows)
+    stored = shadow.load_stored(tmp_path / "dev.json")
+    assert shadow.compare(rows, shadow.ORIGINALS, Counter(), stored) == ([], 0)
+    stored[rows[0]][0] = ["none", False]
+    (found,), _ = shadow.compare(rows, shadow.ORIGINALS, Counter(), stored)
+    assert found[3:5] == ("extract_timespan", "none")
+
+
 def test_rows_come_from_tsv_and_json(shadow, tmp_path):
     (tmp_path / "de.tsv").write_text("text\tstart\nmorgen\t\n", encoding="utf-8")
     (tmp_path / "own.tsv").write_text(
@@ -106,11 +116,11 @@ def test_a_case_is_right_when_each_settled_event_is_read(shadow, expected, first
 def test_held_cases_are_counted_and_never_printed(shadow, tmp_path, capsys):
     path = tmp_path / "cases.tsv"
     path.write_text(
-        "issue\tlang\ttext\tanchor\texpected\tsource\theld\tsecond\tcheck\n"
-        "1\ten\ttomorrow at 9\t2026-06-01T09:00\tnone\tmade up\t0\t\tagree\n"
-        "2\ten\tfriday at 9\t2026-06-01T09:00\tnone\tmade up\t1\t\tagree\n"
-        "3\ten\tmonday at 9\t2026-06-01T09:00\topen\tmade up\t0\t\topen\n"
-        "4\ten\ttwo hours\tnone\tDURATION:PT2H\tmade up\t0\t\tagree\n", encoding="utf-8")
+        "issue\tlang\ttext\tanchor\texpected\tsource\theld\tsecond\tcheck\tdev\n"
+        "1\ten\ttomorrow at 9\t2026-06-01T09:00\tnone\tmade up\t0\t\tagree\t\n"
+        "2\ten\tfriday at 9\t2026-06-01T09:00\tnone\tmade up\t1\t\tagree\t\n"
+        "3\ten\tmonday at 9\t2026-06-01T09:00\topen\tmade up\t0\t\topen\t\n"
+        "4\ten\ttwo hours\tnone\tDURATION:PT2H\tmade up\t0\t\tagree\t\n", encoding="utf-8")
     shadow.print_score(path, False, shadow.ORIGINALS, Counter())
     shown = capsys.readouterr()
     assert "tomorrow at 9" in shown.out and "friday at 9" not in shown.out + shown.err

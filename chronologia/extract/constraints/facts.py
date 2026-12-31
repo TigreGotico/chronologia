@@ -233,17 +233,25 @@ def _clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     else:
         clock = Fact(Kind.CLOCK, match, resolution, times=(said,))
     if apart:
-        own, alone = _split_match(match, meridiem, tokens)
+        own, alone = _split_match(match, meridiem, spec, tokens)
         band = Resolver(spec).resolve(alone, anchor)
         consumed = tuple(i for i in resolution.consumed if i not in band.consumed)
         return [replace(clock, match=own, resolution=replace(resolution, consumed=consumed)),
                 *_part_facts(alone, band, spec, anchor)]
     if len(clock.times) == 2:
         # "ein Uhr mittags", or a word that no match reads
-        word = word or _unread_part(match, spec, tokens, others)
-        return [clock] if not word else [clock, Fact(
-            Kind.PART, match, resolution,
-            part=PartOfDay(word, resolution.value, 0, _hours_beside(spec, word)))]
+        beside = _unread_part(match, spec, tokens, others)
+        if word:
+            source, claim = match, resolution
+        elif beside is None:
+            return [clock]
+        else:
+            word = beside.text
+            source = Match("daypart_ref", (beside.index, beside.index + 1),
+                           {"DAYPART": beside})
+            claim = Resolution(resolution.value, (beside.index,))
+        return [clock, Fact(Kind.PART, source, claim, part=PartOfDay(
+            word, resolution.value, 0, _hours_beside(spec, word)).on_the_date())]
     facts = [clock]
     own_day = word in spec.daypart_today_words | spec.daypart_yesterday_words
     offset = int(ends_named_day(spec, match, resolution)
@@ -258,7 +266,14 @@ def _clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     return facts
 
 
-def _split_match(match: Match, meridiem: Token,
+def _clause_breaks(tokens: Sequence[Token], at: int, spec: LangSpec) -> bool:
+    """Whether punctuation stands before the token, but for the stop of a shortened
+    word: ru "в 3 час. ночи"."""
+    return tokens[at].break_before and tokens[at - 1].text + "." not in (
+        spec.connectors.get("abbreviation", ()))
+
+
+def _split_match(match: Match, meridiem: Token, spec: LangSpec,
                  tokens: Sequence[Token]) -> Tuple[Match, Match]:
     """The clock and the part of the day of one clock match, each with its own words;
     the function words between them go with the part, up to a comma."""
@@ -268,11 +283,11 @@ def _split_match(match: Match, meridiem: Token,
     if meridiem.index > max(rest):
         cut = max(rest) + 1
         cut = next((at for at in range(cut, meridiem.index + 1)
-                    if tokens[at].break_before), cut)
+                    if _clause_breaks(tokens, at, spec)), cut)
         spans = (first, cut), (cut, end)
     else:
         cut = next((at for at in range(meridiem.index + 1, min(rest) + 1)
-                    if tokens[at].break_before), meridiem.index + 1)
+                    if _clause_breaks(tokens, at, spec)), meridiem.index + 1)
         spans = (cut, end), (first, cut)
     return (replace(match, span=spans[0], slots=slots),
             Match("daypart_ref", spans[1], {"DAYPART": meridiem}))
@@ -287,7 +302,7 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
         return False
     first, end = match.span
     if (meridiem.text in spec.daypart_today_words
-            or any(token.break_before for token in tokens[first + 1:end])):
+            or any(_clause_breaks(tokens, at, spec) for at in range(first + 1, end))):
         return True
     # sv "i" is both "of" and "in"
     words = spec.connectors
@@ -325,13 +340,17 @@ def _reads_as_written(match: Match, said: time, spec: LangSpec,
     if (clock is None or text is None or clock.char_start is None
             or not _DIGIT_CLOCK.fullmatch(clock.raw)):
         return True
+    # pt "às 9:30 am", where the locale has no such word; de "am" is "on the"
+    if any(token.text == "am" for token in tokens[match.span[1]:match.span[1] + 1]) \
+            and not any("am" in words for words in spec.connectors.values()):
+        return True
     # "8h30" and a spelled clock reach this place as "8:30"
     said_form = unicodedata.normalize("NFKC", text[clock.char_start:clock.char_end])
     return said_form.lower() != clock.raw
 
 
 def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
-                 others: Sequence[Match]) -> Optional[str]:
+                 others: Sequence[Match]) -> Optional[Token]:
     """The am, pm or night word beside a clock that no match reads, with only the
     small words of a clock between them (ruling 27): es "madrugada a las 4:30"."""
     glue = {word for name in ("at", "clock_lead", "oclock", "hours", "clock_of",
@@ -349,7 +368,7 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
         if (step < 0 and i > 0 and not tokens[i].break_before
                 and tokens[i].text in spec.late_meridiems):
             continue
-        return tokens[i].text
+        return tokens[i]
     return None
 
 

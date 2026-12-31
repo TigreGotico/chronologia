@@ -1,12 +1,15 @@
 """Compare the readings of this tree with those of another compose function.
 
-    python scripts/shadow.py ROWS... [--compose MODULE:NAME] [--lone-hour MODULE:NAME]
+    python scripts/shadow.py ROWS... [--core | --compose MODULE:NAME] [--lone-hour MODULE:NAME]
                              [--anchor ISO]... [--lang LANG]... [--part K/N]
-    python scripts/shadow.py --cases test/constraints_cases.tsv [--compose ...] [--held | --record]
+    python scripts/shadow.py --cases test/constraints_cases.tsv [--core] [--held | --record]
 
 ``--compose`` replaces ``timespan._compose`` and ``--lone-hour`` replaces
 ``timespan._lone_spoken_hour``, in memory and in every module that imports them.
+``--core`` is the constraint core.
 Without them the replacement calls the original, and no row may differ.
+``--store FILE`` keeps the readings of a tree, and ``--stored FILE`` compares with
+them, also from another tree.
 
 A ``.tsv`` file has a header with ``text`` and, optionally, ``lang`` and
 ``anchor``; without ``lang`` the file name is the language.  A ``.json`` file
@@ -36,6 +39,7 @@ from pathlib import Path
 import chronologia
 from chronologia import extract_candidates, extract_timespan, extract_timespans
 from chronologia.extract import timespan
+from chronologia.extract.constraints.compose import compose
 from numtag import UnsupportedLanguageError
 
 ANCHOR = "2017-06-27T13:04:00"
@@ -43,6 +47,25 @@ ANCHOR = "2017-06-27T13:04:00"
 HELD_BACK = {"es", "fr", "it", "nl", "pl"}
 COLUMNS = ("lang", "anchor", "text", "reader", "original", "replacement")
 READERS = (extract_timespan, extract_timespans, extract_candidates)
+def core_compose(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
+                 from_joins=True, no_range=False):
+    """The constraint core behind the passes that make one date of two matches ("friday
+    in two weeks").  The end of a range stays with the original."""
+    if endpoint:
+        return ORIGINALS["_compose"](resolved, engine, tokens, anchor, text, True,
+                                     from_joins, no_range)
+    spec = engine.spec
+    resolved = timespan._fold_year_holiday(resolved, engine, tokens)
+    resolved, apposed = timespan._fold_apposed_weekday(resolved, spec, tokens, text)
+    if resolved is None:
+        return None, set(), None
+    resolved, counted = timespan._fold_count_weekday(resolved, spec, tokens, text, no_range)
+    if resolved is None:
+        return None, set(), None
+    winner, joining, match = compose(resolved, spec, tokens, anchor, text)
+    return winner, joining | apposed | counted, match
+
+
 ORIGINALS = {name: vars(timespan)[name] for name in ("_compose", "_lone_spoken_hour")}
 # the modules that hold a function by name must be there before it is replaced
 for reader_module in ("reading", "nseries"):
@@ -65,7 +88,8 @@ def replaced(replacements, sites):
         def counted(*args, _name=name, _function=function, **kwargs):
             caller = sys._getframe(1)
             sites[f"{_name} from {caller.f_globals['__name__']}."
-                  f"{caller.f_code.co_qualname}"] += 1
+                  f"{caller.f_code.co_qualname}"
+                  f"{', end of a range' if kwargs.get('endpoint') or args[5:6] == (True,) else ''}"] += 1
             return _function(*args, **kwargs)
         bound += [(module, attribute, ORIGINALS[name], counted)
                   for module, attribute in holders(ORIGINALS[name])]
@@ -118,11 +142,25 @@ def load(path, anchors):
             for anchor in ([row["anchor"]] if row.get("anchor") else anchors)]
 
 
-def compare(rows, replacements, sites):
+def store(path, rows):
+    """Write what each reader of this tree gives for each row."""
+    path.write_text(json.dumps(
+        [[lang, text, anchor.isoformat(), [shown(reader, text, lang, anchor)
+                                           for reader in READERS]]
+         for lang, text, anchor in rows], ensure_ascii=False), encoding="utf-8")
+
+
+def load_stored(path):
+    return {(lang, text, datetime.fromisoformat(anchor)): lines
+            for lang, text, anchor, lines in json.loads(path.read_text(encoding="utf-8"))}
+
+
+def compare(rows, replacements, sites, stored=None):
     """The rows that differ, as tuples of ``COLUMNS``, and the number of errors."""
     differences, errors = [], 0
     for lang, text, anchor in rows:
-        before = [shown(reader, text, lang, anchor) for reader in READERS]
+        before = (stored[lang, text, anchor] if stored else
+                  [shown(reader, text, lang, anchor) for reader in READERS])
         with replaced(replacements, sites):
             after = [shown(reader, text, lang, anchor) for reader in READERS]
         errors += sum(raised for _line, raised in before + after)
@@ -190,7 +228,7 @@ def print_score(path, held, replacements, sites):
         print("issue", "lang", "anchor", "text", "expected", "original", "replacement", sep="\t")
     pairs = Counter()
     for row in rows:
-        before = _is_right(row["expected"], _events(*_case(row)))
+        before = row["dev"] == "right"
         with replaced(replacements, sites):
             first, spans = _events(*_case(row))
         after = _is_right(row["expected"], (first, spans))
@@ -226,6 +264,10 @@ def main():
                         help="count the held cases; for the final check only")
     parser.add_argument("--record", action="store_true",
                         help="write what this tree reads right into the cases")
+    parser.add_argument("--store", type=Path, help="write the readings of this tree here")
+    parser.add_argument("--stored", type=Path, help="compare with these readings")
+    parser.add_argument("--core", dest="compose", action="store_const",
+                        const=core_compose, default=ORIGINALS["_compose"], help="the constraint core")
     parser.add_argument("--compose", type=named, default=ORIGINALS["_compose"])
     parser.add_argument("--lone-hour", type=named, default=ORIGINALS["_lone_spoken_hour"])
     parser.add_argument("--anchor", action="append", help=f"repeat for more; {ANCHOR}")
@@ -251,7 +293,12 @@ def main():
     # the original beside itself shows nothing of a new compose
     hide = replacements != ORIGINALS and not args.held_back
     read = [row for row in rows if not (hide and row[0].split("-")[0] in HELD_BACK)]
-    differences, errors = compare(read, replacements, sites)
+    if args.store:
+        store(args.store, read)
+        print(f"{chronologia.__file__}: stored {len(read)} rows", file=sys.stderr)
+        return 0
+    differences, errors = compare(read, replacements, sites,
+                                  load_stored(args.stored) if args.stored else None)
 
     writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n",
                         quoting=csv.QUOTE_NONE, quotechar=None)
