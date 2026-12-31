@@ -243,8 +243,6 @@ def test_a_written_date_wins_over_its_weekday(first, lang, text, said, expected)
     assert first(lang, text, said) == expected
 
 
-@pytest.mark.xfail(strict=True, reason="groups.py parts a clock or a part of the day "
-                                       "from a date with a weekday that does not fit")
 @pytest.mark.parametrize("lang, text, said, expected", [
     # 13 July 2017 is a Thursday, 30 June 2018 a Saturday
     ("en", "at 9 am on friday, july 13", TUE, "2017-07-13 09:00"),

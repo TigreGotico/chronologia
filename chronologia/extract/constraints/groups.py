@@ -138,7 +138,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
     said = [replace(fact, days=DaySet((fact.resolution.value,)))
             if stop and fact.kind is Kind.DAY else fact for fact in event]
-    shares = _shares_time((*said, *part))
+    shares = _shares_time((*_agreeing(said), *_agreeing(part)))
     if _dates_a_noun(event[-1], tokens, words):
         return NEW_CLAUSE, False
     if _labels(event, part, tokens, words) and (shares or not stop) \
@@ -189,7 +189,16 @@ def _has(event: Event, kind: Kind) -> bool:
     return any(fact.kind is kind for fact in event)
 
 
-def _shares_time(event: Event) -> bool:
+def _agreeing(event: Sequence[Fact]) -> Sequence[Fact]:
+    """The facts of an event without the weekday that is not the one of its date:
+    "friday, july 13 at 9" has a clock on july 13."""
+    first = next(solve(event, event[0].resolution.value.start), None)
+    others = [] if first is None else [
+        fact for fact, reason in first.unused if reason == OTHER_WEEKDAY]
+    return [fact for fact in event if fact not in others]
+
+
+def _shares_time(event: Sequence[Fact]) -> bool:
     """Whether one time obeys every fact, a weekday beside its date included.  The
     repeating days are counted from the day of the first fact."""
     first = next(solve(event, event[0].resolution.value.start), None)
@@ -209,12 +218,14 @@ def _sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
 
 def _labels(event: Event, part: Event, tokens, words: Words) -> bool:
     """A weekday beside a written date, or behind a day word (ruling 15a), names
-    the same day; a comma may stand between: "friday, july 13"."""
+    the same day; a comma may stand between: "friday, july 13", "friday evening,
+    july 13"."""
     last, first = event[-1], part[0]
-    if [fact.kind for fact in event].count(Kind.DAY) != 1 \
+    days = [fact for fact in event if fact.kind is Kind.DAY]
+    if len(days) != 1 or last.kind is Kind.CLOCK \
             or [fact.kind for fact in part].count(Kind.DAY) != 1:
         return False
-    names = last.match.construction, first.match.construction
+    names = days[0].match.construction, first.match.construction
     return (names[0] == "weekday_ref" and names[1] in _DATES
             or names[1] == "weekday_ref" and names[0] in _DATES | {"named_day"}) \
         and all(token.text in words.glue for token in
