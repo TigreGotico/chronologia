@@ -1,9 +1,9 @@
 # Words that can follow a clock time and that no number counts, so the number
 # before them is the hour: "na dwunastą do lekarza", not "na drugą stronę". A
 # closed list: prepositions and conjunctions.
+# "i", "lub", "albo" and "oraz" are left out: "na piątą i szóstą wiadomość".
 a
 aby
-albo
 ale
 ani
 bez
@@ -13,20 +13,17 @@ czy
 dla
 do
 gdy
-i
 jako
 jednak
 jeśli
 jeżeli
 kiedy
-lub
 między
 na
 nad
 niż
 o
 od
-oraz
 po
 pod
 podczas

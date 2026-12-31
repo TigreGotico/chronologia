@@ -1684,9 +1684,8 @@ class ConstructionMatcher:
                             continue
                         if _m == _h + 1 and tokens[_m].break_before:
                             continue
-                        # "1st to 3rd period" is no minute to three, and pl
-                        # "o dwunastej trzydzieści siódmego maja" is 7 May
-                        if tokens[_m].ordinal:
+                        # "1st to 3rd period" is no minute to three
+                        if "CLOCKDIR" in slots and tokens[_m].ordinal:
                             continue
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour
@@ -1727,10 +1726,10 @@ class ConstructionMatcher:
                           and order.raw in self._article_free_orders
                           and not self._frees_article(tokens, start, end)):
                         continue
-                    elif (name == "clock_time"
-                          and order.raw in self._hour_word_orders
-                          and not self._hour_word_holds(
-                              tokens, start, end, slots["HOUR"])):
+                    if (name == "clock_time"
+                            and order.raw in self._hour_word_orders
+                            and not self._hour_word_holds(
+                                tokens, start, end, slots["HOUR"])):
                         continue
                     if (name in ("clock_time", "clock_this_daypart")
                             and "HOUR" in slots):
@@ -1882,6 +1881,9 @@ class ConstructionMatcher:
         if (said in self.spec.not_hours
                 or hour and f"{tokens[hour - 1].text} {said}"
                 in self.spec.not_hours):
+            return False
+        if (hour and f"{tokens[hour - 1].text} {said}" in self.spec.not_lone_hours
+                and not {"MINUTE", "MERIDIEM"} & set(slots)):
             return False
         opens = start == 0 or tokens[start].break_before
         closes = end == len(tokens) or tokens[end].break_before
@@ -2076,6 +2078,9 @@ class ConstructionMatcher:
         if on_weekday and (self.opens_range(tokens, hour.index)
                            or self.closes_range(tokens, hour.index)):
             return False
+        # pl "na piątą sobotę" is a Saturday
+        if hour.ordinal and end < len(tokens) and tokens[end].text in self.spec.weekdays:
+            return False
         return self._clock_ends(tokens, end)
 
     def _counts_next_word(self, tokens: Tuple[Token, ...], i: int) -> bool:
@@ -2108,7 +2113,7 @@ class ConstructionMatcher:
         text = tokens[end].text
         after = [t for t in tokens[end + 1:end + 3]
                  if t.text not in words.get("article", ())]
-        if text in words.get("of", ()):
+        if text in words.get("of", ()) and text not in self.spec.clock_follow:
             # "a las ocho treinta del lunes"
             return bool(after) and (after[0].text in self.spec.weekdays
                                     or after[0].text in self.spec.dayparts)

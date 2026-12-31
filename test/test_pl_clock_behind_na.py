@@ -30,6 +30,9 @@ def _bounds(span):
     ("alarm jutro na siódmą trzydzieści", 2, 7, 30, "alarm"),
     ("alarm na siódmą czterdzieści pięć jutro", 2, 7, 45, "alarm"),
     ("alarm na trzecią trzydzieści po południu w piątek", 5, 15, 30, "alarm"),
+    ("alarm jutro na piątą nad ranem", 2, 5, 0, "alarm"),
+    ("alarm jutro o czwartej nad ranem", 2, 4, 0, "alarm"),
+    ("alarm jutro na za kwadrans czwartą nad ranem", 2, 3, 45, "alarm"),
     ("alarm jutro o ósmej trzydzieści", 2, 8, 30, "alarm"),
     ("alarm w piątek o czternastej trzydzieści", 5, 14, 30, "alarm"),
     ("alarm jutro o siódmej dwadzieścia po południu", 2, 19, 20, "alarm"),
@@ -52,8 +55,10 @@ def test_a_dated_clock(text, day, hour, minute, rest, anchor):
     ("obudź mnie o piątej trzydzieści", [(1, 17, 30), (1, 17, 30), (2, 5, 30)],
      "obudź mnie"),
     ("ustaw budzik na siódmą trzydzieści rano", [(2, 7, 30)] * 3, "ustaw budzik"),
-    ("zamów taksówkę na dwunastą i zadzwoń", [(1, 12, 0), (2, 0, 0), (2, 0, 0)],
-     "zamów taksówkę i zadzwoń"),
+    ("zamów taksówkę na dwunastą do lekarza", [(1, 12, 0), (2, 0, 0), (2, 0, 0)],
+     "zamów taksówkę do lekarza"),
+    ("spotkanie na dziesiątą w biurze", [(1, 10, 0), (1, 22, 0), (1, 22, 0)],
+     "spotkanie w biurze"),
 ])
 def test_a_clock_with_no_day_is_the_next_one(text, readings, rest):
     for now, (day, hour, minute) in zip((9, 14, 22), readings):
@@ -71,8 +76,47 @@ def test_a_repeated_clock(text, rule, anchor):
     assert extract_recurrence(text, "pl", anchor).recurrence.to_string() == rule
 
 
+ORDINALS = ("pierwszą drugą trzecią czwartą piątą szóstą siódmą ósmą dziewiątą dziesiątą "
+            "jedenastą dwunastą").split()
+
+
+@pytest.mark.parametrize("order", ["ustaw alarm {}", "{} ustaw alarm"])
+@pytest.mark.parametrize("part,hours", [
+    ("rano", [*range(1, 12)]),
+    ("wieczorem", [*range(13, 24)]),
+    ("po południu", [*range(13, 24), 12]),
+    ("w nocy", [1, 2, 3, 4, 5, 18, 19, 20, 21, 22, 23, 0])])
+def test_every_hour_with_its_part_of_the_day(part, hours, order):
+    now = datetime(2026, 6, 1, 9)
+    for number, hour in enumerate(hours, 1):
+        want = datetime(2026, 6, 1, hour)
+        want += timedelta(days=want < now)
+        for said in (number, ORDINALS[number - 1]):
+            got = extract_timespan(order.format(f"na {said} {part}"), "pl", now)
+            assert (got.span.start.datetime(), got.remainder) == (want, "ustaw alarm"), said
+
+
+@HOURS
+@pytest.mark.parametrize("text,day,hour,rest", [
+    ("jutro o dziewiątej dwadzieścia osób przyjdzie na obiad", 2, 9,
+     "dwadzieścia osób przyjdzie na obiad"),
+    ("jutro o siódmej 30 minut jogi", 2, 7, "30 minut jogi"),
+    ("jutro o ósmej dwie tabletki", 2, 8, "dwie tabletki"),
+    ("jutro o ósmej dziesięć kropli do oczu", 2, 8, "dziesięć kropli do oczu"),
+    ("jutro o ósmej 20 pompek", 2, 8, "20 pompek"),
+    ("spotkanie o ósmej 15 czerwca", 15, 8, "spotkanie")])
+def test_a_count_behind_the_hour_is_no_minute(text, day, hour, rest, anchor):
+    got = extract_timespan(text, "pl", anchor)
+    assert (got.span.start.datetime(), got.remainder) == (datetime(2026, 6, day, hour), rest)
+
+
 @HOURS
 @pytest.mark.parametrize("text", [
+    "odpowiedz na pierwszą i drugą wiadomość", "otwórz na drugą i trzecią stronę",
+    "odpowiedz na piątą i szóstą wiadomość", "przejdź na pierwszą lub drugą stronę",
+    "kliknij na pierwszą z listy", "kliknij na trzecią od góry", "zamień jedną na drugą",
+    "przewróć naleśnik z jednej strony na drugą", "zmień piosenkę na trzecią",
+    "ustaw minutnik na godzinę dziesięć", "na godzinę dwadzieścia",
     "stolik na cztery osoby", "stolik na 9 osób", "ustaw głośność na 5",
     "ustaw głośność na zero", "ustaw głośność na siedem", "minutnik na 5 minut",
     "skręć na drugą stronę", "bilet na drugą klasę", "na pierwszą randkę",
@@ -91,7 +135,8 @@ def test_no_reading(text):
 
 @HOURS
 @pytest.mark.parametrize("text,day", [
-    ("stolik jutro na cztery osoby", 2), ("bilet na piątego czerwca", 5)])
+    ("stolik jutro na cztery osoby", 2), ("jutro na piątą dwadzieścia osób", 2),
+    ("na pierwszą środę miesiąca", 3), ("na pierwszą sobotę czerwca", 6), ("bilet na piątego czerwca", 5)])
 def test_the_day_stays_a_day(text, day, anchor):
     got = extract_timespan(text, "pl", anchor)
     assert _bounds(got.span) == (datetime(2026, 6, day), datetime(2026, 6, day + 1))

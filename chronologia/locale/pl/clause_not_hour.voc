@@ -1,54 +1,3 @@
-# Behind "na" the hour is a feminine ordinal, "na szóstą", or a number with
-# "godzinę", "na godzinę 9".  A bare cardinal is a count or a setting:
-# "stolik na cztery", "głośność na 5".
-na 0
-na 1
-na 2
-na 3
-na 4
-na 5
-na 6
-na 7
-na 8
-na 9
-na 10
-na 11
-na 12
-na 13
-na 14
-na 15
-na 16
-na 17
-na 18
-na 19
-na 20
-na 21
-na 22
-na 23
-na 24
-na zero
-na jeden
-na jedną
-na dwa
-na dwie
-na trzy
-na cztery
-na pięć
-na sześć
-na siedem
-na osiem
-na dziewięć
-na dziesięć
-na jedenaście
-na dwanaście
-na trzynaście
-na czternaście
-na piętnaście
-na szesnaście
-na siedemnaście
-na osiemnaście
-na dziewiętnaście
-na dwadzieścia
 # The masculine genitive names a day of the month: "na piętnastego" is for the
 # 15th, "piętnastego (dnia)".
 na pierwszego
@@ -71,3 +20,27 @@ na siedemnastego
 na osiemnastego
 na dziewiętnastego
 na dwudziestego
+# "na godzinę dziesięć" is for one hour and ten minutes.  The hour is the
+# ordinal, "na godzinę dziesiątą".
+godzinę jeden
+godzinę jedną
+godzinę dwa
+godzinę dwie
+godzinę trzy
+godzinę cztery
+godzinę pięć
+godzinę sześć
+godzinę siedem
+godzinę osiem
+godzinę dziewięć
+godzinę dziesięć
+godzinę jedenaście
+godzinę dwanaście
+godzinę trzynaście
+godzinę czternaście
+godzinę piętnaście
+godzinę szesnaście
+godzinę siedemnaście
+godzinę osiemnaście
+godzinę dziewiętnaście
+godzinę dwadzieścia

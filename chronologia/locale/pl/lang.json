@@ -38,9 +38,11 @@
   "clock_time": {
    "orders": [
     "at? CLOCK MERIDIEM? ZONE?",
-    "at HOUR MINUTE MERIDIEM? ZONE?",
-    "clock_lead HOUR MINUTE MERIDIEM? ZONE?",
+    "at HOUR MINUTE MERIDIEM ZONE?",
+    "clock_lead HOUR MINUTE MERIDIEM ZONE?",
     "HOUR MINUTE MERIDIEM ZONE?",
+    "at HOUR MINUTE ZONE?",
+    "clock_lead HOUR MINUTE ZONE?",
     "clock_lead HOUR MERIDIEM ZONE?",
     "clock_lead HOUR ZONE?",
     "at HOUR MERIDIEM? ZONE?",
@@ -51,6 +53,8 @@
     "at? LANDMARK ZONE?"
    ],
    "hour_word_orders": [
+    "at HOUR MINUTE ZONE?",
+    "clock_lead HOUR MINUTE ZONE?",
     "clock_lead HOUR ZONE?"
    ],
    "prefer_future": true
