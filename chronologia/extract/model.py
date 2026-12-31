@@ -133,6 +133,8 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # a colon stands between the previous token and this one
+    colon_before: bool = False
     # Whether an inverted exclamation mark "¡" stood between the previous
     # token (or the start of the utterance) and this one: the token opens
     # an exclamation.
@@ -155,7 +157,7 @@ class Token:
     # Whether this number token counts what a unit word after it names ("mil e
     # quinhentas horas", "two thousand five hundred minutes").  A count is no
     # year and no clock, so the year and military-hour slots refuse it.  Set by
-    # ``numlayer.mark_counts``.
+    # ``numlayer.mark_counts``, and by the pre-match pipeline for "1000 people".
     count: bool = False
     # Whether the utterance holds a word of ``clause_zone_word.voc``.  Set on
     # every token by ``pipeline.pretokens``, so a range endpoint read on its
@@ -292,6 +294,10 @@ class Conventions:
     landmark_minute_closes: bool = False
     # The same for minutes with a direction word ("mezzogiorno e venti").
     landmark_dir_minute_closes: bool = False
+    # The numbers that count minutes in front of a word of
+    # ``marker_clock_minutes_first`` and an hour with no article: "dez para
+    # sete", and not "às oito para quatro", a table for four.
+    bare_to_minutes: Tuple[int, ...] = ()
     # British-colloquial additive bare half: a bare half-fraction names the half
     # *past* the stated hour ("half nine" == 09:30), the OPPOSITE direction of
     # the Continental-Germanic bare_half_to ("halb neun" == 08:30).  Only the
@@ -302,6 +308,10 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
+    # An evening behind a clock stays apart from it, because the words for
+    # "except" and "instead of" stand behind their noun and no list closes them:
+    # ko "9시에 오늘 저녁 빼고", at 9 except this evening.
+    evening_apart: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not
@@ -480,6 +490,10 @@ class LangSpec:
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
     band_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # pm-side day-part words with a start and no end in a dictionary: they
+    # hold each hour from 13 (ro "la ora 18 după-amiaza").  A surface here is
+    # also present in ``meridiems`` with 12.
+    open_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # Noon words: "zwölf Uhr mittags" is noon.  Beside any other hour the
     # word decides nothing, and the hour reads as if it stood alone.  A
     # surface here is also present in ``meridiems`` with 12.
@@ -512,13 +526,26 @@ class LangSpec:
     day_blockers: FrozenSet[str] = field(default_factory=frozenset)
     day_followers: FrozenSet[str] = field(default_factory=frozenset)
     day_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # The words directly before a numbered day with no month that leave it out
+    # (ca "cada dia menys el 24").  Kept out of ``exclusion_triggers``, because
+    # "menys" is also "minus".
+    day_excluders: FrozenSet[str] = field(default_factory=frozenset)
     # Words that make a lone hour a clock only behind an article or a clock
-    # lead ("20 aquest matí" is a count and a day part).
+    # lead ("20 aquest matí" is a count and a day part), and no ordinal: sr
+    # "3. čas", the third lesson.
     clock_led: FrozenSet[str] = field(default_factory=frozenset)
     clock_articles: FrozenSet[str] = field(default_factory=frozenset)
     # The article of an hour above one, alone or joined to its preposition
     # (gl "as", "ás")
     hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    # The endings of an ordinal that is the hour behind "after" (pl "po piątej",
+    # and not "po piętnastym", the fifteenth)
+    hour_ordinal_endings: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a number that make it the day of the month (lt "15 dienos")
+    day_number_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # The article joined to the front of a number word that is the day of the
+    # month (he "החמישה עשר", the fifteenth)
+    day_number_articles: FrozenSet[str] = field(default_factory=frozenset)
     # Clock prepositions that hold an article and open a clock after a day of
     # the month (it "alle")
     dated_at: FrozenSet[str] = field(default_factory=frozenset)
@@ -548,12 +575,40 @@ class LangSpec:
     # ("к среде").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
+    # Number words that are no hour of a clock (ro "o seara", "a doua seara")
+    not_hours: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
     unread_days: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
     # closes ("à 21 heures pour voir le film"); any other word after a clock
     # opens a new clause ("Monday he said at 3 o'clock he left").
     clock_tails: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that open a phrase of place or company behind a clock: "at 8 in the
+    # cinema tonight".  Another word there keeps the clock and the part of the
+    # day apart.
+    place_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # Whole phrases of place or company, where the first word alone can open
+    # another one: hr "na trgu" (in the square) beside "na koncert" (to the
+    # concert), "za dvoje" (for two).
+    place_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # Phrases that also open a relative clause with a day word: German
+    # "an dem morgen" ("ein Tisch, an dem morgen gegessen wird").
+    relative_phrases: FrozenSet[str] = field(default_factory=frozenset)
+    # A verb and its person that open a request whose "to" marks a verb and no
+    # range: "remind me at 8 to call mum tonight".
+    requests: FrozenSet[str] = field(default_factory=frozenset)
+    # Articles and possessives that stand before the noun of such a phrase: "at
+    # my place".
+    determiners: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a part of the day that take it off the clock in front of it:
+    # tr "bu akşam hariç".
+    postpositions: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind that "to" that give the part of the day to a thing: "remind
+    # me at 8 to buy wine for tonight".
+    request_topics: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of an alarm or a reminder, which rings once: "wake me up every
+    # weekday 5 to 7 am" is five minutes to seven, and no range.
+    rings_once: FrozenSet[str] = field(default_factory=frozenset)
     # Meridiem words that are also the adverb "late" (es, pt, gl "tarde").
     # Before a clock and after another word of its clause such a word is the
     # adverb ("llego tarde a las 6:30").  A surface here is also present in
@@ -661,6 +716,10 @@ class LangSpec:
     # civil day is always the anchor's own day.  Facts from the
     # ``marker_dayparttoday.voc`` filename.
     daypart_today_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words for a part of today (hr "večeras") that are read only where the
+    # text holds no number and no clock word.  Facts from the
+    # ``clockless_daypart_<band>.voc`` filenames.
+    clockless_dayparts: Mapping[str, str] = field(default_factory=dict)
     # a word for the coming night that keeps the roll of a plain band word (nl
     # "vannacht"): beside the start of a range it names today.
     tonight_words: FrozenSet[str] = field(default_factory=frozenset)
@@ -730,6 +789,39 @@ class LangSpec:
     # neither joins the connectors
     at_counts: FrozenSet[str] = field(default_factory=frozenset)
     counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    # Nouns that a round year before them counts and that stand in no clock
+    # rule, those whose form only a number asks for (ru "жителей"), and the words
+    # that open a year and are in no connector of their own (mk "во")
+    year_counted_noun: FrozenSet[str] = field(default_factory=frozenset)
+    counted_genitive: FrozenSet[str] = field(default_factory=frozenset)
+    year_leads: FrozenSet[str] = field(default_factory=frozenset)
+    # The month names that alone are another word (ro "mai", more), the short
+    # forms that are the month only in a date or a list of months (ro "noi",
+    # we), the words in front that make a name the month or the other word, the
+    # endings of a day number (bg "24-ти"), and "or" between two months; a
+    # connector would join a date to its clock.
+    homograph_months: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_counts: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_ranks: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_day_endings: FrozenSet[str] = field(
+        default_factory=frozenset)
+    month_or: FrozenSet[str] = field(default_factory=frozenset)
+    # The words that "ten minutes to six" follows as a clock time: kept out of
+    # ``connectors``, which other rules read as the set of function words.
+    minutes_to_after: FrozenSet[str] = field(default_factory=frozenset)
+    # Every form of the nouns for a day, a week, a month and a year (da "dagen"):
+    # kept out of ``units``, where "den dagen" is a length, and of ``connectors``.
+    day_or_longer: FrozenSet[str] = field(default_factory=frozenset)
+    # The one-word forms of "of the" before a plural (pt "dos"): kept out of
+    # ``connectors``, which other rules read as the set of function words.
+    of_the_plurals: FrozenSet[str] = field(default_factory=frozenset)
+    # the nouns that count a dose: "at 10 two tablets"
+    counted_dose: FrozenSet[str] = field(default_factory=frozenset)
+    # the forms that only a one counts: "at eight one injection"
+    counted_one: FrozenSet[str] = field(default_factory=frozenset)
     upcoming: FrozenSet[str] = field(default_factory=frozenset)
     # the words that join two alarm hours that share one later meridiem, from
     # ``marker_alarm_joiner.voc``

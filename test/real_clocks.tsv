@@ -134,7 +134,7 @@ nl	09:00	morning	in de ochtend				verwijderd mijn negen uur in de ochtend wekker
 nl	08:00	morning	's morgens				ik moet gaan om acht uur 's morgens morgen zet een alarm voor een half uur daarvoor
 nl	06:00	morning	in de ochtend				heb ik alarms ingesteld voor morgen zes uur in de ochtend
 nl	07:30	morning	in de ochtend				zet alsjeblieft de alarm voor morgen om half acht in de ochtend
-nl	08:00	morning	in de ochtend	2145			zet een acht uur in de ochtend alarm voor volgende dinsdag
+nl	08:00	morning	in de ochtend				zet een acht uur in de ochtend alarm voor volgende dinsdag
 nl	06:00	morning	in de ochtend				zet elke dag een wekker voor zes uur in de ochtend
 nl	08:00	morning	in de ochtend				ik heb een wekker nodig voor zondag acht uur in de ochtend kan je die alsjeblieft voor mij instellen
 nl	18:00	evening	's avonds				als ik mike om zes uur 's avonds in californië bel wat is dan zijn tijd
@@ -234,7 +234,7 @@ nl	09:00	morning	in de ochtend				ik heb elke dag om negen uur in de ochtend een
 nl	09:00	morning	's ochtends				herinner me eraan dat ik mijn medicijn om negen uur 's ochtends in moet nemen
 nl	10:00	morning	's ochtends				herinner me aan de vergadering van morgen om tien uur 's ochtends
 nl	11:00	morning	's ochtends				herinner me aan de volgende vergadering met mijn baas om elf uur 's ochtends op maandag
-nl	20:00	evening	in de avond	2145			ik wil dat je me eraan herinnert dat de volgende ontmoeting met mijn vriendin om acht uur in de avond zal zijn aankomende zondag
+nl	20:00	evening	in de avond				ik wil dat je me eraan herinnert dat de volgende ontmoeting met mijn vriendin om acht uur in de avond zal zijn aankomende zondag
 nl	18:00	evening	in de avond				mag ik weten wat ik de volgende zaterdag om zes uur in de avond moet doen
 nl	11:00	morning	in de ochtend				regel een afspraak voor me aanstaande dinsdag om elf uur in de ochtend met jesse
 nl	11:00	morning	's ochtends	2145			plaats een vergadering met matt op elf 's ochtends op donderdag
@@ -1436,7 +1436,7 @@ ro	11:00	morning	dimineața				amintește-mi să o duc pe mama la coafor joi la 
 ro	09:00	morning	dimineața				am ședință cu șeful de departament vineri la nouă dimineața
 ro	07:00	morning	dimineața				setează o notificare pentru șapte dimineața pentru întâlnirea cu echipa orașului
 ro	08:00	morning	dimineața				pune în calendar întâlnire cu domnișoara barbu miercuri la opt dimineața
-ro	18:00	evening	seara	2145			poti sa il inviti pe domnul george la o intalnire urmatoare luni la șase seara
+ro	18:00	evening	seara				poti sa il inviti pe domnul george la o intalnire urmatoare luni la șase seara
 ro	11:00	morning	dimineața	2145			te rog setează un memento pentru slujba de la biserică de duminică la unsprezece dimineața
 ro	11:00	morning	dimineața				te rog fă o notă în calendarul meu pentru terapie în fiecare marți la unsprezece dimineața
 ro	20:00	evening	seara				creeaza un reminder pentru rufe la opt seara
@@ -2413,7 +2413,7 @@ ro	20:00	evening	seara		923923	cris	De obicei termin serviciul cam pe la 8 seara
 ro	20:00	evening	seara		1805291	pityokas	Este ora opt seara.
 ro	02:00	morning	dimineața		4859713	elenacristina260	Este ora două dimineața.
 ro	23:00	night	noaptea		4988367	fathe	La 11 noaptea mă duc să-l iau de la gară.
-ro	05:00	morning	dimineața	2145	8612351	CataG	Noi trebuie să fim la aeroport la 5 dimineața.
+ro	05:00	morning	dimineața		8612351	CataG	Noi trebuie să fim la aeroport la 5 dimineața.
 ro	04:00	morning	dimineața		8921743	elenacristina260	Primul tren pleacă la 4:00 dimineața.
 ro	08:00	morning	dimineața		10559984	CataG	Voi începe munca la opt dimineața.
 ro	05:00	morning	dimineața		10674763	elenacristina260	Sper că nimănui nu-i pasă dacă la cinci dimineața sunt dezordonat și neîngrijit.
@@ -2516,4 +2516,4 @@ nl	18:00	evening	's avonds		12333167	megamanenm	Wacht tot zes uur 's avonds.
 nl	04:30	morning	's ochtends		12656173	glossboss	Het is half vijf 's ochtends.
 nl	07:30	morning	's ochtends		13300649	PaulP	Ik vertrek om half acht 's ochtends van huis.
 nl	07:00	morning	's ochtends		13322238	Rovo	Het is al zeven uur 's ochtends.
-nl	04:00	morning	's ochtends	2145	13525645	kiryopi	Download het elke ochtend vanaf 4 uur 's ochtends en geniet offline wanneer u onderweg bent.
+nl	04:00	morning	's ochtends		13525645	kiryopi	Download het elke ochtend vanaf 4 uur 's ochtends en geniet offline wanneer u onderweg bent.

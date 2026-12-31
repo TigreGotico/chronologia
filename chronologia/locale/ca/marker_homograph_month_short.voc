@@ -1,0 +1,6 @@
+# Short month forms that are a frequent word, in extract_timespan and in
+# extract_timespans. A day number, a year or another month makes the month:
+# "15 mai", "mai 2027".
+# mai: adverb "never, ever" (Wiktionary "mai", Catalan, adverb): "no tornarà mai".
+# The full name is "maig".
+mai

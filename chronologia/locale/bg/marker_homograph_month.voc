@@ -1,0 +1,6 @@
+# Month names that alone take a more frequent sense, in extract_timespan and in
+# extract_timespans. A preposition, a day number or a year keeps the month:
+# "през май", "15 май", "май 2027".
+# май: particle "it seems, probably, apparently" (Wiktionary "май", Bulgarian,
+# etymology 2, particle): "май съм забравил ключовете".
+май

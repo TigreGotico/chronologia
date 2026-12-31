@@ -103,7 +103,9 @@ def has_data(code, feature, tag):
     if feature == "ranges":
         return bool(voc & {"marker_from", "marker_to", "marker_between", "marker_until"})
     if feature == "recurrence":
-        return "marker_every" in voc or any(v.startswith("marker_freq_") for v in voc)
+        # "closed" makes no rule: "closed every day except friday"
+        return "marker_every" in voc or any(
+            v.startswith("marker_freq_") for v in voc - {"marker_freq_closed"})
     if feature == "holidays":
         return "holiday_ref" in constructions
     from chronologia.spoken import writes

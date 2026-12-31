@@ -1,0 +1,33 @@
+{
+ "source": "City adjectives: njujorški is the settled form in M. Obradović, \"Tvorba etnika i ktetika od naziva američkih saveznih država u srpskom jeziku\" (Zbornik za jezike i književnosti Filozofskog fakulteta u Novom Sadu, doi 10.19090/zjik.2016.51-87). The others are attested in sr.wikipedia. Pattern: \"po\" with the locative, in both scripts.",
+ "patterns": [
+  "po {city} vremenu",
+  "по {city} времену"
+ ],
+ "cities": {
+  "Europe/London": [
+   "londonskom",
+   "лондонском"
+  ],
+  "America/New_York": [
+   "njujorškom",
+   "њујоршком"
+  ],
+  "America/Los_Angeles": [
+   "losanđeleskom",
+   "лосанђелеском"
+  ],
+  "Europe/Moscow": [
+   "moskovskom",
+   "московском"
+  ],
+  "Asia/Tokyo": [
+   "tokijskom",
+   "токијском"
+  ],
+  "Australia/Sydney": [
+   "sidnejskom",
+   "сиднејском"
+  ]
+ }
+}

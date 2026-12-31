@@ -109,6 +109,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `dmy` (default true) | a numeric date is day, month, year |
 | `prefer_future` (default true) | a date with no year takes the next occurrence |
 | `week_start`, `weekend_start`, `hemisphere` | these hold a value, not a flag: the first day of the week (`monday`), the first day of the weekend as a weekday index with Monday as 0 (5), and `south` for the southern hemisphere that names the seasons |
+| `evening_apart` | the words for "except" and "instead of" stand behind their noun and no list holds them all, so an evening behind a clock does not join it (Korean `9시에 오늘 저녁 빼고`) |
 | `bare_half_to`, `bare_quarter_to`, `bare_half_past`, `bare_quarter_past` | a fraction with no direction word counts toward the hour ("halb neun" is 08:30) or past it ("half nine" is 09:30) |
 | `toward_hour_12h` | a fraction that counts toward the first hour names twelve, not zero: "pol enih" is 12:30 |
 | `since_directional` | "since A until B" starts at the most recent past A, as English "since monday until friday" does. Other languages read it as a forward range |
@@ -118,6 +119,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `clock_word_24h` | a clock that carries the clock word (`marker_oclock.voc`) is the 24-hour clock and has one reading. German "um 9 Uhr" and French "à 9 heures" are 09:00, not 21:00. A clock with a fraction or a to/past offset keeps the next twelve-hour reading |
 | `clock_word_minutes_24h` | the 24-hour count also covers minutes with a "past" word after the clock word. Catalan "les vuit hores i cinc minuts" is 08:05, not 20:05 |
 | `bare_at_markers` (default empty) | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
+| `bare_to_minutes` (default empty) | holds the numbers that count minutes before a word of `marker_clock_minutes_first.voc` and an hour with no article. Portuguese "dez para sete" is 06:50. In front of any other number the word keeps the hour first |
 | `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
 | `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
 | `habitual_weekday_ambiguous` | a form of `habitual_weekday_<n>.voc` after the habitual preposition can also name one certain day, so it is a rule only with a clock in the text or as the whole text. Danish sets it for "om mandagen" |

@@ -107,7 +107,7 @@ print(reason)  # February has no 30th
 
 ## Bounded by design
 
-An RRULE can describe an infinite set ("every Monday, forever"). `occurrences` refuses to enumerate one blindly. If neither the rule (`COUNT`/`UNTIL`) nor your call (`count=`/`until=`) bounds it, `occurrences` raises instead of looping.
+An RRULE can describe an infinite set ("every Monday, forever"). `occurrences` refuses to enumerate one blindly. If neither the rule (`COUNT`/`UNTIL`) nor your call (`count=`/`until=`) bounds it, `occurrences` raises instead of looping. A plain date as `until` is midnight at the start of that day, so a rule with a clock leaves that day out.
 
 ```python
 forever = parse_rrule("FREQ=WEEKLY;BYDAY=MO")

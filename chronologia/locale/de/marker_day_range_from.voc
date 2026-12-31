@@ -1,0 +1,6 @@
+# The word that opens a range of days of the month and never one of hours:
+# "vom 10. bis 12.".  "vom" is the contraction von + dem, with the masculine singular
+# article (https://en.wiktionary.org/wiki/vom).  The hours take
+# no article: "von 10 bis 12 Uhr".
+vom
+von dem

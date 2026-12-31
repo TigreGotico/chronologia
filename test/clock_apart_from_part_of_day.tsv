@@ -1,0 +1,629 @@
+# A clock and a part of the day of one sentence, where the hour stays as it is.
+# "time" is the hour that the sentence means, set by hand.  "day" is "next" for
+# the first such hour at or after the anchor, a day of June, or "-" where only
+# the hour is checked.
+lang	time	day	text
+en	08:00	next	wake me at 8 to pack for the trip tonight
+en	08:00	next	at 8 we talk about last night
+en	07:00	next	wake me at 7 to get ready for the party tonight
+en	08:00	next	remind me at 8 to buy wine for tonight
+en	09:00	next	remind me at 9 to book a table for tonight
+en	09:00	next	remind me at 9 to buy tickets for the game tonight
+en	11:00	next	remind me at 11 to defrost the chicken for this evening
+en	08:00	next	remind me at 8 to charge the camera for the party tonight
+en	09:00	next	at 9 i have a call about the event tonight
+en	10:00	next	at 10 we decide who works tonight
+en	08:00	next	at 8 i find out what happens tonight
+en	09:00	next	remind me at 9 about the meeting this afternoon
+en	10:00	next	remind me at 10 about the dentist this afternoon
+en	11:00	next	remind me at 11 about the call this afternoon
+en	07:00	next	alarm at 7 for the flight tonight
+en	06:00	next	set an alarm at 6 for the flight this evening
+en	08:00	next	remind me at 8 of the flight this evening
+en	09:00	next	at 9 tell me the weather for tonight
+en	09:00	next	at 9 tell me the forecast for this afternoon
+en	08:00	next	at 8 tell me what the weather will be this afternoon
+en	07:00	next	at 7 tell me if it rains tonight
+en	08:00	next	at 8 tell me if it will rain this evening
+en	08:00	next	every day at 8 tell me the weather for tonight
+en	07:00	next	every day at 7 tell me if it rains this afternoon
+en	09:00	next	remind me at 9 what we are doing tonight
+en	08:00	next	remind me at 8 where we eat tonight
+en	09:00	next	the shop opens at 9 and the party is tonight
+en	09:00	next	the shop opens at 9 but the party is tonight
+en	09:00	next	the shop opens at 9 the party is tonight
+en	06:00	next	i woke up at 6 so i am tired this evening
+en	06:00	next	i woke up at 6 and am tired tonight
+en	05:00	next	i got up at 5 to finish the slides for this afternoon
+en	09:00	-	i worked from home at 9 this morning
+en	03:00	-	the baby woke up at 3 crying last night
+en	08:00	next	at 8 the police talked about the fire last night
+en	08:00	next	the news at 8 reported on the storm last night
+en	09:00	next	remind me at 9 to send the photos from last night
+en	09:00	next	remind me at 9 to email the notes from this morning
+en	20:00	-	at 8 the evening shift starts
+en	19:00	-	at 7 the evening news is on
+en	22:00	-	at 10 the night bus leaves
+en	09:00	-	at 9 i go to the morning meeting
+en	15:00	-	at 3 the afternoon session starts
+en	11:00	-	at 11 i drink my morning coffee
+en	07:00	next	open the blinds at 7 not in the evening
+en	08:00	next	call me at 8 unless you work tonight
+en	08:00	next	meet at 8 instead of tonight
+en	21:00	-	the store closes at 9 every evening
+en	20:00	-	dinner at 8 every evening this week
+en	21:00	-	remind me at 9 every evening
+en	09:00	-	remind me at 9 to take my pill every morning
+en	08:00	-	remind me at 8 to walk the dog in the morning
+en	09:00	next	remind me at 9 to buy a gift for tomorrow night
+en	09:00	next	remind me at 9 about the show tomorrow night
+en	09:00	next	remind me at 9 about the party on friday night
+en	09:00	next	remind me at 9 of the party friday evening
+en	09:00	next	at 9 i need the tickets for friday evening
+en	07:00	next	call me at 7 about the dinner on saturday evening
+en	10:00	next	remind me at 10 to book the hotel for friday night
+en	08:00	next	at 8 i buy the food for tomorrow evening
+en	09:00	2	remind me tomorrow at 9 about the show in the evening
+en	08:00	5	remind me on friday at 8 to pack for the trip in the evening
+en	08:00	-	at 8 in the cinema this morning
+en	08:00	-	at 8 we spoke on the phone this morning
+en	09:00	-	at 9 i had a meeting in town this morning
+en	11:00	-	at 11 i saw him in the office this morning
+en	02:00	-	at 2 we leave the bar tonight
+en	01:00	-	at 1 the party ends tonight
+en	06:00	-	at 6 i feed the cat in the morning tomorrow
+en	05:00	-	at 5 i leave the house tomorrow morning
+en	06:00	-	at 6 the bus leaves on friday morning
+en	12:00	-	at 12 we eat in the garden this afternoon
+en	06:00	-	at 6 in the garden this morning
+en	08:00	-	at 8 in the morning at the office not tonight
+en	20:00	-	at 20 in the cinema tonight
+en	20:30	-	at 20:30 in the cinema tonight
+en	00:00	-	at midnight in the club tonight
+en	21:00	-	by 9 at the latest tonight
+en	08:00	next	move the 8 o'clock meeting to this afternoon
+en	08:00	next	move the 8 o'clock meeting to tonight
+en	09:00	next	move the 9 o'clock call to tomorrow evening
+en	07:00	next	change my alarm at 7 to this evening
+en	10:00	next	reschedule my meeting at 10 to this afternoon
+en	09:00	next	move my meeting at 9 to this afternoon
+en	10:00	next	postpone the call at 10 till this afternoon
+en	08:00	next	at 8 we talk about yesterday evening
+en	09:00	next	remind me at 9 about the party on friday evening
+en	09:00	next	remind me at 9 that the party is on friday evening
+en	09:00	next	remind me at 9 to iron my shirt for friday evening
+en	10:00	next	remind me at 10 to call the restaurant about tomorrow evening
+en	09:00	next	call me at 9 to talk about friday night
+en	10:00	next	at 10 i have a call about tomorrow evening
+en	09:00	next	at 9 the doctor told me to come back tomorrow evening
+en	10:00	next	the meeting at 10 is about the event on saturday evening
+en	09:00	next	the meeting at 9 is about tomorrow night
+en	08:00	next	call me at 8 because i work tonight
+en	08:00	next	call me at 8 since i work tonight
+en	08:00	next	call me at 8 as i work tonight
+en	08:00	next	call me at 8 though i work tonight
+en	08:00	next	call me at 8 so we can plan tonight
+en	08:00	next	wake me at 8 so i can work tonight
+en	08:00	next	wake me at 8 then remind me tonight
+en	09:00	next	every day at 9 send me the news from last night
+en	08:00	next	every day at 8 tell me what is on tv tonight
+en	08:00	next	every day at 8 give me the forecast for tonight
+en	07:00	next	every weekday at 7 read the weather for tonight
+en	07:00	next	at 7 every day tell me the weather for tonight
+pt	07:00	next	levanto-me às 7 e trabalho à noite
+pt	07:00	next	levanto-me às 7 e janto à noite
+pt	07:00	next	acordo às 7 e estudo à noite
+pt	08:00	next	saio às 8 e volto à noite
+pt	08:00	next	saio às 8 e volto hoje à noite
+pt	07:00	next	acorda-me às 7 e lembra-me hoje à noite
+pt	07:00	next	acordo às 7 ou trabalho à noite
+pt	07:00	next	acordo às 7 mas trabalho à noite
+pt	08:00	next	chego às 8 e trabalho de tarde
+pt	12:00	next	almoço às 12 e trabalho à tarde
+pt	09:00	next	levanto-me às 9 e trabalho esta noite
+es	07:00	next	me levanto a las 7 e intento leer por la noche
+es	08:00	next	salgo a las 8 y vuelvo esta noche
+es	08:00	next	salgo a las 8 o vuelvo esta noche
+gl	08:00	next	saio ás 8 e volvo pola noite
+de	07:00	next	ich stehe um 7 auf und arbeite heute abend
+de	07:00	next	weck mich um 7 weil ich heute abend arbeite
+de	07:00	next	weck mich um 7 außer heute abend
+de	08:00	next	um 8 reden wir über den film von gestern abend
+de	09:00	next	erinnere mich um 9 an die party am freitag abend
+de	09:00	next	erinnere mich um 9 an die party morgen abend
+fr	09:00	next	à 9 heures on parle du match d'hier soir
+fr	09:00	next	rappelle-moi à 9 heures de la fête demain soir
+fr	08:00	next	appelle-moi à 8 heures sauf ce soir
+fr	08:00	next	réveille-moi à 8 heures car je travaille ce soir
+fr	08:00	next	réveille-moi à 8 heures parce que je travaille ce soir
+fr	08:00	next	dis-moi à 8 heures si tu viens ce soir
+fr	08:00	next	dis-moi à 8 heures s'il vient ce soir
+es	09:00	next	a las 9 hablamos del partido de ayer por la noche
+es	09:00	next	recuérdame a las 9 la fiesta de mañana por la noche
+es	08:00	next	despiértame a las 8 porque trabajo esta noche
+pt	09:00	next	às 9 falamos do jogo de ontem à noite
+pt	09:00	next	lembra-me às 9 da festa de amanhã à noite
+pt	08:00	next	acorda-me às 8 porque trabalho hoje à noite
+it	09:00	next	alle 9 parliamo della partita di ieri sera
+it	09:00	next	ricordami alle 9 la festa di domani sera
+it	08:00	next	svegliami alle 8 perché lavoro stasera
+nl	09:00	next	om 9 uur praten we over de wedstrijd van gisteravond
+nl	09:00	next	herinner me om 9 uur aan het feest morgenavond
+nl	08:00	next	maak me om 8 uur wakker want ik werk vanavond
+nl	08:00	next	maak me om 8 uur wakker omdat ik vanavond werk
+en	08:00	next	call me at 8 or text me tonight
+en	08:00	next	meet me at 8 or call me tonight
+en	08:00	next	call me at 8 or come over tomorrow evening
+en	08:00	next	call me at 8 and text me tonight
+de	07:00	next	weck mich um 7 für die reise heute abend
+de	09:00	next	erinnere mich um 9 an das konzert heute abend
+de	09:00	next	um 9 kaufe ich karten für heute abend
+de	08:00	next	sag mir um 8 wie das wetter heute abend wird
+de	07:00	next	sag mir jeden tag um 7 das wetter für heute abend
+de	08:00	next	um 8 sprechen wir über gestern abend
+de	09:00	next	erinnere mich um 9 das essen für morgen abend zu bestellen
+de	09:00	next	um 9 uhr rufe ich wegen heute nachmittag an
+de	02:00	-	um 2 gehen wir nach hause heute nacht
+de	09:00	-	um 9 war ich beim arzt heute früh
+de	09:00	-	um 9 uhr beginnt der kurs am morgen
+de	07:00	next	um 7 stehe ich auf und abends lese ich
+de	07:00	next	um 7 stehe ich auf weil ich heute abend arbeite
+de	08:00	next	um 8 frühstück danach arbeit am nachmittag
+de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag
+fr	07:00	next	réveille-moi à 7 heures pour le voyage ce soir
+fr	09:00	next	rappelle-moi à 9 heures le concert de ce soir
+fr	09:00	next	rappelle-moi à 9 heures d'acheter les billets pour ce soir
+fr	08:00	next	à 8 heures dis-moi la météo pour ce soir
+fr	08:00	next	dis-moi à 8 heures s'il pleut ce soir
+fr	07:00	next	chaque jour à 7 heures dis-moi la météo de cet après-midi
+fr	08:00	next	à 8 heures on parle d'hier soir
+fr	10:00	next	à 10 heures je prépare la réunion de cet après-midi
+fr	09:00	next	à 9 heures j'achète le vin pour demain soir
+fr	02:00	-	à 2 heures on rentre cette nuit
+fr	08:00	-	à 8 heures j'étais au bureau ce matin
+fr	09:00	next	rappelle-moi à 9 heures la fête de vendredi soir
+fr	07:00	next	je me lève à 7 heures et je travaille le soir
+es	07:00	next	despiértame a las 7 para el viaje de esta noche
+es	09:00	next	recuérdame a las 9 el concierto de esta noche
+es	09:00	next	recuérdame a las 9 comprar entradas para esta noche
+es	08:00	next	dime a las 8 el tiempo para esta noche
+es	08:00	next	dime a las 8 si llueve esta tarde
+es	07:00	next	todos los días a las 7 dime el tiempo de esta tarde
+es	10:00	next	a las 10 preparo la reunión de esta tarde
+es	09:00	next	a las 9 compro el vino para mañana por la noche
+es	02:00	-	a las 2 volvemos a casa esta noche
+es	08:00	-	a las 8 estaba en la oficina esta mañana
+es	09:00	next	recuérdame a las 9 la fiesta del viernes por la noche
+es	10:00	next	mueve la reunión de las 10 a esta tarde
+es	09:00	next	mueve la reunión de las 9 a esta noche
+es	07:00	next	me levanto a las 7 y trabajo por la noche
+pt	07:00	next	acorda-me às 7 para a viagem desta noite
+pt	09:00	next	lembra-me às 9 do concerto de hoje à noite
+pt	09:00	next	lembra-me às 9 de comprar bilhetes para hoje à noite
+pt	08:00	next	diz-me às 8 o tempo para esta noite
+pt	08:00	next	diz-me às 8 se chove esta tarde
+pt	07:00	next	todos os dias às 7 diz-me o tempo para esta tarde
+pt	08:00	next	às 8 falamos de ontem à noite
+pt	10:00	next	às 10 preparo a reunião desta tarde
+pt	09:00	next	às 9 compro o vinho para amanhã à noite
+pt	02:00	-	às 2 voltamos para casa esta noite
+pt	08:00	-	às 8 estava no escritório esta manhã
+pt	09:00	next	lembra-me às 9 da festa de sexta à noite
+pt	07:00	next	levanto-me às 7 e trabalho à noite
+it	07:00	next	svegliami alle 7 per il viaggio di stasera
+it	09:00	next	ricordami alle 9 di comprare i biglietti per stasera
+it	08:00	next	dimmi alle 8 che tempo fa stasera
+it	08:00	next	dimmi alle 8 se piove questo pomeriggio
+it	07:00	next	ogni giorno alle 7 dimmi il meteo per stasera
+it	08:00	next	alle 8 parliamo di ieri sera
+it	10:00	next	alle 10 preparo la riunione di oggi pomeriggio
+it	09:00	next	alle 9 compro il vino per domani sera
+it	08:00	-	alle 8 ero in ufficio stamattina
+it	09:00	next	ricordami alle 9 la festa di venerdì sera
+nl	07:00	next	maak me om 7 uur wakker voor de reis vanavond
+nl	09:00	next	herinner me om 9 uur aan het concert vanavond
+nl	09:00	next	herinner me om 9 uur kaartjes te kopen voor vanavond
+nl	08:00	next	vertel me om 8 uur het weer voor vanavond
+nl	08:00	next	vertel me om 8 uur of het regent vanmiddag
+nl	07:00	next	vertel me elke dag om 7 uur het weer voor vanmiddag
+nl	08:00	next	om 8 uur praten we over gisteravond
+nl	10:00	next	om 10 uur bereid ik de vergadering van vanmiddag voor
+nl	09:00	next	om 9 uur koop ik wijn voor morgenavond
+nl	02:00	-	om 2 uur gaan we naar huis vannacht
+nl	08:00	-	om 8 uur was ik op kantoor vanmorgen
+nl	09:00	next	herinner me om 9 uur aan het feest van vrijdagavond
+nl	10:00	next	verplaats de vergadering van 10 uur naar vanmiddag
+nl	09:00	next	verplaats de vergadering van 9 uur naar vanavond
+da	09:00	next	husk mig klokken 9 på koncerten i aften
+da	08:00	next	fortæl mig klokken 8 om det regner i eftermiddag
+da	09:00	next	klokken 9 køber jeg vin til i aften
+da	10:00	next	flyt mødet klokken 10 til i eftermiddag
+da	07:00	next	jeg står op klokken 7 og arbejder om aftenen
+sv	09:00	next	påminn mig klockan 9 om konserten ikväll
+sv	08:00	next	säg mig klockan 8 om det regnar i eftermiddag
+sv	09:00	next	klockan 9 köper jag vin till ikväll
+sv	10:00	next	flytta mötet klockan 10 till i eftermiddag
+sv	07:00	next	jag går upp klockan 7 och jobbar på kvällen
+nb	09:00	next	minn meg klokka 9 på konserten i kveld
+nb	08:00	next	si meg klokka 8 om det regner i ettermiddag
+nb	10:00	next	flytt møtet klokka 10 til i ettermiddag
+nb	07:00	next	jeg står opp klokka 7 og jobber om kvelden
+pl	09:00	1	przypomnij mi o 9 o koncercie dziś wieczorem
+pl	08:00	next	powiedz mi o 8 czy będzie padać dziś po południu
+pl	10:00	1	przenieś spotkanie o 10 na dzisiejsze popołudnie
+pl	08:00	-	o 8 byłem w biurze dziś rano
+pl	07:00	next	wstaję o 7 i pracuję wieczorem
+ru	09:00	next	напомни мне в 9 о концерте сегодня вечером
+ru	08:00	next	скажи мне в 8 будет ли дождь сегодня днём
+ru	08:00	-	в 8 я был в офисе сегодня утром
+ru	07:00	next	я встаю в 7 и работаю вечером
+uk	09:00	next	нагадай мені о 9 про концерт сьогодні ввечері
+uk	08:00	next	скажи мені о 8 чи буде дощ сьогодні ввечері
+uk	08:00	-	о 8 я був в офісі сьогодні вранці
+uk	07:00	next	я встаю о 7 і працюю ввечері
+cs	09:00	next	připomeň mi v 9 koncert dnes večer
+cs	08:00	next	řekni mi v 8 jestli bude pršet dnes odpoledne
+cs	08:00	-	v 8 jsem byl v kanceláři dnes ráno
+cs	07:00	next	vstávám v 7 a pracuji večer
+cs	10:00	1	přesuň schůzku v 10 na dnes odpoledne
+sk	08:00	next	povedz mi o 8 či bude pršať dnes popoludní
+sk	08:00	-	o 8 som bol v kancelárii dnes ráno
+sk	07:00	next	vstávam o 7 a pracujem večer
+hr	07:00	next	ustajem u 7 i radim navečer
+bg	09:00	next	напомни ми в 9 за концерта тази вечер
+bg	08:00	next	кажи ми в 8 дали ще вали този следобед
+bg	08:00	-	в 8 бях в офиса тази сутрин
+ca	09:00	next	recorda'm a les 9 el concert d'aquesta nit
+ca	08:00	next	digues-me a les 8 si plou aquesta tarda
+ca	08:00	-	a les 8 era a l'oficina aquest matí
+ca	07:00	next	em llevo a les 7 i treballo al vespre
+ca	10:00	next	mou la reunió de les 10 a aquesta tarda
+gl	08:00	next	dime ás 8 se chove esta tarde
+gl	08:00	-	ás 8 estaba na oficina esta mañá
+hu	09:00	next	emlékeztess 9-kor a koncertre ma este
+hu	08:00	next	mondd meg 8-kor hogy esik-e ma délután
+hu	08:00	-	8-kor az irodában voltam ma reggel
+hu	07:00	next	7-kor kelek és este dolgozom
+tr	09:00	next	saat 9'da konseri hatırlat bu akşam
+tr	08:00	-	saat 8'de ofisteydim bu sabah
+id	09:00	next	ingatkan saya jam 9 tentang konser malam ini
+id	08:00	-	jam 8 saya di kantor pagi ini
+ja	08:00	-	朝8時に起きて夜働く
+ar	08:00	-	كنت في المكتب الساعة 8 هذا الصباح
+ro	09:00	next	amintește-mi la 9 de concertul de vineri seara
+ro	08:00	-	la 8 am fost la birou azi dimineață
+hi	20:00	-	रात 8 बजे सिनेमा में
+en	09:00	next	remind me at 9 about the concert tonight
+en	08:00	next	at 8 i need the tickets for tonight
+en	09:00	next	call me at 9 with details for tonight
+en	09:00	next	email me at 9 with the plan for tonight
+en	08:00	next	text me at 8 with news about tonight
+en	09:00	next	call me at 9 with ideas for tonight
+en	09:00	next	call me at 9 with the address for tonight
+en	09:00	next	call me at 9 with an update about tonight
+en	09:00	next	at 9 in preparation for tonight
+en	09:00	next	start cooking at 9 in time for this evening
+en	09:00	next	call me at 9 with details for friday evening
+en	09:00	next	email me at 9 with the plan for tomorrow evening
+en	09:00	next	call me at 9 in case you come tonight
+en	08:00	next	wake me at 8 in case i drive tonight
+en	08:00	next	call me at 8 with help for tonight
+en	08:00	next	at 8 in the talk about tonight
+en	09:00	next	at 9 on the topic of tonight
+en	08:00	next	at 8 in view of tonight
+en	08:00	next	at 8 in the news about tonight
+en	09:00	next	at 9 in the meeting about tonight
+en	09:00	next	at 9 in the meeting about friday evening
+en	09:00	next	at 9 in the briefing for tonight
+en	08:00	next	at 8 on the radio about tonight
+en	10:00	next	at 10 in the call we discuss tonight
+en	09:00	next	at 9 in office then party tonight
+en	08:00	next	at 8 at work before dinner tonight
+en	08:00	next	at 8 at work party tonight
+en	08:00	next	at 8 at work not tonight
+en	08:00	next	at 8 at work unless tonight
+en	09:00	next	at 9 at school except tonight
+en	08:00	next	at 8 at the gym instead of tonight
+en	08:00	next	at 8 at the gym as i work tonight
+en	08:00	next	at 8 at home so relax tonight
+en	09:00	next	i am at work at 9 in london and at home tonight
+en	08:00	next	i start at 8 in berlin and fly tonight
+en	07:00	next	the kitchen opens at 7 with breakfast and closes tonight
+de	09:00	next	ruf mich um 9 mit details für heute abend an
+de	09:00	next	ruf mich um 9 an mit infos zu heute abend
+de	08:00	next	um 8 mit karten für heute abend
+de	09:00	next	um 9 in vorbereitung auf heute abend
+de	09:00	next	um 9 im meeting über heute abend
+de	09:00	next	um 9 in der besprechung zu heute abend
+de	09:00	next	schreib mir um 9 mit ideen für morgen abend
+de	08:00	next	um 8 im büro dann feier heute abend
+de	08:00	next	um 8 im büro nicht heute abend
+de	08:00	next	um 8 in der arbeit statt heute abend
+de	08:00	next	um 8 im büro und heute abend im kino
+fr	09:00	next	appelle-moi à 9 heures avec les détails pour ce soir
+fr	08:00	next	à 8 heures avec les billets pour ce soir
+fr	09:00	next	à 9 heures en préparation de ce soir
+fr	09:00	next	à 9 heures en vue de ce soir
+fr	09:00	next	à 9 heures dans la réunion sur ce soir
+fr	09:00	next	à 9 heures au sujet de ce soir
+fr	09:00	next	appelle-moi à 9 heures au sujet de ce soir
+fr	09:00	next	rappelle-moi à 9 heures à propos de ce soir
+fr	09:00	next	appelle-moi à 9 heures à propos de demain soir
+fr	08:00	next	à 8 heures au bureau puis fête ce soir
+fr	08:00	next	à 8 heures au bureau sauf ce soir
+fr	08:00	next	à 8 heures au bureau car fête ce soir
+fr	08:00	next	à 8 heures en attendant ce soir
+es	09:00	next	llámame a las 9 con los detalles para esta noche
+es	08:00	next	a las 8 con las entradas para esta noche
+es	09:00	next	a las 9 en la reunión sobre esta noche
+es	09:00	next	a las 9 en preparación para esta noche
+es	09:00	next	a las 9 en vez de esta noche
+es	08:00	next	a las 8 en lugar de esta noche
+es	09:00	next	a las 9 con ideas para mañana por la noche
+es	08:00	next	a las 8 en la oficina pero esta noche no
+es	08:00	next	a las 8 en la oficina excepto esta noche
+pt	09:00	next	liga-me às 9 com os detalhes para hoje à noite
+pt	08:00	next	às 8 com os bilhetes para esta noite
+pt	09:00	next	às 9 na reunião sobre esta noite
+pt	08:00	next	às 8 em lugar de hoje à noite
+pt	08:00	next	às 8 no escritório menos hoje à noite
+pt	08:00	next	às 8 no trabalho e festa hoje à noite
+pt	09:00	next	às 9 com ideias para amanhã à noite
+pt	08:00	next	às 8 no trabalho e na festa hoje à noite
+it	09:00	next	chiamami alle 9 con i dettagli per stasera
+it	08:00	next	alle 8 con i biglietti per stasera
+it	09:00	next	alle 9 in vista di stasera
+it	09:00	next	alle 9 in preparazione per stasera
+it	09:00	next	alle 9 da preparare per stasera
+it	09:00	next	alle 9 a comprare vino per stasera
+it	09:00	next	alle 9 a proposito di stasera
+it	09:00	next	chiamami alle 9 a proposito di domani sera
+it	09:00	next	alle 9 al posto di stasera
+it	08:00	next	alle 8 in ufficio tranne stasera
+nl	09:00	next	bel me om 9 uur met details voor vanavond
+nl	08:00	next	om 8 uur met kaartjes voor vanavond
+nl	09:00	next	om 9 uur in plaats van vanavond
+nl	09:00	next	om 9 uur in de vergadering over vanavond
+nl	09:00	next	om 9 uur op kantoor behalve vanavond
+nl	08:00	next	om 8 uur op kantoor want feest vanavond
+nl	09:00	next	om 9 uur met ideeën voor morgenavond
+sv	09:00	next	ring mig klockan 9 med detaljer om ikväll
+sv	09:00	next	klockan 9 i stället för ikväll
+sv	09:00	next	klockan 9 med biljetter till ikväll
+sv	09:00	next	klockan 9 på grund av ikväll
+sv	08:00	next	klockan 8 på jobbet inte ikväll
+da	09:00	next	ring klokken 9 med detaljer om i aften
+da	09:00	next	klokken 9 i stedet for i aften
+nb	09:00	next	ring klokka 9 med detaljer om i kveld
+nb	09:00	next	klokka 9 i stedet for i kveld
+pl	09:00	next	o 9 z biletami na dziś wieczorem
+pl	08:00	next	o 8 w pracy zamiast dziś wieczorem
+pl	08:00	next	o 8 w biurze oprócz dziś wieczorem
+ru	09:00	next	позвони мне в 9 с деталями на сегодня вечером
+ru	09:00	next	в 9 с билетами на сегодня вечером
+ru	09:00	next	в 9 на работе кроме сегодня вечером
+ru	09:00	next	в 9 на работе а сегодня вечером дома
+uk	09:00	next	о 9 з квитками на сьогодні ввечері
+uk	08:00	next	о 8 на роботі крім сьогодні ввечері
+cs	09:00	next	zavolej v 9 s podrobnostmi na dnes večer
+cs	09:00	next	v 9 s lístky na dnes večer
+cs	08:00	next	v 8 v práci kromě dnes večer
+sk	09:00	next	o 9 s lístkami na dnes večer
+hr	09:00	next	nazovi me u 9 s detaljima za navečer
+bg	09:00	next	в 9 с билети за тази вечер
+bg	09:00	next	в 9 във връзка с тази вечер
+ca	09:00	next	truca'm a les 9 amb els detalls per aquesta nit
+ca	09:00	next	a les 9 en lloc d'aquesta nit
+gl	09:00	next	chámame ás 9 con detalles para esta noite
+gl	09:00	next	ás 9 en vez de esta noite
+ro	09:00	next	la 9 cu biletele pentru vineri seara
+ro	09:00	next	la 9 în loc de vineri seara
+id	09:00	next	telepon saya jam 9 dengan detail untuk malam ini
+id	08:00	next	jam 8 di kantor kecuali malam ini
+el	09:00	next	στις 9 με εισιτήρια για το βράδυ
+ar	09:00	next	الساعة 9 في انتظار هذا المساء
+en	09:00	next	remind me at 9 to check if it rains tonight
+en	09:00	next	remind me at 9 to ask who comes tonight
+en	08:00	next	remind me at 8 to email everyone that we meet tonight
+en	09:00	next	remind me at 9 to confirm the table on friday night
+en	09:00	next	remind me at 9 to call mum last night
+en	08:00	next	remind me every day at 8 to call mum tonight
+en	08:00	next	wake me up at 8 to pack for the trip tonight
+en	07:00	next	wake me at 7 to go running in the evening
+en	09:00	next	call me at 9 with news about friday evening
+en	09:00	next	call me at 9 with an answer for friday evening
+en	09:00	next	email me at 9 with a list for saturday evening
+en	08:00	next	i arrive at 8 with food for this evening
+en	09:00	next	bring it at 9 in the van for tonight
+en	10:00	next	meet anna at 10 with the keys for tonight
+en	10:00	next	the meeting at 10 on plans for tonight
+en	10:00	next	i have a talk at 10 on the history of tonight
+en	09:00	next	call me at 9 on the number for tonight
+en	09:00	next	meeting at 9 with the team about tonight
+en	09:00	next	meeting at 9 with the team about friday evening
+en	09:00	next	meeting at 9 with anna about tonight
+en	09:00	next	call at 9 with anna about friday night
+en	10:00	next	call at 10 with the caterer for friday evening
+en	09:00	next	meeting at 9 with anna for tonight
+en	09:00	next	meeting at 9 with anna before tonight
+en	09:00	next	shift at 9 in the kitchen not tonight
+en	08:00	next	work at 8 at the office but not tonight
+en	08:00	next	see you at 8 at the office rather than tonight
+en	07:00	next	gym at 7 with tom unlike tonight
+de	09:00	next	besprechung um 9 mit anna wegen heute abend
+de	09:00	next	besprechung um 9 mit dem team über heute abend
+de	10:00	next	termin um 10 mit dem caterer für freitag abend
+de	09:00	next	anruf um 9 bei anna wegen morgen abend
+fr	09:00	next	réunion à 9 heures avec anna pour ce soir
+fr	10:00	next	réunion à 10 heures avec le traiteur pour vendredi soir
+fr	09:00	next	réunion à 9 heures avec l'équipe sur ce soir
+es	09:00	next	reunión a las 9 con ana para esta noche
+es	10:00	next	reunión a las 10 con el equipo sobre el viernes por la noche
+pt	09:00	next	reunião às 9 com a ana sobre hoje à noite
+pt	10:00	next	reunião às 10 com a equipa sobre sexta à noite
+it	09:00	next	riunione alle 9 con anna per stasera
+it	10:00	next	riunione alle 10 con il team su venerdì sera
+nl	09:00	next	vergadering om 9 uur met anna over vanavond
+nl	10:00	next	vergadering om 10 uur met de cateraar over vrijdagavond
+sv	09:00	next	möte klockan 9 med anna om ikväll
+nb	09:00	next	møte klokka 9 med anna om i kveld
+pl	09:00	next	spotkanie o 9 z anną o dziś wieczorem
+ru	09:00	next	встреча в 9 с анной насчёт сегодня вечером
+ca	09:00	next	reunió a les 9 amb anna per aquesta nit
+en	09:00	2	remind me tomorrow at 9 to call mum on friday
+en	09:00	2	remind me tomorrow at 9 to call mum tomorrow evening
+en	09:00	2	remind me tomorrow at 9 to book the hotel for june 10
+en	09:00	3	remind me on wednesday at 9 to pay the rent on friday
+en	09:00	2	remind me at 9 tomorrow to call mum on friday
+en	18:00	5	remind me friday evening to pack for sunday morning
+en	09:00	2	remind me tomorrow at 9 to call mum
+en	12:00	next	remind me at noon to call mum tonight
+en	12:00	next	remind me at noon to take my pills tonight
+en	12:00	next	remind me at noon to book a table for tonight
+en	12:00	next	at noon in the cinema tonight
+en	09:00	next	call me at 9 in case tonight fails
+en	08:00	next	at 8 at the park hotel in york tonight
+ru	09:00	next	в 9 с билетами на пятницу вечером
+uk	09:00	next	о 9 з квитками на п'ятницю ввечері
+en	08:00	next	we eat at 8 outside not tonight
+en	08:00	next	we eat at 8 inside not tonight
+en	08:00	next	we train at 8 outside except tonight
+en	07:00	next	we train at 7 outside but tonight
+en	08:00	next	we meet at 8 outside or tonight
+en	08:00	next	we meet at 8 outside and tonight
+en	08:00	next	every day at 8 in the park in the evening
+en	09:00	next	at 9 at home. tonight we sleep
+en	09:00	next	at 9 at home tonight we sleep
+en	07:00	next	i wake at 7 and at the gym tonight
+en	09:00	-	the train at 9 in friday evening traffic
+en	10:00	next	remind me at 10 to see who is playing tonight
+en	09:00	next	remind me at 9 to ask who is coming tonight
+en	09:00	next	remind me at 9 to find out where we eat tonight
+fr	09:00	next	à 9 heures à part ce soir
+fr	08:00	next	on mange à 8 heures à part ce soir
+fr	09:00	next	on part à 9 heures au lieu de ce soir
+fr	09:00	next	à 9 heures à la place de ce soir
+fr	09:00	next	à 9 heures dans l'attente de ce soir
+it	09:00	next	ci vediamo alle 9 a parte stasera
+it	08:00	next	si mangia alle 8 a parte venerdì sera
+it	08:00	next	alle 8 a partire da stasera
+it	09:00	next	chiamami alle 9 in vista di venerdì sera
+it	09:00	next	alle 9 in tempo per stasera
+pt	09:00	next	às 9 em vez desta noite
+pt	09:00	next	às 9 em lugar desta noite
+pt	09:00	next	às 9 em preparação desta noite
+pt	09:00	next	às 9 na véspera desta noite
+pt	09:00	next	às 9 no lugar desta noite
+pt	09:00	next	às 9 com exceção desta noite
+es	08:00	next	a las 8 con vistas a esta noche
+es	08:00	next	a las 8 en cuanto a esta noche
+es	09:00	next	a las 9 en camino a esta noche
+de	09:00	next	um 9 in bezug auf heute abend
+de	09:00	next	um 9 im hinblick auf heute abend
+de	09:00	next	um 9 bei anna vor heute abend
+de	09:00	next	um 9 mit anna nicht heute abend
+nl	09:00	next	om 9 uur met uitzondering van vanavond
+sv	09:00	next	klockan 9 med undantag för ikväll
+en	08:00	next	we eat at 8 outside except friday evening
+en	08:00	next	we eat at 8 inside except friday evening
+en	09:00	next	the class starts at 9 outside unless tonight
+en	09:00	next	we open at 9 inside before friday evening
+en	09:00	next	we open at 9 inside after friday evening
+pt	09:00	next	marca às 9 em vez desta noite
+pt	09:00	next	reunião às 9 em vez desta tarde
+pt	08:00	next	às 8 com exceção de sexta à noite
+pt	08:00	next	janta-se às 8 com exceção desta noite
+pt	08:00	next	às 8 no trabalho menos esta noite
+fr	08:00	next	le dîner est à 8 heures à part vendredi soir
+fr	09:00	next	on ouvre à 9 heures à part ce soir
+fr	09:00	next	on ouvre à 9 heures à partir de ce soir
+fr	09:00	next	on ouvre à 9 heures à compter de ce soir
+fr	08:00	next	on mange à 8 heures chez nous sauf ce soir
+fr	09:00	next	à 9 heures au lieu du soir
+it	09:00	next	apriamo alle 9 a parte stasera
+it	08:00	next	la cena è alle 8 a parte domani sera
+it	09:00	next	alle 9 a partire da venerdì sera
+it	09:00	next	alle 9 al posto della sera
+es	09:00	next	a las 9 en vez de la noche
+es	09:00	next	a las 9 en vez de la tarde
+es	09:00	next	a las 9 en lugar de la noche
+es	08:00	next	a las 8 en casa menos esta noche
+gl	09:00	next	ás 9 en vez da noite
+ca	09:00	next	a les 9 a part d'aquesta nit
+ca	09:00	next	a les 9 en comptes d'aquesta nit
+ca	09:00	next	a les 9 en lloc de la nit
+de	08:00	next	um 8 im dienst außer heute abend
+de	08:00	next	um 8 bei uns außer heute abend
+sv	08:00	next	klockan 8 hos oss utom ikväll
+da	08:00	next	klokken 8 hos os undtagen i aften
+pl	08:00	next	o 8 w pracy poza dziś wieczorem
+ru	09:00	next	в 9 на работе не сегодня вечером
+hr	09:00	next	u 9 na poslu ne navečer
+ro	09:00	next	la 9 în afară de vineri seara
+en	08:00	next	remind me at 8 to finish before tonight
+en	08:00	next	remind me at 8 to finish the report by this evening
+en	08:00	next	remind me at 8 to clean until this evening
+# A pronoun, or a name with 's, is a whole phrase, and the word behind it is no
+# noun.
+en	09:00	next	we eat at 9 with her except tonight
+en	09:00	next	we meet at 9 with her not tonight
+en	09:00	next	we meet at 9 with her before tonight
+en	09:00	next	we eat at 9 with her not on friday evening
+en	09:00	next	we eat at 9 at anna's except tonight
+de	09:00	next	wir essen um 9 bei ihr außer heute Abend
+de	09:00	next	wir essen um 9 bei ihr nicht Freitag Abend
+nl	09:00	next	we eten om 9 uur bij ons behalve vanavond
+nl	09:00	next	we eten om 9 uur met haar behalve vanavond
+nl	09:00	next	we eten om 9 uur met jullie behalve vanavond
+nl	09:00	next	we eten om 9 uur met je behalve vanavond
+it	09:00	next	ceniamo alle 9 da loro tranne stasera
+it	09:00	next	ceniamo alle 9 con loro tranne stasera
+da	09:00	next	vi spiser klokken 9 med den undtagen i aften
+sv	09:00	next	vi äter klockan 9 med den utom i kväll
+nb	09:00	next	vi spiser klokken 9 med den unntatt i kveld
+# A postposition behind the evening takes it off the clock.
+tr	09:00	-	saat 9'da bu akşam yerine
+tr	09:00	-	saat 9'da bu akşam hariç
+tr	09:00	-	saat 9'da bu akşam dışında
+tr	09:00	-	saat 9'da bu akşam haricinde
+tr	09:00	-	saat 9'da bu akşam önce
+tr	09:00	-	saat 9'da bu akşam sonra
+tr	09:00	-	saat 9'da bu akşam için
+tr	09:00	-	saat 9'da cuma akşamı yerine
+tr	09:00	-	saat 9'da cuma akşamı hariç
+tr	09:00	-	saat 9'da cuma akşamı dışında
+tr	09:00	-	saat 9'da cuma akşamı haricinde
+tr	09:00	-	saat 9'da cuma akşamı önce
+tr	09:00	-	saat 9'da cuma akşamı sonra
+tr	09:00	-	saat 9'da cuma akşamı için
+hu	09:00	-	9 órakor ma este helyett
+hu	09:00	-	9 órakor ma este kivételével
+hu	09:00	-	9 órakor ma este kívül
+hu	09:00	-	9 órakor ma este előtt
+hu	09:00	-	9 órakor ma este után
+hu	09:00	-	9 órakor ma este miatt
+hu	09:00	-	9 órakor péntek este helyett
+hu	09:00	-	9 órakor péntek este kivételével
+hu	09:00	-	9 órakor péntek este kívül
+hu	09:00	-	9 órakor péntek este előtt
+hu	09:00	-	9 órakor péntek este után
+hu	09:00	-	9 órakor péntek este miatt
+en	08:00	-	remind me at 8 to do it after tonight
+ko	09:00	-	9시에 오늘 저녁 빼고
+ko	09:00	-	9시에 오늘 저녁 말고
+ko	09:00	-	9시에 오늘 저녁 제외하고
+ko	09:00	-	9시에 오늘 저녁 대신
+ko	09:00	-	9시에 오늘 저녁 전에
+ko	09:00	-	9시에 오늘 저녁까지
+ko	09:00	2	9시에 내일 저녁 빼고
+ko	09:00	2	9시에 내일 저녁 말고
+ko	09:00	2	9시에 내일 저녁 제외하고
+ko	09:00	2	9시에 내일 저녁 대신
+ko	09:00	2	9시에 내일 저녁 전에
+ko	09:00	2	9시에 내일 저녁까지
+ko	09:00	5	9시에 금요일 저녁 빼고
+ko	09:00	5	9시에 금요일 저녁 말고
+ko	09:00	5	9시에 금요일 저녁 제외하고
+ko	09:00	5	9시에 금요일 저녁 대신
+ko	09:00	5	9시에 금요일 저녁 전에
+ko	09:00	5	9시에 금요일 저녁까지

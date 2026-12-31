@@ -63,7 +63,7 @@ UNCHANGED = [
     ("da", "i aften", ("2017-06-27T18:00:00", day("06-28"))),
     ("da", "i morgen aften, så jeg går tidligt i seng.", ("2017-06-28T18:00:00", day("06-29"))),
     ("da", "i morgen om morgenen og om aftenen", TOMORROW),
-    ("da", "i går aftes var jeg træt, så i morgen tidlig sover jeg længe.", (day("06-26"), day("06-27"))),
+    ("da", "i går aftes var jeg træt, så i morgen tidlig sover jeg længe.", ("2017-06-26T18:00:00", day("06-27"))),
     ("es", "temprano", None),
     ("es", "Llegué temprano al trabajo.", None),
     ("es", "Es muy temprano para decidir.", None),

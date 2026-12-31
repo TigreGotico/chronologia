@@ -177,7 +177,6 @@ def test_the_one_day_still_reads_as_a_date(text, lang):
     assert (found.span.start, found.remainder) == (datetime(2017, 7, 3, 8), "")
 
 
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2211")
 @pytest.mark.parametrize("text, expected", [
     ("jeden Dienstag von 8 bis 12 Uhr und von 14 bis 18 Uhr",
      ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=8", "und von 14 bis 18 Uhr")),

@@ -43,6 +43,7 @@ def test_weekend_clock_on_the_last_day(year, last):
 @pytest.mark.parametrize("lang, text, rule, rest", [
     ("da", "hver weekend", "FREQ=WEEKLY;BYDAY=SA,SU", ""),
     ("da", "hver weekend kl 9", "FREQ=WEEKLY;BYDAY=SA,SU;BYHOUR=9", ""),
+    ("da", "hver weekend kl 9 til jul", "FREQ=WEEKLY;UNTIL=20261225T090000;BYDAY=SA,SU;BYHOUR=9", ""),
     ("da", "hver weekend til nytår", "FREQ=WEEKLY;UNTIL=20270101T000000;BYDAY=SA,SU", ""),
     ("da", "hver mandag til jul", f"FREQ=WEEKLY;{XMAS};BYDAY=MO", ""),
     ("da", "hver lørdag til jul", f"FREQ=WEEKLY;{XMAS};BYDAY=SA", ""),
@@ -50,8 +51,8 @@ def test_weekend_clock_on_the_last_day(year, last):
     ("da", "hver dag til jul", f"FREQ=DAILY;{XMAS}", ""),
     ("da", "hver uge til jul", f"FREQ=WEEKLY;{XMAS}", ""),
     ("da", "hver måned til jul", f"FREQ=MONTHLY;{XMAS}", ""),
-    ("da", "hver dag i juli", "FREQ=DAILY", "i juli"),
-    ("da", "hver mandag i juli", "FREQ=WEEKLY;BYDAY=MO", "i juli"),
+    ("da", "hver dag i juli", "FREQ=DAILY;BYMONTH=7", ""),
+    ("da", "hver mandag i juli", "FREQ=WEEKLY;BYMONTH=7;BYDAY=MO", ""),
     ("sv", "varje helg", "FREQ=WEEKLY;BYDAY=SA,SU", ""),
     ("sv", "varje måndag till jul", f"FREQ=WEEKLY;{XMAS};BYDAY=MO", ""),
     ("nb", "hver helg", "FREQ=WEEKLY;BYDAY=SA,SU", ""),

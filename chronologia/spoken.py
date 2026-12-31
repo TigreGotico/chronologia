@@ -13,6 +13,7 @@ import calendar
 import json
 import math
 import os
+import re
 from datetime import date as Date, timedelta
 from functools import lru_cache
 from typing import Optional, Union
@@ -128,12 +129,12 @@ def _number(value: int, tag: str, gender: str,
             form: SpokenForm = SpokenForm.CARDINAL,
             case: Optional[str] = None, reason: Optional[str] = None,
             names: Optional[list] = None) -> str:
-    """The spelling whose variant names equal ``names``, else the first one
-    with the given reason, else the best spelling."""
+    """The first spelling that has all of ``names``, else the first one with
+    the given reason, else the best spelling."""
     spellings = spell(str(value), tag, form=form, gender=gender, case=case)
     if names is not None:
         wanted = frozenset(names)
-        named = next((s.text for s in spellings if s.names == wanted), None)
+        named = next((s.text for s in spellings if wanted <= s.names), None)
         if named is not None:
             return named
     return next((s.text for s in spellings if s.reason.value == reason),
@@ -187,6 +188,14 @@ def _decline(words: str, endings: list) -> str:
     head, _, last = words.rpartition(" ")
     old, new = next(e for e in endings if last.endswith(e[0]))
     return f"{head} {last.removesuffix(old)}{new}".strip()
+
+
+def _drop_final_n(words: str, rules: dict) -> str:
+    """The n rule of Luxembourgish: the ending -en keeps its n only before some
+    letters, "éischten Abrëll" and "éischte Mäerz"."""
+    keep = rules.get("final_n_before")
+    return re.sub(f"en (?=[^{keep}])", "e ", words, flags=re.IGNORECASE) \
+        if keep else words
 
 
 def _before_noun(words: str, rules: dict) -> str:
@@ -309,6 +318,8 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         # Its other keys replace those of the language: the weekdays in a case.
         rules = {**rules, **rules["at_date"]}
         case = rules.get("case")
+    if standalone:
+        rules = {**rules, **rules.get("standalone_date", {})}
     if standalone and rules.get("refuse_standalone_date") \
             and (day is not None or month is not None or year is not None):
         raise UnsupportedForm(tag, "date", "a standalone date")
@@ -329,7 +340,9 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
         if str(day) in rules.get("day_words", {}):
             fields["day"] = rules["day_words"][str(day)]
         elif day_case is None:
-            fields["day"] = _number(day, base, rules["year_gender"], form)
+            # da: "anden maj" beside the neuter year "to tusind og et"
+            gender = rules.get("day_gender", rules["year_gender"])
+            fields["day"] = _number(day, base, gender, form)
             if "day_endings" in rules:
                 # sk declines the ten too: "dvadsiateho prvého"
                 parts = fields["day"].split() \
@@ -373,7 +386,7 @@ def spoken_date(tag: str, *, day: Optional[int] = None,
             if standalone and date else " "
         date = f"{date} {name}".lstrip() if rules.get("weekday_last") \
             else f"{name}{separator}{date}".rstrip()
-    return date
+    return _drop_final_n(date, rules)
 
 
 def _date_shape(day: Optional[int], month: Optional[int], year: Optional[int],
@@ -427,12 +440,16 @@ def spoken_date_time(tag: str, hour: int, minute: int = 0, *,
 def _day_word(language: str, day: Optional[int], month: Optional[int],
               year: Optional[int], now: Optional[Date]) -> Optional[str]:
     """The word for the day before, of or after ``now``: the first surface of
-    the reader's ``named_day_<away>.voc``, which is the standard form."""
+    the reader's ``named_day_<away>.voc``, which is the standard form, or
+    ``near_days`` in a language with no reader."""
     if now is None or None in (day, month, year):
         return None
     away = (Date(year, month, day) - Date(now.year, now.month, now.day)).days
     if away not in (-1, 0, 1):
         return None
+    rules = _rules_for(language)
+    if rules and "near_days" in rules:
+        return rules["near_days"][away + 1]
     path = os.path.join(_LOCALE_DIR, language, f"named_day_{away}.voc")
     with open(path, encoding="utf-8") as fh:
         return next(line.strip() for line in fh
@@ -664,6 +681,9 @@ def _digits(hour: int, shown: int, minute: int, clock: str, tag: str,
                               f"{minute:02}, which no source reads")
     if "table" in digits:
         entry = _table_entry(minute, digits["table"])
+        if shown in entry.get("refuse_hour", ()):
+            raise UnsupportedForm(tag, "time", f"the digits style at {shown}:"
+                                  f"{minute:02}, which names another time")
         return _entry_text(entry, hour, shown, rules).format_map(
             _Words(hour, minute, entry, tag, rules, shown))
     speak = _named_hour(hour, rules)
@@ -719,6 +739,7 @@ def spoken_time(tag: str, hour: int, minute: int = 0,
         raise ValueError("at takes no standalone and no case")
     speak, lead, rules = _time(tag, hour, minute, second, clock, style,
                                period, case, at)
+    speak = _drop_final_n(speak, rules)
     if at:
         if minute in rules["at_form"].get("refuse_minutes", ()):
             raise UnsupportedForm(tag, "time", f"at=True with the minute"
@@ -931,4 +952,5 @@ def spoken_duration(tag: str, seconds: Union[int, float, timedelta], *,
              if count]
     if not parts:
         parts = [_length(0, "second", base, rules)]
-    return rules["duration"].get("joiner", " ").join(parts)
+    return _drop_final_n(rules["duration"].get("joiner", " ").join(parts),
+                         rules)

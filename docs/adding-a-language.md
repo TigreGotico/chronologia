@@ -186,14 +186,34 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `daypart_morning.voc` | words for the morning band |
 | `daypart_evening.voc` | words for the evening band |
 | `daypart_night.voc` | words for the night band |
+| `marker_day_or_longer.voc` | (optional) every form of the nouns for a day, 24 hours, a week, a month and a year, from their inflection tables: Danish `dagen`, `dagene`, `ugerne`. Only one rule reads it: a night word whose band starts at midnight takes 21, 22 and 23 as its hour with no day beside it (`om natten klokken 23`) where the locale has this file and the text has none of its words unread. `på den sidste dag om natten klokken 23` gives no time. Leave the file out if the list is not complete |
+| `marker_minutes_to_after.voc` | (optional, with `marker_minute.voc`) the words that "ten minutes to six" follows as a clock time, where the word "to" also ends a range. Behind any other word it is a length and a time: English `delayed 30 minutes to 8 pm` is 20:00. The start of a clause and a day word need no entry |
 | `marker_minute_article.voc` | (optional) article forms that are never a minute after the o'clock word. In German `um 8 Uhr ein`, `ein` is no minute, because the numeral that stands alone is `eins` |
-| `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00 |
-| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
+| `clause_clock_led.voc` | (optional) words that make a lone hour a clock only behind a clock lead or an article, or at the start of the text, or behind a day when no other word follows: Serbian `časova` in `u 8 časova`, and not in `radim 8 časova`. An ordinal with one of them is never a clock: `3. čas` is the third lesson |
+| `clause_clock_follow.voc` | (optional) words that can follow a clock time with minutes and that no number counts: prepositions, conjunctions, articles. A `lead_orders` clock with minutes and no part of the day reads only before one of these words, a day word or the end of the clause. Spanish `a las tres treinta en casa` is 03:30, and `a las tres treinta sillas` is 03:00. The list also ends the hour of a numbered day: Spanish `el 24 a las 9 en casa` is the 24th, and `el 5 a las 3 chicas` is not the 5th |
+| `marker_day_article.voc` | (optional) words before the number of a day with no month, for the order `day_article ORD` of `month_day_ref`, which also stands in `closed_orders`: French `le` in `le 24 à 23h`. The order reads only beside a clock |
+| `clause_day_excluder.voc` | (optional, with `marker_day_article.voc`) words directly before such a day that leave it out: Catalan `menys` in `cada dia menys el 24 a les 9`, and `no`. Only this rule reads the list, so a word that is also "minus" may stand in it |
+| `clause_number_join.voc` | (optional, with `clause_clock_follow.voc` or `marker_counted_dose.voc`) words that join two numbers which count the same thing. In Spanish `a las tres treinta o cuarenta personas`, the numbers are no minutes |
 | `clause_count_tail.voc` | (optional, with `clause_clock_follow.voc`) words that end a count after a joining word: Spanish `ciento` in `20 por ciento` and `pico` in `treinta y pico invitados` |
-| `clause_hour_article.voc` | (needed with `clause_clock_follow.voc`) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
+| `clause_hour_ordinal_ending.voc` | the ending of an ordinal that names the hour behind "after", where another ending names the day of the month: Polish `ej` in `po piątej` (after five), and not `po piątym` (after the fifth) |
+| `clause_day_number_tail.voc` | a word behind a number that makes it the day of the month: Lithuanian `dienos` in `po 15 dienos`, Polish `tego miesiąca` |
+| `clause_day_number_article.voc` | the article joined to the front of a number word that is the day of the month: Hebrew `ה` in `אחרי החמישה עשר` |
+| `clause_hour_article.voc` | (needed with `clause_clock_follow.voc` for a clock with minutes) the article of an hour above one, alone or joined to its preposition. Spanish `las`, Galician `as` and `ás` |
 | `clause_dated_at.voc` | (optional) the clock prepositions that hold an article and open a clock after a day of the month. A bare number after a month and an article is a day of the month, and these words cancel that rule when the month has its day. They do so only when that date is the one time in the text, with no range word and no word for "after". Italian `alle` in `il 5 giugno alle 9` |
-| `clause_counted_meridiem.voc` | (needed with the clock order `na HOUR MERIDIEM ZONE?`) words for a part of the day that 2, 3 and 4 also count. Russian `на 3 дня` is three days, so it gives no clock |
-| `clause_hour_ending.voc` | (optional, with `clause_counted_meridiem.voc`) the endings of an hour said as an ordinal. Ukrainian `у` in `на шосту ранку` |
+| `clockless_daypart_<band>.voc` | (optional) words for a part of today that are read only where they are the only time in the text, as Croatian `večeras` (this evening). A known evening word keeps a bare hour as it is written, so `u 8 igra Hajduk večeras` would be 08:00. The band is the band of a `daypart_<band>.voc` file |
+| `clock_meridiem_pm_open.voc` | (optional) words for a part of the day after noon that has a start and no end. They read as the words of `clock_meridiem_pm.voc`, and they also hold each hour from 13 to 23. Add a word only with a dictionary that gives its start and no end. Romanian `după-amiaza` is "de la ora 12 înainte" (from 12 o'clock onwards), so `la ora 18 după-amiaza` is 18:00 |
+| `marker_meridiem_named_hour.voc` | (optional) words of `clock_meridiem_am.voc` that belong to the hour that is said, not to the time that is meant. "A quarter to twelve" beside one of them is 23:45, and beside a word for the morning it is 11:45. List a mark such as Hindi `am`, and a word for the small hours such as Asturian `madrugada`. Leave out a mark that the locale also lists with dots (`a.m.`), and a word whose `daypart_*.voc` band holds 01:00 |
+| `clause_counted_meridiem.voc` | (needed with the clock order `na HOUR MERIDIEM ZONE?`) words for a part of the day that 2, 3 and 4 also count. Russian `на 3 дня` is three days, so it gives no clock. With this file, an hour with a part of the day and no preposition (`HOUR MERIDIEM ZONE?`) is a clock only at an end of a range: `с 9 утра до 6 вечера` |
+| `clause_hour_ending.voc` | (optional, with `clause_counted_meridiem.voc`) the endings of an hour said as an ordinal. Ukrainian `у` in `на шосту ранку`. Also the case ending that makes a number word an hour: Turkish `de` in `her sabah yedide` |
+| `clause_place_lead.voc` | (optional) the words that open a phrase of place or company between a clock and a later part of the day: English `in`, `at`, `with` in "at 8 in the cinema tonight". Leave out a word that often makes a preposition with the noun behind it (French `en` in "en attendant ce soir"), or that opens an exception (French `à` in "à part ce soir"; list `à la` and `à l`), or that also names a topic (Norwegian `på` in "minn meg på konserten"). Add a sentence for each word to `test/place_leads.tsv` |
+| `clause_place_phrase.voc` | (optional) whole phrases of place or company, where the first word also opens another phrase: Croatian `na trgu` (in the square) beside "na koncert" (to the concert), and `za dvoje` (for two). Add a sentence for each one to `test/place_leads.tsv` |
+| `clause_relative_phrase.voc` | (optional) phrases of a part of the day that also open a relative clause with a day word: German `an dem morgen` in "der Tisch, an dem morgen gegessen wird", where "morgen" is tomorrow. Behind a comma, or before a part of the day, such a phrase is no part of the day |
+| `clause_request.voc` | (optional, where the word "to" of a range also marks a verb) a verb and its person that open a request: English `remind me`. In "remind me at 8 to call mum tonight" the range word ends no range, and "tonight" belongs to the clock |
+| `clause_determiner.voc` | (optional, with `clause_place_lead.voc`) the articles and possessives that may stand before the noun: English `my` in "at 8 at my place tonight". Leave out a word that is also an object pronoun: "at 9 with her except tonight" excludes the evening |
+| `clause_postposition.voc` | (optional, where such words stand behind the noun) the words for "except", "instead of", "because of", "before" and "after": Turkish `hariç`. In "saat 9'da bu akşam hariç" the evening does not belong to the clock |
+| `clause_request_topic.voc` | (optional, with `clause_request.voc`) words that give the evening to a thing: English `for`, `about`, `regarding` in "remind me at 8 to buy wine for tonight" |
+| `clause_ring_once.voc` | (optional, where the word "to" of a range also counts minutes before the hour) the words of an alarm or a reminder: English `wake`, `alarm`, `remind`, Croatian `probudi`, Czech `budík`. An alarm rings once, so "wake me up every weekday 5 to 7 am" is 06:55, and "gym every weekday 5 to 7 am" is a range |
+| `clause_not_hour.voc` | (optional) number words that are no hour of a clock, alone or with the word before them. Romanian `o` and `a doua`: `o seara` is an evening and `a doua seara` the second one, but `ora unu` is 1 o'clock. Portuguese `para dois` is for two people, because the hour is `duas` |
 | `clause_zone_word.voc` | (optional, with `clause_counted_meridiem.voc`) the prepositions and words that can name a time zone, such as Russian `по` in `по Киеву` and `времени`. The zone is not read, so an hour of that order gives no clock when the text holds one of them anywhere |
 | `clause_unread_day.voc` | (optional, with `clause_counted_meridiem.voc`) the words for a day that no other file reads, such as Russian `среде` in `к среде`. An hour of that order beside one of them gives no clock, because it is not today |
 | `clause_hour_lead.voc` | (optional) prepositions joined to the article of an hour. The number after one is an hour when a date follows it: Italian `dalle 9 del 5 giugno alle 11`. A form that also opens a day stands with its hour: `dall una`, because `dall'8 giugno` is a day |
@@ -257,6 +277,7 @@ First, the fraction words:
 | `clock_fraction_15.voc` | your word for the "quarter" fraction |
 | `clock_dir_past.voc` | the word meaning "past" (e.g. "half **past** nine") |
 | `clock_dir_to.voc` | the word meaning "to" / "before" (e.g. "quarter **to** ten") |
+| `marker_clock_minutes_first.voc` | a word of `clock_dir_to.voc` that never stands after the hour: Portuguese "dez **para** sete" is 06:50, and "sete **menos** dez" keeps the hour first. The convention `bare_to_minutes` lists the numbers that it holds for |
 
 An order slot `CLOCKDIR` binds a word from either direction file. The slot `CLOCKTO` binds only a word from `clock_dir_to.voc`. Use `CLOCKTO` in an order that puts the minutes before the hour, such as Portuguese `MINUTE CLOCKTO article? HOUR` ("dez **para** as três", 14:50). With `CLOCKDIR` there, the past word also binds, and "três **e** dez" gets a second reading as 10:03.
 
@@ -272,6 +293,7 @@ When the direction word is *spoken* ("half **past** nine"), there is no ambiguit
 | `clock_word_minutes_24h` | the 24-hour count of `clock_word_24h` also covers minutes with a "past" word after the clock word. Catalan sets it: "les vuit hores i cinc minuts" is 08:05 |
 | `landmark_minute_closes` | minutes with no direction word after a named hour are read only at the end of a phrase. French sets it: "à midi deux amis" names noon |
 | `landmark_dir_minute_closes` | the same for minutes with a direction word. Italian sets it: "a mezzogiorno e venti persone" names noon |
+| `bare_to_minutes` | the numbers that count minutes before a word of `marker_clock_minutes_first.voc` and an hour with no article. Portuguese and Spanish list 5, 10, 15, 20 and 25: "dez para sete" is 06:50, and the eight of "às oito para quatro" is no count of minutes. In digits, a number over 12 behind a word of `clause_hour_lead.voc` is an hour: "às 20 para 4" |
 | `toward_hour_12h` | in a toward-the-hour system, renames the hour before one as *twelve* on the toward-hour path. A bare "half toward one" still resolves to the next of 00:30 and 12:30, whichever comes first after the anchor (ruling 17). The locales Slovenian, Russian, Polish and Czech set it |
 
 Pick the one that matches how *your* language actually speaks. If none applies, because your language always says the direction word out loud, leave them all off (the default). The plain-language question to ask yourself is: *"In my language, does 'half nine' mean 8:30 or 9:30?"*, and set the flag accordingly.
@@ -283,11 +305,17 @@ In some languages the word before a clock hour also introduces a counted group: 
 | File | Put in it |
 |---|---|
 | `marker_at_counts.voc` | the clock prepositions that also introduce a counted group ("at", "a", "om") |
-| `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender |
-| `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). The first number must be the lower one. It does not need the two files above |
+| `marker_counted_noun.voc` | nouns that count people or things a clock never takes ("people", "vecinas", "mensen"), singular and plural, each gender. |
+| `marker_year_counted_noun.voc` | (optional) more nouns that stop a year and no clock: `1000 residents` is a count, and `tomorrow at 9 visitors arrive` stays 09:00. A noun that often follows an hour belongs here, not in `marker_counted_noun.voc`. In a locale with `marker_clock_minutes_first.voc`, a number between that word and a noun of either list is no part of the clock: "às dez para três clientes" is 10:00 |
+| `marker_counted_genitive.voc` | (optional) nouns for the same rule in a form that only a number asks for, such as the Russian genitive plural `жителей`. Before one of them a round hundred is a count also behind a preposition that opens a year: `с 2000 рублей`. Leave out a form that is a subject too, such as `человек` |
+| `marker_year_lead.voc` | (optional) words that open a year and are in no list for "in", "since", "from", "until", "by", "before", "after" or "during". They keep the year before a counted noun: Macedonian `во 2000 луѓе`, Catalan `el 2000 persones`, English `prior to 1900 people used horses` |
+| `marker_counted_dose.voc` | (only where the clock reader takes a number behind the hour as its minutes) nouns that count a dose of a medicine, plural, each case. German `um 10 Uhr zwei Tabletten` is 10:00 and not 10:02. A bare hour before one of them stays a clock: `um 8 Tabletten nehmen` |
+| `marker_counted_one.voc` | (with `marker_counted_dose.voc`) counted nouns in a form that is only singular. Behind an hour only a one counts them: `um 8 Uhr 1 Tablette` is 08:00, and `um 8 Uhr 5 Spritze geben` is 08:05. Leave out a word with one form for both numbers, such as `Tropfen` |
+| `marker_day_range_from.voc` | the words of `marker_from.voc` that open a range of days of the month and never one of hours (fr "du", it "dal", de "vom"). Behind a part of the day, a bare number after such a word is a day, so "la nuit du 24 à 23h" is no range from 24:00 |
+| `marker_day_range_to.voc` | a range word that joins days of the month and never hours, so two bare numbers around it have no clock (fr "au" in "du 10 au 12", it "al" in "dal 10 al 12"). The first number must be the lower one. Behind a part of the day the start of a range is also no clock when such a word stands directly before its second number (pt "na noite de 24 para 25 às 23h"). It does not need the two files above |
 | `marker_participle_aux.voc` | forms of the auxiliary that a word with a season reading follows as a past participle (fr "avoir" before "été") |
 
-A bare hour behind one of those prepositions and directly before one of those nouns is read as a count. Any other word after the hour, a verb included, leaves the clock as it is ("a las 8 llegamos" is 08:00). Cite a dictionary entry that shows the class of each noun in the file header, and keep the fetched page with your audit.
+A bare hour behind one of those prepositions and directly before one of those nouns is read as a count. Any other word after the hour, a verb included, leaves the clock as it is ("a las 8 llegamos" is 08:00). The nouns also stop a year: `1000 people` is a count and no year, with or without `marker_at_counts.voc`. Cite a dictionary entry that shows the class of each noun in the file header, and keep the fetched page with your audit.
 
 ### When a month name is also a common word ("می")
 
@@ -298,6 +326,27 @@ the word is the month only after the month noun ("ماه می"), at the end of t
 text or clause ("تا می"), or before "next", "last", "year", "until" or "and"
 ("می آینده", "می سال آینده", "از می تا ژوئن"). Leave the file out if your
 language has no such clash.
+
+Some words need a stricter rule. Czech "pro" is the short form of December and
+also "for", so "next week" and a number can follow it with no month in the text
+("pro příští týden", "pro 4 osoby"). Put such a word in
+`marker_month_after_day.voc`. It is then the month only right after the ordinal
+of the day ("5. pro 2026", "pátého pro"), or after a plain day number in
+"24-pro", "24/pro" and "24 pro 2024".
+
+When the other word also stands behind a preposition's place, as Romanian "mai"
+(May, and "more" in "nu mai avem nimic", we have nothing more), use these files:
+
+| File | Put in it |
+|---|---|
+| `marker_homograph_month.voc` | the month names that alone take the other sense. The word is the month beside a preposition, an article, a number or a year, next to another month, or behind "next", "last" or the word for "month" |
+| `marker_homograph_month_short.voc` | the short month forms that are a frequent word: Romanian `noi` (Nov, and "we"). The word is the month only in a date ("15 noi"), in a list of months ("oct - noi") or as the whole input. `la noi` is "at our place" |
+| `marker_homograph_month_day_ending.voc` | the endings of an ordinal behind a hyphen that make a day number of the digits: Bulgarian `ти` in `24-ти май` |
+| `marker_homograph_month_rank.voc` | the articles in front of an ordinal, and the ordinals without one, that make it the other word in front of a further word: Romanian `al` in `al 2-lea mai mare` (the second largest) |
+| `marker_homograph_month_count.voc` | words in front of a number that do the same: Romanian `cele` in `cele 3 mai mari orașe` (the three largest cities) |
+| `marker_month_or.voc` | the word for "or" between two months or two counts: Romanian `sau` in `aprilie sau mai`, Italian `o` in `1500 o 2000 persone`. be, pl, ru and sl have no such file: there an ordinal before a word of a `.voc` file becomes a number, and a title such as `первый или второй том` loses its word |
+| `marker_homograph_month_cue.voc` | words that make it the month when they stand right before it, and are in no other file: Danish `senest` in `senest maj` (May at the latest). With a capital the word stays a name: "det handler omkring Maj" |
+| `marker_homograph_month_no_cue.voc` | words that make it the other word when they stand right before it: Romanian `cel` in `cel mai bun` (the best) |
 
 ### Counting quarters toward the hour ("dos quarts de deu")
 
@@ -379,14 +428,19 @@ Some recurrences are said as a single adverb rather than "every + unit":
 | `marker_freq_joined.voc` | the frequency words that count periods when a number is written onto them: German `täglich` in `14-täglich` and `dreitäglich`, Dutch `maandelijks` in `driemaandelijks`. Without a row, `14-` before a frequency word gives no rule. Leave out an ending that names a length: German `-tägig` |
 | `marker_freq_prefix.voc` | a word that changes the rhythm when a hyphen joins it to a frequency word: English `semi` in `semi-weekly`. The joined word gives no rule, unless another file lists it, as `marker_freq_biweekly.voc` lists `bi-weekly` |
 | `marker_freq_workdays.voc` | a word or phrase that alone names every working day: Russian `по будням`, Ukrainian `щобудня`. An entry can have more than one word. Leave out a phrase that also names one certain day |
+| `marker_recur_part_of_day.voc` | an adverb that names a part of every day: English `mornings`. With a clock it is a daily rule (`mornings at 8`), and behind a weekday it is a weekly one. Leave out a word that also names one certain day: German `abends` |
+| `marker_oclock_sure.voc` | the words of `marker_oclock.voc` that also count hours, but name a clock behind a range: Dutch `uur` in `elke avond van 7 tot 9 uur`. Leave out a word that more often gives a length there: Spanish `horas` in `de 7 a 9 horas` |
 | `marker_freq_weekends.voc` | the same for every weekend: Russian `по выходным`. `в выходные` stays out, because it also names one weekend |
 | `marker_no_weekend_noun.voc` | a noun that turns such a weekend phrase into another one: Russian `данным` in `по выходным данным` (from the output data) |
 | `freq_weekday_<n>.voc` | one word that alone names every such weekday: Ukrainian `щовівторка`, German `dienstags`. `<n>` is 0 for Monday |
 | `marker_freq_interval.voc` | an interval that no reader takes: Finnish `välein` in `kahden viikon välein` (every two weeks). A weekday in the same text then names no weekly rule |
 | `marker_freq_count.voc` | a count per month or year: `twice a month`, German `im Monat` in `einmal im Monat`. A weekday after it in the same clause names no weekly rule, and a weekday directly before it does not either |
 | `marker_genitive_article.voc` | the article that turns such a word into the genitive of one day: German `des` in `im Laufe des Montags` |
+| `marker_of_bare.voc` | the word of `marker_of.voc` that has no article in it, where `marker_article.voc` lists it too: Italian `di` in `due giorni prima di partire` |
+| `marker_of_the_plural.voc` | "of the" before a plural noun, where the language writes it as one word: Portuguese `dos` and `das`, Italian `dei`. After a number it counts something and names no day, so `Em 2005, um dos alunos saiu` keeps the year. A language that writes two words (`of the`, `de los`) needs no such file: `marker_of.voc` and `marker_article.voc` give it. |
+| `marker_needs_of.voc` | the words of `marker_before.voc` and `marker_after.voc` that need a word of `marker_of.voc` in front of their noun: Spanish `antes` in `dos días antes de la boda` |
 | `marker_freq_except.voc` | "except" before such a word: Hungarian `kivéve`, Finnish `paitsi`. German uses `marker_exclusion.voc`. The word then names no rule |
-| `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily |
+| `marker_freq_closed.voc` | "not" or "closed" after the working days or the weekend: German `geschlossen` in `täglich, an Wochenenden geschlossen`. The daily rule then stays daily. Directly in front of "every day but Friday" it keeps the Friday: "closed every day but Friday" |
 
 ### The recurrence-specific markers
 
@@ -485,7 +539,7 @@ Turning "three" into `3` is a separate, specialised job. Two kinds of number fol
 
 Most languages read their numbers through [numtag](https://github.com/TigreGotico/numtag). numtag keeps one lexicon file per language, with the source of every rule inside the file. A language reads through numtag when it has an entry in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. A numtag lexicon alone is not enough.
 
-The other languages (for example `be`, `mk`, `sr`, `cy`, `ga` and `is`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
+The other languages (for example `sr`, `cy`, `ga` and `is`) read spelled numbers with a `numfold_*.py` module of chronologia's own, which owns its number words as closed tables.
 
 **To read your language through numtag:** first make sure numtag ships a lexicon for it. Adding one is described in numtag's [adding-a-language guide](https://github.com/TigreGotico/numtag/blob/dev/docs/adding-a-language.md). Then add the language to `NUMTAG_LANGS` and add a `number_fold` object to its `lang.json` (compare `locale/ms/lang.json`).
 
