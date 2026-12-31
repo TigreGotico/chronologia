@@ -363,11 +363,11 @@ print(extract_timespan("tuesday the 13th", "en", now).span.start_datetime)   # 2
 
 That date can be more than a year away. A person who says "tuesday the 13th" in March 2026 has possibly mixed up the weekday. The library does not guess which of the two words is wrong.
 
-Looking back, the reading is the last date that is both. "Since friday the 13th" said in May 2026 starts on 13 March, because 13 April is a Monday. "Last tuesday the 13th" said in March 2026 is 13 January.
+Looking back, the reading is the last date that is both. "Since friday the 13th" said in May 2026 starts on 13 March, because 13 April is a Monday. "Last tuesday the 13th" said in March 2026 is 13 January. This date can be more than a year back too: "since tuesday the 31st" said in March 2026 starts on 31 December 2024.
 
 The number needs a sign of a day: an ordinal mark ("13th", German "13.", Dutch "13e") or the word for one (Spanish "viernes día 13", Russian "пятница 13 числа"). In Spanish, Portuguese and Catalan a full stop at the end of the text is such a sign too: "el lunes 7." reads the day, and "el lunes 7" does not.
 
-The number is the day when nothing, punctuation, a clock or one more day stands behind it: "friday the 13th at 6", "friday the 13th and monday the 16th". In all other text the weekday reads alone and the number stays in the remainder: "friday the 2nd team plays", "monday 1st and 2nd period". A bare number ("friday 13") and a word ("friday the thirteenth") are no such sign. A month behind the number makes a date of its own, as in "friday the 13th, november".
+The number is the day when nothing, punctuation, a clock or one more day stands behind it: "friday the 13th at 6", "friday the 13th and monday the 16th". A second ordinal must be a day by the same rule: "friday the 13th, 14th and 15th" is a list of days, and "monday 1st, 2nd and 3rd period" is not. In all other text the weekday reads alone and the number stays in the remainder: "friday the 2nd team plays", "monday 1st and 2nd period". A bare number ("friday 13") and a word ("friday the thirteenth") are no such sign. A month behind the number makes a date of its own, as in "friday the 13th, november".
 
 ## Ordinal counting from the anchor
 
