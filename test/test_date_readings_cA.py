@@ -343,8 +343,6 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     ("es", "la renta vence el día 8 y la luz el día 10",
      (datetime(2026, 12, 8), datetime(2026, 12, 9),
       "la renta vence y la luz el día 10")),
-    ("gl", "desde as 14:00 ata o día 14 ás 16:00",
-     (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
     ("en", "from 14:00 until the 14th at 16:00",
      (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
     ("en", "from 9 to 5 on the 14th",
@@ -373,6 +371,11 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     reason="https://github.com/TigreGotico/chronologia/issues/1962")
 def test_a_day_and_two_hours(lang, text, want):
     assert _read(text, lang) == want
+
+
+def test_a_range_from_an_hour_to_a_labelled_day():
+    assert _read("desde as 14:00 ata o día 14 ás 16:00", "gl") == (
+        datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")
 
 
 def test_the_day_of_the_start_and_the_day_of_the_end():
