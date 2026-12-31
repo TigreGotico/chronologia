@@ -123,13 +123,16 @@ def test_a_list_of_numbered_days(lang, text, starts, hour):
     # a score, a time of day and a dose
     ("fr", "le 8 à 9"), ("fr", "le 5 à 7"), ("es", "el 3 a 2"),
     ("it", "il 3 a 2"),
+    # "the second one"
+    ("it", "il quinto alle 9"), ("fr", "le 5e à 9h"),
     # a count behind the hour
     ("es", "le di el 5 a las 3 chicas"), ("es", "sube el 5 a las 12 plantas"),
     ("gl", "dálle o 5 ás 3 rapazas"), ("ca", "dona el 5 a les 3 noies"),
 ])
 def test_a_number_that_is_no_day(lang, text, hour):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
-    assert _start(got) is None or got.span.start.day in (1, 2)
+    # the next 9:00, 3:00 or 14:00 is today or tomorrow
+    assert got is None or got.span.start.day in (1, 2)
 
 
 @pytest.mark.parametrize("lang,text,rule", [
@@ -151,3 +154,65 @@ def test_a_range_of_numbered_days(lang, text, start, end):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
     assert got.span.start == _at(2026, 6, *start, 0)
     assert got.span.end == _at(2026, 6, *end, 1)
+
+
+@pytest.mark.parametrize("lang,text,start,end", [
+    ("es", "desde el 24 a las 9 hasta las 18", (24, 9), (24, 18)),
+    ("es", "hasta el 24 a las 22", (1, 9), (24, 22)),
+    ("gl", "ata o 24 ás 22", (1, 9), (24, 22)),
+    ("ro", "până pe data de 24 la ora 22", (1, 9), (24, 22)),
+])
+def test_a_range_with_one_numbered_day(lang, text, start, end):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
+    assert got.span.start == _at(2026, 6, *start, 0)
+    assert got.span.end == _at(2026, 6, *end, 1)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "le 24 à 7h30 du mois prochain"),
+    ("es", "el 24 a las 7:30 del mes que viene"),
+    ("es", "el 24 desde las 10 hasta las 12"), ("fr", "tous les jours sauf le 24 à 9h"),
+    ("fr", "pas le 24 à 9h"),
+])
+def test_a_clock_that_is_not_on_that_day_of_this_month(lang, text):
+    got = extract_timespans(text, lang, datetime(2026, 6, 1, 9))
+    assert all(s.span.start.day != 24 for s in got)
+
+
+@pytest.mark.parametrize("lang,text,day,clock", [
+    ("fr", "le 5 à 23h vendredi", 5, (23, 0)),
+    ("fr", "le 2 à 23h demain", 2, (23, 0)),
+    ("es", "mañana el 2 a las 23", 2, (23, 0)),
+    ("fr", "demain, le 2 à 23h", 2, (23, 0)),
+])
+def test_a_day_word_that_agrees_with_the_number(lang, text, day, clock):
+    """5 June 2026 is a Friday."""
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
+    assert _start(got) == _at(2026, 6, day, *clock)
+
+
+@_wrong(2562)
+@pytest.mark.parametrize("lang,text", [
+    ("es", "tomo el 22 a las 21"), ("es", "pon el 5 a las 20"),
+    ("fr", "je prends le 12 à 20h"), ("fr", "mets le 2 à 20h"),
+])
+def test_a_bus_line_or_a_channel_is_no_day(lang, text):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
+    assert got is None or got.span.start.day == 1
+
+
+@_wrong(2553)
+@pytest.mark.parametrize("lang,text,clock", [
+    ("ro", "pe 24 la ora 23", (23, 0)), ("fr", "le lundi 22 à 23h", (23, 0)),
+    ("fr", "lundi, le 22 à 23h", (23, 0)),
+    ("it", "alle 23 il 24", (23, 0)), ("ca", "a les 23 el 24", (23, 0)),
+    ("ca", "el 24 a dos quarts de vuit", (7, 30)),
+    ("es", "el 24 a eso de las 10", (10, 0)),
+    ("fr", "le 24 de 10h à 12h", (10, 0)),
+    ("fr", "du 24 à 8h au 26 à 10h", (8, 0)),
+    ("es", "el 24 de 10 a 12", (10, 0)),
+])
+def test_a_numbered_day_that_is_not_read(lang, text, clock):
+    day = 22 if "22" in text else 24
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
+    assert _start(got) == _at(2026, 6, day, *clock)

@@ -446,6 +446,8 @@ The parent is the calendar container that the phrase names. It is the current we
 
 In Spanish and Galician, "el día 14" and "no día 14" name the next 14th. The reader takes the phrase at the end of its clause, or before a phrase that the locale lists in `clause_day_follower.voc` or, with a number after it, in `clause_day_lead.voc`. A colon before the number, a symbol after it, or a word of `clause_day_blocker.voc` before the phrase refuses it. So "el día 3 cafés", "el día 5 %" and "todo el día 3" are no dates. A clock before the phrase takes the day: "a las 5 el día 14" is 05:00 on the 14th, and "de 14:00 a 16:00 el día 14" has [both ends on the 14th](extraction-ranges.md).
 
+In French, Spanish, Italian, Catalan, Galician and Romanian the number may stand with no word for "day" when a clock is beside it: "le 24 à 23h", "el 24 a las 23", "il 24 alle 23", "o 24 ás 23", "pe data de 24 la ora 23". The words before the number are in `marker_day_article.voc`. The day is the next one with that number, and a month that has no such day is skipped. With no clock the phrase is no date ("le 24"), and a bare number is no clock ("le 8 à 9"). A bare hour counts only at the end of its clause or before a word of `clause_clock_follow.voc`, so "le di el 5 a las 3 chicas" is no date. A month behind the clock takes the day from it: "le 24 à 9h du mois prochain" is not the 24th of this month.
+
 A cardinal, a month abbreviation and a year make a date: "3 mar 2019" is 3 March 2019, not a Tuesday of 2019. An article before the unit "day" is not an ordinal, so "un día de marzo" names no day. Beside a day word, the phrases of `clause_first_try.voc` ("hoy a la primera") mean "at the first try" and are no clock.
 
 ---

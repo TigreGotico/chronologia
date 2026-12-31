@@ -960,11 +960,10 @@ class ConstructionMatcher:
             first, last = clock.span
             # "a las 12 plantas": a locale that lists no word that may follow
             # an hour needs the hour word ("23h")
-            if (not clock.doubt
-                    and (last == start and not tokens[start].sentence_break_before
-                         or first in (end, end + 1)
-                         and not tokens[end].sentence_break_before
-                         and tokens[end].text not in self._range_words)
+            if ((last == start and not tokens[start].sentence_break_before
+                 or first in (end, end + 1)
+                 and not tokens[end].sentence_break_before
+                 and tokens[end].text not in self._range_words)
                     # "le 24 à 9h du mois prochain" is not in this month
                     and not any(t.text in self.spec.months
                                 or self.spec.units.get(t.text) == "month"
