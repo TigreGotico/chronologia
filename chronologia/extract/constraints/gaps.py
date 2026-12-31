@@ -61,20 +61,15 @@ def says_only_time(event: Event, tokens, words: Words) -> bool:
     return all(at in said or tokens[at].text in words.glue for at in range(start, end))
 
 
-def is_told(gap, words: Words, topics: bool) -> bool:
-    """Whether the words in front of an event say that it is the time of a thing:
-    "that the meeting is" and, with ``topics``, "about the exam", but not "how about"
-    right in front of it."""
-    if not words.subordinators.isdisjoint(token.text for token in gap):
-        return True
-    thing = False
-    for token in reversed(gap):
-        if topics and thing and token.text in words.topics:
-            return True
-        if token.break_before:
-            return False
-        thing = thing or token.text not in words.glue
-    return False
+def names_topic(start: int, end: int, tokens, words: Words) -> bool:
+    """Whether the words between two positions open the topic of a reminder: "remind me
+    tonight about the exam".  The reminder word can close the sentence: de "kannst du mich
+    morgen an die Prüfung erinnern"."""
+    first = next((at for at in range(start, 0, -1) if tokens[at].sentence_break_before), 0)
+    last = next((at for at in range(start + 1, len(tokens))
+                 if tokens[at].sentence_break_before), len(tokens))
+    return (any(token.text in words.topics for token in tokens[start:end])
+            and any(token.text in words.reminders for token in tokens[first:last]))
 
 
 def names_past(fact: Fact, words: Words) -> bool:

@@ -5,8 +5,8 @@ from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has, is_frame,
-                                                  is_told, labels, names_past,
-                                                  names_period, says_only_time,
+                                                  labels, names_past, names_period,
+                                                  names_topic, says_only_time,
                                                   sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
@@ -96,9 +96,12 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
         return first
     for before, event in zip(events, events[1:]):
         own = [fact for fact in event if fact not in before]
-        gap = tokens[before[-1].match.span[1]:own[0].match.span[0]]
-        names_day = has(first, Kind.DAY) and not names_period(first)
-        if has(event, Kind.CLOCK) and not is_told(gap, words, names_day) and (
+        start, end = before[-1].match.span[1], own[0].match.span[0]
+        of_a_thing = (
+            any(token.text in words.subordinators for token in tokens[start:end])
+            or has(first, Kind.DAY) and not names_period(first)
+            and names_topic(start, end, tokens, words))
+        if has(event, Kind.CLOCK) and not of_a_thing and (
                 not has(first, Kind.DAY) or has(own, Kind.DAY)
                 or has(event, Kind.DAY) and is_frame(first, tokens, words)):
             return event
@@ -204,16 +207,20 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         or not breaks and has(phrase, Kind.CLOCK)
     # de "Freitag Nacht, morgens um 2": the clock can bring a part of the day of its own
     new_kinds = {fact.kind for fact in event} & {fact.kind for fact in phrase} <= {Kind.PART}
-    about_a_thing = not words.topics.isdisjoint(gap) and (
-        has(phrase, Kind.DAY) or not has(phrase, Kind.CLOCK))
+    # pt "lembra-me às 9 de ligar à mãe esta noite" is one time, "remind me at 9 about the
+    # party tonight" is not
+    topic = names_topic(end, start, tokens, words)
+    about_a_thing = topic and not (not words.deeds.isdisjoint(gap)
+                                   if has(event, Kind.CLOCK) else phrase[0].kind is phrase[-1].kind is Kind.CLOCK)
+    in_named_time = _in_named_time(event, phrase, topic)
     if one_clause and closes and new_kinds and not about_a_thing \
-            and _in_named_time(event, phrase) \
+            and in_named_time \
             and lead not in words.operators and not names_period(event + phrase):
         return FILLS_KIND, True
     # "we have guests tomorrow, wake me at 7"
     return UNDECIDED, (
         breaks == [end] and closes and new_kinds and has(phrase, Kind.CLOCK)
-        and _in_named_time(event, phrase)
+        and in_named_time
         and not names_period(event))
 
 
@@ -231,13 +238,16 @@ def _shares_time(event: Sequence[Fact]) -> bool:
     return not misfit_weekdays(event, start) and next(solve(event, start), None) is not None
 
 
-def _in_named_time(event: Event, phrase: Event) -> bool:
+def _in_named_time(event: Event, phrase: Event, topic: bool) -> bool:
     """Whether the part of the day of ``event`` can mean a clock behind other words:
-    "tomorrow night we leave at 2", but not "remind me tomorrow evening about the flight
-    at 5 am"."""
+    "tomorrow night we leave at 2", but not "tomorrow evening, the flight is at 5 am".
+    Behind a ``topic`` word a night holds no hour of the next day: "remind me tomorrow
+    night about the flight at 2"."""
     parts = [fact.part for fact in event if fact.kind is Kind.PART]
     for clock in (fact for fact in phrase if fact.kind is Kind.CLOCK):
         named = [part.hours.get(clock.times[0].hour) for part in parts]
+        if topic and any(hour and hour[1] for hour in named):
+            return False
         if all(at.hour < SMALL_HOURS_END for at in clock.times) and any(
                 hour and hour[0] != clock.times[0].hour for hour in named):
             return False

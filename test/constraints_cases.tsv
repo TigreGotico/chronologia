@@ -434,7 +434,7 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 2414	fr	réserve une table à 8 heures pour deux personnes ce soir	2026-06-01T09:00	2026-06-01T20:00/2026-06-01T20:01	#2414 Expected	1		agree	wrong
 2414	nl	reserveer een tafel om 8 uur voor twee vanavond	2026-06-01T09:00	2026-06-01T20:00/2026-06-01T20:01	#2414 Expected	1		agree	wrong
 2414	nb	vi ses klokka 8 på kinoen i kveld	2026-06-01T09:00	2026-06-01T20:00/2026-06-01T20:01	#2414 Expected	0		agree	wrong
-2414	de	erinnere mich um 11 an die wäsche heute abend	2026-06-01T09:00	2026-06-01T23:00/2026-06-01T23:01	#2414 Expected	0		agree	wrong
+2414	de	erinnere mich um 11 an die wäsche heute abend	2026-06-01T09:00	2026-06-01T23:00/2026-06-01T23:01	#2414 Expected; same form as the en row of the issue	0		open	
 2414	en	book a taxi at 10 to the airport tonight	2026-06-01T09:00	2026-06-01T22:00/2026-06-01T22:01	#2414 Expected	0		agree	wrong
 2414	en	the flight at 6 to london tonight	2026-06-01T09:00	2026-06-01T18:00/2026-06-01T18:01	#2414 Expected	0		agree	wrong
 2414	en	pick me up at 4 from school this afternoon	2026-06-01T09:00	2026-06-01T16:00/2026-06-01T16:01	#2414 Expected	0		agree	wrong

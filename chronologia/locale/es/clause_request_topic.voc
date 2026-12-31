@@ -1,7 +1,6 @@
 # Behind a request to remind, the time after this word belongs to a thing and
-# not to the reminder.  "de": "about
-# (concerning; with regard to)"; "del" is "de el"; "sobre": "about"
-# (https://en.wiktionary.org/wiki/de, /del, /sobre).
-de
+# not to the reminder.  "del" is "de el",
+# "about the"; "sobre": "about"
+# (https://en.wiktionary.org/wiki/del, /sobre).
 del
 sobre

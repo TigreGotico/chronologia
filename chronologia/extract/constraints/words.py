@@ -28,7 +28,9 @@ class Words(NamedTuple):
     clause: FrozenSet[str]      # but, that, because
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
-    topics: FrozenSet[str]      # about: the day behind it belongs to a thing
+    reminders: FrozenSet[str]   # remind, reminder
+    topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
+    deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
     of: FrozenSet[str]          # of, but no word that is also "in"
     source: FrozenSet[str]      # of, from, ru "за": a past day behind it can belong to a thing
@@ -47,7 +49,9 @@ def words_of(spec: LangSpec) -> Words:
         clause=spec.contrast_words | spec.subordinators,
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
-        topics=spec.request_topics,
+        reminders=spec.reminders,
+        topics=spec.request_topics | spec.request_deeds,
+        deeds=spec.request_deeds,
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
         of=of("of") - of("on", "in", "at"),

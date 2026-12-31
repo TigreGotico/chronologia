@@ -137,6 +137,28 @@ def test_a_past_period_of_a_thing_is_not_the_time(read, lang, text):
     ("en", "remind me tonight about the meeting tomorrow at 10", "2027-02-10 21:00"),
     ("en", "remind me on thursday morning about the party on saturday at 9 pm",
      "2027-02-11 06:00"),
+    ("de", "erinnere mich morgen Abend an die Prüfung am Freitag um 9 Uhr", "2027-02-11 18:00"),
+    ("de", "kannst du mich morgen Abend an die Prüfung am Freitag um 9 erinnern",
+     "2027-02-11 18:00"),
+    ("pt", "lembra-me amanhã à noite do exame de sexta às 9", "2027-02-11 19:00"),
+    ("ru", "напомни завтра вечером об экзамене в пятницу в 9", "2027-02-11 18:00"),
+    ("cs", "připomeň mi zítra večer, že schůzka je v pátek v 9", "2027-02-11 18:00"),
+    ("en", "remind me tonight about the exam, it is on friday at 9", "2027-02-10 21:00"),
+    # an evening behind which a thing stands holds no hour of the next day
+    ("en", "remind me tomorrow night about the flight at 2 am", "2027-02-11 21:00"),
+    ("pt", "lembra-me amanhã à noite do voo às 5 da manhã", "2027-02-11 19:00"),
+    # but it holds its own hours, and a clock takes the evening behind something to do
+    ("pt", "lembra-me amanhã à noite de ligar à mãe às 8", "2027-02-11 20:00"),
+    ("pt", "lembra-me às 9 de ligar à mãe esta noite", "2027-02-10 21:00"),
+    ("hr", "Podsjeti me u 10 da nazovem mamu navečer", "2027-02-10 22:00"),
+    ("en", "remind me at 10 about the party tonight", "2027-02-10 10:00"),
+    ("sv", "påminn mig i morgon att ringa mamma klockan 8", "2027-02-11 08:00"),
+    # a topic word needs a reminder word in its sentence
+    ("de", "wir treffen uns morgen an der Schule am Abend", "2027-02-11 18:00"),
+    ("en", "tonight we talk about the exam on friday at 9", "2027-02-12 09:00"),
+    ("en", "you remind me of anna. tonight we talk about the exam on friday at 9",
+     "2027-02-12 09:00"),
+    ("en", "tonight we talk about the exam on friday at 9. remind me", "2027-02-12 09:00"),
     # but "in the afternoon" and "this week" name no day, and "how about" no thing
     ("en", "remind me in the afternoon about the meeting on friday at 10", "2027-02-12 10:00"),
     ("en", "remind me this week about the dentist on friday at 9", "2027-02-12 09:00"),
@@ -147,8 +169,6 @@ def test_a_past_period_of_a_thing_is_not_the_time(read, lang, text):
     ("en", "tonight we meet at 8", "2027-02-10 20:00"),
     ("en", "tomorrow night we leave at 2 am", "2027-02-12 02:00"),
     ("en", "remind me tomorrow evening, the flight is at 5 am", "2027-02-11 18:00"),
-    ("en", "tonight i talk about work, dinner with anna is on friday at 8 pm",
-     "2027-02-12 20:00"),
     ("en", "tomorrow night we leave at 2", "2027-02-12 02:00"),
 ])
 def test_the_time_of_a_thing_is_not_the_main_one(read, lang, text, start):

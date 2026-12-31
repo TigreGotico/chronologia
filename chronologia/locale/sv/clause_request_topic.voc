@@ -1,6 +1,4 @@
 # Behind a request to remind, the time after this word belongs to a thing and
-# not to the reminder.  "om": "about"; "att":
-# "that", which also marks the infinitive
-# (https://en.wiktionary.org/wiki/om, /att).
+# not to the reminder.  "om": "about"
+# (https://en.wiktionary.org/wiki/om).
 om
-att
