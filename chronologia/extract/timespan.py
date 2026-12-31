@@ -440,7 +440,7 @@ def _match_conn_at(tokens, i, surfaces):
 
 def _match_bound_at(tokens, i, surfaces, spec):
     """:func:`_match_conn_at`, but the article that ends a connector goes to
-    the day label after it: "ata o día 7" is "ata" and "o día 7".
+    the day after it: "ata o día 7" is "ata" and "o día 7".
 
     Only for a language whose day with no month needs its article
     (``closed_orders``)."""
@@ -448,7 +448,9 @@ def _match_bound_at(tokens, i, surfaces, spec):
     if (k > 1 and i + k < len(tokens)
             and "closed_orders" in spec.construction_flags.get(
                 "month_day_ref", {})
-            and tokens[i + k].text in spec.connectors.get("day_label", ())
+            and (tokens[i + k].text in spec.connectors.get("day_label", ())
+                 or tokens[i + k].is_number and tokens[i + k - 1].text
+                 in spec.connectors.get("day_article", ()))
             and [t.text for t in tokens[i:i + k - 1]] in surfaces):
         return k - 1
     return k
@@ -608,7 +610,8 @@ def _is_start_clock(tokens, left_start, p, to_surf, spec):
     words = spec.connectors
     start = tokens[left_start:p]
     day = next((i for i, t in enumerate(start) if _is_day_word(t, spec)
-                or t.text in spec.named_days), None)
+                or t.text in spec.named_days or t.is_number and i and
+                start[i - 1].text in words.get("day_article", ())), None)
     if tokens[p].text not in words.get("at", ()) or day is None:
         return False
     # "dalle 9 di sabato alle 18 fino a giugno": the start has its hour
@@ -659,7 +662,9 @@ def _is_range_end(tokens, i, hour, spec, weekday):
     if not t.is_number:
         return False
     rest = list(tokens[i + 1:i + 4])
-    if rest and rest[0].text in marks:
+    # "desde el 24 a las 9 hasta el 26 a las 10"
+    if rest and (rest[0].text in marks or rest[0].text in words.get("at", ())
+                 and tokens[i - 1].text in words.get("day_article", ())):
         return True
     if rest and rest[0].char_start == t.char_end:   # "1er juin"
         del rest[0]
