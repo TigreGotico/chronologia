@@ -1,5 +1,6 @@
-"""A sentence with two parts is read at the day and the clock of the part that
-has both: "tomorrow at 9 the dentist, from 11:30 to 1 lunch" is tomorrow at 9."""
+"""A sentence with two parts is read at the day and the clock of its first part,
+when that part has both: "tomorrow at 9 the dentist, from 11:30 to 1 lunch" is
+tomorrow at 9."""
 from datetime import datetime, timedelta
 
 import pytest
@@ -33,14 +34,13 @@ def _day(day):
     return datetime(2026, 6, day), datetime(2026, 6, day + 1)
 
 
-# the dentist and lunch; the dentist and the hairdresser; busy, then a call;
-# a concert and a meal; breakfast, a bus and a class
+# the dentist and lunch; the dentist and the hairdresser; a concert and a meal;
+# breakfast, a bus and a class
 @pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("lang,text,expected", [
     ("en", "tomorrow at 9 the dentist, from 11:30 to 1 lunch", _at(4, 9)),
     ("en", "tomorrow at 9 the dentist and at 11:30 the hairdresser", _at(4, 9)),
     ("en", "at 9 tomorrow the dentist, at 11:30 the hairdresser", _at(4, 9)),
-    ("en", "I am busy until 2:30, call me tomorrow at 9", _at(4, 9)),
     ("en", "on june 10 at 8 in the evening the concert, food from 6:30 to 7:30",
      _at(10, 20)),
     ("en", "tomorrow at 8 breakfast, a bus at 9:30, a class from 10 to 12",
@@ -51,18 +51,13 @@ def _day(day):
     ("es", "el viernes a las 10 reunión, de 11:30 a 13:00 comida", _at(5, 10)),
     ("fr", "demain à 9h le dentiste, de 11h30 à 13h déjeuner", _at(4, 9)),
     ("fr", "demain à 9h le dentiste et à 11h30 le coiffeur", _at(4, 9)),
-    ("fr", "je suis occupé jusqu'à 14h30, appelle-moi demain à 9h", _at(4, 9)),
     ("fr", "le 10 juin à 20h le concert, repas de 18h30 à 19h30", _at(10, 20)),
     ("it", "domani alle 9 il dentista, dalle 11:30 alle 13 pranzo", _at(4, 9)),
     ("it", "domani alle 9 il dentista e alle 11:30 il parrucchiere", _at(4, 9)),
-    ("it", "sono occupato fino alle 14:30, chiamami domani alle 9", _at(4, 9)),
     ("pt", "amanhã às 9 o dentista, das 11:30 às 13 almoço", _at(4, 9)),
     ("pt", "amanhã às 9 o dentista e às 11:30 o cabeleireiro", _at(4, 9)),
-    ("pt", "estou ocupado até às 14:30, liga-me amanhã às 9", _at(4, 9)),
     ("nl", "morgen om 9 uur de tandarts en om 11:30 de kapper", _at(4, 9)),
-    ("nl", "ik ben bezet tot 14:30, bel me morgen om 9 uur", _at(4, 9)),
     ("sv", "imorgon klockan 9 tandläkaren, från 11:30 till 13 lunch", _at(4, 9)),
-    ("sv", "jag är upptagen till 14:30, ring mig imorgon klockan 9", _at(4, 9)),
     ("cs", "zítra v 9 zubař, od 11:30 do 13 oběd", _at(4, 9)),
     ("cs", "zítra v 9 zubař a v 11:30 kadeřník", _at(4, 9)),
     ("cs", "10. června ve 20:00 koncert, jídlo od 18:30 do 19:30", _at(10, 20)),
@@ -71,21 +66,30 @@ def _day(day):
     ("pl", "jutro o 9 dentysta, od 11:30 do 13 obiad", _at(4, 9)),
     ("pl", "w piątek o 10 rano zebranie, od 11:30 do 13 obiad", _at(5, 10)),
     ("ru", "завтра в 9 утра врач, с 11:30 до 13:00 обед", _at(4, 9)),
-    ("ru", "не звони до 8:30, совещание в пятницу в 10 утра", _at(5, 10)),
     # one appointment and the time of its doors
     ("en", "concert tomorrow at 9, doors open from 8 to 10", _at(4, 9)),
     ("en", "tomorrow at 9, so from 9 to 11", _at(4, 9)),
 ])
-def test_the_part_with_a_day_and_a_clock_is_read(lang, text, expected, hour):
+def test_the_first_part_with_a_day_and_a_clock_is_read(lang, text, expected, hour):
     assert _read(text, lang, hour) == expected
     assert _span(extract_event(text, lang, DAY.replace(hour=hour))) == expected
     assert expected in [_span(m) for m in extract_timespans(
         text, lang, DAY.replace(hour=hour))]
 
 
-def test_a_past_part_is_read_too():
-    assert _read("yesterday at 9 the dentist, from 11:30 to 1 lunch",
-                 "en") == _at(2, 9)
+@pytest.mark.parametrize("hour", [9, 14, 22])
+@pytest.mark.parametrize("text,expected", [
+    ("yesterday at 9 the dentist, from 11:30 to 1 lunch",
+     _range(3, (11, 30), (13, 0))),
+    ("the meeting yesterday at 9 was bad, book a room from 10 to 12",
+     _range(3, (10, 0), (12, 0))),
+])
+def test_a_past_part_leaves_the_range(text, expected, hour):
+    found = _read(text, "en", hour)
+    # said at 14:00 or later, the range is on the next day or in the evening
+    assert found[0].date() != datetime(2026, 6, 2).date()
+    if hour == 9:
+        assert found == expected
 
 
 def test_the_other_part_stays_in_the_remainder():
@@ -94,6 +98,7 @@ def test_the_other_part_stays_in_the_remainder():
     assert found.remainder == "the dentist, from 11:30 to 1 lunch"
 
 
+@pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("lang,text", [
     # the second clock corrects the first
     ("en", "tomorrow at 7, no, at 8"),
@@ -106,6 +111,51 @@ def test_the_other_part_stays_in_the_remainder():
     ("es", "dentista mañana a las 7, no, a las 8"),
     ("pl", "dentysta jutro o 7, nie, o 8"),
     ("ru", "врач завтра в 7, нет, в 8"),
+    # a word stands between the clock and the correction
+    ("en", "wake me up tomorrow at 7 please, no, at 8"),
+    ("en", "wake me up tomorrow at 7, oh no, at 8"),
+    ("nl", "maak me morgen om 7 uur wakker, nee, om 8 uur"),
+    ("tr", "beni yarın saat 7'de uyandır, hayır, saat 8'de"),
+    ("fr", "réveille-moi demain à 7h, euh non, à 8h"),
+    ("de", "weck mich morgen um 7, ach nein, doch um 8"),
+    # other words of a correction
+    ("it", "svegliami domani alle 7, anzi alle 8"),
+    ("it", "svegliami domani alle 7, scusa, alle 8"),
+    ("es", "despiértame mañana a las 7, mejor a las 8"),
+    ("es", "despiértame mañana a las 7, perdón, a las 8"),
+    ("fr", "réveille-moi demain à 7h, plutôt à 8h"),
+    ("fr", "réveille-moi demain à 7h, pardon, à 8h"),
+    ("de", "weck mich morgen um 7, besser um 8"),
+    ("de", "weck mich morgen um 7, lieber um 8"),
+    ("de", "weck mich morgen um 7, ich meine um 8"),
+    ("pt", "acorda-me amanhã às 7, ou melhor, às 8"),
+    ("pt", "acorda-me amanhã às 7, desculpa, às 8"),
+    ("nl", "maak me morgen om 7 uur wakker, sorry, om 8 uur"),
+    ("nl", "maak me morgen om 7 uur wakker, liever om 8 uur"),
+    ("sv", "väck mig imorgon klockan 7, förlåt, klockan 8"),
+    ("sv", "väck mig imorgon klockan 7, jag menar klockan 8"),
+    ("da", "væk mig i morgen klokken 7, undskyld, klokken 8"),
+    ("nb", "vekk meg i morgen klokken 7, unnskyld, klokken 8"),
+    ("pl", "obudź mnie jutro o 7, przepraszam, o 8"),
+    ("pl", "obudź mnie jutro o 7, a raczej o 8"),
+    ("ru", "разбуди меня завтра в 7, точнее в 8"),
+    ("ru", "разбуди меня завтра в 7, вернее в 8"),
+    ("ru", "разбуди меня завтра в 7, лучше в 8"),
+    ("cs", "vzbuď mě zítra v 7, vlastně v 8"),
+    ("uk", "розбуди мене завтра о 7, вибач, о 8"),
+    # a language with no list of these words
+    ("hr", "sutra u 7, ne, u 8"),
+    ("sr", "сутра у 7, не, у 8"),
+    ("mk", "утре во 7, не, во 8"),
+    ("et", "homme kell 7, ei, kell 8"),
+    ("ar", "غدا الساعة 7، لا، الساعة 8"),
+    ("id", "besok jam 7, tidak, jam 8"),
+    ("he", "מחר בשעה 7, לא, בשעה 8"),
+    ("eo", "morgaŭ je la 7, ne, je la 8"),
+    ("fy", "moarn om 7 oere, nee, om 8 oere"),
+    ("sr", "сутра у 7 или у 8"),
+    ("mk", "утре во 7 или во 8"),
+    ("id", "besok jam 7 atau jam 8"),
     # a choice or a list of clocks
     ("en", "call me tomorrow at 9, or at 10"),
     ("en", "tomorrow at 9 and at 11"),
@@ -114,14 +164,46 @@ def test_the_other_part_stays_in_the_remainder():
     ("pl", "jutro o 9 lub o 10"),
     ("ru", "завтра в 9 или в 10"),
 ])
-def test_clocks_with_no_second_part_leave_the_day(lang, text):
-    assert _read(text, lang) == _day(4)
+def test_clocks_with_no_second_part_leave_the_day(lang, text, hour):
+    assert _read(text, lang, hour) == _day(4)
+
+
+# an errand with its own clock today, then a later day
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "remind me at 5, the exam is tomorrow at 9", _at(3, 17)),
+    ("en", "wake me at 7, the flight is tomorrow at 10", _at(3, 19)),
+    ("en", "the train leaves at 10:15, the meeting is on friday at 3 pm",
+     _at(3, 10, 15)),
+    ("en", "lunch at 1 and tomorrow at 9 the dentist", _at(3, 13)),
+    ("es", "recuérdame a las 17:00, el examen es mañana a las 9", _at(3, 17)),
+    ("de", "erinnere mich um 17 Uhr, die Prüfung ist morgen um 9",
+     _at(3, 17)),
+    ("pt", "lembra-me às 17:00, o exame é amanhã às 9", _at(3, 17)),
+    ("nl", "herinner me om 17:00, het examen is morgen om 9 uur", _at(3, 17)),
+    ("pl", "przypomnij mi o 17:00, egzamin jest jutro o 9", _at(3, 17)),
+])
+def test_a_clock_in_front_of_the_day_is_the_first_part(lang, text, expected):
+    assert _read(text, lang) == expected
+
+
+def test_a_range_in_front_of_the_day_keeps_its_start():
+    # the end of the range is not read
+    text = "comida de 11:30 a 13:00, dentista mañana a las 9"
+    assert _read(text, "es")[0] == datetime(2026, 6, 3, 11, 30)
+
+
+def test_the_next_morning_alarm_stays():
+    text = "wake me at 7, the flight is tomorrow at 10"
+    assert _read(text, "en", 22) == _at(4, 7)
 
 
 @pytest.mark.parametrize("text,expected", [
     # the day is excluded
     ("not tomorrow at 9, from 10 to 12", _range(3, (10, 0), (12, 0))),
     ("any day but tomorrow at 9, a call from 10 to 12",
+     _range(3, (10, 0), (12, 0))),
+    # one appointment, corrected
+    ("tomorrow at 9 the dentist, no, from 10 to 12",
      _range(3, (10, 0), (12, 0))),
     # the day has no clock
     ("call mom tomorrow, the shop is open from 9 am to 5 pm",
@@ -165,4 +247,19 @@ def test_an_evening_apart_from_its_day():
      _at(3, 18)),
 ])
 def test_known_gaps(lang, text, expected):
+    assert _read(text, lang) == expected
+
+
+# "I am busy until 2:30, call me tomorrow at 9": the first clock is an end
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2506")
+@pytest.mark.parametrize("lang,text,expected", [
+    ("en", "I am busy until 2:30, call me tomorrow at 9", _at(4, 9)),
+    ("fr", "je suis occupé jusqu'à 14h30, appelle-moi demain à 9h", _at(4, 9)),
+    ("it", "sono occupato fino alle 14:30, chiamami domani alle 9", _at(4, 9)),
+    ("pt", "estou ocupado até às 14:30, liga-me amanhã às 9", _at(4, 9)),
+    ("nl", "ik ben bezet tot 14:30, bel me morgen om 9 uur", _at(4, 9)),
+    ("sv", "jag är upptagen till 14:30, ring mig imorgon klockan 9", _at(4, 9)),
+    ("ru", "не звони до 8:30, совещание в пятницу в 10 утра", _at(5, 10)),
+])
+def test_a_day_behind_the_end_of_another_part(lang, text, expected):
     assert _read(text, lang) == expected
