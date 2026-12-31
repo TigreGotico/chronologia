@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.18a1](https://github.com/TigreGotico/chronologia/tree/0.94.18a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.17a1...0.94.18a1)
+
+**Merged pull requests:**
+
+- fix: "tous les 24 du mois" is the 24th of each month, not every 24 months [\#2573](https://github.com/TigreGotico/chronologia/pull/2573) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.17a1](https://github.com/TigreGotico/chronologia/tree/0.94.17a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.16a1...0.94.17a1)
@@ -786,10 +794,6 @@
 ## [0.84.7a1](https://github.com/TigreGotico/chronologia/tree/0.84.7a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.6a1...0.84.7a1)
-
-**Merged pull requests:**
-
-- fix: read the week, not today, in "at 10 next week" [\#2199](https://github.com/TigreGotico/chronologia/pull/2199) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.6a1](https://github.com/TigreGotico/chronologia/tree/0.84.6a1) (2026-12-26)
 
