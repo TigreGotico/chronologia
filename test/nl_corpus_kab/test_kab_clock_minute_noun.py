@@ -435,6 +435,9 @@ def test_a_length_before_a_part_of_the_day(text, minutes, noun):
     ("Ad nruḥ ar taddart letnayen setta d ɛecra n {}",
      [((28, 6, 10), (28, 6, 10))]),
     ("letnayen 5 d 10 n {} ar 6", [((28, 5, 10), (28, 5, 10))]),
+    # a part of the day before the clock, and one behind it
+    ("azekka tameddit 5 d 10 n {} tameddit-a",
+     [((24, 17, 10), (24, 17, 10)), ((23, 18, 0), (23, 20, 59))]),
     ("seg letnayen ar lexmis 5 d 10 n {}", [((28, 0, 0), (31, 5, 10))]),
     # fifteen minutes from 5:10 to 6: the first "d" is outside the range
     ("letnayen semmus d mraw n {} seg 5 d 10 n {} ar 6",
@@ -473,6 +476,11 @@ def test_the_range_of_one_text_leaves_the_next_text_alone():
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=5;BYMINUTE=10"),
     ("yal tameddit lxemsa d ɛecra n {} ar ssetta d ɛecrin n {}",
      "FREQ=DAILY;BYHOUR=17;BYMINUTE=10"),
+    # a range with a dash has its sign in the words behind it
+    ("yal ass 7 d 20 n {} - 7 d 40 n {} armi yennayer",
+     "FREQ=DAILY;UNTIL=20270101T000000;BYHOUR=7;BYMINUTE=20"),
+    ("yal letnayen 5 d 10 n {} - 7 d 20 n {} n tmeddit armi yennayer",
+     "FREQ=WEEKLY;UNTIL=20270101T000000;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),
     # the part of the day stands before the clock
     ("yal letnayen tameddit 5 d 10 n {} ar tɣiwant",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=17;BYMINUTE=10"),

@@ -32,7 +32,7 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_minutes,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
-from chronologia.extract.matcher import ends_clock_minutes, mark_clock_joins
+from chronologia.extract.matcher import ends_clock_minutes
 from chronologia.extract.pipeline import (clock_joins_at, fold_tokens,
                                           opens_after_night, pretokens,
                                           range_ends, render_remainder,
@@ -2692,16 +2692,18 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
 
-        def hours(stop):
-            said = text[tokens[j if unled else i].char_start:tokens[stop - 1].char_end]
+        def hours(stop, *lead):
+            if not unled:
+                return _as_cut(text, tokens[i:stop], " ".join(lead))
             # each language reads the english word too
-            return f"{_RANGE_FROM[0]} {said}" if unled else said
+            return _as_cut(text, tokens[j:stop], " ".join((*lead, _RANGE_FROM[0])))
 
         for stop in range(min(n, end + 3), end - 1, -1):
             if stop > end and (tokens[stop - 1].text not in day_parts
                                or not consumed.isdisjoint(range(end, stop))):
                 continue
-            got = extract_timespan(hours(stop), lang, anchor=midnight)
+            with hours(stop) as said:
+                got = extract_timespan(said, lang, anchor=midnight)
             if got is None or got.remainder != "":
                 continue
             # nl "van 9 tot 6 uur 's avonds" reads from 21:00 to the next day:
@@ -2725,7 +2727,7 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
                 60 * (last[1] - hour) + last[2] - minute) % 1440)
         said = set()
         if part_of_day is None:
-            beside = _beside_weekday(ctx, consumed, i, end, hours(end), (hour, width),
+            beside = _beside_weekday(ctx, consumed, i, end, partial(hours, end), (hour, width),
                                      lang, anchor)
             hour, width, said = beside or (hour, width, said)
         if unled:
@@ -2812,7 +2814,8 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
 
 
 def _beside_weekday(ctx, consumed, lo, hi, hours, clock, lang, anchor):
-    """The hour and the length of the range of clocks ``hours``, the words ``lo`` to ``hi``,
+    """The hour and the length of the range of clocks ``hours``, the words ``lo`` to ``hi``
+    behind a lead,
     in the part of the day beside it, and the words of that part: "friday evening from 7 to
     9", "7:00 to 8:30 every tuesday evening".
 
@@ -2842,8 +2845,8 @@ def _beside_weekday(ctx, consumed, lo, hi, hours, clock, lang, anchor):
                  key=lambda w: (-len(w), w))
     for phrase in phrases:
         said = " ".join(t[k].raw for k in phrase)
-        got = extract_timespan(f"{monday} {said} {hours}", lang,
-                               anchor=anchor.replace(hour=0, minute=0))
+        with hours(f"{monday} {said}") as whole:
+            got = extract_timespan(whole, lang, anchor=anchor.replace(hour=0, minute=0))
         # "in" of "in the evening" can stay unread
         if (got and small.issuperset(got.remainder.lower().split())
                 and got.span.start.weekday() == 0):
@@ -3467,6 +3470,16 @@ def _as_text(words, lead=""):
         yield " ".join([*filter(None, [lead]), *(t.raw for t in words)])
 
 
+@contextmanager
+def _as_cut(text, words, lead=""):
+    """The part of ``text`` from the first to the last of ``words``, as in
+    :func:`_as_text`."""
+    start = words[0].char_start
+    at = len(lead) + bool(lead) - start
+    with clock_joins_at(t.char_start + at for t in words if t.joins_clock):
+        yield " ".join([*filter(None, [lead]), text[start:words[-1].char_end]])
+
+
 def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
     """Fold a stranded "from A to B" / "between A and B" range clause onto ``rec``,
     extending ``consumed`` over the words it reads.
@@ -3828,7 +3841,6 @@ def _recur_ctx(text, lang, anchor):
     C = spec.connectors
     tokens, freq, unread_freq = _join_freq_words(engine.tokenize(text), text,
                                                  _freq_map(C), engine)
-    tokens = mark_clock_joins(tokens, spec)
     ctx = _RecurCtx(
         tokens=tokens,
         every=set(C.get("every", ())),

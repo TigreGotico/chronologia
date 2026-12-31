@@ -169,7 +169,7 @@ class Token:
     # Whether the whole utterance makes this word of ``marker_count_and.voc`` a
     # clock direction: the "d" of kab "seg 5 d 10 n ddqayeq ar 6" (from 5:10 to
     # 6).  Set by ``pipeline.pretokens`` in a range and by
-    # ``matcher.mark_clock_joins`` for the other signs, because a part of the
+    # ``pipeline.fold_tokens`` for the other signs, because a part of the
     # utterance that is read on its own does not hold the word that is the sign.
     joins_clock: bool = False
     # The numtag mention this token sits inside, for the languages numtag

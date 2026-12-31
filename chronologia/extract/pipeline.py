@@ -28,7 +28,7 @@ from typing import List, Optional, Tuple
 
 from numtag import Kind
 
-from chronologia.extract.matcher import _bind
+from chronologia.extract.matcher import _bind, mark_clock_joins
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
@@ -940,7 +940,7 @@ def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     hit = _FOLD_CACHE.get(key)
     if hit is not None:
         return hit[1]
-    folded = _fold_tokens(tokens, spec, text)
+    folded = mark_clock_joins(_fold_tokens(tokens, spec, text), spec)
     if len(_FOLD_CACHE) >= _FOLD_CACHE_MAX:
         _FOLD_CACHE.clear()
     _FOLD_CACHE[key] = (spec, folded)
