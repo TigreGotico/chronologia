@@ -54,7 +54,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _is_whole_duration,
                                           _closes_clause_of,
                                           _match_conn_at,
-                                          _names_part_of_today, _point_result,
+                                          _names_part_of_today, _phrases,
+                                          _point_result,
                                           _since_marker_before,
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
@@ -1865,7 +1866,11 @@ def _implies_both(joined, day, clock, says_half):
         (span.start.replace(tzinfo=None), span.end.replace(tzinfo=None))
         for span in (joined, day, clock))
     moved = start - clock_start
-    return (day_end - day_start <= timedelta(days=1)
+    if day_end - day_start == timedelta(days=1):
+        # "in two days" starts at this hour; the night of a day ends after it
+        day_start = day_start.replace(hour=0, minute=0, second=0, microsecond=0)
+        day_end = day_start + timedelta(hours=30)
+    return (day_end - day_start <= timedelta(hours=30)
             and day_start <= start <= day_end
             and end - clock_end == moved
             and not moved % timedelta(hours=24 if says_half else 12))
@@ -1878,18 +1883,31 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
 
     Returns the clusters, and the span of each joined one by its index.
     """
-    joined, spans = clusters[:1], {}
-    for cluster in clusters[1:]:
-        day, (clock, res), rest = joined[-1], cluster[0], cluster[1:]
+    joined, spans, left, tried = clusters[:1], {}, clusters[:0:-1], None
+    while left:
+        cluster = left.pop()
+        # "tomorrow we have | in the evening | a meeting | at 8"
+        apart = (cluster is not tried and len(joined) > 1
+                 and cluster[0][0].construction == "clock_time"
+                 and [m.construction for m, _r in joined[-1]]
+                 == ["daypart_ref"])
+        if apart:
+            tried, cluster = cluster, joined.pop() + cluster
+        # "tomorrow | we meet | in the evening at 8"
+        size = 1 + ({m.construction for m, _r in cluster[:2]}
+                    == {"daypart_ref", "clock_time"})
+        day, said, rest = joined[-1], cluster[:size], cluster[size:]
+        clock, res = max(said, key=lambda c: c[0].construction == "clock_time")
+        first, last = said[0][0].span[0], said[-1][0].span[1]
         day_end = max(m.span[1] for m, _r in day)
         # the words before the day can exclude it, and "on" makes a holiday
         front = (max(m.span[1] for m, _r in joined[-2])
                  if len(joined) > 1 else 0)
         start = tokens[front].char_start
-        end = tokens[clock.span[1] - 1].char_end
+        end = tokens[last - 1].char_end
         if (clock.construction == "clock_time"
                 and start is not None and end is not None
-                and _closes_clause_of(tokens, day_end, *clock.span,
+                and _closes_clause_of(tokens, day_end, first, last,
                                       engine.spec)
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(
@@ -1904,15 +1922,24 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
             whole = read_span(
                 tokens[min(m.span[0] for m, _r in day)].char_start,
                 tokens[day_end - 1].char_end) if len(day) > 1 else None
-            if got is not None and _implies_both(
+            # "dentist tomorrow, dinner in the evening at 8" is two mentions
+            if got is not None and not any(
+                    re.search(rf"\b{re.escape(phrase)}\b", got.remainder)
+                    for phrase in (
+                        text[tokens[m.span[0]].char_start:
+                             tokens[m.span[1] - 1].char_end]
+                        for m, _r in day + said)) and _implies_both(
                     got.span, whole.span if whole else day[0][1].value,
                     res.value,
                     any(t.text in engine.spec.clock_landmarks
                         for t in tokens[slice(*clock.span)])):
                 spans[len(joined) - 1] = got.span
-                joined[-1] = day + cluster[:1]
+                joined[-1] = day + said
                 cluster = rest
-        if cluster:
+        if apart and len(cluster) > len(tried):
+            joined.append(cluster[:1])
+            left.append(tried)
+        elif cluster:
             joined.append(cluster)
     return joined, spans
 
@@ -2416,9 +2443,9 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
     ``part_of_day`` is the index that :func:`_part_of_every_day` found.  The hours go in
     that part and consume it, also with no "from": "every evening 19:00-21:00".
 
-    Returns the rule, the consumed words, the width, and the words of an unsure range: one
-    that is no hours, where no clock is read, or one that is hours only when the rule leaves
-    no word of the text.
+    Returns the rule, the consumed words, the width, and the words where no clock is read:
+    those of an unsure range, one that is no hours or that is hours only when the rule leaves
+    no word of the text, or all behind a range with no "from".
     """
     from dataclasses import replace as _replace
     unread = rec, consumed, None, frozenset()
@@ -2567,9 +2594,8 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             continue
         j = next((m for lead in leads if (m := _match(i, lead)) is not None), None)
         bare = j is None
+        unled = bare and part_of_day is None
         if bare:
-            if part_of_day is None:
-                continue
             j = i
             while j < n and tokens[j].text in ctx.at_words and j not in consumed:
                 j += 1
@@ -2580,21 +2606,36 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         right = None
         for k in range(j + 1, min(n, j + _LONGEST_CLOCK + 1)):
             dash = bare and _dash_before(k)
-            # "at 8 5-10 minutes": the first hour is not "8 5"
-            if dash and k - j > 1 and tokens[k - 2].is_number and tokens[k - 1].is_number:
+            # "at 8 5-10 minutes", "from june 5 7 to 9 pm": the first hour is not "8 5"
+            if (dash or unled and not tokens[k - 1].spelled) and k - j > 1 \
+                    and tokens[k - 2].is_number and tokens[k - 1].is_number:
                 continue
             m_end = k if dash else next(
                 (r for mid in (to_words if bare else mids)
                  if (r := _match(k, mid)) is not None), None)
             if (m_end is None or not consumed.isdisjoint(range(j, k))
                     # pt "da manhã, ao meio-dia e às seis" is a list
-                    or any(t.break_before for t in tokens[j + 1:k])):
+                    or any(t.break_before
+                           for t in tokens[j + 1:k + (unled and not dash)])):
                 continue
             # "at 10 to 7" is ten minutes before 7
-            if bare and not dash and not _spoken_clock(tokens[j:k], lang, anchor):
+            if part_of_day is not None and bare and not dash and not _spoken_clock(
+                    tokens[j:k], lang, anchor):
                 continue
             m_end += m_end < n and tokens[m_end].text in spec.hour_articles
-            short = k - j <= 2 and _clock_span(j, (k - j,))
+            # not "until 5 june 6:30 to 8 pm"
+            short = (not unled and k - j <= 2) and _clock_span(j, (k - j,))
+            # es "por la noche | 9:30 a 11:00", and not "to call bob"
+            if unled and (any(t.text in day_parts for t in tokens[j:k - 1]) or not any(
+                    t.is_number or t.raw[:1].isdigit() or t.text in clock_words
+                    for t in tokens[m_end:m_end + 3])):
+                continue
+            number = k - j == 1 and (tokens[j].spelled or tokens[j].raw.isdigit())
+            # es "a las", fr "à" is "at" too: "mesa para 4 a las 21:00" is no range,
+            # "a las 8:00 a las 14:00" is a list
+            if unled and not dash and tokens[k].text in ctx.at_words and (
+                    number or j and tokens[j - 1].text in ctx.at_words):
+                continue
             left = short[1:] if short else _long_clock(tokens[j:k])
             right = left and _clock_span(m_end)
             late = left and _long_end(m_end, right)
@@ -2615,12 +2656,17 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
         # "7 to 9 pm", "7 to 9 in the evening": the first hour takes its half
         # of the day from the end.  Read from midnight, no hour is past.
         midnight, width = anchor.replace(hour=0, minute=0), None
+
+        def hours(stop):
+            said = text[tokens[j if unled else i].char_start:tokens[stop - 1].char_end]
+            # each language reads the english word too
+            return f"{_RANGE_FROM[0]} {said}" if unled else said
+
         for stop in range(min(n, end + 3), end - 1, -1):
             if stop > end and (tokens[stop - 1].text not in day_parts
                                or not consumed.isdisjoint(range(end, stop))):
                 continue
-            clause = text[tokens[i].char_start:tokens[stop - 1].char_end]
-            got = extract_timespan(clause, lang, anchor=midnight)
+            got = extract_timespan(hours(stop), lang, anchor=midnight)
             if got is None or got.remainder != "":
                 continue
             # nl "van 9 tot 6 uur 's avonds" reads from 21:00 to the next day:
@@ -2642,7 +2688,43 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             end = last[0]
             width = timedelta(minutes=1 + (
                 60 * (last[1] - hour) + last[2] - minute) % 1440)
-        return _in_part(tokens[j:k], hour, minute, width, set(range(i, end)))
+        said = set()
+        if part_of_day is None:
+            beside = _beside_weekday(ctx, consumed, i, end, hours(end), (hour, width),
+                                     lang, anchor)
+            hour, width, said = beside or (hour, width, said)
+        if unled:
+            # "every monday 6:30 to 8 kids": the second clock is a clock on its own
+            sure = beside and width and _spoken_clock(tokens[m_end:end], lang, anchor)
+            # "at 10 to 7 pm" and "ten to seven pm" are ten minutes before 7, and an alarm
+            # rings once: "wake me up every weekday 5 to 7 am"
+            one = (tokens[j].spelled or j and tokens[j - 1].text in ctx.at_words
+                   or number and not dash and left[0] % 5 == 0
+                   and not spec.rings_once.isdisjoint(_phrases(tokens))) \
+                and _apply_clock(rec, set(range(n)) - set(range(j, end)), ctx, text,
+                                 lang, anchor)[0]
+            minutes = one and one.byminute and one.byminute != (minute,)
+            # "10 to 7 am" would end on the next day, "8 to 8 am" where it starts, and "20"
+            # with "9 pm" is no way to write two clocks
+            past = (number and width
+                    and spec.clock_dirs.get(tokens[k].text) == -1
+                    and (left[0] > 12 and tokens[end - 1].text in {
+                             *day_parts, *spec.clock_landmarks}
+                         or not timedelta(minutes=1) < width
+                         <= timedelta(days=1, minutes=1) - timedelta(hours=hour)))
+            # a bare number is an hour only with nothing unread directly in front of it:
+            # "take 2 until 9 pm", "bus #7 until 9 pm"
+            front = text[tokens[i - 1].char_end if i else 0:tokens[i].char_start]
+            labelled = number and (re.search(r"[^\s.,:;()\u2013\u2014-]", front)
+                                   or i and "," not in front
+                                   and i - 1 not in consumed | said)
+            # the first clock of the text is the clock of the rule
+            if not sure or minutes or past or labelled or _apply_clock(
+                    rec, consumed | set(range(i, n)), ctx, text, lang, anchor)[0] is not rec:
+                continue
+        found = _in_part(tokens[j:k], hour, minute, width, said | set(range(i, end)))
+        # "every friday 6:30 to 8 pm, remind me at 5": the 5 is no clock of the rule
+        return (*found[:3], frozenset(range(n))) if unled else found
 
     # -- H <and> H2 <between> (postposed) -----------------------------------
     # Turkish, Hungarian and Finnish put "between" after the pair ("9 ile 17 arasında"), as
@@ -2692,6 +2774,46 @@ def _apply_clock_range(rec, consumed, ctx, text, lang, anchor, part_of_day=None)
             return _in_part(tokens[first:p], c.hour, c.minute, span.end - c,
                             set(range(i, marker_end)))
     return unread
+
+
+def _beside_weekday(ctx, consumed, lo, hi, hours, clock, lang, anchor):
+    """The hour and the length of the range of clocks ``hours``, the words ``lo`` to ``hi``,
+    in the part of the day beside it, and the words of that part: "friday evening from 7 to
+    9", "7:00 to 8:30 every tuesday evening".
+
+    With no such part, the hour and the length are those of ``clock``.  ``None`` when the
+    range is not in that part of the weekday.
+    """
+    t = _singular_parts(ctx)
+    parts, small = _part_keys(ctx.spec), {*ctx.in_words, *ctx.articles}
+    before = [k for k in range(lo) if k not in consumed][-3:]
+    after = [k for k in range(hi, len(t)) if k not in consumed][:3]
+    if before and t[before[-1]].text in parts:
+        # es "por la noche", the longest first
+        phrases = [before[k:] for k in range(len(before))
+                   if before[-1] - before[k] == len(before) - 1 - k
+                   and not any(t[x].break_before for x in before[k + 1:])]
+        between = range(before[-1] + 1, lo + 1)
+    else:
+        last = next((k for k in after if t[k].text in parts), hi - 1)
+        phrases = [[k for k in after if k <= last]]
+        between = range(hi, last + 1)
+        # "8:00 to 9:00 night shift"
+        if last + 1 in after and not t[last + 1].break_before:
+            return *clock, set()
+    if not between or any(t[k].break_before for k in between):
+        return *clock, set()
+    monday = min((w for w, day in ctx.weekdays.items() if day == 0),
+                 key=lambda w: (-len(w), w))
+    for phrase in phrases:
+        said = " ".join(t[k].raw for k in phrase)
+        got = extract_timespan(f"{monday} {said} {hours}", lang,
+                               anchor=anchor.replace(hour=0, minute=0))
+        # "in" of "in the evening" can stay unread
+        if (got and small.issuperset(got.remainder.lower().split())
+                and got.span.start.weekday() == 0):
+            return got.span.start.hour, got.span.end - got.span.start, set(phrase)
+    return None
 
 
 def _counts_no_hour(ctx, lo, hi):

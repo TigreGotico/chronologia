@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.21a1](https://github.com/TigreGotico/chronologia/tree/0.94.21a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.20a1...0.94.21a1)
+
+**Merged pull requests:**
+
+- fix: "tomorrow we meet in the evening at 8" is tomorrow [\#2581](https://github.com/TigreGotico/chronologia/pull/2581) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.20a1](https://github.com/TigreGotico/chronologia/tree/0.94.20a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.19a1...0.94.20a1)
@@ -762,10 +770,6 @@
 ## [0.84.15a1](https://github.com/TigreGotico/chronologia/tree/0.84.15a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.14a1...0.84.15a1)
-
-**Merged pull requests:**
-
-- fix: read "montags", "hétfőnként", "maanantaisin" and "esmaspäeviti" as weekly rules [\#2209](https://github.com/TigreGotico/chronologia/pull/2209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.14a1](https://github.com/TigreGotico/chronologia/tree/0.84.14a1) (2026-12-27)
 
