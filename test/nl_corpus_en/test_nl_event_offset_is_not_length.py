@@ -111,15 +111,17 @@ def test_a_length_without_an_offset_marker_stays_a_length(
      datetime(2026, 1, 31), 2),
     ("nl", "vergadering van twee uur na de lunch morgen", "morgen",
      datetime(2026, 1, 31), 2),
-    ("nl", "vergadering van twee uur in de middag morgen", "morgen",
-     extract_timespan("in de middag morgen", "nl", anchor=ANCHOR).span.start,
-     2),
 ])
 def test_a_length_the_whole_text_reads_as_a_time_keeps_the_rest_date(
         lang, text, date_word, start, hours):
     ev = extract_event(text, lang, anchor=ANCHOR)
     assert (ev.span.start, ev.duration) == (start, timedelta(hours=hours))
     assert date_word not in ev.summary.split()
+
+
+def test_an_hour_before_in_de_middag_is_a_clock():
+    ev = extract_event("vergadering van twee uur in de middag morgen", "nl", anchor=ANCHOR)
+    assert (ev.span.start, ev.duration) == (datetime(2026, 1, 31, 14), None)
 
 
 @pytest.mark.parametrize("lang, text, part, hours", [

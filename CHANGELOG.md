@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.94.28a1](https://github.com/TigreGotico/chronologia/tree/0.94.28a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.27a2...0.94.28a1)
+
+**Merged pull requests:**
+
+- fix: ru "час дня" is 13:00 and "час ночи" is 01:00 [\#2598](https://github.com/TigreGotico/chronologia/pull/2598) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(it\): read "e tre quarti" as forty-five minutes past the hour [\#2491](https://github.com/TigreGotico/chronologia/pull/2491) ([Sukaetha](https://github.com/Sukaetha))
+
+## [0.94.27a2](https://github.com/TigreGotico/chronologia/tree/0.94.27a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.27a1...0.94.27a2)
+
+**Merged pull requests:**
+
+- test: ranges to a numbered day, and a weekday beside a number [\#2609](https://github.com/TigreGotico/chronologia/pull/2609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.27a1](https://github.com/TigreGotico/chronologia/tree/0.94.27a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.26a1...0.94.27a1)
+
+**Merged pull requests:**
+
+- fix: fr "cinq p. m." is 17:00 and "sept a. m." is 07:00 [\#2596](https://github.com/TigreGotico/chronologia/pull/2596) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.26a1](https://github.com/TigreGotico/chronologia/tree/0.94.26a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.25a1...0.94.26a1)
+
+**Merged pull requests:**
+
+- fix: a day number beside a clock is that day, fr "le 24 à 9h" [\#2591](https://github.com/TigreGotico/chronologia/pull/2591) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.25a1](https://github.com/TigreGotico/chronologia/tree/0.94.25a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.24a1...0.94.25a1)
@@ -733,10 +766,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.24a1...0.84.25a1)
 
-**Merged pull requests:**
-
-- fix\(ru, uk\): "with Petya tomorrow at 10 to 11" keeps its end [\#2231](https://github.com/TigreGotico/chronologia/pull/2231) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.24a1](https://github.com/TigreGotico/chronologia/tree/0.84.24a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.23a1...0.84.24a1)
@@ -753,34 +782,17 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.20a1...0.84.21a1)
 
-**Merged pull requests:**
-
-- fix: end "from 22 to 6 in the morning" on the next day, in 15 languages [\#2234](https://github.com/TigreGotico/chronologia/pull/2234) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: read "from 7 to 9 pm on friday" from 19:00 [\#2221](https://github.com/TigreGotico/chronologia/pull/2221) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.20a1](https://github.com/TigreGotico/chronologia/tree/0.84.20a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.19a1...0.84.20a1)
-
-**Merged pull requests:**
-
-- fix: read "happy hour friday from the bar" as Friday [\#2230](https://github.com/TigreGotico/chronologia/pull/2230) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.19a1](https://github.com/TigreGotico/chronologia/tree/0.84.19a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.18a1...0.84.19a1)
 
-**Merged pull requests:**
-
-- fix: a closed group of days and a count per month give no weekly rule [\#2226](https://github.com/TigreGotico/chronologia/pull/2226) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.18a1](https://github.com/TigreGotico/chronologia/tree/0.84.18a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.17a1...0.84.18a1)
-
-**Merged pull requests:**
-
-- fix: end "od 3 po południu do 5" at 17:00, in ten languages [\#2224](https://github.com/TigreGotico/chronologia/pull/2224) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.17a1](https://github.com/TigreGotico/chronologia/tree/0.84.17a1) (2026-12-27)
 

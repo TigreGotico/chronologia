@@ -105,12 +105,18 @@ assert extract_duration("la semana que viene", "es") is None
 
 A count of hours that a clock reading covers, with its preposition in front, is a clock and no length. Dutch `om 8 uur`, French `à 8 heures` and Portuguese `às 8 horas` give `None`. A preposition that does not mark a clock keeps the length: Dutch `voor 8 uur` and `over 8 uur` and Spanish `a 8 horas` are eight hours.
 
+A part of the day right behind the hour word also makes the count a clock, where the clock reading covers the count: Dutch `voor 8 uur in de ochtend`, French `huit heures du matin`, Portuguese `oito horas da manhã` and Russian `восемь часов утра` give `None`. The words between them decide. French `deux heures le matin`, Portuguese `duas horas de manhã` and Russian `два часа утром` are two hours. A language with one word for both senses keeps the length: Czech `tři hodiny ráno` is three hours. A unit with only a definite article counts one, and beside such a clock it is no length: French `six heures du matin tous les jours` gives `None`.
+
 ```python
 from chronologia import extract_duration
 from datetime import timedelta
 
 assert extract_duration("om 8 uur", "nl") is None
 assert extract_duration("à 8 heures", "fr") is None
+assert extract_duration("voor 8 uur in de ochtend", "nl") is None
+assert extract_duration("huit heures du matin", "fr") is None
+assert extract_duration("deux heures le matin", "fr")[0] == timedelta(hours=2)
+assert extract_duration("два часа утром", "ru")[0] == timedelta(hours=2)
 assert extract_duration("over 8 uur", "nl")[0] == timedelta(hours=8)
 assert extract_duration("a 8 horas", "es")[0] == timedelta(hours=8)
 ```
