@@ -506,6 +506,9 @@ class LangSpec:
     # Words that start a contrasting clause ("but").  A day before one and a
     # clock after it belong to different clauses.
     contrast_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words between two clocks of one appointment ("at 7, no, at 8", "at 9 or
+    # at 10").
+    clock_change_words: FrozenSet[str] = field(default_factory=frozenset)
     # Subordinators and relative words ("that", "que", "dat").  A clock after
     # one belongs to the subordinate clause, not to a day before it.
     subordinators: FrozenSet[str] = field(default_factory=frozenset)

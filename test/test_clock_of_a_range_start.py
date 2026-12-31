@@ -86,12 +86,14 @@ def test_the_start_keeps_its_clock(lang, text, start, end):
     ("it", "Cena il 5 giugno alle 20 al 7 piazza Maggio", _june(5), _june(6)),
     ("fr", "Rendez-vous vendredi à 9h au 12 rue Avril", _june(5), _june(6)),
     # two events
-    ("fr", "Demain à 9h au bureau, à 18h au gymnase", _june(2), _june(3)),
+    ("fr", "Demain à 9h au bureau, à 18h au gymnase",
+     _june(2, 9), _june(2, 9, 1)),
     ("fr", "Vendredi à 9h au bureau à 11h au parc", _june(5), _june(6)),
     ("fr", "Dentiste vendredi à 9h au centre, puis à 14h au stade",
-     _june(5), _june(6)),
+     _june(5, 9), _june(5, 9, 1)),
     ("fr", "demain à 9h au 5 rue de Paris à 18h", _june(2), _june(3)),
-    ("it", "Domani alle 9 al lavoro, alle 18 al parco", _june(2), _june(3)),
+    ("it", "Domani alle 9 al lavoro, alle 18 al parco",
+     _june(2, 9), _june(2, 9, 1)),
     ("it", "venerdì alle 9 al ristorante alle 12 al cinema", _june(5), _june(6)),
     # the clock of the start is given up, the day of the end is not (#1970)
     ("it", "La mostra è aperta da domani alle 9 a venerdì alle 18.",
