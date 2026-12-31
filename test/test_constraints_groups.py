@@ -5,8 +5,7 @@ from datetime import datetime
 import pytest
 
 from chronologia.extract.constraints import facts, groups
-from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
-                                                   split_events)
+from chronologia.extract.constraints.groups import part_belongs_to, split_events
 from chronologia.extract.constraints.values import Kind
 from chronologia.extract.pipeline import prematch_tokens
 from chronologia.extract.timespan import _compose_core, _timespan_engine
@@ -221,19 +220,6 @@ def test_a_clause_with_no_mark(lang, text, expected):
 ])
 def test_read_wrong(lang, text, expected):
     assert events_of(text, lang)[0] == expected
-
-
-@pytest.mark.parametrize("text, expected", [
-    ("I am busy this evening, let's meet tomorrow at 9", "tomorrow at 9"),
-    ("remind me at 5, the exam is tomorrow at 9", "at 5"),
-    ("in two days. at 3 pm we meet", "in 2 days"),
-    ("the meeting is on monday, party on friday evening", "monday"),
-])
-def test_main_event(text, expected):
-    tokens, spec, found = facts_of(text, "en")
-    events, _ = split_events(found, tokens, spec, text)
-    words = {at for fact in main_event(events) for at in range(*fact.match.span)}
-    assert " ".join(tokens[at].raw for at in sorted(words)) == expected
 
 
 def test_no_facts_give_no_event():

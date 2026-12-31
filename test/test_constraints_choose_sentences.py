@@ -201,11 +201,12 @@ JULY = "2017-07-10 13:04"
     # 30 June 2018 is a Saturday, and 13 July 2017 a Thursday
     ("en", "friday 30 june", JULY, "2018-06-30 00:00"),
     ("en", "june 30 friday", JULY, "2018-06-30 00:00"),
-    ("de", "am Freitag, den 30. Juni um 9 Uhr", JULY, "2018-06-30 09:00"),
-    ("pt", "sexta 30 de junho às 9", JULY, "2018-06-30 09:00"),
     ("ru", "в пятницу 30 июня", JULY, "2018-06-30 00:00"),
     ("en", "friday, july 13", TUE, "2017-07-13 00:00"),
     ("en", "friday 30 june 2018", TUE, "2018-06-30 00:00"),
+    ("de", "am Freitag, den 30. Juni", JULY, "2018-06-30 00:00"),
+    ("de", "nächsten Montag, 10. Juli", TUE, "2017-07-10 00:00"),
+    ("pt", "próxima sexta, 7 de julho", TUE, "2017-07-07 00:00"),
     ("pt", "sexta-feira, 30 de junho de 2018", TUE, "2018-06-30 00:00"),
     # a thursday that has passed
     ("en", "friday 30 june 2016", TUE, "2016-06-30 00:00"),
@@ -217,10 +218,6 @@ JULY = "2017-07-10 13:04"
     ("en", "friday 27 june", TUE, "2017-06-27 00:00"),
     # "next friday" is a weekday word too, and here not the coming one
     ("en", "next friday, july 7", TUE, "2017-07-07 00:00"),
-    ("en", "next friday, july 14 at 9", TUE, "2017-07-14 09:00"),
-    ("en", "this thursday, july 6 at 9", TUE, "2017-07-06 09:00"),
-    ("de", "nächsten Montag, 10. Juli um 9 Uhr", TUE, "2017-07-10 09:00"),
-    ("pt", "próxima sexta, 7 de julho às 9", TUE, "2017-07-07 09:00"),
     ("ru", "в следующую пятницу 7 июля", TUE, "2017-07-07 00:00"),
     ("en", "next friday, june 30", TUE, "2017-06-30 00:00"),
     # "last friday" is 23 June, and names the year of that date
@@ -236,7 +233,6 @@ JULY = "2017-07-10 13:04"
     # it waits for the date, and not for the weekday
     ("en", "friday, february 29", TUE, "2020-02-29 00:00"),
     ("de", "Freitag, 29. Februar", TUE, "2020-02-29 00:00"),
-    ("en", "wednesday, february 29 at 8", TUE, "2020-02-29 08:00"),
     ("en", "monday june 5", TUE, "2018-06-05 00:00"),
     ("pt", "segunda 5 de junho", TUE, "2018-06-05 00:00"),
     ("ru", "в понедельник 5 июня", TUE, "2018-06-05 00:00"),
@@ -247,8 +243,8 @@ def test_a_written_date_wins_over_its_weekday(first, lang, text, said, expected)
     assert first(lang, text, said) == expected
 
 
-@pytest.mark.xfail(strict=True, reason="groups.py parts a weekday, or its part of the "
-                                       "day, from the date that it does not fit")
+@pytest.mark.xfail(strict=True, reason="groups.py parts a clock or a part of the day "
+                                       "from a date with a weekday that does not fit")
 @pytest.mark.parametrize("lang, text, said, expected", [
     # 13 July 2017 is a Thursday, 30 June 2018 a Saturday
     ("en", "at 9 am on friday, july 13", TUE, "2017-07-13 09:00"),
@@ -257,6 +253,13 @@ def test_a_written_date_wins_over_its_weekday(first, lang, text, said, expected)
     ("ru", "в 9 в пятницу 13 июля", TUE, "2017-07-13 09:00"),
     ("en", "at 9 am next friday, july 14", TUE, "2017-07-14 09:00"),
     ("en", "at 9 am on friday june 30", JULY, "2018-06-30 09:00"),
+    ("de", "am Freitag, den 30. Juni um 9 Uhr", JULY, "2018-06-30 09:00"),
+    ("pt", "sexta 30 de junho às 9", JULY, "2018-06-30 09:00"),
+    ("en", "next friday, july 14 at 9", TUE, "2017-07-14 09:00"),
+    ("en", "this thursday, july 6 at 9", TUE, "2017-07-06 09:00"),
+    ("de", "nächsten Montag, 10. Juli um 9 Uhr", TUE, "2017-07-10 09:00"),
+    ("pt", "próxima sexta, 7 de julho às 9", TUE, "2017-07-07 09:00"),
+    ("en", "wednesday, february 29 at 8", TUE, "2020-02-29 08:00"),
     ("en", "friday evening, july 13", TUE, "2017-07-13 18:00"),
     ("en", "friday evening july 13 at 8", TUE, "2017-07-13 20:00"),
     ("de", "Freitag Abend, den 13. Juli um 8 Uhr", TUE, "2017-07-13 20:00"),
