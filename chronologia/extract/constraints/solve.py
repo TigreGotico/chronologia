@@ -29,7 +29,10 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
         return
     for day in _named_days([fact.days for fact in dated], anchor):
         if not timed:
-            yield Solution(day, tuple(facts))
+            # "in two days" is a date beside a clock and runs from the anchor alone
+            alone = facts[0].resolution.value
+            keeps_span = len(facts) == 1 and day.contains(alone.start)
+            yield Solution(alone if keeps_span else day, tuple(facts))
         elif not _is_single_day(day):
             yield Solution(day, tuple(dated),
                            tuple((fact, NO_SINGLE_DAY) for fact in timed))
