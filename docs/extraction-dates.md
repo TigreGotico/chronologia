@@ -461,6 +461,7 @@ In French, Spanish, Italian, Catalan and Romanian the number may stand with no w
 The sentence must not name another time or leave the day out:
 
 - Beside a week, a month or a year that is not the current one, and beside a month with its name, the number is no day. "Le mois prochain le 24 à 20h" is the whole of July, said in June. "Ce mois-ci le 24" and "tous les mois le 24" keep the day.
+- Directly behind a named day, a feast or a count of days, the number only repeats the day: "demain soir le 2 à 20h" is tomorrow, and "noël le 25 à 20h" is 25 December.
 - A word of `marker_exclusion.voc` or `clause_day_excluder.voc` directly before the day leaves it out: "cada dia menys el 24 a les 9", "no el 24 a las 9".
 - An ordinal is the first of the month only as a digit. "Le 1er à 9h" is the 1st, and "le premier à 9h" can be the first train.
 

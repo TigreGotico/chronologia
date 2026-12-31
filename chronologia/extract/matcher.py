@@ -955,10 +955,14 @@ class ConstructionMatcher:
             and (tokens[i].is_number or _CLOCK.fullmatch(tokens[i].text))
             for p in self.spec.day_leads)
 
-    def _is_of_another_month(self, tokens, day, cands) -> bool:
-        """Whether the sentence of a numbered day names a time that is not now:
-        "le mois prochain le 24 à 20h", "en juillet le 24 à 20h"."""
+    def _has_other_date(self, tokens, day, cands) -> bool:
+        """Whether the sentence of a numbered day has a date that the number
+        only repeats or cannot join: "demain soir le 2 à 20h", "noël le 25 à
+        20h", "le mois prochain le 24 à 20h", "en juillet le 24 à 20h"."""
         others = [c.match for c in cands]
+        front = min([day.span[0]] + [
+            m.span[0] for m in others if m.construction == "daypart_ref"
+            and m.span[1] == day.span[0]])
         dated = [m.span for m in others
                  if m.construction == "calendar_date" and "DAY" in m.slots]
         for m in others:
@@ -966,6 +970,9 @@ class ConstructionMatcher:
                 other = (self.spec.rel_markers[m.slots["REL_MARKER"].text]
                          and self.spec.units.get(m.slots["UNIT"].text)
                          in ("week", "month", "year"))
+            elif m.construction in ("named_day", "holiday_ref",
+                                    "relative_offset"):
+                other = m.span[1] in (front - 1, front)   # "demà al vespre"
             else:   # a month with no day of its own
                 other = (m.construction == "calendar_date" and "MONTH" in m.slots
                          and not any(lo <= m.span[0] and m.span[1] <= hi
@@ -1941,7 +1948,7 @@ class ConstructionMatcher:
                                      self._flag_counted_hours(tokens, out))
         return out + [d for d in clocked_days
                       if self._has_clock(tokens, d.match, out)
-                      and not self._is_of_another_month(tokens, d.match, out)]
+                      and not self._has_other_date(tokens, d.match, out)]
 
     def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:
         """The locale's word lists against a clock reading with an hour."""

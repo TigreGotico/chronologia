@@ -152,6 +152,27 @@ def test_a_day_of_another_month_is_not_in_this_one(lang, text, month, hour):
         assert found.span.start.day != 24 or found.span.start.month == month
 
 
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text,when", [
+    ("fr", "demain soir le 2 à 20h", (2026, 6, 2, 20)),
+    ("es", "mañana por la noche el 2 a las 21", (2026, 6, 2, 21)),
+    ("es", "mañana por la tarde, el 2 a las 5", (2026, 6, 2, 17)),
+    ("it", "domani sera il 2 alle 21", (2026, 6, 2, 21)),
+    ("ca", "demà al vespre el 2 a les 21", (2026, 6, 2, 21)),
+    ("ro", "mâine seară pe data de 2 la ora 21", (2026, 6, 2, 21)),
+    ("fr", "dans trois jours, le 4 à 9h", (2026, 6, 4, 9)),
+    ("es", "dentro de tres días el 4 a las 9", (2026, 6, 4, 9)),
+    ("fr", "noël le 25 à 20h", (2026, 12, 25, 20)),
+    ("es", "en navidad el 25 a las 20", (2026, 12, 25, 20)),
+    # another weekday or part of the day leaves the number a day
+    ("fr", "vendredi soir le 12 à 20h", (2026, 6, 12, 20)),
+    ("es", "por la noche el 24 a las 21", (2026, 6, 24, 21)),
+])
+def test_a_number_that_repeats_the_day_in_front(lang, text, when, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, hour))
+    assert got.span.start == _at(*when)
+
+
 @pytest.mark.parametrize("lang,text", [
     ("fr", "la semaine prochaine le 9 à 20h"),
     ("es", "la semana que viene el 9 a las 20"),
