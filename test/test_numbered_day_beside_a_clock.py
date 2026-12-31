@@ -363,6 +363,7 @@ def test_a_bus_line_or_a_channel_is_no_day(lang, text):
     ("it", "alle 23 il 24", (23, 0)), ("ca", "a les 23 el 24", (23, 0)),
     ("ca", "el 24 a dos quarts de vuit", (7, 30)),
     ("es", "el 24 a eso de las 10", (10, 0)),
+    ("fr", "le 24 aux environs de 9h", (9, 0)),
     ("fr", "le 24 de 10h à 12h", (10, 0)),
     ("fr", "du 24 à 8h au 26 à 10h", (8, 0)),
     ("es", "el 24 de 10 a 12", (10, 0)),
