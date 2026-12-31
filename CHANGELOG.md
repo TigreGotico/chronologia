@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.23a1](https://github.com/TigreGotico/chronologia/tree/0.94.23a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.22a1...0.94.23a1)
+
+**Merged pull requests:**
+
+- fix: read "around 8" in Dutch, German, French, Croatian, Czech and Bulgarian [\#2586](https://github.com/TigreGotico/chronologia/pull/2586) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.22a1](https://github.com/TigreGotico/chronologia/tree/0.94.22a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.21a1...0.94.22a1)
@@ -769,10 +777,6 @@
 ## [0.84.16a1](https://github.com/TigreGotico/chronologia/tree/0.84.16a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.15a1...0.84.16a1)
-
-**Merged pull requests:**
-
-- fix: read "встреча завтра по проекту в 6 вечера" as a clock, not as a range [\#2213](https://github.com/TigreGotico/chronologia/pull/2213) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.15a1](https://github.com/TigreGotico/chronologia/tree/0.84.15a1) (2026-12-27)
 
