@@ -188,6 +188,15 @@ def test_clocks_with_no_second_part_leave_the_day(lang, text, hour):
     ("pt", "lembra-me às 17:00, o exame é amanhã às 9", _at(3, 17)),
     ("nl", "herinner me om 17:00, het examen is morgen om 9 uur", _at(3, 17)),
     ("pl", "przypomnij mi o 17:00, egzamin jest jutro o 9", _at(3, 17)),
+    # the day behind the comma is the day of the second part
+    ("en", "a call at 9:30, tomorrow from 11 to 12", _at(3, 9, 30)),
+    ("fr", "un appel à 9h30, demain de 20h30 à 22h", _at(3, 9, 30)),
+    ("fr", "un appel à 9h30, le 12 juin le magasin est ouvert de 20h30 à 22h",
+     _at(3, 9, 30)),
+    ("es", "una llamada a las 9:30, el 12 de junio nos vemos de 8:30 a 10:00",
+     _at(3, 9, 30)),
+    ("pt", "uma chamada às 9:30, na sexta-feira encontramo-nos das 8:30 às "
+     "10:00", _at(3, 9, 30)),
     # the day word stands behind a verb or a noun of the second part
     ("pt", "estou ocupado até às 14:30, liga-me amanhã às 9", _at(3, 14, 30)),
     ("es", "no llames hasta las 8:30, reunión el viernes a las 10 de la mañana",

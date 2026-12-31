@@ -1582,6 +1582,9 @@ def _times_a_day(text, tokens, got, engine, anchor):
     return (span.end - span.start == timedelta(minutes=1)
             and span.start.datetime().date() >= anchor.date()
             and claimed <= {t.index for t in front}
+            # "a call at 9 | , tomorrow from 10 to 12"
+            and not any(t.break_before
+                        for t in words[min(claimed) + 1:max(claimed) + 1])
             and not _changes_clock(words[max(claimed) + 1:len(front)], spec)
             # "not tomorrow at 9, from 10 to 12"
             and not _exclusion_governing_veto(words, claimed, text, spec))
@@ -6880,22 +6883,23 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         idle = {w for key in ("and", "at", "article", "from", "to", "until")
                 for w in spec.connectors.get(key, ())}
 
-        def _is_apart(a, b):
-            lo, hi = sorted((a.span, b.span))
-            between = tokens[lo[1]:hi[0]]
+        day, first = eff_dates[0][0], min(clocks, key=lambda c: c[0].span)
+
+        def _is_apart(clock):
+            between = tokens[first[0].span[1]:clock[0].span[0]]
             return (not _changes_clock(between, spec)
                     and any(t.text not in idle and not t.is_number
                             for t in between)
                     # "at 9 the dentist | and at 11", not "at 9 and at 11"
                     and any(t.break_before
                             or t.text in spec.connectors.get("and", ())
-                            for t in (*between, tokens[hi[0]])))
+                            for t in (*between, tokens[clock[0].span[0]])))
 
-        day, first = eff_dates[0][0], min(clocks, key=lambda c: c[0].span)
         if ((_fronted(day, first[0]) or _adjacent(day, first[0])
-             and not _is_apart(day, first[0]))
-                and all(c is first or _is_apart(first[0], c[0])
-                        for c in clocks)):
+             # "a call at 9 | , tomorrow at 10 the dentist"
+             and not any(t.break_before for t in tokens[
+                 first[0].span[1]:day.span[0] + 1]))
+                and all(c is first or _is_apart(c) for c in clocks)):
             clocks = [first]
     # A week-of-widened date is a seven-day span, not a day: composing a
     # pinpoint clock (or a daypart band) onto it would silently collapse the
