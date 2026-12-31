@@ -929,7 +929,9 @@ class ConstructionMatcher:
         a score or a day of something else.  ``clocked`` is a day with no word
         for "day", which ``_has_clock`` looks at too."""
         if (num.break_before or num.trailing_symbol or num.trailing_currency
-                or clocked and num.ordinal and num.value != 1):
+                # "le 1er" is a day, "le premier" can be the first train
+                or clocked and num.ordinal and (num.value != 1 or num.spelled)
+                or clocked and self._left_out(tokens, start)):
             return False
         opens = (tokens[start].sentence_break_before if clocked
                  else tokens[start].break_before)
@@ -950,6 +952,17 @@ class ConstructionMatcher:
             (i := at(p)) is not None and i < len(tokens)
             and (tokens[i].is_number or _CLOCK.fullmatch(tokens[i].text))
             for p in self.spec.day_leads)
+
+    def _left_out(self, tokens, start) -> bool:
+        """Whether the words before the day at ``start`` leave it out: "cada
+        dia menys el 24", "no me despiertes el 24"."""
+        words = []
+        while start > 0 and not tokens[start].break_before:
+            start -= 1
+            words.insert(0, tokens[start].text)
+        return (not self.spec.day_negations.isdisjoint(words)
+                or f" {' '.join(words)}".endswith(
+                    tuple(f" {w}" for w in self.spec.day_excluders)))
 
     def _has_clock(self, tokens, day, cands) -> bool:
         """Whether a clock stands beside a day that is its article and number
