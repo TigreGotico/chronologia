@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.15a1](https://github.com/TigreGotico/chronologia/tree/0.94.15a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.14a1...0.94.15a1)
+
+**Merged pull requests:**
+
+- fix: a written year is read beside "one of the", as in "one of the best years, 2005" [\#2555](https://github.com/TigreGotico/chronologia/pull/2555) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.14a1](https://github.com/TigreGotico/chronologia/tree/0.94.14a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.13a1...0.94.14a1)

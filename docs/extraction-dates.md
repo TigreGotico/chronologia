@@ -342,7 +342,17 @@ A bare marker with no offset in front of it is **not** anchored arithmetic: "aft
 
 ## A weekday with its time and a period
 
-A weekday can carry its time in front of the period. A week names the week of that weekday: "friday evening next week" is the Friday of next week, from 18:00 to 21:00, and "friday at 8 last week" is the Friday of last week at 08:00. A month holds many such days. So the month is the reading, and the weekday stays in the remainder: "friday evening in october" is October, with "friday evening" left. `extract_timespans` does not join them: it lists this Friday and the week as two mentions, and 1 October for the month ([#2523](https://github.com/TigreGotico/chronologia/issues/2523)). The week behind a range of two weekdays holds both of them, as [ranges](extraction-ranges.md) shows.
+A weekday with its time can stand on either side of a period. A week names the week of that weekday: "friday evening next week" is the Friday of next week, from 18:00 to 21:00, "friday at 8 last week" is the Friday of last week at 08:00, and "week 26 friday evening" is the Friday of week 26. A month, a season, a year, a weekend or a holiday does not name one such day, or names another day. So the period is the reading, and the weekday stays in the remainder: "friday evening in october" and "in october on friday evening" are October. "remind me friday evening next month" is July, with "remind me friday evening" left, and the span starts on 1 July at 00:00.
+
+Some periods leave the weekday its reading, the next such day:
+
+- The month, the year or the weekend of the present day: "friday evening this month", "this weekend friday evening". A season is the reading: "friday evening this summer" is the summer, from 1 June.
+- A period behind the weekday with one more word behind it, because that word can take the period: "friday evening next month we move", "friday evening winter market". A month by its name is the exception. A period in front of the weekday is the reading, whatever follows: "next month friday evening we move" is next month.
+- A year with no word in front of it, because the number can be a clock: "friday evening 1930".
+
+A word that excludes the weekday excludes the period behind it too: "not friday evening next month" has no reading.
+
+`extract_timespans` does not join them: it lists this Friday and the period as two mentions, and 1 October for the month ([#2523](https://github.com/TigreGotico/chronologia/issues/2523)). The week behind a range of two weekdays holds both of them, as [ranges](extraction-ranges.md) shows.
 
 When two days each have a part, the first day keeps its own: "yesterday evening and this morning" is yesterday from 18:00 to 21:00. "tomorrow morning and evening" is both parts of one day, so it reads as the whole day.
 
