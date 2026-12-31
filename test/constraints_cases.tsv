@@ -160,11 +160,11 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 2552	es	la noche del 24 de junio a las 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2552 Expected	1		agree	right
 2552	pt	na noite do dia 24 às 23h	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2552 Expected	0		agree	right
 2552	fr	la nuit du 24 à 23h	2026-06-01T09:00	open	#2552: 24 June 23:00 fits, and no date is accepted	1		open	
-2551	en	friday evening next month	2026-06-10T09:00	2026-07-01T00:00/2026-08-01T00:00	#2551 Expected	0		agree	right
-2551	en	friday evening in summer	2026-06-10T09:00	2026-06-01T00:00/2026-09-01T00:00	#2551 Expected; summer from 1 June: #1510	0		agree	right
+2551	en	friday evening next month	2026-06-10T09:00	2026-07-01T00:00/2026-08-01T00:00	#2551 Expected; issue wants the period, two reviewers read the first such evening	0		open	
+2551	en	friday evening in summer	2026-06-10T09:00	2026-06-01T00:00/2026-09-01T00:00	#2551 Expected; summer from 1 June: #1510; issue wants the period, two reviewers read the first such evening	0		open	
 2551	en	friday evening 2027	2026-06-10T09:00	2027-01-01T00:00/2028-01-01T00:00	#2551 Expected	0		agree	wrong
-2551	de	Freitag Abend nächstes Jahr	2026-06-10T09:00	2027-01-01T00:00/2028-01-01T00:00	#2551 Expected	0		agree	right
-2551	en	friday evening in october	2026-06-10T09:00	2026-10-01T00:00/2026-11-01T00:00	#2551 Expected	0		agree	right
+2551	de	Freitag Abend nächstes Jahr	2026-06-10T09:00	2027-01-01T00:00/2028-01-01T00:00	#2551 Expected; issue wants the period, two reviewers read the first such evening	0		open	
+2551	en	friday evening in october	2026-06-10T09:00	2026-10-01T00:00/2026-11-01T00:00	#2551 Expected; issue wants the period, two reviewers read the first such evening	0		open	
 2550	fr	à 23h la nuit de Noël	2026-06-01T09:00	2026-12-24T23:00/2026-12-24T23:01	#2550 Expected	1		agree	wrong
 2550	it	alle 23 la notte di Natale	2026-06-01T09:00	2026-12-24T23:00/2026-12-24T23:01	#2550 Expected	1		agree	wrong
 2550	fr	la nuit de Noël à 23h	2026-06-01T09:00	none	ruling 36	1		agree	right
