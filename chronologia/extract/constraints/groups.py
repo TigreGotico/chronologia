@@ -79,6 +79,16 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
     return dated
 
 
+def main_event(events: Sequence[Event]) -> Event:
+    """The event that a reader of one time gives: the first, unless it names no
+    clock and a later one has a day and a clock: "i am busy this evening, let's meet
+    tomorrow at 9", but "remind me at 5, the exam is tomorrow at 9"."""
+    if _has(events[0], Kind.CLOCK):
+        return events[0]
+    return next((event for event in events if _has(event, Kind.DAY)
+                 and _has(event, Kind.CLOCK)), events[0])
+
+
 def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
                     spec: LangSpec) -> Kind:
     """Whether the word ``part`` of an event with a day and a clock belongs to
@@ -141,7 +151,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     said = [replace(fact, days=DaySet((fact.resolution.value,)))
             if stop and fact.kind is Kind.DAY else fact for fact in event]
     shares = _shares_time((*said, *part))
-    if _dates_a_noun(event[-1], part[0], tokens, words):
+    if _dates_a_noun(event[-1], tokens, words):
         return NEW_CLAUSE, False
     if _labels(event, part, tokens, words) and (shares or not stop) \
             or _touches(event[-1], part[0], tokens, words) and (
@@ -233,12 +243,11 @@ def _names_past(fact: Fact, words: Words) -> bool:
     return any(token.text in words.past for token in fact.match.slots.values())
 
 
-def _dates_a_noun(last: Fact, first: Fact, tokens, words: Words) -> bool:
+def _dates_a_noun(last: Fact, tokens, words: Words) -> bool:
     """Whether a past period says which thing is meant, and no time: "send the
     invoices of last month on friday"; not "last week on friday"."""
-    start, end = last.match.span
-    if end == first.match.span[0] or not _names_past(last, words) \
-            or not _names_period((last,)):
+    start = last.match.span[0]
+    if not _names_past(last, words) or not _names_period((last,)):
         return False
     phrase = [token.text for token in tokens[:start + 1]]
     while phrase and phrase[-1] not in words.of:

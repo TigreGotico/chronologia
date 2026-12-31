@@ -37,13 +37,11 @@ def words_of(spec: LangSpec) -> Words:
     def of(*keys):
         return frozenset().union(*(spec.connectors.get(key, ()) for key in keys))
 
-    joins = of("and", "or")
-    clause = spec.contrast_words | spec.subordinators
-    glue = of(*_GLUE) - joins - clause
+    glue = of(*_GLUE)
     return Words(
         glue=glue,
-        joins=joins,
-        clause=clause,
+        joins=of("and", "or"),
+        clause=spec.contrast_words | spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
         topics=spec.request_topics,
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
