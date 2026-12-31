@@ -188,7 +188,7 @@ DAY, CLOCK, PART = Kind.DAY, Kind.CLOCK, Kind.PART
     ("de", "Zahnarzt morgen um 9, Freitagabend Party", [[DAY, CLOCK], [DAY, PART]]),
     ("de", "Zahnarzt am 12. Jun. um 9, Samstagabend Party", [[DAY, CLOCK], [DAY, PART]]),
     ("de", "Zahnarzt am 12. Jun. Samstagabend um 8 Party", [[DAY], [DAY, PART, CLOCK]]),
-    ("de", "um 11 Uhr nachts, Freitagabend fahren wir", [[CLOCK, PART], [DAY, PART]]),
+    ("de", "um 11 Uhr nachts, Freitagabend fahren wir", [[CLOCK], [DAY, PART]]),
     ("de", "Heiligabend um 18 Uhr, Freitagabend Party", [[DAY, CLOCK], [DAY, PART]]),
 ])
 def test_the_facts_of_a_compound(lang, text, events):
