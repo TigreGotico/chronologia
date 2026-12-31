@@ -1865,7 +1865,11 @@ def _implies_both(joined, day, clock, says_half):
         (span.start.replace(tzinfo=None), span.end.replace(tzinfo=None))
         for span in (joined, day, clock))
     moved = start - clock_start
-    return (day_end - day_start <= timedelta(days=1)
+    if day_end - day_start == timedelta(days=1):
+        # "in two days" starts at this hour; the night of a day ends after it
+        day_start = day_start.replace(hour=0, minute=0, second=0, microsecond=0)
+        day_end = day_start + timedelta(hours=30)
+    return (day_end - day_start <= timedelta(hours=30)
             and day_start <= start <= day_end
             and end - clock_end == moved
             and not moved % timedelta(hours=24 if says_half else 12))
@@ -1878,18 +1882,31 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
 
     Returns the clusters, and the span of each joined one by its index.
     """
-    joined, spans = clusters[:1], {}
-    for cluster in clusters[1:]:
-        day, (clock, res), rest = joined[-1], cluster[0], cluster[1:]
+    joined, spans, left, tried = clusters[:1], {}, clusters[:0:-1], None
+    while left:
+        cluster = left.pop()
+        # "tomorrow we have | in the evening | a meeting | at 8"
+        apart = (cluster is not tried and len(joined) > 1
+                 and cluster[0][0].construction == "clock_time"
+                 and [m.construction for m, _r in joined[-1]]
+                 == ["daypart_ref"])
+        if apart:
+            tried, cluster = cluster, joined.pop() + cluster
+        # "tomorrow | we meet | in the evening at 8"
+        size = 1 + ({m.construction for m, _r in cluster[:2]}
+                    == {"daypart_ref", "clock_time"})
+        day, said, rest = joined[-1], cluster[:size], cluster[size:]
+        clock, res = max(said, key=lambda c: c[0].construction == "clock_time")
+        first, last = said[0][0].span[0], said[-1][0].span[1]
         day_end = max(m.span[1] for m, _r in day)
         # the words before the day can exclude it, and "on" makes a holiday
         front = (max(m.span[1] for m, _r in joined[-2])
                  if len(joined) > 1 else 0)
         start = tokens[front].char_start
-        end = tokens[clock.span[1] - 1].char_end
+        end = tokens[last - 1].char_end
         if (clock.construction == "clock_time"
                 and start is not None and end is not None
-                and _closes_clause_of(tokens, day_end, *clock.span,
+                and _closes_clause_of(tokens, day_end, first, last,
                                       engine.spec)
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(
@@ -1904,15 +1921,24 @@ def _join_days_apart(clusters, tokens, text, engine, anchor, read_span):
             whole = read_span(
                 tokens[min(m.span[0] for m, _r in day)].char_start,
                 tokens[day_end - 1].char_end) if len(day) > 1 else None
-            if got is not None and _implies_both(
+            # "dentist tomorrow, dinner in the evening at 8" is two mentions
+            if got is not None and not any(
+                    re.search(rf"\b{re.escape(phrase)}\b", got.remainder)
+                    for phrase in (
+                        text[tokens[m.span[0]].char_start:
+                             tokens[m.span[1] - 1].char_end]
+                        for m, _r in day + said)) and _implies_both(
                     got.span, whole.span if whole else day[0][1].value,
                     res.value,
                     any(t.text in engine.spec.clock_landmarks
                         for t in tokens[slice(*clock.span)])):
                 spans[len(joined) - 1] = got.span
-                joined[-1] = day + cluster[:1]
+                joined[-1] = day + said
                 cluster = rest
-        if cluster:
+        if apart and len(cluster) > len(tried):
+            joined.append(cluster[:1])
+            left.append(tried)
+        elif cluster:
             joined.append(cluster)
     return joined, spans
 
