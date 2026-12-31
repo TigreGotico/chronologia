@@ -6,7 +6,7 @@ from functools import reduce
 from typing import Iterator, List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
-from chronologia.extract.constraints.facts import (NO_SINGLE_DAY, DaySet, Fact,
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY, DaySet, Fact,
                                                    Kind, Solution)
 
 

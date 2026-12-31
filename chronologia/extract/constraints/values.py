@@ -1,4 +1,4 @@
-"""The value types of the constraint core."""
+"""The value types of the constraint core: sets of days and times, no language."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -93,8 +93,9 @@ class PartOfDay:
     answer: DateSpan
     #: the date on which ``answer`` starts, minus the named day: 0 or 1
     offset: int
-    #: said hour -> (hour 0..23, days after the named day: 0 or 1)
-    hours: Mapping[int, Tuple[int, int]]
+    #: said hour -> (hour 0..23, days after the named day: 0 or 1); ``None`` or no
+    #: entry where the word gives that hour no time
+    hours: Mapping[int, Optional[Tuple[int, int]]]
 
 
 @dataclass(frozen=True, slots=True)

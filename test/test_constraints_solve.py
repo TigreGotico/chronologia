@@ -13,9 +13,9 @@ from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints import facts as facts_module
+from chronologia.extract.constraints import values as values_module
 from chronologia.extract.constraints import solve as solve_module
-from chronologia.extract.constraints.facts import (NO_SINGLE_DAY, DaySet, Fact,
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY, DaySet, Fact,
                                                    Kind, PartOfDay)
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.model import Match, Resolution
@@ -336,7 +336,7 @@ def test_the_anchor_does_not_change_the_solutions_of_fixed_dates(
 
 
 def test_the_core_knows_no_language():
-    for module in (solve_module, facts_module):
+    for module in (solve_module, values_module):
         tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
         names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
         imported = {a.name for n in ast.walk(tree)
