@@ -922,3 +922,12 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	Montag im Juni	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
 	pt	segunda em junho	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
 	ru	в понедельник в июне	2017-06-27T13:04	open	ruling 1 (this June, 26 June) against ruling C (4 June 2018)	0		open	
+	en	first monday of may in this year	2017-06-27T13:04	2017-05-01T00:00/2017-05-02T00:00	calendar; the year is named	0		agree	wrong
+	de	erster Montag im Mai in diesem Jahr	2017-06-27T13:04	2017-05-01T00:00/2017-05-02T00:00	calendar; the year is named	0		agree	wrong
+	ru	последний понедельник мая в этом году	2017-06-27T13:04	2017-05-29T00:00/2017-05-30T00:00	calendar; the year is named	0		agree	wrong
+	uk	другий понеділок травня в наступному році	2017-06-27T13:04	2018-05-14T00:00/2018-05-15T00:00	calendar; the year is named	0		agree	wrong
+	en	second monday in may	2017-06-27T13:04	2018-05-14T00:00/2018-05-15T00:00	calendar; ruling C	0		agree	wrong
+	en	last monday in may	2017-06-27T13:04	2018-05-28T00:00/2018-05-29T00:00	calendar; ruling C	0		agree	wrong
+	pt	última segunda em maio	2017-06-27T13:04	2018-05-28T00:00/2018-05-29T00:00	calendar; ruling C	0		agree	wrong
+	de	erster Montag in diesem Monat	2017-06-27T13:04	2017-06-05T00:00/2017-06-06T00:00	calendar; the month is named	0		agree	wrong
+	en	last monday	2017-06-27T13:04	2017-06-26T00:00/2017-06-27T00:00	calendar	0		agree	right

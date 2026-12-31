@@ -8,8 +8,8 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import (OTHER_WEEKDAY, WRITTEN_DATES,
                                                     DaySet, Fact, Kind)
-from chronologia.extract.constraints.words import (Words, without_short_stops,
-                                                   words_of)
+from chronologia.extract.constraints.words import (Words, touches,
+                                                   without_short_stops, words_of)
 from chronologia.extract.model import LangSpec, Token
 
 Event = Tuple[Fact, ...]
@@ -91,11 +91,11 @@ def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
     before = [fact for fact in event if fact.match.span[1] <= part.match.span[0]]
     last = max(before, key=lambda fact: fact.match.span, default=None)
     behind_clock = (last is not None and last.kind is Kind.CLOCK
-                    and _touches(last, part, tokens, words))
+                    and touches(last.match.span, part.match.span, tokens, words))
     for day in days:
         first, second = sorted((day, part), key=lambda fact: fact.match.span)
         gap = tokens[first.match.span[1]:second.match.span[0]]
-        if _touches(first, second, tokens, words) and (
+        if touches(first.match.span, second.match.span, tokens, words) and (
                 not behind_clock
                 or first is part and any(token.text in words.of for token in gap)):
             return Kind.DAY
@@ -142,7 +142,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if _dates_a_noun(event[-1], tokens, words):
         return NEW_CLAUSE, False
     if _labels(event, part, tokens, words) and (shares or not stop) \
-            or _touches(event[-1], part[0], tokens, words) and (
+            or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
                 shares or _contradicts_own_part(event, part)):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)
@@ -205,13 +205,6 @@ def _sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
             and not text[tokens[end - 1].char_end:tokens[end].char_start].strip():
         ends = ends[1:]
     return bool(ends)
-
-
-def _touches(last: Fact, first: Fact, tokens, words: Words) -> bool:
-    """Only function words stand between the two facts, and no punctuation."""
-    end, start = last.match.span[1], first.match.span[0]
-    return (all(token.text in words.glue for token in tokens[end:start])
-            and not any(token.break_before for token in tokens[end:start + 1]))
 
 
 def _labels(event: Event, part: Event, tokens, words: Words) -> bool:

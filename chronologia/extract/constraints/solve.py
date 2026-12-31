@@ -70,7 +70,7 @@ def _misfit_weekdays(dated: Sequence[Fact], anchor) -> List[Fact]:
     "friday 30 june" said in July 2017 is Saturday 30 June 2018.  "friday the 13th"
     names no month, and waits for a friday."""
     weekdays = [fact for fact in dated if fact.days.weekday is not None
-                and fact.days.month is None and fact.days.day is None]
+                and fact.days == DaySet(weekday=fact.days.weekday)]
     others = [fact for fact in dated if fact not in weekdays]
     if not weekdays or not any(
             fact.days.month and fact.days.day or fact.match.construction in WRITTEN_DATES
@@ -167,7 +167,7 @@ def _merged(sets: Sequence[DaySet]) -> Optional[DaySet]:
     """The one repeating day that all ``sets`` name ("friday", "the 13th"), or
     ``None`` when two of them contradict each other."""
     fields = [set(said) - {None} for said in zip(
-        *((days.weekday, days.month, days.day) for days in sets))]
+        *((days.weekday, days.month, days.day, days.nth) for days in sets))]
     if any(len(said) > 1 for said in fields):
         return None
     return DaySet((), *(next(iter(said), None) for said in fields))
