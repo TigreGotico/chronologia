@@ -176,3 +176,101 @@ def test_around_reads_as_at(lang, text, around, at, anchor):
                 [_bounds(m.span) for m in extract_timespans(said, lang, anchor)],
                 rule and rule.recurrence.to_string())
     assert spans(around) == spans(at)
+
+
+NIGHT_ANCHORS = pytest.mark.parametrize("anchor", [
+    datetime(2026, 6, 1, 9), datetime(2026, 6, 1, 14), datetime(2026, 6, 1, 22),
+    datetime(2026, 6, 1, 0, 30)], ids="{:%H%M}".format)
+TONIGHT = [("de", "heute nacht gegen {} uhr"), ("nl", "vannacht rond {} uur"),
+           ("nl", "vannacht tegen {} uur"), ("fr", "cette nuit vers {} heures"),
+           ("hr", "noću oko {} sati")]
+FRIDAY_NIGHT = [("de", "freitag nacht gegen {} uhr"), ("nl", "vrijdag nacht rond {} uur"),
+                ("nl", "vrijdagnacht omstreeks {} uur"),
+                ("hr", "u petak noću oko {} sati")]
+PLAIN_NIGHT = [("de", "nachts gegen {} uhr"), ("de", "in der nacht gegen {} uhr"),
+               ("nl", "in de nacht rond {} uur"),
+               ("fr", "dans la nuit aux environs de {} heures")]
+
+
+# the written hour, and its day and hour in the night that starts on the 1st
+SMALL_AND_LATE = [(22, 0, 22), (23, 0, 23), (1, 1, 1), (2, 1, 2)]
+EVENING = [(10, 0, 22), (11, 0, 23)]
+
+
+# "nachts um 11" reads 11:00 in the morning, so a plain night has no 10 and 11 here
+@NIGHT_ANCHORS
+@pytest.mark.parametrize("lang,text,said,day,hour", [
+    (*night, *row) for night in TONIGHT for row in EVENING + SMALL_AND_LATE] + [
+    (*night, *row) for night in PLAIN_NIGHT for row in SMALL_AND_LATE])
+def test_an_hour_around_beside_the_coming_night(lang, text, said, day, hour, anchor):
+    if anchor.hour == 0:    # 01:00 and 02:00 of the night that runs
+        day = 0
+    got = extract_timespan(text.format(said), lang, anchor)
+    assert got.span.start.datetime() == datetime(2026, 6, 1 + day, hour)
+
+
+@NIGHT_ANCHORS
+@pytest.mark.parametrize("said,day,hour", EVENING + SMALL_AND_LATE)
+@pytest.mark.parametrize("lang,text", FRIDAY_NIGHT)
+def test_an_hour_around_beside_friday_night(lang, text, said, day, hour, anchor):
+    got = extract_timespan(text.format(said), lang, anchor)
+    assert got.span.start.datetime() == datetime(2026, 6, 5 + day, hour)
+
+
+NIGHTS = [
+    ("de", "heute nacht {} {} uhr", "gegen", "um"),
+    ("de", "freitag nacht {} {} uhr", "gegen", "um"),
+    ("de", "nachts {} {} uhr", "gegen", "um"),
+    ("de", "in der nacht {} {} uhr", "gegen", "um"),
+    ("nl", "vannacht {} {} uur", "rond", "om"),
+    ("nl", "vrijdagnacht {} {} uur", "tegen", "om"),
+    ("nl", "in de nacht {} {} uur", "omstreeks", "om"),
+    ("fr", "cette nuit {} {} heures", "vers", "à"),
+    ("fr", "vendredi dans la nuit {} {} heures", "aux environs de", "à"),
+    ("fr", "dans la nuit {} {} heures", "aux alentours de", "à"),
+    ("hr", "noćas {} {} sati", "oko", "u"),
+    ("hr", "u petak noću {} {} sati", "oko", "u"),
+    ("hr", "noću {} {} sati", "oko", "u"),
+    ("bg", "тази нощ {} {} часа", "около", "в"),
+]
+
+
+def _starts(text, lang, anchor):
+    return (extract_timespan(text, lang, anchor).span.start.datetime(),
+            extract_timespans(text, lang, anchor)[0].span.start.datetime())
+
+
+@NIGHT_ANCHORS
+@pytest.mark.parametrize("hour", [10, 11, 12, 1, 2, 22, 23])
+@pytest.mark.parametrize("lang,text,around,at", NIGHTS)
+def test_around_reads_as_at_beside_a_night(lang, text, around, at, hour, anchor):
+    assert (_starts(text.format(around, hour), lang, anchor)
+            == _starts(text.format(at, hour), lang, anchor))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2402")
+@pytest.mark.parametrize("lang,text,day,hour", [
+    ("fr", "cette nuit aux environs de 11 heures", 1, 23),
+    ("fr", "cette nuit aux alentours de 10 heures", 1, 22),
+    ("nl", "'s nachts rond 2 uur", 2, 2),
+    ("cs", "dnes v noci kolem 11 hodin", 1, 23),
+    ("cs", "dnes v noci kolem 23 hodin", 1, 23),
+    ("cs", "v pátek v noci okolo 22 hodin", 5, 22),
+    ("cs", "v noci kolem 2 hodin", 2, 2),
+    ("bg", "в петък през нощта около 23 часа", 5, 23),
+    ("bg", "през нощта около 2 часа", 2, 2),
+])
+def test_a_night_phrase_that_around_parts_from_its_hour(lang, text, day, hour):
+    got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
+    assert got.span.start.datetime() == datetime(2026, 6, day, hour)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text", [
+    ("de", "heute nacht gegen 20 personen"), ("de", "nachts gegen 23 personen"),
+    ("nl", "vannacht rond 20 gasten"), ("fr", "cette nuit vers 20 invités"),
+    ("de", "heute nacht gegen 11 spieler")])
+def test_a_count_beside_a_night_is_no_clock(lang, text, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert got.span.end.datetime() - got.span.start.datetime() > timedelta(hours=1)

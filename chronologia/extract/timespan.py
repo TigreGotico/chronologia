@@ -6875,7 +6875,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     if len(clocks) == 1 and len(dayparts) == 1:
         _clk, _dp = clocks[0][0], dayparts[0][0]
         _own_night = _beside(_clk, _dp, ("at", "in", "article")) or (
-            _beside(_dp, _clk)
+            _beside(_dp, _clk, ("at", "article", "hour_approx"))
             and (_is_part_of_today(_dp, spec)
                  or any(_beside(d, _dp) for d, _ in eff_dates)))
     # "half past seven at night": a day part right after a clock that has no
@@ -7352,7 +7352,8 @@ def _is_plain_night(clk, dp, tokens, spec):
                 or tokens[lead].text in prepositions)
     between = {t.text for t in tokens[dp.span[1]:clk.span[0]]}
     return (bool(spec.day_or_longer) and in_front
-            and between <= words("at", "from", "to", "until", "article"))
+            and between <= words("at", "hour_approx", "from", "to", "until",
+                                  "article"))
 
 
 def _is_part_of_today(dp, spec):
