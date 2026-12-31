@@ -21,6 +21,11 @@ NO_SINGLE_DAY = "no_single_day"
 SAYS_NOTHING = "says_nothing_about_the_hour"
 OTHER_WEEKDAY = "other_weekday"
 
+#: constructions that write a day with its month
+WRITTEN_DATES = frozenset({
+    "calendar_date", "iso_date", "numeric_date", "numeric_day_month",
+    "spoken_numeric_date", "reckoned_date", "nongregorian_date"})
+
 
 def _month(date) -> int:
     return date.year * 12 + date.month - 1
@@ -113,6 +118,8 @@ class PartOfDay:
     #: twelve as a word of the clock, where that differs: "friday morning at 12" is
     #: noon, and "friday at 12 in the morning" is midnight
     clock_twelve: Optional[Tuple[int, int]] = None
+    #: whether the word belongs to the clock and not to the day: :meth:`on_the_date`
+    of_clock: bool = False
 
     def on_the_date(self) -> PartOfDay:
         """The same word where it belongs to the clock ("friday at 2 at night") or to
@@ -122,7 +129,7 @@ class PartOfDay:
                  for said, read in self.hours.items()}
         if self.clock_twelve is not None:
             hours[12] = self.clock_twelve
-        return replace(self, offset=0, hours=hours)
+        return replace(self, offset=0, hours=hours, of_clock=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,5 +153,8 @@ class Solution:
     """One span that obeys every fact in ``used``; each other fact of the group
     is in ``unused`` with a reason constant."""
     span: DateSpan
+    #: midnight of the day that the words name: "at 2 friday night" is on Saturday,
+    #: and names Friday
+    named: AstroDate
     used: Tuple[Fact, ...]
     unused: Tuple[Tuple[Fact, str], ...] = ()

@@ -282,7 +282,7 @@ def test_a_noon_word_beside_another_hour_is_unused():
     said = list(solve([on(0, (2017, 6, 28)), one, noon], TUESDAY))
     assert read(said) == ["2017-06-28 01:00/2017-06-28 01:01",
                           "2017-06-28 13:00/2017-06-28 13:01"]
-    assert all(s.unused == ((noon, SAYS_NOTHING),) for s in said)
+    assert all(s.unused == ((noon, SAYS_NOTHING),) and noon not in s.used for s in said)
     twelve = solve([on(0, (2017, 6, 28)), clock(1, 12, 0), noon], TUESDAY)
     assert read(twelve) == ["2017-06-28 12:00/2017-06-28 12:01"]
 
@@ -302,13 +302,38 @@ def test_a_night_that_belongs_to_the_clock_keeps_the_named_day():
 
 @pytest.mark.parametrize("one, other", [
     # "friday night at 2 in the morning": the word of the day gives the date
-    (NIGHT_OF_DAY, (6, 6, {2: (2, 0)})), ((6, 6, {2: (2, 0)}), NIGHT_OF_DAY),
+    (NIGHT_OF_DAY, (6, 6, {2: (2, 0)})),
     # "friday night at 2 at night"
-    (NIGHT_OF_DAY, NIGHT_OF_CLOCK)])
+    (NIGHT_OF_DAY, NIGHT_OF_DAY),
+    # "friday evening at 2 at night": the night that follows the evening
+    ((18, 3, {2: (14, 0), 12: (0, 1)}), NIGHT_OF_DAY)])
 def test_two_parts_of_the_day_agree_on_the_hour(one, other):
     # ruling 40: 2 on friday night is saturday 02:00
-    group = [on(0, (2017, 6, 30)), part(1, *one), clock(2, 2, 14), part(3, *other)]
+    clock_word = part(3, *other)
+    clock_word = replace(clock_word, part=clock_word.part.on_the_date())
+    group = [on(0, (2017, 6, 30)), part(1, *one), clock(2, 2, 14), clock_word]
     assert read(solve(group, TUESDAY)) == ["2017-07-01 02:00/2017-07-01 02:01"]
+
+
+def test_of_two_parts_of_the_day_itself_the_nearer_night_counts():
+    # "at night on friday morning at 2"
+    group = [part(0, *NIGHT_OF_DAY), on(1, (2017, 6, 30)), part(2, 6, 6, {2: (2, 0)}),
+             clock(3, 2, 14)]
+    assert read(solve(group, TUESDAY)) == ["2017-06-30 02:00/2017-06-30 02:01"]
+
+
+def test_an_evening_takes_only_the_small_hours_behind_it():
+    friday = on(0, (2017, 6, 30))
+    evening = part(1, 18, 3, {1: (13, 0), 7: (19, 0), 12: (0, 1)})
+    # "friday evening at 1 am", "friday evening at 1", "friday evening at 7 am"
+    assert read(solve([friday, evening, clock(2, 1)], TUESDAY)) == [
+        "2017-07-01 01:00/2017-07-01 01:01"]
+    assert read(solve([friday, evening, clock(2, 1, 13)], TUESDAY)) == [
+        "2017-06-30 13:00/2017-06-30 13:01"]
+    assert not list(solve([friday, evening, clock(2, 7)], TUESDAY))
+    # "friday afternoon at 2 am": the twelve of an afternoon is noon
+    afternoon = part(1, 12, 6, {2: (14, 0), 12: (12, 0)})
+    assert not list(solve([friday, afternoon, clock(2, 2)], TUESDAY))
 
 
 def test_two_parts_with_different_hours_have_no_clock_in_common():
@@ -389,7 +414,8 @@ def events(draw, fixed=False):
     clocks, parts = "clock" in kinds, kinds.count("part")
     # beside a clock the parts can count the days from the named day in two ways
     shifts = [draw(st.integers(0, 1)) for _ in range(parts)]
-    shift = max(shifts, default=0)
+    of_clock = [draw(st.booleans()) for _ in shifts]
+    shift = min([s for s, own in zip(shifts, of_clock) if not own] or shifts, default=0)
     if not clocks:
         shifts = [shift] * parts
     start = midnight + timedelta(days=shift, hours=at, minutes=minute)
@@ -411,10 +437,11 @@ def events(draw, fixed=False):
             both = (said, (said + 12) % 24) if 1 <= said <= 12 else (said,)
             facts.append(clock(place, *both, minute=minute))
         else:
-            offset = shifts.pop()
+            offset, own = shifts.pop(), of_clock.pop() and bool(clocks)
             before = draw(st.integers(0, at)) if not clocks else 0
             facts.append(part(place, at - before, draw(st.integers(before + 1, before + 9)),
                               {**draw(HOURS), said: (at, offset)}, offset))
+            facts[-1] = replace(facts[-1], part=replace(facts[-1].part, of_clock=own))
     anchor = midnight - timedelta(days=draw(st.integers(0, 60)), hours=draw(
         st.integers(0, 23)), minutes=draw(st.integers(0, 59)))
     return facts, named, start, anchor
@@ -440,7 +467,11 @@ def named_day(solution):
     parts = [f.part for f in solution.used if f.kind is Kind.PART]
     offset = 0
     if parts and clocks:
-        offset = max(p.hours[clocks[0].times[0].hour][1] for p in parts)
+        said = clocks[0].times[0].hour
+        parts = [p for p in parts if not p.of_clock] or parts
+        # an evening or a night takes the small hours behind it
+        offset = min(p.hours[said][1] if p.hours[said]
+                     and p.hours[said][0] == solution.span.start.hour else 1 for p in parts)
     elif parts:
         # the band that starts last starts the shared one
         offset = max((p.offset, p.answer.start.hour) for p in parts)[0]
@@ -492,8 +523,9 @@ def test_a_solution_obeys_each_used_fact(given_group):
             if f.kind is Kind.CLOCK:
                 assert solution.span.start.time() in f.times
             if f.kind is Kind.PART and clocks:
-                assert all(f.part.hours[c.times[0].hour][0] == solution.span.start.hour
-                           for c in clocks)
+                hour = solution.span.start.hour
+                assert all((f.part.hours[c.times[0].hour] or (None,))[0] == hour
+                           or hour < 6 and f.part.hours[12] == (0, 1) for c in clocks)
 
 
 @settings(deadline=None)

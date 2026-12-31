@@ -1,5 +1,6 @@
 """rank() on made-up facts: the order of the readings of one event.  The expected
 dates come from docs/rulings.md and from calendar arithmetic."""
+from dataclasses import replace
 from datetime import datetime, time, timedelta
 
 import pytest
@@ -403,5 +404,6 @@ def test_the_morning_after_a_night_is_not_the_named_day():
     # "the night of june 30, at 2 in the morning" said on 1 July: that night has
     # passed, and 1 July is not the day that is named
     night, morning = part(21, 9, {2: (2, 1)}), part(6, 6, {2: (2, 0)})
+    morning = replace(morning, part=morning.part.on_the_date())
     assert readings(datetime(2017, 7, 1, 10), each(month=6, day=30), night, morning,
                     at(2)) == ["2018-07-01 02:00", "2017-07-01 02:00"]

@@ -8,6 +8,7 @@ import pytest
 from chronologia import extract_timespan
 from chronologia.extract import timespan
 from chronologia.extract.constraints.choose import rank
+from chronologia.extract.constraints.compose import with_clock_parts
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.solve import solve
 
@@ -30,7 +31,7 @@ def read(monkeypatch):
         extract_timespan(text, lang, anchor)
         # a range reader can try a part of the text first
         resolved, spec, tokens = max(calls, key=lambda call: len(call[0]))
-        group = facts_of(resolved, spec, tokens, anchor, text)
+        group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text), tokens, spec)
         assert group
         return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution, _ in
                 rank(solve(group, anchor), group, anchor, spec)]
@@ -105,7 +106,17 @@ SENTENCES = {
            ("en", "friday night at 2 in the morning", TUE, "2017-07-01 02:00"),
            ("en", "tonight at 2 am", TUE, "2017-06-28 02:00"),
            ("de", "Freitag Nacht um 2 Uhr morgens", TUE, "2017-07-01 02:00"),
-           ("ru", "в пятницу ночью в 2 часа утра", TUE, "2017-07-01 02:00")],
+           ("ru", "в пятницу ночью в 2 часа утра", TUE, "2017-07-01 02:00"),
+           # both words belong to the day: the morning of friday
+           ("en", "at night on friday morning at 2", TUE, "2017-06-30 02:00"),
+           ("pt", "à noite na sexta de madrugada às 2", TUE, "2017-06-30 02:00"),
+           ("de", "nachts am Freitag früh um 3 Uhr", TUE, "2017-06-30 03:00"),
+           ("ru", "ночью в пятницу утром в 3 часа", TUE, "2017-06-30 03:00"),
+           # the small hours belong to the evening before them
+           ("en", "friday evening at 1 at night", TUE, "2017-07-01 01:00"),
+           ("en", "friday evening at 1 am", TUE, "2017-07-01 01:00"),
+           ("de", "Freitag Abend um 1 Uhr nachts", TUE, "2017-07-01 01:00"),
+           ("ru", "в пятницу вечером в 2 часа ночи", TUE, "2017-07-01 02:00")],
 }
 
 
@@ -154,6 +165,7 @@ def test_the_other_half_stays_the_second_reading(read):
     # open: no ruling names the day when every such day of the period has passed
     ("en", "monday in this month", ["2017-06-26 00:00", "2017-06-19 00:00"]),
     ("de", "Montag in diesem Monat", ["2017-06-26 00:00", "2017-06-19 00:00"]),
+    ("en", "a friday in may 2017", ["2017-05-26 00:00", "2017-05-19 00:00"]),
     # open: ruling 1 makes June this June, and ruling C wants what is ahead
     ("en", "monday in june", ["2018-06-04 00:00", "2017-06-26 00:00"]),
     ("de", "Montag im Juni", ["2018-06-04 00:00", "2017-06-26 00:00"])])
@@ -180,6 +192,13 @@ JULY = "2017-07-10 13:04"
     ("en", "friday 30 june", TUE, "2017-06-30 00:00"),
     ("en", "friday 30 june", "2017-06-30 14:00", "2017-06-30 00:00"),
     ("en", "friday 27 june", TUE, "2017-06-27 00:00"),
+    # it waits for the date, and not for the weekday
+    ("en", "friday, february 29", TUE, "2020-02-29 00:00"),
+    ("de", "Freitag, 29. Februar", TUE, "2020-02-29 00:00"),
+    ("en", "wednesday, february 29 at 8", TUE, "2020-02-29 08:00"),
+    ("en", "monday june 5", TUE, "2018-06-05 00:00"),
+    ("pt", "segunda 5 de junho", TUE, "2018-06-05 00:00"),
+    ("ru", "в понедельник 5 июня", TUE, "2018-06-05 00:00"),
     # a bare day number waits for its weekday
     ("en", "friday the 13th", TUE, "2017-10-13 00:00"),
     ("de", "Freitag der 13.", TUE, "2017-10-13 00:00")])
@@ -191,7 +210,11 @@ def test_a_written_date_wins_over_its_weekday(read, lang, text, said, expected):
     # only a single day stays when its clock has passed
     ("en", "friday in this month at 9", "2017-06-23 14:00", "2017-06-30 09:00"),
     ("en", "friday in 2017 at 9", "2017-06-30 14:00", "2017-07-07 09:00"),
+    ("de", "Freitag im Juni 2017 um 9 Uhr", "2017-06-23 14:00", "2017-06-30 09:00"),
+    ("en", "friday this summer at 8 in the evening", "2017-06-23 22:00", "2017-06-30 20:00"),
+    # the period holds no later friday
     ("en", "friday this week at 9", "2017-06-30 14:00", "2017-06-30 09:00"),
+    ("en", "friday in this month at 9", "2017-06-30 14:00", "2017-06-30 09:00"),
     ("ru", "в пятницу на этой неделе", "2017-07-01 13:04", "2017-06-30 00:00"),
     ("en", "friday in 2017", TUE, "2017-06-30 00:00"),
     # 1 June 2018 is a Friday
