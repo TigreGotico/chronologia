@@ -258,6 +258,11 @@ def test_two_ordinals_of_another_thing_are_no_days(lang, text, day):
     assert _read(text, lang)[0] == datetime(2026, 3, day)
 
 
+def test_a_long_list_of_ordinals_is_read():
+    text = "friday the 13th" + ", 14th" * 1500
+    assert extract_timespan(text, "en", NOW).span.start_datetime == datetime(2026, 3, 13)
+
+
 @pytest.mark.parametrize("text", ["1st to 3rd period", "5th to 7th grade"])
 def test_an_ordinal_is_no_minute_to_the_hour(text):
     assert extract_timespan(text, "en", NOW) is None
@@ -360,6 +365,7 @@ def test_the_month_behind_the_second_day_belongs_to_both(lang, text):
     ("en", "saturday 1st morning session", 7),
     ("en", "friday 3rd by 2 goals", 6),
     ("en", "friday 2nd at half time", 6),
+    ("en", "monday 1st: math, 2nd: english", 9),
 ])
 def test_an_ordinal_before_a_clock_can_count_another_thing(lang, text, day):
     found = extract_timespan(text, lang, NOW)

@@ -364,11 +364,11 @@ When two days each have a part, the first day keeps its own: "yesterday evening 
 from datetime import datetime
 from chronologia import extract_timespan
 
-now = datetime(2026, 3, 4, 10)   # a Wednesday
-print(extract_timespan("friday the 13th at 6:30 pm", "en", now).span.start_datetime)   # 2026-03-13 18:30:00
-print(extract_timespan("last friday the 13th", "en", now).span.start_datetime)   # 2026-02-13 00:00:00
+anchor = datetime(2026, 3, 4, 10)   # a Wednesday
+print(extract_timespan("friday the 13th at 6:30 pm", "en", anchor).span.start_datetime)   # 2026-03-13 18:30:00
+print(extract_timespan("last friday the 13th", "en", anchor).span.start_datetime)   # 2026-02-13 00:00:00
 # 13 March 2026 is a Friday, so this Tuesday is in October
-print(extract_timespan("tuesday the 13th", "en", now).span.start_datetime)   # 2026-10-13 00:00:00
+print(extract_timespan("tuesday the 13th", "en", anchor).span.start_datetime)   # 2026-10-13 00:00:00
 ```
 
 That date can be more than a year away. A person who says "tuesday the 13th" in March 2026 has possibly mixed up the weekday. The library does not guess which of the two words is wrong.
