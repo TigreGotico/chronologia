@@ -108,6 +108,9 @@ class Fact:
     days: Optional[DaySet] = None
     #: the readings of a clock, the hour as said first: "8" is 08:00 and 20:00
     times: Tuple[time, ...] = ()
+    #: a clock that keeps the hour as said when no part of the day is beside it:
+    #: "03:30", "8h30", "um 8 Uhr" (rulings 17 and 23)
+    as_written: bool = False
     part: Optional[PartOfDay] = None
 
 
