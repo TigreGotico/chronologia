@@ -177,3 +177,42 @@ def test_a_part_of_the_day_that_no_match_reads_is_a_fact(facts):
     # ruling 27: es "madrugada a las 4:30" is a morning clock
     _, found = facts("madrugada a las 4:30", "es")
     assert {s.span.start.hour for s in islice(solve(found, TUESDAY), 9)} == {4}
+
+
+@pytest.mark.parametrize("lang, text, word, times", [
+    # a clause break: the evening can be another event
+    ("en", "exam tomorrow at 9, in the evening we celebrate", "evening", (time(9), time(21))),
+    ("pt", "amanhã às 8, à noite vamos ao cinema", "noite", (time(8), time(20))),
+    # the night can be that of the day
+    ("en", "at 2 tonight", "tonight", (time(2), time(14))),
+    ("pt", "às 2 na noite de sexta", "noite", (time(2), time(14))),
+])
+def test_a_part_of_the_day_in_a_clock_match_is_a_fact_of_its_own(
+        facts, lang, text, word, times):
+    _, found = facts(text, lang)
+    clock, = (f for f in found if f.kind is Kind.CLOCK)
+    part, = (f for f in found if f.kind is Kind.PART)
+    first, second = clock.match.span, part.match.span
+    assert first[1] == second[0]
+    assert set(clock.resolution.consumed).isdisjoint(part.resolution.consumed)
+    assert clock.times == times
+    assert part.part.word.endswith(word)
+
+
+@pytest.mark.parametrize("lang, text, at", [
+    ("en", "tomorrow at 8 pm", 20), ("de", "morgen um 8 Uhr morgens", 8),
+    ("ru", "завтра в 8 утра", 8)])
+def test_a_clock_with_its_half_of_the_day_is_one_fact(facts, lang, text, at):
+    _, found = facts(text, lang)
+    assert [f.times for f in found if f.kind is not Kind.DAY] == [(time(at),)]
+
+
+@pytest.mark.parametrize("said, text, expected", [
+    # ruling 40: twelve at night ends a day, the other small hours are on their date
+    (datetime(2017, 6, 28, 0, 20), "at 12:30 at night", "2017-06-28 00:30/2017-06-28 00:31"),
+    (datetime(2017, 6, 28, 23, 30), "at 12:30 at night", "2017-06-29 00:30/2017-06-29 00:31"),
+    (datetime(2017, 6, 28, 1), "at 2 at night", "2017-06-28 02:00/2017-06-28 02:01"),
+])
+def test_the_night_that_runs_at_the_anchor(facts, said, text, expected):
+    _, found = facts(text, "en", said)
+    assert spans(islice(ahead(found, said), 1)) == [expected]

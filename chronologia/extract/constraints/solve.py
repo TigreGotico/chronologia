@@ -1,6 +1,7 @@
 """Intersect the facts of one event: set arithmetic, with no language and no text."""
 from __future__ import annotations
 
+from datetime import timedelta
 from functools import reduce
 from typing import Iterator, List, Optional, Sequence, Tuple
 
@@ -33,6 +34,9 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
     readings = _times(timed)
     if timed and not readings:
         return
+    if not dated and any(reading.start.day > 1 for reading in readings):
+        # "half past twelve at night" said at 00:20 ends the day before (ruling 40)
+        anchor = anchor - timedelta(days=1)
     for day in _named_days([fact.days for fact in dated], anchor):
         if not timed:
             # "in two days" is a date beside a clock and runs from the anchor alone
