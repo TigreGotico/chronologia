@@ -211,6 +211,7 @@ def test_a_bus_line_or_a_channel_is_no_day(lang, text):
     ("fr", "le 24 de 10h à 12h", (10, 0)),
     ("fr", "du 24 à 8h au 26 à 10h", (8, 0)),
     ("es", "el 24 de 10 a 12", (10, 0)),
+    ("es", "desde el 24 a las 9 hasta el 26", (9, 0)),
 ])
 def test_a_numbered_day_that_is_not_read(lang, text, clock):
     day = 22 if "22" in text else 24
