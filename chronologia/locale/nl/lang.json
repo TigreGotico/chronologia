@@ -204,6 +204,21 @@
     "compounds": [
       {
         "heads": {
+          "maandag": "maandag",
+          "dinsdag": "dinsdag",
+          "woensdag": "woensdag",
+          "donderdag": "donderdag",
+          "vrijdag": "vrijdag",
+          "zaterdag": "zaterdag",
+          "zondag": "zondag"
+        },
+        "tails": {
+          "morgen": "ochtend"
+        },
+        "source": "en.wiktionary \"vrijdagmorgen\": \"Friday morning\". \"morgen\" alone is tomorrow, so the tail reads as \"ochtend\"."
+      },
+      {
+        "heads": {
           "overmorgen": "overmorgen",
           "morgen": "morgen",
           "gister": "gisteren",
