@@ -384,6 +384,37 @@ def test_a_longer_period_that_is_no_part_of_the_day(text, lang, hour):
     assert got.span.end_datetime <= june(13)
 
 
+@pytest.mark.parametrize("text,lang", [
+    ("not friday evening next month", "en"),
+    ("not at 8 on friday evening next month", "en"),
+    ("every day except friday evening next month", "en"),
+    ("not friday evening in summer", "en"),
+    ("nicht Freitag Abend nächsten Monat", "de"),
+    ("pas vendredi soir le mois prochain", "fr"),
+    ("excepto el viernes por la noche el próximo mes", "es"),
+])
+@pytest.mark.parametrize("hour", HOURS)
+def test_an_excluded_weekday_excludes_its_period(text, lang, hour):
+    assert extract_timespan(text, lang, datetime(2026, 6, 10, hour)) is None
+
+
+@pytest.mark.parametrize("text,lang,start", [
+    pytest.param("send the invoices of last month on friday at 9 am", "en", (12, 9),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
+    pytest.param("finish the budget of next year on friday at 10", "en", (12, 10),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
+    pytest.param("næste uge på fredag klokken 8", "da", (19, 8),
+                 marks=pytest.mark.xfail(reason="#2567", strict=True)),
+    pytest.param("neste uke på fredag klokken 8", "nb", (19, 8),
+                 marks=pytest.mark.xfail(reason="#2567", strict=True)),
+    ("nästa vecka på fredag klockan 8", "sv", (19, 8)),
+    ("set a reminder for next week on friday at 9", "en", (19, 9)),
+])
+def test_the_weekday_behind_a_preposition(text, lang, start):
+    span = extract_timespan(text, lang, datetime(2026, 6, 10, 9)).span
+    assert span.start_datetime == june(*start)
+
+
 @pytest.mark.parametrize("text,lang,rule", [
     ("every friday evening in summer", "en", "FREQ=WEEKLY;BYDAY=FR"),
     ("every friday evening next month", "en", "FREQ=WEEKLY;BYDAY=FR"),
