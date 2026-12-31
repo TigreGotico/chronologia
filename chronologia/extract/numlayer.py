@@ -1408,10 +1408,10 @@ def split_compounds(tokens: Tuple[Token, ...],
                 behind_day = behind_day or canonical in days
                 break
         else:
-            behind_day = (behind_day or t.text in days
-                          or _DATE_IN_DIGITS.fullmatch(t.text) or t.text in months
-                          and bool(out) and (out[-1].is_number
-                                             or bool(mentions(out[-1].text, lang))))
+            behind_day = bool(
+                behind_day or t.text in days or _DATE_IN_DIGITS.fullmatch(t.text)
+                or t.text in months and out and (
+                    out[-1].is_number or mentions(out[-1].text, lang)))
             out.append(t)
     return reindex(out) if changed else tokens
 
