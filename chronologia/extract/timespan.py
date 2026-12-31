@@ -6313,6 +6313,12 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
                                 for w in spec.connectors.get(key, ())}
     links = {w for key in ("of", "article", "in", "on", "at", "during")
              for w in spec.connectors.get(key, ())}
+    of, spans, starts, since = (set(spec.connectors.get(key, ()))
+                                for key in ("of", "recur_for", "from", "since"))
+    # sv "i" is "of" and "for", and it is "in" here
+    owns = (of ^ spans | starts - since) - {
+        w for key in ("in", "on", "at", "during")
+        for w in spec.connectors.get(key, ())}
     parts = sorted(resolved, key=lambda part: part[0].span)
 
     def _joined(a, b, words):
@@ -6332,6 +6338,20 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
     def _is_this(match):
         marker = match.slots.get("REL_MARKER")
         return marker is not None and spec.rel_markers[marker.text] == 0
+
+    def _is_of_a_noun(period, res):
+        # "the invoices of last month", but not "the meeting of next month"
+        marker = period.slots.get("REL_MARKER")
+        # "the footage from last week on friday at 9" is the friday of that week
+        week = res.value.end - res.value.start == timedelta(days=7)
+        own = owns & of if week else owns
+        k = period.span[0]
+        k -= tokens[k].text not in own  # it "del mese scorso" holds its "of"
+        k -= k > 0 and tokens[k].text in links - own
+        return (marker is not None and spec.rel_markers[marker.text] < 0
+                and period.construction != "calendar_date"
+                and k > 0 and tokens[k].text in own
+                and tokens[k - 1].text not in links)
 
     def _is_reading(period, day, behind):
         name = period.construction
@@ -6367,7 +6387,8 @@ def _fold_period_of_timed_weekday(resolved, spec, tokens, text):
         if (last + 1 < len(parts)
                 and _joined(parts[last][0], parts[last + 1][0], links)):
             beside.append(last + 1)
-        if i and _joined(parts[i - 1][0], day, links):
+        if (i and _joined(parts[i - 1][0], day, links)
+                and not _is_of_a_noun(*parts[i - 1])):
             beside.append(i - 1)
         for at in beside:
             period, res = parts[at]
@@ -6875,7 +6896,7 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
     if len(clocks) == 1 and len(dayparts) == 1:
         _clk, _dp = clocks[0][0], dayparts[0][0]
         _own_night = _beside(_clk, _dp, ("at", "in", "article")) or (
-            _beside(_dp, _clk)
+            _beside(_dp, _clk, ("at", "article", "hour_approx"))
             and (_is_part_of_today(_dp, spec)
                  or any(_beside(d, _dp) for d, _ in eff_dates)))
     # "half past seven at night": a day part right after a clock that has no
@@ -7367,7 +7388,8 @@ def _is_plain_night(clk, dp, tokens, spec):
                 or tokens[lead].text in prepositions)
     between = {t.text for t in tokens[dp.span[1]:clk.span[0]]}
     return (bool(spec.day_or_longer) and in_front
-            and between <= words("at", "from", "to", "until", "article"))
+            and between <= words("at", "hour_approx", "from", "to", "until",
+                                  "article"))
 
 
 def _is_part_of_today(dp, spec):
