@@ -687,3 +687,18 @@ def test_the_evening_behind_other_words_is_of_the_clock_or_not(read, lang, text,
 ])
 def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start):
     assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # a season or a decade beside a clock names a thing
+    ("en", "the summer concert starts at 6 pm", "2017-06-27 18:00"),
+    ("en", "at 8 the 80s party starts", "2017-06-27 20:00"),
+    ("en", "at 12 midnight", "2017-06-28 00:00"),
+    ("en", "this weekend friday evening", "2017-06-30 18:00"),
+    ("en", "tomorrow next monday", "2017-06-28 00:00"),
+    # no day of the month
+    ("en", "annually at 9 on the 31st of february", None),
+    ("pt", "no dia 30/2 \u00e0s 10", "2017-06-27 22:00"),
+])
+def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
+    assert (read(text, lang) or [None])[0] == start

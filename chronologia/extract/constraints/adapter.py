@@ -16,8 +16,8 @@ def adapter(old: Callable, fold_year_holiday: Callable,
     """A function with the signature of the composer ``old``.
 
     ``old`` reads a range of hours, each part of a range, and the hours of a rule, which
-    are ``as_written``: "every day from 9 to 5", and a count beside a day.  The two passes make one date of two
-    matches: "this year at christmas" and "tomorrow, sunday".
+    are ``as_written``: "every day from 9 to 5", and a count beside a day.  The two passes
+    make one date of two matches: "this year at christmas" and "tomorrow, sunday".
     ``is_night_of_clock`` tells whether de "Nacht" takes a clock from 21:00 (ruling 36)."""
 
     def core(resolved, engine, tokens, anchor=None, text=None, endpoint=False,

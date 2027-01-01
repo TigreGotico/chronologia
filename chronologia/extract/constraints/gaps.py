@@ -13,7 +13,10 @@ Event = Tuple[Fact, ...]
 
 #: the longest span that names one day
 _ONE_DAY = timedelta(hours=36)
-_WEEK = timedelta(days=7)
+WEEK = timedelta(days=7)
+YEAR = timedelta(days=366)
+#: a season or a decade beside a clock names a thing: "the summer concert at 6 pm"
+MONTH = timedelta(days=31)
 
 
 def has(event: Event, kind: Kind) -> bool:
@@ -203,11 +206,11 @@ def is_frame(event: Event, tokens, words: Words) -> bool:
     return True
 
 
-def names_period(event: Event) -> bool:
+def names_period(event: Event, longer_than: timedelta = _ONE_DAY) -> bool:
     """Whether the days of ``event`` are a week, a month or a season, so that no
     one day holds the clock."""
     spans = [fact.resolution.value for fact in event if fact.kind is Kind.DAY]
-    return bool(spans) and all(span.end - span.start > _ONE_DAY for span in spans)
+    return bool(spans) and all(span.end - span.start > longer_than for span in spans)
 
 
 def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
@@ -224,7 +227,7 @@ def weeks_with(day: Event, period: Event) -> List[Fact]:
     ``day``, so that "friday in october" names no one day.  A week has one friday."""
     return [fact for fact in period if fact.kind is Kind.DAY
             and fact.match.construction != "relative_offset"    # "friday in a month"
-            and fact.resolution.value.end - fact.resolution.value.start > _WEEK
+            and fact.resolution.value.end - fact.resolution.value.start > WEEK
             ] if any(fact.is_weekday() and not fact.days.spans for fact in day) else []
 
 
@@ -234,9 +237,11 @@ def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:
     def surfaces(*keys):
         return {word for key in keys for word in spec.connectors.get(key, ())}
 
+    hours = spec.noon_meridiems | surfaces("oclock")
+
     def hour_behind(at):
         """An hour or a noon word, with at most one function word in front."""
-        return any(token.is_number or token.text in spec.noon_meridiems
+        return any(token.is_number or token.text in hours
                    for token in tokens[at + 1:at + 3])
 
     ends = surfaces("to", "until")

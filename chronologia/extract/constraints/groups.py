@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
+from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, labels, names_past,
                                                   names_period, names_topic,
@@ -106,8 +106,11 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
             any(token.text in words.subordinators for token in tokens[start:end])
             or has(first, Kind.DAY) and not names_period(first)
             and names_topic(start, end, tokens, words))
+        if names_period(first) and not names_period(first, WEEK) \
+                and has(event, Kind.PART) and any(fact.is_weekday() for fact in event):
+            return event    # "this weekend friday evening"
         if has(event, Kind.CLOCK) and not of_a_thing and (
-                not has(first, Kind.DAY) or has(own, Kind.DAY)
+                not has(first, Kind.DAY) or has(own, Kind.DAY) or names_period(first, MONTH)
                 or has(event, Kind.DAY) and is_frame(first, tokens, words)):
             return event
     return first
@@ -177,9 +180,13 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
     if any(len(day) > 1 and weeks_with(day, period)
+           # "at 8 the 80s party starts"
+           or has(day, Kind.CLOCK) and names_period(period, YEAR)
            for day, period in ((event, part), (part, event))):
         return UNDECIDED, False
-    one_date = labels(event, part, tokens, words) and (shares or not stop) \
+    # "tomorrow next monday" is no one day
+    marked = "REL_MARKER" in part[0].match.slots
+    one_date = labels(event, part, tokens, words) and (shares or not (stop or marked)) \
         or (has(part, Kind.CLOCK) or phrase_end(part, tokens, words)[1]) \
         and _same_date(event, part) \
         and {token.text for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]} \

@@ -124,7 +124,11 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
     matches = [match for match, _ in resolved] + [fact.match for fact in facts]
     read = {at for match in matches for at in range(*match.span)}
     numbers = [at for at, token in enumerate(tokens) if token.is_number
-               and at not in read and token.value in range(1, 32)] if beside else []
+               and at not in read and token.value in range(1, 32)
+               and "/" not in token.raw
+               # "the 31st of february" is no day
+               and not any(after.text in spec.months for after in tokens[at + 1:at + 3])
+               ] if beside else []
     if not numbers:
         return []
     words = words_of(spec)

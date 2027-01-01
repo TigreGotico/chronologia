@@ -8,7 +8,7 @@ from typing import Callable, List, Optional, Sequence, Set, Tuple
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.facts import facts_of
-from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has,
+from chronologia.extract.constraints.gaps import (MONTH, Event, dates_a_noun, has,
                                                   names_period, weeks_with)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
@@ -102,7 +102,7 @@ def _with_later_period(event: Event, events: Sequence[Event],
     end = event[-1].match.span[1]
     for other in events:
         start = other[0].match.span[0]
-        if start >= end and names_period(other) \
+        if start >= end and names_period(other) and not names_period(other, MONTH) \
                 and not any(token.break_before for token in tokens[end:start + 1]):
             return (*event, *other)
     return event
