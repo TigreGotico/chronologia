@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Optional, Sequence, Tuple
+from typing import FrozenSet, NamedTuple, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words
@@ -31,24 +31,60 @@ def sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
     return bool(ends)
 
 
+def one_day_each(event: Event, part: Event) -> Optional[Tuple[Fact, Fact]]:
+    """The day of ``event`` and that of ``part``, when each has exactly one."""
+    (last, *more), (first, *others) = (
+        [fact for fact in side if fact.kind is Kind.DAY] or [None] for side in (event, part))
+    return None if more or others or last is None or first is None else (last, first)
+
+
+def is_weekday_of_date(one: Fact, other: Fact) -> bool:
+    """Whether one fact is a weekday and the other a written date."""
+    return (one.is_weekday() and other.is_written_date()
+            or other.is_weekday() and one.is_written_date())
+
+
 def labels(event: Event, part: Event, tokens, words: Words) -> bool:
     """A weekday beside a written date, or behind a day word (ruling 15a), names
     the same day.  Between the weekday and the date can stand a comma, a part of the day
     and an article: "friday, july 13", "friday evening, july 13", "july 13, a friday"."""
-    days = [[fact for fact in side if fact.kind is Kind.DAY] for side in (event, part)]
-    if [len(found) for found in days] != [1, 1]:
+    pair = one_day_each(event, part)
+    if pair is None:
         return False
-    (last,), (first,) = days
+    last, first = pair
     between = tokens[last.match.span[1]:first.match.span[0]]
     if last.match.construction == "named_day":
         return first.is_weekday() and all(token.text in words.glue for token in between)
     parts = {id(token) for fact in (*event, *part) if fact.kind is Kind.PART
              for token in tokens[slice(*fact.match.span)]}
-    return (last.is_weekday() and first.is_written_date()
-            or first.is_weekday() and last.is_written_date()) and all(
+    return is_weekday_of_date(last, first) and all(
         id(token) in parts or token.text in words.glue
         # the tokens write de "einem", pt "um" as the number one
         or token.text in words.articles or token.text == "1" for token in between)
+
+
+class Gap(NamedTuple):
+    """What stands between an event and the phrase behind it."""
+    words: FrozenSet[str]
+    lead: str               # the last word in front of the function words of the phrase
+    at_end: bool            # only function words stand there
+    breaks_at_end: bool     # punctuation directly behind the event
+    breaks_at_phrase: bool  # punctuation in front of the phrase and its function words
+    breaks_between: bool    # punctuation elsewhere
+
+
+def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
+    end, start = event[-1].match.span[1], phrase[0].match.span[0]
+    opening = start
+    while opening > end and not tokens[opening].break_before \
+            and tokens[opening - 1].text in words.glue:
+        opening -= 1
+    breaks = {at for at in range(end, start + 1) if tokens[at].break_before}
+    lead = tokens[opening - 1].text if opening > end else ""
+    if lead in words.limits and opening - 1 > end:
+        lead = tokens[opening - 2].text     # "not before 11 am"
+    return Gap(frozenset(token.text for token in tokens[end:start]), lead, opening == end,
+               end in breaks, opening in breaks, bool(breaks - {end, opening}))
 
 
 def says_only_time(event: Event, tokens, words: Words) -> bool:
