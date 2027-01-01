@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Sequence, Tuple
+from typing import Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words
@@ -63,13 +63,39 @@ def says_only_time(event: Event, tokens, words: Words) -> bool:
     return all(at in said or tokens[at].text in words.glue for at in range(start, end))
 
 
+def _sentence(at: int, tokens) -> Tuple[int, int]:
+    """The first position of the sentence that holds ``at``, and the one behind it."""
+    return (next((to for to in range(at, 0, -1) if tokens[to].sentence_break_before), 0),
+            next((to for to in range(at + 1, len(tokens))
+                  if tokens[to].sentence_break_before), len(tokens)))
+
+
+def beside_reminder(events: Sequence[Event], tokens, words: Words) -> Optional[Event]:
+    """The event nearest to the word "remind", when it names a day: de "erinnere mich heute
+    Abend daran, morgen um 9 Uhr anzurufen".  Only in the first sentence with an event, and
+    with no topic word in it."""
+    first, last = _sentence(events[0][0].match.span[0], tokens)
+    near = [event for event in events if event[-1].match.span[0] < last]
+    sentence = [token.text for token in tokens[first:last]]
+    at = next((first + n for n, word in enumerate(sentence) if word in words.reminders), None)
+    if at is None or len(near) < 2 or not words.topics.isdisjoint(sentence):
+        return None
+
+    def distance(event):
+        """A clause is farther away than a word."""
+        gaps = [range(*sorted((at, fact.match.span[0] if fact.match.span[0] > at
+                               else fact.match.span[1] - 1))) for fact in event]
+        return min((any(tokens[to + 1].break_before for to in gap), len(gap)) for gap in gaps)
+
+    event = min(near, key=distance)
+    return event if has(event, Kind.DAY) and not names_period(event) else None
+
+
 def names_topic(start: int, end: int, tokens, words: Words) -> bool:
     """Whether the words between two positions open the topic of a reminder: "remind me
     tonight about the exam".  The reminder word can close the sentence: de "kannst du mich
     morgen an die Prüfung erinnern"."""
-    first = next((at for at in range(start, 0, -1) if tokens[at].sentence_break_before), 0)
-    last = next((at for at in range(start + 1, len(tokens))
-                 if tokens[at].sentence_break_before), len(tokens))
+    first, last = _sentence(start, tokens)
     return (any(token.text in words.topics for token in tokens[start:end])
             and any(token.text in words.reminders for token in tokens[first:last]))
 

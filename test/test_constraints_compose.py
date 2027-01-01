@@ -176,6 +176,32 @@ def test_the_time_of_a_thing_is_not_the_main_one(read, lang, text, start):
 
 
 @pytest.mark.parametrize("lang, text, start", [
+    ("de", "erinnere mich heute Abend daran, morgen um 9 Uhr Bob anzurufen",
+     "2027-02-10 18:00"),
+    ("de", "erinnere mich heute Abend den Tisch für Freitag um 19 Uhr zu reservieren",
+     "2027-02-10 18:00"),
+    ("de", "kannst du mich heute Abend daran erinnern, morgen um 9 Uhr Bob anzurufen",
+     "2027-02-10 18:00"),
+    ("ru", "напомни завтра вечером собрать чемодан на рейс в субботу в 6 утра",
+     "2027-02-11 18:00"),
+    ("en", "remind me this evening, the dentist is on friday at 9 am", "2027-02-10 18:00"),
+    ("pt", "lembra-me hoje à noite, a consulta é na sexta às 9", "2027-02-10 19:00"),
+    # the clause of the reminder word counts more than the nearest word
+    ("en", "the dentist is on friday at 9 am, remind me tomorrow evening", "2027-02-11 18:00"),
+    ("ru", "экзамен в пятницу в 9 утра, напомни завтра вечером", "2027-02-11 18:00"),
+    # one time
+    ("ru", "напомни позвонить бобу завтра в 9 утра", "2027-02-11 09:00"),
+    # "in the evening" names no day, and "this week" no single one
+    ("en", "remind me in the evening, the dentist is on friday at 9 am", "2027-02-12 09:00"),
+    ("en", "remind me this week, the dentist is on friday at 9", "2027-02-12 09:00"),
+    # the reminder of another sentence
+    ("ru", "аренду платить 1 марта. напомни в понедельник в 9 утра", "2027-03-01 00:00"),
+])
+def test_the_time_beside_the_reminder_word(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
     # 5 March and 2 April 2027 are fridays, and 1 March is a monday
     ("en", "see you on friday at 9. my birthday is on march 5", "2027-02-12 09:00"),
     ("en", "call the embassy on friday at 9. the visa ends on april 2", "2027-02-12 09:00"),
