@@ -199,6 +199,25 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
     return at > 0 and tokens[at].text in leads
 
 
+def is_of_the_deed(event: Event, part: Event, tokens, words: Words) -> bool:
+    """Whether the evening behind a clock is that of a thing in the deed of a reminder, and
+    says nothing about the clock: "remind me at 6 to shower before the concert tonight".
+    The evening itself stands behind the limit in "to finish before tonight", "unless it is
+    tonight"."""
+    start, end = event[-1].match.span
+    between = tokens[end:part[0].match.span[0]]
+    if not between or between[0].text not in words.to_do or words.reminders.isdisjoint(
+            token.text for token in tokens[:start]):
+        return False
+    other = words.topics | words.planned_for | words.clause | words.joins
+    bounds = words.limits | words.operators
+    marks = [at for at, token in enumerate(between)
+             if at and token.text in other | bounds]
+    return bool(marks) and between[marks[-1]].text in bounds and any(
+        token.text not in words.glue | words.spec.exclusion_filler
+        for token in between[marks[-1] + 1:])
+
+
 def is_frame(event: Event, tokens, words: Words) -> bool:
     """Whether the clause up to the end of ``event`` holds a day or a part of the
     day and nothing else: "on friday, we meet at 8" is one clause."""

@@ -32,7 +32,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         if match.construction in _CLOCKS:
             others = [other for other, _ in resolved if other is not match]
             if not counts_next_word(match, spec, tokens, others) \
-                    and not (others and is_other_count(match, spec, tokens, text)):
+                    and not (others and is_other_count(match, spec, tokens, text, others)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += part_facts(match, resolution, spec, anchor)

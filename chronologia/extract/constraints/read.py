@@ -7,14 +7,15 @@ from typing import Callable, List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
+from chronologia.extract.constraints.days import on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, Event, dates_a_noun, has,
-                                                  names_period, weeks_with)
+                                                  is_of_the_deed, names_period, weeks_with)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
-                                                     EventMatch, Fact, Kind,
+                                                     DaySet, EventMatch, Fact, Kind,
                                                      Solution)
 from chronologia.extract.constraints.words import (Words, without_short_stops,
                                                     words_of)
@@ -29,7 +30,7 @@ _LATE = 21
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
-def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
+def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             anchor: datetime, text: str, is_night_of_clock: Callable = lambda *_: True
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The :func:`main_event` of a text, as ``(resolution, positions of the function words
@@ -57,10 +58,13 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         if late and not is_night_of_clock(*late, [(fact.match, fact.resolution) for fact in near],
                                           tokens, spec):
             return None, set(), None    # ruling 36
-        if not has(event, Kind.PART) and any(
-                fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in facts):
+        halved = [other for other in events if any(
+            fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in other)]
+        if not has(event, Kind.PART) and halved and not is_of_the_deed(
+                event, halved[0], tokens, words):
             # "alarm for 7 and dinner at 8 pm": the other half would have been said
             event = [replace(fact, as_written=True) for fact in event]
+        event = _on_first_day(event)
         other = _in_past_period(events, tokens, words, anchor, spec)
     solution = best(solve(event, anchor), anchor, spec)
     if solution is None:
@@ -146,6 +150,17 @@ def _month_of_a_weekday(event: Event, tokens: Sequence[Token], anchor: datetime,
                      and fact.resolution.value.contains(now))
             and all(tokens[max(day.match.span[0] - 1, 0)].text
                     not in spec.connectors.get("every", ()) for day in event)]
+
+
+def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
+    """The event, with its one month or year as the first day when a clock stands beside
+    it: pt "junho às três".  With a part of the day the period stays: "march evening"."""
+    days = [fact for fact in event if fact.kind is Kind.DAY]
+    if len(days) != 1 or not has(event, Kind.CLOCK) or not names_period(days) \
+            or days[0].match.construction not in ("calendar_date", "year_ref"):
+        return event
+    first = DaySet((on_date(days[0].resolution.value.start),))
+    return [replace(fact, days=first) if fact is days[0] else fact for fact in event]
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:

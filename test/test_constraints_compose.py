@@ -1,11 +1,11 @@
-"""compose() on real sentences: which event a text gives, and which words it takes."""
+"""read_event() on real sentences: which event a text gives, and which words it takes."""
 from datetime import datetime
 
 import pytest
 
 from chronologia import extract_timespan
 from chronologia.extract import timespan
-from chronologia.extract.constraints.compose import compose
+from chronologia.extract.constraints.read import read_event
 
 TUESDAY = datetime(2017, 6, 27, 13, 4)
 WEDNESDAY = datetime(2027, 2, 10, 9)
@@ -14,7 +14,7 @@ WEDNESDAY = datetime(2027, 2, 10, 9)
 @pytest.fixture
 def read(monkeypatch):
     def with_core(resolved, engine, tokens, anchor=None, text=None, *args, **kwargs):
-        return compose(resolved, engine.spec, tokens, anchor, text,
+        return read_event(resolved, engine.spec, tokens, anchor, text,
                        timespan._is_night_of_clock)
 
     monkeypatch.setattr(timespan, "_compose", with_core)
@@ -85,9 +85,9 @@ def read(monkeypatch):
      "tell me that my class is at 9 pm"),
     ("en", "in the following week repeat this event at ten am every day",
      "2017-07-03 00:00", "in repeat this event at ten am every day"),
-    # the clock is in the week that is running, and july has no one day for it
+    # the clock is in the week that is running, and on the first day of a month
     ("en", "wake me up at five am this week", "2017-06-28 05:00", "wake me up"),
-    ("en", "at five am in july", "2017-07-01 00:00", "at five am"),
+    ("en", "at five am in july", "2017-07-01 05:00", ""),
     ("en", "remind me on friday that the shop opens at 8 am", "2017-06-30 00:00",
      "remind me that the shop opens at 8 am"),
     ("en", "remind me at 5, the exam is tomorrow at 9",
@@ -371,7 +371,7 @@ def test_the_night_of_a_day_does_not_refuse_an_afternoon_clock(read, lang, text,
     ("de", "stelle einen alarm in zwölf wochen ab heute um acht uhr ein", "2017-09-19 13:04"),
     # a clock with a month and no day is not today
     ("pt", "programar o alarme das dez da manhã a semana toda no mês de abril",
-     "2018-04-01 00:00"),
+     "2018-04-01 10:00"),
     ("en", "wake me at 7 pm, in august we travel", "2017-06-27 19:00"),
 ])
 def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
@@ -735,6 +735,9 @@ def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
     ("ru", "завтра в 2 ночью", "2017-06-29 02:00", ""),
     ("ru", "в 2 ночью завтра", "2017-06-28 02:00", ""),
     ("hr", "sutra u 2 noću", "2017-06-28 02:00", ""),
+    ("pt", "junho às três", "2017-06-01 03:00", ""),
+    ("pt", "março à noite", "2018-03-01 00:00", "à noite"),
+    ("en", "at 12 tonight tomorrow", "2017-06-29 00:00", ""),
     # docs/extraction-dates.md: two parts of one day, and of two days
     ("en", "tomorrow morning and evening", "2017-06-28 00:00", "morning and evening"),
     ("en", "yesterday evening and this morning at 8", "2017-06-26 18:00",
@@ -745,6 +748,27 @@ def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
 ])
 def test_a_reading_that_stays(read, lang, text, start, remainder):
     assert read(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the evening of a thing in the deed of a reminder leaves a bare clock (ruling 17)
+    ("en", "remind me at 6 to shower before the concert tonight", "2017-06-27 18:00"),
+    ("en", "remind me at 7 to lock up unless sam is home tonight", "2017-06-27 19:00"),
+    # the evening that is ruled out
+    ("en", "remind me at 8 to take the pill unless it is tonight", "2017-06-28 08:00"),
+    # the time of one clause is not that of another
+    ("en", "yesterday i lost my keys and the locksmith comes at 4 pm", "2017-06-26 00:00"),
+    ("de", "mutti kommt am sonntag und wir essen um 19 uhr", "2017-07-02 00:00"),
+    # an hour with its unit and no clock word is a length (ruling 2)
+    ("ru", "завтра спать 9 часов", "2017-06-28 00:00"),
+    ("ru", "концерт завтра вечером продлится 3 часа", "2017-06-28 18:00"),
+    ("ru", "завтра 9 часов", "2017-06-28 09:00"),
+    ("pt", "amanhã trabalho 8h", "2017-06-28 00:00"),
+    ("pt", "amanhã reunião 9h", "2017-06-28 09:00"),
+    ("pt", "amanhã, 9h, dentista", "2017-06-28 09:00"),
+])
+def test_what_belongs_to_another_thing(read, lang, text, start):
+    assert read(text, lang)[0] == start
 
 
 def test_the_words_in_front_of_a_part_of_the_day_apart_from_its_clock(read):
