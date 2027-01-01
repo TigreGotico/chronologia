@@ -134,7 +134,8 @@ class PartOfDay:
     def is_silent(self, said: int, has_day: bool) -> bool:
         """Whether the word says nothing about the hour ``said``."""
         return said not in self.hours or (
-            has_day and not self.of_clock and said in self.yields_to)
+            has_day and not self.of_clock and said in self.yields_to
+            and self.answer.start.hour >= 12)   # de "heute Nacht" has no evening
 
     def on_the_date(self) -> PartOfDay:
         """The same word where it belongs to the clock ("friday at 2 at night") or to

@@ -284,15 +284,15 @@ def test_a_longer_period_and_what_is_left(text, lang, span, left, hour):
     ("vecka 26 fredag kväll", "sv", (26, 18), (26, 24)),
     ("uke 26 fredag kveld", "nb", (26, 18), (26, 24)),
     ("week 26 vrijdagavond", "nl", (26, 18), (26, 24)),
-    # next weekend is 20 and 21 June
-    ("next weekend friday evening", "en", (20, 0), (22, 0)),
-    ("friday evening next weekend", "en", (20, 0), (22, 0)),
-    ("nächstes Wochenende Freitag Abend", "de", (20, 0), (22, 0)),
-    ("volgend weekend vrijdagavond", "nl", (20, 0), (22, 0)),
-    # a holiday is the reading, as in front of a plain weekday: 25 December
-    ("friday evening on christmas", "en", (208, 0), (209, 0)),
-    ("at christmas friday evening at 8", "en", (208, 0), (209, 0)),
-    ("an Weihnachten Freitag Abend um 8", "de", (208, 0), (209, 0)),
+    # next weekend is 20 and 21 June, and its friday is 19 June
+    ("next weekend friday evening", "en", (19, 18), (19, 21)),
+    ("friday evening next weekend", "en", (19, 18), (19, 21)),
+    ("nächstes Wochenende Freitag Abend", "de", (19, 18), (20, 0)),
+    ("volgend weekend vrijdagavond", "nl", (19, 18), (20, 0)),
+    # 25 December 2026 is a Friday
+    ("friday evening on christmas", "en", (208, 18), (208, 21)),
+    ("at christmas friday evening at 8", "en", (208, 20), (208, 20 + 1 / 60)),
+    ("an Weihnachten Freitag Abend um 8", "de", (208, 20), (208, 20 + 1 / 60)),
     # the next friday stands with this weekend and this month
     ("this weekend friday evening", "en", (12, 18), (12, 21)),
     ("friday evening on the weekend", "en", (12, 18), (12, 21)),
@@ -540,7 +540,7 @@ def test_a_period_that_is_over_and_has_no_noun(text, lang, start, hour):
     ("every friday at 8 next year", "en", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=8"),
     ("jeden Freitag Abend im Sommer", "de", "FREQ=WEEKLY;BYDAY=FR"),
     ("every day until friday evening next month", "en",
-     "FREQ=DAILY;UNTIL=20260612T180000"),
+     "FREQ=DAILY;UNTIL=20260701T000000"),
 ])
 def test_a_longer_period_leaves_the_rule(text, lang, rule):
     got = extract_recurrence(text, lang, datetime(2026, 6, 10, 9))
