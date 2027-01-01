@@ -137,7 +137,7 @@ def counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
 
 def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
-                   text: Optional[str], others: Sequence[Match]) -> bool:
+                   text: Optional[str], others: Sequence[Match], as_written: bool) -> bool:
     """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
     jornada de 8h", ru "завтра спать 9 часов"."""
     start, end = match.span
@@ -160,7 +160,7 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
             and tokens[start - 2].text in spec.connectors.get("length_noun", ())
-            or _is_bare_count(match, spec, tokens, text or "", others))
+            or not as_written and _is_bare_count(match, spec, tokens, text or "", others))
 
 
 def _ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,

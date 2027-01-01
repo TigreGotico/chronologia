@@ -45,9 +45,7 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     ``as_written`` is for an end of a range and the hours of a rule: the other end or the
     rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
     """
-    facts = facts_of(resolved, spec, tokens, anchor, text)
-    if as_written:
-        facts = [replace(fact, as_written=True) for fact in facts]
+    facts = facts_of(resolved, spec, tokens, anchor, text, as_written)
     if not facts:
         return None
     if all(fact.match is facts[0].match for fact in facts):

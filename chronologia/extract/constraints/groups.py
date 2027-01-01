@@ -48,6 +48,7 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
             events.append((fact,))
     if len(events) < 2:
         return events, []
+    events = _without_other_count(events, tokens, words)
     events = _without_today(events, tokens, words)
     rules: List[Optional[str]] = [None] * (len(events) - 1)
     # the clause twice, for a phrase that gets its clock only in the first pass:
@@ -81,6 +82,24 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
             left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK)
             return [*events[:at], left, *events[at + 2:]]
     return events
+
+
+def _without_other_count(events: List[Event], tokens, words: Words) -> List[Event]:
+    """The matches without a count that does not reach the written date beside it: "in a
+    week, friday october 30"."""
+    def is_other(count, date):
+        first, last = sorted((count[0].match.span, date[0].match.span))
+        weekdays = {at for event in events if event[0].is_weekday()
+                    for at in range(*event[0].match.span)}
+        return date[0].is_written_date() and all(
+            at in weekdays or tokens[at].text in words.glue for at in range(first[1], last[0])
+            ) and not _share_time(count, date)
+
+    return [event for at, event in enumerate(events)
+            if event[0].match.construction != "relative_offset"
+            or is_instant(event[0], words.spec)
+            or not any(is_other(event, date) for date in (*events[max(at - 2, 0):at],
+                                                          *events[at + 1:at + 3]))]
 
 
 def _without_today(events: List[Event], tokens, words: Words) -> List[Event]:
@@ -294,9 +313,12 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             return (TOUCH, True) if joins else (UNDECIDED, False)
         if has(day, Kind.CLOCK) and names_period(period, YEAR):
             return UNDECIDED, False     # "at 8 the 80s party starts"
-    if is_instant(part[0], words.spec) and event[-1].kind is Kind.DAY \
-            and touches(event[-1].match.span, part[0].match.span, tokens, words):
-        return TOUCH, True      # "tomorrow in an hour" contradicts itself
+    if event[-1].kind is part[0].kind is Kind.DAY \
+            and touches(event[-1].match.span, part[0].match.span, tokens, words) and (
+                any(is_instant(fact, words.spec) for fact in (event[-1], part[0]))
+                or event[-1].match.construction == "relative_offset" and part[0].is_weekday()
+                and len(part) == 1 and phrase_end(part, tokens, words)[1]):
+        return TOUCH, True      # "tomorrow in an hour", "in two days on monday": no such day
     if _is_another_weekday(event, part) or _opens_range(event, part, tokens, words) \
             or any(is_instant(fact, words.spec) for fact in (*event, *part)) \
             and not all(fact.kind is Kind.DAY for fact in (*event, *part)):

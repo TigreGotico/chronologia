@@ -24,8 +24,9 @@ _CLOCKS = frozenset({"clock_time", "military_time", THIS_PART, "subdivision_time
 
 def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
              tokens: Sequence[Token], anchor: datetime,
-             text: Optional[str] = None) -> List[Fact]:
-    """The facts of every match, in the order of the text.
+             text: Optional[str] = None, as_written: bool = False) -> List[Fact]:
+    """The facts of every match, in the order of the text; for ``as_written`` see
+    :func:`~chronologia.extract.constraints.read.read_event`.
 
     "Tonight" gives two facts with the same ``match``, a day and a part of the day.  "Next
     week" and "in an hour" are a day fact that holds its span as it is.  A part of the day
@@ -41,7 +42,8 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                 continue
             match, resolution = own
             if not counts_next_word(match, spec, tokens, others) \
-                    and not (others and is_other_count(match, spec, tokens, text, others)):
+                    and not (others and is_other_count(
+                        match, spec, tokens, text, others, as_written)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += _part_beside(match, resolution, resolved, spec, tokens, anchor)
@@ -62,7 +64,8 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             facts += (weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
     facts = noon_as_part(facts, spec, tokens)
-    return facts + day_numbers(facts, resolved, spec, tokens, anchor, text)
+    facts += day_numbers(facts, resolved, spec, tokens, anchor, text)
+    return [replace(fact, as_written=True) for fact in facts] if as_written else facts
 
 
 def _own_words(clock: Match, resolution: Resolution, spec: LangSpec,
