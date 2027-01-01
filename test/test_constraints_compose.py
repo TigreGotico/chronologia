@@ -573,6 +573,21 @@ def test_noon_beside_a_clock_far_from_it(read, lang, text, start, remainder):
     assert read(text, lang) == (start, remainder)
 
 
+@pytest.mark.parametrize("said_at", ["2017-06-27T02:00", "2017-06-27T13:04"])
+@pytest.mark.parametrize("text, start, remainder", [
+    ("om drie uur in de middag", "2017-06-27 15:00", ""),
+    ("vandaag om vijf uur in de middag", "2017-06-27 17:00", ""),
+    ("zet een wekker voor vier uur in de middag op dinsdag", "2017-06-27 16:00",
+     "zet een wekker voor"),
+    ("morgen om drie uur in de middag", "2017-06-28 15:00", ""),
+    ("morgen om drie uur dertig in de middag", "2017-06-28 15:30", ""),
+    ("morgenmiddag om drie uur", "2017-06-28 15:00", ""),
+    ("woensdagmiddag om vier uur", "2017-06-28 16:00", ""),
+])
+def test_nl_middag_behind_a_day_or_in_de_is_the_afternoon(read, text, start, remainder, said_at):
+    assert read(text, "nl", datetime.fromisoformat(said_at)) == (start, remainder)
+
+
 @pytest.mark.parametrize("lang, text, start", [
     ("nl", "morgen om drie uur vanmiddag", "2017-06-28 15:00"),
     ("en", "tomorrow at 7 this evening", "2017-06-28 19:00"),
