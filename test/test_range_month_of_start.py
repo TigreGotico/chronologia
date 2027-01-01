@@ -11,6 +11,7 @@ from chronologia import extract_timespan
     ("en", "2027-01-01", "from july 3 to the end of the month", "2027-07-03", "2027-08-01"),
     ("en", "2026-06-15", "from march 3 2027 to the end of the month", "2027-03-03", "2027-04-01"),
     ("en", "2026-06-15", "july 3 to the 20th of the month", "2026-07-03", "2026-07-21"),
+    ("en", "2026-12-28", "from sunday to the 31st of the month", "2027-01-03", "2027-02-01"),
     ("es", "2026-06-15", "del 3 de julio al final del mes", "2026-07-03", "2026-08-01"),
     ("de", "2026-06-15", "vom 3. Juli bis zum Ende des Monats", "2026-07-03", "2026-08-01"),
     ("fr", "2026-06-15", "du 3 juillet à la fin du mois", "2026-07-03", "2026-08-01"),
