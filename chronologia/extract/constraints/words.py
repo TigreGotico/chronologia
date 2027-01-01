@@ -26,6 +26,7 @@ _OPERATORS = ("to", "until", "since", "between")
 
 class Words(NamedTuple):
     """The function words of a language, by what they do between two facts."""
+    spec: LangSpec
     glue: FrozenSet[str]
     joins: FrozenSet[str]       # and, or
     clause: FrozenSet[str]      # but, that, because
@@ -35,6 +36,7 @@ class Words(NamedTuple):
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
+    to_do: FrozenSet[str]       # to: "remind me at 8 to call mum"
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
     of: FrozenSet[str]          # of, but no word that is also "in"
@@ -67,6 +69,7 @@ def _read_words(spec: LangSpec) -> Words:
 
     glue = of(*_GLUE)
     return Words(
+        spec=spec,
         glue=glue,
         joins=of("and") | spec.month_or | spec.choices,
         clause=spec.contrast_words | spec.subordinators,
@@ -77,6 +80,7 @@ def _read_words(spec: LangSpec) -> Words:
         reminders=spec.reminders,
         topics=spec.request_topics | spec.request_deeds,
         deeds=spec.request_deeds,
+        to_do=spec.request_deeds | (of("to") if spec.requests else frozenset()),
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
         on=of("on", "in", "at"),

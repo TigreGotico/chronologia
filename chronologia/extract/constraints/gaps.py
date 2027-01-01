@@ -7,6 +7,7 @@ from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words, words_of
 from chronologia.extract.model import LangSpec, Token
+from chronologia.extract.places import _is_place_phrase
 
 Event = Tuple[Fact, ...]
 
@@ -106,6 +107,22 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
         lead = tokens[opening - 2].text     # "not before 11 am"
     return Gap(frozenset(token.text for token in tokens[end:start]), lead, opening == end,
                end in breaks, opening in breaks, bool(breaks - {end, opening}))
+
+
+def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words) -> bool:
+    """Whether a part of the day behind other words is that of the clock: only a place,
+    company, the deed of a reminder or the thing with that hour stands between them: "at 8
+    in the cinema tonight", "remind me at 8 to call mum tonight", "the 9 o'clock news
+    tonight"; not "at 8 with ideas for tonight"."""
+    start, end = event[-1].match.span
+    named = min(token.index for token in phrase[0].match.slots.values())
+    other = (words.topics | words.operators | words.limits | words.planned_for
+             | words.clause | words.joins)
+    return gap.at_end or _is_place_phrase(tokens, end, named, words.spec) or (
+        any(token.text in words.reminders for token in tokens[:start])
+        and (not words.to_do or tokens[end].text in words.to_do)
+        and gap.lead not in words.source and other.isdisjoint(gap.words - words.to_do)) or (
+        named == end + 1 and start > 0 and tokens[start - 1].text in words.day_articles)
 
 
 def says_only_time(event: Event, tokens, words: Words) -> bool:
