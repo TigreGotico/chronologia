@@ -6,6 +6,8 @@ from datetime import datetime
 from itertools import islice
 from typing import List, Optional, Sequence, Set, Tuple
 
+from numtag import SpokenForm, spell
+
 from chronologia.astrodate import AstroDate, DateSpan, civil_add
 from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
 from chronologia.extract.constraints.words import Words, touches, words_of
@@ -109,7 +111,7 @@ def weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
 
 def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolution]],
                 spec: LangSpec, tokens: Sequence[Token],
-                anchor: datetime) -> List[Fact]:
+                anchor: datetime, text: str) -> List[Fact]:
     """The day of the month that no match reads, where only function words part it from a
     clock or a month: "the 24th at 23:00", de "am 24. um 23 Uhr", "january the third".
 
@@ -139,7 +141,10 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         # ruling 7: ru "24-го в 23:00"; "пятого в 9" can count any noun
         genitive = end - at == 2 and tokens[at + 1].text in words.day_genitives and any(
             touches((at, end), clock, tokens, words) for clock in clocks)
-        if not (genitive or _names_day(start, at, tokens, read, facts, words)) \
+        neuter = start and start - 1 not in read and not tokens[start].break_before \
+            and tokens[start - 1].text in words.neuter_leads \
+            and _is_neuter_ordinal(number, spec, text)
+        if not (genitive or neuter or _names_day(start, at, tokens, read, facts, words)) \
                 or end < len(tokens) and end not in read \
                 and not tokens[end].break_before and tokens[end].text not in words.glue \
                 or not any(touches((at, end), span, tokens, words) for span in beside):
@@ -154,6 +159,15 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
                           Resolution(coming, tuple(token.index for token in tokens[start:end])),
                           days=days))
     return found
+
+
+def _is_neuter_ordinal(number: Token, spec: LangSpec, text: str) -> bool:
+    """Whether the words of ``number`` are the accusative neuter of its ordinal: ru
+    "пятое", not "пятом" or "пятый"."""
+    said = text[number.char_start:number.char_end].lower()
+    return number.ordinal and said == spell(
+        int(number.value), spec.lang, form=SpokenForm.ORDINAL, gender="neuter",
+        case="accusative", first=True)[0].text
 
 
 def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],

@@ -48,7 +48,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             fact = Fact(Kind.DAY, match, resolution, days=days)
             facts += (weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
-    return facts + day_numbers(facts, resolved, spec, tokens, anchor)
+    return facts + day_numbers(facts, resolved, spec, tokens, anchor, text)
 
 
 def _is_today_of_a_night(match: Match, resolved: Sequence[Tuple[Match, Resolution]],
