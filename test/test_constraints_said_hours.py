@@ -76,7 +76,8 @@ READ_IN_TWO_WAYS = {
         "στις {h} το βράδυ", "αύριο στις {h} το βράδυ", "στις {h} το βράδυ αύριο",
         "την παρασκευή στις {h} το βράδυ", "στις {h} το βράδυ την παρασκευή")},
     **{("fr", "nuit", phrase): (6, 7, 8) for phrase in (
-        "à {h}h de la nuit", "demain à {h}h de la nuit", "vendredi à {h}h de la nuit")},
+        "à {h}h de la nuit", "demain à {h}h de la nuit", "vendredi à {h}h de la nuit",
+        "à {h}h de la nuit demain", "à {h}h de la nuit vendredi")},
 }
 
 
