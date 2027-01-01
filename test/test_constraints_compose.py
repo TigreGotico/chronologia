@@ -86,7 +86,8 @@ def read(monkeypatch):
     ("en", "in the following week repeat this event at ten am every day",
      "2017-07-03 00:00", "in repeat this event at ten am every day"),
     # the clock is in the week that is running, and on the first day of a month
-    ("en", "wake me up at five am this week", "2017-06-28 05:00", "wake me up"),
+    ("en", "wake me up at five am this week", "2017-06-28 05:00",
+     "wake me up this week"),
     ("en", "at five am in july", "2017-07-01 05:00", ""),
     ("en", "remind me on friday that the shop opens at 8 am", "2017-06-30 00:00",
      "remind me that the shop opens at 8 am"),
@@ -540,14 +541,84 @@ def test_noon_beside_a_clock_is_the_part_of_the_day(read, lang, text, start):
 
 
 @pytest.mark.parametrize("lang, text, start, remainder", [
+    # noon and three share no time: no clock, and the day stays
+    ("nl", "morgen om drie uur in de middag", "2017-06-28 00:00", "om drie uur in de middag"),
+    ("nl", "morgenmiddag om drie uur", "2017-06-28 00:00", "middag om drie uur"),
+    ("nl", "morgen om drie uur dertig in de middag", "2017-06-28 00:00",
+     "om drie uur dertig in de middag"),
+    ("nl", "woensdagmiddag om vier uur", "2017-06-28 00:00", "middag om vier uur"),
+    ("pl", "w niedzielę w południe o drugiej po południu", "2017-07-02 00:00",
+     "w południe o drugiej po południu"),
+    ("es", "este domingo al mediodía dos p. m.", "2017-07-02 00:00", "al mediodía dos p. m"),
+    ("fr", "ce dimanche midi deux heures après midi", "2017-07-02 00:00",
+     "midi deux heures après midi"),
+    ("de", "Freitagmittag um 2", "2017-06-30 00:00", "mittag um 2"),
+    ("de", "morgen Mittag um 9 Uhr", "2017-06-28 00:00", "Mittag um 9 Uhr"),
+    ("en", "tomorrow at noon at 3", "2017-06-28 00:00", "at noon at 3"),
+    ("en", "tomorrow noon 1 am", "2017-06-28 00:00", "noon 1 am"),
+    ("en", "tomorrow at midnight at 3", "2017-06-28 00:00", "at midnight at 3"),
+    ("es", "mañana a medianoche a las tres", "2017-06-28 00:00", "a medianoche a las tres"),
+    # at 13:04 only 17:00 is left of today
+    ("nl", "vandaag om vijf uur in de middag", "2017-06-27 17:00", "in de middag"),
+    # with no day the clock is the next one
+    ("nl", "om drie uur in de middag", "2017-06-27 15:00", "in de middag"),
+])
+def test_noon_beside_a_clock_far_from_it(read, lang, text, start, remainder):
+    assert read(text, lang) == (start, remainder)
+
+
+def test_noon_beside_a_clock_of_today_with_two_readings_left(read):
+    assert read("vandaag om vijf uur in de middag", "nl", datetime(2017, 6, 27, 2)) == (
+        "2017-06-27 00:00", "om vijf uur in de middag")
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("nl", "morgen om drie uur vanmiddag", "2017-06-28 15:00"),
+    ("en", "tomorrow at 7 this evening", "2017-06-28 19:00"),
+    ("de", "morgen um 3 heute Nachmittag", "2017-06-28 15:00"),
+])
+def test_the_part_of_today_behind_the_clock_of_another_day(read, lang, text, start):
+    assert read(text, lang) == (start, "")
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    ("fr", "à huit heures du matin chaque jour cette semaine", "2017-06-28 08:00",
+     "chaque jour cette semaine"),
+    ("it", "a mezzogiorno tutti i giorni questa settimana", "2017-06-28 12:00",
+     "tutti i giorni questa settimana"),
+    ("es", "a las ocho de la mañana todos los días de esta semana", "2017-06-28 08:00",
+     "todos los días de esta semana"),
+    ("pl", "o ósmej codziennie w tym tygodniu", "2017-06-27 20:00", "codziennie w tym tygodniu"),
+    ("en", "wake me at 5 am every day this week", "2017-06-28 05:00",
+     "wake me every day this week"),
+    # every thursday of february starts on the first one, 2018-02-01
+    ("es", "a las diez de la mañana todos los jueves de febrero", "2018-02-01 10:00", ""),
+])
+def test_a_clock_on_every_day_of_a_period(read, lang, text, start, remainder):
+    assert read(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    ("fr", "une réunion de deux heures demain", "2017-06-28 00:00", "une réunion de deux heures"),
+    ("nl", "een vergadering van twee uur morgen", "2017-06-28 00:00",
+     "een vergadering van twee uur"),
+    ("nl", "morgen een vergadering van twee uur in de ochtend", "2017-06-28 06:00",
+     "een vergadering van twee uur"),
+    ("fr", "2h le 9 juin à 14h", "2018-06-09 14:00", "2h"),
+    # the one that is known is at that hour
+    ("fr", "mon alarme de huit heures demain", "2017-06-28 08:00", "mon alarme de"),
+    ("fr", "8h le 9 juin et à 14h", "2018-06-09 08:00", "et à 14h"),
+])
+def test_the_length_of_a_thing_is_no_clock(read, lang, text, start, remainder):
+    assert read(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
     ("en", "tomorrow lunch at noon, meeting at 1", "2017-06-28 12:00", "lunch meeting at 1"),
     ("en", "tomorrow noon, 1 pm", "2017-06-28 12:00", "1 pm"),
     ("de", "morgen Mittag mit Tom, Treffen um 1", "2017-06-28 12:00", "mit Tom, Treffen um 1"),
     ("pt", "amanhã almoço ao meio-dia, reunião à 1", "2017-06-28 12:00", "almoço reunião à 1"),
     ("ru", "завтра обед в полдень, встреча в 13:00", "2017-06-28 12:00", "обед встреча в 13:00"),
-    # an hour that noon does not hold
-    ("en", "tomorrow noon 1 am", "2017-06-28 12:00", "1 am"),
-    ("de", "morgen Mittag um 9 Uhr", "2017-06-28 12:00", "um 9 Uhr"),
 ])
 def test_noon_apart_from_a_clock_is_a_clock(read, lang, text, start, remainder):
     assert read(text, lang) == (start, remainder)
