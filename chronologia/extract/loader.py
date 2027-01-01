@@ -132,6 +132,8 @@ _EXACT = {
     "clause_lead_hour_ending": (("lead_hour_endings", _SET),),
     "clause_zone_word": (("zone_words", _SET),),
     "clause_unread_day": (("unread_days", _SET),),
+    "clause_range_end_lead": (("range_end_leads", _SET),),
+    "clause_range_end_word": (("range_end_words", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
     "clock_meridiem_night": (("meridiems", 12), ("night_meridiems", _SET)),
     "clock_dir_past": (("clock_dirs", 1),),

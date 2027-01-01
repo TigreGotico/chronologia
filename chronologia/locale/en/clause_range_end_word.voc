@@ -1,0 +1,106 @@
+# Words that say that the end of a range follows, or that go with one: "tomorrow
+# to work until the meeting at 6".
+# They only cancel a refusal: with one of them between "to" and the end, the
+# range reads as if the rule of clause_range_end_lead.voc did not exist.  A row
+# states no fact about its word and can open no range, so it names no source, and
+# a word too many costs only a false range that stays.
+# Write a space for an apostrophe or a hyphen.
+# "to 6", "to noon": a second "to" in front of the end, "open tomorrow to the
+# public to 6 pm".
+2moro
+abt
+and including
+approx
+as late as
+at most
+before
+beyond
+by
+ca
+circa
+close of
+closing
+dawn
+dusk
+early in
+end at
+end of business
+end of day
+end of shift
+end of the business
+end of the day
+end of the shift
+end of the workday
+end of the working
+ending at
+gmt
+half way
+halfway
+i guess
+i think
+ish
+late in
+latest
+local time
+max of
+maximum
+my time
+quite late
+some point
+some time
+something like
+sometime
+sundown
+sunrise
+sunset
+than
+through
+thru
+til
+till
+tmr
+tmrw
+tmw
+to 1
+to 10
+to 11
+to 12
+to 13
+to 14
+to 15
+to 16
+to 17
+to 18
+to 19
+to 2
+to 20
+to 21
+to 22
+to 23
+to 24
+to 3
+to 4
+to 5
+to 6
+to 7
+to 8
+to 9
+to eight
+to eleven
+to five
+to four
+to midnight
+to nine
+to noon
+to seven
+to six
+to ten
+to three
+to twelve
+to two
+until
+up to
+utc
+way past
+weds
+your time
