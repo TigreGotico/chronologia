@@ -2,7 +2,6 @@
 # to about 8 pm".  Any other unread word there makes the "to" the sign of a verb
 # or a preposition of place: "tomorrow to call mom at 8".
 # a: the article of "a bit after 5" and "a little after 5".
-# approx: an abbreviation of "approximately" (Wiktionary, s.v. "approx.").
 # precisely: "In a precise manner; exactly." (Wiktionary, s.v. "precisely").
 # shortly: "In or after a short time" (Wiktionary, s.v. "shortly"): "shortly
 # after midnight".
@@ -13,7 +12,6 @@
 # only: "No more than; just." (Wiktionary, s.v. "only").
 # high: "high noon" is "Exactly noon" (Wiktionary, s.v. "high noon").
 # very: "To a great extent or degree." (Wiktionary, s.v. "very").
-# ish: "about, approximately" (Wiktionary, s.v. "ish"): "five ish".
 # like: "Indicating approximation or uncertainty." (Wiktionary, s.v. "like").
 # or: "Connects at least two alternative words" (Wiktionary, s.v. "or"): "8 or
 # 9 pm".
@@ -21,23 +19,19 @@ a
 about
 after
 almost
-approx
 approximately
 around
 as
 at
-before
 bit
 early
 either
 exactly
 high
 hopefully
-ish
 just
 late
 later
-latest
 least
 like
 little
@@ -61,9 +55,7 @@ roughly
 say
 shortly
 slightly
-sometime
 somewhere
-than
 very
 well
 whenever

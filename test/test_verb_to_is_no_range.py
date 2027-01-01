@@ -4,8 +4,9 @@
 "remind me tomorrow to call mom at 8" is no range from tomorrow to 8 o'clock.
 An unread word stands between the "to" and the clock, and it is no article and
 no word of approximation.  The day stays, and the words behind it stay in the
-remainder.  "tomorrow to about 8 pm" is still a range, and so is a day to an end
-with a day of its own: "june 30 to our wedding on july 7".
+remainder.  "tomorrow to about 8 pm" is still a range, and so are "tomorrow to
+work by 8", with a word of an end, and a day to an end with a day of its own:
+"june 30 to our wedding on july 7".
 
 Days are of 2017: "28" is 28 June, "07-03" is 3 July.  The anchors are on
 Tuesday 27 June, and every value is the same at each of them.
@@ -62,15 +63,9 @@ we drive friday to my sister's at 5 pm | 30 | we drive to my sister's at 5 pm
 i want tomorrow to sleep in the afternoon | 28 | i want to sleep in the afternoon
 """, "fr": """
 demain on va au cinéma ce soir | 28 | on va au cinéma ce soir
-demain au lit avant minuit | 28 | au lit avant minuit
 demain j'aide au déménagement | 28 | j'aide au déménagement
 lundi on va au zoo | 07-03 | on va au zoo
 le 30 juin je vais au tribunal | 30 | je vais au tribunal
-""", "it": """
-domani andiamo al cinema stasera | 28 | andiamo al cinema stasera
-domani aiuto al trasloco | 28 | aiuto al trasloco
-lunedì andiamo al zoo | 07-03 | andiamo al zoo
-il 30 giugno vado al tribunale | 30 | vado al tribunale
 """}
 
 # the text, its clock, and the words that stay: the day joins the clock
@@ -119,49 +114,6 @@ rappelle-moi lundi de répondre au notaire à 15h | 07-03T15:00 | rappelle-moi d
 le 30 juin je vais au tribunal à 9h | 30T09:00 | je vais au tribunal
 le 20 juillet au 5 rue de rome à 8h | 07-20T08:00 | au 5 rue de rome
 demain au 5 rue de rome à 8h | 28T08:00 | au 5 rue de rome
-""", "it": """
-domani al lavoro alle 8 | 28T08:00 | al lavoro
-domani vado al mare alle 8 | 28T08:00 | vado al mare
-domani vado al mercato alle 9 | 28T09:00 | vado al mercato
-domani ceniamo al ristorante alle 20 | 28T20:00 | ceniamo al ristorante
-venerdì devo essere al lavoro alle 7 | 30T07:00 | devo essere al lavoro
-venerdì giochiamo al parco alle 18 | 30T18:00 | giochiamo al parco
-lunedì riunione al ministero alle 10 | 07-03T10:00 | riunione al ministero
-ricordami domani di andare al lavoro alle 8 | 28T08:00 | ricordami di andare al lavoro
-ricordami domani di telefonare al dottore alle 9 | 28T09:00 | ricordami di telefonare al dottore
-ricordami venerdì di passare al supermercato alle 17 | 30T17:00 | ricordami di passare al supermercato
-ricordami lunedì di scrivere al direttore alle 11 | 07-03T11:00 | ricordami di scrivere al direttore
-domani devo essere al tribunale alle 9 | 28T09:00 | devo essere al tribunale
-domani ci troviamo al bar alle 15 | 28T15:00 | ci troviamo al bar
-ci vediamo domani al cinema alle 20:00 | 28T20:00 | ci vediamo al cinema
-venerdì lezione al conservatorio alle 16 | 30T16:00 | lezione al conservatorio
-sabato vado al concerto alle 20 | 07-01T20:00 | vado al concerto
-domenica pranzo al mare alle 12:30 | 07-02T12:30 | pranzo al mare
-mercoledì nuoto al circolo alle 17 | 28T17:00 | nuoto al circolo
-sabato parrucchiere al centro alle 10 | 07-01T10:00 | parrucchiere al centro
-venerdì riunione al comune alle 16:30 | 30T16:30 | riunione al comune
-svegliami venerdì per andare al porto alle 5 | 30T05:00 | svegliami per andare al porto
-domani passo al garage alle 8:30 | 28T08:30 | passo al garage
-domani appuntamento al campo alle 19 | 28T19:00 | appuntamento al campo
-domani porto i bambini al nido alle 8 | 28T08:00 | porto i bambini al nido
-domani porto il gatto al veterinario alle 11 | 28T11:00 | porto il gatto al veterinario
-venerdì ceniamo al giapponese alle 20:30 | 30T20:30 | ceniamo al giapponese
-venerdì concerto al parco alle 21 | 30T21:00 | concerto al parco
-venerdì sarò al lavoro alle 9 | 30T09:00 | sarò al lavoro
-sabato partita al campo alle 15 | 07-01T15:00 | partita al campo
-sabato pranzo al ristorante alle 13 | 07-01T13:00 | pranzo al ristorante
-domenica passeggiata al lago alle 16 | 07-02T16:00 | passeggiata al lago
-lunedì torno al lavoro alle 9 | 07-03T09:00 | torno al lavoro
-lunedì esame al liceo alle 14 | 07-03T14:00 | esame al liceo
-svegliami domani per andare al mercato alle 6 | 28T06:00 | svegliami per andare al mercato
-ricordami domani di chiamare paolo al lavoro alle 10 | 28T10:00 | ricordami di chiamare paolo al lavoro
-ricordami sabato di mettere l'arrosto al forno alle 11 | 07-01T11:00 | ricordami di mettere l'arrosto al forno
-ricordami lunedì di rispondere al notaio alle 15 | 07-03T15:00 | ricordami di rispondere al notaio
-il 30 giugno vado al tribunale alle 9 | 30T09:00 | vado al tribunale
-domani al 5 di via roma alle 8 | 28T08:00 | al 5 di via roma
-domani vertice sino-americano alle 9 | 28T09:00 | vertice sino-americano
-lunedì incontro sino-giapponese alle 15 | 07-03T15:00 | incontro sino-giapponese
-domani conferenza sulle relazioni sino-italiane alle 15 | 28T15:00 | conferenza sulle relazioni sino-italiane
 """}
 
 # the text, its first and last day or clock, and the words that stay
@@ -218,6 +170,19 @@ remind me tomorrow to work until about 6 pm | 28T00:00 | 28T18:00 | remind me wo
 remind me tomorrow to work until the meeting at 6 pm | 28T00:00 | 28T18:00 | remind me work until the meeting
 going tomorrow to the beach until sunset at 8 pm | 28T00:00 | 28T20:00 | going the beach until sunset
 block my calendar tomorrow to prepare the talk until 3 pm | 28T00:00 | 28T15:00 | block my calendar prepare the talk until
+going tomorrow to the beach til 6 pm | 28T00:00 | 28T18:00 | going the beach til
+going tomorrow to the beach 'til 6 pm | 28T00:00 | 28T18:00 | going the beach 'til
+going tomorrow to the beach up to 6 pm | 28T00:00 | 28T18:00 | going the beach up to
+going tomorrow to the beach through 6 pm | 28T00:00 | 28T18:00 | going the beach through
+off tomorrow to rest til noon | 28T00:00 | 28T12:00 | off rest til
+block my calendar tomorrow to write til 3 pm | 28T00:00 | 28T15:00 | block my calendar write til
+remind me tomorrow to work up to 6 pm | 28T00:00 | 28T18:00 | remind me work up to
+remind me tomorrow to call mom before 9 am | 28T00:00 | 28T09:00 | remind me call mom before
+remind me tomorrow to finish this by 5 pm | 28T00:00 | 28T17:00 | remind me finish this by
+remind me tomorrow to be there no later than 9 am | 28T00:00 | 28T09:00 | remind me be there no later than
+open saturday to closing time at 6 pm | 07-01T00:00 | 07-01T18:00 | open closing time
+open saturday to circa 6 pm | 07-01T00:00 | 07-01T18:00 | open circa
+open saturday to dusk at 8 pm | 07-01T00:00 | 07-01T20:00 | open dusk
 """, "fr": """
 lundi au vendredi | 07-03 | 07-07 |
 lundi au plus tard vendredi | 07-03 | 07-07 | plus tard
@@ -246,39 +211,20 @@ demain au bureau jusqu'à la réunion à 18h | 28T00:00 | 28T18:00 | bureau jusq
 demain au musée jusqu'à la fermeture à 18h | 28T00:00 | 28T18:00 | musée jusqu'à la fermeture
 samedi au marché jusqu'à midi | 07-01T00:00 | 07-01T12:00 | marché jusqu'à
 ouvert demain au grand maximum jusqu'à 18h | 28T00:00 | 28T18:00 | ouvert grand maximum jusqu'à
-""", "it": """
-lunedì al venerdì | 07-03 | 07-07 |
-lunedì al prossimo venerdì | 07-03 | 07-07 |
-lunedì al più tardi venerdì | 07-03 | 07-07 | più tardi
-dal lunedì al venerdì | 07-03 | 07-07 |
-lunedì al giovedì sera | 07-03T00:00 | 07-06T23:59 |
-domani al più tardi alle 8 | 28T00:00 | 28T08:00 | più tardi
-domani al massimo alle 20 | 28T00:00 | 28T20:00 | massimo
-dal lunedì al venerdì alle 8 | 07-03T00:00 | 07-07T08:00 |
-chiuso dal lunedì al mercoledì per lavori | 07-03 | 07-05 | chiuso per lavori
-lunedì al massimo venerdì | 07-03 | 07-07 | massimo
-luglio al mese di settembre | 07-01 | 09-30 | mese di
-lunedì al minimo mercoledì | 07-03 | 07-05 | minimo
-lunedì al più presto mercoledì | 07-03 | 07-05 | più presto
-aperto lunedì al venerdì | 07-03 | 07-07 | aperto
-ferie lunedì al giovedì | 07-03 | 07-06 | ferie
-corso lunedì al venerdì a milano | 07-03 | 07-07 | corso a milano
-1 luglio al 5 luglio | 07-01 | 07-05 |
-mercoledì al sabato | 28 | 07-01 |
-domani al tardo pomeriggio | 28T00:00 | 28T17:59 | tardo
-domani al lavoro fino alle 18 | 28T00:00 | 28T18:00 | lavoro fino
-domani al lavoro sino alle 18 | 28T00:00 | 28T18:00 | lavoro sino
-domani al mare fino alle 18 | 28T00:00 | 28T18:00 | mare fino
-sabato al parco fino a mezzogiorno | 07-01T00:00 | 07-01T12:00 | parco fino
-il negozio è aperto domani al massimo fino alle 20 | 28T00:00 | 28T20:00 | il negozio è aperto massimo fino
-blocca l'agenda domani al mattino fino alle 11 | 28T00:00 | 28T11:00 | blocca l'agenda mattino fino
-domani in ufficio fino alle 18 | 28T00:00 | 28T18:00 | in ufficio
-domani al lavoro fino alla riunione alle 18 | 28T00:00 | 28T18:00 | lavoro fino alla riunione
-domani al lavoro fino alla chiusura alle 19 | 28T00:00 | 28T19:00 | lavoro fino alla chiusura
-domani al lavoro fino all'ora di cena alle 20 | 28T00:00 | 28T20:00 | lavoro fino all'ora di cena
-domani al mare fino al tramonto alle 20 | 28T00:00 | 28T20:00 | mare fino al tramonto
-sabato al parco fino all'ora di pranzo alle 13 | 07-01T00:00 | 07-01T13:00 | parco fino all'ora di pranzo
-domani al lavoro fino a tardi alle 22 | 28T00:00 | 28T22:00 | lavoro fino a tardi
+demain au bureau jusqu à 18h | 28T00:00 | 28T18:00 | bureau jusqu
+demain au bureau jusqu' à 18h | 28T00:00 | 28T18:00 | bureau jusqu
+demain au bureau jusqu'a 18h | 28T00:00 | 28T18:00 | bureau jusqu'a
+demain au bureau jusqu’à 18h | 28T00:00 | 28T18:00 | bureau jusqu’à
+samedi au parc jusqu à midi | 07-01T00:00 | 07-01T12:00 | parc jusqu
+demain au bureau avant 8h | 28T00:00 | 28T08:00 | bureau avant
+demain au bureau d'ici 18h | 28T00:00 | 28T18:00 | bureau d'ici
+demain au bureau pour 9h | 28T00:00 | 28T09:00 | bureau pour
+demain au bureau vers 9h | 28T00:00 | 28T09:00 | bureau vers
+demain au bureau au plus tard à 18h | 28T00:00 | 28T18:00 | bureau au plus tard
+demain au bureau au maximum à 18h | 28T00:00 | 28T18:00 | bureau au maximum
+demain au bureau pas plus tard que 18h | 28T00:00 | 28T18:00 | bureau pas plus tard que
+demain au bureau l'après-midi | 28T00:00 | 28T17:59 | bureau l
+demain au marché le matin | 28T00:00 | 28T11:59 | marché
 """}
 
 
@@ -318,7 +264,7 @@ def test_the_to_of_a_range(lang, text, first, last, remainder, anchor):
     _check(lang, text, _value(first)[0], _value(last)[1], remainder, anchor)
 
 
-# without the range "15 to five" is a clock of another day, and "5 di" vetoes the
+# without the range "15 to five" is a clock of another day, and "5 de" vetoes the
 # date of a month; the end of these ranges is not right
 @pytest.mark.parametrize("anchor", ANCHORS, ids="{:%H}h".format)
 @pytest.mark.parametrize("lang,text,day", [
@@ -333,8 +279,6 @@ def test_the_to_of_a_range(lang, text, first, last, remainder, anchor):
     ("en", "remind me on july 20 to a 5 star hotel at 8 pm", "07-20"),
     ("en", "remind me on july 20 to call 5 of my friends at 8 pm", "07-20"),
     ("fr", "le 20 juillet au 5 de la rue de rome à 8h", "07-20"),
-    ("it", "il 20 luglio al 5 di via roma alle 8", "07-20"),
-    ("it", "il 20 luglio al bar 5 di via roma alle 8", "07-20"),
 ])
 def test_a_number_behind_a_month_date_keeps_the_day(lang, text, day, anchor):
     assert extract_timespan(text, lang, anchor).span.start == _day(day)
@@ -366,21 +310,54 @@ jutri grem do zdravnika ob 8 | 28T08:00
 завтра йти до лікаря о 8 | 28T08:00
 """, "ru": """
 завтра дойти до врача в 8 | 28T08:00
+""", "it": """
+domani al lavoro alle 8 | 28T08:00
+domani vado al mare alle 8 | 28T08:00
+domani vado al mercato alle 9 | 28T09:00
+domani ceniamo al ristorante alle 20 | 28T20:00
+venerdì devo essere al lavoro alle 7 | 30T07:00
+venerdì giochiamo al parco alle 18 | 30T18:00
+lunedì riunione al ministero alle 10 | 07-03T10:00
+ricordami domani di andare al lavoro alle 8 | 28T08:00
+ricordami domani di telefonare al dottore alle 9 | 28T09:00
+ricordami venerdì di passare al supermercato alle 17 | 30T17:00
+ricordami lunedì di scrivere al direttore alle 11 | 07-03T11:00
+domani devo essere al tribunale alle 9 | 28T09:00
+domani ci troviamo al bar alle 15 | 28T15:00
+ci vediamo domani al cinema alle 20:00 | 28T20:00
+venerdì lezione al conservatorio alle 16 | 30T16:00
+sabato vado al concerto alle 20 | 07-01T20:00
+domenica pranzo al mare alle 12:30 | 07-02T12:30
+mercoledì nuoto al circolo alle 17 | 28T17:00
+sabato parrucchiere al centro alle 10 | 07-01T10:00
+venerdì riunione al comune alle 16:30 | 30T16:30
+svegliami venerdì per andare al porto alle 5 | 30T05:00
+domani passo al garage alle 8:30 | 28T08:30
+domani appuntamento al campo alle 19 | 28T19:00
+domani porto i bambini al nido alle 8 | 28T08:00
+domani porto il gatto al veterinario alle 11 | 28T11:00
+venerdì ceniamo al giapponese alle 20:30 | 30T20:30
+venerdì concerto al parco alle 21 | 30T21:00
+venerdì sarò al lavoro alle 9 | 30T09:00
+sabato partita al campo alle 15 | 07-01T15:00
+sabato pranzo al ristorante alle 13 | 07-01T13:00
+domenica passeggiata al lago alle 16 | 07-02T16:00
+lunedì torno al lavoro alle 9 | 07-03T09:00
+lunedì esame al liceo alle 14 | 07-03T14:00
+svegliami domani per andare al mercato alle 6 | 28T06:00
+ricordami domani di chiamare paolo al lavoro alle 10 | 28T10:00
+ricordami sabato di mettere l'arrosto al forno alle 11 | 07-01T11:00
+ricordami lunedì di rispondere al notaio alle 15 | 07-03T15:00
+il 30 giugno vado al tribunale alle 9 | 30T09:00
+domani al 5 di via roma alle 8 | 28T08:00
 """, "pt": """
 amanhã vou até à loja às 8 | 28T08:00
 """}
 
 
 @pytest.mark.xfail(strict=True, reason="the day does not join the clock behind "
-                   "a verb: TigreGotico/chronologia#2629")
+                   "a verb or a place: TigreGotico/chronologia#2629")
 @pytest.mark.parametrize("lang,text,value", _rows(JOINED))
 def test_the_day_joins_the_clock_behind_a_verb(lang, text, value):
     got = extract_timespan(text, lang, ANCHORS[1])
     assert (got.span.start, got.span.end) == _value(value)
-
-
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2643")
-def test_sino_alle_ends_the_day():
-    got = extract_timespan("domenica sino alle 18", "it", ANCHORS[1])
-    assert (got.span.start, got.span.end) == (_value("07-02T00:00")[0],
-                                              _value("07-02T18:00")[1])

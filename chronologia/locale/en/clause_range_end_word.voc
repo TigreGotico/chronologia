@@ -1,0 +1,57 @@
+# Words that say that the end of a range follows, or that go with one: "tomorrow
+# to work until the meeting at 6".  One of them anywhere between "to" and the end
+# keeps the range, so a word too many keeps a range and never takes one away.
+# Write a space for an apostrophe or a hyphen.
+2moro
+abt
+approx
+at most
+before
+by
+ca
+circa
+close of
+closing
+dawn
+dusk
+early in
+end at
+end of business
+end of day
+end of shift
+end of the business
+end of the day
+end of the shift
+end of the workday
+end of the working
+gmt
+half way
+halfway
+i guess
+i think
+ish
+late in
+latest
+local time
+my time
+quite late
+some point
+some time
+sometime
+sundown
+sunrise
+sunset
+than
+through
+thru
+til
+till
+tmr
+tmrw
+tmw
+until
+up to
+utc
+way past
+weds
+your time

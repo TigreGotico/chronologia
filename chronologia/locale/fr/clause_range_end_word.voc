@@ -1,0 +1,23 @@
+# Words that say that the end of a range follows, or that go with one: "demain
+# au bureau jusqu'à 18h".  One of them anywhere between "au" and the end
+# keeps the range, so a word too many keeps a range and never takes one away.
+# Write a space for an apostrophe or a hyphen: "d ici" is "d'ici".
+# l, le: "demain au bureau l'après-midi" and "demain au marché le matin" keep the
+# end of that part of the day.
+alentours
+avant
+d ici
+dans la
+en fin
+environs
+jusqu
+jusque
+l
+le
+lendemain
+max
+maximum
+plus tard
+pour
+vers
+à peu près
