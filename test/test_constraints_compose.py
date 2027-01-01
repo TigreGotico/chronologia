@@ -540,6 +540,11 @@ def test_noon_beside_a_clock_is_the_part_of_the_day(read, lang, text, start):
     assert read(text, lang) == (start, "")
 
 
+def test_the_ordinals_of_a_thing_with_or_are_no_hour(read):
+    text = "позвонить завтра в третью или пятую школу"
+    assert read(text, "ru") == ("2017-06-28 00:00", "позвонить в третью или пятую школу")
+
+
 @pytest.mark.parametrize("lang, text, start, remainder", [
     # noon and three share no time: no clock, and the day stays
     ("nl", "morgen om drie uur in de middag", "2017-06-28 00:00", "om drie uur in de middag"),
