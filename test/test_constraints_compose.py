@@ -702,3 +702,8 @@ def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start)
 ])
 def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
     assert (read(text, lang) or [None])[0] == start
+
+
+def test_the_words_in_front_of_a_part_of_the_day_apart_from_its_clock(read):
+    assert read("see you at 8 in the cinema in the evening", "en") \
+        == ("2017-06-27 20:00", "see you in the cinema")

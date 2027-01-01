@@ -43,6 +43,7 @@ class Words(NamedTuple):
     on: FrozenSet[str]          # on, in, at
     source: FrozenSet[str]      # of, from, for, ru "за": a past day behind it can belong to a thing
     articles: FrozenSet[str]    # a: "july 13, a friday"
+    of_part: FrozenSet[str]     # in: "in the evening"
     hours: FrozenSet[str]       # de "Uhr", which the clock "9:30" leaves over
     past: FrozenSet[str]        # last, yesterday
     date_leads: FrozenSet[str]  # de "am": the number behind it is a day of the month
@@ -87,6 +88,7 @@ def _read_words(spec: LangSpec) -> Words:
         of=of("of") - of("on", "in", "at"),
         source=of("of", "from", "recur_for", "offset_lead") - of("on", "in", "at"),
         articles=of("indef") | {"1"},   # the numeral "a" or "one"
+        of_part=of("in"),
         hours=of("oclock", "hours"),
         past=frozenset(word for table in (spec.rel_markers, spec.named_days)
                        for word, shift in table.items() if shift < 0)

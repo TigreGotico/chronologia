@@ -182,6 +182,12 @@ def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
     for (_, end), (start, _) in zip(spans, spans[1:]):
         if all(token.text in words.glue for token in tokens[end:start]):
             taken.update(range(end, start))
+    for start in {fact.match.span[0] for fact in facts if fact.kind is Kind.PART}:
+        # "at 8 in the cinema in the evening"
+        while start and not tokens[start].break_before and tokens[start - 1].text in (
+                words.articles | words.day_articles | words.of_part):
+            start -= 1
+            taken.add(start)
     first = spans[0][0]
     if first and tokens[first - 1].text in spec.connectors.get("article", ()):
         taken.add(first - 1)
