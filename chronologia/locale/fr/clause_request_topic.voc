@@ -1,0 +1,5 @@
+# Behind a request to remind, the time after this word belongs to a thing and
+# not to the reminder.  "du" and "des" are "de le" and "de les"
+# (https://en.wiktionary.org/wiki/du, /des).
+du
+des
