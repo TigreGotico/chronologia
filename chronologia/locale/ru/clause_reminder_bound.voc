@@ -3,12 +3,14 @@
 # в 6 помыться перед концертом сегодня вечером".
 # Where the word leads the part itself, list it with the words between them: "если не
 # сегодня вечером" needs none.
+# The word "после" ("after") is not here.  What comes after the dinner of tonight
+# is in the evening too, so the evening gives the clock its half: "напомни
+# в 9 принять таблетку после ужина сегодня вечером" is 21:00.
 # A locale with no such file has no such rule: the part of the day joins the clock or leaves
 # it as written, by the words that the other files hold.
-# https://en.wiktionary.org/wiki/перед and /до "before", /после "after", /из-за "because of",
+# https://en.wiktionary.org/wiki/перед and /до "before", /из-за "because of",
 # /если "if" with /не "not".
 перед
 до
-после
 из-за
 если не

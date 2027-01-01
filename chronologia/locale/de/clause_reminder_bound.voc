@@ -3,12 +3,14 @@
 # mich um 9 Uhr Kuchen zu kaufen vor dem Besuch heute Nachmittag".
 # Where the word leads the part itself, list it with the words between them: "außer wenn es
 # heute Abend ist".
+# The word "nach" ("after") is not here.  What comes after the dinner of tonight
+# is in the evening too, so the evening gives the clock its half: "erinnere
+# mich um 9 die Pille zu nehmen nach dem Essen heute Abend" is 21:00.
 # A locale with no such file has no such rule: the part of the day joins the clock or leaves
 # it as written, by the words that the other files hold.
-# https://en.wiktionary.org/wiki/vor "before", /nach "after", /bis "until", /wegen "because of", and
+# https://en.wiktionary.org/wiki/vor "before", /bis "until", /wegen "because of", and
 # /außer "except; referring to a following clause".
 vor
-nach
 bis
 wegen
 außer wenn
