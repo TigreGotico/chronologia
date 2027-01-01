@@ -770,6 +770,7 @@ def test_a_reading_that_stays(read, lang, text, start, remainder):
     ("pt", "amanhã trabalho 8h", "2017-06-28 00:00"),
     ("pt", "amanhã reunião 9h", "2017-06-28 09:00"),
     ("pt", "amanhã, 9h, dentista", "2017-06-28 09:00"),
+    ("ta", "நாளை அருங்காட்சியகம் 10 மணிக்கு திறக்கும்", "2017-06-28 10:00"),
 ])
 def test_what_belongs_to_another_thing(read, lang, text, start):
     assert read(text, lang)[0] == start
