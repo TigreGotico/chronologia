@@ -4,6 +4,8 @@
 # They open a question or a reason, or name a thing that happened, and the clock
 # is the hour of that.
 # Only the words that clause_subordinator.voc lacks.
+# A word for "after" can move the hour, which is not read: "demain il faut que je vienne après le déjeuner à 3 heures"
+# is 15:00, and not 03:00.
 # "combien, comment, où, pourquoi, quand", "lequel, quel, quoi"
 # (https://en.wiktionary.org/wiki/Category:French_interrogative_adverbs,
 # /Category:French_interrogative_pronouns); "survenir": "to occur", "arriver":
@@ -29,3 +31,5 @@ survenues
 d avoir
 d être
 pour avoir
+après
+apres

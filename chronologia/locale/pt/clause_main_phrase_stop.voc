@@ -4,6 +4,8 @@
 # They open a question or a reason, or name a thing that happened, and the clock
 # is the hour of that.
 # Only the words that clause_subordinator.voc lacks.
+# A word for "after" can move the hour, which is not read: "amanhã tenho que ir depois do almoço às 3"
+# is 15:00, and not 03:00.
 # "como": "how", "quanto": "how much", "ocorrer": "to occur, happen"
 # (https://en.wiktionary.org/wiki/como, /quanto, /ocorrer).
 como
@@ -40,3 +42,9 @@ de terem
 por me ter
 por nos ter
 sem ter
+depois de
+depois do
+depois da
+depois dos
+depois das
+após

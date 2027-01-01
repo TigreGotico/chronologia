@@ -4,6 +4,8 @@
 # They open a question or a reason, or name a thing that happened, and the clock
 # is the hour of that.
 # Only the words that clause_subordinator.voc lacks.
+# A word for "after" can move the hour, which is not read: "mañana tengo que ir después de comer a las 3"
+# is 15:00, and not 03:00.
 # "adónde, cuándo, cuánto, dónde, por qué", "cómo, cuál, qué, quién"
 # (https://en.wiktionary.org/wiki/Category:Spanish_interrogative_adverbs,
 # /Category:Spanish_interrogative_pronouns); "ocurrir": "to happen, to occur"
@@ -49,3 +51,8 @@ sin haber
 por haberle
 por haberse
 por haberles
+después de
+después del
+despues de
+despues del
+tras

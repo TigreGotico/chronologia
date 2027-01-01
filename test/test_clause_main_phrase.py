@@ -40,7 +40,7 @@ def start(lang, text, hour):
     ("it", "domani bisogna che io parta alle 8", "06-28 08:00"),
     ("it", "venerdì occorre che tu chiami alle 10", "06-30 10:00"),
     # ordinary requests with a word that looks like a question or a past event
-    ("pt", "amanhã tenho que ir depois do almoço às 3", "06-28 03:00"),
+    ("pt", "amanhã tenho reunião e depois tenho que ligar ao João às 8", "06-28 08:00"),
     ("es", "mañana tengo que esperar la llegada del tren a las 8", "06-28 08:00"),
     ("fr", "demain il faut que je prenne le car à 8 heures", "06-28 08:00"),
     ("fr", "demain il faut que je sois arrivé à 8 heures", "06-28 08:00"),
@@ -133,6 +133,10 @@ def test_the_mention_is_the_day_with_its_clock(hour):
     ("es", "hoy tengo que contar mi caída a las 8", TUESDAY),
     ("fr", "aujourd'hui il faut que je parle du vol commis à 6 heures et demie", TUESDAY),
     ("it", "oggi bisogna che sia uscito alle 8", TUESDAY),
+    # "after" moves the hour to the afternoon, which is not read
+    ("pt", "amanhã tenho que ir depois do almoço às 3", WEDNESDAY),
+    ("es", "mañana tengo que ir después de comer a las 3", WEDNESDAY),
+    ("it", "domani bisogna che venga dopo pranzo alle 3", WEDNESDAY),
     # a question, a reason, or a thing that happened
     ("pt", "amanhã tens que me contar como foi a reunião às 8", WEDNESDAY),
     ("pt", "amanhã tenho que pedir desculpa por ter chegado tarde às 8", WEDNESDAY),

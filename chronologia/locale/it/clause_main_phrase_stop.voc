@@ -4,6 +4,8 @@
 # They open a question or a reason, or name a thing that happened, and the clock
 # is the hour of that.
 # Only the words that clause_subordinator.voc lacks.
+# A word for "after" can move the hour, which is not read: "domani bisogna che venga dopo pranzo alle 3"
+# is 15:00, and not 03:00.
 # "come": "how", "chi": "who", "cosa": "what?", "quanto": "how much",
 # "quale": "which?"; "succedere", "accadere", "avvenire": "to happen"
 # (https://en.wiktionary.org/wiki/come, /chi, /cosa, /quanto, /quale,
@@ -43,3 +45,4 @@ di essere
 per esser
 per essermi
 di essermi
+dopo
