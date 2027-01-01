@@ -627,6 +627,9 @@ class LangSpec:
     choices: FrozenSet[str] = field(default_factory=frozenset)
     # Words that open a request to remind: "remind me tonight about the exam".
     reminders: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of limit or cause in such a request: "remind me at 6 to shower before
+    # the concert tonight".
+    reminder_bounds: FrozenSet[str] = field(default_factory=frozenset)
     # Words of an alarm or a reminder, which rings once: "wake me up every
     # weekday 5 to 7 am" is five minutes to seven, and no range.
     rings_once: FrozenSet[str] = field(default_factory=frozenset)
