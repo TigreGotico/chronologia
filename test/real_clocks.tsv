@@ -452,7 +452,7 @@ fr	07:00	morning	du matin				pouvez-vous régler une alarme pour sept heures du 
 fr	17:00	evening	du soir				rappelle-moi à cinq heures du soir
 fr	08:00	morning	du matin				régler l'alarme pour huit heures du matin demain
 fr	08:00	morning	du matin	2145			programme une alarme pour demain lundi à huit heures du matin
-fr	09:00	morning	du matin	2202			régler l'alarme à neuf heures du matin le week-end
+fr	09:00	morning	du matin				régler l'alarme à neuf heures du matin le week-end
 fr	06:00	morning	du matin				retirer mon alarme de six heures du matin
 fr	05:00	morning	du matin				régler une nouvelle alarme à cinq heures du matin
 fr	06:00	morning	du matin				six heures du matin s'il vous plaît
@@ -547,7 +547,7 @@ fr	10:00	morning	du matin				ajouter ma réunion dans le bureau google demain di
 fr	11:00	morning	du matin				rappelez-moi tous les jours onze heures du matin pour rencontrer le patron
 fr	20:00	evening	du soir				rappelle-moi ce soir d'aller cherchrappelle-moi ce soir d'aller chercher mon pressing à huit heure du soir
 fr	08:00	morning	du matin				régler l'alarme pour l'entraînement de football du samedi matin à huit heures du matin
-fr	09:00	morning	du matin	2145			rappelle-moi de payer la facture d'électricité ce weekend à neuf heures du matin
+fr	09:00	morning	du matin				rappelle-moi de payer la facture d'électricité ce weekend à neuf heures du matin
 fr	03:00	morning	du matin				annuler tous mes rendez-vous après trois heures du matin aujourd'hui et informez-moi des détails
 fr	10:00	morning	du matin	2145			la semaine prochaine répétez cet événement à dix heures du matin tous les jours
 fr	04:00	morning	du matin				rappelez-moi la prochaine réunion à quatre heures du matin aujourd'hui
@@ -767,7 +767,7 @@ ru	07:00	morning	утра				ты можешь поставить будильн
 ru	17:00	evening	вечера				напомни мне в пять часов вечера
 ru	08:00	morning	утра				поставить будильник на восемь утра завтра
 ru	08:00	morning	утра	2145			установи будильник на завтра понедельник на восемь часов утра
-ru	09:00	morning	утра	2202			поставить будильник на девять утра в выходные
+ru	09:00	morning	утра				поставить будильник на девять утра в выходные
 ru	21:00	evening	вечера				установленный будильник на девять вечера в четверг вечером
 ru	20:00	evening	вечера				поставь будильник на восемь вечера
 ru	06:00	morning	утра				удали мой будильник на шесть утра
@@ -875,7 +875,7 @@ ru	11:00	morning	утра				напоминай мне каждый день в 
 ru	20:00	evening	вечера				напомни мне сегодня забрать вещи из химчистки в восемь часов вечера
 ru	08:00	morning	утра				установи будильник на утро субботы футбольная тренировка в восемь утра
 ru	11:00	morning	утра				спроси игоря и ирину могут ли они прийти на завтрашнее собрание в одиннадцать утра
-ru	09:00	morning	утра	2145			напомни мне заплатить за электричество в эти выходные в девять утра
+ru	09:00	morning	утра				напомни мне заплатить за электричество в эти выходные в девять утра
 ru	09:00	morning	утра				установи напоминание на субботу в девять утра для оплаты счёта за электричество
 ru	09:00	morning	утра				сделай заметку чтобы оплатить счёт за электричество и напомни мне в субботу в девять утра
 ru	10:00	morning	утра	2145			на следующей неделе повторяй это событие в десять утра каждый день
@@ -1123,7 +1123,7 @@ it	20:00	evening	di sera				ricordami di prendere le medicine alle otto di sera
 it	07:00	morning	di mattina				imposta una sveglia per il lavoro alle sette di mattina
 it	10:00	morning	del mattino				aggiungi la mia riunione di domani in google office alle dieci del mattino
 it	11:00	morning	del mattino				ricordami tutti i giorni alle undici del mattino la riunione con il capo
-it	09:00	morning	del mattino	2145			ricordami di pagare la bolletta dell'energia elettrica in questo fine settimana alle nove del mattino
+it	09:00	morning	del mattino				ricordami di pagare la bolletta dell'energia elettrica in questo fine settimana alle nove del mattino
 it	10:00	morning	di mattina	2145			la prossima settimana ripeti questo evento alle dieci di mattina tutti i giorni
 it	04:00	morning	di mattina				ricordami della prossima riunione alle quattro di mattina di oggi
 it	07:00	morning	di mattina				imposta una sveglia per la riunione di domani alle sette di mattina per favore
@@ -1266,7 +1266,7 @@ pl	10:00	morning	rano				zablokuj jedną godzinę od dziesiątej rano jutro
 pl	09:00	morning	rano				ustaw przypomnienie na spotkanie jutro o dziewiątej rano
 pl	10:00	morning	rano				dodaj moje spotkanie w biurze google jutro o dziesiątej rano
 pl	11:00	morning	rano				zapytaj jana i joannę czy mogą wziąć udział w jutrzejszym spotkaniu o jedenastej rano
-pl	09:00	morning	rano	2145			przypomnij mi w ten weekend o dziewiątej rano o zapłaceniu rachunku za prąd
+pl	09:00	morning	rano				przypomnij mi w ten weekend o dziewiątej rano o zapłaceniu rachunku za prąd
 pl	10:00	morning	rano	2145			w przyszłym tygodniu powtarzaj to wydarzenie codziennie o dziesiątej rano
 pl	04:00	morning	rano				przypomnij mi o zbliżającym się spotkaniu dzisiaj o czwartej rano
 pl	10:00	morning	rano				hej olly proszę ustaw przypomnienie na spotkanie jutro o dziesiątej rano
@@ -1421,7 +1421,7 @@ ro	20:00	evening	seara				amintește-mi la opt seara să îmi iau medicamentele
 ro	18:00	evening	seara				te rog reprogramează întâlnirea la șase seara mâine și informează membrii
 ro	10:00	morning	dimineața				adaugă ședința în google office mâine la zece dimineața
 ro	11:00	morning	dimineața				intreaba-i pe alex si andreea daca pot participa la sedinta de mâine la unsprezece dimineața
-ro	09:00	morning	dimineața	2145			amintește-mi să plătesc factura la electricitate în acest weekend la ora nouă dimineața
+ro	09:00	morning	dimineața				amintește-mi să plătesc factura la electricitate în acest weekend la ora nouă dimineața
 ro	09:00	morning	dimineața				notează să plătesc factura de energie electrică și amintește-mi sâmbătă la nouă dimineața
 ro	04:00	morning	dimineața				amintește-mi despre următoarea întâlnire de la patru dimineața de azi
 ro	10:00	morning	dimineața				buna porneste ti memento urile de mâine pentru evenimentul de la zece dimineața
@@ -1796,7 +1796,7 @@ sv	18:00	evening	på kvällen				vänligen skriv i min kalender en tidsbokning m
 sv	20:00	evening	på kvällen				påminn mig om att hämta min kemtvätt klockan åtta på kvällen
 sv	08:00	morning	på morgonen				ställ in alarm på lördag morgon fotbollsträning åtta på morgonen
 sv	11:00	morning	på morgonen				fråga jonas och stina om dom kan delta i morgondagens möte klockan elva på morgonen
-sv	09:00	morning	på morgonen	2145			påminn mig att betala elräkningen i helgen nio på morgonen
+sv	09:00	morning	på morgonen				påminn mig att betala elräkningen i helgen nio på morgonen
 sv	09:00	morning	på morgonen				ställ in en påminnelse till lördag nio på morgonen mot betalning av elräkning
 sv	09:00	morning	på morgonen				notera betala elräkningen och påminn mig på lördag vid nio på morgonen
 sv	10:00	morning	på morgonen				den följande veckan upprepa denna händelse tio på morgonen varje dag
@@ -2023,7 +2023,7 @@ es	07:00	morning	de la mañana				puedes poner una alarma a las siete de la mañ
 es	17:00	evening	de la tarde				recuérdame a las cinco de la tarde
 es	08:00	morning	de la mañana				pon alarma mañana a las ocho de la mañana
 es	08:00	morning	de la mañana	2145			poner una alarma para mañana lunes a las ocho de la mañana
-es	09:00	morning	de la mañana	2202			ponga la alarma para las nueve de la mañana los fines de semana
+es	09:00	morning	de la mañana				ponga la alarma para las nueve de la mañana los fines de semana
 es	21:00	night	de la noche				poner alarma el jueves a las nueve de la noche
 es	20:00	evening	de la tarde				pon una alarma a las ocho de la tarde
 es	06:00	morning	de la mañana				borrar mi alarma a las seis de la mañana
@@ -2136,7 +2136,7 @@ es	14:00	evening	de la tarde				recuérdame todos los días a las dos de la tard
 es	16:00	evening	de la tarde				dime todos los días que tome té verde a las cuatro de la tarde
 es	08:00	morning	de la mañana				poner alarma el sábado por la mañana para el entrenamiento de fútbol a las ocho de la mañana
 es	11:00	morning	de la mañana				pregunta a joan y joana si pueden venir a la reunión de mañana a las once de la mañana
-es	09:00	morning	de la mañana	2145			recuérdame pagar la factura de la luz este fin de semana a las nueve de la mañana
+es	09:00	morning	de la mañana				recuérdame pagar la factura de la luz este fin de semana a las nueve de la mañana
 es	09:00	morning	de la mañana				programa una alarma de recordatorio para el sábado a las nueve de la mañana por el pago de la factura de la luz
 es	09:00	morning	de la mañana				toma nota para pagar la factura de la luz y recuérdame el sábado a las nueve de la mañana
 es	15:00	evening	de la tarde				dame una lista de citas de hoy después de las tres de la tarde
