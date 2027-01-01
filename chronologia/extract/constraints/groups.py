@@ -267,9 +267,11 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
     read = {at for fact in event for at in fact.resolution.consumed}
-    joined = any(token.text in words.joins and token.index not in read  # "a month and two days"
-                 for token in tokens[event[-1].match.span[1]:phrase[0].match.span[0]])
-    if not words.clause.isdisjoint(gap.words) or joined \
+    behind = next((token.text for token in tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
+                   if token.index not in read), "")     # "in a month and two days"
+    # "mum arrives on sunday and we eat at 7", "tomorrow we eat out and at 9 we watch a
+    # film"; not "tomorrow dinner with mum and dad at 8"
+    if not words.clause.isdisjoint(gap.words) or not words.joins.isdisjoint((behind, gap.lead)) \
             or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
 

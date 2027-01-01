@@ -754,10 +754,28 @@ def test_a_reading_that_stays(read, lang, text, start, remainder):
     # the evening of a thing in the deed of a reminder leaves a bare clock (ruling 17)
     ("en", "remind me at 6 to shower before the concert tonight", "2017-06-27 18:00"),
     ("en", "remind me at 7 to lock up unless sam is home tonight", "2017-06-27 19:00"),
+    ("de", "erinnere mich um 9 uhr kuchen zu kaufen vor dem besuch heute nachmittag",
+     "2017-06-28 09:00"),
+    ("de", "erinnere mich um 9 anna anzurufen wegen der party heute abend", "2017-06-27 21:00"),
+    ("pt", "lembra-me às 6 de tomar banho antes do concerto hoje à noite", "2017-06-27 18:00"),
+    ("pt", "lembra-me às 9 de levar casaco por causa do jantar desta noite", "2017-06-27 21:00"),
+    ("ru", "напомни в 6 помыться перед концертом сегодня вечером", "2017-06-27 18:00"),
+    ("ru", "напомни в 6 помыться из-за концерта сегодня вечером", "2017-06-27 18:00"),
+    ("de", "erinnere mich um 10 uhr mama anzurufen wegen heute abend", "2017-06-28 10:00"),
+    # directly behind the clock the thing is the topic of the reminder, or a place
+    ("de", "erinnere mich um 9 wegen der party heute abend", "2017-06-28 09:00"),
+    ("de", "erinnere mich um 8 vor dem kino heute abend", "2017-06-27 20:00"),
+    # outside a reminder "vor" opens a place
+    ("de", "wir treffen uns um 8 vor dem kino heute abend", "2017-06-27 20:00"),
     # the evening that is ruled out
+    ("de", "erinnere mich um 8 die pille zu nehmen außer wenn es heute abend ist",
+     "2017-06-28 08:00"),
+    ("pt", "lembra-me às 8 de tomar o comprimido a não ser que seja hoje à noite",
+     "2017-06-28 08:00"),
+    ("ru", "напомни в 8 принять таблетку если не сегодня вечером", "2017-06-28 08:00"),
     ("en", "remind me at 8 to take the pill unless it is tonight", "2017-06-28 08:00"),
     # the time of one clause is not that of another
-    ("en", "yesterday i lost my keys and the locksmith comes at 4 pm", "2017-06-26 00:00"),
+    ("en", "the dentist called yesterday and wants me there at 8 am", "2017-06-26 00:00"),
     ("de", "mutti kommt am sonntag und wir essen um 19 uhr", "2017-07-02 00:00"),
     ("de", "ruf mich in einem monat und zwei tagen um zehn uhr morgens an", "2017-07-29 10:00"),
     ("de", "am freitagabend in der nacht um 23 uhr", "2017-06-30 23:00"),
@@ -765,6 +783,13 @@ def test_a_reading_that_stays(read, lang, text, start, remainder):
     ("cs", "dnes v noci kolem 23 hodin", "2017-06-27 23:00"),
     # a week has no first day that holds the clock
     ("en", "the week of june 15 at 3pm", "2018-06-11 00:00"),
+    # "and" between two things opens no clause
+    ("en", "tomorrow dinner with mum and dad at 8 pm", "2017-06-28 20:00"),
+    ("de", "am freitag mittagessen mit ben und anna um 13 uhr", "2017-06-30 13:00"),
+    ("pt", "lembra-me amanhã de comprar pão e leite às 18h", "2017-06-28 18:00"),
+    ("pt", "amanhã buscar a ana ou o rui às 17h", "2017-06-28 17:00"),
+    ("ru", "завтра купить рис и фасоль в 17:00", "2017-06-28 17:00"),
+    ("pt", "ontem jantei com a mãe e o pai às 20h", "2017-06-26 20:00"),
     # an hour with its unit and no clock word is a length (ruling 2)
     ("ru", "завтра спать 9 часов", "2017-06-28 00:00"),
     ("ru", "концерт завтра вечером продлится 3 часа", "2017-06-28 18:00"),
