@@ -127,8 +127,8 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 2553	de	am 24. um 23 Uhr	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
 2553	nl	de 24e om 23 uur	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	1		agree	wrong
 2553	pl	24-go o 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	1		agree	wrong
-2553	ru	24-го в 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected; ruling 7 keeps the digit form with no noun unread	0		open	
-2553	uk	24-го о 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected; ruling 7 keeps the digit form with no noun unread	0		open	
+2553	ru	24-го в 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected; ruling 7	0		agree	wrong
+2553	uk	24-го о 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected; ruling 7	0		agree	wrong
 2553	sv	den 24 klockan 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
 2553	da	den 24. klokken 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
 2553	nb	den 24. klokken 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong

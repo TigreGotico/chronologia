@@ -116,8 +116,9 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
     An unread word behind the number is the thing that it counts: "5. Stock".
     In front, see :func:`_names_day`.
     """
-    beside = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK
-              or fact.kind is Kind.DAY and fact.days == DaySet(month=fact.days.month)]
+    clocks = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK]
+    beside = clocks + [fact.match.span for fact in facts if fact.kind is Kind.DAY
+                       and fact.days == DaySet(month=fact.days.month)]
     # with the ordinal of "second monday", which its fact holds and its match does not
     matches = [match for match, _ in resolved] + [fact.match for fact in facts]
     read = {at for match in matches for at in range(*match.span)}
@@ -135,7 +136,10 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         while start and start - 1 not in read and not tokens[start].break_before \
                 and tokens[start - 1].text in words.day_articles:
             start -= 1
-        if not _names_day(start, at, tokens, read, facts, words) \
+        # ruling 7: ru "24-го в 23:00"; "пятого в 9" can count any noun
+        genitive = end - at == 2 and tokens[at + 1].text in words.day_genitives and any(
+            touches((at, end), clock, tokens, words) for clock in clocks)
+        if not (genitive or _names_day(start, at, tokens, read, facts, words)) \
                 or end < len(tokens) and end not in read \
                 and not tokens[end].break_before and tokens[end].text not in words.glue \
                 or not any(touches((at, end), span, tokens, words) for span in beside):
@@ -168,6 +172,9 @@ def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
         return True
     if not (number.ordinal or number.day_ordinal or number.trailing_hyphen):
         return False
+    if lead in words.of and any(fact.match.span[1] == start - 1 for fact in facts
+                                if fact.kind is Kind.PART):
+        return True     # "the night of the 24th"
     if lead in words.planned_for or not opens and any(
             fact.match.span[1] == start and (
                 fact.is_weekday() or fact.days == DaySet(month=fact.days.month))

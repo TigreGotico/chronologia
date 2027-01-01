@@ -42,6 +42,7 @@ class Words(NamedTuple):
     past: FrozenSet[str]        # last, yesterday
     date_leads: FrozenSet[str]  # de "am": the number behind it is a day of the month
     planned_for: FrozenSet[str]     # for: an ordinal behind it can be one
+    day_genitives: FrozenSet[str]   # ru "го" of "24-го"
     day_articles: FrozenSet[str]    # the, but not pt "no", which is also "in"
 
 
@@ -70,6 +71,7 @@ def words_of(spec: LangSpec) -> Words:
         | spec.daypart_yesterday_words,
         date_leads=of(*_DATE_LEADS) - of("in"),
         planned_for=of("planned_for"),
+        day_genitives=of("day_genitive"),
         day_articles=of("article") - of("in"))
 
 
