@@ -6,7 +6,8 @@ from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.clocks import (THIS_PART, clock_facts,
                                                      counts_next_word,
-                                                     four_digit_clock, noon_as_part)
+                                                     four_digit_clock,
+                                                     is_other_count, noon_as_part)
 from chronologia.extract.constraints.days import (day_numbers, day_set, on_date,
                                                   weekday_facts)
 from chronologia.extract.constraints.parts import is_night, part_facts
@@ -30,7 +31,8 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
     for match, resolution in sorted(resolved, key=lambda pair: pair[0].span):
         if match.construction in _CLOCKS:
             others = [other for other, _ in resolved if other is not match]
-            if not counts_next_word(match, spec, tokens, others):
+            if not counts_next_word(match, spec, tokens, others) \
+                    and not (others and is_other_count(match, spec, tokens, text)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += part_facts(match, resolution, spec, anchor)

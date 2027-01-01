@@ -36,8 +36,9 @@ def day_set(match: Match, resolution: Resolution, spec: LangSpec,
         return DaySet((resolution.value, on_date(start, -1)))
     repeating = _repeating_day(match, start)
     # a pass after the resolver can have moved the span: "the week of june 15",
-    # "since march"
-    if repeating and resolution.value in islice(repeating.candidates(anchor), 2):
+    # "since march".  The resolver itself gives no day that is over
+    if repeating and resolution.value.end > AstroDate.from_datetime(anchor.replace(tzinfo=None)) \
+            and resolution.value in islice(repeating.candidates(anchor), 2):
         return repeating
     return DaySet((resolution.value,))
 

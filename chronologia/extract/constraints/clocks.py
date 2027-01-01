@@ -121,6 +121,19 @@ def counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
             or hour.ordinal and spec.clock_fractions.get(word.text) == 30)
 
 
+def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                   text: Optional[str]) -> bool:
+    """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
+    jornada de 8h"."""
+    start, end = match.span
+    said = " " + (text or "")[:tokens[end - 1].char_end].lower()
+    return ("MERIDIEM" not in match.slots
+            and any(said.endswith(" " + phrase) for phrase in spec.first_try)
+            or start > 1 and tokens[start].text[0].isdigit()
+            and tokens[start - 1].text in spec.connectors.get("of", ())
+            and tokens[start - 2].text in spec.connectors.get("length_noun", ()))
+
+
 def _written_hour(match: Match) -> Optional[int]:
     """The hour on the dial that the text gives; ``None`` for a landmark or a
     clock that is written for 24 hours ("0900")."""

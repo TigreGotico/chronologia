@@ -5,7 +5,7 @@ from datetime import timedelta
 from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
-from chronologia.extract.constraints.words import Words
+from chronologia.extract.constraints.words import Words, words_of
 from chronologia.extract.model import LangSpec, Token
 
 Event = Tuple[Fact, ...]
@@ -191,6 +191,15 @@ def names_period(event: Event) -> bool:
     one day holds the clock."""
     spans = [fact.resolution.value for fact in event if fact.kind is Kind.DAY]
     return bool(spans) and all(span.end - span.start > _ONE_DAY for span in spans)
+
+
+def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether a day has an opening hour, a range with no end: de "heute ab 9 Uhr", ru
+    "сегодня с 20:00".  A word that is also "of" opens none: pt "das"."""
+    opening = spec.connectors.get("from", frozenset()) - words_of(spec).glue
+    return len(resolved) > 1 and any(
+        match.construction == "clock_time" and match.span[0]
+        and tokens[match.span[0] - 1].text in opening for match, _ in resolved)
 
 
 def weeks_with(day: Event, period: Event) -> List[Fact]:

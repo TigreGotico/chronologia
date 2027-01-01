@@ -115,3 +115,22 @@ def test_the_hours_of_a_rule_are_as_written(text, lang, rule):
 def test_a_weekday_in_a_month_is_the_month(lang, text, month, remainder):
     got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
     assert (f"{got.span.start.datetime():%Y-%m-%d %H:%M}", got.remainder) == (month, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    # a count beside a day: the written date comes first, and a day that contradicts refuses
+    ("pt", "daqui a uma semana, sexta-feira 7 de julho", "2017-07-07 00:00", "daqui a uma semana"),
+    ("en", "tomorrow in an hour", None, None),
+    # an opening hour is a range with no end
+    ("de", "morgen ab 9 uhr bin ich frei", "2017-06-28 09:00", "bin ich frei"),
+    # a try and a length are no hour
+    ("pt", "hoje à primeira", "2017-06-27 00:00", "à primeira"),
+    ("pt", "amanhã jornada de 8h", "2017-06-28 00:00", "jornada de 8h"),
+    # a pass has moved these to a day that is over
+    ("en", "I have been here since january", "2017-01-01 00:00", "I have been here since"),
+    ("en", "june 30 one week before", "2017-06-23 00:00", ""),
+])
+def test_words_that_the_old_passes_read(lang, text, start, remainder):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert (got and f"{got.span.start.datetime():%Y-%m-%d %H:%M}",
+            got and got.remainder) == (start, remainder)
