@@ -330,6 +330,13 @@ def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
     ("de", "was habe ich für den neunzehnten vierzehn uhr geplant", "2017-07-19 14:00",
      "was habe ich für geplant"),
     ("en", "the 5th at 9 am", "2017-07-05 09:00", ""),
+    ("en", "the evening of the 24th at 21:00", "2017-07-24 21:00", ""),
+    # ruling 7: the genitive in digits, directly beside a clock
+    ("ru", "24-го в 23:00", "2017-07-24 23:00", ""),
+    ("ru", "в 23:00 24-го", "2017-07-24 23:00", ""),
+    ("ru", "встреча 24-го в 9 утра", "2017-07-24 09:00", "встреча"),
+    ("uk", "24-го о 23:00", "2017-07-24 23:00", ""),
+    ("uk", "о 23:00 24-го", "2017-07-24 23:00", ""),
     ("cs", "24. ve 23 hodin", "2017-07-24 23:00", ""),
     # friday the 13th is in october
     ("ru", "в пятницу 13-го в 18:30", "2017-10-13 18:30", ""),
@@ -367,6 +374,7 @@ def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remaind
     ("de", "es fahren zwei Züge, der erste um 21 Uhr, der zweite um 22 Uhr", "2017-06-27 21:00"),
     ("pt", "toma dois comprimidos, o primeiro às 9 da noite", "2017-06-27 21:00"),
     ("ru", "прими две таблетки, первую в 9 вечера", "2017-06-27 21:00"),
+    ("en", "the best of the 3rd at 9 pm", "2017-06-27 21:00"),
     # nor of digits behind a name or a place
     ("en", "charles the 3rd at 9 pm on tv", "2017-06-27 21:00"),
     ("de", "wir treffen uns in der 3. um 21 Uhr", "2017-06-27 21:00"),
@@ -374,13 +382,27 @@ def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remaind
     ("pt", "moro no 5.º às 9 da noite vêm entregar", "2017-06-27 21:00"),
     ("ru", "он живёт на пятом в 9 вечера доставка", "2017-06-27 21:00"),
     # ruling 7
-    ("ru", "24-го в 23:00", "2017-06-27 23:00"),
     ("ru", "пятого в 9 вечера", "2017-06-27 21:00"),
+    ("ru", "в 9 вечера двадцатого", "2017-06-27 21:00"),
+    ("uk", "двадцятого о 9 вечора", "2017-06-27 21:00"),
+    ("ru", "для 24-го автобуса в 9 вечера", "2017-06-27 21:00"),
+    ("ru", "в 9 вечера 24-го автобуса не было", "2017-06-27 21:00"),
+    ("ru", "туфли 24-го размера в 9 вечера", "2017-06-27 21:00"),
+    ("ru", "у дома 24-го квартала в 9 вечера", "2017-06-27 21:00"),
+    ("ru", "квартира 24-го дома, в 9 вечера", "2017-06-27 21:00"),
+    ("uk", "для 24-го автобуса о 9 вечора", "2017-06-27 21:00"),
+    ("ru", "24-й в 9 вечера", "2017-06-27 21:00"),
     # a comma parts them
     ("en", "he was the 24th, at 9 pm we left", "2017-06-27 21:00"),
 ])
 def test_a_number_that_is_no_day(read, lang, text, start):
     assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("ru", "24-го"), ("ru", "встреча 24-го"), ("ru", "двадцатого"), ("uk", "24-го")])
+def test_ruling_7_a_genitive_with_no_clock_stays_unread(read, lang, text):
+    assert read(text, lang) is None
 
 
 @pytest.mark.parametrize("lang, text, remainder", [
