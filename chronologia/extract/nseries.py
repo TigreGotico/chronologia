@@ -33,6 +33,7 @@ from chronologia.extract.numlayer import (LENGTH_LEADS, NUMTAG_LANGS,
                                           follows_clock_word, locale_words)
 from chronologia.langtag import resolve_tag
 from chronologia.extract.matcher import ends_clock_minutes
+from chronologia.extract.places import postposition_at
 from chronologia.extract.pipeline import (clock_joins_at, fold_tokens,
                                           opens_after_night, pretokens,
                                           range_ends, render_remainder,
@@ -42,9 +43,7 @@ from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
 from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FROM,
-                                          _postposition_at,
                                           _clause_goes_on, _closes_clause,
-                                          _period_stays_apart,
                                           _more_words_behind,
                                           _count_from_dates,
                                           _lone_spoken_hour,
@@ -1188,11 +1187,9 @@ def extract_timespans(
     require_text(text, "extract_timespans")
     lang = resolve_tag(lang)
     token = _refused.set(frozenset(refuse))
-    apart = _period_stays_apart.set(True)
     try:
         return _timespans(text, lang, anchor, scale, frozenset(refuse))
     finally:
-        _period_stays_apart.reset(apart)
         _refused.reset(token)
 
 
@@ -1337,7 +1334,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         # compose over the cluster's own extent only, so a trailing connector ("then", "and") is not pulled in
         slice_text = text[start_char:end_char]
         behind = tokens[hi_tok] if hi_tok < len(tokens) else None
-        words = _postposition_at(tokens, hi_tok, engine.spec)
+        words = postposition_at(tokens, hi_tok, engine.spec)
         if words:  # tr "saat 9'da bu akşam hariç" names no evening of the clock
             slice_text = text[start_char:tokens[hi_tok + words - 1].char_end]
         elif (behind and engine.spec.rel_markers.get(behind.text, 0) < 0
@@ -3025,7 +3022,7 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
                     k in consumed or tokens[k].break_before
                     # "at 9 before the morning meeting"
                     or tokens[k].text in ctx.before_words for k in range(hi, end)) \
-                    or _postposition_at(tokens, end, ctx.spec):
+                    or postposition_at(tokens, end, ctx.spec):
                 continue
             # "at 7 night shift": the part of the day belongs to the next word
             if (end == hi + 1 and end < n and end not in consumed
@@ -3645,12 +3642,8 @@ def _apply_range_bound(rec, consumed, ctx, lang, anchor, range_words):
                 if all(t.is_number for t in left) and all(t.is_number for t in right):
                     continue
 
-                token = _period_stays_apart.set(True)
-                try:
-                    with _as_text(right) as right_text:
-                        got = extract_timespan(right_text, lang, anchor=anchor)
-                finally:
-                    _period_stays_apart.reset(token)
+                with _as_text(right) as right_text:
+                    got = extract_timespan(right_text, lang, anchor=anchor)
                 # ru "с десяти и до одиннадцати": "до" opens a range at the anchor
                 if got is None or got.span.start == anchor:
                     continue

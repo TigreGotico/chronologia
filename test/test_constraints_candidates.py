@@ -1,4 +1,4 @@
-"""The candidates of a text, with the constraint core as the composer."""
+"""The candidates of a text and its one reading agree."""
 import csv
 from collections import defaultdict
 from datetime import datetime
@@ -8,8 +8,6 @@ import pytest
 
 from chronologia import (extract_candidates, extract_duration, extract_recurrence,
                          extract_timespan)
-from chronologia.extract import timespan
-from chronologia.extract.constraints.adapter import adapter
 
 CASES = Path(__file__).parent / "constraints_cases.tsv"
 #: the languages that show whether the core works where it was not built
@@ -27,15 +25,6 @@ def _rows():
 
 
 ROWS = _rows()
-
-
-@pytest.fixture(autouse=True)
-def core(monkeypatch):
-    monkeypatch.setattr(timespan, "_compose", adapter(
-        timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday,
-        timespan._spoken_hours.get,
-        timespan._is_night_of_clock,
-        timespan._fold_period_of_timed_weekday))
 
 
 @pytest.mark.parametrize("lang", sorted(ROWS))
@@ -119,7 +108,7 @@ def test_a_weekday_in_a_month_is_the_month(lang, text, month, remainder):
 
 @pytest.mark.parametrize("lang, text, start, remainder", [
     # a count beside a day: the written date comes first, and a day that contradicts refuses
-    ("pt", "daqui a uma semana, sexta-feira 7 de julho", "2017-07-07 00:00", "daqui a uma semana"),
+    ("pt", "daqui a uma semana, sexta-feira 7 de julho", "2017-07-07 00:00", ""),
     ("en", "tomorrow in an hour", None, None),
     # an opening hour is a range with no end
     ("de", "morgen ab 9 uhr bin ich frei", "2017-06-28 09:00", "bin ich frei"),

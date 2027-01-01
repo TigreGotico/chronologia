@@ -54,7 +54,10 @@ def labels(event: Event, part: Event, tokens, words: Words) -> bool:
     between = tokens[last.match.span[1]:first.match.span[0]]
     if last.match.construction == "named_day":
         return first.is_weekday() and all(token.text in words.glue for token in between)
-    parts = {id(token) for fact in (*event, *part) if fact.kind is Kind.PART
+    # fr "samedi à midi 3 mai", and not "monday at 9, july 13"
+    timed = Kind.DAY if any(token.break_before for token in tokens[
+        last.match.span[1]:first.match.span[0] + 1]) else Kind.CLOCK
+    parts = {id(token) for fact in (*event, *part) if fact.kind in (Kind.PART, timed)
              for token in tokens[slice(*fact.match.span)]}
     return (last.is_weekday() and first.is_written_date()
             or first.is_weekday() and last.is_written_date()) and all(
@@ -293,7 +296,10 @@ def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
 
 def weeks_with(day: Event, period: Event) -> List[Fact]:
     """The month, the season or the year of ``period`` that holds many of the weekday of
-    ``day``, so that "friday in october" names no one day.  A week has one friday."""
+    ``day``, so that "friday in october" names no one day.  A week has one friday, and so
+    has "friday the 13th in october"."""
+    if any(fact.days and fact.days.day for fact in day):
+        return []
     return [fact for fact in period if fact.kind is Kind.DAY
             and fact.match.construction != "relative_offset"    # "friday in a month"
             and fact.resolution.value.end - fact.resolution.value.start > WEEK
