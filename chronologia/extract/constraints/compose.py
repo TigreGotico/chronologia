@@ -49,6 +49,10 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         event = with_clock_parts(event, tokens, words)
         if _in_another_night(event, facts, tokens, words, spec):
             return None, set(), None
+        if not has(event, Kind.PART) and any(
+                fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in facts):
+            # "alarm for 7 and dinner at 8 pm": the other half would have been said
+            event = [replace(fact, as_written=True) for fact in event]
         other = _in_past_period(events, tokens, words, anchor, spec)
     solution = best(solve(event, anchor), anchor, spec)
     if solution is None:
