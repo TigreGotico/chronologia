@@ -282,11 +282,11 @@ def test_monday_from_one_to_three(lang, text):
     assert _read(lang, text) == (dt(2017, 7, 3, 13), dt(2017, 7, 3, 15, 1), "")
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1964")
 @pytest.mark.parametrize("lang, text", [
-    ("sv", "i natt klockan 12:30"),
-    ("da", "i nat klokken 12:30"),
+    pytest.param("sv", "i natt klockan 12:30", marks=pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/1964")),
+    pytest.param("da", "i nat klokken 12:30", marks=pytest.mark.xfail(raises=AssertionError, strict=True,
+    reason="https://github.com/TigreGotico/chronologia/issues/1964")),
     ("nl", "vannacht om 12:30"),
 ])
 def test_tonight_at_half_past_twelve_is_the_coming_night(lang, text):

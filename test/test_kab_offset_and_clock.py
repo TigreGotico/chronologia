@@ -49,11 +49,11 @@ DECLINED = [
     ("Ad nemlil deg tlata wussan ɣer sebɛa n tmeddit, ur ttɛeṭṭil ara.",
      datetime(2017, 6, 30, 19, 0)),
     # "seg N wussan" as "in N days"
-    ("Tamlilt n twacult ad tili seg sin wussan ɣef sebɛa n tmeddit, ihi heggit iman-nwen.",
-     datetime(2017, 6, 29, 19, 0)),
+    pytest.param("Tamlilt n twacult ad tili seg sin wussan ɣef sebɛa n tmeddit, ihi heggit iman-nwen.",
+     datetime(2017, 6, 29, 19, 0), marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=NO_SOURCE)),
     # "telt" as a lone "three" before a noun
-    ("Imeddukal-nneɣ ad d-mlilen deg telt wussan ɣef ɛecṛa n yiḍ zdat lǧameɛ n taddart.",
-     datetime(2017, 6, 30, 22, 0)),
+    pytest.param("Imeddukal-nneɣ ad d-mlilen deg telt wussan ɣef ɛecṛa n yiḍ zdat lǧameɛ n taddart.",
+     datetime(2017, 6, 30, 22, 0), marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=NO_SOURCE)),
 ]
 
 
@@ -62,7 +62,6 @@ def test_one_part_unread_gives_no_reading(text, when):
     assert extract_timespan(text, "kab", ANCHOR) is None
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=NO_SOURCE)
 @pytest.mark.parametrize("text, when", DECLINED)
 def test_one_part_unread_reads_later(text, when):
     found = extract_timespan(text, "kab", ANCHOR)

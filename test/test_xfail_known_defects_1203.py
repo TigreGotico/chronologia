@@ -16,7 +16,6 @@ def _span(text, lang):
     return None if result is None else result.span
 
 
-@pytest.mark.xfail(strict=True, reason="#1333 'I woke at 3 last night' reads 03:00 the next day, not the night before")
 def test_en_last_night_with_small_hour_reads_the_night_that_ended_this_morning():
     span = _span("I woke at 3 last night", "en")
     assert span is not None
@@ -41,7 +40,6 @@ def test_en_twenty_to_nine_in_the_evening_is_2040():
     assert span.start == datetime(2017, 6, 27, 20, 40)
 
 
-@pytest.mark.xfail(strict=True, reason="#1715 en 'to' in 'go to the beach' joins a day word and a clock into a range")
 def test_en_day_word_and_clock_across_to_are_not_a_range():
     span = _span("tomorrow we go to the beach at 10", "en")
     assert span is not None
@@ -56,7 +54,6 @@ def test_hi_kal_with_past_verb_is_yesterday_evening():
     assert span.start.hour >= 12
 
 
-@pytest.mark.xfail(strict=True, reason="#1716 hi 'कल सुबह जाना है' reads today's morning, not tomorrow's")
 def test_hi_kal_with_infinitive_and_hai_is_tomorrow_morning():
     span = _span("कल सुबह जाना है", "hi")
     assert span is not None

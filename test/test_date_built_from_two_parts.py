@@ -68,13 +68,13 @@ START = [
      datetime(2017, 6, 27), datetime(2017, 6, 28)),
     ("it", "novembre dell'anno prossimo", datetime(2026, 10, 17, 12),
      date(2027, 11, 1)),
-    ("es", "el 5 de noviembre del año que viene", datetime(2026, 10, 17, 12),
-     date(2027, 11, 5)),
 ]
 
 
 @pytest.mark.parametrize("lang,text,anchor,expected", [
     ("en", "july the fourth", _anchor(2026, 10, 17, 12), date(2027, 7, 4)),
+    ("es", "el 5 de noviembre del año que viene", _anchor(2026, 10, 17, 12),
+     date(2027, 11, 5)),
     *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)) for row in START)])
 def test_the_reading_keeps_both_parts(lang, text, anchor, expected):
     found = extract_timespan(text, lang, anchor)

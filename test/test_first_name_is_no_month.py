@@ -188,21 +188,28 @@ def test_may_of_a_year_is_may(text, hour):
 
 @pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("lang,text,span", [
-    ("ro", "luna mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
+    # a month has no evening of its own, so the month stays
+    ("ro", "luna mai seara", MAY),
     ("pt", "mês de marco à noite", MARCH),
-    ("ro", "vino mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
-    ("ro", "ședința mai dimineața", (datetime(2027, 5, 1, 5), datetime(2027, 5, 1, 12))),
-    ("da", "koncert maj aften", (datetime(2027, 5, 1, 18), datetime(2027, 5, 2))),
-    ("uk", "концерт лютий вранці", (datetime(2027, 2, 1, 4), datetime(2027, 2, 1, 12))),
-    ("bg", "среща май вечерта", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
+    ("ro", "vino mai seara", MAY),
+    ("ro", "ședința mai dimineața", MAY),
+    ("da", "koncert maj aften", MAY),
+    ("uk", "концерт лютий вранці", (datetime(2027, 2, 1), datetime(2027, 3, 1))),
+    ("bg", "среща май вечерта", MAY),
     ("nl", "vraag jan vanavond", (nov(12, 18), nov(13))),
     ("de", "ruf jan abends an", (nov(12, 18), nov(13))),
     ("en", "Call may tonight", (nov(12, 21), nov(13, 6))),
-    ("en", "things may evening out", (nov(12, 18), nov(12, 21))),
 ])
 def test_the_evening_behind_the_word(lang, text, span, hour):
     assert one(lang, text, hour)[0] == span
     assert every(lang, text, hour) == [span]
+
+
+@pytest.mark.parametrize("hour", HOURS)
+def test_an_evening_behind_a_verb(hour):
+    # ruling 28: the evening ends at 21:00
+    day = 13 if hour >= 21 else 12
+    assert one("en", "things may evening out", hour)[0] == (nov(day, 18), nov(day, 21))
 
 
 @pytest.mark.parametrize("hour", HOURS)

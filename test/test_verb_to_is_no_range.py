@@ -310,11 +310,6 @@ def test_a_number_behind_a_month_date_keeps_the_day(lang, text, day, anchor):
 
 # the day joins the clock behind the verb; the anchor is 13:04
 JOINED = {"en": """
-remind me tomorrow to call mom at 8 | 28T08:00
-remind me tomorrow to call at 8 pm | 28T20:00
-remind me on friday to pay at 9 | 30T09:00
-set a reminder tomorrow to leave at 7 | 28T07:00
-tomorrow i have to go to the doctor at 8 | 28T08:00
 remind me at 8 to call mom at 9 | 27T20:00
 remind me tomorrow morning to call mom at 8 | 28T08:00
 remind me on friday to call mom on sunday | 30

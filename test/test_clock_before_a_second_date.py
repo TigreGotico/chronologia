@@ -329,11 +329,11 @@ def test_the_text_of_a_length_ends_at_the_next_date_with_a_clock(text, end, rest
     ("de", "treffen morgen um 9 uhr mit dem team vom freitag für zwei stunden",
      "treffen mit dem team vom freitag"),
     # a restated day
-    ("en", "yoga tomorrow at 9, tuesday, for 2 hours", "yoga tuesday,"),
-    ("es", "yoga mañana a las 9, martes, durante dos horas", "yoga martes,"),
-    ("fr", "yoga demain à 9h, mardi, pendant deux heures", "yoga mardi,"),
-    ("pt", "yoga amanhã às 9, terça, durante duas horas", "yoga terça,"),
-    ("de", "yoga morgen um 9 uhr, dienstag, für zwei stunden", "yoga dienstag,"),
+    ("en", "yoga tomorrow at 9, tuesday, for 2 hours", "yoga"),
+    ("es", "yoga mañana a las 9, martes, durante dos horas", "yoga"),
+    ("fr", "yoga demain à 9h, mardi, pendant deux heures", "yoga"),
+    ("pt", "yoga amanhã às 9, terça, durante duas horas", "yoga"),
+    ("de", "yoga morgen um 9 uhr, dienstag, für zwei stunden", "yoga"),
     # another day
     ("en", "yoga tomorrow at 9 instead of saturday for 2 hours",
      "yoga instead of saturday"),

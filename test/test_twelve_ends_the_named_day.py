@@ -264,7 +264,7 @@ def test_de_the_range_word_after_a_title_is_read():
 
 
 @pytest.mark.parametrize("lang, text, start", [
-    pytest.param("es", "a las 12:30 esta madrugada", dt(6, 27, 0, 30), marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2019")),
+    ("es", "a las 12:30 esta madrugada", dt(6, 27, 0, 30)),
     ("pt", "às 12:30 esta madrugada", dt(6, 27, 0, 30)),
     pytest.param("es", "el viernes de madrugada a las doce menos cuarto",
      dt(6, 30, 23, 45), marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2019")),

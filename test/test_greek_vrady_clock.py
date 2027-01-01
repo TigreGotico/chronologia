@@ -47,11 +47,8 @@ def at(day, hour, minute=0):
     ("στις 6 το βράδυ", at(27, 18), ""),
     ("αύριο στις 7:30 το βράδυ", at(28, 19, 30), ""),
     ("το Σάββατο το βράδυ στις 10", datetime(2017, 7, 1, 22), ""),
-    pytest.param("το βράδυ στις 3", at(28, 3), "", marks=pytest.mark.xfail(
-        raises=AssertionError, strict=True, reason=URL + "2108")),
-    pytest.param("αύριο το βράδυ στις 2", at(29, 2), "",
-                 marks=pytest.mark.xfail(
-                     raises=AssertionError, strict=True, reason=URL + "2108")),
+    ("το βράδυ στις 3", at(28, 3), ""),
+    ("αύριο το βράδυ στις 2", at(29, 2), ""),
 ])
 def test_clock_beside_vrady(text, start, remainder):
     found = extract_timespan(text, "el", NOON)

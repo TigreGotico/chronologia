@@ -80,19 +80,20 @@ def test_a_part_of_today_behind_the_clock(lang, text, hour, minute, rest, anchor
 
 
 @HOURS
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2414")
 @pytest.mark.parametrize("lang,text,hour,minute,rest", [
     ("en", "book a table at 8 for two people tonight", 20, 0, "book a table for two people"),
-    ("de", "erinnere mich um 11 an die wäsche heute abend", 23, 0, "erinnere mich an die wäsche"),
     ("de", "reservier einen tisch um 8 für zwei personen heute abend", 20, 0,
      "reservier einen tisch für zwei personen"),
+    ("pt", "lembra-me às 9 de ligar à mãe esta noite", 21, 0, "lembra-me de ligar à mãe"),
+    ("nl", "herinner me om 9 uur om mama te bellen vanavond", 21, 0, "herinner me om mama te bellen"),
+    ("eu", "8etan zineman gaur gauean", 20, 0, "zineman"),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2414")) for row in [
+    ("de", "erinnere mich um 11 an die wäsche heute abend", 23, 0, "erinnere mich an die wäsche"),
     ("fr", "rappelle-moi à 9 heures d'appeler maman ce soir", 21, 0, "rappelle-moi d'appeler maman"),
     ("fr", "réserve une table à 8 heures pour deux personnes ce soir", 20, 0,
      "réserve une table pour deux personnes"),
     ("es", "recuérdame a las 9 llamar a mamá esta noche", 21, 0, "recuérdame llamar a mamá"),
-    ("pt", "lembra-me às 9 de ligar à mãe esta noite", 21, 0, "lembra-me de ligar à mãe"),
-    ("nl", "herinner me om 9 uur om mama te bellen vanavond", 21, 0, "herinner me om mama te bellen"),
     ("nl", "reserveer een tafel om 8 uur voor twee vanavond", 20, 0, "reserveer een tafel voor twee"),
     ("hu", "találkozunk 8-kor a moziban ma este", 20, 0, "találkozunk a moziban"),
     ("tr", "saat 8'de sinemada görüşürüz bu akşam", 20, 0, "sinemada görüşürüz"),
@@ -103,12 +104,18 @@ def test_a_part_of_today_behind_the_clock(lang, text, hour, minute, rest, anchor
     ("en", "book a taxi at 10 to the airport tonight", 22, 0,
      "book a taxi to the airport"),
     ("nb", "vi ses klokka 8 på kinoen i kveld", 20, 0, "vi ses på kinoen"),
-    ("fi", "nähdään kello 8 elokuvissa illalla", 20, 0, "nähdään elokuvissa"),
-    ("et", "kohtume kell 8 kinos õhtul", 20, 0, "kohtume kinos"),
-    ("eu", "8etan zineman gaur gauean", 20, 0, "zineman"),
-])
+])])
 def test_an_evening_behind_an_unlisted_word(lang, text, hour, minute, rest, anchor):
     assert _read(lang, text, anchor) == (*_minute(1, hour, minute), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,rest", [
+    ("fi", "nähdään kello 8 elokuvissa illalla", "nähdään elokuvissa"),
+    ("et", "kohtume kell 8 kinos õhtul", "kohtume kinos"),
+])
+def test_an_evening_with_no_word_for_today_is_the_next_one(lang, text, rest, anchor):
+    assert _read(lang, text, anchor) == (*_minute(1 if anchor < 20 else 2, 20), rest)
 
 
 def _table(name):
