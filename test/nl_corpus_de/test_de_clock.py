@@ -90,6 +90,33 @@ def test_bare_quarter_regional_toward_hour(text, h, mi):
     assert start(text) == moved(clk(h, mi), ANCHOR)
 
 
+# == "drei viertel" in two words ==========================================
+# Amtliches Regelwerk der deutschen Rechtschreibung (2024), par. 56(6.2):
+# "um viertel fünf, gegen drei viertel acht".
+
+@pytest.mark.parametrize("text,h,mi", [
+    # said at 13:04, so the evening comes first
+    ("drei viertel neun", 20, 45), ("um drei viertel neun", 20, 45),
+    ("um drei viertel acht", 19, 45), ("um dreiviertel acht", 19, 45),
+    ("um viertel neun", 20, 15),
+])
+def test_three_quarters_in_two_words(text, h, mi):
+    assert start(text) == clk(h, mi)
+
+
+@pytest.mark.parametrize("text", [
+    "um drei, viertel nach acht", "um drei, viertel acht",
+    "Treffen um drei. Viertel neun Abfahrt"])
+def test_a_quarter_behind_punctuation_is_another_time(text):
+    assert start(text) == start("um drei")
+
+
+def test_three_quarters_of_a_thing_are_no_clock():
+    nomatch("drei viertel der Gäste")
+    assert start("drei viertel der Gäste kommen um acht") == start("um acht")
+    assert start("in drei viertel Stunden") == ad(ANCHOR + timedelta(minutes=45))
+
+
 # == arbitrary minute "N vor/nach H" ======================================
 
 @pytest.mark.parametrize("text,h,mi", [
