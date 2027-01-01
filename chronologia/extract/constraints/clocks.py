@@ -19,8 +19,8 @@ from chronologia.extract.resolver import Resolver, ends_named_day
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
 #: connector keys of the words that make the number behind them a clock
-_CLOCK_MARKS = ("at", "at_with_unit", "clock_lead", "clock_article", "clock_approx", "from",
-                "to", "until", "since", "between", "before", "after")
+_CLOCK_MARKS = ("at", "at_with_unit", "clock_lead", "clock_article", "clock_approx",
+                "hour_approx", "from", "to", "until", "since", "between", "before", "after")
 
 #: "at 8 this morning"
 THIS_PART = "clock_this_daypart"

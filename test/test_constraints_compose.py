@@ -759,6 +759,10 @@ def test_a_reading_that_stays(read, lang, text, start, remainder):
     # the time of one clause is not that of another
     ("en", "yesterday i lost my keys and the locksmith comes at 4 pm", "2017-06-26 00:00"),
     ("de", "mutti kommt am sonntag und wir essen um 19 uhr", "2017-07-02 00:00"),
+    ("de", "ruf mich in einem monat und zwei tagen um zehn uhr morgens an", "2017-07-29 10:00"),
+    ("de", "am freitagabend in der nacht um 23 uhr", "2017-06-30 23:00"),
+    ("en", "at 12 tonight in 2 days", "2017-06-30 00:00"),
+    ("cs", "dnes v noci kolem 23 hodin", "2017-06-27 23:00"),
     # an hour with its unit and no clock word is a length (ruling 2)
     ("ru", "завтра спать 9 часов", "2017-06-28 00:00"),
     ("ru", "концерт завтра вечером продлится 3 часа", "2017-06-28 18:00"),
