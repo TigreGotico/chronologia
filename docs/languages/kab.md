@@ -48,6 +48,66 @@ CLDR disagrees with glibc on the last two months, giving `nunembeṛ` and `duǧe
 
 The same review refuses two forms, and the locale does not read them: "deffir sin wussan" as a future offset, and "seld uzekka". The day after tomorrow is "seld azekka", "seldazekka" or the spoken "sellazekka". "sin wussan deffir-s" is two days after an event that the phrase does not date, so it gives no reading.
 
+**The noun after the minutes of a clock** is "ddqayeq" or "dqayeq" (minutes). It can belong to a clock when three things come before it: an hour, a joining word and a number of minutes. "n" before the noun is optional. The clock can not be later than 24:00: "ɣef 24 ɣir 10 n ddqayeq" is 23:50, and "24 u 10 n ddqayeq" is no clock.
+
+Punctuation between the hour and the noun ends the clock, so "ɣef lxemsa, u ɛecra n ddqayeq" gives no time. `extract_event` reads "timlilit yennayer 12, ɣir 10 n dqayeq" as a meeting of 10 minutes on 12 January, and `extract_timespan` gives no reading for it.
+
+The joining word decides. Each result in the table is from `extract_timespan`, for a text that is read on 2017-06-27 at 13:04. The last minute is part of a clock or a range, so the function returns 18:01 as the end of "17:10 to 18:00".
+
+| Joining word | The phrase is a clock | Example |
+| :--- | :--- | :--- |
+| "u" (past), "ɣir" (to) | yes, but see the merged numbers below | "ɣef lxemsa u xemsa n ddqayeq": 17:05 |
+| "d" (past, also "and" between two counts, in `marker_count_and.voc`) | when "ɣef" (at) is directly before the hour | "ɣef 5 d 10 n ddqayeq": 17:10 |
+| "d" | when the hour has the article (see the list below) | "ttnac d mraw n ddqayeq": 00:10 on the next day |
+| "d" | when a part of the day is directly after the noun | "5 d 10 n ddqayeq n tmeddit": 17:10 |
+| "d" | in a range with "ar", "alamma d" or "armi" (to, until) | "seg 5 d 10 n ddqayeq ar 6 n tmeddit": 17:10 to 18:00 |
+| "d", in all other places | no | "semmus d mraw n ddqayeq" (fifteen minutes): no date |
+
+**Hours with the article** name a clock hour, and the plain word is also a count: "lxemsa" is five o'clock and "xemsa" is five. The list is lweḥda, ssaɛtin, ṛṛebɛa, lxemsa, ssetta, ssebɛa, ttmanya, ttesɛa, lɛecṛa, leḥdac and ttnac, for one, two and four to twelve o'clock. `marker_clock_hour.voc` also has other spellings of them, but not each spelling that writers use. "ttlata" is three o'clock and Tuesday, and the locale reads it only as Tuesday ([#2032](https://github.com/TigreGotico/chronologia/issues/2032)).
+
+"ɣef lxemsa" (at five), with no minutes and no part of the day, is not read as a clock.
+
+With a plain hour and "d", put "ɣef" before the hour: "azekka 5 d 10 n ddqayeq" gives no time, and "azekka ɣef 5 d 10 n ddqayeq" is 05:10 on the next day. `extract_recurrence` needs the same: "yal ass 5 d 10 n ddqayeq" is a rule for each day with no time, and "yal ass ɣef 5 d 10 n ddqayeq" is each day at 05:10.
+
+When `extract_timespan` gives no time for such a phrase, `extract_event` can take the minutes as a length and give a wrong event. For "azekka 5 d 10 n ddqayeq" and "azekka 24 u 10 n ddqayeq" the event is from 00:00 to 00:10 on the next day.
+
+The locale does not know each spelling of an hour ([#2032](https://github.com/TigreGotico/chronologia/issues/2032)). "ttmenya" is such a spelling of "ttmanya" (eight). "azekka ɣef ttmenya u ɛecra n ddqayeq n ṣṣbeḥ" gives no reading and no length. Without "n ṣṣbeḥ", the ten minutes are a length, and the event is from 00:00 to 00:10. With "n ṣṣbeḥ" and "d" or "ɣir", the word before the hour (or before "tizi n") decides. After "ɣef" or a range word ("seg", "si", "ar", "armi", "alarmi", "alamma d"), there is no length. Without such a word, the ten minutes are a length: the event of "azekka ttmenya ɣir ɛecra n ddqayeq n ṣṣbeḥ" is from 00:00 to 00:10.
+
+**Merged numbers.** Some hours and minutes also make one number, and then there is no clock. "tlata u ɛecrin" is 23, so "tlata u ɛecrin n ddqayeq" is not 3:20. "mraw d semmus" is 15, so "ɣef mraw d semmus n ddqayeq" is not 10:05. This occurs with most plain numbers from one to nine before "u" or "d" and twenty, thirty, forty or fifty. It also occurs with "mraw d" (ten and) before most Berber numbers from one to nine, such as "yiwen" or "semmus". Digits and an hour with the article do not merge: "3 u 20 n ddqayeq" is 15:20 and "lxemsa u ɛecrin n ddqayeq" is 17:20.
+
+An hour above twelve with "n tmeddit" is not read as a clock: "ɣef 20 n tmeddit" and "ɣef 20 u 10 n ddqayeq n tmeddit" give no reading. Without "n tmeddit" the second phrase is 20:10. A clock with a colon is read: "ɣef 17:10 n tmeddit" is 17:10.
+
+**In a range**, "d" is the word of a clock, also with a plain hour, unless the two numbers merge: "seg lxemsa ar tmanya d ɛecra n ddqayeq" is 05:00 to 08:10 on 2017-06-28. So a count with "d" in the same sentence as "ar" reads as a clock too. "Mazal semmus d mraw n ddqayeq ar 6" (fifteen minutes are left until six) gives 17:10. A count before "seg" is outside the range: "semmus d mraw n ddqayeq seg 5 ar 6" (fifteen minutes from 5 to 6) is 05:00 to 06:00.
+
+Put the part of the day after both clocks: "seg lxemsa n tmeddit ar tmanya d ɛecra n ddqayeq n tmeddit" is 17:00 to 20:10. When only the first clock has it, the result depends on the joining word of the second clock. With "tmanya u ɛecra" the range also ends at 20:10, but with "tmanya d ɛecra" it ends at 08:10 on the next day.
+
+In a range, the noun can also belong only to the number directly before it. "seg 5 ar 6 n ddqayeq" is from 5 to 6 minutes, so `extract_timespan` gives no reading.
+
+The noun can occur again in a length before or after the range. "Mazal ɛecra n ddqayeq. azekka 5 ar 10 n tmeddit" is 17:00 to 22:00 on 2017-06-28. "seg lxemsa ar ssetta u ɛecra n ddqayeq. Mazal ɛecra n ddqayeq." is 05:00 to 06:10 on the same day. `extract_event` takes "Mazal ɛecra n ddqayeq" as the length of the event. Its event starts at 05:00 and ends at 05:10.
+
+Text after the range can spoil the result of `extract_timespan`. These are examples with the sentence "Mazal ɛecra n ddqayeq." (ten minutes are left) after the range:
+
+- "seg lxemsa ar ssetta" gives no reading.
+- "seg lxemsa n tmeddit ar ssetta" starts at 17:00 on the day before and ends at the anchor. "azekka seg lxemsa n tmeddit ar ssetta" gives no reading. "seg lxemsa n tmeddit ar ssetta n tmeddit" is 17:00 to 18:00.
+- "seg lxemsa ar ssetta u ɛecra n ddqayeq n tmeddit" starts at 05:00. "seg lxemsa n tmeddit ar ssetta u ɛecra n ddqayeq n tmeddit" starts at 17:00.
+- "azekka 5 ar 10 n tmeddit" starts at 00:00. "azekka seg 5 ar 10 n tmeddit" starts at 17:00.
+
+To prevent these results, give the program one sentence at a time, start the range with "seg", and put the part of the day after both clocks.
+
+Put "seg" (from) before the first clock: "azekka seg lxemsa ar ssetta u ɛecra n ddqayeq" is 05:00 to 06:10 on 2017-06-28. Without "seg", "azekka lxemsa ar ssetta u ɛecra n ddqayeq" starts at 00:00, and "lxemsa ar ssetta u ɛecra n ddqayeq" is only the second clock, 18:10. When the second hour is smaller than the first one, write the part of the day after both clocks. "seg ttesɛa n ṣṣbeḥ ar lxemsa u ɛecra n ddqayeq n tmeddit" is 09:00 to 17:10, and without the parts of the day the reading is wrong.
+
+A single clock with no part of the day and no day word is the next one after the anchor. A range with no part of the day can take the morning hours of the next day: "seg lxemsa ar ssetta u ɛecra n ddqayeq" starts on 2017-06-28 at 05:00.
+
+`extract_duration` reads no length from a clock with this noun that `extract_timespan` reads. With no hour before them, the minutes are a length: "D ɛecra n ddqayeq" (it is ten minutes). It does not read "semmus d mraw" as fifteen: "semmus d mraw n dqayeq" gives 10 minutes.
+
+The clock with "u" and "n ddqayeq" has sources: [kab.wikipedia](https://kab.wikipedia.org/w/index.php?oldid=116328) ("ɣef lxemsa u xemsin n ddqayeq", 5:50) and [Tatoeba 8239869](https://tatoeba.org/en/sentences/show/8239869) ("ɣef lεacra u sebεa n ddqayeq", 10:07). The hour has the article in both. [Tatoeba 11866128](https://tatoeba.org/en/sentences/show/11866128) has "semmus d mraw n ddqayeq" for fifteen minutes. Five forms of the clock are inferred:
+
+- a plain hour or digits before "u" and the minutes
+- the noun after "ɣir"
+- "d", the minutes and "ddqayeq", such as "ɣef 5 d 10 n ddqayeq". [Tatoeba 13663812](https://tatoeba.org/en/sentences/show/13663812) has "ɣef tnac d mraw n tesdatin" (at ten past twelve), with "tesdatin", another word for the minutes. `extract_timespan` finds that clock and leaves "n tesdatin" unread
+- the noun without "n", which Dallet's *Dictionnaire kabyle-français* (1982, p. 150) and [Tatoeba 7217026](https://tatoeba.org/en/sentences/show/7217026) have in a length ("xemsa ddqayeq")
+- the spelling "dqayeq", which [Tatoeba 12007743](https://tatoeba.org/en/sentences/show/12007743) has in a length
+
 **Half, quarter and the day before yesterday.** A native speaker gives `send iḍelli` (the day before yesterday), `lexrif` (autumn), `ixef n useggas amaynut` (New Year's Day), `lɛid ameqran` (Eid al-Adha), `ddqayeq` (minutes), `nnefṣ n ssaɛa` (half an hour) and `ṛbeɛ n ssaɛa` (a quarter of an hour) in [#1948](https://github.com/TigreGotico/chronologia/pull/1948). Dallet, *Dictionnaire kabyle-français* (1982), has the other forms. Page 552 gives "ttlata u nnefṣ, trois heures et demi" for the clock and "d argaz u nnefṣ" (a man and a half) for a noun, so `u` joins a half or a quarter to an hour. Page 176 gives "sell-iḍelli / seld-iḍelli, avant-hier". No source has the annexed form "send yiḍelli", so that phrase reads only its second word.
 
 **The working week** starts on Monday with a weekend beginning on Friday, which is what `weekend_start` encodes.
