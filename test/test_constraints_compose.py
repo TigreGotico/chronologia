@@ -763,6 +763,8 @@ def test_a_reading_that_stays(read, lang, text, start, remainder):
     ("de", "am freitagabend in der nacht um 23 uhr", "2017-06-30 23:00"),
     ("en", "at 12 tonight in 2 days", "2017-06-30 00:00"),
     ("cs", "dnes v noci kolem 23 hodin", "2017-06-27 23:00"),
+    # a week has no first day that holds the clock
+    ("en", "the week of june 15 at 3pm", "2018-06-11 00:00"),
     # an hour with its unit and no clock word is a length (ruling 2)
     ("ru", "завтра спать 9 часов", "2017-06-28 00:00"),
     ("ru", "концерт завтра вечером продлится 3 часа", "2017-06-28 18:00"),
